@@ -10,6 +10,14 @@ Geprüft auf Paper 26.2 mit einem simulierten Spieler: Mond und Mars anlegen, St
 UFO-Flug zum Mond, Item-Rückgabe, Laser setzen, jeder Schalter außer `meteoroids` an und aus (auch im UFO-Flug und offline), Neustart. Offen: echte
 Clients (Java und Bedrock), Menüknopf beim Umschalten, Folia.
 
+## Zu prüfen: Hühner und Zufallsrezepte (0.1.2)
+
+Geprüft auf Paper 26.2 mit einem simulierten Spieler: Umstieg von CyberEnte 3.10.8 (gleiche Vertauschung, Entdeckungen
+bleiben), Werkbank, Shift-Klick abgelehnt, Endertruhe gesperrt, `/recipes`, Huhn beschwören, alle drei Schalter. Offen: Crafter, 2×2-Feld,
+Strg+Q, Portale (Spieler, Items, Mobs), Shulkerkiste färben und Werkzeug reparieren, echte Clients (Java und Bedrock), Folia.
+Welt anlegen: `/worlds generate chaos NORMAL NONE`, `/worlds groups add chaos`, `/worlds group chaos add chaos`,
+`/recipes reshuffle chaos`.
+
 ## Zu prüfen: Mond (3.9.8, 3.10.0, 3.10.1)
 
 Im Spiel noch nicht getestet: Aussehen und Zugänge der Raumstation, Sitz des Kuhhelms (Java und Bedrock, Bedrock-Höhe im

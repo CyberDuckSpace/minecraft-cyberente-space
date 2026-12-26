@@ -18,7 +18,10 @@ ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträ
     "cows": true,
     "meteoroids": true,
     "lasers": true,
-    "mars": true
+    "mars": true,
+    "chicken": true,
+    "chicken_reward": true,
+    "recipes": true
   }
 }
 ```
@@ -33,6 +36,12 @@ ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträ
 | `meteoroids` | Es fallen keine neuen Meteoroiden |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `mars` | Keine neuen Marswelten, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
+| `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
+| `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
+
+**Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
+Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
 
 ## `vehicle.json`
 

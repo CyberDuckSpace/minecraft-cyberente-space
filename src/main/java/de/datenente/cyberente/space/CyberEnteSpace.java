@@ -31,6 +31,9 @@ import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.chicken.ChickenPlantListener;
+import de.datenente.cyberente.space.chicken.ChickenReward;
+import de.datenente.cyberente.space.chicken.RandomChickenReward;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
@@ -45,6 +48,10 @@ import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.recipes.RandomRecipeListener;
+import de.datenente.cyberente.space.recipes.RandomRecipes;
+import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
+import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.vehicles.CarMenu;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.CarSettings;
@@ -61,6 +68,7 @@ import de.datenente.cyberente.utils.worlds.WorldTypes;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.ChunkGenerator;
@@ -75,6 +83,13 @@ import org.jspecify.annotations.Nullable;
 public final class CyberEnteSpace extends JavaPlugin {
 
     static final String MOON_TYPE = "MOON";
+
+    /** The first tick comes after the start: all plugins have added their recipes. */
+    private static final long RECIPE_LOAD_DELAY_TICKS = 2L;
+
+    /** Features with a help topic of the same name. */
+    static final List<Feature> HELP_TOPICS =
+            List.of(Feature.CAR, Feature.UFO, Feature.MOON, Feature.MARS, Feature.CHICKEN, Feature.RECIPES);
 
     private @Nullable CyberEnte core;
 
@@ -93,8 +108,10 @@ public final class CyberEnteSpace extends JavaPlugin {
     public void onEnable() {
         CyberEnte cyberEnte = JavaPlugin.getPlugin(CyberEnte.class);
         String version = cyberEnte.getPluginMeta().getVersion();
-        if (cyberEnte.getWorldTypes().find(MOON_TYPE).isPresent()) {
-            getLogger().severe("CyberEnte " + version + " still has its own moon, this plugin needs 3.10.8 or newer");
+        // Up to 3.10.8 it has its own chickens and random recipes: both would work twice
+        if (cyberEnte.getPluginMeta().getPermissions().stream()
+                .anyMatch(permission -> permission.getName().equals(RecipesCommand.PERMISSION))) {
+            getLogger().severe("CyberEnte " + version + " is too old, this plugin needs 3.10.9 or newer");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -114,8 +131,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command carCommand = registerCar(context);
         MoonStation station = registerWorlds(context);
         registerUfo(context, station);
+        registerChickens(context);
+        Command recipesCommand = registerRecipes(context);
         registerCommands(
-                cyberEnte, List.of(carCommand, new SpaceCommand(features, taskScheduler, messages, getLogger())));
+                cyberEnte,
+                List.of(carCommand, recipesCommand, new SpaceCommand(features, taskScheduler, messages, getLogger())));
         registerHelp(cyberEnte.getHelpTopics(), features);
     }
 
@@ -240,9 +260,34 @@ public final class CyberEnteSpace extends JavaPlugin {
         });
     }
 
+    private void registerChickens(Context context) {
+        BooleanSupplier rewarded = context.features().when(Feature.CHICKEN_REWARD);
+        ChickenReward random = new RandomChickenReward(context.messages());
+        ChickenReward reward = location -> {
+            if (rewarded.getAsBoolean()) random.grant(location);
+        };
+        listen(new ChickenPlantListener(
+                context.scheduler(),
+                reward,
+                context.messages(),
+                context.features().when(Feature.CHICKEN)));
+    }
+
+    /** The worlds with random recipes; returns their command. */
+    private Command registerRecipes(Context context) {
+        RandomRecipes recipes = new RandomRecipes(
+                getLogger(),
+                context.core().getWorldsConfig(),
+                context.features().when(Feature.RECIPES));
+        RecipeDiscoveries discoveries = new RecipeDiscoveries();
+        listen(new RandomRecipeListener(recipes, discoveries, context.messages()));
+        context.scheduler().runGlobalLater(() -> recipes.load(getServer().recipeIterator()), RECIPE_LOAD_DELAY_TICKS);
+        return new RecipesCommand(recipes, discoveries, context.messages());
+    }
+
     private void registerHelp(HelpTopics topics, Features features) {
         topics.add(CyberEnteSpace.class, getLogger());
-        for (Feature feature : List.of(Feature.CAR, Feature.UFO, Feature.MOON, Feature.MARS)) {
+        for (Feature feature : HELP_TOPICS) {
             topics.showWhile(feature.id(), features.when(feature));
         }
     }

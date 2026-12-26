@@ -39,7 +39,12 @@ public enum Feature {
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),
-    MARS("feature.mars", null);
+    MARS("feature.mars", null),
+    /** Planting chickens on farmland. */
+    CHICKEN("feature.chicken", null),
+    CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
+    /** Worlds with random recipes. */
+    RECIPES("feature.recipes", null);
 
     private final String messageKey;
 
