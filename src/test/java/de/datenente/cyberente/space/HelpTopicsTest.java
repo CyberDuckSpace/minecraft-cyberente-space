@@ -29,8 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
+import java.util.List;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,15 @@ class HelpTopicsTest {
         assertEquals("car", car.get("name").getAsString());
         assertEquals("auto", car.getAsJsonArray("aliases").get(0).getAsString());
         assertEquals(VehicleCommand.PERMISSION, car.get("permission").getAsString());
+    }
+
+    /** The topics of features that can be switched are found by the name of the feature. */
+    @Test
+    void switchedTopicsAreNamedLikeTheirFeature() {
+        List<String> names = HELP.getAsJsonArray("topics").asList().stream()
+                .map(topic -> topic.getAsJsonObject().get("name").getAsString())
+                .toList();
+        assertEquals(List.of(Feature.CAR.id(), Feature.UFO.id(), Feature.MOON.id(), Feature.MARS.id()), names);
     }
 
     @Test

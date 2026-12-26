@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,10 +39,11 @@ import de.datenente.cyberente.platform.ResourcePackPlayers;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
-import de.datenente.cyberente.utils.worlds.generators.MarsGenerator;
-import de.datenente.cyberente.utils.worlds.generators.MoonGenerator;
+import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.Map;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -55,6 +57,7 @@ class VehicleListenerTest {
 
     static final Logger LOGGER = Logger.getLogger(VehicleListenerTest.class.getName());
 
+    boolean enabled = true;
     final WorldsConfig worlds = mock(WorldsConfig.class);
     final PersistentDataContainer data = mock(PersistentDataContainer.class);
     final Player player = mock(Player.class);
@@ -67,7 +70,16 @@ class VehicleListenerTest {
             new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of("rover", 100 / Car.BLOCKS_PER_TICK_TO_KMH), Map.of()),
             CarModels.bundled(LOGGER),
             this.worlds,
-            new ResourcePackPlayers(new BedrockPlayers(LOGGER)));
+            new ResourcePackPlayers(new BedrockPlayers(LOGGER)),
+            () -> this.enabled);
+
+    @Test
+    void switchedOffCarsCannotBeUsed() {
+        this.enabled = false;
+        this.listener.spawnCar(this.player);
+        verify(this.player).sendMessage(any(Component.class));
+        verify(this.player, never()).isInsideVehicle();
+    }
 
     VehicleListenerTest() {
         when(this.player.getPersistentDataContainer()).thenReturn(this.data);

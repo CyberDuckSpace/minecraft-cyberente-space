@@ -2,8 +2,11 @@ name: CyberEnte-Space
 version: '${version}'
 
 main: de.datenente.cyberente.space.CyberEnteSpace
+bootstrapper: de.datenente.cyberente.space.SpaceBootstrap
 api-version: '26.2'
 folia-supported: true
+
+load: STARTUP
 
 website: https://cyberduckspace.de
 description: Planeten, Raumschiffe und Missionen für den CyberEnte-Server. Baut auf CyberEnte auf.
@@ -17,6 +20,9 @@ dependencies:
       join-classpath: true
 
 permissions:
+  cyberente.space.features:
+    description: Erlaubt /space - Funktionen des Plugins an- und ausschalten.
+    default: op
   cyberente.vehicle:
     description: Erlaubt /vehicle (/auto, /car, /a, /av) - spawnt ein Auto.
     default: true

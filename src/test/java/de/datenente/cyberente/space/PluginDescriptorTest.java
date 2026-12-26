@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import java.io.IOException;
 import java.io.InputStream;
@@ -46,7 +47,11 @@ class PluginDescriptorTest {
                     YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
 
             assertEquals(CyberEnteSpace.class.getName(), yml.getString("main"));
+            assertEquals(SpaceBootstrap.class.getName(), yml.getString("bootstrapper"));
+            // Before the server creates the worlds of bukkit.yml
+            assertEquals("STARTUP", yml.getString("load"));
             assertTrue(yml.getBoolean("folia-supported"));
+            assertEquals("op", yml.getString("permissions." + SpaceCommand.PERMISSION + ".default"));
             String dependency = "dependencies.server." + CyberEnte.class.getSimpleName();
             assertEquals("BEFORE", yml.getString(dependency + ".load"));
             assertTrue(yml.getBoolean(dependency + ".required"));

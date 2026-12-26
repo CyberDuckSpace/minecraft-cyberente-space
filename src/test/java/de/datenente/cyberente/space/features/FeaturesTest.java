@@ -1,0 +1,124 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.features;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FeaturesTest {
+
+    static final Logger LOGGER = Logger.getLogger(FeaturesTest.class.getName());
+
+    @TempDir
+    Path folder;
+
+    Features features;
+
+    @BeforeEach
+    void load() {
+        this.features = new Features(new SpaceConfig(LOGGER, this.folder));
+    }
+
+    void write(String json) throws IOException {
+        Files.writeString(this.folder.resolve(SpaceConfig.FILE_NAME), json, StandardCharsets.UTF_8);
+        load();
+    }
+
+    String written() throws IOException {
+        return Files.readString(this.folder.resolve(SpaceConfig.FILE_NAME), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void everythingIsOnAndListedInANewFile() throws IOException {
+        for (Feature feature : Feature.values()) {
+            assertTrue(this.features.isOn(feature), feature.id());
+            assertTrue(written().contains("\"" + feature.id() + "\": true"), written());
+        }
+    }
+
+    @Test
+    void theFileDecidesAndMissingFeaturesAreAdded() throws IOException {
+        write("{\"features\": {\"car\": false, \"ufo\": null, \"titan\": false}}");
+
+        assertFalse(this.features.isOn(Feature.CAR));
+        assertTrue(this.features.isOn(Feature.UFO));
+        assertTrue(written().contains("\"mars\": true"), written());
+        assertTrue(written().contains("\"titan\": false"), "unknown names stay: " + written());
+    }
+
+    @Test
+    void aSwitchIsSavedAndSurvivesARestart() {
+        assertTrue(this.features.set(Feature.CAR, false));
+        assertFalse(this.features.set(Feature.CAR, false), "already off");
+        assertFalse(this.features.isOn(Feature.CAR));
+
+        load();
+        assertFalse(this.features.isOn(Feature.CAR));
+        assertTrue(this.features.set(Feature.CAR, true));
+        load();
+        assertTrue(this.features.isOn(Feature.CAR));
+    }
+
+    @Test
+    void withoutTheMoonItsPartsStopAndComeBackWithIt() {
+        List<String> changes = new ArrayList<>();
+        for (Feature feature : Feature.values()) {
+            this.features.onChange(feature, on -> changes.add(feature.id() + (on ? "+" : "-")));
+        }
+        this.features.set(Feature.COWS, false);
+        assertEquals(List.of("cows-"), changes);
+
+        changes.clear();
+        this.features.set(Feature.MOON, false);
+        assertFalse(this.features.isOn(Feature.LASERS));
+        assertTrue(this.features.isSwitchedOn(Feature.LASERS));
+        assertTrue(this.features.isOn(Feature.UFO));
+        // The cows were off before
+        assertEquals(List.of("moon-", "station-", "meteoroids-", "lasers-"), changes);
+
+        changes.clear();
+        this.features.set(Feature.COWS, true);
+        assertEquals(List.of(), changes, "the moon is still off");
+        this.features.set(Feature.MOON, true);
+        assertEquals(List.of("moon+", "station+", "cows+", "meteoroids+", "lasers+"), changes);
+    }
+
+    @Test
+    void namesAreFoundIgnoringCase() {
+        assertEquals(Feature.UFO, Feature.find("Ufo").orElseThrow());
+        assertTrue(Feature.find("titan").isEmpty());
+    }
+}
