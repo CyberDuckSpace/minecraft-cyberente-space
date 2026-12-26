@@ -11,3 +11,5 @@ Grundlagen stehen in der [Folia-Doku von CyberEnte](https://github.com/keksgaune
 | Meteoroiden | `runGlobalTimer` je Minute, pro Spieler `runOn(player)` für Welt, Zufall und Ort; Prüfen und Start per `runAt(einschlag)` (nur, wenn die 3×3 Chunks geladen sind und zur Region gehören); Flug per `runOnTimer(display, …, 1, 1)`, nur Transformation, kein Teleport | `moon/meteor/` |
 | Abwehr-Laser | Liste in einer `ConcurrentHashMap` (aus jedem Thread lesbar); Kopf beim Chunk-Load per `runAtLater(block, …, 1)`, Drehung per `runOnTimer(kopf, …, 5, 5)`; Bereit-Prüfung und Schuss per `runAt(laser)`/`runAtLater`, der Strahl verschwindet per `runOnLater(strahl)`; Platzen des Meteoroiden per `runAt(einschlag)` | `moon/laser/` |
 | Schalter (`/space`) | `runGlobal`; Autos und UFOs entfernen per `runOn(seat)`, Spieler per `runOn(player)`. Der Zustand ist `volatile` und wird bei jedem Ereignis gefragt | `features/Features` |
+| Huhn beschwören | `runOnTimer(chicken, …, 1, 2)`, 100 Schritte; Belohnung per `runAt(target)` | `chicken/ChickenPlantListener` |
+| Zufallsrezepte | Events im Thread des Spielers bzw. des Blocks; Vertauschungen in einer `ConcurrentHashMap` | `recipes/` |

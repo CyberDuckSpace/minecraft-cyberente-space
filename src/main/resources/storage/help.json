@@ -44,6 +44,27 @@
       "permission": null,
       "title": "Mars",
       "lines": ["Auf dem Mars springst du höher und bist im Kreativmodus."]
+    },
+    {
+      "name": "chicken",
+      "aliases": ["huhn"],
+      "permission": null,
+      "title": "Huhn beschwören",
+      "lines": [
+        "Rechtsklick bzw. Benutzen mit rohem oder gebratenem Hähnchen auf Ackerboden beschwört ein Huhn.",
+        "Ein Küken steigt aus dem Boden und wird nach 10 Sekunden zum Huhn \u2013 jedes Mal mit einem anderen Effekt (Magie, Feuer, Natur, Frost, Party oder Seelen).",
+        "Manchmal gibt es eine Überraschung dazu."
+      ]
+    },
+    {
+      "name": "recipes",
+      "aliases": ["rezepte"],
+      "permission": "cyberente.recipes",
+      "title": "Zufallsrezepte",
+      "lines": [
+        "In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. <yellow>/recipes</yellow> zeigt, was du dort schon entdeckt hast.",
+        "Craften geht dort nur einzeln, ohne Shift. Endertruhen und Portale sind gesperrt."
+      ]
     }
   ]
 }

@@ -58,7 +58,7 @@ class HelpTopicsTest {
         List<String> names = HELP.getAsJsonArray("topics").asList().stream()
                 .map(topic -> topic.getAsJsonObject().get("name").getAsString())
                 .toList();
-        assertEquals(List.of(Feature.CAR.id(), Feature.UFO.id(), Feature.MOON.id(), Feature.MARS.id()), names);
+        assertEquals(CyberEnteSpace.HELP_TOPICS.stream().map(Feature::id).toList(), names);
     }
 
     @Test

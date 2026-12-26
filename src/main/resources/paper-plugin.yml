@@ -26,3 +26,9 @@ permissions:
   cyberente.vehicle:
     description: Erlaubt /vehicle (/auto, /car, /a, /av) - spawnt ein Auto.
     default: true
+  cyberente.recipes:
+    description: Erlaubt /recipes (/rezepte) - eigene Entdeckungen in einer Zufallsrezepte-Welt.
+    default: true
+  cyberente.recipes.admin:
+    description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
+    default: op

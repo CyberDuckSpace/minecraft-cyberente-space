@@ -12,7 +12,7 @@ version = project.property("version")
 def serverVersion = "26.2"
 def nbtApiVersion = "2.16.1"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
-def cyberEnteVersion = "3.10.8"
+def cyberEnteVersion = "3.10.9"
 def extendedVersion = "3.0.2"
 // -PcyberEnteJar=<path>: a local CyberEnte jar instead of the release, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
@@ -84,6 +84,8 @@ dependencies {
 
     // CyberEnte: the library and the base plugin on the server
     compileOnly(cyberEnte)
+    // Entities and queries (Databases#openFor); CyberEnte-Extended brings it on the server
+    compileOnly("org.hibernate.orm:hibernate-core:7.4.17.Final")
 
     // Tests (JUnit 6 + Mockito, no running server)
     testImplementation(cyberEnte)

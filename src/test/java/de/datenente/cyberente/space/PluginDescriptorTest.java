@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.space.features.SpaceCommand;
+import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import java.io.IOException;
 import java.io.InputStream;
@@ -52,6 +53,8 @@ class PluginDescriptorTest {
             assertEquals("STARTUP", yml.getString("load"));
             assertTrue(yml.getBoolean("folia-supported"));
             assertEquals("op", yml.getString("permissions." + SpaceCommand.PERMISSION + ".default"));
+            assertEquals("op", yml.getString("permissions." + RecipesCommand.ADMIN_PERMISSION + ".default"));
+            assertTrue(yml.getBoolean("permissions." + RecipesCommand.PERMISSION + ".default"));
             String dependency = "dependencies.server." + CyberEnte.class.getSimpleName();
             assertEquals("BEFORE", yml.getString(dependency + ".load"));
             assertTrue(yml.getBoolean(dependency + ".required"));

@@ -36,3 +36,16 @@ ausgeschaltet, fehlt ihr Thema.
 ## 🔴 Mars – `/cyberente help mars`
 
 - Auf dem Mars springst du höher und bist im Kreativmodus.
+
+## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
+
+- Rechtsklick bzw. Benutzen mit rohem oder gebratenem Hähnchen auf Ackerboden beschwört ein Huhn.
+- Ein Küken steigt aus dem Boden, dreht sich in einer Partikel-Spirale und wird nach 10 Sekunden zum
+  Huhn – jedes Mal mit einem anderen Effekt (Magie, Feuer, Natur, Frost, Party oder Seelen).
+- Manchmal gibt es eine Überraschung dazu.
+
+## 🎲 Zufallsrezepte – `/cyberente help recipes` (oder `rezepte`)
+
+- In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. `/recipes` zeigt, was du dort
+  schon entdeckt hast.
+- Craften geht dort nur einzeln, ohne Shift. Endertruhen und Portale sind gesperrt.
