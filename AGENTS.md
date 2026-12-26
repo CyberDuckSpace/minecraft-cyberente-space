@@ -10,3 +10,6 @@ Space betrifft.
   Fehlt etwas, dort öffentlich machen und erst nach dem Release `cyberEnteVersion` in `build.gradle` anheben.
 - **Build:** Java 25, `./gradlew build`, Jar `build/libs/CyberEnte-Space-paper.jar`. Die CyberEnte-Jar lädt Gradle aus
   dem GitHub-Release; `-PcyberEnteJar=<Pfad>` nimmt stattdessen eine lokale, noch nicht veröffentlichte.
+- **Schalter:** Jede neue Funktion bekommt einen Eintrag in `features/Feature` und fragt ihn bei jedem Ereignis. Doku dazu in
+  [docs/configuration.md](docs/configuration.md).
+- **Schlüssel** von Items, Welten und Spielern nur über `SpaceKeys`.

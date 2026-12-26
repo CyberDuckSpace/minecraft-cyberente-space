@@ -87,9 +87,19 @@ public class VehicleCommand extends Command implements TreeCommand {
         this.messages = messages;
     }
 
+    /** Nobody sees the command while cars are switched off. */
+    @Override
+    public boolean testPermissionSilent(@NotNull CommandSender target) {
+        return this.vehicleListener.isEnabled() && super.testPermissionSilent(target);
+    }
+
     @Override
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
+        if (!this.vehicleListener.isEnabled()) {
+            this.messages.send(sender, "vehicle.disabled");
+            return true;
+        }
         if (!this.testPermission(sender)) return true;
 
         if (!(sender instanceof Player player)) {

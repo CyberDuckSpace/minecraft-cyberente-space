@@ -1,0 +1,13 @@
+# Folia
+
+Grundlagen stehen in der [Folia-Doku von CyberEnte](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/folia.md).
+
+| Aufgabe | Thread | Klasse |
+|---|---|---|
+| Hupe vorspielen beim Wählen | je Notenstart `runOnLater(player, …, tick + 1)`, nur für den Spieler | `vehicles/VehicleListener#previewHorn` |
+| Mitfahrer-Sitze des Autos | im Tick des Autos (`runOnTimer(seat)`): Velocity zum Platz neben dem Fahrersitz, kein Teleport je Tick (Folia nur async); weiter als 3 Blöcke weg → `teleportAsync` mit Fahrgast. Einsteigen im `PlayerInteractEntityEvent` (Thread des Klickenden = Region des Autos) | `vehicles/Car#moveSeats`, `vehicles/VehicleListener#onSeatInteract` |
+| UFO | Tick auf `runOnTimer(seat)` wie das Auto; Reiseziel auf `runGlobal` (Welten, Stationsmarke), Antwort per `runOn(seat)`; Weltwechsel: UFO entfernen, `teleportAsync` des Piloten, danach auf `runOn(pilot)` neues UFO, Mitflieger per `teleportAsync` und `runOn(passenger)` auf die Sitze | `vehicles/Ufo`, `vehicles/UfoFleet`, `vehicles/UfoListener` |
+| Hupe im Auto (Pack-Sound oder Noten je Zuhörer) | im Tick des Autos (`runOnTimer(seat)`); Zuhörer über `seat.getTrackedBy()` und Fahrgäste, keine Welt-Abfrage | `vehicles/HornSpeaker` |
+| Meteoroiden | `runGlobalTimer` je Minute, pro Spieler `runOn(player)` für Welt, Zufall und Ort; Prüfen und Start per `runAt(einschlag)` (nur, wenn die 3×3 Chunks geladen sind und zur Region gehören); Flug per `runOnTimer(display, …, 1, 1)`, nur Transformation, kein Teleport | `moon/meteor/` |
+| Abwehr-Laser | Liste in einer `ConcurrentHashMap` (aus jedem Thread lesbar); Kopf beim Chunk-Load per `runAtLater(block, …, 1)`, Drehung per `runOnTimer(kopf, …, 5, 5)`; Bereit-Prüfung und Schuss per `runAt(laser)`/`runAtLater`, der Strahl verschwindet per `runOnLater(strahl)`; Platzen des Meteoroiden per `runAt(einschlag)` | `moon/laser/` |
+| Schalter (`/space`) | `runGlobal`; Autos und UFOs entfernen per `runOn(seat)`, Spieler per `runOn(player)`. Der Zustand ist `volatile` und wird bei jedem Ereignis gefragt | `features/Features` |

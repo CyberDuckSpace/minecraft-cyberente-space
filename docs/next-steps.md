@@ -1,0 +1,34 @@
+# Offene Prüfungen
+
+Ablauf und nächste Schritte stehen im Hauptrepo in
+[docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
+Entscheidungen (ADR).
+
+## Zu prüfen: Schalter und Umzug (0.1.1)
+
+Geprüft auf Paper 26.2 mit einem simulierten Spieler: Mond und Mars anlegen, Station, Schwerkraft und Spielmodus, Auto,
+UFO-Flug zum Mond, Item-Rückgabe, Laser setzen, jeder Schalter außer `meteoroids` an und aus (auch im UFO-Flug und offline), Neustart. Offen: echte
+Clients (Java und Bedrock), Menüknopf beim Umschalten, Folia.
+
+## Zu prüfen: Mond (3.9.8, 3.10.0, 3.10.1)
+
+Im Spiel noch nicht getestet: Aussehen und Zugänge der Raumstation, Sitz des Kuhhelms (Java und Bedrock, Bedrock-Höhe im
+Pack in `scripts/generate_cow_helmet.py`), Raumauto bei 100 km/h auf unebenem Gelände.
+
+Neues Gelände, Meteoroiden und Laser (ADR-046), im Spiel ungetestet (auf dem Paper-Testserver geprüft: Start mit Datapack, vier Biome, Station, Strukturen mit Beute): Aussehen von
+Gelände, Biomen und schwarzem Himmel (Java und Bedrock); Strukturen und Beute; Flug, Krater und Schaden der
+Meteoroiden; Laser setzen, Status und Schuss; Laser der Station; Laser-Kopf mit Pack und auf Bedrock (Höhe im Pack in
+`scripts/generate_laser_head.py`, `BEDROCK_Y_OFFSET`). Vorher den Server ganz neu starten und die Mondwelt neu anlegen.
+
+Strukturen als Datapack (ADR-047, 3.10.1): In 3.10.1 wurden sie gefunden, aber nicht gebaut (Dekorationsschritt
+fehlte, in 3.10.2 behoben); Chunks aus 3.10.1 bleiben leer. Die Korrektur ist nur gebaut und mit Unit-Tests geprüft: Serverstart mit dem Datapack, `/locate structure cyberente:moon_*`, Höhe und Drehung der Strukturen auf
+dem Gelände, Beute in den Truhen, keine Struktur an der Station.
+
+## Zu prüfen: UFO (ADR-048, 3.10.3)
+
+Nur gebaut und mit Unit-Tests geprüft, noch auf keinem Server gestartet: Rezept und Einsteigen, Flug von Hand (Java
+und Bedrock), Drehung der Unterseite und Neigung des Rumpfs (Pack-Modell und Block-Displays; ob beide gleich herum
+neigen, ist nur hergeleitet), Mitflieger, Reise zum Mond und zurück mit Mitfliegern, Landung neben der Station und
+am Startplatz, Item-Rückgabe (Aussteigen, Tod, Quit, Neustart), Welten mit eigenem Inventar, Fallschaden beim Aufsetzen und Aussteigen in der Luft, Decken über dem UFO. Folia: Der
+Server meldet dort keinen Weltwechsel, die Mond-Schwerkraft folgt bis zu 1 s später. Im Pack sind Höhe
+auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py`), Glaskuppel und Dreh-Animation ungesehen (Pack 3.0.10).

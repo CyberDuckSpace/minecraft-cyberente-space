@@ -29,13 +29,15 @@ import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.platform.ResourcePackPlayers;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.utils.worlds.generators.MarsGenerator;
-import de.datenente.cyberente.utils.worlds.generators.MoonGenerator;
+import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -82,12 +84,6 @@ public class VehicleListener implements Listener {
     public static final List<String> COLOR_NAMES =
             COLORS.keySet().stream().sorted().toList();
 
-    /**
-     * Namespace of the player's choices. Fixed: the cars came from the plugin CyberEnte, with the name of this plugin
-     * all players would lose their model, colour and horn.
-     */
-    static final String KEY_NAMESPACE = "cyberente";
-
     private final Plugin plugin;
     private final ServerPlatform platform;
     private final TaskScheduler scheduler;
@@ -103,6 +99,9 @@ public class VehicleListener implements Listener {
 
     /** Top speeds and horns from vehicle.json. */
     private final CarSettings settings;
+
+    /** Whether there are cars at the moment. */
+    private final BooleanSupplier enabled;
 
     /** Plays horns as pack sound or note blocks, depending on the listener. */
     private final HornSpeaker hornSpeaker;
@@ -136,14 +135,16 @@ public class VehicleListener implements Listener {
             CarSettings settings,
             CarModels models,
             WorldsConfig worldsConfig,
-            ResourcePackPlayers resourcePackPlayers) {
+            ResourcePackPlayers resourcePackPlayers,
+            BooleanSupplier enabled) {
+        this.enabled = enabled;
         this.settings = settings;
         this.models = models;
         this.worldsConfig = worldsConfig;
-        this.colorKey = new NamespacedKey(KEY_NAMESPACE, "car_color");
-        this.modelKey = new NamespacedKey(KEY_NAMESPACE, "car_model");
+        this.colorKey = SpaceKeys.of("car_color");
+        this.modelKey = SpaceKeys.of("car_model");
         this.hornSpeaker = new HornSpeaker(resourcePackPlayers::hasPack);
-        this.hornKey = new NamespacedKey(KEY_NAMESPACE, "car_horn");
+        this.hornKey = SpaceKeys.of("car_horn");
         this.plugin = plugin;
         this.platform = platform;
         this.scheduler = scheduler;
@@ -167,8 +168,31 @@ public class VehicleListener implements Listener {
         this.cars.clear();
     }
 
+    /** Whether there are cars at the moment, see {@link #removeAll}. */
+    public boolean isEnabled() {
+        return this.enabled.getAsBoolean();
+    }
+
+    /** Cars were switched off: removes all of them, each on its region. */
+    public void removeAll() {
+        for (Car car : Set.copyOf(this.cars.values())) {
+            this.scheduler.runOn(
+                    car.getSeat(),
+                    () -> {
+                        for (Entity rider : car.getSeat().getPassengers())
+                            this.messages.send(rider, "vehicle.disabled");
+                        car.remove();
+                    },
+                    null);
+        }
+    }
+
     /** Spawns a car with the player's model, colour and horn and seats them as driver. On the player's thread. */
     public void spawnCar(Player player) {
+        if (!isEnabled()) {
+            this.messages.send(player, "vehicle.disabled");
+            return;
+        }
         if (player.isInsideVehicle()) {
             this.messages.send(player, "vehicle.already-riding");
             return;
@@ -188,6 +212,8 @@ public class VehicleListener implements Listener {
             this.cars.put(car.getSeat().getUniqueId(), car);
             this.cars.put(car.getBedrockBody().getUniqueId(), car);
             car.getPassengerSeats().forEach(seat -> this.cars.put(seat.getUniqueId(), car));
+            // Folia: switched off on another thread in the meantime
+            if (!isEnabled()) removeAll();
         }
     }
 
@@ -291,8 +317,6 @@ public class VehicleListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent joinEvent) {
         Player player = joinEvent.getPlayer();
-        // One line per join: shows on the live server whether Bedrock players are detected
-        this.plugin.getLogger().info("Join " + player.getName() + ": " + this.bedrockPlayers.describe(player));
         if (this.bedrockPlayers.isBedrock(player)) return;
         for (Car car : Set.copyOf(this.cars.values())) {
             // On the car's region: hiding touches the tracker of the hidden entity

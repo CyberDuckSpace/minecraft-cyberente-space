@@ -25,88 +25,230 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.commands.brigadier.BrigadierCommands;
+import de.datenente.cyberente.commands.help.HelpTopics;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.features.SpaceCommand;
+import de.datenente.cyberente.space.features.SpaceConfig;
+import de.datenente.cyberente.space.features.SwitchedRecipe;
+import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.moon.MoonCows;
+import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.laser.LaserItem;
+import de.datenente.cyberente.space.moon.laser.LaserListener;
+import de.datenente.cyberente.space.moon.laser.MoonLasers;
+import de.datenente.cyberente.space.moon.meteor.Meteoroids;
+import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.vehicles.CarMenu;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.CarSettings;
+import de.datenente.cyberente.space.vehicles.UfoFleet;
+import de.datenente.cyberente.space.vehicles.UfoItem;
+import de.datenente.cyberente.space.vehicles.UfoListener;
+import de.datenente.cyberente.space.vehicles.UfoServices;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.space.vehicles.VehicleConfig;
 import de.datenente.cyberente.space.vehicles.VehicleListener;
+import de.datenente.cyberente.space.worlds.WorldRules;
+import de.datenente.cyberente.utils.worlds.WorldType;
+import de.datenente.cyberente.utils.worlds.WorldTypes;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.nio.file.Path;
 import java.util.List;
 import org.bukkit.command.Command;
+import org.bukkit.event.Listener;
+import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Composition root of the space plugin: creates all services in {@link #onEnable()} and hands them on via constructors.
  * The shared services come from {@link CyberEnte}, which the server enables first (see {@code paper-plugin.yml}).
+ * Everything is always set up; the {@link Features} decide while the server runs what of it works.
  */
 public final class CyberEnteSpace extends JavaPlugin {
+
+    static final String MOON_TYPE = "MOON";
+
+    private @Nullable CyberEnte core;
 
     /** Own scheduler, so the tasks of this plugin stop with it. */
     private @Nullable TaskScheduler scheduler;
 
     private @Nullable VehicleListener vehicleListener;
 
+    private @Nullable UfoFleet ufoFleet;
+
+    /** What every part needs. */
+    private record Context(CyberEnte core, TaskScheduler scheduler, Messages messages, Features features) {}
+
     // region Lifecycle
     @Override
     public void onEnable() {
-        CyberEnte core = JavaPlugin.getPlugin(CyberEnte.class);
+        CyberEnte cyberEnte = JavaPlugin.getPlugin(CyberEnte.class);
+        String version = cyberEnte.getPluginMeta().getVersion();
+        if (cyberEnte.getWorldTypes().find(MOON_TYPE).isPresent()) {
+            getLogger().severe("CyberEnte " + version + " still has its own moon, this plugin needs 3.10.8 or newer");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         getLogger()
-                .info("Using CyberEnte " + core.getPluginMeta().getVersion() + " on "
-                        + core.getPlatform().getName());
+                .info("Using CyberEnte " + version + " on "
+                        + cyberEnte.getPlatform().getName());
+        this.core = cyberEnte;
 
+        Path dataDirectory = getDataFolder().toPath();
         TaskScheduler taskScheduler = new PaperFoliaTaskScheduler(this);
         this.scheduler = taskScheduler;
-        Messages messages =
-                new Messages(CyberEnteSpace.class, getLogger(), getDataFolder().toPath());
+        Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory);
         messages.load();
-        MenuDialogs dialogs = new MenuDialogs(taskScheduler, messages);
+        Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
+        Context context = new Context(cyberEnte, taskScheduler, messages, features);
 
-        registerCommands(core, List.of(registerCar(core, taskScheduler, messages, dialogs)));
-        core.getHelpTopics().add(CyberEnteSpace.class, getLogger());
+        Command carCommand = registerCar(context);
+        MoonStation station = registerWorlds(context);
+        registerUfo(context, station);
+        registerCommands(
+                cyberEnte, List.of(carCommand, new SpaceCommand(features, taskScheduler, messages, getLogger())));
+        registerHelp(cyberEnte.getHelpTopics(), features);
     }
 
     @Override
     public void onDisable() {
-        // Tasks first, so none touches a car that is being removed
+        // Tasks first, so none touches a car or UFO that is being removed
         if (this.scheduler != null) this.scheduler.shutdown();
         if (this.vehicleListener != null) this.vehicleListener.clean();
+        if (this.ufoFleet != null && this.core != null) this.ufoFleet.clean(this.core.getPlatform());
+    }
+
+    /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */
+    @Override
+    public @Nullable ChunkGenerator getDefaultWorldGenerator(String worldName, @Nullable String id) {
+        return this.core == null ? null : this.core.getDefaultWorldGenerator(worldName, id);
     }
     // endregion
 
     // region Registration
+    private void listen(Listener listener) {
+        getServer().getPluginManager().registerEvents(listener, this);
+    }
+
     /** Sets up the car and its button in the quick menu; returns its command. */
-    private Command registerCar(CyberEnte core, TaskScheduler taskScheduler, Messages messages, MenuDialogs dialogs) {
+    private Command registerCar(Context context) {
+        CyberEnte cyberEnte = context.core();
+        Messages messages = context.messages();
         Path dataDirectory = getDataFolder().toPath();
-        VehicleConfig.takeOver(getLogger(), core.getDataFolder().toPath(), dataDirectory);
+        VehicleConfig.takeOver(getLogger(), cyberEnte.getDataFolder().toPath(), dataDirectory);
         VehicleListener listener = new VehicleListener(
                 this,
-                core.getPlatform(),
-                taskScheduler,
-                core.getBedrockPlayers(),
+                cyberEnte.getPlatform(),
+                context.scheduler(),
+                cyberEnte.getBedrockPlayers(),
                 messages,
                 CarSettings.of(new VehicleConfig(getLogger(), dataDirectory)),
                 CarModels.bundled(getLogger()),
-                core.getWorldsConfig(),
-                core.getResourcePackPlayers());
+                cyberEnte.getWorldsConfig(),
+                cyberEnte.getResourcePackPlayers(),
+                context.features().when(Feature.CAR));
         this.vehicleListener = listener;
-        getServer().getPluginManager().registerEvents(listener, this);
+        listen(listener);
+        context.features().onChange(Feature.CAR, on -> {
+            if (!on) listener.removeAll();
+        });
 
-        CarMenu carMenu = new CarMenu(dialogs, messages, listener, core.getQuickMenu()::open);
-        core.getQuickMenu()
-                .addButton(new MenuButton(messages.text("menu.car"), VehicleCommand.PERMISSION, carMenu::carMenu));
-        return new VehicleCommand(listener, carMenu, core.getBedrockPlayers(), messages);
+        MenuDialogs dialogs = new MenuDialogs(context.scheduler(), messages);
+        CarMenu carMenu = new CarMenu(dialogs, messages, listener, cyberEnte.getQuickMenu()::open);
+        cyberEnte
+                .getQuickMenu()
+                .addButton(new MenuButton(
+                        messages.text("menu.car"), VehicleCommand.PERMISSION, listener::isEnabled, carMenu::carMenu));
+        return new VehicleCommand(listener, carMenu, cyberEnte.getBedrockPlayers(), messages);
     }
 
-    private void registerCommands(CyberEnte core, List<Command> commands) {
-        core.getCyberEnteCommand().addCommands(commands);
+    /** The moon (survival, low gravity, cows with helmets, station, meteoroids, lasers) and Mars. */
+    private MoonStation registerWorlds(Context context) {
+        CyberEnte cyberEnte = context.core();
+        TaskScheduler tasks = context.scheduler();
+        Features features = context.features();
+        addWorldType(context, new WorldType(MOON_TYPE, new MoonGenerator(), true), Feature.MOON);
+        addWorldType(context, new WorldType("MARS", new MarsGenerator(), true), Feature.MARS);
+
+        MoonRules moonRules = new MoonRules(features.when(Feature.MOON));
+        listen(moonRules);
+        WorldRules worldRules = new WorldRules(features, moonRules, tasks, context.messages());
+        listen(worldRules);
+        worldRules.start();
+        MoonCows cows = new MoonCows(this, tasks, cyberEnte.getBedrockPlayers(), features.when(Feature.COWS));
+        listen(cows);
+        cows.start();
+
+        LaserItem laserItem = new LaserItem(context.messages());
+        laserItem.registerRecipe(this);
+        listen(new SwitchedRecipe(recipe -> laserItem.isLaser(recipe.getResult()), features.when(Feature.LASERS)));
+        MoonLasers lasers = new MoonLasers(
+                this,
+                tasks,
+                laserItem,
+                cyberEnte.getResourcePackPlayers(),
+                cyberEnte.getBedrockPlayers(),
+                features.when(Feature.LASERS));
+        listen(new LaserListener(lasers, laserItem, tasks, context.messages()));
+        new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS)).start();
+
+        MoonStation station = new MoonStation(getLogger(), tasks, lasers, features.when(Feature.STATION));
+        listen(station);
+        features.onChange(Feature.STATION, on -> {
+            if (on) station.buildMissing();
+        });
+        return station;
+    }
+
+    private static void addWorldType(Context context, WorldType type, Feature feature) {
+        WorldTypes types = context.core().getWorldTypes();
+        types.register(type);
+        types.offerWhile(type, context.features().when(feature));
+    }
+
+    private void registerUfo(Context context, MoonStation station) {
+        CyberEnte cyberEnte = context.core();
+        Features features = context.features();
+        UfoItem ufoItem = new UfoItem(context.messages());
+        ufoItem.registerRecipe(this);
+        listen(new SwitchedRecipe(recipe -> ufoItem.isUfo(recipe.getResult()), features.when(Feature.UFO)));
+        UfoFleet fleet = new UfoFleet(
+                new UfoServices(
+                        this,
+                        context.scheduler(),
+                        cyberEnte.getBedrockPlayers(),
+                        cyberEnte.getResourcePackPlayers()::hasPack,
+                        context.messages(),
+                        features.when(Feature.UFO)),
+                ufoItem,
+                features.when(Feature.MOON),
+                station::landingPlace);
+        this.ufoFleet = fleet;
+        listen(new UfoListener(
+                this, fleet, ufoItem, context.scheduler(), cyberEnte.getBedrockPlayers(), context.messages()));
+        features.onChange(Feature.UFO, on -> {
+            if (!on) fleet.closeAll();
+        });
+    }
+
+    private void registerHelp(HelpTopics topics, Features features) {
+        topics.add(CyberEnteSpace.class, getLogger());
+        for (Feature feature : List.of(Feature.CAR, Feature.UFO, Feature.MOON, Feature.MARS)) {
+            topics.showWhile(feature.id(), features.when(feature));
+        }
+    }
+
+    private void registerCommands(CyberEnte cyberEnte, List<Command> commands) {
+        cyberEnte.getCyberEnteCommand().addCommands(commands);
         getLifecycleManager()
                 .registerEventHandler(
                         LifecycleEvents.COMMANDS, event -> BrigadierCommands.register(event.registrar(), commands));
