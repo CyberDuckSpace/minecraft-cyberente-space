@@ -1,0 +1,193 @@
+plugins {
+    id "java"
+    id "xyz.jpenilla.run-paper" version "3.1.0"
+    id "com.diffplug.spotless" version "8.12.0"
+    id "com.gradleup.shadow" version "9.6.1"
+}
+
+group = project.property("group")
+version = project.property("version")
+
+// Versions shared by compileOnly and the test server (runServer/runFolia)
+def serverVersion = "26.2"
+def nbtApiVersion = "2.16.1"
+// Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
+def cyberEnteVersion = "3.10.3"
+def extendedVersion = "3.0.2"
+
+repositories {
+    mavenCentral()
+    maven {
+        name = "papermc-repo"
+        url = "https://repo.papermc.io/repository/maven-public/"
+    }
+    maven {
+        name = "sonatype"
+        url = "https://oss.sonatype.org/content/groups/public/"
+    }
+    maven {
+        name = "CodeMC"
+        url = uri("https://repo.codemc.io/repository/maven-public/")
+    }
+    // CyberEnte has no Maven repository: its jar comes from the GitHub release
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = "CyberEnte releases"
+                url = uri("https://github.com/keksgauner/minecraft-cyberente/releases/download")
+                patternLayout {
+                    artifact("v[revision]/[module]-paper.[ext]")
+                }
+                metadataSources {
+                    artifact()
+                }
+            }
+        }
+        filter {
+            includeModule("de.datenente", "CyberEnte")
+        }
+    }
+}
+
+dependencies {
+    // Minecraft API
+    //compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+    compileOnly("dev.folia:folia-api:26.2.build.7-beta")
+
+    // Lombok
+    compileOnly("org.projectlombok:lombok:1.18.48")
+    annotationProcessor("org.projectlombok:lombok:1.18.48")
+
+    // CyberEnte: the library and the base plugin on the server
+    compileOnly("de.datenente:CyberEnte:${cyberEnteVersion}@jar")
+
+    // Tests (JUnit 6 + Mockito, no running server)
+    testImplementation("de.datenente:CyberEnte:${cyberEnteVersion}@jar")
+    testImplementation("dev.folia:folia-api:26.2.build.7-beta")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
+}
+
+test {
+    useJUnitPlatform()
+}
+
+shadowJar {
+    // archiveFileName.set("${project.name}-${version}-shadow.jar")
+    archiveFileName.set("${project.name}-paper.jar")
+    configurations = [
+        project.configurations.runtimeClasspath,
+        project.configurations.shadow
+    ]
+}
+
+// Local test servers: ./gradlew runServer (Paper, folder run/) and ./gradlew runFolia (Folia, folder run-folia/)
+runPaper.folia.registerTask()
+
+tasks.withType(xyz.jpenilla.runpaper.task.RunServer).configureEach {
+    minecraftVersion(serverVersion)
+    // Accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) for the local test server
+    jvmArgs("-Dcom.mojang.eula.agree=true")
+    downloadPlugins {
+        github("keksgauner", "minecraft-cyberente", "v${cyberEnteVersion}", "CyberEnte-paper.jar")
+        github("keksgauner", "minecraft-cyberente-extended", "v${extendedVersion}", "CyberEnte-Extended-paper.jar")
+        modrinth("nbtapi", nbtApiVersion)
+    }
+}
+
+tasks.named("runFolia") {
+    runDirectory.set(layout.projectDirectory.dir("run-folia"))
+}
+
+tasks {
+    build {
+        dependsOn(spotlessApply)
+        dependsOn(shadowJar)
+    }
+}
+
+jar {
+    archiveFileName.set("${project.name}-${version}-original.jar")
+}
+
+def gitBranch = providers.exec {
+    commandLine("git", "rev-parse", "--abbrev-ref", "HEAD")
+}.standardOutput.asText.map { it.trim() }.orElse("unknown")
+
+def gitHash = providers.exec {
+    commandLine("git", "rev-parse", "HEAD")
+}.standardOutput.asText.map { it.trim() }.orElse("unknown")
+
+tasks.withType(Jar).configureEach {
+    manifest {
+        attributes(
+                "Build-Jdk": "${System.getProperty('java.version')} (${System.getProperty('java.vendor')})",
+                "Created-By": "Gradle ${gradle.gradleVersion}",
+                "Git-Hash": gitHash.get(),
+                "Git-Branch": gitBranch.get(),
+                "Build-Time": OffsetDateTime.now().toString()
+        )
+    }
+}
+
+def javaVersion = JavaVersion.VERSION_25
+def javaMajorVersion = javaVersion.getMajorVersion().toInteger()
+
+java {
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+
+    toolchain.languageVersion = JavaLanguageVersion.of(javaMajorVersion)
+}
+
+compileJava {
+    options.encoding = "UTF-8"
+    options.release.set(javaMajorVersion)
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties props
+    filteringCharset "UTF-8"
+    filesMatching("paper-plugin.yml") {
+        expand props
+    }
+}
+
+spotless {
+    groovyGradle {
+        target fileTree(".") {
+            include("**/*.gradle")
+            exclude("**/build/**", "**/build-*/**")
+        }
+        greclipse()
+        leadingTabsToSpaces(4)
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    format "misc", {
+        target fileTree(".") {
+            include("**/*.md", "**/.gitignore", "LICENSE_HEADER", "**/*.yaml", "**/*.yml", "**/*.json")
+            exclude("**/build/**", "**/build-*/**", "**/*.gradle")
+        }
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(2)
+        endWithNewline()
+    }
+    java {
+        target fileTree(".") {
+            include("**/*.java")
+            exclude("**/build/**", "**/build-*/**")
+        }
+        toggleOffOn()
+        palantirJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+        importOrder()
+        formatAnnotations()
+
+        licenseHeaderFile(rootProject.file("LICENSE_HEADER"))
+    }
+}

@@ -1,0 +1,17 @@
+name: CyberEnte-Space
+version: '${version}'
+
+main: de.datenente.cyberente.space.CyberEnteSpace
+api-version: '26.2'
+folia-supported: true
+
+website: https://cyberduckspace.de
+description: Planeten, Raumschiffe und Missionen für den CyberEnte-Server. Baut auf CyberEnte auf.
+authors: [CyberEnte, KeksGauner]
+
+dependencies:
+  server:
+    CyberEnte:
+      load: BEFORE
+      required: true
+      join-classpath: true
