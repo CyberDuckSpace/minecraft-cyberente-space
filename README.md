@@ -3,12 +3,14 @@
 > Planeten, Raumschiffe und Missionen als eigenes **Minecraft Paper-Plugin**. Baut auf
 > [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) auf und läuft mit ihm zusammen auf einem eigenen Server.
 
-**Stand:** Grundgerüst, noch ohne Spielinhalte.
+**Stand:** Das Auto (`/vehicle`) ist da, der Rest folgt. CyberEnte hat das Auto bis zum Umzug auch noch, deshalb steht es
+solange doppelt im Menü.
 
 ## 📥 Installation
 
-1. Installiere [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) mit allem, was es braucht.
-2. Baue das Plugin (siehe unten) und kopiere `CyberEnte-Space-paper.jar` in den `plugins`-Ordner.
+1. Installiere [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) (ab 3.10.4) mit allem, was es braucht.
+2. Lade `CyberEnte-Space-paper.jar` aus dem
+   [neuesten Release](https://github.com/keksgauner/minecraft-cyberente-space/releases/latest) in den `plugins`-Ordner.
 3. Starte den Server neu.
 
 ## 🧪 Kompilieren aus dem Quellcode

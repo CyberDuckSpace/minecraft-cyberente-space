@@ -9,4 +9,4 @@ Space betrifft.
 - **CyberEnte ist die Bibliothek:** Scheduler, Texte, Datenbank und Bedrock-Erkennung von dort nutzen, nichts kopieren.
   Fehlt etwas, dort öffentlich machen und erst nach dem Release `cyberEnteVersion` in `build.gradle` anheben.
 - **Build:** Java 25, `./gradlew build`, Jar `build/libs/CyberEnte-Space-paper.jar`. Die CyberEnte-Jar lädt Gradle aus
-  dem GitHub-Release.
+  dem GitHub-Release; `-PcyberEnteJar=<Pfad>` nimmt stattdessen eine lokale, noch nicht veröffentlichte.
