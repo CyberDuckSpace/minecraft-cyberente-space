@@ -15,3 +15,8 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
+
+permissions:
+  cyberente.vehicle:
+    description: Erlaubt /vehicle (/auto, /car, /a, /av) - spawnt ein Auto.
+    default: true

@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -50,6 +51,7 @@ class PluginDescriptorTest {
             assertEquals("BEFORE", yml.getString(dependency + ".load"));
             assertTrue(yml.getBoolean(dependency + ".required"));
             assertTrue(yml.getBoolean(dependency + ".join-classpath"));
+            assertTrue(yml.getBoolean("permissions." + VehicleCommand.PERMISSION + ".default"));
         }
     }
 }

@@ -24,7 +24,24 @@
 package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.commands.brigadier.BrigadierCommands;
+import de.datenente.cyberente.menu.MenuButton;
+import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.vehicles.CarMenu;
+import de.datenente.cyberente.space.vehicles.CarModels;
+import de.datenente.cyberente.space.vehicles.CarSettings;
+import de.datenente.cyberente.space.vehicles.VehicleCommand;
+import de.datenente.cyberente.space.vehicles.VehicleConfig;
+import de.datenente.cyberente.space.vehicles.VehicleListener;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.nio.file.Path;
+import java.util.List;
+import org.bukkit.command.Command;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Composition root of the space plugin: creates all services in {@link #onEnable()} and hands them on via constructors.
@@ -32,11 +49,67 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class CyberEnteSpace extends JavaPlugin {
 
+    /** Own scheduler, so the tasks of this plugin stop with it. */
+    private @Nullable TaskScheduler scheduler;
+
+    private @Nullable VehicleListener vehicleListener;
+
+    // region Lifecycle
     @Override
     public void onEnable() {
         CyberEnte core = JavaPlugin.getPlugin(CyberEnte.class);
         getLogger()
                 .info("Using CyberEnte " + core.getPluginMeta().getVersion() + " on "
                         + core.getPlatform().getName());
+
+        TaskScheduler taskScheduler = new PaperFoliaTaskScheduler(this);
+        this.scheduler = taskScheduler;
+        Messages messages =
+                new Messages(CyberEnteSpace.class, getLogger(), getDataFolder().toPath());
+        messages.load();
+        MenuDialogs dialogs = new MenuDialogs(taskScheduler, messages);
+
+        registerCommands(core, List.of(registerCar(core, taskScheduler, messages, dialogs)));
+        core.getHelpTopics().add(CyberEnteSpace.class, getLogger());
     }
+
+    @Override
+    public void onDisable() {
+        // Tasks first, so none touches a car that is being removed
+        if (this.scheduler != null) this.scheduler.shutdown();
+        if (this.vehicleListener != null) this.vehicleListener.clean();
+    }
+    // endregion
+
+    // region Registration
+    /** Sets up the car and its button in the quick menu; returns its command. */
+    private Command registerCar(CyberEnte core, TaskScheduler taskScheduler, Messages messages, MenuDialogs dialogs) {
+        Path dataDirectory = getDataFolder().toPath();
+        VehicleConfig.takeOver(getLogger(), core.getDataFolder().toPath(), dataDirectory);
+        VehicleListener listener = new VehicleListener(
+                this,
+                core.getPlatform(),
+                taskScheduler,
+                core.getBedrockPlayers(),
+                messages,
+                CarSettings.of(new VehicleConfig(getLogger(), dataDirectory)),
+                CarModels.bundled(getLogger()),
+                core.getWorldsConfig(),
+                core.getResourcePackPlayers());
+        this.vehicleListener = listener;
+        getServer().getPluginManager().registerEvents(listener, this);
+
+        CarMenu carMenu = new CarMenu(dialogs, messages, listener, core.getQuickMenu()::open);
+        core.getQuickMenu()
+                .addButton(new MenuButton(messages.text("menu.car"), VehicleCommand.PERMISSION, carMenu::carMenu));
+        return new VehicleCommand(listener, carMenu, core.getBedrockPlayers(), messages);
+    }
+
+    private void registerCommands(CyberEnte core, List<Command> commands) {
+        core.getCyberEnteCommand().addCommands(commands);
+        getLifecycleManager()
+                .registerEventHandler(
+                        LifecycleEvents.COMMANDS, event -> BrigadierCommands.register(event.registrar(), commands));
+    }
+    // endregion
 }

@@ -3,7 +3,7 @@
 > Planeten, Raumschiffe und Missionen als eigenes **Minecraft Paper-Plugin**. Baut auf
 > [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) auf und läuft mit ihm zusammen auf einem eigenen Server.
 
-**Stand:** Grundgerüst, noch ohne Spielinhalte.
+**Stand:** Das Auto (`/vehicle`) ist da, der Rest folgt.
 
 ## 📥 Installation
 
