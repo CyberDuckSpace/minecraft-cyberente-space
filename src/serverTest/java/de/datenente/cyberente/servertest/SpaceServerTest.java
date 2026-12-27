@@ -1,0 +1,218 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import io.papermc.paper.ServerBuildInfo;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import net.kyori.adventure.key.Key;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Marker;
+import org.bukkit.entity.Pig;
+import org.bukkit.persistence.PersistentDataType;
+
+/** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
+public final class SpaceServerTest extends ServerTestPlugin {
+
+    private static final String WORLD = "zwei";
+    private static final String GROUP = "andere";
+    private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
+    private static final NamespacedKey CAR_MODEL = new NamespacedKey("cyberente", "car_model");
+
+    @Override
+    protected void checks() {
+        check("the core runs", () -> isEnabled("CyberEnte-Core"));
+        check("CyberEnte runs", () -> isEnabled("CyberEnte"));
+        check("Space runs", () -> isEnabled("CyberEnte-Space"));
+        for (String command : List.of("space", "vehicle", "missions", "recipes", "worlds")) {
+            check(
+                    "/" + command + " exists",
+                    () -> isTrue(
+                            onServer(() -> getServer().getCommandMap().getCommand(command)) != null,
+                            "command is missing"));
+        }
+        check("everything is off", () -> isTrue(!config().contains("true"), config()));
+        check("the moon can be switched on", () -> {
+            onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
+            eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
+        });
+        // Folia cannot make worlds while it runs
+        if (!FOLIA) checkWorlds();
+        cars();
+    }
+
+    private void checkWorlds() {
+        check("/worlds is off", () -> isTrue(!isUsable("worlds list"), "usable"));
+        check("/worlds is switched on", () -> {
+            answer("space enable worlds");
+            eventually(() -> isUsable("worlds list"), "still off");
+        });
+        check("/worlds makes, groups and deletes a world", this::managesWorlds);
+        check("/worlds is switched off", () -> {
+            answer("space disable worlds");
+            eventually(() -> !isUsable("worlds list"), "still on");
+        });
+        for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
+    }
+
+    /** {@code /worlds}: a world, its group and the end of both. */
+    private void managesWorlds() throws Exception {
+        answer("worlds generate " + WORLD + " normal none");
+        eventually(() -> onServer(() -> getServer().getWorld(WORLD)) != null, "the world is missing");
+        eventually(() -> worlds().contains(WORLD), "the world is not registered");
+        isTrue(answer("worlds list").contains(WORLD), "not in the list");
+        answer("worlds groups add " + GROUP);
+        answer("worlds group " + GROUP + " add " + WORLD);
+        eventually(() -> answer("worlds groups").contains(GROUP + ": " + WORLD), "not in the group");
+        answer("worlds group " + GROUP + " remove " + WORLD);
+        answer("worlds groups remove " + GROUP);
+        isTrue(!answer("worlds groups").contains(GROUP), "the group is still there");
+        Path folder =
+                onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
+        answer("worlds delete " + WORLD);
+        eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
+        eventually(() -> Files.notExists(folder), "the files are still there");
+        eventually(() -> !worlds().contains(WORLD), "the world is still registered");
+    }
+
+    private static String worlds() throws IOException {
+        return Files.readString(Path.of("plugins", "CyberEnte", "worlds.json"));
+    }
+
+    // region Cars
+    /** A saved car gets its body when cars are on, exactly once, and keeps its data without it. */
+    private void cars() {
+        World world = getServer().getWorlds().getFirst();
+        Location place = new Location(world, 8.5, 200, 8.5);
+        check("a saved car waits while cars are off", () -> {
+            onServer(() -> {
+                world.setChunkForceLoaded(0, 0, true);
+                return true;
+            });
+            at(place, () -> {
+                place.getBlock().getRelative(BlockFace.DOWN).setType(Material.STONE);
+                return spawnRoot(place, "sports");
+            });
+            eventually(() -> seats(place) == 0 && roots(place) == 1, "it has a body");
+        });
+        check("switching cars on builds it", () -> {
+            space("enable car");
+            eventually(() -> seats(place) == 1 && roots(place) == 1, "no body");
+        });
+        check("switching twice builds only one", () -> {
+            space("disable car");
+            eventually(() -> seats(place) == 0 && roots(place) == 1, "the body is still there");
+            space("enable car");
+            eventually(() -> seats(place) == 1 && roots(place) == 1, "not exactly one body");
+        });
+        check("without its marker the car is gone", () -> removeCar(place));
+        check("the battle car has its model from the pack", () -> {
+            space("disable car");
+            at(place, () -> spawnRoot(place, "battle"));
+            space("enable car");
+            eventually(() -> packModels(place).equals(List.of("cyberente:car_battle_red")), "wrong or no model");
+            removeCar(place);
+        });
+    }
+
+    private static Marker spawnRoot(Location place, String model) {
+        return place.getWorld()
+                .spawn(
+                        place,
+                        Marker.class,
+                        marker -> marker.getPersistentDataContainer().set(CAR_MODEL, PersistentDataType.STRING, model));
+    }
+
+    private void removeCar(Location place) throws Exception {
+        at(place, () -> {
+            nearby(place, Marker.class).forEach(Entity::remove);
+            return true;
+        });
+        eventually(() -> seats(place) == 0 && roots(place) == 0, "something is left");
+    }
+
+    private List<String> packModels(Location place) throws Exception {
+        return at(
+                place,
+                () -> nearby(place, ItemDisplay.class).stream()
+                        .map(display -> String.valueOf(
+                                display.getItemStack().getItemMeta().getItemModel()))
+                        .toList());
+    }
+
+    private void space(String arguments) throws Exception {
+        onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space " + arguments));
+    }
+
+    private int seats(Location place) throws Exception {
+        return at(place, () -> nearby(place, Pig.class).size());
+    }
+
+    private int roots(Location place) throws Exception {
+        return at(place, () -> nearby(place, Marker.class).size());
+    }
+
+    /** Like {@link #onServer}, on the region of a place (Folia). */
+    private <T> T at(Location place, Callable<T> action) throws Exception {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        getServer().getRegionScheduler().execute(this, place, () -> {
+            try {
+                result.complete(action.call());
+            } catch (Exception | LinkageError failure) {
+                result.completeExceptionally(failure);
+            }
+        });
+        return await(result);
+    }
+
+    private static <T extends Entity> Collection<T> nearby(Location place, Class<T> type) {
+        return place.getWorld().getNearbyEntitiesByType(type, place, 4);
+    }
+    // endregion
+
+    private static String config() throws IOException {
+        return Files.readString(Path.of("plugins", "CyberEnte-Space", "config.json"));
+    }
+
+    private void generates(String type) throws Exception {
+        World world = onServer(() ->
+                getServer().createWorld(new WorldCreator("test_" + type.toLowerCase()).generator("CyberEnte:" + type)));
+        isTrue(Objects.requireNonNull(world).getGenerator() != null, "vanilla terrain");
+        int height = onServer(() -> world.getHighestBlockYAt(0, 0));
+        isTrue(height > world.getMinHeight(), "no ground");
+    }
+}

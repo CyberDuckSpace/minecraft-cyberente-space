@@ -5,15 +5,14 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🚗 Auto fahren – `/cyberente help car` (oder `auto`)
 
-- `/vehicle` (oder `/av`, `/auto`, `/car`, `/a`) setzt dich in dein Auto – mit deinem Modell, deiner Farbe und deiner Hupe.
-- `/car model [model]` wählt das Modell (Klassisch, Sportwagen, Limousine, Kleinwagen, Bus), `/car color [color]` die Farbe (12 Farben), `/car horn [kind]` die Hupe – das bleibt gespeichert.
-- **Vorwärts** (W) gibt Gas, **Rückwärts** (S) bremst bzw. fährt rückwärts.
-- Java: **A**/**D** lenken. Bedrock: Das Auto lenkt dorthin, wohin du schaust.
-- **Springen** hupt, **Schleichen** steigt aus – dann verschwindet das Auto.
-- Mitfahren: Rechtsklick bzw. Benutzen auf ein Auto setzt dich auf einen freien Platz (Sportwagen, Kleinwagen und Raumauto 2, Klassisch und Limousine 4, Bus 6 Plätze), **Schleichen** steigt aus.
-- Jedes Modell fährt anders schnell: Sportwagen am schnellsten, Bus am langsamsten.
-- Ohne Wert zeigen `/car model`, `/car color` und `/car horn` die Auswahl zum Anklicken (Hupen: Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe) – auch im `/menu` unter Auto.
-- Das Raumauto (`/car model rover`) ist auf Mond und Mars am schnellsten.
+- `/vehicle` (oder `/auto`, `/car`, `/a`) gibt dir ein Auto – mit deinem Modell, deiner Farbe und deiner Hupe.
+- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das Auto steigt ein. Der Erste fährt, die anderen fahren mit (Bus 6 Plätze, Klassisch und Limousine 4, die anderen 2).
+- **Schleichen** steigt aus. Das Auto bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.
+- **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
+- Java: **A** und **D** lenken. Bedrock: Das Auto lenkt dorthin, wohin du schaust.
+- `/car model [model]` wählt das Modell, `/car color [color]` die Farbe, `/car horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Auto in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Auto.
+- Jedes Modell fährt anders schnell: Sportwagen am schnellsten, Bus am langsamsten. Das Raumauto (`/car model rover`) ist auf Mond und Mars am schnellsten.
+- Das Kampfauto (`/car model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Das Auto fährt Stufen von einem Block hoch, der Tacho steht in der Actionbar.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
@@ -40,8 +39,8 @@ ausgeschaltet, fehlt ihr Thema.
 - Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
   Kristall. Du kannst auch einen Teil abgeben und später weitermachen.
 - Drei Stufen: 8, 16 und 32 Kristalle. Die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und
-  Sternpunkte.
-- `/missions` zeigt deinen Fortschritt und deine Sternpunkte.
+  Space Coins.
+- `/missions` zeigt deinen Fortschritt, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 
@@ -59,3 +58,9 @@ ausgeschaltet, fehlt ihr Thema.
 - In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. `/recipes` zeigt, was du dort
   schon entdeckt hast.
 - Craften geht dort nur einzeln, ohne Shift. Endertruhen und Portale sind gesperrt.
+
+## 🌍 Welten – `/cyberente help worlds` (oder `welten`)
+
+- Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen
+  Gruppe.
+- OPs verwalten Welten mit `/worlds`.

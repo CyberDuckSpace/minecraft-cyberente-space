@@ -35,7 +35,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /missions}: the own progress and star points. */
+/** {@code /missions}: the own progress. */
 public final class MissionCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.missions";

@@ -28,16 +28,12 @@ import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.utils.Message;
+import de.datenente.cyberente.switches.SwitchCommands;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
 import java.util.logging.Logger;
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /** {@code /space}: lists the features and switches them on and off while the server runs. */
@@ -45,82 +41,26 @@ public final class SpaceCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.space.features";
 
-    static final String ENABLE = "enable";
-    static final String DISABLE = "disable";
+    /** Section of its texts in {@code messages.json}. */
+    public static final String TEXTS = "space";
 
-    /** Tokens in messages.json for the click argument (placeholders do not work there). */
-    static final String FEATURE_TOKEN = "%feature%";
-
-    private final Features features;
-    private final TaskScheduler scheduler;
-    private final Messages messages;
-    private final Logger logger;
+    private final SwitchCommands<Feature> switches;
 
     public SpaceCommand(Features features, TaskScheduler scheduler, Messages messages, Logger logger) {
         super("space", messages.raw("command.space.description"), messages.raw("command.space.usage"), List.of());
         this.setPermission(PERMISSION);
-        this.features = features;
-        this.scheduler = scheduler;
-        this.messages = messages;
-        this.logger = logger;
+        this.switches = new SwitchCommands<>(features, scheduler, messages, logger, TEXTS);
     }
 
     @Override
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
-        if (!this.testPermission(sender)) return true;
-        if (args.length == 0) {
-            list(sender);
-            return true;
-        }
-        String action = args[0].toLowerCase(Locale.ROOT);
-        if (args.length != 2 || !action.equals(ENABLE) && !action.equals(DISABLE)) {
-            this.messages.send(sender, "space.usage");
-            return true;
-        }
-        Optional<Feature> feature = Feature.find(args[1]);
-        if (feature.isEmpty()) {
-            this.messages.send(sender, "space.unknown", args[1], String.join(", ", Feature.ids()));
-            return true;
-        }
-        this.scheduler.runGlobal(() -> set(sender, feature.get(), action.equals(ENABLE)));
+        if (this.testPermission(sender)) this.switches.execute(sender, List.of(args));
         return true;
-    }
-
-    private void list(CommandSender sender) {
-        this.messages.send(sender, "space.header");
-        for (Feature feature : Feature.values()) {
-            String key = "space.entry.off";
-            if (this.features.isOn(feature)) key = "space.entry.on";
-            else if (this.features.isSwitchedOn(feature)) key = "space.entry.waiting";
-            String template = this.messages.raw(key).replace(FEATURE_TOKEN, feature.id());
-            String parent = feature.parent().map(Feature::id).orElse("");
-            sender.sendMessage(Message.text(template, feature.id(), this.messages.text(feature.messageKey()), parent));
-        }
-    }
-
-    /** On the global region. */
-    private void set(CommandSender sender, Feature feature, boolean on) {
-        if (!this.features.set(feature, on)) {
-            this.messages.send(sender, on ? "space.already-on" : "space.already-off", feature.id());
-            return;
-        }
-        this.logger.info(sender.getName() + " switched " + feature.id() + (on ? " on" : " off"));
-        this.messages.send(sender, on ? "space.on" : "space.off", feature.id());
-        if (on && !this.features.isOn(feature)) {
-            String parent = feature.parent().map(Feature::id).orElse("");
-            this.messages.send(sender, "space.needs", feature.id(), parent);
-        }
-        // Commands of a feature appear and disappear with it
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            this.scheduler.runOn(player, player::updateCommands, null);
-        }
     }
 
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        for (String action : List.of(ENABLE, DISABLE)) {
-            root.then(nodes.choices(nodes.literal(action), Feature.ids(), null));
-        }
+        this.switches.arguments(root, nodes);
     }
 }

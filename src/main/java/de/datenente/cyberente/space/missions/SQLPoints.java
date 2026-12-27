@@ -27,15 +27,22 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.Getter;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
-/** The star points of a player, the currency of all missions. */
-@Getter
+/**
+ * What a player has earned with missions and how much of it is paid out as money. The points only grow. The money is in
+ * another database, so a payment is written down here with its key before it is made: repeating it is safe.
+ */
 @NoArgsConstructor
 @Entity
 @Table(name = "space_points")
 public class SQLPoints {
+
+    /** Money to pay out; the same key never pays twice. */
+    record Payment(String key, long amount) {}
 
     @Id
     @Column(nullable = false, length = 36)
@@ -44,11 +51,44 @@ public class SQLPoints {
     @Column(nullable = false)
     private long points;
 
+    /** Points that are paid out; {@code null} for players from the time before the money. */
+    @Column
+    private @Nullable Long paidPoints;
+
+    /** The payment that is on its way: its key and the points that are paid out afterwards. */
+    @Column(length = 64)
+    private @Nullable String paymentKey;
+
+    @Column
+    private @Nullable Long paymentPoints;
+
     SQLPoints(String playerUuid) {
         this.playerUuid = playerUuid;
     }
 
     void add(int amount) {
         this.points += amount;
+    }
+
+    /** The payment on its way, or a new one for everything that is not paid yet. */
+    Optional<Payment> duePayment() {
+        if (this.paymentKey == null || this.paymentPoints == null) {
+            if (this.points <= paid()) return Optional.empty();
+            this.paymentKey = "space:missions:" + UUID.randomUUID();
+            this.paymentPoints = this.points;
+        }
+        return Optional.of(new Payment(this.paymentKey, this.paymentPoints - paid()));
+    }
+
+    /** Ends the payment with this key; any other key changes nothing. */
+    void finishPayment(String key) {
+        if (!key.equals(this.paymentKey)) return;
+        this.paidPoints = this.paymentPoints;
+        this.paymentKey = null;
+        this.paymentPoints = null;
+    }
+
+    private long paid() {
+        return this.paidPoints == null ? 0 : this.paidPoints;
     }
 }

@@ -48,6 +48,10 @@ class FeaturesTest {
     Features features;
 
     @BeforeEach
+    void existingServer() throws IOException {
+        write("{}");
+    }
+
     void load() {
         this.features = new Features(new SpaceConfig(LOGGER, this.folder));
     }
@@ -62,11 +66,30 @@ class FeaturesTest {
     }
 
     @Test
-    void everythingIsOnAndListedInANewFile() throws IOException {
+    void everythingIsOffInANewFile() throws IOException {
+        Files.delete(this.folder.resolve(SpaceConfig.FILE_NAME));
+        load();
+        for (Feature feature : Feature.values()) {
+            assertFalse(this.features.isOn(feature), feature.id());
+            assertTrue(written().contains("\"" + feature.id() + "\": false"), written());
+        }
+        load();
+        assertFalse(this.features.isOn(Feature.CAR), "still off after a restart");
+    }
+
+    @Test
+    void everythingIsOnInAnExistingFile() throws IOException {
         for (Feature feature : Feature.values()) {
             assertTrue(this.features.isOn(feature), feature.id());
             assertTrue(written().contains("\"" + feature.id() + "\": true"), written());
         }
+    }
+
+    /** /worlds moved here from CyberEnte: servers that had Space before keep it. */
+    @Test
+    void worldsStayOnAnExistingServer() throws IOException {
+        write("{\"configVersion\": 1, \"features\": {\"car\": false, \"recipes\": false}}");
+        assertTrue(this.features.isOn(Feature.WORLDS));
     }
 
     @Test
@@ -118,7 +141,7 @@ class FeaturesTest {
 
     @Test
     void namesAreFoundIgnoringCase() {
-        assertEquals(Feature.UFO, Feature.find("Ufo").orElseThrow());
-        assertTrue(Feature.find("titan").isEmpty());
+        assertEquals(Feature.UFO, this.features.find("Ufo").orElseThrow());
+        assertTrue(this.features.find("titan").isEmpty());
     }
 }

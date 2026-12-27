@@ -35,54 +35,62 @@ import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.configuration.WorldsConfig;
 import de.datenente.cyberente.platform.BedrockPlayers;
-import de.datenente.cyberente.platform.ResourcePackPlayers;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
 
-class VehicleListenerTest {
+class CarGarageTest {
 
-    static final Logger LOGGER = Logger.getLogger(VehicleListenerTest.class.getName());
+    static final Logger LOGGER = Logger.getLogger(CarGarageTest.class.getName());
 
     boolean enabled = true;
+    boolean pack;
+    final CarModels models = CarModels.bundled(LOGGER);
     final WorldsConfig worlds = mock(WorldsConfig.class);
+    final SpaceWorlds spaceWorlds = new SpaceWorlds(this.worlds);
     final PersistentDataContainer data = mock(PersistentDataContainer.class);
+    final PlayerInventory inventory = mock(PlayerInventory.class);
     final Player player = mock(Player.class);
-    final VehicleListener listener = new VehicleListener(
+    final CarViewers viewers = new CarViewers(new BedrockPlayers(LOGGER), viewer -> this.pack);
+    final CarServices services = new CarServices(
             mock(Plugin.class),
             mock(ServerPlatform.class),
             mock(TaskScheduler.class),
-            new BedrockPlayers(LOGGER),
+            this.viewers,
             TestMessages.bundled(),
-            new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of("rover", 100 / Car.BLOCKS_PER_TICK_TO_KMH), Map.of()),
-            CarModels.bundled(LOGGER),
-            this.worlds,
-            new ResourcePackPlayers(new BedrockPlayers(LOGGER)),
+            new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of("rover", 100 / Car.BLOCKS_PER_TICK_TO_KMH), Map.of(), 8),
+            new HornSpeaker(viewer -> this.pack),
+            new CarTag(this.models),
+            this.spaceWorlds);
+    final CarItem item = new CarItem(TestMessages.bundled(), this.services.tag());
+    final CarGarage garage = new CarGarage(
+            this.services,
+            this.models,
+            this.item,
+            new CarFleet(this.services, this.item, () -> this.enabled),
             () -> this.enabled);
 
-    @Test
-    void switchedOffCarsCannotBeUsed() {
-        this.enabled = false;
-        this.listener.spawnCar(this.player);
-        verify(this.player).sendMessage(any(Component.class));
-        verify(this.player, never()).isInsideVehicle();
-    }
-
-    VehicleListenerTest() {
+    CarGarageTest() {
         when(this.player.getPersistentDataContainer()).thenReturn(this.data);
+        when(this.player.getInventory()).thenReturn(this.inventory);
+        when(this.player.getUniqueId()).thenReturn(new UUID(0x4000, 1));
+        when(this.player.getListeningPluginChannels()).thenReturn(Set.of());
     }
 
     static World world(String name, ChunkGenerator generator) {
@@ -97,6 +105,22 @@ class VehicleListenerTest {
                 .thenReturn(value);
     }
 
+    @Test
+    void switchedOffNobodyGetsACar() {
+        this.enabled = false;
+        this.garage.fetch(this.player);
+        verify(this.player).sendMessage(any(Component.class));
+        verify(this.inventory, never()).addItem(any());
+    }
+
+    @Test
+    void aFullInventoryGetsNoCar() {
+        when(this.inventory.firstEmpty()).thenReturn(-1);
+        this.garage.fetch(this.player);
+        verify(this.player).sendMessage(any(Component.class));
+        verify(this.inventory, never()).addItem(any());
+    }
+
     /** The choices made while the car was part of CyberEnte. */
     @Test
     void choicesFromCyberEnteStayValid() {
@@ -104,16 +128,16 @@ class VehicleListenerTest {
         stored("car_model", "van");
         stored("car_horn", "boat");
 
-        assertEquals("light_blue", this.listener.colorOf(this.player));
-        assertEquals("van", this.listener.modelOf(this.player).id());
-        assertEquals(HornKind.BOAT, this.listener.hornOf(this.player));
+        assertEquals(
+                new CarData(this.models.orDefault("van"), "light_blue", HornKind.BOAT),
+                this.garage.chosenBy(this.player));
     }
 
     @Test
     void newChoicesGoToTheSameKeys() {
-        this.listener.setColor(this.player, "pink");
-        this.listener.setHorn(this.player, HornKind.BELL);
-        assertFalse(this.listener.setModel(this.player, this.listener.models().orDefault("sedan")));
+        this.garage.setColor(this.player, "pink");
+        this.garage.setHorn(this.player, HornKind.BELL);
+        this.garage.setModel(this.player, this.models.orDefault("sedan"));
 
         verify(this.data).set(eq(new NamespacedKey("cyberente", "car_color")), any(), eq("pink"));
         verify(this.data).set(eq(new NamespacedKey("cyberente", "car_horn")), any(), eq("bell"));
@@ -122,36 +146,46 @@ class VehicleListenerTest {
 
     @Test
     void withoutOrWithUnknownChoicesTheDefaultsCount() {
-        assertEquals("red", this.listener.colorOf(this.player));
-        assertEquals("classic", this.listener.modelOf(this.player).id());
-        assertEquals(HornKind.CLASSIC, this.listener.hornOf(this.player));
+        CarData standard = new CarData(this.models.orDefault("classic"), "red", HornKind.CLASSIC);
+        assertEquals(standard, this.garage.chosenBy(this.player));
 
         stored("car_color", "beige");
-        assertEquals("red", this.listener.colorOf(this.player));
+        stored("car_model", "tank");
+        stored("car_horn", "flute");
+        assertEquals(standard, this.garage.chosenBy(this.player));
     }
 
     @Test
     void moonMarsAndTheWorldsOfWorldsJsonAreSpaceWorlds() {
         when(this.worlds.isSpaceWorld("station")).thenReturn(true);
 
-        assertTrue(this.listener.isSpaceWorld(world("bukkit_moon", new MoonGenerator())));
-        assertTrue(this.listener.isSpaceWorld(world("bukkit_mars", new MarsGenerator())));
-        assertTrue(this.listener.isSpaceWorld(world("station", null)));
-        assertFalse(this.listener.isSpaceWorld(world("world", null)));
+        assertTrue(this.spaceWorlds.test(world("bukkit_moon", new MoonGenerator())));
+        assertTrue(this.spaceWorlds.test(world("bukkit_mars", new MarsGenerator())));
+        assertTrue(this.spaceWorlds.test(world("station", null)));
+        assertFalse(this.spaceWorlds.test(world("world", null)));
     }
 
     @Test
     void onlyTheRoverIsFasterInSpace() {
-        CarModel rover = this.listener.models().orDefault("rover");
-        CarModel van = this.listener.models().orDefault("van");
+        CarModel rover = this.models.orDefault("rover");
+        CarModel van = this.models.orDefault("van");
 
         World moon = world("moon", new MoonGenerator());
         when(this.player.getWorld()).thenReturn(moon);
-        assertEquals(100, this.listener.maxSpeedKmh(this.player, rover));
-        assertEquals(43, this.listener.maxSpeedKmh(this.player, van));
+        assertEquals(100, this.garage.maxSpeedKmh(this.player, rover));
+        assertEquals(43, this.garage.maxSpeedKmh(this.player, van));
 
         World overworld = world("world", null);
         when(this.player.getWorld()).thenReturn(overworld);
-        assertEquals(43, this.listener.maxSpeedKmh(this.player, rover));
+        assertEquals(43, this.garage.maxSpeedKmh(this.player, rover));
+    }
+
+    @Test
+    void everybodySeesTheBestLookTheirClientCanShow() {
+        assertEquals(CarView.BLOCKS, this.viewers.viewOf(this.player));
+        this.pack = true;
+        assertEquals(CarView.PACK, this.viewers.viewOf(this.player));
+        when(this.player.getListeningPluginChannels()).thenReturn(Set.of("minecraft:brand", "cyberente:cars"));
+        assertEquals(CarView.MOD, this.viewers.viewOf(this.player));
     }
 }

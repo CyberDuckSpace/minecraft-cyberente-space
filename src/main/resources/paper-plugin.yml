@@ -9,11 +9,15 @@ folia-supported: true
 load: STARTUP
 
 website: https://cyberduckspace.de
-description: Planeten, Raumschiffe und Missionen für den CyberEnte-Server. Baut auf CyberEnte auf.
+description: "CyberEnte Space – Paper-Plugin für Minecraft: Planeten, Fahrzeuge und Missionen. Für den CyberEnte-Server."
 authors: [CyberEnte, KeksGauner]
 
 dependencies:
   server:
+    CyberEnte-Core:
+      load: BEFORE
+      required: true
+      join-classpath: true
     CyberEnte:
       load: BEFORE
       required: true
@@ -24,14 +28,23 @@ permissions:
     description: Erlaubt /space - Funktionen des Plugins an- und ausschalten.
     default: op
   cyberente.vehicle:
-    description: Erlaubt /vehicle (/auto, /car, /a, /av) - spawnt ein Auto.
+    description: Erlaubt /vehicle (/auto, /car, /a, /av) - Modell, Farbe und Hupe des Autos wählen.
+    default: true
+  cyberente.vehicle.get:
+    description: Erlaubt, mit /vehicle ein Auto zu bekommen. Ohne dieses Recht muss man es craften oder tauschen.
     default: true
   cyberente.missions:
-    description: Erlaubt /missions (/mission, /missionen) - eigener Fortschritt und Sternpunkte.
+    description: Erlaubt /missions (/mission, /missionen) - eigener Fortschritt.
     default: true
   cyberente.recipes:
     description: Erlaubt /recipes (/rezepte) - eigene Entdeckungen in einer Zufallsrezepte-Welt.
     default: true
   cyberente.recipes.admin:
     description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
+    default: op
+  cyberente.worlds:
+    description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.
+    default: op
+  cyberente.worlds.forcedelete:
+    description: Erlaubt /worlds forcedelete - auch nicht registrierte Welten löschen (nicht die Hauptwelt samt Nether/End).
     default: op

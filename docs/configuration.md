@@ -4,8 +4,9 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 
 ## Funktionen
 
-`config.json` legt fest, was an ist. Standard: alles an. Ändern im Spiel mit `/space enable|disable <funktion>` (sofort,
-ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträge werden ergänzt und sind an.
+`config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space enable|disable <funktion>` (sofort,
+ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein Eintrag, wird er ergänzt
+und ist an.
 
 ```json
 {
@@ -22,27 +23,30 @@ ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträ
     "mars": true,
     "chicken": true,
     "chicken_reward": true,
-    "recipes": true
+    "recipes": true,
+    "worlds": true
   }
 }
 ```
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `car` | Fahrende Autos verschwinden; `/vehicle`, Menüknopf und Hilfe fehlen |
+| `car` | Autos verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Auto-Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
 | `ufo` | Fliegende UFOs verschwinden, der Pilot bekommt das Item zurück; craften geht nicht. Vorhandene Items bleiben und gehen nach dem Einschalten wieder |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In neuen Mondwelten entsteht keine Station; beim Einschalten wird sie nachgebaut. Fertige bleiben stehen |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben |
 | `meteoroids` | Es fallen keine neuen Meteoroiden |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
-| `missions` | Der Missionsleiter und `/missions` fehlen, Fortschritt und Sternpunkte bleiben gespeichert. Mondkristalle lassen sich weiter abbauen |
+| `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Mondkristalle lassen sich weiter abbauen |
 | `mars` | Keine neuen Marswelten, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
+| `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
+Geänderte Texte von `/worlds` kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
 Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
 
 ## `vehicle.json`
@@ -56,8 +60,10 @@ Pack passen).
 {
   "configVersion": 4,
   "maxSpeedKmh": 43.2, "maxReverseSpeedKmh": 10.8, "maxWaterSpeedKmh": 5.76,
-  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 43.2 },
+  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 43.2, "battle": 54.0 },
   "modelSpaceSpeedKmh": { "rover": 100.0 },
+  "maxCarsPerChunk": 8,
+  "recipes": false,
   "horns": {
     "classic": { "sound": "minecraft:block.note_block.didgeridoo", "volume": 1.5,
       "notes": [{ "note": 16, "ticks": 5 }, { "note": 16, "ticks": 5 }], "packSound": "cyberente:vehicle/horn.classic" },
@@ -84,6 +90,8 @@ Pack passen).
 | `modelSpaceSpeedKmh` | `rover` 100 | je 1–100 | Höchstgeschwindigkeit in Weltraumwelten (Mond, Mars, Gruppe `space`) je Automodell; Modelle, die hier fehlen, fahren dort wie überall |
 | `maxReverseSpeedKmh` | `10.8` | 1–100 | Höchstgeschwindigkeit rückwärts |
 | `maxWaterSpeedKmh` | `5.76` | 1–100 | Höchstgeschwindigkeit im Wasser |
+| `maxCarsPerChunk` | `8` | 1–50 | So viele Autos dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |
+| `recipes` | `false` | – | Autos lassen sich craften: oben Zutat, Glas, Zutat; Mitte Eisenbarren, Redstoneblock, Eisenbarren; unten Leder, leer, Leder. Die Zutat bestimmt das Modell (`ingredient` in `car-models.json`, beim Kampfauto ein Eisenschwert). Wer Autos nur craften soll, bekommt das Recht `cyberente.vehicle.get` nicht. Gilt nach einem Neustart |
 | `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat` | siehe oben | – | Die sechs Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, Auswahl mit `/car hupe`): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
 
 **Umzug:** Fehlt `vehicle.json`, wird beim Start einmal die von CyberEnte (`plugins/CyberEnte/vehicle.json`) kopiert. Die
@@ -103,5 +111,5 @@ auf den Mond mitnehmen.
 ## Datenbank
 
 Missionen speichern in der Datenbank aus der `mysql.json` von CyberEnte. Die Tabellen `space_missions` (Fortschritt) und
-`space_points` (Sternpunkte) legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden,
-abgegebene Kristalle kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+`space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
+legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Kristalle kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).

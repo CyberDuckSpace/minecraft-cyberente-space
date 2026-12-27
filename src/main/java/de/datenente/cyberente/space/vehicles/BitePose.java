@@ -23,13 +23,15 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import org.bukkit.Material;
-
 /**
- * What a player chose for their car.
+ * What the mouth of the battle car looks like at one moment.
  *
- * @param color key of the colour, for the item model
- * @param bodyMaterial block of the body in this colour
- * @param spaceWorld spawned in a space world (moon, mars): some models are faster there
+ * @param reach how far it is out: 0 = at the car, 1 = completely out, below 0 = pulled back
+ * @param open how far the jaws are open: 0 = shut, 1 = wide open
+ * @param signal the number for the item model of the resource pack and for mods, from 0 to 1, see
+ *     {@link BiteAnimation#at}
  */
-public record CarOptions(CarModel model, String color, Material bodyMaterial, HornKind horn, boolean spaceWorld) {}
+record BitePose(float reach, float open, float signal) {
+
+    static final BitePose REST = new BitePose(0f, 0f, 0f);
+}

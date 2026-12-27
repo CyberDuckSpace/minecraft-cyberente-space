@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,8 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
@@ -44,8 +47,9 @@ import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The entities of a {@link Car}: the seat (does the physics), the displays, the stand-in for Bedrock players and the
- * passenger seats. Only touched on the car's region.
+ * Everything of a {@link Car} that can be seen or touched: the seat (does the physics), the displays, the stand-in for
+ * Bedrock players, the passenger seats and the hitboxes. None of it is saved, a car builds it anew each time its chunk
+ * loads. Only touched on the car's region.
  */
 final class CarBody {
 
@@ -72,6 +76,18 @@ final class CarBody {
     /** A passenger seat further than this from its place is teleported there (blocks). */
     static final double MAX_SEAT_GAP = 3.0;
 
+    /** Two square hitboxes, one for the front and one for the rear, cover a standing car. */
+    static final float HITBOX_WIDTH = 1.7f;
+
+    static final float HITBOX_HEIGHT = 1.5f;
+
+    private final CarServices services;
+
+    private final Car car;
+
+    /** Knows every entity of the car that can be touched, see {@link CarFleet#of}. */
+    private final CarFleet fleet;
+
     final Pig seat;
     final CarModel model;
     final List<BlockDisplay> parts;
@@ -79,60 +95,63 @@ final class CarBody {
     /** The displays of the body, repainted by {@link #setColor}. */
     final List<BlockDisplay> bodyParts;
 
-    /** Seats for passengers (right click to get in), moved along with the car every tick. */
-    final List<Pig> passengerSeats;
+    /** Seats for passengers, moved along with the car every tick; a place without a seat is null. */
+    private final @Nullable Pig[] passengerSeats;
+
+    /** Where players click a standing car. */
+    private final List<Interaction> hitboxes = new ArrayList<>();
 
     /** The whole car as one item model for Java players with the resource pack, hidden from everyone else. */
     final ItemDisplay packBody;
 
-    /** Stand-in body for Bedrock players (wears the car model), hidden from Java players. */
+    /** Stand-in body for Bedrock players (wears the car model), hidden from everyone else. */
     final ArmorStand bedrockBody;
 
-    /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#turn}. */
+    /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#move}. */
     final float spawnYaw;
 
-    /** The yaw the displays show right now. */
-    float shownYaw;
+    private String color;
+
+    /** The yaw and the mouth the displays show right now. */
+    private float shownYaw;
+
+    private BitePose shownBite = BitePose.REST;
 
     // region Spawning
-    /** Spawns all entities; they are put together by {@link #mount}. */
-    static CarBody spawn(Location location, CarOptions options) {
-        return new CarBody(location.getWorld(), location, options);
-    }
-
-    private CarBody(World world, Location location, CarOptions options) {
-        this.model = options.model();
+    /**
+     * Spawns the parts and puts them together, standing at a place.
+     *
+     * @param location where the driver sits
+     */
+    CarBody(Location location, Car car, CarServices services, CarFleet fleet) {
+        World world = location.getWorld();
+        this.services = services;
+        this.car = car;
+        this.fleet = fleet;
+        this.model = car.data().model();
+        this.color = car.data().color();
         this.spawnYaw = location.getYaw();
         this.shownYaw = this.spawnYaw;
+        this.passengerSeats = new Pig[this.model.passengers().size()];
         this.seat = spawnSeat(world, location);
         this.bodyParts = new ArrayList<>();
-        this.parts = this.model.spawn(world, location, options.bodyMaterial(), PASSENGER_HEIGHT, this.bodyParts);
-        this.passengerSeats = spawnPassengerSeats(world, location, this.model);
-        this.packBody = spawnPackBody(world, location, this.model, options.color());
-        this.bedrockBody = spawnBedrockBody(world, location, carItem(this.model, options.color()));
-    }
-
-    /** Displays first: the first passenger is never a player, so the client never takes control. */
-    void mount(Player driver) {
+        this.parts =
+                this.model.spawn(world, location, CarColors.BLOCKS.get(this.color), PASSENGER_HEIGHT, this.bodyParts);
+        this.packBody = spawnPackBody(world, location, this.model, this.color);
+        this.bedrockBody = spawnBedrockBody(world, location, carItem(this.model, this.color, 0f));
+        this.bedrockBody.setVisibleByDefault(false);
+        fleet.track(this.seat, car);
+        fleet.track(this.bedrockBody, car);
+        // Before any player gets in: the first passenger is never a player, so the client never takes control
         this.parts.forEach(this.seat::addPassenger);
         this.seat.addPassenger(this.packBody);
         this.seat.addPassenger(this.bedrockBody);
-        this.seat.addPassenger(driver);
-    }
-
-    static List<Pig> spawnPassengerSeats(World world, Location location, CarModel model) {
-        List<Pig> seats = new ArrayList<>();
-        for (int index = 0; index < model.passengers().size(); index++) {
-            Vector2f offset = model.passengerOffset(index);
-            seats.add(spawnSeat(world, location.clone().add(offset(location.getYaw(), offset.x, offset.y))));
-        }
-        return seats;
     }
 
     /** The model of the resource pack; shown only to Java players who have the pack ({@link #showTo}). */
-    static ItemDisplay spawnPackBody(World world, Location location, CarModel model, String color) {
+    private static ItemDisplay spawnPackBody(World world, Location location, CarModel model, String color) {
         return world.spawn(location, ItemDisplay.class, display -> {
-            display.setItemStack(carItem(model, color));
+            display.setItemStack(carItem(model, color, 0f));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTransformation(CarModel.packTransformation(PASSENGER_HEIGHT, model.driver(), 0f));
             display.setInterpolationDuration(CarModel.TURN_INTERPOLATION_TICKS);
@@ -182,6 +201,8 @@ final class CarBody {
             pig.setInvisible(true);
             pig.setCollidable(false);
             pig.setPersistent(false);
+            // Does not count as an animal, or a car park would keep animals from spawning
+            pig.setRemoveWhenFarAway(false);
             AttributeInstance stepHeight = pig.getAttribute(Attribute.STEP_HEIGHT);
             if (stepHeight != null) stepHeight.setBaseValue(STEP_HEIGHT);
             AttributeInstance scale = pig.getAttribute(Attribute.SCALE);
@@ -189,9 +210,111 @@ final class CarBody {
         });
     }
 
-    /** The car item of the resource pack (item display and Bedrock stand-in), see {@link CarModel#itemModel}. */
-    static ItemStack carItem(CarModel model, String color) {
-        return CustomItem.of(Material.PAPER).itemModel(model.itemModel(color)).asItemStack();
+    /**
+     * The car item of the resource pack (item display and Bedrock stand-in), see {@link CarModel#itemModel}.
+     *
+     * @param signal the mouth ({@link BitePose#signal}); only models with a mouth look at it
+     */
+    private static ItemStack carItem(CarModel model, String color, float signal) {
+        CustomItem item = CustomItem.of(Material.PAPER).itemModel(model.itemModel(color));
+        return (signal > 0 ? item.customModelData(signal) : item).asItemStack();
+    }
+    // endregion
+
+    // region Standing and driving
+    /** Somebody drives: passengers can get in, and clicks reach the blocks around the car again. */
+    void drive() {
+        removeHitboxes();
+        for (int index = 0; index < this.passengerSeats.length; index++) {
+            if (isUsable(this.passengerSeats[index])) continue;
+            Location place = this.seat.getLocation().add(seatOffset(index, this.shownYaw));
+            Pig passengerSeat = spawnSeat(place.getWorld(), place);
+            this.fleet.track(passengerSeat, this.car);
+            this.passengerSeats[index] = passengerSeat;
+        }
+    }
+
+    /** Nobody drives: the car can be clicked everywhere, seats without a passenger are gone. */
+    void stand() {
+        removeEmptySeats();
+        removeHitboxes();
+        Vector2f driver = this.model.driver();
+        float reach = Math.max(0f, (this.model.length() - HITBOX_WIDTH) / 2);
+        for (float z : new float[] {reach, -reach}) {
+            Location place = this.seat.getLocation().add(offset(this.shownYaw, -driver.x, z - driver.y));
+            Interaction hitbox = place.getWorld().spawn(place, Interaction.class, interaction -> {
+                interaction.setInteractionWidth(HITBOX_WIDTH);
+                interaction.setInteractionHeight(HITBOX_HEIGHT);
+                // The arm of the player swings
+                interaction.setResponsive(true);
+                interaction.setPersistent(false);
+            });
+            this.fleet.track(hitbox, this.car);
+            this.hitboxes.add(hitbox);
+        }
+    }
+
+    private void removeHitboxes() {
+        this.hitboxes.forEach(this::discard);
+        this.hitboxes.clear();
+    }
+
+    void removeEmptySeats() {
+        for (int index = 0; index < this.passengerSeats.length; index++) {
+            Pig passengerSeat = this.passengerSeats[index];
+            if (passengerSeat == null || !passengerSeat.getPassengers().isEmpty()) continue;
+            discard(passengerSeat);
+            this.passengerSeats[index] = null;
+        }
+    }
+
+    private void discard(Entity part) {
+        this.fleet.untrack(part);
+        if (part.isValid()) part.remove();
+    }
+
+    private static boolean isUsable(@Nullable Pig passengerSeat) {
+        return passengerSeat != null && passengerSeat.isValid();
+    }
+
+    /** A free passenger seat, or null if the car is full (or has none). */
+    @Nullable Pig freeSeat() {
+        for (Pig passengerSeat : this.passengerSeats) {
+            if (isUsable(passengerSeat) && passengerSeat.getPassengers().isEmpty()) return passengerSeat;
+        }
+        return null;
+    }
+
+    /** All players in the car, the driver first. */
+    List<Player> riders() {
+        List<Player> riders = new ArrayList<>();
+        addRiders(this.seat, riders);
+        for (Pig passengerSeat : this.passengerSeats) {
+            if (passengerSeat != null) addRiders(passengerSeat, riders);
+        }
+        return riders;
+    }
+
+    private static void addRiders(Pig seat, List<Player> riders) {
+        for (Entity passenger : seat.getPassengers()) {
+            if (passenger instanceof Player player) riders.add(player);
+        }
+    }
+
+    boolean isPassengerSeat(Entity entity) {
+        for (Pig passengerSeat : this.passengerSeats) {
+            if (entity.equals(passengerSeat)) return true;
+        }
+        return false;
+    }
+
+    /** Whether this seat is on the left side of the car, where one gets out to the left. */
+    boolean isLeft(Entity seat) {
+        for (int index = 0; index < this.passengerSeats.length; index++) {
+            if (seat.equals(this.passengerSeats[index]))
+                return this.model.passengers().get(index).x > 0;
+        }
+        return this.model.driver().x > 0;
     }
     // endregion
 
@@ -204,6 +327,17 @@ final class CarBody {
         return new Vector(x * cos - z * sin, 0, x * sin + z * cos);
     }
 
+    private Vector seatOffset(int index, float yaw) {
+        Vector2f place = this.model.passengerOffset(index);
+        return offset(yaw, place.x, place.y);
+    }
+
+    /** The middle of the car on the ground. */
+    Location center() {
+        Vector2f driver = this.model.driver();
+        return this.seat.getLocation().add(offset(this.shownYaw, -driver.x, -driver.y));
+    }
+
     /**
      * Moves every passenger seat to its place next to where the driver's seat will be after this tick: the velocity
      * is the way there (the seat moves by it in its own tick, like the driver's seat). No teleport each tick: Folia
@@ -211,11 +345,10 @@ final class CarBody {
      */
     void moveSeats(Vector velocity, float yaw) {
         Location base = this.seat.getLocation();
-        for (int index = 0; index < this.passengerSeats.size(); index++) {
-            Pig passengerSeat = this.passengerSeats.get(index);
-            if (!passengerSeat.isValid()) continue;
-            Vector2f offset = this.model.passengerOffset(index);
-            Location target = base.clone().add(offset(yaw, offset.x, offset.y));
+        for (int index = 0; index < this.passengerSeats.length; index++) {
+            Pig passengerSeat = this.passengerSeats[index];
+            if (!isUsable(passengerSeat)) continue;
+            Location target = base.clone().add(seatOffset(index, yaw));
             target.setYaw(yaw);
             Vector way = target.toVector().subtract(passengerSeat.getLocation().toVector());
             if (way.lengthSquared() > MAX_SEAT_GAP * MAX_SEAT_GAP) {
@@ -228,68 +361,80 @@ final class CarBody {
         }
     }
 
-    /** Turns the displays to the yaw of the car. */
-    void turn(float yaw) {
-        if (yaw != this.shownYaw) {
-            this.shownYaw = yaw;
+    /** Turns the displays to the yaw of the car and moves the mouth. */
+    void turn(float yaw, BitePose bite) {
+        if (yaw != this.shownYaw || !bite.equals(this.shownBite)) {
             float turn = Car.wrap(yaw - this.spawnYaw);
-            this.model.turn(this.parts, PASSENGER_HEIGHT, turn);
+            this.model.move(this.parts, PASSENGER_HEIGHT, turn, bite);
             if (this.packBody.isValid()) {
                 this.packBody.setInterpolationDelay(0);
                 this.packBody.setTransformation(
                         CarModel.packTransformation(PASSENGER_HEIGHT, this.model.driver(), turn));
+                if (bite.signal() != this.shownBite.signal()) {
+                    this.packBody.setItemStack(carItem(this.model, this.color, bite.signal()));
+                }
             }
+            this.shownYaw = yaw;
+            this.shownBite = bite;
         }
         this.bedrockBody.setRotation(yaw, 0f);
-    }
-
-    /** A free passenger seat, or null if the car is full (or has none). */
-    @Nullable Pig freeSeat() {
-        for (Pig passengerSeat : this.passengerSeats) {
-            if (passengerSeat.isValid() && passengerSeat.getPassengers().isEmpty()) return passengerSeat;
-        }
-        return null;
     }
     // endregion
 
     // region Look
-    /** The pack model (one item display) or the block displays. */
-    void showTo(Player viewer, boolean packModel, Plugin plugin) {
-        if (packModel) {
-            viewer.showEntity(plugin, this.packBody);
-            this.parts.forEach(part -> viewer.hideEntity(plugin, part));
-        } else {
-            viewer.hideEntity(plugin, this.packBody);
-            this.parts.forEach(part -> viewer.showEntity(plugin, part));
-        }
+    void showTo(Player viewer, CarView view) {
+        Plugin plugin = this.services.plugin();
+        boolean blocks = view == CarView.BLOCKS;
+        this.parts.forEach(part -> show(viewer, plugin, part, blocks));
+        show(viewer, plugin, this.packBody, view == CarView.PACK || view == CarView.MOD);
+        show(viewer, plugin, this.bedrockBody, view == CarView.BEDROCK);
+    }
+
+    private static void show(Player viewer, Plugin plugin, Entity part, boolean visible) {
+        if (visible) viewer.showEntity(plugin, part);
+        else viewer.hideEntity(plugin, part);
     }
 
     /** Repaints the block displays, the pack model and the Bedrock item. */
-    void setColor(String color, Material bodyMaterial) {
+    void setColor(String newColor) {
+        this.color = newColor;
+        Material block = CarColors.BLOCKS.get(newColor);
         for (BlockDisplay part : this.bodyParts) {
-            if (part.isValid()) part.setBlock(bodyMaterial.createBlockData());
+            if (part.isValid()) part.setBlock(block.createBlockData());
         }
-        ItemStack item = carItem(this.model, color);
+        ItemStack item = carItem(this.model, newColor, 0f);
         if (this.packBody.isValid()) this.packBody.setItemStack(item);
         this.bedrockBody.getEquipment().setItem(EquipmentSlot.HEAD, item);
     }
     // endregion
 
+    // region Removal
+    private List<Entity> all() {
+        List<Entity> all = new ArrayList<>(this.parts);
+        all.add(this.packBody);
+        all.add(this.bedrockBody);
+        all.addAll(this.hitboxes);
+        for (Pig passengerSeat : this.passengerSeats) {
+            if (passengerSeat != null) all.add(passengerSeat);
+        }
+        all.add(this.seat);
+        return all;
+    }
+
     /** Removes all entities; driver and passengers are ejected. */
     void remove() {
-        for (BlockDisplay part : this.parts) {
-            if (part.isValid()) part.remove();
-        }
-        if (this.packBody.isValid()) this.packBody.remove();
-        if (this.bedrockBody.isValid()) this.bedrockBody.remove();
-        for (Pig passengerSeat : this.passengerSeats) {
-            if (!passengerSeat.isValid()) continue;
-            passengerSeat.eject();
-            passengerSeat.remove();
-        }
-        if (this.seat.isValid()) {
-            this.seat.eject();
-            this.seat.remove();
+        for (Entity entity : all()) {
+            if (!entity.isValid()) continue;
+            if (entity instanceof Pig) entity.eject();
+            entity.remove();
         }
     }
+
+    /** Like {@link #remove} in the next tick: while a chunk unloads, its entities must be left alone. */
+    void removeLater(TaskScheduler scheduler) {
+        for (Entity entity : all()) {
+            scheduler.runOn(entity, entity::remove, null);
+        }
+    }
+    // endregion
 }

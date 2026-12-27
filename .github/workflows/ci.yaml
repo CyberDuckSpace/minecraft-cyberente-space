@@ -19,6 +19,18 @@ jobs:
     permissions:
       contents: read
 
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: servertest
+          MARIADB_DATABASE: cyberente
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -43,3 +55,6 @@ jobs:
 
       - name: Build and test
         run: ./gradlew build
+
+      - name: Test on a real server
+        run: ./gradlew serverTest -PtestDatabase=127.0.0.1:3306

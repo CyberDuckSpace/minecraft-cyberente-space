@@ -24,49 +24,47 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.List;
 import java.util.function.Consumer;
-import org.bukkit.Bukkit;
 import org.bukkit.Input;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A drivable car.
+ * A car in the world, standing or driven.
  *
- * <p>The car is an invisible, AI-less baby pig (the seat, it does the physics: gravity, block
+ * <p>Only its root is saved: a {@link Marker} (players and mobs never notice it) with the {@link CarData}. Everything
+ * else, the {@link CarBody}, is built anew when the root loads. The root is never part of the body, so no saved player
+ * and no saved chunk can contain a second car; it follows the car while that has ground below it. A car that falls out
+ * of the world is back where it last stood.
+ *
+ * <p>The body is an invisible, AI-less baby pig (the seat, it does the physics: gravity, block
  * collision and driving up single blocks via the step height) with the {@link CarModel} block
  * displays and the driver as passengers. Passengers are positioned by the client relative to the
  * seat, so the model never lags behind the driver.
  *
  * <p>The pig is not saddled, so the client never takes control of it: the server reads the
  * driver's keys ({@link Player#getCurrentInput()}) every tick and sets speed, direction and
- * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn, shift get out.
+ * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn and bite, shift get out.
  *
  * <p>Bedrock drivers steer with their view instead of A/D: with touch or a controller, Geyser sets
  * left/right as soon as the stick is off center at all (no dead zone), the car would always turn.
  * The car turns towards the direction the driver looks, as fast as A/D would turn it.
  *
  * <p>Java players with the resource pack see one item display with the whole car ({@code cyberente:car_<color>})
- * instead of the block displays: it is hidden by default, {@link #showTo} swaps the two for a player.
- *
- * <p>Bedrock players (Geyser) cannot see block displays. For them an invisible armor stand rides
+ * instead of the block displays. Bedrock players (Geyser) cannot see displays. For them an invisible armor stand rides
  * along, wearing the item {@code cyberente:car_<color>} (base item paper) on its head. Geyser maps it
- * to a Bedrock item with an attachable from the resource pack, which draws the 3D car. The armor
- * stand is hidden from all Java players.
+ * to a Bedrock item with an attachable from the resource pack, which draws the 3D car ({@link CarView}).
  *
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the car; driver and displays
  * are passengers, so they are in the same region).
@@ -98,117 +96,229 @@ public final class Car implements Consumer<TaskHandle> {
 
     static final int SPEEDOMETER_INTERVAL_TICKS = 4;
 
-    private final CarBody body;
-    private final Messages messages;
-    private final Consumer<Car> onRemove;
-    private final CarSettings settings;
+    /** The brake of a car without driver. */
+    static final double PARKING_BRAKE = 0.1;
 
-    /** Top speed forward on land in blocks per tick: of the model, in the world the car was spawned in. */
+    /** A driven car saves its place this often. */
+    static final int SAVE_INTERVAL_TICKS = 10;
+
+    /** A standing car looks this often whether it still stands at the same place. */
+    static final int STANDING_INTERVAL_TICKS = 20;
+
+    /** This far below the world the car is lost. */
+    static final int VOID_DEPTH = 10;
+
+    private final Marker root;
+    private final CarBody body;
+    private final CarServices services;
+    private final CarFleet fleet;
+    private final Messages messages;
+    private final CarSettings settings;
+    private final CarHits hits = new CarHits();
+
+    /** Only for models with a mouth. */
+    private final @Nullable CarWeapon weapon;
+
+    /** Top speed forward on land in blocks per tick: of the model, in this world. */
     private final double topSpeed;
 
-    /** The driver plays Bedrock and steers with the view, see the class comment. */
-    private final boolean steerByView;
+    private volatile CarData data;
 
     private TaskHandle task = TaskHandle.NONE;
 
+    /** The driver plays Bedrock and steers with the view, see the class comment. */
+    private boolean steerByView;
+
+    private boolean standing;
     private double speed;
     private float yaw;
     private int ticks;
     /** The horn sequence; busy while it plays and a short gap after it. */
     private final HornPlayer horn = new HornPlayer();
 
-    /** Plays the horn: pack sound or note blocks, per listener. */
-    private final HornSpeaker hornSpeaker;
-    /** The driver's horn; switched with /vehicle horn (on the driver's thread, the car's region). */
-    private volatile HornKind hornKind;
-
     private @Nullable Location lastLocation;
 
     private double lastSpeed;
+
+    /** Where the root is, or is on its way to. */
+    private Location savedPlace;
+
+    /** Folia: the root is being teleported and may look invalid. */
+    private volatile boolean rootMoving;
+
     private volatile boolean removed;
 
-    Car(
-            CarBody body,
-            CarOptions options,
-            CarServices services,
-            float yaw,
-            boolean steerByView,
-            Consumer<Car> onRemove) {
-        this.body = body;
+    // region Building
+    private Car(Marker root, CarServices services, CarFleet fleet) {
+        this.root = root;
+        this.services = services;
+        this.fleet = fleet;
         this.messages = services.messages();
         this.settings = services.settings();
-        this.hornSpeaker = services.hornSpeaker();
-        this.hornKind = options.horn();
-        this.topSpeed = this.settings.maxSpeed(options.model().id(), options.spaceWorld());
-        this.steerByView = steerByView;
-        this.yaw = yaw;
-        this.onRemove = onRemove;
+        this.data = services.tag().read(root.getPersistentDataContainer());
+        this.savedPlace = root.getLocation();
+        this.yaw = this.savedPlace.getYaw();
+        CarModel model = this.data.model();
+        this.weapon = model.hasMouth() ? new CarWeapon() : null;
+        this.topSpeed = this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
+        this.body = new CarBody(this.savedPlace, this, services, fleet);
     }
 
-    // region Spawning
     /**
-     * Spawns a car at the player's position, facing the player's direction, and seats the player.
+     * Builds the car around its root. On the region of the root.
      *
-     * @param onRemove called once when the car is removed (for the registry)
-     * @return the car, or null if it could not be started (the entities are removed again)
+     * @return the car, or null if another plugin did not let it spawn (nothing but the root is left)
      */
-    public static @Nullable Car spawn(Player player, CarOptions options, CarServices services, Consumer<Car> onRemove) {
-        BedrockPlayers bedrockPlayers = services.bedrockPlayers();
-        Location location = player.getLocation();
-        location.setPitch(0f);
-        CarBody body = CarBody.spawn(location, options);
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!bedrockPlayers.isBedrock(online)) online.hideEntity(services.plugin(), body.bedrockBody);
-        }
-        body.mount(player);
-
-        Car car = new Car(body, options, services, location.getYaw(), bedrockPlayers.isBedrock(player), onRemove);
-        TaskHandle task = services.scheduler().runOnTimer(body.seat, car, car::remove, 1L, 1L);
-        if (task == null) {
-            car.remove();
+    static @Nullable Car build(Marker root, CarServices services, CarFleet fleet) {
+        Car car = new Car(root, services, fleet);
+        TaskHandle task = services.scheduler().runOnTimer(car.body.seat, car, () -> fleet.lost(car), 1L, 1L);
+        if (task == null || !car.body.seat.isValid()) {
+            fleet.dissolve(car);
             return null;
         }
         car.task = task;
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!bedrockPlayers.isBedrock(online) && services.hasPack().test(online)) {
-                car.showTo(online, true, services.plugin());
-            }
-        }
-
-        location.getWorld().playSound(location, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 1.2f);
-        services.messages().send(player, "vehicle.controls");
+        for (Player online : services.plugin().getServer().getOnlinePlayers()) car.showTo(online);
         return car;
     }
+    // endregion
 
-    public Pig getSeat() {
+    // region State
+    public Marker root() {
+        return this.root;
+    }
+
+    public Pig seat() {
         return this.body.seat;
     }
 
-    public ArmorStand getBedrockBody() {
-        return this.body.bedrockBody;
+    public CarData data() {
+        return this.data;
+    }
+
+    boolean isRemoved() {
+        return this.removed;
+    }
+
+    /** Everybody in the car, the driver first. */
+    List<Player> riders() {
+        return this.body.riders();
+    }
+
+    boolean isPassengerSeat(Entity entity) {
+        return this.body.isPassengerSeat(entity);
+    }
+
+    /** A free passenger seat, or null if the car is full (or has none). */
+    @Nullable Pig freeSeat() {
+        return this.body.freeSeat();
+    }
+
+    /** The first player riding the seat. */
+    @Nullable Player driver() {
+        for (Entity passenger : this.body.seat.getPassengers()) {
+            if (passenger instanceof Player player) return player;
+        }
+        return null;
     }
 
     /**
-     * Shows a Java player the pack model (one item display) or the block displays. On the car's region: hiding
-     * touches the tracker of the hidden entity.
+     * Shows a player the look they can see ({@link CarViewers#viewOf}). On the car's region: hiding touches the tracker
+     * of the hidden entity.
      */
-    public void showTo(Player viewer, boolean packModel, Plugin plugin) {
-        if (this.removed) return;
-        this.body.showTo(viewer, packModel, plugin);
+    void showTo(Player viewer) {
+        if (!this.removed) this.body.showTo(viewer, this.services.viewers().viewOf(viewer));
+    }
+
+    /** A player hits the car; true if it falls apart now. */
+    boolean hit() {
+        return this.hits.hit(this.ticks);
+    }
+
+    /** Where somebody who sits here gets out, if there is a free place next to the car. */
+    @Nullable Location exit(Entity seat) {
+        return CarExit.find(this.body.center(), this.yaw, this.body.model.length(), this.body.isLeft(seat));
+    }
+
+    /** The driver has just got in. */
+    void start(Player driver) {
+        this.steerByView = this.services.viewers().isBedrock(driver);
+        this.standing = false;
+        this.body.drive();
+        Location location = this.body.seat.getLocation();
+        location.getWorld().playSound(location, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 1.2f);
+    }
+    // endregion
+
+    // region Standing
+    /** Nobody drives and the car does not roll: it only has to notice when the ground below it is gone. */
+    private void stand() {
+        if (!this.standing) {
+            this.standing = true;
+            this.lastSpeed = 0;
+            this.lastLocation = null;
+            this.body.turn(this.yaw, BitePose.REST);
+            this.body.stand();
+            save();
+        }
+        Vector velocity = this.body.seat.getVelocity();
+        if (velocity.getX() != 0 || velocity.getZ() != 0) {
+            this.body.seat.setVelocity(new Vector(0, velocity.getY(), 0));
+        }
+        if (this.ticks % STANDING_INTERVAL_TICKS != 0) return;
+        this.body.removeEmptySeats();
+        // Fallen, or pushed by a piston
+        if (save()) this.body.stand();
+    }
+
+    /**
+     * Moves the root to the car, but never into the air: from there it would be lost.
+     *
+     * @return whether the car has moved since the last time
+     */
+    boolean save() {
+        Pig seat = this.body.seat;
+        if (!seat.isValid() || !(seat.isOnGround() || seat.isInWater())) return false;
+        Location place = seat.getLocation();
+        place.setYaw(this.yaw);
+        place.setPitch(0f);
+        if (place.equals(this.savedPlace)) return false;
+        this.savedPlace = place;
+        if (this.services.platform().isFolia()) {
+            this.rootMoving = true;
+            this.root.teleportAsync(place).whenComplete((moved, problem) -> this.rootMoving = false);
+        } else {
+            this.root.teleport(place);
+        }
+        return true;
     }
     // endregion
 
     // region Driving
     @Override
     public void accept(TaskHandle handle) {
-        if (this.removed || !this.body.seat.isValid()) {
+        if (this.removed) {
             handle.cancel();
-            this.remove();
+            return;
+        }
+        if (!this.rootMoving && !this.root.isValid()) {
+            // Unloaded without the car, or removed by a command
+            this.fleet.dissolve(this);
             return;
         }
         this.ticks++;
-
+        if (this.body.seat.getY() < this.root.getWorld().getMinHeight() - VOID_DEPTH) {
+            this.fleet.rebuild(this);
+            return;
+        }
         Player driver = driver();
+        if (driver == null && this.speed == 0) {
+            stand();
+            return;
+        }
+        drive(driver);
+    }
+
+    private void drive(@Nullable Player driver) {
         Input input = driver == null ? null : driver.getCurrentInput();
         boolean forward = input != null && input.isForward();
         boolean backward = input != null && input.isBackward();
@@ -216,8 +326,9 @@ public final class Car implements Consumer<TaskHandle> {
         boolean right = input != null && input.isRight();
         boolean honking = input != null && input.isJump();
 
-        detectCrash();
-        accelerate(forward, backward);
+        Vector movement = detectCrash();
+        if (driver == null) this.speed = roll(this.speed, PARKING_BRAKE);
+        else accelerate(forward, backward);
         if (this.steerByView && driver != null) {
             this.yaw = steerTowards(this.yaw, driver.getYaw(), this.speed);
         } else {
@@ -227,25 +338,25 @@ public final class Car implements Consumer<TaskHandle> {
 
         if (honking) honk();
         playHorn();
+        if (this.weapon != null && driver != null) fight(this.weapon, driver, movement, honking);
         if (forward && this.body.seat.isOnGround() && this.ticks % 2 == 0) exhaust();
+        if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
         if (driver != null && this.ticks % SPEEDOMETER_INTERVAL_TICKS == 0) speedometer(driver);
     }
 
-    /** A free passenger seat, or null if the car is full (or has none). */
-    public @Nullable Pig freeSeat() {
-        return this.body.freeSeat();
-    }
-
-    public boolean isPassengerSeat(Entity entity) {
-        return this.body.passengerSeats.contains(entity);
-    }
-
-    /** The first player riding the seat. */
-    @Nullable Player driver() {
-        for (Entity passenger : this.body.seat.getPassengers()) {
-            if (passenger instanceof Player player) return player;
+    private void fight(CarWeapon used, Player driver, Vector movement, boolean bite) {
+        Vector forward = CarBody.offset(this.yaw, 0f, 1f);
+        Location center = this.body.center();
+        if (used.snaps(this.ticks)) used.bite(driver, center, forward);
+        used.hitWhileDriving(driver, center, forward, movement);
+        if (bite && used.open(this.ticks)) {
+            center.getWorld().playSound(center, Sound.BLOCK_PISTON_EXTEND, 1f, 0.9f);
         }
-        return null;
+    }
+
+    /** The speed after one tick without gas. */
+    static double roll(double speed, double friction) {
+        return speed > 0 ? Math.max(0, speed - friction) : Math.min(0, speed + friction);
     }
 
     void accelerate(boolean forward, boolean backward) {
@@ -259,10 +370,8 @@ public final class Car implements Consumer<TaskHandle> {
         } else if (backward && !forward) {
             if (this.speed > 0) this.speed = Math.max(0, this.speed - BRAKE);
             else if (onGround) this.speed -= REVERSE_ACCELERATION;
-        } else if (this.speed > 0) {
-            this.speed = Math.max(0, this.speed - ROLL_FRICTION);
-        } else if (this.speed < 0) {
-            this.speed = Math.min(0, this.speed + ROLL_FRICTION);
+        } else {
+            this.speed = roll(this.speed, ROLL_FRICTION);
         }
 
         double max =
@@ -296,15 +405,15 @@ public final class Car implements Consumer<TaskHandle> {
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(this.yaw, 0f);
         this.body.moveSeats(velocity, this.yaw);
-        this.body.turn(this.yaw);
+        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks));
     }
 
-    public List<Pig> getPassengerSeats() {
-        return this.body.passengerSeats;
-    }
-
-    /** Compares the distance driven since the last tick with the speed: a wall stops the car. */
-    void detectCrash() {
+    /**
+     * Compares the distance driven since the last tick with the speed: a wall stops the car.
+     *
+     * @return how far the car moved since the last tick
+     */
+    Vector detectCrash() {
         Location now = this.body.seat.getLocation();
         Location last = this.lastLocation;
         if (last != null && Math.abs(this.lastSpeed) > CRASH_SPEED) {
@@ -320,13 +429,16 @@ public final class Car implements Consumer<TaskHandle> {
         }
         this.lastLocation = now;
         this.lastSpeed = this.speed;
+        return last == null || last.getWorld() != now.getWorld()
+                ? new Vector()
+                : now.toVector().subtract(last.toVector());
     }
     // endregion
 
     // region Effects
     /** Starts the horn sequence; while it plays (and a short gap after it) the space bar does nothing. */
     void honk() {
-        this.horn.press(this.settings.horn(this.hornKind));
+        this.horn.press(this.settings.horn(this.data.horn()));
     }
 
     /** Plays the notes of the current tick of the horn sequence; runs every tick of the car. */
@@ -335,17 +447,20 @@ public final class Car implements Consumer<TaskHandle> {
         boolean first = this.horn.tick == 0;
         List<HornTune.Note> notes = this.horn.next();
         if (tune == null || notes.isEmpty()) return;
-        this.hornSpeaker.play(this.body.seat, tune, notes, first);
+        this.services.hornSpeaker().play(this.body.seat, tune, notes, first);
     }
 
-    /** Repaints the body (block displays, pack model and the Bedrock item). On the car's region. */
-    public void setColor(String color, Material bodyMaterial) {
-        this.body.setColor(color, bodyMaterial);
+    /** Repaints the car. On the car's region. */
+    void setColor(String color) {
+        this.data = this.data.withColor(color);
+        this.services.tag().writeColor(this.root.getPersistentDataContainer(), color);
+        this.body.setColor(color);
     }
 
-    /** Switches the horn of this car (the next press of the space bar uses it). */
-    public void setHorn(HornKind kind) {
-        this.hornKind = kind;
+    /** Switches the horn (the next press of the space bar uses it). On the car's region. */
+    void setHorn(HornKind kind) {
+        this.data = this.data.withHorn(kind);
+        this.services.tag().writeHorn(this.root.getPersistentDataContainer(), kind);
     }
 
     void exhaust() {
@@ -374,15 +489,20 @@ public final class Car implements Consumer<TaskHandle> {
 
     // region Removal
     /**
-     * Removes the car: stops the task, removes the displays and the seat. The driver is ejected.
-     * Must run on the car's region (Folia) or the main thread (Paper). Safe to call more than once.
+     * Removes the body; everybody in it is ejected. The root stays. On the car's region. Called by the fleet
+     * ({@link CarFleet#dissolve}).
      */
-    public void remove() {
-        if (this.removed) return;
+    void removeBody() {
         this.removed = true;
         this.task.cancel();
         this.body.remove();
-        this.onRemove.accept(this);
+    }
+
+    /** Like {@link #removeBody} while the chunk of the car unloads. */
+    void removeBodyLater() {
+        this.removed = true;
+        this.task.cancel();
+        this.body.removeLater(this.services.scheduler());
     }
     // endregion
 }

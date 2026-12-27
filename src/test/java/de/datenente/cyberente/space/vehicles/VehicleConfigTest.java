@@ -62,6 +62,18 @@ class VehicleConfigTest {
         assertEquals(43.2, config.getMaxSpeedKmh());
         assertEquals(10.8, config.getMaxReverseSpeedKmh());
         assertEquals(5.76, config.getMaxWaterSpeedKmh());
+        assertEquals(8, config.getMaxCarsPerChunk());
+        assertFalse(config.hasRecipes());
+    }
+
+    @Test
+    void theLimitPerChunkIsClamped(@TempDir Path folder) throws IOException {
+        write(folder, VehicleConfig.FILE_NAME, "{\"configVersion\": 4, \"maxCarsPerChunk\": 0, \"recipes\": true}");
+
+        VehicleConfig config = new VehicleConfig(LOGGER, folder);
+
+        assertEquals(1, CarSettings.of(config).maxCarsPerChunk());
+        assertTrue(config.hasRecipes());
     }
 
     @Test
@@ -74,7 +86,7 @@ class VehicleConfigTest {
         assertEquals(72, config.getModelMaxSpeedsKmh().get("sports"));
         assertEquals(32.4, config.getModelMaxSpeedsKmh().get("van"));
         JsonObject speeds = written(folder, VehicleConfig.FILE_NAME).getAsJsonObject("modelMaxSpeedKmh");
-        assertEquals(6, speeds.size());
+        assertEquals(7, speeds.size());
         assertEquals(
                 4, written(folder, VehicleConfig.FILE_NAME).get("configVersion").getAsInt());
     }

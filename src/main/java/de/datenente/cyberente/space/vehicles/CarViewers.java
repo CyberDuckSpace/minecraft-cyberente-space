@@ -21,28 +21,33 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.features;
+package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
+import de.datenente.cyberente.platform.BedrockPlayers;
+import java.util.function.Predicate;
+import org.bukkit.entity.Player;
 
-import org.bukkit.inventory.Recipe;
-import org.junit.jupiter.api.Test;
+/** Knows how each player sees cars. */
+public final class CarViewers {
 
-class SwitchedRecipeTest {
+    /** A client whose mod draws cars registers this plugin channel, see docs/concepts/cars.md. */
+    public static final String MOD_CHANNEL = "cyberente:cars";
 
-    final Recipe own = mock(Recipe.class);
-    boolean enabled;
-    final SwitchedRecipe recipe = new SwitchedRecipe(used -> used == this.own, () -> this.enabled);
+    private final BedrockPlayers bedrockPlayers;
+    private final Predicate<Player> hasPack;
 
-    @Test
-    void onlyTheOwnRecipeIsBlockedAndOnlyWhileOff() {
-        assertTrue(this.recipe.isBlocked(this.own));
-        assertFalse(this.recipe.isBlocked(mock(Recipe.class)));
-        assertFalse(this.recipe.isBlocked(null));
+    public CarViewers(BedrockPlayers bedrockPlayers, Predicate<Player> hasPack) {
+        this.bedrockPlayers = bedrockPlayers;
+        this.hasPack = hasPack;
+    }
 
-        this.enabled = true;
-        assertFalse(this.recipe.isBlocked(this.own));
+    public boolean isBedrock(Player player) {
+        return this.bedrockPlayers.isBedrock(player);
+    }
+
+    public CarView viewOf(Player player) {
+        if (isBedrock(player)) return CarView.BEDROCK;
+        if (player.getListeningPluginChannels().contains(MOD_CHANNEL)) return CarView.MOD;
+        return this.hasPack.test(player) ? CarView.PACK : CarView.BLOCKS;
     }
 }

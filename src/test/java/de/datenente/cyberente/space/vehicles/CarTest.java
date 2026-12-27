@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.vehicles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +48,38 @@ class CarTest {
         // Facing west (yaw 90): front is -X, left is south (+Z)
         assertEquals(-1, CarBody.offset(90f, 0f, 1f).getX(), DELTA);
         assertEquals(1, CarBody.offset(90f, 1f, 0f).getZ(), DELTA);
+    }
+
+    @Test
+    void rollingNeverTurnsIntoTheOtherDirection() {
+        assertEquals(0.4, Car.roll(0.5, 0.1), DELTA);
+        assertEquals(-0.4, Car.roll(-0.5, 0.1), DELTA);
+        assertEquals(0, Car.roll(0.05, 0.1));
+        assertEquals(0, Car.roll(-0.05, 0.1));
+        assertEquals(0, Car.roll(0, 0.1));
+    }
+
+    @Test
+    void theWayOutIsOnTheOwnSideFirst() {
+        // Left is +X
+        assertEquals(CarExit.SIDE_DISTANCE, CarExit.places(3f, true)[0][0]);
+        assertEquals(-CarExit.SIDE_DISTANCE, CarExit.places(3f, false)[0][0]);
+        assertEquals(-1.5f - CarExit.END_DISTANCE, CarExit.places(3f, true)[2][1]);
+    }
+
+    @Test
+    void aCarNeedsSomeHitsInARow() {
+        CarHits hits = new CarHits();
+        assertFalse(hits.hit(100));
+        assertFalse(hits.hit(110));
+        assertTrue(hits.hit(120));
+
+        CarHits slow = new CarHits();
+        assertFalse(slow.hit(100));
+        assertFalse(slow.hit(110));
+        assertFalse(slow.hit(110 + CarHits.MAX_BREAK_TICKS + 1));
+        assertFalse(slow.hit(160));
+        assertTrue(slow.hit(170));
     }
 
     @Test
