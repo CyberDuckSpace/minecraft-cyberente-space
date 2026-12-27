@@ -28,10 +28,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -97,6 +99,18 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> isUsable("worlds list"), "still off");
         });
         check("/worlds makes, groups and deletes a world", this::managesWorlds);
+        check("/worlds removes a world that is not loaded", () -> {
+            Path folder = unloadedWorld();
+            answer("worlds remove " + WORLD);
+            eventually(() -> !worlds().contains(WORLD), "the world is still registered");
+            isTrue(Files.exists(folder), "the files are gone");
+            deleteFolder(folder);
+        });
+        check("/worlds deletes a world without files", () -> {
+            deleteFolder(unloadedWorld());
+            answer("worlds delete " + WORLD);
+            eventually(() -> !worlds().contains(WORLD), "the world is still registered");
+        });
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -122,6 +136,22 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
         eventually(() -> Files.notExists(folder), "the files are still there");
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
+    }
+
+    /** A registered world that is not loaded, as when the plugin with its generator is missing. */
+    private Path unloadedWorld() throws Exception {
+        answer("worlds generate " + WORLD + " normal none");
+        eventually(() -> worlds().contains(WORLD), "the world is not registered");
+        Path folder =
+                onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
+        isTrue(onServer(() -> getServer().unloadWorld(WORLD, true)), "the world stays loaded");
+        return folder;
+    }
+
+    private static void deleteFolder(Path folder) throws IOException {
+        try (Stream<Path> files = Files.walk(folder)) {
+            for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.delete(file);
+        }
     }
 
     private static String worlds() throws IOException {

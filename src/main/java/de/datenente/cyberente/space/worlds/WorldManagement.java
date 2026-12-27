@@ -33,10 +33,13 @@ import de.datenente.cyberente.utils.worlds.CustomWorldCreator;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import de.datenente.cyberente.utils.worlds.WorldUnloader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -131,6 +134,11 @@ final class WorldManagement {
     /** Unloads the world (saving it) and removes it from worlds.json; the folder stays. */
     void remove(CommandSender sender, String world) {
         if (denyWorldManagement(sender)) return;
+        if (Bukkit.getWorld(world) == null && this.worldsConfig.getWorld(world) != null) {
+            this.worldsConfig.removeWorld(world);
+            this.messages.send(sender, "worlds.removed", world);
+            return;
+        }
         this.messages.send(sender, "worlds.unloading", world);
         CriticalWork.Ticket work = this.critical.begin("world unload " + world);
         CustomWorldCreator.unloadWorld(world, true, this.scheduler, this.worldUnloader(), this::teleportFailed)
@@ -147,13 +155,37 @@ final class WorldManagement {
                 }));
     }
 
-    /** {@code /worlds delete}: only worlds registered via {@code /worlds generate} (worlds.json). */
+    /**
+     * {@code /worlds delete}: only worlds registered via {@code /worlds generate} (worlds.json). A world without files
+     * only loses its entry.
+     */
     void delete(CommandSender sender, String world) {
         if (this.worldsConfig.getWorld(world) == null) {
             this.messages.send(sender, "worlds.not-registered", world);
             return;
         }
+        if (denyWorldManagement(sender) || denyInvalidWorldName(sender, world)) return;
+        if (Bukkit.getWorld(world) == null && !hasFolder(world)) {
+            forget(world);
+            this.messages.send(sender, "worlds.deleted", world);
+            return;
+        }
         deleteWorld(sender, world);
+    }
+
+    private static boolean hasFolder(String world) {
+        Path dimension = Bukkit.getServer()
+                .getLevelDirectory()
+                .resolve("dimensions")
+                .resolve(NamespacedKey.MINECRAFT)
+                .resolve(world);
+        return Files.exists(dimension)
+                || Files.exists(Bukkit.getWorldContainer().toPath().resolve(world));
+    }
+
+    private void forget(String world) {
+        this.worldsConfig.removeWorld(world);
+        this.flagRegistry.removeWorld(world);
     }
 
     /** {@code /worlds forcedelete}: any world folder (imported, vanilla …), separate permission. */
@@ -178,8 +210,7 @@ final class WorldManagement {
                         this.reply(sender, () -> this.messages.send(sender, "worlds.delete-failed", world));
                         return;
                     }
-                    this.worldsConfig.removeWorld(world);
-                    this.flagRegistry.removeWorld(world);
+                    forget(world);
                     this.reply(sender, () -> this.messages.send(sender, "worlds.deleted", world));
                 }));
     }
