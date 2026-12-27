@@ -147,7 +147,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Features with a help topic of the same name. */
     static final List<Feature> HELP_TOPICS = List.of(
-            Feature.CAR,
+            Feature.VEHICLE,
             Feature.UFO,
             Feature.MOON,
             Feature.MISSIONS,
@@ -260,7 +260,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** Sets up the cars and their button in the quick menu; returns their command. */
     private Command registerCar(Context context) {
         CyberEnteCore core = context.core();
-        BooleanSupplier enabled = context.features().when(Feature.CAR);
+        BooleanSupplier enabled = context.features().when(Feature.VEHICLE);
         Path dataDirectory = getDataFolder().toPath();
         VehicleConfig.takeOver(getLogger(), dataDirectory.resolveSibling("CyberEnte"), dataDirectory);
         VehicleConfig config = new VehicleConfig(getLogger(), dataDirectory);
@@ -281,14 +281,14 @@ public final class CyberEnteSpace extends JavaPlugin {
             listen(new SwitchedRecipe(recipe -> carItem.read(recipe.getResult()).isPresent(), enabled));
         }
         for (String id : models.ids()) {
-            core.getExtraItems().add("car_" + id, enabled, () -> carItem.create(models.orDefault(id)));
+            core.getExtraItems().add("vehicle_" + id, enabled, () -> carItem.create(models.orDefault(id)));
         }
         CarFleet fleet = new CarFleet(services, carItem, enabled);
         this.carFleet = fleet;
         listen(new VehicleListener<>(fleet));
         // The worlds are loaded by then
         context.scheduler().runGlobalLater(fleet::loadAll, 1L);
-        context.features().onChange(Feature.CAR, on -> {
+        context.features().onChange(Feature.VEHICLE, on -> {
             if (on) fleet.loadAll();
             else fleet.hideAll();
         });
@@ -301,7 +301,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         CarMenu carMenu =
                 new CarMenu(new MenuDialogs(context.scheduler(), messages), messages, garage, quickMenu::open);
         quickMenu.addButton(new MenuButton(
-                messages.text("menu.car"),
+                messages.text("menu.vehicle"),
                 VehicleCommand.PERMISSION,
                 garage::isEnabled,
                 Material.MINECART,

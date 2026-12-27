@@ -43,7 +43,8 @@ public class VehicleObject {
     int configVersion = 0;
     // Top speed forward on land of models missing in modelMaxSpeedKmh
     double maxSpeedKmh = 43.2;
-    // Top speed forward on land per car model (car-models.json ids); the car reaches it in about 2 s
+    // Top speed forward per model, cars on land and boats on water (vehicle-models.json ids); the car reaches it in
+    // about 2 s
     Map<String, Double> modelMaxSpeedKmh = defaultModelSpeeds();
     // Top speed forward on land in space worlds (moon, mars) per car model; others drive as fast as elsewhere
     Map<String, Double> modelSpaceSpeedKmh = defaultSpaceSpeeds();
@@ -68,6 +69,9 @@ public class VehicleObject {
         speeds.put("van", 32.4);
         speeds.put("rover", 43.2);
         speeds.put("battle", 54.0);
+        speeds.put("speedboat", 72.0);
+        speeds.put("motorboat", 54.0);
+        speeds.put("fishingboat", 32.4);
         return speeds;
     }
 

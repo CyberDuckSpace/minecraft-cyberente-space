@@ -3,17 +3,18 @@
 Dieselben Texte wie `/cyberente help <thema>` im Spiel (`src/main/resources/storage/help.json`). Ist eine Funktion
 ausgeschaltet, fehlt ihr Thema.
 
-## 🚗 Auto fahren – `/cyberente help car` (oder `auto`)
+## 🚗 Fahrzeuge: Autos und Boote – `/cyberente help vehicle` (oder `fahrzeug`, `boot`)
 
-- `/vehicle` (oder `/auto`, `/car`, `/a`) gibt dir ein Auto – mit deinem Modell, deiner Farbe und deiner Hupe.
-- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das Auto steigt ein. Der Erste fährt, die anderen fahren mit (Bus 6 Plätze, Klassisch und Limousine 4, die anderen 2).
-- **Schleichen** steigt aus. Das Auto bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.
+- `/vehicle` (oder `/fahrzeug`) gibt dir ein Fahrzeug – mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.
+- Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
+- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
-- Java: **A** und **D** lenken. Bedrock: Das Auto lenkt dorthin, wohin du schaust.
-- `/car model [model]` wählt das Modell, `/car color [color]` die Farbe, `/car horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Auto in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Auto.
-- Jedes Modell fährt anders schnell: Sportwagen am schnellsten, Bus am langsamsten. Das Raumauto (`/car model rover`) ist auf Mond und Mars am schnellsten.
-- Das Kampfauto (`/car model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
-- Das Auto fährt Stufen von einem Block hoch, der Tacho steht in der Actionbar.
+- Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
+- `/vehicle model [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
+- **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
+- Das Raumauto (`/vehicle model rover`) ist auf Mond und Mars am schnellsten.
+- Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
+- Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 

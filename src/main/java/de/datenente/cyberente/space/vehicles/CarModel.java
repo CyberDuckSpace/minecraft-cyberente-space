@@ -38,8 +38,8 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One car model (classic, sports car, …), built from block displays for Java players. The models come from the bundled
- * {@code car-models.json} ({@link CarModels}); the resource pack has a copy of that file for the Bedrock models.
+ * One model of a car or a boat (classic, sports car, motorboat, …), built from block displays for Java players. The models come from the bundled
+ * {@code vehicle-models.json} ({@link CarModels}); the resource pack has a copy of that file for the Bedrock models.
  *
  * <p>All coordinates are in blocks relative to the ground below the car's center: +Z is the front, +X the left side, Y
  * goes up. The driver sits on the left ({@link #driver}): the seat entity is there, so the boxes are moved by the
@@ -47,12 +47,14 @@ import org.jspecify.annotations.Nullable;
  * the yaw of every part.
  *
  * @param id the name in commands, messages ({@code vehicle.model.name.<id>}) and the resource pack
+ * @param kind where it drives
  * @param driver the driver's place (x, z)
  * @param passengers the places of the passengers (x, z); others get in with a right click
  * @param parts the boxes of the model
  * @param ingredient what the recipe of this car needs
  */
-public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, List<Part> parts, Material ingredient) {
+public record CarModel(
+        String id, Kind kind, Vector2f driver, List<Vector2f> passengers, List<Part> parts, Material ingredient) {
 
     /** The model of the cars up to 3.9.3 and of players who never chose one. */
     public static final String DEFAULT_ID = "classic";
@@ -106,6 +108,21 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
         return new Vector2f(this.passengers.get(index)).sub(this.driver);
     }
 
+    /** Whether it drives on land or floats. */
+    public enum Kind {
+        CAR,
+        BOAT;
+
+        /** The kind of a {@code "kind"} value in vehicle-models.json, e.g. {@code "boat"}. */
+        static Kind parse(String name) {
+            return valueOf(name.toUpperCase(Locale.ROOT));
+        }
+    }
+
+    public boolean isBoat() {
+        return this.kind == Kind.BOAT;
+    }
+
     /** What a box is made of: the body takes the chosen colour, the rest is fixed. */
     public enum Role {
         BODY(null, false),
@@ -132,7 +149,7 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
             this.glowing = glowing;
         }
 
-        /** The role of a {@code "role"} value in car-models.json, e.g. {@code "headlight"}. */
+        /** The role of a {@code "role"} value in vehicle-models.json, e.g. {@code "headlight"}. */
         static Role parse(String name) {
             return valueOf(name.toUpperCase(Locale.ROOT));
         }
@@ -155,7 +172,7 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
             this.openAngle = openAngle;
         }
 
-        /** The part of a {@code "mouth"} value in car-models.json, e.g. {@code "upper"}. */
+        /** The part of a {@code "mouth"} value in vehicle-models.json, e.g. {@code "upper"}. */
         static Mouth parse(String name) {
             return valueOf(name.toUpperCase(Locale.ROOT));
         }

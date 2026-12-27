@@ -23,8 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.jspecify.annotations.Nullable;
@@ -46,14 +48,19 @@ final class CarExit {
     /**
      * @param center the middle of the vehicle on the ground
      * @param places relative to the vehicle (x to the left, z to the front), the best first
-     * @return the place, or null if everything is blocked
+     * @return the place (dry if there is one, or else in the water), or null if everything is blocked
      */
     static @Nullable Location find(Location center, float yaw, float[][] places) {
+        Location dry = find(center, yaw, places, CarExit::isFree);
+        return dry != null ? dry : find(center, yaw, places, CarExit::isWaterSurface);
+    }
+
+    private static @Nullable Location find(Location center, float yaw, float[][] places, Predicate<Block> feet) {
         for (float[] place : places) {
             Location beside = center.clone().add(CarBody.offset(yaw, place[0], place[1]));
             for (int height : HEIGHTS) {
                 Location spot = beside.clone().add(0, height, 0);
-                if (Bukkit.isOwnedByCurrentRegion(spot) && isFree(spot.getBlock())) return spot;
+                if (Bukkit.isOwnedByCurrentRegion(spot) && feet.test(spot.getBlock())) return spot;
             }
         }
         return null;
@@ -73,5 +80,11 @@ final class CarExit {
                 && head.isPassable()
                 && !head.isLiquid()
                 && !feet.getRelative(BlockFace.DOWN).isPassable();
+    }
+
+    /** Out on the water people swim next to the boat. */
+    private static boolean isWaterSurface(Block feet) {
+        Block head = feet.getRelative(BlockFace.UP);
+        return feet.getType() == Material.WATER && head.isPassable() && !head.isLiquid();
     }
 }

@@ -48,6 +48,12 @@ Rettung, Schalter, Seitenleiste. Offen: echte Clients (Java und Bedrock) mit Aus
 der Leine und auf Bedrock (dort leuchten sie nicht, nur der Name hilft), Schwierigkeit der Meteoroiden, zwei Herden zugleich,
 Folia mit Spielern.
 
+## Zu prüfen: Boote (0.2.6)
+
+Geprüft auf dem Testserver (Paper 26.2, 26.3, Folia): Ein gespeichertes Boot steigt an die Oberfläche und bleibt dort. Mit
+simulierten Spielern: aufs Wasser stellen, zu zweit fahren (54 km/h), ausrollen, am Ufer anhalten, aussteigen, einpacken. Offen: echte
+Clients (Java und Bedrock) mit Aussehen, Höhe im Wasser, Kurven, Wasserfällen und Strömung.
+
 ## Zu prüfen: Schalter und Umzug (0.1.1)
 
 Geprüft auf Paper 26.2 mit einem simulierten Spieler: Mond und Mars anlegen, Station, Schwerkraft und Spielmodus, Auto,

@@ -45,11 +45,11 @@ class HelpTopicsTest {
             .orElseThrow();
 
     @Test
-    void theCarTopicNeedsThePermissionOfTheCar() {
-        JsonObject car = HELP.getAsJsonArray("topics").get(0).getAsJsonObject();
-        assertEquals("car", car.get("name").getAsString());
-        assertEquals("auto", car.getAsJsonArray("aliases").get(0).getAsString());
-        assertEquals(VehicleCommand.PERMISSION, car.get("permission").getAsString());
+    void theVehicleTopicNeedsThePermissionOfTheCommand() {
+        JsonObject vehicle = HELP.getAsJsonArray("topics").get(0).getAsJsonObject();
+        assertEquals("vehicle", vehicle.get("name").getAsString());
+        assertEquals("fahrzeug", vehicle.getAsJsonArray("aliases").get(0).getAsString());
+        assertEquals(VehicleCommand.PERMISSION, vehicle.get("permission").getAsString());
     }
 
     /** The topics of features that can be switched are found by the name of the feature. */

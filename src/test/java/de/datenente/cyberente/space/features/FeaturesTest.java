@@ -74,7 +74,7 @@ class FeaturesTest {
             assertTrue(written().contains("\"" + feature.id() + "\": false"), written());
         }
         load();
-        assertFalse(this.features.isOn(Feature.CAR), "still off after a restart");
+        assertFalse(this.features.isOn(Feature.VEHICLE), "still off after a restart");
     }
 
     @Test
@@ -104,23 +104,34 @@ class FeaturesTest {
     void theFileDecidesAndMissingFeaturesAreAdded() throws IOException {
         write("{\"features\": {\"car\": false, \"ufo\": null, \"titan\": false}}");
 
-        assertFalse(this.features.isOn(Feature.CAR));
+        assertFalse(this.features.isOn(Feature.VEHICLE));
         assertTrue(this.features.isOn(Feature.UFO));
         assertTrue(written().contains("\"mars\": true"), written());
         assertTrue(written().contains("\"titan\": false"), "unknown names stay: " + written());
     }
 
+    /** Up to 0.2.5 the vehicles were called "car". */
+    @Test
+    void carsThatWereOffStayOffUnderTheirNewName() throws IOException {
+        write("{\"configVersion\": 1, \"features\": {\"car\": false}}");
+        assertTrue(written().contains("\"vehicle\": false"), written());
+        assertFalse(written().contains("\"car\""), written());
+        assertTrue(this.features.set(Feature.VEHICLE, true));
+        load();
+        assertTrue(this.features.isOn(Feature.VEHICLE), "the old name does not come back");
+    }
+
     @Test
     void aSwitchIsSavedAndSurvivesARestart() {
-        assertTrue(this.features.set(Feature.CAR, false));
-        assertFalse(this.features.set(Feature.CAR, false), "already off");
-        assertFalse(this.features.isOn(Feature.CAR));
+        assertTrue(this.features.set(Feature.VEHICLE, false));
+        assertFalse(this.features.set(Feature.VEHICLE, false), "already off");
+        assertFalse(this.features.isOn(Feature.VEHICLE));
 
         load();
-        assertFalse(this.features.isOn(Feature.CAR));
-        assertTrue(this.features.set(Feature.CAR, true));
+        assertFalse(this.features.isOn(Feature.VEHICLE));
+        assertTrue(this.features.set(Feature.VEHICLE, true));
         load();
-        assertTrue(this.features.isOn(Feature.CAR));
+        assertTrue(this.features.isOn(Feature.VEHICLE));
     }
 
     @Test

@@ -119,7 +119,7 @@ final class UfoBody {
 
     /** A seat like the one of a car, but it hovers. */
     private static Pig spawnSeat(World world, Location location) {
-        Pig seat = CarBody.spawnSeat(world, location);
+        Pig seat = CarBody.spawnSeat(world, location, CarBody.STEP_HEIGHT);
         seat.setGravity(false);
         return seat;
     }

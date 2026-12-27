@@ -24,7 +24,10 @@
 package de.datenente.cyberente.space.vehicles;
 
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -49,6 +52,7 @@ import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.util.RayTraceResult;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -57,6 +61,9 @@ import org.jspecify.annotations.Nullable;
  * @param <V> the kind of vehicle
  */
 public final class VehicleListener<V extends Vehicle> implements Listener {
+
+    /** How far players reach if they have no value for it (blocks). */
+    private static final double DEFAULT_REACH = 4.5;
 
     private final Fleet<V> fleet;
 
@@ -98,19 +105,48 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
     // endregion
 
     // region Item
+    /** Boats: the water the player looks at is no clicked block, the event names the ground below it or nothing. */
+    private @Nullable Block clickedWater(PlayerInteractEvent event) {
+        if (!this.fleet.floats(event.getItem())) return null;
+        Player player = event.getPlayer();
+        // The client reports a click on the ground below the water twice, as a click on the block and in the air
+        boolean isEcho =
+                event.getAction() == Action.RIGHT_CLICK_AIR && target(player, FluidCollisionMode.NEVER) != null;
+        Block water = target(player, FluidCollisionMode.ALWAYS);
+        return isEcho || water == null || !water.isLiquid() ? null : water;
+    }
+
+    private static @Nullable Block target(Player player, FluidCollisionMode fluids) {
+        AttributeInstance reach = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
+        RayTraceResult hit = player.rayTraceBlocks(reach == null ? DEFAULT_REACH : reach.getValue(), fluids);
+        return hit == null ? null : hit.getHitBlock();
+    }
+
     /** Using the item on a block places the vehicle. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onUse(PlayerInteractEvent event) {
-        Block clicked = event.getClickedBlock();
-        EquipmentSlot hand = event.getHand();
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || clicked == null || hand == null) return;
-        if (event.useItemInHand() == Event.Result.DENY || event.useInteractedBlock() == Event.Result.DENY) return;
+        if (!event.getAction().isRightClick() || event.useItemInHand() == Event.Result.DENY) return;
         Player player = event.getPlayer();
+        Block clicked = event.getClickedBlock();
+        // A click in the air has no block and counts as denied
+        if (clicked != null && event.useInteractedBlock() == Event.Result.DENY) return;
+        Block water = clickedWater(event);
+        if (water != null) {
+            place(event, player, water);
+            return;
+        }
+        if (clicked == null) return;
         // Chests and doors open as with any other item
         if (clicked.getType().isInteractable() && !player.isSneaking()) return;
+        place(event, player, clicked.getRelative(event.getBlockFace()));
+    }
+
+    private void place(PlayerInteractEvent event, Player player, Block spot) {
+        EquipmentSlot hand = event.getHand();
+        if (hand == null) return;
         this.fleet.readItem(event.getItem(), player).ifPresent(data -> {
             event.setCancelled(true);
-            if (!this.fleet.place(player, clicked.getRelative(event.getBlockFace()), data)) return;
+            if (!this.fleet.place(player, spot, data)) return;
             if (player.getGameMode() != GameMode.CREATIVE) {
                 player.getInventory().getItem(hand).subtract();
             }

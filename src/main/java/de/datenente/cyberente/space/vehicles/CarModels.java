@@ -41,7 +41,7 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /**
- * The car models from the bundled {@code car-models.json}: fixed plugin data (jar only, like the help topics), because
+ * The car models from the bundled {@code vehicle-models.json}: fixed plugin data (jar only, like the help topics), because
  * the resource pack needs a Bedrock model for every one. The pack has a copy of the file ({@code scripts/car_models.json})
  * and generates the models from it.
  *
@@ -54,7 +54,7 @@ import org.joml.Vector3f;
  */
 public final class CarModels {
 
-    static final String FILE_NAME = "car-models.json";
+    static final String FILE_NAME = "vehicle-models.json";
 
     /** Model ids go into commands and item model names. */
     static final Pattern ID_PATTERN = Pattern.compile("[a-z]{1,32}");
@@ -107,6 +107,9 @@ public final class CarModels {
                     id,
                     new CarModel(
                             id,
+                            model.has("kind")
+                                    ? CarModel.Kind.parse(model.get("kind").getAsString())
+                                    : CarModel.Kind.CAR,
                             place(model.getAsJsonArray("driver")),
                             passengers,
                             parts,

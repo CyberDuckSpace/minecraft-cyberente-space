@@ -36,12 +36,12 @@ import org.jspecify.annotations.Nullable;
 public final class CarFleet extends Fleet<Car> {
 
     private static final Texts TEXTS = new Texts(
-            "vehicle.disabled",
-            "vehicle.occupied",
-            "vehicle.full",
+            "vehicle.off",
+            "vehicle.in-use",
+            "vehicle.no-free-seat",
             "vehicle.boarded",
-            "vehicle.place.no-space",
-            "vehicle.place.chunk-full");
+            "vehicle.place.blocked",
+            "vehicle.place.too-many");
 
     private final CarServices services;
     private final CarItem item;
@@ -71,6 +71,11 @@ public final class CarFleet extends Fleet<Car> {
     }
 
     @Override
+    boolean floats(@Nullable ItemStack used) {
+        return this.item.read(used).filter(car -> car.model().isBoat()).isPresent();
+    }
+
+    @Override
     ItemStack createItem(Car car) {
         return this.item.create(car.data());
     }
@@ -93,6 +98,6 @@ public final class CarFleet extends Fleet<Car> {
 
     @Override
     String fullKey(Car car) {
-        return car.data().model().passengers().isEmpty() ? "vehicle.no-seats" : super.fullKey(car);
+        return car.data().model().passengers().isEmpty() ? "vehicle.driver-only" : super.fullKey(car);
     }
 }

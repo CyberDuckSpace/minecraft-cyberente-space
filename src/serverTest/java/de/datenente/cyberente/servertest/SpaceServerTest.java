@@ -341,21 +341,35 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> seats(place) == 0 && roots(place) == 1, "it has a body");
         });
         check("switching cars on builds it", () -> {
-            space("enable car");
+            space("enable vehicle");
             eventually(() -> seats(place) == 1 && roots(place) == 1, "no body");
         });
         check("switching twice builds only one", () -> {
-            space("disable car");
+            space("disable vehicle");
             eventually(() -> seats(place) == 0 && roots(place) == 1, "the body is still there");
-            space("enable car");
+            space("enable vehicle");
             eventually(() -> seats(place) == 1 && roots(place) == 1, "not exactly one body");
         });
         check("without its marker the car is gone", () -> removeCar(place));
         check("the battle car has its model from the pack", () -> {
-            space("disable car");
+            space("disable vehicle");
             at(place, () -> spawnRoot(place, "battle"));
-            space("enable car");
+            space("enable vehicle");
             eventually(() -> packModels(place).equals(List.of("cyberente:car_battle_red")), "wrong or no model");
+            removeCar(place);
+        });
+        check("a boat comes up and stays at the surface", () -> {
+            space("disable vehicle");
+            at(place, () -> {
+                fillBasin(place.getBlock());
+                return spawnRoot(place, "motorboat");
+            });
+            space("enable vehicle");
+            // Two blocks of water, the hull is 0.3 below the surface
+            double height = place.getBlockY() + 1 + 8 / 9.0 - 0.3;
+            eventually(() -> Math.abs(seatHeight(place) - height) < 0.05, "it does not float");
+            Thread.sleep(1500);
+            isTrue(Math.abs(seatHeight(place) - height) < 0.05, "it left the surface");
             removeCar(place);
         });
     }
@@ -485,6 +499,29 @@ public final class SpaceServerTest extends ServerTestPlugin {
                         place,
                         Marker.class,
                         marker -> marker.getPersistentDataContainer().set(CAR_MODEL, PersistentDataType.STRING, model));
+    }
+
+    /** Two blocks deep, with walls of glass. */
+    private static boolean fillBasin(Block middle) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                boolean isWall = Math.abs(x) == 3 || Math.abs(z) == 3;
+                middle.getRelative(x, -1, z).setType(Material.STONE);
+                for (int y = 0; y < 2; y++) {
+                    middle.getRelative(x, y, z).setType(isWall ? Material.GLASS : Material.WATER);
+                }
+            }
+        }
+        return true;
+    }
+
+    private double seatHeight(Location place) throws Exception {
+        return at(
+                place,
+                () -> nearby(place, Pig.class).stream()
+                        .mapToDouble(Entity::getY)
+                        .findFirst()
+                        .orElse(Double.NEGATIVE_INFINITY));
     }
 
     private void removeCar(Location place) throws Exception {

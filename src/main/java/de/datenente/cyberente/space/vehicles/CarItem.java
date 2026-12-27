@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.CustomShapedRecipe;
 import java.util.List;
 import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -64,7 +65,7 @@ public final class CarItem {
         item.editMeta(meta -> {
             meta.displayName(
                     this.messages.text("vehicle.item.name", model, color).decoration(TextDecoration.ITALIC, false));
-            meta.lore(this.messages.lines("vehicle.item.lore", horn).stream()
+            meta.lore(hints(car.model(), horn).stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             meta.setMaxStackSize(1);
@@ -75,6 +76,12 @@ public final class CarItem {
             this.tag.write(meta.getPersistentDataContainer(), car);
         });
         return item;
+    }
+
+    private List<Component> hints(CarModel model, String horn) {
+        return model.isBoat()
+                ? this.messages.lines("vehicle.item.hints-boat", horn)
+                : this.messages.lines("vehicle.item.hints", horn);
     }
 
     /** A new car of a model, as it is crafted. */
@@ -90,20 +97,34 @@ public final class CarItem {
         return Optional.of(this.tag.read(item.getPersistentDataContainer()));
     }
 
-    /** The same recipes as in the Bedrock add-on: one ingredient decides about the model. */
+    /** One ingredient decides about the model. The cars have the same recipes as in the Bedrock add-on. */
     public void registerRecipes(Plugin plugin, CarModels models) {
         for (String id : models.ids()) {
             CarModel model = models.orDefault(id);
-            CustomShapedRecipe.of()
-                    .key("car_" + id)
-                    .shape("XGX", "IRI", "L L")
+            CustomShapedRecipe recipe = model.isBoat() ? boatRecipe() : carRecipe();
+            recipe.key("vehicle_" + id)
                     .ingredient('X', model.ingredient())
-                    .ingredient('G', Material.GLASS)
-                    .ingredient('I', Material.IRON_INGOT)
-                    .ingredient('R', Material.REDSTONE_BLOCK)
-                    .ingredient('L', Material.LEATHER)
                     .result(create(model))
                     .register(plugin);
         }
+    }
+
+    private static CustomShapedRecipe carRecipe() {
+        return CustomShapedRecipe.of()
+                .shape("XGX", "IRI", "L L")
+                .ingredient('G', Material.GLASS)
+                .ingredient('I', Material.IRON_INGOT)
+                .ingredient('R', Material.REDSTONE_BLOCK)
+                .ingredient('L', Material.LEATHER);
+    }
+
+    private static CustomShapedRecipe boatRecipe() {
+        return CustomShapedRecipe.of()
+                .shape("XGX", "IRI", "LBL")
+                .ingredient('G', Material.GLASS)
+                .ingredient('I', Material.IRON_INGOT)
+                .ingredient('R', Material.REDSTONE_BLOCK)
+                .ingredient('L', Material.LEATHER)
+                .ingredient('B', Material.OAK_BOAT);
     }
 }

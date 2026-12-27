@@ -27,7 +27,7 @@
 <g transform="translate(332 110) scale(.55)"><circle cx="24" cy="24" r="16" fill="#0f5f55"/><circle cx="24" cy="24" r="10" fill="#2ba58f"/><circle cx="19" cy="18" r="4" fill="#a7f0df"/></g>
 <text x="368" y="129" font-size="15" fill="#e6ebf0">1× Enderperle</text>
 <g transform="translate(332 144) scale(.55)"><path d="M14 9H34L43 20 24 42 5 20Z" fill="#35c9c0"/><path d="M14 9H34L30 20H18Z" fill="#a9fff6"/><path d="M18 20H30L24 42Z" fill="#6fece2"/></g>
-<text x="368" y="163" font-size="15" fill="#e6ebf0">2× Diamant (einzeln)</text>
+<text x="368" y="163" font-size="15" fill="#e6ebf0">2× Diamant</text>
 <g transform="translate(332 178) scale(.55)"><path d="M24 6 42 15 24 24 6 15Z" fill="#ff4a32"/><path d="M6 15 24 24V43L6 34Z" fill="#c21a0b"/><path d="M42 15 24 24V43L42 34Z" fill="#960f05"/></g>
 <text x="368" y="197" font-size="15" fill="#e6ebf0">1× Redstoneblock</text>
 </svg>
