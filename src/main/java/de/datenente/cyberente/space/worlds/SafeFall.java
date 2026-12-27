@@ -34,6 +34,7 @@ import org.bukkit.potion.PotionEffectType;
 public final class SafeFall {
 
     static final int EFFECT_TICKS = 3 * 20;
+    private static final int ANIMAL_TICKS = 10 * 20;
     private static final long RENEW_TICKS = 20;
 
     private SafeFall() {}
@@ -72,6 +73,15 @@ public final class SafeFall {
 
     /** A stronger or longer one stays. */
     public static void slow(LivingEntity target) {
-        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, EFFECT_TICKS, 0, true, false));
+        slow(target, EFFECT_TICKS);
+    }
+
+    /** Nobody renews it for animals, so it lasts for the whole way down. */
+    public static void slowAnimal(LivingEntity target) {
+        slow(target, ANIMAL_TICKS);
+    }
+
+    private static void slow(LivingEntity target, int ticks) {
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, ticks, 0, true, false));
     }
 }

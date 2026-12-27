@@ -31,6 +31,8 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
@@ -82,11 +84,30 @@ public final class UfoListener implements Listener {
         ufo.chooseOrCallOff(player);
     }
 
+    /** The pilot clicks right with an empty hand (Java): see {@link UfoBody#grip}. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onGrip(PlayerInteractEntityEvent event) {
+        Ufo ufo = this.fleet.drivenBy(event.getPlayer());
+        if (ufo == null || !ufo.isGrip(event.getRightClicked())) return;
+        event.setCancelled(true);
+        ufo.switchBeam();
+    }
+
+    /** With something in the hand, and on Bedrock. A click into the air counts as cancelled from the start. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onUse(PlayerInteractEvent event) {
+        if (!event.getAction().isRightClick()) return;
+        Ufo ufo = this.fleet.drivenBy(event.getPlayer());
+        if (ufo == null) return;
+        event.setCancelled(true);
+        ufo.switchBeam();
+    }
+
     /** The pilot hits: see {@link UfoBeam}. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSwing(PlayerAnimationEvent event) {
         if (event.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
         Ufo ufo = this.fleet.drivenBy(event.getPlayer());
-        if (ufo != null) ufo.swing();
+        if (ufo != null) ufo.strike(event.getPlayer());
     }
 }

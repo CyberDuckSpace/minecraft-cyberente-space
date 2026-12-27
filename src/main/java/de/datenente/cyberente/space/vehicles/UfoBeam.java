@@ -51,22 +51,46 @@ import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What comes out below a {@link Ufo} when its pilot swings their arm: a small flash that is only an effect. Swinging on
- * and on makes a tractor beam of it, which lifts whoever is right below the UFO a bit and players all the way into a free seat.
+ * What comes out below a {@link Ufo}: a left click of the pilot is a flash that hurts whoever is right below, a right
+ * click switches the tractor beam. It pulls players into a free seat, or holds everybody below the UFO, so cows can be carried.
  * On the region of the UFO.
  */
 final class UfoBeam {
 
-    /** This many swings in a row switch the beam on. */
-    static final int SWINGS_FOR_BEAM = 3;
+    enum Mode {
+        OFF,
+        /** Players are pulled all the way into the UFO, animals only a bit. */
+        BOARD,
+        /** Everybody hangs below the UFO and comes along. */
+        HOLD;
 
-    /** Longer without a swing than this and the row is over (ticks): clicks into the air do not repeat by themselves. */
-    static final int MAX_SWING_GAP = 12;
+        Mode next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
+    /** Three hearts. */
+    static final double FLASH_DAMAGE = 6;
+
+    /** Ticks between two flashes. */
+    static final int FLASH_PAUSE = 10;
+
+    /** A held right button clicks again and again; only a click after a pause of this many ticks counts. */
+    static final int PRESS_PAUSE = 8;
 
     /** The beam reaches this far down and this far to the sides (blocks). */
     static final double REACH = 14;
 
     static final double RADIUS = 2.5;
+
+    /** Whom the beam holds may lag behind this far while the UFO flies. */
+    static final double HOLD_RADIUS = 5;
+
+    /** Whom the beam holds hangs this far below the UFO. */
+    static final double HOLD_GAP = 5;
+
+    private static final double HOLD_RATIO = 0.35;
+    private static final double MAX_HOLD_SPEED = 1.2;
 
     /** Without a seat for them nobody is lifted further than this from where the beam caught them, or closer to the UFO than the gap. */
     static final double MAX_LIFT = 6;
@@ -90,8 +114,9 @@ final class UfoBeam {
     /** Afterwards players sink slowly to the ground, also over a cliff. */
     private final Consumer<Player> fallSafely;
 
-    private int swings;
-    private int lastSwing;
+    private Mode mode = Mode.OFF;
+    private int lastFlash = -FLASH_PAUSE;
+    private int lastPress = -PRESS_PAUSE;
 
     /** Where the beam caught somebody (height). */
     private final Map<UUID, Double> caught = new HashMap<>();
@@ -100,22 +125,37 @@ final class UfoBeam {
         this.fallSafely = fallSafely;
     }
 
-    // region Swinging
-    /** @return whether this swing makes a flash; with the beam on it only keeps the beam */
-    boolean swing(int tick) {
-        if (this.swings > 0 && tick - this.lastSwing > MAX_SWING_GAP) this.swings = 0;
-        this.lastSwing = tick;
-        this.swings++;
-        return this.swings < SWINGS_FOR_BEAM;
+    // region Clicks
+    /** @return whether this left click makes a flash */
+    boolean strike(int tick) {
+        if (tick - this.lastFlash < FLASH_PAUSE) return false;
+        this.lastFlash = tick;
+        return true;
     }
 
-    boolean isPulling(int tick) {
-        return this.swings >= SWINGS_FOR_BEAM && tick - this.lastSwing <= MAX_SWING_GAP;
+    /** @return whether this right click has switched the beam */
+    boolean press(int tick) {
+        boolean held = tick - this.lastPress < PRESS_PAUSE;
+        this.lastPress = tick;
+        if (held) return false;
+        this.mode = this.mode.next();
+        this.caught.clear();
+        return true;
+    }
+
+    Mode mode() {
+        return this.mode;
     }
 
     void stop() {
-        this.swings = 0;
+        this.mode = Mode.OFF;
         this.caught.clear();
+    }
+
+    /** The speed to somewhere below the UFO, for whom the beam holds. */
+    static Vector hold(Vector way) {
+        Vector speed = way.clone().multiply(HOLD_RATIO);
+        return speed.length() > MAX_HOLD_SPEED ? speed.normalize().multiply(MAX_HOLD_SPEED) : speed;
     }
 
     /**
@@ -130,7 +170,7 @@ final class UfoBeam {
     // endregion
 
     // region Effects
-    /** A zigzag of sparks down to the ground; no real lightning, nothing burns and nobody is hurt. */
+    /** A zigzag of sparks down to the ground; no real lightning, nothing burns. */
     static void flash(Location ufo, double gap) {
         World world = ufo.getWorld();
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -148,6 +188,26 @@ final class UfoBeam {
         world.playSound(ufo, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.4f, 1.8f);
     }
 
+    /** Hurts whoever is right below, but nobody in the lobby. */
+    static void hurt(Player pilot, Location ufo) {
+        if (LobbyGenerator.isLobby(ufo.getWorld())) return;
+        for (Entity entity : ufo.getWorld().getNearbyEntities(below(ufo, RADIUS))) {
+            if (entity instanceof LivingEntity target && isTarget(pilot, target, ufo, RADIUS)) {
+                target.damage(FLASH_DAMAGE, pilot);
+            }
+        }
+    }
+
+    private static BoundingBox below(Location ufo, double radius) {
+        return new BoundingBox(
+                ufo.getX() - radius,
+                ufo.getY() - REACH,
+                ufo.getZ() - radius,
+                ufo.getX() + radius,
+                ufo.getY(),
+                ufo.getZ() + radius);
+    }
+
     private static void glow(Location ufo, double gap, int tick) {
         World world = ufo.getWorld();
         double length = Math.min(gap, REACH);
@@ -163,31 +223,23 @@ final class UfoBeam {
 
     // region Pulling
     /**
-     * One tick; without swings it does nothing.
+     * One tick; switched off it does nothing.
      *
      * @param aboard takes a player who has reached the UFO; null without a free seat
      */
     void tick(Player pilot, Location ufo, double gap, int tick, @Nullable Consumer<Player> aboard) {
-        if (!isPulling(tick)) {
-            this.caught.clear();
-            return;
-        }
+        if (this.mode == Mode.OFF) return;
         glow(ufo, gap, tick);
         // The lobby is a place where nobody is bothered
         if (LobbyGenerator.isLobby(ufo.getWorld())) return;
         Set<UUID> present = new HashSet<>();
-        BoundingBox below = new BoundingBox(
-                ufo.getX() - RADIUS,
-                ufo.getY() - REACH,
-                ufo.getZ() - RADIUS,
-                ufo.getX() + RADIUS,
-                ufo.getY(),
-                ufo.getZ() + RADIUS);
-        for (Entity entity : ufo.getWorld().getNearbyEntities(below)) {
+        for (Entity entity : ufo.getWorld().getNearbyEntities(below(ufo, HOLD_RADIUS))) {
             if (present.size() >= MAX_TARGETS) break;
-            if (!(entity instanceof LivingEntity target) || !isTarget(pilot, target, ufo)) continue;
+            boolean held = this.mode == Mode.HOLD;
+            double radius = held && this.caught.containsKey(entity.getUniqueId()) ? HOLD_RADIUS : RADIUS;
+            if (!(entity instanceof LivingEntity target) || !isTarget(pilot, target, ufo, radius)) continue;
             present.add(target.getUniqueId());
-            boolean boards = aboard != null && target instanceof Player;
+            boolean boards = !held && aboard != null && target instanceof Player;
             pull(target, ufo, tick, boards);
             if (boards && target.getLocation().getY() >= ufo.getY() - BOARD_GAP) {
                 aboard.accept((Player) target);
@@ -202,16 +254,22 @@ final class UfoBeam {
         double height = target.getLocation().getY();
         Double before = this.caught.putIfAbsent(target.getUniqueId(), height);
         if (before == null || tick % SAFE_FALL_INTERVAL_TICKS == 0) {
-            SafeFall.slow(target);
+            if (target instanceof Player) SafeFall.slow(target);
+            else SafeFall.slowAnimal(target);
         }
         if (before == null && target instanceof Player player) this.fallSafely.accept(player);
         target.setFallDistance(0f);
+        if (this.mode == Mode.HOLD) {
+            Location place = target.getLocation();
+            target.setVelocity(hold(ufo.toVector().subtract(place.toVector()).subtract(new Vector(0, HOLD_GAP, 0))));
+            return;
+        }
         double highest = boards ? ufo.getY() : (before == null ? height : before) + MAX_LIFT;
         double lift = lift(height, highest, ufo.getY());
         target.setVelocity(target.getVelocity().multiply(0.5).setY(lift));
     }
 
-    static boolean isTarget(Player pilot, LivingEntity target, Location ufo) {
+    static boolean isTarget(Player pilot, LivingEntity target, Location ufo, double radius) {
         // Folia: only what this thread may touch
         if (!Bukkit.isOwnedByCurrentRegion(target) || target.isDead()) return false;
         // Riders, seats of vehicles, the mission leader and other NPCs
@@ -221,7 +279,7 @@ final class UfoBeam {
         Location place = target.getLocation();
         double dx = place.getX() - ufo.getX();
         double dz = place.getZ() - ufo.getZ();
-        return dx * dx + dz * dz <= RADIUS * RADIUS && isOpen(target.getEyeLocation(), ufo);
+        return dx * dx + dz * dz <= radius * radius && isOpen(target.getEyeLocation(), ufo);
     }
 
     private static boolean isPlaying(Player pilot, Player player) {

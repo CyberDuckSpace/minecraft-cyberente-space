@@ -27,6 +27,8 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -58,6 +60,8 @@ final class UfoBody {
 
     static final float HITBOX_HEIGHT = 2.4f;
 
+    private static final float GRIP_WIDTH = 2f;
+
     /** The displays ride this high above the feet of the seat; the model is moved down by it. */
     static final double RIDE_HEIGHT = CarBody.PASSENGER_HEIGHT;
 
@@ -81,6 +85,9 @@ final class UfoBody {
     private final UfoFleet fleet;
 
     private @Nullable Interaction hitbox;
+
+    private @Nullable Interaction grip;
+    private @Nullable UUID gripOwner;
 
     /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#turn}. */
     private final float spawnYaw;
@@ -179,6 +186,35 @@ final class UfoBody {
         if (!display.isValid()) return;
         display.setInterpolationDelay(0);
         display.setTransformation(transformation);
+    }
+    // endregion
+
+    // region Clicks of the pilot
+    /**
+     * Java players tell nobody about a right click into the air with an empty hand. So there is something around the
+     * pilot that only they can click.
+     */
+    void grip(@Nullable Player pilot, Plugin plugin) {
+        if (Objects.equals(pilot == null ? null : pilot.getUniqueId(), this.gripOwner)) return;
+        if (this.grip != null) this.grip.remove();
+        this.grip = null;
+        this.gripOwner = null;
+        if (pilot == null) return;
+        this.grip = this.seat.getWorld().spawn(this.seat.getLocation(), Interaction.class, interaction -> {
+            interaction.setInteractionWidth(GRIP_WIDTH);
+            interaction.setInteractionHeight(HITBOX_HEIGHT);
+            // The arm must not swing: that would be a left click
+            interaction.setResponsive(false);
+            interaction.setPersistent(false);
+            interaction.setVisibleByDefault(false);
+        });
+        this.gripOwner = pilot.getUniqueId();
+        this.seat.addPassenger(this.grip);
+        pilot.showEntity(plugin, this.grip);
+    }
+
+    boolean isGrip(Entity entity) {
+        return entity.equals(this.grip);
     }
     // endregion
 
@@ -309,6 +345,7 @@ final class UfoBody {
         entities.addAll(this.passengerSeats);
         entities.add(this.seat);
         if (this.hitbox != null) entities.add(this.hitbox);
+        if (this.grip != null) entities.add(this.grip);
         return entities;
     }
 
