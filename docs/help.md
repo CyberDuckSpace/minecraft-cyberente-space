@@ -20,9 +20,9 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Das UFO craftest du ([Bild](features.md#-rezepte)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
 - Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen.
-- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. In der Luft schwebst du dann langsam zu Boden, das leere UFO auch.
+- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. In der Luft schwebst du dann langsam, bis du unten bist, das leere UFO auch.
 - Mit **F** (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Flieg über den Himmel hinaus, dann kommt die Auswahl. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **F** bricht den Start ab.
-- Schlägst du als Pilot, zuckt unten ein kleiner Blitz heraus. Schlägst du immer weiter, zieht ein Traktorstrahl Spieler und Tiere direkt unter dem UFO ein Stück hoch. Beides tut niemandem weh, in der Hauptstation zieht der Strahl nicht.
+- Schlägst du als Pilot, zuckt unten ein kleiner Blitz heraus. Schlägst du immer weiter, zieht ein Traktorstrahl Spieler direkt unter dem UFO ganz hoch: Ist ein Platz frei, sitzen sie danach drin. Tiere zieht er nur ein Stück hoch. Beides tut niemandem weh, in der Hauptstation zieht der Strahl nicht.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
@@ -31,7 +31,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept:
   oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren,
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
-  bereit ist.
+  bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
@@ -46,7 +46,7 @@ ausgeschaltet, fehlt ihr Thema.
   Missionsleiter. Verlierst du ihn, hol dir an derselben Stelle einen neuen.
 - Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
   Coins.
-- `/missions` zeigt deinen Fortschritt und dein Ziel, `/money` dein Geld.
+- `/mission` zeigt deinen Fortschritt und dein Ziel, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 
@@ -58,6 +58,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
 - Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
   in der Mitte.
+- Kommst du von einem anderen Server, landest du hier. `/return` bringt dich zurück an deine letzte Position.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Bauen darf dort, wer
   `cyberente.lobby.build` hat.
 

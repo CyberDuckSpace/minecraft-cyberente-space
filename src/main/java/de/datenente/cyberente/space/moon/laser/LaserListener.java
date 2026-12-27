@@ -51,12 +51,14 @@ public final class LaserListener implements Listener {
     private final LaserItem item;
     private final TaskScheduler scheduler;
     private final Messages messages;
+    private final LaserRange range;
 
     public LaserListener(MoonLasers lasers, LaserItem item, TaskScheduler scheduler, Messages messages) {
         this.lasers = lasers;
         this.item = item;
         this.scheduler = scheduler;
         this.messages = messages;
+        this.range = new LaserRange(scheduler, messages, lasers::contains);
     }
 
     // region Players
@@ -80,7 +82,7 @@ public final class LaserListener implements Listener {
         }
     }
 
-    /** Shows the status instead of the furnace menu; placing blocks against it (sneaking) stays possible. */
+    /** Shows the status and switches the view of the range, instead of the furnace menu; placing blocks against it (sneaking) stays possible. */
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
@@ -88,7 +90,16 @@ public final class LaserListener implements Listener {
         event.setUseInteractedBlock(Event.Result.DENY);
         if (event.getHand() == EquipmentSlot.HAND && !event.getPlayer().isSneaking()) {
             tellStatus(event.getPlayer(), block);
+            showRange(event.getPlayer(), block);
         }
+    }
+
+    /** Also for a laser that is not ready: good to find a place for it. */
+    private void showRange(Player player, Block block) {
+        MoonLasers.Status status = this.lasers.status(block);
+        if (status == MoonLasers.Status.OFF || status == MoonLasers.Status.NO_MOON) return;
+        boolean shown = this.range.toggle(player, LaserPos.of(block));
+        this.messages.send(player, shown ? "laser.range.on" : "laser.range.off");
     }
 
     private void tellStatus(Player player, Block block) {

@@ -27,12 +27,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffectType;
 
 /** What only UFOs do; everything they share with cars is in {@link VehicleListener}. */
 public final class UfoListener implements Listener {
@@ -59,6 +61,15 @@ public final class UfoListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         this.fleet.giveBackOwed(event.getPlayer());
+        this.item.renew(event.getPlayer().getInventory());
+        // Left the server on the way down
+        if (event.getPlayer().hasPotionEffect(PotionEffectType.SLOW_FALLING)) this.fleet.fallSafely(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOpen(InventoryOpenEvent event) {
+        this.item.renew(event.getInventory());
+        this.item.renew(event.getPlayer().getInventory());
     }
 
     /** The key for swapping hands shows where the UFO can fly, or calls the start off. */

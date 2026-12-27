@@ -34,7 +34,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -47,6 +46,10 @@ import org.bukkit.potion.PotionEffectType;
 public final class MoonRules implements Listener {
 
     static final int GRAVITY_AMPLIFIER = 2;
+
+    static final int EFFECT_TICKS = 10 * 20;
+
+    private static final int RENEW_BELOW_TICKS = 5 * 20;
 
     public static final List<PotionEffectType> GRAVITY =
             List.of(PotionEffectType.SLOW_FALLING, PotionEffectType.JUMP_BOOST);
@@ -82,9 +85,28 @@ public final class MoonRules implements Listener {
     }
 
     public static void gravity(Player player) {
-        for (PotionEffectType type : GRAVITY) {
-            player.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, GRAVITY_AMPLIFIER));
+        for (PotionEffectType type : GRAVITY) renew(player, type, GRAVITY_AMPLIFIER);
+    }
+
+    /**
+     * Gives an effect of a world for some seconds, again and again while the player is there. So it ends by itself wherever
+     * they go.
+     */
+    public static void renew(Player player, PotionEffectType type, int amplifier) {
+        PotionEffect now = player.getPotionEffect(type);
+        if (now != null && now.isInfinite()) {
+            // From before 0.2.7
+            player.removePotionEffect(type);
+        } else if (now != null && now.getDuration() > RENEW_BELOW_TICKS) {
+            return;
         }
+        // Ambient: the picture does not blink although the effect always ends soon
+        player.addPotionEffect(new PotionEffect(type, EFFECT_TICKS, amplifier, true, false, true));
+    }
+
+    /** Whether the effect is one of a world and not from a potion. */
+    public static boolean isGravity(PotionEffect effect) {
+        return effect.isInfinite() || (effect.isAmbient() && effect.getDuration() <= EFFECT_TICKS);
     }
 
     /** Players who logged out on the creative moon are switched once; later {@code /gm} by staff stays. */
@@ -101,14 +123,5 @@ public final class MoonRules implements Listener {
     public void onRespawn(PlayerPostRespawnEvent event) {
         Player player = event.getPlayer();
         if (isRuled(player.getWorld())) gravity(player);
-    }
-
-    /** Milk (moon cows!) must not switch the gravity off. */
-    @EventHandler(ignoreCancelled = true)
-    public void onMilk(EntityPotionEffectEvent event) {
-        if (event.getCause() != EntityPotionEffectEvent.Cause.MILK) return;
-        if (!(event.getEntity() instanceof Player player) || !isRuled(player.getWorld())) return;
-        PotionEffect old = event.getOldEffect();
-        if (old != null && old.isInfinite() && GRAVITY.contains(old.getType())) event.setCancelled(true);
     }
 }

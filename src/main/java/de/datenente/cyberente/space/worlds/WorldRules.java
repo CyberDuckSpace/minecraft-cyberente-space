@@ -55,8 +55,7 @@ public final class WorldRules implements Listener {
 
     private static final long PERIOD_TICKS = 20L;
 
-    /** Slow falling for players whose world lost its rules. */
-    private static final int SAFE_FALL_TICKS = 60 * 20;
+    private static final int MARS_JUMP_AMPLIFIER = 1;
 
     private final Features features;
     private final MoonRules moonRules;
@@ -124,7 +123,7 @@ public final class WorldRules implements Listener {
             leave(player);
             // The world was switched off around the player, maybe in mid-air
             if (isSpaceWorld(player.getWorld()) && wanted == null) {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, SAFE_FALL_TICKS, 0));
+                SafeFall.start(this.scheduler, player);
             }
         }
         if (wanted != null) enter(player, wanted);
@@ -136,16 +135,16 @@ public final class WorldRules implements Listener {
             for (PotionEffectType type : MoonRules.GRAVITY) {
                 PotionEffect effect = player.getPotionEffect(type);
                 // Potions of the player go on
-                if (effect != null && effect.isInfinite()) player.removePotionEffect(type);
+                if (effect != null && MoonRules.isGravity(effect)) player.removePotionEffect(type);
             }
-        } else if (!player.hasPotionEffect(PotionEffectType.JUMP_BOOST)) {
+        } else {
             lighten(player, rules);
         }
     }
 
     private static void lighten(Player player, String rules) {
         if (rules.equals(MOON)) MoonRules.gravity(player);
-        else player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 1));
+        else MoonRules.renew(player, PotionEffectType.JUMP_BOOST, MARS_JUMP_AMPLIFIER);
     }
 
     private @Nullable String current(Player player) {

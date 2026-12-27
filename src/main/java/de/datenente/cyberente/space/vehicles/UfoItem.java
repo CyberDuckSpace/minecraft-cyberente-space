@@ -31,6 +31,7 @@ import java.util.List;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -86,6 +87,21 @@ public final class UfoItem {
             mark(meta.getPersistentDataContainer());
         });
         return item;
+    }
+
+    /** UFOs from before 0.2.4 have no picture in the inventory. */
+    void renew(Inventory inventory) {
+        ItemStack[] items = inventory.getContents();
+        for (int slot = 0; slot < items.length; slot++) {
+            if (!isUfo(items[slot]) || hasLook(items[slot])) continue;
+            ItemStack renewed = create();
+            renewed.setAmount(items[slot].getAmount());
+            inventory.setItem(slot, renewed);
+        }
+    }
+
+    private static boolean hasLook(ItemStack item) {
+        return item.getItemMeta().getCustomModelDataComponent().getStrings().contains(LOOK);
     }
 
     public boolean isUfo(@Nullable ItemStack item) {

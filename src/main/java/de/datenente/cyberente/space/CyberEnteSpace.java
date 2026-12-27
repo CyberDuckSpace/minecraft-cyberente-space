@@ -42,8 +42,10 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
+import de.datenente.cyberente.space.lobby.LobbyArrival;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyRules;
+import de.datenente.cyberente.space.lobby.ReturnCommand;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionBoard;
@@ -213,7 +215,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         Command carCommand = registerCar(context);
         Moon moon = registerWorlds(context);
-        registerLobby(context);
+        Command returnCommand = registerLobby(context);
         LandingPads pads = registerUfo(context, moon.station());
         registerSuit(context);
         registerOres(context);
@@ -230,6 +232,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
+                        returnCommand,
                         new SpaceCommand(features, taskScheduler, messages, getLogger(), services.getSwitchLinks())));
         registerHelp(services.getHelpTopics(), features);
     }
@@ -351,10 +354,15 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new Moon(station, cows, meteoroids);
     }
 
-    /** The floating lobby and its protection. */
-    private void registerLobby(Context context) {
+    /** The floating lobby, its protection and the way back; returns the command for it. */
+    private Command registerLobby(Context context) {
         addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
-        listen(new LobbyRules(context.scheduler(), context.features().when(Feature.LOBBY)));
+        BooleanSupplier enabled = context.features().when(Feature.LOBBY);
+        listen(new LobbyRules(context.scheduler(), enabled));
+        LobbyArrival arrival = new LobbyArrival(context.scheduler(), enabled, context.messages());
+        listen(arrival);
+        context.core().getNetwork().onArrival(arrival::arrive);
+        return new ReturnCommand(arrival, context.messages());
     }
 
     private static void addWorldType(Context context, WorldType type, Feature feature) {
