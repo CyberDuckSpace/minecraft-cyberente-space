@@ -33,7 +33,7 @@ import de.datenente.cyberente.space.missions.MissionDesk;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
-import de.datenente.cyberente.space.moon.station.StationAir;
+import de.datenente.cyberente.space.moon.station.StationRooms;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -91,7 +91,7 @@ public final class CowRescue implements FieldWork, Listener {
     private final Messages messages;
     private final MoonCows cows;
     private final Meteoroids meteoroids;
-    private final StationAir air;
+    private final StationRooms air;
     private final MissionBoard board;
     private final MissionDesk desk;
     private final Map<UUID, Stray> strays = new ConcurrentHashMap<>();
@@ -101,7 +101,7 @@ public final class CowRescue implements FieldWork, Listener {
             Messages messages,
             MoonCows cows,
             Meteoroids meteoroids,
-            StationAir air,
+            StationRooms air,
             MissionBoard board,
             MissionDesk desk) {
         this.scheduler = scheduler;

@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.build.BuildMode;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.bukkit.Location;
@@ -61,8 +62,9 @@ class LobbyRulesTest {
     final World lobby = mock(World.class);
     final World other = mock(World.class);
     final TaskScheduler scheduler = mock(TaskScheduler.class);
+    final BuildMode buildMode = mock(BuildMode.class);
     boolean enabled = true;
-    final LobbyRules rules = new LobbyRules(this.scheduler, () -> this.enabled);
+    final LobbyRules rules = new LobbyRules(this.scheduler, this.buildMode, () -> this.enabled);
 
     @BeforeEach
     void worlds() {
@@ -82,7 +84,7 @@ class LobbyRulesTest {
         Player player = mock(Player.class);
         when(player.getWorld()).thenReturn(world);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
-        when(player.hasPermission(LobbyRules.BUILD_PERMISSION)).thenReturn(builder);
+        when(this.buildMode.isOn(player)).thenReturn(builder);
         return player;
     }
 

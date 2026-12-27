@@ -50,6 +50,20 @@ public interface MissionTask {
         return Optional.empty();
     }
 
+    /**
+     * Where the player brings what they have found, if that is not the mission leader.
+     *
+     * @param here the same as for the place
+     */
+    default Optional<Location> delivery(Assignment assignment, World here) {
+        return Optional.empty();
+    }
+
+    /** Whether things are handed in at the mission leader. */
+    default boolean isForLeader() {
+        return true;
+    }
+
     /** What the leader gives along when a stage is accepted. */
     default List<ItemStack> supplies() {
         return List.of();

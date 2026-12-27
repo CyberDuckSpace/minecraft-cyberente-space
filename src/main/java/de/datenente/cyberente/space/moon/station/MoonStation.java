@@ -72,6 +72,9 @@ public final class MoonStation implements Listener {
     /** The flat ground below the station and the slope around it. */
     static final Terrain TERRAIN = Terrain.moon(StationBlueprint.RADIUS, 12);
 
+    /** From the middle of the hub to the middle of the garage, southwards. */
+    public static final int GARAGE_DISTANCE = StationBlueprint.ROOM_DISTANCE;
+
     /** Without a landing pad UFOs land this far from the hub: outside of the station and its flattened ground. */
     private static final int LANDING_DISTANCE = TERRAIN.reach() + 12;
 
@@ -109,12 +112,24 @@ public final class MoonStation implements Listener {
         });
     }
 
-    /** Players walk normally in finished stations. */
-    public void giveAir(StationAir air) {
-        air.add(world -> this.marker
+    /** The rooms of finished stations. */
+    public void addRooms(StationRooms rooms) {
+        rooms.add(world -> this.marker
                 .read(world)
                 .filter(Entry::done)
-                .map(entry -> new StationAir.Rooms(entry.site(), entry.floor(), StationAir::inMoonStation)));
+                .map(entry -> new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms::inMoonStation)));
+    }
+
+    /** Players must not take finished stations apart. */
+    public void protect(StationZone zone) {
+        Map<BlockPos, Material> blocks = StationZone.solid(StationBlueprint.create());
+        zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
+                .map(entry -> new StationZone.Building(entry, blocks)));
+    }
+
+    /** On the global region. */
+    Optional<Entry> entry(World world) {
+        return this.marker.read(world);
     }
 
     /** The site of the station of a world. On the global region. */

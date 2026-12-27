@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.build.BuildMode;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
@@ -57,11 +58,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps lobby worlds as they are: nobody gets hurt or hungry, nothing is built, broken, blown up or burnt, no mobs
- * come on their own, and who falls off is brought back to the spawn. Players with {@link #BUILD_PERMISSION} may build.
+ * come on their own, and who falls off is brought back to the spawn. Only {@link BuildMode} lets admins build.
  */
 public final class LobbyRules implements Listener {
-
-    public static final String BUILD_PERMISSION = "cyberente.lobby.build";
 
     /** Below this height a falling player is brought back, long before the void would hurt. */
     static final int RESCUE_Y = LobbyGenerator.FLOOR_Y - 24;
@@ -79,14 +78,17 @@ public final class LobbyRules implements Listener {
 
     private final TaskScheduler scheduler;
 
+    private final BuildMode buildMode;
+
     /** Whether lobbies are protected at the moment. */
     private final BooleanSupplier enabled;
 
     /** Players on their way back to the spawn; events come from several threads on Folia. */
     private final Set<UUID> rescued = ConcurrentHashMap.newKeySet();
 
-    public LobbyRules(TaskScheduler scheduler, BooleanSupplier enabled) {
+    public LobbyRules(TaskScheduler scheduler, BuildMode buildMode, BooleanSupplier enabled) {
         this.scheduler = scheduler;
+        this.buildMode = buildMode;
         this.enabled = enabled;
     }
 
@@ -94,13 +96,9 @@ public final class LobbyRules implements Listener {
         return this.enabled.getAsBoolean() && LobbyGenerator.isLobby(world);
     }
 
-    private static boolean isBuilder(@Nullable Entity entity) {
-        return entity instanceof Player player && player.hasPermission(BUILD_PERMISSION);
-    }
-
     /** Cancels what changes the world, unless a builder does it. */
     private void protect(Cancellable event, World world, @Nullable Entity cause) {
-        if (isProtected(world) && !isBuilder(cause)) event.setCancelled(true);
+        if (isProtected(world) && !this.buildMode.isOn(cause)) event.setCancelled(true);
     }
 
     // region Players
@@ -115,7 +113,7 @@ public final class LobbyRules implements Listener {
             return;
         }
         if (event.getCause() == DamageCause.VOID) return;
-        if (!(event instanceof EntityDamageByEntityEvent attack && isBuilder(attack.getDamager()))) {
+        if (!(event instanceof EntityDamageByEntityEvent attack && this.buildMode.isOn(attack.getDamager()))) {
             event.setCancelled(true);
         }
     }

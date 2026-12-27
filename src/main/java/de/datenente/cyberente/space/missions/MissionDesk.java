@@ -157,10 +157,21 @@ public final class MissionDesk {
                     stage.goal(),
                     item.count(player.getInventory()));
         }
-        target(player, assignment).ifPresent(player::sendMessage);
+        ways(player, assignment).forEach(player::sendMessage);
     }
 
-    /** Where to go next, as text. */
+    /** Where to go and where to bring it, as text. */
+    private List<Component> ways(Player player, Assignment assignment) {
+        List<Component> ways = new ArrayList<>();
+        target(player, assignment).ifPresent(ways::add);
+        if (assignment.mission().task().isForLeader()) ways.add(this.messages.text("mission.delivery.leader"));
+        assignment
+                .delivery(player.getWorld())
+                .map(place -> this.messages.text("mission.delivery.garage", place.getBlockX(), place.getBlockZ()))
+                .ifPresent(ways::add);
+        return ways;
+    }
+
     private Optional<Component> target(Player player, Assignment assignment) {
         return assignment
                 .place(player.getWorld())
@@ -179,7 +190,7 @@ public final class MissionDesk {
                     player,
                     "mission.task.accepted",
                     mission.task().goal(progress.stage(mission).goal()));
-            target(player, assignment(player, mission, progress)).ifPresent(player::sendMessage);
+            ways(player, assignment(player, mission, progress)).forEach(player::sendMessage);
             player.give(mission.task().supplies());
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
         });
@@ -318,7 +329,7 @@ public final class MissionDesk {
         body.add(line(this.messages.text("mission.menu.job", mission.task().goal(stage.goal()))));
         if (!mission.description().isBlank()) body.add(line(Component.text(mission.description())));
         body.add(line(this.messages.text("mission.menu.reward", rewardText(stage))));
-        target(player, shown).ifPresent(target -> body.add(line(target)));
+        ways(player, shown).forEach(way -> body.add(line(way)));
         ActionButton button = progress.active()
                 ? next(player, shown, body, near)
                 : this.dialogs.button(

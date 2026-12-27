@@ -88,7 +88,7 @@ class PadBlueprintTest {
     @Test
     void theMissionLeaderStandsFreeInTheDome() {
         BlockPos leader = PadBlueprint.STATION_LEADER;
-        assertTrue(StationAir.inMarsStation(leader));
+        assertTrue(StationRooms.inMarsStation(leader));
         for (int y = 0; y < 2; y++) {
             BlockPos body = new BlockPos(leader.x(), leader.y() + y, leader.z());
             assertEquals(StationCanvas.AIR, STATION.blocks().get(body));

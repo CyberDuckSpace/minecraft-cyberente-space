@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.space.moon.station.MoonStation;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,6 +66,13 @@ public final class MissionPlaces implements Listener {
                     0,
                     station.getBlockZ() + offset.z() + 0.5);
         });
+    }
+
+    /** The garage of the same station. Without a height. */
+    public Optional<Location> garage(World here) {
+        return station(here)
+                .map(station -> new Location(
+                        station.getWorld(), station.getX(), 0, station.getZ() + MoonStation.GARAGE_DISTANCE));
     }
 
     private Optional<Location> station(World here) {

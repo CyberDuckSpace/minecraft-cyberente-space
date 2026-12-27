@@ -96,12 +96,23 @@ class SidebarTest {
                 "moon",
                 null,
                 List.of(
-                        new MissionBoard.Active("Mondkristalle", 3, 8, null),
-                        new MissionBoard.Active("Sonde bergen", 0, 1, new MissionBoard.Target(210, -95))));
+                        new MissionBoard.Active("Mondkristalle", 3, 8, null, null, true),
+                        new MissionBoard.Active(
+                                "Mondkühe",
+                                0,
+                                1,
+                                new MissionBoard.Target(210, -95),
+                                new MissionBoard.Target(0, 31),
+                                false)));
         List<String> lines = lines(TEXTS, content);
         assertEquals(
-                List.of("Mission: Mondkristalle 3/8", "Mission: Sonde bergen 0/1", "Ziel: X 210, Z -95"),
-                lines.subList(lines.size() - 3, lines.size()));
+                List.of(
+                        "Mission: Mondkristalle 3/8",
+                        "Abgabe: Missionsleiter",
+                        "Mission: Mondkühe 0/1",
+                        "Ziel: X 210, Z -95",
+                        "Abgabe: X 0, Z 31"),
+                lines.subList(lines.size() - 5, lines.size()));
     }
 
     @Test

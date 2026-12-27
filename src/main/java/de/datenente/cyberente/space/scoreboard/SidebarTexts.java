@@ -71,6 +71,9 @@ final class SidebarTexts {
             lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
             MissionBoard.Target target = mission.target();
             if (target != null) lines.add(this.messages.text("scoreboard.target", target.x(), target.z()));
+            MissionBoard.Target delivery = mission.delivery();
+            if (delivery != null) lines.add(this.messages.text("scoreboard.delivery", delivery.x(), delivery.z()));
+            else if (mission.forLeader()) lines.add(this.messages.text("scoreboard.delivery-leader"));
         }
         return lines;
     }

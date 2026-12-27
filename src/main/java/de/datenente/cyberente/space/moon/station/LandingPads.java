@@ -42,6 +42,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.event.EventHandler;
@@ -209,14 +210,28 @@ public final class LandingPads implements Listener {
     // endregion
 
     // region Building
-    /** Players walk normally in the small station on Mars; the pad on the moon has no rooms. */
-    public void giveAir(StationAir air) {
-        air.add(world -> !isMars(world)
+    /** The small station on Mars; the pad on the moon has no rooms. */
+    public void addRooms(StationRooms rooms) {
+        rooms.add(world -> !isMars(world)
                 ? Optional.empty()
                 : this.marker
                         .read(world)
                         .filter(Entry::done)
-                        .map(entry -> new StationAir.Rooms(entry.site(), entry.floor(), StationAir::inMarsStation)));
+                        .map(entry ->
+                                new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms::inMarsStation)));
+    }
+
+    /** Players must not take finished pads and the small station apart. */
+    public void protect(StationZone zone) {
+        Map<BlockPos, Material> pad = StationZone.solid(PadBlueprint.pad().blocks());
+        Map<BlockPos, Material> small = StationZone.solid(PadBlueprint.station().blocks());
+        zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
+                .map(entry -> new StationZone.Building(entry, isMars(world) ? small : pad)));
+    }
+
+    /** On the global region. */
+    Optional<Entry> entry(World world) {
+        return this.marker.read(world);
     }
 
     /** Takes the first site without player blocks. */
