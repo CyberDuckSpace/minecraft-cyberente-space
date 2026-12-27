@@ -1,0 +1,381 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.vehicles;
+
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.platform.ServerPlatform;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Marker;
+import org.bukkit.entity.Pig;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * All vehicles of one kind in the world: turns the item into a {@link Vehicle} and back, builds the vehicles of loaded
+ * chunks and lets players in. While they are switched off only their roots are in the world: nobody sees them, and
+ * they are back when they are switched on again.
+ *
+ * @param <V> the kind of vehicle
+ */
+public abstract class Fleet<V extends Vehicle> {
+
+    /** Until a vehicle that lost its body or fell out of the world is built again. */
+    static final long REBUILD_DELAY_TICKS = 100L;
+
+    /** Further away from the way out than this after getting out, a player was teleported by something else (blocks). */
+    static final double MAX_EXIT_DISTANCE = 5;
+
+    /** The keys of the messages every kind of vehicle has. */
+    record Texts(String disabled, String occupied, String full, String boarded, String noSpace, String chunkFull) {}
+
+    private final ServerPlatform platform;
+    private final BooleanSupplier enabled;
+    private final Texts texts;
+
+    final TaskScheduler scheduler;
+    final Messages messages;
+
+    /** Vehicles by their root. Folia: they tick on different regions. */
+    private final Map<UUID, V> vehicles = new ConcurrentHashMap<>();
+
+    /** Vehicles by everything players can touch: seats, hitboxes and the stand-in for Bedrock. */
+    private final Map<UUID, V> parts = new ConcurrentHashMap<>();
+
+    /** Players being put on a seat right now, see {@link #isBoarding}. */
+    private final Set<UUID> boarding = ConcurrentHashMap.newKeySet();
+
+    /** @param enabled whether there are such vehicles at the moment */
+    Fleet(ServerPlatform platform, TaskScheduler scheduler, Messages messages, BooleanSupplier enabled, Texts texts) {
+        this.platform = platform;
+        this.scheduler = scheduler;
+        this.messages = messages;
+        this.enabled = enabled;
+        this.texts = texts;
+    }
+
+    // region Kind of vehicle
+    /** Whether something is saved as such a vehicle. */
+    abstract boolean isRoot(Marker marker);
+
+    /** @return the vehicle, or null if another plugin did not let it spawn (nothing but the root is left) */
+    abstract @Nullable V build(Marker root);
+
+    /** What placing this item writes on the root; empty if it is no such vehicle. */
+    abstract Optional<Consumer<PersistentDataContainer>> readItem(@Nullable ItemStack item, Player player);
+
+    abstract ItemStack createItem(V vehicle);
+
+    /** Free blocks a vehicle needs above the ground. */
+    abstract int height();
+
+    abstract int maxPerChunk();
+
+    /** Somebody has just sat down as driver. */
+    abstract void started(Player driver, V vehicle);
+
+    /** The message for somebody who finds no seat. */
+    String fullKey(V vehicle) {
+        return this.texts.full();
+    }
+    // endregion
+
+    // region Registry
+    /** The vehicle this entity belongs to. */
+    @Nullable V of(Entity entity) {
+        return this.parts.get(entity.getUniqueId());
+    }
+
+    /** The vehicle this player drives. On their thread. */
+    @Nullable V drivenBy(Player player) {
+        Entity seat = player.getVehicle();
+        V vehicle = seat == null ? null : of(seat);
+        return vehicle == null || vehicle.isPassengerSeat(seat) ? null : vehicle;
+    }
+
+    void track(Entity part, V vehicle) {
+        this.parts.put(part.getUniqueId(), vehicle);
+    }
+
+    /** Seats and hitboxes come and go while the vehicle stays. */
+    void untrack(Entity part) {
+        this.parts.remove(part.getUniqueId());
+    }
+
+    private void forget(V vehicle) {
+        this.vehicles.remove(vehicle.root().getUniqueId(), vehicle);
+        this.parts.values().removeIf(vehicle::equals);
+    }
+
+    /** The pack was loaded or declined, or the client told about its mod: the player sees all vehicles anew. */
+    void showTo(Player player) {
+        for (V vehicle : this.vehicles.values()) {
+            this.scheduler.runOn(vehicle.seat(), () -> vehicle.showTo(player), null);
+        }
+    }
+    // endregion
+
+    // region Loading
+    /** Whether this entity is what is saved of a vehicle. */
+    boolean isRoot(Entity entity) {
+        return entity instanceof Marker marker && isRoot(marker);
+    }
+
+    /** Builds the vehicle of a root, if it is not there yet. On the region of the root. */
+    @Nullable V load(Marker root) {
+        if (!this.enabled.getAsBoolean() || !root.isValid()) return null;
+        V old = this.vehicles.get(root.getUniqueId());
+        if (old != null) {
+            if (old.seat().isValid() && old.root().isValid()) return old;
+            dissolve(old);
+        }
+        V vehicle = build(root);
+        if (vehicle == null) return null;
+        this.vehicles.put(root.getUniqueId(), vehicle);
+        // Folia: switched off on another thread in the meantime
+        if (!this.enabled.getAsBoolean()) hideAll();
+        return vehicle;
+    }
+
+    void loadLater(Entity root) {
+        this.scheduler.runOn(root, () -> load((Marker) root), null);
+    }
+
+    /** Builds the vehicles of all loaded chunks: after the start and when switched on. On the global region. */
+    public void loadAll() {
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                Location place = new Location(world, chunk.getX() * 16.0, 0, chunk.getZ() * 16.0);
+                this.scheduler.runAt(place, () -> loadChunk(chunk));
+            }
+        }
+    }
+
+    private void loadChunk(Chunk chunk) {
+        if (!chunk.isLoaded() || !chunk.isEntitiesLoaded()) return;
+        for (Entity entity : chunk.getEntities()) {
+            if (isRoot(entity)) load((Marker) entity);
+        }
+    }
+
+    /** The seat is gone: the chunk unloads, or something else removed it. Then the vehicle is built again. */
+    void lost(V vehicle) {
+        if (vehicle.isRemoved()) return;
+        vehicle.removeBodyLater();
+        forget(vehicle);
+        this.scheduler.runOnLater(vehicle.root(), () -> load(vehicle.root()), null, REBUILD_DELAY_TICKS);
+    }
+
+    /** The vehicle fell out of the world: it is back where it last stood. On its region. */
+    void rebuild(V vehicle) {
+        dissolve(vehicle);
+        this.scheduler.runOnLater(vehicle.root(), () -> load(vehicle.root()), null, REBUILD_DELAY_TICKS);
+    }
+
+    /** Removes everything but the root; whoever sits in the vehicle gets out. On the region of the vehicle. */
+    void dissolve(V vehicle) {
+        if (!vehicle.isRemoved()) vehicle.removeBody();
+        forget(vehicle);
+    }
+
+    /** Switched off: only their roots stay in the world. */
+    public void hideAll() {
+        for (V vehicle : this.vehicles.values()) {
+            this.scheduler.runOn(
+                    vehicle.seat(),
+                    () -> {
+                        vehicle.riders().forEach(rider -> this.messages.send(rider, this.texts.disabled()));
+                        vehicle.save();
+                        dissolve(vehicle);
+                    },
+                    null);
+        }
+    }
+
+    /**
+     * The plugin stops: driven vehicles save where they are. Folia: they belong to different regions and cannot be
+     * touched from this thread; they have saved their place at most half a second ago.
+     */
+    public void clean() {
+        if (!this.platform.supportsWorldEntityIteration()) return;
+        for (V vehicle : Set.copyOf(this.vehicles.values())) {
+            vehicle.save();
+            dissolve(vehicle);
+        }
+    }
+    // endregion
+
+    // region Item
+    /**
+     * Places a vehicle. On the player's thread, the block is next to them.
+     *
+     * @param spot where the driver's seat goes
+     * @param data writes what the root saves
+     * @return whether the vehicle stands there now; if not, the player knows why
+     */
+    boolean place(Player player, Block spot, Consumer<PersistentDataContainer> data) {
+        if (!this.enabled.getAsBoolean()) {
+            this.messages.send(player, this.texts.disabled());
+            return false;
+        }
+        if (!hasRoom(spot)) {
+            this.messages.send(player, this.texts.noSpace());
+            return false;
+        }
+        int max = maxPerChunk();
+        if (rootsIn(spot.getChunk()) >= max) {
+            this.messages.send(player, this.texts.chunkFull(), max);
+            return false;
+        }
+        Location location = spot.getLocation().add(0.5, 0, 0.5);
+        location.setYaw(player.getYaw());
+        Marker root = location.getWorld()
+                .spawn(location, Marker.class, marker -> data.accept(marker.getPersistentDataContainer()));
+        if (load(root) == null) {
+            root.remove();
+            this.messages.send(player, this.texts.noSpace());
+            return false;
+        }
+        location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_PLACE, 1f, 1f);
+        return true;
+    }
+
+    private boolean hasRoom(Block spot) {
+        for (int up = 0; up < height(); up++) {
+            if (!spot.getRelative(BlockFace.UP, up).isPassable()) return false;
+        }
+        return true;
+    }
+
+    private long rootsIn(Chunk chunk) {
+        long count = 0;
+        for (Entity entity : chunk.getEntities()) {
+            if (isRoot(entity)) count++;
+        }
+        return count;
+    }
+
+    /** A player hits a vehicle: after a few hits in a row it is an item again. On the region of the vehicle. */
+    void hit(Player player, V vehicle) {
+        // Riders reach the hitbox of their own vehicle
+        if (vehicle.riders().contains(player) || isInUse(player, vehicle)) return;
+        Location location = vehicle.seat().getLocation();
+        location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_HIT, 1f, 1f);
+        if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) pickUp(player, vehicle);
+    }
+
+    /** Turns an empty vehicle into its item. On the region of the vehicle: whoever comes second gets nothing. */
+    void pickUp(Player player, V vehicle) {
+        if (isInUse(player, vehicle) || vehicle.isRemoved() || !vehicle.root().isValid()) return;
+        Location location = vehicle.seat().getLocation();
+        ItemStack picked = createItem(vehicle);
+        dissolve(vehicle);
+        vehicle.root().remove();
+        location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_BREAK, 1f, 1f);
+        // Like with blocks: placing did not take the item away
+        boolean hasOne = player.getGameMode() == GameMode.CREATIVE
+                && player.getInventory().containsAtLeast(picked, 1);
+        if (hasOne) return;
+        player.getInventory()
+                .addItem(picked)
+                .values()
+                .forEach(rest -> location.getWorld().dropItemNaturally(location, rest));
+    }
+
+    private boolean isInUse(Player player, V vehicle) {
+        if (vehicle.riders().isEmpty()) return false;
+        this.messages.send(player, this.texts.occupied());
+        return true;
+    }
+    // endregion
+
+    // region Getting in and out
+    /** The first one in a vehicle drives, others get a free seat. On the region of the vehicle. */
+    void enter(Player player, V vehicle) {
+        if (player.isInsideVehicle() || vehicle.isRemoved()) return;
+        if (vehicle.driver() == null) {
+            if (!seat(player, vehicle.seat())) return;
+            started(player, vehicle);
+            return;
+        }
+        Pig free = vehicle.freeSeat();
+        if (free == null) {
+            this.messages.send(player, fullKey(vehicle));
+            return;
+        }
+        if (seat(player, free)) this.messages.send(player, this.texts.boarded());
+    }
+
+    /** Puts a player on a seat. On the region of the vehicle. */
+    boolean seat(Player player, Pig seat) {
+        this.boarding.add(player.getUniqueId());
+        try {
+            return seat.addPassenger(player);
+        } finally {
+            this.boarding.remove(player.getUniqueId());
+        }
+    }
+
+    /** Whether the fleet is seating this player right now: nobody else may get onto the seats. */
+    boolean isBoarding(Entity entity) {
+        return this.boarding.contains(entity.getUniqueId());
+    }
+
+    /** Somebody got out: they stand next to the vehicle, not in the middle of it. On the region of the vehicle. */
+    void left(Player player, V vehicle, Entity seat) {
+        if (vehicle.isRemoved()) return;
+        Location exit = vehicle.exit(seat);
+        if (exit == null) return;
+        // After the dismount; not if they died or were teleported
+        this.scheduler.runOn(
+                player,
+                () -> {
+                    Location now = player.getLocation();
+                    if (player.isDead() || player.isInsideVehicle() || now.getWorld() != exit.getWorld()) return;
+                    if (now.distanceSquared(exit) > MAX_EXIT_DISTANCE * MAX_EXIT_DISTANCE) return;
+                    exit.setYaw(now.getYaw());
+                    exit.setPitch(now.getPitch());
+                    player.teleportAsync(exit);
+                },
+                null);
+    }
+    // endregion
+}

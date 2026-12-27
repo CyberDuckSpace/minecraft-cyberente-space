@@ -48,6 +48,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
@@ -63,6 +64,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
+    private static final NamespacedKey UFO = new NamespacedKey("cyberente", "ufo");
+
+    /** The pilot and three passengers. */
+    private static final int UFO_SEATS = 4;
+
     private static final NamespacedKey CAR_MODEL = new NamespacedKey("cyberente", "car_model");
 
     @Override
@@ -92,6 +98,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         // Folia cannot make worlds while it runs
         if (!FOLIA) checkWorlds();
         cars();
+        ufos();
     }
 
     /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
@@ -134,6 +141,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
         check("a moon cow learns the moonwalk", this::moonwalk);
+        check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
+        check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -241,6 +250,84 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> packModels(place).equals(List.of("cyberente:car_battle_red")), "wrong or no model");
             removeCar(place);
         });
+    }
+
+    /** A saved UFO in the air gets its body when UFOs are on, and sinks to the ground with its root. */
+    private void ufos() {
+        World world = getServer().getWorlds().getFirst();
+        Location ground = new Location(world, 24.5, 200, 8.5);
+        Location air = ground.clone().add(0, 12, 0);
+        check("a saved UFO waits while UFOs are off", () -> {
+            onServer(() -> {
+                world.setChunkForceLoaded(1, 0, true);
+                return true;
+            });
+            at(ground, () -> {
+                ground.getBlock().getRelative(BlockFace.DOWN).setType(Material.STONE);
+                return world.spawn(
+                        air,
+                        Marker.class,
+                        marker -> marker.getPersistentDataContainer().set(UFO, PersistentDataType.BOOLEAN, true));
+            });
+            eventually(() -> seats(air) == 0 && roots(air) == 1, "it has a body");
+        });
+        check("switching UFOs on builds it and it sinks to the ground", () -> {
+            space("enable ufo");
+            eventually(() -> seats(ground) == UFO_SEATS && roots(ground) == 1, "not one UFO on the ground");
+            eventually(() -> hitboxes(ground) == 1, "it cannot be clicked");
+            isTrue(roots(air) == 0, "a second root in the air");
+        });
+        check("switching twice builds only one UFO", () -> {
+            space("disable ufo");
+            eventually(() -> seats(ground) == 0 && roots(ground) == 1, "the body is still there");
+            space("enable ufo");
+            eventually(() -> seats(ground) == UFO_SEATS && roots(ground) == 1, "not exactly one body");
+        });
+        check("without the ground the UFO sinks on", () -> {
+            at(ground, () -> {
+                ground.getBlock().getRelative(BlockFace.DOWN).setType(Material.AIR);
+                return true;
+            });
+            eventually(() -> roots(ground) == 0 && seats(ground) == 0, "it still stands");
+            at(ground, () -> {
+                for (Marker marker : world.getNearbyEntitiesByType(Marker.class, ground, 4, 400, 4)) marker.remove();
+                return true;
+            });
+        });
+    }
+
+    private int hitboxes(Location place) throws Exception {
+        return at(place, () -> nearby(place, Interaction.class).size());
+    }
+
+    /**
+     * The pad is built once the feature is on, and UFOs find it by its mark.
+     *
+     * @param block something that only this building has, null for none
+     */
+    private void landingPad(String name, String feature, String block) throws Exception {
+        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        NamespacedKey mark = new NamespacedKey("cyberente", "landing_pad");
+        isTrue(
+                onServer(() -> !world.getPersistentDataContainer().has(mark)),
+                "there is a pad although " + feature + " was off");
+        space("enable " + feature);
+        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(2000);
+        isTrue(isFinished(world, mark), "no finished pad");
+        int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
+        // The pad of Mars lies north of the middle of its station
+        Location middle = new Location(world, pad[0], pad[1], pad[2] - (block == null ? 0 : 10));
+        isTrue(at(middle, () -> middle.getBlock().getType()) == Material.SEA_LANTERN, "no light in the middle");
+        isTrue(at(middle, () -> world.getHighestBlockYAt(middle)) == pad[1], "something stands on the pad");
+        if (block == null) return;
+        Location bed = new Location(world, pad[0] - 6, pad[1] + 1, pad[2] + 18);
+        String found = at(bed, () -> bed.getBlock().getType().getKey().getKey());
+        isTrue(found.equals(block), "no station: " + found);
+    }
+
+    private boolean isFinished(World world, NamespacedKey mark) throws Exception {
+        int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
+        return pad != null && pad[4] == 1;
     }
 
     private static Marker spawnRoot(Location place, String model) {

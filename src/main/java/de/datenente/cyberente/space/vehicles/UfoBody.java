@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,7 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
@@ -50,6 +52,11 @@ import org.jspecify.annotations.Nullable;
  * touched on the region of the UFO.
  */
 final class UfoBody {
+
+    /** Where players click a UFO that stands: the whole saucer. */
+    static final float HITBOX_WIDTH = 4.6f;
+
+    static final float HITBOX_HEIGHT = 2.4f;
 
     /** The displays ride this high above the feet of the seat; the model is moved down by it. */
     static final double RIDE_HEIGHT = CarBody.PASSENGER_HEIGHT;
@@ -70,6 +77,11 @@ final class UfoBody {
     /** Stand-in for Bedrock players, wears the whole UFO; its underside turns by an animation of the pack. */
     final ArmorStand bedrockBody;
 
+    private final Ufo ufo;
+    private final UfoFleet fleet;
+
+    private @Nullable Interaction hitbox;
+
     /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#turn}. */
     private final float spawnYaw;
 
@@ -77,7 +89,9 @@ final class UfoBody {
     private float shownTilt;
 
     // region Spawning
-    UfoBody(Location location) {
+    UfoBody(Location location, Ufo ufo, UfoFleet fleet) {
+        this.ufo = ufo;
+        this.fleet = fleet;
         World world = location.getWorld();
         this.spawnYaw = location.getYaw();
         this.shownYaw = this.spawnYaw;
@@ -91,20 +105,16 @@ final class UfoBody {
         this.packHull = spawnPackModel(world, location, UfoModel.HULL_ITEM);
         this.packRing = spawnPackModel(world, location, UfoModel.RING_ITEM);
         this.bedrockBody = CarBody.spawnBedrockBody(world, location, item(UfoModel.HULL_ITEM));
-    }
-
-    /**
-     * Displays first: the first passenger is never a player, so the client never takes control.
-     *
-     * @return whether the pilot sits (another plugin can forbid it)
-     */
-    boolean mount(Player pilot) {
+        this.bedrockBody.setVisibleByDefault(false);
+        fleet.track(this.seat, ufo);
+        fleet.track(this.bedrockBody, ufo);
+        this.passengerSeats.forEach(passengerSeat -> fleet.track(passengerSeat, ufo));
+        // Before any player gets in: the first passenger is never a player, so the client never takes control
         this.hull.forEach(this.seat::addPassenger);
         this.ring.forEach(this.seat::addPassenger);
         this.seat.addPassenger(this.packHull);
         this.seat.addPassenger(this.packRing);
         this.seat.addPassenger(this.bedrockBody);
-        return this.seat.addPassenger(pilot);
     }
 
     /** A seat like the one of a car, but it hovers. */
@@ -169,6 +179,35 @@ final class UfoBody {
         if (!display.isValid()) return;
         display.setInterpolationDelay(0);
         display.setTransformation(transformation);
+    }
+    // endregion
+
+    // region Standing
+    boolean isClickable() {
+        return this.hitbox != null;
+    }
+
+    /** The UFO stands: it can be clicked everywhere. */
+    void stand() {
+        if (this.hitbox != null) return;
+        Location place = this.seat.getLocation();
+        Interaction box = place.getWorld().spawn(place, Interaction.class, interaction -> {
+            interaction.setInteractionWidth(HITBOX_WIDTH);
+            interaction.setInteractionHeight(HITBOX_HEIGHT);
+            // The arm of the player swings
+            interaction.setResponsive(true);
+            interaction.setPersistent(false);
+        });
+        this.fleet.track(box, this.ufo);
+        this.hitbox = box;
+    }
+
+    /** The UFO moves. */
+    void lift() {
+        if (this.hitbox == null) return;
+        this.fleet.untrack(this.hitbox);
+        this.hitbox.remove();
+        this.hitbox = null;
     }
     // endregion
 
@@ -249,13 +288,17 @@ final class UfoBody {
     }
     // endregion
 
-    /** The pack models or the boxes. */
-    void showTo(Player viewer, boolean packModel, Plugin plugin) {
-        List<Display> boxes = new ArrayList<>(this.hull);
-        boxes.addAll(this.ring);
-        List<Display> models = List.of(this.packHull, this.packRing);
-        (packModel ? models : boxes).forEach(display -> viewer.showEntity(plugin, display));
-        (packModel ? boxes : models).forEach(display -> viewer.hideEntity(plugin, display));
+    void showTo(Player viewer, CarView view, Plugin plugin) {
+        for (Display box : this.hull) show(viewer, plugin, box, view == CarView.BLOCKS);
+        for (Display box : this.ring) show(viewer, plugin, box, view == CarView.BLOCKS);
+        show(viewer, plugin, this.packHull, view == CarView.PACK);
+        show(viewer, plugin, this.packRing, view == CarView.PACK);
+        show(viewer, plugin, this.bedrockBody, view == CarView.BEDROCK);
+    }
+
+    private static void show(Player viewer, Plugin plugin, Entity part, boolean visible) {
+        if (visible) viewer.showEntity(plugin, part);
+        else viewer.hideEntity(plugin, part);
     }
 
     /** All entities of the UFO, the seats included. */
@@ -265,6 +308,7 @@ final class UfoBody {
         entities.addAll(List.of(this.packHull, this.packRing, this.bedrockBody));
         entities.addAll(this.passengerSeats);
         entities.add(this.seat);
+        if (this.hitbox != null) entities.add(this.hitbox);
         return entities;
     }
 
@@ -275,5 +319,10 @@ final class UfoBody {
             entity.eject();
             entity.remove();
         }
+    }
+
+    /** The same while the chunk unloads. */
+    void removeLater(TaskScheduler scheduler) {
+        for (Entity entity : entities()) scheduler.runOn(entity, entity::remove, null);
     }
 }
