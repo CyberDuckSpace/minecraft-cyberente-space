@@ -150,7 +150,7 @@
   "vehicle.color.list.entry": "<click:run_command:'/vehicle color %color%'><hover:show_text:'<gray>/vehicle color %color%</gray>'><yellow>[{0}]</yellow></hover></click>",
   "vehicle.color.list.header": "<gold>Autofarbe</gold> <gray>(anklicken: wählen):</gray>",
   "vehicle.controls": "<gray>Steuerung:</gray> <white>W</white> <gray>Gas,</gray> <white>S</white> <gray>Bremse/Rückwärts,</gray> <white>A/D</white> <gray>lenken,</gray> <white>Leertaste</white> <gray>hupen,</gray> <white>Shift</white> <gray>aussteigen.</gray>",
-  "vehicle.controls.ram": "<gray>Steuerung:</gray> <white>W</white> <gray>Gas,</gray> <white>S</white> <gray>Bremse/Rückwärts,</gray> <white>A/D</white> <gray>lenken,</gray> <white>Leertaste</white> <gray>Ramme und Hupe,</gray> <white>Shift</white> <gray>aussteigen.</gray>",
+  "vehicle.controls.bite": "<gray>Steuerung:</gray> <white>W</white> <gray>Gas,</gray> <white>S</white> <gray>Bremse/Rückwärts,</gray> <white>A/D</white> <gray>lenken,</gray> <white>Leertaste</white> <gray>zubeißen und hupen,</gray> <white>Shift</white> <gray>aussteigen.</gray>",
   "vehicle.disabled": "<red>Autos sind gerade ausgeschaltet.</red>",
   "vehicle.full": "<red>Das Auto ist voll.</red>",
   "vehicle.horn.bell": "Fahrradklingel",

@@ -55,7 +55,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The pig is not saddled, so the client never takes control of it: the server reads the
  * driver's keys ({@link Player#getCurrentInput()}) every tick and sets speed, direction and
- * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn and ram, shift get out.
+ * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn and bite, shift get out.
  *
  * <p>Bedrock drivers steer with their view instead of A/D: with touch or a controller, Geyser sets
  * left/right as soon as the stick is off center at all (no dead zone), the car would always turn.
@@ -116,8 +116,8 @@ public final class Car implements Consumer<TaskHandle> {
     private final CarSettings settings;
     private final CarHits hits = new CarHits();
 
-    /** Only for models with a ram. */
-    private final @Nullable CarRam ram;
+    /** Only for models with a mouth. */
+    private final @Nullable CarWeapon weapon;
 
     /** Top speed forward on land in blocks per tick: of the model, in this world. */
     private final double topSpeed;
@@ -159,7 +159,7 @@ public final class Car implements Consumer<TaskHandle> {
         this.savedPlace = root.getLocation();
         this.yaw = this.savedPlace.getYaw();
         CarModel model = this.data.model();
-        this.ram = model.hasRam() ? new CarRam() : null;
+        this.weapon = model.hasMouth() ? new CarWeapon() : null;
         this.topSpeed = this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
         this.body = new CarBody(this.savedPlace, this, services, fleet);
     }
@@ -256,7 +256,7 @@ public final class Car implements Consumer<TaskHandle> {
             this.standing = true;
             this.lastSpeed = 0;
             this.lastLocation = null;
-            this.body.turn(this.yaw, 0f);
+            this.body.turn(this.yaw, BitePose.REST);
             this.body.stand();
             save();
         }
@@ -338,18 +338,20 @@ public final class Car implements Consumer<TaskHandle> {
 
         if (honking) honk();
         playHorn();
-        if (this.ram != null && driver != null) useRam(this.ram, driver, movement, honking);
+        if (this.weapon != null && driver != null) fight(this.weapon, driver, movement, honking);
         if (forward && this.body.seat.isOnGround() && this.ticks % 2 == 0) exhaust();
         if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
         if (driver != null && this.ticks % SPEEDOMETER_INTERVAL_TICKS == 0) speedometer(driver);
     }
 
-    private void useRam(CarRam used, Player driver, Vector movement, boolean strike) {
+    private void fight(CarWeapon used, Player driver, Vector movement, boolean bite) {
         Vector forward = CarBody.offset(this.yaw, 0f, 1f);
         Location center = this.body.center();
-        used.tick();
+        if (used.snaps(this.ticks)) used.bite(driver, center, forward);
         used.hitWhileDriving(driver, center, forward, movement);
-        if (strike) used.strike(driver, center, forward);
+        if (bite && used.open(this.ticks)) {
+            center.getWorld().playSound(center, Sound.BLOCK_PISTON_EXTEND, 1f, 0.9f);
+        }
     }
 
     /** The speed after one tick without gas. */
@@ -403,7 +405,7 @@ public final class Car implements Consumer<TaskHandle> {
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(this.yaw, 0f);
         this.body.moveSeats(velocity, this.yaw);
-        this.body.turn(this.yaw, this.ram == null ? 0f : this.ram.extension());
+        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks));
     }
 
     /**

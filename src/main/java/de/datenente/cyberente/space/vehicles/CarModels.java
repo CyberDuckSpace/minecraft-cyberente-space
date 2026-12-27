@@ -99,7 +99,9 @@ public final class CarModels {
                         role,
                         vector(part.getAsJsonArray("center")),
                         vector(part.getAsJsonArray("size")),
-                        part.has("ram") && part.get("ram").getAsBoolean()));
+                        part.has("mouth")
+                                ? CarModel.Mouth.parse(part.get("mouth").getAsString())
+                                : null));
             }
             models.put(
                     id,

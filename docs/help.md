@@ -12,7 +12,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Java: **A** und **D** lenken. Bedrock: Das Auto lenkt dorthin, wohin du schaust.
 - `/car model [model]` wählt das Modell, `/car color [color]` die Farbe, `/car horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Auto in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Auto.
 - Jedes Modell fährt anders schnell: Sportwagen am schnellsten, Bus am langsamsten. Das Raumauto (`/car model rover`) ist auf Mond und Mars am schnellsten.
-- Das Kampfauto (`/car model battle`) rammt Mobs, **Springen** stößt die Ramme aus. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
+- Das Kampfauto (`/car model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Das Auto fährt Stufen von einem Block hoch, der Tacho steht in der Actionbar.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)

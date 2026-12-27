@@ -36,6 +36,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
+import org.bukkit.util.Transformation;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -125,14 +126,16 @@ class CarModelsTest {
     void turningThroughTheTransformationMatchesTheMovingDirection() {
         // A box one block in front of the driver, no driver offset
         CarModel.Part part =
-                new CarModel.Part(CarModel.Role.BODY, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), true);
+                new CarModel.Part(CarModel.Role.BODY, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), null);
         Vector2f driver = new Vector2f();
-        Vector3f straight = CarModel.transformation(part, 0, driver, 0f, 0f).getTranslation();
+        Vector3f straight =
+                CarModel.transformation(part, 0, driver, 0f, BitePose.REST).getTranslation();
         assertEquals(0.9f, straight.z, 1e-5);
         // Turned by 90 degrees (yaw 0 → 90: the car now drives towards -X), the box is in front again
-        Vector3f turned = CarModel.transformation(part, 0, driver, 90f, 0f).getTranslation();
+        Vector3f turned =
+                CarModel.transformation(part, 0, driver, 90f, BitePose.REST).getTranslation();
         Vector3f center = new Vector3f(turned)
-                .add(CarModel.transformation(part, 0, driver, 90f, 0f)
+                .add(CarModel.transformation(part, 0, driver, 90f, BitePose.REST)
                         .getLeftRotation()
                         .transform(new Vector3f(0.1f, 0.1f, 0.1f)));
         assertEquals(-1f, center.x, 1e-5);
@@ -141,18 +144,56 @@ class CarModelsTest {
     }
 
     @Test
-    void onlyTheBattleCarHasARamAndItMovesToTheFront() {
+    void onlyTheBattleCarHasAMouthAndItShootsToTheFront() {
         assertEquals(
                 List.of("battle"),
                 MODELS.ids().stream()
-                        .filter(id -> MODELS.orDefault(id).hasRam())
+                        .filter(id -> MODELS.orDefault(id).hasMouth())
                         .toList());
-        CarModel.Part ram =
-                new CarModel.Part(CarModel.Role.TRIM, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), true);
+        CarModel.Part frame = mouthPart(CarModel.Mouth.FRAME);
         // Turned by 90 degrees the front is at -X
-        float in = CarModel.transformation(ram, 0, new Vector2f(), 90f, 0f).getTranslation().x;
-        float out = CarModel.transformation(ram, 0, new Vector2f(), 90f, 1f).getTranslation().x;
-        assertEquals(-CarModel.RAM_REACH, out - in, 1e-5);
+        float in = frontOf(frame, 90f, BitePose.REST).x;
+        float out = frontOf(frame, 90f, new BitePose(1f, 0f, 1f)).x;
+        assertEquals(-CarModel.MOUTH_REACH, out - in, 1e-5);
+    }
+
+    @Test
+    void theJawsOpenUpAndDown() {
+        BitePose open = new BitePose(0f, 1f, 0.1f);
+        for (float turn : new float[] {0f, 90f}) {
+            CarModel.Part upper = mouthPart(CarModel.Mouth.UPPER);
+            CarModel.Part lower = mouthPart(CarModel.Mouth.LOWER);
+            assertTrue(frontOf(upper, turn, open).y > frontOf(upper, turn, BitePose.REST).y + 0.3f);
+            assertTrue(frontOf(lower, turn, open).y < frontOf(lower, turn, BitePose.REST).y - 0.15f);
+        }
+    }
+
+    @Test
+    void theOpenMouthStaysAboveTheGround() {
+        BitePose open = new BitePose(0f, 1f, 0.1f);
+        for (CarModel.Part part : MODELS.orDefault("battle").parts()) {
+            if (part.mouth() == null) continue;
+            for (float y : new float[] {0f, 1f}) {
+                for (float z : new float[] {0f, 1f}) assertTrue(corner(part, 0f, open, y, z).y >= 0, part.toString());
+            }
+        }
+    }
+
+    /** A box as long as a jaw, from its hinge to the front. */
+    private static CarModel.Part mouthPart(CarModel.Mouth mouth) {
+        return new CarModel.Part(
+                CarModel.Role.TRIM, new Vector3f(0, 0.45f, 1.98f), new Vector3f(1f, 0.1f, 0.6f), mouth);
+    }
+
+    private static Vector3f frontOf(CarModel.Part part, float turn, BitePose bite) {
+        return corner(part, turn, bite, 0.5f, 1f);
+    }
+
+    /** Where a point of the box (0 to 1 along y and z) is in the world. */
+    private static Vector3f corner(CarModel.Part part, float turn, BitePose bite, float y, float z) {
+        Transformation shown = CarModel.transformation(part, 0, new Vector2f(), turn, bite);
+        Vector3f point = new Vector3f(0.5f, y, z).mul(shown.getScale());
+        return shown.getLeftRotation().transform(point).add(shown.getTranslation());
     }
 
     @Test

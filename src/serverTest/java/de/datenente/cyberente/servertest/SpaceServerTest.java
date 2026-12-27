@@ -40,6 +40,7 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.persistence.PersistentDataType;
@@ -124,11 +125,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             });
             at(place, () -> {
                 place.getBlock().getRelative(BlockFace.DOWN).setType(Material.STONE);
-                return world.spawn(
-                        place,
-                        Marker.class,
-                        marker -> marker.getPersistentDataContainer()
-                                .set(CAR_MODEL, PersistentDataType.STRING, "sports"));
+                return spawnRoot(place, "sports");
             });
             eventually(() -> seats(place) == 0 && roots(place) == 1, "it has a body");
         });
@@ -142,13 +139,39 @@ public final class SpaceServerTest extends ServerTestPlugin {
             space("enable car");
             eventually(() -> seats(place) == 1 && roots(place) == 1, "not exactly one body");
         });
-        check("without its marker the car is gone", () -> {
-            at(place, () -> {
-                nearby(place, Marker.class).forEach(Entity::remove);
-                return true;
-            });
-            eventually(() -> seats(place) == 0 && roots(place) == 0, "something is left");
+        check("without its marker the car is gone", () -> removeCar(place));
+        check("the battle car has its model from the pack", () -> {
+            space("disable car");
+            at(place, () -> spawnRoot(place, "battle"));
+            space("enable car");
+            eventually(() -> packModels(place).equals(List.of("cyberente:car_battle_red")), "wrong or no model");
+            removeCar(place);
         });
+    }
+
+    private static Marker spawnRoot(Location place, String model) {
+        return place.getWorld()
+                .spawn(
+                        place,
+                        Marker.class,
+                        marker -> marker.getPersistentDataContainer().set(CAR_MODEL, PersistentDataType.STRING, model));
+    }
+
+    private void removeCar(Location place) throws Exception {
+        at(place, () -> {
+            nearby(place, Marker.class).forEach(Entity::remove);
+            return true;
+        });
+        eventually(() -> seats(place) == 0 && roots(place) == 0, "something is left");
+    }
+
+    private List<String> packModels(Location place) throws Exception {
+        return at(
+                place,
+                () -> nearby(place, ItemDisplay.class).stream()
+                        .map(display -> String.valueOf(
+                                display.getItemStack().getItemMeta().getItemModel()))
+                        .toList());
     }
 
     private void space(String arguments) throws Exception {

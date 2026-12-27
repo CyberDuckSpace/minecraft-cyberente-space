@@ -13,7 +13,7 @@
         "Java: <white>A</white> und <white>D</white> lenken. Bedrock: Das Auto lenkt dorthin, wohin du schaust.",
         "<yellow>/car model [model]</yellow> wählt das Modell, <yellow>/car color [color]</yellow> die Farbe, <yellow>/car horn [kind]</yellow> die Hupe \u2013 das bleibt gespeichert und gilt auch für das Auto in deiner Hand. Ohne Wert kommt die Auswahl, auch im <yellow>/menu</yellow> unter Auto.",
         "Jedes Modell fährt anders schnell: Sportwagen am schnellsten, Bus am langsamsten. Das Raumauto (<yellow>/car model rover</yellow>) ist auf Mond und Mars am schnellsten.",
-        "Das Kampfauto (<yellow>/car model battle</yellow>) rammt Mobs, <white>Springen</white> stößt die Ramme aus. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.",
+        "Das Kampfauto (<yellow>/car model battle</yellow>) rammt Mobs, mit <white>Springen</white> beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.",
         "Das Auto fährt Stufen von einem Block hoch, der Tacho steht in der Actionbar."
       ]
     },

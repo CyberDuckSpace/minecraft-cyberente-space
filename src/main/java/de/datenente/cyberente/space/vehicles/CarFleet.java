@@ -295,7 +295,7 @@ public final class CarFleet {
         if (car.driver() == null) {
             if (!seat(player, car.seat())) return;
             car.start(player);
-            this.messages.send(player, car.data().model().hasRam() ? "vehicle.controls.ram" : "vehicle.controls");
+            this.messages.send(player, car.data().model().hasMouth() ? "vehicle.controls.bite" : "vehicle.controls");
             return;
         }
         Pig free = car.freeSeat();

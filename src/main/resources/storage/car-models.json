@@ -188,14 +188,22 @@
       {"role": "headlight", "center": [-0.53, 0.84, 1.51], "size": [0.3, 0.18, 0.05]},
       {"role": "taillight", "center": [0.53, 0.78, -1.61], "size": [0.3, 0.18, 0.05]},
       {"role": "taillight", "center": [-0.53, 0.78, -1.61], "size": [0.3, 0.18, 0.05]},
-      {"note": "Ramme", "role": "trim", "center": [0, 0.5, 1.81], "size": [1.75, 0.5, 0.12], "ram": true},
-      {"role": "black", "center": [0, 0.5, 1.88], "size": [1.75, 0.12, 0.03], "ram": true},
-      {"role": "trim", "center": [0.44, 0.62, 1.45], "size": [0.12, 0.12, 0.65], "ram": true},
-      {"role": "trim", "center": [-0.44, 0.62, 1.45], "size": [0.12, 0.12, 0.65], "ram": true},
-      {"note": "Dornen", "role": "trim", "center": [0.66, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true},
-      {"role": "trim", "center": [0.22, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true},
-      {"role": "trim", "center": [-0.22, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true},
-      {"role": "trim", "center": [-0.66, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true}
+      {"note": "Rachen", "role": "mouth", "center": [0, 0.46, 1.62], "size": [1.46, 0.44, 0.08], "mouth": "frame"},
+      {"role": "trim", "center": [0.79, 0.46, 1.62], "size": [0.14, 0.56, 0.1], "mouth": "frame"},
+      {"role": "trim", "center": [-0.79, 0.46, 1.62], "size": [0.14, 0.56, 0.1], "mouth": "frame"},
+      {"role": "trim", "center": [0.44, 0.45, 1.22], "size": [0.12, 0.12, 0.74], "mouth": "frame"},
+      {"role": "trim", "center": [-0.44, 0.45, 1.22], "size": [0.12, 0.12, 0.74], "mouth": "frame"},
+      {"note": "Oberkiefer", "role": "trim", "center": [0, 0.665, 1.98], "size": [1.66, 0.13, 0.6], "mouth": "upper"},
+      {"role": "white", "center": [0.68, 0.52, 2.19], "size": [0.15, 0.16, 0.15], "mouth": "upper"},
+      {"role": "white", "center": [0.34, 0.52, 2.19], "size": [0.15, 0.16, 0.15], "mouth": "upper"},
+      {"role": "white", "center": [0, 0.52, 2.19], "size": [0.15, 0.16, 0.15], "mouth": "upper"},
+      {"role": "white", "center": [-0.34, 0.52, 2.19], "size": [0.15, 0.16, 0.15], "mouth": "upper"},
+      {"role": "white", "center": [-0.68, 0.52, 2.19], "size": [0.15, 0.16, 0.15], "mouth": "upper"},
+      {"note": "Unterkiefer", "role": "trim", "center": [0, 0.28, 1.97], "size": [1.56, 0.12, 0.58], "mouth": "lower"},
+      {"role": "white", "center": [0.51, 0.42, 2.17], "size": [0.15, 0.16, 0.15], "mouth": "lower"},
+      {"role": "white", "center": [0.17, 0.42, 2.17], "size": [0.15, 0.16, 0.15], "mouth": "lower"},
+      {"role": "white", "center": [-0.17, 0.42, 2.17], "size": [0.15, 0.16, 0.15], "mouth": "lower"},
+      {"role": "white", "center": [-0.51, 0.42, 2.17], "size": [0.15, 0.16, 0.15], "mouth": "lower"}
     ]
   }
 }

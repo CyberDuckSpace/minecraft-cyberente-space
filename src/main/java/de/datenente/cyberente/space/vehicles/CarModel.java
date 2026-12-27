@@ -72,8 +72,8 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
     /** Item model of the car in the resource pack: {@code cyberente:car_<color>} (classic) or {@code car_<model>_<color>}. */
     static final String ITEM_MODEL_PREFIX = "cyberente:car_";
 
-    /** How far the ram shoots forward (blocks). */
-    static final float RAM_REACH = 0.6f;
+    /** How far the mouth shoots forward (blocks). The pack has the same number. */
+    static final float MOUTH_REACH = 0.7f;
 
     public CarModel {
         passengers = List.copyOf(passengers);
@@ -85,9 +85,9 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
         return 1 + this.passengers.size();
     }
 
-    /** Whether the car can ram, like the battle car. */
-    public boolean hasRam() {
-        return this.parts.stream().anyMatch(Part::ram);
+    /** Whether the car can ram and bite, like the battle car. */
+    public boolean hasMouth() {
+        return this.parts.stream().anyMatch(part -> part.mouth() != null);
     }
 
     /** From the front to the rear bumper (blocks). */
@@ -114,6 +114,10 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
         WHEEL(Material.BLACK_CONCRETE, false),
         BLACK(Material.BLACK_CONCRETE, false),
         TRIM(Material.LIGHT_GRAY_CONCRETE, false),
+        /** Teeth. */
+        WHITE(Material.WHITE_CONCRETE, false),
+        /** The inside of the mouth. */
+        MOUTH(Material.RED_CONCRETE, false),
         HEADLIGHT(Material.SEA_LANTERN, true),
         TAILLIGHT(Material.REDSTONE_BLOCK, true);
 
@@ -134,14 +138,49 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
         }
     }
 
+    /** The moving parts of the mouth: all of them shoot forward, the jaws also turn around their hinge. */
+    public enum Mouth {
+        FRAME(0f, 0f, 0f),
+        UPPER(0.61f, 1.68f, -40f),
+        LOWER(0.3f, 1.68f, 18f);
+
+        /** The hinge (y, z); the pack has the same place. */
+        private final Vector3f hinge;
+
+        /** Degrees around the X axis when wide open; above 0 = the front goes down. */
+        private final float openAngle;
+
+        Mouth(float hingeY, float hingeZ, float openAngle) {
+            this.hinge = new Vector3f(0f, hingeY, hingeZ);
+            this.openAngle = openAngle;
+        }
+
+        /** The part of a {@code "mouth"} value in car-models.json, e.g. {@code "upper"}. */
+        static Mouth parse(String name) {
+            return valueOf(name.toUpperCase(Locale.ROOT));
+        }
+
+        /** Moves a point of this part and returns how it is turned. */
+        Quaternionf move(Vector3f point, BitePose bite) {
+            Quaternionf turned = new Quaternionf().rotationX((float) Math.toRadians(bite.open() * this.openAngle));
+            turned.transform(point.sub(this.hinge)).add(this.hinge);
+            point.z += bite.reach() * MOUTH_REACH;
+            return turned;
+        }
+    }
+
     /**
      * One box of the model.
      *
      * @param center center of the box
      * @param size size of the box
-     * @param ram part of the ram, which shoots forward
+     * @param mouth which part of the mouth it is, null if it does not move
      */
-    public record Part(Role role, Vector3f center, Vector3f size, boolean ram) {
+    public record Part(
+            Role role,
+            Vector3f center,
+            Vector3f size,
+            @Nullable Mouth mouth) {
 
         float minZ() {
             return this.center.z - this.size.z / 2f;
@@ -181,7 +220,7 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
             Material material = part.role().material == null ? bodyMaterial : part.role().material;
             BlockDisplay spawned = world.spawn(location, BlockDisplay.class, display -> {
                 display.setBlock(material.createBlockData());
-                display.setTransformation(transformation(part, heightOffset, this.driver, 0f, 0f));
+                display.setTransformation(transformation(part, heightOffset, this.driver, 0f, BitePose.REST));
                 display.setInterpolationDuration(TURN_INTERPOLATION_TICKS);
                 display.setPersistent(false);
                 display.setRotation(location.getYaw(), 0f);
@@ -199,16 +238,17 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
      *
      * @param turn degrees the car has turned since the display was spawned: the displays keep their entity yaw and
      *     turn through the transformation, which clients interpolate smoothly (a new entity yaw every tick flickers)
-     * @param ram how far the ram is out, from 0 to 1
      */
-    static Transformation transformation(Part part, double heightOffset, Vector2f driver, float turn, float ram) {
+    static Transformation transformation(Part part, double heightOffset, Vector2f driver, float turn, BitePose bite) {
         Vector3f size = part.size();
         Vector3f corner = new Vector3f(part.center()).sub(size.x / 2f, size.y / 2f, size.z / 2f);
+        Quaternionf jaw =
+                part.mouth() == null ? new Quaternionf() : part.mouth().move(corner, bite);
         corner.sub(driver.x, (float) heightOffset, driver.y);
-        if (part.ram()) corner.z += ram * RAM_REACH;
         // Clients draw a display turned by -yaw around Y; a larger yaw is a turn by -turn
         Quaternionf rotation = new Quaternionf().rotationY((float) Math.toRadians(-turn));
-        return new Transformation(rotation.transform(corner), rotation, new Vector3f(size), new Quaternionf());
+        rotation.transform(corner);
+        return new Transformation(corner, rotation.mul(jaw), new Vector3f(size), new Quaternionf());
     }
 
     /**
@@ -224,13 +264,13 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
         return new Transformation(rotation.transform(offset), rotation, new Vector3f(1f), new Quaternionf());
     }
 
-    /** Puts every display (in the order of {@link #parts}) at the given turn and ram, interpolated by the clients. */
-    void move(List<BlockDisplay> displays, double heightOffset, float turn, float ram) {
+    /** Puts every display (in the order of {@link #parts}) at the given turn and bite, interpolated by the clients. */
+    void move(List<BlockDisplay> displays, double heightOffset, float turn, BitePose bite) {
         for (int index = 0; index < displays.size(); index++) {
             BlockDisplay display = displays.get(index);
             if (!display.isValid()) continue;
             display.setInterpolationDelay(0);
-            display.setTransformation(transformation(this.parts.get(index), heightOffset, this.driver, turn, ram));
+            display.setTransformation(transformation(this.parts.get(index), heightOffset, this.driver, turn, bite));
         }
     }
 }
