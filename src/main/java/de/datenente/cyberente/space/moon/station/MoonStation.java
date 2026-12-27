@@ -122,11 +122,17 @@ public final class MoonStation implements Listener {
         return this.marker.read(world).map(Entry::site);
     }
 
+    /** The middle of the finished station of a world. On the global region. */
+    public Optional<Location> center(World world) {
+        return this.marker.read(world).filter(Entry::done).map(entry -> location(world, entry, StationBlueprint.SPAWN));
+    }
+
     /** Where the mission leader stands; empty until the station is finished. On the global region. */
     public Optional<Location> leaderPlace(World world) {
         return this.marker.read(world).filter(Entry::done).map(entry -> {
-            BlockPos place = place(entry, StationBlueprint.LEADER);
-            return new Location(world, place.x() + 0.5, place.y(), place.z() + 0.5, StationBlueprint.LEADER_YAW, 0f);
+            Location place = location(world, entry, StationBlueprint.LEADER);
+            place.setYaw(StationBlueprint.LEADER_YAW);
+            return place;
         });
     }
 
@@ -297,6 +303,12 @@ public final class MoonStation implements Listener {
 
     private static String coordinates(Entry entry) {
         return entry.site().x() + " " + (entry.floor() + 1) + " " + entry.site().z();
+    }
+
+    /** Where somebody stands who is at this place of a building. */
+    static Location location(World world, Entry entry, BlockPos pos) {
+        BlockPos place = place(entry, pos);
+        return new Location(world, place.x() + 0.5, place.y(), place.z() + 0.5);
     }
 
     /** A place of the blueprint in the world. */

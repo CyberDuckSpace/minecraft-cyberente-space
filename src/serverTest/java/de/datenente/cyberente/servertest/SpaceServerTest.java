@@ -66,6 +66,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -244,6 +245,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
+        check("a mission leader stands in both stations", () -> {
+            space("enable missions");
+            // See PadBlueprint and StationBlueprint
+            leader("test_mars", "landing_pad", 4, 25);
+            leader("test_moon", "moon_station", 5, -5);
+        });
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -448,6 +455,22 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 }
             }
             return found;
+        });
+    }
+
+    private void leader(String name, String mark, int x, int z) throws Exception {
+        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        int[] station = onServer(() -> world.getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", mark), PersistentDataType.INTEGER_ARRAY));
+        Location place = new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5);
+        onServer(() -> {
+            place.getChunk().setForceLoaded(true);
+            return true;
+        });
+        eventually(() -> at(place, () -> nearby(place, Villager.class).size()) == 1, "nobody in " + name);
+        onServer(() -> {
+            place.getChunk().setForceLoaded(false);
+            return true;
         });
     }
 

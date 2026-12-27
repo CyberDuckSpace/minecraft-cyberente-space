@@ -204,10 +204,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command carCommand = registerCar(context);
         MoonStation station = registerWorlds(context);
         registerLobby(context);
-        registerUfo(context, station);
+        LandingPads pads = registerUfo(context, station);
         registerSuit(context);
         registerOres(context);
-        Command missionCommand = registerMissions(context, station);
+        Command missionCommand = registerMissions(context, station, pads);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
@@ -365,7 +365,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new SuitListener(items, context.scheduler(), core.getResourcePackPlayers()::hasPack));
     }
 
-    private void registerUfo(Context context, MoonStation station) {
+    private LandingPads registerUfo(Context context, MoonStation station) {
         CyberEnteCore core = context.core();
         Features features = context.features();
         UfoItem ufoItem = new UfoItem(context.messages());
@@ -398,6 +398,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             if (on) fleet.loadAll();
             else fleet.hideAll();
         });
+        return pads;
     }
 
     private static UfoDestinations destinations(Features features, LandingPads pads, MoonStation station) {
@@ -429,8 +430,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         .add(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
-    /** The leader in the station and the progress in the database; returns the command. */
-    private Command registerMissions(Context context, MoonStation station) {
+    /** The leaders in the stations and the progress in the database; returns the command. */
+    private Command registerMissions(Context context, MoonStation station, LandingPads pads) {
         PluginDatabase connection = context.core().getDatabases().openFor(this, MissionDatabase.ENTITIES);
         this.database = connection;
         Messages messages = context.messages();
@@ -443,9 +444,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(wallet);
         this.missionBoard = new MissionBoard(missions, tasks, enabled);
         MissionDesk desk = new MissionDesk(getLogger(), context.scheduler(), messages, missions, tasks, wallet);
-        MissionLeader leader = new MissionLeader(context.scheduler(), messages, station, desk, enabled);
+        MissionLeader leader = new MissionLeader(context.scheduler(), messages, desk, enabled);
         listen(leader);
-        station.onReady(leader::stationReady);
+        station.onReady(world -> station.leaderPlace(world).ifPresent(leader::standAt));
+        pads.onReady(world -> pads.leaderPlace(world).ifPresent(leader::standAt));
         context.features().onChange(Feature.MISSIONS, leader::switched);
         return new MissionCommand(desk, messages, enabled);
     }
