@@ -29,6 +29,7 @@ import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.switches.SwitchCommands;
+import de.datenente.cyberente.switches.SwitchLinks;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.logging.Logger;
@@ -44,12 +45,17 @@ public final class SpaceCommand extends Command implements TreeCommand {
     /** Section of its texts in {@code messages.json}. */
     public static final String TEXTS = "space";
 
+    static final String NAME = "space";
+
     private final SwitchCommands<Feature> switches;
 
-    public SpaceCommand(Features features, TaskScheduler scheduler, Messages messages, Logger logger) {
-        super("space", messages.raw("command.space.description"), messages.raw("command.space.usage"), List.of());
+    /** @param links the list of CyberEnte points here and this one there */
+    public SpaceCommand(
+            Features features, TaskScheduler scheduler, Messages messages, Logger logger, SwitchLinks links) {
+        super(NAME, messages.raw("command.space.description"), messages.raw("command.space.usage"), List.of());
         this.setPermission(PERMISSION);
-        this.switches = new SwitchCommands<>(features, scheduler, messages, logger, TEXTS);
+        this.switches = new SwitchCommands<>(
+                features, scheduler, messages, logger, TEXTS, links, new SwitchLinks.Link(NAME, PERMISSION, "Space"));
     }
 
     @Override

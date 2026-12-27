@@ -1,0 +1,16 @@
+{
+  "missions": [
+    {
+      "id": "moon_crystal",
+      "name": "Mondkristalle",
+      "description": "Das Erz liegt im Gestein unter der Oberfl\u00E4che, du brauchst mindestens eine Steinspitzhacke.",
+      "task": { "type": "deliver", "item": "cyberente:moon_crystal" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 8, "coins": 10, "experience": 50, "items": { "iron_ingot": 8, "diamond": 2 } },
+        { "amount": 16, "coins": 25, "experience": 120, "items": { "iron_ingot": 16, "diamond": 4 } },
+        { "amount": 32, "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 8 } }
+      ]
+    }
+  ]
+}

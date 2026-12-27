@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -31,22 +32,25 @@ import net.kyori.adventure.text.Component;
 /** The title and the lines of the sidebar. */
 final class SidebarTexts {
 
-    /** What {@code core.json} says until the admin gives the server a name. */
+    /** What the {@code config.json} of the core says until the admin gives the server a name. */
     private static final String NO_NAME = "server";
 
     private final Messages messages;
     private final Component server;
+    private final Component versions;
 
     /** With the logo, for Java players. */
     private final Component title;
 
     private final Component bedrockTitle;
 
-    SidebarTexts(Messages messages, String server) {
+    /** @param versions of Space and of the core */
+    SidebarTexts(Messages messages, String server, String spaceVersion, String coreVersion) {
         this.messages = messages;
         this.server = messages.text(
                 "scoreboard.server",
                 NO_NAME.equals(server) ? messages.text("scoreboard.unnamed") : Component.text(server));
+        this.versions = messages.text("scoreboard.versions", spaceVersion, coreVersion);
         this.bedrockTitle = messages.text("scoreboard.title");
         this.title = messages.text("scoreboard.title-logo", this.bedrockTitle);
     }
@@ -60,9 +64,13 @@ final class SidebarTexts {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.empty());
         lines.add(this.server);
+        lines.add(this.versions);
         lines.add(this.messages.text("scoreboard.world", content.world()));
-        lines.add(this.messages.text("scoreboard.position", content.x(), content.y(), content.z()));
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
+        MissionBoard.Active mission = content.mission();
+        if (mission != null) {
+            lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
+        }
         return lines;
     }
 }

@@ -21,6 +21,7 @@ und ist an.
     "lasers": true,
     "missions": true,
     "mars": true,
+    "lobby": true,
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
@@ -41,6 +42,7 @@ und ist an.
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Mondkristalle lassen sich weiter abbauen |
 | `mars` | Keine neuen Marswelten, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `lobby` | Keine neuen Lobby-Welten; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Die Welt bleibt samt Station |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -102,16 +104,39 @@ sonst gelten Standardwerte.
 
 ## Eigene Welten in der `bukkit.yml`
 
-Mond und Mars gehen auch als Welt aus der `bukkit.yml`: `generator: CyberEnte-Space:MOON` oder `:MARS`. Die alte
-Schreibweise `CyberEnte:MOON` geht weiter.
+Mond, Mars und Lobby gehen auch als Welt aus der `bukkit.yml`: `generator: CyberEnte-Space:MOON`, `:MARS` oder
+`:LOBBY`. Die alte Schreibweise `CyberEnte:MOON` geht weiter.
 
 ## Welt-Gruppen
 
 Mond (Survival) und Mars (Creative) gehören in **getrennte** Gruppen (`/worlds group`), sonst lassen sich Creative-Items
 auf den Mond mitnehmen.
 
+## Missionen
+
+`missions.json` enthält die Missionen des Missionsleiters. Weitere einfach in die Liste eintragen und neu starten; bei mehreren
+zeigt er eine Auswahl. Einträge mit Fehlern werden übersprungen (Hinweis im Log).
+
+```json
+{
+  "id": "redstone",
+  "name": "Redstone",
+  "description": "Das Labor braucht Nachschub.",
+  "task": { "type": "deliver", "item": "redstone" },
+  "repeatLast": false,
+  "stages": [
+    { "amount": 64, "coins": 10, "experience": 50, "items": { "diamond": 1 } }
+  ]
+}
+```
+
+- `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
+- `item`: ein Minecraft-Item oder `cyberente:moon_crystal`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
+- `items`: Belohnung, darf fehlen.
+
 ## Datenbank
 
-Missionen speichern in der Datenbank aus der `mysql.json` von CyberEnte. Die Tabellen `space_missions` (Fortschritt) und
+Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt) und
 `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
-legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Kristalle kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).

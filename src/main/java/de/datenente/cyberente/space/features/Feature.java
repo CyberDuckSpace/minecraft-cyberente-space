@@ -41,6 +41,8 @@ public enum Feature implements Switch<Feature> {
     /** The leader in the station and the missions; crystals can always be mined. */
     MISSIONS("feature.missions", MOON),
     MARS("feature.mars", null),
+    /** New lobby worlds and the protection of the existing ones. */
+    LOBBY("feature.lobby", null),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),

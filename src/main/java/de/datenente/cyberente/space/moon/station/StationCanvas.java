@@ -70,7 +70,7 @@ public final class StationCanvas {
     }
 
     /** The floor block at this place: a lamp in the grid, otherwise the material. */
-    static String withLamps(int x, int z, String material) {
+    public static String withLamps(int x, int z, String material) {
         boolean lamp = Math.floorMod(x, LAMP_SPACING) == 0 && Math.floorMod(z, LAMP_SPACING) == 0;
         return lamp ? LAMP : material;
     }

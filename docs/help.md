@@ -17,8 +17,8 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
-- Das UFO craftest du: oben Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant,
-  Redstoneblock, Diamant. Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per
+- Das UFO craftest du ([Bild](features.md#-rezepte)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle,
+  Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per
   Rechtsklick zu. **Springen** steigt, **Sprinten** sinkt, **Schleichen** steigt aus und gibt das Item zurück.
 - Mit **F** (Hände tauschen) oder wenn du über den Himmel hinausfliegst, fliegt das UFO von selbst von der Hauptwelt
   zum Mond und vom Mond zurück an deinen Startplatz.
@@ -26,7 +26,7 @@ ausgeschaltet, fehlt ihr Thema.
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
 - Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen,
-  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm. Es gilt geringe Schwerkraft.
+  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, die rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.
 - Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept:
   oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren,
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
@@ -34,17 +34,25 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
-- In der Raumstation auf dem Mond steht der Missionsleiter. Rechtsklick bzw. Benutzen öffnet seine Mission: Bring ihm
-  Mondkristalle.
-- Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
+- In der Raumstation auf dem Mond steht der Missionsleiter. Rechtsklick bzw. Benutzen öffnet seine Missionen, zum
+  Beispiel Mondkristalle bringen.
+- Mondkristalle: Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
   Kristall. Du kannst auch einen Teil abgeben und später weitermachen.
-- Drei Stufen: 8, 16 und 32 Kristalle. Die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und
-  Space Coins.
+- Eine Mission hat mehrere Stufen. Bei den Mondkristallen sind es 8, 16 und 32, die letzte kannst du beliebig oft
+  wiederholen. Du bekommst Items, Erfahrung und Space Coins.
 - `/missions` zeigt deinen Fortschritt, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 
 - Auf dem Mars springst du höher und bist im Kreativmodus.
+
+## 🛰️ Lobby – `/cyberente help lobby`
+
+- Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
+- Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
+  in der Mitte.
+- OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Bauen darf dort, wer
+  `cyberente.lobby.build` hat.
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 
@@ -67,5 +75,5 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 📊 Seitenleiste – `/cyberente help scoreboard` (oder `sidebar`, `seitenleiste`)
 
-- Rechts am Rand stehen Server, Welt, Position und dein Geld.
+- Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.
 - `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.

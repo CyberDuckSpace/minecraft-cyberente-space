@@ -1,0 +1,134 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.lobby;
+
+import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Biome;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.generator.BiomeProvider;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * The lobby: an empty world with the station of {@link LobbyBlueprint} around 0/0. Every chunk gets its part of the
+ * blueprint while it is generated, so nothing has to be built later. The game adds nothing: no terrain, caves,
+ * structures or mobs.
+ */
+public class LobbyGenerator extends ChunkGenerator {
+
+    /** Height of the floor in the world. */
+    static final int FLOOR_Y = 100;
+
+    /** The biome of the datapack: black sky with stars, no mobs. */
+    static final NamespacedKey BIOME = SpaceKeys.of("lobby");
+
+    private static final int CHUNK_BITS = 4;
+    private static final int CHUNK_MASK = 15;
+
+    /** The blocks of the blueprint by chunk. */
+    private static final Map<Long, List<Map.Entry<BlockPos, String>>> CHUNKS =
+            LobbyBlueprint.create().entrySet().stream()
+                    .collect(Collectors.groupingBy(block -> chunkKey(
+                            block.getKey().x() >> CHUNK_BITS, block.getKey().z() >> CHUNK_BITS)));
+
+    private final Function<String, BlockData> parser;
+
+    /** Chunks are generated on several threads. */
+    private final Map<String, BlockData> parsed = new ConcurrentHashMap<>();
+
+    public LobbyGenerator() {
+        this(Bukkit::createBlockData);
+    }
+
+    /** @param parser makes a block of its block data string; the server does that */
+    LobbyGenerator(Function<String, BlockData> parser) {
+        this.parser = parser;
+    }
+
+    /** Whether the world is a lobby. */
+    public static boolean isLobby(World world) {
+        return world.getGenerator() instanceof LobbyGenerator;
+    }
+
+    private static long chunkKey(int chunkX, int chunkZ) {
+        return ((long) chunkX << Integer.SIZE) | (chunkZ & 0xFFFFFFFFL);
+    }
+
+    @Override
+    public void generateSurface(
+            @NotNull WorldInfo worldInfo,
+            @NotNull Random random,
+            int chunkX,
+            int chunkZ,
+            @NotNull ChunkData chunkData) {
+        for (Map.Entry<BlockPos, String> block : CHUNKS.getOrDefault(chunkKey(chunkX, chunkZ), List.of())) {
+            BlockPos pos = block.getKey();
+            chunkData.setBlock(
+                    pos.x() & CHUNK_MASK,
+                    FLOOR_Y + pos.y(),
+                    pos.z() & CHUNK_MASK,
+                    this.parsed.computeIfAbsent(block.getValue(), this.parser));
+        }
+    }
+
+    /** The middle of the hub. */
+    @Override
+    public @NotNull Location getFixedSpawnLocation(@NotNull World world, @NotNull Random random) {
+        BlockPos spawn = LobbyBlueprint.SPAWN;
+        return new Location(world, spawn.x() + 0.5, FLOOR_Y + spawn.y(), spawn.z() + 0.5);
+    }
+
+    @Override
+    public @NotNull BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
+        Biome registered =
+                RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(BIOME);
+        // Without the datapack: the empty biome of the game, with its sky
+        Biome biome = registered == null ? Biome.THE_VOID : registered;
+        return new BiomeProvider() {
+            @Override
+            public @NotNull Biome getBiome(@NotNull WorldInfo info, int x, int y, int z) {
+                return biome;
+            }
+
+            @Override
+            public @NotNull List<Biome> getBiomes(@NotNull WorldInfo info) {
+                return List.of(biome);
+            }
+        };
+    }
+}

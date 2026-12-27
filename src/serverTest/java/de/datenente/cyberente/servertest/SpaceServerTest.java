@@ -23,10 +23,15 @@
  */
 package de.datenente.cyberente.servertest;
 
+import com.destroystokyo.paper.entity.ai.GoalKey;
+import de.datenente.cyberente.space.CyberEnteSpace;
 import io.papermc.paper.ServerBuildInfo;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -40,17 +45,23 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Vector;
 
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
 public final class SpaceServerTest extends ServerTestPlugin {
 
     private static final String WORLD = "zwei";
+    private static final String LOBBY = "lobby";
+    private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
     private static final NamespacedKey CAR_MODEL = new NamespacedKey("cyberente", "car_model");
@@ -67,6 +78,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
                             onServer(() -> getServer().getCommandMap().getCommand(command)) != null,
                             "command is missing"));
         }
+        check("the missions are written and read", () -> {
+            Path folder = getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
+            isTrue(Files.exists(folder.resolve("missions.json")), "missions.json is missing");
+            String log = Files.readString(Path.of("logs/latest.log"));
+            isTrue(!log.contains("Skipping a mission"), "a bundled mission has a mistake");
+        });
         check("everything is off", () -> isTrue(!config().contains("true"), config()));
         check("the moon can be switched on", () -> {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
@@ -111,11 +128,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
             answer("worlds delete " + WORLD);
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
+        check("/worlds makes a lobby only while lobbies are on", this::makesLobby);
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
         });
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
+        check("a moon cow learns the moonwalk", this::moonwalk);
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -138,6 +157,37 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
     }
 
+    /** The station of the lobby stands around its spawn in an empty world with the biome of the datapack. */
+    private void makesLobby() throws Exception {
+        isTrue(config().contains("\"lobby\": false"), "the lobby is on");
+        answer("worlds generate " + LOBBY + " normal lobby");
+        isTrue(onServer(() -> getServer().getWorld(LOBBY)) == null, "made while lobbies are off");
+        answer("space enable lobby");
+        eventually(() -> config().contains("\"lobby\": true"), "the lobby is still off");
+        answer("worlds generate " + LOBBY + " normal lobby");
+        eventually(() -> onServer(() -> getServer().getWorld(LOBBY)) != null, "the world is missing");
+        World world = onServer(() -> getServer().getWorld(LOBBY));
+        Location spawn = onServer(world::getSpawnLocation);
+        isTrue(spawn.getBlockX() == 0 && spawn.getBlockZ() == 0, "the spawn is at " + spawn);
+        Block feet = at(spawn, spawn::getBlock);
+        isTrue(at(spawn, () -> feet.getRelative(BlockFace.DOWN).getType()).isSolid(), "no floor below the spawn");
+        isTrue(
+                at(
+                        spawn,
+                        () -> feet.getType().isAir()
+                                && feet.getRelative(BlockFace.UP).getType().isAir()),
+                "no room");
+        isTrue(at(spawn, () -> feet.getLightFromBlocks()) > 0, "the hub is dark");
+        NamespacedKey biome = at(
+                spawn,
+                () -> RegistryAccess.registryAccess()
+                        .getRegistry(RegistryKey.BIOME)
+                        .getKey(feet.getBiome()));
+        isTrue(LOBBY_BIOME.equals(biome), "the biome is " + biome);
+        Location away = new Location(world, 300, 0, 300);
+        isTrue(at(away, () -> world.getHighestBlockYAt(away)) < world.getMinHeight(), "there is ground far away");
+    }
+
     /** A registered world that is not loaded, as when the plugin with its generator is missing. */
     private Path unloadedWorld() throws Exception {
         answer("worlds generate " + WORLD + " normal none");
@@ -155,7 +205,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     private static String worlds() throws IOException {
-        return Files.readString(Path.of("plugins", "CyberEnte", "worlds.json"));
+        return Files.readString(Path.of("plugins", "CyberEnte-Core", "worlds.json"));
     }
 
     // region Cars
@@ -248,6 +298,60 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return place.getWorld().getNearbyEntitiesByType(type, place, 4);
     }
     // endregion
+
+    /** A marked cow that is loaded in a moon world strolls no more, it has the moonwalk instead. */
+    private void moonwalk() throws Exception {
+        World moon = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
+        // The namespace of everything in the worlds, see SpaceKeys
+        NamespacedKey marker = new NamespacedKey("cyberente", "moon_cow");
+        // Cows start by chance: with several of them one soon does
+        List<Cow> cows = onServer(() -> {
+            // Entities only get their tasks in chunks that tick, also where the cows glide to
+            forceMoonChunks(moon, true);
+            Location place = moon.getHighestBlockAt(8, 8).getLocation().add(0.5, 1, 0.5);
+            List<Cow> spawned = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                spawned.add(moon.spawn(
+                        place,
+                        Cow.class,
+                        fresh -> fresh.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true)));
+            }
+            new EntitiesLoadEvent(place.getChunk(), List.copyOf(spawned)).callEvent();
+            return spawned;
+        });
+        Cow cow = cows.getFirst();
+        GoalKey<Cow> walk = GoalKey.of(Cow.class, new NamespacedKey("cyberente", "moonwalk"));
+        eventually(() -> onServer(() -> getServer().getMobGoals().hasGoal(cow, walk)), "no moonwalk");
+        List<String> goals = onServer(() -> getServer().getMobGoals().getAllGoals(cow).stream()
+                .map(goal -> goal.getKey().getNamespacedKey().getKey())
+                .toList());
+        isTrue(goals.stream().noneMatch(goal -> goal.contains("random_stroll")), "still strolls: " + goals);
+        // Every cow is looked at, as that keeps it awake
+        eventually(
+                () -> onServer(() ->
+                        cows.stream().filter(SpaceServerTest::glidesBackwards).count() > 0),
+                "does not walk backwards");
+        onServer(() -> {
+            cows.forEach(Cow::remove);
+            forceMoonChunks(moon, false);
+            return null;
+        });
+    }
+
+    private static void forceMoonChunks(World moon, boolean forced) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) moon.setChunkForceLoaded(x, z, forced);
+        }
+    }
+
+    /** Whether the cow moves now and looks the other way. Without players near by only new animals are awake. */
+    private static boolean glidesBackwards(Cow cow) {
+        cow.setTicksLived(1);
+        Vector way = cow.getVelocity().setY(0);
+        if (way.length() < 0.03) return false;
+        Vector view = cow.getLocation().getDirection().setY(0);
+        return view.normalize().dot(way.normalize()) < -0.9;
+    }
 
     private static String config() throws IOException {
         return Files.readString(Path.of("plugins", "CyberEnte-Space", "config.json"));

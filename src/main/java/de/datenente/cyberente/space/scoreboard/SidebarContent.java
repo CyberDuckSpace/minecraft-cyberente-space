@@ -23,19 +23,13 @@
  */
 package de.datenente.cyberente.space.scoreboard;
 
-import org.bukkit.Location;
+import de.datenente.cyberente.space.missions.MissionBoard;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What the sidebar of a player says. Two that are equal look the same, so nothing has to be sent.
  *
  * @param money with the currency; null if there is no money or it is not known yet
+ * @param mission null without an accepted mission
  */
-record SidebarContent(
-        String world, int x, int y, int z, @Nullable String money) {
-
-    static SidebarContent of(Location place, @Nullable String money) {
-        return new SidebarContent(
-                place.getWorld().getName(), place.getBlockX(), place.getBlockY(), place.getBlockZ(), money);
-    }
-}
+record SidebarContent(String world, @Nullable String money, MissionBoard.@Nullable Active mission) {}

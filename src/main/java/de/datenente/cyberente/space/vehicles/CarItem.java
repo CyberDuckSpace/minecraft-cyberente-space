@@ -77,6 +77,11 @@ public final class CarItem {
         return item;
     }
 
+    /** A new car of a model, as it is crafted. */
+    public ItemStack create(CarModel model) {
+        return create(new CarData(model, CarColors.DEFAULT, HornKind.CLASSIC));
+    }
+
     /** The car behind an item, empty if it is none. */
     public Optional<CarData> read(@Nullable ItemStack item) {
         if (item == null || item.getType() != MATERIAL || !this.tag.isCar(item.getPersistentDataContainer())) {
@@ -97,7 +102,7 @@ public final class CarItem {
                     .ingredient('I', Material.IRON_INGOT)
                     .ingredient('R', Material.REDSTONE_BLOCK)
                     .ingredient('L', Material.LEATHER)
-                    .result(create(new CarData(model, CarColors.DEFAULT, HornKind.CLASSIC)))
+                    .result(create(model))
                     .register(plugin);
         }
     }

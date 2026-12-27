@@ -26,11 +26,12 @@ package de.datenente.cyberente.space.missions;
 import java.util.Optional;
 
 /**
- * How far a player is with a mission. The rules without server and database.
+ * How far a player is with a mission. The rules without server and database. The mission can change between two starts,
+ * e.g. have fewer stages or a lower goal.
  *
- * @param completed finished missions
- * @param active whether a mission is accepted
- * @param delivered crystals already handed in for the active mission
+ * @param completed finished stages
+ * @param active whether the next stage is accepted
+ * @param delivered items already handed in for it
  * @param rewardDue number of the stage whose items the player has not received yet, 0 for none
  */
 record MissionProgress(int completed, boolean active, int delivered, int rewardDue) {
@@ -38,33 +39,43 @@ record MissionProgress(int completed, boolean active, int delivered, int rewardD
     static final MissionProgress NONE = new MissionProgress(0, false, 0, 0);
 
     /** The active stage, or the next one. */
-    MissionStage stage() {
-        return MissionStage.after(this.completed);
+    MissionStage stage(Mission mission) {
+        return mission.stageAfter(this.completed);
     }
 
-    int missing() {
-        return this.active ? stage().goal() - this.delivered : 0;
+    /** At least one while a stage is active: handing in finishes it. */
+    int missing(Mission mission) {
+        return this.active ? Math.max(1, stage(mission).goal() - this.delivered) : 0;
+    }
+
+    /** There is nothing left to do. */
+    boolean isFinished(Mission mission) {
+        return !this.active
+                && !mission.repeatLast()
+                && this.completed >= mission.stages().size();
     }
 
     /** Accepting twice changes nothing. */
-    MissionProgress accept() {
-        return this.active ? this : new MissionProgress(this.completed, true, 0, this.rewardDue);
+    MissionProgress accept(Mission mission) {
+        if (this.active || isFinished(mission)) return this;
+        return new MissionProgress(this.completed, true, 0, this.rewardDue);
     }
 
-    /** Hands in crystals, never more than {@link #missing}; the last one finishes the mission. */
-    MissionProgress deliver(int crystals) {
-        if (crystals < 0 || crystals > missing()) {
-            throw new IllegalArgumentException(crystals + " crystals, " + missing() + " missing");
+    /** Hands in items, never more than {@link #missing}; the last one finishes the stage. */
+    MissionProgress deliver(Mission mission, int items) {
+        int missing = missing(mission);
+        if (items < 0 || items > missing) {
+            throw new IllegalArgumentException(items + " items, " + missing + " missing");
         }
         if (!this.active) return this;
-        if (crystals < missing()) {
-            return new MissionProgress(this.completed, true, this.delivered + crystals, this.rewardDue);
+        if (items < missing) {
+            return new MissionProgress(this.completed, true, this.delivered + items, this.rewardDue);
         }
-        return new MissionProgress(this.completed + 1, false, 0, stage().number());
+        return new MissionProgress(this.completed + 1, false, 0, stage(mission).number());
     }
 
-    Optional<MissionStage> reward() {
-        return this.rewardDue == 0 ? Optional.empty() : Optional.of(MissionStage.values()[this.rewardDue - 1]);
+    Optional<MissionStage> reward(Mission mission) {
+        return this.rewardDue == 0 ? Optional.empty() : Optional.of(mission.stageAfter(this.rewardDue - 1));
     }
 
     MissionProgress withRewardDue(int stage) {
