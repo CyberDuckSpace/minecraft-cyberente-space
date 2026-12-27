@@ -63,16 +63,28 @@ class CarModelsTest {
 
     @Test
     void classicComesFirstAndAllModelsAreThere() {
-        assertEquals(List.of("classic", "sports", "sedan", "compact", "van", "rover", "battle"), MODELS.ids());
+        assertEquals(
+                List.of(
+                        "classic",
+                        "sports",
+                        "sedan",
+                        "compact",
+                        "van",
+                        "rover",
+                        "battle",
+                        "speedboat",
+                        "motorboat",
+                        "fishingboat"),
+                MODELS.ids());
         assertEquals("classic", MODELS.orDefault("gibtsnicht").id());
         assertEquals("sports", MODELS.get("SPORTS").orElseThrow().id());
     }
 
     @Test
-    void everyModelHasFourWheelsAndLights() {
+    void everyModelHasLightsAndOnlyCarsHaveWheels() {
         for (String id : MODELS.ids()) {
             CarModel model = MODELS.get(id).orElseThrow();
-            assertEquals(4, count(model, CarModel.Role.WHEEL), id);
+            assertEquals(model.isBoat() ? 0 : 4, count(model, CarModel.Role.WHEEL), id);
             assertEquals(2, count(model, CarModel.Role.HEADLIGHT), id);
             assertEquals(2, count(model, CarModel.Role.TAILLIGHT), id);
             assertTrue(model.exhaust().y < -1, id);
@@ -106,7 +118,7 @@ class CarModelsTest {
     @Test
     void placesDoNotOverlapAndTheDriverSitsLeft() {
         assertEquals(
-                List.of(4, 2, 4, 2, 6, 2, 2),
+                List.of(4, 2, 4, 2, 6, 2, 2, 2, 4, 6),
                 MODELS.ids().stream().map(id -> MODELS.orDefault(id).places()).toList());
         for (String id : MODELS.ids()) {
             CarModel model = MODELS.get(id).orElseThrow();
@@ -194,6 +206,18 @@ class CarModelsTest {
         Transformation shown = CarModel.transformation(part, 0, new Vector2f(), turn, bite);
         Vector3f point = new Vector3f(0.5f, y, z).mul(shown.getScale());
         return shown.getLeftRotation().transform(point).add(shown.getTranslation());
+    }
+
+    /** Water is drawn everywhere, also inside a hull: the floor of the boat has to hide it. */
+    @Test
+    void theHullOfABoatIsHigherThanTheWater() {
+        for (String id : MODELS.ids()) {
+            CarModel model = MODELS.orDefault(id);
+            if (!model.isBoat()) continue;
+            CarModel.Part hull = model.parts().getFirst();
+            assertTrue(hull.center().y + hull.size().y / 2 > BoatFloat.DRAFT + 0.1, id);
+            assertTrue(hull.center().y - hull.size().y / 2 < BoatFloat.DRAFT, id);
+        }
     }
 
     @Test

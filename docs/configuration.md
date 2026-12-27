@@ -10,9 +10,9 @@ und ist an.
 
 ```json
 {
-  "configVersion": 1,
+  "configVersion": 2,
   "features": {
-    "car": true,
+    "vehicle": true,
     "ufo": true,
     "moon": true,
     "station": true,
@@ -34,7 +34,7 @@ und ist an.
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `car` | Autos verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Auto-Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
+| `vehicle` | Autos und Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
@@ -57,16 +57,16 @@ Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.js
 
 ## `vehicle.json`
 
-Das Auto: Höchstgeschwindigkeiten und Hupen (seit 3.9.1, vorher Abschnitt `vehicle` in `config.json`). Wie bei
+Autos und Boote: Höchstgeschwindigkeiten und Hupen (seit 3.9.1, vorher Abschnitt `vehicle` in `config.json`). Wie bei
 `config.json` werden fehlende Schlüssel beim Start ergänzt, Werte außerhalb ihres Bereichs begrenzt (Warnung im Log),
-Änderungen brauchen einen Neustart. Die zwölf Autofarben sind fest im Plugin (sie müssen zu den Modellen im Resource
+Änderungen brauchen einen Neustart. Die zwölf Farben sind fest im Plugin (sie müssen zu den Modellen im Resource
 Pack passen).
 
 ```json
 {
   "configVersion": 4,
   "maxSpeedKmh": 43.2, "maxReverseSpeedKmh": 10.8, "maxWaterSpeedKmh": 5.76,
-  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 43.2, "battle": 54.0 },
+  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 43.2, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
   "modelSpaceSpeedKmh": { "rover": 100.0 },
   "maxCarsPerChunk": 8,
   "recipes": false,
@@ -92,13 +92,13 @@ Pack passen).
 |---|---|---|---|
 | `configVersion` | `4` | – | Aufbau der Datei, nicht von Hand ändern (2 seit 3.9.2: die Standard-Sounds `cyberente:horn.<art>` aus 3.9.1 werden beim Start in `cyberente:vehicle/horn.<art>` umbenannt; 3 seit 3.9.3: die alte kurze Standard-Melodie wird durch die längere ersetzt; 4 seit 3.9.5: das klassische Auto übernimmt `maxSpeedKmh` in `modelMaxSpeedKmh`; eigene Werte bleiben jeweils) |
 | `maxSpeedKmh` | `43.2` | 1–100 | Höchstgeschwindigkeit vorwärts an Land für Modelle, die in `modelMaxSpeedKmh` fehlen (km/h, 1 Block = 1 m) |
-| `modelMaxSpeedKmh` | siehe oben | je 1–100 | Höchstgeschwindigkeit vorwärts an Land je Automodell (`classic`, `sports`, `sedan`, `compact`, `van`, `rover`). Jedes Modell erreicht sie in etwa 2 s (schnellere beschleunigen stärker); im Wasser gilt höchstens `maxWaterSpeedKmh`, rückwärts höchstens `maxReverseSpeedKmh`. Fehlende Modelle werden ergänzt |
+| `modelMaxSpeedKmh` | siehe oben | je 1–100 | Höchstgeschwindigkeit vorwärts je Modell, Autos an Land (Boote: auf dem Wasser; an Land kriechen sie mit 3,6 km/h). Jedes Modell erreicht sie in etwa 2 s (schnellere beschleunigen stärker); im Wasser gilt höchstens `maxWaterSpeedKmh`, rückwärts höchstens `maxReverseSpeedKmh`. Fehlende Modelle werden ergänzt |
 | `modelSpaceSpeedKmh` | `rover` 100 | je 1–100 | Höchstgeschwindigkeit in Weltraumwelten (Mond, Mars, Gruppe `space`) je Automodell; Modelle, die hier fehlen, fahren dort wie überall |
 | `maxReverseSpeedKmh` | `10.8` | 1–100 | Höchstgeschwindigkeit rückwärts |
-| `maxWaterSpeedKmh` | `5.76` | 1–100 | Höchstgeschwindigkeit im Wasser |
-| `maxCarsPerChunk` | `8` | 1–50 | So viele Autos dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |
-| `recipes` | `false` | – | Autos lassen sich craften: oben Zutat, Glas, Zutat; Mitte Eisenbarren, Redstoneblock, Eisenbarren; unten Leder, leer, Leder. Die Zutat bestimmt das Modell (`ingredient` in `car-models.json`, beim Kampfauto ein Eisenschwert). Wer Autos nur craften soll, bekommt das Recht `cyberente.vehicle.get` nicht. Gilt nach einem Neustart |
-| `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat` | siehe oben | – | Die sechs Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, Auswahl mit `/car hupe`): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
+| `maxWaterSpeedKmh` | `5.76` | 1–100 | Höchstgeschwindigkeit der Autos im Wasser |
+| `maxCarsPerChunk` | `8` | 1–50 | So viele Fahrzeuge dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |
+| `recipes` | `false` | – | Fahrzeuge lassen sich craften: oben Zutat, Glas, Zutat; Mitte Eisenbarren, Redstoneblock, Eisenbarren; unten Leder, leer, Leder, bei Booten in der Mitte ein Eichenboot. Die Zutat bestimmt das Modell (`ingredient` in `vehicle-models.json`, beim Kampfauto ein Eisenschwert). Wer Fahrzeuge nur craften soll, bekommt das Recht `cyberente.vehicle.get` nicht. Gilt nach einem Neustart |
+| `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat` | siehe oben | – | Die sechs Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, Auswahl mit `/vehicle horn`): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
 
 **Umzug:** Fehlt `vehicle.json`, wird beim Start einmal die von CyberEnte (`plugins/CyberEnte/vehicle.json`) kopiert. Die
 alte Datei bleibt liegen, CyberEnte liest sie nicht mehr. Wer von CyberEnte 3.9.0 oder älter kommt, startet vorher einmal 3.10.7,

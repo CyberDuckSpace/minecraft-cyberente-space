@@ -79,9 +79,9 @@ public class VehicleCommand extends Command implements TreeCommand {
     public VehicleCommand(CarGarage garage, CarMenu carMenu, BedrockPlayers bedrockPlayers, Messages messages) {
         super(
                 "vehicle",
-                messages.raw("command.vehicle.description"),
+                messages.raw("command.vehicle.about"),
                 messages.raw("command.vehicle.usage"),
-                List.of("auto", "car", "a", "av"));
+                List.of("fahrzeug"));
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.carMenu = carMenu;
@@ -99,7 +99,7 @@ public class VehicleCommand extends Command implements TreeCommand {
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
         if (!this.garage.isEnabled()) {
-            this.messages.send(sender, "vehicle.disabled");
+            this.messages.send(sender, "vehicle.off");
             return true;
         }
         if (!this.testPermission(sender)) return true;
@@ -111,7 +111,7 @@ public class VehicleCommand extends Command implements TreeCommand {
 
         if (args.length == 0) {
             if (player.hasPermission(GET_PERMISSION)) this.garage.fetch(player);
-            else this.messages.send(player, "vehicle.item.not-allowed");
+            else this.messages.send(player, "vehicle.item.not-free");
             return true;
         }
         String firstWord = args[0];
@@ -129,7 +129,7 @@ public class VehicleCommand extends Command implements TreeCommand {
             return true;
         }
 
-        this.messages.send(sender, "vehicle.usage", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.help", String.join(", ", CarColors.NAMES));
         return true;
     }
 
@@ -149,17 +149,17 @@ public class VehicleCommand extends Command implements TreeCommand {
         String colorWord = args[1];
         String colorName = colorWord.toLowerCase(Locale.ROOT);
         if (args.length > 2 || !CarColors.BLOCKS.containsKey(colorName)) {
-            this.messages.send(player, "vehicle.usage", String.join(", ", CarColors.NAMES));
+            this.messages.send(player, "vehicle.help", String.join(", ", CarColors.NAMES));
             return;
         }
         this.garage.setColor(player, colorName);
-        this.messages.send(player, "vehicle.color.changed", this.messages.raw(CarColors.NAME_PREFIX + colorName));
+        this.messages.send(player, "vehicle.color.chosen", this.messages.raw(CarColors.NAME_PREFIX + colorName));
     }
 
     /** The colours in one line, the current one marked; a click chooses one. */
     void listColors(Player player) {
         String current = this.garage.chosenBy(player).color();
-        Component line = this.messages.text("vehicle.color.list.header");
+        Component line = this.messages.text("vehicle.color.list.title");
         String template = this.messages.raw("vehicle.color.list.entry");
         for (String color : CarColors.NAMES) {
             String name = this.messages.raw(CarColors.NAME_PREFIX + color);
@@ -196,13 +196,13 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
         CarModel model = parsed.get();
         this.garage.setModel(player, model);
-        this.messages.send(player, "vehicle.model.changed", this.messages.raw(MODEL_NAME_PREFIX + model.id()));
+        this.messages.send(player, "vehicle.model.chosen", this.messages.raw(MODEL_NAME_PREFIX + model.id()));
     }
 
     /** All models, one line each; a click chooses one (the current one is marked). */
     void listModels(Player player) {
         String current = this.garage.chosenBy(player).model().id();
-        this.messages.send(player, "vehicle.model.list.header");
+        this.messages.send(player, "vehicle.model.list.title");
         for (String id : this.garage.models().ids()) {
             CarModel model = this.garage.models().orDefault(id);
             String name = this.messages.raw(MODEL_NAME_PREFIX + id);
@@ -242,7 +242,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
         HornKind kind = parsed.get();
         this.garage.setHorn(player, kind);
-        this.messages.send(player, "vehicle.horn.changed", this.messages.raw(kind.messageKey()));
+        this.messages.send(player, "vehicle.horn.chosen", this.messages.raw(kind.messageKey()));
         this.garage.previewHorn(player, kind);
     }
 

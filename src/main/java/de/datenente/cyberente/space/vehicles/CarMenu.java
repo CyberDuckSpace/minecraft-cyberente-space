@@ -67,14 +67,15 @@ public final class CarMenu {
         String color = this.messages.raw(CarColors.NAME_PREFIX + chosen.color());
         String horn = this.messages.raw(chosen.horn().messageKey());
         List<DialogBody> body =
-                List.of(DialogBody.plainMessage(this.messages.text("menu.car.current", model, color, horn)));
+                List.of(DialogBody.plainMessage(this.messages.text("menu.vehicle.current", model, color, horn)));
         List<ActionButton> buttons = List.of(
                 this.dialogs.button(
-                        this.messages.text("menu.car.get"), (clicker, view) -> this.dialogs.run(clicker, "vehicle")),
-                this.dialogs.button(this.messages.text("menu.car.model"), (clicker, view) -> modelMenu(clicker)),
-                this.dialogs.button(this.messages.text("menu.car.color"), (clicker, view) -> colorMenu(clicker)),
-                this.dialogs.button(this.messages.text("menu.car.horn"), (clicker, view) -> hornMenu(clicker)));
-        this.dialogs.showSubmenu(player, "menu.car.title", body, List.of(), buttons, 1, this.back);
+                        this.messages.text("menu.vehicle.get"),
+                        (clicker, view) -> this.dialogs.run(clicker, "vehicle")),
+                this.dialogs.button(this.messages.text("menu.vehicle.model"), (clicker, view) -> modelMenu(clicker)),
+                this.dialogs.button(this.messages.text("menu.vehicle.color"), (clicker, view) -> colorMenu(clicker)),
+                this.dialogs.button(this.messages.text("menu.vehicle.horn"), (clicker, view) -> hornMenu(clicker)));
+        this.dialogs.showSubmenu(player, "menu.vehicle.title", body, List.of(), buttons, 1, this.back);
     }
 
     /** The car models, the current one marked; a click chooses one and goes back to the car menu. */
@@ -84,7 +85,7 @@ public final class CarMenu {
         for (String id : this.garage.models().ids()) {
             CarModel model = this.garage.models().orDefault(id);
             Component label = this.messages.text(
-                    id.equals(current) ? "menu.car.model-selected" : "menu.car.model-entry",
+                    id.equals(current) ? "menu.vehicle.model-selected" : "menu.vehicle.model-entry",
                     this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + id),
                     this.garage.maxSpeedKmh(player, model),
                     model.places());
@@ -93,7 +94,7 @@ public final class CarMenu {
         ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
         this.dialogs.show(
                 player,
-                this.messages.text("menu.car.models"),
+                this.messages.text("menu.vehicle.models"),
                 List.of(),
                 List.of(),
                 buttons,
@@ -111,13 +112,13 @@ public final class CarMenu {
         }
         ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
         this.dialogs.show(
-                player, this.messages.text("menu.car.colors"), List.of(), List.of(), buttons, COLOR_COLUMNS, back);
+                player, this.messages.text("menu.vehicle.colors"), List.of(), List.of(), buttons, COLOR_COLUMNS, back);
     }
 
     /** The name behind the key, with a tick if it is the player's current choice. */
     Component selected(String nameKey, boolean current) {
         return current
-                ? this.messages.text("menu.car.selected", this.messages.raw(nameKey))
+                ? this.messages.text("menu.vehicle.selected", this.messages.raw(nameKey))
                 : this.messages.text(nameKey);
     }
 
@@ -135,10 +136,10 @@ public final class CarMenu {
             Component label = selected(kind.messageKey(), kind == current);
             buttons.add(this.dialogs.button(label, (clicker, view) -> chooseHorn(clicker, kind)));
         }
-        List<DialogBody> body = List.of(DialogBody.plainMessage(this.messages.text("menu.horn.hint")));
+        List<DialogBody> body = List.of(DialogBody.plainMessage(this.messages.text("menu.vehicle.horn-hint")));
         ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
         this.dialogs.show(
-                player, this.messages.text("menu.horn.title"), body, List.of(), buttons, MenuDialogs.COLUMNS, back);
+                player, this.messages.text("menu.vehicle.horns"), body, List.of(), buttons, MenuDialogs.COLUMNS, back);
     }
 
     void chooseHorn(Player player, HornKind kind) {

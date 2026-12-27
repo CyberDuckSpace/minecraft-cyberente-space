@@ -39,8 +39,11 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
 
     public static final String FILE_NAME = "config.json";
 
-    /** Layout of the file. 1: first version (0.1.1). */
-    static final int CONFIG_VERSION = 1;
+    /** Layout of the file. 1: first version (0.1.1). 2: the feature "car" is called "vehicle" (0.2.6). */
+    static final int CONFIG_VERSION = 2;
+
+    /** The name of {@link Feature#VEHICLE} in layout 1. */
+    private static final String OLD_VEHICLE = "car";
 
     public SpaceConfig(Logger logger, Path dataDirectory) {
         super(logger, dataDirectory, SpaceObject.class, FILE_NAME);
@@ -60,7 +63,11 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
         SpaceObject storage = this.getStorage();
         // The order of the enum; names this version does not know stay at the end
         Map<String, Boolean> features = new LinkedHashMap<>();
-        Map<String, Boolean> written = storage.getFeatures() == null ? Map.of() : storage.getFeatures();
+        Map<String, Boolean> written =
+                storage.getFeatures() == null ? new LinkedHashMap<>() : new LinkedHashMap<>(storage.getFeatures());
+        // Whoever switched cars off must not get them back under the new name
+        Boolean oldVehicle = written.remove(OLD_VEHICLE);
+        if (oldVehicle != null) written.putIfAbsent(Feature.VEHICLE.id(), oldVehicle);
         for (Feature feature : Feature.values()) {
             features.put(feature.id(), !Boolean.FALSE.equals(written.get(feature.id())));
         }

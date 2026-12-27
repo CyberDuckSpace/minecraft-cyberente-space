@@ -73,6 +73,9 @@ final class CarBody {
     /** Drives up single blocks without jumping, like a horse. */
     static final double STEP_HEIGHT = 1.0;
 
+    /** A boat stays in the water instead of driving up the shore. */
+    static final double BOAT_STEP_HEIGHT = 0.0;
+
     /** A passenger seat further than this from its place is teleported there (blocks). */
     static final double MAX_SEAT_GAP = 3.0;
 
@@ -110,6 +113,8 @@ final class CarBody {
     /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#move}. */
     final float spawnYaw;
 
+    private final double stepHeight;
+
     private String color;
 
     /** The yaw and the mouth the displays show right now. */
@@ -133,7 +138,8 @@ final class CarBody {
         this.spawnYaw = location.getYaw();
         this.shownYaw = this.spawnYaw;
         this.passengerSeats = new Pig[this.model.passengers().size()];
-        this.seat = spawnSeat(world, location);
+        this.stepHeight = this.model.isBoat() ? BOAT_STEP_HEIGHT : STEP_HEIGHT;
+        this.seat = spawnSeat(world, location, this.stepHeight);
         this.bodyParts = new ArrayList<>();
         this.parts =
                 this.model.spawn(world, location, CarColors.BLOCKS.get(this.color), PASSENGER_HEIGHT, this.bodyParts);
@@ -191,7 +197,7 @@ final class CarBody {
      * setAI(false): mobs without AI are not moved at all (no travel, velocity and gravity are ignored), the car would
      * stand still. Unaware mobs keep their physics, they only run no goals of their own.
      */
-    static Pig spawnSeat(World world, Location location) {
+    static Pig spawnSeat(World world, Location location, double step) {
         return world.spawn(location, Pig.class, pig -> {
             pig.setBaby();
             pig.setAgeLock(true);
@@ -204,7 +210,7 @@ final class CarBody {
             // Does not count as an animal, or a car park would keep animals from spawning
             pig.setRemoveWhenFarAway(false);
             AttributeInstance stepHeight = pig.getAttribute(Attribute.STEP_HEIGHT);
-            if (stepHeight != null) stepHeight.setBaseValue(STEP_HEIGHT);
+            if (stepHeight != null) stepHeight.setBaseValue(step);
             AttributeInstance scale = pig.getAttribute(Attribute.SCALE);
             if (scale != null) scale.setBaseValue(SEAT_SCALE);
         });
@@ -228,7 +234,7 @@ final class CarBody {
         for (int index = 0; index < this.passengerSeats.length; index++) {
             if (isUsable(this.passengerSeats[index])) continue;
             Location place = this.seat.getLocation().add(seatOffset(index, this.shownYaw));
-            Pig passengerSeat = spawnSeat(place.getWorld(), place);
+            Pig passengerSeat = spawnSeat(place.getWorld(), place, this.stepHeight);
             this.fleet.track(passengerSeat, this.car);
             this.passengerSeats[index] = passengerSeat;
         }

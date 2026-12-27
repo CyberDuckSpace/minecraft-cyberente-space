@@ -74,7 +74,7 @@ public final class CarGarage {
      */
     public void fetch(Player player) {
         if (!isEnabled()) {
-            this.messages.send(player, "vehicle.disabled");
+            this.messages.send(player, "vehicle.off");
             return;
         }
         CarData chosen = chosenBy(player);
@@ -83,15 +83,15 @@ public final class CarGarage {
         if (slot != NO_SLOT) {
             boolean same = this.item.read(inventory.getItem(slot)).equals(Optional.of(chosen));
             if (!same) inventory.setItem(slot, this.item.create(chosen));
-            this.messages.send(player, same ? "vehicle.item.already" : "vehicle.item.changed");
+            this.messages.send(player, same ? "vehicle.item.carried" : "vehicle.item.adjusted");
             return;
         }
         if (inventory.firstEmpty() == NO_SLOT) {
-            this.messages.send(player, "vehicle.item.no-space");
+            this.messages.send(player, "vehicle.item.inventory-full");
             return;
         }
         inventory.addItem(this.item.create(chosen));
-        this.messages.send(player, "vehicle.item.given");
+        this.messages.send(player, "vehicle.item.received");
     }
 
     /** The slot of a car item, the one in the hand first. */

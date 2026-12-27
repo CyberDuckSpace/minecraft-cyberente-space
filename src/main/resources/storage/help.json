@@ -1,20 +1,21 @@
 {
   "topics": [
     {
-      "name": "car",
-      "aliases": ["auto"],
+      "name": "vehicle",
+      "aliases": ["fahrzeug", "boot"],
       "permission": "cyberente.vehicle",
-      "title": "Auto fahren",
+      "title": "Fahrzeuge: Autos und Boote",
       "lines": [
-        "<yellow>/vehicle</yellow> (oder <yellow>/auto</yellow>, <yellow>/car</yellow>, <yellow>/a</yellow>) gibt dir ein Auto \u2013 mit deinem Modell, deiner Farbe und deiner Hupe.",
-        "Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das Auto steigt ein. Der Erste fährt, die anderen fahren mit (Bus 6 Plätze, Klassisch und Limousine 4, die anderen 2).",
-        "<white>Schleichen</white> steigt aus. Das Auto bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.",
+        "<yellow>/vehicle</yellow> (oder <yellow>/fahrzeug</yellow>) gibt dir ein Fahrzeug \u2013 mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.",
+        "Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).",
+        "<white>Schleichen</white> steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.",
         "<white>Vorwärts</white> gibt Gas, <white>Rückwärts</white> bremst bzw. fährt rückwärts, <white>Springen</white> hupt.",
-        "Java: <white>A</white> und <white>D</white> lenken. Bedrock: Das Auto lenkt dorthin, wohin du schaust.",
-        "<yellow>/car model [model]</yellow> wählt das Modell, <yellow>/car color [color]</yellow> die Farbe, <yellow>/car horn [kind]</yellow> die Hupe \u2013 das bleibt gespeichert und gilt auch für das Auto in deiner Hand. Ohne Wert kommt die Auswahl, auch im <yellow>/menu</yellow> unter Auto.",
-        "Jedes Modell fährt anders schnell: Sportwagen am schnellsten, Bus am langsamsten. Das Raumauto (<yellow>/car model rover</yellow>) ist auf Mond und Mars am schnellsten.",
-        "Das Kampfauto (<yellow>/car model battle</yellow>) rammt Mobs, mit <white>Springen</white> beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.",
-        "Das Auto fährt Stufen von einem Block hoch, der Tacho steht in der Actionbar."
+        "Java: <white>A</white> und <white>D</white> lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.",
+        "<yellow>/vehicle model [model]</yellow> wählt das Modell, <yellow>/vehicle color [color]</yellow> die Farbe, <yellow>/vehicle horn [kind]</yellow> die Hupe \u2013 das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im <yellow>/menu</yellow> unter Fahrzeuge.",
+        "<white>Boote</white> (<yellow>speedboat</yellow>, <yellow>motorboat</yellow>, <yellow>fishingboat</yellow>) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.",
+        "Das Raumauto (<yellow>/vehicle model rover</yellow>) ist auf Mond und Mars am schnellsten.",
+        "Das Kampfauto (<yellow>/vehicle model battle</yellow>) rammt Mobs, mit <white>Springen</white> beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.",
+        "Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar."
       ]
     },
     {

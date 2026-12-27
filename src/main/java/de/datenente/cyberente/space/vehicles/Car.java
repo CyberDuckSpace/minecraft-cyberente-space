@@ -41,7 +41,7 @@ import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A car in the world, standing or driven.
+ * A car or a boat in the world, standing or driven.
  *
  * <p>Only its root is saved: a {@link Marker} (players and mobs never notice it) with the {@link CarData}. Everything
  * else, the {@link CarBody}, is built anew when the root loads. The root is never part of the body, so no saved player
@@ -56,6 +56,8 @@ import org.jspecify.annotations.Nullable;
  * <p>The pig is not saddled, so the client never takes control of it: the server reads the
  * driver's keys ({@link Player#getCurrentInput()}) every tick and sets speed, direction and
  * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn and bite, shift get out.
+ *
+ * <p>A boat is a car that floats ({@link BoatFloat}): it has its top speed on water and crawls on land.
  *
  * <p>Bedrock drivers steer with their view instead of A/D: with touch or a controller, Geyser sets
  * left/right as soon as the stick is off center at all (no dead zone), the car would always turn.
@@ -95,6 +97,9 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     static final double BLOCKS_PER_TICK_TO_KMH = 20 * 3.6;
 
     static final int SPEEDOMETER_INTERVAL_TICKS = 4;
+
+    /** Top speed of a boat on land: enough to get back into the water. */
+    static final double BOAT_LAND_SPEED = 0.05;
 
     /** The brake of a car without driver. */
     static final double PARKING_BRAKE = 0.1;
@@ -250,7 +255,8 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         this.standing = false;
         this.body.drive();
         Location location = this.body.seat.getLocation();
-        location.getWorld().playSound(location, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 1.2f);
+        Sound sound = isBoat() ? Sound.ENTITY_BOAT_PADDLE_WATER : Sound.BLOCK_IRON_DOOR_CLOSE;
+        location.getWorld().playSound(location, sound, 1f, 1.2f);
     }
     // endregion
 
@@ -266,8 +272,9 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
             save();
         }
         Vector velocity = this.body.seat.getVelocity();
-        if (velocity.getX() != 0 || velocity.getZ() != 0) {
-            this.body.seat.setVelocity(new Vector(0, velocity.getY(), 0));
+        double vertical = verticalSpeed();
+        if (velocity.getX() != 0 || velocity.getZ() != 0 || velocity.getY() != vertical) {
+            this.body.seat.setVelocity(new Vector(0, vertical, 0));
         }
         if (this.ticks % STANDING_INTERVAL_TICKS != 0) return;
         this.body.removeEmptySeats();
@@ -336,7 +343,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         if (honking) honk();
         playHorn();
         if (this.weapon != null && driver != null) fight(this.weapon, driver, movement, honking);
-        if (forward && this.body.seat.isOnGround() && this.ticks % 2 == 0) exhaust();
+        if (forward && hasGrip() && this.ticks % 2 == 0) exhaust();
         if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
         if (driver != null && this.ticks % SPEEDOMETER_INTERVAL_TICKS == 0) speedometer(driver);
     }
@@ -357,23 +364,49 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     }
 
     void accelerate(boolean forward, boolean backward) {
-        boolean onGround = this.body.seat.isOnGround();
+        boolean hasGrip = hasGrip();
         // Every model reaches its top speed in the same time: faster models pull away faster
         double acceleration = ACCELERATION * this.topSpeed / CarSettings.DEFAULT.maxSpeed();
 
         if (forward && !backward) {
             if (this.speed < 0) this.speed = Math.min(0, this.speed + BRAKE);
-            else if (onGround) this.speed += acceleration;
+            else if (hasGrip) this.speed += acceleration;
         } else if (backward && !forward) {
             if (this.speed > 0) this.speed = Math.max(0, this.speed - BRAKE);
-            else if (onGround) this.speed -= REVERSE_ACCELERATION;
+            else if (hasGrip) this.speed -= REVERSE_ACCELERATION;
         } else {
             this.speed = roll(this.speed, ROLL_FRICTION);
         }
 
-        double max =
-                this.body.seat.isInWater() ? Math.min(this.settings.maxWaterSpeed(), this.topSpeed) : this.topSpeed;
+        double max = Math.min(this.topSpeed, isInElement() ? this.topSpeed : speedOutside());
         this.speed = Math.clamp(this.speed, -Math.min(max, this.settings.maxReverseSpeed()), max);
+    }
+
+    private boolean isBoat() {
+        return this.data.model().isBoat();
+    }
+
+    /** Whether it is where it can drive fast: a boat in the water, a car outside of it. */
+    private boolean isInElement() {
+        return this.body.seat.isInWater() == isBoat();
+    }
+
+    private double speedOutside() {
+        return isBoat() ? BOAT_LAND_SPEED : this.settings.maxWaterSpeed();
+    }
+
+    /** Whether the engine can push it. */
+    private boolean hasGrip() {
+        return this.body.seat.isOnGround() || isBoat() && this.body.seat.isInWater();
+    }
+
+    /** Gravity as always, but water carries a boat. */
+    private double verticalSpeed() {
+        Pig seat = this.body.seat;
+        double falling = seat.getVelocity().getY();
+        if (!isBoat()) return falling;
+        Double surface = BoatFloat.surface(seat.getLocation());
+        return surface == null ? falling : BoatFloat.rise(surface, seat.getY());
     }
 
     /** Like a real car: a standing car cannot turn, reversing turns the other way round. */
@@ -397,8 +430,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
 
     void move() {
         double radians = Math.toRadians(this.yaw);
-        Vector velocity = new Vector(
-                -Math.sin(radians) * this.speed, this.body.seat.getVelocity().getY(), Math.cos(radians) * this.speed);
+        Vector velocity = new Vector(-Math.sin(radians) * this.speed, verticalSpeed(), Math.cos(radians) * this.speed);
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(this.yaw, 0f);
         this.body.moveSeats(velocity, this.yaw);
@@ -467,7 +499,8 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 .getLocation()
                 .add(CarBody.offset(this.yaw, exhaust.x, exhaust.y))
                 .add(0, EXHAUST_HEIGHT, 0);
-        rear.getWorld().spawnParticle(Particle.SMOKE, rear, 1, 0.05, 0.05, 0.05, 0.01);
+        if (isBoat()) rear.getWorld().spawnParticle(Particle.SPLASH, rear, 6, 0.3, 0.05, 0.2, 0.1);
+        else rear.getWorld().spawnParticle(Particle.SMOKE, rear, 1, 0.05, 0.05, 0.05, 0.01);
     }
 
     void speedometer(Player driver) {

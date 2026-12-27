@@ -102,6 +102,11 @@ public abstract class Fleet<V extends Vehicle> {
     /** What placing this item writes on the root; empty if it is no such vehicle. */
     abstract Optional<Consumer<PersistentDataContainer>> readItem(@Nullable ItemStack item, Player player);
 
+    /** Whether this item is a vehicle that belongs on water. */
+    boolean floats(@Nullable ItemStack item) {
+        return false;
+    }
+
     abstract ItemStack createItem(V vehicle);
 
     /** Free blocks a vehicle needs above the ground. */
