@@ -25,16 +25,20 @@ package de.datenente.cyberente.space.moon.crystal;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.missions.MissionItem;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
 /** The moon crystal as item: paper with a mark and the look from the resource pack. Only this class knows the key. */
-public final class CrystalItem {
+public final class CrystalItem implements MissionItem {
+
+    /** In {@code missions.json}. */
+    public static final String KEY = "cyberente:moon_crystal";
 
     private static final Material MATERIAL = Material.PAPER;
 
@@ -46,10 +50,16 @@ public final class CrystalItem {
         this.key = SpaceKeys.of("moon_crystal");
     }
 
+    @Override
+    public Component name() {
+        return this.messages.text("crystal.item.name");
+    }
+
+    @Override
     public ItemStack create(int amount) {
         ItemStack item = ItemStack.of(MATERIAL, amount);
         item.editMeta(meta -> {
-            meta.displayName(this.messages.text("crystal.item.name").decoration(TextDecoration.ITALIC, false));
+            meta.displayName(name().decoration(TextDecoration.ITALIC, false));
             meta.lore(this.messages.lines("crystal.item.lore").stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
@@ -60,30 +70,10 @@ public final class CrystalItem {
         return item;
     }
 
-    private boolean isCrystal(@Nullable ItemStack item) {
+    @Override
+    public boolean matches(@Nullable ItemStack item) {
         return item != null
                 && item.getType() == MATERIAL
                 && item.getPersistentDataContainer().has(this.key);
-    }
-
-    public int count(PlayerInventory inventory) {
-        int count = 0;
-        for (ItemStack item : inventory.getContents()) {
-            if (isCrystal(item)) count += item.getAmount();
-        }
-        return count;
-    }
-
-    /** Takes up to {@code amount} crystals and tells how many it were. */
-    public int take(PlayerInventory inventory, int amount) {
-        int missing = amount;
-        for (int slot = 0; slot < inventory.getSize() && missing > 0; slot++) {
-            ItemStack item = inventory.getItem(slot);
-            if (!isCrystal(item)) continue;
-            int taken = Math.min(missing, item.getAmount());
-            missing -= taken;
-            inventory.setItem(slot, taken == item.getAmount() ? null : item.asQuantity(item.getAmount() - taken));
-        }
-        return amount - missing;
     }
 }

@@ -34,12 +34,12 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
-- In der Raumstation auf dem Mond steht der Missionsleiter. Rechtsklick bzw. Benutzen öffnet seine Mission: Bring ihm
-  Mondkristalle.
-- Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
+- In der Raumstation auf dem Mond steht der Missionsleiter. Rechtsklick bzw. Benutzen öffnet seine Missionen, zum
+  Beispiel Mondkristalle bringen.
+- Mondkristalle: Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
   Kristall. Du kannst auch einen Teil abgeben und später weitermachen.
-- Drei Stufen: 8, 16 und 32 Kristalle. Die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und
-  Space Coins.
+- Eine Mission hat mehrere Stufen. Bei den Mondkristallen sind es 8, 16 und 32, die letzte kannst du beliebig oft
+  wiederholen. Du bekommst Items, Erfahrung und Space Coins.
 - `/missions` zeigt deinen Fortschritt, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`

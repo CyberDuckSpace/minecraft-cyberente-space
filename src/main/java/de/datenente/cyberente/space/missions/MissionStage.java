@@ -24,52 +24,15 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.List;
-import org.bukkit.Material;
 
-/** The stages of the crystal mission; the last one can be repeated. */
-public enum MissionStage {
-    FIRST(8, 10, 50, List.of(new Reward(Material.IRON_INGOT, 8), new Reward(Material.DIAMOND, 2))),
-    SECOND(16, 25, 120, List.of(new Reward(Material.IRON_INGOT, 16), new Reward(Material.DIAMOND, 4))),
-    THIRD(32, 60, 300, List.of(new Reward(Material.GOLD_INGOT, 16), new Reward(Material.DIAMOND, 8)));
+/**
+ * A stage of a {@link Mission}.
+ *
+ * @param number from 1
+ * @param goal how many items to deliver
+ * @param coins paid out by the {@link MissionWallet}
+ */
+public record MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {
 
-    /** Items of a reward. */
-    record Reward(Material material, int amount) {}
-
-    private final int goal;
-    private final int points;
-    private final int experience;
-    private final List<Reward> rewards;
-
-    MissionStage(int goal, int points, int experience, List<Reward> rewards) {
-        this.goal = goal;
-        this.points = points;
-        this.experience = experience;
-        this.rewards = rewards;
-    }
-
-    /** The stage after this many finished missions. */
-    static MissionStage after(int completed) {
-        return values()[Math.min(completed, values().length - 1)];
-    }
-
-    int number() {
-        return ordinal() + 1;
-    }
-
-    /** Crystals to deliver. */
-    int goal() {
-        return this.goal;
-    }
-
-    int points() {
-        return this.points;
-    }
-
-    int experience() {
-        return this.experience;
-    }
-
-    List<Reward> rewards() {
-        return this.rewards;
-    }
+    public record Reward(MissionItem item, int amount) {}
 }

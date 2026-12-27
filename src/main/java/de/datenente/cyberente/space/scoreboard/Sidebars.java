@@ -78,7 +78,7 @@ public final class Sidebars {
     /** Whether the main scoreboard uses the sidebar, so the log says it once. */
     private boolean blocked;
 
-    /** @param server name of this server, see {@code network.server} in {@code core.json} */
+    /** @param server name of this server, see {@code network.server} in the {@code config.json} of the core */
     public Sidebars(
             Logger logger,
             TaskScheduler scheduler,

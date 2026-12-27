@@ -31,7 +31,7 @@ import net.kyori.adventure.text.Component;
 /** The title and the lines of the sidebar. */
 final class SidebarTexts {
 
-    /** What {@code core.json} says until the admin gives the server a name. */
+    /** What the {@code config.json} of the core says until the admin gives the server a name. */
     private static final String NO_NAME = "server";
 
     private final Messages messages;

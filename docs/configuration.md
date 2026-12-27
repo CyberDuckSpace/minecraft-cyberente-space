@@ -110,8 +110,31 @@ Schreibweise `CyberEnte:MOON` geht weiter.
 Mond (Survival) und Mars (Creative) gehören in **getrennte** Gruppen (`/worlds group`), sonst lassen sich Creative-Items
 auf den Mond mitnehmen.
 
+## Missionen
+
+`missions.json` enthält die Missionen des Missionsleiters. Weitere einfach in die Liste eintragen und neu starten; bei mehreren
+zeigt er eine Auswahl. Einträge mit Fehlern werden übersprungen (Hinweis im Log).
+
+```json
+{
+  "id": "redstone",
+  "name": "Redstone",
+  "description": "Das Labor braucht Nachschub.",
+  "task": { "type": "deliver", "item": "redstone" },
+  "repeatLast": false,
+  "stages": [
+    { "amount": 64, "coins": 10, "experience": 50, "items": { "diamond": 1 } }
+  ]
+}
+```
+
+- `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
+- `item`: ein Minecraft-Item oder `cyberente:moon_crystal`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
+- `items`: Belohnung, darf fehlen.
+
 ## Datenbank
 
-Missionen speichern in der Datenbank aus der `mysql.json` von CyberEnte. Die Tabellen `space_missions` (Fortschritt) und
+Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt) und
 `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
-legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Kristalle kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).

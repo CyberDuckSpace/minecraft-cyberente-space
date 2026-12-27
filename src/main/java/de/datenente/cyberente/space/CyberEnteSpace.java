@@ -43,9 +43,12 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionCommand;
+import de.datenente.cyberente.space.missions.MissionConfig;
 import de.datenente.cyberente.space.missions.MissionDatabase;
 import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.MissionLeader;
 import de.datenente.cyberente.space.missions.MissionWallet;
 import de.datenente.cyberente.space.moon.MoonCows;
@@ -92,7 +95,9 @@ import de.datenente.cyberente.utils.worlds.WorldTypes;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.ChunkGenerator;
@@ -221,7 +226,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         CyberEnteCore core = context.core();
         BooleanSupplier enabled = context.features().when(Feature.CAR);
         Path dataDirectory = getDataFolder().toPath();
-        VehicleConfig.takeOver(getLogger(), core.getSharedFolder(), dataDirectory);
+        VehicleConfig.takeOver(getLogger(), dataDirectory.resolveSibling("CyberEnte"), dataDirectory);
         VehicleConfig config = new VehicleConfig(getLogger(), dataDirectory);
         CarModels models = CarModels.bundled(getLogger());
         CarServices services = new CarServices(
@@ -339,15 +344,24 @@ public final class CyberEnteSpace extends JavaPlugin {
         CrystalItem crystals = new CrystalItem(messages);
         listen(new CrystalListener(crystals));
         MissionDatabase missions = new MissionDatabase(connection);
+        List<Mission> tasks = new MissionConfig(getLogger(), key -> missionItem(key, crystals))
+                .load(getDataFolder().toPath());
         MissionWallet wallet =
                 new MissionWallet(getLogger(), context.scheduler(), messages, missions, context.core()::getMoney);
         listen(wallet);
-        MissionDesk desk = new MissionDesk(getLogger(), context.scheduler(), messages, missions, crystals, wallet);
+        MissionDesk desk = new MissionDesk(getLogger(), context.scheduler(), messages, missions, tasks, wallet);
         MissionLeader leader = new MissionLeader(context.scheduler(), messages, station, desk, enabled);
         listen(leader);
         station.onReady(leader::stationReady);
         context.features().onChange(Feature.MISSIONS, leader::switched);
         return new MissionCommand(desk, messages, enabled);
+    }
+
+    private static Optional<MissionItem> missionItem(String key, CrystalItem crystals) {
+        if (CrystalItem.KEY.equals(key)) return Optional.of(crystals);
+        return Optional.ofNullable(Material.matchMaterial(key))
+                .filter(material -> material.isItem() && !material.isAir())
+                .map(MissionItem::plain);
     }
 
     private void registerChickens(Context context) {
@@ -428,7 +442,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {
-        cyberEnte.getCyberEnteCommand().addCommands(commands);
+        cyberEnte.getHelp().addCommands(commands);
         getLifecycleManager()
                 .registerEventHandler(
                         LifecycleEvents.COMMANDS, event -> BrigadierCommands.register(event.registrar(), commands));

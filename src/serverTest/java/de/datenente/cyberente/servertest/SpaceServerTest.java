@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.servertest;
 
+import de.datenente.cyberente.space.CyberEnteSpace;
 import io.papermc.paper.ServerBuildInfo;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -67,6 +68,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
                             onServer(() -> getServer().getCommandMap().getCommand(command)) != null,
                             "command is missing"));
         }
+        check("the missions are written and read", () -> {
+            Path folder = getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
+            isTrue(Files.exists(folder.resolve("missions.json")), "missions.json is missing");
+            String log = Files.readString(Path.of("logs/latest.log"));
+            isTrue(!log.contains("Skipping a mission"), "a bundled mission has a mistake");
+        });
         check("everything is off", () -> isTrue(!config().contains("true"), config()));
         check("the moon can be switched on", () -> {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
@@ -155,7 +162,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     private static String worlds() throws IOException {
-        return Files.readString(Path.of("plugins", "CyberEnte", "worlds.json"));
+        return Files.readString(Path.of("plugins", "CyberEnte-Core", "worlds.json"));
     }
 
     // region Cars
