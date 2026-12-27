@@ -15,3 +15,4 @@ Grundlagen stehen in der [Folia-Doku von CyberEnte](https://github.com/keksgaune
 | Huhn beschwören | `runOnTimer(chicken, …, 1, 2)`, 100 Schritte; Belohnung per `runAt(target)` | `chicken/ChickenPlantListener` |
 | Zufallsrezepte | Events im Thread des Spielers bzw. des Blocks; Vertauschungen in einer `ConcurrentHashMap` | `recipes/` |
 | `/worlds` | Erstellen, Entladen und Löschen per `runGlobal`, Teleport per `runOn(player)`; auf Folia ohne Canvas gehen nur `tp`, `list` und Gruppen | `worlds/WorldManagement` |
+| Lobby | Schutz in den Events, im Thread des Spielers bzw. des Blocks. Sturz ins Nichts: Welt-Spawn per `runGlobal`, Teleport per `runOn(player)` + `teleportAsync`; wer gerade zurückgeholt wird, steht in einem `ConcurrentHashMap`-Set. Die Station baut der Generator je Chunk, ohne Tasks | `lobby/LobbyRules`, `lobby/LobbyGenerator` |

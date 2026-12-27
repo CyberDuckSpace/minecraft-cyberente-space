@@ -4,6 +4,13 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Lobby
+
+Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`
+nur bei eingeschaltetem Schalter, fester Boden und Licht am Spawn, Biom `cyberente:lobby`, weit draußen nichts. Offen, mit
+echten Clients: Aussehen der Station und des Himmels (Java und Bedrock), Schutz und Rückholen im Spiel, Folia, Welt aus der
+`bukkit.yml`.
+
 ## Zu prüfen: Seitenleiste
 
 Geprüft auf Paper 26.3 mit simulierten Spielern (Weltwechsel, Geld, AFK, `/vanish`, `/team`, fremdes Scoreboard, Schalter,

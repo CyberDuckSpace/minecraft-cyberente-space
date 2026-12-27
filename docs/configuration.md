@@ -21,6 +21,7 @@ und ist an.
     "lasers": true,
     "missions": true,
     "mars": true,
+    "lobby": true,
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
@@ -41,6 +42,7 @@ und ist an.
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Mondkristalle lassen sich weiter abbauen |
 | `mars` | Keine neuen Marswelten, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `lobby` | Keine neuen Lobby-Welten; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Die Welt bleibt samt Station |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -102,8 +104,8 @@ sonst gelten Standardwerte.
 
 ## Eigene Welten in der `bukkit.yml`
 
-Mond und Mars gehen auch als Welt aus der `bukkit.yml`: `generator: CyberEnte-Space:MOON` oder `:MARS`. Die alte
-Schreibweise `CyberEnte:MOON` geht weiter.
+Mond, Mars und Lobby gehen auch als Welt aus der `bukkit.yml`: `generator: CyberEnte-Space:MOON`, `:MARS` oder
+`:LOBBY`. Die alte Schreibweise `CyberEnte:MOON` geht weiter.
 
 ## Welt-Gruppen
 

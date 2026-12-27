@@ -46,6 +46,14 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Auf dem Mars springst du höher und bist im Kreativmodus.
 
+## 🛰️ Lobby – `/cyberente help lobby`
+
+- Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
+- Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
+  in der Mitte.
+- OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Bauen darf dort, wer
+  `cyberente.lobby.build` hat.
+
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 
 - Rechtsklick bzw. Benutzen mit rohem oder gebratenem Hähnchen auf Ackerboden beschwört ein Huhn.
