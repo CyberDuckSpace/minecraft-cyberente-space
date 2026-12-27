@@ -24,8 +24,10 @@
 package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.commands.brigadier.BrigadierCommands;
 import de.datenente.cyberente.commands.help.HelpTopics;
+import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
@@ -84,12 +86,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Composition root of the space plugin: creates all services in {@link #onEnable()} and hands them on via constructors.
- * The shared services come from {@link CyberEnte}, which the server enables first (see {@code paper-plugin.yml}).
+ * The shared services come from {@link CyberEnteCore}, the menu, help and commands from {@link CyberEnte}. The server
+ * enables both first (see {@code paper-plugin.yml}).
  * Everything is always set up; the {@link Features} decide while the server runs what of it works.
  */
 public final class CyberEnteSpace extends JavaPlugin {
 
     static final String MOON_TYPE = "MOON";
+
+    private static final String CORE = "CyberEnte-Core";
 
     /** The first tick comes after the start: all plugins have added their recipes. */
     private static final long RECIPE_LOAD_DELAY_TICKS = 2L;
@@ -98,7 +103,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     static final List<Feature> HELP_TOPICS = List.of(
             Feature.CAR, Feature.UFO, Feature.MOON, Feature.MISSIONS, Feature.MARS, Feature.CHICKEN, Feature.RECIPES);
 
-    private @Nullable CyberEnte core;
+    private @Nullable CyberEnteCore core;
 
     /** Own scheduler, so the tasks of this plugin stop with it. */
     private @Nullable TaskScheduler scheduler;
@@ -110,24 +115,30 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable PluginDatabase database;
 
     /** What every part needs. */
-    private record Context(CyberEnte core, TaskScheduler scheduler, Messages messages, Features features) {}
+    private record Context(
+            CyberEnteCore core,
+            CyberEnteServices cyberEnte,
+            TaskScheduler scheduler,
+            Messages messages,
+            Features features) {}
 
     // region Lifecycle
     @Override
     public void onEnable() {
         CyberEnte cyberEnte = JavaPlugin.getPlugin(CyberEnte.class);
         String version = cyberEnte.getPluginMeta().getVersion();
-        // Up to 3.10.8 it has its own chickens and random recipes: both would work twice
-        if (cyberEnte.getPluginMeta().getPermissions().stream()
-                .anyMatch(permission -> permission.getName().equals(RecipesCommand.PERMISSION))) {
-            getLogger().severe("CyberEnte " + version + " is too old, this plugin needs 3.10.9 or newer");
+        // Before the core CyberEnte had the services itself
+        if (!cyberEnte.getPluginMeta().getPluginSoftDependencies().contains(CORE)) {
+            getLogger().severe("CyberEnte " + version + " is too old, this plugin needs one that uses " + CORE);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        CyberEnteCore shared = JavaPlugin.getPlugin(CyberEnteCore.class);
+        CyberEnteServices services = cyberEnte.getServices();
         getLogger()
                 .info("Using CyberEnte " + version + " on "
-                        + cyberEnte.getPlatform().getName());
-        this.core = cyberEnte;
+                        + shared.getPlatform().getName());
+        this.core = shared;
 
         Path dataDirectory = getDataFolder().toPath();
         TaskScheduler taskScheduler = new PaperFoliaTaskScheduler(this);
@@ -135,7 +146,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory);
         messages.load();
         Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
-        Context context = new Context(cyberEnte, taskScheduler, messages, features);
+        Context context = new Context(shared, services, taskScheduler, messages, features);
 
         Command carCommand = registerCar(context);
         MoonStation station = registerWorlds(context);
@@ -144,13 +155,13 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         registerCommands(
-                cyberEnte,
+                services,
                 List.of(
                         carCommand,
                         missionCommand,
                         recipesCommand,
                         new SpaceCommand(features, taskScheduler, messages, getLogger())));
-        registerHelp(cyberEnte.getHelpTopics(), features);
+        registerHelp(services.getHelpTopics(), features);
     }
 
     @Override
@@ -166,7 +177,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */
     @Override
     public @Nullable ChunkGenerator getDefaultWorldGenerator(String worldName, @Nullable String id) {
-        return this.core == null ? null : this.core.getDefaultWorldGenerator(worldName, id);
+        return this.core == null ? null : JavaPlugin.getPlugin(CyberEnte.class).getDefaultWorldGenerator(worldName, id);
     }
     // endregion
 
@@ -177,20 +188,20 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Sets up the car and its button in the quick menu; returns its command. */
     private Command registerCar(Context context) {
-        CyberEnte cyberEnte = context.core();
+        CyberEnteCore core = context.core();
         Messages messages = context.messages();
         Path dataDirectory = getDataFolder().toPath();
-        VehicleConfig.takeOver(getLogger(), cyberEnte.getDataFolder().toPath(), dataDirectory);
+        VehicleConfig.takeOver(getLogger(), core.getSharedFolder(), dataDirectory);
         VehicleListener listener = new VehicleListener(
                 this,
-                cyberEnte.getPlatform(),
+                core.getPlatform(),
                 context.scheduler(),
-                cyberEnte.getBedrockPlayers(),
+                core.getBedrockPlayers(),
                 messages,
                 CarSettings.of(new VehicleConfig(getLogger(), dataDirectory)),
                 CarModels.bundled(getLogger()),
-                cyberEnte.getWorldsConfig(),
-                cyberEnte.getResourcePackPlayers(),
+                core.getWorldsConfig(),
+                core.getResourcePackPlayers(),
                 context.features().when(Feature.CAR));
         this.vehicleListener = listener;
         listen(listener);
@@ -199,17 +210,18 @@ public final class CyberEnteSpace extends JavaPlugin {
         });
 
         MenuDialogs dialogs = new MenuDialogs(context.scheduler(), messages);
-        CarMenu carMenu = new CarMenu(dialogs, messages, listener, cyberEnte.getQuickMenu()::open);
-        cyberEnte
+        CarMenu carMenu =
+                new CarMenu(dialogs, messages, listener, context.cyberEnte().getQuickMenu()::open);
+        context.cyberEnte()
                 .getQuickMenu()
                 .addButton(new MenuButton(
                         messages.text("menu.car"), VehicleCommand.PERMISSION, listener::isEnabled, carMenu::carMenu));
-        return new VehicleCommand(listener, carMenu, cyberEnte.getBedrockPlayers(), messages);
+        return new VehicleCommand(listener, carMenu, core.getBedrockPlayers(), messages);
     }
 
     /** The moon (survival, low gravity, cows with helmets, station, meteoroids, lasers) and Mars. */
     private MoonStation registerWorlds(Context context) {
-        CyberEnte cyberEnte = context.core();
+        CyberEnteCore core = context.core();
         TaskScheduler tasks = context.scheduler();
         Features features = context.features();
         addWorldType(context, new WorldType(MOON_TYPE, new MoonGenerator(), true), Feature.MOON);
@@ -220,7 +232,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         WorldRules worldRules = new WorldRules(features, moonRules, tasks, context.messages());
         listen(worldRules);
         worldRules.start();
-        MoonCows cows = new MoonCows(this, tasks, cyberEnte.getBedrockPlayers(), features.when(Feature.COWS));
+        MoonCows cows = new MoonCows(this, tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
         listen(cows);
         cows.start();
 
@@ -231,8 +243,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this,
                 tasks,
                 laserItem,
-                cyberEnte.getResourcePackPlayers(),
-                cyberEnte.getBedrockPlayers(),
+                core.getResourcePackPlayers(),
+                core.getBedrockPlayers(),
                 features.when(Feature.LASERS));
         listen(new LaserListener(lasers, laserItem, tasks, context.messages()));
         new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS)).start();
@@ -252,7 +264,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     private void registerUfo(Context context, MoonStation station) {
-        CyberEnte cyberEnte = context.core();
+        CyberEnteCore core = context.core();
         Features features = context.features();
         UfoItem ufoItem = new UfoItem(context.messages());
         ufoItem.registerRecipe(this);
@@ -261,8 +273,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new UfoServices(
                         this,
                         context.scheduler(),
-                        cyberEnte.getBedrockPlayers(),
-                        cyberEnte.getResourcePackPlayers()::hasPack,
+                        core.getBedrockPlayers(),
+                        core.getResourcePackPlayers()::hasPack,
                         context.messages(),
                         features.when(Feature.UFO)),
                 ufoItem,
@@ -270,7 +282,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 station::landingPlace);
         this.ufoFleet = fleet;
         listen(new UfoListener(
-                this, fleet, ufoItem, context.scheduler(), cyberEnte.getBedrockPlayers(), context.messages()));
+                this, fleet, ufoItem, context.scheduler(), core.getBedrockPlayers(), context.messages()));
         features.onChange(Feature.UFO, on -> {
             if (!on) fleet.closeAll();
         });
@@ -325,7 +337,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         }
     }
 
-    private void registerCommands(CyberEnte cyberEnte, List<Command> commands) {
+    private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {
         cyberEnte.getCyberEnteCommand().addCommands(commands);
         getLifecycleManager()
                 .registerEventHandler(

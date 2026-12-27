@@ -24,8 +24,8 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.menu.MenuDialogs;
-import de.datenente.cyberente.menu.QuickMenu;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.quickmenu.QuickMenu;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.ArrayList;

@@ -31,7 +31,8 @@ import java.util.logging.Logger;
 
 /**
  * {@code plugins/CyberEnte-Space/config.json}: which features are on. Read on start, {@code /space} changes it while the
- * server runs. A missing feature is on and gets added to the file.
+ * server runs. In a new file everything is off: CyberEnte installs this plugin on its own (User, 2026-12-27). A feature
+ * missing in an existing file is on and gets added.
  */
 public final class SpaceConfig extends JsonDocument<SpaceObject> {
 
@@ -42,6 +43,15 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> {
 
     public SpaceConfig(Logger logger, Path dataDirectory) {
         super(logger, dataDirectory, SpaceObject.class, FILE_NAME);
+    }
+
+    @Override
+    protected SpaceObject newStorage() {
+        SpaceObject storage = super.newStorage();
+        if (!this.getFile().exists() || this.getFile().length() == 0) {
+            for (Feature feature : Feature.values()) storage.getFeatures().put(feature.id(), false);
+        }
+        return storage;
     }
 
     @Override

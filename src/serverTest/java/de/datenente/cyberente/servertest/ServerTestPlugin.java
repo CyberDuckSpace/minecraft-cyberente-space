@@ -1,0 +1,154 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/**
+ * Runs the checks once the server is up, writes {@code server-test.txt} and stops the server. The same class is in all
+ * plugins of CyberEnte; only the checks differ.
+ */
+public abstract class ServerTestPlugin extends JavaPlugin {
+
+    protected static final boolean DATABASE = Boolean.getBoolean("servertest.database");
+
+    private static final long START_DELAY_TICKS = 60L;
+    private static final long TIMEOUT_SECONDS = 30L;
+    private static final long POLL_MILLIS = 50L;
+
+    private final List<String> results = new CopyOnWriteArrayList<>();
+
+    /** A check; everything it throws is a failure. */
+    @FunctionalInterface
+    protected interface Check {
+        void run() throws Exception;
+    }
+
+    /** The checks, on a thread of their own: use {@link #onServer} for everything of the world. */
+    protected abstract void checks();
+
+    @Override
+    public void onEnable() {
+        for (Plugin plugin : getServer().getPluginManager().getPlugins()) {
+            if (plugin.getName().startsWith("CyberEnte")) recordErrors(plugin);
+        }
+        getServer()
+                .getGlobalRegionScheduler()
+                .runDelayed(
+                        this,
+                        start -> getServer().getAsyncScheduler().runNow(this, task -> runChecks()),
+                        START_DELAY_TICKS);
+    }
+
+    private void runChecks() {
+        try {
+            checks();
+        } finally {
+            write();
+            getServer().getGlobalRegionScheduler().execute(this, getServer()::shutdown);
+        }
+    }
+
+    private void recordErrors(Plugin plugin) {
+        plugin.getLogger().addHandler(new Handler() {
+            @Override
+            public void publish(LogRecord log) {
+                if (log.getLevel().intValue() >= Level.SEVERE.intValue()) {
+                    ServerTestPlugin.this.results.add("FAIL error in the log: " + log.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        });
+    }
+
+    protected final void check(String name, Check check) {
+        try {
+            check.run();
+            this.results.add("PASS " + name);
+        } catch (Exception | LinkageError | AssertionError failure) {
+            getLogger().log(Level.WARNING, name, failure);
+            this.results.add("FAIL " + name + ": " + failure);
+        }
+    }
+
+    protected static void isTrue(boolean condition, String otherwise) {
+        if (!condition) throw new AssertionError(otherwise);
+    }
+
+    /** Runs {@code action} on the global region and waits for it. */
+    protected final <T> T onServer(Callable<T> action) throws Exception {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        getServer().getGlobalRegionScheduler().execute(this, () -> {
+            try {
+                result.complete(action.call());
+            } catch (Exception | LinkageError failure) {
+                result.completeExceptionally(failure);
+            }
+        });
+        return await(result);
+    }
+
+    /** Waits until something is true that the server does in a later tick. */
+    protected static void eventually(Callable<Boolean> condition, String otherwise) throws Exception {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS);
+        while (!condition.call()) {
+            isTrue(System.nanoTime() < end, otherwise);
+            TimeUnit.MILLISECONDS.sleep(POLL_MILLIS);
+        }
+    }
+
+    protected static <T> T await(CompletableFuture<T> future) throws Exception {
+        return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    }
+
+    protected final void isEnabled(String plugin) {
+        isTrue(getServer().getPluginManager().isPluginEnabled(plugin), plugin + " is off");
+    }
+
+    private void write() {
+        try {
+            Files.write(Path.of("server-test.txt"), this.results);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+}

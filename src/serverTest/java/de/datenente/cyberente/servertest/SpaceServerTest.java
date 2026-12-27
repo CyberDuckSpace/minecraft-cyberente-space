@@ -1,0 +1,68 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Objects;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+
+/** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
+public final class SpaceServerTest extends ServerTestPlugin {
+
+    @Override
+    protected void checks() {
+        check("the core runs", () -> isEnabled("CyberEnte-Core"));
+        check("CyberEnte runs", () -> isEnabled("CyberEnte"));
+        check("Space runs", () -> isEnabled("CyberEnte-Space"));
+        for (String command : List.of("space", "vehicle", "missions", "recipes")) {
+            check(
+                    "/" + command + " exists",
+                    () -> isTrue(
+                            onServer(() -> getServer().getCommandMap().getCommand(command)) != null,
+                            "command is missing"));
+        }
+        check("everything is off", () -> isTrue(!config().contains("true"), config()));
+        check("the moon can be switched on", () -> {
+            onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
+            eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
+        });
+        for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
+    }
+
+    private static String config() throws IOException {
+        return Files.readString(Path.of("plugins", "CyberEnte-Space", "config.json"));
+    }
+
+    private void generates(String type) throws Exception {
+        World world = onServer(() ->
+                getServer().createWorld(new WorldCreator("test_" + type.toLowerCase()).generator("CyberEnte:" + type)));
+        isTrue(Objects.requireNonNull(world).getGenerator() != null, "vanilla terrain");
+        int height = onServer(() -> world.getHighestBlockYAt(0, 0));
+        isTrue(height > world.getMinHeight(), "no ground");
+    }
+}

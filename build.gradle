@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id "java"
     id "xyz.jpenilla.run-paper" version "3.1.0"
@@ -12,11 +14,13 @@ version = project.property("version")
 def serverVersion = "26.2"
 def nbtApiVersion = "2.16.1"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
-def cyberEnteVersion = "3.10.9"
-def extendedVersion = "3.0.2"
-// -PcyberEnteJar=<path>: a local CyberEnte jar instead of the release, for changes that are not released yet
+def cyberEnteVersion = "3.11.0"
+def coreVersion = "3.1.0"
+// -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
+def localCore = providers.gradleProperty("coreJar").orNull
 def cyberEnte = localCyberEnte ? files(localCyberEnte) : "de.datenente:CyberEnte:${cyberEnteVersion}@jar"
+def core = localCore ? files(localCore) : "de.datenente:CyberEnte-Core:${coreVersion}@jar"
 
 repositories {
     mavenCentral()
@@ -32,7 +36,7 @@ repositories {
         name = "CodeMC"
         url = uri("https://repo.codemc.io/repository/maven-public/")
     }
-    // CyberEnte has no Maven repository: its jar comes from the GitHub release
+    // CyberEnte and the core have no Maven repository: their jars come from the GitHub releases
     exclusiveContent {
         forRepository {
             ivy {
@@ -48,6 +52,23 @@ repositories {
         }
         filter {
             includeModule("de.datenente", "CyberEnte")
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = "CyberEnte-Core releases"
+                url = uri("https://github.com/keksgauner/minecraft-cyberente-core/releases/download")
+                patternLayout {
+                    artifact("v[revision]/[module]-paper.[ext]")
+                }
+                metadataSources {
+                    artifact()
+                }
+            }
+        }
+        filter {
+            includeModule("de.datenente", "CyberEnte-Core")
         }
     }
 }
@@ -82,12 +103,12 @@ dependencies {
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
 
-    // CyberEnte: the library and the base plugin on the server
+    // The core with all libraries and the base plugin
+    compileOnly(core)
     compileOnly(cyberEnte)
-    // Entities and queries (Databases#openFor); CyberEnte-Extended brings it on the server
-    compileOnly("org.hibernate.orm:hibernate-core:7.4.17.Final")
 
     // Tests (JUnit 6 + Mockito, no running server)
+    testImplementation(core)
     testImplementation(cyberEnte)
     testImplementation("dev.folia:folia-api:26.2.build.7-beta")
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
@@ -117,9 +138,10 @@ tasks.withType(xyz.jpenilla.runpaper.task.RunServer).configureEach {
     // Accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) for the local test server
     jvmArgs("-Dcom.mojang.eula.agree=true")
     if (localCyberEnte) pluginJars.from(cyberEnte)
+    if (localCore) pluginJars.from(core)
     downloadPlugins {
         if (!localCyberEnte) github("keksgauner", "minecraft-cyberente", "v${cyberEnteVersion}", "CyberEnte-paper.jar")
-        github("keksgauner", "minecraft-cyberente-extended", "v${extendedVersion}", "CyberEnte-Extended-paper.jar")
+        if (!localCore) github("keksgauner", "minecraft-cyberente-core", "v${coreVersion}", "CyberEnte-Core-paper.jar")
         modrinth("nbtapi", nbtApiVersion)
     }
 }
@@ -127,6 +149,60 @@ tasks.withType(xyz.jpenilla.runpaper.task.RunServer).configureEach {
 tasks.named("runFolia") {
     runDirectory.set(layout.projectDirectory.dir("run-folia"))
 }
+
+// region Server test
+// ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
+// -PtestDatabase=127.0.0.1:3306 also checks the database; it has to be an empty one, user root, password "servertest".
+sourceSets {
+    serverTest {
+        compileClasspath += sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
+    }
+}
+
+def serverTestJar = tasks.register("serverTestJar", Jar) {
+    archiveFileName = "ServerTest.jar"
+    destinationDirectory = layout.buildDirectory.dir("server-test")
+    from sourceSets.serverTest.output
+}
+
+tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
+    group = "verification"
+    description = "Checks the plugin on a real server."
+    def folder = layout.buildDirectory.dir("server-test/run").get().asFile
+    def database = providers.gradleProperty("testDatabase").orNull
+    runDirectory.set(folder)
+    pluginJars.from(tasks.named("shadowJar").flatMap {
+        it.archiveFile
+    }, serverTestJar.flatMap {
+        it.archiveFile
+    })
+    timeout = Duration.ofMinutes(4)
+    doFirst {
+        // A new server each time, on a free port
+        folder.deleteDir()
+        def data = new File(folder, "plugins/CyberEnte")
+        data.mkdirs()
+        new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
+        new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
+        new File(data, "updater.json").text = '{"enabled": false}'
+        if (database != null) {
+            def (host, port) = database.split(":")
+            new File(data, "mysql.json").text = groovy.json.JsonOutput.toJson(
+                    [host: host, port: port as int, username: "root", password: "servertest", database: "cyberente"])
+        }
+    }
+    systemProperty("servertest.database", database != null)
+    doLast {
+        def result = new File(folder, "server-test.txt")
+        if (!result.exists()) throw new GradleException("The server stopped before the checks were done")
+        def lines = result.readLines()
+        lines.each { logger.lifecycle(it) }
+        if (lines.any {
+                    it.startsWith("FAIL")
+                    }) throw new GradleException("Server test failed")
+    }
+}
+// endregion
 
 tasks {
     build {
