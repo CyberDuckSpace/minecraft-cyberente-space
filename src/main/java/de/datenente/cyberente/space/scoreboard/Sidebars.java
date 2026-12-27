@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -44,11 +45,13 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
 /**
  * A sidebar for every player: server, world, coordinates and money. Each player needs a scoreboard of his own for that;
- * who already has one from another plugin is left alone, and nobody gets one while the main scoreboard shows something.
+ * who already has one from another plugin is left alone, and nobody gets one while the main scoreboard uses the sidebar.
+ * What it shows in the player list and below the names stays visible.
  * Folia has no scoreboards: there it stays off. Everything runs on the main thread.
  */
 public final class Sidebars {
@@ -70,7 +73,8 @@ public final class Sidebars {
     private final Map<UUID, Sidebar> sidebars = new HashMap<>();
     private List<TaskHandle> tasks = List.of();
     private TeamCopy teams = TeamCopy.NONE;
-    /** Whether the main scoreboard shows something, so the log says it once. */
+    private ObjectiveCopy objectives = ObjectiveCopy.NONE;
+    /** Whether the main scoreboard uses the sidebar, so the log says it once. */
     private boolean blocked;
 
     /** @param server name of this server, see {@code network.server} in {@code core.json} */
@@ -111,6 +115,7 @@ public final class Sidebars {
         Bukkit.getOnlinePlayers().forEach(this::remove);
         this.sidebars.clear();
         this.teams = TeamCopy.NONE;
+        this.objectives = ObjectiveCopy.NONE;
     }
     // endregion
 
@@ -135,13 +140,20 @@ public final class Sidebars {
         checkMain(main);
         this.sidebars.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
         copyTeams(main);
+        copyObjectives(main);
         for (Player player : Bukkit.getOnlinePlayers()) update(player, main);
     }
 
     private void checkMain(Scoreboard main) {
-        boolean used = Arrays.stream(DisplaySlot.values()).anyMatch(slot -> main.getObjective(slot) != null);
+        Objective own = Arrays.stream(DisplaySlot.values())
+                .filter(slot -> slot != DisplaySlot.PLAYER_LIST && slot != DisplaySlot.BELOW_NAME)
+                .map(main::getObjective)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+        boolean used = own != null;
         if (used && !this.blocked) {
-            this.logger.info("The sidebar is hidden while the main scoreboard shows an objective of its own.");
+            this.logger.info("The sidebar is hidden: the main scoreboard shows " + own.getName() + " there.");
         }
         this.blocked = used;
     }
@@ -151,6 +163,15 @@ public final class Sidebars {
         if (now.equals(this.teams)) return;
         this.sidebars.values().forEach(sidebar -> now.applyTo(sidebar.board(), this.teams));
         this.teams = now;
+    }
+
+    private void copyObjectives(Scoreboard main) {
+        List<String> players =
+                Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+        ObjectiveCopy now = ObjectiveCopy.of(main, players);
+        if (now.equals(this.objectives)) return;
+        this.sidebars.values().forEach(sidebar -> now.applyTo(sidebar.board(), this.objectives));
+        this.objectives = now;
     }
 
     private void update(Player player, Scoreboard main) {
@@ -175,6 +196,7 @@ public final class Sidebars {
                 Bukkit.getScoreboardManager().getNewScoreboard(),
                 this.texts.title(this.bedrockPlayers.isBedrock(player)));
         this.teams.applyTo(sidebar.board(), TeamCopy.NONE);
+        this.objectives.applyTo(sidebar.board(), ObjectiveCopy.NONE);
         sidebar.show(content(player), this.texts);
         this.sidebars.put(player.getUniqueId(), sidebar);
         player.setScoreboard(sidebar.board());
