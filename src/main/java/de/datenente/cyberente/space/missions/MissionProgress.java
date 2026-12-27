@@ -31,10 +31,10 @@ import java.util.Optional;
  *
  * @param completed finished stages
  * @param active whether the next stage is accepted
- * @param delivered items already handed in for it
+ * @param delivered what is already done of it: items handed in, animals saved
  * @param rewardDue number of the stage whose items the player has not received yet, 0 for none
  */
-record MissionProgress(int completed, boolean active, int delivered, int rewardDue) {
+public record MissionProgress(int completed, boolean active, int delivered, int rewardDue) {
 
     static final MissionProgress NONE = new MissionProgress(0, false, 0, 0);
 
@@ -72,6 +72,11 @@ record MissionProgress(int completed, boolean active, int delivered, int rewardD
             return new MissionProgress(this.completed, true, this.delivered + items, this.rewardDue);
         }
         return new MissionProgress(this.completed + 1, false, 0, stage(mission).number());
+    }
+
+    /** One more is done. Nothing changes if there is nothing to do. */
+    MissionProgress advance(Mission mission) {
+        return this.active ? deliver(mission, 1) : this;
     }
 
     Optional<MissionStage> reward(Mission mission) {

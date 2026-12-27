@@ -24,29 +24,97 @@
 package de.datenente.cyberente.space.missions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class MissionBoardTest {
 
-    private static Mission mission(String id, int goal) {
-        return new Mission(id, id, "", mock(), true, List.of(new MissionStage(1, goal, 0, 0, List.of())));
+    private static final UUID PLAYER = new UUID(1, 2);
+
+    private final World moon = mock();
+    private final MissionTask search = mock();
+    private final Mission crystals = mission("crystals", 8, mock());
+    private final Mission probe = mission("probe", 2, this.search);
+    private final MissionDatabase database = mock();
+    private final AtomicBoolean enabled = new AtomicBoolean(true);
+    private final MissionBoard board =
+            new MissionBoard(this.database, List.of(this.crystals, this.probe), this.enabled::get);
+    private final Player player = mock();
+
+    private static Mission mission(String id, int goal, MissionTask task) {
+        return new Mission(id, id, "", task, true, List.of(new MissionStage(1, goal, 0, 0, List.of())));
+    }
+
+    @BeforeEach
+    void online() {
+        when(this.player.getUniqueId()).thenReturn(PLAYER);
+    }
+
+    private void saved(Map<String, MissionProgress> all) {
+        when(this.database.load(PLAYER)).thenReturn(CompletableFuture.completedFuture(all));
     }
 
     @Test
-    void showsTheFirstAcceptedMission() {
-        List<Mission> missions = List.of(mission("crystals", 8), mission("redstone", 70));
+    void showsTheAcceptedMissionsAndTheirTargets() {
+        when(this.search.place(any(), any())).thenReturn(Optional.of(new Location(this.moon, 120.5, 0, -40.5)));
+        saved(Map.of("crystals", new MissionProgress(2, false, 0, 0), "probe", new MissionProgress(0, true, 1, 0)));
+        this.board.arrive(this.player);
 
-        assertEquals(Optional.empty(), MissionBoard.first(missions, Map.of()));
         assertEquals(
-                Optional.empty(),
-                MissionBoard.first(missions, Map.of("crystals", new MissionProgress(2, false, 0, 0))));
+                List.of(new MissionBoard.Active("probe", 1, 2, new MissionBoard.Target(120, -41))),
+                this.board.shown(PLAYER, this.moon));
         assertEquals(
-                Optional.of(new MissionBoard.Active("redstone", 12, 70)),
-                MissionBoard.first(missions, Map.of("redstone", new MissionProgress(0, true, 12, 0))));
+                List.of(new MissionBoard.Active("probe", 1, 2, null)), this.board.shown(PLAYER, mock(World.class)));
+        this.enabled.set(false);
+        assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());
+    }
+
+    @Test
+    void anOldAnswerDoesNotUndoAChange() {
+        CompletableFuture<Map<String, MissionProgress>> slow = new CompletableFuture<>();
+        when(this.database.load(PLAYER)).thenReturn(slow);
+        this.board.arrive(this.player);
+        MissionProgress accepted = new MissionProgress(0, true, 0, 0);
+        this.board.update(PLAYER, this.crystals, accepted);
+
+        slow.complete(Map.of());
+
+        assertEquals(
+                Optional.of(new Assignment(PLAYER, this.crystals, accepted)),
+                this.board.assignment(PLAYER, this.crystals));
+    }
+
+    @Test
+    void whoLeavesIsForgotten() {
+        saved(Map.of("crystals", new MissionProgress(0, true, 0, 0)));
+        this.board.arrive(this.player);
+        PlayerQuitEvent quit = mock();
+        when(quit.getPlayer()).thenReturn(this.player);
+        this.board.onQuit(quit);
+        this.board.update(PLAYER, this.crystals, new MissionProgress(0, true, 1, 0));
+        assertTrue(this.board.assignments(PLAYER).isEmpty());
+    }
+
+    @Test
+    void askingForStrangersReadsNothing() {
+        this.board.refresh(List.of(PLAYER));
+        verify(this.database, never()).load(PLAYER);
     }
 }

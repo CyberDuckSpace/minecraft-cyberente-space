@@ -28,6 +28,7 @@ import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.moon.terrain.MoonGround;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Bukkit;
@@ -133,13 +134,16 @@ public final class MoonCows implements Listener {
         }
     }
 
-    /** Only on natural moon ground, never on roofs or floors of buildings. */
-    void spawnOnGround(World world, int x, int z) {
-        if (!world.isChunkLoaded(x >> 4, z >> 4)) return;
+    /** Only on natural moon ground, never on roofs or floors of buildings. On the region of the place. */
+    public Optional<Cow> spawnOnGround(World world, int x, int z) {
+        if (!world.isChunkLoaded(x >> 4, z >> 4) || !Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4)) {
+            return Optional.empty();
+        }
         Block ground = world.getHighestBlockAt(x, z);
-        if (!MoonGround.isSurface(ground.getType())) return;
+        if (!MoonGround.isSurface(ground.getType())) return Optional.empty();
         Cow spawned = world.spawn(ground.getLocation().add(0.5, 1, 0.5), Cow.class, this::mark);
         prepare(spawned);
+        return Optional.of(spawned);
     }
     // endregion
 

@@ -84,6 +84,7 @@ final class MeteoroidFall implements Consumer<TaskHandle> {
     private static final int WARNING_PERIOD = 8;
 
     private final ImpactSite site;
+    private final Impact kind;
     private final Location impact;
     private final FallPath path;
     private final BlockDisplay rock;
@@ -94,8 +95,14 @@ final class MeteoroidFall implements Consumer<TaskHandle> {
 
     /** @param laser the laser that will shoot it down, null if there is none */
     MeteoroidFall(
-            ImpactSite site, FallPath path, TaskScheduler scheduler, MoonLasers lasers, @Nullable LaserPos laser) {
+            ImpactSite site,
+            Impact kind,
+            FallPath path,
+            TaskScheduler scheduler,
+            MoonLasers lasers,
+            @Nullable LaserPos laser) {
         this.site = site;
+        this.kind = kind;
         this.impact = site.center();
         this.path = path;
         this.scheduler = scheduler;
@@ -189,6 +196,7 @@ final class MeteoroidFall implements Consumer<TaskHandle> {
         world.spawnParticle(Particle.LAVA, this.impact, 40, 1.5, 0.5, 1.5, 0, null, true);
         sound(Sound.ENTITY_GENERIC_EXPLODE, LOUD, IMPACT_PITCH);
         hurt();
+        if (this.kind == Impact.BLAST) return;
         // Checked again: something may have been built since it appeared, or the laser failed over a building
         if (this.site.isLoaded() && this.site.isNatural()) this.site.impact(ThreadLocalRandom.current());
     }

@@ -11,6 +11,43 @@
         { "amount": 16, "coins": 25, "experience": 120, "items": { "iron_ingot": 16, "diamond": 4 } },
         { "amount": 32, "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 8 } }
       ]
+    },
+    {
+      "id": "mars_ore",
+      "name": "Marserz",
+      "description": "Gibt es nur auf dem Mars, im roten Gestein. Du brauchst mindestens eine Steinspitzhacke.",
+      "task": { "type": "deliver", "item": "cyberente:mars_ore" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 8, "coins": 15, "experience": 60, "items": { "iron_ingot": 8, "gold_ingot": 4 } },
+        { "amount": 16, "coins": 35, "experience": 140, "items": { "gold_ingot": 8, "diamond": 3 } },
+        { "amount": 32, "coins": 80, "experience": 350, "items": { "gold_ingot": 16, "diamond": 8 } }
+      ]
+    },
+    {
+      "id": "rescue_cows",
+      "name": "Mondk\u00FChe retten",
+      "description": "Meteoroiden bedrohen eine Herde. K\u00FChe folgen Weizen oder einer Leine. Das Tor der Garage im S\u00FCden steht offen.",
+      "task": { "type": "rescue_cows" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 2, "coins": 20, "experience": 80, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 3, "coins": 35, "experience": 150, "items": { "golden_carrot": 8, "diamond": 2 } },
+        { "amount": 4, "coins": 60, "experience": 300, "items": { "golden_carrot": 16, "diamond": 4 } }
+      ]
+    },
+    {
+      "id": "recover_probe",
+      "name": "Sonde bergen",
+      "description": "Eine Sonde ist abgest\u00FCrzt, ihr Licht siehst du von weitem. Klick sie an und bring mir den Datenspeicher.",
+      "task": { "type": "recover_probe" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 15, "experience": 80, "items": { "redstone": 16, "iron_ingot": 8 } },
+        { "amount": 2, "coins": 35, "experience": 180, "items": { "gold_ingot": 8, "diamond": 2 } },
+        { "amount": 3, "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 4 } }
+      ]
     }
-  ]
+  ],
+  "known": ["moon_crystal", "mars_ore", "rescue_cows", "recover_probe"]
 }

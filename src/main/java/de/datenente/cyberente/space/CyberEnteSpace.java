@@ -51,9 +51,16 @@ import de.datenente.cyberente.space.missions.MissionCommand;
 import de.datenente.cyberente.space.missions.MissionConfig;
 import de.datenente.cyberente.space.missions.MissionDatabase;
 import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionField;
 import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.MissionLeader;
+import de.datenente.cyberente.space.missions.MissionPlaces;
+import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.MissionWallet;
+import de.datenente.cyberente.space.missions.probe.ProbeSearch;
+import de.datenente.cyberente.space.missions.probe.ProbeTask;
+import de.datenente.cyberente.space.missions.rescue.CowRescue;
+import de.datenente.cyberente.space.missions.rescue.RescueTask;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
@@ -175,6 +182,9 @@ public final class CyberEnteSpace extends JavaPlugin {
             Features features,
             Map<PlanetOre, OreItem> ores) {}
 
+    /** What the missions need of the moon. */
+    private record Moon(MoonStation station, MoonCows cows, Meteoroids meteoroids) {}
+
     // region Lifecycle
     @Override
     public void onEnable() {
@@ -202,12 +212,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
         Command carCommand = registerCar(context);
-        MoonStation station = registerWorlds(context);
+        Moon moon = registerWorlds(context);
         registerLobby(context);
-        LandingPads pads = registerUfo(context, station);
+        LandingPads pads = registerUfo(context, moon.station());
         registerSuit(context);
         registerOres(context);
-        Command missionCommand = registerMissions(context, station, pads);
+        Command missionCommand = registerMissions(context, moon, pads);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
@@ -300,7 +310,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The moon (survival, low gravity, cows with helmets, station, meteoroids, lasers) and Mars. */
-    private MoonStation registerWorlds(Context context) {
+    private Moon registerWorlds(Context context) {
         CyberEnteCore core = context.core();
         TaskScheduler tasks = context.scheduler();
         Features features = context.features();
@@ -329,7 +339,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 core.getBedrockPlayers(),
                 features.when(Feature.LASERS));
         listen(new LaserListener(lasers, laserItem, tasks, context.messages()));
-        new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS)).start();
+        Meteoroids meteoroids = new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS));
+        meteoroids.start();
 
         MoonStation station = new MoonStation(getLogger(), tasks, lasers, features.when(Feature.STATION));
         listen(station);
@@ -337,7 +348,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return station;
+        return new Moon(station, cows, meteoroids);
     }
 
     /** The floating lobby and its protection. */
@@ -430,25 +441,49 @@ public final class CyberEnteSpace extends JavaPlugin {
                         .add(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
-    /** The leaders in the stations and the progress in the database; returns the command. */
-    private Command registerMissions(Context context, MoonStation station, LandingPads pads) {
+    /** The leaders in the stations, what happens on the way and the progress in the database; returns the command. */
+    private Command registerMissions(Context context, Moon moon, LandingPads pads) {
         PluginDatabase connection = context.core().getDatabases().openFor(this, MissionDatabase.ENTITIES);
         this.database = connection;
         Messages messages = context.messages();
+        TaskScheduler tasks = context.scheduler();
         BooleanSupplier enabled = context.features().when(Feature.MISSIONS);
-        MissionDatabase missions = new MissionDatabase(connection);
-        List<Mission> tasks = new MissionConfig(getLogger(), key -> missionItem(key, context.ores()))
+        MissionPlaces places = new MissionPlaces();
+        listen(places);
+        MissionTask rescue = new RescueTask(messages, places, context.features().when(Feature.COWS));
+        MissionTask probe = new ProbeTask(messages, places);
+        List<Mission> all = new MissionConfig(
+                        getLogger(),
+                        messages,
+                        key -> missionItem(key, context.ores()),
+                        Map.of(RescueTask.TYPE, rescue, ProbeTask.TYPE, probe))
                 .load(getDataFolder().toPath());
-        MissionWallet wallet =
-                new MissionWallet(getLogger(), context.scheduler(), messages, missions, context.core()::getMoney);
+
+        MissionDatabase missions = new MissionDatabase(connection);
+        MissionWallet wallet = new MissionWallet(getLogger(), tasks, messages, missions, context.core()::getMoney);
         listen(wallet);
-        this.missionBoard = new MissionBoard(missions, tasks, enabled);
-        MissionDesk desk = new MissionDesk(getLogger(), context.scheduler(), messages, missions, tasks, wallet);
-        MissionLeader leader = new MissionLeader(context.scheduler(), messages, desk, enabled);
+        MissionBoard board = new MissionBoard(missions, all, enabled);
+        this.missionBoard = board;
+        listen(board);
+        MissionDesk desk = new MissionDesk(getLogger(), tasks, messages, missions, all, wallet, board);
+
+        CowRescue cows = new CowRescue(tasks, messages, moon.cows(), moon.meteoroids(), this.stationAir, board, desk);
+        listen(cows);
+        ProbeSearch probes = new ProbeSearch(tasks, messages, board);
+        listen(probes);
+        new MissionField(tasks, board, Map.of(rescue, cows, probe, probes)).start();
+
+        MissionLeader leader = new MissionLeader(tasks, messages, desk, enabled);
         listen(leader);
-        station.onReady(world -> station.leaderPlace(world).ifPresent(leader::standAt));
+        moon.station().onReady(world -> {
+            moon.station().center(world).ifPresent(places::add);
+            moon.station().leaderPlace(world).ifPresent(leader::standAt);
+        });
         pads.onReady(world -> pads.leaderPlace(world).ifPresent(leader::standAt));
-        context.features().onChange(Feature.MISSIONS, leader::switched);
+        context.features().onChange(Feature.MISSIONS, on -> {
+            leader.switched(on);
+            if (on) getServer().getOnlinePlayers().forEach(board::arrive);
+        });
         return new MissionCommand(desk, messages, enabled);
     }
 

@@ -67,9 +67,10 @@ final class SidebarTexts {
         lines.add(this.versions);
         lines.add(this.messages.text("scoreboard.world", content.world()));
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
-        MissionBoard.Active mission = content.mission();
-        if (mission != null) {
+        for (MissionBoard.Active mission : content.missions()) {
             lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
+            MissionBoard.Target target = mission.target();
+            if (target != null) lines.add(this.messages.text("scoreboard.target", target.x(), target.z()));
         }
         return lines;
     }

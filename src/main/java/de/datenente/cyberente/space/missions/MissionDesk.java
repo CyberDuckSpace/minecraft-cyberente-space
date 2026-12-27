@@ -31,6 +31,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -51,7 +52,8 @@ import org.bukkit.inventory.ItemStack;
  * further clicks are ignored.
  *
  * <p>Items leave the inventory before they are saved and come back if that fails. A finished mission is saved with
- * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving.
+ * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving. What is done
+ * outside is counted here as well.
  */
 public final class MissionDesk {
 
@@ -62,6 +64,7 @@ public final class MissionDesk {
     private final MissionDatabase database;
     private final List<Mission> missions;
     private final MissionWallet wallet;
+    private final MissionBoard board;
 
     private final Set<UUID> busy = ConcurrentHashMap.newKeySet();
 
@@ -71,7 +74,8 @@ public final class MissionDesk {
             Messages messages,
             MissionDatabase database,
             List<Mission> missions,
-            MissionWallet wallet) {
+            MissionWallet wallet,
+            MissionBoard board) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
@@ -79,28 +83,35 @@ public final class MissionDesk {
         this.database = database;
         this.missions = missions;
         this.wallet = wallet;
+        this.board = board;
     }
 
     // region Steps
     /** Opens the menu, after an open reward. {@code near} tells whether the player is still at the leader. */
     void visit(Player player, BooleanSupplier near) {
-        if (this.missions.isEmpty()) {
-            this.messages.send(player, "mission.none");
-            return;
-        }
         step(player, () -> this.database.load(player.getUniqueId()), () -> {}, all -> {
             for (Mission mission : this.missions) {
                 if (progress(all, mission).reward(mission).isEmpty()) continue;
                 reward(player, mission, progress(all, mission));
                 return;
             }
-            if (this.missions.size() > 1) choose(player, all, near);
-            else menu(player, this.missions.getFirst(), progress(all, this.missions.getFirst()), near);
+            List<Assignment> offered = this.missions.stream()
+                    .map(mission -> assignment(player, mission, progress(all, mission)))
+                    .filter(offer ->
+                            offer.progress().active() || offer.mission().task().isOpen())
+                    .toList();
+            if (offered.isEmpty()) this.messages.send(player, "mission.none");
+            else if (offered.size() > 1) choose(player, offered, near);
+            else menu(player, offered.getFirst(), near);
         });
     }
 
     private static MissionProgress progress(Map<String, MissionProgress> all, Mission mission) {
         return all.getOrDefault(mission.id(), MissionProgress.NONE);
+    }
+
+    private static Assignment assignment(Player player, Mission mission, MissionProgress progress) {
+        return new Assignment(player.getUniqueId(), mission, progress);
     }
 
     /** Tells the progress in the chat. */
@@ -115,51 +126,107 @@ public final class MissionDesk {
                 due |= progress.reward(mission).isPresent();
                 if (!progress.active()) continue;
                 open = true;
-                MissionStage stage = progress.stage(mission);
-                this.messages.send(
-                        player,
-                        "mission.task.active",
-                        mission.name(),
-                        stage.number(),
-                        progress.delivered(),
-                        stage.goal(),
-                        mission.item().count(player.getInventory()));
+                tell(player, assignment(player, mission, progress));
             }
             if (due) this.messages.send(player, "mission.progress.reward");
-            else if (!open) this.messages.send(player, "mission.progress.none");
+            else if (!open) this.messages.send(player, "mission.progress.nothing");
             this.messages.send(player, "mission.progress.completed", completed);
         });
+    }
+
+    private void tell(Player player, Assignment assignment) {
+        Mission mission = assignment.mission();
+        MissionProgress progress = assignment.progress();
+        MissionStage stage = progress.stage(mission);
+        MissionItem item = assignment.item().orElse(null);
+        if (item == null) {
+            this.messages.send(
+                    player,
+                    "mission.task.active-outside",
+                    mission.name(),
+                    stage.number(),
+                    progress.delivered(),
+                    stage.goal());
+        } else {
+            this.messages.send(
+                    player,
+                    "mission.task.active",
+                    mission.name(),
+                    stage.number(),
+                    progress.delivered(),
+                    stage.goal(),
+                    item.count(player.getInventory()));
+        }
+        target(player, assignment).ifPresent(player::sendMessage);
+    }
+
+    /** Where to go next, as text. */
+    private Optional<Component> target(Player player, Assignment assignment) {
+        return assignment
+                .place(player.getWorld())
+                .map(place -> this.messages.text(
+                        "mission.target",
+                        place.getBlockX(),
+                        place.getBlockZ(),
+                        place.getWorld().getName()));
     }
 
     private void accept(Player player, Mission mission, BooleanSupplier near) {
         if (isAway(player, near)) return;
         step(player, () -> this.database.accept(player.getUniqueId(), mission), () -> {}, progress -> {
+            this.board.update(player.getUniqueId(), mission, progress);
             this.messages.send(
                     player,
-                    "mission.task.accepted",
-                    progress.stage(mission).goal(),
-                    mission.item().name());
+                    "mission.task.started",
+                    mission.task().goal(progress.stage(mission).goal()));
+            target(player, assignment(player, mission, progress)).ifPresent(player::sendMessage);
+            player.give(mission.task().supplies());
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
         });
     }
 
-    /** {@code missing} is what the menu showed; only this menu can change it. */
-    private void deliver(Player player, Mission mission, int missing, BooleanSupplier near) {
+    /** {@code shown} is what the menu showed; only this menu can change it. */
+    private void deliver(Player player, Assignment shown, MissionItem item, BooleanSupplier near) {
         if (isAway(player, near) || this.busy.contains(player.getUniqueId())) return;
-        MissionItem item = mission.item();
-        int taken = item.take(player.getInventory(), missing);
+        Mission mission = shown.mission();
+        int taken = item.take(player.getInventory(), shown.missing());
         if (taken == 0) {
             this.messages.send(player, "mission.task.missing", item.name());
             return;
         }
         Runnable giveBack = () -> player.give(item.stacks(taken));
         step(player, () -> this.database.deliver(player.getUniqueId(), mission, taken), giveBack, progress -> {
+            this.board.update(player.getUniqueId(), mission, progress);
             if (progress.reward(mission).isPresent()) {
                 reward(player, mission, progress);
                 return;
             }
             this.messages.send(player, "mission.task.delivered", taken, item.name(), progress.missing(mission));
+            target(player, assignment(player, mission, progress)).ifPresent(player::sendMessage);
         });
+    }
+
+    /**
+     * Counts something the player did outside. From any thread.
+     *
+     * @param done whether it is saved
+     * @return false if the player is in the middle of another step: try again later
+     */
+    public boolean count(Player player, Mission mission, Consumer<Boolean> done) {
+        UUID uuid = player.getUniqueId();
+        if (!this.busy.add(uuid)) return false;
+        this.database.advance(uuid, mission).whenComplete((progress, error) -> {
+            this.busy.remove(uuid);
+            if (error == null) this.board.update(uuid, mission, progress);
+            done.accept(error == null);
+            if (error != null) return;
+            run(player, () -> {}, () -> {
+                boolean finished = progress.reward(mission).isPresent();
+                if (finished) this.messages.send(player, "mission.task.finished-outside", mission.name());
+                else tell(player, assignment(player, mission, progress));
+            });
+        });
+        return true;
     }
 
     /** Hands out the due items once the database knows that they are not due any more. */
@@ -230,40 +297,47 @@ public final class MissionDesk {
     // endregion
 
     // region Menu
-    private void choose(Player player, Map<String, MissionProgress> all, BooleanSupplier near) {
+    private void choose(Player player, List<Assignment> offered, BooleanSupplier near) {
         List<ActionButton> buttons = new ArrayList<>();
-        for (Mission mission : this.missions) {
+        for (Assignment offer : offered) {
             buttons.add(this.dialogs.button(
-                    Component.text(mission.name()),
-                    (clicker, view) -> menu(clicker, mission, progress(all, mission), near)));
+                    Component.text(offer.mission().name()), (clicker, view) -> menu(clicker, offer, near)));
         }
         show(player, this.messages.text("mission.menu.choose"), List.of(), buttons);
     }
 
-    private void menu(Player player, Mission mission, MissionProgress progress, BooleanSupplier near) {
+    private void menu(Player player, Assignment shown, BooleanSupplier near) {
+        Mission mission = shown.mission();
+        MissionProgress progress = shown.progress();
         if (progress.isFinished(mission)) {
             this.messages.send(player, "mission.task.finished", mission.name());
             return;
         }
         MissionStage stage = progress.stage(mission);
         List<DialogBody> body = new ArrayList<>();
-        body.add(line(this.messages.text(
-                "mission.menu.task", stage.goal(), mission.item().name())));
+        body.add(line(this.messages.text("mission.menu.job", mission.task().goal(stage.goal()))));
         if (!mission.description().isBlank()) body.add(line(Component.text(mission.description())));
         body.add(line(this.messages.text("mission.menu.reward", rewardText(stage))));
-        ActionButton button;
-        if (progress.active()) {
-            int carried = mission.item().count(player.getInventory());
-            body.add(line(this.messages.text("mission.menu.progress", progress.delivered(), stage.goal(), carried)));
-            int missing = progress.missing(mission);
-            button = this.dialogs.button(
-                    this.messages.text("mission.menu.give"),
-                    (clicker, view) -> deliver(clicker, mission, missing, near));
-        } else {
-            button = this.dialogs.button(
-                    this.messages.text("mission.menu.accept"), (clicker, view) -> accept(clicker, mission, near));
-        }
+        target(player, shown).ifPresent(target -> body.add(line(target)));
+        ActionButton button = progress.active()
+                ? next(player, shown, body, near)
+                : this.dialogs.button(
+                        this.messages.text("mission.menu.accept"), (clicker, view) -> accept(clicker, mission, near));
         show(player, this.messages.text("mission.menu.stage", mission.name(), stage.number()), body, List.of(button));
+    }
+
+    /** Adds how far it is and returns the button for the next step. */
+    private ActionButton next(Player player, Assignment shown, List<DialogBody> body, BooleanSupplier near) {
+        int done = shown.progress().delivered();
+        int goal = shown.progress().stage(shown.mission()).goal();
+        MissionItem item = shown.item().orElse(null);
+        if (item == null) {
+            body.add(line(this.messages.text("mission.menu.progress-outside", done, goal)));
+            return this.dialogs.button(this.messages.text("mission.menu.go"), (clicker, view) -> {});
+        }
+        body.add(line(this.messages.text("mission.menu.progress", done, goal, item.count(player.getInventory()))));
+        return this.dialogs.button(
+                this.messages.text("mission.menu.give"), (clicker, view) -> deliver(clicker, shown, item, near));
     }
 
     private void show(Player player, Component title, List<DialogBody> body, List<ActionButton> buttons) {

@@ -79,6 +79,11 @@ public final class MissionDatabase implements HibernateDatabase {
         return change("save the delivery of " + player, player, mission, progress -> progress.deliver(mission, items));
     }
 
+    /** Counts something that was done outside. */
+    CompletableFuture<MissionProgress> advance(UUID player, Mission mission) {
+        return change("save the mission of " + player, player, mission, progress -> progress.advance(mission));
+    }
+
     /** Remembers whether the items of a reward are still due (0 = no). */
     CompletableFuture<MissionProgress> rewardDue(UUID player, Mission mission, int stage) {
         return change("save the reward of " + player, player, mission, progress -> progress.withRewardDue(stage));
