@@ -59,3 +59,9 @@ ausgeschaltet, fehlt ihr Thema.
 - In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. `/recipes` zeigt, was du dort
   schon entdeckt hast.
 - Craften geht dort nur einzeln, ohne Shift. Endertruhen und Portale sind gesperrt.
+
+## 🌍 Welten – `/cyberente help worlds` (oder `welten`)
+
+- Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen
+  Gruppe.
+- OPs verwalten Welten mit `/worlds`.

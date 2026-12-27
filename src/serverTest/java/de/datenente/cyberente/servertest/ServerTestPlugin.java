@@ -35,6 +35,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -125,6 +127,24 @@ public abstract class ServerTestPlugin extends JavaPlugin {
             }
         });
         return await(result);
+    }
+
+    /** What the sender of a command with all permissions is told at once. */
+    protected final String answer(String command) throws Exception {
+        StringBuilder answer = new StringBuilder();
+        onServer(() -> {
+            CommandSender sender = getServer()
+                    .createCommandSender(line -> answer.append(
+                                    PlainTextComponentSerializer.plainText().serialize(line))
+                            .append('\n'));
+            return getServer().dispatchCommand(sender, command);
+        });
+        return answer.toString();
+    }
+
+    /** Whether the server knows the command: a feature that is off takes its commands along. */
+    protected final boolean isUsable(String command) throws Exception {
+        return onServer(() -> getServer().dispatchCommand(getServer().createCommandSender(line -> {}), command));
     }
 
     /** Waits until something is true that the server does in a later tick. */

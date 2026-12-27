@@ -1,0 +1,61 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.worlds;
+
+import de.datenente.cyberente.menu.MenuDialogs;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import java.util.List;
+import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+
+/** The page of the quick menu with a button per loaded world: {@code /worlds tp}. */
+public final class WorldsMenu {
+
+    private final MenuDialogs dialogs;
+
+    /** Opens the main menu. */
+    private final Consumer<Player> back;
+
+    public WorldsMenu(MenuDialogs dialogs, Consumer<Player> back) {
+        this.dialogs = dialogs;
+        this.back = back;
+    }
+
+    /** Call on the player's thread. */
+    public void open(Player player) {
+        List<ActionButton> buttons = Bukkit.getWorlds().stream()
+                .map(World::getName)
+                .map(this::button)
+                .toList();
+        this.dialogs.showSubmenu(player, "menu.worlds", List.of(), List.of(), buttons, MenuDialogs.COLUMNS, this.back);
+    }
+
+    private ActionButton button(String world) {
+        return this.dialogs.button(
+                Component.text(world), (clicker, view) -> this.dialogs.run(clicker, "worlds tp " + world));
+    }
+}

@@ -85,6 +85,13 @@ class FeaturesTest {
         }
     }
 
+    /** /worlds moved here from CyberEnte: servers that had Space before keep it. */
+    @Test
+    void worldsStayOnAnExistingServer() throws IOException {
+        write("{\"configVersion\": 1, \"features\": {\"car\": false, \"recipes\": false}}");
+        assertTrue(this.features.isOn(Feature.WORLDS));
+    }
+
     @Test
     void theFileDecidesAndMissingFeaturesAreAdded() throws IOException {
         write("{\"features\": {\"car\": false, \"ufo\": null, \"titan\": false}}");
@@ -134,7 +141,7 @@ class FeaturesTest {
 
     @Test
     void namesAreFoundIgnoringCase() {
-        assertEquals(Feature.UFO, Feature.find("Ufo").orElseThrow());
-        assertTrue(Feature.find("titan").isEmpty());
+        assertEquals(Feature.UFO, this.features.find("Ufo").orElseThrow());
+        assertTrue(this.features.find("titan").isEmpty());
     }
 }

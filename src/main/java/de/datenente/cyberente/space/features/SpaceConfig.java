@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.features;
 
+import de.datenente.cyberente.switches.SwitchStore;
 import de.datenente.cyberente.utils.configuration.JsonDocument;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -34,7 +35,7 @@ import java.util.logging.Logger;
  * server runs. In a new file everything is off: CyberEnte installs this plugin on its own (User, 2026-12-27). A feature
  * missing in an existing file is on and gets added.
  */
-public final class SpaceConfig extends JsonDocument<SpaceObject> {
+public final class SpaceConfig extends JsonDocument<SpaceObject> implements SwitchStore<Feature> {
 
     public static final String FILE_NAME = "config.json";
 
@@ -69,11 +70,13 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> {
         this.save();
     }
 
-    boolean isOn(Feature feature) {
+    @Override
+    public boolean isOn(Feature feature) {
         return !Boolean.FALSE.equals(this.getStorage().getFeatures().get(feature.id()));
     }
 
-    void set(Feature feature, boolean on) {
+    @Override
+    public void set(Feature feature, boolean on) {
         this.getStorage().getFeatures().put(feature.id(), on);
         this.save();
     }

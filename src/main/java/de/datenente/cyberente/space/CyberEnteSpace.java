@@ -32,6 +32,7 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
@@ -41,7 +42,6 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
-import de.datenente.cyberente.space.features.SwitchedRecipe;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.MissionCommand;
 import de.datenente.cyberente.space.missions.MissionDatabase;
@@ -73,6 +73,10 @@ import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.space.vehicles.VehicleConfig;
 import de.datenente.cyberente.space.vehicles.VehicleListener;
 import de.datenente.cyberente.space.worlds.WorldRules;
+import de.datenente.cyberente.space.worlds.WorldsCommand;
+import de.datenente.cyberente.space.worlds.WorldsMenu;
+import de.datenente.cyberente.switches.SwitchedCommand;
+import de.datenente.cyberente.switches.SwitchedRecipe;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
@@ -102,7 +106,14 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Features with a help topic of the same name. */
     static final List<Feature> HELP_TOPICS = List.of(
-            Feature.CAR, Feature.UFO, Feature.MOON, Feature.MISSIONS, Feature.MARS, Feature.CHICKEN, Feature.RECIPES);
+            Feature.CAR,
+            Feature.UFO,
+            Feature.MOON,
+            Feature.MISSIONS,
+            Feature.MARS,
+            Feature.CHICKEN,
+            Feature.RECIPES,
+            Feature.WORLDS);
 
     private @Nullable CyberEnteCore core;
 
@@ -155,12 +166,14 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command missionCommand = registerMissions(context, station);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
+        Command worldsCommand = registerWorldManagement(context);
         registerCommands(
                 services,
                 List.of(
                         carCommand,
                         missionCommand,
                         recipesCommand,
+                        worldsCommand,
                         new SpaceCommand(features, taskScheduler, messages, getLogger())));
         registerHelp(services.getHelpTopics(), features);
     }
@@ -332,6 +345,28 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new RandomRecipeListener(recipes, discoveries, context.messages()));
         context.scheduler().runGlobalLater(() -> recipes.load(getServer().recipeIterator()), RECIPE_LOAD_DELAY_TICKS);
         return new RecipesCommand(recipes, discoveries, context.messages());
+    }
+
+    /** {@code /worlds} and its button in the quick menu. */
+    private Command registerWorldManagement(Context context) {
+        CyberEnteCore core = context.core();
+        Messages messages = context.messages();
+        BooleanSupplier enabled = context.features().when(Feature.WORLDS);
+        QuickMenu quickMenu = context.cyberEnte().getQuickMenu();
+        WorldsMenu menu = new WorldsMenu(new MenuDialogs(context.scheduler(), messages), quickMenu::open);
+        quickMenu.addButton(
+                new MenuButton(messages.text("menu.worlds"), WorldsCommand.PERMISSION, enabled, menu::open));
+        return new SwitchedCommand(
+                new WorldsCommand(
+                        getLogger(),
+                        core.getWorldsConfig(),
+                        core.getWorldTypes(),
+                        core.getPlatform(),
+                        context.scheduler(),
+                        context.cyberEnte().getFlagRegistry(),
+                        core.getCriticalWork(),
+                        messages),
+                enabled);
     }
 
     private void registerHelp(HelpTopics topics, Features features) {
