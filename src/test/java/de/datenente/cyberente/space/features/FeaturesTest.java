@@ -92,6 +92,14 @@ class FeaturesTest {
         assertTrue(this.features.isOn(Feature.WORLDS));
     }
 
+    /** The file of 0.2.0 does not know the sidebar. */
+    @Test
+    void theSidebarIsOnInAnExistingFile() throws IOException {
+        write("{\"configVersion\": 1, \"features\": {\"car\": true, \"worlds\": false}}");
+        assertTrue(this.features.isOn(Feature.SCOREBOARD));
+        assertTrue(written().contains("\"scoreboard\": true"), written());
+    }
+
     @Test
     void theFileDecidesAndMissingFeaturesAreAdded() throws IOException {
         write("{\"features\": {\"car\": false, \"ufo\": null, \"titan\": false}}");

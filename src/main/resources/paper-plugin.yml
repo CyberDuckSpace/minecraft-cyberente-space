@@ -42,6 +42,9 @@ permissions:
   cyberente.recipes.admin:
     description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
+  cyberente.sidebar:
+    description: Erlaubt /sidebar (/seitenleiste) - eigene Seitenleiste aus- und einblenden.
+    default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.
     default: op

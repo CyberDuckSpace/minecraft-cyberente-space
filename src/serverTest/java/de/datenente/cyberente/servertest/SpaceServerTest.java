@@ -58,7 +58,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
-        for (String command : List.of("space", "vehicle", "missions", "recipes", "worlds")) {
+        for (String command : List.of("space", "vehicle", "missions", "recipes", "worlds", "sidebar")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -70,9 +70,24 @@ public final class SpaceServerTest extends ServerTestPlugin {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
+        checkSidebar();
         // Folia cannot make worlds while it runs
         if (!FOLIA) checkWorlds();
         cars();
+    }
+
+    /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
+    private void checkSidebar() {
+        check("/sidebar is off", () -> isTrue(!isUsable("sidebar"), "usable"));
+        check("the sidebar is switched on", () -> {
+            space("enable scoreboard");
+            eventually(() -> config().contains("\"scoreboard\": true"), "still off");
+            eventually(() -> isUsable("sidebar") != FOLIA, FOLIA ? "usable on Folia" : "not usable");
+        });
+        check("the sidebar is switched off", () -> {
+            space("disable scoreboard");
+            eventually(() -> !isUsable("sidebar"), "still on");
+        });
     }
 
     private void checkWorlds() {
