@@ -42,6 +42,8 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbyRules;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionBoard;
@@ -127,6 +129,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.MOON,
             Feature.MISSIONS,
             Feature.MARS,
+            Feature.LOBBY,
             Feature.CHICKEN,
             Feature.RECIPES,
             Feature.WORLDS,
@@ -182,6 +185,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         Command carCommand = registerCar(context);
         MoonStation station = registerWorlds(context);
+        registerLobby(context);
         registerUfo(context, station);
         Command missionCommand = registerMissions(context, station);
         registerChickens(context);
@@ -308,6 +312,12 @@ public final class CyberEnteSpace extends JavaPlugin {
             if (on) station.buildMissing();
         });
         return station;
+    }
+
+    /** The floating lobby and its protection. */
+    private void registerLobby(Context context) {
+        addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
+        listen(new LobbyRules(context.scheduler(), context.features().when(Feature.LOBBY)));
     }
 
     private static void addWorldType(Context context, WorldType type, Feature feature) {

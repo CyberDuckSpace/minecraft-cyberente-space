@@ -57,6 +57,16 @@
       "lines": ["Auf dem Mars springst du höher und bist im Kreativmodus."]
     },
     {
+      "name": "lobby",
+      "aliases": [],
+      "permission": null,
+      "title": "Lobby",
+      "lines": [
+        "Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.",
+        "Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder in der Mitte."
+      ]
+    },
+    {
       "name": "chicken",
       "aliases": ["huhn"],
       "permission": null,

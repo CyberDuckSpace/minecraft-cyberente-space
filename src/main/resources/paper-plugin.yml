@@ -33,6 +33,9 @@ permissions:
   cyberente.vehicle.get:
     description: Erlaubt, mit /vehicle ein Auto zu bekommen. Ohne dieses Recht muss man es craften oder tauschen.
     default: true
+  cyberente.lobby.build:
+    description: Erlaubt, in einer Lobby-Welt zu bauen und abzubauen.
+    default: op
   cyberente.missions:
     description: Erlaubt /missions (/mission, /missionen) - eigener Fortschritt.
     default: true
