@@ -45,6 +45,9 @@ permissions:
   cyberente.recipes.admin:
     description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
+  cyberente.return:
+    description: Erlaubt /return (/zurueck) - aus der Lobby an die letzte Position zurück.
+    default: true
   cyberente.sidebar:
     description: Erlaubt /sidebar (/seitenleiste) - eigene Seitenleiste aus- und einblenden.
     default: true

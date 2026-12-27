@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.vehicles.UfoDestinations.Destination;
+import de.datenente.cyberente.space.worlds.SafeFall;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.List;
 import java.util.Optional;
@@ -44,8 +45,6 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -58,13 +57,6 @@ public final class UfoFleet extends Fleet<Ufo> {
 
     private static final Texts TEXTS = new Texts(
             "ufo.disabled", "ufo.occupied", "ufo.full", "ufo.boarded", "ufo.place.no-space", "ufo.place.chunk-full");
-
-    /**
-     * Getting out or changing the world high in the air: the riders sink slowly for this long. Slow falling covers
-     * about 170 blocks in 20 seconds, a UFO can be more than 400 blocks above the ground.
-     */
-    static final int SAFE_FALL_TICKS = 60 * 20;
-
     /** Higher above the ground than this, getting out would hurt. */
     static final double SAFE_GAP = 3;
 
@@ -148,12 +140,12 @@ public final class UfoFleet extends Fleet<Ufo> {
         List<Player> riders = ufo.isRemoved() ? List.of() : ufo.riders();
         boolean high = !riders.isEmpty() && ufo.gap() > SAFE_GAP;
         super.dissolve(ufo);
-        if (high) riders.forEach(UfoFleet::fallSafely);
+        if (high) riders.forEach(this::fallSafely);
     }
 
     /** Also on the moon: its own slow falling is missing where the world change is not noticed (Folia). */
-    private static void fallSafely(Player player) {
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, SAFE_FALL_TICKS, 0));
+    void fallSafely(Player player) {
+        SafeFall.start(this.scheduler, player);
     }
 
     /** A player joins who lost their UFO before UFOs stayed in the world: they get the item. On their thread. */
@@ -263,6 +255,16 @@ public final class UfoFleet extends Fleet<Ufo> {
         for (Player passenger : passengers) {
             passenger.teleportAsync(place).whenComplete((followed, problem) -> board(passenger, ufo, place, false));
         }
+    }
+
+    /** The beam has brought a player up to the UFO. On the region of the UFO. */
+    void pullAboard(Player player, Ufo ufo) {
+        Pig seat = ufo.freeSeat();
+        if (seat == null || !seat(player, seat)) return;
+        this.messages.send(player, "ufo.beamed-up");
+        Player pilot = ufo.driver();
+        if (pilot != null) this.messages.send(pilot, "ufo.beamed-up-pilot", player.getName());
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.6f);
     }
 
     /** Puts a rider back on their seat. */

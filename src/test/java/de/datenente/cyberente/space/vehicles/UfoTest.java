@@ -188,7 +188,7 @@ class UfoTest {
     // region Beam
     @Test
     void oneSwingIsAFlashAndManyInARowAreABeam() {
-        UfoBeam beam = new UfoBeam();
+        UfoBeam beam = new UfoBeam(player -> {});
         assertTrue(beam.swing(100));
         assertFalse(beam.isPulling(100));
         assertTrue(beam.swing(105));
@@ -202,12 +202,16 @@ class UfoTest {
     @Test
     void theBeamLiftsOnlyABit() {
         double height = 70;
-        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70, 84);
+        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70 + UfoBeam.MAX_LIFT, 84);
         assertEquals(70 + UfoBeam.MAX_LIFT, height, 0.01);
         // Not into the UFO
         height = 70;
-        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70, 75);
+        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70 + UfoBeam.MAX_LIFT, 75);
         assertEquals(75 - UfoBeam.UFO_GAP, height, 0.01);
+        // All the way up, where players get in
+        height = 70;
+        for (int tick = 0; tick < 160; tick++) height += UfoBeam.lift(height, 84, 84);
+        assertTrue(height >= 84 - UfoBeam.BOARD_GAP, "a player reaches the UFO within eight seconds");
         assertEquals(0, UfoBeam.lift(74, 70, 75), "nobody is pushed down");
         assertTrue(UfoBeam.LIFT_SPEED < 0.5);
     }

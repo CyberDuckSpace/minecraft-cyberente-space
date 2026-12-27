@@ -135,6 +135,10 @@ public final class MoonLasers {
                         && pos.z() >> 4 == chunk.getZ());
     }
 
+    boolean contains(LaserPos laser) {
+        return this.lasers.containsKey(laser);
+    }
+
     Status status(Block block) {
         World world = block.getWorld();
         if (!this.enabled.getAsBoolean()) return Status.OFF;

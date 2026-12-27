@@ -88,7 +88,7 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
     private final UfoServices services;
     private final UfoFleet fleet;
     private final UfoFlight flight;
-    private final UfoBeam beam = new UfoBeam();
+    private final UfoBeam beam;
     private final CarHits hits = new CarHits();
 
     /** The pilot plays Bedrock and steers with the view, see {@link Car}. */
@@ -125,6 +125,7 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
         this.root = new VehicleRoot(root, services.platform().isFolia());
         this.services = services;
         this.fleet = fleet;
+        this.beam = new UfoBeam(fleet::fallSafely);
         Location place = this.root.place();
         place.setPitch(0f);
         this.lastPlace = place;
@@ -289,7 +290,10 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
         if (parked) return;
         turnUnderside();
         effects();
-        if (pilot != null) this.beam.tick(pilot, this.body.seat.getLocation(), gap(), this.ticks);
+        if (pilot != null) {
+            Consumer<Player> aboard = freeSeat() == null ? null : player -> this.fleet.pullAboard(player, this);
+            this.beam.tick(pilot, this.body.seat.getLocation(), gap(), this.ticks, aboard);
+        }
         if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
     }
 
