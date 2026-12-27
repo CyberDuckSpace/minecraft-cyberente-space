@@ -150,6 +150,7 @@ tasks.named("runFolia") {
 
 // region Server test
 // ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
+// -PtestFolia takes Folia instead of Paper.
 // -PtestDatabase=127.0.0.1:3306 also checks the database; it has to be an empty one, user root, password "servertest".
 sourceSets {
     serverTest {
@@ -166,7 +167,9 @@ def serverTestJar = tasks.register("serverTestJar", Jar) {
 tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     group = "verification"
     description = "Checks the plugin on a real server."
-    def folder = layout.buildDirectory.dir("server-test/run").get().asFile
+    def folia = project.hasProperty("testFolia")
+    if (folia) downloadsApiService.set(xyz.jpenilla.runtask.service.DownloadsAPIService.@Companion.folia(project))
+    def folder = layout.buildDirectory.dir("server-test/${folia ? "folia" : "run"}").get().asFile
     def database = providers.gradleProperty("testDatabase").orNull
     runDirectory.set(folder)
     pluginJars.from(tasks.named("shadowJar").flatMap {
