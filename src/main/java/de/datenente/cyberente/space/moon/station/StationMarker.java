@@ -39,8 +39,9 @@ final class StationMarker {
 
     private final NamespacedKey key;
 
-    StationMarker() {
-        this.key = SpaceKeys.of("moon_station");
+    /** @param name of the building, for its mark on the world */
+    StationMarker(String name) {
+        this.key = SpaceKeys.of(name);
     }
 
     /** The station of a world: its site, floor height and whether it is finished. */

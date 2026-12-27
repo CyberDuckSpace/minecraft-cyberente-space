@@ -35,7 +35,7 @@ import java.util.List;
  */
 record StationSite(int x, int z, boolean atSpawn) {
 
-    /** Distances of the alternative sites from the spawn; more than twice {@link StationTerrain#REACH}. */
+    /** Distances of the alternative sites from the spawn; more than twice the reach of a station. */
     private static final int[] RINGS = {128, 256};
 
     /** The spawn first, then eight directions per ring. */
@@ -54,10 +54,11 @@ record StationSite(int x, int z, boolean atSpawn) {
     }
 
     /** All chunks with affected blocks. */
-    List<ChunkPos> chunks() {
+    List<ChunkPos> chunks(Terrain terrain) {
+        int reach = terrain.reach();
         List<ChunkPos> chunks = new ArrayList<>();
-        for (int cx = (this.x - StationTerrain.REACH) >> 4; cx <= (this.x + StationTerrain.REACH) >> 4; cx++) {
-            for (int cz = (this.z - StationTerrain.REACH) >> 4; cz <= (this.z + StationTerrain.REACH) >> 4; cz++) {
+        for (int cx = (this.x - reach) >> 4; cx <= (this.x + reach) >> 4; cx++) {
+            for (int cz = (this.z - reach) >> 4; cz <= (this.z + reach) >> 4; cz++) {
                 chunks.add(new ChunkPos(cx, cz));
             }
         }

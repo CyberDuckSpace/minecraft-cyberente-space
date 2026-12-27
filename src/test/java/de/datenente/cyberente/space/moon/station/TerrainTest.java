@@ -28,32 +28,35 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
-class StationTerrainTest {
+class TerrainTest {
+
+    static final Terrain STATION = MoonStation.TERRAIN;
 
     static final int FLOOR = 80;
 
     @Test
     void theGroundBelowTheStationIsFlat() {
-        assertEquals(FLOOR, StationTerrain.height(0, 0, 120, FLOOR));
-        assertEquals(FLOOR, StationTerrain.height(StationBlueprint.RADIUS, 0, 40, FLOOR));
+        assertEquals(FLOOR, STATION.height(0, 0, 120, FLOOR));
+        assertEquals(FLOOR, STATION.height(StationBlueprint.RADIUS, 0, 40, FLOOR));
     }
 
     @Test
     void theSlopeRisesOneBlockPerBlock() {
         int radius = StationBlueprint.RADIUS;
-        assertEquals(FLOOR + 1, StationTerrain.height(radius + 1, 0, 120, FLOOR));
-        assertEquals(FLOOR + 5, StationTerrain.height(0, radius + 5, 120, FLOOR));
-        assertEquals(FLOOR - 5, StationTerrain.height(-radius - 5, 0, 40, FLOOR));
+        assertEquals(FLOOR + 1, STATION.height(radius + 1, 0, 120, FLOOR));
+        assertEquals(FLOOR + 5, STATION.height(0, radius + 5, 120, FLOOR));
+        assertEquals(FLOOR - 5, STATION.height(-radius - 5, 0, 40, FLOOR));
         // Natural ground inside the slope stays
-        assertEquals(FLOOR + 2, StationTerrain.height(radius + 5, 0, FLOOR + 2, FLOOR));
+        assertEquals(FLOOR + 2, STATION.height(radius + 5, 0, FLOOR + 2, FLOOR));
     }
 
     @Test
     void onlyTheFlatAreaAndTheSlopeChange() {
-        assertTrue(StationTerrain.isAffected(StationTerrain.REACH, 0));
-        assertFalse(StationTerrain.isAffected(StationTerrain.REACH + 1, 0));
+        assertTrue(STATION.isAffected(STATION.reach(), 0));
+        assertFalse(STATION.isAffected(STATION.reach() + 1, 0));
     }
 
     @Test
@@ -65,7 +68,7 @@ class StationTerrainTest {
             for (int b = a + 1; b < sites.size(); b++) {
                 int dx = sites.get(a).x() - sites.get(b).x();
                 int dz = sites.get(a).z() - sites.get(b).z();
-                assertTrue(Math.hypot(dx, dz) > 2 * StationTerrain.REACH, a + " " + b);
+                assertTrue(Math.hypot(dx, dz) > 2 * STATION.reach(), a + " " + b);
             }
         }
     }
@@ -73,8 +76,26 @@ class StationTerrainTest {
     @Test
     void aSiteCoversAllItsChunks() {
         StationSite site = new StationSite(0, 0, true);
-        assertTrue(site.chunks().contains(new StationSite.ChunkPos(-StationTerrain.REACH >> 4, 0)));
-        assertTrue(site.chunks().contains(new StationSite.ChunkPos(0, StationTerrain.REACH >> 4)));
-        assertEquals(64, site.chunks().size());
+        assertTrue(site.chunks(STATION).contains(new StationSite.ChunkPos(-STATION.reach() >> 4, 0)));
+        assertTrue(site.chunks(STATION).contains(new StationSite.ChunkPos(0, STATION.reach() >> 4)));
+        assertEquals(64, site.chunks(STATION).size());
+    }
+
+    /** The pad stands beside the station, whose own blocks are all in its flat area. */
+    @Test
+    void thePadBesideTheStationTouchesNoneOfItsBlocks() {
+        List<StationSite> sites = LandingPads.besides(new StationSite(10, -20, true));
+        assertEquals(new StationSite(10 + STATION.reach() + PadBlueprint.PAD_RADIUS, -20, false), sites.getFirst());
+        for (StationSite site : sites) {
+            double distance = Math.hypot(site.x() - 10, site.z() + 20);
+            assertTrue(distance > StationBlueprint.RADIUS + LandingPads.MOON_TERRAIN.reach(), site.toString());
+        }
+    }
+
+    @Test
+    void onlyNaturalGroundMayBeReplaced() {
+        assertTrue(LandingPads.MARS_TERRAIN.natural().test(Material.RED_SANDSTONE));
+        assertFalse(LandingPads.MARS_TERRAIN.natural().test(Material.OAK_PLANKS));
+        assertFalse(LandingPads.MOON_TERRAIN.natural().test(Material.OAK_PLANKS));
     }
 }
