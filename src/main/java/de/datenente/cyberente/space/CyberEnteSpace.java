@@ -62,6 +62,8 @@ import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.scoreboard.SidebarCommand;
+import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.vehicles.CarFleet;
 import de.datenente.cyberente.space.vehicles.CarGarage;
 import de.datenente.cyberente.space.vehicles.CarItem;
@@ -121,7 +123,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.MARS,
             Feature.CHICKEN,
             Feature.RECIPES,
-            Feature.WORLDS);
+            Feature.WORLDS,
+            Feature.SCOREBOARD);
 
     private @Nullable CyberEnteCore core;
 
@@ -133,6 +136,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable UfoFleet ufoFleet;
 
     private @Nullable PluginDatabase database;
+
+    private @Nullable Sidebars sidebars;
 
     /** What every part needs. */
     private record Context(
@@ -175,6 +180,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
+        Command sidebarCommand = registerScoreboard(context);
         registerCommands(
                 services,
                 List.of(
@@ -182,6 +188,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         missionCommand,
                         recipesCommand,
                         worldsCommand,
+                        sidebarCommand,
                         new SpaceCommand(features, taskScheduler, messages, getLogger())));
         registerHelp(services.getHelpTopics(), features);
     }
@@ -190,6 +197,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     public void onDisable() {
         // Tasks first, so none touches a car or UFO that is being removed
         if (this.scheduler != null) this.scheduler.shutdown();
+        if (this.sidebars != null) this.sidebars.stop();
         if (this.carFleet != null) this.carFleet.clean();
         if (this.ufoFleet != null && this.core != null) this.ufoFleet.clean(this.core.getPlatform());
         // Lets queued work finish
@@ -387,6 +395,29 @@ public final class CyberEnteSpace extends JavaPlugin {
                         core.getCriticalWork(),
                         messages),
                 enabled);
+    }
+
+    /** The sidebar and {@code /sidebar}, which hides it for a player. */
+    private Command registerScoreboard(Context context) {
+        CyberEnteCore core = context.core();
+        BooleanSupplier enabled = context.features().when(Feature.SCOREBOARD);
+        Sidebars bars = new Sidebars(
+                getLogger(),
+                context.scheduler(),
+                core.getPlatform(),
+                core.getBedrockPlayers(),
+                core.getCoreConfig().getServerName(),
+                context.messages(),
+                core::getMoney);
+        this.sidebars = bars;
+        context.features().onChange(Feature.SCOREBOARD, on -> {
+            if (on) bars.start();
+            else bars.stop();
+        });
+        if (enabled.getAsBoolean()) bars.start();
+        return new SwitchedCommand(
+                new SidebarCommand(bars, context.messages()),
+                () -> enabled.getAsBoolean() && core.getPlatform().supportsScoreboards());
     }
 
     private void registerHelp(HelpTopics topics, Features features) {

@@ -24,7 +24,8 @@ und ist an.
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
-    "worlds": true
+    "worlds": true,
+    "scoreboard": true
   }
 }
 ```
@@ -44,6 +45,7 @@ und ist an.
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
+| `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
 Geänderte Texte von `/worlds` kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.

@@ -85,6 +85,16 @@
       "lines": [
         "Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen Gruppe."
       ]
+    },
+    {
+      "name": "scoreboard",
+      "aliases": ["sidebar", "seitenleiste"],
+      "permission": "cyberente.sidebar",
+      "title": "Seitenleiste",
+      "lines": [
+        "Rechts am Rand stehen Server, Welt, Position und dein Geld.",
+        "<yellow>/sidebar</yellow> blendet sie aus und wieder ein. Das bleibt gespeichert."
+      ]
     }
   ]
 }

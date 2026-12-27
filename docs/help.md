@@ -64,3 +64,8 @@ ausgeschaltet, fehlt ihr Thema.
 - Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen
   Gruppe.
 - OPs verwalten Welten mit `/worlds`.
+
+## 📊 Seitenleiste – `/cyberente help scoreboard` (oder `sidebar`, `seitenleiste`)
+
+- Rechts am Rand stehen Server, Welt, Position und dein Geld.
+- `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.

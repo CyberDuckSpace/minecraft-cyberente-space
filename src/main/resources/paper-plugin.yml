@@ -9,7 +9,7 @@ folia-supported: true
 load: STARTUP
 
 website: https://cyberduckspace.de
-description: "CyberEnte Space – Paper-Plugin für Minecraft: Planeten, Fahrzeuge und Missionen. Für den CyberEnte-Server."
+description: "CyberEnte Space – Paper-Plugin für Minecraft: Extra-Funktionen, die nicht in CyberEnte gehören. Für den CyberEnte-Server."
 authors: [CyberEnte, KeksGauner]
 
 dependencies:
@@ -42,6 +42,9 @@ permissions:
   cyberente.recipes.admin:
     description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
+  cyberente.sidebar:
+    description: Erlaubt /sidebar (/seitenleiste) - eigene Seitenleiste aus- und einblenden.
+    default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.
     default: op
