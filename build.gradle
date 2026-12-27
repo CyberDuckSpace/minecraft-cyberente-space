@@ -12,7 +12,6 @@ version = project.property("version")
 
 // Versions shared by compileOnly and the test server (runServer/runFolia)
 def serverVersion = "26.2"
-def nbtApiVersion = "2.16.1"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
 def cyberEnteVersion = "3.11.0"
 def coreVersion = "3.1.0"
@@ -142,7 +141,6 @@ tasks.withType(xyz.jpenilla.runpaper.task.RunServer).configureEach {
     downloadPlugins {
         if (!localCyberEnte) github("keksgauner", "minecraft-cyberente", "v${cyberEnteVersion}", "CyberEnte-paper.jar")
         if (!localCore) github("keksgauner", "minecraft-cyberente-core", "v${coreVersion}", "CyberEnte-Core-paper.jar")
-        modrinth("nbtapi", nbtApiVersion)
     }
 }
 
