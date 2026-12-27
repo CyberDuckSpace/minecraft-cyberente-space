@@ -26,15 +26,15 @@ package de.datenente.cyberente.space.missions;
 import java.util.List;
 
 /**
- * A mission from {@code missions.json}: bring items, stage by stage.
+ * A mission from {@code missions.json}, stage by stage.
  *
  * @param id the progress of the players is saved under it
- * @param item what to bring
+ * @param task what to do
  * @param repeatLast whether the last stage can be done again and again
  * @param stages at least one
  */
 public record Mission(
-        String id, String name, String description, MissionItem item, boolean repeatLast, List<MissionStage> stages) {
+        String id, String name, String description, MissionTask task, boolean repeatLast, List<MissionStage> stages) {
 
     /** The stage after this many finished ones; behind the end it is the last one. */
     MissionStage stageAfter(int completed) {

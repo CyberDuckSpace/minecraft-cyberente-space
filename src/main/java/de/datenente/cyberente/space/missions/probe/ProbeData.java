@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.crystal;
+package de.datenente.cyberente.space.missions.probe;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
@@ -34,25 +34,20 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
-/** The moon crystal as item: paper with a mark and the look from the resource pack. Only this class knows the key. */
-public final class CrystalItem implements MissionItem {
-
-    /** In {@code missions.json}. */
-    public static final String KEY = "cyberente:moon_crystal";
+/**
+ * The data storage from a probe. It only counts for the player and the step it was found for, so nobody can collect
+ * them in advance.
+ *
+ * @param step see {@code Assignment#stepId}
+ */
+record ProbeData(Messages messages, String step) implements MissionItem {
 
     private static final Material MATERIAL = Material.PAPER;
-
-    private final Messages messages;
-    private final NamespacedKey key;
-
-    public CrystalItem(Messages messages) {
-        this.messages = messages;
-        this.key = SpaceKeys.of("moon_crystal");
-    }
+    private static final NamespacedKey KEY = SpaceKeys.of("probe_data");
 
     @Override
     public Component name() {
-        return this.messages.text("crystal.item.name");
+        return this.messages.text("probe.data.name");
     }
 
     @Override
@@ -60,12 +55,12 @@ public final class CrystalItem implements MissionItem {
         ItemStack item = ItemStack.of(MATERIAL, amount);
         item.editMeta(meta -> {
             meta.displayName(name().decoration(TextDecoration.ITALIC, false));
-            meta.lore(this.messages.lines("crystal.item.lore").stream()
+            meta.lore(this.messages.lines("probe.data.lore").stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             // The model has the same name
-            meta.setItemModel(this.key);
-            meta.getPersistentDataContainer().set(this.key, PersistentDataType.BOOLEAN, true);
+            meta.setItemModel(KEY);
+            meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, this.step);
         });
         return item;
     }
@@ -74,6 +69,6 @@ public final class CrystalItem implements MissionItem {
     public boolean matches(@Nullable ItemStack item) {
         return item != null
                 && item.getType() == MATERIAL
-                && item.getPersistentDataContainer().has(this.key);
+                && this.step.equals(item.getPersistentDataContainer().get(KEY, PersistentDataType.STRING));
     }
 }

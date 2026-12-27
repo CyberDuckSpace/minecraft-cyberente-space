@@ -34,17 +34,23 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
-- In der Raumstation auf dem Mond steht der Missionsleiter. Rechtsklick bzw. Benutzen öffnet seine Missionen, zum
-  Beispiel Mondkristalle bringen.
-- Mondkristalle: Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
-  Kristall. Du kannst auch einen Teil abgeben und später weitermachen.
-- Eine Mission hat mehrere Stufen. Bei den Mondkristallen sind es 8, 16 und 32, die letzte kannst du beliebig oft
-  wiederholen. Du bekommst Items, Erfahrung und Space Coins.
-- `/missions` zeigt deinen Fortschritt, `/money` dein Geld.
+- Der Missionsleiter steht in der Raumstation auf dem Mond und in der Station auf dem Mars. Rechtsklick bzw. Benutzen
+  öffnet seine Missionen.
+- Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine
+  Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.
+- Mondkühe retten: Geh zum Ziel, dort steht die Herde. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an
+  einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh,
+  wartet am Ziel eine neue.
+- Sonde bergen: Am Ziel steht eine Sonde mit einem Lichtstrahl. Klick sie an und bring den Datenspeicher zum
+  Missionsleiter. Verlierst du ihn, hol dir an derselben Stelle einen neuen.
+- Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
+  Coins.
+- `/missions` zeigt deinen Fortschritt und dein Ziel, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 
-- Auf dem Mars springst du höher und bist im Kreativmodus. Eine kleine Station mit Landeplatz erwartet dein UFO.
+- Auf dem Mars springst du höher. Eine kleine Station mit Landeplatz erwartet dein UFO, dort steht auch ein
+  Missionsleiter. Im roten Gestein steckt Marserz, das gibt es nur hier.
 
 ## 🛰️ Lobby – `/cyberente help lobby`
 

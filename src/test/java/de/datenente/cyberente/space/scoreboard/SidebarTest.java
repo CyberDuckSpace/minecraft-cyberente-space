@@ -52,7 +52,7 @@ import org.junit.jupiter.api.Test;
 class SidebarTest {
 
     private static final SidebarTexts TEXTS = new SidebarTexts(TestMessages.bundled(), "space", "0.2.3", "3.1.1");
-    private static final SidebarContent MOON = new SidebarContent("moon", "1.234 Space Coins", null);
+    private static final SidebarContent MOON = new SidebarContent("moon", "1.234 Space Coins", List.of());
     private static final String LOGO = "\uE001";
 
     private final Scoreboard board = mock();
@@ -87,13 +87,21 @@ class SidebarTest {
         SidebarTexts unnamed = new SidebarTexts(TestMessages.bundled(), "server", "0.2.3", "3.1.1");
         assertEquals(
                 List.of("", "Server: CyberEnte", "Space 0.2.3 \u00B7 Core 3.1.1", "Welt: moon"),
-                lines(unnamed, new SidebarContent("moon", null, null)));
+                lines(unnamed, new SidebarContent("moon", null, List.of())));
     }
 
     @Test
     void anAcceptedMissionGetsALine() {
-        SidebarContent content = new SidebarContent("moon", null, new MissionBoard.Active("Mondkristalle", 3, 8));
-        assertEquals("Mission: Mondkristalle 3/8", lines(TEXTS, content).getLast());
+        SidebarContent content = new SidebarContent(
+                "moon",
+                null,
+                List.of(
+                        new MissionBoard.Active("Mondkristalle", 3, 8, null),
+                        new MissionBoard.Active("Sonde bergen", 0, 1, new MissionBoard.Target(210, -95))));
+        List<String> lines = lines(TEXTS, content);
+        assertEquals(
+                List.of("Mission: Mondkristalle 3/8", "Mission: Sonde bergen 0/1", "Ziel: X 210, Z -95"),
+                lines.subList(lines.size() - 3, lines.size()));
     }
 
     @Test
@@ -113,10 +121,10 @@ class SidebarTest {
         verify(world).setScore(-3);
         this.scores.values().forEach(score -> clearInvocations(score));
 
-        this.sidebar.show(new SidebarContent("moon", "1.234 Space Coins", null), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", "1.234 Space Coins", List.of()), TEXTS);
         this.scores.values().forEach(score -> verifyNoInteractions(score));
 
-        this.sidebar.show(new SidebarContent("mars", "1.234 Space Coins", null), TEXTS);
+        this.sidebar.show(new SidebarContent("mars", "1.234 Space Coins", List.of()), TEXTS);
         verify(world).customName(any());
         verify(world, never()).setScore(anyInt());
         verifyNoInteractions(this.scores.get("line2"), this.scores.get("line4"));
@@ -124,11 +132,11 @@ class SidebarTest {
 
     @Test
     void theMoneyLineComesAndGoes() {
-        this.sidebar.show(new SidebarContent("moon", null, null), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", null, List.of()), TEXTS);
         assertEquals(4, this.scores.size());
         this.sidebar.show(MOON, TEXTS);
         verify(this.scores.get("line4")).setScore(-4);
-        this.sidebar.show(new SidebarContent("moon", null, null), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", null, List.of()), TEXTS);
         verify(this.board).resetScores("line4");
     }
 }

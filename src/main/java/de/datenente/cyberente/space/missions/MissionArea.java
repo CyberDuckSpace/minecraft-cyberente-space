@@ -1,0 +1,76 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions;
+
+import java.nio.charset.StandardCharsets;
+import java.util.SplittableRandom;
+import java.util.UUID;
+
+/**
+ * How places of missions lie around a station. The place follows from the seed alone: nothing has to be saved, it is the
+ * same after a restart, and each player and stage has its own.
+ */
+public enum MissionArea {
+    /**
+     * South-east or south-west, a walk away: animals come in through the open gate of the garage in the south, and the
+     * landing pads lie straight in the four directions.
+     */
+    GARAGE_SIDE(80, 110) {
+        @Override
+        double degrees(SplittableRandom random) {
+            double east = random.nextDouble(35, 55);
+            return random.nextBoolean() ? east : 180 - east;
+        }
+    },
+    /** All around, a flight away and behind the landing pads. */
+    WILDERNESS(180, 320) {
+        @Override
+        double degrees(SplittableRandom random) {
+            return random.nextDouble(360);
+        }
+    };
+
+    private final int minDistance;
+    private final int maxDistance;
+
+    MissionArea(int minDistance, int maxDistance) {
+        this.minDistance = minDistance;
+        this.maxDistance = maxDistance;
+    }
+
+    /** Blocks from the middle of the station. */
+    record Offset(int x, int z) {}
+
+    /** 0 is east, 90 is south. */
+    abstract double degrees(SplittableRandom random);
+
+    Offset offset(String seed) {
+        long mixed =
+                UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8)).getMostSignificantBits();
+        SplittableRandom random = new SplittableRandom(mixed);
+        double angle = Math.toRadians(degrees(random));
+        double distance = random.nextDouble(this.minDistance, this.maxDistance);
+        return new Offset((int) Math.round(Math.cos(angle) * distance), (int) Math.round(Math.sin(angle) * distance));
+    }
+}

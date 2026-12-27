@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,18 +32,52 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.jspecify.annotations.Nullable;
 
-/** The mission a player is working on, for the sidebar. It is read again from time to time, so it is a little behind. */
-public final class MissionBoard {
+/**
+ * What the players on this server are working on, without asking the database each time: for the sidebar and for what
+ * happens around them. From any thread.
+ */
+public final class MissionBoard implements Listener {
 
-    /** @param goal how many items the stage needs */
-    public record Active(String name, int delivered, int goal) {}
+    /** More would push everything else out of the sidebar. */
+    private static final int MAX_SHOWN = 3;
+
+    /**
+     * An accepted mission for the sidebar.
+     *
+     * @param goal how much the stage needs
+     * @param target null if there is nothing to go to in the player's world
+     */
+    public record Active(
+            String name, int delivered, int goal, @Nullable Target target) {}
+
+    public record Target(int x, int z) {}
+
+    /** @param changes counted, so an answer that is older than the last change is dropped */
+    private record Known(Map<String, MissionProgress> missions, int changes) {
+
+        static final Known NOTHING = new Known(Map.of(), 0);
+
+        Known with(String mission, MissionProgress progress) {
+            Map<String, MissionProgress> all = new HashMap<>(this.missions);
+            all.put(mission, progress);
+            return new Known(Map.copyOf(all), this.changes + 1);
+        }
+    }
 
     private final MissionDatabase database;
     private final List<Mission> missions;
     private final BooleanSupplier enabled;
-    private final Map<UUID, Active> known = new ConcurrentHashMap<>();
+
+    /** Only players who are online. */
+    private final Map<UUID, Known> known = new ConcurrentHashMap<>();
     /** One question per player at a time: a slow database must not pile them up. */
     private final Set<UUID> asking = ConcurrentHashMap.newKeySet();
 
@@ -52,38 +87,81 @@ public final class MissionBoard {
         this.enabled = enabled;
     }
 
-    /** Null without an accepted mission, while missions are off or it is not known yet. */
-    public @Nullable Active active(UUID player) {
-        return this.enabled.getAsBoolean() ? this.known.get(player) : null;
+    // region Reading
+    /** The accepted missions in the order of {@code missions.json}; none while missions are off or not known yet. */
+    public List<Assignment> assignments(UUID player) {
+        if (!this.enabled.getAsBoolean()) return List.of();
+        Map<String, MissionProgress> all =
+                this.known.getOrDefault(player, Known.NOTHING).missions();
+        return this.missions.stream()
+                .map(mission -> new Assignment(player, mission, all.getOrDefault(mission.id(), MissionProgress.NONE)))
+                .filter(assignment -> assignment.progress().active())
+                .toList();
     }
 
-    /** Reads these players again and forgets all others. A player who cannot be read keeps what was known. */
+    public Optional<Assignment> assignment(UUID player, Mission mission) {
+        return assignments(player).stream()
+                .filter(assignment -> assignment.mission().equals(mission))
+                .findFirst();
+    }
+
+    /** For the sidebar of a player in this world. */
+    public List<Active> shown(UUID player, World here) {
+        return assignments(player).stream()
+                .limit(MAX_SHOWN)
+                .map(assignment -> new Active(
+                        assignment.mission().name(),
+                        assignment.progress().delivered(),
+                        assignment.progress().stage(assignment.mission()).goal(),
+                        assignment
+                                .place(here)
+                                .filter(place -> here.equals(place.getWorld()))
+                                .map(place -> new Target(place.getBlockX(), place.getBlockZ()))
+                                .orElse(null)))
+                .toList();
+    }
+    // endregion
+
+    // region Keeping up
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        arrive(event.getPlayer());
+    }
+
+    /** Somebody is there, or missions were switched on. */
+    public void arrive(Player player) {
+        this.known.putIfAbsent(player.getUniqueId(), Known.NOTHING);
+        read(player.getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        this.known.remove(event.getPlayer().getUniqueId());
+    }
+
+    /** The player did something. */
+    void update(UUID player, Mission mission, MissionProgress progress) {
+        this.known.computeIfPresent(player, (id, before) -> before.with(mission.id(), progress));
+    }
+
+    /** Reads these players again: somebody can change the database. Who cannot be read keeps what was known. */
     public void refresh(Collection<UUID> players) {
-        this.known.keySet().retainAll(players);
         players.forEach(this::read);
     }
 
     /** Reads one player again. */
     public void read(UUID player) {
-        if (!this.enabled.getAsBoolean() || this.missions.isEmpty() || !this.asking.add(player)) return;
+        Known before = this.known.get(player);
+        if (before == null || !this.enabled.getAsBoolean() || this.missions.isEmpty() || !this.asking.add(player)) {
+            return;
+        }
         this.database.load(player).whenComplete((all, error) -> {
             this.asking.remove(player);
             if (error != null) return;
-            first(this.missions, all)
-                    .ifPresentOrElse(active -> this.known.put(player, active), () -> this.known.remove(player));
+            this.known.computeIfPresent(
+                    player,
+                    (id, now) -> now.changes() == before.changes() ? new Known(Map.copyOf(all), now.changes()) : now);
         });
     }
-
-    /** The first accepted mission in the order of {@code missions.json}. */
-    static Optional<Active> first(List<Mission> missions, Map<String, MissionProgress> all) {
-        for (Mission mission : missions) {
-            MissionProgress progress = all.getOrDefault(mission.id(), MissionProgress.NONE);
-            if (!progress.active()) continue;
-            return Optional.of(new Active(
-                    mission.name(),
-                    progress.delivered(),
-                    progress.stage(mission).goal()));
-        }
-        return Optional.empty();
-    }
+    // endregion
 }

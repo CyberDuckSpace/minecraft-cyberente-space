@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.crystal;
+package de.datenente.cyberente.space.ores;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -35,26 +35,38 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.MultipleFacing;
 import org.junit.jupiter.api.Test;
 
-class CrystalOreTest {
+class PlanetOreTest {
 
-    private static MultipleFacing stem(Set<BlockFace> bark) {
-        MultipleFacing stem = mock(MultipleFacing.class);
-        when(stem.getMaterial()).thenReturn(Material.MUSHROOM_STEM);
-        when(stem.getFaces()).thenReturn(bark);
-        return stem;
+    private static MultipleFacing mushroom(Material material, Set<BlockFace> bark) {
+        MultipleFacing block = mock(MultipleFacing.class);
+        when(block.getMaterial()).thenReturn(material);
+        when(block.getFaces()).thenReturn(bark);
+        return block;
     }
 
     @Test
-    void onlyAStemWithoutBarkIsOre() {
-        assertTrue(CrystalOre.isOre(stem(Set.of())));
-        assertFalse(CrystalOre.isOre(stem(Set.of(BlockFace.UP))));
+    void onlyAMushroomWithoutBarkIsOre() {
+        for (PlanetOre ore : PlanetOre.values()) {
+            assertTrue(ore.isOre(mushroom(ore.material(), Set.of())));
+            assertFalse(ore.isOre(mushroom(ore.material(), Set.of(BlockFace.UP))));
+        }
+        assertFalse(PlanetOre.MARS_ORE.isOre(mushroom(Material.MUSHROOM_STEM, Set.of())));
+    }
+
+    /** They are in the worlds, on the items and in the resource pack. */
+    @Test
+    void theNamesStay() {
+        assertEquals("cyberente:moon_crystal", OreItem.keyOf(PlanetOre.MOON_CRYSTAL));
+        assertEquals("cyberente:mars_ore", OreItem.keyOf(PlanetOre.MARS_ORE));
+        assertEquals(Material.MUSHROOM_STEM, PlanetOre.MOON_CRYSTAL.material());
+        assertEquals(Material.RED_MUSHROOM_BLOCK, PlanetOre.MARS_ORE.material());
     }
 
     /** Iron ore in deepslate (hardness 4.5) with an iron pickaxe takes 1.15 s in the game. */
     @Test
     void progressIsLikeInTheGame() {
-        double ticks = Math.ceil(1 / CrystalListener.progress(6, 4.5, true));
+        double ticks = Math.ceil(1 / OreListener.progress(6, 4.5, true));
         assertEquals(23, ticks);
-        assertEquals(450, Math.ceil(1 / CrystalListener.progress(1, 4.5, false)));
+        assertEquals(450, Math.ceil(1 / OreListener.progress(1, 4.5, false)));
     }
 }

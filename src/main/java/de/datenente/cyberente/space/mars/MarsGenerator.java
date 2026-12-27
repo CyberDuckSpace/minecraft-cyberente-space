@@ -120,6 +120,7 @@ public class MarsGenerator extends ChunkGenerator {
 
     @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
-        return List.of(new CraterPopulator());
+        // The ore last, so the craters stay where they are for a seed
+        return List.of(new CraterPopulator(), new MarsOrePopulator());
     }
 }

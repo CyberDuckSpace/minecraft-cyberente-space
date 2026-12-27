@@ -230,7 +230,7 @@ public final class Sidebars {
         return new SidebarContent(
                 player.getWorld().getName(),
                 this.balances.text(player.getUniqueId()),
-                this.missions.active(player.getUniqueId()));
+                this.missions.shown(player.getUniqueId(), player.getWorld()));
     }
     // endregion
 }

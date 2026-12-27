@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.space.moon.terrain.MoonGround;
+import de.datenente.cyberente.space.ores.PlanetOre;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -39,8 +40,13 @@ import org.bukkit.Material;
  */
 record Terrain(int radius, int transition, Predicate<Material> natural, Material fill) {
 
-    private static final Set<Material> MARS_GROUND =
-            EnumSet.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR, Material.RED_SANDSTONE, Material.BEDROCK);
+    private static final Set<Material> MARS_GROUND = EnumSet.of(
+            Material.AIR,
+            Material.CAVE_AIR,
+            Material.VOID_AIR,
+            Material.RED_SANDSTONE,
+            PlanetOre.MARS_ORE.material(),
+            Material.BEDROCK);
 
     static Terrain moon(int radius, int transition) {
         return new Terrain(radius, transition, MoonGround::isNatural, Material.END_STONE);

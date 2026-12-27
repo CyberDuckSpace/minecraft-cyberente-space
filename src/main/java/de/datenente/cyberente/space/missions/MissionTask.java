@@ -21,38 +21,40 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.crystal;
+package de.datenente.cyberente.space.missions;
 
-import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.MultipleFacing;
+import java.util.List;
+import java.util.Optional;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
 
-/**
- * The ore block of the moon crystals. The game has no free blocks, so it is a mushroom stem without bark on any side: the
- * resource pack (from 3.0.11) gives only this state the look of an ore. Block updates only take bark away, so the
- * state is stable.
- */
-public final class CrystalOre {
+/** What a {@link Mission} asks for. From any thread. */
+public interface MissionTask {
 
-    public static final Material MATERIAL = Material.MUSHROOM_STEM;
+    /** The whole job of a stage in a few words. */
+    Component goal(int amount);
 
-    private CrystalOre() {}
-
-    public static BlockData create() {
-        MultipleFacing stem = (MultipleFacing) MATERIAL.createBlockData();
-        for (BlockFace face : stem.getAllowedFaces()) stem.setFace(face, false);
-        return stem;
+    /** What the player hands in at the moment; empty if the job is counted where it is done. */
+    default Optional<MissionItem> item(Assignment assignment) {
+        return Optional.empty();
     }
 
-    static boolean isOre(Block block) {
-        return block.getType() == MATERIAL && isOre(block.getBlockData());
+    /**
+     * Where the player has to go, without a height; empty if it can be done anywhere.
+     *
+     * @param here where the player is: this world is taken if it has such a place
+     */
+    default Optional<Location> place(Assignment assignment, World here) {
+        return Optional.empty();
     }
 
-    static boolean isOre(BlockData data) {
-        return data.getMaterial() == MATERIAL
-                && data instanceof MultipleFacing stem
-                && stem.getFaces().isEmpty();
+    /** What the leader gives along when a stage is accepted. */
+    default List<ItemStack> supplies() {
+        return List.of();
     }
+
+    /** Whether it can be done at the moment. Otherwise nobody is offered the mission. */
+    boolean isOpen();
 }

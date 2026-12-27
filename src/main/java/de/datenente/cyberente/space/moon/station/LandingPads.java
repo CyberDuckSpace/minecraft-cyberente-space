@@ -35,6 +35,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -79,6 +80,8 @@ public final class LandingPads implements Listener {
 
     /** Worlds whose pad is being planned or built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
+
+    private final List<Consumer<World>> readyListeners = new CopyOnWriteArrayList<>();
 
     /**
      * @param onMoon whether moon worlds get new pads at the moment
@@ -126,6 +129,27 @@ public final class LandingPads implements Listener {
     }
     // endregion
 
+    // region Mission leader
+    /** Where the mission leader stands in the small station; empty until it is finished. On the global region. */
+    public Optional<Location> leaderPlace(World world) {
+        if (!isMars(world)) return Optional.empty();
+        return this.marker.read(world).filter(Entry::done).map(entry -> {
+            Location place = MoonStation.location(world, entry, PadBlueprint.STATION_LEADER);
+            place.setYaw(PadBlueprint.STATION_LEADER_YAW);
+            return place;
+        });
+    }
+
+    /** Runs {@code listener} on the global region for each world whose pad is finished, also after a restart. */
+    public void onReady(Consumer<World> listener) {
+        this.readyListeners.add(listener);
+    }
+
+    private void ready(World world) {
+        this.readyListeners.forEach(listener -> listener.accept(world));
+    }
+    // endregion
+
     // region Start
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
@@ -164,7 +188,11 @@ public final class LandingPads implements Listener {
 
     private void start(World world, List<StationSite> sites) {
         Entry entry = this.marker.read(world).orElse(null);
-        if (entry != null && entry.done() || !this.working.add(world.getUID())) return;
+        if (entry != null && entry.done()) {
+            ready(world);
+            return;
+        }
+        if (!this.working.add(world.getUID())) return;
         Plan plan = planFor(world);
         Map<BlockPos, BlockData> blocks;
         try {
@@ -248,6 +276,7 @@ public final class LandingPads implements Listener {
         this.working.remove(world.getUID());
         this.logger.info("The landing pad in world " + world.getName() + " is finished at " + site.x() + " "
                 + (entry.floor() + 1) + " " + site.z());
+        ready(world);
     }
 
     private void failed(World world, Throwable error) {

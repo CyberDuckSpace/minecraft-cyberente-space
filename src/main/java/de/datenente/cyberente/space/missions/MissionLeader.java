@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.moon.station.MoonStation;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,7 +45,7 @@ import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 /**
- * The person in the moon station who hands out missions. Not saved with the world: it appears whenever its chunk is
+ * The person in the stations who hands out missions. Not saved with the world: it appears whenever its chunk is
  * loaded, so there is never a second one.
  */
 public final class MissionLeader implements Listener {
@@ -56,7 +55,6 @@ public final class MissionLeader implements Listener {
 
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final MoonStation station;
     private final MissionDesk desk;
     private final BooleanSupplier enabled;
 
@@ -65,26 +63,18 @@ public final class MissionLeader implements Listener {
 
     private final Map<UUID, Villager> leaders = new ConcurrentHashMap<>();
 
-    public MissionLeader(
-            TaskScheduler scheduler,
-            Messages messages,
-            MoonStation station,
-            MissionDesk desk,
-            BooleanSupplier enabled) {
+    public MissionLeader(TaskScheduler scheduler, Messages messages, MissionDesk desk, BooleanSupplier enabled) {
         this.scheduler = scheduler;
         this.messages = messages;
-        this.station = station;
         this.desk = desk;
         this.enabled = enabled;
     }
 
     // region Appearing
-    /** The station of a world is there. On the global region. */
-    public void stationReady(World world) {
-        this.station.leaderPlace(world).ifPresent(place -> {
-            this.places.put(world.getUID(), place);
-            appear(place);
-        });
+    /** The station of a world is there, with this place for the leader. One for each world. */
+    public void standAt(Location place) {
+        this.places.put(place.getWorld().getUID(), place);
+        appear(place);
     }
 
     /** Missions were switched on or off. */

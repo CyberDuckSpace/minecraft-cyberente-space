@@ -86,6 +86,18 @@ class PadBlueprintTest {
     }
 
     @Test
+    void theMissionLeaderStandsFreeInTheDome() {
+        BlockPos leader = PadBlueprint.STATION_LEADER;
+        assertTrue(StationAir.inMarsStation(leader));
+        for (int y = 0; y < 2; y++) {
+            BlockPos body = new BlockPos(leader.x(), leader.y() + y, leader.z());
+            assertEquals(StationCanvas.AIR, STATION.blocks().get(body));
+        }
+        String floor = STATION.blocks().get(new BlockPos(leader.x(), 0, leader.z()));
+        assertFalse(floor.equals(StationCanvas.AIR));
+    }
+
+    @Test
     void theDomeHasRoomForTheSpawnAndADoor() {
         BlockPos spawn = PadBlueprint.STATION_SPAWN;
         assertEquals(StationCanvas.AIR, STATION.blocks().get(spawn));

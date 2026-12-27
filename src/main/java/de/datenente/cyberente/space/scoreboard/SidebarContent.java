@@ -24,12 +24,13 @@
 package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.space.missions.MissionBoard;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What the sidebar of a player says. Two that are equal look the same, so nothing has to be sent.
  *
  * @param money with the currency; null if there is no money or it is not known yet
- * @param mission null without an accepted mission
+ * @param missions the accepted ones
  */
-record SidebarContent(String world, @Nullable String money, MissionBoard.@Nullable Active mission) {}
+record SidebarContent(String world, @Nullable String money, List<MissionBoard.Active> missions) {}

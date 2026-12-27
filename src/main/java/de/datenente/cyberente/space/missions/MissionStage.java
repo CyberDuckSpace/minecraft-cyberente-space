@@ -29,7 +29,7 @@ import java.util.List;
  * A stage of a {@link Mission}.
  *
  * @param number from 1
- * @param goal how many items to deliver
+ * @param goal how many items to deliver, animals to save and so on
  * @param coins paid out by the {@link MissionWallet}
  */
 public record MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {

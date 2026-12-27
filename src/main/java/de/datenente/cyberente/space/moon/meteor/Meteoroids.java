@@ -49,6 +49,9 @@ public final class Meteoroids {
     static final double MIN_DISTANCE = 16;
     static final double MAX_DISTANCE = 48;
 
+    /** Meteoroids of a mission come down at most this far away. */
+    static final double THREAT_DISTANCE = 20;
+
     private final TaskScheduler scheduler;
     private final MoonLasers lasers;
     private final BooleanSupplier enabled;
@@ -72,34 +75,43 @@ public final class Meteoroids {
 
     private void tryNear(Player player) {
         if (!this.enabled.getAsBoolean() || !MoonRules.isMoon(player.getWorld())) return;
+        if (ThreadLocalRandom.current().nextInt(CHANCE) != 0) return;
+        fallAround(player.getLocation(), MIN_DISTANCE, MAX_DISTANCE, Impact.CRATER);
+    }
+
+    /** A meteoroid of a mission comes down around this place. It leaves no crater and no ore. */
+    public void threaten(Location around) {
+        if (this.enabled.getAsBoolean()) fallAround(around, 0, THREAT_DISTANCE, Impact.BLAST);
+    }
+
+    private void fallAround(Location middle, double min, double max, Impact impact) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (random.nextInt(CHANCE) != 0) return;
         double angle = random.nextDouble(2 * Math.PI);
-        double distance = random.nextDouble(MIN_DISTANCE, MAX_DISTANCE);
-        Location place = player.getLocation().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
-        this.scheduler.runAt(place, () -> approach(place));
+        double distance = random.nextDouble(min, max);
+        Location place = middle.clone().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
+        this.scheduler.runAt(place, () -> approach(place, impact));
     }
 
     /** On the region of the impact. */
-    private void approach(Location place) {
+    private void approach(Location place, Impact impact) {
         ImpactSite site = new ImpactSite(place.getWorld(), place.getBlockX(), place.getBlockZ());
         if (!site.isLoaded()) return;
         boolean natural = site.isNatural();
         Optional<LaserPos> laser = this.lasers.near(place);
         if (laser.isEmpty()) {
-            if (natural) launch(site, null);
+            if (natural) launch(site, impact, null);
             return;
         }
         this.lasers.whenChecked(
                 laser.get(),
                 ready -> this.scheduler.runAt(place, () -> {
                     if (!site.isLoaded() || !ready && !natural) return;
-                    launch(site, ready ? laser.get() : null);
+                    launch(site, impact, ready ? laser.get() : null);
                 }));
     }
 
-    private void launch(ImpactSite site, @Nullable LaserPos laser) {
+    private void launch(ImpactSite site, Impact impact, @Nullable LaserPos laser) {
         FallPath path = FallPath.random(ThreadLocalRandom.current());
-        new MeteoroidFall(site, path, this.scheduler, this.lasers, laser).start();
+        new MeteoroidFall(site, impact, path, this.scheduler, this.lasers, laser).start();
     }
 }

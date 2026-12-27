@@ -23,7 +23,8 @@
  */
 package de.datenente.cyberente.space.moon.terrain;
 
-import de.datenente.cyberente.space.moon.crystal.CrystalOre;
+import de.datenente.cyberente.space.ores.OreVeins;
+import de.datenente.cyberente.space.ores.PlanetOre;
 import java.util.Random;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
@@ -46,7 +47,7 @@ public class MoonOrePopulator extends BlockPopulator {
         DIAMOND(Material.DEEPSLATE_DIAMOND_ORE, 3, 5, -56, 8),
         EMERALD(Material.DEEPSLATE_EMERALD_ORE, 1, 3, 0, 90),
         /** Last, so the other ores stay where they are for a seed. */
-        CRYSTAL(CrystalOre.MATERIAL, 4, 4, -40, 80);
+        CRYSTAL(PlanetOre.MOON_CRYSTAL.material(), 4, 4, -40, 80);
 
         private final Material material;
         private final int veinsPerChunk;
@@ -63,7 +64,7 @@ public class MoonOrePopulator extends BlockPopulator {
         }
 
         BlockData block() {
-            return this == CRYSTAL ? CrystalOre.create() : this.material.createBlockData();
+            return this == CRYSTAL ? PlanetOre.MOON_CRYSTAL.block() : this.material.createBlockData();
         }
     }
 
@@ -79,26 +80,7 @@ public class MoonOrePopulator extends BlockPopulator {
                 int x = chunkX * 16 + random.nextInt(16);
                 int y = random.nextInt(ore.minY, ore.maxY);
                 int z = chunkZ * 16 + random.nextInt(16);
-                vein(region, random, ore, x, y, z);
-            }
-        }
-    }
-
-    /** A random walk from the start block. */
-    static void vein(LimitedRegion region, Random random, Ore ore, int startX, int startY, int startZ) {
-        BlockData block = ore.block();
-        int x = startX;
-        int y = startY;
-        int z = startZ;
-        for (int step = 0; step < ore.veinSize; step++) {
-            if (region.isInRegion(x, y, z) && region.getType(x, y, z) == Material.DEEPSLATE) {
-                region.setBlockData(x, y, z, block);
-            }
-            int direction = random.nextBoolean() ? 1 : -1;
-            switch (random.nextInt(3)) {
-                case 0 -> x += direction;
-                case 1 -> y += direction;
-                default -> z += direction;
+                OreVeins.vein(region, random, ore.block(), Material.DEEPSLATE, ore.veinSize, x, y, z);
             }
         }
     }

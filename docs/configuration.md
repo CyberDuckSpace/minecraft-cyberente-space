@@ -38,11 +38,11 @@ und ist an.
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
-| `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben |
-| `meteoroids` | Es fallen keine neuen Meteoroiden |
+| `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
+| `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
-| `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Mondkristalle lassen sich weiter abbauen |
-| `mars` | Keine neuen Marswelten, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not verschwinden |
+| `mars` | Keine neuen Marswelten, keine Mission „Marserz“, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Die Welt bleibt samt Station |
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
@@ -119,6 +119,10 @@ braucht zum Fliegen kein Item.
 `missions.json` enthält die Missionen des Missionsleiters. Weitere einfach in die Liste eintragen und neu starten; bei mehreren
 zeigt er eine Auswahl. Einträge mit Fehlern werden übersprungen (Hinweis im Log).
 
+Bringt ein Update neue Missionen mit, hängt das Plugin sie beim Start einmal hinten an; eigene Einträge bleiben, wie sie sind.
+Was es schon angehängt hat, steht in `known`: Eine gelöschte Mission kommt deshalb nicht wieder. Wer sie zurück will, löscht
+ihre `id` auch dort.
+
 ```json
 {
   "id": "redstone",
@@ -133,7 +137,16 @@ zeigt er eine Auswahl. Einträge mit Fehlern werden übersprungen (Hinweis im Lo
 ```
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
-- `item`: ein Minecraft-Item oder `cyberente:moon_crystal`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `task`: was zu tun ist. `amount` in der Stufe zählt, wie viel davon.
+
+  | `type` | Aufgabe |
+  |---|---|
+  | `deliver` | Items bringen, dazu gehört `item` |
+  | `rescue_cows` | Mondkühe in die Raumstation führen; höchstens 6 stehen gleichzeitig bereit |
+  | `recover_probe` | Datenspeicher aus Sonden holen, eine Sonde nach der anderen |
+
+  Die letzten beiden brauchen eine Mondwelt mit fertiger Station, sonst bietet er sie nicht an.
+- `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `items`: Belohnung, darf fehlen.
 

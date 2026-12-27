@@ -56,6 +56,11 @@ final class PadBlueprint {
     /** Where players of the small station appear: in the dome. */
     static final BlockPos STATION_SPAWN = new BlockPos(0, 1, DOME_Z);
 
+    /** The mission leader stands at the far side of the dome and looks at its middle. */
+    static final BlockPos STATION_LEADER = new BlockPos(4, 1, DOME_Z + 4);
+
+    static final float STATION_LEADER_YAW = 135f;
+
     private static final String GROUND = "gray_concrete";
     private static final String RUNWAY = "black_concrete";
     private static final String MARK = "white_concrete";

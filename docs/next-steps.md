@@ -39,6 +39,15 @@ Datenbank-Ausfall. Geyser 2.13 liest die Zuordnungen ohne Fehler. Offen: Aussehe
 (Java und Bedrock), Abbau mit hohem Ping (der Client rechnet kurz mit dem weichen Block), Missionsmenü auf Bedrock, Stufe 2
 und 3 im Spiel, volles Inventar, Folia.
 
+## Zu prüfen: Marserz, Mondkühe retten, Sonde bergen
+
+Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: alte `missions.json` mit eigenen Einträgen, Erz in neuen
+Mars-Chunks abbauen, erste Stufe Marserz auf dem Mars, zwei Kühe mit Weizen 80 Blöcke bis durch das Tor geführt, Sonde in einer
+schon erzeugten Mondwelt, fremder Spieler, Datenspeicher verloren, Stufe 2 mit zwei Sonden, Neustart, Verlassen mitten in der
+Rettung, Schalter, Seitenleiste. Offen: echte Clients (Java und Bedrock) mit Aussehen von Erz, Sonde und Datenspeicher, Kühe an
+der Leine und auf Bedrock (dort leuchten sie nicht, nur der Name hilft), Schwierigkeit der Meteoroiden, zwei Herden zugleich,
+Folia mit Spielern.
+
 ## Zu prüfen: Schalter und Umzug (0.1.1)
 
 Geprüft auf Paper 26.2 mit einem simulierten Spieler: Mond und Mars anlegen, Station, Schwerkraft und Spielmodus, Auto,

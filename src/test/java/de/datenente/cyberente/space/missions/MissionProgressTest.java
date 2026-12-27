@@ -93,6 +93,16 @@ class MissionProgressTest {
     }
 
     @Test
+    void whatIsDoneOutsideCountsOneByOne() {
+        assertEquals(MissionProgress.NONE, MissionProgress.NONE.advance(MISSION));
+        MissionProgress almost = new MissionProgress(0, true, 7, 0);
+        assertEquals(almost, new MissionProgress(0, true, 6, 0).advance(MISSION));
+        MissionProgress finished = almost.advance(MISSION);
+        assertEquals(new MissionProgress(1, false, 0, 1), finished);
+        assertEquals(finished, finished.advance(MISSION));
+    }
+
+    @Test
     void aMissionCanEnd() {
         Mission once = mission(false, List.of(stage(1, 1)));
         MissionProgress progress = MissionProgress.NONE.accept(once).deliver(once, 1);
