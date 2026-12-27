@@ -11,6 +11,13 @@ nur bei eingeschaltetem Schalter, fester Boden und Licht am Spawn, Biom `cyberen
 echten Clients: Aussehen der Station und des Himmels (Java und Bedrock), Schutz und Rückholen im Spiel, Folia, Welt aus der
 `bukkit.yml`.
 
+## Zu prüfen: Raumanzug
+
+Geprüft mit Unit-Tests und auf Paper 26.2 und 26.3 ohne Spieler: Items, Rezepte, Schalter, Attribute, Übernahme der
+Verzauberungen, Aussehen mit und ohne Pack an den Daten. Offen, mit echten Clients: Aussehen am Körper (Java und Bedrock),
+Tempo beim Abbauen (auch Mondkristall-Erz und Bedrock), Craften an Werkbank und Crafter, Rezeptbuch, Wechsel des Aussehens
+beim Laden des Packs, Folia.
+
 ## Zu prüfen: Seitenleiste
 
 Geprüft auf Paper 26.3 mit simulierten Spielern (Weltwechsel, Geld, AFK, `/vanish`, `/team`, fremdes Scoreboard, Schalter,

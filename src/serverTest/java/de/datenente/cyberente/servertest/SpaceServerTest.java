@@ -24,8 +24,15 @@
 package de.datenente.cyberente.servertest;
 
 import com.destroystokyo.paper.entity.ai.GoalKey;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.items.ExtraItems;
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.moon.crystal.CrystalItem;
+import de.datenente.cyberente.space.suit.SuitItems;
 import io.papermc.paper.ServerBuildInfo;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
@@ -35,7 +42,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -45,14 +54,18 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
@@ -90,6 +103,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
         checkSidebar();
+        checkSuit();
         // Folia cannot make worlds while it runs
         if (!FOLIA) checkWorlds();
         cars();
@@ -108,6 +122,89 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !isUsable("sidebar"), "still on");
         });
     }
+
+    // region Space suit
+    private void checkSuit() {
+        check("the suit is off", () -> isTrue(extraItems().create("suit_helmet").isEmpty(), "can be given"));
+        check("the suit is switched on", () -> {
+            space("enable suit");
+            eventually(() -> extraItems().create("suit_helmet").isPresent(), "still off");
+        });
+        check(
+                "the suit protects like netherite and mines faster",
+                () -> onServer(() -> {
+                    for (String piece : List.of("helmet", "chestplate", "leggings", "boots")) suitPiece(piece);
+                    return true;
+                }));
+        check(
+                "the suit is crafted from enchanted armor and keeps it",
+                () -> onServer(() -> {
+                    ItemStack armor = ItemStack.of(Material.NETHERITE_BOOTS);
+                    armor.addEnchantment(Enchantment.PROTECTION, 4);
+                    armor.setData(DataComponentTypes.DAMAGE, 7);
+                    ItemStack boots = craftBoots(armor);
+                    isTrue(SuitItems.isSuit(boots), "crafted " + boots);
+                    SuitItems items = new SuitItems(texts());
+                    ItemStack kept = items.craft(boots, new ItemStack[] {null, armor});
+                    isTrue(SuitItems.isSuit(kept), "no suit: " + kept);
+                    isTrue(kept.getEnchantmentLevel(Enchantment.PROTECTION) == 4, "the enchantment is lost: " + kept);
+                    isTrue(kept.getData(DataComponentTypes.DAMAGE) == 7, "repaired for free: " + kept);
+                    isTrue(items.craft(boots, new ItemStack[] {kept}) == null, "a suit became a suit");
+                    return true;
+                }));
+        check(
+                "the look of the pack comes and goes",
+                () -> onServer(() -> {
+                    ItemStack plain = extraItems().create("suit_helmet").orElseThrow();
+                    ItemStack helmet = plain.clone();
+                    isTrue(!SuitItems.dress(helmet, false), "changed without a reason");
+                    isTrue(SuitItems.dress(helmet, true), "not dressed");
+                    Equippable worn = helmet.getData(DataComponentTypes.EQUIPPABLE);
+                    isTrue(worn.assetId().asString().equals("cyberente:suit"), "worn as " + worn.assetId());
+                    isTrue(worn.slot() == EquipmentSlot.HEAD, "worn on " + worn.slot());
+                    isTrue(!SuitItems.dress(helmet, true), "dressed twice");
+                    isTrue(SuitItems.dress(helmet, false) && helmet.equals(plain), "not as before: " + helmet);
+                    isTrue(!SuitItems.dress(ItemStack.of(Material.NETHERITE_HELMET), true), "dressed plain netherite");
+                    return true;
+                }));
+        check("the suit is switched off", () -> {
+            space("disable suit");
+            eventually(() -> extraItems().create("suit_helmet").isEmpty(), "still on");
+        });
+    }
+
+    private static ExtraItems extraItems() {
+        return getPlugin(CyberEnteCore.class).getExtraItems();
+    }
+
+    private Messages texts() {
+        Messages messages = new Messages(CyberEnteSpace.class, getLogger(), null);
+        messages.load();
+        return messages;
+    }
+
+    private ItemStack craftBoots(ItemStack armor) {
+        ItemStack wool = ItemStack.of(Material.WHITE_WOOL);
+        ItemStack slime = ItemStack.of(Material.SLIME_BALL);
+        // Not from the extra items, there it needs its own feature
+        ItemStack crystal = new CrystalItem(texts()).create(1);
+        ItemStack[] grid = {wool, slime, wool, crystal, armor, crystal, wool, null, wool};
+        return getServer().craftItem(grid, getServer().getWorlds().getFirst());
+    }
+
+    private static void suitPiece(String name) {
+        ItemStack item = extraItems().create("suit_" + name).orElseThrow();
+        Material netherite = Material.valueOf("NETHERITE_" + name.toUpperCase(Locale.ROOT));
+        isTrue(item.getType() == netherite, name + " is " + item.getType());
+        var modifiers = item.getItemMeta().getAttributeModifiers(netherite.getEquipmentSlot());
+        var bonus = modifiers.removeAll(Attribute.BLOCK_BREAK_SPEED);
+        isTrue(bonus.size() == 1 && bonus.iterator().next().getAmount() == 0.125, name + ": mining " + bonus);
+        var normal = netherite.getDefaultAttributeModifiers(netherite.getEquipmentSlot());
+        isTrue(
+                !normal.isEmpty() && Set.copyOf(modifiers.entries()).equals(Set.copyOf(normal.entries())),
+                name + ": " + modifiers + " instead of " + normal);
+    }
+    // endregion
 
     private void checkWorlds() {
         check("/worlds is off", () -> isTrue(!isUsable("worlds list"), "usable"));

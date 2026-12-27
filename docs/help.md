@@ -54,6 +54,13 @@ ausgeschaltet, fehlt ihr Thema.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Bauen darf dort, wer
   `cyberente.lobby.build` hat.
 
+## 🧑‍🚀 Raumanzug – `/cyberente help suit` (oder `raumanzug`)
+
+- Der Raumanzug hat vier Teile: Helm, Oberteil, Hose und Stiefel. Er schützt wie eine Netheritrüstung. Du brauchst ihn nirgends, auch ohne ihn passiert dir auf Mond und Mars nichts.
+- Mit Raumanzug baust du schneller ab: Jedes Teil hilft ein Stück, der ganze Anzug macht dich 50 % schneller. Das gilt in jeder Welt und auch für Mondkristalle.
+- Rezept: in die Mitte das Netherit-Teil, links und rechts davon je ein Mondkristall, in alle vier Ecken weiße Wolle. Oben in die Mitte kommt beim Helm ein Glas, beim Oberteil ein Redstoneblock, bei der Hose ein Eisenbarren und bei den Stiefeln ein Schleimball. Unten in der Mitte bleibt frei.
+- Verzauberungen, Haltbarkeit, Rüstungsbesatz und ein Name vom Amboss bleiben dabei erhalten. Zurück zu normalem Netherit geht es nicht.
+
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 
 - Rechtsklick bzw. Benutzen mit rohem oder gebratenem Hähnchen auf Ackerboden beschwört ein Huhn.

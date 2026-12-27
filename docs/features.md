@@ -10,6 +10,7 @@ Was CyberEnte-Space kann. Jede Funktion lässt sich einzeln abschalten, siehe [K
 | 🛸 UFO | Craftbare fliegende Untertasse für vier Spieler ([Rezept](#-rezepte)). Rechtsklick mit dem Item: einsteigen und selbst fliegen (W/S, A/D, Leertaste hoch, Sprinten runter; Bedrock lenkt mit dem Blick), die Unterseite dreht sich immer. Taste F (Hände tauschen) oder ein Flug über den Himmel hinaus startet die automatische Reise: Die Unterseite dreht hoch, das UFO schießt in den Himmel, wechselt die Welt und landet von selbst (F bricht vor dem Weltwechsel ab; ohne freien Himmel bricht der Start von selbst ab), auf dem Mond neben der Raumstation, auf der Erde am Startplatz (sonst am Spawn). Erde ist die Hauptwelt des Servers, Mond die erste Mondwelt. Aussteigen (Schleichen) gibt das Item zurück; nach Quit, Absturz oder Neustart beim nächsten Join. Mit Resource Pack eigenes Modell (ab Pack 3.0.10), sonst Block-Displays, auf Bedrock über Geyser | Item craften, `/cyberente give ufo` | – |
 | 🔴 Mars | Welt (`MARS`) aus rotem Sandstein mit Kratern, höhere Sprünge, Creative-Modus | `/worlds` | `config.json` |
 | 🛰️ Lobby | Leere Welt (`LOBBY`) mit einer schwebenden Raumstation um 0/0, aus Vanilla-Blöcken: Glaskuppel (Radius 14) mit dem Spawn in der Mitte (0/101/0, Boden auf Höhe 100), vier Wege mit farbiger Linie, ein Ring außen herum (Radius 32) und vier Plattformen mit leerem Torrahmen für Portale oder NPCs (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden orange, Westen magenta). Alles liegt im Umkreis von 44 Blöcken und entsteht beim Erzeugen der Chunks. Schwarzer Himmel mit Sternen (Biom `cyberente:lobby` aus dem Datapack, nach dem Update den Server ganz neu starten). **Schutz:** kein Schaden, kein Hunger, kein Bauen und Abbauen, keine Explosionen, kein Feuer, keine Mobs von selbst; wer herunterfällt (unter Höhe 76), steht wieder am Spawn der Welt. Bauen darf, wer `cyberente.lobby.build` hat. Anlegen mit `/worlds generate lobby NORMAL LOBBY`, betreten mit `/worlds tp lobby` | automatisch in jeder `LOBBY`-Welt | `config.json` (`lobby`) |
+| 🧑‍🚀 Raumanzug | Helm mit Visier, Oberteil, Hose und Stiefel, gecraftet aus dem jeweiligen Netherit-Teil ([Rezept](#-rezepte)). Schutz und Haltbarkeit wie Netherit; Verzauberungen, Schaden, Rüstungsbesatz und Amboss-Name bleiben beim Craften erhalten, auch im Crafter. **Schneller abbauen:** jedes Teil +12,5 %, der ganze Anzug +50 %, in jeder Welt, mit jedem Werkzeug und auch beim Mondkristall-Erz (das ohne Anzug so lange dauert wie Eisenerz). Man braucht ihn nirgends, ohne ihn gibt es keinen Nachteil. Ohne Resource Pack sieht er aus wie Netherit; wer das Pack hat, bekommt eigene Icons und eine eigene Textur, auch auf Bedrock. Spieler ohne Pack sehen am Körper eines Trägers mit Pack keine Rüstung. Das Plugin rechnet mit einem Pack, das den Anzug enthält: erst das Pack aktualisieren | Item craften, `/cyberente give suit_helmet` (`suit_chestplate`, `suit_leggings`, `suit_boots`) | `config.json` (`suit`) |
 | 🐔 Chicken anbauen | Rohes oder gebratenes Hähnchen auf Ackerboden pflanzen und ein Huhn beschwören: ein Küken steigt aus dem Boden, dreht sich immer schneller in einer Partikel-Spirale und wird nach 10 Sekunden mit einem Effekt zum Huhn; jede Beschwörung hat einen zufälligen anderen Stil (Magie, Feuer, Natur, Frost, Party, Seelen: eigene Partikel, Klänge, Drehrichtung, Steigen gerade/kreisend/hüpfend, Schluss-Effekt; nie zweimal derselbe hintereinander) (pro Ackerboden nur eine Beschwörung gleichzeitig, sonst kein Hähnchen verbraucht); optional mit Zufalls-Belohnung (Hase, Blitz, Partikel oder kleine Loot-Struktur daneben) | Hähnchen auf Ackerboden setzen | `config.json` (`chicken`, `chicken_reward`) |
 | 🎲 Zufallsrezepte-Welt | In einer eigenen Welt ergibt jedes Rezept an Werkbank und Crafter ein anderes Item, fest pro Welt und Seed; Entdeckungen werden gemerkt. Nur einzeln craften (kein Shift-Klick), Endertruhen und Portale sind dort gesperrt; Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …) bleiben normal | `/recipes` | `worlds.json` von CyberEnte: `worlds.<welt>.randomRecipes`, `recipeSeed`; [Konzept](random-recipes.md) |
 | 🌍 Welten verwalten | Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden. Generatoren: `MOON`, `MARS`, `LOBBY`, `LUCKY_BLOCK`, `TEST` | `/worlds`, `/menu` (Welten) | `config.json` (`worlds`); `worlds.json` von CyberEnte |
@@ -19,13 +20,23 @@ Was CyberEnte-Space kann. Jede Funktion lässt sich einzeln abschalten, siehe [K
 ## 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/cyberente give <item>`
-(`ufo`, `moon_laser`, `moon_crystal`, `car_<modell>`).
+(`ufo`, `moon_laser`, `moon_crystal`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, `car_<modell>`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
 Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöcke.
 
 <img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
+
+**Raumanzug:** Jedes Teil hat dieselbe Anordnung, nur die Zutat oben in der Mitte und das Netherit-Teil wechseln.
+
+| | | |
+|---|---|---|
+| Weiße Wolle | Zutat | Weiße Wolle |
+| Mondkristall | Netherit-Teil | Mondkristall |
+| Weiße Wolle | leer | Weiße Wolle |
+
+Zutat: Glas (Helm), Redstoneblock (Oberteil), Eisenbarren (Hose), Schleimball (Stiefel).
 
 <img src="images/recipes/car.svg" alt="Rezept: Auto" width="420">
 

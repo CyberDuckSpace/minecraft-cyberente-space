@@ -70,6 +70,9 @@ import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
+import de.datenente.cyberente.space.suit.SuitItems;
+import de.datenente.cyberente.space.suit.SuitListener;
+import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.vehicles.CarFleet;
 import de.datenente.cyberente.space.vehicles.CarGarage;
 import de.datenente.cyberente.space.vehicles.CarItem;
@@ -130,6 +133,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.MISSIONS,
             Feature.MARS,
             Feature.LOBBY,
+            Feature.SUIT,
             Feature.CHICKEN,
             Feature.RECIPES,
             Feature.WORLDS,
@@ -187,6 +191,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         MoonStation station = registerWorlds(context);
         registerLobby(context);
         registerUfo(context, station);
+        registerSuit(context);
         Command missionCommand = registerMissions(context, station);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
@@ -324,6 +329,19 @@ public final class CyberEnteSpace extends JavaPlugin {
         WorldTypes types = context.core().getWorldTypes();
         types.register(type);
         types.offerWhile(type, context.features().when(feature));
+    }
+
+    private void registerSuit(Context context) {
+        CyberEnteCore core = context.core();
+        BooleanSupplier enabled = context.features().when(Feature.SUIT);
+        SuitItems items = new SuitItems(context.messages());
+        items.registerRecipes(this, new CrystalItem(context.messages()).create(1));
+        listen(new SwitchedRecipe(recipe -> SuitItems.isSuit(recipe.getResult()), enabled));
+        for (SuitPiece piece : SuitPiece.values()) {
+            core.getExtraItems().add(piece.id(), enabled, () -> items.create(piece));
+        }
+        // Also while it is off: finished suits stay
+        listen(new SuitListener(items, context.scheduler(), core.getResourcePackPlayers()::hasPack));
     }
 
     private void registerUfo(Context context, MoonStation station) {
