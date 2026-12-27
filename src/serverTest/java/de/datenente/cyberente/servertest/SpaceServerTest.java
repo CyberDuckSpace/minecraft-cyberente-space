@@ -31,6 +31,7 @@ import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -303,29 +304,44 @@ public final class SpaceServerTest extends ServerTestPlugin {
         World moon = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
         // The namespace of everything in the worlds, see SpaceKeys
         NamespacedKey marker = new NamespacedKey("cyberente", "moon_cow");
-        Cow cow = onServer(() -> {
-            // Entities only get their tasks in chunks that tick
-            moon.setChunkForceLoaded(0, 0, true);
-            Location place = moon.getHighestBlockAt(0, 0).getLocation().add(0.5, 1, 0.5);
-            Cow spawned = moon.spawn(
-                    place,
-                    Cow.class,
-                    fresh -> fresh.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true));
-            new EntitiesLoadEvent(place.getChunk(), List.of(spawned)).callEvent();
+        // Cows start by chance: with several of them one soon does
+        List<Cow> cows = onServer(() -> {
+            // Entities only get their tasks in chunks that tick, also where the cows glide to
+            forceMoonChunks(moon, true);
+            Location place = moon.getHighestBlockAt(8, 8).getLocation().add(0.5, 1, 0.5);
+            List<Cow> spawned = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                spawned.add(moon.spawn(
+                        place,
+                        Cow.class,
+                        fresh -> fresh.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true)));
+            }
+            new EntitiesLoadEvent(place.getChunk(), List.copyOf(spawned)).callEvent();
             return spawned;
         });
+        Cow cow = cows.getFirst();
         GoalKey<Cow> walk = GoalKey.of(Cow.class, new NamespacedKey("cyberente", "moonwalk"));
         eventually(() -> onServer(() -> getServer().getMobGoals().hasGoal(cow, walk)), "no moonwalk");
         List<String> goals = onServer(() -> getServer().getMobGoals().getAllGoals(cow).stream()
                 .map(goal -> goal.getKey().getNamespacedKey().getKey())
                 .toList());
         isTrue(goals.stream().noneMatch(goal -> goal.contains("random_stroll")), "still strolls: " + goals);
-        eventually(() -> onServer(() -> glidesBackwards(cow)), "does not walk backwards");
+        // Every cow is looked at, as that keeps it awake
+        eventually(
+                () -> onServer(() ->
+                        cows.stream().filter(SpaceServerTest::glidesBackwards).count() > 0),
+                "does not walk backwards");
         onServer(() -> {
-            cow.remove();
-            moon.setChunkForceLoaded(0, 0, false);
+            cows.forEach(Cow::remove);
+            forceMoonChunks(moon, false);
             return null;
         });
+    }
+
+    private static void forceMoonChunks(World moon, boolean forced) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) moon.setChunkForceLoaded(x, z, forced);
+        }
     }
 
     /** Whether the cow moves now and looks the other way. Without players near by only new animals are awake. */
