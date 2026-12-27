@@ -31,6 +31,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.SpaceCommand;
+import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.vehicles.CarColors;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
@@ -76,6 +77,7 @@ class MessagesTest {
         }
         // Keys that are put together in code
         keys.addAll(SwitchCommands.messageKeys(SpaceCommand.TEXTS, List.of(Feature.values())));
+        for (SuitPiece piece : SuitPiece.values()) keys.add("suit.item." + piece.id());
         CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))
                 .ids()
