@@ -1,6 +1,6 @@
 ![CyberEnte Space](images/banner.png)
 
-> CyberEnte Space – Paper-Plugin für Minecraft: Planeten, Fahrzeuge und Missionen. Für den CyberEnte-Server.
+> CyberEnte Space – Paper-Plugin für Minecraft: Extra-Funktionen, die nicht in CyberEnte gehören. Für den CyberEnte-Server.
 
 [![Release](https://img.shields.io/github/v/release/keksgauner/minecraft-cyberente-space?label=Release&style=for-the-badge)](https://github.com/keksgauner/minecraft-cyberente-space/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/keksgauner/minecraft-cyberente-space/ci.yaml?branch=master&label=Build&style=for-the-badge)](https://github.com/keksgauner/minecraft-cyberente-space/actions)
