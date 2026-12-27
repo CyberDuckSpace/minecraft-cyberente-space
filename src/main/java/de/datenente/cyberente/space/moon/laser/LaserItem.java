@@ -64,7 +64,7 @@ public final class LaserItem {
                 .register(plugin);
     }
 
-    ItemStack create() {
+    public ItemStack create() {
         ItemStack item = ItemStack.of(BLOCK);
         item.editMeta(meta -> {
             meta.displayName(this.messages.text("laser.item.name").decoration(TextDecoration.ITALIC, false));

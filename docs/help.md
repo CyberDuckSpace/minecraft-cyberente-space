@@ -17,8 +17,8 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
-- Das UFO craftest du: oben Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant,
-  Redstoneblock, Diamant. Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per
+- Das UFO craftest du ([Bild](features.md#-rezepte)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle,
+  Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per
   Rechtsklick zu. **Springen** steigt, **Sprinten** sinkt, **Schleichen** steigt aus und gibt das Item zurück.
 - Mit **F** (Hände tauschen) oder wenn du über den Himmel hinausfliegst, fliegt das UFO von selbst von der Hauptwelt
   zum Mond und vom Mond zurück an deinen Startplatz.

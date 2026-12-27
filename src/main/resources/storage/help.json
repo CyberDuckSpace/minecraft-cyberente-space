@@ -23,7 +23,7 @@
       "permission": null,
       "title": "UFO fliegen",
       "lines": [
-        "Das UFO craftest du: oben Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant. Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per Rechtsklick zu. <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>Schleichen</white> steigt aus und gibt das Item zurück.",
+        "Das UFO craftest du: oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Das Rezept steht auch im Rezeptbuch. Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per Rechtsklick zu. <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>Schleichen</white> steigt aus und gibt das Item zurück.",
         "Mit <white>F</white> (Hände tauschen) oder wenn du über den Himmel hinausfliegst, fliegt das UFO von selbst von der Hauptwelt zum Mond und vom Mond zurück an deinen Startplatz."
       ]
     },

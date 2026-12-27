@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.missions;
 
-import java.util.ArrayList;
+import de.datenente.cyberente.items.ExtraItems;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -62,10 +62,7 @@ public interface MissionItem {
 
     /** {@code amount} of it in stacks of the usual size. */
     default List<ItemStack> stacks(int amount) {
-        List<ItemStack> stacks = new ArrayList<>();
-        int size = create(1).getMaxStackSize();
-        for (int left = amount; left > 0; left -= size) stacks.add(create(Math.min(left, size)));
-        return stacks;
+        return ExtraItems.stacks(create(1), amount);
     }
 
     default int count(PlayerInventory inventory) {

@@ -244,6 +244,9 @@ public final class CyberEnteSpace extends JavaPlugin {
             carItem.registerRecipes(this, models);
             listen(new SwitchedRecipe(recipe -> carItem.read(recipe.getResult()).isPresent(), enabled));
         }
+        for (String id : models.ids()) {
+            core.getExtraItems().add("car_" + id, enabled, () -> carItem.create(models.orDefault(id)));
+        }
         CarFleet fleet = new CarFleet(services, carItem, enabled);
         this.carFleet = fleet;
         listen(new VehicleListener(fleet, carItem));
@@ -286,6 +289,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         LaserItem laserItem = new LaserItem(context.messages());
         laserItem.registerRecipe(this);
         listen(new SwitchedRecipe(recipe -> laserItem.isLaser(recipe.getResult()), features.when(Feature.LASERS)));
+        core.getExtraItems().add("moon_laser", features.when(Feature.LASERS), laserItem::create);
         MoonLasers lasers = new MoonLasers(
                 this,
                 tasks,
@@ -316,6 +320,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         UfoItem ufoItem = new UfoItem(context.messages());
         ufoItem.registerRecipe(this);
         listen(new SwitchedRecipe(recipe -> ufoItem.isUfo(recipe.getResult()), features.when(Feature.UFO)));
+        core.getExtraItems().add("ufo", features.when(Feature.UFO), ufoItem::create);
         UfoFleet fleet = new UfoFleet(
                 new UfoServices(
                         this,
@@ -343,6 +348,9 @@ public final class CyberEnteSpace extends JavaPlugin {
         BooleanSupplier enabled = context.features().when(Feature.MISSIONS);
         CrystalItem crystals = new CrystalItem(messages);
         listen(new CrystalListener(crystals));
+        context.core()
+                .getExtraItems()
+                .add("moon_crystal", context.features().when(Feature.MOON), () -> crystals.create(1));
         MissionDatabase missions = new MissionDatabase(connection);
         List<Mission> tasks = new MissionConfig(getLogger(), key -> missionItem(key, crystals))
                 .load(getDataFolder().toPath());
