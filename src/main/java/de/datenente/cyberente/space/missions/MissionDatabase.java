@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -33,7 +34,7 @@ import java.util.concurrent.Executor;
 import java.util.function.UnaryOperator;
 import org.hibernate.Session;
 
-/** Progress and star points of the players. Each change is one transaction. */
+/** Progress and earned points of the players. Each change is one transaction. */
 public final class MissionDatabase implements HibernateDatabase {
 
     /** All entities, for {@code Databases#openFor}. */
@@ -48,9 +49,6 @@ public final class MissionDatabase implements HibernateDatabase {
         this.database = database;
     }
 
-    /** Progress and points together. */
-    record State(MissionProgress progress, long points) {}
-
     @Override
     public HibernateConnection getHibernateConnection() {
         return this.database.getHibernateConnection();
@@ -61,29 +59,28 @@ public final class MissionDatabase implements HibernateDatabase {
         return this.database.getExecutor();
     }
 
-    CompletableFuture<State> load(UUID player) {
+    CompletableFuture<MissionProgress> load(UUID player) {
         return supplyAsync(
                 "load the mission of " + player,
-                session -> new State(
-                        find(session, player).map(SQLMission::progress).orElse(MissionProgress.NONE),
-                        points(session, player)));
+                session -> find(session, player).map(SQLMission::progress).orElse(MissionProgress.NONE));
     }
 
-    CompletableFuture<State> accept(UUID player) {
+    CompletableFuture<MissionProgress> accept(UUID player) {
         return change("accept the mission of " + player, player, MissionProgress::accept);
     }
 
     /** Hands in crystals; the points of a finished mission are added at once. */
-    CompletableFuture<State> deliver(UUID player, int crystals) {
+    CompletableFuture<MissionProgress> deliver(UUID player, int crystals) {
         return change("save the delivery of " + player, player, progress -> progress.deliver(crystals));
     }
 
     /** Remembers whether the items of a reward are still due (0 = no). */
-    CompletableFuture<State> rewardDue(UUID player, int stage) {
+    CompletableFuture<MissionProgress> rewardDue(UUID player, int stage) {
         return change("save the reward of " + player, player, progress -> progress.withRewardDue(stage));
     }
 
-    private CompletableFuture<State> change(String action, UUID player, UnaryOperator<MissionProgress> change) {
+    private CompletableFuture<MissionProgress> change(
+            String action, UUID player, UnaryOperator<MissionProgress> change) {
         return supplyAsync(action, session -> {
             SQLMission row = find(session, player).orElseGet(() -> {
                 SQLMission created = new SQLMission(player.toString(), MISSION);
@@ -96,7 +93,7 @@ public final class MissionDatabase implements HibernateDatabase {
             if (after.completed() > before.completed()) {
                 addPoints(session, player, before.stage().points());
             }
-            return new State(after, points(session, player));
+            return after;
         });
     }
 
@@ -109,17 +106,33 @@ public final class MissionDatabase implements HibernateDatabase {
                 .uniqueResultOptional();
     }
 
-    private static long points(Session session, UUID player) {
-        SQLPoints row = session.find(SQLPoints.class, player.toString());
-        return row == null ? 0 : row.getPoints();
+    /** The money the player still has to get for finished missions. */
+    CompletableFuture<Optional<SQLPoints.Payment>> duePayment(UUID player) {
+        return supplyAsync(
+                "read the mission money of " + player,
+                session -> points(session, player).flatMap(SQLPoints::duePayment));
+    }
+
+    /** Remembers that this payment has arrived. */
+    CompletableFuture<Void> finishPayment(UUID player, String key) {
+        return supplyAsync("save the mission money of " + player, session -> {
+            points(session, player).ifPresent(row -> row.finishPayment(key));
+            return null;
+        });
+    }
+
+    /** Locked, a payment and a finished mission can come at the same time. */
+    private static Optional<SQLPoints> points(Session session, UUID player) {
+        return Optional.ofNullable(session.find(SQLPoints.class, player.toString(), LockModeType.PESSIMISTIC_WRITE));
     }
 
     private static void addPoints(Session session, UUID player, int amount) {
-        SQLPoints row = session.find(SQLPoints.class, player.toString());
-        if (row == null) {
-            row = new SQLPoints(player.toString());
-            session.persist(row);
-        }
-        row.add(amount);
+        points(session, player)
+                .orElseGet(() -> {
+                    SQLPoints created = new SQLPoints(player.toString());
+                    session.persist(created);
+                    return created;
+                })
+                .add(amount);
     }
 }

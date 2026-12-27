@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.missions.MissionDatabase.State;
 import de.datenente.cyberente.space.moon.crystal.CrystalItem;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
@@ -62,32 +61,38 @@ public final class MissionDesk {
     private final MenuDialogs dialogs;
     private final MissionDatabase database;
     private final CrystalItem crystals;
+    private final MissionWallet wallet;
 
     private final Set<UUID> busy = ConcurrentHashMap.newKeySet();
 
     public MissionDesk(
-            Logger logger, TaskScheduler scheduler, Messages messages, MissionDatabase database, CrystalItem crystals) {
+            Logger logger,
+            TaskScheduler scheduler,
+            Messages messages,
+            MissionDatabase database,
+            CrystalItem crystals,
+            MissionWallet wallet) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.dialogs = new MenuDialogs(scheduler, messages);
         this.database = database;
         this.crystals = crystals;
+        this.wallet = wallet;
     }
 
     // region Steps
     /** Opens the menu, after an open reward. {@code near} tells whether the player is still at the leader. */
     void visit(Player player, BooleanSupplier near) {
-        step(player, () -> this.database.load(player.getUniqueId()), () -> {}, state -> {
-            if (state.progress().reward().isPresent()) reward(player, state);
-            else menu(player, state, near);
+        step(player, () -> this.database.load(player.getUniqueId()), () -> {}, progress -> {
+            if (progress.reward().isPresent()) reward(player, progress);
+            else menu(player, progress, near);
         });
     }
 
     /** Tells the progress in the chat. */
     void tellProgress(Player player) {
-        step(player, () -> this.database.load(player.getUniqueId()), () -> {}, state -> {
-            MissionProgress progress = state.progress();
+        step(player, () -> this.database.load(player.getUniqueId()), () -> {}, progress -> {
             MissionStage stage = progress.stage();
             if (progress.reward().isPresent()) {
                 this.messages.send(player, "mission.progress.reward");
@@ -98,14 +103,14 @@ public final class MissionDesk {
             } else {
                 this.messages.send(player, "mission.progress.none");
             }
-            this.messages.send(player, "mission.progress.points", state.points(), progress.completed());
+            this.messages.send(player, "mission.progress.completed", progress.completed());
         });
     }
 
     private void accept(Player player, BooleanSupplier near) {
         if (isAway(player, near)) return;
-        step(player, () -> this.database.accept(player.getUniqueId()), () -> {}, state -> {
-            MissionStage stage = state.progress().stage();
+        step(player, () -> this.database.accept(player.getUniqueId()), () -> {}, progress -> {
+            MissionStage stage = progress.stage();
             this.messages.send(player, "mission.accepted", stage.goal());
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
         });
@@ -120,22 +125,21 @@ public final class MissionDesk {
             return;
         }
         Runnable giveBack = () -> player.give(this.crystals.create(taken));
-        step(player, () -> this.database.deliver(player.getUniqueId(), taken), giveBack, state -> {
-            if (state.progress().reward().isPresent()) {
-                reward(player, state);
+        step(player, () -> this.database.deliver(player.getUniqueId(), taken), giveBack, progress -> {
+            if (progress.reward().isPresent()) {
+                reward(player, progress);
                 return;
             }
-            this.messages.send(
-                    player, "mission.delivered", taken, state.progress().missing());
+            this.messages.send(player, "mission.delivered", taken, progress.missing());
         });
     }
 
     /** Hands out the due items once the database knows that they are not due any more. */
-    private void reward(Player player, State finished) {
-        MissionStage stage = finished.progress().reward().orElseThrow();
+    private void reward(Player player, MissionProgress finished) {
+        MissionStage stage = finished.reward().orElseThrow();
         UUID uuid = player.getUniqueId();
         if (!this.busy.add(uuid)) return;
-        this.database.rewardDue(uuid, 0).whenComplete((state, error) -> {
+        this.database.rewardDue(uuid, 0).whenComplete((progress, error) -> {
             Runnable gone = () -> {
                 this.busy.remove(uuid);
                 if (error == null) this.database.rewardDue(uuid, stage.number());
@@ -152,7 +156,8 @@ public final class MissionDesk {
                 // What does not fit is dropped
                 player.give(items);
                 player.giveExp(stage.experience());
-                this.messages.send(player, "mission.finished", stage.number(), rewardText(stage), state.points());
+                this.wallet.payOut(uuid);
+                this.messages.send(player, "mission.done", stage.number(), rewardText(stage));
                 player.playSound(
                         player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.NEUTRAL, 0.7f, 1f);
             });
@@ -166,11 +171,15 @@ public final class MissionDesk {
     }
 
     /** Runs {@code work} and then {@code next}, or {@code undo} if it failed, on the player's thread. */
-    private void step(Player player, Supplier<CompletableFuture<State>> work, Runnable undo, Consumer<State> next) {
+    private void step(
+            Player player,
+            Supplier<CompletableFuture<MissionProgress>> work,
+            Runnable undo,
+            Consumer<MissionProgress> next) {
         UUID uuid = player.getUniqueId();
         if (!this.busy.add(uuid)) return;
         work.get()
-                .whenComplete((state, error) -> run(
+                .whenComplete((progress, error) -> run(
                         player,
                         () -> {
                             this.busy.remove(uuid);
@@ -182,7 +191,7 @@ public final class MissionDesk {
                         () -> {
                             this.busy.remove(uuid);
                             if (error == null) {
-                                next.accept(state);
+                                next.accept(progress);
                                 return;
                             }
                             undo.run();
@@ -197,8 +206,7 @@ public final class MissionDesk {
     // endregion
 
     // region Menu
-    private void menu(Player player, State state, BooleanSupplier near) {
-        MissionProgress progress = state.progress();
+    private void menu(Player player, MissionProgress progress, BooleanSupplier near) {
         MissionStage stage = progress.stage();
         List<DialogBody> body = new ArrayList<>();
         body.add(line(this.messages.text("mission.menu.story", stage.goal())));
@@ -214,7 +222,6 @@ public final class MissionDesk {
             buttons.add(this.dialogs.button(
                     this.messages.text("mission.menu.accept"), (clicker, view) -> accept(clicker, near)));
         }
-        body.add(line(this.messages.text("mission.menu.points", state.points())));
         this.dialogs.show(
                 player,
                 this.messages.text("mission.menu.title", stage.number()),
@@ -238,7 +245,7 @@ public final class MissionDesk {
                     Component.translatable(reward.material().translationKey())));
         }
         parts.add(this.messages.text("mission.reward.experience", stage.experience()));
-        parts.add(this.messages.text("mission.reward.points", stage.points()));
+        this.wallet.text(stage.points()).ifPresent(parts::add);
         return Component.join(JoinConfiguration.commas(true), parts);
     }
     // endregion

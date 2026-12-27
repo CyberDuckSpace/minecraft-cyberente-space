@@ -47,6 +47,7 @@ import de.datenente.cyberente.space.missions.MissionCommand;
 import de.datenente.cyberente.space.missions.MissionDatabase;
 import de.datenente.cyberente.space.missions.MissionDesk;
 import de.datenente.cyberente.space.missions.MissionLeader;
+import de.datenente.cyberente.space.missions.MissionWallet;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.crystal.CrystalItem;
@@ -296,8 +297,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         BooleanSupplier enabled = context.features().when(Feature.MISSIONS);
         CrystalItem crystals = new CrystalItem(messages);
         listen(new CrystalListener(crystals));
-        MissionDesk desk =
-                new MissionDesk(getLogger(), context.scheduler(), messages, new MissionDatabase(connection), crystals);
+        MissionDatabase missions = new MissionDatabase(connection);
+        MissionWallet wallet =
+                new MissionWallet(getLogger(), context.scheduler(), messages, missions, context.core()::getMoney);
+        listen(wallet);
+        MissionDesk desk = new MissionDesk(getLogger(), context.scheduler(), messages, missions, crystals, wallet);
         MissionLeader leader = new MissionLeader(context.scheduler(), messages, station, desk, enabled);
         listen(leader);
         station.onReady(leader::stationReady);

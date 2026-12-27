@@ -36,7 +36,7 @@ ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträ
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben |
 | `meteoroids` | Es fallen keine neuen Meteoroiden |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
-| `missions` | Der Missionsleiter und `/missions` fehlen, Fortschritt und Sternpunkte bleiben gespeichert. Mondkristalle lassen sich weiter abbauen |
+| `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Mondkristalle lassen sich weiter abbauen |
 | `mars` | Keine neuen Marswelten, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
@@ -103,5 +103,5 @@ auf den Mond mitnehmen.
 ## Datenbank
 
 Missionen speichern in der Datenbank aus der `mysql.json` von CyberEnte. Die Tabellen `space_missions` (Fortschritt) und
-`space_points` (Sternpunkte) legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden,
-abgegebene Kristalle kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+`space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
+legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Kristalle kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).

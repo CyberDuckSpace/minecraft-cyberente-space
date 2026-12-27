@@ -40,8 +40,8 @@ ausgeschaltet, fehlt ihr Thema.
 - Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
   Kristall. Du kannst auch einen Teil abgeben und später weitermachen.
 - Drei Stufen: 8, 16 und 32 Kristalle. Die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und
-  Sternpunkte.
-- `/missions` zeigt deinen Fortschritt und deine Sternpunkte.
+  Space Coins.
+- `/missions` zeigt deinen Fortschritt, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 
