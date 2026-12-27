@@ -59,6 +59,11 @@ final class StationBlueprint {
     /** Where players appear: standing on the hub floor. */
     static final BlockPos SPAWN = new BlockPos(0, 1, 0);
 
+    /** The mission leader stands beside the ring in the hub and looks at its middle. */
+    static final BlockPos LEADER = new BlockPos(5, 1, -5);
+
+    static final float LEADER_YAW = 45f;
+
     static final BlockPos STARTER_CHEST = new BlockPos(-31, 1, -7);
 
     /** The defense laser between hub, lab and garage, on its base of metal. */

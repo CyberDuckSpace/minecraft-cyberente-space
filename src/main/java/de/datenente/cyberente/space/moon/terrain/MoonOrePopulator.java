@@ -23,8 +23,10 @@
  */
 package de.datenente.cyberente.space.moon.terrain;
 
+import de.datenente.cyberente.space.moon.crystal.CrystalOre;
 import java.util.Random;
 import org.bukkit.Material;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
@@ -42,13 +44,15 @@ public class MoonOrePopulator extends BlockPopulator {
         REDSTONE(Material.DEEPSLATE_REDSTONE_ORE, 6, 7, -56, 16),
         LAPIS(Material.DEEPSLATE_LAPIS_ORE, 3, 6, -56, 48),
         DIAMOND(Material.DEEPSLATE_DIAMOND_ORE, 3, 5, -56, 8),
-        EMERALD(Material.DEEPSLATE_EMERALD_ORE, 1, 3, 0, 90);
+        EMERALD(Material.DEEPSLATE_EMERALD_ORE, 1, 3, 0, 90),
+        /** Last, so the other ores stay where they are for a seed. */
+        CRYSTAL(CrystalOre.MATERIAL, 4, 4, -40, 80);
 
-        final Material material;
-        final int veinsPerChunk;
-        final int veinSize;
-        final int minY;
-        final int maxY;
+        private final Material material;
+        private final int veinsPerChunk;
+        private final int veinSize;
+        private final int minY;
+        private final int maxY;
 
         Ore(Material material, int veinsPerChunk, int veinSize, int minY, int maxY) {
             this.material = material;
@@ -56,6 +60,10 @@ public class MoonOrePopulator extends BlockPopulator {
             this.veinSize = veinSize;
             this.minY = minY;
             this.maxY = maxY;
+        }
+
+        BlockData block() {
+            return this == CRYSTAL ? CrystalOre.create() : this.material.createBlockData();
         }
     }
 
@@ -78,12 +86,13 @@ public class MoonOrePopulator extends BlockPopulator {
 
     /** A random walk from the start block. */
     static void vein(LimitedRegion region, Random random, Ore ore, int startX, int startY, int startZ) {
+        BlockData block = ore.block();
         int x = startX;
         int y = startY;
         int z = startZ;
         for (int step = 0; step < ore.veinSize; step++) {
             if (region.isInRegion(x, y, z) && region.getType(x, y, z) == Material.DEEPSLATE) {
-                region.setType(x, y, z, ore.material);
+                region.setBlockData(x, y, z, block);
             }
             int direction = random.nextBoolean() ? 1 : -1;
             switch (random.nextInt(3)) {

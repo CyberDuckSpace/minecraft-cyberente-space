@@ -33,6 +33,16 @@ ausgeschaltet, fehlt ihr Thema.
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist.
 
+## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
+
+- In der Raumstation auf dem Mond steht der Missionsleiter. Rechtsklick bzw. Benutzen öffnet seine Mission: Bring ihm
+  Mondkristalle.
+- Das Erz liegt im Gestein unter der Oberfläche. Du brauchst mindestens eine Steinspitzhacke, jeder Block gibt einen
+  Kristall. Du kannst auch einen Teil abgeben und später weitermachen.
+- Drei Stufen: 8, 16 und 32 Kristalle. Die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und
+  Sternpunkte.
+- `/missions` zeigt deinen Fortschritt und deine Sternpunkte.
+
 ## 🔴 Mars – `/cyberente help mars`
 
 - Auf dem Mars springst du höher und bist im Kreativmodus.

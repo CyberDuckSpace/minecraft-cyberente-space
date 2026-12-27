@@ -26,6 +26,9 @@ permissions:
   cyberente.vehicle:
     description: Erlaubt /vehicle (/auto, /car, /a, /av) - spawnt ein Auto.
     default: true
+  cyberente.missions:
+    description: Erlaubt /missions (/mission, /missionen) - eigener Fortschritt und Sternpunkte.
+    default: true
   cyberente.recipes:
     description: Erlaubt /recipes (/rezepte) - eigene Entdeckungen in einer Zufallsrezepte-Welt.
     default: true

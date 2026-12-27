@@ -38,6 +38,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -82,6 +83,8 @@ public final class MoonStation implements Listener {
     /** Worlds whose station is being planned or built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
 
+    private final List<Consumer<World>> readyListeners = new CopyOnWriteArrayList<>();
+
     public MoonStation(Logger logger, TaskScheduler scheduler, MoonLasers lasers, BooleanSupplier enabled) {
         this.enabled = enabled;
         this.lasers = lasers;
@@ -102,6 +105,23 @@ public final class MoonStation implements Listener {
         });
     }
 
+    /** Where the mission leader stands; empty until the station is finished. On the global region. */
+    public Optional<Location> leaderPlace(World world) {
+        return this.marker.read(world).filter(Entry::done).map(entry -> {
+            BlockPos place = place(entry, StationBlueprint.LEADER);
+            return new Location(world, place.x() + 0.5, place.y(), place.z() + 0.5, StationBlueprint.LEADER_YAW, 0f);
+        });
+    }
+
+    /** Runs {@code listener} on the global region for each world whose station is finished, also after a restart. */
+    public void onReady(Consumer<World> listener) {
+        this.readyListeners.add(listener);
+    }
+
+    private void ready(World world) {
+        this.readyListeners.forEach(listener -> listener.accept(world));
+    }
+
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
         World world = event.getWorld();
@@ -118,11 +138,14 @@ public final class MoonStation implements Listener {
 
     /** On the global region. */
     private void start(World world) {
-        if (!this.enabled.getAsBoolean()) return;
         // Unloaded or deleted in the meantime
         if (Bukkit.getWorld(world.getUID()) == null) return;
         Entry entry = this.marker.read(world).orElse(null);
-        if (entry != null && entry.done()) return;
+        if (entry != null && entry.done()) {
+            ready(world);
+            return;
+        }
+        if (!this.enabled.getAsBoolean()) return;
 
         Map<BlockPos, BlockData> station;
         try {
@@ -245,6 +268,7 @@ public final class MoonStation implements Listener {
         this.working.remove(world.getUID());
         this.logger.info("The moon station in world " + world.getName() + " is finished at " + coordinates(entry)
                 + (site.atSpawn() ? "" : " (not at the spawn: players have built there)"));
+        ready(world);
     }
 
     private void failed(World world, Throwable error) {

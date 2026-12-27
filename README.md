@@ -3,7 +3,7 @@
 > Planeten, Raumschiffe und Missionen als eigenes **Minecraft Paper-Plugin**. Baut auf
 > [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) auf und läuft mit ihm zusammen auf einem eigenen Server.
 
-**Stand:** Auto, UFO, Mond, Mars, beschworene Hühner und Zufallsrezepte sind da, Missionen folgen. Jede Funktion lässt sich mit `/space` oder in der
+**Stand:** Auto, UFO, Mond, Mars, beschworene Hühner, Zufallsrezepte und die erste Mission sind da. Jede Funktion lässt sich mit `/space` oder in der
 `config.json` an- und ausschalten.
 
 [Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) ·

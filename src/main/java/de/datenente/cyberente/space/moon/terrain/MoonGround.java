@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.moon.terrain;
 
+import de.datenente.cyberente.space.moon.crystal.CrystalOre;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
@@ -54,6 +55,7 @@ public final class MoonGround {
             Material.DEEPSLATE_LAPIS_ORE,
             Material.DEEPSLATE_DIAMOND_ORE,
             Material.DEEPSLATE_EMERALD_ORE,
+            CrystalOre.MATERIAL,
             // Meteorites
             Material.MAGMA_BLOCK,
             Material.BLACKSTONE,

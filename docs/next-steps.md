@@ -4,6 +4,14 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Mondkristalle und Mission (0.1.3)
+
+Geprüft auf Paper 26.2 mit MariaDB und einem simulierten Spieler: Erz in neuen Chunks, Abbau mit Eisen- und Holzspitzhacke und
+Axt, Mission annehmen, in Teilen abgeben, Mehrfachklick, Belohnung der ersten Stufe, zu weit weg, Schalter, Neustart,
+Datenbank-Ausfall. Geyser 2.13 liest die Zuordnungen ohne Fehler. Offen: Aussehen von Erz und Kristall mit echten Clients
+(Java und Bedrock), Abbau mit hohem Ping (der Client rechnet kurz mit dem weichen Block), Missionsmenü auf Bedrock, Stufe 2
+und 3 im Spiel, volles Inventar, Folia.
+
 ## Zu prüfen: Schalter und Umzug (0.1.1)
 
 Geprüft auf Paper 26.2 mit einem simulierten Spieler: Mond und Mars anlegen, Station, Schwerkraft und Spielmodus, Auto,
