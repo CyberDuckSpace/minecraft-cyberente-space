@@ -18,9 +18,6 @@
   "command.vehicle.usage": "/vehicle | /vehicle model [model] | /vehicle color [color] | /vehicle horn [kind]",
   "command.worlds.description": "Welten verwalten",
   "command.worlds.usage": "/worlds",
-  "common.no-permission": "<red>Dazu hast du keine Berechtigung.</red>",
-  "common.player-only": "<red>Dieser Befehl kann nur von einem Spieler ausgeführt werden.</red>",
-  "common.usage": "<red>Benutze {0}</red>",
   "crystal.item.lore": [
     "<gray>Gibt es nur auf dem Mond.</gray>",
     "<gray>Der Missionsleiter in der Raumstation sucht sie.</gray>"
@@ -51,7 +48,6 @@
   "laser.no-moon": "<gray>Meteoroiden gibt es nur auf dem Mond, hier ist der Laser nur Deko.</gray>",
   "laser.no-sky": "<red>Der Laser braucht freien Himmel über sich.</red>",
   "laser.ready": "<green>Der Laser ist bereit und schützt {0} Blöcke im Umkreis.</green>",
-  "menu.back": "Zurück",
   "menu.car": "Auto",
   "menu.car.color": "Farbe wählen",
   "menu.car.colors": "Auto \u2013 Farbe",
@@ -76,7 +72,6 @@
   "menu.color.red": "Rot",
   "menu.color.white": "Weiß",
   "menu.color.yellow": "Gelb",
-  "menu.empty": "<red>Hier gibt es für dich keine Knöpfe.</red>",
   "menu.horn.hint": "Klick wählt die Hupe und spielt sie dir vor.",
   "menu.horn.title": "Auto \u2013 Hupe",
   "menu.worlds": "Welten",

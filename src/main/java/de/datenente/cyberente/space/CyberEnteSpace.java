@@ -168,7 +168,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Path dataDirectory = getDataFolder().toPath();
         TaskScheduler taskScheduler = new PaperFoliaTaskScheduler(this);
         this.scheduler = taskScheduler;
-        Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory);
+        Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory, shared.getMessages());
         messages.load();
         Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
         Context context = new Context(shared, services, taskScheduler, messages, features);

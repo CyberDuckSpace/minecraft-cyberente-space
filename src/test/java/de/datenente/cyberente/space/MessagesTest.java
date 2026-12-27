@@ -26,6 +26,8 @@ package de.datenente.cyberente.space;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonParser;
+import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.SpaceCommand;
@@ -34,6 +36,10 @@ import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.switches.SwitchCommands;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,16 +58,13 @@ class MessagesTest {
     /** String literals that look like message keys. */
     static final Pattern KEY_LITERAL = Pattern.compile("\"([a-z][a-z0-9-]*(?:\\.[a-z0-9-]+)+)\"");
 
-    /** Read by {@code MenuDialogs} of CyberEnte from the texts of this plugin. */
-    static final List<String> LIBRARY_KEYS = List.of("menu.back", "menu.empty");
-
     static boolean isKeyLiteral(String literal) {
         // Permissions and file names look the same
         return !literal.startsWith("cyberente.") && !literal.endsWith(".json") && !literal.endsWith(".mcmeta");
     }
 
     static Set<String> usedKeys() throws IOException {
-        Set<String> keys = new TreeSet<>(LIBRARY_KEYS);
+        Set<String> keys = new TreeSet<>();
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             for (Path file : (Iterable<Path>) files::iterator) {
                 if (!file.toString().endsWith(".java")) continue;
@@ -80,9 +83,22 @@ class MessagesTest {
         return keys;
     }
 
+    /** The keys in the jar of the core. */
+    static Set<String> coreKeys() throws IOException {
+        URL jar = CyberEnteCore.class.getProtectionDomain().getCodeSource().getLocation();
+        try (InputStream texts =
+                URI.create("jar:" + jar + "!/storage/messages.json").toURL().openStream()) {
+            return JsonParser.parseReader(new InputStreamReader(texts, StandardCharsets.UTF_8))
+                    .getAsJsonObject()
+                    .keySet();
+        }
+    }
+
     @Test
     void everyUsedKeyExistsAndEveryKeyIsUsed() throws IOException {
-        assertEquals(usedKeys(), new TreeSet<>(TestMessages.bundled().keys()));
+        Set<String> own = usedKeys();
+        own.removeAll(coreKeys());
+        assertEquals(own, new TreeSet<>(TestMessages.bundled().keys()));
     }
 
     @Test
