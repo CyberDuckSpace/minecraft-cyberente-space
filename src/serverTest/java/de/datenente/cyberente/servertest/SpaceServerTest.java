@@ -53,6 +53,7 @@ import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Vector;
 
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
 public final class SpaceServerTest extends ServerTestPlugin {
@@ -300,7 +301,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
     /** A marked cow that is loaded in a moon world strolls no more, it has the moonwalk instead. */
     private void moonwalk() throws Exception {
         World moon = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
-        NamespacedKey marker = new NamespacedKey("cyberente-space", "moon_cow");
+        // The namespace of everything in the worlds, see SpaceKeys
+        NamespacedKey marker = new NamespacedKey("cyberente", "moon_cow");
         Cow cow = onServer(() -> {
             // Entities only get their tasks in chunks that tick
             moon.setChunkForceLoaded(0, 0, true);
@@ -312,17 +314,27 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new EntitiesLoadEvent(place.getChunk(), List.of(spawned)).callEvent();
             return spawned;
         });
-        GoalKey<Cow> walk = GoalKey.of(Cow.class, new NamespacedKey("cyberente-space", "moonwalk"));
+        GoalKey<Cow> walk = GoalKey.of(Cow.class, new NamespacedKey("cyberente", "moonwalk"));
         eventually(() -> onServer(() -> getServer().getMobGoals().hasGoal(cow, walk)), "no moonwalk");
         List<String> goals = onServer(() -> getServer().getMobGoals().getAllGoals(cow).stream()
                 .map(goal -> goal.getKey().getNamespacedKey().getKey())
                 .toList());
         isTrue(goals.stream().noneMatch(goal -> goal.contains("random_stroll")), "still strolls: " + goals);
+        eventually(() -> onServer(() -> glidesBackwards(cow)), "does not walk backwards");
         onServer(() -> {
             cow.remove();
             moon.setChunkForceLoaded(0, 0, false);
             return null;
         });
+    }
+
+    /** Whether the cow moves now and looks the other way. Without players near by only new animals are awake. */
+    private static boolean glidesBackwards(Cow cow) {
+        cow.setTicksLived(1);
+        Vector way = cow.getVelocity().setY(0);
+        if (way.length() < 0.03) return false;
+        Vector view = cow.getLocation().getDirection().setY(0);
+        return view.normalize().dot(way.normalize()) < -0.9;
     }
 
     private static String config() throws IOException {
