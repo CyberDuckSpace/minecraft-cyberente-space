@@ -133,7 +133,7 @@ shadowJar {
 runPaper.folia.registerTask()
 
 tasks.withType(xyz.jpenilla.runpaper.task.RunServer).configureEach {
-    minecraftVersion(serverVersion)
+    minecraftVersion(providers.gradleProperty("testServer").getOrElse(serverVersion))
     // Accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) for the local test server
     jvmArgs("-Dcom.mojang.eula.agree=true")
     if (localCyberEnte) pluginJars.from(cyberEnte)
@@ -151,6 +151,7 @@ tasks.named("runFolia") {
 // region Server test
 // ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
 // -PtestFolia takes Folia instead of Paper.
+// -PtestServer=26.3 takes another version of Minecraft.
 // -PtestDatabase=127.0.0.1:3306 also checks the database; it has to be an empty one, user root, password "servertest".
 sourceSets {
     serverTest {
