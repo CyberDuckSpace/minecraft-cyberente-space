@@ -25,6 +25,8 @@ package de.datenente.cyberente.servertest;
 
 import de.datenente.cyberente.space.CyberEnteSpace;
 import io.papermc.paper.ServerBuildInfo;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,6 +43,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -52,6 +55,8 @@ import org.bukkit.persistence.PersistentDataType;
 public final class SpaceServerTest extends ServerTestPlugin {
 
     private static final String WORLD = "zwei";
+    private static final String LOBBY = "lobby";
+    private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
     private static final NamespacedKey CAR_MODEL = new NamespacedKey("cyberente", "car_model");
@@ -118,6 +123,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             answer("worlds delete " + WORLD);
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
+        check("/worlds makes a lobby only while lobbies are on", this::makesLobby);
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -143,6 +149,37 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
         eventually(() -> Files.notExists(folder), "the files are still there");
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
+    }
+
+    /** The station of the lobby stands around its spawn in an empty world with the biome of the datapack. */
+    private void makesLobby() throws Exception {
+        isTrue(config().contains("\"lobby\": false"), "the lobby is on");
+        answer("worlds generate " + LOBBY + " normal lobby");
+        isTrue(onServer(() -> getServer().getWorld(LOBBY)) == null, "made while lobbies are off");
+        answer("space enable lobby");
+        eventually(() -> config().contains("\"lobby\": true"), "the lobby is still off");
+        answer("worlds generate " + LOBBY + " normal lobby");
+        eventually(() -> onServer(() -> getServer().getWorld(LOBBY)) != null, "the world is missing");
+        World world = onServer(() -> getServer().getWorld(LOBBY));
+        Location spawn = onServer(world::getSpawnLocation);
+        isTrue(spawn.getBlockX() == 0 && spawn.getBlockZ() == 0, "the spawn is at " + spawn);
+        Block feet = at(spawn, spawn::getBlock);
+        isTrue(at(spawn, () -> feet.getRelative(BlockFace.DOWN).getType()).isSolid(), "no floor below the spawn");
+        isTrue(
+                at(
+                        spawn,
+                        () -> feet.getType().isAir()
+                                && feet.getRelative(BlockFace.UP).getType().isAir()),
+                "no room");
+        isTrue(at(spawn, () -> feet.getLightFromBlocks()) > 0, "the hub is dark");
+        NamespacedKey biome = at(
+                spawn,
+                () -> RegistryAccess.registryAccess()
+                        .getRegistry(RegistryKey.BIOME)
+                        .getKey(feet.getBiome()));
+        isTrue(LOBBY_BIOME.equals(biome), "the biome is " + biome);
+        Location away = new Location(world, 300, 0, 300);
+        isTrue(at(away, () -> world.getHighestBlockYAt(away)) < world.getMinHeight(), "there is ground far away");
     }
 
     /** A registered world that is not loaded, as when the plugin with its generator is missing. */
