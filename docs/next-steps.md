@@ -4,6 +4,11 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Seitenleiste
+
+Geprüft auf Paper 26.3 mit simulierten Spielern (Weltwechsel, Geld, AFK, `/vanish`, `/team`, fremdes Scoreboard, Schalter,
+Ausblenden) und einem Java-Client mit und ohne Pack. Offen: Bedrock-Clients.
+
 ## Zu prüfen: Autos als Item
 
 Geprüft auf Paper 26.2 mit simulierten Spielern: Item holen, hinstellen, fahren, mitfahren, umlackieren, zwei packen
