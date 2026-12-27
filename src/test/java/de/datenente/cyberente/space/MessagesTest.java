@@ -29,9 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.SpaceCommand;
+import de.datenente.cyberente.space.vehicles.CarColors;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
-import de.datenente.cyberente.space.vehicles.VehicleListener;
 import de.datenente.cyberente.switches.SwitchCommands;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -73,7 +73,7 @@ class MessagesTest {
         }
         // Keys that are put together in code
         keys.addAll(SwitchCommands.messageKeys(SpaceCommand.TEXTS, List.of(Feature.values())));
-        VehicleListener.COLOR_NAMES.forEach(color -> keys.add("menu.color." + color));
+        CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))
                 .ids()
                 .forEach(id -> keys.add(VehicleCommand.MODEL_NAME_PREFIX + id));

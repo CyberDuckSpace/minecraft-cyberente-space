@@ -23,13 +23,31 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import org.bukkit.Material;
+import de.datenente.cyberente.platform.BedrockPlayers;
+import java.util.function.Predicate;
+import org.bukkit.entity.Player;
 
-/**
- * What a player chose for their car.
- *
- * @param color key of the colour, for the item model
- * @param bodyMaterial block of the body in this colour
- * @param spaceWorld spawned in a space world (moon, mars): some models are faster there
- */
-public record CarOptions(CarModel model, String color, Material bodyMaterial, HornKind horn, boolean spaceWorld) {}
+/** Knows how each player sees cars. */
+public final class CarViewers {
+
+    /** A client whose mod draws cars registers this plugin channel, see docs/concepts/cars.md. */
+    public static final String MOD_CHANNEL = "cyberente:cars";
+
+    private final BedrockPlayers bedrockPlayers;
+    private final Predicate<Player> hasPack;
+
+    public CarViewers(BedrockPlayers bedrockPlayers, Predicate<Player> hasPack) {
+        this.bedrockPlayers = bedrockPlayers;
+        this.hasPack = hasPack;
+    }
+
+    public boolean isBedrock(Player player) {
+        return this.bedrockPlayers.isBedrock(player);
+    }
+
+    public CarView viewOf(Player player) {
+        if (isBedrock(player)) return CarView.BEDROCK;
+        if (player.getListeningPluginChannels().contains(MOD_CHANNEL)) return CarView.MOD;
+        return this.hasPack.test(player) ? CarView.PACK : CarView.BLOCKS;
+    }
+}

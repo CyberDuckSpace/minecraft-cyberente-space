@@ -50,8 +50,9 @@ import org.jspecify.annotations.Nullable;
  * @param driver the driver's place (x, z)
  * @param passengers the places of the passengers (x, z); others get in with a right click
  * @param parts the boxes of the model
+ * @param ingredient what the recipe of this car needs
  */
-public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, List<Part> parts) {
+public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, List<Part> parts, Material ingredient) {
 
     /** The model of the cars up to 3.9.3 and of players who never chose one. */
     public static final String DEFAULT_ID = "classic";
@@ -71,6 +72,9 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
     /** Item model of the car in the resource pack: {@code cyberente:car_<color>} (classic) or {@code car_<model>_<color>}. */
     static final String ITEM_MODEL_PREFIX = "cyberente:car_";
 
+    /** How far the ram shoots forward (blocks). */
+    static final float RAM_REACH = 0.6f;
+
     public CarModel {
         passengers = List.copyOf(passengers);
         parts = List.copyOf(parts);
@@ -79,6 +83,22 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
     /** Number of places, the driver included. */
     public int places() {
         return 1 + this.passengers.size();
+    }
+
+    /** Whether the car can ram, like the battle car. */
+    public boolean hasRam() {
+        return this.parts.stream().anyMatch(Part::ram);
+    }
+
+    /** From the front to the rear bumper (blocks). */
+    float length() {
+        float front = 0;
+        float rear = 0;
+        for (Part part : this.parts) {
+            front = Math.max(front, part.maxZ());
+            rear = Math.min(rear, part.minZ());
+        }
+        return front - rear;
     }
 
     /** A passenger place relative to the driver (x, z), where its seat entity goes. */
@@ -119,11 +139,16 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
      *
      * @param center center of the box
      * @param size size of the box
+     * @param ram part of the ram, which shoots forward
      */
-    public record Part(Role role, Vector3f center, Vector3f size) {
+    public record Part(Role role, Vector3f center, Vector3f size, boolean ram) {
 
         float minZ() {
             return this.center.z - this.size.z / 2f;
+        }
+
+        float maxZ() {
+            return this.center.z + this.size.z / 2f;
         }
     }
 
@@ -156,7 +181,7 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
             Material material = part.role().material == null ? bodyMaterial : part.role().material;
             BlockDisplay spawned = world.spawn(location, BlockDisplay.class, display -> {
                 display.setBlock(material.createBlockData());
-                display.setTransformation(transformation(part, heightOffset, this.driver, 0f));
+                display.setTransformation(transformation(part, heightOffset, this.driver, 0f, 0f));
                 display.setInterpolationDuration(TURN_INTERPOLATION_TICKS);
                 display.setPersistent(false);
                 display.setRotation(location.getYaw(), 0f);
@@ -174,11 +199,13 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
      *
      * @param turn degrees the car has turned since the display was spawned: the displays keep their entity yaw and
      *     turn through the transformation, which clients interpolate smoothly (a new entity yaw every tick flickers)
+     * @param ram how far the ram is out, from 0 to 1
      */
-    static Transformation transformation(Part part, double heightOffset, Vector2f driver, float turn) {
+    static Transformation transformation(Part part, double heightOffset, Vector2f driver, float turn, float ram) {
         Vector3f size = part.size();
         Vector3f corner = new Vector3f(part.center()).sub(size.x / 2f, size.y / 2f, size.z / 2f);
         corner.sub(driver.x, (float) heightOffset, driver.y);
+        if (part.ram()) corner.z += ram * RAM_REACH;
         // Clients draw a display turned by -yaw around Y; a larger yaw is a turn by -turn
         Quaternionf rotation = new Quaternionf().rotationY((float) Math.toRadians(-turn));
         return new Transformation(rotation.transform(corner), rotation, new Vector3f(size), new Quaternionf());
@@ -189,7 +216,7 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
      * seat like the block displays; the item display renderer turns the model by 180° around Y, which makes the
      * pack's coordinates (x mirrored, z mirrored) match +X left and +Z front.
      *
-     * @param turn see {@link #transformation(Part, double, Vector2f, float)}
+     * @param turn see {@link #transformation}
      */
     static Transformation packTransformation(double heightOffset, Vector2f driver, float turn) {
         Vector3f offset = new Vector3f(-driver.x, PACK_MODEL_LIFT - (float) heightOffset, -driver.y);
@@ -197,13 +224,13 @@ public record CarModel(String id, Vector2f driver, List<Vector2f> passengers, Li
         return new Transformation(rotation.transform(offset), rotation, new Vector3f(1f), new Quaternionf());
     }
 
-    /** Puts every display (in the order of {@link #parts}) at the given turn, interpolated by the clients. */
-    void turn(List<BlockDisplay> displays, double heightOffset, float turn) {
+    /** Puts every display (in the order of {@link #parts}) at the given turn and ram, interpolated by the clients. */
+    void move(List<BlockDisplay> displays, double heightOffset, float turn, float ram) {
         for (int index = 0; index < displays.size(); index++) {
             BlockDisplay display = displays.get(index);
             if (!display.isValid()) continue;
             display.setInterpolationDelay(0);
-            display.setTransformation(transformation(this.parts.get(index), heightOffset, this.driver, turn));
+            display.setTransformation(transformation(this.parts.get(index), heightOffset, this.driver, turn, ram));
         }
     }
 }

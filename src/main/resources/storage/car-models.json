@@ -1,5 +1,6 @@
 {
   "classic": {
+    "ingredient": "iron_ingot",
     "driver": [0.35, 0.05],
     "passengers": [[-0.35, 0.05], [0.35, -0.6], [-0.35, -0.6]],
     "parts": [
@@ -22,6 +23,7 @@
     ]
   },
   "sports": {
+    "ingredient": "gold_ingot",
     "driver": [0.35, -0.1],
     "passengers": [[-0.35, -0.1]],
     "parts": [
@@ -48,6 +50,7 @@
     ]
   },
   "sedan": {
+    "ingredient": "copper_ingot",
     "driver": [0.37, 0.1],
     "passengers": [[-0.37, 0.1], [0.37, -0.6], [-0.37, -0.6]],
     "parts": [
@@ -72,6 +75,7 @@
     ]
   },
   "compact": {
+    "ingredient": "quartz",
     "driver": [0.33, -0.2],
     "passengers": [[-0.33, -0.2]],
     "parts": [
@@ -98,6 +102,7 @@
     ]
   },
   "van": {
+    "ingredient": "chest",
     "driver": [0.4, 0.6],
     "passengers": [[-0.4, 0.6], [0.4, -0.15], [-0.4, -0.15], [0.4, -0.9], [-0.4, -0.9]],
     "parts": [
@@ -127,6 +132,7 @@
     ]
   },
   "rover": {
+    "ingredient": "diamond",
     "driver": [0.32, 0.0],
     "passengers": [[-0.32, 0.0]],
     "parts": [
@@ -150,6 +156,46 @@
       {"role": "headlight", "center": [-0.3, 0.7, 1.12], "size": [0.22, 0.16, 0.05]},
       {"role": "taillight", "center": [0.38, 0.7, -1.1], "size": [0.18, 0.12, 0.05]},
       {"role": "taillight", "center": [-0.38, 0.7, -1.1], "size": [0.18, 0.12, 0.05]}
+    ]
+  },
+  "battle": {
+    "ingredient": "iron_sword",
+    "driver": [0.31, -0.2],
+    "passengers": [[-0.31, -0.2]],
+    "parts": [
+      {"note": "Unterbau", "role": "body", "center": [0, 0.375, -0.05], "size": [1.5, 0.25, 3.1]},
+      {"note": "Motorhaube", "role": "body", "center": [0, 0.75, 1.0], "size": [1.5, 0.5, 1.0]},
+      {"note": "Heck", "role": "body", "center": [0, 0.75, -1.22], "size": [1.5, 0.5, 0.75]},
+      {"note": "Rallyestreifen", "role": "black", "center": [0, 1.01, 1.0], "size": [0.5, 0.03, 1.0]},
+      {"role": "black", "center": [0, 1.01, -1.22], "size": [0.5, 0.03, 0.75]},
+      {"note": "Dach", "role": "trim", "center": [0, 2.15, -0.19], "size": [1.4, 0.12, 1.4]},
+      {"role": "black", "center": [0, 2.22, -0.19], "size": [0.5, 0.03, 1.4]},
+      {"note": "Türen", "role": "body", "center": [0.69, 0.81, -0.19], "size": [0.12, 0.62, 1.4]},
+      {"role": "body", "center": [-0.69, 0.81, -0.19], "size": [0.12, 0.62, 1.4]},
+      {"note": "Überrollkäfig", "role": "trim", "center": [0.63, 1.6, 0.44], "size": [0.12, 1.0, 0.12]},
+      {"role": "trim", "center": [-0.63, 1.6, 0.44], "size": [0.12, 1.0, 0.12]},
+      {"role": "trim", "center": [0.63, 1.6, -0.82], "size": [0.12, 1.0, 0.12]},
+      {"role": "trim", "center": [-0.63, 1.6, -0.82], "size": [0.12, 1.0, 0.12]},
+      {"note": "Windschutzscheibe", "role": "glass", "center": [0, 1.55, 0.46], "size": [1.14, 1.08, 0.04]},
+      {"note": "Sitze", "role": "black", "center": [0.31, 0.95, -0.58], "size": [0.5, 0.8, 0.12]},
+      {"role": "black", "center": [-0.31, 0.95, -0.58], "size": [0.5, 0.8, 0.12]},
+      {"note": "Stoßstange hinten", "role": "trim", "center": [0, 0.42, -1.66], "size": [1.5, 0.2, 0.12]},
+      {"note": "Räder, größer", "role": "wheel", "center": [0.86, 0.31, 0.95], "size": [0.25, 0.62, 0.62]},
+      {"role": "wheel", "center": [-0.86, 0.31, 0.95], "size": [0.25, 0.62, 0.62]},
+      {"role": "wheel", "center": [0.86, 0.31, -1.05], "size": [0.25, 0.62, 0.62]},
+      {"role": "wheel", "center": [-0.86, 0.31, -1.05], "size": [0.25, 0.62, 0.62]},
+      {"role": "headlight", "center": [0.53, 0.84, 1.51], "size": [0.3, 0.18, 0.05]},
+      {"role": "headlight", "center": [-0.53, 0.84, 1.51], "size": [0.3, 0.18, 0.05]},
+      {"role": "taillight", "center": [0.53, 0.78, -1.61], "size": [0.3, 0.18, 0.05]},
+      {"role": "taillight", "center": [-0.53, 0.78, -1.61], "size": [0.3, 0.18, 0.05]},
+      {"note": "Ramme", "role": "trim", "center": [0, 0.5, 1.81], "size": [1.75, 0.5, 0.12], "ram": true},
+      {"role": "black", "center": [0, 0.5, 1.88], "size": [1.75, 0.12, 0.03], "ram": true},
+      {"role": "trim", "center": [0.44, 0.62, 1.45], "size": [0.12, 0.12, 0.65], "ram": true},
+      {"role": "trim", "center": [-0.44, 0.62, 1.45], "size": [0.12, 0.12, 0.65], "ram": true},
+      {"note": "Dornen", "role": "trim", "center": [0.66, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true},
+      {"role": "trim", "center": [0.22, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true},
+      {"role": "trim", "center": [-0.22, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true},
+      {"role": "trim", "center": [-0.66, 0.5, 2.02], "size": [0.16, 0.16, 0.3], "ram": true}
     ]
   }
 }

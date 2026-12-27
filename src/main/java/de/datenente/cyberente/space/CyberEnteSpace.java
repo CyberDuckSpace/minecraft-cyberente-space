@@ -62,9 +62,17 @@ import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.vehicles.CarFleet;
+import de.datenente.cyberente.space.vehicles.CarGarage;
+import de.datenente.cyberente.space.vehicles.CarItem;
 import de.datenente.cyberente.space.vehicles.CarMenu;
 import de.datenente.cyberente.space.vehicles.CarModels;
+import de.datenente.cyberente.space.vehicles.CarServices;
 import de.datenente.cyberente.space.vehicles.CarSettings;
+import de.datenente.cyberente.space.vehicles.CarTag;
+import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.HornSpeaker;
+import de.datenente.cyberente.space.vehicles.SpaceWorlds;
 import de.datenente.cyberente.space.vehicles.UfoFleet;
 import de.datenente.cyberente.space.vehicles.UfoItem;
 import de.datenente.cyberente.space.vehicles.UfoListener;
@@ -120,7 +128,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** Own scheduler, so the tasks of this plugin stop with it. */
     private @Nullable TaskScheduler scheduler;
 
-    private @Nullable VehicleListener vehicleListener;
+    private @Nullable CarFleet carFleet;
 
     private @Nullable UfoFleet ufoFleet;
 
@@ -182,7 +190,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     public void onDisable() {
         // Tasks first, so none touches a car or UFO that is being removed
         if (this.scheduler != null) this.scheduler.shutdown();
-        if (this.vehicleListener != null) this.vehicleListener.clean();
+        if (this.carFleet != null) this.carFleet.clean();
         if (this.ufoFleet != null && this.core != null) this.ufoFleet.clean(this.core.getPlatform());
         // Lets queued work finish
         if (this.database != null) this.database.close();
@@ -200,37 +208,49 @@ public final class CyberEnteSpace extends JavaPlugin {
         getServer().getPluginManager().registerEvents(listener, this);
     }
 
-    /** Sets up the car and its button in the quick menu; returns its command. */
+    /** Sets up the cars and their button in the quick menu; returns their command. */
     private Command registerCar(Context context) {
         CyberEnteCore core = context.core();
-        Messages messages = context.messages();
+        BooleanSupplier enabled = context.features().when(Feature.CAR);
         Path dataDirectory = getDataFolder().toPath();
         VehicleConfig.takeOver(getLogger(), core.getSharedFolder(), dataDirectory);
-        VehicleListener listener = new VehicleListener(
+        VehicleConfig config = new VehicleConfig(getLogger(), dataDirectory);
+        CarModels models = CarModels.bundled(getLogger());
+        CarServices services = new CarServices(
                 this,
                 core.getPlatform(),
                 context.scheduler(),
-                core.getBedrockPlayers(),
-                messages,
-                CarSettings.of(new VehicleConfig(getLogger(), dataDirectory)),
-                CarModels.bundled(getLogger()),
-                core.getWorldsConfig(),
-                core.getResourcePackPlayers(),
-                context.features().when(Feature.CAR));
-        this.vehicleListener = listener;
-        listen(listener);
+                new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack),
+                context.messages(),
+                CarSettings.of(config),
+                new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                new CarTag(models),
+                new SpaceWorlds(core.getWorldsConfig()));
+        CarItem carItem = new CarItem(context.messages(), services.tag());
+        if (config.hasRecipes()) {
+            carItem.registerRecipes(this, models);
+            listen(new SwitchedRecipe(recipe -> carItem.read(recipe.getResult()).isPresent(), enabled));
+        }
+        CarFleet fleet = new CarFleet(services, carItem, enabled);
+        this.carFleet = fleet;
+        listen(new VehicleListener(fleet, carItem));
+        // The worlds are loaded by then
+        context.scheduler().runGlobalLater(fleet::loadAll, 1L);
         context.features().onChange(Feature.CAR, on -> {
-            if (!on) listener.removeAll();
+            if (on) fleet.loadAll();
+            else fleet.hideAll();
         });
+        return registerCarMenu(context, new CarGarage(services, models, carItem, fleet, enabled));
+    }
 
-        MenuDialogs dialogs = new MenuDialogs(context.scheduler(), messages);
+    private static Command registerCarMenu(Context context, CarGarage garage) {
+        Messages messages = context.messages();
+        QuickMenu quickMenu = context.cyberEnte().getQuickMenu();
         CarMenu carMenu =
-                new CarMenu(dialogs, messages, listener, context.cyberEnte().getQuickMenu()::open);
-        context.cyberEnte()
-                .getQuickMenu()
-                .addButton(new MenuButton(
-                        messages.text("menu.car"), VehicleCommand.PERMISSION, listener::isEnabled, carMenu::carMenu));
-        return new VehicleCommand(listener, carMenu, core.getBedrockPlayers(), messages);
+                new CarMenu(new MenuDialogs(context.scheduler(), messages), messages, garage, quickMenu::open);
+        quickMenu.addButton(new MenuButton(
+                messages.text("menu.car"), VehicleCommand.PERMISSION, garage::isEnabled, carMenu::carMenu));
+        return new VehicleCommand(garage, carMenu, context.core().getBedrockPlayers(), messages);
     }
 
     /** The moon (survival, low gravity, cows with helmets, station, meteoroids, lasers) and Mars. */
