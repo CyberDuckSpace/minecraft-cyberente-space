@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Pig;
@@ -40,48 +42,60 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
 
-/** The same rules as in the add-ons for Java and Bedrock. */
-class CarRamTest {
+/** The same rules as in the addons for Java and Bedrock. */
+class CarWeaponTest {
 
     @Test
     void slowCarsHurtNobodyFastOnesKillAZombie() {
-        assertEquals(0, RamDamage.ofImpact(0.19));
-        assertEquals(0, RamDamage.ofImpact(-0.75));
-        assertTrue(RamDamage.MIN_SPEED * Car.BLOCKS_PER_TICK_TO_KMH > 14);
-        assertTrue(RamDamage.ofImpact(0.2) > 0);
-        assertEquals(12, RamDamage.ofImpact(0.375), 1e-6);
-        assertEquals(24, RamDamage.ofImpact(0.75), 1e-6);
-        assertEquals(24, RamDamage.ofImpact(2), 1e-6);
+        assertEquals(0, MobDamage.ofImpact(0.19));
+        assertEquals(0, MobDamage.ofImpact(-0.75));
+        assertTrue(MobDamage.MIN_SPEED * Car.BLOCKS_PER_TICK_TO_KMH > 14);
+        assertTrue(MobDamage.ofImpact(0.2) > 0);
+        assertEquals(12, MobDamage.ofImpact(0.375), 1e-6);
+        assertEquals(24, MobDamage.ofImpact(0.75), 1e-6);
+        assertEquals(24, MobDamage.ofImpact(2), 1e-6);
     }
 
     @Test
     void petsVillagersPlayersAndSeatsAreSafe() {
-        assertTrue(CarRam.isTarget(mock(Zombie.class)));
-        assertTrue(CarRam.isTarget(mock(Pig.class)));
-        assertTrue(CarRam.isTarget(mock(Wolf.class)));
+        assertTrue(CarWeapon.isTarget(mock(Zombie.class)));
+        assertTrue(CarWeapon.isTarget(mock(Pig.class)));
+        assertTrue(CarWeapon.isTarget(mock(Wolf.class)));
 
         Wolf pet = mock(Wolf.class);
         when(pet.isTamed()).thenReturn(true);
-        assertFalse(CarRam.isTarget(pet));
-        assertFalse(CarRam.isTarget(mock(Villager.class)));
-        assertFalse(CarRam.isTarget(mock(Player.class)));
+        assertFalse(CarWeapon.isTarget(pet));
+        assertFalse(CarWeapon.isTarget(mock(Villager.class)));
+        assertFalse(CarWeapon.isTarget(mock(Player.class)));
         Mob seat = mock(Pig.class);
         when(seat.isInvulnerable()).thenReturn(true);
-        assertFalse(CarRam.isTarget(seat));
+        assertFalse(CarWeapon.isTarget(seat));
     }
 
     @Test
     void itHitsInFrontOfTheCar() {
-        BoundingBox area = CarRam.bumper(new Location(null, 10, 64, 10), new Vector(0, 0, 1));
+        BoundingBox area = CarWeapon.bumper(new Location(null, 10, 64, 10), new Vector(0, 0, 1));
         assertTrue(area.contains(10, 65, 12));
         assertFalse(area.contains(10, 65, 9.5));
         assertFalse(area.contains(10, 66, 12));
     }
 
     @Test
-    void theRamIsInUntilItStrikes() {
-        CarRam ram = new CarRam();
-        ram.tick();
-        assertEquals(0, ram.extension());
+    void theMouthIsShutUntilItBites() {
+        CarWeapon weapon = new CarWeapon();
+        assertEquals(BitePose.REST, weapon.pose(1));
+        assertFalse(weapon.snaps(1));
+    }
+
+    @Test
+    void itBitesOnceASecondWhenTheMouthSnapsShut() {
+        CarWeapon weapon = new CarWeapon();
+        List<Integer> bites = new ArrayList<>();
+        // The space bar is held all the time
+        for (int tick = 1; tick <= 60; tick++) {
+            if (weapon.snaps(tick)) bites.add(tick);
+            weapon.open(tick);
+        }
+        assertEquals(List.of(6, 26, 46), bites);
     }
 }

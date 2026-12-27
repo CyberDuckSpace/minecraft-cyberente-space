@@ -23,25 +23,15 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/** How much a mob is hurt by the ram. 2 damage = 1 heart. The same values as in the add-ons. */
-final class RamDamage {
+/**
+ * What the mouth of the battle car looks like at one moment.
+ *
+ * @param reach how far it is out: 0 = at the car, 1 = completely out, below 0 = pulled back
+ * @param open how far the jaws are open: 0 = shut, 1 = wide open
+ * @param signal the number for the item model of the resource pack and for mods, from 0 to 1, see
+ *     {@link BiteAnimation#at}
+ */
+record BitePose(float reach, float open, float signal) {
 
-    /** Damage of the ram that shoots forward. */
-    static final double STRIKE = 10;
-
-    /** Blocks per tick, about 14 km/h: slower cars hurt nobody. */
-    static final double MIN_SPEED = 0.2;
-
-    /** 54 km/h, the top speed of the battle car. */
-    static final double FULL_SPEED = 0.75;
-
-    /** Enough for a zombie (20 health and a little armor). */
-    static final double AT_FULL_SPEED = 24;
-
-    private RamDamage() {}
-
-    /** Damage for driving into a mob, 0 when the car is too slow or drives backwards. */
-    static double ofImpact(double speed) {
-        return speed < MIN_SPEED ? 0 : Math.min(speed / FULL_SPEED, 1) * AT_FULL_SPEED;
-    }
+    static final BitePose REST = new BitePose(0f, 0f, 0f);
 }

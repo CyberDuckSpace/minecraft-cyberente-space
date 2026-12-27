@@ -112,10 +112,10 @@ final class CarBody {
 
     private String color;
 
-    /** The yaw and the extension of the ram the displays show right now. */
+    /** The yaw and the mouth the displays show right now. */
     private float shownYaw;
 
-    private float shownRam;
+    private BitePose shownBite = BitePose.REST;
 
     // region Spawning
     /**
@@ -213,11 +213,11 @@ final class CarBody {
     /**
      * The car item of the resource pack (item display and Bedrock stand-in), see {@link CarModel#itemModel}.
      *
-     * @param ram how far the ram is out; only models with a ram look at it
+     * @param signal the mouth ({@link BitePose#signal}); only models with a mouth look at it
      */
-    private static ItemStack carItem(CarModel model, String color, float ram) {
+    private static ItemStack carItem(CarModel model, String color, float signal) {
         CustomItem item = CustomItem.of(Material.PAPER).itemModel(model.itemModel(color));
-        return (ram > 0 ? item.customModelData(ram) : item).asItemStack();
+        return (signal > 0 ? item.customModelData(signal) : item).asItemStack();
     }
     // endregion
 
@@ -361,23 +361,21 @@ final class CarBody {
         }
     }
 
-    /**
-     * Turns the displays to the yaw of the car and moves the ram.
-     *
-     * @param ram how far the ram is out, from 0 to 1
-     */
-    void turn(float yaw, float ram) {
-        if (yaw != this.shownYaw || ram != this.shownRam) {
+    /** Turns the displays to the yaw of the car and moves the mouth. */
+    void turn(float yaw, BitePose bite) {
+        if (yaw != this.shownYaw || !bite.equals(this.shownBite)) {
             float turn = Car.wrap(yaw - this.spawnYaw);
-            this.model.move(this.parts, PASSENGER_HEIGHT, turn, ram);
+            this.model.move(this.parts, PASSENGER_HEIGHT, turn, bite);
             if (this.packBody.isValid()) {
                 this.packBody.setInterpolationDelay(0);
                 this.packBody.setTransformation(
                         CarModel.packTransformation(PASSENGER_HEIGHT, this.model.driver(), turn));
-                if (ram != this.shownRam) this.packBody.setItemStack(carItem(this.model, this.color, ram));
+                if (bite.signal() != this.shownBite.signal()) {
+                    this.packBody.setItemStack(carItem(this.model, this.color, bite.signal()));
+                }
             }
             this.shownYaw = yaw;
-            this.shownRam = ram;
+            this.shownBite = bite;
         }
         this.bedrockBody.setRotation(yaw, 0f);
     }
