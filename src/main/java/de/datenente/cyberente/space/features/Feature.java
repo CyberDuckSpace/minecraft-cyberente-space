@@ -23,14 +23,13 @@
  */
 package de.datenente.cyberente.space.features;
 
-import java.util.Arrays;
-import java.util.List;
+import de.datenente.cyberente.switches.Switch;
 import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /** What a server admin can switch on and off, in {@code config.json} or with {@code /space}. */
-public enum Feature {
+public enum Feature implements Switch<Feature> {
     CAR("feature.car", null),
     UFO("feature.ufo", null),
     MOON("feature.moon", null),
@@ -46,7 +45,9 @@ public enum Feature {
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
     /** Worlds with random recipes. */
-    RECIPES("feature.recipes", null);
+    RECIPES("feature.recipes", null),
+    /** {@code /worlds}; CyberEnte loads the worlds in any case. */
+    WORLDS("feature.worlds", null);
 
     private final String messageKey;
 
@@ -59,27 +60,18 @@ public enum Feature {
     }
 
     /** The name in the file and in commands. */
+    @Override
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** The text that describes it to players. */
+    @Override
     public String messageKey() {
         return this.messageKey;
     }
 
+    @Override
     public Optional<Feature> parent() {
         return Optional.ofNullable(this.parent);
-    }
-
-    /** The feature with this name, ignoring case. */
-    public static Optional<Feature> find(String id) {
-        return Arrays.stream(values())
-                .filter(feature -> feature.id().equalsIgnoreCase(id))
-                .findFirst();
-    }
-
-    public static List<String> ids() {
-        return Arrays.stream(values()).map(Feature::id).toList();
     }
 }

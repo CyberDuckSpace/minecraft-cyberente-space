@@ -77,6 +77,15 @@
         "In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. <yellow>/recipes</yellow> zeigt, was du dort schon entdeckt hast.",
         "Craften geht dort nur einzeln, ohne Shift. Endertruhen und Portale sind gesperrt."
       ]
+    },
+    {
+      "name": "worlds",
+      "aliases": ["welten"],
+      "permission": null,
+      "title": "Welten",
+      "lines": [
+        "Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen Gruppe."
+      ]
     }
   ]
 }
