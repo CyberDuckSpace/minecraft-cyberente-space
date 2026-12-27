@@ -7,10 +7,10 @@ Entscheidungen (ADR).
 ## Zu prüfen: Autos als Item
 
 Geprüft auf Paper 26.2 mit simulierten Spielern: Item holen, hinstellen, fahren, mitfahren, umlackieren, zwei packen
-gleichzeitig ein, volles Inventar, Kreativmodus, Rammen, Verlassen und Tod beim Fahren, Schalter, Chunk entladen und laden, Blitz, Loch
+gleichzeitig ein, volles Inventar, Kreativmodus, Rammen, Zubeißen, Verlassen und Tod beim Fahren, Schalter, Chunk entladen und laden, Blitz, Loch
 bis ins Nichts, Limit je Chunk, unbekanntes Modell, Neustart mitten in der Fahrt, Rezept. Auf Folia: Laden, Schalter und Entfernen. Geyser 2.13
 liest die Zuordnungen des Packs ohne Fehler. Offen, mit echten Clients: Aussehen aller Modelle (Java und Bedrock), Klickflächen, ob
-der Fahrer auf Bedrock links sitzt und die schrägen Teile richtig herum stehen, Ruckeln der Ramme, Fahren auf Folia.
+der Fahrer auf Bedrock links sitzt und die schrägen Teile richtig herum stehen, das Maul des Kampfautos beim Zubeißen, Fahren und Zubeißen auf Folia.
 
 ## Zu prüfen: Mondkristalle und Mission (0.1.3)
 
