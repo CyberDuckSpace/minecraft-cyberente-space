@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
-/** The car menu behind a button of the {@link QuickMenu}: drive off, model, colour and horn. Call on the player's thread. */
+/** The car menu behind a button of the {@link QuickMenu}: get the item, model, colour and horn. Call on the player's thread. */
 public final class CarMenu {
 
     /** Columns of the car colors (12 colors). */
@@ -44,32 +44,33 @@ public final class CarMenu {
     private final Messages messages;
 
     /** Knows the player's current model, colour and horn. */
-    private final VehicleListener vehicleListener;
+    private final CarGarage garage;
 
     /** Opens the main menu. */
     private final Consumer<Player> back;
 
-    public CarMenu(MenuDialogs dialogs, Messages messages, VehicleListener vehicleListener, Consumer<Player> back) {
+    public CarMenu(MenuDialogs dialogs, Messages messages, CarGarage garage, Consumer<Player> back) {
         this.dialogs = dialogs;
         this.messages = messages;
-        this.vehicleListener = vehicleListener;
+        this.garage = garage;
         this.back = back;
     }
 
     /**
-     * Like the command: drive off ({@code /vehicle}) with the chosen model, colour and horn (shown on top), or choose
+     * Like the command: get a car ({@code /vehicle}) with the chosen model, colour and horn (shown on top), or choose
      * them. Call on the player's thread.
      */
     public void carMenu(Player player) {
-        String model = this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX
-                + this.vehicleListener.modelOf(player).id());
-        String color = this.messages.raw("menu.color." + this.vehicleListener.colorOf(player));
-        String horn = this.messages.raw(this.vehicleListener.hornOf(player).messageKey());
+        CarData chosen = this.garage.chosenBy(player);
+        String model = this.messages.raw(
+                VehicleCommand.MODEL_NAME_PREFIX + chosen.model().id());
+        String color = this.messages.raw(CarColors.NAME_PREFIX + chosen.color());
+        String horn = this.messages.raw(chosen.horn().messageKey());
         List<DialogBody> body =
                 List.of(DialogBody.plainMessage(this.messages.text("menu.car.current", model, color, horn)));
         List<ActionButton> buttons = List.of(
                 this.dialogs.button(
-                        this.messages.text("menu.car.drive"), (clicker, view) -> this.dialogs.run(clicker, "vehicle")),
+                        this.messages.text("menu.car.get"), (clicker, view) -> this.dialogs.run(clicker, "vehicle")),
                 this.dialogs.button(this.messages.text("menu.car.model"), (clicker, view) -> modelMenu(clicker)),
                 this.dialogs.button(this.messages.text("menu.car.color"), (clicker, view) -> colorMenu(clicker)),
                 this.dialogs.button(this.messages.text("menu.car.horn"), (clicker, view) -> hornMenu(clicker)));
@@ -78,14 +79,14 @@ public final class CarMenu {
 
     /** The car models, the current one marked; a click chooses one and goes back to the car menu. */
     public void modelMenu(Player player) {
-        String current = this.vehicleListener.modelOf(player).id();
+        String current = this.garage.chosenBy(player).model().id();
         List<ActionButton> buttons = new ArrayList<>();
-        for (String id : this.vehicleListener.models().ids()) {
-            CarModel model = this.vehicleListener.models().orDefault(id);
+        for (String id : this.garage.models().ids()) {
+            CarModel model = this.garage.models().orDefault(id);
             Component label = this.messages.text(
                     id.equals(current) ? "menu.car.model-selected" : "menu.car.model-entry",
                     this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + id),
-                    this.vehicleListener.maxSpeedKmh(player, model),
+                    this.garage.maxSpeedKmh(player, model),
                     model.places());
             buttons.add(this.dialogs.button(label, (clicker, view) -> choose(clicker, "vehicle model " + id)));
         }
@@ -102,10 +103,10 @@ public final class CarMenu {
 
     /** The car colours, the current one marked; a click chooses one and goes back to the car menu. */
     public void colorMenu(Player player) {
-        String current = this.vehicleListener.colorOf(player);
+        String current = this.garage.chosenBy(player).color();
         List<ActionButton> buttons = new ArrayList<>();
-        for (String color : VehicleListener.COLOR_NAMES) {
-            Component label = selected("menu.color." + color, color.equals(current));
+        for (String color : CarColors.NAMES) {
+            Component label = selected(CarColors.NAME_PREFIX + color, color.equals(current));
             buttons.add(this.dialogs.button(label, (clicker, view) -> choose(clicker, "vehicle color " + color)));
         }
         ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
@@ -128,7 +129,7 @@ public final class CarMenu {
 
     /** One button per horn, the current one marked; a click chooses it, plays it and shows the menu again. */
     public void hornMenu(Player player) {
-        HornKind current = this.vehicleListener.hornOf(player);
+        HornKind current = this.garage.chosenBy(player).horn();
         List<ActionButton> buttons = new ArrayList<>();
         for (HornKind kind : HornKind.values()) {
             Component label = selected(kind.messageKey(), kind == current);

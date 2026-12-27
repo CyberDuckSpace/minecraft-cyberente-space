@@ -110,7 +110,7 @@ class HornTest {
     @Test
     void carSettingsGiveEachKindItsSequence() {
         CarSettings settings =
-                new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of(), Map.of(HornKind.CLASSIC, TOOT_TOOT));
+                new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of(), Map.of(HornKind.CLASSIC, TOOT_TOOT), 8);
         assertEquals(TOOT_TOOT, settings.horn(HornKind.CLASSIC));
         assertTrue(settings.horn(HornKind.MELODY).notes().isEmpty());
     }

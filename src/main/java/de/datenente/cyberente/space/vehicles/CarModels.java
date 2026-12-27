@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
+import org.bukkit.Material;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
@@ -46,7 +47,7 @@ import org.joml.Vector3f;
  *
  * <pre>
  * "sports": {
- *   "driver": [0.35, -0.1], "passengers": [[-0.35, -0.1]],
+ *   "ingredient": "gold_ingot", "driver": [0.35, -0.1], "passengers": [[-0.35, -0.1]],
  *   "parts": [ {"note": "Heckflügel", "role": "body", "center": [0, 1.05, -1.6], "size": [1.6, 0.06, 0.3]}, … ]
  * }
  * </pre>
@@ -95,11 +96,27 @@ public final class CarModels {
                 JsonObject part = element.getAsJsonObject();
                 CarModel.Role role = CarModel.Role.parse(part.get("role").getAsString());
                 parts.add(new CarModel.Part(
-                        role, vector(part.getAsJsonArray("center")), vector(part.getAsJsonArray("size"))));
+                        role,
+                        vector(part.getAsJsonArray("center")),
+                        vector(part.getAsJsonArray("size")),
+                        part.has("ram") && part.get("ram").getAsBoolean()));
             }
-            models.put(id, new CarModel(id, place(model.getAsJsonArray("driver")), passengers, parts));
+            models.put(
+                    id,
+                    new CarModel(
+                            id,
+                            place(model.getAsJsonArray("driver")),
+                            passengers,
+                            parts,
+                            ingredient(model.get("ingredient").getAsString())));
         }
         return models;
+    }
+
+    static Material ingredient(String name) {
+        Material material = Material.matchMaterial(name);
+        if (material == null) throw new IllegalStateException("Unknown ingredient " + name);
+        return material;
     }
 
     /** A place in the car: x, z. */

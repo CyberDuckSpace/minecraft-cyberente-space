@@ -33,7 +33,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * {@code plugins/CyberEnte-Space/vehicle.json}: the car (top speeds and horns). Read on start, changes need a restart.
+ * {@code plugins/CyberEnte-Space/vehicle.json}: the car (top speeds, limit, recipes and horns). Read on start, changes need a restart.
  * Limits are checked in {@link VehicleConfig}.
  */
 @Getter
@@ -51,6 +51,10 @@ public class VehicleObject {
     double maxReverseSpeedKmh = 10.8;
     // Top speed in water
     double maxWaterSpeedKmh = 5.76;
+    // No car can be placed in a chunk that already has this many; each one is about 25 entities
+    int maxCarsPerChunk = 8;
+    // Whether cars can be crafted (recipes in docs/features.md)
+    boolean recipes = false;
     // The horns (space bar); the driver chooses with /vehicle horn
     Horns horns = new Horns();
 
@@ -63,6 +67,7 @@ public class VehicleObject {
         speeds.put("compact", 36.0);
         speeds.put("van", 32.4);
         speeds.put("rover", 43.2);
+        speeds.put("battle", 54.0);
         return speeds;
     }
 

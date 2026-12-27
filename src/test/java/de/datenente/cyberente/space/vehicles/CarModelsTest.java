@@ -62,7 +62,7 @@ class CarModelsTest {
 
     @Test
     void classicComesFirstAndAllModelsAreThere() {
-        assertEquals(List.of("classic", "sports", "sedan", "compact", "van", "rover"), MODELS.ids());
+        assertEquals(List.of("classic", "sports", "sedan", "compact", "van", "rover", "battle"), MODELS.ids());
         assertEquals("classic", MODELS.orDefault("gibtsnicht").id());
         assertEquals("sports", MODELS.get("SPORTS").orElseThrow().id());
     }
@@ -105,7 +105,7 @@ class CarModelsTest {
     @Test
     void placesDoNotOverlapAndTheDriverSitsLeft() {
         assertEquals(
-                List.of(4, 2, 4, 2, 6, 2),
+                List.of(4, 2, 4, 2, 6, 2, 2),
                 MODELS.ids().stream().map(id -> MODELS.orDefault(id).places()).toList());
         for (String id : MODELS.ids()) {
             CarModel model = MODELS.get(id).orElseThrow();
@@ -125,19 +125,39 @@ class CarModelsTest {
     void turningThroughTheTransformationMatchesTheMovingDirection() {
         // A box one block in front of the driver, no driver offset
         CarModel.Part part =
-                new CarModel.Part(CarModel.Role.BODY, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f));
+                new CarModel.Part(CarModel.Role.BODY, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), true);
         Vector2f driver = new Vector2f();
-        Vector3f straight = CarModel.transformation(part, 0, driver, 0f).getTranslation();
+        Vector3f straight = CarModel.transformation(part, 0, driver, 0f, 0f).getTranslation();
         assertEquals(0.9f, straight.z, 1e-5);
         // Turned by 90 degrees (yaw 0 → 90: the car now drives towards -X), the box is in front again
-        Vector3f turned = CarModel.transformation(part, 0, driver, 90f).getTranslation();
+        Vector3f turned = CarModel.transformation(part, 0, driver, 90f, 0f).getTranslation();
         Vector3f center = new Vector3f(turned)
-                .add(CarModel.transformation(part, 0, driver, 90f)
+                .add(CarModel.transformation(part, 0, driver, 90f, 0f)
                         .getLeftRotation()
                         .transform(new Vector3f(0.1f, 0.1f, 0.1f)));
         assertEquals(-1f, center.x, 1e-5);
         assertEquals(0f, center.z, 1e-5);
         assertEquals(0.5f, center.y, 1e-5);
+    }
+
+    @Test
+    void onlyTheBattleCarHasARamAndItMovesToTheFront() {
+        assertEquals(
+                List.of("battle"),
+                MODELS.ids().stream()
+                        .filter(id -> MODELS.orDefault(id).hasRam())
+                        .toList());
+        CarModel.Part ram =
+                new CarModel.Part(CarModel.Role.TRIM, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), true);
+        // Turned by 90 degrees the front is at -X
+        float in = CarModel.transformation(ram, 0, new Vector2f(), 90f, 0f).getTranslation().x;
+        float out = CarModel.transformation(ram, 0, new Vector2f(), 90f, 1f).getTranslation().x;
+        assertEquals(-CarModel.RAM_REACH, out - in, 1e-5);
+    }
+
+    @Test
+    void lengthReachesFromBumperToBumper() {
+        assertEquals(3.2f, MODELS.orDefault("classic").length(), 1e-5);
     }
 
     @Test
