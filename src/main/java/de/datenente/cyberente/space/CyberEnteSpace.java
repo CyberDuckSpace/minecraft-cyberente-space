@@ -62,6 +62,7 @@ import de.datenente.cyberente.space.moon.laser.LaserItem;
 import de.datenente.cyberente.space.moon.laser.LaserListener;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
+import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.recipes.RandomRecipeListener;
@@ -84,8 +85,11 @@ import de.datenente.cyberente.space.vehicles.CarTag;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import de.datenente.cyberente.space.vehicles.HornSpeaker;
 import de.datenente.cyberente.space.vehicles.SpaceWorlds;
+import de.datenente.cyberente.space.vehicles.UfoDestinations;
+import de.datenente.cyberente.space.vehicles.UfoDestinations.Kind;
 import de.datenente.cyberente.space.vehicles.UfoFleet;
 import de.datenente.cyberente.space.vehicles.UfoItem;
+import de.datenente.cyberente.space.vehicles.UfoLanding;
 import de.datenente.cyberente.space.vehicles.UfoListener;
 import de.datenente.cyberente.space.vehicles.UfoServices;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
@@ -103,6 +107,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
@@ -215,7 +220,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.scheduler != null) this.scheduler.shutdown();
         if (this.sidebars != null) this.sidebars.stop();
         if (this.carFleet != null) this.carFleet.clean();
-        if (this.ufoFleet != null && this.core != null) this.ufoFleet.clean(this.core.getPlatform());
+        if (this.ufoFleet != null) this.ufoFleet.clean();
         // Lets queued work finish
         if (this.database != null) this.database.close();
     }
@@ -260,7 +265,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         }
         CarFleet fleet = new CarFleet(services, carItem, enabled);
         this.carFleet = fleet;
-        listen(new VehicleListener(fleet, carItem));
+        listen(new VehicleListener<>(fleet));
         // The worlds are loaded by then
         context.scheduler().runGlobalLater(fleet::loadAll, 1L);
         context.features().onChange(Feature.CAR, on -> {
@@ -351,23 +356,44 @@ public final class CyberEnteSpace extends JavaPlugin {
         ufoItem.registerRecipe(this);
         listen(new SwitchedRecipe(recipe -> ufoItem.isUfo(recipe.getResult()), features.when(Feature.UFO)));
         core.getExtraItems().add("ufo", features.when(Feature.UFO), ufoItem::create);
+        LandingPads pads = new LandingPads(
+                getLogger(), context.scheduler(), station, features.when(Feature.STATION), features.when(Feature.MARS));
+        listen(pads);
+        features.onChange(Feature.MARS, on -> {
+            if (on) pads.buildMissingOnMars();
+        });
         UfoFleet fleet = new UfoFleet(
                 new UfoServices(
                         this,
+                        core.getPlatform(),
                         context.scheduler(),
-                        core.getBedrockPlayers(),
-                        core.getResourcePackPlayers()::hasPack,
+                        new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack),
                         context.messages(),
                         features.when(Feature.UFO)),
                 ufoItem,
-                features.when(Feature.MOON),
-                station::landingPlace);
+                destinations(features, pads, station));
         this.ufoFleet = fleet;
-        listen(new UfoListener(
-                this, fleet, ufoItem, context.scheduler(), core.getBedrockPlayers(), context.messages()));
+        listen(new VehicleListener<>(fleet));
+        listen(new UfoListener(fleet, ufoItem));
+        // The worlds are loaded by then
+        context.scheduler().runGlobalLater(fleet::loadAll, 1L);
         features.onChange(Feature.UFO, on -> {
-            if (!on) fleet.closeAll();
+            if (on) fleet.loadAll();
+            else fleet.hideAll();
         });
+    }
+
+    private static UfoDestinations destinations(Features features, LandingPads pads, MoonStation station) {
+        return new UfoDestinations(List.of(
+                new Kind(Feature.LOBBY, LobbyGenerator::isLobby, features.when(Feature.LOBBY), LobbyGenerator::docks),
+                new Kind(Feature.MOON, MoonRules::isMoon, features.when(Feature.MOON), moon -> {
+                    List<Location> pad = pads.landing(moon);
+                    // No room for a pad, or it is not finished yet
+                    return !pad.isEmpty()
+                            ? pad
+                            : station.landingPlace(moon).map(UfoLanding::around).orElse(List.of());
+                }),
+                new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing)));
     }
 
     /** Moon crystals, the leader in the station and the progress in the database; returns the command. */

@@ -26,10 +26,14 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.utils.CustomShapedRecipe;
+import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.List;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +45,9 @@ import org.jspecify.annotations.Nullable;
 public final class UfoItem {
 
     static final Material MATERIAL = Material.NETHER_STAR;
+
+    /** The name of the look in the resource pack; without the pack the item is a star. */
+    static final String LOOK = "cyberente:ufo";
 
     private final Messages messages;
     private final NamespacedKey key;
@@ -68,17 +75,29 @@ public final class UfoItem {
         ItemStack item = ItemStack.of(MATERIAL);
         item.editMeta(meta -> {
             meta.displayName(this.messages.text("ufo.item.name").decoration(TextDecoration.ITALIC, false));
-            meta.lore(this.messages.lines("ufo.item.lore").stream()
+            meta.lore(this.messages.lines("ufo.item.description").stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
-            meta.getPersistentDataContainer().set(this.key, PersistentDataType.BOOLEAN, true);
+            // The pack replaces the item model of the star for items with this name
+            meta.setEnchantmentGlintOverride(false);
+            CustomModelDataComponent look = meta.getCustomModelDataComponent();
+            look.setStrings(List.of(LOOK));
+            meta.setCustomModelDataComponent(look);
+            mark(meta.getPersistentDataContainer());
         });
         return item;
     }
 
     public boolean isUfo(@Nullable ItemStack item) {
-        return item != null
-                && item.getType() == MATERIAL
-                && item.getPersistentDataContainer().has(this.key);
+        return item != null && item.getType() == MATERIAL && isMarked(item.getPersistentDataContainer());
+    }
+
+    /** Makes a UFO of an item or an entity. */
+    void mark(PersistentDataContainer container) {
+        container.set(this.key, PersistentDataType.BOOLEAN, true);
+    }
+
+    boolean isMarked(PersistentDataContainerView container) {
+        return container.has(this.key);
     }
 }

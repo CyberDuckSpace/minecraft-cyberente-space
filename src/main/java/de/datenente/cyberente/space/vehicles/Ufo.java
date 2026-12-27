@@ -29,33 +29,32 @@ import de.datenente.cyberente.space.vehicles.UfoTrip.Phase;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A flying saucer for up to four players. The pilot flies it like a {@link Car} (W/S, A/D), with the jump key up and
- * the sprint key down; it hovers without keys. Its underside always turns.
+ * A flying saucer for up to four players. It stands in the world like a {@link Car}: only its root is saved. The pilot
+ * flies it with W/S and A/D, with the jump key up and the sprint key down; it hovers without keys. Without a pilot it
+ * sinks to the ground.
  *
- * <p>It also flies on its own between the earth and the moon ({@link UfoTrip}): the pilot starts the trip with the key
- * for swapping hands, or by flying above the sky. The {@link UfoFleet} knows where it goes and carries the players
- * to the other world, where a new UFO takes them down.
+ * <p>It also flies on its own to other worlds ({@link UfoTrip}): the pilot chooses one with the key for swapping hands,
+ * or is asked above the sky. The {@link UfoFleet} knows where it goes and carries everybody to the other world, where
+ * the UFO comes down by itself.
  *
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the UFO), like a car.
  */
-public final class Ufo implements Consumer<TaskHandle> {
+public final class Ufo implements Vehicle, Consumer<TaskHandle> {
 
     static final int STATUS_INTERVAL_TICKS = 4;
     static final int HUM_INTERVAL_TICKS = 40;
@@ -70,21 +69,33 @@ public final class Ufo implements Consumer<TaskHandle> {
     /** From the feet of the seat to the top of the dome. */
     static final double HEIGHT = 2.5;
 
+    /** A flying UFO saves its place this often. */
+    static final int SAVE_INTERVAL_TICKS = 10;
+
+    /** A UFO without pilot looks this often whether it still stands on something. */
+    static final int STANDING_INTERVAL_TICKS = 20;
+
+    /** This long without moving, and the UFO can be clicked everywhere. */
+    static final int SETTLE_TICKS = 5;
+
+    /** Places to get out (x to the left, z to the front), outside of the saucer. */
+    static final float[][] EXITS = {{3.2f, 0}, {-3.2f, 0}, {0, -3.2f}, {0, 3.2f}};
+
     private static final Vector DOWN = new Vector(0, -1, 0);
 
-    /** Whose item this UFO is; stays the same when they get out. */
-    private final Player owner;
-
+    private final VehicleRoot root;
     private final UfoBody body;
     private final UfoServices services;
     private final UfoFleet fleet;
     private final UfoFlight flight;
+    private final UfoBeam beam = new UfoBeam();
+    private final CarHits hits = new CarHits();
 
     /** The pilot plays Bedrock and steers with the view, see {@link Car}. */
-    private final boolean steerByView;
+    private boolean steerByView;
 
     private TaskHandle task = TaskHandle.NONE;
-    private Phase phase;
+    private Phase phase = Phase.MANUAL;
     private int phaseTicks;
     private int ticks;
 
@@ -94,8 +105,13 @@ public final class Ufo implements Consumer<TaskHandle> {
     /** Where the trip goes, once the fleet has found it. */
     private @Nullable Location destination;
 
-    /** Above the sky a trip was refused or called off: it starts again only after the UFO was below. */
-    private boolean noTripUpThere;
+    /** The pilot was asked above the sky; again only after the UFO was below. */
+    private boolean askedUpThere;
+
+    /** Where the UFO was in the last tick, and for how many ticks it has not moved. */
+    private Location lastPlace;
+
+    private int stillTicks;
 
     /** The height in the last tick of the ascent, and for how many ticks the UFO has not risen. */
     private double lastHeight;
@@ -104,88 +120,65 @@ public final class Ufo implements Consumer<TaskHandle> {
 
     private volatile boolean removed;
 
-    private Ufo(
-            Player owner,
-            UfoBody body,
-            UfoServices services,
-            UfoFleet fleet,
-            float yaw,
-            boolean steerByView,
-            Phase phase) {
-        this.owner = owner;
-        this.body = body;
+    // region Building
+    private Ufo(Marker root, UfoServices services, UfoFleet fleet) {
+        this.root = new VehicleRoot(root, services.platform().isFolia());
         this.services = services;
         this.fleet = fleet;
-        this.flight = new UfoFlight(yaw);
-        this.steerByView = steerByView;
-        this.phase = phase;
+        Location place = this.root.place();
+        place.setPitch(0f);
+        this.lastPlace = place;
+        this.flight = new UfoFlight(place.getYaw());
+        this.body = new UfoBody(place, this, fleet);
     }
 
-    // region Spawning
     /**
-     * Spawns a UFO around the player and seats them as pilot. On the player's thread.
+     * Builds the UFO around its root. On the region of the root.
      *
-     * @param phase {@link Phase#MANUAL} on the ground, {@link Phase#DESCENT} after a trip
-     * @return the UFO, or null if it could not be started (the entities are removed again)
+     * @return the UFO, or null if another plugin did not let it spawn (nothing but the root is left)
      */
-    static @Nullable Ufo spawn(Player pilot, Phase phase, UfoServices services, UfoFleet fleet) {
-        Location location = pilot.getLocation();
-        location.setPitch(0f);
-        UfoBody body = new UfoBody(location);
-        Plugin plugin = services.plugin();
-        boolean bedrockPilot = services.bedrockPlayers().isBedrock(pilot);
-        Ufo ufo = new Ufo(pilot, body, services, fleet, location.getYaw(), bedrockPilot, phase);
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!services.bedrockPlayers().isBedrock(online)) online.hideEntity(plugin, body.bedrockBody);
-        }
-        TaskHandle task =
-                body.mount(pilot) ? services.scheduler().runOnTimer(body.seat, ufo, ufo::remove, 1L, 1L) : null;
-        if (task == null) {
-            ufo.remove();
+    static @Nullable Ufo build(Marker root, UfoServices services, UfoFleet fleet) {
+        Ufo ufo = new Ufo(root, services, fleet);
+        TaskHandle task = services.scheduler().runOnTimer(ufo.body.seat, ufo, () -> fleet.lost(ufo), 1L, 1L);
+        if (task == null || !ufo.body.seat.isValid()) {
+            fleet.dissolve(ufo);
             return null;
         }
         ufo.task = task;
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!services.bedrockPlayers().isBedrock(online)
-                    && services.hasPack().test(online)) {
-                ufo.showTo(online, true);
-            }
-        }
+        for (Player online : services.plugin().getServer().getOnlinePlayers()) ufo.showTo(online);
         return ufo;
     }
 
-    /** Shows a Java player the pack models or the boxes. On the region of the UFO. */
-    public void showTo(Player viewer, boolean packModel) {
-        if (!this.removed) this.body.showTo(viewer, packModel, this.services.plugin());
+    @Override
+    public void showTo(Player viewer) {
+        if (this.removed) return;
+        this.body.showTo(viewer, this.services.viewers().ufoViewOf(viewer), this.services.plugin());
     }
     // endregion
 
     // region Who and where
-    public Pig getSeat() {
+    @Override
+    public Marker root() {
+        return this.root.marker();
+    }
+
+    @Override
+    public Pig seat() {
         return this.body.seat;
     }
 
-    public ArmorStand getBedrockBody() {
-        return this.body.bedrockBody;
-    }
-
-    public List<Pig> getPassengerSeats() {
-        return this.body.passengerSeats;
-    }
-
+    @Override
     public boolean isPassengerSeat(Entity entity) {
         return this.body.passengerSeats.contains(entity);
     }
 
+    @Override
     public @Nullable Pig freeSeat() {
         return this.body.freeSeat();
     }
 
-    Player owner() {
-        return this.owner;
-    }
-
-    @Nullable Player pilot() {
+    @Override
+    public @Nullable Player driver() {
         return this.body.pilot();
     }
 
@@ -193,16 +186,51 @@ public final class Ufo implements Consumer<TaskHandle> {
         return this.body.passengers();
     }
 
-    /** Pilot and passengers. */
-    List<Player> riders() {
+    @Override
+    public List<Player> riders() {
         List<Player> riders = new ArrayList<>(passengers());
-        Player pilot = pilot();
+        Player pilot = driver();
         if (pilot != null) riders.add(pilot);
         return riders;
     }
 
-    @Nullable Location destination() {
-        return this.destination;
+    @Override
+    public boolean hit() {
+        return this.hits.hit(this.ticks);
+    }
+
+    @Override
+    public @Nullable Location exit(Entity seat) {
+        return CarExit.find(this.body.seat.getLocation(), this.flight.yaw(), EXITS);
+    }
+
+    /** Also in the air: a UFO that loads there sinks to the ground. */
+    @Override
+    public boolean save() {
+        if (!this.body.seat.isValid()) return false;
+        Location place = this.body.seat.getLocation();
+        place.setYaw(this.flight.yaw());
+        place.setPitch(0f);
+        return this.root.moveTo(place);
+    }
+
+    /** The pilot has just got in. */
+    void start(Player pilot) {
+        this.steerByView = this.services.viewers().isBedrock(pilot);
+        this.beam.stop();
+        sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
+    }
+
+    /** Whether there is nothing below, only the void. */
+    private boolean isOverVoid() {
+        Location location = this.body.seat.getLocation();
+        World world = location.getWorld();
+        return world.getHighestBlockYAt(location.getBlockX(), location.getBlockZ()) < world.getMinHeight();
+    }
+
+    /** Whether the UFO touches the ground or water. */
+    private boolean isStanding() {
+        return this.body.seat.isOnGround() || gap() <= 0;
     }
 
     /** Blocks between the UFO and the ground below it. */
@@ -231,33 +259,70 @@ public final class Ufo implements Consumer<TaskHandle> {
     // region Flying
     @Override
     public void accept(TaskHandle handle) {
-        if (this.removed || !this.body.seat.isValid()) {
+        if (this.removed) {
             handle.cancel();
-            remove();
+            return;
+        }
+        if (this.root.isGone()) {
+            this.fleet.dissolve(this);
             return;
         }
         this.ticks++;
         this.phaseTicks++;
-        Player pilot = pilot();
-        switch (this.phase) {
-            case MANUAL -> manual(pilot);
-            case WARMUP -> warmUp(pilot);
-            case ASCENT -> {
-                if (ascend(pilot)) return;
+        Player pilot = driver();
+        // Nobody in it and on the ground: only look now and then whether the ground is still there
+        boolean parked = this.body.isClickable() && this.phase == Phase.MANUAL && riders().isEmpty();
+        if (parked && this.ticks % STANDING_INTERVAL_TICKS > 1) return;
+        if (pilot == null && this.phase != Phase.DESCENT) rest();
+        else {
+            switch (this.phase) {
+                case MANUAL -> manual(pilot);
+                case WARMUP -> warmUp(pilot);
+                case ASCENT -> {
+                    if (ascend(pilot)) return;
+                }
+                case DESCENT -> descend(pilot);
             }
-            case DESCENT -> descend(pilot);
         }
         move();
+        settle();
+        if (parked) return;
         turnUnderside();
         effects();
+        if (pilot != null) this.beam.tick(pilot, this.body.seat.getLocation(), gap(), this.ticks);
+        if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
     }
 
-    private void manual(@Nullable Player pilot) {
-        Input input = pilot == null ? null : pilot.getCurrentInput();
-        if (input == null) {
-            this.flight.steer(Controls.NONE);
+    /** Nobody flies: down to the ground. Over the void the UFO hovers, or it would be out of reach. */
+    private void rest() {
+        if (this.phase != Phase.MANUAL) enter(Phase.MANUAL);
+        if (isOverVoid()) this.flight.stop();
+        else if (!isStanding()) this.flight.autopilot(UfoTrip.descent(gap()));
+        // Pushes against the ground: if that is gone, the UFO is no longer standing in the next tick
+        else if (this.ticks % STANDING_INTERVAL_TICKS == 0) this.flight.autopilot(-UfoTrip.MIN_DESCENT);
+        else this.flight.stop();
+    }
+
+    /** Has the UFO stopped, it gets its hitbox; does it move, the clicks reach the blocks around it again. */
+    private void settle() {
+        Location place = this.body.seat.getLocation();
+        boolean moved = place.distanceSquared(this.lastPlace) > 1.0E-6;
+        this.lastPlace = place;
+        if (moved) {
+            this.stillTicks = 0;
+            this.body.lift();
             return;
         }
+        this.stillTicks++;
+        if (this.body.isClickable() || this.stillTicks < SETTLE_TICKS) return;
+        // A pilot can hover anywhere, passengers get in where the UFO has landed
+        if (driver() != null && !this.body.seat.isOnGround() && gap() > UfoTrip.LANDED_GAP) return;
+        this.body.stand();
+        save();
+    }
+
+    private void manual(Player pilot) {
+        Input input = pilot.getCurrentInput();
         boolean byKeys = !this.steerByView;
         this.flight.steer(new Controls(
                 input.isForward(),
@@ -269,19 +334,17 @@ public final class Ufo implements Consumer<TaskHandle> {
         if (this.steerByView) this.flight.steerTowards(pilot.getYaw());
 
         boolean aboveSky = this.body.seat.getLocation().getY() >= leaveHeight();
-        if (!aboveSky) {
-            this.noTripUpThere = false;
-        } else if (this.noTripUpThere) {
+        if (aboveSky) {
             this.flight.ceiling();
-        } else {
-            startTrip(pilot);
+            if (!this.askedUpThere) this.fleet.choose(this, pilot);
         }
+        this.askedUpThere = aboveSky;
         if (this.ticks % STATUS_INTERVAL_TICKS == 0) status(pilot);
     }
 
-    private void warmUp(@Nullable Player pilot) {
+    private void warmUp(Player pilot) {
         this.flight.autopilot(UfoTrip.WARMUP_CLIMB);
-        if (pilot != null && this.phaseTicks % COUNTDOWN_INTERVAL_TICKS == 1) {
+        if (this.phaseTicks % COUNTDOWN_INTERVAL_TICKS == 1) {
             pilot.sendActionBar(
                     this.services.messages().text("ufo.trip.countdown", UfoTrip.secondsLeft(this.phaseTicks)));
         }
@@ -292,17 +355,19 @@ public final class Ufo implements Consumer<TaskHandle> {
             this.blockedTicks = 0;
             sound(Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.6f);
         } else if (this.phaseTicks > ROUTE_TIMEOUT_TICKS) {
-            callOff(pilot, "ufo.trip.no-route");
+            callOff(pilot, "ufo.trip.failed");
         }
     }
 
     /**
      * @return whether the UFO left this world
      */
-    private boolean ascend(@Nullable Player pilot) {
+    private boolean ascend(Player pilot) {
         double height = this.body.seat.getLocation().getY();
         if (height >= leaveHeight()) {
-            this.fleet.depart(this);
+            // Folia: the root must have arrived here before it can go on
+            if (this.root.isMoving() || this.destination == null) return false;
+            this.fleet.depart(this, this.destination);
             return true;
         }
         // A roof or a cave ceiling: the UFO would push against it forever
@@ -331,6 +396,9 @@ public final class Ufo implements Consumer<TaskHandle> {
     }
 
     private void move() {
+        Location place = this.body.seat.getLocation();
+        // Not into the void
+        if (this.flight.climb() < 0 && place.getY() <= place.getWorld().getMinHeight()) this.flight.stop();
         // Only the small seat collides: without this the riders would be pushed into the ceiling
         if (this.flight.climb() > 0 && !freeAbove(this.flight.climb())) this.flight.ceiling();
         float yaw = this.flight.yaw();
@@ -360,41 +428,49 @@ public final class Ufo implements Consumer<TaskHandle> {
     // endregion
 
     // region Trip
-    /** The pilot pressed the key for the trip: starts it, or calls it off as long as the UFO is in this world. */
-    public void toggleTrip(Player pilot) {
+    /** The pilot pressed the key for trips: asks where to go, or calls the start off as long as the UFO is here. */
+    void chooseOrCallOff(Player pilot) {
         switch (this.phase) {
-            case MANUAL -> startTrip(pilot);
+            case MANUAL -> this.fleet.choose(this, pilot);
             case WARMUP, ASCENT -> callOff(pilot, "ufo.trip.aborted");
             case DESCENT -> {}
         }
     }
 
     /** Back to flying by hand; the UFO hovers where it is. */
-    private void callOff(@Nullable Player pilot, String messageKey) {
+    private void callOff(Player pilot, String messageKey) {
         enter(Phase.MANUAL);
         this.flight.stop();
-        this.noTripUpThere = true;
-        if (pilot != null) this.services.messages().send(pilot, messageKey);
+        this.askedUpThere = true;
+        this.services.messages().send(pilot, messageKey);
     }
 
-    private void startTrip(Player pilot) {
+    /** @return whether the UFO starts; not if it is on a trip already */
+    boolean startTrip() {
+        if (this.phase != Phase.MANUAL) return false;
         enter(Phase.WARMUP);
         this.destination = null;
+        this.beam.stop();
         sound(Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 1.4f);
-        this.fleet.route(this, pilot);
+        return true;
     }
 
-    /** The fleet found the way. On the region of the UFO. */
-    void cleared(Location destination, String messageKey) {
-        if (this.phase != Phase.WARMUP) return;
-        this.destination = destination;
-        Player pilot = pilot();
-        if (pilot != null) this.services.messages().send(pilot, messageKey);
+    /** The fleet found the way. */
+    void cleared(Location target) {
+        if (this.phase == Phase.WARMUP) this.destination = target;
     }
 
-    /** There is no way from here. On the region of the UFO. */
-    void refused(String messageKey) {
-        if (this.phase == Phase.WARMUP) callOff(pilot(), messageKey);
+    /** The UFO has just arrived high above another world. */
+    void land() {
+        enter(Phase.DESCENT);
+    }
+    // endregion
+
+    // region Beam
+    /** The pilot swings their arm. */
+    void swing() {
+        if (this.phase != Phase.MANUAL) return;
+        if (this.beam.swing(this.ticks)) UfoBeam.flash(this.body.seat.getLocation(), gap());
     }
     // endregion
 
@@ -404,7 +480,8 @@ public final class Ufo implements Consumer<TaskHandle> {
         World world = below.getWorld();
         switch (this.phase) {
             case MANUAL -> {
-                if (this.ticks % HUM_INTERVAL_TICKS == 0) sound(Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.6f);
+                if (this.ticks % HUM_INTERVAL_TICKS == 0 && driver() != null)
+                    sound(Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.6f);
             }
             case WARMUP -> {
                 // A beam of light that grows towards the ground
@@ -434,20 +511,23 @@ public final class Ufo implements Consumer<TaskHandle> {
     // endregion
 
     // region Removal
+    @Override
     public boolean isRemoved() {
         return this.removed;
     }
 
-    /**
-     * Removes the UFO; pilot and passengers are ejected. The fleet forgets it first, so getting out by this is not
-     * taken for the pilot leaving. On the region of the UFO; safe to call more than once.
-     */
-    public void remove() {
-        if (this.removed) return;
+    @Override
+    public void removeBody() {
         this.removed = true;
         this.task.cancel();
-        this.fleet.forget(this);
         this.body.remove();
+    }
+
+    @Override
+    public void removeBodyLater() {
+        this.removed = true;
+        this.task.cancel();
+        this.body.removeLater(this.services.scheduler());
     }
     // endregion
 }

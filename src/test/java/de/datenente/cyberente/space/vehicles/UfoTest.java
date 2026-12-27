@@ -24,12 +24,28 @@
 package de.datenente.cyberente.space.vehicles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.vehicles.UfoDestinations.Destination;
+import de.datenente.cyberente.space.vehicles.UfoDestinations.Kind;
 import de.datenente.cyberente.space.vehicles.UfoFlight.Controls;
+import java.util.List;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.generator.ChunkGenerator;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 class UfoTest {
 
@@ -166,6 +182,103 @@ class UfoTest {
         for (Vector3f place : UfoModel.PASSENGERS) {
             assertTrue(Math.abs(place.x) < dome.size().x / 2f && Math.abs(place.z) < dome.size().z / 2f);
         }
+    }
+    // endregion
+
+    // region Beam
+    @Test
+    void oneSwingIsAFlashAndManyInARowAreABeam() {
+        UfoBeam beam = new UfoBeam();
+        assertTrue(beam.swing(100));
+        assertFalse(beam.isPulling(100));
+        assertTrue(beam.swing(105));
+        assertFalse(beam.swing(110), "now it is the beam");
+        assertTrue(beam.isPulling(110 + UfoBeam.MAX_SWING_GAP));
+        assertFalse(beam.isPulling(111 + UfoBeam.MAX_SWING_GAP), "it ends without swings");
+        assertTrue(beam.swing(200), "a new row starts with a flash");
+        assertFalse(beam.isPulling(200));
+    }
+
+    @Test
+    void theBeamLiftsOnlyABit() {
+        double height = 70;
+        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70, 84);
+        assertEquals(70 + UfoBeam.MAX_LIFT, height, 0.01);
+        // Not into the UFO
+        height = 70;
+        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70, 75);
+        assertEquals(75 - UfoBeam.UFO_GAP, height, 0.01);
+        assertEquals(0, UfoBeam.lift(74, 70, 75), "nobody is pushed down");
+        assertTrue(UfoBeam.LIFT_SPEED < 0.5);
+    }
+    // endregion
+
+    // region Landing
+    @Test
+    void aUfoLandsOnlyOnLevelGround() {
+        assertTrue(UfoLanding.isLevel((x, z) -> 63, 0, 0, 64));
+        assertTrue(UfoLanding.isLevel((x, z) -> 63 + (x > 0 ? 1 : 0), 0, 0, 64), "one step is fine");
+        assertFalse(UfoLanding.isLevel((x, z) -> x == 2 && z == 2 ? 70 : 63, 0, 0, 64), "a tree");
+        assertFalse(UfoLanding.isLevel((x, z) -> 75, 0, 0, 64), "a roof");
+        assertFalse(UfoLanding.isLevel((x, z) -> 40, 0, 0, 64), "a hole");
+    }
+
+    @Test
+    void thePlaceItselfComesFirstThenTheOnesAroundIt() {
+        List<Location> spots = UfoLanding.around(new Location(null, 10, 64, -20));
+        assertEquals(new Location(null, 10.5, 64, -19.5), spots.getFirst());
+        assertEquals(25, spots.size());
+        assertEquals(25, spots.stream().distinct().count());
+    }
+    // endregion
+
+    // region Destinations
+    /** Moon and Mars are only offered while they are on; the world one is in never. */
+    @Test
+    void onlyOtherWorldsThatAreOnAreOffered() {
+        World earth = world("world", null);
+        World moon = world("moon", new MoonGenerator());
+        World second = world("moon2", new MoonGenerator());
+        World mars = world("mars", new MarsGenerator());
+        boolean[] marsOn = {false};
+        Location pad = new Location(moon, 75.5, 81, 0.5);
+        UfoDestinations destinations = new UfoDestinations(List.of(
+                new Kind(
+                        Feature.MOON,
+                        world -> world.getGenerator() instanceof MoonGenerator,
+                        () -> true,
+                        world -> world == moon ? List.of(pad) : List.of()),
+                new Kind(Feature.MARS, LandingPads::isMars, () -> marsOn[0], world -> List.of())));
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getWorlds).thenReturn(List.of(earth, moon, second, mars));
+
+            List<Destination> fromEarth = destinations.from(earth);
+            assertEquals(
+                    List.of(moon, second),
+                    fromEarth.stream().map(Destination::world).toList());
+            assertEquals(List.of(pad), fromEarth.getFirst().spots());
+            assertTrue(fromEarth.getFirst().several(), "two moons need their names");
+
+            marsOn[0] = true;
+            List<Destination> fromMoon = destinations.from(moon);
+            assertEquals(
+                    List.of(earth, second, mars),
+                    fromMoon.stream().map(Destination::world).toList());
+            assertEquals("ufo.destination.earth", fromMoon.getFirst().nameKey());
+            assertEquals("ufo.destination.mars", fromMoon.getLast().nameKey());
+
+            // A server whose main world is a moon has no earth
+            bukkit.when(Bukkit::getWorlds).thenReturn(List.of(moon));
+            assertTrue(destinations.from(moon).isEmpty());
+        }
+    }
+
+    static World world(String name, ChunkGenerator generator) {
+        World world = mock(World.class);
+        when(world.getName()).thenReturn(name);
+        when(world.getGenerator()).thenReturn(generator);
+        when(world.getSpawnLocation()).thenReturn(new Location(world, 0, 64, 0));
+        return world;
     }
     // endregion
 }

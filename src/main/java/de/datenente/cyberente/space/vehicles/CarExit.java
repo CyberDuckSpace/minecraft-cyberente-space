@@ -44,12 +44,12 @@ final class CarExit {
     private CarExit() {}
 
     /**
-     * @param center the middle of the car on the ground
-     * @param left whether to try the left side first
+     * @param center the middle of the vehicle on the ground
+     * @param places relative to the vehicle (x to the left, z to the front), the best first
      * @return the place, or null if everything is blocked
      */
-    static @Nullable Location find(Location center, float yaw, float length, boolean left) {
-        for (float[] place : places(length, left)) {
+    static @Nullable Location find(Location center, float yaw, float[][] places) {
+        for (float[] place : places) {
             Location beside = center.clone().add(CarBody.offset(yaw, place[0], place[1]));
             for (int height : HEIGHTS) {
                 Location spot = beside.clone().add(0, height, 0);

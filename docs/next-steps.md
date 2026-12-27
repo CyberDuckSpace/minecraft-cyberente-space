@@ -67,11 +67,14 @@ Strukturen als Datapack (ADR-047, 3.10.1): In 3.10.1 wurden sie gefunden, aber n
 fehlte, in 3.10.2 behoben); Chunks aus 3.10.1 bleiben leer. Die Korrektur ist nur gebaut und mit Unit-Tests geprüft: Serverstart mit dem Datapack, `/locate structure cyberente:moon_*`, Höhe und Drehung der Strukturen auf
 dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
-## Zu prüfen: UFO (ADR-048, 3.10.3)
+## Zu prüfen: UFO
 
-Nur gebaut und mit Unit-Tests geprüft, noch auf keinem Server gestartet: Rezept und Einsteigen, Flug von Hand (Java
-und Bedrock), Drehung der Unterseite und Neigung des Rumpfs (Pack-Modell und Block-Displays; ob beide gleich herum
-neigen, ist nur hergeleitet), Mitflieger, Reise zum Mond und zurück mit Mitfliegern, Landung neben der Station und
-am Startplatz, Item-Rückgabe (Aussteigen, Tod, Quit, Neustart), Welten mit eigenem Inventar, Fallschaden beim Aufsetzen und Aussteigen in der Luft, Decken über dem UFO. Folia: Der
-Server meldet dort keinen Weltwechsel, die Mond-Schwerkraft folgt bis zu 1 s später. Im Pack sind Höhe
-auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py`), Glaskuppel und Dreh-Animation ungesehen (Pack 3.0.10).
+Geprüft auf Paper 26.3 mit simulierten Spielern: hinstellen (auch in der Lobby), einsteigen, Auswahl, Reisen Erde → Mond →
+Mars → Lobby → Erde (bis zur Lobby mit Mitflieger), Abbruch mit F, einpacken, Quit in der Luft, Ausschalten auch mitten in der
+Reise, alte UFO-Items beim Join, Traktorstrahl mit Kuh und unverwundbarem Dorfbewohner; immer genau ein UFO oder ein Item. Auf Folia nur
+ohne Spieler (Aufbau und Sinken). Landebahn und Marsstation entstehen auf Paper.
+
+Offen, mit echten Clients: Flug von Hand und Neigung (Java und Bedrock), Aussehen von Pack-Modell, Icon, Blitz, Strahl und
+Landeplätzen, Höhe auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py` im Pack), Welten mit eigenem Inventar. Auf
+Folia: Reise zwischen den Welten und Traktorstrahl. Stürzt der Server genau beim Weltwechsel ab, kann das UFO wie bei
+Vanilla-Portalen doppelt sein oder fehlen, weil beide Welten einzeln gespeichert werden.
