@@ -51,19 +51,21 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.jspecify.annotations.Nullable;
 
-/** What happens to cars in the world; the {@link CarFleet} does the work. */
-public final class VehicleListener implements Listener {
+/**
+ * What happens to vehicles of one kind in the world; the {@link Fleet} does the work.
+ *
+ * @param <V> the kind of vehicle
+ */
+public final class VehicleListener<V extends Vehicle> implements Listener {
 
-    private final CarFleet fleet;
-    private final CarItem item;
+    private final Fleet<V> fleet;
 
-    public VehicleListener(CarFleet fleet, CarItem item) {
+    public VehicleListener(Fleet<V> fleet) {
         this.fleet = fleet;
-        this.item = item;
     }
 
     // region Loading and looks
-    /** The entities of a chunk are there: the cars get their bodies. */
+    /** The entities of a chunk are there: the vehicles get their bodies. */
     @EventHandler
     public void onEntitiesLoad(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
@@ -76,7 +78,7 @@ public final class VehicleListener implements Listener {
         this.fleet.showTo(event.getPlayer());
     }
 
-    /** With the resource pack the player sees the cars as models, without it as blocks. */
+    /** With the resource pack the player sees the vehicles as models, without it as blocks. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onResourcePackStatus(PlayerResourcePackStatusEvent event) {
         switch (event.getStatus()) {
@@ -96,7 +98,7 @@ public final class VehicleListener implements Listener {
     // endregion
 
     // region Item
-    /** Using the item on a block places the car. */
+    /** Using the item on a block places the vehicle. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onUse(PlayerInteractEvent event) {
         Block clicked = event.getClickedBlock();
@@ -106,107 +108,107 @@ public final class VehicleListener implements Listener {
         Player player = event.getPlayer();
         // Chests and doors open as with any other item
         if (clicked.getType().isInteractable() && !player.isSneaking()) return;
-        this.item.read(event.getItem()).ifPresent(car -> {
+        this.fleet.readItem(event.getItem(), player).ifPresent(data -> {
             event.setCancelled(true);
-            if (!this.fleet.place(player, clicked.getRelative(event.getBlockFace()), car)) return;
+            if (!this.fleet.place(player, clicked.getRelative(event.getBlockFace()), data)) return;
             if (player.getGameMode() != GameMode.CREATIVE) {
                 player.getInventory().getItem(hand).subtract();
             }
         });
     }
 
-    /** Hitting a car takes it apart. */
+    /** Hitting a vehicle takes it apart. */
     @EventHandler(ignoreCancelled = true)
     public void onAttack(PrePlayerAttackEntityEvent event) {
-        Car car = this.fleet.of(event.getAttacked());
-        if (car == null) return;
+        V vehicle = this.fleet.of(event.getAttacked());
+        if (vehicle == null) return;
         event.setCancelled(true);
-        if (event.getPlayer().getGameMode() != GameMode.SPECTATOR) this.fleet.hit(event.getPlayer(), car);
+        if (event.getPlayer().getGameMode() != GameMode.SPECTATOR) this.fleet.hit(event.getPlayer(), vehicle);
     }
     // endregion
 
     // region Getting in and out
     /**
-     * A right click on a car (a hitbox, a seat, or somebody in it) lets the player in; sneaking, they pick it up. On
-     * the clicker's thread; the car is next to them, so on Folia in the same region.
+     * A right click on a vehicle (a hitbox, a seat, or somebody in it) lets the player in; sneaking, they pick it up. On
+     * the clicker's thread; the vehicle is next to them, so on Folia in the same region.
      */
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
         Entity clicked = event.getRightClicked();
-        Car car = this.fleet.of(clicked);
-        if (car == null && clicked instanceof Player rider && rider.getVehicle() != null) {
-            car = this.fleet.of(rider.getVehicle());
+        V vehicle = this.fleet.of(clicked);
+        if (vehicle == null && clicked instanceof Player rider && rider.getVehicle() != null) {
+            vehicle = this.fleet.of(rider.getVehicle());
         }
-        if (car == null) return;
+        if (vehicle == null) return;
         // The seats must not be leashed or otherwise used
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (event.getHand() != EquipmentSlot.HAND || player.getGameMode() == GameMode.SPECTATOR) return;
-        if (player.isSneaking()) this.fleet.pickUp(player, car);
-        else this.fleet.enter(player, car);
+        if (player.isSneaking()) this.fleet.pickUp(player, vehicle);
+        else this.fleet.enter(player, vehicle);
     }
 
-    /** Somebody got out (shift, teleport, death ...): the car stays. */
+    /** Somebody got out (shift, teleport, death ...): the vehicle stays. */
     @EventHandler
     public void onDismount(EntityDismountEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
-        Car car = this.fleet.of(event.getDismounted());
-        if (car != null) this.fleet.left(player, car, event.getDismounted());
+        V vehicle = this.fleet.of(event.getDismounted());
+        if (vehicle != null) this.fleet.left(player, vehicle, event.getDismounted());
     }
 
     /** The dead stay on their seat until they respawn, and a dead driver would drive on. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
-        leaveCar(event.getPlayer());
+        leaveVehicle(event.getPlayer());
     }
 
-    /** Before the player is saved and removed: Minecraft would take the car along. */
+    /** Before the player is saved and removed: Minecraft would take the vehicle along. */
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        leaveCar(event.getPlayer());
+        leaveVehicle(event.getPlayer());
     }
 
-    private void leaveCar(Player player) {
-        if (isCar(player.getVehicle())) player.leaveVehicle();
+    private void leaveVehicle(Player player) {
+        if (isVehicle(player.getVehicle())) player.leaveVehicle();
     }
 
-    /** Nobody else may get into the car (the seats are vehicles). */
+    /** Nobody else may get into it (the seats are vehicles). */
     @EventHandler(ignoreCancelled = true)
     public void onEnter(VehicleEnterEvent event) {
-        Car car = this.fleet.of(event.getVehicle());
-        if (car == null || this.fleet.isBoarding(event.getEntered())) return;
+        V vehicle = this.fleet.of(event.getVehicle());
+        if (vehicle == null || this.fleet.isBoarding(event.getEntered())) return;
         // The stand-in for Bedrock players rides along
-        if (this.fleet.of(event.getEntered()) != car) event.setCancelled(true);
+        if (this.fleet.of(event.getEntered()) != vehicle) event.setCancelled(true);
     }
     // endregion
 
     // region Protection
-    private boolean isCar(@Nullable Entity entity) {
+    private boolean isVehicle(@Nullable Entity entity) {
         return entity != null && this.fleet.of(entity) != null;
     }
 
-    /** Bedrock players see the armor stand with the car model: they must not take the model off. */
+    /** Bedrock players see the armor stand with its model: they must not take the model off. */
     @EventHandler(ignoreCancelled = true)
     public void onStandInManipulate(PlayerArmorStandManipulateEvent event) {
-        if (isCar(event.getRightClicked())) event.setCancelled(true);
+        if (isVehicle(event.getRightClicked())) event.setCancelled(true);
     }
 
     /** Not the hitboxes: they take no damage, and without this event there would be no {@link #onAttack}. */
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (isCar(event.getEntity()) && !(event.getEntity() instanceof Interaction)) event.setCancelled(true);
+        if (isVehicle(event.getEntity()) && !(event.getEntity() instanceof Interaction)) event.setCancelled(true);
     }
 
     /** The seat is a pig: lightning would turn it into a piglin. */
     @EventHandler(ignoreCancelled = true)
     public void onZap(PigZapEvent event) {
-        if (isCar(event.getEntity())) event.setCancelled(true);
+        if (isVehicle(event.getEntity())) event.setCancelled(true);
     }
 
     /** The root would stay behind. */
     @EventHandler(ignoreCancelled = true)
     public void onPortal(EntityPortalEvent event) {
-        if (isCar(event.getEntity())) event.setCancelled(true);
+        if (isVehicle(event.getEntity())) event.setCancelled(true);
     }
     // endregion
 }

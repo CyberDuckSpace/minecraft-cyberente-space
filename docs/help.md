@@ -17,11 +17,11 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
-- Das UFO craftest du ([Bild](features.md#-rezepte)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle,
-  Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Rechtsklick bzw. Benutzen mit dem Item: Du sitzt drin, bis zu drei Spieler steigen per
-  Rechtsklick zu. **Springen** steigt, **Sprinten** sinkt, **Schleichen** steigt aus und gibt das Item zurück.
-- Mit **F** (Hände tauschen) oder wenn du über den Himmel hinausfliegst, fliegt das UFO von selbst von der Hauptwelt
-  zum Mond und vom Mond zurück an deinen Startplatz.
+- Das UFO craftest du ([Bild](features.md#-rezepte)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
+- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen.
+- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. In der Luft schwebst du dann langsam zu Boden, das leere UFO auch.
+- Mit **F** (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Flieg über den Himmel hinaus, dann kommt die Auswahl. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **F** bricht den Start ab.
+- Schlägst du als Pilot, zuckt unten ein kleiner Blitz heraus. Schlägst du immer weiter, zieht ein Traktorstrahl Spieler und Tiere direkt unter dem UFO ein Stück hoch. Beides tut niemandem weh, in der Hauptstation zieht der Strahl nicht.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
@@ -44,7 +44,7 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🔴 Mars – `/cyberente help mars`
 
-- Auf dem Mars springst du höher und bist im Kreativmodus.
+- Auf dem Mars springst du höher und bist im Kreativmodus. Eine kleine Station mit Landeplatz erwartet dein UFO.
 
 ## 🛰️ Lobby – `/cyberente help lobby`
 
@@ -53,6 +53,13 @@ ausgeschaltet, fehlt ihr Thema.
   in der Mitte.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Bauen darf dort, wer
   `cyberente.lobby.build` hat.
+
+## 🧑‍🚀 Raumanzug – `/cyberente help suit` (oder `raumanzug`)
+
+- Der Raumanzug hat vier Teile: Helm, Oberteil, Hose und Stiefel. Er schützt wie eine Netheritrüstung. Du brauchst ihn nirgends, auch ohne ihn passiert dir auf Mond und Mars nichts.
+- Mit Raumanzug baust du schneller ab: Jedes Teil hilft ein Stück, der ganze Anzug macht dich 50 % schneller. Das gilt in jeder Welt und auch für Mondkristalle.
+- Rezept: in die Mitte das Netherit-Teil, links und rechts davon je ein Mondkristall, in alle vier Ecken weiße Wolle. Oben in die Mitte kommt beim Helm ein Glas, beim Oberteil ein Redstoneblock, bei der Hose ein Eisenbarren und bei den Stiefeln ein Schleimball. Unten in der Mitte bleibt frei.
+- Verzauberungen, Haltbarkeit, Rüstungsbesatz und ein Name vom Amboss bleiben dabei erhalten. Zurück zu normalem Netherit geht es nicht.
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 

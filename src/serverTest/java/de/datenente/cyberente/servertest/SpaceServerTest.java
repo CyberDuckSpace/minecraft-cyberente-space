@@ -24,8 +24,15 @@
 package de.datenente.cyberente.servertest;
 
 import com.destroystokyo.paper.entity.ai.GoalKey;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.items.ExtraItems;
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.moon.crystal.CrystalItem;
+import de.datenente.cyberente.space.suit.SuitItems;
 import io.papermc.paper.ServerBuildInfo;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
@@ -35,7 +42,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -45,14 +54,19 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
@@ -64,6 +78,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
+    private static final NamespacedKey UFO = new NamespacedKey("cyberente", "ufo");
+
+    /** The pilot and three passengers. */
+    private static final int UFO_SEATS = 4;
+
     private static final NamespacedKey CAR_MODEL = new NamespacedKey("cyberente", "car_model");
 
     @Override
@@ -90,9 +109,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
         checkSidebar();
+        checkSuit();
         // Folia cannot make worlds while it runs
         if (!FOLIA) checkWorlds();
         cars();
+        ufos();
     }
 
     /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
@@ -108,6 +129,89 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !isUsable("sidebar"), "still on");
         });
     }
+
+    // region Space suit
+    private void checkSuit() {
+        check("the suit is off", () -> isTrue(extraItems().create("suit_helmet").isEmpty(), "can be given"));
+        check("the suit is switched on", () -> {
+            space("enable suit");
+            eventually(() -> extraItems().create("suit_helmet").isPresent(), "still off");
+        });
+        check(
+                "the suit protects like netherite and mines faster",
+                () -> onServer(() -> {
+                    for (String piece : List.of("helmet", "chestplate", "leggings", "boots")) suitPiece(piece);
+                    return true;
+                }));
+        check(
+                "the suit is crafted from enchanted armor and keeps it",
+                () -> onServer(() -> {
+                    ItemStack armor = ItemStack.of(Material.NETHERITE_BOOTS);
+                    armor.addEnchantment(Enchantment.PROTECTION, 4);
+                    armor.setData(DataComponentTypes.DAMAGE, 7);
+                    ItemStack boots = craftBoots(armor);
+                    isTrue(SuitItems.isSuit(boots), "crafted " + boots);
+                    SuitItems items = new SuitItems(texts());
+                    ItemStack kept = items.craft(boots, new ItemStack[] {null, armor});
+                    isTrue(SuitItems.isSuit(kept), "no suit: " + kept);
+                    isTrue(kept.getEnchantmentLevel(Enchantment.PROTECTION) == 4, "the enchantment is lost: " + kept);
+                    isTrue(kept.getData(DataComponentTypes.DAMAGE) == 7, "repaired for free: " + kept);
+                    isTrue(items.craft(boots, new ItemStack[] {kept}) == null, "a suit became a suit");
+                    return true;
+                }));
+        check(
+                "the look of the pack comes and goes",
+                () -> onServer(() -> {
+                    ItemStack plain = extraItems().create("suit_helmet").orElseThrow();
+                    ItemStack helmet = plain.clone();
+                    isTrue(!SuitItems.dress(helmet, false), "changed without a reason");
+                    isTrue(SuitItems.dress(helmet, true), "not dressed");
+                    Equippable worn = helmet.getData(DataComponentTypes.EQUIPPABLE);
+                    isTrue(worn.assetId().asString().equals("cyberente:suit"), "worn as " + worn.assetId());
+                    isTrue(worn.slot() == EquipmentSlot.HEAD, "worn on " + worn.slot());
+                    isTrue(!SuitItems.dress(helmet, true), "dressed twice");
+                    isTrue(SuitItems.dress(helmet, false) && helmet.equals(plain), "not as before: " + helmet);
+                    isTrue(!SuitItems.dress(ItemStack.of(Material.NETHERITE_HELMET), true), "dressed plain netherite");
+                    return true;
+                }));
+        check("the suit is switched off", () -> {
+            space("disable suit");
+            eventually(() -> extraItems().create("suit_helmet").isEmpty(), "still on");
+        });
+    }
+
+    private static ExtraItems extraItems() {
+        return getPlugin(CyberEnteCore.class).getExtraItems();
+    }
+
+    private Messages texts() {
+        Messages messages = new Messages(CyberEnteSpace.class, getLogger(), null);
+        messages.load();
+        return messages;
+    }
+
+    private ItemStack craftBoots(ItemStack armor) {
+        ItemStack wool = ItemStack.of(Material.WHITE_WOOL);
+        ItemStack slime = ItemStack.of(Material.SLIME_BALL);
+        // Not from the extra items, there it needs its own feature
+        ItemStack crystal = new CrystalItem(texts()).create(1);
+        ItemStack[] grid = {wool, slime, wool, crystal, armor, crystal, wool, null, wool};
+        return getServer().craftItem(grid, getServer().getWorlds().getFirst());
+    }
+
+    private static void suitPiece(String name) {
+        ItemStack item = extraItems().create("suit_" + name).orElseThrow();
+        Material netherite = Material.valueOf("NETHERITE_" + name.toUpperCase(Locale.ROOT));
+        isTrue(item.getType() == netherite, name + " is " + item.getType());
+        var modifiers = item.getItemMeta().getAttributeModifiers(netherite.getEquipmentSlot());
+        var bonus = modifiers.removeAll(Attribute.BLOCK_BREAK_SPEED);
+        isTrue(bonus.size() == 1 && bonus.iterator().next().getAmount() == 0.125, name + ": mining " + bonus);
+        var normal = netherite.getDefaultAttributeModifiers(netherite.getEquipmentSlot());
+        isTrue(
+                !normal.isEmpty() && Set.copyOf(modifiers.entries()).equals(Set.copyOf(normal.entries())),
+                name + ": " + modifiers + " instead of " + normal);
+    }
+    // endregion
 
     private void checkWorlds() {
         check("/worlds is off", () -> isTrue(!isUsable("worlds list"), "usable"));
@@ -135,6 +239,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
         check("a moon cow learns the moonwalk", this::moonwalk);
+        check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
+        check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -242,6 +348,84 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> packModels(place).equals(List.of("cyberente:car_battle_red")), "wrong or no model");
             removeCar(place);
         });
+    }
+
+    /** A saved UFO in the air gets its body when UFOs are on, and sinks to the ground with its root. */
+    private void ufos() {
+        World world = getServer().getWorlds().getFirst();
+        Location ground = new Location(world, 24.5, 200, 8.5);
+        Location air = ground.clone().add(0, 12, 0);
+        check("a saved UFO waits while UFOs are off", () -> {
+            onServer(() -> {
+                world.setChunkForceLoaded(1, 0, true);
+                return true;
+            });
+            at(ground, () -> {
+                ground.getBlock().getRelative(BlockFace.DOWN).setType(Material.STONE);
+                return world.spawn(
+                        air,
+                        Marker.class,
+                        marker -> marker.getPersistentDataContainer().set(UFO, PersistentDataType.BOOLEAN, true));
+            });
+            eventually(() -> seats(air) == 0 && roots(air) == 1, "it has a body");
+        });
+        check("switching UFOs on builds it and it sinks to the ground", () -> {
+            space("enable ufo");
+            eventually(() -> seats(ground) == UFO_SEATS && roots(ground) == 1, "not one UFO on the ground");
+            eventually(() -> hitboxes(ground) == 1, "it cannot be clicked");
+            isTrue(roots(air) == 0, "a second root in the air");
+        });
+        check("switching twice builds only one UFO", () -> {
+            space("disable ufo");
+            eventually(() -> seats(ground) == 0 && roots(ground) == 1, "the body is still there");
+            space("enable ufo");
+            eventually(() -> seats(ground) == UFO_SEATS && roots(ground) == 1, "not exactly one body");
+        });
+        check("without the ground the UFO sinks on", () -> {
+            at(ground, () -> {
+                ground.getBlock().getRelative(BlockFace.DOWN).setType(Material.AIR);
+                return true;
+            });
+            eventually(() -> roots(ground) == 0 && seats(ground) == 0, "it still stands");
+            at(ground, () -> {
+                for (Marker marker : world.getNearbyEntitiesByType(Marker.class, ground, 4, 400, 4)) marker.remove();
+                return true;
+            });
+        });
+    }
+
+    private int hitboxes(Location place) throws Exception {
+        return at(place, () -> nearby(place, Interaction.class).size());
+    }
+
+    /**
+     * The pad is built once the feature is on, and UFOs find it by its mark.
+     *
+     * @param block something that only this building has, null for none
+     */
+    private void landingPad(String name, String feature, String block) throws Exception {
+        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        NamespacedKey mark = new NamespacedKey("cyberente", "landing_pad");
+        isTrue(
+                onServer(() -> !world.getPersistentDataContainer().has(mark)),
+                "there is a pad although " + feature + " was off");
+        space("enable " + feature);
+        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(2000);
+        isTrue(isFinished(world, mark), "no finished pad");
+        int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
+        // The pad of Mars lies north of the middle of its station
+        Location middle = new Location(world, pad[0], pad[1], pad[2] - (block == null ? 0 : 10));
+        isTrue(at(middle, () -> middle.getBlock().getType()) == Material.SEA_LANTERN, "no light in the middle");
+        isTrue(at(middle, () -> world.getHighestBlockYAt(middle)) == pad[1], "something stands on the pad");
+        if (block == null) return;
+        Location bed = new Location(world, pad[0] - 6, pad[1] + 1, pad[2] + 18);
+        String found = at(bed, () -> bed.getBlock().getType().getKey().getKey());
+        isTrue(found.equals(block), "no station: " + found);
+    }
+
+    private boolean isFinished(World world, NamespacedKey mark) throws Exception {
+        int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
+        return pad != null && pad[4] == 1;
     }
 
     private static Marker spawnRoot(Location place, String model) {

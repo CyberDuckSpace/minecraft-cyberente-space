@@ -22,6 +22,7 @@ und ist an.
     "missions": true,
     "mars": true,
     "lobby": true,
+    "suit": true,
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
@@ -34,15 +35,16 @@ und ist an.
 | Funktion | Ausgeschaltet heißt |
 |---|---|
 | `car` | Autos verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Auto-Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
-| `ufo` | Fliegende UFOs verschwinden, der Pilot bekommt das Item zurück; craften geht nicht. Vorhandene Items bleiben und gehen nach dem Einschalten wieder |
+| `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
-| `station` | In neuen Mondwelten entsteht keine Station; beim Einschalten wird sie nachgebaut. Fertige bleiben stehen |
+| `station` | In Mondwelten entstehen weder Station noch Landebahn; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben |
 | `meteoroids` | Es fallen keine neuen Meteoroiden |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Der Missionsleiter und `/missions` fehlen, der Fortschritt bleibt gespeichert. Mondkristalle lassen sich weiter abbauen |
-| `mars` | Keine neuen Marswelten, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
-| `lobby` | Keine neuen Lobby-Welten; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Die Welt bleibt samt Station |
+| `mars` | Keine neuen Marswelten, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Die Welt bleibt samt Station |
+| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -109,8 +111,8 @@ Mond, Mars und Lobby gehen auch als Welt aus der `bukkit.yml`: `generator: Cyber
 
 ## Welt-Gruppen
 
-Mond (Survival) und Mars (Creative) gehören in **getrennte** Gruppen (`/worlds group`), sonst lassen sich Creative-Items
-auf den Mond mitnehmen.
+Mond und Mars sind Survival-Welten und können in einer Gruppe sein (`/worlds group`). Das UFO reist als Fahrzeug mit und
+braucht zum Fliegen kein Item.
 
 ## Missionen
 

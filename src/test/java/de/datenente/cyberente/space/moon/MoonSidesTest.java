@@ -21,36 +21,22 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.station;
+package de.datenente.cyberente.space.moon;
 
-/** Levels the ground: flat below the station, then a 45 degree slope to the natural height. */
-final class StationTerrain {
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-    /** Width of the slope around the flat area. */
-    static final int TRANSITION = 12;
+import org.junit.jupiter.api.Test;
 
-    /** Distance from the center up to which blocks change. */
-    static final int REACH = StationBlueprint.RADIUS + TRANSITION;
+class MoonSidesTest {
 
-    private StationTerrain() {}
-
-    static boolean isAffected(int dx, int dz) {
-        return dx * dx + dz * dz <= REACH * REACH;
-    }
-
-    static boolean isFlat(int dx, int dz) {
-        return dx * dx + dz * dz <= StationBlueprint.RADIUS * StationBlueprint.RADIUS;
-    }
-
-    /**
-     * The new height of the ground in this column.
-     *
-     * @param natural height of the natural ground (highest solid block)
-     * @param floor height of the station floor
-     */
-    static int height(int dx, int dz, int natural, int floor) {
-        if (isFlat(dx, dz)) return floor;
-        int slope = (int) Math.ceil(Math.sqrt(dx * dx + dz * dz)) - StationBlueprint.RADIUS;
-        return Math.clamp(natural, floor - slope, floor + slope);
+    @Test
+    void theSidesTakeTurnsAroundTheStation() {
+        assertTrue(MoonSides.isDaySide(0));
+        assertTrue(MoonSides.isDaySide(-500));
+        assertTrue(MoonSides.isDaySide(499));
+        assertFalse(MoonSides.isDaySide(500));
+        assertFalse(MoonSides.isDaySide(-501));
+        assertTrue(MoonSides.isDaySide(2000));
     }
 }

@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
-import de.datenente.cyberente.space.moon.terrain.MoonGround;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -44,6 +43,7 @@ final class StationSurvey {
     private static final int MAX_FILL = 64;
 
     private final StationSite site;
+    private final Terrain terrain;
     private final Map<ChunkPos, ChunkSnapshot> chunks;
     private final int minHeight;
     private final int maxHeight;
@@ -52,8 +52,10 @@ final class StationSurvey {
      * @param minHeight lowest block of the world
      * @param maxHeight first height above the world
      */
-    StationSurvey(StationSite site, Map<ChunkPos, ChunkSnapshot> chunks, int minHeight, int maxHeight) {
+    StationSurvey(
+            StationSite site, Terrain terrain, Map<ChunkPos, ChunkSnapshot> chunks, int minHeight, int maxHeight) {
         this.site = site;
+        this.terrain = terrain;
         this.chunks = Map.copyOf(chunks);
         this.minHeight = minHeight;
         this.maxHeight = maxHeight;
@@ -63,9 +65,10 @@ final class StationSurvey {
     OptionalInt freeFloor() {
         long sum = 0;
         int columns = 0;
-        for (int dx = -StationBlueprint.RADIUS; dx <= StationBlueprint.RADIUS; dx++) {
-            for (int dz = -StationBlueprint.RADIUS; dz <= StationBlueprint.RADIUS; dz++) {
-                if (!StationTerrain.isFlat(dx, dz)) continue;
+        int radius = this.terrain.radius();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (!this.terrain.isFlat(dx, dz)) continue;
                 sum += ground(dx, dz);
                 columns++;
             }
@@ -75,9 +78,10 @@ final class StationSurvey {
     }
 
     private boolean isNatural(int floor) {
-        for (int dx = -StationTerrain.REACH; dx <= StationTerrain.REACH; dx++) {
-            for (int dz = -StationTerrain.REACH; dz <= StationTerrain.REACH; dz++) {
-                if (StationTerrain.isAffected(dx, dz) && !isNaturalColumn(dx, dz, floor)) return false;
+        int reach = this.terrain.reach();
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (this.terrain.isAffected(dx, dz) && !isNaturalColumn(dx, dz, floor)) return false;
             }
         }
         return true;
@@ -85,32 +89,33 @@ final class StationSurvey {
 
     private boolean isNaturalColumn(int dx, int dz, int floor) {
         int ground = ground(dx, dz);
-        int lowest = Math.min(ground, StationTerrain.height(dx, dz, ground, floor)) - CHECK_DEPTH;
+        int lowest = Math.min(ground, this.terrain.height(dx, dz, ground, floor)) - CHECK_DEPTH;
         for (int y = highest(dx, dz); y >= Math.max(lowest, this.minHeight); y--) {
-            if (!MoonGround.isNatural(type(dx, y, dz))) return false;
+            if (!this.terrain.natural().test(type(dx, y, dz))) return false;
         }
         return true;
     }
 
-    /** The blocks that level the ground: air above the new height, end stone down to the first solid block. */
+    /** The blocks that level the ground: air above the new height, ground down to the first solid block. */
     Map<BlockPos, Material> levelling(int floor) {
         Map<BlockPos, Material> changes = new HashMap<>();
-        for (int dx = -StationTerrain.REACH; dx <= StationTerrain.REACH; dx++) {
-            for (int dz = -StationTerrain.REACH; dz <= StationTerrain.REACH; dz++) {
-                if (StationTerrain.isAffected(dx, dz)) level(dx, dz, floor, changes);
+        int reach = this.terrain.reach();
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (this.terrain.isAffected(dx, dz)) level(dx, dz, floor, changes);
             }
         }
         return changes;
     }
 
     private void level(int dx, int dz, int floor, Map<BlockPos, Material> changes) {
-        int height = StationTerrain.height(dx, dz, ground(dx, dz), floor);
+        int height = this.terrain.height(dx, dz, ground(dx, dz), floor);
         for (int y = highest(dx, dz); y > height; y--) {
             changes.put(world(dx, y, dz), Material.AIR);
         }
         int lowest = Math.max(this.minHeight, height - MAX_FILL);
         for (int y = height; y > lowest && isOpen(type(dx, y, dz)); y--) {
-            changes.put(world(dx, y, dz), Material.END_STONE);
+            changes.put(world(dx, y, dz), this.terrain.fill());
         }
     }
 

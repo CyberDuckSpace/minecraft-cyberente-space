@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,8 +69,11 @@ public final class MoonStation implements Listener {
     /** The world and its spawn are ready by then. */
     private static final long START_DELAY_TICKS = 100L;
 
-    /** UFOs land this far from the hub center: outside of the station and its flattened ground. */
-    private static final int LANDING_DISTANCE = StationTerrain.REACH + 12;
+    /** The flat ground below the station and the slope around it. */
+    static final Terrain TERRAIN = Terrain.moon(StationBlueprint.RADIUS, 12);
+
+    /** Without a landing pad UFOs land this far from the hub: outside of the station and its flattened ground. */
+    private static final int LANDING_DISTANCE = TERRAIN.reach() + 12;
 
     private final Logger logger;
     private final TaskScheduler scheduler;
@@ -90,12 +94,12 @@ public final class MoonStation implements Listener {
         this.lasers = lasers;
         this.logger = logger;
         this.scheduler = scheduler;
-        this.marker = new StationMarker();
+        this.marker = new StationMarker("moon_station");
         this.chunks = new StationChunks(scheduler);
     }
 
     /**
-     * A free place next to the station of a world, for UFOs; empty before the station is planned. On the global
+     * A free place next to the station of a world, for UFOs without a pad; empty before the station is planned. On the global
      * region.
      */
     public Optional<Location> landingPlace(World world) {
@@ -103,6 +107,19 @@ public final class MoonStation implements Listener {
             StationSite site = entry.site();
             return new Location(world, site.x() + LANDING_DISTANCE + 0.5, entry.floor(), site.z() + 0.5);
         });
+    }
+
+    /** Players walk normally in finished stations. */
+    public void giveAir(StationAir air) {
+        air.add(world -> this.marker
+                .read(world)
+                .filter(Entry::done)
+                .map(entry -> new StationAir.Rooms(entry.site(), entry.floor(), StationAir::inMoonStation)));
+    }
+
+    /** The site of the station of a world. On the global region. */
+    Optional<StationSite> site(World world) {
+        return this.marker.read(world).map(Entry::site);
     }
 
     /** Where the mission leader stands; empty until the station is finished. On the global region. */
@@ -164,7 +181,7 @@ public final class MoonStation implements Listener {
     }
 
     /** All block data at once, so an invalid block is found before anything changes. */
-    private static Map<BlockPos, BlockData> parse(Map<BlockPos, String> blueprint) {
+    static Map<BlockPos, BlockData> parse(Map<BlockPos, String> blueprint) {
         Map<String, BlockData> parsed = new HashMap<>();
         Map<BlockPos, BlockData> station = new HashMap<>();
         blueprint.forEach((pos, block) -> station.put(pos, parsed.computeIfAbsent(block, Bukkit::createBlockData)));
@@ -208,14 +225,14 @@ public final class MoonStation implements Listener {
     private void survey(World world, StationSite site, Consumer<StationSurvey> next) {
         int minHeight = world.getMinHeight();
         int maxHeight = world.getMaxHeight();
-        this.chunks.snapshots(world, site.chunks()).whenComplete((snapshots, error) -> {
+        this.chunks.snapshots(world, site.chunks(TERRAIN)).whenComplete((snapshots, error) -> {
             if (error != null) {
                 failed(world, error);
                 return;
             }
             this.scheduler.runAsync(() -> {
                 try {
-                    next.accept(new StationSurvey(site, snapshots, minHeight, maxHeight));
+                    next.accept(new StationSurvey(site, TERRAIN, snapshots, minHeight, maxHeight));
                 } catch (RuntimeException ex) {
                     failed(world, ex);
                 }
@@ -226,13 +243,12 @@ public final class MoonStation implements Listener {
 
     // region Building
     /** Levelled ground with the station on top, sorted by chunk. */
-    private static Map<ChunkPos, List<Placement>> plan(
-            StationSurvey survey, Map<BlockPos, BlockData> station, Entry entry) {
-        BlockData air = Material.AIR.createBlockData();
-        BlockData ground = Material.END_STONE.createBlockData();
+    static Map<ChunkPos, List<Placement>> plan(StationSurvey survey, Map<BlockPos, BlockData> station, Entry entry) {
+        Map<Material, BlockData> ground = new EnumMap<>(Material.class);
         Map<BlockPos, BlockData> blocks = new HashMap<>();
         survey.levelling(entry.floor())
-                .forEach((pos, material) -> blocks.put(pos, material == Material.AIR ? air : ground));
+                .forEach((pos, material) ->
+                        blocks.put(pos, ground.computeIfAbsent(material, Material::createBlockData)));
         station.forEach((pos, data) -> blocks.put(survey.world(pos.x(), entry.floor() + pos.y(), pos.z()), data));
 
         Map<ChunkPos, List<Placement>> plan = new HashMap<>();

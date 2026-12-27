@@ -43,6 +43,8 @@ public enum Feature implements Switch<Feature> {
     MARS("feature.mars", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
+    /** Crafting space suits; finished ones keep their effect. */
+    SUIT("feature.suit", null),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),

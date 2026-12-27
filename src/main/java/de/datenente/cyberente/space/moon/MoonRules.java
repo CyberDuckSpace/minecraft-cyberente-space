@@ -48,7 +48,8 @@ public final class MoonRules implements Listener {
 
     static final int GRAVITY_AMPLIFIER = 2;
 
-    static final List<PotionEffectType> GRAVITY = List.of(PotionEffectType.SLOW_FALLING, PotionEffectType.JUMP_BOOST);
+    public static final List<PotionEffectType> GRAVITY =
+            List.of(PotionEffectType.SLOW_FALLING, PotionEffectType.JUMP_BOOST);
 
     /** Set once a player was switched to survival on the moon; up to 3.9.7 the moon was a creative world. */
     final NamespacedKey survivalKey;
@@ -80,7 +81,7 @@ public final class MoonRules implements Listener {
         player.getPersistentDataContainer().set(this.survivalKey, PersistentDataType.BOOLEAN, true);
     }
 
-    static void gravity(Player player) {
+    public static void gravity(Player player) {
         for (PotionEffectType type : GRAVITY) {
             player.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, GRAVITY_AMPLIFIER));
         }

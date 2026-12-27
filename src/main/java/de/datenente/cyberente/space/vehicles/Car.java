@@ -69,7 +69,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the car; driver and displays
  * are passengers, so they are in the same region).
  */
-public final class Car implements Consumer<TaskHandle> {
+public final class Car implements Vehicle, Consumer<TaskHandle> {
 
     // Physics, per tick (20 ticks = 1 second)
     // Top speeds come from vehicle.json (CarSettings), default 0.6 = 12 blocks/s ≈ 43 km/h
@@ -108,7 +108,7 @@ public final class Car implements Consumer<TaskHandle> {
     /** This far below the world the car is lost. */
     static final int VOID_DEPTH = 10;
 
-    private final Marker root;
+    private final VehicleRoot root;
     private final CarBody body;
     private final CarServices services;
     private final CarFleet fleet;
@@ -140,28 +140,22 @@ public final class Car implements Consumer<TaskHandle> {
 
     private double lastSpeed;
 
-    /** Where the root is, or is on its way to. */
-    private Location savedPlace;
-
-    /** Folia: the root is being teleported and may look invalid. */
-    private volatile boolean rootMoving;
-
     private volatile boolean removed;
 
     // region Building
     private Car(Marker root, CarServices services, CarFleet fleet) {
-        this.root = root;
+        this.root = new VehicleRoot(root, services.platform().isFolia());
         this.services = services;
         this.fleet = fleet;
         this.messages = services.messages();
         this.settings = services.settings();
         this.data = services.tag().read(root.getPersistentDataContainer());
-        this.savedPlace = root.getLocation();
-        this.yaw = this.savedPlace.getYaw();
+        Location place = this.root.place();
+        this.yaw = place.getYaw();
         CarModel model = this.data.model();
         this.weapon = model.hasMouth() ? new CarWeapon() : null;
         this.topSpeed = this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
-        this.body = new CarBody(this.savedPlace, this, services, fleet);
+        this.body = new CarBody(place, this, services, fleet);
     }
 
     /**
@@ -183,10 +177,12 @@ public final class Car implements Consumer<TaskHandle> {
     // endregion
 
     // region State
+    @Override
     public Marker root() {
-        return this.root;
+        return this.root.marker();
     }
 
+    @Override
     public Pig seat() {
         return this.body.seat;
     }
@@ -195,26 +191,31 @@ public final class Car implements Consumer<TaskHandle> {
         return this.data;
     }
 
-    boolean isRemoved() {
+    @Override
+    public boolean isRemoved() {
         return this.removed;
     }
 
     /** Everybody in the car, the driver first. */
-    List<Player> riders() {
+    @Override
+    public List<Player> riders() {
         return this.body.riders();
     }
 
-    boolean isPassengerSeat(Entity entity) {
+    @Override
+    public boolean isPassengerSeat(Entity entity) {
         return this.body.isPassengerSeat(entity);
     }
 
     /** A free passenger seat, or null if the car is full (or has none). */
-    @Nullable Pig freeSeat() {
+    @Override
+    public @Nullable Pig freeSeat() {
         return this.body.freeSeat();
     }
 
     /** The first player riding the seat. */
-    @Nullable Player driver() {
+    @Override
+    public @Nullable Player driver() {
         for (Entity passenger : this.body.seat.getPassengers()) {
             if (passenger instanceof Player player) return player;
         }
@@ -225,18 +226,22 @@ public final class Car implements Consumer<TaskHandle> {
      * Shows a player the look they can see ({@link CarViewers#viewOf}). On the car's region: hiding touches the tracker
      * of the hidden entity.
      */
-    void showTo(Player viewer) {
+    @Override
+    public void showTo(Player viewer) {
         if (!this.removed) this.body.showTo(viewer, this.services.viewers().viewOf(viewer));
     }
 
     /** A player hits the car; true if it falls apart now. */
-    boolean hit() {
+    @Override
+    public boolean hit() {
         return this.hits.hit(this.ticks);
     }
 
     /** Where somebody who sits here gets out, if there is a free place next to the car. */
-    @Nullable Location exit(Entity seat) {
-        return CarExit.find(this.body.center(), this.yaw, this.body.model.length(), this.body.isLeft(seat));
+    @Override
+    public @Nullable Location exit(Entity seat) {
+        return CarExit.find(
+                this.body.center(), this.yaw, CarExit.places(this.body.model.length(), this.body.isLeft(seat)));
     }
 
     /** The driver has just got in. */
@@ -275,21 +280,14 @@ public final class Car implements Consumer<TaskHandle> {
      *
      * @return whether the car has moved since the last time
      */
-    boolean save() {
+    @Override
+    public boolean save() {
         Pig seat = this.body.seat;
         if (!seat.isValid() || !(seat.isOnGround() || seat.isInWater())) return false;
         Location place = seat.getLocation();
         place.setYaw(this.yaw);
         place.setPitch(0f);
-        if (place.equals(this.savedPlace)) return false;
-        this.savedPlace = place;
-        if (this.services.platform().isFolia()) {
-            this.rootMoving = true;
-            this.root.teleportAsync(place).whenComplete((moved, problem) -> this.rootMoving = false);
-        } else {
-            this.root.teleport(place);
-        }
-        return true;
+        return this.root.moveTo(place);
     }
     // endregion
 
@@ -300,13 +298,12 @@ public final class Car implements Consumer<TaskHandle> {
             handle.cancel();
             return;
         }
-        if (!this.rootMoving && !this.root.isValid()) {
-            // Unloaded without the car, or removed by a command
+        if (this.root.isGone()) {
             this.fleet.dissolve(this);
             return;
         }
         this.ticks++;
-        if (this.body.seat.getY() < this.root.getWorld().getMinHeight() - VOID_DEPTH) {
+        if (this.body.seat.getY() < this.root.marker().getWorld().getMinHeight() - VOID_DEPTH) {
             this.fleet.rebuild(this);
             return;
         }
@@ -453,14 +450,14 @@ public final class Car implements Consumer<TaskHandle> {
     /** Repaints the car. On the car's region. */
     void setColor(String color) {
         this.data = this.data.withColor(color);
-        this.services.tag().writeColor(this.root.getPersistentDataContainer(), color);
+        this.services.tag().writeColor(this.root.marker().getPersistentDataContainer(), color);
         this.body.setColor(color);
     }
 
     /** Switches the horn (the next press of the space bar uses it). On the car's region. */
     void setHorn(HornKind kind) {
         this.data = this.data.withHorn(kind);
-        this.services.tag().writeHorn(this.root.getPersistentDataContainer(), kind);
+        this.services.tag().writeHorn(this.root.marker().getPersistentDataContainer(), kind);
     }
 
     void exhaust() {
@@ -492,14 +489,16 @@ public final class Car implements Consumer<TaskHandle> {
      * Removes the body; everybody in it is ejected. The root stays. On the car's region. Called by the fleet
      * ({@link CarFleet#dissolve}).
      */
-    void removeBody() {
+    @Override
+    public void removeBody() {
         this.removed = true;
         this.task.cancel();
         this.body.remove();
     }
 
     /** Like {@link #removeBody} while the chunk of the car unloads. */
-    void removeBodyLater() {
+    @Override
+    public void removeBodyLater() {
         this.removed = true;
         this.task.cancel();
         this.body.removeLater(this.services.scheduler());

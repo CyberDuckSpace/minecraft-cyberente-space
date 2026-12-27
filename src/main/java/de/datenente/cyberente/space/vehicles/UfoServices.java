@@ -24,11 +24,9 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -39,8 +37,8 @@ import org.bukkit.plugin.Plugin;
  */
 public record UfoServices(
         Plugin plugin,
+        ServerPlatform platform,
         TaskScheduler scheduler,
-        BedrockPlayers bedrockPlayers,
-        Predicate<Player> hasPack,
+        CarViewers viewers,
         Messages messages,
         BooleanSupplier enabled) {}

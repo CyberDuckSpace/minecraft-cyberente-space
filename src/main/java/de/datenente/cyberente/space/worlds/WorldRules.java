@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.station.StationAir;
 import java.util.Objects;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -49,7 +50,8 @@ import org.jspecify.annotations.Nullable;
 public final class WorldRules implements Listener {
 
     static final String MOON = "moon";
-    static final String MARS = "mars";
+    /** Not only "mars": up to 0.2.3 that was a creative world, players there get the new rules. */
+    static final String MARS = "mars_survival";
 
     private static final long PERIOD_TICKS = 20L;
 
@@ -58,15 +60,18 @@ public final class WorldRules implements Listener {
 
     private final Features features;
     private final MoonRules moonRules;
+    private final StationAir air;
     private final TaskScheduler scheduler;
     private final Messages messages;
 
     /** Which rules a player has right now ({@link #rulesOf}); saved, so they end even after a restart or a switch. */
     private final NamespacedKey key = SpaceKeys.of("world_rules");
 
-    public WorldRules(Features features, MoonRules moonRules, TaskScheduler scheduler, Messages messages) {
+    public WorldRules(
+            Features features, MoonRules moonRules, StationAir air, TaskScheduler scheduler, Messages messages) {
         this.features = features;
         this.moonRules = moonRules;
+        this.air = air;
         this.scheduler = scheduler;
         this.messages = messages;
         features.onChange(Feature.MOON, on -> updateAll());
@@ -75,7 +80,13 @@ public final class WorldRules implements Listener {
 
     /** Folia reports no world changes: there the rules follow within a second. */
     public void start() {
-        this.scheduler.runGlobalTimer(task -> updateAll(), PERIOD_TICKS, PERIOD_TICKS);
+        this.scheduler.runGlobalTimer(
+                task -> {
+                    Bukkit.getWorlds().stream().filter(WorldRules::isSpaceWorld).forEach(this.air::refresh);
+                    updateAll();
+                },
+                PERIOD_TICKS,
+                PERIOD_TICKS);
     }
 
     @EventHandler
@@ -105,7 +116,10 @@ public final class WorldRules implements Listener {
     void update(Player player) {
         String current = current(player);
         String wanted = rulesOf(player.getWorld());
-        if (Objects.equals(current, wanted)) return;
+        if (Objects.equals(current, wanted)) {
+            if (wanted != null) gravity(player, wanted);
+            return;
+        }
         if (current != null) {
             leave(player);
             // The world was switched off around the player, maybe in mid-air
@@ -114,6 +128,24 @@ public final class WorldRules implements Listener {
             }
         }
         if (wanted != null) enter(player, wanted);
+    }
+
+    /** In the stations there is air and players walk as on Earth. */
+    private void gravity(Player player, String rules) {
+        if (this.air.isInside(player.getLocation())) {
+            for (PotionEffectType type : MoonRules.GRAVITY) {
+                PotionEffect effect = player.getPotionEffect(type);
+                // Potions of the player go on
+                if (effect != null && effect.isInfinite()) player.removePotionEffect(type);
+            }
+        } else if (!player.hasPotionEffect(PotionEffectType.JUMP_BOOST)) {
+            lighten(player, rules);
+        }
+    }
+
+    private static void lighten(Player player, String rules) {
+        if (rules.equals(MOON)) MoonRules.gravity(player);
+        else player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 1));
     }
 
     private @Nullable String current(Player player) {
@@ -136,8 +168,8 @@ public final class WorldRules implements Listener {
             this.moonRules.enter(player);
             return;
         }
-        player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, PotionEffect.INFINITE_DURATION, 1));
-        player.setGameMode(GameMode.CREATIVE);
+        lighten(player, rules);
+        player.setGameMode(GameMode.SURVIVAL);
     }
 
     private void leave(Player player) {

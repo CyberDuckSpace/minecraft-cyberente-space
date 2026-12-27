@@ -69,7 +69,7 @@ class StationBlueprintTest {
     @Test
     void everythingIsInsideTheLevelledArea() {
         for (BlockPos pos : STATION.keySet()) {
-            assertTrue(StationTerrain.isFlat(pos.x(), pos.z()), pos.toString());
+            assertTrue(MoonStation.TERRAIN.isFlat(pos.x(), pos.z()), pos.toString());
             assertTrue(pos.y() >= -1, pos.toString());
         }
     }
