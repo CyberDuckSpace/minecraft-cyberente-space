@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -66,6 +67,10 @@ final class SidebarTexts {
         lines.add(this.versions);
         lines.add(this.messages.text("scoreboard.world", content.world()));
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
+        MissionBoard.Active mission = content.mission();
+        if (mission != null) {
+            lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
+        }
         return lines;
     }
 }

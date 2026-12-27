@@ -44,6 +44,7 @@ import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Mission;
+import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCommand;
 import de.datenente.cyberente.space.missions.MissionConfig;
 import de.datenente.cyberente.space.missions.MissionDatabase;
@@ -143,6 +144,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable PluginDatabase database;
 
     private @Nullable Sidebars sidebars;
+    private MissionBoard missionBoard;
 
     /** What every part needs. */
     private record Context(
@@ -357,6 +359,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         MissionWallet wallet =
                 new MissionWallet(getLogger(), context.scheduler(), messages, missions, context.core()::getMoney);
         listen(wallet);
+        this.missionBoard = new MissionBoard(missions, tasks, enabled);
         MissionDesk desk = new MissionDesk(getLogger(), context.scheduler(), messages, missions, tasks, wallet);
         MissionLeader leader = new MissionLeader(context.scheduler(), messages, station, desk, enabled);
         listen(leader);
@@ -431,7 +434,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 core.getCoreConfig().getServerName(),
                 List.of(getPluginMeta().getVersion(), core.getPluginMeta().getVersion()),
                 context.messages(),
-                core::getMoney);
+                core::getMoney,
+                this.missionBoard);
         this.sidebars = bars;
         context.features().onChange(Feature.SCOREBOARD, on -> {
             if (on) bars.start();

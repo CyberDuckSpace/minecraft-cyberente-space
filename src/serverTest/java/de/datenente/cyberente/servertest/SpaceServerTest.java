@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.servertest;
 
+import com.destroystokyo.paper.entity.ai.GoalKey;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import io.papermc.paper.ServerBuildInfo;
 import java.io.IOException;
@@ -42,10 +43,12 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
@@ -123,6 +126,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !isUsable("worlds list"), "still on");
         });
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
+        check("a moon cow learns the moonwalk", this::moonwalk);
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -255,6 +259,34 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return place.getWorld().getNearbyEntitiesByType(type, place, 4);
     }
     // endregion
+
+    /** A marked cow that is loaded in a moon world strolls no more, it has the moonwalk instead. */
+    private void moonwalk() throws Exception {
+        World moon = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
+        NamespacedKey marker = new NamespacedKey("cyberente-space", "moon_cow");
+        Cow cow = onServer(() -> {
+            // Entities only get their tasks in chunks that tick
+            moon.setChunkForceLoaded(0, 0, true);
+            Location place = moon.getHighestBlockAt(0, 0).getLocation().add(0.5, 1, 0.5);
+            Cow spawned = moon.spawn(
+                    place,
+                    Cow.class,
+                    fresh -> fresh.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true));
+            new EntitiesLoadEvent(place.getChunk(), List.of(spawned)).callEvent();
+            return spawned;
+        });
+        GoalKey<Cow> walk = GoalKey.of(Cow.class, new NamespacedKey("cyberente-space", "moonwalk"));
+        eventually(() -> onServer(() -> getServer().getMobGoals().hasGoal(cow, walk)), "no moonwalk");
+        List<String> goals = onServer(() -> getServer().getMobGoals().getAllGoals(cow).stream()
+                .map(goal -> goal.getKey().getNamespacedKey().getKey())
+                .toList());
+        isTrue(goals.stream().noneMatch(goal -> goal.contains("random_stroll")), "still strolls: " + goals);
+        onServer(() -> {
+            cow.remove();
+            moon.setChunkForceLoaded(0, 0, false);
+            return null;
+        });
+    }
 
     private static String config() throws IOException {
         return Files.readString(Path.of("plugins", "CyberEnte-Space", "config.json"));

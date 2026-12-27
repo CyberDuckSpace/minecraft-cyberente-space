@@ -31,6 +31,7 @@ import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -50,7 +51,7 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
 /**
- * A sidebar for every player: server, versions, world and money. Each player needs a scoreboard of his own for that;
+ * A sidebar for every player: server, versions, world, money and mission. Each player needs a scoreboard of his own for that;
  * who already has one from another plugin is left alone, and nobody gets one while the main scoreboard uses the sidebar.
  * What it shows in the player list and below the names stays visible.
  * Folia has no scoreboards: there it stays off. Everything runs on the main thread.
@@ -59,7 +60,7 @@ public final class Sidebars {
 
     /** Twice a second: a new world shows up at once. */
     private static final long UPDATE_TICKS = 10L;
-    /** Each player with a sidebar is one short query. */
+    /** Money and mission: each player with a sidebar is two short queries. */
     private static final long MONEY_TICKS = 100L;
 
     private static final NamespacedKey HIDDEN = SpaceKeys.of("sidebar_hidden");
@@ -70,6 +71,7 @@ public final class Sidebars {
     private final BedrockPlayers bedrockPlayers;
     private final SidebarTexts texts;
     private final Balances balances;
+    private final MissionBoard missions;
 
     private final Map<UUID, Sidebar> sidebars = new HashMap<>();
     private List<TaskHandle> tasks = List.of();
@@ -90,13 +92,15 @@ public final class Sidebars {
             String server,
             List<String> versions,
             Messages messages,
-            Supplier<Optional<MoneyService>> money) {
+            Supplier<Optional<MoneyService>> money,
+            MissionBoard missions) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.platform = platform;
         this.bedrockPlayers = bedrockPlayers;
         this.texts = new SidebarTexts(messages, server, versions.getFirst(), versions.getLast());
         this.balances = new Balances(money);
+        this.missions = missions;
     }
 
     // region Lifecycle
@@ -109,7 +113,13 @@ public final class Sidebars {
         this.tasks = List.of(
                 this.scheduler.runGlobalTimer(handle -> update(), 1L, UPDATE_TICKS),
                 this.scheduler.runGlobalTimer(
-                        handle -> this.balances.refresh(Set.copyOf(this.sidebars.keySet())), MONEY_TICKS, MONEY_TICKS));
+                        handle -> {
+                            Set<UUID> players = Set.copyOf(this.sidebars.keySet());
+                            this.balances.refresh(players);
+                            this.missions.refresh(players);
+                        },
+                        MONEY_TICKS,
+                        MONEY_TICKS));
     }
 
     /** Takes the sidebar away from everybody. */
@@ -197,6 +207,7 @@ public final class Sidebars {
 
     private void add(Player player) {
         this.balances.read(player.getUniqueId());
+        this.missions.read(player.getUniqueId());
         Sidebar sidebar = Sidebar.on(
                 Bukkit.getScoreboardManager().getNewScoreboard(),
                 this.texts.title(this.bedrockPlayers.isBedrock(player)));
@@ -216,7 +227,10 @@ public final class Sidebars {
     }
 
     private SidebarContent content(Player player) {
-        return new SidebarContent(player.getWorld().getName(), this.balances.text(player.getUniqueId()));
+        return new SidebarContent(
+                player.getWorld().getName(),
+                this.balances.text(player.getUniqueId()),
+                this.missions.active(player.getUniqueId()));
     }
     // endregion
 }

@@ -33,7 +33,7 @@
       "permission": null,
       "title": "Mond",
       "lines": [
-        "Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen, Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm. Es gilt geringe Schwerkraft.",
+        "Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen, Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, die rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.",
         "Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept: oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren, Redstoneblock, Eisenbarren. Stell ihn auf 3\u00D73 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er bereit ist."
       ]
     },
@@ -92,7 +92,7 @@
       "permission": "cyberente.sidebar",
       "title": "Seitenleiste",
       "lines": [
-        "Rechts am Rand stehen Server, die Versionen von Space und Core, Welt und dein Geld.",
+        "Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.",
         "<yellow>/sidebar</yellow> blendet sie aus und wieder ein. Das bleibt gespeichert."
       ]
     }

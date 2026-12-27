@@ -26,7 +26,7 @@ ausgeschaltet, fehlt ihr Thema.
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
 - Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen,
-  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm. Es gilt geringe Schwerkraft.
+  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, die rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.
 - Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept:
   oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren,
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
@@ -67,5 +67,5 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 📊 Seitenleiste – `/cyberente help scoreboard` (oder `sidebar`, `seitenleiste`)
 
-- Rechts am Rand stehen Server, die Versionen von Space und Core, Welt und dein Geld.
+- Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.
 - `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.
