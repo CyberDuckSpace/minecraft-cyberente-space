@@ -4,8 +4,9 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 
 ## Funktionen
 
-`config.json` legt fest, was an ist. Standard: alles an. Ändern im Spiel mit `/space enable|disable <funktion>` (sofort,
-ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträge werden ergänzt und sind an.
+`config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space enable|disable <funktion>` (sofort,
+ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein Eintrag, wird er ergänzt
+und ist an.
 
 ```json
 {
@@ -22,7 +23,8 @@ ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträ
     "mars": true,
     "chicken": true,
     "chicken_reward": true,
-    "recipes": true
+    "recipes": true,
+    "worlds": true
   }
 }
 ```
@@ -41,8 +43,10 @@ ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlende Einträ
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
+| `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
+Geänderte Texte von `/worlds` kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
 Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
 
 ## `vehicle.json`
