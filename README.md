@@ -8,7 +8,7 @@
 
 ## 📥 Installation
 
-[CyberEnte](https://github.com/keksgauner/minecraft-cyberente) lädt Space von selbst. Neu installiert ist alles aus:
+[Core](https://github.com/keksgauner/minecraft-cyberente-core) lädt Space von selbst. Neu installiert ist alles aus:
 `/space` zeigt die Funktionen, `/space enable <funktion>` schaltet sie ein.
 
 ## 📚 Mehr
