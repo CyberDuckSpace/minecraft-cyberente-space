@@ -46,7 +46,7 @@ ausgeschaltet, fehlt ihr Thema.
   Missionsleiter. Verlierst du ihn, hol dir an derselben Stelle einen neuen.
 - Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
   Coins.
-- `/missions` zeigt deinen Fortschritt und dein Ziel, `/money` dein Geld.
+- `/mission` zeigt deinen Fortschritt und dein Ziel, `/money` dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 

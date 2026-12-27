@@ -52,7 +52,7 @@
         "Mondkühe retten: Geh zum Ziel, dort steht die Herde. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh, wartet am Ziel eine neue.",
         "Sonde bergen: Am Ziel steht eine Sonde mit einem Lichtstrahl. Klick sie an und bring den Datenspeicher zum Missionsleiter. Verlierst du ihn, hol dir an derselben Stelle einen neuen.",
         "Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space Coins.",
-        "<yellow>/missions</yellow> zeigt deinen Fortschritt und dein Ziel, <yellow>/money</yellow> dein Geld."
+        "<yellow>/mission</yellow> zeigt deinen Fortschritt und dein Ziel, <yellow>/money</yellow> dein Geld."
       ]
     },
     {

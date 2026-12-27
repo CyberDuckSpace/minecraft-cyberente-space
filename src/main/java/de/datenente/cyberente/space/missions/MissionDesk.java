@@ -177,7 +177,7 @@ public final class MissionDesk {
             this.board.update(player.getUniqueId(), mission, progress);
             this.messages.send(
                     player,
-                    "mission.task.started",
+                    "mission.task.accepted",
                     mission.task().goal(progress.stage(mission).goal()));
             target(player, assignment(player, mission, progress)).ifPresent(player::sendMessage);
             player.give(mission.task().supplies());

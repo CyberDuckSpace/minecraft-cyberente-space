@@ -37,7 +37,7 @@ permissions:
     description: Erlaubt, in einer Lobby-Welt zu bauen und abzubauen.
     default: op
   cyberente.missions:
-    description: Erlaubt /missions (/mission, /missionen) - eigener Fortschritt.
+    description: Erlaubt /mission (/miss) - eigener Fortschritt.
     default: true
   cyberente.recipes:
     description: Erlaubt /recipes (/rezepte) - eigene Entdeckungen in einer Zufallsrezepte-Welt.

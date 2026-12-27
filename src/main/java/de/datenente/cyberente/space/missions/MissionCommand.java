@@ -35,7 +35,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /missions}: the own progress. */
+/** {@code /mission}: the own progress. */
 public final class MissionCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.missions";
@@ -46,10 +46,10 @@ public final class MissionCommand extends Command implements TreeCommand {
 
     public MissionCommand(MissionDesk desk, Messages messages, BooleanSupplier enabled) {
         super(
-                "missions",
-                messages.raw("command.missions.description"),
-                messages.raw("command.missions.usage"),
-                List.of("mission", "missionen"));
+                "mission",
+                messages.raw("command.mission.description"),
+                messages.raw("command.mission.usage"),
+                List.of("miss"));
         this.setPermission(PERMISSION);
         this.desk = desk;
         this.messages = messages;
