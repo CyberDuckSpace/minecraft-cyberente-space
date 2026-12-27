@@ -7,25 +7,25 @@ Jeder sieht dasselbe Auto so gut, wie sein Spiel es kann. Der Server entscheidet
 |---|---|---|
 | Java ohne Pack | Blöcke | `BlockDisplay` |
 | Java mit Pack | Modell aus dem Pack | `ItemDisplay` mit Item-Modell `cyberente:car_<…>` |
-| Java mit Mod | was die Mod daraus macht | dasselbe `ItemDisplay` |
+| Java mit Mod | dasselbe Modell mit drehenden und lenkenden Rädern, auch ohne Pack | dasselbe `ItemDisplay` |
 | Bedrock (Geyser) | Modell aus dem Pack | unsichtbarer Rüstungsständer mit dem Item auf dem Kopf |
 
 `<…>` ist die Farbe beim klassischen Auto, sonst `<modell>_<farbe>`. Fahren, Schaden und Speichern macht immer der Server; keine Mod ist nötig.
 
 ## Java-Mod
 
-Fertig ist die Erkennung auf dem Server. Die Mod muss:
+Das [Java-Addon](https://github.com/keksgauner/minecraft-cyberente-java-addon) kann das (`docs/server-cars.md` dort).
+Es registriert den Kanal `cyberente:cars`. Der Server schickt darüber nichts und zeigt dann das `ItemDisplay` auch ohne
+Pack. Die Mod bringt eine Kopie der Modelle mit, mit Pack gelten die des Packs. Räder, Lenkung und Neigung leitet sie aus
+Weg und Drehung (`left_rotation`) ab, das Maul zeichnet sie nach den Stufen des Packs.
 
-1. **Sich melden:** den Kanal `cyberente:cars` registrieren (in Fabric reicht `PayloadTypeRegistry` mit einem Empfänger in
-   `ClientPlayNetworking`). Der Server schickt darüber nichts, er liest nur, dass es ihn gibt, und zeigt dann das `ItemDisplay` statt der Blöcke, auch ohne Pack.
-2. **Modelle mitbringen:** die Item-Modelle `cyberente:car_<…>`, sonst sieht man ohne Pack ein kaputtes Modell.
-3. **Das Auto erkennen:** ein `ItemDisplay`, dessen Item (`minecraft:paper`) ein Item-Modell mit `cyberente:car_` hat. Statt des Items zeichnet die Mod ihr eigenes Modell. Die Drehung steht in der
-   Transformation (`left_rotation`), nicht in der Drehung der Entity. Der Ursprung der Transformation ist der Fahrerplatz.
-4. **Bewegung ableiten:** Raddrehung aus dem Weg pro Tick, Lenkung aus der Änderung der Drehung. Das Maul des Kampfautos steht
-   in `custom_model_data.floats[0]` (0 bis 1, siehe unten).
+Damit das so bleibt:
 
-Die Autos des [Java-Addons](https://github.com/keksgauner/minecraft-cyberente-java-addon) sind eigene Entities und
-funktionieren nur mit der Mod auf dem Server. Auf Paper gibt es sie nicht; die Mod müsste die Schritte oben zusätzlich können.
+- Item-Modelle heißen `cyberente:car_…`, Reifen haben die Textur `cyberente:item/car/tire`, vorne ist -Z.
+- Item-Definitionen bestehen nur aus `model`, `composite` und `range_dispatch`.
+- Nach Änderungen an den Autos im Pack in der Mod `scripts/copy_car_assets.py` ausführen.
+
+Die eigenen Autos des Java-Addons (`cyberente_addon:battle_car`) gibt es weiter nur mit der Mod auf einem Fabric-Server.
 
 ### Maul des Kampfautos
 
