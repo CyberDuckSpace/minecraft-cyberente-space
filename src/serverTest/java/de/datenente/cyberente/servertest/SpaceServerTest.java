@@ -28,7 +28,8 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
-import de.datenente.cyberente.space.moon.crystal.CrystalItem;
+import de.datenente.cyberente.space.ores.OreItem;
+import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitItems;
 import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -49,6 +50,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.Key;
+import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -194,7 +196,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         ItemStack wool = ItemStack.of(Material.WHITE_WOOL);
         ItemStack slime = ItemStack.of(Material.SLIME_BALL);
         // Not from the extra items, there it needs its own feature
-        ItemStack crystal = new CrystalItem(texts()).create(1);
+        ItemStack crystal = new OreItem(texts(), PlanetOre.MOON_CRYSTAL, () -> true).create(1);
         ItemStack[] grid = {wool, slime, wool, crystal, armor, crystal, wool, null, wool};
         return getServer().craftItem(grid, getServer().getWorlds().getFirst());
     }
@@ -240,6 +242,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
         check("a moon cow learns the moonwalk", this::moonwalk);
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
+        check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
     }
 
@@ -421,6 +424,31 @@ public final class SpaceServerTest extends ServerTestPlugin {
         Location bed = new Location(world, pad[0] - 6, pad[1] + 1, pad[2] + 18);
         String found = at(bed, () -> bed.getBlock().getType().getKey().getKey());
         isTrue(found.equals(block), "no station: " + found);
+    }
+
+    private void marsOre() throws Exception {
+        PlanetOre ore = PlanetOre.MARS_ORE;
+        isTrue(count("test_mars", ore) > 0, "no ore on Mars");
+        isTrue(count("test_moon", ore) == 0, "ore of Mars on the moon");
+        isTrue(count("test_moon", PlanetOre.MOON_CRYSTAL) > 0, "no crystals on the moon");
+        isTrue(extraItems().ids().contains(ore.id()), "no item for /cyberente give");
+    }
+
+    /** In some chunks away from the stations. */
+    private int count(String name, PlanetOre ore) throws Exception {
+        return onServer(() -> {
+            World world = Objects.requireNonNull(getServer().getWorld(name));
+            int found = 0;
+            for (int chunk = 20; chunk < 24; chunk++) {
+                ChunkSnapshot blocks = world.getChunkAt(chunk, chunk).getChunkSnapshot();
+                for (int index = 0; index < 256; index++) {
+                    for (int y = world.getMinHeight(); y < 100; y++) {
+                        if (blocks.getBlockType(index & 15, y, index >> 4) == ore.material()) found++;
+                    }
+                }
+            }
+            return found;
+        });
     }
 
     private boolean isFinished(World world, NamespacedKey mark) throws Exception {

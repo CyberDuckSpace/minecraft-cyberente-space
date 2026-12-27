@@ -21,11 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.crystal;
+package de.datenente.cyberente.space.ores;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.MissionItem;
+import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -34,25 +35,37 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
-/** The moon crystal as item: paper with a mark and the look from the resource pack. Only this class knows the key. */
-public final class CrystalItem implements MissionItem {
-
-    /** In {@code missions.json}. */
-    public static final String KEY = "cyberente:moon_crystal";
+/** What a {@link PlanetOre} drops: paper with a mark and the look from the resource pack. */
+public final class OreItem implements MissionItem {
 
     private static final Material MATERIAL = Material.PAPER;
 
     private final Messages messages;
+    private final PlanetOre ore;
+    private final BooleanSupplier available;
     private final NamespacedKey key;
 
-    public CrystalItem(Messages messages) {
+    /** @param available whether its planet is switched on */
+    public OreItem(Messages messages, PlanetOre ore, BooleanSupplier available) {
         this.messages = messages;
-        this.key = SpaceKeys.of("moon_crystal");
+        this.ore = ore;
+        this.available = available;
+        this.key = SpaceKeys.of(ore.id());
+    }
+
+    /** In {@code missions.json}. */
+    public static String keyOf(PlanetOre ore) {
+        return SpaceKeys.of(ore.id()).asString();
     }
 
     @Override
     public Component name() {
-        return this.messages.text("crystal.item.name");
+        return this.messages.text(this.ore.nameKey());
+    }
+
+    @Override
+    public boolean isAvailable() {
+        return this.available.getAsBoolean();
     }
 
     @Override
@@ -60,7 +73,7 @@ public final class CrystalItem implements MissionItem {
         ItemStack item = ItemStack.of(MATERIAL, amount);
         item.editMeta(meta -> {
             meta.displayName(name().decoration(TextDecoration.ITALIC, false));
-            meta.lore(this.messages.lines("crystal.item.lore").stream()
+            meta.lore(this.messages.lines(this.ore.loreKey()).stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             // The model has the same name

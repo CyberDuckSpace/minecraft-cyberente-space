@@ -57,8 +57,6 @@ import de.datenente.cyberente.space.missions.MissionWallet;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
-import de.datenente.cyberente.space.moon.crystal.CrystalItem;
-import de.datenente.cyberente.space.moon.crystal.CrystalListener;
 import de.datenente.cyberente.space.moon.laser.LaserItem;
 import de.datenente.cyberente.space.moon.laser.LaserListener;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
@@ -67,6 +65,9 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationAir;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.ores.OreItem;
+import de.datenente.cyberente.space.ores.OreListener;
+import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
@@ -106,7 +107,10 @@ import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Location;
@@ -168,7 +172,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             CyberEnteServices cyberEnte,
             TaskScheduler scheduler,
             Messages messages,
-            Features features) {}
+            Features features,
+            Map<PlanetOre, OreItem> ores) {}
 
     // region Lifecycle
     @Override
@@ -194,13 +199,14 @@ public final class CyberEnteSpace extends JavaPlugin {
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory, shared.getMessages());
         messages.load();
         Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
-        Context context = new Context(shared, services, taskScheduler, messages, features);
+        Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
         Command carCommand = registerCar(context);
         MoonStation station = registerWorlds(context);
         registerLobby(context);
         registerUfo(context, station);
         registerSuit(context);
+        registerOres(context);
         Command missionCommand = registerMissions(context, station);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
@@ -350,7 +356,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         CyberEnteCore core = context.core();
         BooleanSupplier enabled = context.features().when(Feature.SUIT);
         SuitItems items = new SuitItems(context.messages());
-        items.registerRecipes(this, new CrystalItem(context.messages()).create(1));
+        items.registerRecipes(this, context.ores().get(PlanetOre.MOON_CRYSTAL).create(1));
         listen(new SwitchedRecipe(recipe -> SuitItems.isSuit(recipe.getResult()), enabled));
         for (SuitPiece piece : SuitPiece.values()) {
             core.getExtraItems().add(piece.id(), enabled, () -> items.create(piece));
@@ -407,19 +413,30 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing)));
     }
 
-    /** Moon crystals, the leader in the station and the progress in the database; returns the command. */
+    private static Map<PlanetOre, OreItem> ores(Messages messages, Features features) {
+        Map<PlanetOre, OreItem> ores = new EnumMap<>(PlanetOre.class);
+        for (PlanetOre ore : PlanetOre.values()) {
+            ores.put(ore, new OreItem(messages, ore, features.when(ore.planet())));
+        }
+        return Collections.unmodifiableMap(ores);
+    }
+
+    private void registerOres(Context context) {
+        listen(new OreListener(context.ores()));
+        context.ores()
+                .forEach((ore, item) -> context.core()
+                        .getExtraItems()
+                        .add(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
+    }
+
+    /** The leader in the station and the progress in the database; returns the command. */
     private Command registerMissions(Context context, MoonStation station) {
         PluginDatabase connection = context.core().getDatabases().openFor(this, MissionDatabase.ENTITIES);
         this.database = connection;
         Messages messages = context.messages();
         BooleanSupplier enabled = context.features().when(Feature.MISSIONS);
-        CrystalItem crystals = new CrystalItem(messages);
-        listen(new CrystalListener(crystals));
-        context.core()
-                .getExtraItems()
-                .add("moon_crystal", context.features().when(Feature.MOON), () -> crystals.create(1));
         MissionDatabase missions = new MissionDatabase(connection);
-        List<Mission> tasks = new MissionConfig(getLogger(), key -> missionItem(key, crystals))
+        List<Mission> tasks = new MissionConfig(getLogger(), key -> missionItem(key, context.ores()))
                 .load(getDataFolder().toPath());
         MissionWallet wallet =
                 new MissionWallet(getLogger(), context.scheduler(), messages, missions, context.core()::getMoney);
@@ -433,8 +450,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new MissionCommand(desk, messages, enabled);
     }
 
-    private static Optional<MissionItem> missionItem(String key, CrystalItem crystals) {
-        if (CrystalItem.KEY.equals(key)) return Optional.of(crystals);
+    private static Optional<MissionItem> missionItem(String key, Map<PlanetOre, OreItem> ores) {
+        for (PlanetOre ore : ores.keySet()) {
+            if (OreItem.keyOf(ore).equals(key)) return Optional.of(ores.get(ore));
+        }
         return Optional.ofNullable(Material.matchMaterial(key))
                 .filter(material -> material.isItem() && !material.isAir())
                 .map(MissionItem::plain);

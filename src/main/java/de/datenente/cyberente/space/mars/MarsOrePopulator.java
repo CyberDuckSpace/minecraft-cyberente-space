@@ -1,0 +1,59 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.mars;
+
+import de.datenente.cyberente.space.ores.OreVeins;
+import de.datenente.cyberente.space.ores.PlanetOre;
+import java.util.Random;
+import org.bukkit.Material;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.generator.BlockPopulator;
+import org.bukkit.generator.LimitedRegion;
+import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
+
+/** The ore of Mars in its sandstone, from deep down up to the hills: some of it can be seen from outside. */
+final class MarsOrePopulator extends BlockPopulator {
+
+    private static final int VEINS_PER_CHUNK = 6;
+    private static final int VEIN_SIZE = 5;
+    private static final int MIN_Y = -50;
+    private static final int MAX_Y = 40;
+
+    @Override
+    public void populate(
+            @NotNull WorldInfo worldInfo,
+            @NotNull Random random,
+            int chunkX,
+            int chunkZ,
+            @NotNull LimitedRegion region) {
+        BlockData ore = PlanetOre.MARS_ORE.block();
+        for (int vein = 0; vein < VEINS_PER_CHUNK; vein++) {
+            int x = chunkX * 16 + random.nextInt(16);
+            int y = random.nextInt(MIN_Y, MAX_Y);
+            int z = chunkZ * 16 + random.nextInt(16);
+            OreVeins.vein(region, random, ore, Material.RED_SANDSTONE, VEIN_SIZE, x, y, z);
+        }
+    }
+}

@@ -40,6 +40,11 @@ public interface MissionItem {
 
     ItemStack create(int amount);
 
+    /** Whether there is a way to get it at the moment. */
+    default boolean isAvailable() {
+        return true;
+    }
+
     /** An item of Minecraft. Named, enchanted or used ones do not count: nobody should lose them by accident. */
     static MissionItem plain(Material material) {
         return new MissionItem() {

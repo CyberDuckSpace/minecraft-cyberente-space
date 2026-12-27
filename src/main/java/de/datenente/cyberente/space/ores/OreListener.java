@@ -21,10 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.crystal;
+package de.datenente.cyberente.space.ores;
 
 import de.datenente.cyberente.space.SpaceKeys;
-import de.datenente.cyberente.space.moon.MoonRules;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -45,26 +45,22 @@ import org.bukkit.event.block.BlockDamageAbortEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
-/** Mining moon crystals: as slow as iron ore and with the same tools, although the block is a soft mushroom stem. */
-public final class CrystalListener implements Listener {
+/** Mining the ores of the planets: as slow as iron ore and with the same tools, although the blocks are soft mushrooms. */
+public final class OreListener implements Listener {
 
     private static final int MIN_EXPERIENCE = 2;
     private static final int MAX_EXPERIENCE = 5;
 
-    private final CrystalItem item;
+    private final Map<PlanetOre, OreItem> items;
     private final NamespacedKey speedKey;
 
     /** Decides about tools and speed. */
     private final BlockData likeOre;
 
-    public CrystalListener(CrystalItem item) {
-        this.item = item;
-        this.speedKey = SpaceKeys.of("moon_crystal_speed");
+    public OreListener(Map<PlanetOre, OreItem> items) {
+        this.items = items;
+        this.speedKey = SpaceKeys.of("ore_speed");
         this.likeOre = Material.DEEPSLATE_IRON_ORE.createBlockData();
-    }
-
-    private static boolean isOnMoon(Block block) {
-        return CrystalOre.isOre(block) && MoonRules.isMoon(block.getWorld());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -72,13 +68,14 @@ public final class CrystalListener implements Listener {
         Player player = event.getPlayer();
         normalSpeed(player);
         Block block = event.getBlock();
-        if (!isOnMoon(block)) return;
+        OreItem item = PlanetOre.at(block).map(this.items::get).orElse(null);
+        if (item == null) return;
         event.setDropItems(false);
         event.setExpToDrop(0);
         if (player.getGameMode() == GameMode.CREATIVE) return;
         if (!this.likeOre.isPreferredTool(player.getInventory().getItemInMainHand())) return;
         event.setExpToDrop(ThreadLocalRandom.current().nextInt(MIN_EXPERIENCE, MAX_EXPERIENCE + 1));
-        block.getWorld().dropItemNaturally(block.getLocation(), this.item.create(1));
+        block.getWorld().dropItemNaturally(block.getLocation(), item.create(1));
         block.getWorld()
                 .playSound(
                         block.getLocation().toCenterLocation(),
@@ -93,7 +90,7 @@ public final class CrystalListener implements Listener {
     public void onStart(BlockDamageEvent event) {
         Player player = event.getPlayer();
         normalSpeed(player);
-        if (!isOnMoon(event.getBlock())) return;
+        if (PlanetOre.at(event.getBlock()).isEmpty()) return;
         AttributeInstance speed = player.getAttribute(Attribute.BLOCK_BREAK_SPEED);
         if (speed == null) return;
         ItemStack tool = event.getItemInHand();

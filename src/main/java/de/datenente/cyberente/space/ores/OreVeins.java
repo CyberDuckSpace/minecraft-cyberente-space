@@ -21,38 +21,43 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.moon.crystal;
+package de.datenente.cyberente.space.ores;
 
+import java.util.Random;
 import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.MultipleFacing;
+import org.bukkit.generator.LimitedRegion;
 
-/**
- * The ore block of the moon crystals. The game has no free blocks, so it is a mushroom stem without bark on any side: the
- * resource pack (from 3.0.11) gives only this state the look of an ore. Block updates only take bark away, so the
- * state is stable.
- */
-public final class CrystalOre {
+/** Puts ore veins into new chunks. */
+public final class OreVeins {
 
-    public static final Material MATERIAL = Material.MUSHROOM_STEM;
+    private OreVeins() {}
 
-    private CrystalOre() {}
-
-    public static BlockData create() {
-        MultipleFacing stem = (MultipleFacing) MATERIAL.createBlockData();
-        for (BlockFace face : stem.getAllowedFaces()) stem.setFace(face, false);
-        return stem;
-    }
-
-    static boolean isOre(Block block) {
-        return block.getType() == MATERIAL && isOre(block.getBlockData());
-    }
-
-    static boolean isOre(BlockData data) {
-        return data.getMaterial() == MATERIAL
-                && data instanceof MultipleFacing stem
-                && stem.getFaces().isEmpty();
+    /**
+     * A random walk from the start block.
+     *
+     * @param rock only this is replaced, so nothing built is touched
+     */
+    public static void vein(
+            LimitedRegion region,
+            Random random,
+            BlockData ore,
+            Material rock,
+            int size,
+            int startX,
+            int startY,
+            int startZ) {
+        int x = startX;
+        int y = startY;
+        int z = startZ;
+        for (int step = 0; step < size; step++) {
+            if (region.isInRegion(x, y, z) && region.getType(x, y, z) == rock) region.setBlockData(x, y, z, ore);
+            int direction = random.nextBoolean() ? 1 : -1;
+            switch (random.nextInt(3)) {
+                case 0 -> x += direction;
+                case 1 -> y += direction;
+                default -> z += direction;
+            }
+        }
     }
 }
