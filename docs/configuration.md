@@ -111,9 +111,8 @@ Mond, Mars und Lobby gehen auch als Welt aus der `bukkit.yml`: `generator: Cyber
 
 ## Welt-Gruppen
 
-Mond (Survival) und Mars (Creative) gehören in **getrennte** Gruppen (`/worlds group`), sonst lassen sich Creative-Items
-auf den Mond mitnehmen. Das gilt auch für UFO-Flüge: Mit dem UFO kommt jeder auf den Mars. Das Fliegen selbst braucht kein
-Item, das UFO reist als Fahrzeug mit.
+Mond und Mars sind Survival-Welten und können in einer Gruppe sein (`/worlds group`). Das UFO reist als Fahrzeug mit und
+braucht zum Fliegen kein Item.
 
 ## Missionen
 

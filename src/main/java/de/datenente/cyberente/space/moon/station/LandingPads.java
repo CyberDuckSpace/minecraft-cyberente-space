@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
@@ -180,6 +181,16 @@ public final class LandingPads implements Listener {
     // endregion
 
     // region Building
+    /** Players walk normally in the small station on Mars; the pad on the moon has no rooms. */
+    public void giveAir(StationAir air) {
+        air.add(world -> !isMars(world)
+                ? Optional.empty()
+                : this.marker
+                        .read(world)
+                        .filter(Entry::done)
+                        .map(entry -> new StationAir.Rooms(entry.site(), entry.floor(), StationAir::inMarsStation)));
+    }
+
     /** Takes the first site without player blocks. */
     private void search(World world, Plan plan, Map<BlockPos, BlockData> blocks, List<StationSite> sites, int index) {
         if (index >= sites.size()) {

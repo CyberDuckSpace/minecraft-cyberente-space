@@ -102,6 +102,8 @@
   "mission.task.missing": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <red>Du hast nichts zum Abgeben dabei.</red> <gray>Gesucht:</gray> <aqua>{0}</aqua>",
   "mission.too-far": "<red>Geh dafür zum Missionsleiter in der Raumstation.</red>",
   "mission.unavailable": "<red>Die Missionen sind gerade nicht erreichbar.</red> <gray>Versuch es gleich noch einmal.</gray>",
+  "moon.side.day": "<gold>\u2600</gold> <white>Mond</white> <dark_gray>\u00B7</dark_gray> <yellow>Tagseite</yellow>",
+  "moon.side.night": "<aqua>\u263E</aqua> <white>Mond</white> <dark_gray>\u00B7</dark_gray> <light_purple>Nachtseite</light_purple>",
   "recipes.disabled": "<green>In {0} gelten wieder die normalen Rezepte.</green>",
   "recipes.entry": "<gray>{0} \u2192</gray> <yellow>{1}</yellow>",
   "recipes.header": "<gold>Deine Entdeckungen: {0} von {1}</gold> <gray>(Seite {2}/{3})</gray>",

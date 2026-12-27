@@ -109,6 +109,14 @@ public final class MoonStation implements Listener {
         });
     }
 
+    /** Players walk normally in finished stations. */
+    public void giveAir(StationAir air) {
+        air.add(world -> this.marker
+                .read(world)
+                .filter(Entry::done)
+                .map(entry -> new StationAir.Rooms(entry.site(), entry.floor(), StationAir::inMoonStation)));
+    }
+
     /** The site of the station of a world. On the global region. */
     Optional<StationSite> site(World world) {
         return this.marker.read(world).map(Entry::site);

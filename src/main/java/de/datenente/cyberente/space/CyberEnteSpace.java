@@ -56,6 +56,7 @@ import de.datenente.cyberente.space.missions.MissionLeader;
 import de.datenente.cyberente.space.missions.MissionWallet;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.MoonSides;
 import de.datenente.cyberente.space.moon.crystal.CrystalItem;
 import de.datenente.cyberente.space.moon.crystal.CrystalListener;
 import de.datenente.cyberente.space.moon.laser.LaserItem;
@@ -64,6 +65,7 @@ import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.StationAir;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
@@ -122,6 +124,8 @@ import org.jspecify.annotations.Nullable;
  * Everything is always set up; the {@link Features} decide while the server runs what of it works.
  */
 public final class CyberEnteSpace extends JavaPlugin {
+
+    private final StationAir stationAir = new StationAir();
 
     static final String MOON_TYPE = "MOON";
 
@@ -281,7 +285,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         CarMenu carMenu =
                 new CarMenu(new MenuDialogs(context.scheduler(), messages), messages, garage, quickMenu::open);
         quickMenu.addButton(new MenuButton(
-                messages.text("menu.car"), VehicleCommand.PERMISSION, garage::isEnabled, carMenu::carMenu));
+                messages.text("menu.car"),
+                VehicleCommand.PERMISSION,
+                garage::isEnabled,
+                Material.MINECART,
+                carMenu::carMenu));
         return new VehicleCommand(garage, carMenu, context.core().getBedrockPlayers(), messages);
     }
 
@@ -295,9 +303,10 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         MoonRules moonRules = new MoonRules(features.when(Feature.MOON));
         listen(moonRules);
-        WorldRules worldRules = new WorldRules(features, moonRules, tasks, context.messages());
+        WorldRules worldRules = new WorldRules(features, moonRules, this.stationAir, tasks, context.messages());
         listen(worldRules);
         worldRules.start();
+        context.cyberEnte().getDayNight().addSky(new MoonSides(context.messages(), features.when(Feature.MOON))::bar);
         MoonCows cows = new MoonCows(this, tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
         listen(cows);
         cows.start();
@@ -318,6 +327,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         MoonStation station = new MoonStation(getLogger(), tasks, lasers, features.when(Feature.STATION));
         listen(station);
+        station.giveAir(this.stationAir);
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
@@ -358,6 +368,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         core.getExtraItems().add("ufo", features.when(Feature.UFO), ufoItem::create);
         LandingPads pads = new LandingPads(
                 getLogger(), context.scheduler(), station, features.when(Feature.STATION), features.when(Feature.MARS));
+        pads.giveAir(this.stationAir);
         listen(pads);
         features.onChange(Feature.MARS, on -> {
             if (on) pads.buildMissingOnMars();
@@ -461,8 +472,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         BooleanSupplier enabled = context.features().when(Feature.WORLDS);
         QuickMenu quickMenu = context.cyberEnte().getQuickMenu();
         WorldsMenu menu = new WorldsMenu(new MenuDialogs(context.scheduler(), messages), quickMenu::open);
-        quickMenu.addButton(
-                new MenuButton(messages.text("menu.worlds"), WorldsCommand.PERMISSION, enabled, menu::open));
+        quickMenu.addButton(new MenuButton(
+                messages.text("menu.worlds"), WorldsCommand.PERMISSION, enabled, Material.GRASS_BLOCK, menu::open));
         return new SwitchedCommand(
                 new WorldsCommand(
                         getLogger(),
