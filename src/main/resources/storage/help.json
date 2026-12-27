@@ -92,7 +92,7 @@
       "permission": "cyberente.sidebar",
       "title": "Seitenleiste",
       "lines": [
-        "Rechts am Rand stehen Server, Welt, Position und dein Geld.",
+        "Rechts am Rand stehen Server, die Versionen von Space und Core, Welt und dein Geld.",
         "<yellow>/sidebar</yellow> blendet sie aus und wieder ein. Das bleibt gespeichert."
       ]
     }

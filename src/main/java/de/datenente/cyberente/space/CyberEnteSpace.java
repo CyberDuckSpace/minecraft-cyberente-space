@@ -194,7 +194,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
-                        new SpaceCommand(features, taskScheduler, messages, getLogger())));
+                        new SpaceCommand(features, taskScheduler, messages, getLogger(), services.getSwitchLinks())));
         registerHelp(services.getHelpTopics(), features);
     }
 
@@ -429,6 +429,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 core.getPlatform(),
                 core.getBedrockPlayers(),
                 core.getCoreConfig().getServerName(),
+                List.of(getPluginMeta().getVersion(), core.getPluginMeta().getVersion()),
                 context.messages(),
                 core::getMoney);
         this.sidebars = bars;

@@ -67,5 +67,5 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 📊 Seitenleiste – `/cyberente help scoreboard` (oder `sidebar`, `seitenleiste`)
 
-- Rechts am Rand stehen Server, Welt, Position und dein Geld.
+- Rechts am Rand stehen Server, die Versionen von Space und Core, Welt und dein Geld.
 - `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.

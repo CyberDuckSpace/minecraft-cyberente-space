@@ -2,7 +2,7 @@
 
 | Befehl | Alias | Beschreibung | Permission | Standard |
 |---|---|---|---|---|
-| `/space` | – | Liste der Funktionen mit ihrem Zustand; anklicken schaltet um (Java) | `cyberente.space.features` | OP |
+| `/space` | – | Liste der Funktionen von Space mit ihrem Zustand; anklicken schaltet um und zeigt die Liste wieder (Java). Unten ein Knopf zu den Schaltern von CyberEnte (`/cyberente features`) | `cyberente.space.features` | OP |
 | `/space enable\|disable <funktion>` | – | Schaltet `car`, `ufo`, `moon`, `station`, `cows`, `meteoroids`, `lasers`, `missions`, `mars`, `chicken`, `chicken_reward`, `recipes`, `worlds` oder `scoreboard` sofort an oder aus und speichert es in `config.json`. Was dabei passiert: [Konfiguration](configuration.md#funktionen) | `cyberente.space.features` | OP |
 | `/vehicle` | `/av`, `/auto`, `/car`, `/a` | Gibt dir ein Auto als Item (gespeichertes Modell, Farbe und Hupe; anfangs klassisch und rot). Hast du schon eins dabei, bekommt es stattdessen deine Auswahl | `cyberente.vehicle` und `cyberente.vehicle.get` | alle |
 | `/vehicle model [classic\|sports\|sedan\|compact\|van\|rover\|battle]` | `/car model …` | Wählt dein Automodell (Klassisch 43 km/h und 4 Plätze, Sportwagen 72/2, Limousine 54/4, Kleinwagen 36/2, Bus 32/6, Raumauto 43/2 und in Weltraumwelten 100 km/h, Kampfauto 54/2; Geschwindigkeiten in `vehicle.json`). Gilt für das nächste Auto und das Auto-Item in deiner Hand. Ohne Modell: Java bekommt die Liste im Chat (aktuelles markiert, Klick wählt), Bedrock das Formular „Auto – Modell“ | `cyberente.vehicle` | alle |

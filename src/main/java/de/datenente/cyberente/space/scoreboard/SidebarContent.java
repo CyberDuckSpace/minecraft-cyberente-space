@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.scoreboard;
 
-import org.bukkit.Location;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,11 +30,4 @@ import org.jspecify.annotations.Nullable;
  *
  * @param money with the currency; null if there is no money or it is not known yet
  */
-record SidebarContent(
-        String world, int x, int y, int z, @Nullable String money) {
-
-    static SidebarContent of(Location place, @Nullable String money) {
-        return new SidebarContent(
-                place.getWorld().getName(), place.getBlockX(), place.getBlockY(), place.getBlockZ(), money);
-    }
-}
+record SidebarContent(String world, @Nullable String money) {}

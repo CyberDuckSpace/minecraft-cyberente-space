@@ -50,14 +50,14 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
 /**
- * A sidebar for every player: server, world, coordinates and money. Each player needs a scoreboard of his own for that;
+ * A sidebar for every player: server, versions, world and money. Each player needs a scoreboard of his own for that;
  * who already has one from another plugin is left alone, and nobody gets one while the main scoreboard uses the sidebar.
  * What it shows in the player list and below the names stays visible.
  * Folia has no scoreboards: there it stays off. Everything runs on the main thread.
  */
 public final class Sidebars {
 
-    /** Twice a second is enough for the coordinates. */
+    /** Twice a second: a new world shows up at once. */
     private static final long UPDATE_TICKS = 10L;
     /** Each player with a sidebar is one short query. */
     private static final long MONEY_TICKS = 100L;
@@ -78,20 +78,24 @@ public final class Sidebars {
     /** Whether the main scoreboard uses the sidebar, so the log says it once. */
     private boolean blocked;
 
-    /** @param server name of this server, see {@code network.server} in the {@code config.json} of the core */
+    /**
+     * @param server name of this server, see {@code network.server} in the {@code config.json} of the core
+     * @param versions of Space and of the core
+     */
     public Sidebars(
             Logger logger,
             TaskScheduler scheduler,
             ServerPlatform platform,
             BedrockPlayers bedrockPlayers,
             String server,
+            List<String> versions,
             Messages messages,
             Supplier<Optional<MoneyService>> money) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.platform = platform;
         this.bedrockPlayers = bedrockPlayers;
-        this.texts = new SidebarTexts(messages, server);
+        this.texts = new SidebarTexts(messages, server, versions.getFirst(), versions.getLast());
         this.balances = new Balances(money);
     }
 
@@ -212,7 +216,7 @@ public final class Sidebars {
     }
 
     private SidebarContent content(Player player) {
-        return SidebarContent.of(player.getLocation(), this.balances.text(player.getUniqueId()));
+        return new SidebarContent(player.getWorld().getName(), this.balances.text(player.getUniqueId()));
     }
     // endregion
 }
