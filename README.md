@@ -1,35 +1,31 @@
-# 🚀 CyberEnte Space
+![CyberEnte Space](images/banner.png)
 
-> Planeten, Raumschiffe und Missionen als eigenes **Minecraft Paper-Plugin**. Baut auf
-> [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) auf und läuft mit ihm zusammen auf einem eigenen Server.
+> CyberEnte Space – Plugin für Minecraft: Planeten, Fahrzeuge und Missionen. Für den CyberEnte-Server.
 
-**Stand:** Auto, UFO, Mond, Mars, beschworene Hühner, Zufallsrezepte und die erste Mission sind da. Jede Funktion lässt sich mit `/space` oder in der
-`config.json` an- und ausschalten.
-
-[Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) ·
-[Hilfe-Texte](docs/help.md)
+[![Release](https://img.shields.io/github/v/release/keksgauner/minecraft-cyberente-space?label=Release&style=for-the-badge)](https://github.com/keksgauner/minecraft-cyberente-space/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/keksgauner/minecraft-cyberente-space/ci.yaml?branch=master&label=Build&style=for-the-badge)](https://github.com/keksgauner/minecraft-cyberente-space/actions)
+[![Lizenz](https://img.shields.io/github/license/keksgauner/minecraft-cyberente-space?label=Lizenz&style=for-the-badge)](LICENSE)
 
 ## 📥 Installation
 
-1. Installiere [CyberEnte](https://github.com/keksgauner/minecraft-cyberente) (ab 3.10.9) mit allem, was es braucht.
-2. Lade `CyberEnte-Space-paper.jar` aus dem
-   [neuesten Release](https://github.com/keksgauner/minecraft-cyberente-space/releases/latest) in den `plugins`-Ordner.
-3. Starte den Server neu.
+[CyberEnte](https://github.com/keksgauner/minecraft-cyberente) lädt Space von selbst. Neu installiert ist alles aus:
+`/space` zeigt die Funktionen, `/space enable <funktion>` schaltet sie ein.
 
-## 🧪 Kompilieren aus dem Quellcode
+## 📚 Mehr
 
-Voraussetzungen: JDK 25 oder höher und eine Internetverbindung.
+[Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) ·
+[Hilfe für Spieler](docs/help.md) · [Wie alles zusammenhängt](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/architecture.md)
+
+## 🧪 Selbst bauen
+
+Mit JDK 25:
 
 ```bash
-git clone https://github.com/keksgauner/minecraft-cyberente-space.git
-cd minecraft-cyberente-space
-./gradlew build
+./gradlew build        # build/libs/CyberEnte-Space-paper.jar
+./gradlew runServer    # Testserver zum Ausprobieren
+./gradlew serverTest   # automatische Tests auf einem echten Server
 ```
-
-Das fertige Plugin liegt danach in `build/libs/CyberEnte-Space-paper.jar`. `./gradlew build` formatiert vorher die
-Quelldateien.
 
 ## 👥 Autoren
 
-- 🐤 [@CyberEnte](https://www.github.com/cyberente)
-- 🍪 [@KeksGauner](https://www.github.com/keksgauner)
+🐤 [@CyberEnte](https://www.github.com/cyberente) · 🍪 [@KeksGauner](https://www.github.com/keksgauner)
