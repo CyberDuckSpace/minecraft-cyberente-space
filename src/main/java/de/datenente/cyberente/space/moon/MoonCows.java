@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.moon;
 
+import com.destroystokyo.paper.entity.ai.GoalKey;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
@@ -48,7 +49,8 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * Cows with helmets on the moon. Small herds appear on the moon's ground near players (not when chunks are generated,
- * so already explored areas get them too). Calves of moon cows get their helmet when they are grown up.
+ * so already explored areas get them too). Calves of moon cows get their helmet when they are grown up. All of them
+ * walk backwards, see {@link MoonWalk}.
  */
 public final class MoonCows implements Listener {
 
@@ -83,12 +85,15 @@ public final class MoonCows implements Listener {
     /** Marks a moon cow in its PersistentDataContainer. */
     final NamespacedKey cowKey;
 
+    private final GoalKey<Cow> walkKey;
+
     public MoonCows(Plugin plugin, TaskScheduler scheduler, BedrockPlayers bedrockPlayers, BooleanSupplier enabled) {
         this.enabled = enabled;
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.bedrockPlayers = bedrockPlayers;
         this.cowKey = SpaceKeys.of("moon_cow");
+        this.walkKey = GoalKey.of(Cow.class, SpaceKeys.of("moonwalk"));
     }
 
     public void start() {
@@ -134,7 +139,7 @@ public final class MoonCows implements Listener {
         Block ground = world.getHighestBlockAt(x, z);
         if (!MoonGround.isSurface(ground.getType())) return;
         Cow spawned = world.spawn(ground.getLocation().add(0.5, 1, 0.5), Cow.class, this::mark);
-        dress(spawned);
+        prepare(spawned);
     }
     // endregion
 
@@ -145,6 +150,13 @@ public final class MoonCows implements Listener {
 
     void mark(Cow cow) {
         cow.getPersistentDataContainer().set(this.cowKey, PersistentDataType.BOOLEAN, true);
+    }
+
+    /** Helmet and moonwalk for a cow that appeared. On the cow's region. */
+    void prepare(Cow cow) {
+        if (!cow.isValid()) return;
+        MoonWalk.teach(cow, this.walkKey);
+        dress(cow);
     }
 
     /** Puts the helmet on, for a calf when it is grown up. On the cow's region. */
@@ -158,11 +170,12 @@ public final class MoonCows implements Listener {
         this.scheduler.runOnLater(cow, () -> dress(cow), null, 1L - cow.getAge());
     }
 
-    /** Helmets are not saved: put them on again. */
+    /** Helmets and the moonwalk are not saved: again for every cow that is loaded. */
     @EventHandler
     public void onLoad(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
-            if (entity instanceof Cow cow && isMoonCow(cow)) this.scheduler.runOnLater(cow, () -> dress(cow), null, 1L);
+            if (entity instanceof Cow cow && isMoonCow(cow))
+                this.scheduler.runOnLater(cow, () -> prepare(cow), null, 1L);
         }
     }
 
@@ -173,7 +186,7 @@ public final class MoonCows implements Listener {
         if (!isMoonCow(mother) && !isMoonCow(father)) return;
         mark(calf);
         // The calf enters the world after this event
-        this.scheduler.runOnLater(calf, () -> dress(calf), null, 1L);
+        this.scheduler.runOnLater(calf, () -> prepare(calf), null, 1L);
     }
     // endregion
 }
