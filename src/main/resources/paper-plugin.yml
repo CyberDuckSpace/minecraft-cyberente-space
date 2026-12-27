@@ -9,7 +9,7 @@ folia-supported: true
 load: STARTUP
 
 website: https://cyberduckspace.de
-description: "CyberEnte Space – Plugin für Minecraft: Planeten, Fahrzeuge und Missionen. Für den CyberEnte-Server."
+description: "CyberEnte Space – Paper-Plugin für Minecraft: Planeten, Fahrzeuge und Missionen. Für den CyberEnte-Server."
 authors: [CyberEnte, KeksGauner]
 
 dependencies:
