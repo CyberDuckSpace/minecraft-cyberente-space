@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -54,9 +55,16 @@ public final class MissionBoard implements Listener {
      *
      * @param goal how much the stage needs
      * @param target null if there is nothing to go to in the player's world
+     * @param delivery where to bring it, null if that is not in the player's world or {@code forLeader}
+     * @param forLeader whether it is handed in at the mission leader
      */
     public record Active(
-            String name, int delivered, int goal, @Nullable Target target) {}
+            String name,
+            int delivered,
+            int goal,
+            @Nullable Target target,
+            @Nullable Target delivery,
+            boolean forLeader) {}
 
     public record Target(int x, int z) {}
 
@@ -113,12 +121,16 @@ public final class MissionBoard implements Listener {
                         assignment.mission().name(),
                         assignment.progress().delivered(),
                         assignment.progress().stage(assignment.mission()).goal(),
-                        assignment
-                                .place(here)
-                                .filter(place -> here.equals(place.getWorld()))
-                                .map(place -> new Target(place.getBlockX(), place.getBlockZ()))
-                                .orElse(null)))
+                        target(assignment.place(here), here),
+                        target(assignment.delivery(here), here),
+                        assignment.mission().task().isForLeader()))
                 .toList();
+    }
+
+    private static @Nullable Target target(Optional<Location> place, World here) {
+        return place.filter(found -> here.equals(found.getWorld()))
+                .map(found -> new Target(found.getBlockX(), found.getBlockZ()))
+                .orElse(null);
     }
     // endregion
 

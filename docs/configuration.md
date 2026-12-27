@@ -37,7 +37,7 @@ und ist an.
 | `vehicle` | Autos und Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
-| `station` | In Mondwelten entstehen weder Station noch Landebahn; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
+| `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |

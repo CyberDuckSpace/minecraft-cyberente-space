@@ -52,4 +52,8 @@ public record Assignment(UUID player, Mission mission, MissionProgress progress)
     public Optional<Location> place(World here) {
         return this.mission.task().place(this, here);
     }
+
+    public Optional<Location> delivery(World here) {
+        return this.mission.task().delivery(this, here);
+    }
 }

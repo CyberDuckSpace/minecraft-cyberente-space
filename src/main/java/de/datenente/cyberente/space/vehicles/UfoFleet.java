@@ -121,7 +121,7 @@ public final class UfoFleet extends Fleet<Ufo> {
     void started(Player pilot, Ufo ufo) {
         ufo.start(pilot);
         boolean bedrock = this.services.viewers().isBedrock(pilot);
-        this.messages.send(pilot, bedrock ? "ufo.controls.keys.bedrock" : "ufo.controls.keys");
+        this.messages.send(pilot, bedrock ? "ufo.controls.bedrock" : "ufo.controls.java");
     }
     // endregion
 

@@ -65,6 +65,17 @@ public final class RescueTask implements MissionTask {
         return this.places.find(here, MissionArea.GARAGE_SIDE, assignment.stageId());
     }
 
+    /** The gate of the garage is open; every other room will do as well. */
+    @Override
+    public Optional<Location> delivery(Assignment assignment, World here) {
+        return this.places.garage(here);
+    }
+
+    @Override
+    public boolean isForLeader() {
+        return false;
+    }
+
     /** Cows follow wheat. */
     @Override
     public List<ItemStack> supplies() {

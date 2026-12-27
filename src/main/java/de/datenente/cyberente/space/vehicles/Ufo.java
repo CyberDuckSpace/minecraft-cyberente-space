@@ -271,6 +271,7 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
         this.ticks++;
         this.phaseTicks++;
         Player pilot = driver();
+        this.body.grip(pilot, this.services.plugin());
         // Nobody in it and on the ground: only look now and then whether the ground is still there
         boolean parked = this.body.isClickable() && this.phase == Phase.MANUAL && riders().isEmpty();
         if (parked && this.ticks % STANDING_INTERVAL_TICKS > 1) return;
@@ -471,10 +472,23 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
     // endregion
 
     // region Beam
-    /** The pilot swings their arm. */
-    void swing() {
-        if (this.phase != Phase.MANUAL) return;
-        if (this.beam.swing(this.ticks)) UfoBeam.flash(this.body.seat.getLocation(), gap());
+    /** The pilot clicks left. */
+    void strike(Player pilot) {
+        if (this.phase != Phase.MANUAL || !this.beam.strike(this.ticks)) return;
+        Location place = this.body.seat.getLocation();
+        UfoBeam.flash(place, gap());
+        UfoBeam.hurt(pilot, place);
+    }
+
+    boolean isGrip(Entity entity) {
+        return this.body.isGrip(entity);
+    }
+
+    /** The pilot clicks right. */
+    void switchBeam() {
+        if (this.phase != Phase.MANUAL || !this.beam.press(this.ticks)) return;
+        boolean on = this.beam.mode() != UfoBeam.Mode.OFF;
+        sound(on ? Sound.BLOCK_BEACON_ACTIVATE : Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 1.8f);
     }
     // endregion
 
@@ -510,7 +524,12 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
     private void status(Player pilot) {
         long kmh = Math.round(Math.abs(this.flight.speed()) * Car.BLOCKS_PER_TICK_TO_KMH);
         long height = Math.max(0, Math.round(gap()));
-        pilot.sendActionBar(this.services.messages().text("ufo.status", kmh, height));
+        String key = switch (this.beam.mode()) {
+            case OFF -> "ufo.status";
+            case BOARD -> "ufo.status-board";
+            case HOLD -> "ufo.status-hold";
+        };
+        pilot.sendActionBar(this.services.messages().text(key, kmh, height));
     }
     // endregion
 

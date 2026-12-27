@@ -34,8 +34,8 @@ import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-/** Where there is air: inside of the stations players walk as on Earth. */
-public final class StationAir {
+/** Where the rooms of the stations are, with or without air ({@link RoomAir}): there the rescued cows arrive. */
+public final class StationRooms {
 
     /** The rooms of a finished station in its world. */
     record Rooms(StationSite site, int floor, Predicate<BlockPos> inside) {

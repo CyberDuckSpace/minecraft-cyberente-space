@@ -35,6 +35,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.build.BuildCommand;
+import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
 import de.datenente.cyberente.space.chicken.ChickenReward;
 import de.datenente.cyberente.space.chicken.RandomChickenReward;
@@ -72,7 +74,10 @@ import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
-import de.datenente.cyberente.space.moon.station.StationAir;
+import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.moon.station.StationTunnel;
+import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.OreListener;
@@ -138,7 +143,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CyberEnteSpace extends JavaPlugin {
 
-    private final StationAir stationAir = new StationAir();
+    private final StationRooms stationRooms = new StationRooms();
+
+    /** Who builds in protected places. */
+    private final BuildMode buildMode = new BuildMode();
 
     static final String MOON_TYPE = "MOON";
 
@@ -185,7 +193,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Map<PlanetOre, OreItem> ores) {}
 
     /** What the missions need of the moon. */
-    private record Moon(MoonStation station, MoonCows cows, Meteoroids meteoroids) {}
+    private record Moon(MoonStation station, StationZone zone, MoonCows cows, Meteoroids meteoroids) {}
 
     // region Lifecycle
     @Override
@@ -213,10 +221,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
         Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
+        listen(this.buildMode);
         Command carCommand = registerCar(context);
         Moon moon = registerWorlds(context);
         Command returnCommand = registerLobby(context);
-        LandingPads pads = registerUfo(context, moon.station());
+        LandingPads pads = registerUfo(context, moon);
         registerSuit(context);
         registerOres(context);
         Command missionCommand = registerMissions(context, moon, pads);
@@ -233,6 +242,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         worldsCommand,
                         sidebarCommand,
                         returnCommand,
+                        new BuildCommand(this.buildMode, messages),
                         new SpaceCommand(features, taskScheduler, messages, getLogger(), services.getSwitchLinks())));
         registerHelp(services.getHelpTopics(), features);
     }
@@ -322,7 +332,20 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         MoonRules moonRules = new MoonRules(features.when(Feature.MOON));
         listen(moonRules);
-        WorldRules worldRules = new WorldRules(features, moonRules, this.stationAir, tasks, context.messages());
+        RoomAir air = new RoomAir();
+        listen(air);
+        StationZone zone = new StationZone(context.messages(), this.buildMode);
+        listen(zone);
+        WorldRules worldRules = new WorldRules(
+                features,
+                moonRules,
+                air,
+                world -> {
+                    this.stationRooms.refresh(world);
+                    zone.refresh(world);
+                },
+                tasks,
+                context.messages());
         listen(worldRules);
         worldRules.start();
         context.cyberEnte().getDayNight().addSky(new MoonSides(context.messages(), features.when(Feature.MOON))::bar);
@@ -347,18 +370,19 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         MoonStation station = new MoonStation(getLogger(), tasks, lasers, features.when(Feature.STATION));
         listen(station);
-        station.giveAir(this.stationAir);
+        station.addRooms(this.stationRooms);
+        station.protect(zone);
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return new Moon(station, cows, meteoroids);
+        return new Moon(station, zone, cows, meteoroids);
     }
 
     /** The floating lobby, its protection and the way back; returns the command for it. */
     private Command registerLobby(Context context) {
         addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
         BooleanSupplier enabled = context.features().when(Feature.LOBBY);
-        listen(new LobbyRules(context.scheduler(), enabled));
+        listen(new LobbyRules(context.scheduler(), this.buildMode, enabled));
         LobbyArrival arrival = new LobbyArrival(context.scheduler(), enabled, context.messages());
         listen(arrival);
         context.core().getNetwork().onArrival(arrival::arrive);
@@ -384,7 +408,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new SuitListener(items, context.scheduler(), core.getResourcePackPlayers()::hasPack));
     }
 
-    private LandingPads registerUfo(Context context, MoonStation station) {
+    private LandingPads registerUfo(Context context, Moon moon) {
         CyberEnteCore core = context.core();
         Features features = context.features();
         UfoItem ufoItem = new UfoItem(context.messages());
@@ -392,8 +416,14 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new SwitchedRecipe(recipe -> ufoItem.isUfo(recipe.getResult()), features.when(Feature.UFO)));
         core.getExtraItems().add("ufo", features.when(Feature.UFO), ufoItem::create);
         LandingPads pads = new LandingPads(
-                getLogger(), context.scheduler(), station, features.when(Feature.STATION), features.when(Feature.MARS));
-        pads.giveAir(this.stationAir);
+                getLogger(),
+                context.scheduler(),
+                moon.station(),
+                features.when(Feature.STATION),
+                features.when(Feature.MARS));
+        pads.addRooms(this.stationRooms);
+        pads.protect(moon.zone());
+        new StationTunnel(getLogger(), context.scheduler(), moon.station(), pads).protect(moon.zone());
         listen(pads);
         features.onChange(Feature.MARS, on -> {
             if (on) pads.buildMissingOnMars();
@@ -407,7 +437,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         context.messages(),
                         features.when(Feature.UFO)),
                 ufoItem,
-                destinations(features, pads, station));
+                destinations(features, pads, moon.station()));
         this.ufoFleet = fleet;
         listen(new VehicleListener<>(fleet));
         listen(new UfoListener(fleet, ufoItem));
@@ -475,7 +505,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(board);
         MissionDesk desk = new MissionDesk(getLogger(), tasks, messages, missions, all, wallet, board);
 
-        CowRescue cows = new CowRescue(tasks, messages, moon.cows(), moon.meteoroids(), this.stationAir, board, desk);
+        CowRescue cows = new CowRescue(tasks, messages, moon.cows(), moon.meteoroids(), this.stationRooms, board, desk);
         listen(cows);
         ProbeSearch probes = new ProbeSearch(tasks, messages, board);
         listen(probes);

@@ -30,8 +30,13 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.MoonRules;
-import de.datenente.cyberente.space.moon.station.StationAir;
+import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.RoomAir.Breath;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
@@ -41,6 +46,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -59,18 +65,29 @@ public final class WorldRules implements Listener {
 
     private final Features features;
     private final MoonRules moonRules;
-    private final StationAir air;
+    private final RoomAir air;
+    private final Consumer<World> refresh;
     private final TaskScheduler scheduler;
     private final Messages messages;
 
     /** Which rules a player has right now ({@link #rulesOf}); saved, so they end even after a restart or a switch. */
     private final NamespacedKey key = SpaceKeys.of("world_rules");
 
+    /** What the players had around them a moment ago. */
+    private final Map<UUID, Breath> breaths = new ConcurrentHashMap<>();
+
+    /** @param refresh looks for finished buildings in a world, on the global region */
     public WorldRules(
-            Features features, MoonRules moonRules, StationAir air, TaskScheduler scheduler, Messages messages) {
+            Features features,
+            MoonRules moonRules,
+            RoomAir air,
+            Consumer<World> refresh,
+            TaskScheduler scheduler,
+            Messages messages) {
         this.features = features;
         this.moonRules = moonRules;
         this.air = air;
+        this.refresh = refresh;
         this.scheduler = scheduler;
         this.messages = messages;
         features.onChange(Feature.MOON, on -> updateAll());
@@ -81,7 +98,7 @@ public final class WorldRules implements Listener {
     public void start() {
         this.scheduler.runGlobalTimer(
                 task -> {
-                    Bukkit.getWorlds().stream().filter(WorldRules::isSpaceWorld).forEach(this.air::refresh);
+                    Bukkit.getWorlds().stream().filter(WorldRules::isSpaceWorld).forEach(this.refresh);
                     updateAll();
                 },
                 PERIOD_TICKS,
@@ -103,6 +120,11 @@ public final class WorldRules implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         update(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        this.breaths.remove(event.getPlayer().getUniqueId());
     }
 
     private void updateAll() {
@@ -129,9 +151,11 @@ public final class WorldRules implements Listener {
         if (wanted != null) enter(player, wanted);
     }
 
-    /** In the stations there is air and players walk as on Earth. */
+    /** In tight rooms there is air and players walk as on Earth. */
     private void gravity(Player player, String rules) {
-        if (this.air.isInside(player.getLocation())) {
+        Breath breath = this.air.breathe(player);
+        tell(player, breath);
+        if (breath != Breath.NONE) {
             for (PotionEffectType type : MoonRules.GRAVITY) {
                 PotionEffect effect = player.getPotionEffect(type);
                 // Potions of the player go on
@@ -139,6 +163,15 @@ public final class WorldRules implements Listener {
             }
         } else {
             lighten(player, rules);
+        }
+    }
+
+    /** Whether there is air changed, or it leaves. */
+    private void tell(Player player, Breath breath) {
+        Breath before = this.breaths.put(player.getUniqueId(), breath);
+        if (breath == Breath.LEAKING) player.sendActionBar(this.messages.text("air.leaking"));
+        else if (before != null && before != breath) {
+            player.sendActionBar(this.messages.text(breath == Breath.AIR ? "air.inside" : "air.none"));
         }
     }
 
@@ -172,6 +205,7 @@ public final class WorldRules implements Listener {
     }
 
     private void leave(Player player) {
+        this.breaths.remove(player.getUniqueId());
         player.getPersistentDataContainer().remove(this.key);
         player.removePotionEffect(PotionEffectType.SLOW_FALLING);
         player.removePotionEffect(PotionEffectType.JUMP_BOOST);

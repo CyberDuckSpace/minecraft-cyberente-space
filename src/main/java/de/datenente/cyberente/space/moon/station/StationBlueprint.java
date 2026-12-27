@@ -23,7 +23,9 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The moon station as block data strings, relative to the hub center (y = 0 is the floor). North is -Z.
@@ -69,6 +71,9 @@ final class StationBlueprint {
     /** The defense laser between hub, lab and garage, on its base of metal. */
     static final BlockPos LASER = new BlockPos(14, 2, 14);
 
+    static final String STONECUTTER = "stonecutter[facing=west]";
+    private static final Set<String> PLANTS = Set.of("wheat", "carrots", "potatoes", "oak_sapling");
+
     private static final String HUB_FLOOR = "smooth_quartz";
     private static final String PILLAR = "quartz_pillar[axis=y]";
     private static final String DARK_FLOOR = "gray_concrete";
@@ -77,6 +82,11 @@ final class StationBlueprint {
     private final StationCanvas canvas = new StationCanvas();
 
     private StationBlueprint() {}
+
+    /** What players may harvest. */
+    static boolean isPlantOrAir(String name) {
+        return PLANTS.contains(name) || name.equals(StationCanvas.AIR);
+    }
 
     /** All blocks of the station. */
     static Map<BlockPos, String> create() {
@@ -94,6 +104,13 @@ final class StationBlueprint {
         station.laser();
         station.canvas.foundation();
         return station.canvas.blocks();
+    }
+
+    /** Up to 0.2.7 the stonecutter stood where the tunnel may start. */
+    static Map<BlockPos, String> createWithOldLab() {
+        Map<BlockPos, String> blocks = new HashMap<>(create());
+        blocks.put(new BlockPos(ROOM_DISTANCE + ROOM_HALF - 1, 1, 0), STONECUTTER);
+        return blocks;
     }
 
     private void shell() {
@@ -151,8 +168,9 @@ final class StationBlueprint {
         this.canvas.set(wall, 1, -5, "crafting_table");
         this.canvas.set(wall, 1, -3, "furnace[facing=west,lit=false]");
         this.canvas.set(wall, 1, -2, "blast_furnace[facing=west,lit=false]");
-        this.canvas.set(wall, 1, 0, "stonecutter[facing=west]");
+        // The middle stays free: there may be a tunnel to the landing pad
         this.canvas.set(wall, 1, 2, "smithing_table");
+        this.canvas.set(wall, 1, 3, STONECUTTER);
         this.canvas.set(wall, 1, 4, "brewing_stand");
         this.canvas.set(wall, 1, 5, "water_cauldron[level=3]");
         int shelves = -ROOM_HALF + 1;

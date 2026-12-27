@@ -28,14 +28,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class StationAirTest {
+class StationRoomsTest {
 
     @Test
     void spawnAndLeaderHaveAir() {
-        assertTrue(StationAir.inMoonStation(StationBlueprint.SPAWN));
-        assertTrue(StationAir.inMoonStation(StationBlueprint.LEADER));
-        assertTrue(StationAir.inMoonStation(StationBlueprint.STARTER_CHEST));
-        assertTrue(StationAir.inMarsStation(PadBlueprint.STATION_SPAWN));
+        assertTrue(StationRooms.inMoonStation(StationBlueprint.SPAWN));
+        assertTrue(StationRooms.inMoonStation(StationBlueprint.LEADER));
+        assertTrue(StationRooms.inMoonStation(StationBlueprint.STARTER_CHEST));
+        assertTrue(StationRooms.inMarsStation(PadBlueprint.STATION_SPAWN));
     }
 
     @Test
@@ -44,13 +44,13 @@ class StationAirTest {
         for (BlockPos room : new BlockPos[] {
             new BlockPos(end, 1, 0), new BlockPos(-end, 1, 0), new BlockPos(0, 1, end), new BlockPos(0, 1, -end)
         }) {
-            assertTrue(StationAir.inMoonStation(room), room.toString());
+            assertTrue(StationRooms.inMoonStation(room), room.toString());
         }
-        assertTrue(StationAir.inMoonStation(new BlockPos(18, 1, 0)));
-        assertFalse(StationAir.inMoonStation(StationBlueprint.LASER));
-        assertFalse(StationAir.inMoonStation(new BlockPos(18, 1, 10)));
-        assertFalse(StationAir.inMoonStation(new BlockPos(0, 20, 0)));
-        assertFalse(StationAir.inMoonStation(new BlockPos(0, 1, 60)));
-        assertFalse(StationAir.inMarsStation(new BlockPos(0, 1, PadBlueprint.STATION_PAD_Z)));
+        assertTrue(StationRooms.inMoonStation(new BlockPos(18, 1, 0)));
+        assertFalse(StationRooms.inMoonStation(StationBlueprint.LASER));
+        assertFalse(StationRooms.inMoonStation(new BlockPos(18, 1, 10)));
+        assertFalse(StationRooms.inMoonStation(new BlockPos(0, 20, 0)));
+        assertFalse(StationRooms.inMoonStation(new BlockPos(0, 1, 60)));
+        assertFalse(StationRooms.inMarsStation(new BlockPos(0, 1, PadBlueprint.STATION_PAD_Z)));
     }
 }

@@ -74,14 +74,17 @@ class MissionBoardTest {
     @Test
     void showsTheAcceptedMissionsAndTheirTargets() {
         when(this.search.place(any(), any())).thenReturn(Optional.of(new Location(this.moon, 120.5, 0, -40.5)));
+        when(this.search.delivery(any(), any())).thenReturn(Optional.of(new Location(this.moon, 0.5, 0, 31.5)));
         saved(Map.of("crystals", new MissionProgress(2, false, 0, 0), "probe", new MissionProgress(0, true, 1, 0)));
         this.board.arrive(this.player);
 
         assertEquals(
-                List.of(new MissionBoard.Active("probe", 1, 2, new MissionBoard.Target(120, -41))),
+                List.of(new MissionBoard.Active(
+                        "probe", 1, 2, new MissionBoard.Target(120, -41), new MissionBoard.Target(0, 31), false)),
                 this.board.shown(PLAYER, this.moon));
         assertEquals(
-                List.of(new MissionBoard.Active("probe", 1, 2, null)), this.board.shown(PLAYER, mock(World.class)));
+                List.of(new MissionBoard.Active("probe", 1, 2, null, null, false)),
+                this.board.shown(PLAYER, mock(World.class)));
         this.enabled.set(false);
         assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());
     }

@@ -93,7 +93,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
-        for (String command : List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar")) {
+        for (String command :
+                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -245,6 +246,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
+        check("a tunnel leads from the station to the landing pad", this::tunnel);
         check("a mission leader stands in both stations", () -> {
             space("enable missions");
             // See PadBlueprint and StationBlueprint
@@ -445,6 +447,19 @@ public final class SpaceServerTest extends ServerTestPlugin {
         Location bed = new Location(world, pad[0] - 6, pad[1] + 1, pad[2] + 18);
         String found = at(bed, () -> bed.getBlock().getType().getKey().getKey());
         isTrue(found.equals(block), "no station: " + found);
+    }
+
+    /** It starts in the wall of the lab in the east, see TunnelBlueprint. */
+    private void tunnel() throws Exception {
+        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
+        NamespacedKey mark = new NamespacedKey("cyberente", "station_tunnel");
+        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(1000);
+        isTrue(isFinished(world, mark), "no finished tunnel");
+        int[] station = onServer(() -> world.getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", "moon_station"), PersistentDataType.INTEGER_ARRAY));
+        Location door = new Location(world, station[0] + 39, station[1] + 1, station[2]);
+        Material found = at(door, () -> door.getBlock().getType());
+        isTrue(found == Material.IRON_DOOR, "no door: " + found);
     }
 
     private void marsOre() throws Exception {

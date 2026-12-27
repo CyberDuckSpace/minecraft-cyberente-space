@@ -42,6 +42,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -187,16 +188,43 @@ class UfoTest {
 
     // region Beam
     @Test
-    void oneSwingIsAFlashAndManyInARowAreABeam() {
+    void leftClicksFlashWithAPause() {
         UfoBeam beam = new UfoBeam(player -> {});
-        assertTrue(beam.swing(100));
-        assertFalse(beam.isPulling(100));
-        assertTrue(beam.swing(105));
-        assertFalse(beam.swing(110), "now it is the beam");
-        assertTrue(beam.isPulling(110 + UfoBeam.MAX_SWING_GAP));
-        assertFalse(beam.isPulling(111 + UfoBeam.MAX_SWING_GAP), "it ends without swings");
-        assertTrue(beam.swing(200), "a new row starts with a flash");
-        assertFalse(beam.isPulling(200));
+        assertTrue(beam.strike(0));
+        assertFalse(beam.strike(UfoBeam.FLASH_PAUSE - 1));
+        assertTrue(beam.strike(UfoBeam.FLASH_PAUSE));
+        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+    }
+
+    @Test
+    void rightClicksSwitchTheBeam() {
+        UfoBeam beam = new UfoBeam(player -> {});
+        assertTrue(beam.press(100));
+        assertEquals(UfoBeam.Mode.BOARD, beam.mode());
+        // The button is held down: the client clicks again every four ticks
+        for (int tick = 104; tick < 160; tick += 4) assertFalse(beam.press(tick));
+        assertEquals(UfoBeam.Mode.BOARD, beam.mode());
+        assertTrue(beam.press(170));
+        assertEquals(UfoBeam.Mode.HOLD, beam.mode());
+        assertTrue(beam.press(180));
+        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+        beam.press(200);
+        beam.stop();
+        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+    }
+
+    @Test
+    void whomTheBeamHoldsComesAlong() {
+        // The UFO flies at its top speed, somebody hangs below
+        Vector ufo = new Vector(0, 0, 0);
+        Vector cow = new Vector(1, -9, 0);
+        for (int tick = 0; tick < 200; tick++) {
+            ufo.add(new Vector(UfoFlight.MAX_SPEED, 0, 0));
+            Vector way = ufo.clone().subtract(cow).subtract(new Vector(0, UfoBeam.HOLD_GAP, 0));
+            cow.add(UfoBeam.hold(way));
+            assertTrue(Math.abs(ufo.getX() - cow.getX()) < UfoBeam.HOLD_RADIUS, "lost after " + tick);
+        }
+        assertEquals(-UfoBeam.HOLD_GAP, cow.getY(), 0.01);
     }
 
     @Test

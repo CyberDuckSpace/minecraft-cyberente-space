@@ -4,6 +4,12 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
+
+Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und
+eigenem Raum, Loch in der Kuppel und Reparatur, Schutz und `/build`, Abgabe der Kuh-Mission, Blitz, Festhalten im Flug, Einsaugen. Der
+Rechtsklick mit leerer Hand auch im Java-Client. Offen: Aussehen der Partikel und des Gangs, Bedrock-Clients, Folia mit Spielern.
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`
