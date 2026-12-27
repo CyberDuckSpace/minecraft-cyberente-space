@@ -34,12 +34,15 @@ import org.bukkit.WorldCreator;
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
 public final class SpaceServerTest extends ServerTestPlugin {
 
+    private static final String WORLD = "zwei";
+    private static final String GROUP = "andere";
+
     @Override
     protected void checks() {
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
-        for (String command : List.of("space", "vehicle", "missions", "recipes")) {
+        for (String command : List.of("space", "vehicle", "missions", "recipes", "worlds")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -51,7 +54,41 @@ public final class SpaceServerTest extends ServerTestPlugin {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
+        check("/worlds is off", () -> isTrue(!isUsable("worlds list"), "usable"));
+        check("/worlds is switched on", () -> {
+            answer("space enable worlds");
+            eventually(() -> isUsable("worlds list"), "still off");
+        });
+        check("/worlds makes, groups and deletes a world", this::managesWorlds);
+        check("/worlds is switched off", () -> {
+            answer("space disable worlds");
+            eventually(() -> !isUsable("worlds list"), "still on");
+        });
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
+    }
+
+    /** {@code /worlds}: a world, its group and the end of both. */
+    private void managesWorlds() throws Exception {
+        answer("worlds generate " + WORLD + " normal none");
+        eventually(() -> onServer(() -> getServer().getWorld(WORLD)) != null, "the world is missing");
+        eventually(() -> worlds().contains(WORLD), "the world is not registered");
+        isTrue(answer("worlds list").contains(WORLD), "not in the list");
+        answer("worlds groups add " + GROUP);
+        answer("worlds group " + GROUP + " add " + WORLD);
+        eventually(() -> answer("worlds groups").contains(GROUP + ": " + WORLD), "not in the group");
+        answer("worlds group " + GROUP + " remove " + WORLD);
+        answer("worlds groups remove " + GROUP);
+        isTrue(!answer("worlds groups").contains(GROUP), "the group is still there");
+        Path folder =
+                onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
+        answer("worlds delete " + WORLD);
+        eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
+        eventually(() -> Files.notExists(folder), "the files are still there");
+        eventually(() -> !worlds().contains(WORLD), "the world is still registered");
+    }
+
+    private static String worlds() throws IOException {
+        return Files.readString(Path.of("plugins", "CyberEnte", "worlds.json"));
     }
 
     private static String config() throws IOException {
