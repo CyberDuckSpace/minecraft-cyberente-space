@@ -26,6 +26,7 @@ package de.datenente.cyberente.space;
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.commands.brigadier.BrigadierCommands;
 import de.datenente.cyberente.commands.help.HelpTopics;
+import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
@@ -40,8 +41,14 @@ import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.features.SwitchedRecipe;
 import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.missions.MissionCommand;
+import de.datenente.cyberente.space.missions.MissionDatabase;
+import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionLeader;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.crystal.CrystalItem;
+import de.datenente.cyberente.space.moon.crystal.CrystalListener;
 import de.datenente.cyberente.space.moon.laser.LaserItem;
 import de.datenente.cyberente.space.moon.laser.LaserListener;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
@@ -88,8 +95,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     private static final long RECIPE_LOAD_DELAY_TICKS = 2L;
 
     /** Features with a help topic of the same name. */
-    static final List<Feature> HELP_TOPICS =
-            List.of(Feature.CAR, Feature.UFO, Feature.MOON, Feature.MARS, Feature.CHICKEN, Feature.RECIPES);
+    static final List<Feature> HELP_TOPICS = List.of(
+            Feature.CAR, Feature.UFO, Feature.MOON, Feature.MISSIONS, Feature.MARS, Feature.CHICKEN, Feature.RECIPES);
 
     private @Nullable CyberEnte core;
 
@@ -99,6 +106,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable VehicleListener vehicleListener;
 
     private @Nullable UfoFleet ufoFleet;
+
+    private @Nullable PluginDatabase database;
 
     /** What every part needs. */
     private record Context(CyberEnte core, TaskScheduler scheduler, Messages messages, Features features) {}
@@ -131,11 +140,16 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command carCommand = registerCar(context);
         MoonStation station = registerWorlds(context);
         registerUfo(context, station);
+        Command missionCommand = registerMissions(context, station);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         registerCommands(
                 cyberEnte,
-                List.of(carCommand, recipesCommand, new SpaceCommand(features, taskScheduler, messages, getLogger())));
+                List.of(
+                        carCommand,
+                        missionCommand,
+                        recipesCommand,
+                        new SpaceCommand(features, taskScheduler, messages, getLogger())));
         registerHelp(cyberEnte.getHelpTopics(), features);
     }
 
@@ -145,6 +159,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.scheduler != null) this.scheduler.shutdown();
         if (this.vehicleListener != null) this.vehicleListener.clean();
         if (this.ufoFleet != null && this.core != null) this.ufoFleet.clean(this.core.getPlatform());
+        // Lets queued work finish
+        if (this.database != null) this.database.close();
     }
 
     /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */
@@ -258,6 +274,23 @@ public final class CyberEnteSpace extends JavaPlugin {
         features.onChange(Feature.UFO, on -> {
             if (!on) fleet.closeAll();
         });
+    }
+
+    /** Moon crystals, the leader in the station and the progress in the database; returns the command. */
+    private Command registerMissions(Context context, MoonStation station) {
+        PluginDatabase connection = context.core().getDatabases().openFor(this, MissionDatabase.ENTITIES);
+        this.database = connection;
+        Messages messages = context.messages();
+        BooleanSupplier enabled = context.features().when(Feature.MISSIONS);
+        CrystalItem crystals = new CrystalItem(messages);
+        listen(new CrystalListener(crystals));
+        MissionDesk desk =
+                new MissionDesk(getLogger(), context.scheduler(), messages, new MissionDatabase(connection), crystals);
+        MissionLeader leader = new MissionLeader(context.scheduler(), messages, station, desk, enabled);
+        listen(leader);
+        station.onReady(leader::stationReady);
+        context.features().onChange(Feature.MISSIONS, leader::switched);
+        return new MissionCommand(desk, messages, enabled);
     }
 
     private void registerChickens(Context context) {

@@ -1,0 +1,85 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/** The {@link MissionProgress} of a player in one mission. */
+@Getter
+@NoArgsConstructor
+@Entity
+@Table(
+        name = "space_missions",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "uk_space_missions_player_mission",
+                        columnNames = {"playerUuid", "mission"}))
+public class SQLMission {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 36)
+    private String playerUuid;
+
+    @Column(nullable = false, length = 64)
+    private String mission;
+
+    @Column(nullable = false)
+    private int completed;
+
+    @Column(nullable = false)
+    private boolean active;
+
+    @Column(nullable = false)
+    private int delivered;
+
+    @Column(nullable = false)
+    private int rewardDue;
+
+    SQLMission(String playerUuid, String mission) {
+        this.playerUuid = playerUuid;
+        this.mission = mission;
+    }
+
+    MissionProgress progress() {
+        return new MissionProgress(this.completed, this.active, this.delivered, this.rewardDue);
+    }
+
+    void store(MissionProgress progress) {
+        this.completed = progress.completed();
+        this.active = progress.active();
+        this.delivered = progress.delivered();
+        this.rewardDue = progress.rewardDue();
+    }
+}

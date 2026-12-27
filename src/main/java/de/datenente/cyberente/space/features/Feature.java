@@ -39,6 +39,8 @@ public enum Feature {
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),
+    /** The leader in the station and the missions; crystals can always be mined. */
+    MISSIONS("feature.missions", MOON),
     MARS("feature.mars", null),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
