@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.money.Balances;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.platform.ServerPlatform;
