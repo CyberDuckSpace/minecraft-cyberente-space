@@ -13,7 +13,7 @@
 
 ## 📚 Mehr
 
-[Rezepte](docs/recipes.md) · [Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) ·
+[Rezepte](docs/recipes.md) · [Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) · [Fahrzeuge für Entwickler](docs/vehicles.md) ·
 [Hilfe für Spieler](docs/help.md) · [Wie alles zusammenhängt](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/architecture.md)
 
 ## 🧪 Selbst bauen

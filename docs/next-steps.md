@@ -45,6 +45,16 @@ Auflösen, offline beim Abschluss, anderer Planet, gesperrte Mission, Piraten, G
 Offen: echte Clients (Java und Bedrock), Folia mit Spielern, zwei Server mit derselben Datenbank, Wechsel zwischen Servern
 während der Mission, Mondkühe und Signalkette zu mehreren, Ausfall der Datenbank mittendrin.
 
+## Zu prüfen: Raketen, neue Trefferregeln und Tasten im Kampfauto
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten Spielern, einer davon als Bedrock-Spieler: Zubeißen und Hupe im Kampfauto auf getrennten
+Tasten und mit `/vehicle`, Hupe in Auto und Boot, Farbe beim Fahren; Raketen auf Spieler, Dorfbewohner und den eigenen Hund, Wand, Glas bleibt heil, Nachladen,
+Munition, Mitflieger, PvP aus, Kreativmodus, Party mit und ohne Schaden, `spawn-protection`, Lobby, Ausschalten und Verlassen im Flug, Rezept.
+Servertests (Paper 26.2, 26.3 und Folia) prüfen nur Schalter, Rezept und Spawnschutz.
+
+Offen: echte Clients (Java und Bedrock), vor allem Aussehen und Neigung der Rakete auf Bedrock; Treffer aus schneller Fahrt und mit Verzögerung,
+Folia mit Spielern, geschützte Gebiete auf Mond und Mars mit Raketen, Schutz-Plugins, Kauf im Shop, `/vanish`.
+
 ## Zu prüfen: Gravitationslaser und schwere Fracht
 
 Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und drei simulierten Spielern, einer davon als Bedrock-Spieler: Container vom Start
