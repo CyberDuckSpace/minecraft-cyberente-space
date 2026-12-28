@@ -160,7 +160,12 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES = List.of(
-            Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.GRAVITY_LASER, Feature.STORAGE, Feature.WORLD_WARPS);
+            Feature.ZONE_BORDER,
+            Feature.AIR_GENERATOR,
+            Feature.GRAVITY_LASER,
+            Feature.GUNS,
+            Feature.STORAGE,
+            Feature.WORLD_WARPS);
 
     private @Nullable CyberEnteCore core;
 
@@ -479,8 +484,9 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads, Freighters freighters) {
         Predicate<Block> isProtected = block -> isProtected(moon, block);
+        HitRules rules = hitRules(context.core(), moon);
         GravityModule gravity = new GravityModule(
-                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected);
+                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected, rules);
         return new MissionModule(
                 new MissionModule.Services(
                         this,
