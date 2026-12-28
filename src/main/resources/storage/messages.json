@@ -216,7 +216,7 @@
   "flag.list-entry": "<gray>\u00B7 {0} ({1}) bei {2} {3} {4}, {5} Blöcke entfernt \u2013 {6}</gray>",
   "flag.list-header": "<gold>Flaggen in dieser Welt: {0}</gold>",
   "flag.look-at": "<red>Schau auf eine Flagge oder ihren Mast.</red>",
-  "flag.no-mount": "<red>Hier kann keine Flagge hängen.</red> <gray>An einem Fahnenmast (Zaun, Mauer, Gitter, Kette, Endstab, Blitzableiter; Spitze oder weiter unten), oben auf einer Säule oder seitlich an einer Wand (je mind. {0} volle Blöcke hoch)</gray>",
+  "flag.needs-mast": "<red>Hier kann keine Flagge hängen.</red> <gray>Nimm einen Mast, eine Säule oder eine Wand, mindestens {0} Blöcke hoch.</gray>",
   "flag.none-in-world": "<gray>In dieser Welt hängen keine Flaggen.</gray>",
   "flag.not-allowed": "<red>Du darfst keine Flaggen setzen.</red>",
   "flag.not-loaded": "<red>Die Flaggen werden noch geladen, versuche es gleich noch einmal.</red>",
@@ -301,8 +301,8 @@
   "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",
   "feature.zone-wall": "Grenze der geschützten Zonen (blaue Wand und Meldung)",
-  "gravity.controls": "<gray>Das Objekt folgt deinem Blick.</gray> <white>Rechtsklick</white> <gray>lässt es los,</gray> <white>Schleichen + Mausrad</white> <gray>holt es näher oder schiebt es weg.</gray>",
-  "gravity.controls-bedrock": "<gray>Das Objekt folgt deinem Blick.</gray> <white>Tippen</white> <gray>(oder Linksklick) lässt es los,</gray> <white>Schleichen + Tippen</white> <gray>schiebt es ein Stück weiter weg, am Ende kommt es wieder nah heran.</gray>",
+  "gravity.keys.java": "<white>Rechtsklick</white> <gray>loslassen</gray> <dark_gray>\u00B7</dark_gray> <white>Shift + Mausrad</white> <gray>näher oder weiter weg</gray>",
+  "gravity.keys.bedrock": "<white>Tippen</white> <gray>loslassen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen + Tippen</white> <gray>weiter weg</gray>",
   "gravity.in-vehicle": "<gray>Steig erst aus, dann kannst du den Gravitationslaser benutzen.</gray>",
   "gravity.item.lore": [
     "<gray>Bewegt schwere Objekte, die niemand tragen kann.</gray>",
@@ -313,8 +313,8 @@
   "gravity.kind.container": "Container",
   "gravity.kind.engine": "Triebwerk",
   "gravity.kind.satellite": "Satellit",
-  "gravity.mob.controls": "<gray>Das Monster folgt deinem Blick, höchstens 10 Sekunden.</gray> <white>Linksklick</white> <gray>schleudert es weg,</gray> <white>Rechtsklick</white> <gray>lässt es los.</gray>",
-  "gravity.mob.controls-bedrock": "<gray>Das Monster folgt deinem Blick, höchstens 10 Sekunden.</gray> <white>Tippen</white> <gray>(oder Linksklick) schleudert es weg,</gray> <white>Schleichen + Tippen</white> <gray>lässt es los.</gray>",
+  "gravity.mob.keys.java": "<white>Linksklick</white> <gray>wegschleudern</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>loslassen</gray>",
+  "gravity.mob.keys.bedrock": "<white>Tippen</white> <gray>wegschleudern</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen + Tippen</white> <gray>loslassen</gray>",
   "gravity.mob.protected": "<red>Das Gebiet ist geschützt, das Monster bleibt draußen.</red>",
   "gravity.mob.refused": "<gray>Dieses Monster kann der Laser nicht packen.</gray>",
   "gravity.mob.status": "<aqua>{0}</aqua> <gray>\u00B7 {1} Blöcke entfernt \u00B7 noch {2} Sekunden</gray>",
@@ -718,8 +718,14 @@
   "ship.boxes.unloaded": "<green>{0} aus den Boxen gelassen.</green>",
   "ship.command.no-destination": "<red>Dorthin kommst du von hier aus gerade nicht.</red> <gray>/vehicle fly zeigt deine Ziele.</gray>",
   "ship.command.on-trip": "<red>Auf der Reise geht das nicht.</red> <gray>/vehicle fly bricht den Start ab.</gray>",
-  "ship.controls.bar-bedrock": "<gray>Steuerung: vor und zurück fliegen, mit dem Blick lenken, Springen steigt, Sprinten sinkt, Schleichen steigt aus.</gray> <gray>Tippe in der Leiste auf ein Bild, das wirkt sofort. Platz 9 bleibt dein eigenes Item.</gray>",
-  "ship.controls.bar-java": "<gray>Steuerung:</gray> <white>W/S</white> <gray>vor und zurück,</gray> <white>A/D</white> <gray>drehen,</gray> <white>Leertaste</white> <gray>hoch,</gray> <white>Sprinten (Strg)</white> <gray>runter,</gray> <white>Shift</white> <gray>aussteigen.</gray> <white>Mausrad</white> <gray>oder Zahlentaste wählt in der Leiste,</gray> <white>Rechtsklick</white> <gray>benutzt es,</gray> <white>F</white> <gray>öffnet das Bordmenü. Platz 9 bleibt dein eigenes Item.</gray>",
+  "ship.controls.bar-bedrock": [
+    "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>hoch</gray> <dark_gray>\u00B7</dark_gray> <white>Sprinten</white> <gray>runter</gray>",
+    "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
+  ],
+  "ship.controls.bar-java": [
+    "<white>WASD</white> <gray>fliegen</gray> <dark_gray>\u00B7</dark_gray> <white>Leertaste</white> <gray>hoch</gray> <dark_gray>\u00B7</dark_gray> <white>Strg</white> <gray>runter</gray> <dark_gray>\u00B7</dark_gray> <white>Shift</white> <gray>aussteigen</gray>",
+    "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
+  ],
   "ship.description.fighter-guns": [
     "<gray>Zwei Laserkanonen, Platz für zwei</gray>",
     "<gray>Rechtsklick auf den Boden: hinstellen</gray>",
@@ -744,9 +750,9 @@
   ],
   "ship.disabled": "<red>Diese Raumschiffe sind gerade ausgeschaltet.</red>",
   "ship.full": "<red>Das Raumschiff ist voll.</red>",
-  "ship.hint.boxes": "<gray>Boxen: nehmen Tiere unter dem Schiff mit und lassen sie am Boden wieder heraus.</gray>",
-  "ship.hint.hold": "<gray>Laderaum: in der Leiste oder</gray> <white>/vehicle cargo</white><gray>, von außen Schleichen und Rechtsklick.</gray>",
-  "ship.hint.laser": "<gray>Laser:</gray> <white>Linksklick</white> <gray>oder auf Bedrock das Bild in der Leiste schießt nach vorne. Er trifft auch Spieler, nur nicht in geschützten Gebieten und nicht deine Party.</gray>",
+  "ship.hint.boxes": "<white>Boxen</white> <gray>Tiere unter dem Schiff mitnehmen und absetzen</gray>",
+  "ship.hint.hold": "<white>Laderaum</white> <gray>in der Leiste, von außen Schleichen + Rechtsklick</gray>",
+  "ship.hint.laser": "<white>Laser</white> <gray>schießt nach vorne, trifft auch Spieler</gray>",
   "ship.hold.broken": "<red>Der Laderaum lässt sich gerade nicht öffnen.</red> <gray>Sag bitte einem Admin Bescheid, deine Sachen bleiben gespeichert.</gray>",
   "ship.hold.title": "Laderaum",
   "ship.item.animals": "<yellow>An Bord: {0}</yellow>",
@@ -967,8 +973,16 @@
   "ufo.beamed-up": "<aqua>Der Traktorstrahl hat dich ins UFO gezogen.</aqua> <gray>Schleichen: aussteigen</gray>",
   "ufo.beamed-up-pilot": "<aqua>{0}</aqua> <gray>sitzt jetzt in deinem UFO.</gray>",
   "ufo.boarded": "<green>Du fliegst mit.</green> <gray>Schleichen (Shift) steigt aus.</gray>",
-  "ufo.controls.bar-bedrock": "<gray>Steuerung: vor und zurück fliegen, mit dem Blick lenken, Springen steigt, Sprinten sinkt, Schleichen steigt aus.</gray> <gray>Tippe in der Leiste auf ein Bild, das wirkt sofort. Platz 9 bleibt dein eigenes Item.</gray> <gray>Der Strahl zieht erst hoch, dann hält er fest, dann lässt er los.</gray>",
-  "ufo.controls.bar-java": "<gray>Steuerung:</gray> <white>W/S</white> <gray>vor und zurück,</gray> <white>A/D</white> <gray>drehen,</gray> <white>Leertaste</white> <gray>hoch,</gray> <white>Sprinten (Strg)</white> <gray>runter,</gray> <white>Shift</white> <gray>aussteigen.</gray> <white>Linksklick</white> <gray>Blitz mit Schaden.</gray> <white>Mausrad</white> <gray>oder Zahlentaste wählt in der Leiste,</gray> <white>Rechtsklick</white> <gray>benutzt es,</gray> <white>F</white> <gray>öffnet das Bordmenü. Platz 9 bleibt dein eigenes Item.</gray> <gray>Strahl: halten zieht hoch, loslassen hält fest, kurz klicken lässt los.</gray>",
+  "ufo.controls.bar-bedrock": [
+    "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>hoch</gray> <dark_gray>\u00B7</dark_gray> <white>Sprinten</white> <gray>runter</gray>",
+    "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>",
+    "<white>Strahl antippen</white> <gray>hochziehen, festhalten, loslassen</gray>"
+  ],
+  "ufo.controls.bar-java": [
+    "<white>WASD</white> <gray>fliegen</gray> <dark_gray>\u00B7</dark_gray> <white>Leertaste</white> <gray>hoch</gray> <dark_gray>\u00B7</dark_gray> <white>Strg</white> <gray>runter</gray> <dark_gray>\u00B7</dark_gray> <white>Shift</white> <gray>aussteigen</gray>",
+    "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>",
+    "<white>Linksklick</white> <gray>Blitz</gray> <dark_gray>\u00B7</dark_gray> <white>Strahl halten</white> <gray>hochziehen</gray> <dark_gray>\u00B7</dark_gray> <white>Strahl kurz</white> <gray>loslassen</gray>"
+  ],
   "ufo.destination.earth": "Erde",
   "ufo.destination.lobby": "Hauptstation",
   "ufo.destination.mars": "Mars",
@@ -1013,12 +1027,30 @@
   "vehicle.color.no-ship": "<red>Nimm ein Raumschiff in die Hand oder flieg eins, dann bekommt es die Farbe.</red>",
   "vehicle.color.painted": "<green>Dein Fahrzeug ist jetzt <yellow>{0}</yellow>.</green>",
   "vehicle.color.ship": "<green>Dein Raumschiff ist jetzt <yellow>{0}</yellow>.</green>",
-  "vehicle.controls.bar-battle-bedrock": "<gray>Steuerung: vor und zurück fahren, mit dem Blick lenken, Springen beißt zu, Schleichen steigt aus.</gray> <gray>Tippe in der Leiste auf ein Bild, das wirkt sofort. Platz 9 bleibt dein eigenes Item.</gray>",
-  "vehicle.controls.bar-battle-java": "<gray>Steuerung:</gray> <white>W</white> <gray>Gas,</gray> <white>S</white> <gray>Bremse/Rückwärts,</gray> <white>A/D</white> <gray>lenken,</gray> <white>Leertaste</white> <gray>zubeißen,</gray> <white>Shift</white> <gray>aussteigen.</gray> <white>Mausrad</white> <gray>oder Zahlentaste wählt in der Leiste,</gray> <white>Rechtsklick</white> <gray>benutzt es,</gray> <white>F</white> <gray>öffnet das Bordmenü. Platz 9 bleibt dein eigenes Item.</gray>",
-  "vehicle.controls.bar-bedrock": "<gray>Steuerung: vor und zurück fahren, mit dem Blick lenken, Springen hupt, Schleichen steigt aus.</gray> <gray>Tippe in der Leiste auf ein Bild, das wirkt sofort. Platz 9 bleibt dein eigenes Item.</gray>",
-  "vehicle.controls.bar-java": "<gray>Steuerung:</gray> <white>W</white> <gray>Gas,</gray> <white>S</white> <gray>Bremse/Rückwärts,</gray> <white>A/D</white> <gray>lenken,</gray> <white>Leertaste</white> <gray>hupen,</gray> <white>Shift</white> <gray>aussteigen.</gray> <white>Mausrad</white> <gray>oder Zahlentaste wählt in der Leiste,</gray> <white>Rechtsklick</white> <gray>benutzt es,</gray> <white>F</white> <gray>öffnet das Bordmenü. Platz 9 bleibt dein eigenes Item.</gray>",
+  "vehicle.controls.bar-battle-bedrock": [
+    "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>zubeißen</gray>",
+    "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
+  ],
+  "vehicle.controls.bar-battle-java": [
+    "<white>WASD</white> <gray>fahren</gray> <dark_gray>\u00B7</dark_gray> <white>Leertaste</white> <gray>zubeißen</gray> <dark_gray>\u00B7</dark_gray> <white>Shift</white> <gray>aussteigen</gray>",
+    "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
+  ],
+  "vehicle.controls.bar-bedrock": [
+    "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>hupen</gray>",
+    "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
+  ],
+  "vehicle.controls.bar-java": [
+    "<white>WASD</white> <gray>fahren</gray> <dark_gray>\u00B7</dark_gray> <white>Leertaste</white> <gray>hupen</gray> <dark_gray>\u00B7</dark_gray> <white>Shift</white> <gray>aussteigen</gray>",
+    "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
+  ],
   "vehicle.driver-only": "<red>Hier ist kein Platz für Mitfahrer.</red>",
-  "vehicle.help-actions": "<red>Benutze /vehicle, /vehicle model [category] [model], /vehicle color [color] oder /vehicle horn [kind], beim Fahren auch /vehicle honk oder bite, im Raumschiff beam, flash, laser, animals, cargo oder fly [destination]</red> <gray>Farben: {0}</gray>",
+  "vehicle.usage": [
+    "<yellow>/vehicle</yellow> <gray>Menü öffnen</gray>",
+    "<yellow>/vehicle model | color | horn</yellow> <gray>Aussehen und Hupe</gray>",
+    "<yellow>/vehicle honk | bite</yellow> <gray>im Auto und Boot</gray>",
+    "<yellow>/vehicle beam | flash | laser | animals | cargo | fly</yellow> <gray>im Raumschiff</gray>",
+    "<gray>Farben: {0}</gray>"
+  ],
   "vehicle.horn.bell": "Fahrradklingel",
   "vehicle.horn.boat": "Bootshupe",
   "vehicle.horn.chosen": "<green>Deine Hupe: <yellow>{0}</yellow></green> <gray>(in der Leiste, in Auto und Boot auch mit der Leertaste; gilt für deine nächsten Fahrzeuge, das in deiner Hand und das, das du fährst)</gray>",

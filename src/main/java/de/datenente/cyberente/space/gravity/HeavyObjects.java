@@ -165,7 +165,7 @@ public final class HeavyObjects implements Listener {
         } else {
             object.grab(player);
             boolean bedrock = this.services.viewers().isBedrock(player);
-            this.services.messages().send(player, bedrock ? "gravity.controls-bedrock" : "gravity.controls");
+            this.services.messages().send(player, bedrock ? "gravity.keys.bedrock" : "gravity.keys.java");
         }
     }
 

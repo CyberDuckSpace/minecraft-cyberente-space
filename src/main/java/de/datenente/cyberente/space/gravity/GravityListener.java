@@ -195,7 +195,7 @@ final class GravityListener implements Listener {
         } else if (player.isInsideVehicle()) {
             this.messages.send(player, "gravity.in-vehicle");
         } else if (aimed instanceof Mob mob) {
-            String controls = this.viewers.isBedrock(player) ? "gravity.mob.controls-bedrock" : "gravity.mob.controls";
+            String controls = this.viewers.isBedrock(player) ? "gravity.mob.keys.bedrock" : "gravity.mob.keys.java";
             this.messages.send(player, this.mobs.grab(player, mob).orElse(controls));
         }
     }

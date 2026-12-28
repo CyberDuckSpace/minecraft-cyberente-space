@@ -114,7 +114,7 @@ final class FlagListener implements Listener {
         }
         Optional<FlagMount> mount = FlagMasts.mountFor(block, event.getBlockFace());
         if (mount.isEmpty()) {
-            this.messages.send(player, "flag.no-mount", FlagMasts.MIN_HEIGHT);
+            this.messages.send(player, "flag.needs-mast", FlagMasts.MIN_HEIGHT);
             return;
         }
         Optional<FlagDesign> design = this.designs.get(itemData.get().design());
