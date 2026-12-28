@@ -1,0 +1,151 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.bases;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.moon.station.StationWings;
+import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.switches.SwitchedCommand;
+import de.datenente.cyberente.warps.Warps;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import java.util.logging.Logger;
+import org.bukkit.command.Command;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/**
+ * What the bases feature adds to moon and Mars: larger main stations with a runway, side bases and broken bases. While it is switched off nothing
+ * new is built and the warps are hidden; what stands there stays, except for broken bases with its protection.
+ */
+public final class BaseModule {
+
+    private final BaseDirectory directory;
+    private final Command command;
+
+    /**
+     * What the bases need.
+     *
+     * @param canWarp whether players have {@code /warp}
+     * @param airChanged told when there are new rooms
+     */
+    public record Services(
+            JavaPlugin plugin,
+            CyberEnteCore core,
+            Warps warps,
+            TaskScheduler scheduler,
+            Messages messages,
+            Features features,
+            BooleanSupplier canWarp,
+            Runnable airChanged) {}
+
+    public BaseModule(Services services, MoonStation station, LandingPads pads, StationZone zone) {
+        Logger logger = services.plugin().getLogger();
+        TaskScheduler scheduler = services.scheduler();
+        Features features = services.features();
+        Predicate<Planet> enabled = planet -> features.isOn(Feature.BASES) && features.isOn(planet.feature());
+
+        BaseRegistry registry = new BaseRegistry(logger);
+        listen(services, registry);
+        // Always: what stands there stays protected
+        zone.add(world -> Planet.of(world).stream()
+                .flatMap(planet ->
+                        registry.load(world).stream().filter(SmallBase::isSide).map(base -> base.building(planet))));
+        Runways runways = growStations(services, station, pads, zone);
+        this.directory = new BaseDirectory(services.messages(), registry, station, pads, runways);
+
+        BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
+        listen(services, loot);
+        BaseBuilder builder = new BaseBuilder(
+                logger,
+                scheduler,
+                registry,
+                loot,
+                zone::refresh,
+                services.airChanged(),
+                features.when(Feature.AIR_GENERATOR));
+        BaseSites sites = new BaseSites(logger, scheduler, registry, builder, zone, enabled);
+        listen(services, sites);
+        sites.start();
+
+        BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
+        this.command = command(services, enabled);
+        new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
+    }
+
+    private Command command(Services services, Predicate<Planet> enabled) {
+        CyberEnteCore core = services.core();
+        Features features = services.features();
+        BooleanSupplier isOn = features.when(Feature.BASES);
+        BaseCompass compass = new BaseCompass(services.scheduler(), services.messages(), isOn);
+        listen(services, compass);
+        BaseGuide guide = new BaseGuide(
+                services.messages(),
+                core.getMenuDialogs(),
+                core.getBedrockPlayers(),
+                this.directory,
+                compass,
+                enabled,
+                new BaseGuide.Travel(
+                        () -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS), services.canWarp()));
+        return new SwitchedCommand(new BasesCommand(guide, services.messages()), isOn);
+    }
+
+    /** The main stations get wings, and a runway after that. */
+    private static Runways growStations(Services services, MoonStation station, LandingPads pads, StationZone zone) {
+        Logger logger = services.plugin().getLogger();
+        Features features = services.features();
+        StationWings wings = new StationWings(
+                logger, services.scheduler(), station, pads, features.when(Feature.BASES), services.airChanged());
+        wings.protect(zone);
+        features.onChange(Feature.BASES, on -> {
+            if (on) wings.buildMissing();
+        });
+        Runways runways = new Runways(logger, services.scheduler(), station, pads, wings);
+        runways.protect(zone);
+        return runways;
+    }
+
+    private static void listen(Services services, Listener listener) {
+        services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
+    }
+
+    /** {@code /bases}. */
+    public Command command() {
+        return this.command;
+    }
+
+    /** All protected bases, with the main stations. */
+    public BaseDirectory directory() {
+        return this.directory;
+    }
+}

@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.block.BlockFace;
 
 /**
  * Collects the blocks of the station (block data strings) and knows its basic shapes: domes, rooms and corridors.
@@ -118,18 +119,25 @@ public final class StationCanvas {
         return window ? GLASS : WALL;
     }
 
+    /** A corridor away from the hub, see {@link #corridor(int, int, BlockFace, int, int, String)}. */
+    void corridor(int directionX, int directionZ, int from, int to, String floor) {
+        BlockFace direction = directionX > 0
+                ? BlockFace.EAST
+                : directionX < 0 ? BlockFace.WEST : directionZ > 0 ? BlockFace.SOUTH : BlockFace.NORTH;
+        corridor(0, 0, direction, from, to, floor);
+    }
+
     /**
-     * A straight corridor away from the hub, open at both ends.
+     * A straight corridor away from a room, open at both ends.
      *
-     * @param directionX -1, 0 or 1; the other direction must be 0
-     * @param from distance from the hub center where it starts
+     * @param from distance from the middle of the room where it starts
      * @param to distance where it ends (inclusive)
      */
-    void corridor(int directionX, int directionZ, int from, int to, String floor) {
+    public void corridor(int centerX, int centerZ, BlockFace direction, int from, int to, String floor) {
         for (int distance = from; distance <= to; distance++) {
             for (int side = -CORRIDOR_HALF_WIDTH; side <= CORRIDOR_HALF_WIDTH; side++) {
-                int x = directionX * distance + Math.abs(directionZ) * side;
-                int z = directionZ * distance + Math.abs(directionX) * side;
+                int x = centerX + direction.getModX() * distance + Math.abs(direction.getModZ()) * side;
+                int z = centerZ + direction.getModZ() * distance + Math.abs(direction.getModX()) * side;
                 boolean wall = Math.abs(side) == CORRIDOR_HALF_WIDTH;
                 set(x, 0, z, withLamps(x, z, floor));
                 for (int y = 1; y < CORRIDOR_ROOF; y++) {
@@ -140,10 +148,29 @@ public final class StationCanvas {
         }
     }
 
+    /**
+     * An iron door across a way to the east, with a button on both sides, against monsters.
+     *
+     * @param x where the way ends or a room begins
+     */
+    public void airlock(int x) {
+        fill(new BlockPos(x, 1, -1), new BlockPos(x, 3, 1), WALL);
+        set(x, 1, 0, "iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]");
+        set(x, 2, 0, "iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]");
+        // Both buttons sit on the wall block beside the door
+        set(x - 1, 2, 1, "stone_button[face=wall,facing=west,powered=false]");
+        set(x + 1, 2, 1, "stone_button[face=wall,facing=east,powered=false]");
+    }
+
     /** Solid ground below every floor block, also over caves. */
     void foundation() {
+        foundation(FOUNDATION);
+    }
+
+    /** @param ground what the planet consists of */
+    public void foundation(String ground) {
         for (BlockPos pos : List.copyOf(this.blocks.keySet())) {
-            if (pos.y() == 0) this.blocks.putIfAbsent(new BlockPos(pos.x(), -1, pos.z()), FOUNDATION);
+            if (pos.y() == 0) this.blocks.putIfAbsent(new BlockPos(pos.x(), -1, pos.z()), ground);
         }
     }
 }

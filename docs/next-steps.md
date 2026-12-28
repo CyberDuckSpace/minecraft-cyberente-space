@@ -27,6 +27,16 @@ Rettungsschiff hinein und hinaus, Kühe leuchten nur für den Spieler mit der Mi
 Offen: echte Clients (Java und Bedrock) mit Leuchten, Funken und Titel, ob das unsichtbare Leucht-Tier auf Bedrock wirklich fehlt, Folia mit Spielern, zwei Server mit derselben Party,
 ob 20 und 30 Minuten passen.
 
+## Zu prüfen: Module im Raumanzug und Anzugbank
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und simulierten Spielern: kaufen, einbauen, ausbauen, zu wenig Geld oder Kristalle, volles
+Inventar, zwei Fenster gleichzeitig, jedes Modul mit Wirkung, Rucksack beim Ablegen, Tausch, Tod (mit und ohne Kopf), Verlassen, Stopp,
+Absturz und zu zweit, Kopien, 32 KB, Ausschalten und Einschalten, ein nachgebauter Bedrock-Spieler, Absturz und Datenbank-Ausfall beim Kauf, ohne Geld
+und ohne Mars. Servertests auf Paper 26.2, 26.3 und Folia.
+
+Offen, mit echten Clients (Java und Bedrock): Aussehen von Anzügen, Rucksack, Modulen und Bank, Gefühl von Jetpack und Sprungdüsen, Scanner
+auf Bedrock, Folia mit Spielern. Alle Preise und Stärken sind Vorschläge.
+
 ## Zu prüfen: Flaggen aus CyberEnte
 
 Bis CyberEnte 3.11.6 gehörten sie dorthin (User, 2026-12-28: alle Extras in Space). Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und
@@ -97,7 +107,8 @@ Rechtsklick mit leerer Hand auch im Java-Client. Offen: Aussehen der Partikel un
 In der Basis und 30 Blöcke darum ist alles fest (User, 2026-12-28), Benutzen und Ernten gehen. Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten
 Spielern: jeder Block der Mondstation, Setzen, Feuer, Wasser, Bilder, Rüstungsständer, Axt, Kessel, Schilder (mit `/build` geht dasselbe), Türen mit Knopf,
 Druckplatte, Kiste, Geräte, Ernte, UFO auf der Landebahn; dazu Linie und Meldung an zwölf Stellen auf Mond und Mars. Servertests auf Paper 26.2, 26.3 und Folia.
-Offen, mit echten Clients (Java und Bedrock): Aussehen der Linie, auch in Fahrzeugen, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
+Die Linie ist jetzt eine Wand aus Partikeln, jeder schaltet sie in `/settings` für sich ab.
+Offen, mit echten Clients (Java und Bedrock): Aussehen der Wand, auch in Fahrzeugen und hoch in der Luft, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
 noch ein Admin mit `/build` abbauen.
 
 ## Zu prüfen: Lufterzeuger und Luftleitungen
@@ -109,6 +120,25 @@ unterbrochenes Nachrüsten, kein freier Platz für das Gerät. Servertests auf P
 auch Trichter, Werfer und Redstone am Gerät.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Gerät und Leitungen in den Stationen, Craften, Folia mit Spielern (dort nur ein Raum ohne
 Spieler geprüft, keine Station).
+
+## Zu prüfen: Flügel, Nebenbasen und kaputte Basen
+
+Geprüft mit Unit-Tests (Baupläne dicht, Möbel, Abstände, Namen, Schäden, Beute) und auf Paper 26.3 mit MariaDB und einem simulierten Spieler: Nebenbasis
+entdecken, Warp vorher und nachher, Abbauen, Lager und Endertruhe, Fass, Space Coin beim Öffnen und beim Abbauen der Kiste, beide Missionen bis zur
+Belohnung, Neustart, Schalter aus und an. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Welten: Flügel an fertigen Stationen und neben
+einem Haus, Luft in jedem Raum, Schutz, Welt neu laden. Neue Welten auf Paper 26.3 mit 38 Stationen (12 Mond, 26 Mars): alle bekamen beide Flügel.
+
+Offen: echte Clients (Java und Bedrock: Aussehen, Betten), Folia mit Stationen und Basen, Welten der Live-Server, viele neue Chunks auf einmal, zwei
+Spieler an einer Kiste. `/warp` meldet „kein freier Platz“, wenn die Chunks am Ziel genau dann entladen werden (10 Sekunden, nachdem der Letzte weg
+ist); beim nächsten Versuch geht es. Das liegt an `Arrival` in CyberEnte und gilt für alle Warps.
+
+## Zu prüfen: Startbahn, Landeplätze, `/bases` und Turm
+
+Geprüft mit Unit-Tests, Servertests und auf Paper 26.3 mit einem simulierten Spieler: Bahn auf Mond und Mars, Landeplätze der Nebenbasen, Turm mit
+Schaltpult, `/bases`, der Kompass (Kiste, Trichter, Amboss, Rahmen, Wegwerfen, Kopie, Tod, Verlassen, Weltwechsel, Ankunft), Fahrzeuge aller Arten weichen
+beim Hinstellen aus.
+Offen: echte Clients (Java und Bedrock: Aussehen, Nadel des Kompasses auf Mond und Mars), Folia mit Stationen, Welten der Live-Server.
+Fertige Mondstationen behalten ihren alten Laser, fertige Nebenbasen bleiben ohne Landeplatz.
 
 ## Zu prüfen: Lager in den Stationen
 
@@ -122,6 +152,21 @@ angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü a
 
 Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Ecken), zwei echte Server mit derselben Datenbank (nur die Sperre ist
 geprüft), Kicken, Folia mit Spielern.
+
+## Zu prüfen: Auktionshaus und Abholaufträge
+
+Schalter `auction` und `pickup_orders`, aus bis ein Admin sie einschaltet. Feste Preise ohne Gebote, Gekauftes und Abgelaufenes ins Lager, Lohn vorher
+hinterlegt (User, 2026-12-28).
+
+Geprüft mit Unit-Tests (Grenzen, Eingaben, Reihenfolge beim Bezahlen) und Servertests mit MariaDB: viele Käufer und Fahrer auf zwei Servern zugleich, Kaufen,
+Zurücknehmen und Ablaufen zugleich, jeder Schritt einmal abgebrochen. Dazu auf Paper 26.3 mit simulierten Spielern (einer wie von Bedrock): verkaufen, suchen,
+kaufen mit zwei Klicks, volle Shulkerkiste, Grenzen, Admin, Verlassen beim Verkaufen, Datenbank gestoppt, Verladekiste mit Explosion, Trichter und Kopie, Auftrag bis
+zur Lieferung in Station und Nebenbasis, Auktionator, sechs Abstürze (`kill -9`) bei verlangsamter Datenbank, fünf davon mit reserviertem Kauf. Danach war die
+Summe aller Items und des Geldes immer gleich. Eine offene Auszahlung und eine halbe Lieferung traf kein Absturz, das prüfen nur die Servertests. Servertests auf Paper
+26.2, 26.3 und Folia.
+
+Der Frachter stand dabei nur da, geflogen ist ihn niemand. Offen: echte Clients (Java und Bedrock: Fenster mit vielen Knöpfen, Eingabe des Preises, Figur des
+Auktionators), Fliegen mit Fracht, Folia mit Spielern, zwei echte Server mit derselben Datenbank.
 
 ## Zu prüfen: Lobby
 

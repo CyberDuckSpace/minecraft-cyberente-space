@@ -1,0 +1,144 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.bases;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import java.util.ArrayList;
+import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.generator.ChunkGenerator;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class BaseGuideTest {
+
+    final World moon = world(MoonGenerator.class);
+    final World secondMoon = world(MoonGenerator.class);
+    final World mars = world(MarsGenerator.class);
+    final BaseDirectory directory = mock();
+    final BaseCompass compass = mock();
+    final Player player = mock();
+    final List<String> told = new ArrayList<>();
+    boolean isMarsOn = true;
+    final BaseGuide guide = new BaseGuide(
+            TestMessages.bundled(),
+            mock(MenuDialogs.class),
+            mock(BedrockPlayers.class),
+            this.directory,
+            this.compass,
+            planet -> planet != Planet.MARS || this.isMarsOn,
+            new BaseGuide.Travel(() -> true, () -> true));
+
+    final OfficialBase station = base("moon_station", this.moon, OfficialBase.Kind.MAIN, true);
+    final OfficialBase secondStation = base("moon_station", this.secondMoon, OfficialBase.Kind.MAIN, true);
+    final OfficialBase found = base("base_aurora", this.moon, OfficialBase.Kind.SIDE, true);
+    final OfficialBase hidden = base("base_selene", this.moon, OfficialBase.Kind.SIDE, false);
+    final OfficialBase onMars = base("mars_station", this.mars, OfficialBase.Kind.MAIN, true);
+
+    static World world(Class<? extends ChunkGenerator> generator) {
+        World world = mock();
+        ChunkGenerator terrain = mock(generator);
+        when(world.getGenerator()).thenReturn(terrain);
+        return world;
+    }
+
+    static OfficialBase base(String id, World world, OfficialBase.Kind kind, boolean isFound) {
+        return new OfficialBase(id, Component.text(id), kind, new Location(world, 700, 80, -300), isFound);
+    }
+
+    @BeforeEach
+    void bases() {
+        when(this.directory.all())
+                .thenReturn(List.of(this.station, this.found, this.hidden, this.secondStation, this.onMars));
+        when(this.player.getWorld()).thenReturn(this.moon);
+        doAnswer(call -> {
+                    this.told.add(PlainTextComponentSerializer.plainText().serialize(call.getArgument(0)));
+                    return null;
+                })
+                .when(this.player)
+                .sendMessage(any(Component.class));
+    }
+
+    String everything() {
+        return String.join("\n", this.told);
+    }
+
+    @Test
+    void theListGivesNothingAwayAboutHiddenBases() {
+        this.guide.list(this.player);
+        assertFalse(everything().contains("selene"), everything());
+        assertTrue(everything().endsWith("Nebenbasen: 1"), everything());
+        assertEquals(
+                List.of("moon_station", "base_aurora", "mars_station"),
+                this.guide.known(this.player).stream().map(OfficialBase::id).toList());
+    }
+
+    @Test
+    void theBaseInTheWorldOfThePlayerIsMeant() {
+        when(this.player.getWorld()).thenReturn(this.secondMoon);
+        this.guide.show(this.player, "MOON_STATION");
+        verify(this.compass).give(this.player, this.secondStation);
+    }
+
+    @Test
+    void hiddenBasesAreUnknown() {
+        this.guide.show(this.player, "base_selene");
+        this.guide.show(this.player, "base_nowhere");
+        verify(this.compass, never()).give(any(), any());
+        assertEquals(this.told.get(0).replace("selene", ""), this.told.get(1).replace("nowhere", ""));
+    }
+
+    @Test
+    void theWayToAnotherWorldIsTold() {
+        this.guide.show(this.player, "mars_station");
+        verify(this.compass, never()).give(any(), any());
+        assertTrue(everything().contains("/vehicle fly mars"), everything());
+        assertTrue(everything().contains("/warp mars_station"), everything());
+    }
+
+    @Test
+    void basesOfAPlanetThatIsOffAreNotShown() {
+        this.isMarsOn = false;
+        assertTrue(this.guide.known(this.player).stream().noneMatch(base -> base.equals(this.onMars)));
+    }
+}

@@ -64,6 +64,7 @@ class MissionConfigTest {
                     "gold_ingot",
                     "diamond",
                     "bread",
+                    "torch",
                     "golden_carrot",
                     "redstone",
                     "copper_ingot",
@@ -89,6 +90,8 @@ class MissionConfigTest {
             "freight",
             "two_planets",
             "signals",
+            "supply_moon_base",
+            "supply_mars_base",
             "haul_container",
             "haul_engine",
             "haul_satellite");

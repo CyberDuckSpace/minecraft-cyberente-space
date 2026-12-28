@@ -73,9 +73,6 @@ final class StationBlueprint {
 
     static final BlockPos STARTER_CHEST = new BlockPos(-31, 1, -7);
 
-    /** The defense laser between hub, lab and garage, on its base of metal. */
-    static final BlockPos LASER = new BlockPos(14, 2, 14);
-
     static final String STONECUTTER = "stonecutter[facing=west]";
     private static final Set<String> PLANTS = Set.of("wheat", "carrots", "potatoes", "oak_sapling");
 
@@ -106,8 +103,7 @@ final class StationBlueprint {
         station.solarPanels(OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
         station.solarPanels(-OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
         station.solarPanels(-OUTPOST_DISTANCE, OUTPOST_DISTANCE);
-        station.antenna(OUTPOST_DISTANCE, OUTPOST_DISTANCE);
-        station.laser();
+        LaserTower.addTo(station.canvas);
         station.canvas.foundation();
         return station.canvas.blocks();
     }
@@ -230,28 +226,6 @@ final class StationBlueprint {
         this.canvas.fill(new BlockPos(x, 1, z), new BlockPos(x, 3, z), PILLAR);
         this.canvas.fill(
                 new BlockPos(x - 3, 4, z - 2), new BlockPos(x + 3, 4, z + 2), "daylight_detector[inverted=false]");
-    }
-
-    /** The block only; {@link MoonStation} makes it a working laser. */
-    private void laser() {
-        BlockPos base = new BlockPos(LASER.x() - 1, LASER.y() - 1, LASER.z() - 1);
-        this.canvas.fill(base, new BlockPos(LASER.x() + 1, LASER.y() - 1, LASER.z() + 1), "iron_block");
-        this.canvas.set(LASER.x(), LASER.y(), LASER.z(), "blast_furnace[facing=south,lit=false]");
-    }
-
-    private void antenna(int x, int z) {
-        this.canvas.fill(new BlockPos(x - 1, 1, z - 1), new BlockPos(x + 1, 1, z + 1), "iron_block");
-        this.canvas.fill(new BlockPos(x, 2, z), new BlockPos(x, 15, z), "iron_block");
-        // The dish: a plate with a raised rim
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                int flat = dx * dx + dz * dz;
-                if (flat == 0 || flat > 10) continue;
-                this.canvas.set(x + dx, flat > 5 ? 13 : 12, z + dz, StationCanvas.WALL);
-            }
-        }
-        this.canvas.set(x, 16, z, StationCanvas.LAMP);
-        this.canvas.set(x, 17, z, "end_rod[facing=up]");
     }
     // endregion
 }

@@ -269,6 +269,12 @@ public final class LandingPads implements Listener {
         return this.marker.read(world);
     }
 
+    /** The middle of the pad itself: on Mars the building is larger. */
+    static BlockPos padMiddle(World world, Entry entry) {
+        int north = isMars(world) ? PadBlueprint.STATION_PAD_Z : 0;
+        return new BlockPos(entry.site().x(), 0, entry.site().z() + north);
+    }
+
     /** Takes the first site without player blocks. */
     private void search(World world, Plan plan, Map<BlockPos, BlockData> blocks, List<StationSite> sites, int index) {
         if (index >= sites.size()) {
@@ -305,7 +311,7 @@ public final class LandingPads implements Listener {
     }
 
     private void build(World world, Plan plan, Map<BlockPos, BlockData> blocks, StationSurvey survey, Entry entry) {
-        Map<ChunkPos, List<StationChunks.Placement>> placements = MoonStation.plan(survey, blocks, entry);
+        Map<ChunkPos, List<StationChunks.Placement>> placements = survey.placements(entry.floor(), blocks);
         this.scheduler.runGlobal(() -> {
             this.marker.write(world, entry);
             this.chunks.place(world, placements, chunk -> {}).whenComplete((ignored, error) -> {

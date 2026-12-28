@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.CyberEnte;
+import de.datenente.cyberente.space.bases.BasesCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
@@ -61,6 +62,7 @@ class PluginDescriptorTest {
             assertEquals("op", yml.getString("permissions." + WorldsCommand.PERMISSION + ".default"));
             assertEquals("op", yml.getString("permissions." + WorldsCommand.PERMISSION + ".forcedelete.default"));
             assertEquals("op", yml.getString("permissions." + BuildMode.PERMISSION + ".default"));
+            assertTrue(yml.getBoolean("permissions." + BasesCommand.PERMISSION + ".default"));
             assertTrue(yml.getBoolean("permissions." + ShopCommand.PERMISSION + ".default"));
             String dependency = "dependencies.server." + CyberEnte.class.getSimpleName();
             assertEquals("BEFORE", yml.getString(dependency + ".load"));

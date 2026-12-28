@@ -6,7 +6,7 @@ ausgeschaltet, fehlt ihr Thema.
 ## 🚗 Fahrzeuge: Autos und Boote – `/cyberente help vehicle` (oder `fahrzeug`, `boot`)
 
 - `/vehicle` öffnet das Menü für dein Fahrzeug: Modell, Farbe und Hupe wählen, Admins holen es dort auch. Es gibt Autos und Boote.
-- Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
+- Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
 - **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
@@ -52,7 +52,11 @@ ausgeschaltet, fehlt ihr Thema.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
-- Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat.
+- Eine blaue Wand aus Partikeln zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat. In den `/settings` blendest du sie für dich aus.
+- Weit draußen auf Mond und Mars stehen **Nebenbasen**, wenn ein Admin das eingeschaltet hat: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin.
+- Neben den Landeplätzen der Stationen liegt dann eine **Start- und Landebahn**, vor jeder Nebenbasis ein kleiner Landeplatz.
+- `/bases` zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. `/bases <base>` gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet.
+- **Kaputte Basen** gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst.
 - Wenn ein Admin die Lufterzeuger eingeschaltet hat: Ein Raum auf Mond und Mars braucht für seine Luft auch einen **Lufterzeuger**. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3×3 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen.
 - Ebenso: Eine **Luftleitung** bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas.
 - Die Kisten in der Station öffnen dein Lager, das nur du siehst, wenn ein Admin das eingeschaltet hat: `/cyberente help storage`.
@@ -141,6 +145,12 @@ ausgeschaltet, fehlt ihr Thema.
 - Mit Raumanzug baust du schneller ab: Jedes Teil hilft ein Stück, der ganze Anzug macht dich 50 % schneller. Das gilt in jeder Welt und auch für Mondkristalle.
 - Rezept: in die Mitte das Netherit-Teil, links und rechts davon je ein Mondkristall, in alle vier Ecken weiße Wolle. Oben in die Mitte kommt beim Helm ein Glas, beim Oberteil ein Redstoneblock, bei der Hose ein Eisenbarren und bei den Stiefeln ein Schleimball. Unten in der Mitte bleibt frei.
 - Verzauberungen, Haltbarkeit, Rüstungsbesatz und ein Name vom Amboss bleiben dabei erhalten. Zurück zu normalem Netherit geht es nicht.
+- Statt des Netherit-Teils geht im selben Rezept auch eins aus **Leder, Eisen oder Diamant**. Der Anzug schützt dann wie diese Rüstung. In jedes Teil passen Module: bei Leder und Eisen eins, bei Diamant zwei, bei Netherit drei. *(mit `suit_modules`)*
+- Module gibt es an der **Anzugbank** in der Mondstation und der Marsstation, jedes in drei Stufen. Rechtsklick bzw. Benutzen öffnet sie. Du bezahlst mit Mondkristallen, Marserz und Space Coins. Module kannst du wieder ausbauen und in ein anderes Teil setzen. *(mit `suit_modules`)*
+- Helm: Nachtsicht, Scanner, mehr Luft unter Wasser. Oberteil: Rucksack mit 9, 18 oder 27 Plätzen, Jetpack, Schutzschild. Hose: schneller laufen, schneller abbauen. Stiefel: Sprungdüsen, weiche Landung, Magnet. *(mit `suit_modules`)*
+- `/suit` öffnet den Rucksack, startet den Scanner und schaltet Module an und aus. Schneller geht es mit `/suit backpack` und `/suit scan`. Auf Java öffnet auch Schleichen und die Taste zum Handwechsel (F) den Rucksack. *(mit `suit_modules`)*
+- Jetpack: Spring ab, drück in der Luft noch einmal Springen und halte es. Am Boden füllt er sich wieder. Der Magnet macht Pause, solange du schleichst. *(mit `suit_modules`)*
+- Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst. *(mit `suit_modules`)*
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 
@@ -197,3 +207,19 @@ ausgeschaltet, fehlt ihr Thema.
 - Ein Lager hat Fächer mit je 54 Plätzen. Das erste gehört dir, weitere kaufst du an der Kiste einmal mit Space Coins.
 - Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler
   aufgestellt haben, bleiben normale Kisten.
+
+## 🔨 Auktionshaus – `/cyberente help auction` (oder `auktion`, `auktionshaus`)
+
+- `/auction` öffnet das Auktionshaus: Dort verkaufen sich Spieler gegenseitig Items zum festen Preis.
+- Verkaufen: Nimm den Stapel in die Hand und gib `/auction sell <preis>` ein. Das geht in der Lobby und auf Welten mit einer Station.
+- Suchen: `/auction search <name>`, mit dem englischen Namen wie diamond.
+- Was du kaufst, liegt in deinem Lager in der Station, die du auswählst. Was niemand kauft, kommt in dein Lager zurück.
+- Deine Angebote zeigt `/auction own`. Dort nimmst du sie auch zurück.
+
+## 🚚 Abholaufträge – `/cyberente help pickup_orders` (oder `abholauftrag`, `verladekiste`)
+
+- Stell eine Verladekiste dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf. Den Lohn hinterlegst du dabei.
+- Bis die Fracht da ist, bleibt die Kiste zu. Solange niemand den Auftrag angenommen hat, kannst du ihn zurückziehen.
+- Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.
+- Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.
+- Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.

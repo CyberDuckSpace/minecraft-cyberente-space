@@ -22,6 +22,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "station": true,
     "zone_border": false,
     "air_generator": false,
+    "bases": false,
     "cows": true,
     "meteoroids": true,
     "lasers": true,
@@ -32,6 +33,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "lobby": true,
     "lobby_home": true,
     "suit": true,
+    "suit_modules": false,
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
@@ -41,6 +43,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "scoreboard": true,
     "shop": true,
     "storage": false,
+    "auction": false,
+    "pickup_orders": false,
     "world_warps": false
   }
 }
@@ -55,8 +59,9 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `rockets` | Standard. Der Jäger hat nur seinen Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießt er [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
-| `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Linie am Boden die Grenze, jedem Spieler nur das Stück im Umkreis von 12 Blöcken, und beim Betreten und Verlassen kommt eine Meldung. Am Schutz selbst ändert sich nichts |
+| `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
 | `air_generator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
+| `bases` | Standard. Die Stationen bleiben, wie sie sind, draußen entsteht nichts. Fertige Flügel, Bahnen und Basen bleiben stehen, Nebenbasen mit Schutz und Lager, aber ohne Warp und Missionen. **Eingeschaltet** bekommen die Stationen auf Mond und Mars zwei Flügel und eine Start- und Landebahn, auch vorhandene, und in neuen Chunks entstehen [Nebenbasen und kaputte Basen](features.md#basen). Land, das bei ausgeschaltetem Schalter erkundet wurde, bekommt keine mehr |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
@@ -66,7 +71,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
-| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter |
+| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
+| `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features.md), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -74,6 +80,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
 | `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
+| `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
+| `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
@@ -316,6 +324,58 @@ Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst 
 `storage-server.txt` enthält den Namen dieses Servers für die Sperren in der Datenbank. Nicht ändern oder löschen: Sonst bleiben Lager zu,
 die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe Datenbank benutzen, löscht sie in der Kopie.
 
+## Anzugbank
+
+`suit.json` legt fest, was die Module kosten. Änderungen gelten nach einem Neustart.
+
+```json
+{
+  "modules": {
+    "night_vision": [
+      { "coins": 40, "crystals": 4, "ore": 0 },
+      { "coins": 80, "crystals": 6, "ore": 4 },
+      { "coins": 150, "crystals": 8, "ore": 8 }
+    ]
+  }
+}
+```
+
+- Module: `night_vision`, `scanner`, `air`, `backpack`, `jetpack`, `shield`, `speed`, `mining`, `jump_jets`, `soft_landing`,
+  `magnet`. Jedes braucht genau drei Einträge, einen je Stufe. Fehlt eins oder hat es einen Fehler, gilt der mitgelieferte Preis (Hinweis im Log).
+- `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
+- `crystals`, `ore`: Mondkristalle und Marserz, 0 bis 2304. Ist `moon` oder `mars` ausgeschaltet, wird das Erz dieses Planeten nicht verlangt.
+
+Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
+`/item cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.
+
+## Auktionshaus und Abholaufträge
+
+`auction.json` legt die Grenzen fest. Änderungen gelten nach einem Neustart. Für fehlende und falsche Werte gilt der Standard (Hinweis im Log).
+
+```json
+{
+  "offers": {
+    "maxPerPlayer": 10,
+    "hours": 72,
+    "minPrice": 1,
+    "maxPrice": 1000000,
+    "feePercent": 0
+  },
+  "pickupOrders": {
+    "maxCrates": 3,
+    "hours": 2,
+    "minWage": 1,
+    "maxWage": 1000000
+  }
+}
+```
+
+- `offers`: Angebote je Spieler (1 bis 100), wie lange sie stehen (1 bis 8760 Stunden), kleinster und größter Preis für den ganzen
+  Stapel (1 bis 1.000.000.000) und die Gebühr in Prozent (0 bis 50, abgerundet). Sie geht vom Preis ab, den der Verkäufer bekommt, und
+  verschwindet. Für ein Angebot gelten Dauer und Gebühr vom Zeitpunkt, an dem es aufgegeben wurde.
+- `pickupOrders`: Verladekisten je Spieler (1 bis 100), wie lange jemand für einen angenommenen Auftrag Zeit hat (1 bis 8760 Stunden),
+  kleinster und größter Lohn.
+
 ## Datenbank
 
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
@@ -327,3 +387,9 @@ Die Lager stehen in `space_storage` (eine Zeile je Fach mit Inhalt und Sperre) u
 Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Namen neu erstellt, sind die Sachen noch da. Fällt die
 Datenbank aus, während ein Lager offen ist, schließt es sich; die Änderung bleibt am Spieler und wird alle 30 Sekunden und beim nächsten
 Start nachgetragen. Bis dahin bleibt es gesperrt, auch auf anderen Servern mit derselben Datenbank.
+
+Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten in `space_crates`,
+Abholaufträge in `space_orders` und Geld, das Spieler noch bekommen, in `space_payouts`. Der Inhalt einer Verladekiste ist ein Fach in
+`space_storage` mit der Basis `crate:<id>`; `sealed!` als Sperre heißt, dass sie einen Auftrag hat, `removed!`, dass sie abgebaut ist. Ein hinterlegter Lohn steht auf keinem
+Konto, sondern nur im Auftrag. Bei mehreren Servern mit derselben Datenbank sehen alle dieselben Angebote; Aufträge gelten nur auf dem
+Server, auf dem die Kiste steht.

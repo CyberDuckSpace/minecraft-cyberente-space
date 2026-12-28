@@ -69,6 +69,7 @@ public final class MoonLasers {
     private final Plugin plugin;
     private final TaskScheduler scheduler;
     private final LaserItem item;
+    private final LaserConsole console;
     private final ResourcePackPlayers packPlayers;
     private final BedrockPlayers bedrockPlayers;
 
@@ -81,6 +82,7 @@ public final class MoonLasers {
             Plugin plugin,
             TaskScheduler scheduler,
             LaserItem item,
+            LaserConsole console,
             ResourcePackPlayers packPlayers,
             BedrockPlayers bedrockPlayers,
             BooleanSupplier enabled) {
@@ -88,6 +90,7 @@ public final class MoonLasers {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.item = item;
+        this.console = console;
         this.packPlayers = packPlayers;
         this.bedrockPlayers = bedrockPlayers;
     }
@@ -97,6 +100,11 @@ public final class MoonLasers {
     public void install(Block block) {
         this.item.mark(block);
         add(block);
+    }
+
+    /** Makes a block at the foot of a tower a stand-in for the laser on top, see {@link LaserConsole}. */
+    public void installConsole(Block block, LaserPos laser) {
+        this.console.link(block, laser);
     }
 
     void add(Block block) {

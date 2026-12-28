@@ -83,6 +83,11 @@ record ShipModel(
     /** A square column players can click. */
     record Click(float x, float z, float width, float height) {}
 
+    /** The room it takes where it stands. */
+    VehicleShape shape() {
+        return VehicleShape.square(this.ground, this.height);
+    }
+
     /** Whether the places to click move when the ship turns on the spot. */
     boolean turnsClicks() {
         return this.clicks.stream().anyMatch(click -> click.x() != 0 || click.z() != 0);

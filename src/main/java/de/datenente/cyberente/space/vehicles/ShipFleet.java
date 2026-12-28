@@ -90,7 +90,13 @@ public final class ShipFleet extends Fleet<Ship> {
             ShipTexts texts,
             ShipItems items,
             ShipDestinations destinations) {
-        super(services.platform(), services.scheduler(), services.messages(), enabled, texts.fleet());
+        super(
+                services.platform(),
+                services.scheduler(),
+                services.messages(),
+                services.parking(),
+                enabled,
+                texts.fleet());
         this.services = services;
         this.feature = feature;
         this.shipTexts = texts;
@@ -136,13 +142,13 @@ public final class ShipFleet extends Fleet<Ship> {
         return ShipItems.read(used).filter(this::isMine).map(ship -> {
             // The item in the hand may be gone when the root is there
             ItemStack item = used.clone();
-            int height = (int) Math.ceil(this.services.models().of(ship.kind()).height());
+            VehicleShape shape = this.services.models().of(ship.kind()).shape();
             return new Placement(
                     root -> {
                         ShipTag.write(root, ship);
                         ShipTag.copyLoad(item.getPersistentDataContainer(), root);
                     },
-                    height);
+                    shape);
         });
     }
 

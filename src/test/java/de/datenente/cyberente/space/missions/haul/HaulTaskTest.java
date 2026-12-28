@@ -63,7 +63,7 @@ class HaulTaskTest {
 
     private final World moon = world(1);
     private final World mars = world(2);
-    private final MissionPlaces places = new MissionPlaces(planet -> true);
+    private final MissionPlaces places = new MissionPlaces(planet -> true, world -> List.of());
     private Predicate<Block> isProtected = block -> false;
     private boolean enabled = true;
 

@@ -72,15 +72,16 @@ public abstract class Fleet<V extends Vehicle> {
      * What an item becomes.
      *
      * @param data writes what the root saves
-     * @param height free blocks it needs above the ground
+     * @param shape the room it needs
      */
-    record Placement(Consumer<PersistentDataContainer> data, int height) {}
+    record Placement(Consumer<PersistentDataContainer> data, VehicleShape shape) {}
 
     private final ServerPlatform platform;
     private final BooleanSupplier enabled;
     private final Texts texts;
 
     final TaskScheduler scheduler;
+    private final ParkingSpace parking;
     private final HomeGround homeGround;
     final Messages messages;
     private final VehicleToolMenu<V> toolMenu;
@@ -94,11 +95,18 @@ public abstract class Fleet<V extends Vehicle> {
     final Boarding boarding;
 
     /** @param enabled whether there are such vehicles at the moment */
-    Fleet(ServerPlatform platform, TaskScheduler scheduler, Messages messages, BooleanSupplier enabled, Texts texts) {
+    Fleet(
+            ServerPlatform platform,
+            TaskScheduler scheduler,
+            Messages messages,
+            ParkingSpace parking,
+            BooleanSupplier enabled,
+            Texts texts) {
         this.platform = platform;
         this.scheduler = scheduler;
         this.boarding = new Boarding(scheduler);
-        this.homeGround = new HomeGround(scheduler, this::isRoot);
+        this.homeGround = new HomeGround(scheduler, parking::isVehicle);
+        this.parking = parking;
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
@@ -356,17 +364,20 @@ public abstract class Fleet<V extends Vehicle> {
 
     // region Item
     /**
-     * Places a vehicle. On the player's thread, the block is next to them.
+     * Places a vehicle, beside another one if that is in the way. On the player's thread, the block is next to them.
      *
-     * @param spot where the driver's seat goes
+     * @param wanted where the driver's seat goes
      * @return whether the vehicle stands there now; if not, the player knows why
      */
-    boolean place(Player player, Block spot, Placement placement) {
+    boolean place(Player player, Block wanted, Placement placement) {
         if (!this.enabled.getAsBoolean()) {
             this.messages.send(player, this.texts.disabled());
             return false;
         }
-        if (!hasRoom(spot, placement.height())) {
+        Block spot = hasRoom(wanted, placement.shape().height())
+                ? this.parking.near(wanted, player.getYaw(), placement.shape()).orElse(null)
+                : null;
+        if (spot == null) {
             this.messages.send(player, this.texts.noSpace());
             return false;
         }
@@ -390,10 +401,11 @@ public abstract class Fleet<V extends Vehicle> {
             return false;
         }
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_PLACE, 1f, 1f);
+        if (!spot.equals(wanted)) this.messages.send(player, "vehicle.place.beside");
         return true;
     }
 
-    private static boolean hasRoom(Block spot, int height) {
+    private static boolean hasRoom(Block spot, double height) {
         for (int up = 0; up < height; up++) {
             if (!spot.getRelative(BlockFace.UP, up).isPassable()) return false;
         }

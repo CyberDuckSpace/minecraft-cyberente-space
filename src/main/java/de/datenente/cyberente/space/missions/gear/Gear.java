@@ -40,7 +40,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Things a mission hands out. They carry a mark with the run they are for, the {@code stageId} or {@code stepId} of an
  * {@link de.datenente.cyberente.space.missions.Assignment}, and are taken away when that is over: see {@link GearKeeper}.
- * What players own themselves never has the mark.
+ * What players own themselves never has the mark. Other parts of the plugin can lend things the same way, see {@link
+ * #outsideRun}.
  */
 public final class Gear {
 
@@ -49,7 +50,19 @@ public final class Gear {
     /** The mark of data storages from before there was one for everything. Same content. */
     private static final NamespacedKey OLD_KEY = SpaceKeys.of("probe_data");
 
+    /** Runs that belong to no mission. */
+    private static final String OUTSIDE = "outside:";
+
     private Gear() {}
+
+    /** The beginning of runs that no mission knows: whoever hands out such things also takes them away again. */
+    public static String outsideRun(String name) {
+        return OUTSIDE + name;
+    }
+
+    static boolean isMissionRun(String run) {
+        return !run.startsWith(OUTSIDE);
+    }
 
     /**
      * @param name null for the name of the material
@@ -84,7 +97,7 @@ public final class Gear {
                 .findFirst();
     }
 
-    /** Whether a mission has handed it out: it can be neither sold nor used for anything else. */
+    /** Whether it is only lent: it can be neither sold nor used for anything else. */
     public static boolean isGear(@Nullable ItemStack item) {
         return run(item).isPresent();
     }

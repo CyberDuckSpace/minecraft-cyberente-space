@@ -1,0 +1,146 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.bases;
+
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.warps.StationWarps;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+
+/** All protected bases of the loaded worlds: the main stations and the side bases. From any thread. */
+public final class BaseDirectory {
+
+    private static final String WARP_PREFIX = "base_";
+
+    /** So far from the middle a block can belong to a side base. */
+    private static final int REACH = BasePlan.RADIUS;
+
+    private final Messages messages;
+    private final BaseRegistry registry;
+
+    /** Where the main station of a world is; it is only known on the global region. */
+    private final Map<UUID, OfficialBase> stations = new ConcurrentHashMap<>();
+
+    /** The places for ships at the main station of a world. */
+    private final Map<UUID, List<Location>> pads = new ConcurrentHashMap<>();
+
+    private final Runways runways;
+
+    BaseDirectory(Messages messages, BaseRegistry registry, MoonStation station, LandingPads pads, Runways runways) {
+        this.messages = messages;
+        this.registry = registry;
+        this.runways = runways;
+        station.onReady(world -> station.center(world)
+                .ifPresent(place -> remember(StationWarps.MOON_STATION, "warp.moon-station", place)));
+        pads.onReady(world ->
+                pads.center(world).ifPresent(place -> remember(StationWarps.MARS_STATION, "warp.mars-station", place)));
+        pads.onReady(world -> this.pads.put(world.getUID(), pads.landing(world)));
+    }
+
+    private void remember(String id, String nameKey, Location place) {
+        this.stations.put(
+                place.getWorld().getUID(),
+                new OfficialBase(id, this.messages.text(nameKey), OfficialBase.Kind.MAIN, place, true));
+    }
+
+    /** World by world, the main station first. */
+    public List<OfficialBase> all() {
+        List<OfficialBase> all = new ArrayList<>();
+        for (World world : Bukkit.getWorlds()) {
+            Optional.ofNullable(this.stations.get(world.getUID())).ifPresent(all::add);
+            all.addAll(sideBases(world));
+        }
+        return List.copyOf(all);
+    }
+
+    /** The finished side bases of a world, in the order they were built. */
+    public List<OfficialBase> sideBases(World world) {
+        Planet planet = Planet.of(world).orElse(null);
+        if (planet == null) return List.of();
+        return this.registry
+                .sideBases(world)
+                .filter(SmallBase::isDone)
+                .map(base -> official(world, planet, base))
+                .toList();
+    }
+
+    /** The landing pads and the runway of a base. */
+    public Airfield airfield(OfficialBase base) {
+        World world = base.place().getWorld();
+        if (base.kind() == OfficialBase.Kind.MAIN) {
+            return new Airfield(this.pads.getOrDefault(world.getUID(), List.of()), this.runways.runway(world));
+        }
+        return this.registry
+                .sideBases(world)
+                .filter(side -> warpId(side).equals(base.id()))
+                .findFirst()
+                .flatMap(side -> side.pad(world))
+                .map(pad -> new Airfield(List.of(pad), Optional.empty()))
+                .orElse(Airfield.NONE);
+    }
+
+    /** The side base this block is a part of. */
+    public Optional<OfficialBase> sideBaseAt(Block block) {
+        World world = block.getWorld();
+        return Planet.of(world)
+                .flatMap(planet -> this.registry
+                        .sideBaseAt(world, block.getX(), block.getZ(), REACH)
+                        .map(base -> official(world, planet, base)));
+    }
+
+    private OfficialBase official(World world, Planet planet, SmallBase base) {
+        return new OfficialBase(
+                warpId(base), name(base.name()), OfficialBase.Kind.SIDE, base.arrival(world, planet), base.isFound());
+    }
+
+    static String warpId(SmallBase base) {
+        return WARP_PREFIX + base.id();
+    }
+
+    /** What players call the side base with this {@link OfficialBase#id}, also if it is not there any more. */
+    public Component nameOf(String id) {
+        return name(BaseNames.name(id.substring(WARP_PREFIX.length())));
+    }
+
+    public static boolean isSideBase(String id) {
+        return id.startsWith(WARP_PREFIX);
+    }
+
+    Component name(String base) {
+        return this.messages.text("base.side", base);
+    }
+}

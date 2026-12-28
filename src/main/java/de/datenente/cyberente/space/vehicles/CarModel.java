@@ -74,6 +74,9 @@ public record CarModel(
     /** Item model of the car in the resource pack: {@code cyberente:car_<color>} (classic) or {@code car_<model>_<color>}. */
     static final String ITEM_MODEL_PREFIX = "cyberente:car_";
 
+    /** Free blocks a car needs above the ground. */
+    private static final int HEIGHT = 2;
+
     /** How far the mouth shoots forward (blocks). The pack has the same number. */
     static final float MOUTH_REACH = 0.7f;
 
@@ -101,6 +104,20 @@ public record CarModel(
             rear = Math.min(rear, part.minZ());
         }
         return front - rear;
+    }
+
+    /** The room it takes where it stands, around the driver. */
+    VehicleShape shape() {
+        double front = 0;
+        double rear = 0;
+        double side = 0;
+        for (Part part : this.parts) {
+            front = Math.max(front, part.maxZ());
+            rear = Math.min(rear, part.minZ());
+            side = Math.max(side, Math.abs(part.center().x) + part.size().x / 2.0);
+        }
+        return new VehicleShape(
+                front - this.driver.y, this.driver.y - rear, side - this.driver.x, side + this.driver.x, HEIGHT);
     }
 
     /** A passenger place relative to the driver (x, z), where its seat entity goes. */

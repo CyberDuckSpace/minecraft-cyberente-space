@@ -195,7 +195,7 @@ final class ShopMenu {
             this.messages.send(player, "shop.gone");
             return;
         }
-        this.till.buy(player, item.get(), offer.amount(packs), offer.price(packs), (buyer, result) -> {
+        this.till.buy(player, item.get(), offer.amount(packs), offer.price(packs), (buyer, result, isDelivered) -> {
             // Also in the chat, where it stays
             buyer.sendMessage(result);
             // Not for somebody who has left and come back

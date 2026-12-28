@@ -74,7 +74,8 @@ class SuitPieceTest {
                         "cyberente:suit_leggings",
                         "cyberente:suit_boots"),
                 Arrays.stream(SuitPiece.values())
-                        .map(piece -> piece.model().toString())
+                        .map(piece -> SuitPiece.key(SuitMaterial.NETHERITE.id(piece), false)
+                                .toString())
                         .toList());
     }
 }

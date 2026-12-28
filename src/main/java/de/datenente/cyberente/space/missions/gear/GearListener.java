@@ -124,7 +124,10 @@ public final class GearListener implements Listener {
     }
 
     private static boolean takesItems(Material block) {
-        return block == Material.COMPOSTER || block == Material.DECORATED_POT || Tag.WOODEN_SHELVES.isTagged(block);
+        return block == Material.COMPOSTER
+                || block == Material.DECORATED_POT
+                || block == Material.LODESTONE
+                || Tag.WOODEN_SHELVES.isTagged(block);
     }
 
     /** Animals are only led with it, not fed; frames and allays do not get it. */

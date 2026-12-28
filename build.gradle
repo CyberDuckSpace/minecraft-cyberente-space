@@ -13,8 +13,8 @@ version = project.property("version")
 // Versions shared by compileOnly and the test server (runServer/runFolia)
 def serverVersion = "26.2"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
-def cyberEnteVersion = "3.11.6"
-def coreVersion = "4.0.0-beta.2"
+def cyberEnteVersion = "4.0.0"
+def coreVersion = "4.0.0"
 // -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
 def localCore = providers.gradleProperty("coreJar").orNull
@@ -178,7 +178,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }, serverTestJar.flatMap {
         it.archiveFile
     })
-    timeout = Duration.ofMinutes(6)
+    timeout = Duration.ofMinutes(9)
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()
@@ -187,6 +187,10 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
         new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
         new File(data, "updater.json").text = '{"enabled": false}'
+        // Core reads this switch only when it starts
+        def coreData = new File(folder, "plugins/CyberEnte-Core")
+        coreData.mkdirs()
+        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}}'
         // Written before missions could fail; the new ones are added to it
         def space = new File(folder, "plugins/CyberEnte-Space")
         space.mkdirs()

@@ -24,4 +24,13 @@
 package de.datenente.cyberente.space.moon.station;
 
 /** A block position; relative to the hub center and the floor in the blueprint, in the world otherwise. */
-public record BlockPos(int x, int y, int z) {}
+public record BlockPos(int x, int y, int z) {
+
+    public BlockPos plus(BlockPos other) {
+        return new BlockPos(this.x + other.x, this.y + other.y, this.z + other.z);
+    }
+
+    public BlockPos up(int blocks) {
+        return new BlockPos(this.x, this.y + blocks, this.z);
+    }
+}

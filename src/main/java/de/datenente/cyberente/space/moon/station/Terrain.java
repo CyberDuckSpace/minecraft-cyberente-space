@@ -31,32 +31,40 @@ import org.bukkit.Material;
 /**
  * Levels the ground: flat below a building, then a 45 degree slope to the natural height.
  *
- * @param radius of the flat area
+ * @param area the flat ground, for most buildings a circle
  * @param transition width of the slope around it
  * @param natural what the ground is made of; anything else was built by players
  * @param fill the material that fills holes
  */
-record Terrain(int radius, int transition, Predicate<Material> natural, Material fill) {
+public record Terrain(Area area, int transition, Predicate<Material> natural, Material fill) {
 
-    static Terrain moon(int radius, int transition) {
-        return new Terrain(radius, transition, MoonGround::isNatural, Material.END_STONE);
+    public static Terrain moon(int radius, int transition) {
+        return moon(Area.circle(radius), transition);
     }
 
-    static Terrain mars(int radius, int transition) {
-        return new Terrain(radius, transition, MarsGround::isNatural, Material.RED_SANDSTONE);
+    public static Terrain moon(Area area, int transition) {
+        return new Terrain(area, transition, MoonGround::isNatural, Material.END_STONE);
+    }
+
+    public static Terrain mars(int radius, int transition) {
+        return mars(Area.circle(radius), transition);
+    }
+
+    public static Terrain mars(Area area, int transition) {
+        return new Terrain(area, transition, MarsGround::isNatural, Material.RED_SANDSTONE);
     }
 
     /** Distance from the center up to which blocks change. */
-    int reach() {
-        return this.radius + this.transition;
+    public int reach() {
+        return this.area.reach() + this.transition;
     }
 
     boolean isAffected(int dx, int dz) {
-        return dx * dx + dz * dz <= reach() * reach();
+        return this.area.distance(dx, dz) <= this.transition;
     }
 
     boolean isFlat(int dx, int dz) {
-        return dx * dx + dz * dz <= this.radius * this.radius;
+        return this.area.distance(dx, dz) <= 0;
     }
 
     /**
@@ -67,7 +75,7 @@ record Terrain(int radius, int transition, Predicate<Material> natural, Material
      */
     int height(int dx, int dz, int ground, int floor) {
         if (isFlat(dx, dz)) return floor;
-        int slope = (int) Math.ceil(Math.sqrt(dx * dx + dz * dz)) - this.radius;
+        int slope = (int) Math.ceil(this.area.distance(dx, dz));
         return Math.clamp(ground, floor - slope, floor + slope);
     }
 }

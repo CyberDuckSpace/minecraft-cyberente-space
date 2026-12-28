@@ -24,7 +24,10 @@
 package de.datenente.cyberente.space.moon.air;
 
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -58,6 +61,16 @@ public final class AirBlock {
     private static final NamespacedKey DUCTS_KEY = SpaceKeys.of("air_ducts");
 
     private AirBlock() {}
+
+    /** Blueprints have just been placed in this chunk: the two devices among the blocks become real ones. */
+    public static void markBuilt(Chunk chunk, Collection<Placement> placements) {
+        for (Placement placement : placements) {
+            BlockPos pos = placement.pos();
+            Material type = placement.data().getMaterial();
+            if (type == GENERATOR) markGenerator(chunk.getBlock(pos.x() & 15, pos.y(), pos.z() & 15));
+            else if (type == DUCT) markDuct(chunk.getBlock(pos.x() & 15, pos.y(), pos.z() & 15));
+        }
+    }
 
     // region Generator
     public static boolean isGenerator(Block block) {

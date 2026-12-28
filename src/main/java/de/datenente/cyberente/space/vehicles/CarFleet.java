@@ -43,9 +43,6 @@ public final class CarFleet extends Fleet<Car> {
             "vehicle.place.blocked",
             "vehicle.place.too-many");
 
-    /** Free blocks a car needs. */
-    private static final int HEIGHT = 2;
-
     private final CarServices services;
     private final CarItem item;
     private final Predicate<CarModel> allowed;
@@ -55,7 +52,7 @@ public final class CarFleet extends Fleet<Car> {
      * @param allowed whether there are such ones
      */
     public CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
-        super(services.platform(), services.scheduler(), services.messages(), enabled, TEXTS);
+        super(services.platform(), services.scheduler(), services.messages(), services.parking(), enabled, TEXTS);
         this.allowed = allowed;
         this.services = services;
         this.item = item;
@@ -80,7 +77,7 @@ public final class CarFleet extends Fleet<Car> {
                             this.services.tag().write(root, car);
                             this.services.tag().writeOwner(root, player.getUniqueId());
                         },
-                        HEIGHT));
+                        car.model().shape()));
     }
 
     @Override

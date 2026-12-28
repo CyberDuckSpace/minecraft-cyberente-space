@@ -29,7 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Difficulty;
@@ -41,7 +47,9 @@ import org.junit.jupiter.api.Test;
 class MissionPlacesTest {
 
     private final Set<Planet> on = EnumSet.allOf(Planet.class);
-    private final MissionPlaces places = new MissionPlaces(this.on::contains);
+    private final Map<World, List<Location>> sideBases = new HashMap<>();
+    private final MissionPlaces places =
+            new MissionPlaces(this.on::contains, world -> this.sideBases.getOrDefault(world, List.of()));
 
     private static World world(int id) {
         World world = mock();
@@ -89,5 +97,38 @@ class MissionPlacesTest {
 
         this.on.remove(Planet.MARS);
         assertFalse(this.places.areKnown(Planet.MARS));
+    }
+
+    @Test
+    void aSideBaseIsATargetOnceThereIsOne() {
+        World moon = world(1);
+        this.places.add(Planet.MOON, new Location(moon, 0.5, 80, 0.5));
+        assertFalse(this.places.areSideBasesKnown(Planet.MOON));
+        assertTrue(this.places.besideSideBase(Planet.MOON, moon, "seed").isEmpty());
+
+        List<Location> bases = List.of(
+                new Location(moon, 700, 80, 0), new Location(moon, 0, 80, 900), new Location(moon, -800, 80, 0));
+        this.sideBases.put(moon, bases);
+        assertTrue(this.places.areSideBasesKnown(Planet.MOON));
+        assertFalse(this.places.areSideBasesKnown(Planet.MARS));
+        Set<Location> used = new HashSet<>();
+        for (int step = 0; step < 50; step++) {
+            Location place = this.places
+                    .besideSideBase(Planet.MOON, moon, "seed " + step)
+                    .orElseThrow();
+            Location base = bases.stream()
+                    .filter(known -> Math.hypot(place.getX() - known.getX(), place.getZ() - known.getZ()) < 42)
+                    .findFirst()
+                    .orElseThrow();
+            assertTrue(Math.hypot(place.getX() - base.getX(), place.getZ() - base.getZ()) > 32, "not in the base");
+            used.add(base);
+        }
+        assertEquals(3, used.size());
+
+        Optional<Location> before = this.places.besideSideBase(Planet.MOON, moon, "seed");
+        List<Location> more = new ArrayList<>(bases);
+        more.add(new Location(moon, 5_000, 80, 0));
+        this.sideBases.put(moon, more);
+        assertEquals(before, this.places.besideSideBase(Planet.MOON, moon, "seed"), "it does not move");
     }
 }

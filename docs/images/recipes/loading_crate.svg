@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 578 238" width="578" height="238" font-family="sans-serif" role="img" aria-label="Rezept: Verladekiste">
+<rect width="578" height="238" rx="12" fill="#2b2f36"/>
+<text x="16" y="28" font-size="16" font-weight="bold" fill="#fff">Verladekiste</text>
+<rect x="16" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 46)"><path d="M12 20 36 14 44 27 20 34Z" fill="#f1f1f1"/><path d="M12 20 20 34V40L6 28Z" fill="#a8a8a8"/><path d="M20 34 44 27V33L20 40Z" fill="#a8a8a8"/></g>
+<rect x="78" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 46)"><path d="M10 5H32L39 12V43H10Z" fill="#f4f4f0"/><path d="M32 5V12H39Z" fill="#c9c9c2"/><path d="M15 19H34M15 26H34M15 33H28" stroke="#a9a9a2" stroke-width="2"/></g>
+<rect x="140" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 46)"><path d="M12 20 36 14 44 27 20 34Z" fill="#f1f1f1"/><path d="M12 20 20 34V40L6 28Z" fill="#a8a8a8"/><path d="M20 34 44 27V33L20 40Z" fill="#a8a8a8"/></g>
+<rect x="16" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 108)"><path d="M10 5H32L39 12V43H10Z" fill="#f4f4f0"/><path d="M32 5V12H39Z" fill="#c9c9c2"/><path d="M15 19H34M15 26H34M15 33H28" stroke="#a9a9a2" stroke-width="2"/></g>
+<rect x="78" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 108)"><path d="M11 6H37L41 24 37 42H11L7 24Z" fill="#8a5f34"/><path d="M9 14H39M9 34H39" stroke="#4b4f55" stroke-width="4"/><path d="M19 6 17 42M29 6 31 42" stroke="#5f3f1f" stroke-width="2"/></g>
+<rect x="140" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 108)"><path d="M10 5H32L39 12V43H10Z" fill="#f4f4f0"/><path d="M32 5V12H39Z" fill="#c9c9c2"/><path d="M15 19H34M15 26H34M15 33H28" stroke="#a9a9a2" stroke-width="2"/></g>
+<rect x="16" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 170)"><path d="M12 20 36 14 44 27 20 34Z" fill="#f1f1f1"/><path d="M12 20 20 34V40L6 28Z" fill="#a8a8a8"/><path d="M20 34 44 27V33L20 40Z" fill="#a8a8a8"/></g>
+<rect x="78" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 170)"><path d="M10 5H32L39 12V43H10Z" fill="#f4f4f0"/><path d="M32 5V12H39Z" fill="#c9c9c2"/><path d="M15 19H34M15 26H34M15 33H28" stroke="#a9a9a2" stroke-width="2"/></g>
+<rect x="140" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 170)"><path d="M12 20 36 14 44 27 20 34Z" fill="#f1f1f1"/><path d="M12 20 20 34V40L6 28Z" fill="#a8a8a8"/><path d="M20 34 44 27V33L20 40Z" fill="#a8a8a8"/></g>
+<path d="M208 127.0h20v-9l16 14-16 14v-9h-20Z" fill="#c9d1da"/>
+<rect x="256" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(260 108)"><path d="M11 6H37L41 24 37 42H11L7 24Z" fill="#8a5f34"/><path d="M9 14H39M9 34H39" stroke="#d7dde2" stroke-width="4"/><rect x="16" y="17" width="16" height="14" fill="#f4f4f0"/><path d="M19 21H29M19 25H26" stroke="#c98a12" stroke-width="2"/></g>
+<g transform="translate(332 42) scale(.55)"><path d="M12 20 36 14 44 27 20 34Z" fill="#f1f1f1"/><path d="M12 20 20 34V40L6 28Z" fill="#a8a8a8"/><path d="M20 34 44 27V33L20 40Z" fill="#a8a8a8"/></g>
+<text x="368" y="61" font-size="15" fill="#e6ebf0">4× Eisenbarren</text>
+<g transform="translate(332 76) scale(.55)"><path d="M10 5H32L39 12V43H10Z" fill="#f4f4f0"/><path d="M32 5V12H39Z" fill="#c9c9c2"/><path d="M15 19H34M15 26H34M15 33H28" stroke="#a9a9a2" stroke-width="2"/></g>
+<text x="368" y="95" font-size="15" fill="#e6ebf0">4× Papier</text>
+<g transform="translate(332 110) scale(.55)"><path d="M11 6H37L41 24 37 42H11L7 24Z" fill="#8a5f34"/><path d="M9 14H39M9 34H39" stroke="#4b4f55" stroke-width="4"/><path d="M19 6 17 42M29 6 31 42" stroke="#5f3f1f" stroke-width="2"/></g>
+<text x="368" y="129" font-size="15" fill="#e6ebf0">1× Fass</text>
+</svg>

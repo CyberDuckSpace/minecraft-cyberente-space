@@ -32,8 +32,14 @@ import de.datenente.cyberente.space.features.Features;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -43,20 +49,32 @@ public final class StorageModule {
     private final PluginDatabase connection;
     private final StorageDatabase database;
     private final StorageDesk desk;
+    private final String server;
 
-    /** Opens the database, blocks until connected or failed. */
+    /**
+     * Opens the database, blocks until connected or failed.
+     *
+     * @param others entities of parts that move items into the storage or out of it: with {@link #connection} they do it in
+     *     one transaction
+     */
     public StorageModule(
             JavaPlugin plugin,
             CyberEnteCore core,
             TaskScheduler scheduler,
             Messages messages,
             Features features,
-            StationBases bases) {
+            StationBases bases,
+            List<Class<?>> others) {
         Logger logger = plugin.getLogger();
         Path folder = plugin.getDataFolder().toPath();
         BooleanSupplier enabled = features.when(Feature.STORAGE);
-        this.connection = core.getDatabases().openFor(plugin, StorageDatabase.ENTITIES);
-        this.database = new StorageDatabase(this.connection, server(folder));
+        this.server = server(folder);
+        this.connection = core.getDatabases()
+                .openFor(
+                        plugin,
+                        Stream.concat(Stream.of(StorageDatabase.ENTITIES), others.stream())
+                                .toArray(Class<?>[]::new));
+        this.database = new StorageDatabase(this.connection, this.server);
         this.desk = new StorageDesk(logger, scheduler, messages, this.database, enabled);
         StorageTill till = new StorageTill(
                 logger, scheduler, messages, this.database, StorageConfig.load(folder, logger), core::getMoney);
@@ -83,6 +101,27 @@ public final class StorageModule {
     /** For other parts that have items for a player. */
     public StorageService service() {
         return this.database;
+    }
+
+    /** With the entities of the storage and the others. */
+    public PluginDatabase connection() {
+        return this.connection;
+    }
+
+    /** The name of this server in the database. */
+    public String server() {
+        return this.server;
+    }
+
+    /**
+     * Shows a player what is in their loading crate, see {@link CrateStorage}. Only while the storage is switched on. On the
+     * player's thread.
+     *
+     * @param place of the crate; whoever goes away from it cannot reach into it any more
+     */
+    public void openCrate(Player owner, UUID crate, Component title, Location place) {
+        this.desk.open(
+                owner, new Compartment(owner.getUniqueId(), CrateStorage.base(crate), Compartment.FIRST), title, place);
     }
 
     /** After the scheduler: closes what is open and lets the work finish. */

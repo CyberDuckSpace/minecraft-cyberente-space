@@ -24,10 +24,13 @@
 package de.datenente.cyberente.space.storage;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -36,27 +39,56 @@ import org.bukkit.block.Block;
 /** The stations with a storage on this server, and which blocks open it. From any thread. */
 public final class StationBases {
 
+    /** Between the key of the world and the id of a side base. */
+    private static final char SIDE_BASE = '/';
+
     private final StationZone zone;
     private final Messages messages;
+    private final BaseDirectory directory;
 
-    public StationBases(StationZone zone, Messages messages) {
+    public StationBases(StationZone zone, Messages messages, BaseDirectory directory) {
         this.zone = zone;
         this.messages = messages;
+        this.directory = directory;
     }
 
-    /** All finished stations of the loaded worlds. */
+    /** All finished stations of the loaded worlds, and the side bases that players have found. */
     public List<StationBase> all() {
-        return Bukkit.getWorlds().stream().flatMap(world -> of(world).stream()).toList();
+        return Bukkit.getWorlds().stream()
+                .flatMap(world -> Stream.concat(
+                        of(world).stream(),
+                        this.directory.sideBases(world).stream()
+                                .filter(OfficialBase::isFound)
+                                .map(StationBases::sideBase)))
+                .toList();
     }
 
-    /** The station of a world. Other worlds have no protected zone. */
+    /** The base this block is in: a side base, otherwise the main station of the world. */
+    public Optional<StationBase> at(Block block) {
+        return this.directory.sideBaseAt(block).map(StationBases::sideBase).or(() -> of(block.getWorld()));
+    }
+
+    /** Their storage belongs to the world and the name. */
+    private static StationBase sideBase(OfficialBase base) {
+        String world = base.place().getWorld().getKey().asString();
+        return new StationBase(world + SIDE_BASE + base.id(), base.name());
+    }
+
+    /** The main station of a world. Other worlds have none. */
     public Optional<StationBase> of(World world) {
-        if (!this.zone.hasBuildings(world)) return Optional.empty();
+        if (!this.zone.hasMainStation(world)) return Optional.empty();
         return Optional.of(new StationBase(world.getKey().asString(), name(world)));
     }
 
+    /** By its id, also if it is not on this server. */
+    public StationBase find(String id) {
+        return all().stream().filter(base -> base.id().equals(id)).findFirst().orElseGet(() -> missing(id));
+    }
+
     /** A base that is not on this server, e.g. because its world is not loaded. */
-    static StationBase missing(String id) {
+    StationBase missing(String id) {
+        String place = id.substring(id.indexOf(SIDE_BASE) + 1);
+        if (BaseDirectory.isSideBase(place)) return new StationBase(id, this.directory.nameOf(place));
         return new StationBase(id, Component.text(id.substring(id.indexOf(':') + 1)));
     }
 
@@ -65,7 +97,7 @@ public final class StationBases {
         Component name = this.messages.text(moon ? "warp.moon-station" : "warp.mars-station");
         boolean several = Bukkit.getWorlds().stream()
                 .anyMatch(other ->
-                        !other.equals(world) && MoonRules.isMoon(other) == moon && this.zone.hasBuildings(other));
+                        !other.equals(world) && MoonRules.isMoon(other) == moon && this.zone.hasMainStation(other));
         return several ? this.messages.text("storage.base.of-world", name, world.getName()) : name;
     }
 
@@ -74,7 +106,7 @@ public final class StationBases {
         return this.zone.isBuiltOf(block);
     }
 
-    boolean isInStation(Block block) {
+    public boolean isInStation(Block block) {
         return this.zone.isProtected(block);
     }
 }

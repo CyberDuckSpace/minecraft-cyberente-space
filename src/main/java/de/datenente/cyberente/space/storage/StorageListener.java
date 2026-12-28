@@ -67,7 +67,7 @@ final class StorageListener implements Listener {
         if (!isEnderChest && block.getType() != Material.CHEST) return;
         Player player = event.getPlayer();
         if (player.getGameMode() == GameMode.SPECTATOR || wantsToPlace(player)) return;
-        Optional<StationBase> base = this.bases.of(block.getWorld());
+        Optional<StationBase> base = this.bases.at(block);
         if (base.isEmpty()) return;
         boolean isStorage = isEnderChest ? this.bases.isInStation(block) : this.bases.isStorageChest(block);
         if (!isStorage) return;

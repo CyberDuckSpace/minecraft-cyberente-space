@@ -42,8 +42,10 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
 import de.datenente.cyberente.switches.SwitchedRecipe;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
@@ -84,8 +86,9 @@ public final class VehicleModule {
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         VehicleConfig config = config();
-        CarServices car = carServices(config);
-        this.ships = ships(car, config, new ShipDestinations(destinations(station, pads)), hits);
+        ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
+        CarServices car = carServices(config, shipModels);
+        this.ships = ships(car, shipModels, config, new ShipDestinations(destinations(station, pads)), hits);
         this.command = command(cars(car, config));
     }
 
@@ -118,8 +121,9 @@ public final class VehicleModule {
         return new VehicleConfig(logger, dataDirectory);
     }
 
-    private CarServices carServices(VehicleConfig config) {
+    private CarServices carServices(VehicleConfig config, ShipModels ships) {
         CyberEnteCore core = this.services.core();
+        CarTag tag = new CarTag(CarModels.bundled(this.services.plugin().getLogger()));
         return new CarServices(
                 this.services.plugin(),
                 core.getPlatform(),
@@ -129,8 +133,23 @@ public final class VehicleModule {
                 CarSettings.of(config),
                 this.words,
                 new HornSpeaker(core.getResourcePackPlayers()::hasPack),
-                new CarTag(CarModels.bundled(this.services.plugin().getLogger())),
+                tag,
+                new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
+    }
+
+    /** Vehicles of a kind that is off are not in the way: nobody sees them. */
+    private Optional<VehicleShape> shape(PersistentDataContainerView root, CarTag tag, ShipModels ships) {
+        Features features = this.services.features();
+        if (tag.isCar(root)) {
+            CarModel model = tag.read(root).model();
+            return features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS)
+                    ? Optional.of(model.shape())
+                    : Optional.empty();
+        }
+        return ShipTag.read(root)
+                .filter(ship -> features.isOn(ship.kind().feature()))
+                .map(ship -> ships.of(ship.kind()).shape());
     }
 
     private CarGarage cars(CarServices car, VehicleConfig config) {
@@ -186,10 +205,10 @@ public final class VehicleModule {
 
     // region Spaceships
     /** @param car knows the cars and has the horns, which are the same for all vehicles */
-    private Shipyard ships(CarServices car, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
+    private Shipyard ships(
+            CarServices car, ShipModels models, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
-        ShipModels models = ShipModels.bundled(this.services.plugin().getLogger());
         LandingQueue queue = new LandingQueue();
         ShipServices ship = new ShipServices(
                 this.services.plugin(),
@@ -201,6 +220,7 @@ public final class VehicleModule {
                 new RescueShips(),
                 new AnimalItems(this.services.messages(), this.services.plugin().getLogger()),
                 config.getMaxAnimalsInUfo(),
+                car.parking(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
                 this.words,

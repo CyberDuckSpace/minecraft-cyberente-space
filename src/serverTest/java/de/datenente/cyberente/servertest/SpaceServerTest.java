@@ -96,6 +96,9 @@ import org.bukkit.util.Vector;
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
 public final class SpaceServerTest extends ServerTestPlugin {
 
+    /** East and south of a station: further away than its pad and its wings, not yet at a side base. */
+    private static final int SITES_DISTANCE = 176;
+
     private static final String WORLD = "zwei";
     private static final String LOBBY = "lobby";
     private static final String NEW_LOBBY = "lobby_new";
@@ -120,8 +123,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
-        for (String command :
-                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop")) {
+        for (String command : List.of(
+                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases",
+                "suit", "auction")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -142,6 +146,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         checkZoneBorder();
         checkSidebar();
         checkSuit();
+        new SuitChecks(this).switched();
         new FlagChecks(this).run();
         new AirChecks(this).devices();
         // Folia cannot make worlds while it runs
@@ -149,9 +154,19 @@ public final class SpaceServerTest extends ServerTestPlugin {
         cars();
         ufos();
         ships();
+        new PlaceChecks(this, new BaseChecks(this)).parking();
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
+        AuctionChecks auction = new AuctionChecks(this);
+        auction.switched();
+        if (DATABASE) {
+            check("a trade world is made", () -> {
+                TradeWorld trade = new TradeWorld(this);
+                auction.database(trade);
+                new FreightChecks(this).database(trade);
+            });
+        }
         new GravityChecks(this).run();
         new GunChecks(this).run();
         new RocketChecks(this).run();
@@ -164,15 +179,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the border of the zones is off", () -> {
             isTrue(config().contains("\"zone_border\": false"), config());
             String answer = answer(help);
-            isTrue(answer.contains("Mond") && !answer.contains("blaue Linie"), answer);
+            isTrue(answer.contains("Mond") && !answer.contains("blaue Wand"), answer);
         });
         check("the border of the zones is switched on", () -> {
             space("enable zone_border");
-            eventually(() -> answer(help).contains("blaue Linie"), "no help");
+            eventually(() -> answer(help).contains("blaue Wand"), "no help");
         });
         check("the border of the zones is switched off", () -> {
             space("disable zone_border");
-            eventually(() -> !answer(help).contains("blaue Linie"), "the help stays");
+            eventually(() -> !answer(help).contains("blaue Wand"), "the help stays");
             // For the stations that are built later
             space("enable zone_border");
         });
@@ -253,7 +268,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
     }
 
-    private static ExtraItems extraItems() {
+    static ExtraItems extraItems() {
         return getPlugin(CyberEnteCore.class).getExtraItems();
     }
 
@@ -340,6 +355,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
         check("a tunnel leads from the station to the landing pad", this::tunnel);
         new AirChecks(this).stations("test_moon", "test_mars");
+        new SuitChecks(this).stations("test_moon", "test_mars");
         check("a mission leader stands in both stations and in the lobby", () -> {
             space("enable missions");
             // See PadBlueprint and StationBlueprint
@@ -366,6 +382,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
         new StorageChecks(this).stations("test_moon", "test_mars");
+        BaseChecks bases = new BaseChecks(this);
+        bases.stations("test_moon", "test_mars");
+        PlaceChecks places = new PlaceChecks(this, bases);
+        places.stations("test_moon", "test_mars");
+        bases.newWorld();
+        places.newWorld(BaseChecks.NEW_WORLD);
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -502,7 +524,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         }
     }
 
-    private static Warps warps() {
+    static Warps warps() {
         return getPlugin(CyberEnte.class).getServices().getWarps();
     }
 
@@ -510,7 +532,18 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> warps().find(name).isPresent(), "missing");
         Location place = warps().find(name).orElseThrow().place();
         await(place.getWorld().getChunkAtAsync(place));
-        isTrue(at(place, () -> SafePlace.isSafe(place)), "not safe: " + place);
+        isTrue(
+                at(place, () -> {
+                    // Chunks that are not loaded count as solid, and nobody keeps them here
+                    for (int x = -1; x <= 1; x++) {
+                        for (int z = -1; z <= 1; z++) {
+                            place.getWorld()
+                                    .getChunkAt(place.getBlockX() + 16 * x >> 4, place.getBlockZ() + 16 * z >> 4);
+                        }
+                    }
+                    return SafePlace.isSafe(place);
+                }),
+                "not safe: " + place);
         isTrue(at(place, () -> place.getBlock().getType().isAir()), "no air: " + place);
     }
 
@@ -961,7 +994,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
     /** Each one only takes air, keeps what a player has built there, and leaves everything as it was. */
     private void sites(String name) throws Exception {
         World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
-        Location place = new Location(world, 408, 0, 408);
+        // Beside the station, wherever it stands: its wings grow later and do not take built ground
+        String mark = name.equals("test_mars") ? "landing_pad" : "moon_station";
+        int[] station = onServer(() -> world.getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", mark), PersistentDataType.INTEGER_ARRAY));
+        int half = 8;
+        Location place = new Location(
+                world, (station[0] + SITES_DISTANCE & ~15) + half, 0, (station[2] + SITES_DISTANCE & ~15) + half);
         // Making it can take longer than a step may
         CompletableFuture<Chunk> loading = world.getChunkAtAsync(place);
         eventually(loading::isDone, "the chunk is missing");
@@ -989,6 +1028,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 SiteBlocks.clear(site, chunk);
                 isTrue(blocks(chunk).equals(before), site + " left something");
                 isTrue(SiteBlocks.find(site, chunk).isEmpty(), site + " is still known");
+            }
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    Block top = top(chunk, x, z);
+                    if (top.getType() == Material.OAK_PLANKS) top.setType(Material.AIR);
+                }
             }
             return true;
         });

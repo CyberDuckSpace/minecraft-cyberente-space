@@ -43,9 +43,11 @@ public enum Feature implements Switch<Feature> {
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),
     /** Where the protected zones of stations and landing pads end: a line on the ground and a message on the way in and out. */
-    ZONE_BORDER("feature.zone-border", null),
+    ZONE_BORDER("feature.zone-wall", null),
     /** On moon and Mars only rooms with an air generator have air; finished stations get one. */
     AIR_GENERATOR("feature.air-generator", null),
+    /** Wings for the main stations, side bases and broken bases on moon and Mars; what is built stays. */
+    BASES("feature.larger-bases", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),
@@ -62,6 +64,8 @@ public enum Feature implements Switch<Feature> {
     LOBBY_HOME("feature.lobby-home", LOBBY),
     /** Crafting space suits; finished ones keep their effect. */
     SUIT("feature.suit", null),
+    /** Suits of other armor, modules for them and the suit bench. What is built in stays in the suits while it is off. */
+    SUIT_MODULES("feature.suit-modules", SUIT),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
@@ -79,6 +83,10 @@ public enum Feature implements Switch<Feature> {
     SHOP("feature.shop", null),
     /** The chests of the stations open a storage of their own for every player. */
     STORAGE("feature.storage", null),
+    /** Players sell items to each other; what is sold or comes back lands in the storage of a station. */
+    AUCTION("feature.auction", STORAGE),
+    /** Loading crates that others bring to a station with a freighter, for money. */
+    PICKUP_ORDERS("feature.pickup-orders", STORAGE),
     /** A warp to every world, by its name. */
     WORLD_WARPS("feature.world-warps", null);
 

@@ -29,15 +29,17 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.SpaceKeys;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -46,24 +48,66 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Takes the money and hands out the items, both or nothing:
+ * Takes the payment and hands out the items, both or nothing:
  *
  * <ol>
- *   <li>The order is saved on the player ({@link ShopOrder}).
+ *   <li>The order is saved on the player ({@link ShopOrder}), with items that are paid besides the money.
  *   <li>The money is taken, at most once for each order.
  *   <li>The items replace the order.
  * </ol>
  *
  * Whatever comes in between (the player leaves or dies, the inventory is full, the database or the server fails), the
  * order is still there afterwards and steps 2 and 3 are done again: at the next join or respawn, when the shop is opened,
- * and every {@link #TRY_AGAIN_TICKS} while the database is down.
+ * and every {@link #TRY_AGAIN_TICKS} while the database is down. Every {@link Counter} has orders of its own.
  */
-final class ShopTill implements Listener {
-
-    private static final String REASON = "space shop";
+public final class ShopTill implements Listener {
 
     static final long TRY_AGAIN_TICKS = 30 * 20;
 
+    /**
+     * Where something is sold.
+     *
+     * @param id for its orders and bookings
+     */
+    public record Counter(String id, Texts texts) {
+
+        NamespacedKey order() {
+            return SpaceKeys.of(this.id + "_order");
+        }
+
+        String reason() {
+            return "space " + this.id;
+        }
+
+        String bookingKey(ShopOrder order, UUID player) {
+            return "space:" + this.id + ":" + order.id() + ":" + player;
+        }
+    }
+
+    /**
+     * Keys of the messages. Those about the money get price and balance, {@code bought} amount, item, price and balance.
+     *
+     * @param open the last order is still being paid
+     * @param full there is no room, nothing was paid
+     * @param kept the database failed, the order goes on later
+     * @param paidButFull there is no room for something that is paid
+     */
+    public record Texts(
+            String noMoney,
+            String open,
+            String full,
+            String kept,
+            String notEnough,
+            String paidButFull,
+            String bought) {}
+
+    /** Gets the player and what happened, on the player's thread. */
+    @FunctionalInterface
+    public interface Answer {
+        void accept(Player player, Component text, boolean isDelivered);
+    }
+
+    private final Counter counter;
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -73,11 +117,22 @@ final class ShopTill implements Listener {
     private final Set<UUID> paying = ConcurrentHashMap.newKeySet();
 
     /** @param money empty while the money is switched off */
-    ShopTill(Logger logger, TaskScheduler scheduler, Messages messages, Supplier<Optional<MoneyService>> money) {
+    public ShopTill(
+            Counter counter,
+            Logger logger,
+            TaskScheduler scheduler,
+            Messages messages,
+            Supplier<Optional<MoneyService>> money) {
+        this.counter = counter;
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.money = money;
+    }
+
+    /** Only for money. */
+    void buy(Player player, ItemStack item, int amount, long price, Answer answer) {
+        buy(player, item, amount, price, () -> Optional.of(List.of()), answer);
     }
 
     /**
@@ -85,21 +140,30 @@ final class ShopTill implements Listener {
      *
      * @param item one of it
      * @param price for all of it
-     * @param answer gets the player and what happened, on the player's thread
+     * @param handIn takes what is paid besides the money out of the inventory; empty if something is missing
      */
-    void buy(Player player, ItemStack item, int amount, long price, BiConsumer<Player, Component> answer) {
+    public void buy(
+            Player player,
+            ItemStack item,
+            int amount,
+            long price,
+            Supplier<Optional<List<ItemStack>>> handIn,
+            Answer answer) {
+        Texts texts = this.counter.texts();
         Optional<MoneyService> service = this.money.get();
         if (service.isEmpty()) {
-            answer.accept(player, this.messages.text("shop.no-money"));
+            answer.accept(player, this.messages.text(texts.noMoney()), false);
         } else if (!service.get().isAvailable()) {
-            answer.accept(player, this.messages.text("common.database-unavailable"));
+            answer.accept(player, this.messages.text("common.database-unavailable"), false);
         } else if (deliver(player)) {
-            answer.accept(player, this.messages.text("shop.order.open"));
+            answer.accept(player, this.messages.text(texts.open()), false);
         } else if (!hasRoom(player, item, amount)) {
-            answer.accept(player, this.messages.text("shop.full"));
+            answer.accept(player, this.messages.text(texts.full()), false);
         } else {
-            ShopOrder order = new ShopOrder(UUID.randomUUID(), item.asOne(), amount, price);
-            order.save(player);
+            Optional<List<ItemStack>> handedIn = handIn.get();
+            if (handedIn.isEmpty()) return;
+            ShopOrder order = new ShopOrder(UUID.randomUUID(), item.asOne(), amount, price, handedIn.get());
+            order.save(player, this.counter.order());
             // Must be on the disk before the money is gone
             player.saveData();
             pay(player, service.get(), order, answer);
@@ -108,10 +172,11 @@ final class ShopTill implements Listener {
 
     // region Orders
     /** Goes on with an order that is still open; false if there is none. On the player's thread. */
-    boolean deliver(Player player) {
-        ShopOrder order = ShopOrder.of(player);
+    public boolean deliver(Player player) {
+        ShopOrder order = ShopOrder.of(player, this.counter.order());
         if (order == null) return false;
-        this.money.get().ifPresent(service -> pay(player, service, order, Player::sendMessage));
+        Answer tell = (buyer, text, isDelivered) -> buyer.sendMessage(text);
+        this.money.get().ifPresent(service -> pay(player, service, order, tell));
         return true;
     }
 
@@ -126,55 +191,49 @@ final class ShopTill implements Listener {
         deliver(event.getPlayer());
     }
 
-    private void pay(Player player, MoneyService service, ShopOrder order, BiConsumer<Player, Component> answer) {
+    private void pay(Player player, MoneyService service, ShopOrder order, Answer answer) {
         // One try at a time: a failed one must not end the order while another one pays for it
         if (!this.paying.add(order.id())) return;
         UUID buyer = player.getUniqueId();
-        service.withdraw(buyer, order.price(), REASON, order.bookingKey(buyer)).whenComplete((booking, error) -> {
-            this.paying.remove(order.id());
-            // The player may be back with a new body
-            this.scheduler.runGlobal(() -> {
-                Player here = Bukkit.getPlayer(buyer);
-                if (here == null) return;
-                this.scheduler.runOn(here, () -> settle(here, service, order.id(), booking, answer), null);
-            });
-        });
+        service.withdraw(buyer, order.price(), this.counter.reason(), this.counter.bookingKey(order, buyer))
+                .whenComplete((booking, error) -> {
+                    this.paying.remove(order.id());
+                    // The player may be back with a new body
+                    this.scheduler.runGlobal(() -> {
+                        Player here = Bukkit.getPlayer(buyer);
+                        if (here == null) return;
+                        this.scheduler.runOn(here, () -> settle(here, service, order.id(), booking, answer), null);
+                    });
+                });
     }
 
     /** @param booking null if the database failed: the money may be taken or not */
-    private void settle(
-            Player player,
-            MoneyService service,
-            UUID id,
-            @Nullable Booking booking,
-            BiConsumer<Player, Component> answer) {
-        ShopOrder order = ShopOrder.of(player);
+    private void settle(Player player, MoneyService service, UUID id, @Nullable Booking booking, Answer answer) {
+        Texts texts = this.counter.texts();
+        ShopOrder order = ShopOrder.of(player, this.counter.order());
         if (order == null || !order.id().equals(id) || this.paying.contains(id)) return;
         if (booking == null) {
-            answer.accept(player, this.messages.text("shop.order.kept"));
+            answer.accept(player, this.messages.text(texts.kept()), false);
             this.scheduler.runOnLater(player, () -> deliver(player), null, TRY_AGAIN_TICKS);
         } else if (!booking.isDone()) {
-            ShopOrder.clear(player);
+            ShopOrder.clear(player, this.counter.order());
+            giveBack(player, order.handedIn());
             answer.accept(
                     player,
                     this.messages.text(
-                            "shop.not-enough", service.format(order.price()), service.formatBoth(booking.balance())));
+                            texts.notEnough(), service.format(order.price()), service.formatBoth(booking.balance())),
+                    false);
         } else if (!player.isDead()) {
             handOut(player, service, order, booking, answer);
         }
     }
 
-    private void handOut(
-            Player player,
-            MoneyService service,
-            ShopOrder order,
-            Booking booking,
-            BiConsumer<Player, Component> answer) {
+    private void handOut(Player player, MoneyService service, ShopOrder order, Booking booking, Answer answer) {
         if (!hasRoom(player, order.item(), order.amount())) {
-            answer.accept(player, this.messages.text("shop.order.full"));
+            answer.accept(player, this.messages.text(this.counter.texts().paidButFull()), false);
             return;
         }
-        ShopOrder.clear(player);
+        ShopOrder.clear(player, this.counter.order());
         for (ItemStack stack : ExtraItems.stacks(order.item(), order.amount())) {
             player.getInventory().addItem(stack);
         }
@@ -185,11 +244,26 @@ final class ShopTill implements Listener {
         answer.accept(
                 player,
                 this.messages.text(
-                        "shop.bought",
+                        this.counter.texts().bought(),
                         order.amount(),
                         order.item().effectiveName(),
                         service.format(order.price()),
-                        service.formatShort(booking.balance())));
+                        service.formatShort(booking.balance())),
+                true);
+    }
+
+    /** Somebody else could have filled the inventory in the meantime: then it lies at the player's feet. */
+    private static void giveBack(Player player, List<ItemStack> items) {
+        if (items.isEmpty()) return;
+        // Of the dead the inventory is gone
+        List<ItemStack> rest = player.isDead()
+                ? items
+                : List.copyOf(player.getInventory()
+                        .addItem(items.toArray(ItemStack[]::new))
+                        .values());
+        rest.forEach(item -> player.getWorld().dropItem(player.getLocation(), item));
+        // As when it is handed out: the order is gone, so the items must be in the file
+        player.saveData();
     }
     // endregion
 

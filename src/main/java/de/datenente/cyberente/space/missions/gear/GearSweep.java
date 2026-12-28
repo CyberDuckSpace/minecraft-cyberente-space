@@ -29,6 +29,7 @@ import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -45,6 +46,15 @@ public final class GearSweep {
             ItemStack rest = without(item, isOver);
             if (rest != item) inventory.setItem(slot, rest);
         }
+    }
+
+    /** Everything the player has: also armour, both hands and the ender chest. On the player's thread. */
+    public static void sweep(Player player, Predicate<String> isOver) {
+        sweep(player.getInventory(), isOver);
+        sweep(player.getEnderChest(), isOver);
+        ItemStack held = player.getItemOnCursor();
+        ItemStack rest = without(held, isOver);
+        if (rest != held) player.setItemOnCursor(rest);
     }
 
     /** For the drops of the dead. */

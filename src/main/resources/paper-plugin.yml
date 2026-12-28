@@ -42,6 +42,9 @@ permissions:
   cyberente.flag.give:
     description: Erlaubt /flag give - anderen Spielern Flaggen-Items geben.
     default: op
+  cyberente.bases:
+    description: Erlaubt /bases - offizielle Basen mit Koordinaten und ein Kompass dorthin.
+    default: true
   cyberente.missions:
     description: Erlaubt /mission (/miss) - eigener Fortschritt.
     default: true
@@ -57,11 +60,20 @@ permissions:
   cyberente.return:
     description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
     default: true
+  cyberente.auction:
+    description: Erlaubt /auction - im Auktionshaus kaufen und verkaufen, Abholaufträge aufgeben und annehmen.
+    default: true
+  cyberente.auction.admin:
+    description: Erlaubt, Angebote, Abholaufträge und Verladekisten anderer zu entfernen. Items und Lohn gehen an die Besitzer zurück.
+    default: op
   cyberente.shop:
     description: Erlaubt /shop - Raumschiffe, Ausrüstung und Sachen für Missionen kaufen.
     default: true
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
+    default: true
+  cyberente.suit:
+    description: Erlaubt /suit und die Anzugbank - Raumanzug ausbauen und seine Module benutzen.
     default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.
