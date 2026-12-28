@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.gravity.HeavyHatch;
 import de.datenente.cyberente.space.gravity.HeavyObject;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.FailReason;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
@@ -330,7 +331,13 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
         UUID root = event.getEntity().getUniqueId();
         for (HaulCargo cargo : List.copyOf(this.cargos.values())) {
             if (!cargo.isIn(root)) continue;
-            tell(cargo, "haul.returned");
+            boolean isFailed = workers(cargo).stream()
+                    .findFirst()
+                    .flatMap(player -> this.board.tracked(player.getUniqueId()))
+                    .filter(cargo::belongsTo)
+                    .filter(assignment -> this.counter.report(assignment, FailReason.CARGO_DESTROYED))
+                    .isPresent();
+            if (!isFailed) tell(cargo, "haul.returned");
             forget(cargo);
         }
     }

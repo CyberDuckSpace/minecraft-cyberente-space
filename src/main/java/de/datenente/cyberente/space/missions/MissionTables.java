@@ -77,6 +77,13 @@ final class MissionTables {
         return created;
     }
 
+    /** From now on this mission makes progress and the others rest. */
+    static void markTracked(Map<String, SQLMission> rows, Mission tracked) {
+        rows.values()
+                .forEach(row ->
+                        row.store(row.progress().withTracked(row.getMission().equals(tracked.id()))));
+    }
+
     static Optional<SQLMission> find(Session session, UUID player, Mission mission) {
         return session.createSelectionQuery(
                         "FROM SQLMission row WHERE row.playerUuid = :player AND row.mission = :mission",

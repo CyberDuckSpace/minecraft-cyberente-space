@@ -24,12 +24,14 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.jspecify.annotations.Nullable;
 
 /** Levels, what is unlocked and what a leader offers, from the saved progress. Without server and database. */
@@ -44,12 +46,20 @@ public final class MissionRules {
     private final List<Mission> missions;
 
     public MissionRules(List<Mission> missions) {
-        this.missions = missions;
+        this.missions = new CopyOnWriteArrayList<>(missions);
+    }
+
+    /** Another one, at the end. */
+    void add(Mission mission) {
+        if (byId(mission.id()).isPresent()) {
+            throw new IllegalArgumentException("there is already a mission \"" + mission.id() + "\"");
+        }
+        this.missions.add(mission);
     }
 
     /** All in the order of {@code missions.json}. */
     List<Mission> missions() {
-        return this.missions;
+        return Collections.unmodifiableList(this.missions);
     }
 
     static MissionProgress progress(Map<String, MissionProgress> all, Mission mission) {
@@ -64,15 +74,30 @@ public final class MissionRules {
         return levels;
     }
 
+    /**
+     * The stages an admin has added to a type, or taken away with a number below zero, are saved like those of a mission. No
+     * mission can have such an id.
+     */
+    static String bonusKey(MissionType type) {
+        return "level/" + type.id();
+    }
+
     MissionLevel level(MissionType type, Map<String, MissionProgress> all) {
-        return MissionLevel.of(this.missions.stream()
+        int bonus = all.getOrDefault(bonusKey(type), MissionProgress.NONE).completed();
+        return MissionLevel.of(Math.max(0, finished(type, all) + bonus));
+    }
+
+    /** The stages of a type the player has really finished. */
+    int finished(MissionType type, Map<String, MissionProgress> all) {
+        return this.missions.stream()
                 .filter(mission -> mission.type() == type)
                 .mapToInt(mission -> progress(all, mission).completed())
-                .sum());
+                .sum();
     }
 
     /** What the player still needs for a mission; empty if it is unlocked. */
     List<Requirement.Missing> missing(Mission mission, Map<String, MissionProgress> all) {
+        if (progress(all, mission).unlocked()) return List.of();
         List<Requirement.Missing> missing = new ArrayList<>();
         int level = level(mission.type(), all).level();
         if (level < mission.requirement().level()) {
@@ -183,9 +208,7 @@ public final class MissionRules {
     Gain gain(Mission finished, Map<String, MissionProgress> after) {
         Map<String, MissionProgress> before = new HashMap<>(after);
         before.computeIfPresent(
-                finished.id(),
-                (id, progress) ->
-                        new MissionProgress(Math.max(0, progress.completed() - 1), false, 0, progress.rewardDue()));
+                finished.id(), (id, progress) -> progress.withCompleted(Math.max(0, progress.completed() - 1)));
         MissionLevel level = level(finished.type(), after);
         boolean higher = level.level() > level(finished.type(), before).level();
         List<Mission> unlocked = this.missions.stream()

@@ -37,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  * @param daily whose daily mission it is, null for nobody
  * @param workers with {@link PartyMode#ALONE}, who has done something
  * @param active false once it is finished or given up
+ * @param failed why it is over, null if it is not or was finished or given up
+ * @param usedMillis of the time limit, see {@link Failing}
  * @param version higher after each change of the party
  */
 record PartyRun(
@@ -49,6 +51,8 @@ record PartyRun(
         @Nullable UUID daily,
         Map<UUID, Worker> workers,
         boolean active,
+        @Nullable FailReason failed,
+        long usedMillis,
         int version) {
 
     private static final String SEED = "party/";
@@ -92,7 +96,15 @@ record PartyRun(
     Optional<Assignment> assignment(UUID player, Mission found) {
         if (!isOpenFor(player)) return Optional.empty();
         MissionProgress progress = new MissionProgress(
-                this.stage - 1, true, deliveredBy(player), 0, isDailyOf(player) ? this.stage : 0, 0, true);
+                this.stage - 1,
+                true,
+                deliveredBy(player),
+                0,
+                isDailyOf(player) ? this.stage : 0,
+                0,
+                true,
+                this.usedMillis,
+                false);
         return Optional.of(new Assignment(player, found, progress, SEED + this.id, this.mode));
     }
 

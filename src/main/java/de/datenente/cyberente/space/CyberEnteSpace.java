@@ -53,6 +53,7 @@ import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionModule;
+import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
@@ -235,6 +236,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerSuit(context);
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads, this.vehicles.freighters());
+        missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
         this.storage = registerStorage(context, moon, pads);
@@ -270,6 +272,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.missions != null) this.missions.close();
         if (this.storage != null) this.storage.close();
         if (this.flags != null) this.flags.close();
+    }
+
+    /** The missions for other plugins, see {@code docs/missions-api.md}. There once this plugin is enabled. */
+    public Missions getMissions() {
+        if (this.missions == null) throw new IllegalStateException("the plugin is not enabled");
+        return this.missions.missions();
     }
 
     /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */

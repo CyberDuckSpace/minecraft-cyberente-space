@@ -21,28 +21,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.missions.rescue;
+package de.datenente.cyberente.space.missions;
 
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.jspecify.annotations.Nullable;
-
-/**
- * The animals and people of the rescue missions, for ships that take them along. They are not saved with the world, so a
- * ship has to save them itself. Whoever gets out is a new entity with the same data; that can be much later, on another
- * planet or after a restart. Everything on the region of the entity.
- */
-public interface Rescued {
-
-    /** Whether somebody belongs to a mission and may come along. Also true for those who just got out of a ship. */
-    boolean isGuest(LivingEntity somebody);
-
-    /** Somebody gets in; the entity is removed right after this. On board they still count as found. */
-    void loaded(LivingEntity guest, @Nullable Player pilot);
-
-    /**
-     * Somebody has got out. At home they are counted as usual, elsewhere they go on as before; if their mission is over they
-     * leave.
-     */
-    void unloaded(LivingEntity guest, Player pilot);
+/** What came of changing a mission of a player, see {@link Missions}. */
+public enum MissionResult {
+    DONE,
+    /** It was not accepted, or is over already. */
+    NOT_ACCEPTED,
+    ALREADY_ACCEPTED,
+    /** All stages are finished and the last one cannot be repeated. */
+    NOTHING_LEFT,
+    /** The player has to get the reward of the stage before at a leader first. */
+    REWARD_DUE,
+    /** Missions are switched off. */
+    SWITCHED_OFF
 }

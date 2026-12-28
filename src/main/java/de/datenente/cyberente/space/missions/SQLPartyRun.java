@@ -71,6 +71,15 @@ public class SQLPartyRun {
     @Column(nullable = false)
     private boolean active;
 
+    /** {@code null} for rows from before missions could fail, as well. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32, columnDefinition = "varchar(32)")
+    private @Nullable FailReason failed;
+
+    /** {@code null} for rows from before the time limits. */
+    @Column
+    private @Nullable Long usedMillis;
+
     @Column(nullable = false)
     private int version;
 
@@ -87,6 +96,8 @@ public class SQLPartyRun {
         this.delivered = 0;
         this.dailyUuid = daily == null ? null : daily.toString();
         this.active = true;
+        this.failed = null;
+        this.usedMillis = 0L;
         this.version++;
     }
 
@@ -111,6 +122,18 @@ public class SQLPartyRun {
         this.version++;
     }
 
+    void fail(FailReason reason) {
+        this.failed = reason;
+        end();
+    }
+
+    /** Never less than before: another server can count it as well. */
+    void use(long millis) {
+        if (this.usedMillis != null && this.usedMillis >= millis) return;
+        this.usedMillis = millis;
+        this.version++;
+    }
+
     PartyRun run(List<SQLPartyWorker> workers) {
         return new PartyRun(
                 UUID.fromString(this.partyUuid),
@@ -122,6 +145,8 @@ public class SQLPartyRun {
                 this.dailyUuid == null ? null : UUID.fromString(this.dailyUuid),
                 workers.stream().collect(Collectors.toMap(SQLPartyWorker::player, SQLPartyWorker::worker)),
                 this.active,
+                this.failed,
+                this.usedMillis == null ? 0 : this.usedMillis,
                 this.version);
     }
 }

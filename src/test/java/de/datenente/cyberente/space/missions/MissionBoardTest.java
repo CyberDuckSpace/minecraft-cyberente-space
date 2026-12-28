@@ -71,7 +71,9 @@ class MissionBoardTest {
                 Requirement.NONE,
                 task,
                 true,
-                List.of(new MissionStage(1, goal, 0, 0, List.of())));
+                List.of(new MissionStage(1, goal, 0, 0, List.of())),
+                FieldWork.NONE,
+                Failing.NEVER);
     }
 
     @BeforeEach
@@ -93,7 +95,7 @@ class MissionBoardTest {
 
         Way target = new Way.At(120, -41, "moon", null, null);
         assertEquals(
-                List.of(new MissionBoard.Active("probe", 1, 2, target, new Way.OnSite())),
+                List.of(new MissionBoard.Active("probe", 1, 2, target, new Way.OnSite(), null)),
                 this.board.shown(PLAYER, this.moon));
         this.enabled.set(false);
         assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());

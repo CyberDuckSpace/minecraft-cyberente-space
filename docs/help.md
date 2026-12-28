@@ -68,6 +68,9 @@ ausgeschaltet, fehlt ihr Thema.
 - Es gibt fünf Typen: Abbau, Rettung, Bergung, Transport und Kampf. Jede geschaffte Stufe bringt dich im Level ihres
   Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, darunter steht, was dir fehlt. `/mission
   level` zeigt deine Level.
+- Manche Missionen können scheitern, im Menü steht, woran: Die Zeit ist um, du stirbst im Kampf, ein Gefangener stirbt oder die Fracht wird
+  zerstört. Dann gibt es keine Belohnung, und nach 5 Minuten Pause fängst du neu an. Deine Level behältst du. Läuft eine Zeit, steht sie in
+  der Seitenleiste, aber nur, solange du die Mission verfolgst. In einer Party scheitert ihr zusammen.
 - Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.
 - Nur mit eingeschalteter Party: In einer Party habt ihr alle dieselbe Mission mit demselben Ziel. Wer sie annimmt, wählt:
   **gemeinsam** zählt alles zusammen und ihr teilt die Belohnung, **jeder für sich** zählt einzeln und jeder bekommt die ganze.
@@ -75,7 +78,7 @@ ausgeschaltet, fehlt ihr Thema.
   Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange.
 - Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine
   Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.
-- Mondkühe retten: Geh zum Ziel, dort steht die Herde. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an
+- Mondkühe retten: Geh zum Ziel, dort steht die Herde und leuchtet, das siehst nur du. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an
   einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh,
   wartet am Ziel eine neue.
 - Sonde, Funkmast, Rover und Leuchtfeuer: Am Ziel siehst du einen Lichtstrahl. Klick an, was dort steht. Zum Reparieren
@@ -91,7 +94,7 @@ ausgeschaltet, fehlt ihr Thema.
   schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg,
   Schleichen und Tippen lässt es los. Es tut sich weh, wo es aufprallt. Nach 10 Sekunden lässt der Laser los. Bosse
   und sehr große Monster packt er nicht.
-- Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie in die
+- Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die
   Marsstation.
 - Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.
 - Schwere Fracht (nur mit eingeschaltetem `gravity_laser`): Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür leiht dir
@@ -101,12 +104,13 @@ ausgeschaltet, fehlt ihr Thema.
 - Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände und in geschützte Gebiete kommt es nicht. In einer Party
   könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start.
 - Für lange Wege: Halt das Objekt kurz ruhig hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der
-  Hand an. Packst du ihn vorher ein, liegt das Objekt wieder am Start.
+  Hand an. Packst du ihn vorher ein oder wird er zerstört, ist die Mission gescheitert.
 - Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch
   aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
   behältst du.
 - `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
   dort geholt hast. `/coins` zeigt dein Geld.
+- OPs geben und beenden Missionen mit `/mission admin` und ändern dort Level und Pausen, auch für andere.
 
 ## 🔴 Mars – `/cyberente help mars`
 

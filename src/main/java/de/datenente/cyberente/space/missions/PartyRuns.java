@@ -225,6 +225,22 @@ public final class PartyRuns {
                 .thenApply(Optional::isPresent);
     }
 
+    /** The answer is false if it was over already, or the player is in no party any more. */
+    CompletableFuture<Boolean> fail(Assignment shown, FailReason reason) {
+        Party party = partyOf(shown.player()).orElse(null);
+        if (party == null) return CompletableFuture.completedFuture(false);
+        return learning(this.database.fail(party, shown, reason), run -> run.orElse(null), null)
+                .thenApply(Optional::isPresent);
+    }
+
+    /** Saves how much of the time limit is used. */
+    CompletableFuture<Void> use(Assignment shown, long millis) {
+        Party party = partyOf(shown.player()).orElse(null);
+        if (party == null) return CompletableFuture.completedFuture(null);
+        return learning(this.database.use(party.id(), shown, millis), run -> run.orElse(null), null)
+                .thenAccept(run -> {});
+    }
+
     /** Somebody has left. */
     CompletableFuture<Void> settle(Party rest) {
         return learning(this.database.settle(rest), run -> run.orElse(null), null)

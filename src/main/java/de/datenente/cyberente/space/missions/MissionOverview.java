@@ -33,6 +33,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -217,6 +221,15 @@ public final class MissionOverview {
             this.messages.send(player, "mission.next", next.mission().name());
             follow(player, next);
         });
+    }
+
+    /** The tracked mission is over without a reward. Also for those who are dead at the moment. */
+    void failed(Player player, Mission mission, FailReason reason) {
+        Component why = this.messages.text(reason.textKey());
+        this.messages.send(player, "mission.fail.failed", mission.name(), why);
+        player.showTitle(Title.title(this.messages.text("mission.fail.title"), why));
+        player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.NEUTRAL, 1f, 0.7f);
+        tellNext(player);
     }
 
     /** Where to go for the tracked mission and what it needs. */
