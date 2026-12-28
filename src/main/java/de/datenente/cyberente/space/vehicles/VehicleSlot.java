@@ -31,6 +31,7 @@ package de.datenente.cyberente.space.vehicles;
 enum VehicleSlot {
     /** The driver of a vehicle that needs the hotbar rests here. */
     REST,
+    /** The beam of the UFO or the rockets of the fighter. */
     BEAM,
     /** The weapon, the boxes or the hold: whatever this vehicle has. */
     MAIN,

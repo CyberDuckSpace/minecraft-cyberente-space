@@ -30,6 +30,7 @@ import org.bukkit.Material;
 /** Everything a driver can do besides steering: its place on Bedrock, its word for {@code /vehicle} and its looks. */
 enum VehicleAction {
     BEAM(VehicleSlot.BEAM, "beam", "ship.tool.beam", Material.BEACON, false),
+    ROCKET(VehicleSlot.BEAM, "rocket", "ship.tool.rocket", Material.FIREWORK_ROCKET, false),
     FLASH(VehicleSlot.MAIN, "flash", "ship.tool.flash", Material.LIGHTNING_ROD, false),
     LASER(VehicleSlot.MAIN, "laser", "ship.tool.laser", Material.BLAZE_ROD, false),
     BOXES(VehicleSlot.MAIN, "animals", "ship.tool.boxes", Material.LEAD, false),

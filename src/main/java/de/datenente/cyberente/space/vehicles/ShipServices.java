@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.Rockets;
 import java.util.function.Function;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -42,6 +43,7 @@ import org.bukkit.plugin.Plugin;
  * @param queue which ship lands where
  * @param horns the horn a pilot sounds
  * @param hits who can be shot at
+ * @param rockets of the fighter
  */
 public record ShipServices(
         Plugin plugin,
@@ -58,7 +60,8 @@ public record ShipServices(
         VehicleWords words,
         HornSpeaker hornSpeaker,
         Function<Player, HornTune> horns,
-        HitRules hits) {
+        HitRules hits,
+        Rockets rockets) {
 
     /** For the {@link VehicleTools}. */
     VehicleServices vehicle() {

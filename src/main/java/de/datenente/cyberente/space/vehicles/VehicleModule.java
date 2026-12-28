@@ -31,6 +31,9 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.RocketItem;
+import de.datenente.cyberente.space.combat.RocketListener;
+import de.datenente.cyberente.space.combat.Rockets;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -41,6 +44,7 @@ import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
 import de.datenente.cyberente.switches.SwitchedRecipe;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.Location;
@@ -202,7 +206,8 @@ public final class VehicleModule {
                 this.words,
                 car.hornSpeaker(),
                 pilot -> car.settings().horn(hornOf(car.tag(), pilot)),
-                hits);
+                hits,
+                rockets(hits));
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
@@ -219,6 +224,24 @@ public final class VehicleModule {
             open(fleet, feature);
         });
         return yard;
+    }
+
+    /** The rockets of the fighter with their ammunition. */
+    private Rockets rockets(HitRules hits) {
+        CyberEnteCore core = this.services.core();
+        BooleanSupplier enabled = this.services.features().when(Feature.ROCKETS);
+        RocketItem item = new RocketItem(this.services.messages());
+        item.registerRecipe(this.services.plugin());
+        listen(new SwitchedRecipe(recipe -> RocketItem.isRocket(recipe.getResult()), enabled));
+        listen(new RocketListener());
+        core.getExtraItems().add(RocketItem.ID, enabled, item::create);
+        return new Rockets(
+                this.services.plugin(),
+                this.services.scheduler(),
+                this.viewers,
+                core.getPlatform().isFolia(),
+                hits,
+                enabled);
     }
 
     /** Who has not chosen a horn gets one that fits. */

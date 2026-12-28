@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.combat.HitRules;
-import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -42,7 +41,7 @@ import org.bukkit.util.Vector;
  * The two cannons of the fighter: a left click of the pilot shoots to where they look, but only forwards. The
  * {@link HitRules} say who is hurt, blocks are safe. Where nobody can be hit it only glows.
  */
-final class ShipLaser implements ShipAbility {
+final class ShipLaser {
 
     /** Four hearts. */
     static final double DAMAGE = 8;
@@ -72,9 +71,8 @@ final class ShipLaser implements ShipAbility {
         this.ship = ship;
     }
 
-    @Override
-    public Optional<VehicleTool> weapon() {
-        return Optional.of(VehicleTool.of(VehicleAction.LASER, this::strike));
+    VehicleTool tool() {
+        return VehicleTool.of(VehicleAction.LASER, this::strike);
     }
 
     private void strike(Player pilot) {
@@ -82,7 +80,7 @@ final class ShipLaser implements ShipAbility {
         this.lastShot = this.ship.ticks();
         Location eye = pilot.getEyeLocation();
         Vector direction = aim(eye.getDirection(), this.ship.forward());
-        double reach = reach(eye, direction);
+        double reach = reach(eye, direction, REACH);
         RayTraceResult hit = reach < 1
                 ? null
                 : eye.getWorld()
@@ -110,9 +108,10 @@ final class ShipLaser implements ShipAbility {
                 && !this.ship.riders().contains(entity);
     }
 
-    private static double reach(Location eye, Vector direction) {
+    /** How far the ray can be followed, at most {@code most} blocks. */
+    static double reach(Location eye, Vector direction, double most) {
         double reach = 0;
-        while (reach < REACH) {
+        while (reach < most) {
             Location next = eye.clone().add(direction.clone().multiply(reach + STEP));
             if (!next.isChunkLoaded() || !Bukkit.isOwnedByCurrentRegion(next)) break;
             reach += STEP;
