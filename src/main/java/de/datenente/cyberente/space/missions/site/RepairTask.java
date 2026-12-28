@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Location;
@@ -51,7 +52,10 @@ public final class RepairTask implements SiteTask {
     /** What can be broken. */
     public enum Target {
         RADIO_MAST(Planet.MOON, Site.RADIO_MAST, "mission.goal.repair-mast", Leader.LUNA),
-        ROVER(Planet.MARS, Site.ROVER, "mission.goal.repair-rover", Leader.ARES);
+        ROVER(Planet.MARS, Site.ROVER, "mission.goal.repair-rover", Leader.ARES),
+        /** What a side base needs is put into a box in front of it. */
+        MOON_BASE(Planet.MOON, Site.SUPPLY_BOX, "mission.goal.supply-moon", Leader.LUNA),
+        MARS_BASE(Planet.MARS, Site.SUPPLY_BOX, "mission.goal.supply-mars", Leader.ARES);
 
         private final Planet planet;
         private final Site site;
@@ -63,6 +67,10 @@ public final class RepairTask implements SiteTask {
             this.site = site;
             this.goalKey = goalKey;
             this.leader = leader;
+        }
+
+        private boolean isAtSideBase() {
+            return this.site == Site.SUPPLY_BOX;
         }
     }
 
@@ -85,10 +93,16 @@ public final class RepairTask implements SiteTask {
                     .filter(known -> known.name().toLowerCase(Locale.ROOT).equals(settings.target()))
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException(
-                            "\"target\" is neither radio_mast nor rover: " + settings.target()));
+                            "\"target\" is none of " + names() + ": " + settings.target()));
             if (settings.items().isEmpty()) throw new IllegalArgumentException("the task needs \"items\"");
             return new RepairTask(messages, places, target, settings.items());
         };
+    }
+
+    private static String names() {
+        return Arrays.stream(Target.values())
+                .map(target -> target.name().toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(", "));
     }
 
     List<MissionStage.Reward> material() {
@@ -121,12 +135,18 @@ public final class RepairTask implements SiteTask {
 
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
+        if (this.target.isAtSideBase()) {
+            return this.places.besideSideBase(this.target.planet, here, assignment.stepSeed());
+        }
         return this.places.find(this.target.planet, here, MissionArea.WILDERNESS, assignment.stepSeed());
     }
 
     @Override
     public boolean isOpen() {
-        return this.places.areKnown(this.target.planet)
+        boolean isReachable = this.target.isAtSideBase()
+                ? this.places.areSideBasesKnown(this.target.planet)
+                : this.places.areKnown(this.target.planet);
+        return isReachable
                 && this.material.stream().allMatch(kind -> kind.item().isAvailable());
     }
 }

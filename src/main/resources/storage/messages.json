@@ -211,6 +211,8 @@
   "mission.goal.prisoners": "{0}\u00D7 Gefangene befreien und in die Marsstation bringen",
   "mission.goal.probe": "{0}\u00D7 Datenspeicher aus einer abgestürzten Sonde holen",
   "mission.goal.repair-mast": "{0}\u00D7 Funkmast auf dem Mond reparieren, für jeden brauchst du {1}",
+  "mission.goal.supply-moon": "{0}\u00D7 Nebenbasis auf dem Mond versorgen, dafür brauchst du jedes Mal {1}",
+  "mission.goal.supply-mars": "{0}\u00D7 Nebenbasis auf dem Mars versorgen, dafür brauchst du jedes Mal {1}",
   "mission.goal.repair-rover": "{0}\u00D7 Rover auf dem Mars reparieren, für jeden brauchst du {1}",
   "mission.goal.rescue": "{0} Mondkühe in die Raumstation führen",
   "mission.goal.signal": "{0}\u00D7 Leuchtfeuer einschalten, abwechselnd auf Mond und Mars",

@@ -173,6 +173,36 @@
         { "amount": 3, "coins": 65, "experience": 230, "items": { "gold_ingot": 10, "diamond": 3 } },
         { "amount": 4, "coins": 110, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
+    },
+    {
+      "id": "supply_moon_base",
+      "name": "Nebenbasis versorgen",
+      "description": "Drau\u00DFen auf dem Mond warten Nebenbasen auf Nachschub. Bring das Material mit und klick die Kisten vor der Basis am Ziel an.",
+      "leader": "luna",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "repair", "target": "moon_base", "items": { "bread": 8, "torch": 16, "iron_ingot": 6 } },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 35, "experience": 120, "items": { "redstone": 16, "gold_ingot": 6 } },
+        { "amount": 2, "coins": 70, "experience": 240, "items": { "gold_ingot": 12, "diamond": 3 } },
+        { "amount": 3, "coins": 110, "experience": 400, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "supply_mars_base",
+      "name": "Au\u00DFenposten versorgen",
+      "description": "Unsere Nebenbasen auf dem Mars brauchen Nachschub. Bring das Material mit und klick die Kisten vor der Basis am Ziel an.",
+      "leader": "ares",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "repair", "target": "mars_base", "items": { "bread": 8, "torch": 16, "copper_ingot": 8 } },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 35, "experience": 120, "items": { "redstone": 16, "gold_ingot": 6 } },
+        { "amount": 2, "coins": 70, "experience": 240, "items": { "gold_ingot": 12, "diamond": 3 } },
+        { "amount": 3, "coins": 110, "experience": 400, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
     }
   ],
   "known": [
@@ -187,6 +217,8 @@
     "defeat_guards",
     "freight",
     "two_planets",
-    "signals"
+    "signals",
+    "supply_moon_base",
+    "supply_mars_base"
   ]
 }

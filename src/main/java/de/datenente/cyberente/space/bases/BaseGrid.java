@@ -34,7 +34,7 @@ import java.util.SplittableRandom;
  * Where small bases belong in a world. It follows from the seed alone, so nobody has to save the places that nobody has
  * seen yet. The world is divided into cells with at most one base each; of four cells one has a side base.
  */
-final class BaseGrid {
+public final class BaseGrid {
 
     /** Blocks to each side of a cell. */
     static final int CELL = 384;
@@ -65,7 +65,7 @@ final class BaseGrid {
     private final int spawnX;
     private final int spawnZ;
 
-    BaseGrid(long seed, int spawnX, int spawnZ) {
+    public BaseGrid(long seed, int spawnX, int spawnZ) {
         this.seed = seed;
         this.spawnX = spawnX;
         this.spawnZ = spawnZ;
@@ -77,7 +77,7 @@ final class BaseGrid {
      * @param x of its middle
      * @param look decides about the damage of a broken base
      */
-    record Spot(BaseKind kind, BaseLayout layout, Turn turn, int x, int z, long look) {
+    public record Spot(BaseKind kind, BaseLayout layout, Turn turn, int x, int z, long look) {
 
         /** The place itself first, then those around it. */
         List<Spot> alternatives() {
@@ -104,7 +104,7 @@ final class BaseGrid {
                 .filter(spot -> spot.x() >> 4 == chunkX && spot.z() >> 4 == chunkZ);
     }
 
-    Optional<Spot> inCell(int cellX, int cellZ) {
+    public Optional<Spot> inCell(int cellX, int cellZ) {
         SplittableRandom random = random(CELL_SALT, cellX, cellZ);
         int x = cellX * CELL + random.nextInt(MARGIN, CELL - MARGIN);
         int z = cellZ * CELL + random.nextInt(MARGIN, CELL - MARGIN);

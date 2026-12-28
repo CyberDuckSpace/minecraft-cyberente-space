@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.bukkit.Difficulty;
@@ -45,14 +46,23 @@ public final class MissionPlaces implements Listener {
     /** @param middle of the finished station */
     private record Station(Planet planet, Location middle) {}
 
+    private static final int NEAR_SIDE_BASES = 3;
+
     private final Predicate<Planet> enabled;
+
+    /** Where somebody arrives in the side bases of a world. */
+    private final Function<World, List<Location>> sideBases;
 
     /** By world, in the order they were found. */
     private final Map<UUID, Station> stations = Collections.synchronizedMap(new LinkedHashMap<>());
 
-    /** @param enabled whether a planet is switched on */
-    public MissionPlaces(Predicate<Planet> enabled) {
+    /**
+     * @param enabled whether a planet is switched on
+     * @param sideBases asked from any thread, always in the same order
+     */
+    public MissionPlaces(Predicate<Planet> enabled, Function<World, List<Location>> sideBases) {
         this.enabled = enabled;
+        this.sideBases = sideBases;
     }
 
     public void add(Planet planet, Location station) {
@@ -85,6 +95,32 @@ public final class MissionPlaces implements Listener {
             return new Location(
                     middle.getWorld(), middle.getBlockX() + offset.x() + 0.5, 0, middle.getBlockZ() + offset.z() + 0.5);
         });
+    }
+
+    /**
+     * Outside of a side base, in the same world as {@link #find}. Only the first ones count: later ones can be very far away,
+     * and the target should not move when somebody discovers new land. Without a height.
+     */
+    public Optional<Location> besideSideBase(Planet planet, World here, String seed) {
+        return station(planet, here).flatMap(station -> {
+            List<Location> bases = this.sideBases.apply(station.getWorld());
+            if (bases.isEmpty()) return Optional.empty();
+            MissionArea.Offset offset = MissionArea.SIDE_BASE.offset(seed);
+            Location base = bases.get(Math.floorMod(seed.hashCode(), Math.min(bases.size(), NEAR_SIDE_BASES)));
+            return Optional.of(new Location(
+                    base.getWorld(), base.getBlockX() + offset.x() + 0.5, 0, base.getBlockZ() + offset.z() + 0.5));
+        });
+    }
+
+    /** Whether a mission can lead to a side base. */
+    public boolean areSideBasesKnown(Planet planet) {
+        return this.enabled.test(planet)
+                && ofPlanet(planet)
+                        .findFirst()
+                        .filter(station -> !this.sideBases
+                                .apply(station.middle().getWorld())
+                                .isEmpty())
+                        .isPresent();
     }
 
     /** The garage of the moon station. Without a height. */

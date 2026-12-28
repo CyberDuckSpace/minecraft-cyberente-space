@@ -224,7 +224,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 pads);
         registerSuit(context);
         registerOres(context);
-        MissionModule missionModule = registerMissions(context, moon, pads);
+        MissionModule missionModule = registerMissions(context, moon, pads, bases);
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
         this.storage = registerStorage(context, moon, pads, bases);
@@ -491,7 +491,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new StorageModule(this, context.core(), context.scheduler(), context.messages(), features, bases);
     }
 
-    private MissionModule registerMissions(Context context, Moon moon, LandingPads pads) {
+    private MissionModule registerMissions(Context context, Moon moon, LandingPads pads, BaseModule bases) {
         return new MissionModule(
                 new MissionModule.Services(
                         this,
@@ -500,7 +500,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         context.messages(),
                         context.features(),
                         context.ores()),
-                new MissionModule.Planets(moon.station(), pads, this.stationRooms, moon.cows(), moon.meteoroids()));
+                new MissionModule.Planets(
+                        moon.station(), pads, bases.directory(), this.stationRooms, moon.cows(), moon.meteoroids()));
     }
 
     private void registerChickens(Context context) {
