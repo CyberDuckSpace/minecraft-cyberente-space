@@ -72,7 +72,12 @@ final class SuitMenu {
         for (SuitPiece piece : SuitPiece.values()) {
             worn(player, piece).modules().forEach((module, installed) -> buttons.add(button(module, installed)));
         }
-        Component hint = this.messages.text(buttons.isEmpty() ? "suit.menu.empty" : "suit.menu.hint");
+        // A menu without buttons does not show its text
+        if (buttons.isEmpty()) {
+            this.messages.send(player, "suit.menu.empty");
+            return;
+        }
+        Component hint = this.messages.text("suit.menu.hint");
         ActionButton close =
                 this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
         this.dialogs.show(

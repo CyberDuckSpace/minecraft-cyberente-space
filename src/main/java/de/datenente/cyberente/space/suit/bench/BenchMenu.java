@@ -89,6 +89,11 @@ final class BenchMenu {
     private void showParts(Player player, Location bench, @Nullable Component result) {
         if (!isAllowed(player, bench)) return;
         List<Part> parts = this.workshop.parts(player);
+        // A menu without buttons does not show its text
+        if (parts.isEmpty()) {
+            this.messages.send(player, "suit.bench.no-suit");
+            return;
+        }
         List<ActionButton> buttons = new ArrayList<>();
         for (Part part : parts) {
             ItemStack item = this.workshop.item(player, part).orElseThrow();
@@ -100,7 +105,7 @@ final class BenchMenu {
             buttons.add(this.dialogs.button(
                     label, item.getType(), (clicker, view) -> showPart(clicker, bench, part, null)));
         }
-        Component hint = this.messages.text(parts.isEmpty() ? "suit.bench.no-suit" : "suit.bench.choose");
+        Component hint = this.messages.text("suit.bench.choose");
         ActionButton close =
                 this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
         show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, close);
