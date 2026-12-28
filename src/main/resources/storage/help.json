@@ -67,6 +67,7 @@
         { "feature": "air_generator", "text": "Ein Raum auf Mond und Mars braucht für seine Luft auch einen <white>Lufterzeuger</white>. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3\u00D73 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen." },
         { "feature": "air_generator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." },
         { "feature": "bases", "text": "Weit draußen auf Mond und Mars stehen <white>Nebenbasen</white>: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin." },
+        { "feature": "bases", "text": "Neben den Landeplätzen der Stationen liegt eine <white>Start- und Landebahn</white>, vor jeder Nebenbasis ein kleiner Landeplatz." },
         { "feature": "bases", "text": "<white>Kaputte Basen</white> gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst." },
         { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]

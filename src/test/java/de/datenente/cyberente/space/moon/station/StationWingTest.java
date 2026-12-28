@@ -80,7 +80,7 @@ class StationWingTest {
                     StationBlueprint.create(),
                     AirBlueprint.moonStation(),
                     StationBlueprint.SPAWN,
-                    MoonStation.TERRAIN.radius(),
+                    StationBlueprint.RADIUS,
                     wings));
         }
         Place living = StationWing.MARS.getFirst().places().getFirst();

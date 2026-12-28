@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.bases;
 
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.station.Area;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.Palette;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -43,7 +44,7 @@ import org.bukkit.Material;
 record BasePlan(
         Map<BlockPos, String> blocks, Map<BlockPos, Material> solid, Map<BlockPos, Material> crops, BlockPos arrival) {
 
-    /** All blocks lie within this distance from the middle. */
+    /** All blocks lie within this distance from the middle, except for the landing pad. */
     static final int RADIUS = 16;
 
     static final int TRANSITION = 8;
@@ -51,15 +52,16 @@ record BasePlan(
     /** There are few, and the protection compares them all the time: each is only made once. */
     private static final Map<Key, BasePlan> KNOWN = new ConcurrentHashMap<>();
 
-    private record Key(Planet planet, BaseLayout layout, Turn turn) {}
+    private record Key(Planet planet, BaseLayout layout, Turn turn, boolean hasPad) {}
 
-    static BasePlan of(Planet planet, BaseLayout layout, Turn turn) {
-        return KNOWN.computeIfAbsent(new Key(planet, layout, turn), BasePlan::create);
+    /** @param hasPad whether there is a landing pad in front of the door */
+    static BasePlan of(Planet planet, BaseLayout layout, Turn turn, boolean hasPad) {
+        return KNOWN.computeIfAbsent(new Key(planet, layout, turn, hasPad), BasePlan::create);
     }
 
     private static BasePlan create(Key key) {
         Map<BlockPos, String> blocks =
-                key.turn().blocks(key.layout().blocks(palette(key.planet())), new BlockPos(0, 0, 0));
+                key.turn().blocks(key.layout().blocks(palette(key.planet()), key.hasPad()), new BlockPos(0, 0, 0));
         return new BasePlan(
                 blocks,
                 StationZone.solid(blocks),
@@ -74,10 +76,15 @@ record BasePlan(
         };
     }
 
-    static Terrain terrain(Planet planet) {
+    static Terrain terrain(Planet planet, BaseLayout layout, Turn turn, boolean hasPad) {
+        Area ground = Area.circle(RADIUS);
+        if (hasPad) {
+            BlockPos pad = turn.place(layout.pad());
+            ground = ground.and(Area.circle(pad.x(), pad.z(), SmallPad.RADIUS + 1));
+        }
         return switch (planet) {
-            case MOON -> Terrain.moon(RADIUS, TRANSITION);
-            case MARS -> Terrain.mars(RADIUS, TRANSITION);
+            case MOON -> Terrain.moon(ground, TRANSITION);
+            case MARS -> Terrain.mars(ground, TRANSITION);
         };
     }
 }

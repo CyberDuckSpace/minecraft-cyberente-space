@@ -157,13 +157,19 @@ enum BaseLayout {
         return new BlockPos(this.door - 2, 1, 0);
     }
 
+    /** The middle of the landing pad, right behind the paved ground in front of the door. */
+    BlockPos pad() {
+        return new BlockPos(this.door + APRON_LENGTH + SmallPad.RADIUS + 1, 0, 0);
+    }
+
     /** All blocks, without the damage of broken bases. */
-    Map<BlockPos, String> blocks(Palette palette) {
+    Map<BlockPos, String> blocks(Palette palette, boolean hasPad) {
         Builder base = new Builder(palette);
         build(base);
         apron(base.canvas);
         mast(base.canvas);
         solarPanels(base.canvas);
+        if (hasPad) SmallPad.addTo(base.canvas, pad().x());
         base.canvas.foundation(palette.ground());
         return base.canvas.blocks();
     }

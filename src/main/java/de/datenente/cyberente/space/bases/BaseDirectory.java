@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.warps.StationWarps;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,13 +55,20 @@ public final class BaseDirectory {
     /** Where the main station of a world is; it is only known on the global region. */
     private final Map<UUID, OfficialBase> stations = new ConcurrentHashMap<>();
 
-    BaseDirectory(Messages messages, BaseRegistry registry, MoonStation station, LandingPads pads) {
+    /** The places for ships at the main station of a world. */
+    private final Map<UUID, List<Location>> pads = new ConcurrentHashMap<>();
+
+    private final Runways runways;
+
+    BaseDirectory(Messages messages, BaseRegistry registry, MoonStation station, LandingPads pads, Runways runways) {
         this.messages = messages;
         this.registry = registry;
+        this.runways = runways;
         station.onReady(world -> station.center(world)
                 .ifPresent(place -> remember(StationWarps.MOON_STATION, "warp.moon-station", place)));
         pads.onReady(world ->
                 pads.center(world).ifPresent(place -> remember(StationWarps.MARS_STATION, "warp.mars-station", place)));
+        pads.onReady(world -> this.pads.put(world.getUID(), pads.landing(world)));
     }
 
     private void remember(String id, String nameKey, Location place) {
@@ -88,6 +96,21 @@ public final class BaseDirectory {
                 .filter(SmallBase::isDone)
                 .map(base -> official(world, planet, base))
                 .toList();
+    }
+
+    /** The landing pads and the runway of a base. */
+    public Airfield airfield(OfficialBase base) {
+        World world = base.place().getWorld();
+        if (base.kind() == OfficialBase.Kind.MAIN) {
+            return new Airfield(this.pads.getOrDefault(world.getUID(), List.of()), this.runways.runway(world));
+        }
+        return this.registry
+                .sideBases(world)
+                .filter(side -> warpId(side).equals(base.id()))
+                .findFirst()
+                .flatMap(side -> side.pad(world))
+                .map(pad -> new Airfield(List.of(pad), Optional.empty()))
+                .orElse(Airfield.NONE);
     }
 
     /** The side base this block is a part of. */

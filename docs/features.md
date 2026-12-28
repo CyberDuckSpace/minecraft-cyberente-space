@@ -62,6 +62,11 @@ Auf dem Mond liegt nie ein Flügel auf der Seite des Landeplatzes oder vor der G
 Flügels gebaut oder dort die Station verändert, bleibt sie ohne ihn (steht im Log); beim nächsten Start wird wieder nachgesehen.
 Auf dem Mars stehen die Bücherregale an der Südwand der Kuppel im Weg der Tür und kommen weg.
 
+Danach kommt neben den Landeplatz eine **Start- und Landebahn** (61×9, schwarz mit weißen Streifen, Lampen am Rand und orangem Licht an den Enden) mit
+einem kurzen Weg dorthin, auf der Höhe des Landeplatzes. Auf dem Mond liegt sie südlich davon, auf dem Mars nördlich; ist dort gebaut, kommen
+die anderen Seiten dran, sonst keine (steht im Log, nächster Versuch beim nächsten Start). Geschützt ist sie wie die Station. Abstellen
+darf man Fahrzeuge weiterhin überall. Andere Teile fragen Landeplätze und Bahn einer Basis mit `BaseDirectory.airfield` ab.
+
 ### Nebenbasen und kaputte Basen
 
 Sie entstehen in neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen einer Welt sucht das Plugin selbst (höchstens
@@ -72,7 +77,7 @@ zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
 - **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht (auf dem Mond stand an 13 von 16 geprüften Plätzen eine). Eine nach der
   anderen wird gebaut, jede dauert etwa 3 Sekunden.
 - **Vier Grundrisse** (`BaseLayout`), jeder gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus. Alles
-  liegt im Umkreis von 16 Blöcken.
+  liegt im Umkreis von 16 Blöcken, nur der kleine Landeplatz der Nebenbasen (Radius 6) vor der Tür nicht.
 
 **Nebenbasis:** geschützt wie die Hauptstation (auch 30 Blöcke darum), sobald der erste Block steht. Mit Betten, Werkbank, Ofen, Lufterzeuger, zwei
 Lagerkisten, Endertruhe und einem Fass mit einmaliger Beute. Jede hat einen Namen (z. B. Aurora auf dem Mond, Olympus auf dem Mars). Wer als

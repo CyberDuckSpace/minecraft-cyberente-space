@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationSite;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.Turn;
+import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.World;
 
@@ -39,6 +40,7 @@ import org.bukkit.World;
  * @param look see {@link BaseGrid.Spot#look}
  * @param isDone whether all blocks stand there
  * @param isFound whether a player has been there
+ * @param hasPad whether a {@link SmallPad} belongs to it; the first side bases had none
  */
 record SmallBase(
         BaseKind kind,
@@ -50,7 +52,8 @@ record SmallBase(
         int z,
         long look,
         boolean isDone,
-        boolean isFound) {
+        boolean isFound,
+        boolean hasPad) {
 
     SmallBase done() {
         return new SmallBase(
@@ -63,12 +66,23 @@ record SmallBase(
                 this.z,
                 this.look,
                 true,
-                this.isFound);
+                this.isFound,
+                this.hasPad);
     }
 
     SmallBase found() {
         return new SmallBase(
-                this.kind, this.name, this.layout, this.turn, this.x, this.floor, this.z, this.look, this.isDone, true);
+                this.kind,
+                this.name,
+                this.layout,
+                this.turn,
+                this.x,
+                this.floor,
+                this.z,
+                this.look,
+                this.isDone,
+                true,
+                this.hasPad);
     }
 
     /** Lower case, the same for all worlds of a planet. */
@@ -93,9 +107,21 @@ record SmallBase(
         return pos.plus(new BlockPos(this.x, this.floor, this.z));
     }
 
+    /** Its blocks before anything of it broke. */
+    BasePlan plan(Planet planet) {
+        return BasePlan.of(planet, this.layout, this.turn, this.hasPad);
+    }
+
+    /** The middle of its landing pad. */
+    Optional<Location> pad(World world) {
+        if (!this.hasPad) return Optional.empty();
+        BlockPos middle = inWorld(this.turn.place(this.layout.pad()));
+        return Optional.of(new Location(world, middle.x() + 0.5, middle.y() + 1, middle.z() + 0.5));
+    }
+
     /** Where somebody comes in. */
     Location arrival(World world, Planet planet) {
-        BlockPos place = inWorld(BasePlan.of(planet, this.layout, this.turn).arrival());
+        BlockPos place = inWorld(plan(planet).arrival());
         return new Location(world, place.x() + 0.5, place.y(), place.z() + 0.5);
     }
 
@@ -106,7 +132,7 @@ record SmallBase(
     }
 
     StationZone.Building building(Planet planet) {
-        BasePlan plan = BasePlan.of(planet, this.layout, this.turn);
+        BasePlan plan = plan(planet);
         return new StationZone.Building(site(), this.floor, plan.solid(), plan.crops(), false);
     }
 }

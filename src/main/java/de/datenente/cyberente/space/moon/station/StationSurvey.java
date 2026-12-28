@@ -91,7 +91,7 @@ public final class StationSurvey {
     public OptionalInt freeFloor() {
         long sum = 0;
         int columns = 0;
-        int radius = this.terrain.radius();
+        int radius = this.terrain.area().reach();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 if (!this.terrain.isFlat(dx, dz)) continue;
@@ -174,7 +174,7 @@ public final class StationSurvey {
     public int slope() {
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
-        int radius = this.terrain.radius();
+        int radius = this.terrain.area().reach();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 if (!this.terrain.isFlat(dx, dz)) continue;

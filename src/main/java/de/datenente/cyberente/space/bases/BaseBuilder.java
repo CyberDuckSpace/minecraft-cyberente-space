@@ -101,24 +101,15 @@ final class BaseBuilder {
     private CompletableFuture<Void> build(World world, Planet planet, List<BaseGrid.Spot> spots, int index) {
         if (index >= spots.size()) return CompletableFuture.completedFuture(null);
         BaseGrid.Spot spot = spots.get(index);
-        return survey(world, planet, new StationSite(spot.x(), spot.z(), false)).thenCompose(survey -> {
+        boolean hasPad = spot.kind() == BaseKind.SIDE;
+        StationSite site = new StationSite(spot.x(), spot.z(), false);
+        Terrain terrain = BasePlan.terrain(planet, spot.layout(), spot.turn(), hasPad);
+        return this.chunks.survey(world, site, terrain).thenCompose(survey -> {
             OptionalInt floor = survey.slope() > MAX_SLOPE ? OptionalInt.empty() : survey.freeFloor();
             return floor.isEmpty()
                     ? build(world, planet, spots, index + 1)
                     : begin(world, planet, spot, survey, floor.getAsInt());
         });
-    }
-
-    /** Hands on the present blocks, on an async thread. */
-    private CompletableFuture<StationSurvey> survey(World world, Planet planet, StationSite site) {
-        Terrain terrain = BasePlan.terrain(planet);
-        int minHeight = world.getMinHeight();
-        int maxHeight = world.getMaxHeight();
-        return this.chunks
-                .snapshots(world, site.chunks(terrain))
-                .thenApplyAsync(
-                        snapshots -> new StationSurvey(site, terrain, snapshots, minHeight, maxHeight),
-                        this.scheduler::runAsync);
     }
 
     private CompletableFuture<Void> begin(
@@ -135,7 +126,8 @@ final class BaseBuilder {
                     spot.z(),
                     spot.look(),
                     false,
-                    false);
+                    false,
+                    spot.kind() == BaseKind.SIDE);
             this.registry.save(world, base);
             this.added.accept(world);
             forward(place(world, planet, base, survey), done);
@@ -149,7 +141,10 @@ final class BaseBuilder {
 
     /** After a restart; the blocks there are the unfinished base, so they are not checked. */
     CompletableFuture<Void> resume(World world, Planet planet, SmallBase base) {
-        return survey(world, planet, base.site()).thenCompose(survey -> place(world, planet, base, survey));
+        Terrain terrain = BasePlan.terrain(planet, base.layout(), base.turn(), base.hasPad());
+        return this.chunks
+                .survey(world, base.site(), terrain)
+                .thenCompose(survey -> place(world, planet, base, survey));
     }
     // endregion
 
@@ -171,7 +166,7 @@ final class BaseBuilder {
     }
 
     private Work work(Planet planet, SmallBase base) {
-        BasePlan plan = BasePlan.of(planet, base.layout(), base.turn());
+        BasePlan plan = base.plan(planet);
         if (base.isSide()) {
             List<BlockPos> loot = plan.blocks().entrySet().stream()
                     .filter(block -> block.getValue().equals(BaseLayout.LOOT))

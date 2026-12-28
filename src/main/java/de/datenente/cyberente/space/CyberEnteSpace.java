@@ -69,7 +69,6 @@ import de.datenente.cyberente.space.moon.station.StationAir;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
-import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
 import de.datenente.cyberente.space.moon.station.ZoneDecoration;
@@ -399,7 +398,6 @@ public final class CyberEnteSpace extends JavaPlugin {
         StationTunnel tunnel = new StationTunnel(getLogger(), context.scheduler(), moon.station(), pads);
         tunnel.protect(moon.zone());
         registerAirGenerators(context, moon, pads, tunnel);
-        registerWings(context, moon, pads);
         listen(pads);
         features.onChange(Feature.MARS, on -> {
             if (on) pads.buildMissingOnMars();
@@ -407,22 +405,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         return pads;
     }
 
-    /** The main stations grow. */
-    private void registerWings(Context context, Moon moon, LandingPads pads) {
-        StationWings wings = new StationWings(
-                getLogger(),
-                context.scheduler(),
-                moon.station(),
-                pads,
-                context.features().when(Feature.BASES),
-                moon.air()::changed);
-        wings.protect(moon.zone());
-        context.features().onChange(Feature.BASES, on -> {
-            if (on) wings.buildMissing();
-        });
-    }
-
-    /** Side bases and broken bases out in the worlds. */
+    /** Larger main stations, side bases and broken bases out in the worlds. */
     private BaseModule registerBases(Context context, Moon moon, LandingPads pads) {
         CyberEnteServices cyberEnte = context.cyberEnte();
         BaseModule.Services services = new BaseModule.Services(

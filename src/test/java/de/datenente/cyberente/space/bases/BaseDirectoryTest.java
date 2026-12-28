@@ -34,11 +34,13 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.Turn;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,15 +49,15 @@ import org.junit.jupiter.api.Test;
 class BaseDirectoryTest {
 
     private static final SmallBase AURORA = new SmallBase(
-            BaseKind.SIDE, "Aurora", BaseLayout.CABIN, Turn.ALL.getFirst(), 700, 80, -300, 1L, true, false);
+            BaseKind.SIDE, "Aurora", BaseLayout.CABIN, Turn.ALL.getFirst(), 700, 80, -300, 1L, true, false, true);
     private static final SmallBase UNFINISHED = new SmallBase(
-            BaseKind.SIDE, "Selene", BaseLayout.DOME, Turn.ALL.getFirst(), 1500, 80, -300, 1L, false, false);
+            BaseKind.SIDE, "Selene", BaseLayout.DOME, Turn.ALL.getFirst(), 1500, 80, -300, 1L, false, false, false);
 
     private final World world = mock();
     private final BaseRegistry registry = mock();
     private final Messages messages = mock();
-    private final BaseDirectory directory =
-            new BaseDirectory(this.messages, this.registry, mock(MoonStation.class), mock(LandingPads.class));
+    private final BaseDirectory directory = new BaseDirectory(
+            this.messages, this.registry, mock(MoonStation.class), mock(LandingPads.class), mock(Runways.class));
 
     @BeforeEach
     void bases() {
@@ -77,6 +79,18 @@ class BaseDirectoryTest {
         assertTrue(Math.abs(base.place().getX() - AURORA.x()) < BasePlan.RADIUS);
         assertEquals(81, base.place().getBlockY());
         assertFalse(base.isFound());
+    }
+
+    @Test
+    void theirPadLiesInFrontOfTheDoor() {
+        Airfield airfield =
+                this.directory.airfield(this.directory.sideBases(this.world).getFirst());
+        assertTrue(airfield.runway().isEmpty());
+        Location pad = airfield.pads().getFirst();
+        Location door = this.directory.sideBases(this.world).getFirst().place();
+        assertEquals(door.getBlockZ(), pad.getBlockZ());
+        assertEquals(81, pad.getBlockY());
+        assertTrue(pad.getX() > door.getX() + SmallPad.RADIUS, pad.toString());
     }
 
     @Test

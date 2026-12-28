@@ -39,7 +39,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -62,6 +64,8 @@ public final class StationWings {
     private final BooleanSupplier enabled;
     private final Runnable changed;
     private final StationChunks chunks;
+
+    private final List<Consumer<World>> doneListeners = new CopyOnWriteArrayList<>();
 
     /** Worlds in which a wing is being planned or built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
@@ -117,7 +121,8 @@ public final class StationWings {
 
         Terrain terrain() {
             Terrain ground = this.base.terrain();
-            return new Terrain(StationWing.RADIUS, StationWing.TRANSITION, ground.natural(), ground.fill());
+            return new Terrain(
+                    Area.circle(StationWing.RADIUS), StationWing.TRANSITION, ground.natural(), ground.fill());
         }
 
         /** Whether this column already belongs to the station. */
@@ -213,11 +218,17 @@ public final class StationWings {
                 .ifPresentOrElse(base -> next(base, 0, new ArrayList<>()), () -> this.working.remove(world.getUID()));
     }
 
+    /** Runs {@code listener} on the global region once no more wings are built in a world, also after a restart. */
+    void onDone(Consumer<World> listener) {
+        this.doneListeners.add(listener);
+    }
+
     /** One wing after the other. On the global region. */
     private void next(Base base, int index, List<Place> finished) {
         World world = base.world();
         if (index >= base.wings().size() || Bukkit.getWorld(world.getUID()) == null) {
             this.working.remove(world.getUID());
+            this.doneListeners.forEach(listener -> listener.accept(world));
             return;
         }
         StationWing wing = base.wings().get(index);
@@ -262,25 +273,12 @@ public final class StationWings {
         });
     }
 
-    private interface Surveyed {
-        void accept(StationSurvey survey);
-    }
-
     /** Hands the present blocks to {@code next} on an async thread. */
-    private void survey(Job job, Surveyed next) {
+    private void survey(Job job, Consumer<StationSurvey> next) {
         World world = job.base().world();
-        int minHeight = world.getMinHeight();
-        int maxHeight = world.getMaxHeight();
         this.chunks
-                .snapshots(world, job.site().chunks(job.terrain()))
-                .thenAccept(snapshots -> this.scheduler.runAsync(() -> {
-                    try {
-                        next.accept(new StationSurvey(
-                                job.site(), job.terrain(), snapshots, minHeight, maxHeight, job::isKept));
-                    } catch (RuntimeException ex) {
-                        failed(world, ex);
-                    }
-                }))
+                .survey(world, job.site(), job.terrain(), job::isKept)
+                .thenAccept(next)
                 .exceptionally(error -> failed(world, error));
     }
     // endregion

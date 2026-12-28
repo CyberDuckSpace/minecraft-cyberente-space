@@ -62,6 +62,22 @@ public final class StationChunks {
                 .thenApply(ignored -> snapshots);
     }
 
+    /** Looks at the present blocks of a site; the future ends on an async thread. */
+    public CompletableFuture<StationSurvey> survey(World world, StationSite site, Terrain terrain) {
+        return survey(world, site, terrain, (dx, dz) -> false);
+    }
+
+    /** @param kept columns that are neither checked nor levelled */
+    CompletableFuture<StationSurvey> survey(
+            World world, StationSite site, Terrain terrain, StationSurvey.Columns kept) {
+        int minHeight = world.getMinHeight();
+        int maxHeight = world.getMaxHeight();
+        return snapshots(world, site.chunks(terrain))
+                .thenApplyAsync(
+                        snapshots -> new StationSurvey(site, terrain, snapshots, minHeight, maxHeight, kept),
+                        this.scheduler::runAsync);
+    }
+
     /**
      * Places the blocks without physics: nothing flows, falls or pops off while the station is half done.
      *

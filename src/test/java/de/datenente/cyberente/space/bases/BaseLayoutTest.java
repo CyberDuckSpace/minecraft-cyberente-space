@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.RoomCheck;
+import de.datenente.cyberente.space.moon.station.Terrain;
 import de.datenente.cyberente.space.moon.station.Turn;
 import java.util.HashSet;
 import java.util.List;
@@ -48,7 +49,7 @@ class BaseLayoutTest {
     private static final Set<String> ON_THE_WAY = Set.of("air", "stone_button", "wheat", "potatoes");
 
     private static Map<BlockPos, String> blocks(BaseLayout layout) {
-        return layout.blocks(BasePlan.palette(Planet.MOON));
+        return layout.blocks(BasePlan.palette(Planet.MOON), false);
     }
 
     private static List<BlockPos> all(Map<BlockPos, String> blocks, String name) {
@@ -86,7 +87,7 @@ class BaseLayoutTest {
         assertEquals(2, all(blocks, "stone_button").size());
         assertTrue(all(blocks, BaseLayout.DUCT).size() > 5);
         // Mars has other colours
-        assertTrue(all(layout.blocks(BasePlan.palette(Planet.MARS)), "light_blue_bed")
+        assertTrue(all(layout.blocks(BasePlan.palette(Planet.MARS), false), "light_blue_bed")
                 .isEmpty());
     }
 
@@ -124,13 +125,13 @@ class BaseLayoutTest {
     void itFitsOnItsGround(BaseLayout layout) {
         for (Planet planet : Planet.values()) {
             for (Turn turn : Turn.ALL) {
-                BasePlan plan = BasePlan.of(planet, layout, turn);
+                BasePlan plan = BasePlan.of(planet, layout, turn, false);
                 for (BlockPos pos : plan.blocks().keySet()) {
                     assertTrue(Math.hypot(pos.x(), pos.z()) <= BasePlan.RADIUS, pos.toString());
                     assertTrue(pos.y() >= -1 && pos.y() <= 12, pos.toString());
                 }
                 assertTrue(RoomCheck.air(plan.blocks(), plan.arrival()).isPresent());
-                assertTrue(plan == BasePlan.of(planet, layout, turn), "made only once");
+                assertTrue(plan == BasePlan.of(planet, layout, turn, false), "made only once");
             }
         }
     }
@@ -192,6 +193,23 @@ class BaseLayoutTest {
         }
     }
     // endregion
+
+    @Test
+    void thePadLiesOnFlatGroundInFrontOfTheBase() {
+        for (BaseLayout layout : BaseLayout.values()) {
+            for (Turn turn : Turn.ALL) {
+                BasePlan plan = BasePlan.of(Planet.MARS, layout, turn, true);
+                Terrain ground = BasePlan.terrain(Planet.MARS, layout, turn, true);
+                for (BlockPos pos : plan.blocks().keySet()) {
+                    assertTrue(ground.area().distance(pos.x(), pos.z()) <= 0, layout + " " + turn + " " + pos);
+                }
+                Map<BlockPos, String> without =
+                        BasePlan.of(Planet.MARS, layout, turn, false).blocks();
+                assertTrue(plan.blocks().entrySet().containsAll(without.entrySet()), "the base stays as it is");
+                assertEquals("sea_lantern", plan.blocks().get(turn.place(layout.pad())));
+            }
+        }
+    }
 
     @Test
     void theCoinsAreRoundAndNotTooMany() {

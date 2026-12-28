@@ -54,8 +54,10 @@ final class BaseRegistry implements Listener {
     private static final NamespacedKey NAME = SpaceKeys.of("name");
     private static final NamespacedKey LAYOUT = SpaceKeys.of("layout");
 
-    /** x, floor, z, number of the turn, done, found. */
+    /** x, floor, z, number of the turn, done, found, landing pad; the last one is new. */
     private static final NamespacedKey NUMBERS = SpaceKeys.of("numbers");
+
+    private static final int PAD = 6;
 
     private static final NamespacedKey LOOK = SpaceKeys.of("look");
 
@@ -114,7 +116,8 @@ final class BaseRegistry implements Listener {
                 numbers[2],
                 data.get(LOOK, PersistentDataType.LONG),
                 numbers[4] != 0,
-                numbers[5] != 0);
+                numbers[5] != 0,
+                numbers.length > PAD && numbers[PAD] != 0);
     }
 
     @EventHandler
@@ -161,7 +164,8 @@ final class BaseRegistry implements Listener {
             base.z(),
             Turn.ALL.indexOf(base.turn()),
             base.isDone() ? 1 : 0,
-            base.isFound() ? 1 : 0
+            base.isFound() ? 1 : 0,
+            base.hasPad() ? 1 : 0
         };
         data.set(KIND, PersistentDataType.STRING, base.kind().name());
         data.set(NAME, PersistentDataType.STRING, base.name());

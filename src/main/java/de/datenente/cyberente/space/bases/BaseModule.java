@@ -31,6 +31,8 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.warps.Warps;
 import java.util.function.BooleanSupplier;
@@ -40,8 +42,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Side bases and broken bases out in the worlds of moon and Mars. While they are switched off no new ones are built and the
- * warps are hidden; what stands there stays, side bases with their protection.
+ * What the bases feature adds to moon and Mars: larger main stations with a runway, side bases and broken bases. While it is switched off nothing
+ * new is built and the warps are hidden; what stands there stays, except for broken bases with its protection.
  */
 public final class BaseModule {
 
@@ -75,7 +77,8 @@ public final class BaseModule {
         zone.add(world -> Planet.of(world).stream()
                 .flatMap(planet ->
                         registry.load(world).stream().filter(SmallBase::isSide).map(base -> base.building(planet))));
-        this.directory = new BaseDirectory(services.messages(), registry, station, pads);
+        Runways runways = growStations(services, station, pads, zone);
+        this.directory = new BaseDirectory(services.messages(), registry, station, pads, runways);
 
         BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
         listen(services, loot);
@@ -93,6 +96,21 @@ public final class BaseModule {
 
         BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
         new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
+    }
+
+    /** The main stations get wings, and a runway after that. */
+    private static Runways growStations(Services services, MoonStation station, LandingPads pads, StationZone zone) {
+        Logger logger = services.plugin().getLogger();
+        Features features = services.features();
+        StationWings wings = new StationWings(
+                logger, services.scheduler(), station, pads, features.when(Feature.BASES), services.airChanged());
+        wings.protect(zone);
+        features.onChange(Feature.BASES, on -> {
+            if (on) wings.buildMissing();
+        });
+        Runways runways = new Runways(logger, services.scheduler(), station, pads, wings);
+        runways.protect(zone);
+        return runways;
     }
 
     private static void listen(Services services, Listener listener) {
