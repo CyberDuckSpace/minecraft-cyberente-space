@@ -90,10 +90,14 @@ dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
 ## Zu prüfen: UFO und Raumschiffe
 
-@@RESULT@@
+Stand 2026-12-28, `feat/ships`: Build mit allen Unit-Tests und der Servertest auf 26.3 sind grün (58 Prüfungen), aber **vor** der Umstellung auf Core 3.1.6
+(`ExtraItems.Choice`, `ChatList`). Danach nur mit `javac` geprüft: mit dem fertigen Core neu bauen und testen. 26.2 und Folia sind nicht gelaufen.
+Der Test mit simulierten Piloten lief nur zum Teil: Fliegen, Aussteigen und Laderaum gingen. Bei den Boxen gab es Fehlschläge („vier steigen aus“
+zählte fünf, Missionsgäste stiegen nicht wie erwartet aus), die Testspieler waren dabei aber schon tot; ob Test oder Code schuld ist, ist offen.
+Strahl und Tiere, Plätze auf Bedrock, `/vehicle` im Raumschiff und das Warten über Landeplätzen (Mond, Hauptstation) sind so noch nie gelaufen.
 
 Offen, mit echten Clients: Flug von Hand und Neigung (Java und Bedrock), Aussehen von Pack-Modellen, Icons, Blitz, Strahl, Lasern und
-Landeplätzen, Höhe auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py` und `scripts/generate_ships.py` im Pack), Laderaum und Mausrad auf
-Bedrock, Welten mit eigenem Inventar. Ob Bedrock beim Halten von „Benutzen“ wiederholt klickt: Geyser reicht jeden Klick einzeln weiter,
-der Strahl geht dort mit Antippen und mit Halten. Auf Folia: Reise zwischen den Welten, Traktorstrahl und Laderaum mit Spielern. Stürzt der Server
+Landeplätzen, Höhe auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py` und `scripts/generate_ships.py` im Pack), Laderaum und Wahl der Werkzeuge auf
+Bedrock, Welten mit eigenem Inventar. Auf Bedrock: Antippen der Plätze 2 bis 6 im
+echten Client, auch mehrmals hintereinander denselben. Auf Folia: Reise zwischen den Welten, Traktorstrahl und Laderaum mit Spielern. Stürzt der Server
 genau beim Weltwechsel ab, kann ein Raumschiff samt Ladung wie bei Vanilla-Portalen doppelt sein oder fehlen, weil beide Welten einzeln gespeichert werden.
