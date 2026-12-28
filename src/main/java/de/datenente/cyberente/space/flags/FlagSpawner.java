@@ -188,10 +188,12 @@ final class FlagSpawner {
     }
 
     void animate(TaskHandle handle, FlagModel model) {
-        if (this.spawned.get(model.data.id()) != model || !model.isValid()) {
+        if (this.spawned.get(model.data.id()) != model) {
             handle.cancel();
             return;
         }
+        // Its chunk is about to be unloaded, but may still come back with the same entities
+        if (!model.isValid()) return;
         BlockDisplay anchor = model.anchor();
         // Nobody looks: costs nothing
         if (anchor.getTrackedBy().isEmpty()) return;
