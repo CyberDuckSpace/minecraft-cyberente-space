@@ -29,7 +29,6 @@ import de.datenente.cyberente.space.compass.WayCompass;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -59,8 +58,8 @@ final class MissionCompass {
             return this.buttonKey;
         }
 
-        private Optional<Way> way(Assignment assignment, World here) {
-            return this == TARGET ? assignment.target(here) : Optional.of(assignment.delivery(here));
+        private Optional<Way> way(Assignment assignment, Player player) {
+            return this == TARGET ? assignment.openTarget(player) : Optional.of(assignment.delivery(player.getWorld()));
         }
     }
 
@@ -79,7 +78,7 @@ final class MissionCompass {
     /** Where a compass can lead to from here: only in the world of the player. */
     List<End> ends(Player player, Assignment assignment) {
         return Arrays.stream(End.values())
-                .filter(end -> end.way(assignment, player.getWorld())
+                .filter(end -> end.way(assignment, player)
                         .flatMap(way -> place(way, player))
                         .isPresent())
                 .toList();
@@ -87,9 +86,7 @@ final class MissionCompass {
 
     /** The button can be old, so it looks again. On the player's thread. */
     void give(Player player, Assignment shown, End end) {
-        UUID uuid = player.getUniqueId();
-        World here = player.getWorld();
-        Way way = way(uuid, shown, end, here).orElse(null);
+        Way way = way(player, shown, end).orElse(null);
         Location place = way == null ? null : place(way, player).orElse(null);
         if (place == null) {
             this.messages.send(player, "mission.refused.old");
@@ -102,15 +99,15 @@ final class MissionCompass {
                         place,
                         ARRIVAL_DISTANCE,
                         COMMAND,
-                        () -> way(uuid, shown, end, here).filter(way::equals).isPresent()));
+                        () -> way(player, shown, end).filter(way::equals).isPresent()));
     }
 
-    /** Empty as soon as the player works on something else. */
-    private Optional<Way> way(UUID player, Assignment shown, End end, World here) {
+    /** Empty as soon as the player works on something else or has been there. */
+    private Optional<Way> way(Player player, Assignment shown, End end) {
         return this.board
-                .tracked(player)
+                .tracked(player.getUniqueId())
                 .filter(now -> now.stageId().equals(shown.stageId()))
-                .flatMap(now -> end.way(now, here));
+                .flatMap(now -> end.way(now, player));
     }
 
     private Optional<Location> place(Way way, Player player) {

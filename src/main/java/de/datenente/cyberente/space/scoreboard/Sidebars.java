@@ -232,7 +232,7 @@ public final class Sidebars {
         return new SidebarContent(
                 player.getWorld().getName(),
                 this.balances.text(player.getUniqueId()),
-                this.missions.shown(player.getUniqueId(), player.getWorld()),
+                this.missions.shown(player),
                 new SidebarContent.Position(place.getBlockX(), place.getBlockZ()));
     }
     // endregion

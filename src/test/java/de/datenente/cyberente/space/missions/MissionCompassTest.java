@@ -36,6 +36,7 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.compass.Destination;
 import de.datenente.cyberente.space.compass.WayCompass;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -43,6 +44,9 @@ import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -73,6 +77,9 @@ class MissionCompassTest {
         when(this.player.getUniqueId()).thenReturn(PLAYER);
         when(this.player.getWorld()).thenReturn(this.moon);
         when(this.player.getLocation()).thenReturn(new Location(this.moon, 0, 80, 0));
+        PlayerInventory inventory = mock();
+        when(inventory.getContents()).thenReturn(new ItemStack[0]);
+        when(this.player.getInventory()).thenReturn(inventory);
         when(this.board.tracked(PLAYER)).thenReturn(Optional.of(this.assignment));
         targetAt(new Location(this.moon, 210, 70, -95));
     }
@@ -104,6 +111,22 @@ class MissionCompassTest {
         Destination target = given(MissionCompass.End.TARGET);
         when(this.board.tracked(PLAYER)).thenReturn(Optional.empty());
         assertFalse(target.isWanted().getAsBoolean());
+    }
+
+    /** Freight is picked up once, then there is only one way left. */
+    @Test
+    void whatIsCarriedOnlyLeadsToTheDelivery() {
+        Destination target = given(MissionCompass.End.TARGET);
+        ItemStack parcel = mock();
+        PersistentDataContainerView data = mock();
+        when(data.get(any(), eq(PersistentDataType.STRING))).thenReturn("run");
+        when(parcel.getPersistentDataContainer()).thenReturn(data);
+        MissionItem item = mock();
+        when(item.matches(parcel)).thenReturn(true);
+        when(this.mission.task().item(any())).thenReturn(Optional.of(item));
+        when(this.player.getInventory().getContents()).thenReturn(new ItemStack[] {null, parcel});
+        assertFalse(target.isWanted().getAsBoolean());
+        assertEquals(List.of(), this.missions.ends(this.player, this.assignment));
     }
 
     @Test

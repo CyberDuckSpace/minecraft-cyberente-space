@@ -101,7 +101,7 @@ ausgeschaltet, fehlt ihr Thema.
   und sehr große Monster packt er nicht.
 - Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die
   Marsstation.
-- Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.
+- Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Du bekommst sie einmal, danach zeigt die Seitenleiste nur noch die Abgabe. Verlierst du sie, bekommst du dort eine neue.
 - Schwere Fracht (nur mit eingeschaltetem `gravity_laser`): Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür leiht dir
   der Missionsleiter den Gravitationslaser. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt
   es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim

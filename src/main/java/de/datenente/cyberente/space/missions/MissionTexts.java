@@ -54,13 +54,8 @@ final class MissionTexts {
     /** Where to go, where to bring it and how long there is time, one line each. Whoever has fetched the freight only needs the second one. */
     List<Component> ways(Assignment assignment, Player player) {
         World here = player.getWorld();
-        boolean fetched = assignment.sender().isPresent()
-                && assignment
-                        .item()
-                        .filter(item -> item.count(player.getInventory()) > 0)
-                        .isPresent();
         List<Component> ways = new ArrayList<>();
-        if (!fetched) assignment.target(here).map(this::target).ifPresent(ways::add);
+        assignment.openTarget(player).map(this::target).ifPresent(ways::add);
         ways.add(delivery(assignment.delivery(here)));
         this.timers
                 .left(assignment)

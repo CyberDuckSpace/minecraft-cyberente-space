@@ -106,7 +106,9 @@ class MissionDeskTest {
     @BeforeEach
     void everythingRunsAtOnce() {
         when(this.player.getUniqueId()).thenReturn(PLAYER);
-        when(this.player.getInventory()).thenReturn(mock(PlayerInventory.class));
+        PlayerInventory inventory = mock();
+        when(inventory.getContents()).thenReturn(new ItemStack[0]);
+        when(this.player.getInventory()).thenReturn(inventory);
         when(this.scheduler.runOn(any(), any(Runnable.class), any())).thenAnswer(call -> {
             call.getArgument(1, Runnable.class).run();
             return mock(ScheduledTask.class);

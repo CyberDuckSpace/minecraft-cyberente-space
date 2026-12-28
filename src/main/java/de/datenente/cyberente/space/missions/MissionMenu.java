@@ -250,7 +250,7 @@ final class MissionMenu {
         this.party.about(player, shown).ifPresent(body::add);
         List<ActionButton> buttons = new ArrayList<>();
         if (isTracked) {
-            if (talk != null) buttons.addAll(atLeader(talk, shown));
+            if (talk != null) buttons.addAll(atLeader(player, talk, shown));
             this.compass
                     .ends(player, shown)
                     .forEach(end -> buttons.add(button(
@@ -270,9 +270,10 @@ final class MissionMenu {
     }
 
     /** What can be done for the tracked mission at this leader. */
-    private List<ActionButton> atLeader(Talk talk, Assignment shown) {
+    private List<ActionButton> atLeader(Player player, Talk talk, Assignment shown) {
         List<ActionButton> buttons = new ArrayList<>();
-        if (shown.sender().filter(talk.leader()::equals).isPresent()) {
+        // Only once, as long as it is not lost
+        if (shown.sender().filter(talk.leader()::equals).isPresent() && !shown.isCarriedBy(player)) {
             buttons.add(
                     button("mission.menu.fetch", Material.BARREL, clicker -> this.desk.fetch(clicker, shown, talk)));
         }
