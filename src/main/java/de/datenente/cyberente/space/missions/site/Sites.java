@@ -113,11 +113,19 @@ public final class Sites implements Listener {
                     // Chosen again meanwhile
                     if (isTracked(player, last)) return;
                     this.shown.remove(player, last);
-                    if (!last.place().isChunkLoaded()) return;
+                    if (isNeeded(last) || !last.place().isChunkLoaded()) return;
                     Chunk chunk = last.place().getChunk();
                     if (!SiteBlocks.isFinished(last.site(), chunk)) SiteBlocks.clear(last.site(), chunk);
                 },
                 TIDY_TICKS);
+    }
+
+    /** Whether somebody else of the same party still has to go there. */
+    private boolean isNeeded(Shown site) {
+        return this.shown.entrySet().stream()
+                .anyMatch(other -> other.getValue().site() == site.site()
+                        && other.getValue().place().equals(site.place())
+                        && isTracked(other.getKey(), other.getValue()));
     }
 
     private boolean isTracked(UUID player, Shown site) {

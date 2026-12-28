@@ -66,7 +66,7 @@ public final class TransportTask implements MissionTask {
 
     /** The stage decides where the first one starts. */
     private static boolean startsOnMoon(Assignment assignment) {
-        int start = assignment.stageId().hashCode() & 1;
+        int start = assignment.stageSeed().hashCode() & 1;
         return (start + assignment.progress().delivered()) % 2 == 0;
     }
 

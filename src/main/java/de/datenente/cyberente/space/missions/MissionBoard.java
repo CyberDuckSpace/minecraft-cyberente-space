@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -78,6 +79,7 @@ public final class MissionBoard implements Listener {
 
     private final MissionDatabase database;
     private final MissionRules rules;
+    private final PartyRuns parties;
     private final BooleanSupplier enabled;
 
     /** Only players who are online. */
@@ -87,10 +89,12 @@ public final class MissionBoard implements Listener {
 
     private final List<Consumer<UUID>> listeners = new CopyOnWriteArrayList<>();
 
-    public MissionBoard(MissionDatabase database, MissionRules rules, BooleanSupplier enabled) {
+    public MissionBoard(MissionDatabase database, MissionRules rules, PartyRuns parties, BooleanSupplier enabled) {
         this.database = database;
         this.rules = rules;
+        this.parties = parties;
         this.enabled = enabled;
+        parties.onPlayerChange(this::tell);
     }
 
     // region Reading
@@ -98,12 +102,18 @@ public final class MissionBoard implements Listener {
         return this.enabled.getAsBoolean();
     }
 
-    /** The accepted missions in the order of {@code missions.json}; none while missions are off or not known yet. */
+    /**
+     * The accepted missions in the order of {@code missions.json}, behind the one of the party; none while missions are off
+     * or not known yet.
+     */
     public List<Assignment> accepted(UUID player) {
-        return isEnabled() ? this.rules.accepted(player, progress(player)) : List.of();
+        if (!isEnabled()) return List.of();
+        List<Assignment> all = new ArrayList<>(this.rules.accepted(player, progress(player)));
+        this.parties.assignment(player).ifPresent(all::addFirst);
+        return List.copyOf(all);
     }
 
-    /** The one the player works on: only this one makes progress and has something in the world. */
+    /** The one the player works on, that of the party if it has one: only this one makes progress and has something in the world. */
     public Optional<Assignment> tracked(UUID player) {
         return MissionRules.tracked(accepted(player));
     }
@@ -111,6 +121,22 @@ public final class MissionBoard implements Listener {
     /** The same if it is this mission. */
     public Optional<Assignment> tracked(UUID player, Mission mission) {
         return tracked(player).filter(assignment -> assignment.mission().equals(mission));
+    }
+
+    /**
+     * Everybody on this server who works on a stage right now. Nobody else does for a mission of their own.
+     *
+     * @param first comes first if they are one of them
+     * @param stage see {@link Assignment#stageId}
+     */
+    public List<UUID> workers(UUID first, String stage) {
+        return Stream.concat(Stream.of(first), this.parties.workers(stage).stream())
+                .distinct()
+                .filter(this.known::containsKey)
+                .filter(player -> tracked(player)
+                        .filter(assignment -> assignment.stageId().equals(stage))
+                        .isPresent())
+                .toList();
     }
 
     /** For the sidebar of a player in this world. */
@@ -130,13 +156,15 @@ public final class MissionBoard implements Listener {
      * is not known.
      */
     public Optional<Set<String>> runs(UUID player) {
-        if (!isEnabled() || !this.known.getOrDefault(player, Known.NOTHING).complete()) return Optional.empty();
+        boolean isKnown = this.parties.isKnown()
+                && this.known.getOrDefault(player, Known.NOTHING).complete();
+        if (!isEnabled() || !isKnown) return Optional.empty();
         return Optional.of(accepted(player).stream()
                 .flatMap(assignment -> Stream.of(assignment.stageId(), assignment.stepId()))
                 .collect(Collectors.toUnmodifiableSet()));
     }
 
-    /** Everything that is known about a player, by the id of the mission. */
+    /** Everything that is known about the own missions of a player, by the id of the mission. */
     Map<String, MissionProgress> progress(UUID player) {
         return this.known.getOrDefault(player, Known.NOTHING).missions();
     }
@@ -153,8 +181,12 @@ public final class MissionBoard implements Listener {
         Known after = this.known.computeIfPresent(player, (id, now) -> change.apply(now));
         if (before == null || after == null) return;
         if (before.complete() != after.complete() || !before.missions().equals(after.missions())) {
-            this.listeners.forEach(listener -> listener.accept(player));
+            tell(player);
         }
+    }
+
+    private void tell(UUID player) {
+        this.listeners.forEach(listener -> listener.accept(player));
     }
 
     @EventHandler

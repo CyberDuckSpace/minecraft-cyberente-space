@@ -93,7 +93,8 @@ final class MissionRewards {
         });
     }
 
-    private void give(Player player, Mission mission, MissionStage stage, int coins) {
+    /** @param stage with the items of this player */
+    void give(Player player, Mission mission, MissionStage stage, int coins) {
         // What does not fit is dropped
         player.give(stage.rewards().stream()
                 .flatMap(kind -> kind.item().stacks(kind.amount()).stream())

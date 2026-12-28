@@ -27,13 +27,16 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
-import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.missions.site.Sites;
+import java.util.Objects;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
- * The camps of {@link DefeatTask}. The enemies appear when their player comes close, and new ones for those that are
+ * The camps of {@link DefeatTask}. The enemies appear when a player comes close, and new ones for those that are
  * still needed. Each death is counted, whoever helped.
  */
 public final class DefeatWork implements FieldWork {
@@ -48,14 +51,22 @@ public final class DefeatWork implements FieldWork {
     private final Messages messages;
     private final Sites sites;
     private final Enemies enemies;
-    private final MissionDesk desk;
+    private final MissionBoard board;
+    private final MissionCounter counter;
 
-    public DefeatWork(TaskScheduler scheduler, Messages messages, Sites sites, Enemies enemies, MissionDesk desk) {
+    public DefeatWork(
+            TaskScheduler scheduler,
+            Messages messages,
+            Sites sites,
+            Enemies enemies,
+            MissionBoard board,
+            MissionCounter counter) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.sites = sites;
         this.enemies = enemies;
-        this.desk = desk;
+        this.board = board;
+        this.counter = counter;
     }
 
     @Override
@@ -77,12 +88,20 @@ public final class DefeatWork implements FieldWork {
     private void gather(Player player, Assignment assignment, Squad squad, Location place) {
         boolean isFirst = this.enemies.present(assignment) == 0;
         int found = this.enemies.spawn(
-                player,
-                assignment,
-                squad,
-                place,
-                missing(assignment),
-                counted -> this.desk.countSoon(player, assignment.mission(), saved -> counted.run()));
+                player, assignment, squad, place, missing(assignment), counted -> count(assignment, counted));
         if (isFirst && found > 0) this.messages.send(player, "mission.defeat.found");
+    }
+
+    /** Who it appeared for can have left: then it counts through somebody else of the party. */
+    private void count(Assignment assignment, Runnable counted) {
+        Player worker = this.board.workers(assignment.player(), assignment.stageId()).stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+        Assignment now =
+                worker == null ? null : this.board.tracked(worker.getUniqueId()).orElse(null);
+        if (now == null) counted.run();
+        else this.counter.countSoon(worker, now, saved -> counted.run());
     }
 }

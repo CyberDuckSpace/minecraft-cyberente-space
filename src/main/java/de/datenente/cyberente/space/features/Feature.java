@@ -71,6 +71,8 @@ public enum Feature implements Switch<Feature> {
     SCOREBOARD("feature.scoreboard", null),
     /** {@code /shop} and the shopkeeper in the stations. */
     SHOP("feature.shop", null),
+    /** The chests of the stations open a storage of their own for every player. */
+    STORAGE("feature.storage", null),
     /** A warp to every world, by its name. */
     WORLD_WARPS("feature.world-warps", null);
 

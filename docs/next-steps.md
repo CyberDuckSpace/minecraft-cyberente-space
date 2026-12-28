@@ -34,6 +34,17 @@ in den Daten. Pakete je Flagge: 225 Updates der 45 Displays pro Sekunde mit und 
 Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Spieler. Offen, mit echten Clients (Java und Bedrock): Aussehen beim Drehen, ob das
 Bedrock-Modell weich dreht, Folia mit Spielern.
 
+## Zu prüfen: Missionen in der Party
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und drei simulierten Spielern: Warnung beim Beitreten, gemeinsam und jeder
+für sich, gleichzeitig abgeben, annehmen und reparieren, 60 gleichzeitige Schritte auf die Datenbank (genau eine Belohnung je
+Spieler), Tagesmission, neue Mission mit Rückfrage, Einstellung `missions`, Abbrechen, Verlassen, Hinauswerfen, Leiter geht,
+Auflösen, offline beim Abschluss, anderer Planet, gesperrte Mission, Piraten, Gefangene, Fracht, Neustart mittendrin, Update von
+0.2.10 mit laufender Mission, Party wieder ausgeschaltet. Servertests auf Paper 26.2, 26.3 und Folia.
+
+Offen: echte Clients (Java und Bedrock), Folia mit Spielern, zwei Server mit derselben Datenbank, Wechsel zwischen Servern
+während der Mission, Mondkühe und Signalkette zu mehreren, Ausfall der Datenbank mittendrin.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und
@@ -58,6 +69,19 @@ auch Trichter, Werfer und Redstone am Gerät.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Gerät und Leitungen in den Stationen, Craften, Folia mit Spielern (dort nur ein Raum ohne
 Spieler geprüft, keine Station).
 
+## Zu prüfen: Lager in den Stationen
+
+An das Lager kommt man nur in geschützten Basen; kaputte Basen haben nur Beute in normalen Kisten (User, 2026-12-28). Items für einen Spieler legen
+andere Teile mit `StorageService.put` in sein Lager, auch wenn er offline ist.
+
+Geprüft mit Unit-Tests (Einräumen ohne Verlust, Preise, Reihenfolge der Datenbank, Plätze der Kisten) und auf Paper 26.3 mit MariaDB und simulierten Spielern:
+aus wie bisher, zwei Spieler an einer Kiste, beide Stationen, Endertruhe, Kaufen mit genug und zu wenig Geld und mit zwei Klicks, volle Fächer, alte Kisten,
+andere Welten, Weltwechsel, Verlassen und Tod mit Items an der Maus, Ausschalten, Stopp und Absturz (`kill -9`) bei offenem Lager, Datenbank gestoppt und
+angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü als Kiste. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Stationen.
+
+Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Ecken), zwei echte Server mit derselben Datenbank (nur die Sperre ist
+geprüft), Kicken, Folia mit Spielern.
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`
@@ -79,6 +103,15 @@ beim Laden des Packs, Folia.
 
 Geprüft auf Paper 26.3 mit simulierten Spielern (Weltwechsel, Geld, AFK, `/vanish`, `/team`, fremdes Scoreboard, Schalter,
 Ausblenden) und einem Java-Client mit und ohne Pack. Offen: Bedrock-Clients.
+
+## Zu prüfen: Lichter auf Bedrock
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten Spielern: Tag, Nacht, Bremsen vorwärts und rückwärts, Aussteigen beim Rollen,
+Spiel verlassen, Einpacken, Ausschalten, neuer Zuschauer, Raumauto, Boot, Späher und Jäger; je Wechsel ein Paket, Java-Spieler
+bekommen keines. Servertests auf Paper 26.2, 26.3 und Folia. Das Aussehen nur in gerechneten Vorschauen des Packs.
+Offen, mit einem echten Bedrock-Client über Geyser: ob das Modell den Zustand liest (`q.skin_id`, siehe
+[Autos](concepts/cars.md#lichter)), Richtung und Helligkeit der Lichtkegel, Schein auf der Straße, Bremslichter am Tag, Wolken aus dem
+Auspuff, kleine Flamme der Schiffe, Felgen von außen.
 
 ## Zu prüfen: Autos als Item
 
@@ -141,7 +174,7 @@ dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
 ## Zu prüfen: Shop
 
-Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Stationen und mit `/shop npc`, Kaufen in jeder Menge, zu wenig Geld, volles
+Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Stationen und mit `/npc create shop`, eine mit 0.2.10 aufgestellte nach dem Update, Name, Skin und Entfernen mit `/npc`, `npc` in Core aus, Kaufen in jeder Menge, zu wenig Geld, volles
 Inventar vor und während der Zahlung, alte Fenster, Verlassen beim Kauf, Datenbank-Ausfall, Schalter, Rechte, Server ohne Geld. Servertests auch auf 26.2
 und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und des Menüs.
 

@@ -81,7 +81,7 @@ final class ShopMenu {
     private record Visit(MoneyService service, long balance) {
 
         String money() {
-            return this.service.format(this.balance);
+            return this.service.formatBoth(this.balance);
         }
     }
 

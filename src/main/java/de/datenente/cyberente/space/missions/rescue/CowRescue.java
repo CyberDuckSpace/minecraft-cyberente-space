@@ -29,7 +29,7 @@ import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
-import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
@@ -78,8 +78,8 @@ public final class CowRescue extends RescueGroup {
             Meteoroids meteoroids,
             StationRooms air,
             MissionBoard board,
-            MissionDesk desk) {
-        super(scheduler, board, desk, SpaceKeys.of("rescue_cow"), MAX_HERD, CHECK_TICKS);
+            MissionCounter counter) {
+        super(scheduler, board, counter, SpaceKeys.of("rescue_cow"), MAX_HERD, CHECK_TICKS);
         this.messages = messages;
         this.cows = cows;
         this.meteoroids = meteoroids;

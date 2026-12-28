@@ -72,7 +72,7 @@ public record DefeatTask(Messages messages, MissionPlaces places, Squad squad) i
     /** All enemies of a stage are at the same place. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(this.squad.planet(), here, MissionArea.OUTSKIRTS, assignment.stageId());
+        return this.places.find(this.squad.planet(), here, MissionArea.OUTSKIRTS, assignment.stageSeed());
     }
 
     @Override

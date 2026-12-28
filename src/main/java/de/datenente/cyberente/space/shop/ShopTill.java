@@ -158,7 +158,7 @@ final class ShopTill implements Listener {
             answer.accept(
                     player,
                     this.messages.text(
-                            "shop.not-enough", service.format(order.price()), service.format(booking.balance())));
+                            "shop.not-enough", service.format(order.price()), service.formatBoth(booking.balance())));
         } else if (!player.isDead()) {
             handOut(player, service, order, booking, answer);
         }
@@ -189,7 +189,7 @@ final class ShopTill implements Listener {
                         order.amount(),
                         order.item().effectiveName(),
                         service.format(order.price()),
-                        service.format(booking.balance())));
+                        service.formatShort(booking.balance())));
     }
     // endregion
 

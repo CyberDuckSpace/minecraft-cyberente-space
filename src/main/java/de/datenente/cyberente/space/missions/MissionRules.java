@@ -38,6 +38,9 @@ public final class MissionRules {
     /** So many missions can be accepted at a time; only one of them makes progress. */
     static final int MAX_ACCEPTED = 5;
 
+    /** The mission of the party does not count. */
+    static final int UNLIMITED = Integer.MAX_VALUE;
+
     private final List<Mission> missions;
 
     public MissionRules(List<Mission> missions) {
@@ -119,20 +122,38 @@ public final class MissionRules {
                 .toList();
     }
 
-    /** What a leader has besides the accepted missions; what cannot be done at the moment is left out. */
+    /**
+     * What a leader has besides the accepted missions; what cannot be done at the moment is left out.
+     *
+     * @param room see {@link #offer}
+     */
     List<Offer> offers(
-            UUID player, Leader leader, Map<String, MissionProgress> all, @Nullable DailyMission daily, long now) {
+            UUID player,
+            Leader leader,
+            Map<String, MissionProgress> all,
+            @Nullable DailyMission daily,
+            long now,
+            int room) {
         return this.missions.stream()
                 .filter(mission ->
                         mission.leaders().contains(leader) && mission.task().isOpen())
-                .map(mission -> offer(player, mission, all, daily, now))
+                .map(mission -> offer(player, mission, all, daily, now, room))
                 .filter(offer -> offer.state() != Offer.State.ACTIVE)
                 .toList();
     }
 
-    /** How one mission stands for a player. */
+    /**
+     * How one mission stands for a player.
+     *
+     * @param room how many the player may have accepted: {@link #MAX_ACCEPTED}, or {@link #UNLIMITED} if it is for the party
+     */
     Offer offer(
-            UUID player, Mission mission, Map<String, MissionProgress> all, @Nullable DailyMission daily, long now) {
+            UUID player,
+            Mission mission,
+            Map<String, MissionProgress> all,
+            @Nullable DailyMission daily,
+            long now,
+            int room) {
         MissionProgress progress = progress(all, mission);
         Assignment assignment = Assignment.of(player, mission, progress);
         if (progress.active()) return new Offer(assignment, Offer.State.ACTIVE, List.of(), 0);
@@ -142,7 +163,7 @@ public final class MissionRules {
         boolean isDaily = daily != null && daily.isOpen(mission);
         long wait = progress.waitMillis(now);
         if (!isDaily && wait > 0) return new Offer(assignment, Offer.State.BREAK, List.of(), wait);
-        if (accepted(player, all).size() >= MAX_ACCEPTED) {
+        if (accepted(player, all).size() >= room) {
             return new Offer(assignment, Offer.State.FULL, List.of(), 0);
         }
         return new Offer(assignment, isDaily ? Offer.State.DAILY : Offer.State.OPEN, List.of(), 0);
