@@ -30,6 +30,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
@@ -105,26 +106,33 @@ public final class StationSurvey {
 
     /** Whether players have built nothing on the way to this height of the floor. */
     boolean isNatural(int floor) {
+        return firstBuilt(floor).isEmpty();
+    }
+
+    /** A block that is not from the planet itself, in the world. */
+    Optional<BlockPos> firstBuilt(int floor) {
         int reach = this.terrain.reach();
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
-                if (isAffected(dx, dz) && !isNaturalColumn(dx, dz, floor)) return false;
+                if (!isAffected(dx, dz)) continue;
+                Optional<BlockPos> built = builtIn(dx, dz, floor);
+                if (built.isPresent()) return built;
             }
         }
-        return true;
+        return Optional.empty();
     }
 
     private boolean isAffected(int dx, int dz) {
         return this.terrain.isAffected(dx, dz) && !this.kept.contains(dx, dz);
     }
 
-    private boolean isNaturalColumn(int dx, int dz, int floor) {
+    private Optional<BlockPos> builtIn(int dx, int dz, int floor) {
         int ground = ground(dx, dz);
         int lowest = Math.min(ground, this.terrain.height(dx, dz, ground, floor)) - CHECK_DEPTH;
         for (int y = highest(dx, dz); y >= Math.max(lowest, this.minHeight); y--) {
-            if (!this.terrain.natural().test(type(dx, y, dz))) return false;
+            if (!this.terrain.natural().test(type(dx, y, dz))) return Optional.of(world(dx, y, dz));
         }
-        return true;
+        return Optional.empty();
     }
 
     /** The blocks that level the ground: air above the new height, ground down to the first solid block. */
@@ -189,6 +197,12 @@ public final class StationSurvey {
     /** What stands at a place of the site. */
     Material at(BlockPos pos, int floor) {
         return type(pos.x(), floor + pos.y(), pos.z());
+    }
+
+    /** For the log. */
+    String describe(BlockPos world) {
+        Material type = type(world.x() - this.site.x(), world.y(), world.z() - this.site.z());
+        return type.getKey().getKey() + " at " + world.x() + " " + world.y() + " " + world.z();
     }
 
     BlockPos world(int dx, int y, int dz) {
