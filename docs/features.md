@@ -59,7 +59,7 @@ Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), ist dicht und hän
 | Mars | Betrieb | Werkstatt, Kontrollraum, Lager | vom Wohnflügel nach Westen, sonst Osten |
 
 Auf dem Mond liegt nie ein Flügel auf der Seite des Landeplatzes oder vor der Garage im Süden. Hat jemand auf allen Plätzen eines
-Flügels gebaut oder dort die Station verändert, bleibt sie ohne ihn (steht im Log); beim nächsten Start wird wieder nachgesehen.
+Flügels gebaut oder dort die Station verändert, bleibt sie ohne ihn (das Log nennt den Block, der im Weg ist); beim nächsten Start wird wieder nachgesehen.
 Auf dem Mars stehen die Bücherregale an der Südwand der Kuppel im Weg der Tür und kommen weg.
 
 Danach kommt neben den Landeplatz eine **Start- und Landebahn** (61×9, schwarz mit weißen Streifen, Lampen am Rand und orangem Licht an den Enden) mit

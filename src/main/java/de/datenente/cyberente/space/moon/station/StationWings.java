@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -138,16 +139,21 @@ public final class StationWings {
             return new BlockPos(pos.x() - middle.x(), pos.y(), pos.z() - middle.z());
         }
 
-        /** Whether players have changed nothing where the wing meets the station. */
-        boolean isUnchanged(StationSurvey survey) {
-            return this.place.blocks().keySet().stream().allMatch(pos -> {
-                Material type = survey.at(fromMiddle(pos), floor());
-                return this.base.terrain().natural().test(type)
-                        || type == AirBlock.DUCT
-                        || this.base.blocks().get(pos) == type
-                        || this.finished.stream()
-                                .anyMatch(place -> place.solid().get(pos) == type);
-            });
+        /** A block that is in the way: built by players, or changed where the wing meets the station. */
+        Optional<BlockPos> obstacle(StationSurvey survey) {
+            return survey.firstBuilt(floor())
+                    .or(() -> this.place.blocks().keySet().stream()
+                            .filter(pos -> isChanged(pos, survey.at(fromMiddle(pos), floor())))
+                            .map(this::fromMiddle)
+                            .map(pos -> survey.world(pos.x(), floor() + pos.y(), pos.z()))
+                            .findFirst());
+        }
+
+        private boolean isChanged(BlockPos pos, Material type) {
+            return !this.base.terrain().natural().test(type)
+                    && type != AirBlock.DUCT
+                    && this.base.blocks().get(pos) != type
+                    && this.finished.stream().noneMatch(place -> place.solid().get(pos) == type);
         }
     }
 
@@ -268,8 +274,15 @@ public final class StationWings {
         }
         Job job = jobs.getFirst();
         survey(job, survey -> {
-            if (survey.isNatural(job.floor()) && job.isUnchanged(survey)) build(job, survey, index);
-            else choose(base, jobs.subList(1, jobs.size()), index, finished);
+            BlockPos obstacle = job.obstacle(survey).orElse(null);
+            if (obstacle == null) {
+                build(job, survey, index);
+                return;
+            }
+            this.logger.info("No room for " + job.wing().id() + " in the "
+                    + job.place().direction().name().toLowerCase(Locale.ROOT) + " of the station in world "
+                    + base.world().getName() + ": " + survey.describe(obstacle));
+            choose(base, jobs.subList(1, jobs.size()), index, finished);
         });
     }
 

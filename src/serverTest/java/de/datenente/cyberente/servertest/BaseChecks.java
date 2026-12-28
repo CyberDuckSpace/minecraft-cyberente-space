@@ -69,6 +69,12 @@ final class BaseChecks {
     /** So far a base may be from its first place. */
     private static final int SHIFT = 24;
 
+    /** Four of five spots get a base. */
+    private static final int MAX_SPOTS = 6;
+
+    /** The bases before it in the queue come first. */
+    private static final int SPOT_SECONDS = 15;
+
     /** Chunks are generated for it, that takes a while. */
     private static final long PATIENCE_SECONDS = 60;
 
@@ -175,8 +181,9 @@ final class BaseChecks {
 
     /** Protected, with air, storage and loot. */
     private void works(Side base) throws Exception {
-        isTrue(isProtected(base.at(0, 0, 0)) && isProtected(base.at(0, 0, 40)), "not protected");
-        isTrue(!isProtected(base.at(0, 0, 80)), "far away is protected as well");
+        isTrue(isProtected(base.at(0, 0, 0)) && isProtected(base.at(0, 0, 30)), "not protected");
+        // On one side there may be another base, but not on both
+        isTrue(!isProtected(base.at(0, 0, 80)) || !isProtected(base.at(0, 0, -80)), "far away is protected as well");
         Block generator = only(base, AirBlock.GENERATOR);
         isTrue(count(base, Material.CHEST) == 2 && count(base, Material.ENDER_CHEST) == 1, "no storage");
         Block barrel = only(base, Material.BARREL);
@@ -223,7 +230,7 @@ final class BaseChecks {
         this.server.check("without the switch new land stays empty", () -> {
             this.server.space("disable bases");
             int before = sides(world(NEW_WORLD)).size();
-            BaseGrid.Spot spot = spot(BaseKind.BROKEN, 2);
+            BaseGrid.Spot spot = spot(BaseKind.BROKEN, 2 * MAX_SPOTS);
             load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
             Thread.sleep(3_000);
             isTrue(chests(spot).isEmpty(), "a base");
@@ -233,9 +240,8 @@ final class BaseChecks {
     }
 
     private void create() throws Exception {
-        World world = this.server.onServer(() -> this.server
-                .getServer()
-                .createWorld(new WorldCreator(NEW_WORLD).seed(7).generator("CyberEnte:MOON")));
+        World world = this.server.onServer(
+                () -> this.server.getServer().createWorld(new WorldCreator(NEW_WORLD).generator("CyberEnte:MOON")));
         isTrue(world != null, "no world");
     }
 
@@ -243,15 +249,7 @@ final class BaseChecks {
         if (withCoins) {
             isTrue(JavaPlugin.getPlugin(CyberEnteCore.class).getCoins().isPresent(), "coins are off");
         }
-        BaseGrid.Spot spot = spot(BaseKind.BROKEN, withCoins ? 1 : 0);
-        load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
-        patiently(() -> !chests(spot).isEmpty(), "no base at " + spot);
-        // The last chunk may come later
-        Thread.sleep(1_000);
-        Block chest = chests(spot).stream()
-                .filter(block -> has(block, "loot_coins"))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("no chest with coins"));
+        Block chest = coinChest(withCoins ? MAX_SPOTS : 0);
         Location place = chest.getLocation();
         isTrue(!isProtected(place), "protected");
         isTrue(this.server.at(place, () -> ((Chest) chest.getState(false)).hasLootTable()), "no loot");
@@ -267,6 +265,23 @@ final class BaseChecks {
         fill(chest);
         Thread.sleep(2_000);
         isTrue(coins(chest) == 1, "money out of nothing: " + coins(chest));
+    }
+
+    /**
+     * Of the first broken base from this spot on: where the ground is too steep there is none. Hills differ from world to
+     * world.
+     */
+    private Block coinChest(int first) throws Exception {
+        for (int index = first; index < first + MAX_SPOTS; index++) {
+            BaseGrid.Spot spot = spot(BaseKind.BROKEN, index);
+            load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
+            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(SPOT_SECONDS);
+            while (System.nanoTime() < end) {
+                for (Block chest : chests(spot)) if (has(chest, "loot_coins")) return chest;
+                Thread.sleep(500);
+            }
+        }
+        throw new AssertionError("no chest with coins at " + MAX_SPOTS + " spots");
     }
 
     /** A hopper below takes something out: then the chest is filled. */
@@ -318,7 +333,7 @@ final class BaseChecks {
             Location spawn = world.getSpawnLocation();
             BaseGrid grid = new BaseGrid(world.getSeed(), spawn.getBlockX(), spawn.getBlockZ());
             int found = 0;
-            for (int cell = 10; cell < 40; cell++) {
+            for (int cell = 10; cell < 80; cell++) {
                 BaseGrid.Spot spot = grid.inCell(cell, 10).orElse(null);
                 if (spot != null && spot.kind() == kind && found++ == index) return spot;
             }

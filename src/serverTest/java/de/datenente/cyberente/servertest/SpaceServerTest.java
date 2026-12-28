@@ -96,6 +96,9 @@ import org.bukkit.util.Vector;
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
 public final class SpaceServerTest extends ServerTestPlugin {
 
+    /** East and south of a station: further away than its pad and its wings, not yet at a side base. */
+    private static final int SITES_DISTANCE = 176;
+
     private static final String WORLD = "zwei";
     private static final String LOBBY = "lobby";
     private static final String NEW_LOBBY = "lobby_new";
@@ -515,7 +518,18 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> warps().find(name).isPresent(), "missing");
         Location place = warps().find(name).orElseThrow().place();
         await(place.getWorld().getChunkAtAsync(place));
-        isTrue(at(place, () -> SafePlace.isSafe(place)), "not safe: " + place);
+        isTrue(
+                at(place, () -> {
+                    // Chunks that are not loaded count as solid, and nobody keeps them here
+                    for (int x = -1; x <= 1; x++) {
+                        for (int z = -1; z <= 1; z++) {
+                            place.getWorld()
+                                    .getChunkAt(place.getBlockX() + 16 * x >> 4, place.getBlockZ() + 16 * z >> 4);
+                        }
+                    }
+                    return SafePlace.isSafe(place);
+                }),
+                "not safe: " + place);
         isTrue(at(place, () -> place.getBlock().getType().isAir()), "no air: " + place);
     }
 
@@ -966,7 +980,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
     /** Each one only takes air, keeps what a player has built there, and leaves everything as it was. */
     private void sites(String name) throws Exception {
         World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
-        Location place = new Location(world, 408, 0, 408);
+        // Beside the station, wherever it stands: its wings grow later and do not take built ground
+        String mark = name.equals("test_mars") ? "landing_pad" : "moon_station";
+        int[] station = onServer(() -> world.getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", mark), PersistentDataType.INTEGER_ARRAY));
+        int half = 8;
+        Location place = new Location(
+                world, (station[0] + SITES_DISTANCE & ~15) + half, 0, (station[2] + SITES_DISTANCE & ~15) + half);
         // Making it can take longer than a step may
         CompletableFuture<Chunk> loading = world.getChunkAtAsync(place);
         eventually(loading::isDone, "the chunk is missing");
@@ -994,6 +1014,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 SiteBlocks.clear(site, chunk);
                 isTrue(blocks(chunk).equals(before), site + " left something");
                 isTrue(SiteBlocks.find(site, chunk).isEmpty(), site + " is still known");
+            }
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    Block top = top(chunk, x, z);
+                    if (top.getType() == Material.OAK_PLANKS) top.setType(Material.AIR);
+                }
             }
             return true;
         });
