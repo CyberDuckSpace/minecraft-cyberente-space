@@ -40,30 +40,31 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The entities of a {@link Ufo}, built like a {@link CarBody}: a seat without gravity carries the pilot and the
+ * The entities of a {@link Ship}, built like a {@link CarBody}: a seat without gravity carries the pilot and the
  * displays, the passenger seats follow it. Hull and underside are separate displays, so the underside can turn. Only
- * touched on the region of the UFO.
+ * touched on the region of the ship.
  */
-final class UfoBody {
-
-    /** Where players click a UFO that stands: the whole saucer. */
-    static final float HITBOX_WIDTH = 4.6f;
-
-    static final float HITBOX_HEIGHT = 2.4f;
+final class ShipBody {
 
     private static final float GRIP_WIDTH = 2f;
+    private static final float GRIP_HEIGHT = 2.4f;
 
     /** The displays ride this high above the feet of the seat; the model is moved down by it. */
     static final double RIDE_HEIGHT = CarBody.PASSENGER_HEIGHT;
+
+    /** The underside of the UFO in the resource pack. */
+    private static final String RING_ITEM = "cyberente:ufo_ring";
 
     final Pig seat;
     final List<Pig> passengerSeats = new ArrayList<>();
@@ -73,18 +74,21 @@ final class UfoBody {
 
     final List<BlockDisplay> ring;
 
-    /** The models of the resource pack, hidden from everyone without it. */
+    /** The model of the resource pack, hidden from everyone without it. */
     final ItemDisplay packHull;
 
-    final ItemDisplay packRing;
+    /** Its underside; null if this kind has none. */
+    final @Nullable ItemDisplay packRing;
 
-    /** Stand-in for Bedrock players, wears the whole UFO; its underside turns by an animation of the pack. */
+    /** Stand-in for Bedrock players, wears the whole ship; the underside of the UFO turns by an animation of the pack. */
     final ArmorStand bedrockBody;
 
-    private final Ufo ufo;
-    private final UfoFleet fleet;
+    private final Ship ship;
+    private final ShipModel model;
+    private final ShipFleet fleet;
 
-    private @Nullable Interaction hitbox;
+    /** Where players click a ship that stands; empty while it moves. */
+    private final List<Interaction> hitboxes = new ArrayList<>();
 
     private @Nullable Interaction grip;
     private @Nullable UUID gripOwner;
@@ -96,31 +100,34 @@ final class UfoBody {
     private float shownTilt;
 
     // region Spawning
-    UfoBody(Location location, Ufo ufo, UfoFleet fleet) {
-        this.ufo = ufo;
+    ShipBody(Location location, Ship ship, ShipFleet fleet) {
+        this.ship = ship;
+        this.model = ship.model();
         this.fleet = fleet;
         World world = location.getWorld();
         this.spawnYaw = location.getYaw();
         this.shownYaw = this.spawnYaw;
         this.seat = spawnSeat(world, location);
-        for (Vector3f place : UfoModel.PASSENGERS) {
+        for (Vector2f place : this.model.passengers()) {
             this.passengerSeats.add(
-                    spawnSeat(world, location.clone().add(CarBody.offset(this.spawnYaw, place.x, place.z))));
+                    spawnSeat(world, location.clone().add(CarBody.offset(this.spawnYaw, place.x, place.y))));
         }
-        this.hull = spawnBoxes(world, location, UfoModel.HULL, UfoModel.hull(0f, 0f));
-        this.ring = spawnBoxes(world, location, UfoModel.RING, UfoModel.ring(0f, 0f, 0f));
-        this.packHull = spawnPackModel(world, location, UfoModel.HULL_ITEM);
-        this.packRing = spawnPackModel(world, location, UfoModel.RING_ITEM);
-        this.bedrockBody = CarBody.spawnBedrockBody(world, location, item(UfoModel.HULL_ITEM));
+        String color = ship.data().color();
+        String itemModel = ship.data().itemModel();
+        this.hull = spawnBoxes(world, location, this.model.hull(), color);
+        this.ring = spawnBoxes(world, location, this.model.ring(), color);
+        this.packHull = spawnPackModel(world, location, itemModel);
+        this.packRing = this.model.ring().isEmpty() ? null : spawnPackModel(world, location, RING_ITEM);
+        this.bedrockBody = CarBody.spawnBedrockBody(world, location, item(itemModel));
         this.bedrockBody.setVisibleByDefault(false);
-        fleet.track(this.seat, ufo);
-        fleet.track(this.bedrockBody, ufo);
-        this.passengerSeats.forEach(passengerSeat -> fleet.track(passengerSeat, ufo));
+        fleet.track(this.seat, ship);
+        fleet.track(this.bedrockBody, ship);
+        this.passengerSeats.forEach(passengerSeat -> fleet.track(passengerSeat, ship));
         // Before any player gets in: the first passenger is never a player, so the client never takes control
         this.hull.forEach(this.seat::addPassenger);
         this.ring.forEach(this.seat::addPassenger);
         this.seat.addPassenger(this.packHull);
-        this.seat.addPassenger(this.packRing);
+        if (this.packRing != null) this.seat.addPassenger(this.packRing);
         this.seat.addPassenger(this.bedrockBody);
     }
 
@@ -132,13 +139,14 @@ final class UfoBody {
     }
 
     private static List<BlockDisplay> spawnBoxes(
-            World world, Location location, List<UfoModel.Part> parts, Quaternionf rotation) {
+            World world, Location location, List<ShipModel.Part> parts, @Nullable String color) {
+        Quaternionf rotation = ShipModel.hull(0f, 0f);
         List<BlockDisplay> displays = new ArrayList<>(parts.size());
-        for (UfoModel.Part part : parts) {
+        for (ShipModel.Part part : parts) {
             displays.add(world.spawn(location, BlockDisplay.class, display -> {
-                display.setBlock(part.material().createBlockData());
+                display.setBlock(part.material(color).createBlockData());
                 display.setTransformation(box(part, rotation));
-                display.setInterpolationDuration(UfoModel.INTERPOLATION_TICKS);
+                display.setInterpolationDuration(ShipModel.INTERPOLATION_TICKS);
                 display.setPersistent(false);
                 display.setRotation(location.getYaw(), 0f);
                 if (part.glowing()) display.setBrightness(new Display.Brightness(15, 15));
@@ -151,8 +159,8 @@ final class UfoBody {
         return world.spawn(location, ItemDisplay.class, display -> {
             display.setItemStack(item(itemModel));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            display.setTransformation(pack(UfoModel.hull(0f, 0f), UfoModel.hull(0f, 0f)));
-            display.setInterpolationDuration(UfoModel.INTERPOLATION_TICKS);
+            display.setTransformation(pack(ShipModel.hull(0f, 0f), ShipModel.hull(0f, 0f)));
+            display.setInterpolationDuration(ShipModel.INTERPOLATION_TICKS);
             display.setPersistent(false);
             display.setRotation(location.getYaw(), 0f);
             display.setVisibleByDefault(false);
@@ -165,9 +173,9 @@ final class UfoBody {
     // endregion
 
     // region Transformations
-    private static Transformation box(UfoModel.Part part, Quaternionf rotation) {
+    private static Transformation box(ShipModel.Part part, Quaternionf rotation) {
         return new Transformation(
-                UfoModel.corner(part, RIDE_HEIGHT, rotation), rotation, new Vector3f(part.size()), new Quaternionf());
+                ShipModel.corner(part, RIDE_HEIGHT, rotation), rotation, new Vector3f(part.size()), new Quaternionf());
     }
 
     /**
@@ -202,7 +210,7 @@ final class UfoBody {
         if (pilot == null) return;
         this.grip = this.seat.getWorld().spawn(this.seat.getLocation(), Interaction.class, interaction -> {
             interaction.setInteractionWidth(GRIP_WIDTH);
-            interaction.setInteractionHeight(HITBOX_HEIGHT);
+            interaction.setInteractionHeight(GRIP_HEIGHT);
             // The arm must not swing: that would be a left click
             interaction.setResponsive(false);
             interaction.setPersistent(false);
@@ -220,30 +228,34 @@ final class UfoBody {
 
     // region Standing
     boolean isClickable() {
-        return this.hitbox != null;
+        return !this.hitboxes.isEmpty();
     }
 
-    /** The UFO stands: it can be clicked everywhere. */
+    /** The ship stands: it can be clicked everywhere. */
     void stand() {
-        if (this.hitbox != null) return;
-        Location place = this.seat.getLocation();
-        Interaction box = place.getWorld().spawn(place, Interaction.class, interaction -> {
-            interaction.setInteractionWidth(HITBOX_WIDTH);
-            interaction.setInteractionHeight(HITBOX_HEIGHT);
-            // The arm of the player swings
-            interaction.setResponsive(true);
-            interaction.setPersistent(false);
-        });
-        this.fleet.track(box, this.ufo);
-        this.hitbox = box;
+        if (isClickable()) return;
+        Location place = this.ship.place();
+        for (ShipModel.Click click : this.model.clicks()) {
+            Location middle = place.clone().add(CarBody.offset(place.getYaw(), click.x(), click.z()));
+            Interaction box = place.getWorld().spawn(middle, Interaction.class, interaction -> {
+                interaction.setInteractionWidth(click.width());
+                interaction.setInteractionHeight(click.height());
+                // The arm of the player swings
+                interaction.setResponsive(true);
+                interaction.setPersistent(false);
+            });
+            this.fleet.track(box, this.ship);
+            this.hitboxes.add(box);
+        }
     }
 
-    /** The UFO moves. */
+    /** The ship moves. */
     void lift() {
-        if (this.hitbox == null) return;
-        this.fleet.untrack(this.hitbox);
-        this.hitbox.remove();
-        this.hitbox = null;
+        for (Interaction box : this.hitboxes) {
+            this.fleet.untrack(box);
+            box.remove();
+        }
+        this.hitboxes.clear();
     }
     // endregion
 
@@ -256,8 +268,8 @@ final class UfoBody {
         for (int index = 0; index < this.passengerSeats.size(); index++) {
             Pig passengerSeat = this.passengerSeats.get(index);
             if (!passengerSeat.isValid()) continue;
-            Vector3f place = UfoModel.PASSENGERS.get(index);
-            Location target = base.clone().add(CarBody.offset(yaw, place.x, place.z));
+            Vector2f place = this.model.passengers().get(index);
+            Location target = base.clone().add(CarBody.offset(yaw, place.x, place.y));
             target.setYaw(yaw);
             Vector way = target.toVector().subtract(passengerSeat.getLocation().toVector());
             if (way.lengthSquared() > CarBody.MAX_SEAT_GAP * CarBody.MAX_SEAT_GAP) {
@@ -277,23 +289,35 @@ final class UfoBody {
         this.shownYaw = yaw;
         this.shownTilt = tilt;
         float turn = Car.wrap(yaw - this.spawnYaw);
-        Quaternionf rotation = UfoModel.hull(turn, tilt);
+        Quaternionf rotation = ShipModel.hull(turn, tilt);
         for (int index = 0; index < this.hull.size(); index++) {
-            show(this.hull.get(index), box(UfoModel.HULL.get(index), rotation));
+            show(this.hull.get(index), box(this.model.hull().get(index), rotation));
         }
         show(this.packHull, pack(rotation, rotation));
     }
 
     /** Puts the underside at this angle; clients turn it there smoothly. */
     void spin(float spin) {
+        if (this.packRing == null) return;
         float turn = Car.wrap(this.shownYaw - this.spawnYaw);
-        Quaternionf rotation = UfoModel.ring(turn, this.shownTilt, spin);
+        Quaternionf rotation = ShipModel.ring(turn, this.shownTilt, spin);
         for (int index = 0; index < this.ring.size(); index++) {
-            show(this.ring.get(index), box(UfoModel.RING.get(index), rotation));
+            show(this.ring.get(index), box(this.model.ring().get(index), rotation));
         }
-        show(this.packRing, pack(UfoModel.hull(turn, this.shownTilt), rotation));
+        show(this.packRing, pack(ShipModel.hull(turn, this.shownTilt), rotation));
     }
     // endregion
+
+    /** Puts the colour on the boxes and on the models. */
+    void paint(ShipData data) {
+        for (int index = 0; index < this.hull.size(); index++) {
+            ShipModel.Part part = this.model.hull().get(index);
+            if (part.isPainted())
+                this.hull.get(index).setBlock(part.material(data.color()).createBlockData());
+        }
+        this.packHull.setItemStack(item(data.itemModel()));
+        this.bedrockBody.getEquipment().setItem(EquipmentSlot.HEAD, item(data.itemModel()));
+    }
 
     // region Riders
     @Nullable Pig freeSeat() {
@@ -328,7 +352,7 @@ final class UfoBody {
         for (Display box : this.hull) show(viewer, plugin, box, view == CarView.BLOCKS);
         for (Display box : this.ring) show(viewer, plugin, box, view == CarView.BLOCKS);
         show(viewer, plugin, this.packHull, view == CarView.PACK);
-        show(viewer, plugin, this.packRing, view == CarView.PACK);
+        if (this.packRing != null) show(viewer, plugin, this.packRing, view == CarView.PACK);
         show(viewer, plugin, this.bedrockBody, view == CarView.BEDROCK);
     }
 
@@ -337,14 +361,15 @@ final class UfoBody {
         else viewer.hideEntity(plugin, part);
     }
 
-    /** All entities of the UFO, the seats included. */
+    /** All entities of the ship, the seats included. */
     List<Entity> entities() {
         List<Entity> entities = new ArrayList<>(this.hull);
         entities.addAll(this.ring);
-        entities.addAll(List.of(this.packHull, this.packRing, this.bedrockBody));
+        entities.addAll(List.of(this.packHull, this.bedrockBody));
+        if (this.packRing != null) entities.add(this.packRing);
+        entities.addAll(this.hitboxes);
         entities.addAll(this.passengerSeats);
         entities.add(this.seat);
-        if (this.hitbox != null) entities.add(this.hitbox);
         if (this.grip != null) entities.add(this.grip);
         return entities;
     }
@@ -352,7 +377,9 @@ final class UfoBody {
     /** Removes all entities; pilot and passengers are ejected. */
     void remove() {
         for (Entity entity : entities()) {
-            if (!entity.isValid()) continue;
+            // Not isValid(): that is also false for what an unloaded chunk left behind, and it would come back with the
+            // chunk
+            if (entity.isDead()) continue;
             entity.eject();
             entity.remove();
         }

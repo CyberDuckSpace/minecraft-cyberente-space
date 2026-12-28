@@ -1,11 +1,18 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/item cyberente:<item>`
-(`ufo`, `moon_laser`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, `vehicle_<modell>`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `vehicle`, `moon_laser`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
 Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöcke.
+
+**Raumschiffe:** hier sind es Diamantblöcke.
+
+<img src="images/recipes/ship_scout.svg" alt="Rezept: Späher" width="420">
+<img src="images/recipes/ship_rescue.svg" alt="Rezept: Rettungsschiff" width="420">
+<img src="images/recipes/ship_freighter.svg" alt="Rezept: Frachter" width="420">
+<img src="images/recipes/ship_fighter.svg" alt="Rezept: Jäger" width="420">
 
 <img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
 

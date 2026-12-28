@@ -144,12 +144,11 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
     private void place(PlayerInteractEvent event, Player player, Block spot) {
         EquipmentSlot hand = event.getHand();
         if (hand == null) return;
-        this.fleet.readItem(event.getItem(), player).ifPresent(data -> {
+        this.fleet.readItem(event.getItem(), player).ifPresent(placement -> {
             event.setCancelled(true);
-            if (!this.fleet.place(player, spot, data)) return;
-            if (player.getGameMode() != GameMode.CREATIVE) {
-                player.getInventory().getItem(hand).subtract();
-            }
+            boolean isUsedUp = player.getGameMode() != GameMode.CREATIVE || this.fleet.isLoaded(event.getItem());
+            if (!this.fleet.place(player, spot, placement)) return;
+            if (isUsedUp) player.getInventory().getItem(hand).subtract();
         });
     }
 
@@ -165,7 +164,7 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
 
     // region Getting in and out
     /**
-     * A right click on a vehicle (a hitbox, a seat, or somebody in it) lets the player in; sneaking, they pick it up. On
+     * A right click on a vehicle (a hitbox, a seat, or somebody in it) lets the player in; sneaking, they usually pick it up. On
      * the clicker's thread; the vehicle is next to them, so on Folia in the same region.
      */
     @EventHandler(ignoreCancelled = true)
@@ -180,7 +179,7 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (event.getHand() != EquipmentSlot.HAND || player.getGameMode() == GameMode.SPECTATOR) return;
-        if (player.isSneaking()) this.fleet.pickUp(player, vehicle);
+        if (player.isSneaking()) this.fleet.clickSneaking(player, vehicle);
         else this.fleet.enter(player, vehicle);
     }
 
@@ -212,7 +211,7 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onEnter(VehicleEnterEvent event) {
         V vehicle = this.fleet.of(event.getVehicle());
-        if (vehicle == null || this.fleet.isBoarding(event.getEntered())) return;
+        if (vehicle == null || this.fleet.boarding.isBoarding(event.getEntered())) return;
         // The stand-in for Bedrock players rides along
         if (this.fleet.of(event.getEntered()) != vehicle) event.setCancelled(true);
     }

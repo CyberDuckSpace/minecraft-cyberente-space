@@ -430,7 +430,9 @@ final class CarBody {
     /** Removes all entities; driver and passengers are ejected. */
     void remove() {
         for (Entity entity : all()) {
-            if (!entity.isValid()) continue;
+            // Not isValid(): that is also false for what an unloaded chunk left behind, and it would come back with the
+            // chunk
+            if (entity.isDead()) continue;
             if (entity instanceof Pig) entity.eject();
             entity.remove();
         }

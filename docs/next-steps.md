@@ -104,14 +104,13 @@ Strukturen als Datapack (ADR-047, 3.10.1): In 3.10.1 wurden sie gefunden, aber n
 fehlte, in 3.10.2 behoben); Chunks aus 3.10.1 bleiben leer. Die Korrektur ist nur gebaut und mit Unit-Tests geprüft: Serverstart mit dem Datapack, `/locate structure cyberente:moon_*`, Höhe und Drehung der Strukturen auf
 dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
-## Zu prüfen: UFO
+## Zu prüfen: UFO und Raumschiffe
 
-Geprüft auf Paper 26.3 mit simulierten Spielern: hinstellen (auch in der Lobby), einsteigen, Auswahl, Reisen Erde → Mond →
-Mars → Lobby → Erde (bis zur Lobby mit Mitflieger), Abbruch mit F, einpacken, Quit in der Luft, Ausschalten auch mitten in der
-Reise, alte UFO-Items beim Join, Traktorstrahl mit Kuh und unverwundbarem Dorfbewohner; immer genau ein UFO oder ein Item. Auf Folia nur
-ohne Spieler (Aufbau und Sinken). Landebahn und Marsstation entstehen auf Paper.
+Geprüft auf Paper 26.3 mit simulierten Piloten: Fliegen, Aussteigen, Laderaum, Boxen, Laser, Strahl und Tiere, Hupe, Plätze auf Bedrock,
+`/vehicle` im Raumschiff, Reisen zu Mond, Hauptstation und Erde, Neustart mit Ladung. Servertests auf Paper 26.2, 26.3 und Folia.
 
-Offen, mit echten Clients: Flug von Hand und Neigung (Java und Bedrock), Aussehen von Pack-Modell, Icon, Blitz, Strahl und
-Landeplätzen, Höhe auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py` im Pack), Welten mit eigenem Inventar. Auf
-Folia: Reise zwischen den Welten und Traktorstrahl. Stürzt der Server genau beim Weltwechsel ab, kann das UFO wie bei
-Vanilla-Portalen doppelt sein oder fehlen, weil beide Welten einzeln gespeichert werden.
+Offen, mit echten Clients: Flug von Hand und Neigung (Java und Bedrock), Aussehen von Pack-Modellen, Icons, Blitz, Strahl, Lasern und
+Landeplätzen, Höhe auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py` und `scripts/generate_ships.py` im Pack), Laderaum und Wahl der Werkzeuge auf
+Bedrock, Welten mit eigenem Inventar. Auf Bedrock: Antippen der Plätze 2 bis 6 im
+echten Client, auch mehrmals hintereinander denselben. Auf Folia: Reise zwischen den Welten, Traktorstrahl und Laderaum mit Spielern. Stürzt der Server
+genau beim Weltwechsel ab, kann ein Raumschiff samt Ladung wie bei Vanilla-Portalen doppelt sein oder fehlen, weil beide Welten einzeln gespeichert werden.

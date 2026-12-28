@@ -63,18 +63,23 @@ public abstract class Fleet<V extends Vehicle> {
     /** Until a vehicle that lost its body or fell out of the world is built again. */
     static final long REBUILD_DELAY_TICKS = 100L;
 
-    /** Further away from the way out than this after getting out, a player was teleported by something else (blocks). */
-    static final double MAX_EXIT_DISTANCE = 5;
-
     /** The keys of the messages every kind of vehicle has. */
     record Texts(String disabled, String occupied, String full, String boarded, String noSpace, String chunkFull) {}
+
+    /**
+     * What an item becomes.
+     *
+     * @param data writes what the root saves
+     * @param height free blocks it needs above the ground
+     */
+    record Placement(Consumer<PersistentDataContainer> data, int height) {}
 
     private final ServerPlatform platform;
     private final BooleanSupplier enabled;
     private final Texts texts;
 
     final TaskScheduler scheduler;
-    final UfoLanding landing;
+    private final HomeGround homeGround;
     final Messages messages;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
@@ -83,14 +88,14 @@ public abstract class Fleet<V extends Vehicle> {
     /** Vehicles by everything players can touch: seats, hitboxes and the stand-in for Bedrock. */
     private final Map<UUID, V> parts = new ConcurrentHashMap<>();
 
-    /** Players being put on a seat right now, see {@link #isBoarding}. */
-    private final Set<UUID> boarding = ConcurrentHashMap.newKeySet();
+    final Boarding boarding;
 
     /** @param enabled whether there are such vehicles at the moment */
     Fleet(ServerPlatform platform, TaskScheduler scheduler, Messages messages, BooleanSupplier enabled, Texts texts) {
         this.platform = platform;
         this.scheduler = scheduler;
-        this.landing = new UfoLanding(scheduler, this::isRoot);
+        this.boarding = new Boarding(scheduler);
+        this.homeGround = new HomeGround(scheduler, this::isRoot);
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
@@ -103,8 +108,8 @@ public abstract class Fleet<V extends Vehicle> {
     /** @return the vehicle, or null if another plugin did not let it spawn (nothing but the root is left) */
     abstract @Nullable V build(Marker root);
 
-    /** What placing this item writes on the root; empty if it is no such vehicle. */
-    abstract Optional<Consumer<PersistentDataContainer>> readItem(@Nullable ItemStack item, Player player);
+    /** Empty if this item is no such vehicle. */
+    abstract Optional<Placement> readItem(@Nullable ItemStack item, Player player);
 
     /** Whether this item is a vehicle that belongs on water. */
     boolean floats(@Nullable ItemStack item) {
@@ -118,12 +123,24 @@ public abstract class Fleet<V extends Vehicle> {
 
     abstract ItemStack createItem(V vehicle);
 
-    /** Free blocks a vehicle needs above the ground. */
-    abstract int height();
+    /** Whether this item has something in it: then even creative players have it only once. */
+    boolean isLoaded(ItemStack item) {
+        return false;
+    }
+
+    /** Whether this vehicle can become an item now; if not, the player knows why. */
+    boolean canPack(Player player, V vehicle) {
+        return true;
+    }
+
+    /** A player next to the vehicle clicks it while sneaking. On the region of the vehicle. */
+    void clickSneaking(Player player, V vehicle) {
+        pickUp(player, vehicle);
+    }
 
     /** Free places at the spawn, the best first: there a vehicle lands that fell out of the world. On the global region. */
     List<Location> home(World world) {
-        return UfoLanding.around(world.getSpawnLocation());
+        return ShipLanding.around(world.getSpawnLocation());
     }
 
     abstract int maxPerChunk();
@@ -205,11 +222,13 @@ public abstract class Fleet<V extends Vehicle> {
     /** Builds the vehicles of all loaded chunks: after the start and when switched on. On the global region. */
     public void loadAll() {
         for (World world : Bukkit.getWorlds()) {
-            for (Chunk chunk : world.getLoadedChunks()) {
-                Location place = new Location(world, chunk.getX() * 16.0, 0, chunk.getZ() * 16.0);
-                this.scheduler.runAt(place, () -> loadChunk(chunk));
-            }
+            for (Chunk chunk : world.getLoadedChunks()) loadLater(chunk);
         }
+    }
+
+    void loadLater(Chunk chunk) {
+        Location place = new Location(chunk.getWorld(), chunk.getX() * 16.0, 0, chunk.getZ() * 16.0);
+        this.scheduler.runAt(place, () -> loadChunk(chunk));
     }
 
     private void loadChunk(Chunk chunk) {
@@ -250,7 +269,7 @@ public abstract class Fleet<V extends Vehicle> {
             List<Location> spots = home(world).stream()
                     .filter(spot -> spot.distanceSquared(spawn) > 1)
                     .toList();
-            this.landing.findGround(
+            this.homeGround.find(
                     spots,
                     spawn,
                     ground -> this.scheduler.runOn(
@@ -318,15 +337,14 @@ public abstract class Fleet<V extends Vehicle> {
      * Places a vehicle. On the player's thread, the block is next to them.
      *
      * @param spot where the driver's seat goes
-     * @param data writes what the root saves
      * @return whether the vehicle stands there now; if not, the player knows why
      */
-    boolean place(Player player, Block spot, Consumer<PersistentDataContainer> data) {
+    boolean place(Player player, Block spot, Placement placement) {
         if (!this.enabled.getAsBoolean()) {
             this.messages.send(player, this.texts.disabled());
             return false;
         }
-        if (!hasRoom(spot)) {
+        if (!hasRoom(spot, placement.height())) {
             this.messages.send(player, this.texts.noSpace());
             return false;
         }
@@ -338,7 +356,7 @@ public abstract class Fleet<V extends Vehicle> {
         Location location = spot.getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getYaw());
         Marker root = location.getWorld()
-                .spawn(location, Marker.class, marker -> data.accept(marker.getPersistentDataContainer()));
+                .spawn(location, Marker.class, marker -> placement.data().accept(marker.getPersistentDataContainer()));
         if (!isOn(root)) {
             root.remove();
             this.messages.send(player, this.texts.disabled());
@@ -353,8 +371,8 @@ public abstract class Fleet<V extends Vehicle> {
         return true;
     }
 
-    private boolean hasRoom(Block spot) {
-        for (int up = 0; up < height(); up++) {
+    private static boolean hasRoom(Block spot, int height) {
+        for (int up = 0; up < height; up++) {
             if (!spot.getRelative(BlockFace.UP, up).isPassable()) return false;
         }
         return true;
@@ -399,16 +417,18 @@ public abstract class Fleet<V extends Vehicle> {
     /**
      * Turns an empty vehicle into its item.
      *
-     * @return empty for whoever comes second, and in creative mode if they have one: placing did not take it away
+     * @return empty for whoever comes second, if it cannot become an item now, and in creative mode if they have one:
+     *     placing did not take it away
      */
     private Optional<ItemStack> remove(Player player, V vehicle) {
-        if (vehicle.isRemoved() || !vehicle.root().isValid()) return Optional.empty();
+        if (vehicle.isRemoved() || !vehicle.root().isValid() || !canPack(player, vehicle)) return Optional.empty();
         Location location = vehicle.seat().getLocation();
         ItemStack item = createItem(vehicle);
         dissolve(vehicle);
         vehicle.root().remove();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_BREAK, 1f, 1f);
-        boolean hasOne = player.getGameMode() == GameMode.CREATIVE
+        boolean hasOne = !isLoaded(item)
+                && player.getGameMode() == GameMode.CREATIVE
                 && player.getInventory().containsAtLeast(item, 1);
         return hasOne ? Optional.empty() : Optional.of(item);
     }
@@ -425,7 +445,7 @@ public abstract class Fleet<V extends Vehicle> {
     void enter(Player player, V vehicle) {
         if (player.isInsideVehicle() || vehicle.isRemoved()) return;
         if (vehicle.driver() == null) {
-            if (!seat(player, vehicle.seat())) return;
+            if (!this.boarding.seat(player, vehicle.seat())) return;
             started(player, vehicle);
             return;
         }
@@ -434,41 +454,14 @@ public abstract class Fleet<V extends Vehicle> {
             this.messages.send(player, fullKey(vehicle));
             return;
         }
-        if (seat(player, free)) this.messages.send(player, this.texts.boarded());
-    }
-
-    /** Puts a player on a seat. On the region of the vehicle. */
-    boolean seat(Player player, Pig seat) {
-        this.boarding.add(player.getUniqueId());
-        try {
-            return seat.addPassenger(player);
-        } finally {
-            this.boarding.remove(player.getUniqueId());
-        }
-    }
-
-    /** Whether the fleet is seating this player right now: nobody else may get onto the seats. */
-    boolean isBoarding(Entity entity) {
-        return this.boarding.contains(entity.getUniqueId());
+        if (this.boarding.seat(player, free)) this.messages.send(player, this.texts.boarded());
     }
 
     /** Somebody got out: they stand next to the vehicle, not in the middle of it. On the region of the vehicle. */
     void left(Player player, V vehicle, Entity seat) {
         if (vehicle.isRemoved()) return;
         Location exit = vehicle.exit(seat);
-        if (exit == null) return;
-        // After the dismount; not if they died or were teleported
-        this.scheduler.runOn(
-                player,
-                () -> {
-                    Location now = player.getLocation();
-                    if (player.isDead() || player.isInsideVehicle() || now.getWorld() != exit.getWorld()) return;
-                    if (now.distanceSquared(exit) > MAX_EXIT_DISTANCE * MAX_EXIT_DISTANCE) return;
-                    exit.setYaw(now.getYaw());
-                    exit.setPitch(now.getPitch());
-                    player.teleportAsync(exit);
-                },
-                null);
+        if (exit != null) this.boarding.standAt(player, exit);
     }
     // endregion
 }

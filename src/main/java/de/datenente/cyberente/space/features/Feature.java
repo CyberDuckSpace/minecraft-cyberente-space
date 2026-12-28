@@ -35,6 +35,8 @@ public enum Feature implements Switch<Feature> {
     CARS("feature.cars", VEHICLE),
     BOATS("feature.boats", VEHICLE),
     UFO("feature.ufo", VEHICLE),
+    /** Scout, rescue ship, freighter and fighter. */
+    SHIPS("feature.ships", VEHICLE),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),

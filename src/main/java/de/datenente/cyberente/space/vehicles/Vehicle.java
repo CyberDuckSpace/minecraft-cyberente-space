@@ -32,7 +32,7 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Something players place, ride and pack again ({@link Car}, {@link Ufo}). Only its root is saved in the world; the
+ * Something players place, ride and pack again ({@link Car}, {@link Ship}). Only its root is saved in the world; the
  * {@link Fleet} builds the rest around it. Everything here runs on the region of the vehicle.
  */
 interface Vehicle {

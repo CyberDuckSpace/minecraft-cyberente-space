@@ -10,7 +10,7 @@ ausgeschaltet, fehlt ihr Thema.
 - **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
-- `/vehicle model [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
+- `/vehicle model [category] [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
 - Das Raumauto (`/vehicle model rover`) ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
@@ -21,9 +21,24 @@ ausgeschaltet, fehlt ihr Thema.
 - Das UFO craftest du ([Bild](recipes.md)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
 - Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
 - **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. Hoch oben fällst du dann schnell und wirst kurz vor dem Boden abgefangen, das leere UFO auch. Über dem Leeren kommt das leere UFO nach kurzer Zeit an den Spawn zurück.
-- Mit **F** (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Flieg über den Himmel hinaus, dann kommt die Auswahl. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **F** bricht den Start ab.
+- Mit **F** (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Platz **6** in der Leiste. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **F** bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung.
 - **Linksklick** schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.
-- **Rechtsklick** wechselt den Traktorstrahl, er reicht 32 Blöcke tief. **Einsaugen** zieht Spieler ins UFO, wenn ein Platz frei ist. **Festhalten** lässt Tiere und Spieler unter dem UFO schweben und nimmt sie mit. Noch ein Klick schaltet ihn aus, dann sinken alle sanft zu Boden. In der Hauptstation tut beides niemandem etwas.
+- **Rechtsklick** benutzt dein Werkzeug. Du wählst es mit **Mausrad** oder Zahlentaste: **1** Strahl, **2** Tiere absetzen, **3** Hupe. Beim Aussteigen hast du deinen alten Platz in der Leiste zurück.
+- **Strahl:** Rechtsklick halten zieht alle unter dem UFO hoch, bis 32 Blöcke tief. Lange genug gehalten, sitzen Spieler auf einem freien Platz und Tiere sind an Bord (sechs passen hinein, zahme nur deine eigenen). Ist kein Platz mehr, bleiben sie unter dem UFO hängen.
+- Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. **Kurz rechtsklicken** lässt alle los, dann sinken sie sanft zu Boden. In der Hauptstation tut der Blitz niemandem etwas.
+- **Bedrock:** Tippe in der Leiste auf einen Platz, das wirkt sofort: **2** Strahl (erst hochziehen, dann festhalten, dann loslassen), **3** Blitz, **4** ein Tier absetzen, **5** Hupe, **6** Reiseziele und Tiere an Bord.
+- **Tiere absetzen:** Jeder Rechtsklick lässt ein Tier sanft hinunter, das letzte zuerst. Mit **F** siehst du alle Tiere an Bord und kannst jedes einzeln absetzen oder als Item ins Inventar nehmen. Rechtsklick mit dem Item auf den Boden setzt es wieder ab.
+- **Hupe:** Welche es ist, wählst du mit `/vehicle horn`.
+
+## 🚀 Raumschiffe – `/cyberente help ships` (oder `raumschiffe`)
+
+- Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **F** wählt das Reiseziel, **Mausrad** oder Zahlentaste das Werkzeug, **Rechtsklick** benutzt es. Die Hupe haben alle. Bedrock: Tippe in der Leiste auf **3** für Boxen, Laderaum oder Laser, **5** Hupe, **6** Reiseziele.
+- **Späher**: ein Platz, mit 117 km/h das schnellste.
+- **Rettungsschiff**: sechs Plätze und vier Boxen. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, mit **F** auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.
+- **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Zum Einpacken schlag es zweimal, dann liegt es als Item da, die Ladung bleibt drin.
+- **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.
+- Im Raumschiff öffnet `/vehicle` ein Menü mit allem, was dein Schiff kann. Das geht auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
+- `/vehicle color [color]` färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 

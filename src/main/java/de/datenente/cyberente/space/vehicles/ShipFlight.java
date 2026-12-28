@@ -23,18 +23,20 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import org.bukkit.util.Vector;
+
 /**
- * How a UFO flies by hand: speed, climb and direction from the keys of the pilot. It hovers without keys and turns on
+ * How a spaceship flies by hand: speed, climb and direction from the keys of the pilot. It hovers without keys and turns on
  * the spot. Pure numbers, per tick (20 ticks = 1 second).
  */
-final class UfoFlight {
+final class ShipFlight {
 
-    /** 0.9 blocks per tick = 18 blocks/s ≈ 65 km/h. */
+    /** Of the UFO: 0.9 blocks per tick = 18 blocks/s ≈ 65 km/h. Other ships are faster or slower than that. */
     static final double MAX_SPEED = 0.9;
 
     static final double MAX_REVERSE = 0.3;
     static final double ACCELERATION = 0.03;
-    /** Without keys the UFO slows down by this much, until it hovers. */
+    /** Without keys the ship slows down by this much, until it hovers. */
     static final double DRAG = 0.02;
 
     static final double MAX_CLIMB = 0.45;
@@ -46,7 +48,7 @@ final class UfoFlight {
     /** The hull leans forward by this many degrees at full speed. */
     static final float MAX_TILT = 6f;
 
-    /** Degrees the underside turns per tick while the UFO hovers, and what full speed adds. */
+    /** Degrees the underside turns per tick while the ship hovers, and what full speed adds. */
     static final float IDLE_SPIN = 6f;
 
     static final float SPEED_SPIN = 12f;
@@ -62,12 +64,20 @@ final class UfoFlight {
         static final Controls NONE = new Controls(false, false, false, false, false, false);
     }
 
+    /** How fast the ship is, 1 = like the UFO. */
+    private final double pace;
+
     private double speed;
     private double climb;
     private float yaw;
 
-    UfoFlight(float yaw) {
+    /** Blocks per tick to the side, without turning. */
+    private Vector drift = new Vector();
+
+    /** @param pace how fast the ship is, 1 = like the UFO; it climbs and turns like the others */
+    ShipFlight(float yaw, double pace) {
         this.yaw = yaw;
+        this.pace = pace;
     }
 
     /** Blocks per tick to the front, negative backwards. */
@@ -80,16 +90,29 @@ final class UfoFlight {
         return this.climb;
     }
 
+    double maxSpeed() {
+        return MAX_SPEED * this.pace;
+    }
+
     float yaw() {
         return this.yaw;
     }
 
-    /** @param maxSink how fast the UFO may sink here, at least {@link #MAX_CLIMB} */
+    Vector drift() {
+        return this.drift.clone();
+    }
+
+    /** @param maxSink how fast the ship may sink here, at least {@link #MAX_CLIMB} */
     void steer(Controls controls, double maxSink) {
+        this.drift = new Vector();
         this.speed = Math.clamp(
-                approach(this.speed, direction(controls.forward(), controls.backward()), ACCELERATION, DRAG),
-                -MAX_REVERSE,
-                MAX_SPEED);
+                approach(
+                        this.speed,
+                        direction(controls.forward(), controls.backward()),
+                        ACCELERATION * this.pace,
+                        DRAG * this.pace),
+                -MAX_REVERSE * this.pace,
+                maxSpeed());
         this.climb = Math.clamp(
                 approach(this.climb, direction(controls.up(), controls.down()), CLIMB_ACCELERATION, CLIMB_ACCELERATION),
                 -Math.max(MAX_CLIMB, maxSink),
@@ -112,25 +135,32 @@ final class UfoFlight {
     void autopilot(double climb) {
         this.speed = 0;
         this.climb = climb;
+        this.drift = new Vector();
+    }
+
+    /** The autopilot flies to the side. */
+    void glide(Vector way, double climb) {
+        autopilot(climb);
+        this.drift = way.clone();
     }
 
     void stop() {
         autopilot(0);
     }
 
-    /** The UFO is as high as it may fly by hand: it keeps its speed but climbs no further. */
+    /** The ship is as high as it may fly by hand: it keeps its speed but climbs no further. */
     void ceiling() {
         this.climb = Math.min(0, this.climb);
     }
 
     /** Degrees the hull leans forward (backwards when negative). */
     float tilt() {
-        return (float) (this.speed / MAX_SPEED) * MAX_TILT;
+        return (float) (this.speed / maxSpeed()) * MAX_TILT;
     }
 
     /** Degrees the underside turns in this tick. */
     float spin() {
-        return IDLE_SPIN + (float) (Math.abs(this.speed) / MAX_SPEED) * SPEED_SPIN;
+        return IDLE_SPIN + (float) (Math.abs(this.speed) / maxSpeed()) * SPEED_SPIN;
     }
 
     private static int direction(boolean positive, boolean negative) {

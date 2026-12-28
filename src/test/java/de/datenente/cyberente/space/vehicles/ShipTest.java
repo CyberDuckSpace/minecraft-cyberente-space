@@ -34,10 +34,11 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
-import de.datenente.cyberente.space.vehicles.UfoDestinations.Destination;
-import de.datenente.cyberente.space.vehicles.UfoDestinations.Kind;
-import de.datenente.cyberente.space.vehicles.UfoFlight.Controls;
+import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
+import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
+import de.datenente.cyberente.space.vehicles.ShipFlight.Controls;
 import java.util.List;
+import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -52,24 +53,26 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-class UfoTest {
+class ShipTest {
+
+    static final ShipModels MODELS = ShipModels.bundled(Logger.getLogger(ShipTest.class.getName()));
 
     static final Controls FORWARD = new Controls(true, false, false, false, false, false);
     static final Controls UP = new Controls(false, false, false, false, true, false);
     static final Controls DOWN = new Controls(false, false, false, false, false, true);
     static final Controls RIGHT = new Controls(false, false, false, true, false, false);
 
-    static void steer(UfoFlight flight, Controls controls, int ticks) {
+    static void steer(ShipFlight flight, Controls controls, int ticks) {
         for (int tick = 0; tick < ticks; tick++) flight.steer(controls, 0);
     }
 
     // region Flying by hand
     @Test
     void theUfoSpeedsUpToItsTopSpeedAndHoversWithoutKeys() {
-        UfoFlight flight = new UfoFlight(0f);
+        ShipFlight flight = new ShipFlight(0f, 1);
         steer(flight, FORWARD, 200);
-        assertEquals(UfoFlight.MAX_SPEED, flight.speed(), 1e-9);
-        assertEquals(UfoFlight.MAX_TILT, flight.tilt(), 1e-4);
+        assertEquals(ShipFlight.MAX_SPEED, flight.speed(), 1e-9);
+        assertEquals(ShipFlight.MAX_TILT, flight.tilt(), 1e-4);
         steer(flight, Controls.NONE, 200);
         assertEquals(0, flight.speed(), 1e-9);
         assertEquals(0, flight.climb(), 1e-9);
@@ -77,16 +80,16 @@ class UfoTest {
 
     @Test
     void jumpClimbsAndSprintSinks() {
-        UfoFlight flight = new UfoFlight(0f);
+        ShipFlight flight = new ShipFlight(0f, 1);
         steer(flight, UP, 50);
-        assertEquals(UfoFlight.MAX_CLIMB, flight.climb(), 1e-9);
+        assertEquals(ShipFlight.MAX_CLIMB, flight.climb(), 1e-9);
         steer(flight, DOWN, 50);
-        assertEquals(-UfoFlight.MAX_CLIMB, flight.climb(), 1e-9);
+        assertEquals(-ShipFlight.MAX_CLIMB, flight.climb(), 1e-9);
     }
 
     @Test
     void atTheCeilingTheUfoKeepsItsSpeedButClimbsNoFurther() {
-        UfoFlight flight = new UfoFlight(0f);
+        ShipFlight flight = new ShipFlight(0f, 1);
         steer(flight, new Controls(true, false, false, false, true, false), 50);
         double speed = flight.speed();
         flight.ceiling();
@@ -99,7 +102,7 @@ class UfoTest {
 
     @Test
     void theUfoTurnsOnTheSpot() {
-        UfoFlight flight = new UfoFlight(170f);
+        ShipFlight flight = new ShipFlight(170f, 1);
         steer(flight, RIGHT, 5);
         assertEquals(0, flight.speed(), 1e-9);
         assertEquals(-170f, flight.yaw(), 1e-4, "the yaw wraps at 180");
@@ -107,19 +110,19 @@ class UfoTest {
 
     @Test
     void bedrockPilotsTurnTowardsTheirView() {
-        UfoFlight flight = new UfoFlight(0f);
+        ShipFlight flight = new ShipFlight(0f, 1);
         flight.steerTowards(1f);
         assertEquals(0f, flight.yaw(), "inside the dead zone");
         flight.steerTowards(90f);
-        assertEquals(UfoFlight.TURN, flight.yaw(), 1e-4);
+        assertEquals(ShipFlight.TURN, flight.yaw(), 1e-4);
     }
 
     @Test
     void theUndersideAlwaysTurnsAndFasterAtSpeed() {
-        UfoFlight flight = new UfoFlight(0f);
-        assertEquals(UfoFlight.IDLE_SPIN, flight.spin(), 1e-4);
+        ShipFlight flight = new ShipFlight(0f, 1);
+        assertEquals(ShipFlight.IDLE_SPIN, flight.spin(), 1e-4);
         steer(flight, FORWARD, 200);
-        assertEquals(UfoFlight.IDLE_SPIN + UfoFlight.SPEED_SPIN, flight.spin(), 1e-4);
+        assertEquals(ShipFlight.IDLE_SPIN + ShipFlight.SPEED_SPIN, flight.spin(), 1e-4);
     }
     // endregion
 
@@ -128,23 +131,23 @@ class UfoTest {
     void theAscentSpeedsUpToItsLimit() {
         double climb = -0.3;
         for (int tick = 0; tick < 100; tick++) {
-            double next = UfoTrip.ascent(climb);
+            double next = ShipTrip.ascent(climb);
             assertTrue(next > 0 && next >= climb, "tick " + tick);
             climb = next;
         }
-        assertEquals(UfoTrip.MAX_ASCENT, climb, 1e-9);
+        assertEquals(ShipTrip.MAX_ASCENT, climb, 1e-9);
     }
 
     @Test
     void theDescentIsFastHighUpAndSlowAtTheGround() {
-        assertEquals(-UfoTrip.MAX_DESCENT, UfoTrip.descent(250), 1e-9);
-        assertEquals(-UfoTrip.MIN_DESCENT, UfoTrip.descent(0.5), 1e-9);
+        assertEquals(-ShipTrip.MAX_DESCENT, ShipTrip.descent(250), 1e-9);
+        assertEquals(-ShipTrip.MIN_DESCENT, ShipTrip.descent(0.5), 1e-9);
         // It reaches the ground and never sinks further than it is high in the last blocks
         double gap = 250;
         int ticks = 0;
-        while (gap > UfoTrip.LANDED_GAP) {
-            double sink = -UfoTrip.descent(gap);
-            assertTrue(sink <= Math.max(gap, UfoTrip.MIN_DESCENT), "gap " + gap);
+        while (gap > ShipTrip.LANDED_GAP) {
+            double sink = -ShipTrip.descent(gap);
+            assertTrue(sink <= Math.max(gap, ShipTrip.MIN_DESCENT), "gap " + gap);
             gap -= sink;
             ticks++;
         }
@@ -153,35 +156,35 @@ class UfoTest {
 
     @Test
     void sinkingByHandIsFastHighUpAndCaughtBeforeTheGround() {
-        UfoFlight flight = new UfoFlight(0);
-        for (int tick = 0; tick < 60; tick++) flight.steer(DOWN, -UfoTrip.descent(200));
-        assertEquals(-UfoTrip.MAX_DESCENT, flight.climb(), 1e-9);
-        flight.steer(DOWN, -UfoTrip.descent(2));
-        assertEquals(-UfoFlight.MAX_CLIMB, flight.climb(), 1e-9);
+        ShipFlight flight = new ShipFlight(0, 1);
+        for (int tick = 0; tick < 60; tick++) flight.steer(DOWN, -ShipTrip.descent(200));
+        assertEquals(-ShipTrip.MAX_DESCENT, flight.climb(), 1e-9);
+        flight.steer(DOWN, -ShipTrip.descent(2));
+        assertEquals(-ShipFlight.MAX_CLIMB, flight.climb(), 1e-9);
     }
 
     @Test
     void theUndersideSpinsUpDuringTheWarmUp() {
-        assertEquals(UfoFlight.IDLE_SPIN, UfoTrip.warmupSpin(0), 1e-4);
-        assertEquals(UfoTrip.TRIP_SPIN, UfoTrip.warmupSpin(UfoTrip.WARMUP_TICKS), 1e-4);
-        assertEquals(UfoTrip.TRIP_SPIN, UfoTrip.warmupSpin(10 * UfoTrip.WARMUP_TICKS), 1e-4);
-        assertEquals(3, UfoTrip.secondsLeft(1));
-        assertEquals(0, UfoTrip.secondsLeft(UfoTrip.WARMUP_TICKS));
+        assertEquals(ShipFlight.IDLE_SPIN, ShipTrip.warmupSpin(0), 1e-4);
+        assertEquals(ShipTrip.TRIP_SPIN, ShipTrip.warmupSpin(ShipTrip.WARMUP_TICKS), 1e-4);
+        assertEquals(ShipTrip.TRIP_SPIN, ShipTrip.warmupSpin(10 * ShipTrip.WARMUP_TICKS), 1e-4);
+        assertEquals(3, ShipTrip.secondsLeft(1));
+        assertEquals(0, ShipTrip.secondsLeft(ShipTrip.WARMUP_TICKS));
     }
 
     @Test
     void clientsTurnTheUndersideTheShortWay() {
         // Between two updates the underside turns by less than half a circle, else it would turn back
-        assertTrue(UfoTrip.TRIP_SPIN * UfoModel.INTERPOLATION_TICKS < 180f);
+        assertTrue(ShipTrip.TRIP_SPIN * ShipModel.INTERPOLATION_TICKS < 180f);
     }
     // endregion
 
     // region Model
     @Test
     void theUndersideTurnsAroundTheCenter() {
-        UfoModel.Part plate = UfoModel.RING.getFirst();
-        Quaternionf quarter = UfoModel.ring(0f, 0f, 90f);
-        Vector3f corner = UfoModel.corner(plate, 0, quarter);
+        ShipModel.Part plate = MODELS.of(ShipKind.UFO).ring().getFirst();
+        Quaternionf quarter = ShipModel.ring(0f, 0f, 90f);
+        Vector3f corner = ShipModel.corner(plate, 0, quarter);
         // The middle of the turned plate is still on the axis
         Vector3f middle =
                 quarter.transform(new Vector3f(plate.size()).mul(0.5f)).add(corner);
@@ -190,13 +193,6 @@ class UfoTest {
         assertEquals(plate.center().y, middle.y, 1e-4);
     }
 
-    @Test
-    void passengersSitUnderTheDome() {
-        UfoModel.Part dome = UfoModel.HULL.get(3);
-        for (Vector3f place : UfoModel.PASSENGERS) {
-            assertTrue(Math.abs(place.x) < dome.size().x / 2f && Math.abs(place.z) < dome.size().z / 2f);
-        }
-    }
     // endregion
 
     // region Beam
@@ -206,71 +202,103 @@ class UfoTest {
         assertTrue(beam.strike(0));
         assertFalse(beam.strike(UfoBeam.FLASH_PAUSE - 1));
         assertTrue(beam.strike(UfoBeam.FLASH_PAUSE));
-        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+        assertEquals(UfoBeam.State.OFF, beam.state());
+    }
+
+    /** The button is held down: the client clicks again every four ticks. */
+    @Test
+    void aHeldButtonIsNoTap() {
+        HeldButton button = new HeldButton();
+        assertTrue(button.press(100));
+        assertFalse(button.isHeld(100), "could still be a tap");
+        for (int tick = 101; tick <= 160; tick++) {
+            if (tick % 4 == 0) assertFalse(button.press(tick));
+            assertFalse(button.wasTapped(tick));
+            if (tick >= 104) assertTrue(button.isHeld(tick));
+        }
+        assertFalse(button.isHeld(160 + HeldButton.PAUSE), "let go");
+        assertFalse(button.wasTapped(160 + HeldButton.PAUSE));
     }
 
     @Test
-    void rightClicksSwitchTheBeam() {
+    void aTapIsReportedOnce() {
+        HeldButton button = new HeldButton();
+        // One click can arrive for both hands, also a tick later
+        button.press(100);
+        button.press(100);
+        button.press(101);
+        for (int tick = 100; tick < 101 + HeldButton.PAUSE; tick++) {
+            assertFalse(button.isHeld(tick));
+            assertFalse(button.wasTapped(tick));
+        }
+        assertTrue(button.wasTapped(101 + HeldButton.PAUSE));
+        assertFalse(button.wasTapped(102 + HeldButton.PAUSE));
+
+        button.press(200);
+        button.reset();
+        assertFalse(button.wasTapped(220), "a trip has begun");
+    }
+
+    @Test
+    void aShortClickDropsWhomTheBeamHolds() {
+        assertEquals(BeamAbility.Tap.NOTHING, new BeamAbility.Situation(false, false).tap());
+        assertEquals(BeamAbility.Tap.DROP, new BeamAbility.Situation(false, true).tap());
+        assertEquals(BeamAbility.Tap.STOP_PULLING, new BeamAbility.Situation(true, true).tap());
+    }
+
+    @Test
+    void theSwitchPullsHoldsAndDrops() {
+        assertEquals(BeamAbility.Tap.START_PULLING, new BeamAbility.Situation(false, false).next());
+        assertEquals(BeamAbility.Tap.STOP_PULLING, new BeamAbility.Situation(true, true).next());
+        assertEquals(BeamAbility.Tap.DROP, new BeamAbility.Situation(false, true).next());
+    }
+
+    @Test
+    void aBeamThatHasCaughtNobodyIsOffWhenTheButtonIsLetGo() {
         UfoBeam beam = new UfoBeam(player -> {});
-        assertTrue(beam.press(100));
-        assertEquals(UfoBeam.Mode.BOARD, beam.mode());
-        // The button is held down: the client clicks again every four ticks
-        for (int tick = 104; tick < 160; tick += 4) assertFalse(beam.press(tick));
-        assertEquals(UfoBeam.Mode.BOARD, beam.mode());
-        assertTrue(beam.press(170));
-        assertEquals(UfoBeam.Mode.HOLD, beam.mode());
-        assertTrue(beam.press(180));
-        assertEquals(UfoBeam.Mode.OFF, beam.mode());
-        beam.press(200);
-        beam.stop();
-        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+        beam.pull();
+        assertEquals(UfoBeam.State.PULLING, beam.state());
+        beam.hold();
+        assertEquals(UfoBeam.State.OFF, beam.state());
     }
 
     @Test
     void whomTheBeamHoldsComesAlong() {
-        // The UFO flies at its top speed, somebody hangs below
+        // The UFO flies and climbs at its top speed, somebody hangs below
         Vector ufo = new Vector(0, 0, 0);
         Vector cow = new Vector(1, -9, 0);
         for (int tick = 0; tick < 200; tick++) {
-            ufo.add(new Vector(UfoFlight.MAX_SPEED, 0, 0));
-            Vector way = ufo.clone().subtract(cow).subtract(new Vector(0, UfoBeam.HOLD_GAP, 0));
-            cow.add(UfoBeam.hold(way));
+            ufo.add(new Vector(ShipFlight.MAX_SPEED, tick < 100 ? 0.4 : 0, 0));
+            cow.add(UfoBeam.follow(ufo.clone().subtract(cow).subtract(new Vector(0, 9, 0))));
             assertTrue(Math.abs(ufo.getX() - cow.getX()) < UfoBeam.HOLD_RADIUS, "lost after " + tick);
         }
-        assertEquals(-UfoBeam.HOLD_GAP, cow.getY(), 0.01);
+        assertEquals(ufo.getY() - 9, cow.getY(), 0.01);
     }
 
     @Test
-    void theBeamLiftsOnlyABit() {
-        double height = 70;
-        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70 + UfoBeam.MAX_LIFT, 84);
-        assertEquals(70 + UfoBeam.MAX_LIFT, height, 0.01);
-        // Not into the UFO
-        height = 70;
-        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70 + UfoBeam.MAX_LIFT, 75);
-        assertEquals(75 - UfoBeam.UFO_GAP, height, 0.01);
-        // All the way up, where players get in
-        height = 70;
-        for (int tick = 0; tick < 160; tick++) height += UfoBeam.lift(height, 84, 84);
-        assertTrue(height >= 84 - UfoBeam.BOARD_GAP, "a player reaches the UFO within eight seconds");
-        assertEquals(0, UfoBeam.lift(74, 70, 75), "nobody is pushed down");
-        assertTrue(UfoBeam.LIFT_SPEED < 0.5);
+    void theBeamPullsUpToTheHatch() {
+        double gap = UfoBeam.REACH;
+        for (int tick = 0; tick < 140; tick++) gap = UfoBeam.closer(gap);
+        assertTrue(gap <= UfoBeam.BOARD_GAP, "inside within seven seconds, also from far below");
+        for (int tick = 0; tick < 100; tick++) gap = UfoBeam.closer(gap);
+        assertEquals(UfoBeam.UFO_GAP, gap, 1e-9);
+        assertEquals(1, UfoBeam.closer(1), "nobody is pushed down");
     }
     // endregion
 
     // region Landing
     @Test
     void aUfoLandsOnlyOnLevelGround() {
-        assertTrue(UfoLanding.isLevel((x, z) -> 63, 0, 0, 64));
-        assertTrue(UfoLanding.isLevel((x, z) -> 63 + (x > 0 ? 1 : 0), 0, 0, 64), "one step is fine");
-        assertFalse(UfoLanding.isLevel((x, z) -> x == 2 && z == 2 ? 70 : 63, 0, 0, 64), "a tree");
-        assertFalse(UfoLanding.isLevel((x, z) -> 75, 0, 0, 64), "a roof");
-        assertFalse(UfoLanding.isLevel((x, z) -> 40, 0, 0, 64), "a hole");
+        assertTrue(ShipLanding.isLevel((x, z) -> 63, 0, 0, 64, 2));
+        assertTrue(ShipLanding.isLevel((x, z) -> 63 + (x > 0 ? 1 : 0), 0, 0, 64, 2), "one step is fine");
+        assertFalse(ShipLanding.isLevel((x, z) -> x == 2 && z == 2 ? 70 : 63, 0, 0, 64, 2), "a tree");
+        assertFalse(ShipLanding.isLevel((x, z) -> 75, 0, 0, 64, 2), "a roof");
+        assertFalse(ShipLanding.isLevel((x, z) -> 40, 0, 0, 64, 2), "a hole");
     }
 
     @Test
     void thePlaceItselfComesFirstThenTheOnesAroundIt() {
-        List<Location> spots = UfoLanding.around(new Location(null, 10, 64, -20));
+        List<Location> spots = ShipLanding.around(new Location(null, 10, 64, -20));
         assertEquals(new Location(null, 10.5, 64, -19.5), spots.getFirst());
         assertEquals(25, spots.size());
         assertEquals(25, spots.stream().distinct().count());
@@ -287,7 +315,7 @@ class UfoTest {
         World mars = world("mars", new MarsGenerator());
         boolean[] marsOn = {false};
         Location pad = new Location(moon, 75.5, 81, 0.5);
-        UfoDestinations destinations = new UfoDestinations(List.of(
+        ShipDestinations destinations = new ShipDestinations(List.of(
                 new Kind(
                         Feature.MOON,
                         world -> world.getGenerator() instanceof MoonGenerator,
@@ -335,5 +363,15 @@ class UfoTest {
         assertFalse(UfoBeam.carriesSomebody(cow));
         when(cow.getPassengers()).thenReturn(List.of(mock(Player.class)));
         assertTrue(UfoBeam.carriesSomebody(cow));
+    }
+
+    @Test
+    void whoeverIsPulledUpGetsInWhileTheUfoClimbs() {
+        // At full climbing speed they lag behind by speed / hold ratio
+        double climbing = UfoBeam.UFO_GAP + 0.51 / 0.35;
+        assertTrue(UfoBeam.reachesHatch(UfoBeam.UFO_GAP, climbing));
+        assertFalse(UfoBeam.reachesHatch(UfoBeam.UFO_GAP + 1, climbing));
+        assertTrue(UfoBeam.reachesHatch(UfoBeam.UFO_GAP + 1, UfoBeam.BOARD_GAP));
+        assertFalse(UfoBeam.reachesHatch(UfoBeam.UFO_GAP, UfoBeam.CLIMBING_GAP + 0.1));
     }
 }

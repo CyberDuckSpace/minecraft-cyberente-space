@@ -54,7 +54,9 @@ public class VehicleObject {
     double maxWaterSpeedKmh = 5.76;
     // No car can be placed in a chunk that already has this many; each one is about 25 entities
     int maxCarsPerChunk = 8;
-    // Whether cars can be crafted (recipes in docs/features.md)
+    // So many animals fit into a UFO; the tractor beam pulls them in
+    int maxAnimalsInUfo = 6;
+    // Whether cars can be crafted (recipes in docs/recipes.md)
     boolean recipes = false;
     // The horns (space bar); the driver chooses with /vehicle horn
     Horns horns = new Horns();
@@ -107,6 +109,14 @@ public class VehicleObject {
         Horn bell = new Horn("minecraft:block.note_block.bell", 1.0f, new int[][] {{18, 3}, {18, 6}}, pack("bell"));
         // Ship's horn: the lowest tone with its fifth, repeated so it sounds like one long blast
         Horn boat = new Horn("minecraft:block.note_block.didgeridoo", 3.0f, boat(), pack("boat"));
+        // A flying saucer: up, a wobble, and down again (1.4 s). The pack has no sound for it
+        Horn ufo = new Horn(
+                "minecraft:block.note_block.flute",
+                2.0f,
+                new int[][] {
+                    {8, 2}, {12, 2}, {16, 2}, {20, 2}, {23, 3}, {20, 3}, {23, 3}, {20, 3}, {16, 2}, {12, 2}, {8, 4}
+                },
+                "");
 
         /** Repeats of each siren tone (2 ticks each = 0.6 s per tone). */
         static final int SIREN_REPEATS = 6;
