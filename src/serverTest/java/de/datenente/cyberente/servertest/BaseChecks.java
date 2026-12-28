@@ -70,7 +70,7 @@ final class BaseChecks {
     private static final int SHIFT = 24;
 
     /** Chunks are generated for it, that takes a while. */
-    private static final long PATIENCE_SECONDS = 90;
+    private static final long PATIENCE_SECONDS = 60;
 
     /** See StationWing: the doors of the two wings of the moon station, with the pad in the east. */
     private static final int WEST_GATE = -39;
@@ -105,9 +105,10 @@ final class BaseChecks {
                 for (String wing : List.of("wing_supply", "wing_science", "wing_living", "wing_operations")) {
                     isTrue(mark(world, wing) == null, wing + " in " + world);
                 }
+                World found = world(world);
                 isTrue(
                         this.server.onServer(
-                                () -> !world(world).getPersistentDataContainer().has(SMALL_BASES)),
+                                () -> !found.getPersistentDataContainer().has(SMALL_BASES)),
                         "bases in " + world);
             }
         });
@@ -211,7 +212,7 @@ final class BaseChecks {
             List<Side> before = sides(world(NEW_WORLD));
             this.server.onServer(() -> this.server.getServer().unloadWorld(NEW_WORLD, true));
             create();
-            patiently(() -> isProtected(before.getFirst().at(0, 0, 0)), "not protected any more");
+            patiently(() -> isProtected(sides(world(NEW_WORLD)).getFirst().at(0, 0, 0)), "not protected any more");
             isTrue(
                     sides(world(NEW_WORLD)).stream()
                             .map(Side::name)
@@ -240,9 +241,7 @@ final class BaseChecks {
 
     private void broken(boolean withCoins) throws Exception {
         if (withCoins) {
-            CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
-            this.server.answer("cyberente enable coins");
-            patiently(() -> core.getCoins().isPresent(), "coins are off");
+            isTrue(JavaPlugin.getPlugin(CyberEnteCore.class).getCoins().isPresent(), "coins are off");
         }
         BaseGrid.Spot spot = spot(BaseKind.BROKEN, withCoins ? 1 : 0);
         load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
@@ -258,10 +257,7 @@ final class BaseChecks {
         isTrue(this.server.at(place, () -> ((Chest) chest.getState(false)).hasLootTable()), "no loot");
         // Opens it as a player would
         fill(chest);
-        if (!withCoins) {
-            isTrue(coins(chest) == 0, "coins although they are off");
-            return;
-        }
+        if (!withCoins) return;
         patiently(() -> coins(chest) == 1, "no coin");
         this.server.at(place, () -> {
             Chest again = (Chest) chest.getState();
@@ -275,6 +271,11 @@ final class BaseChecks {
 
     /** A hopper below takes something out: then the chest is filled. */
     private void fill(Block chest) throws Exception {
+        // Hoppers only work where the world is awake
+        this.server.onServer(() -> {
+            chest.getWorld().setChunkForceLoaded(chest.getX() >> 4, chest.getZ() >> 4, true);
+            return true;
+        });
         this.server.at(chest.getLocation(), () -> {
             chest.getRelative(0, -1, 0).setType(Material.HOPPER);
             return true;

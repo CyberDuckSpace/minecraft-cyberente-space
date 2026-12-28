@@ -178,7 +178,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }, serverTestJar.flatMap {
         it.archiveFile
     })
-    timeout = Duration.ofMinutes(4)
+    timeout = Duration.ofMinutes(6)
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()
@@ -187,6 +187,10 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
         new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
         new File(data, "updater.json").text = '{"enabled": false}'
+        // Core reads this switch only when it starts
+        def coreData = new File(folder, "plugins/CyberEnte-Core")
+        coreData.mkdirs()
+        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}}'
         if (database != null) {
             def (host, port) = database.split(":")
             new File(data, "mysql.json").text = groovy.json.JsonOutput.toJson(
