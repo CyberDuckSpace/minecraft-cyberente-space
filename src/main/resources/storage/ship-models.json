@@ -7,6 +7,9 @@
     "exits": [[3.2, 0], [-3.2, 0], [0, -3.2], [0, 3.2]],
     "engines": [],
     "hull": [
+      {"block": "light_blue_concrete", "light": true, "center": [0, 1.005, 0.68], "size": [0.18, 0.03, 0.96]},
+      {"block": "white_concrete", "light": true, "center": [0.1, 1.004, 0.68], "size": [0.02, 0.028, 0.96]},
+      {"block": "white_concrete", "light": true, "center": [-0.1, 1.004, 0.68], "size": [0.02, 0.028, 0.96]},
       {"block": "paint", "center": [0, 0.75, 0], "size": [3.6, 0.5, 3.6]},
       {"block": "paint", "center": [0, 0.75, 0], "size": [5, 0.3, 2]},
       {"block": "paint", "center": [0, 0.75, 0], "size": [2, 0.3, 5]},
