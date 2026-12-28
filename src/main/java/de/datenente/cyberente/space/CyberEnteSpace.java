@@ -34,6 +34,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.auction.AuctionConfig;
+import de.datenente.cyberente.space.auction.AuctionModule;
 import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
@@ -44,6 +46,7 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
+import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -76,6 +79,9 @@ import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.OreListener;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.payments.Cashier;
+import de.datenente.cyberente.space.payments.Payouts;
+import de.datenente.cyberente.space.payments.SQLPayout;
 import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
@@ -88,6 +94,7 @@ import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitListener;
 import de.datenente.cyberente.space.suit.SuitPiece;
+import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.warps.StationWarps;
 import de.datenente.cyberente.space.warps.WorldWarps;
@@ -107,6 +114,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
@@ -150,7 +158,9 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.WORLDS,
             Feature.SCOREBOARD,
             Feature.SHOP,
-            Feature.STORAGE);
+            Feature.STORAGE,
+            Feature.AUCTION,
+            Feature.PICKUP_ORDERS);
 
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES =
@@ -224,7 +234,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         MissionModule missionModule = registerMissions(context, moon, pads);
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
-        this.storage = registerStorage(context, moon, pads);
+        Command auctionCommand = registerStorage(context, moon, pads, this.vehicles.freighters());
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         FlagModule flagModule = registerFlags(context);
@@ -238,6 +248,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         this.vehicles.command(),
                         missionModule.command(),
                         shopCommand,
+                        auctionCommand,
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
@@ -446,7 +457,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new ShopModule(services, moon.station(), pads).command();
     }
 
-    private StorageModule registerStorage(Context context, Moon moon, LandingPads pads) {
+    /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
+    private Command registerStorage(Context context, Moon moon, LandingPads pads, Freighters freighters) {
         Features features = context.features();
         StationStorage chests = new StationStorage(
                 getLogger(), context.scheduler(), moon.station(), pads, features.when(Feature.STORAGE));
@@ -454,7 +466,41 @@ public final class CyberEnteSpace extends JavaPlugin {
             if (on) chests.buildMissing();
         });
         StationBases bases = new StationBases(moon.zone(), context.messages());
-        return new StorageModule(this, context.core(), context.scheduler(), context.messages(), features, bases);
+        List<Class<?>> tables = Stream.of(
+                        List.<Class<?>>of(SQLPayout.class), AuctionModule.ENTITIES, FreightModule.ENTITIES)
+                .flatMap(List::stream)
+                .toList();
+        StorageModule module = new StorageModule(
+                this, context.core(), context.scheduler(), context.messages(), features, bases, tables);
+        this.storage = module;
+        return registerTrade(context, module, bases, freighters);
+    }
+
+    /** The auction house and the pickup orders. */
+    private Command registerTrade(Context context, StorageModule storage, StationBases bases, Freighters freighters) {
+        CyberEnteCore core = context.core();
+        AuctionConfig config = AuctionConfig.load(getDataFolder().toPath(), getLogger());
+        Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
+        FreightModule freight = new FreightModule(
+                new FreightModule.Services(
+                        this, core, context.scheduler(), context.messages(), context.features(), bases, freighters),
+                storage,
+                cashier,
+                config.orders());
+        AuctionModule auction = new AuctionModule(
+                new AuctionModule.Services(
+                        this,
+                        core,
+                        context.cyberEnte().getQuickMenu(),
+                        context.scheduler(),
+                        context.messages(),
+                        context.features(),
+                        bases),
+                storage,
+                cashier,
+                config.offers(),
+                freight::open);
+        return auction.command();
     }
 
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads) {
