@@ -316,33 +316,51 @@ public abstract class Fleet<V extends Vehicle> {
         return count;
     }
 
-    /** A player hits a vehicle: after a few hits in a row it is an item again. On the region of the vehicle. */
+    /**
+     * A player hits a vehicle: after two hits in a row it lies there as an item, like a block. On the region of the
+     * vehicle.
+     */
     void hit(Player player, V vehicle) {
         // Riders reach the hitbox of their own vehicle
         if (vehicle.riders().contains(player) || isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_HIT, 1f, 1f);
-        if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) pickUp(player, vehicle);
+        if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) {
+            remove(player, vehicle).ifPresent(item -> location.getWorld().dropItemNaturally(location, item));
+        } else {
+            // Holding the button counts only once, unlike with blocks
+            player.sendActionBar(this.messages.text("vehicle.break-hint"));
+        }
     }
 
-    /** Turns an empty vehicle into its item. On the region of the vehicle: whoever comes second gets nothing. */
+    /** Puts an empty vehicle into the inventory. On the region of the vehicle. */
     void pickUp(Player player, V vehicle) {
-        if (isInUse(player, vehicle) || vehicle.isRemoved() || !vehicle.root().isValid()) return;
-        if (!canPack(player, vehicle)) return;
+        if (isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
-        ItemStack picked = createItem(vehicle);
+        remove(player, vehicle)
+                .ifPresent(item -> player.getInventory()
+                        .addItem(item)
+                        .values()
+                        .forEach(rest -> location.getWorld().dropItemNaturally(location, rest)));
+    }
+
+    /**
+     * Turns an empty vehicle into its item.
+     *
+     * @return empty for whoever comes second, if it cannot become an item now, and in creative mode if they have one:
+     *     placing did not take it away
+     */
+    private Optional<ItemStack> remove(Player player, V vehicle) {
+        if (vehicle.isRemoved() || !vehicle.root().isValid() || !canPack(player, vehicle)) return Optional.empty();
+        Location location = vehicle.seat().getLocation();
+        ItemStack item = createItem(vehicle);
         dissolve(vehicle);
         vehicle.root().remove();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_BREAK, 1f, 1f);
-        // Like with blocks: placing did not take the item away
-        boolean hasOne = !isLoaded(picked)
+        boolean hasOne = !isLoaded(item)
                 && player.getGameMode() == GameMode.CREATIVE
-                && player.getInventory().containsAtLeast(picked, 1);
-        if (hasOne) return;
-        player.getInventory()
-                .addItem(picked)
-                .values()
-                .forEach(rest -> location.getWorld().dropItemNaturally(location, rest));
+                && player.getInventory().containsAtLeast(item, 1);
+        return hasOne ? Optional.empty() : Optional.of(item);
     }
 
     private boolean isInUse(Player player, V vehicle) {

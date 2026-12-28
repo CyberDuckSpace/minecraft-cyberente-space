@@ -298,6 +298,7 @@
   "ufo.trip.no-destination": "<red>Von hier aus gibt es gerade kein anderes Ziel.</red>",
   "ufo.trip.stay": "<gray>Hier bleiben</gray>",
   "vehicle.boarded": "<green>Du fährst mit.</green> <gray>Schleichen (Shift) steigt aus.</gray>",
+  "vehicle.break-hint": "<yellow>Noch ein Schlag</yellow> <gray>baut das Fahrzeug ab</gray>",
   "vehicle.cargo.no-freighter": "<red>Einen Laderaum hat nur der Frachter.</red> <gray>Setz dich hinein, dann öffnet ihn /vehicle cargo.</gray>",
   "vehicle.category.boat": "Boote",
   "vehicle.category.car": "Autos",

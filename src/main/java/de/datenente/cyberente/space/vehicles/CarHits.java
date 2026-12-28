@@ -23,10 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/** Counts the hits on a car: it takes a few in a row to take it apart, so nobody does it by accident. */
+/** Counts the hits on a car: it takes two in a row to take it apart, so nobody does it by accident. */
 final class CarHits {
 
-    static final int NEEDED = 3;
+    static final int NEEDED = 2;
 
     /** A longer break starts again from the first hit. */
     static final int MAX_BREAK_TICKS = 40;
