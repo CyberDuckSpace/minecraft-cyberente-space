@@ -59,6 +59,7 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
@@ -76,6 +77,8 @@ import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.storage.StationBases;
+import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitListener;
 import de.datenente.cyberente.space.suit.SuitPiece;
@@ -138,10 +141,11 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.RECIPES,
             Feature.WORLDS,
             Feature.SCOREBOARD,
-            Feature.SHOP);
+            Feature.SHOP,
+            Feature.STORAGE);
 
     /** Features with only a line in another topic. */
-    private static final List<Feature> HELP_LINES = List.of(Feature.ZONE_BORDER, Feature.WORLD_WARPS);
+    private static final List<Feature> HELP_LINES = List.of(Feature.ZONE_BORDER, Feature.WORLD_WARPS, Feature.STORAGE);
 
     private @Nullable CyberEnteCore core;
 
@@ -153,6 +157,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable Sidebars sidebars;
 
     private @Nullable MissionModule missions;
+
+    private @Nullable StorageModule storage;
 
     /** What every part needs. */
     private record Context(
@@ -206,6 +212,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         MissionModule missionModule = registerMissions(context, moon, pads);
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
+        this.storage = registerStorage(context, moon, pads);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
@@ -233,6 +240,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.vehicles != null) this.vehicles.close();
         // Lets queued work finish
         if (this.missions != null) this.missions.close();
+        if (this.storage != null) this.storage.close();
     }
 
     /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */
@@ -402,6 +410,17 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.features(),
                 npcs);
         return new ShopModule(services, moon.station(), pads).command();
+    }
+
+    private StorageModule registerStorage(Context context, Moon moon, LandingPads pads) {
+        Features features = context.features();
+        StationStorage chests = new StationStorage(
+                getLogger(), context.scheduler(), moon.station(), pads, features.when(Feature.STORAGE));
+        features.onChange(Feature.STORAGE, on -> {
+            if (on) chests.buildMissing();
+        });
+        StationBases bases = new StationBases(moon.zone(), context.messages());
+        return new StorageModule(this, context.core(), context.scheduler(), context.messages(), features, bases);
     }
 
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads) {

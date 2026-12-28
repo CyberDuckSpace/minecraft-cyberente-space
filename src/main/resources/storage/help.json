@@ -63,7 +63,8 @@
         "In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.",
         "Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.",
         "Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.",
-        { "feature": "zone_border", "text": "Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört." }
+        { "feature": "zone_border", "text": "Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört." },
+        { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]
     },
     {
@@ -94,7 +95,8 @@
       "title": "Mars",
       "lines": [
         "Auf dem Mars springst du höher. Eine kleine Station mit Landeplatz erwartet dein UFO, dort steht auch Ares mit seinen Missionen. Im roten Gestein steckt Marserz, das gibt es nur hier.",
-        "Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde."
+        "Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde.",
+        { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]
     },
     {
@@ -173,6 +175,18 @@
         "Dort gibt es Raumschiffe, Sachen für die Missionen, Waffen und Rüstung und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
         "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
         "Verkaufen kannst du hier nichts."
+      ]
+    },
+    {
+      "name": "storage",
+      "aliases": ["lager"],
+      "permission": null,
+      "title": "Lager in den Stationen",
+      "lines": [
+        "Rechtsklick bzw. Benutzen auf eine Kiste der Station auf Mond oder Mars öffnet dein Lager dort. Was darin liegt, siehst nur du.",
+        "Jede Station hat ein eigenes Lager. Die <white>Endertruhe</white> in einer Station öffnet die Lager aller Stationen.",
+        "Ein Lager hat Fächer mit je 54 Plätzen. Das erste gehört dir, weitere kaufst du an der Kiste einmal mit Space Coins.",
+        "Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler aufgestellt haben, bleiben normale Kisten."
       ]
     }
   ]
