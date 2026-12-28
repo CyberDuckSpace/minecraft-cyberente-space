@@ -55,7 +55,6 @@
   "feature.ships": "Raumschiffe: Späher, Rettungsschiff, Frachter und Jäger",
   "feature.shop": "Shop (/shop) mit Nova in den Stationen",
   "feature.station": "Raumstation (neue bauen)",
-  "feature.station-blocks": "Eigene Blöcke in und neben Stationen",
   "feature.suit": "Raumanzug",
   "feature.ufo": "UFO",
   "feature.vehicles": "Fahrzeuge: alle Arten (/vehicle)",
@@ -586,6 +585,5 @@
   "worlds.welcome-mars": "Erfolgreich in <rainbow> mars </rainbow> teleportiert!",
   "worlds.welcome-moon": "Erfolgreich in <rainbow> moon </rainbow> teleportiert!",
   "zone.entered": "<aqua>Ab hier ist alles geschützt.</aqua> <gray>Abbauen und Bauen geht nicht.</gray>",
-  "zone.entered-open": "<aqua>Ab hier ist alles geschützt.</aqua> <gray>Abbauen geht nicht, eigene Blöcke setzen schon.</gray>",
   "zone.left": "<aqua>Hier ist nichts mehr geschützt.</aqua>"
 }

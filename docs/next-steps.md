@@ -23,12 +23,13 @@ Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 
 eigenem Raum, Loch in der Kuppel und Reparatur, Schutz und `/build`, Abgabe der Kuh-Mission, Blitz, Festhalten im Flug, Einsaugen. Der
 Rechtsklick mit leerer Hand auch im Java-Client. Offen: Aussehen der Partikel und des Gangs, Bedrock-Clients, Folia mit Spielern.
 
-## Zu prüfen: Grenze der geschützten Zonen
+## Zu prüfen: Geschützte Zonen und ihre Grenze
 
-Geprüft mit Unit-Tests (Umriss, Linie am Boden, Meldungen) und auf Paper 26.3 mit simulierten Spielern: Linie an zwölf Stellen auf Mond und Mars
-genau dort, wo das Abbauen wieder erlaubt ist, nur für den, der nah dran ist; Meldung beim Betreten und Verlassen, keine beim Hin und Her, auf einem
-Reittier, als Zuschauer, mit `/build` und hoch oben; Schalter. Servertests auf Paper 26.2, 26.3 und Folia (Schalter und Hilfe). Offen, mit echten Clients
-(Java und Bedrock): Aussehen und Sichtbarkeit der Linie, auch in Fahrzeugen, und Folia mit Spielern.
+In der Basis und 30 Blöcke darum ist alles fest (User, 2026-12-28), Benutzen und Ernten gehen. Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten
+Spielern: jeder Block der Mondstation, Setzen, Feuer, Wasser, Bilder, Rüstungsständer, Axt, Kessel, Schilder (mit `/build` geht dasselbe), Türen mit Knopf,
+Druckplatte, Kiste, Geräte, Ernte, UFO auf der Landebahn; dazu Linie und Meldung an zwölf Stellen auf Mond und Mars. Servertests auf Paper 26.2, 26.3 und Folia.
+Offen, mit echten Clients (Java und Bedrock): Aussehen der Linie, auch in Fahrzeugen, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
+noch ein Admin mit `/build` abbauen.
 
 ## Zu prüfen: Lobby
 

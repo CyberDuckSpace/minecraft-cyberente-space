@@ -27,8 +27,6 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
-import de.datenente.cyberente.space.moon.terrain.MoonGround;
-import de.datenente.cyberente.space.ores.PlanetOre;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -38,7 +36,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.bukkit.Effect;
@@ -48,6 +45,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Entity;
@@ -60,10 +58,13 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.CauldronLevelChangeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -72,10 +73,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Protects what the plugin has built: stations, landing pads and the tunnel between them. Inside only the blocks of the
- * building themselves; around it ({@link ZoneShape#MARGIN}) nobody digs up the ground. Whether players may put own
- * blocks there and take them away again is a switch, water and lava never go in. The fields of the greenhouse can be
- * harvested when they are ripe and plant themselves again. Admins change everything with {@link BuildMode}.
+ * Protects what the plugin has built, stations, landing pads and the tunnel between them, with everything around it
+ * ({@link ZoneShape#MARGIN}): nobody places or breaks anything there. Doors, buttons, chests and the like can be used. The
+ * fields of the greenhouse can be harvested when they are ripe and plant themselves again. Admins change everything with
+ * {@link BuildMode}. See also {@link ZoneDecoration}.
  */
 public final class StationZone implements Listener {
 
@@ -111,17 +112,13 @@ public final class StationZone implements Listener {
     private final Messages messages;
     private final BuildMode buildMode;
 
-    /** Whether players may put own blocks into the zones. */
-    private final BooleanSupplier open;
-
     private final List<Function<World, Stream<Building>>> sources = new CopyOnWriteArrayList<>();
     private final Map<UUID, List<ProtectedZone>> zones = new ConcurrentHashMap<>();
 
-    public StationZone(TaskScheduler scheduler, Messages messages, BuildMode buildMode, BooleanSupplier open) {
+    public StationZone(TaskScheduler scheduler, Messages messages, BuildMode buildMode) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.buildMode = buildMode;
-        this.open = open;
     }
 
     /** @param source asked on the global region */
@@ -185,35 +182,17 @@ public final class StationZone implements Listener {
     }
 
     // region Asking
-    private boolean isProtected(Block block) {
-        return isProtected(block, block.getType());
+    boolean isProtected(Block block) {
+        return BorderLine.contains(zonesOf(block.getWorld()), block.getX(), block.getY(), block.getZ());
     }
 
-    private boolean isProtected(Block block, Material type) {
-        List<ProtectedZone> all = zonesOf(block);
-        if (all.stream().anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), type))) {
-            return true;
-        }
-        if (isCrop(block, type, all)) return true;
-        if (isAround(block, all)) return !this.open.getAsBoolean() || isGround(type);
-        return !this.open.getAsBoolean() && isInside(block, all);
+    private boolean isCrop(Block block) {
+        return CROPS.contains(block.getType()) && isField(block);
     }
 
-    private static boolean isCrop(Block block, Material type, List<ProtectedZone> all) {
-        return CROPS.contains(type)
-                && all.stream().anyMatch(zone -> zone.building().isField(block.getX(), block.getY(), block.getZ()));
-    }
-
-    private static boolean isInside(Block block, List<ProtectedZone> all) {
-        return all.stream().anyMatch(zone -> zone.isInside(block));
-    }
-
-    private boolean isInZone(Block block) {
-        return zonesOf(block).stream().anyMatch(zone -> zone.isInside(block) || zone.isAround(block));
-    }
-
-    private List<ProtectedZone> zonesOf(Block block) {
-        return zonesOf(block.getWorld());
+    private boolean isField(Block block) {
+        return zonesOf(block.getWorld()).stream()
+                .anyMatch(zone -> zone.building().isField(block.getX(), block.getY(), block.getZ()));
     }
 
     /** From any thread. */
@@ -221,30 +200,12 @@ public final class StationZone implements Listener {
         return this.zones.getOrDefault(world.getUID(), List.of());
     }
 
-    /** Close to a building and not inside of another one. */
-    private static boolean isAround(Block block, List<ProtectedZone> all) {
-        return all.stream().anyMatch(zone -> zone.isAround(block)) && !isInside(block, all);
+    /** Cancels what changes this block, unless a builder does it. */
+    void protect(Cancellable event, Block block, @Nullable Entity cause) {
+        if (isProtected(block)) refuse(event, cause);
     }
 
-    /** Of the moon and of Mars. */
-    private static boolean isGround(Material type) {
-        return MoonGround.isNatural(type) || type == Material.RED_SANDSTONE || type == PlanetOre.MARS_ORE.material();
-    }
-
-    private void protect(Cancellable event, Block block, Material type, @Nullable Entity cause) {
-        if (isProtected(block, type)) refuse(event, cause);
-    }
-
-    /** Something new at this place, where {@code replaced} is now. */
-    private void protectFromBuilding(Cancellable event, Block block, Material replaced, Player player) {
-        List<ProtectedZone> all = zonesOf(block);
-        boolean closed = !this.open.getAsBoolean() && isInZone(block) && !isCrop(block, block.getType(), all);
-        boolean own =
-                all.stream().anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), replaced));
-        if (closed || own) refuse(event, player);
-    }
-
-    private void refuse(Cancellable event, @Nullable Entity cause) {
+    void refuse(Cancellable event, @Nullable Entity cause) {
         if (this.buildMode.isOn(cause)) return;
         event.setCancelled(true);
         if (cause instanceof Player player) {
@@ -260,12 +221,12 @@ public final class StationZone implements Listener {
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         Player player = event.getPlayer();
-        if (isCrop(block, block.getType(), zonesOf(block)) && !this.buildMode.isOn(player)) {
+        if (isCrop(block) && !this.buildMode.isOn(player)) {
             event.setCancelled(true);
             harvest(block, player);
             return;
         }
-        protect(event, block, block.getType(), player);
+        protect(event, block, player);
     }
 
     /** Ripe crops drop as usual and grow again at once; others stay, or seeds would come out of nothing. */
@@ -284,49 +245,63 @@ public final class StationZone implements Listener {
         drops.forEach(drop -> block.getWorld().dropItemNaturally(middle, drop));
     }
 
-    /** Into the water of the greenhouse. Ice would melt. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        if (event.getBlock().getType() == Material.ICE && isInZone(event.getBlock())) {
-            refuse(event, event.getPlayer());
-            return;
-        }
-        protectFromBuilding(
-                event, event.getBlock(), event.getBlockReplacedState().getType(), event.getPlayer());
+        // Seeds, where a field is empty
+        if (!isCrop(event.getBlock())) protect(event, event.getBlock(), event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
-        if (isInZone(event.getBlock())) refuse(event, event.getPlayer());
+        protect(event, event.getBlock(), event.getPlayer());
     }
 
     /** Water and lava from outside. */
     @EventHandler(ignoreCancelled = true)
     public void onFlow(BlockFromToEvent event) {
-        if (isInZone(event.getToBlock()) && !isInZone(event.getBlock())) event.setCancelled(true);
+        if (isProtected(event.getToBlock()) && !isProtected(event.getBlock())) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDispense(BlockDispenseEvent event) {
         if (!(event.getBlock().getBlockData() instanceof Directional dispenser)) return;
         boolean bucket = event.getItem().getType().name().endsWith("_BUCKET");
-        if (bucket && isInZone(event.getBlock().getRelative(dispenser.getFacing()))) event.setCancelled(true);
+        if (bucket && isProtected(event.getBlock().getRelative(dispenser.getFacing()))) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent event) {
-        protect(event, event.getBlock(), event.getBlock().getType(), event.getPlayer());
+        protect(event, event.getBlock(), event.getPlayer());
     }
 
-    /** Mobs that take blocks, and trampled fields. */
+    /** Mobs that take blocks, trampled fields, and tools that change a block, like axes on wood. */
     @EventHandler(ignoreCancelled = true)
     public void onChange(EntityChangeBlockEvent event) {
-        protect(event, event.getBlock(), event.getBlock().getType(), null);
+        protect(event, event.getBlock(), event.getEntity());
+    }
+
+    /** Bone meal makes the fields ripe, but nothing else may grow. */
+    @EventHandler(ignoreCancelled = true)
+    public void onFertilize(BlockFertilizeEvent event) {
+        boolean changes = event.getBlocks().stream()
+                .map(BlockState::getBlock)
+                .anyMatch(block -> isProtected(block) && !isField(block));
+        if (changes) refuse(event, event.getPlayer());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCauldron(CauldronLevelChangeEvent event) {
+        protect(event, event.getBlock(), event.getEntity());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onIgnite(BlockIgniteEvent event) {
+        protect(event, event.getBlock(), event.getPlayer());
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBurn(BlockBurnEvent event) {
-        protect(event, event.getBlock(), event.getBlock().getType(), null);
+        protect(event, event.getBlock(), null);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -341,12 +316,17 @@ public final class StationZone implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent event) {
-        if (event.getBlocks().stream().anyMatch(this::isProtected)) event.setCancelled(true);
+        if (movesProtected(event.getBlocks(), event.getDirection())) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent event) {
-        if (event.getBlocks().stream().anyMatch(this::isProtected)) event.setCancelled(true);
+        if (movesProtected(event.getBlocks(), event.getDirection())) event.setCancelled(true);
+    }
+
+    /** Out of the zone or into it. */
+    private boolean movesProtected(List<Block> blocks, BlockFace direction) {
+        return blocks.stream().anyMatch(block -> isProtected(block) || isProtected(block.getRelative(direction)));
     }
     // endregion
 }

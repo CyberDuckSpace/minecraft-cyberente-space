@@ -46,10 +46,13 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.inventory.ItemStack;
@@ -66,8 +69,7 @@ class StationZoneTest {
     final World world = mock(World.class);
     final BuildMode buildMode = mock(BuildMode.class);
     final TaskScheduler scheduler = mock(TaskScheduler.class);
-    boolean open = true;
-    final StationZone zone = new StationZone(this.scheduler, mock(Messages.class), this.buildMode, () -> this.open);
+    final StationZone zone = new StationZone(this.scheduler, mock(Messages.class), this.buildMode);
 
     @BeforeEach
     void station() {
@@ -104,14 +106,13 @@ class StationZoneTest {
     }
 
     @Test
-    void onlyTheStationItselfIsProtected() {
+    void nothingInTheStationCanBeBroken() {
         BlockPos lamp = new BlockPos(0, 0, 0);
         assertTrue(isKept(block(lamp, Material.SEA_LANTERN)));
-        assertFalse(isKept(block(lamp, Material.STONE)), "something else took its place");
-        assertFalse(isKept(block(StationBlueprint.SPAWN, Material.STONE)), "put in by players");
-        assertFalse(isKept(block(StationBlueprint.SPAWN, Material.WHEAT)), "planted by players");
-        assertFalse(isKept(block(new BlockPos(0, 1, 90), Material.SEA_LANTERN)), "outside");
+        assertTrue(isKept(block(lamp, Material.STONE)), "something else took its place");
+        assertTrue(isKept(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)), "put in by players");
         assertTrue(isKept(block(StationBlueprint.LASER, Material.BLAST_FURNACE)));
+        assertFalse(isKept(block(new BlockPos(0, 1, 150), Material.SEA_LANTERN)), "outside");
     }
 
     /** The first free place next to the station, seen from its middle. */
@@ -129,10 +130,37 @@ class StationZoneTest {
         assertTrue(isKept(block(beside(1), Material.END_STONE)));
         assertTrue(isKept(block(beside(ZoneShape.MARGIN), Material.END_STONE)));
         assertFalse(isKept(block(beside(ZoneShape.MARGIN + 15), Material.END_STONE)), "far away");
-        assertFalse(isKept(block(beside(3), Material.OAK_PLANKS)), "built by players");
-        this.open = false;
-        assertTrue(isKept(block(beside(3), Material.OAK_PLANKS)));
-        assertTrue(isKept(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)), "also inside");
+        assertTrue(isKept(block(beside(3), Material.OAK_PLANKS)), "built by players");
+    }
+
+    private boolean canPlace(Block block) {
+        BlockPlaceEvent event = mock(BlockPlaceEvent.class);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getPlayer()).thenReturn(mock(Player.class));
+        this.zone.onPlace(event);
+        return Mockito.mockingDetails(event).getInvocations().stream()
+                .noneMatch(call -> call.getMethod().getName().equals("setCancelled"));
+    }
+
+    @Test
+    void nobodyBuildsThere() {
+        assertFalse(canPlace(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)));
+        assertFalse(canPlace(block(StationBlueprint.SPAWN, Material.WHEAT)), "no field");
+        assertFalse(canPlace(block(beside(ZoneShape.MARGIN), Material.OAK_PLANKS)));
+        assertTrue(canPlace(block(beside(ZoneShape.MARGIN + 15), Material.OAK_PLANKS)));
+        assertTrue(canPlace(block(field(), Material.CARROTS)), "seeds on an empty field");
+    }
+
+    @Test
+    void pistonsMoveNothingIn() {
+        BlockPistonExtendEvent event = mock(BlockPistonExtendEvent.class);
+        Block outside = block(beside(ZoneShape.MARGIN + 15), Material.STONE);
+        Block edge = block(beside(ZoneShape.MARGIN), Material.AIR);
+        when(outside.getRelative(BlockFace.WEST)).thenReturn(edge);
+        when(event.getBlocks()).thenReturn(List.of(outside));
+        when(event.getDirection()).thenReturn(BlockFace.WEST);
+        this.zone.onPistonExtend(event);
+        verify(event).setCancelled(true);
     }
 
     /** One of the fields in the greenhouse. */
@@ -219,11 +247,11 @@ class StationZoneTest {
 
     @Test
     void explosionsSpareIt() {
-        Block own = block(StationBlueprint.SPAWN, Material.STONE);
-        List<Block> blown = new ArrayList<>(List.of(block(new BlockPos(0, 0, 0), Material.SEA_LANTERN), own));
+        Block outside = block(beside(ZoneShape.MARGIN + 15), Material.STONE);
+        List<Block> blown = new ArrayList<>(List.of(block(new BlockPos(0, 0, 0), Material.SEA_LANTERN), outside));
         EntityExplodeEvent event = mock(EntityExplodeEvent.class);
         when(event.blockList()).thenReturn(blown);
         this.zone.onEntityExplode(event);
-        assertEquals(List.of(own), blown);
+        assertEquals(List.of(outside), blown);
     }
 }

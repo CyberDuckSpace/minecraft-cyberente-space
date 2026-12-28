@@ -62,6 +62,7 @@ import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
+import de.datenente.cyberente.space.moon.station.ZoneDecoration;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -267,16 +268,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(moonRules);
         RoomAir air = new RoomAir();
         listen(air);
-        StationZone zone =
-                new StationZone(tasks, context.messages(), this.buildMode, features.when(Feature.STATION_BUILDING));
+        StationZone zone = new StationZone(tasks, context.messages(), this.buildMode);
         listen(zone);
-        ZoneBorder border = new ZoneBorder(
-                tasks,
-                context.messages(),
-                this.buildMode,
-                zone,
-                features.when(Feature.ZONE_BORDER),
-                features.when(Feature.STATION_BUILDING));
+        listen(new ZoneDecoration(zone));
+        ZoneBorder border =
+                new ZoneBorder(tasks, context.messages(), this.buildMode, zone, features.when(Feature.ZONE_BORDER));
         listen(border);
         border.start();
         WorldRules worldRules = new WorldRules(

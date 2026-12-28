@@ -53,9 +53,6 @@ public final class ZoneBorder implements Listener {
     private final StationZone zone;
     private final BooleanSupplier enabled;
 
-    /** Whether players may put own blocks into the zones. */
-    private final BooleanSupplier open;
-
     private final ZoneVisits visits = new ZoneVisits();
 
     public ZoneBorder(
@@ -63,14 +60,12 @@ public final class ZoneBorder implements Listener {
             Messages messages,
             BuildMode buildMode,
             StationZone zone,
-            BooleanSupplier enabled,
-            BooleanSupplier open) {
+            BooleanSupplier enabled) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.buildMode = buildMode;
         this.zone = zone;
         this.enabled = enabled;
-        this.open = open;
     }
 
     public void start() {
@@ -110,9 +105,7 @@ public final class ZoneBorder implements Listener {
         boolean inside = BorderLine.contains(zones, place.getBlockX(), place.getBlockY(), place.getBlockZ());
         boolean close = inside || isClose(zones, place);
         switch (this.visits.move(player.getUniqueId(), player.getWorld().getUID(), inside, close)) {
-            case ENTERED ->
-                player.sendActionBar(
-                        this.messages.text(this.open.getAsBoolean() ? "zone.entered-open" : "zone.entered"));
+            case ENTERED -> player.sendActionBar(this.messages.text("zone.entered"));
             case LEFT -> player.sendActionBar(this.messages.text("zone.left"));
             case NONE -> {}
         }

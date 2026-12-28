@@ -50,7 +50,6 @@ class ZoneBorderTest {
     static final StationSite SITE = new StationSite(100, -50, true);
     static final int FLOOR = 64;
     static final Component ENTERED = Component.text("entered");
-    static final Component OPEN = Component.text("open");
     static final Component LEFT = Component.text("left");
 
     final World world = mock(World.class);
@@ -59,10 +58,9 @@ class ZoneBorderTest {
     final Messages messages = mock(Messages.class);
     final TaskScheduler scheduler = mock(TaskScheduler.class);
     boolean enabled = true;
-    boolean open;
-    final StationZone zone = new StationZone(this.scheduler, this.messages, this.buildMode, () -> this.open);
-    final ZoneBorder border = new ZoneBorder(
-            this.scheduler, this.messages, this.buildMode, this.zone, () -> this.enabled, () -> this.open);
+    final StationZone zone = new StationZone(this.scheduler, this.messages, this.buildMode);
+    final ZoneBorder border =
+            new ZoneBorder(this.scheduler, this.messages, this.buildMode, this.zone, () -> this.enabled);
 
     @BeforeEach
     void station() {
@@ -71,7 +69,6 @@ class ZoneBorderTest {
         this.zone.add(any -> Stream.of(new Building(SITE, FLOOR, StationZone.solid(StationBlueprint.create()))));
         this.zone.refresh(this.world);
         when(this.messages.text("zone.entered")).thenReturn(ENTERED);
-        when(this.messages.text("zone.entered-open")).thenReturn(OPEN);
         when(this.messages.text("zone.left")).thenReturn(LEFT);
         when(this.player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(this.player.getWorld()).thenReturn(this.world);
@@ -106,15 +103,13 @@ class ZoneBorderTest {
         outside();
         outside();
         told(LEFT, 1);
-        this.open = true;
         inside();
-        told(OPEN, 1);
-        told(ENTERED, 1);
+        told(ENTERED, 2);
     }
 
     @Test
     void flyingHighAboveIsOutside() {
-        at(0, 60);
+        at(0, 90);
         told(ENTERED, 0);
     }
 

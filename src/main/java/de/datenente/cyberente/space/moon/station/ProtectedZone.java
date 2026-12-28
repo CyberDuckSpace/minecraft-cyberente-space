@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.space.moon.station.StationZone.Building;
 import java.util.List;
-import org.bukkit.block.Block;
 
 /** A building with the ground around it, in its world. */
 final class ProtectedZone {
@@ -51,28 +50,11 @@ final class ProtectedZone {
         return this.border;
     }
 
-    boolean isInside(Block block) {
-        return this.shape.isInside(x(block.getX()), y(block.getY()), z(block.getZ()));
-    }
-
-    boolean isAround(Block block) {
-        return this.shape.isAround(x(block.getX()), y(block.getY()), z(block.getZ()));
-    }
-
     /** Inside of the building or around it. */
     boolean contains(int x, int y, int z) {
-        return this.shape.isInside(x(x), y(y), z(z)) || this.shape.isAround(x(x), y(y), z(z));
-    }
-
-    private int x(int x) {
-        return x - this.building.site().x();
-    }
-
-    private int y(int y) {
-        return y - this.building.floor();
-    }
-
-    private int z(int z) {
-        return z - this.building.site().z();
+        return this.shape.contains(
+                x - this.building.site().x(),
+                y - this.building.floor(),
+                z - this.building.site().z());
     }
 }

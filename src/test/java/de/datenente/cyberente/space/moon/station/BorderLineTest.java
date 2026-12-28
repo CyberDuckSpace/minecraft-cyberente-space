@@ -76,8 +76,8 @@ class BorderLineTest {
     void theBorderIsBetweenProtectedAndFree() {
         ProtectedZone station = station();
         Set<BorderEdge> expected = new HashSet<>();
-        for (int x = 0; x <= 200; x++) {
-            for (int z = -150; z <= 50; z++) {
+        for (int x = -40; x <= 240; x++) {
+            for (int z = -190; z <= 90; z++) {
                 if (!station.contains(x, FLOOR, z)) continue;
                 for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                     if (station.contains(x + step[0], FLOOR, z + step[1])) continue;
@@ -163,9 +163,11 @@ class BorderLineTest {
     void thereIsNoLineInsideOfAnotherZone() {
         ProtectedZone west = block(0);
         ProtectedZone east = block(LAST);
-        List<Vector> points = at(LAST + 0.5, FLOOR + 1, 0.5, FLAT, west, east);
+        assertTrue(at(LAST + 0.5, FLOOR + 1, 0.5, FLAT, west, east).isEmpty(), "the border of the western one");
+        // Where the two circles meet
+        double middle = LAST / 2.0;
+        List<Vector> points = at(middle, FLOOR + 1, Math.sqrt(LAST * LAST - middle * middle), FLAT, west, east);
         assertFalse(points.isEmpty());
-        assertTrue(points.stream().noneMatch(point -> point.getX() == LAST + 1 && point.getZ() == 0.25));
         for (Vector point : points) {
             boolean inWest = Math.hypot(point.getX() - 0.5, point.getZ() - 0.5) < ZoneShape.MARGIN - 1;
             boolean inEast = Math.hypot(point.getX() - LAST - 0.5, point.getZ() - 0.5) < ZoneShape.MARGIN - 1;
