@@ -6,7 +6,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 
 `config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space enable|disable <funktion>` (sofort,
 ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein Eintrag, wird er ergänzt
-und ist an.
+und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 
 ```json
 {
@@ -20,6 +20,7 @@ und ist an.
     "moon": true,
     "station": true,
     "zone_border": false,
+    "air_generator": false,
     "cows": true,
     "meteoroids": true,
     "lasers": true,
@@ -48,6 +49,7 @@ und ist an.
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Linie am Boden die Grenze, jedem Spieler nur das Stück im Umkreis von 12 Blöcken, und beim Betreten und Verlassen kommt eine Meldung. Am Schutz selbst ändert sich nichts |
+| `air_generator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |

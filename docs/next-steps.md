@@ -31,6 +31,15 @@ Druckplatte, Kiste, Geräte, Ernte, UFO auf der Landebahn; dazu Linie und Meldun
 Offen, mit echten Clients (Java und Bedrock): Aussehen der Linie, auch in Fahrzeugen, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
 noch ein Admin mit `/build` abbauen.
 
+## Zu prüfen: Lufterzeuger und Luftleitungen
+
+Geprüft mit Unit-Tests (Suche, Grenzen, Bauplan in jeden Raum und in den Gang in allen vier Richtungen) und auf Paper 26.3 mit simulierten Spielern:
+aus wie bisher, Welten der Vorversion nachgerüstet samt geänderten Blöcken von Spielern, Luft in jedem Raum auf Mond und Mars, eigene Räume mit
+Gerät, Leitung an der Tür vorbei und im Freien, Abbauen, Axt, Explosion, Kolben, Löcher, Umschalten, Neustart,
+unterbrochenes Nachrüsten, kein freier Platz für das Gerät. Servertests auf Paper 26.2, 26.3 und Folia.
+Offen, mit echten Clients (Java und Bedrock): Aussehen von Gerät und Leitungen in den Stationen, Craften, Folia mit Spielern (dort nur ein Raum ohne
+Spieler geprüft, keine Station).
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`
