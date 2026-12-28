@@ -1,0 +1,347 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.freight;
+
+import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.space.auction.AuctionConfig;
+import de.datenente.cyberente.space.storage.CrateStorage;
+import de.datenente.cyberente.space.storage.CrateStorage.Sealing;
+import de.datenente.cyberente.utils.hibernate.HibernateConnection;
+import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
+import jakarta.persistence.LockModeType;
+import java.time.Clock;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import org.bukkit.inventory.ItemStack;
+import org.hibernate.Session;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The loading crates of this server and what their owners do with them; {@link TripDatabase} has the part of the carriers.
+ * Every step is one transaction that locks the crate first, then its order, then what is in it, the first two by
+ * their id: another order or index could lead to deadlocks.
+ */
+public final class FreightDatabase implements HibernateDatabase {
+
+    private final PluginDatabase database;
+    private final String server;
+    private final AuctionConfig.Orders limits;
+    private final Clock clock;
+
+    /** @param server the name of this server in the database */
+    public FreightDatabase(PluginDatabase database, String server, AuctionConfig.Orders limits, Clock clock) {
+        this.database = database;
+        this.server = server;
+        this.limits = limits;
+        this.clock = clock;
+    }
+
+    /** What came of putting a crate into the list. */
+    public enum Registration {
+        KNOWN,
+        TOO_MANY,
+        /** The crate with this id stands somewhere else. */
+        COPY
+    }
+
+    /** What came of posting an order. */
+    public enum PostResult {
+        POSTED,
+        EMPTY,
+        /** Its owner is looking into it. */
+        IN_USE,
+        /** There is an order already, or no such crate. */
+        IMPOSSIBLE
+    }
+
+    /** What came of taking a crate away. */
+    public enum Removal {
+        REMOVED,
+        /** The owner has to empty it first. */
+        NOT_EMPTY,
+        /** Somebody is looking into it, or its order cannot be ended now. */
+        IN_USE
+    }
+
+    /**
+     * @param stacks how many slots are used
+     * @param order one that is not over
+     */
+    public record Contents(
+            Crate crate, int stacks, @Nullable Order order) {}
+
+    @Override
+    public HibernateConnection getHibernateConnection() {
+        return this.database.getHibernateConnection();
+    }
+
+    @Override
+    public Executor getExecutor() {
+        return this.database.getExecutor();
+    }
+
+    // region Crates
+    /** For a crate that was just placed or is clicked. */
+    public CompletableFuture<Registration> register(Crate crate) {
+        return supplyAsync("register a loading crate", session -> {
+            SQLCrate known = lock(session, crate.id()).orElse(null);
+            if (known != null) {
+                boolean isSame =
+                        known.getServer().equals(this.server) && Crate.of(known).isAt(crate);
+                return isSame ? Registration.KNOWN : Registration.COPY;
+            }
+            if (count(session, crate.owner()) >= this.limits.maxCrates()) return Registration.TOO_MANY;
+            SQLCrate row = new SQLCrate();
+            row.setId(crate.id().toString());
+            row.setOwner(crate.owner().toString());
+            row.setOwnerName(crate.ownerName());
+            row.setServer(this.server);
+            row.setWorld(crate.world());
+            row.setX(crate.x());
+            row.setY(crate.y());
+            row.setZ(crate.z());
+            row.setPlaced(this.clock.instant());
+            session.persist(row);
+            CrateStorage.restore(session, crate.owner(), crate.id());
+            return Registration.KNOWN;
+        });
+    }
+
+    private static long count(Session session, UUID owner) {
+        return session.createSelectionQuery("SELECT COUNT(*) FROM SQLCrate row WHERE row.owner = :owner", Long.class)
+                .setParameter("owner", owner.toString())
+                .getSingleResult();
+    }
+
+    /** Empty if it is not registered. */
+    public CompletableFuture<Optional<Contents>> look(UUID crate) {
+        return supplyAsync(
+                "look at a loading crate",
+                session -> Optional.ofNullable(session.find(SQLCrate.class, crate.toString()))
+                        .map(row -> contents(session, row)));
+    }
+
+    /** Those of this server, oldest first. */
+    public CompletableFuture<List<Contents>> of(UUID owner) {
+        return supplyAsync(
+                "look for the loading crates of " + owner,
+                session -> session
+                        .createSelectionQuery(
+                                "FROM SQLCrate row WHERE row.owner = :owner AND row.server = :server ORDER BY row.placed",
+                                SQLCrate.class)
+                        .setParameter("owner", owner.toString())
+                        .setParameter("server", this.server)
+                        .list()
+                        .stream()
+                        .map(row -> contents(session, row))
+                        .toList());
+    }
+
+    private static Contents contents(Session session, SQLCrate row) {
+        Crate crate = Crate.of(row);
+        Order order = activeOrder(session, crate.id())
+                .map(active -> Order.of(active, crate))
+                .orElse(null);
+        return new Contents(crate, CrateStorage.stacks(session, crate.owner(), crate.id()), order);
+    }
+
+    public CompletableFuture<List<ItemStack>> goods(Crate crate) {
+        return supplyAsync(
+                "look into a loading crate", session -> CrateStorage.goods(session, crate.owner(), crate.id()));
+    }
+
+    /** Takes an empty crate without an order out of the list. */
+    public CompletableFuture<Removal> remove(UUID crate) {
+        return supplyAsync("remove a loading crate", session -> {
+            SQLCrate row = lock(session, crate).orElse(null);
+            if (row == null) return Removal.REMOVED;
+            if (lockActiveOrder(session, crate).isPresent()) return Removal.NOT_EMPTY;
+            if (!CrateStorage.remove(session, UUID.fromString(row.getOwner()), crate)) return Removal.NOT_EMPTY;
+            session.remove(row);
+            return Removal.REMOVED;
+        });
+    }
+
+    /**
+     * Takes a crate out of the list whatever is in it: the goods go into the storage of the owner, the wage of an order goes
+     * back. For crates that are gone, and for admins.
+     *
+     * @param base the station where the goods go
+     */
+    public CompletableFuture<Removal> clear(UUID crate, String base) {
+        return supplyAsync("clear a loading crate", session -> {
+            SQLCrate row = lock(session, crate).orElse(null);
+            if (row == null) return Removal.REMOVED;
+            SQLOrder order = lockActiveOrder(session, crate).orElse(null);
+            // It is not known yet whether the wage is paid
+            if (order != null && order.getState() == OrderState.POSTING) return Removal.IN_USE;
+            UUID owner = UUID.fromString(row.getOwner());
+            boolean isMoved = CrateStorage.moveOut(session, owner, crate, base, "freight:clear:" + UUID.randomUUID());
+            if (!isMoved) return Removal.IN_USE;
+            CrateStorage.remove(session, owner, crate);
+            if (order != null) Orders.refund(session, order);
+            session.remove(row);
+            return Removal.REMOVED;
+        });
+    }
+    // endregion
+
+    // region Orders
+    /** Seals the crate until the wage is paid. */
+    public CompletableFuture<PostResult> post(Posting posting) {
+        return supplyAsync("post an order of " + posting.owner(), session -> {
+            SQLCrate crate = lock(session, posting.crate()).orElse(null);
+            if (crate == null
+                    || !crate.getOwner().equals(posting.owner().toString())
+                    || !crate.getServer().equals(this.server)
+                    || lockActiveOrder(session, posting.crate()).isPresent()) {
+                return PostResult.IMPOSSIBLE;
+            }
+            Sealing sealing = CrateStorage.seal(session, posting.owner(), posting.crate());
+            if (sealing != Sealing.SEALED) {
+                return sealing == Sealing.EMPTY ? PostResult.EMPTY : PostResult.IN_USE;
+            }
+            SQLOrder row = new SQLOrder();
+            row.setId(posting.id().toString());
+            row.setCrate(crate.getId());
+            row.setActiveCrate(crate.getId());
+            row.setOwner(crate.getOwner());
+            row.setOwnerName(crate.getOwnerName());
+            row.setServer(this.server);
+            row.setBase(posting.base());
+            row.setWage(posting.wage());
+            row.setStacks(CrateStorage.stacks(session, posting.owner(), posting.crate()));
+            row.setState(OrderState.POSTING);
+            row.setCreated(this.clock.instant());
+            session.persist(row);
+            return PostResult.POSTED;
+        });
+    }
+
+    /** Whether it is still waiting for the wage. */
+    CompletableFuture<Boolean> isPosting(Posting posting) {
+        return supplyAsync(
+                "look for an order", session -> posting(session, posting).isPresent());
+    }
+
+    /** The wage is paid. */
+    public CompletableFuture<Void> finish(Posting posting) {
+        return supplyAsync("finish an order", session -> {
+            posting(session, posting).ifPresent(row -> row.setState(OrderState.OPEN));
+            return null;
+        });
+    }
+
+    /** The wage is not paid. */
+    public CompletableFuture<Void> takeBack(Posting posting) {
+        return supplyAsync("take back an order", session -> {
+            posting(session, posting).ifPresent(row -> {
+                Orders.end(row, OrderState.CANCELLED);
+                CrateStorage.unseal(session, posting.owner(), posting.crate());
+            });
+            return null;
+        });
+    }
+
+    private static Optional<SQLOrder> posting(Session session, Posting posting) {
+        return Orders.lock(session, posting.id()).filter(row -> row.getState() == OrderState.POSTING);
+    }
+
+    /** Orders of this server whose payment nobody has finished yet. */
+    public CompletableFuture<List<Posting>> unfinished() {
+        return supplyAsync(
+                "look for unfinished orders",
+                session -> session
+                        .createSelectionQuery(
+                                "FROM SQLOrder row WHERE row.state = :posting AND row.server = :server", SQLOrder.class)
+                        .setParameter("posting", OrderState.POSTING)
+                        .setParameter("server", this.server)
+                        .list()
+                        .stream()
+                        .map(row -> new Posting(
+                                UUID.fromString(row.getId()),
+                                UUID.fromString(row.getCrate()),
+                                UUID.fromString(row.getOwner()),
+                                row.getBase(),
+                                row.getWage()))
+                        .toList());
+    }
+
+    /** @return false if somebody is on the way already or it is over */
+    public CompletableFuture<Boolean> cancel(UUID order, UUID owner) {
+        return supplyAsync("cancel an order of " + owner, session -> {
+            Optional<SQLOrder> row = Orders.lock(session, order)
+                    .filter(found -> found.getState() == OrderState.OPEN)
+                    .filter(found -> found.getOwner().equals(owner.toString()));
+            row.ifPresent(found -> {
+                Orders.refund(session, found);
+                CrateStorage.unseal(session, owner, UUID.fromString(found.getCrate()));
+            });
+            return row.isPresent();
+        });
+    }
+
+    /** By an admin: the wage goes back and the crate can be opened again, also if somebody is on the way. */
+    public CompletableFuture<Boolean> remove(Order order) {
+        return supplyAsync("remove an order", session -> {
+            Optional<SQLOrder> row = Orders.lock(session, order.id())
+                    .filter(found -> found.getState() == OrderState.OPEN || found.getState() == OrderState.ACCEPTED);
+            row.ifPresent(found -> {
+                Orders.refund(session, found);
+                CrateStorage.unseal(
+                        session, order.crate().owner(), order.crate().id());
+            });
+            return row.isPresent();
+        });
+    }
+    // endregion
+
+    /** Locked until the end of the transaction. */
+    private static Optional<SQLCrate> lock(Session session, UUID crate) {
+        return session.createSelectionQuery("FROM SQLCrate row WHERE row.id = :id", SQLCrate.class)
+                .setParameter("id", crate.toString())
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .uniqueResultOptional();
+    }
+
+    /** The one that is not over, not locked. */
+    private static Optional<SQLOrder> activeOrder(Session session, UUID crate) {
+        return session.createSelectionQuery("FROM SQLOrder row WHERE row.activeCrate = :crate", SQLOrder.class)
+                .setParameter("crate", crate.toString())
+                .uniqueResultOptional();
+    }
+
+    /** Only with the crate locked: then no new one can come. */
+    private static Optional<SQLOrder> lockActiveOrder(Session session, UUID crate) {
+        return session.createSelectionQuery(
+                        "SELECT row.id FROM SQLOrder row WHERE row.activeCrate = :crate", String.class)
+                .setParameter("crate", crate.toString())
+                .uniqueResultOptional()
+                .flatMap(id -> Orders.lock(session, UUID.fromString(id)))
+                .filter(row -> row.getActiveCrate() != null);
+    }
+}
