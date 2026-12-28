@@ -102,6 +102,7 @@ final class StationBlueprint {
         station.lab();
         station.quarters();
         station.garage();
+        StorageCorner.MOON.addTo(station.canvas);
         station.solarPanels(OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
         station.solarPanels(-OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
         station.solarPanels(-OUTPOST_DISTANCE, OUTPOST_DISTANCE);
