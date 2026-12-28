@@ -148,11 +148,14 @@ final class MissionChecks {
         this.test.onServer(() -> {
             this.missions.registerKind(new MissionKind("ping", TaskSettings.Factory.always(new PingTask())));
             this.missions.registerLeader(Leader.of("vega", Component.text("Vega"), Leader.Home.LOBBY, 3));
-            this.missions.registerMission(JsonParser.parseString("""
-                            {"id": "ping", "name": "Pings", "leader": "vega", "repeatLast": true,
-                             "requires": {"level": 3}, "task": {"type": "ping"},
-                             "stages": [{"amount": 2, "coins": 5}]}
-                            """).getAsJsonObject());
+            for (String id : List.of("ping", "pong")) {
+                this.missions.registerMission(
+                        JsonParser.parseString("""
+                                {"id": "%s", "name": "%s", "leader": "vega", "repeatLast": true,
+                                 "requires": {"level": 3}, "task": {"type": "ping"},
+                                 "stages": [{"amount": 2, "coins": 5}]}
+                                """.formatted(id, id)).getAsJsonObject());
+            }
             this.missions.addListener(new Ear());
             return true;
         });
@@ -164,7 +167,11 @@ final class MissionChecks {
     }
 
     private void heard(String... expected) throws Exception {
-        eventually(() -> this.events.equals(List.of(expected)), "not told, but " + this.events);
+        try {
+            eventually(() -> this.events.equals(List.of(expected)), "told");
+        } catch (AssertionError problem) {
+            throw new AssertionError(problem.getMessage() + " " + this.events);
+        }
         this.events.clear();
     }
 
@@ -178,13 +185,14 @@ final class MissionChecks {
         Mission ping = mission("ping");
         isDone(await(this.missions.give(PLAYER, ping)));
         isTrue(await(this.missions.give(PLAYER, ping)) == MissionResult.ALREADY_ACCEPTED, "accepted twice");
-        isDone(await(this.missions.finish(PLAYER, ping)));
-        heard("accepted ping", "finished 1 ping");
-        isTrue(await(this.missions.finish(PLAYER, ping)) == MissionResult.NOT_ACCEPTED, "finished twice");
-        // Nobody has to pick this one up
-        isDone(await(this.missions.give(PLAYER, ping)));
         isDone(await(this.missions.cancel(PLAYER, ping)));
         heard("accepted ping", "cancelled ping");
+        Mission pong = mission("pong");
+        isDone(await(this.missions.give(PLAYER, pong)));
+        isDone(await(this.missions.finish(PLAYER, pong)));
+        heard("accepted pong", "finished 1 pong");
+        isTrue(await(this.missions.finish(PLAYER, pong)) == MissionResult.NOT_ACCEPTED, "finished twice");
+        isTrue(await(this.missions.give(PLAYER, pong)) == MissionResult.REWARD_DUE, "the reward is lost");
     }
 
     private void fails() throws Exception {
@@ -195,7 +203,7 @@ final class MissionChecks {
             heard("accepted ping", "failed " + reason + " ping");
             isTrue(await(this.missions.fail(PLAYER, ping, reason)) == MissionResult.NOT_ACCEPTED, "failed twice");
         }
-        says("show " + NAME, "Pause: Pings");
+        says("show " + NAME, "Pause: ping");
     }
 
     private void says(String command, String expected) throws Exception {
@@ -207,7 +215,11 @@ final class MissionChecks {
                             answers.add(PlainTextComponentSerializer.plainText().serialize(line)));
             return this.test.getServer().dispatchCommand(sender, "mission admin " + command);
         });
-        eventually(() -> String.join("\n", answers).contains(expected), command + " says " + answers);
+        try {
+            eventually(() -> String.join("\n", answers).contains(expected), command + " says");
+        } catch (AssertionError problem) {
+            throw new AssertionError(problem.getMessage() + " " + answers);
+        }
     }
 
     private void admin() throws Exception {
@@ -235,7 +247,7 @@ final class MissionChecks {
         says("give " + NAME + " ping", "hat jetzt");
         says("cancel " + NAME + " ping", "/mission admin cancel " + NAME + " ping confirm");
         says("fail " + NAME + " ping", "confirm");
-        says("show " + NAME, "Angenommen: Pings");
+        says("show " + NAME, "Angenommen: ping");
         says("fail " + NAME + " ping confirm", "gescheitert");
         heard("accepted ping", "failed STOPPED ping");
         says("give " + NAME + " ping", "hat jetzt");
