@@ -84,6 +84,23 @@ class StorageCornerTest {
         }
     }
 
+    /** Both are put into stations from before, in any order. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void theAirGeneratorHasOtherPlaces(boolean isMoon) {
+        AirBlueprint air = isMoon ? AirBlueprint.moonStation() : AirBlueprint.marsStation();
+        Set<BlockPos> taken = new HashSet<>(air.ducts());
+        air.spots().forEach(spot -> {
+            taken.add(spot.generator());
+            taken.addAll(AirBlocks.base(spot.generator()));
+            taken.addAll(spot.ducts());
+        });
+        Set<BlockPos> places = new HashSet<>(corner(isMoon).chests().keySet());
+        places.addAll(corner(isMoon).enderChests());
+        places.retainAll(taken);
+        assertEquals(Set.of(), places);
+    }
+
     // region Stations from before
     private static Map<BlockPos, String> missing(Map<BlockPos, Material> present) {
         return StationStorage.missing(StorageCorner.MOON, pos -> present.getOrDefault(pos, Material.AIR));

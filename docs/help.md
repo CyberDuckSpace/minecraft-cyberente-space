@@ -52,6 +52,8 @@ ausgeschaltet, fehlt ihr Thema.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
 - Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat.
+- Wenn ein Admin die Lufterzeuger eingeschaltet hat: Ein Raum auf Mond und Mars braucht für seine Luft auch einen **Lufterzeuger**. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3×3 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen.
+- Ebenso: Eine **Luftleitung** bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas.
 - Die Kisten in der Station öffnen dein Lager, das nur du siehst, wenn ein Admin das eingeschaltet hat: `/cyberente help storage`.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)

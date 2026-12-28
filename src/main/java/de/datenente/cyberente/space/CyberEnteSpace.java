@@ -51,6 +51,10 @@ import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
+import de.datenente.cyberente.space.moon.air.AirInventoryListener;
+import de.datenente.cyberente.space.moon.air.AirItem;
+import de.datenente.cyberente.space.moon.air.AirItems;
+import de.datenente.cyberente.space.moon.air.AirListener;
 import de.datenente.cyberente.space.moon.laser.LaserItem;
 import de.datenente.cyberente.space.moon.laser.LaserListener;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
@@ -58,6 +62,7 @@ import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.StationAir;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
@@ -145,7 +150,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.STORAGE);
 
     /** Features with only a line in another topic. */
-    private static final List<Feature> HELP_LINES = List.of(Feature.ZONE_BORDER, Feature.WORLD_WARPS, Feature.STORAGE);
+    private static final List<Feature> HELP_LINES =
+            List.of(Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.STORAGE, Feature.WORLD_WARPS);
 
     private @Nullable CyberEnteCore core;
 
@@ -169,8 +175,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             Features features,
             Map<PlanetOre, OreItem> ores) {}
 
-    /** What the missions need of the moon. */
-    private record Moon(MoonStation station, StationZone zone, MoonCows cows, Meteoroids meteoroids) {}
+    /** What the pads and the missions need of the moon. */
+    private record Moon(MoonStation station, StationZone zone, RoomAir air, MoonCows cows, Meteoroids meteoroids) {}
 
     // region Lifecycle
     @Override
@@ -274,7 +280,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
         MoonRules moonRules = new MoonRules(features.when(Feature.MOON));
         listen(moonRules);
-        RoomAir air = new RoomAir();
+        RoomAir air = new RoomAir(features.when(Feature.AIR_GENERATOR));
         listen(air);
         StationZone zone = new StationZone(tasks, context.messages(), this.buildMode);
         listen(zone);
@@ -328,7 +334,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return new Moon(station, zone, cows, meteoroids);
+        return new Moon(station, zone, air, cows, meteoroids);
     }
 
     /** The floating lobby with everything around it. */
@@ -371,12 +377,30 @@ public final class CyberEnteSpace extends JavaPlugin {
                 features.when(Feature.MARS));
         pads.addRooms(this.stationRooms);
         pads.protect(moon.zone());
-        new StationTunnel(getLogger(), context.scheduler(), moon.station(), pads).protect(moon.zone());
+        StationTunnel tunnel = new StationTunnel(getLogger(), context.scheduler(), moon.station(), pads);
+        tunnel.protect(moon.zone());
+        registerAirGenerators(context, moon, pads, tunnel);
         listen(pads);
         features.onChange(Feature.MARS, on -> {
             if (on) pads.buildMissingOnMars();
         });
         return pads;
+    }
+
+    /** The devices that give rooms their air, as items and in the stations. */
+    private void registerAirGenerators(Context context, Moon moon, LandingPads pads, StationTunnel tunnel) {
+        BooleanSupplier enabled = context.features().when(Feature.AIR_GENERATOR);
+        Runnable changed = moon.air()::changed;
+        AirItems items = new AirItems(context.messages());
+        items.registerRecipes(this);
+        listen(new SwitchedRecipe(recipe -> items.isAny(recipe.getResult()), enabled));
+        for (AirItem item : items.all()) {
+            context.core().getExtraItems().add(item.id(), enabled, () -> item.create(1));
+        }
+        listen(new AirInventoryListener());
+        listen(new AirListener(
+                items, context.messages(), enabled, WorldRules::isSpaceWorld, RoomAir::isComplete, changed));
+        new StationAir(getLogger(), context.scheduler(), moon.station(), pads, tunnel, enabled, changed).start();
     }
 
     private static Map<PlanetOre, OreItem> ores(Messages messages, Features features) {

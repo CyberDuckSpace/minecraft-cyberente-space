@@ -47,10 +47,45 @@ final class AirRoom {
 
     private volatile List<Hole> holes = List.of();
 
+    /** Whether it gets air from a generator, as found the last time. */
+    private volatile Supply supply = Supply.UNKNOWN;
+
+    /**
+     * What was found out about the generator of a room.
+     *
+     * @param change the {@link RoomAir#changed change} up to which it is right
+     * @param until when it has to be looked for again
+     */
+    record Supply(boolean found, int change, long until) {
+
+        static final Supply UNKNOWN = new Supply(false, -1, 0);
+
+        boolean isDue(int latestChange, long now) {
+            return this.change != latestChange || now >= this.until;
+        }
+    }
+
     AirRoom(AirScan.Found found, long now) {
         this.inside = found.inside();
         this.walls = found.walls();
         this.checked = now;
+    }
+
+    Set<BlockPos> inside() {
+        return this.inside;
+    }
+
+    /** The blocks around the air, also those that stand in the room. */
+    Set<BlockPos> walls() {
+        return this.walls.keySet();
+    }
+
+    Supply supply() {
+        return this.supply;
+    }
+
+    void supply(Supply found) {
+        this.supply = found;
     }
 
     boolean contains(BlockPos pos) {

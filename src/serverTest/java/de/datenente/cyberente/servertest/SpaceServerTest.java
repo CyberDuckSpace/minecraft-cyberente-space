@@ -141,6 +141,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         checkZoneBorder();
         checkSidebar();
         checkSuit();
+        new AirChecks(this).devices();
         // Folia cannot make worlds while it runs
         if (!FOLIA) checkWorlds();
         cars();
@@ -321,6 +322,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
         check("a tunnel leads from the station to the landing pad", this::tunnel);
+        new AirChecks(this).stations("test_moon", "test_mars");
         check("a mission leader stands in both stations and in the lobby", () -> {
             space("enable missions");
             // See PadBlueprint and StationBlueprint
