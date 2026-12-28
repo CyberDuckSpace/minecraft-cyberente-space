@@ -40,6 +40,9 @@ import org.bukkit.entity.Player;
  */
 final class MissionSteps {
 
+    /** While another step of the player is saved, the next one waits for this long. */
+    static final long RETRY_TICKS = 5L;
+
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -87,6 +90,25 @@ final class MissionSteps {
                             undo.run();
                             this.messages.send(player, "mission.unavailable");
                         }));
+    }
+
+    /** Like {@link #begin} for what is not done by the player: waits until their step is saved. */
+    <T> CompletableFuture<T> inTurn(UUID player, Supplier<CompletableFuture<T>> work) {
+        CompletableFuture<T> answer = new CompletableFuture<>();
+        inTurn(player, work, answer);
+        return answer;
+    }
+
+    private <T> void inTurn(UUID player, Supplier<CompletableFuture<T>> work, CompletableFuture<T> answer) {
+        if (!begin(player)) {
+            this.scheduler.runGlobalLater(() -> inTurn(player, work, answer), RETRY_TICKS);
+            return;
+        }
+        work.get().whenComplete((value, error) -> {
+            end(player);
+            if (error == null) answer.complete(value);
+            else answer.completeExceptionally(error);
+        });
     }
 
     /** On the player's thread, or {@code gone} if the player has left. */

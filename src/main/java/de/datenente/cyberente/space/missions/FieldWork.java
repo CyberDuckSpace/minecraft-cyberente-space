@@ -29,6 +29,9 @@ import org.bukkit.entity.Player;
 /** What happens out there while a player works on a {@link MissionTask}. */
 public interface FieldWork {
 
+    /** For what needs nothing in the world, or is counted by listeners alone. */
+    FieldWork NONE = (player, assignment) -> {};
+
     /** Every {@link MissionField#PERIOD_TICKS} ticks for each player with such an assignment, on the player's thread. */
     void look(Player player, Assignment assignment);
 

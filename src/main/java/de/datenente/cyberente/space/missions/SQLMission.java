@@ -85,6 +85,14 @@ public class SQLMission {
     @Column
     private @Nullable Boolean tracked;
 
+    /** See {@link MissionProgress#usedMillis}; {@code null} for rows from before the time limits. */
+    @Column
+    private @Nullable Long usedMillis;
+
+    /** {@code null} for rows from before admins could unlock missions. */
+    @Column
+    private @Nullable Boolean unlocked;
+
     SQLMission(String playerUuid, String mission) {
         this.playerUuid = playerUuid;
         this.mission = mission;
@@ -98,7 +106,9 @@ public class SQLMission {
                 this.rewardDue,
                 this.dailyStage == null ? 0 : this.dailyStage,
                 this.finishedAt == null ? 0 : this.finishedAt,
-                Boolean.TRUE.equals(this.tracked));
+                Boolean.TRUE.equals(this.tracked),
+                this.usedMillis == null ? 0 : this.usedMillis,
+                Boolean.TRUE.equals(this.unlocked));
     }
 
     void store(MissionProgress progress) {
@@ -109,5 +119,7 @@ public class SQLMission {
         this.dailyStage = progress.dailyStage();
         this.finishedAt = progress.finishedAt();
         this.tracked = progress.tracked();
+        this.usedMillis = progress.usedMillis();
+        this.unlocked = progress.unlocked();
     }
 }

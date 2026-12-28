@@ -54,6 +54,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -61,7 +62,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * The prisoners of {@link PrisonerTask}. They wait below the roof of their camp until the guards are defeated and
- * somebody talks to them, then they follow. Home is the whole station with its landing pad. Nobody can hurt them.
+ * somebody talks to them, then they follow. Home is the whole station with its landing pad.
  */
 public final class PrisonerRescue extends RescueGroup {
 
@@ -233,13 +234,21 @@ public final class PrisonerRescue extends RescueGroup {
     }
     // endregion
 
-    /** They are not invulnerable for the server, otherwise no tractor beam could take them. */
+    /**
+     * They are not invulnerable for the server, otherwise no tractor beam could take them. Only if the mission fails without
+     * them they can die, but never through a player.
+     */
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (event.getCause() != DamageCause.KILL
-                && event.getCause() != DamageCause.VOID
-                && isStray(event.getEntity())) {
-            event.setCancelled(true);
-        }
+        if (event.getCause() == DamageCause.KILL || event.getCause() == DamageCause.VOID) return;
+        Entity prisoner = event.getEntity();
+        if (!isStray(prisoner)) return;
+        boolean isByPlayer = event.getDamageSource().getCausingEntity() instanceof Player;
+        if (isByPlayer || !isIrreplaceable(prisoner)) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onDeath(EntityDeathEvent event) {
+        mourn(event.getEntity());
     }
 }

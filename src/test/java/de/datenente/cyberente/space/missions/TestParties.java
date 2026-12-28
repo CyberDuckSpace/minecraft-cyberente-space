@@ -75,6 +75,6 @@ final class TestParties {
 
     static PartyRun run(
             PartyMode mode, int delivered, Map<UUID, PartyRun.Worker> workers, boolean active, int version) {
-        return new PartyRun(PARTY, "run", "crystals", 1, mode, delivered, null, workers, active, version);
+        return new PartyRun(PARTY, "run", "crystals", 1, mode, delivered, null, workers, active, null, 0, version);
     }
 }

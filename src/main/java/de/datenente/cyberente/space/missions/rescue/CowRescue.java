@@ -70,6 +70,7 @@ public final class CowRescue extends RescueGroup {
     private final MoonCows cows;
     private final Meteoroids meteoroids;
     private final StationRooms air;
+    private final HerdGlow glow;
 
     public CowRescue(
             TaskScheduler scheduler,
@@ -77,6 +78,7 @@ public final class CowRescue extends RescueGroup {
             MoonCows cows,
             Meteoroids meteoroids,
             StationRooms air,
+            HerdGlow glow,
             MissionBoard board,
             MissionCounter counter) {
         super(scheduler, board, counter, SpaceKeys.of("rescue_cow"), MAX_HERD, CHECK_TICKS);
@@ -84,6 +86,7 @@ public final class CowRescue extends RescueGroup {
         this.cows = cows;
         this.meteoroids = meteoroids;
         this.air = air;
+        this.glow = glow;
     }
 
     @Override
@@ -113,7 +116,6 @@ public final class CowRescue extends RescueGroup {
             int z = place.getBlockZ() + random.nextInt(-spread, spread + 1);
             Cow cow = this.cows.spawnOnGround(place.getWorld(), x, z).orElse(null);
             if (cow == null) continue;
-            cow.setGlowing(true);
             cow.customName(this.messages.text("mission.rescue.cow"));
             welcome(cow, assignment);
             found++;
@@ -124,6 +126,13 @@ public final class CowRescue extends RescueGroup {
     @Override
     protected void arrive(Mob mob) {
         if (mob instanceof Cow cow) this.cows.prepare(cow);
+        // Before the update it glowed for everybody
+        mob.setGlowing(false);
+    }
+
+    @Override
+    protected void welcomed(Mob mob, StrayMark mark) {
+        this.glow.follow(mob, mark);
     }
 
     @Override
@@ -144,6 +153,7 @@ public final class CowRescue extends RescueGroup {
     @EventHandler
     public void onRemove(EntityRemoveEvent event) {
         forget(event.getEntity());
+        this.glow.end(event.getEntity());
     }
 
     /** Nobody hits them by accident. */
@@ -152,12 +162,13 @@ public final class CowRescue extends RescueGroup {
         if (event.getDamager() instanceof Player && isStray(event.getEntity())) event.setCancelled(true);
     }
 
-    /** New ones appear for the dead: they are no source of food and leather. */
+    /** New ones appear for the dead, if the mission goes on: they are no source of food and leather. */
     @EventHandler
     public void onDeath(EntityDeathEvent event) {
         if (!isStray(event.getEntity())) return;
         event.getDrops().clear();
         event.setDroppedExp(0);
+        mourn(event.getEntity());
     }
     // endregion
 }

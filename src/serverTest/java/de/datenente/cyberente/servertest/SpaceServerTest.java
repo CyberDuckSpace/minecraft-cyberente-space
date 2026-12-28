@@ -154,6 +154,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         new StorageChecks(this).switched();
         new GravityChecks(this).run();
         new RocketChecks(this).run();
+        new MissionChecks(this).run();
     }
 
     /** Nobody is there to see the line; its help comes and goes with the switch. */

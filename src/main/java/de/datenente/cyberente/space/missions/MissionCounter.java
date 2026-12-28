@@ -32,9 +32,6 @@ import org.bukkit.entity.Player;
 /** Counts what players do outside, for themselves or for their party. From any thread. */
 public final class MissionCounter {
 
-    /** While another step of the player is saved, counting waits for this long. */
-    private static final long RETRY_TICKS = 5L;
-
     private final MissionSteps steps;
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -43,6 +40,7 @@ public final class MissionCounter {
     private final PartyRuns runs;
     private final MissionRewards rewards;
     private final MissionOverview overview;
+    private final MissionControl control;
 
     MissionCounter(
             MissionSteps steps,
@@ -52,7 +50,8 @@ public final class MissionCounter {
             MissionBoard board,
             PartyRuns runs,
             MissionRewards rewards,
-            MissionOverview overview) {
+            MissionOverview overview,
+            MissionControl control) {
         this.steps = steps;
         this.scheduler = scheduler;
         this.messages = messages;
@@ -61,6 +60,7 @@ public final class MissionCounter {
         this.runs = runs;
         this.rewards = rewards;
         this.overview = overview;
+        this.control = control;
     }
 
     /**
@@ -82,9 +82,21 @@ public final class MissionCounter {
     public void countSoon(Player player, Assignment shown, Consumer<Boolean> done) {
         if (count(player, shown, done)) return;
         Runnable gone = () -> done.accept(false);
-        if (this.scheduler.runOnLater(player, () -> countSoon(player, shown, done), gone, RETRY_TICKS) == null) {
+        if (this.scheduler.runOnLater(player, () -> countSoon(player, shown, done), gone, MissionSteps.RETRY_TICKS)
+                == null) {
             gone.run();
         }
+    }
+
+    /**
+     * Something went wrong: the mission fails if it says so in {@code missions.json}.
+     *
+     * @return whether it does
+     */
+    public boolean report(Assignment shown, FailReason reason) {
+        if (!shown.mission().failing().isOn(reason)) return false;
+        this.control.fail(shown, reason);
+        return true;
     }
 
     /** The news tell the party. */

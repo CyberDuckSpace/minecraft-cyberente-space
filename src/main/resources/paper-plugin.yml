@@ -45,6 +45,9 @@ permissions:
   cyberente.missions:
     description: Erlaubt /mission (/miss) - eigener Fortschritt.
     default: true
+  cyberente.missions.admin:
+    description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.
+    default: op
   cyberente.recipes:
     description: Erlaubt /recipes - eigene Entdeckungen in einer Zufallsrezepte-Welt.
     default: true

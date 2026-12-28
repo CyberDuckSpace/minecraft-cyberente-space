@@ -29,6 +29,7 @@ import static de.datenente.cyberente.space.missions.TestMissions.needs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
@@ -90,7 +91,7 @@ class MissionRulesTest {
 
     @Test
     void onlyTheFinishedMissionHasABreak() {
-        MissionProgress justNow = new MissionProgress(1, false, 0, 0, 0, NOW - 60_000, false);
+        MissionProgress justNow = new MissionProgress(1, false, 0, 0, 0, NOW - 60_000, false, 0, false);
         Map<String, MissionProgress> all = Map.of("cows", justNow);
         Offer offer = this.rules.offer(PLAYER, this.cows, all, null, NOW, MissionRules.MAX_ACCEPTED);
         assertEquals(Offer.State.BREAK, offer.state());
@@ -106,7 +107,7 @@ class MissionRulesTest {
 
     @Test
     void theDailyMissionNeedsNoBreakButOnlyOnce() {
-        Map<String, MissionProgress> all = Map.of("cows", new MissionProgress(1, false, 0, 0, 0, NOW, false));
+        Map<String, MissionProgress> all = Map.of("cows", new MissionProgress(1, false, 0, 0, 0, NOW, false, 0, false));
         DailyMission daily = new DailyMission(TODAY, "cows", false);
         assertEquals(Offer.State.DAILY, state(this.cows, all, daily));
         assertEquals(Offer.State.BREAK, state(this.cows, all, daily.asTaken()));
@@ -194,5 +195,32 @@ class MissionRulesTest {
         assertTrue(none.unlocked().isEmpty());
         all.put("cows", finished(3));
         assertEquals(List.of(this.pirates), this.rules.gain(this.cows, all).unlocked());
+    }
+
+    @Test
+    void anAdminUnlocksAMission() {
+        assertFalse(this.rules.missing(this.masts, Map.of()).isEmpty());
+        Map<String, MissionProgress> all = Map.of("masts", MissionProgress.NONE.withUnlocked(true));
+        assertTrue(this.rules.missing(this.masts, all).isEmpty());
+    }
+
+    @Test
+    void anAdminChangesALevel() {
+        String key = MissionRules.bonusKey(MissionType.RESCUE);
+        Map<String, MissionProgress> all = new HashMap<>(Map.of("cows", finished(3)));
+        assertEquals(2, this.rules.level(MissionType.RESCUE, all).level());
+        all.put(key, finished(MissionLevel.stages(5) - 3));
+        assertEquals(5, this.rules.level(MissionType.RESCUE, all).level());
+        assertEquals(1, this.rules.level(MissionType.SALVAGE, all).level());
+        all.put(key, finished(-3));
+        assertEquals(1, this.rules.level(MissionType.RESCUE, all).level());
+        assertEquals(3, this.rules.finished(MissionType.RESCUE, all));
+        all.put("cows", finished(1));
+        assertEquals(1, this.rules.level(MissionType.RESCUE, all).level(), "never below the first");
+    }
+
+    @Test
+    void thereIsOnlyOneMissionWithAnId() {
+        assertThrows(IllegalArgumentException.class, () -> this.rules.add(this.cows));
     }
 }

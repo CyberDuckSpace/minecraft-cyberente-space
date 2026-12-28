@@ -54,7 +54,9 @@ class MissionProgressTest {
                 Requirement.NONE,
                 mock(),
                 repeatLast,
-                stages);
+                stages,
+                FieldWork.NONE,
+                Failing.NEVER);
     }
 
     @Test
@@ -65,7 +67,7 @@ class MissionProgressTest {
 
         MissionProgress finished = progress.deliver(MISSION, 3, NOW);
 
-        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW, false), finished);
+        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW, false, 0, false), finished);
         assertEquals(Optional.of(STAGES.getFirst()), finished.reward(MISSION));
         assertEquals(STAGES.get(1), finished.stage(MISSION));
     }
@@ -109,7 +111,7 @@ class MissionProgressTest {
         MissionProgress almost = new MissionProgress(0, true, 7, 0);
         assertEquals(almost, new MissionProgress(0, true, 6, 0).advance(MISSION, NOW));
         MissionProgress finished = almost.advance(MISSION, NOW);
-        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW, false), finished);
+        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW, false, 0, false), finished);
         assertEquals(finished, finished.advance(MISSION, NOW));
     }
 
@@ -163,9 +165,9 @@ class MissionProgressTest {
     /** Only the accepted stage is given up. */
     @Test
     void cancellingCostsNothing() {
-        MissionProgress before = new MissionProgress(4, true, 3, 2, 3, NOW - 60_000, true);
+        MissionProgress before = new MissionProgress(4, true, 3, 2, 3, NOW - 60_000, true, 0, false);
         MissionProgress after = before.cancel();
-        assertEquals(new MissionProgress(4, false, 0, 2, 3, NOW - 60_000, false), after);
+        assertEquals(new MissionProgress(4, false, 0, 2, 3, NOW - 60_000, false, 0, false), after);
         assertEquals(after, after.cancel());
         assertEquals(0, new MissionProgress(4, true, 3, 0).cancel().waitMillis(NOW), "no break");
 
@@ -193,5 +195,24 @@ class MissionProgressTest {
         MissionProgress daily = old.asDaily().deliver(MISSION, 29, NOW);
         row.store(daily);
         assertEquals(daily, row.progress());
+    }
+
+    @Test
+    void aFailedStageIsOverAndHasABreak() {
+        MissionProgress before = new MissionProgress(4, true, 3, 2, 5, 0, true, 9000, true);
+        assertTrue(before.isDaily());
+        MissionProgress after = before.fail(NOW);
+        assertEquals(new MissionProgress(4, false, 0, 2, 0, NOW, false, 0, true), after);
+        assertEquals(MissionProgress.BREAK_MILLIS, after.waitMillis(NOW));
+        assertEquals(after, after.fail(NOW + 1), "it is over already");
+        assertEquals(0, after.accept(MISSION).usedMillis());
+    }
+
+    @Test
+    void anAdminChangesTheBreak() {
+        MissionProgress progress = MissionProgress.NONE.withBreak(60_000, NOW);
+        assertEquals(60_000, progress.waitMillis(NOW));
+        assertEquals(0, progress.waitMillis(NOW + 60_000));
+        assertEquals(0, progress.withBreak(0, NOW).waitMillis(NOW));
     }
 }

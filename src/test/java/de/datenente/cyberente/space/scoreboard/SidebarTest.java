@@ -111,8 +111,8 @@ class SidebarTest {
                         "Ziel: X 210, Z -95",
                         "Abgabe: X 0, Z 31"),
                 missionLines(
-                        new MissionBoard.Active("Mondkristalle", 3, 8, null, new Way.By(Set.of(Leader.LUNA))),
-                        new MissionBoard.Active("Mondkühe", 0, 1, field, garage)));
+                        new MissionBoard.Active("Mondkristalle", 3, 8, null, new Way.By(Set.of(Leader.LUNA)), null),
+                        new MissionBoard.Active("Mondkühe", 0, 1, field, garage, null)));
     }
 
     /** Coordinates of another world would lead to the wrong place. */
@@ -132,10 +132,11 @@ class SidebarTest {
                         "Ziel: world",
                         "Abgabe: Luna/Ares"),
                 missionLines(
-                        new MissionBoard.Active("Signalkette", 1, 2, mars, new Way.OnSite()),
+                        new MissionBoard.Active("Signalkette", 1, 2, mars, new Way.OnSite(), null),
                         new MissionBoard.Active(
-                                "Fracht", 0, 1, new Way.By(Set.of(Leader.ARES)), new Way.By(Set.of(Leader.LUNA))),
-                        new MissionBoard.Active("x", 0, 1, elsewhere, new Way.By(Set.of(Leader.ARES, Leader.LUNA)))));
+                                "Fracht", 0, 1, new Way.By(Set.of(Leader.ARES)), new Way.By(Set.of(Leader.LUNA)), null),
+                        new MissionBoard.Active(
+                                "x", 0, 1, elsewhere, new Way.By(Set.of(Leader.ARES, Leader.LUNA)), null)));
     }
 
     @Test
