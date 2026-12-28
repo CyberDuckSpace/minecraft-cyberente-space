@@ -23,11 +23,14 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.space.missions.gear.Gear;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -104,6 +107,22 @@ public record Assignment(
     public Optional<Way> target(World here) {
         return sender().<Way>map(leader -> new Way.By(Set.of(leader)))
                 .or(() -> place(here).map(place -> Way.to(place, null)));
+    }
+
+    /**
+     * The same while the player still has to go there: whoever carries what they got there only needs the {@link #delivery}. On
+     * the player's thread.
+     */
+    public Optional<Way> openTarget(Player player) {
+        return isCarriedBy(player) ? Optional.empty() : target(player.getWorld());
+    }
+
+    /** Whether the player has the thing this step hands out, such as freight. What they own themselves does not count. */
+    boolean isCarriedBy(Player player) {
+        MissionItem item = item().orElse(null);
+        return item != null
+                && Arrays.stream(player.getInventory().getContents())
+                        .anyMatch(stack -> Gear.isGear(stack) && item.matches(stack));
     }
 
     public Way delivery(World here) {

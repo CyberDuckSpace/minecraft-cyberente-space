@@ -27,11 +27,14 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -60,9 +63,13 @@ public final class GearKeeper {
     // region Handing out
     /** Gives what the mission needs and the player does not have, e.g. because it was lost. On the player's thread. */
     public void supply(Player player, Assignment assignment) {
+        List<Component> given = new ArrayList<>();
         for (ItemStack item : assignment.mission().task().supplies(assignment)) {
-            if (!has(player, item)) hand(player, item);
+            if (!has(player, item) && hand(player, item)) given.add(item.effectiveName());
         }
+        if (given.isEmpty()) return;
+        this.messages.send(
+                player, "mission.gear.given", Component.join(JoinConfiguration.separator(Component.text(", ")), given));
     }
 
     private static boolean has(Player player, ItemStack wanted) {

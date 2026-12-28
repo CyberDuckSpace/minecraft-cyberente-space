@@ -76,7 +76,8 @@ public final class MissionDesk {
             MissionBoard board,
             GearKeeper gear,
             PartyRuns runs,
-            AdminDatabase admin) {
+            AdminDatabase admin,
+            MissionCompass compass) {
         this.steps = new MissionSteps(logger, scheduler, messages);
         this.messages = messages;
         this.database = database;
@@ -89,7 +90,7 @@ public final class MissionDesk {
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
         MenuDialogs dialogs = new MenuDialogs(scheduler, messages);
         PartyMenu partyMenu = new PartyMenu(dialogs, messages, rules, runs, this.party, this);
-        this.menu = new MissionMenu(dialogs, messages, this.texts, rules, this, partyMenu);
+        this.menu = new MissionMenu(dialogs, messages, this.texts, rules, this, partyMenu, compass);
         this.overview = new MissionOverview(
                 this.steps, messages, database, rules, board, this.texts, this.menu, gear, this.party, partyMenu);
         this.control =

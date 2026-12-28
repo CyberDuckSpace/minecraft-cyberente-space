@@ -27,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -36,6 +38,7 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
@@ -56,7 +59,7 @@ class BaseGuideTest {
     final World secondMoon = world(MoonGenerator.class);
     final World mars = world(MarsGenerator.class);
     final BaseDirectory directory = mock();
-    final BaseCompass compass = mock();
+    final WayCompass compass = mock();
     final Player player = mock();
     final List<String> told = new ArrayList<>();
     boolean isMarsOn = true;
@@ -117,7 +120,10 @@ class BaseGuideTest {
     void theBaseInTheWorldOfThePlayerIsMeant() {
         when(this.player.getWorld()).thenReturn(this.secondMoon);
         this.guide.show(this.player, "MOON_STATION");
-        verify(this.compass).give(this.player, this.secondStation);
+        verify(this.compass)
+                .give(
+                        eq(this.player),
+                        argThat(destination -> destination.place().equals(this.secondStation.place())));
     }
 
     @Test

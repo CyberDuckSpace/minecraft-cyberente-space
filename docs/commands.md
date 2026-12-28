@@ -12,7 +12,7 @@
 | `/vehicle beam\|flash\|rocket\|laser\|animals\|bite\|honk` | – | Wie die Taste oder das Werkzeug im Fahrzeug, das du fährst: Strahl weiterschalten (hochziehen, festhalten, loslassen), Blitz des UFOs, Rakete (mit `rockets`) und Laser des Jägers, ein Tier absetzen (UFO) oder die Boxen (Rettungsschiff), Zubeißen des Kampfautos, Hupe jedes Fahrzeugs. Im Fahrzeug schlägt die Vervollständigung nur vor, was es kann | `cyberente.vehicle` | alle |
 | `/vehicle fly [earth\|lobby\|moon\|mars]` | – | Reiseziel wählen oder direkt hinfliegen; vor dem Abflug bricht `/vehicle fly` den Start ab | `cyberente.vehicle` | alle |
 | `/vehicle cargo` | – | Öffnet den Laderaum des Frachters, in dem du sitzt | `cyberente.vehicle` | alle |
-| `/mission` | `/miss` | Fenster mit deinen angenommenen Missionen: Stand, Ziel und Abgabe, verfolgen, abbrechen, Level | `cyberente.missions` | alle |
+| `/mission` | `/miss` | Fenster mit deinen angenommenen Missionen: Stand, Ziel und Abgabe, Kompass dorthin, verfolgen, abbrechen, Level | `cyberente.missions` | alle |
 | `/mission track <Mission>` | `/miss track` | Diese angenommene Mission verfolgen, z. B. `rescue_cows`; die bisherige ruht und behält ihren Stand | `cyberente.missions` | alle |
 | `/mission cancel [Mission]` | `/miss cancel` | Eine Mission kostenlos abbrechen, ohne Angabe die aktive; vorher kommt eine Rückfrage. Die Mission der Party endet damit für alle | `cyberente.missions` | alle |
 | `/mission level` | `/miss level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |

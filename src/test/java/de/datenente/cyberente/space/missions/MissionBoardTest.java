@@ -79,6 +79,8 @@ class MissionBoardTest {
     @BeforeEach
     void online() {
         when(this.player.getUniqueId()).thenReturn(PLAYER);
+        when(this.player.getWorld()).thenReturn(this.moon);
+        when(this.player.getInventory()).thenReturn(mock());
     }
 
     private void saved(Map<String, MissionProgress> all) {
@@ -96,9 +98,9 @@ class MissionBoardTest {
         Way target = new Way.At(120, -41, "moon", null, null);
         assertEquals(
                 List.of(new MissionBoard.Active("probe", 1, 2, target, new Way.OnSite(), null)),
-                this.board.shown(PLAYER, this.moon));
+                this.board.shown(this.player));
         this.enabled.set(false);
-        assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());
+        assertTrue(this.board.shown(this.player).isEmpty());
     }
 
     /** Resting missions are neither shown nor worked on, but what they handed out still belongs to them. */
@@ -110,8 +112,8 @@ class MissionBoardTest {
         assertEquals(2, this.board.accepted(PLAYER).size());
         assertEquals(this.probe, this.board.tracked(PLAYER).orElseThrow().mission());
         assertTrue(this.board.tracked(PLAYER, this.crystals).isEmpty());
-        assertEquals("probe", this.board.shown(PLAYER, this.moon).getFirst().name());
-        assertEquals(1, this.board.shown(PLAYER, this.moon).size());
+        assertEquals("probe", this.board.shown(this.player).getFirst().name());
+        assertEquals(1, this.board.shown(this.player).size());
         assertTrue(this.board.runs(PLAYER).orElseThrow().contains(PLAYER + "/crystals/0/1"));
 
         // Finished: the other one goes on

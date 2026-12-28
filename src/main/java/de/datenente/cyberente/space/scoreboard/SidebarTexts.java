@@ -28,6 +28,8 @@ import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.Way;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 
@@ -69,31 +71,53 @@ final class SidebarTexts {
         lines.add(this.versions);
         lines.add(this.messages.text("scoreboard.world", content.world()));
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
+        // The first coordinates to compare the own ones with
+        int compared = -1;
         for (MissionBoard.Active mission : content.missions()) {
             lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
             if (mission.timeLeft() != null) lines.add(this.messages.text("scoreboard.time-left", mission.timeLeft()));
-            if (mission.target() != null) lines.add(target(mission.target(), content.world()));
-            lines.add(delivery(mission.delivery(), content.world()));
+            if (compared < 0 && SidebarContent.isHere(mission.target(), content.world())) compared = lines.size();
+            if (mission.target() != null) lines.add(target(mission.target(), content));
+            if (compared < 0 && SidebarContent.isHere(mission.delivery(), content.world())) compared = lines.size();
+            delivery(mission.delivery(), content).ifPresent(lines::add);
+        }
+        SidebarContent.Position own = content.position();
+        if (own != null && compared >= 0) {
+            lines.add(compared, this.messages.text("scoreboard.position", own.x(), own.z()));
         }
         return lines;
     }
 
-    private Component target(Way way, String here) {
+    private Component target(Way way, SidebarContent content) {
         return switch (way) {
-            case Way.At at when here.equals(at.world()) -> this.messages.text("scoreboard.target", at.x(), at.z());
+            case Way.At at
+            when SidebarContent.isHere(at, content.world()) -> compared("scoreboard.target-way", at, content);
             case Way.At at -> this.messages.text("scoreboard.target-away", away(at));
             case Way.By by -> this.messages.text("scoreboard.target-leader", names(by));
             case Way.OnSite onSite -> this.messages.text("scoreboard.target-here");
         };
     }
 
-    private Component delivery(Way way, String here) {
+    /** Empty if there is nowhere else to go after the target. */
+    private Optional<Component> delivery(Way way, SidebarContent content) {
         return switch (way) {
-            case Way.At at when here.equals(at.world()) -> this.messages.text("scoreboard.delivery", at.x(), at.z());
-            case Way.At at -> this.messages.text("scoreboard.delivery-away", away(at));
-            case Way.By by -> this.messages.text("scoreboard.delivery-by", names(by));
-            case Way.OnSite onSite -> this.messages.text("scoreboard.delivery-here");
+            case Way.At at
+            when SidebarContent.isHere(at, content.world()) ->
+                Optional.of(compared("scoreboard.delivery-way", at, content));
+            case Way.At at -> Optional.of(this.messages.text("scoreboard.delivery-away", away(at)));
+            case Way.By by -> Optional.of(this.messages.text("scoreboard.delivery-by", names(by)));
+            case Way.OnSite onSite -> Optional.empty();
         };
+    }
+
+    /** The coordinates, and behind each how far it is still, plus or minus as the numbers of the player have to change. */
+    private Component compared(String key, Way.At at, SidebarContent content) {
+        SidebarContent.Position own = Objects.requireNonNull(content.position());
+        return this.messages.text(key, at.x(), signed(at.x() - own.x()), at.z(), signed(at.z() - own.z()));
+    }
+
+    static String signed(int blocks) {
+        return blocks > 0 ? "+" + blocks : Integer.toString(blocks);
     }
 
     /** The coordinates would only be confusing in another world. */

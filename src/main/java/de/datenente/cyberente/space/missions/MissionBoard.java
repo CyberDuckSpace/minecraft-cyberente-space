@@ -57,7 +57,7 @@ public final class MissionBoard implements Listener {
      * The tracked mission for the sidebar.
      *
      * @param goal how much the stage needs
-     * @param target null if it can be done anywhere
+     * @param target null if it can be done anywhere, or if the player has been there
      * @param delivery where to bring it
      * @param timeLeft minutes and seconds, null without a limit
      */
@@ -147,14 +147,15 @@ public final class MissionBoard implements Listener {
                 .toList();
     }
 
-    /** For the sidebar of a player in this world. */
-    public List<Active> shown(UUID player, World here) {
-        return tracked(player).stream()
+    /** For the sidebar of a player. On their thread. */
+    public List<Active> shown(Player player) {
+        World here = player.getWorld();
+        return tracked(player.getUniqueId()).stream()
                 .map(assignment -> new Active(
                         assignment.mission().name(),
                         assignment.progress().delivered(),
                         assignment.progress().stage(assignment.mission()).goal(),
-                        assignment.target(here).orElse(null),
+                        assignment.openTarget(player).orElse(null),
                         assignment.delivery(here),
                         timeLeft(assignment)))
                 .toList();

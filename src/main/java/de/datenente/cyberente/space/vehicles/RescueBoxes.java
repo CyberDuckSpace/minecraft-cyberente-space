@@ -113,7 +113,7 @@ final class RescueBoxes implements ShipAbility {
             }
             case FULL -> tell(pilot, "ship.boxes.full");
             case LAND_FIRST -> tell(pilot, "ship.boxes.land-first");
-            case NOBODY -> tell(pilot, "ship.boxes.nobody");
+            case NOBODY -> tell(pilot, "ship.boxes.no-animal");
         }
     }
 

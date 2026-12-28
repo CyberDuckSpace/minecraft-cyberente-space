@@ -33,7 +33,7 @@ enum VehicleAction {
     ROCKET(VehicleSlot.BEAM, "rocket", "ship.tool.rocket", Material.FIREWORK_ROCKET, false),
     FLASH(VehicleSlot.MAIN, "flash", "ship.tool.flash", Material.LIGHTNING_ROD, false),
     LASER(VehicleSlot.MAIN, "laser", "ship.tool.laser", Material.BLAZE_ROD, false),
-    BOXES(VehicleSlot.MAIN, "animals", "ship.tool.boxes", Material.LEAD, false),
+    BOXES(VehicleSlot.MAIN, "animals", "ship.tool.animal-boxes", Material.LEAD, false),
     BITE(VehicleSlot.MAIN, "bite", "vehicle.tool.bite", Material.IRON_SWORD, false),
     HOLD(VehicleSlot.MAIN, "cargo", "ship.tool.hold", Material.CHEST, true),
     LET_DOWN(VehicleSlot.ANIMALS, "animals", "ship.tool.animals", Material.LEAD, false),

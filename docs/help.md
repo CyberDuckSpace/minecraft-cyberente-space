@@ -34,7 +34,7 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **F** wählt das Reiseziel, **Mausrad** oder Zahlentaste das Werkzeug, **Rechtsklick** benutzt es. Die Hupe haben alle. Bedrock: Tippe in der Leiste auf **2** für Raketen, **3** für Boxen, Laderaum oder Laser, **5** Hupe, **6** Reiseziele.
 - **Späher**: ein Platz, mit 117 km/h das schnellste.
-- **Rettungsschiff**: sechs Plätze und vier Boxen. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, mit **F** auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.
+- **Rettungsschiff**: sechs Plätze und vier Boxen für Tiere, Fracht nimmt nur der Frachter mit. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, mit **F** auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.
 - **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Zum Einpacken schlag es zweimal, dann liegt es als Item da, die Ladung bleibt drin.
 - **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.
 - Raketen (nur mit eingeschaltetem `rockets`): **Rechtsklick** (Bedrock: Platz **2**, auch `/vehicle rocket`) schießt eine ab, alle zwei Sekunden. Sie fliegt 60 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine.
@@ -101,7 +101,7 @@ ausgeschaltet, fehlt ihr Thema.
   und sehr große Monster packt er nicht.
 - Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die
   Marsstation.
-- Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.
+- Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Du bekommst sie einmal, danach zeigt die Seitenleiste nur noch die Abgabe. Verlierst du sie, bekommst du dort eine neue.
 - Schwere Fracht (nur mit eingeschaltetem `gravity_laser`): Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür leiht dir
   der Missionsleiter den Gravitationslaser. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt
   es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim
@@ -115,6 +115,7 @@ ausgeschaltet, fehlt ihr Thema.
   behältst du.
 - `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
   dort geholt hast. `/coins` zeigt dein Geld.
+- Kompass: Klick bei `/mission` deine aktive Mission an, dann bekommst du einen zum Ziel oder zur Abgabe, wenn der Ort in deiner Welt liegt. Halt ihn in der Hand, dann steht unten, wie viele Meter es noch sind. Am Ort verschwindet er.
 - OPs geben und beenden Missionen mit `/mission admin` und ändern dort Level und Pausen, auch für andere.
 
 ## 🔴 Mars – `/cyberente help mars`
@@ -189,6 +190,7 @@ ausgeschaltet, fehlt ihr Thema.
 ## 📊 Seitenleiste – `/cyberente help scoreboard` (oder `sidebar`, `seitenleiste`)
 
 - Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.
+- Hat die Mission Koordinaten in deiner Welt, steht darüber, wo du gerade bist. In Klammern steht, wie viele Blöcke noch fehlen: Bei (+20) muss deine Zahl um 20 größer werden, bei (-20) kleiner.
 - `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.
 
 ## 🛒 Shop – `/cyberente help shop` (oder `nova`)

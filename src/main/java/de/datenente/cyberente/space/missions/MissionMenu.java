@@ -49,6 +49,7 @@ final class MissionMenu {
     private final MissionRules rules;
     private final MissionDesk desk;
     private final PartyMenu party;
+    private final MissionCompass compass;
 
     MissionMenu(
             MenuDialogs dialogs,
@@ -56,13 +57,15 @@ final class MissionMenu {
             MissionTexts texts,
             MissionRules rules,
             MissionDesk desk,
-            PartyMenu party) {
+            PartyMenu party,
+            MissionCompass compass) {
         this.dialogs = dialogs;
         this.messages = messages;
         this.texts = texts;
         this.rules = rules;
         this.desk = desk;
         this.party = party;
+        this.compass = compass;
     }
 
     // region Leader
@@ -247,7 +250,11 @@ final class MissionMenu {
         this.party.about(player, shown).ifPresent(body::add);
         List<ActionButton> buttons = new ArrayList<>();
         if (isTracked) {
-            if (talk != null) buttons.addAll(atLeader(talk, shown));
+            if (talk != null) buttons.addAll(atLeader(player, talk, shown));
+            this.compass
+                    .ends(player, shown)
+                    .forEach(end -> buttons.add(button(
+                            end.buttonKey(), Material.COMPASS, clicker -> this.compass.give(clicker, shown, end))));
         } else if (!this.party.areOwnResting(player)) {
             body.add(line(this.messages.text("mission.menu.resting")));
             buttons.add(button(
@@ -263,9 +270,10 @@ final class MissionMenu {
     }
 
     /** What can be done for the tracked mission at this leader. */
-    private List<ActionButton> atLeader(Talk talk, Assignment shown) {
+    private List<ActionButton> atLeader(Player player, Talk talk, Assignment shown) {
         List<ActionButton> buttons = new ArrayList<>();
-        if (shown.sender().filter(talk.leader()::equals).isPresent()) {
+        // Only once, as long as it is not lost
+        if (shown.sender().filter(talk.leader()::equals).isPresent() && !shown.isCarriedBy(player)) {
             buttons.add(
                     button("mission.menu.fetch", Material.BARREL, clicker -> this.desk.fetch(clicker, shown, talk)));
         }
