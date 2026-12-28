@@ -92,14 +92,17 @@ final class FlagChecks {
             String design = item.getItemMeta().getPersistentDataContainer().get(DESIGN, PersistentDataType.STRING);
             isTrue("de".equals(design), "the design is " + design);
         });
-        if (DATABASE) placed();
+        if (DATABASE) {
+            placed();
+            new FlagWindChecks(this.server).run();
+        }
         this.server.check("/flag is switched off", () -> {
             this.server.space("disable flags");
             eventually(() -> !this.server.isUsable("flag designs"), "still on");
         });
     }
 
-    private static ItemStack item() {
+    static ItemStack item() {
         return JavaPlugin.getPlugin(CyberEnteCore.class)
                 .getExtraItems()
                 .create("flag", Map.of("design", "de"))
@@ -122,7 +125,7 @@ final class FlagChecks {
             // The flags are loaded in the background
             eventually(
                     () -> {
-                        this.server.at(mast, () -> rightClick(player, mast.getBlock()));
+                        this.server.at(mast, () -> rightClick(player, item(), mast.getBlock(), BlockFace.UP));
                         return count(1);
                     },
                     "not placed");
@@ -151,14 +154,13 @@ final class FlagChecks {
                         + nearby(mast, Interaction.class).size());
     }
 
-    private static boolean rightClick(Player player, Block block) {
-        return new PlayerInteractEvent(
-                        player, Action.RIGHT_CLICK_BLOCK, item(), block, BlockFace.UP, EquipmentSlot.HAND)
+    static boolean rightClick(Player player, ItemStack item, Block block, BlockFace face) {
+        return new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, item, block, face, EquipmentSlot.HAND)
                 .callEvent();
     }
 
     /** Somebody in creative mode who may do everything; knows only what the listeners of a click ask. */
-    private static Player player(Location place) {
+    static Player player(Location place) {
         UUID id = UUID.randomUUID();
         return (Player) Proxy.newProxyInstance(
                 FlagChecks.class.getClassLoader(),

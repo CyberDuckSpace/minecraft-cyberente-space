@@ -59,6 +59,15 @@ final class FlagModel {
     /** Maximum width of one hitbox entity (its box is as deep as it is wide). */
     static final double MAX_HITBOX_WIDTH = 0.6;
 
+    /** The hitboxes follow when the tip of the cloth is this far away from them, in blocks. */
+    static final double HITBOX_STEP = 0.25;
+
+    /** The smallest step the client is told about: a direction is sent as one byte. */
+    static final double STAND_STEP = 2 * Math.PI / 256;
+
+    /** A flag nobody looks at is only updated in steps this large, so nobody sees it jump when they arrive. */
+    static final double REST_STEP = Math.toRadians(3);
+
     /** One display and where it belongs in the flag. */
     record Part(BlockDisplay display, int column, FlagGrid.Run<Material> run) {}
 
@@ -69,8 +78,17 @@ final class FlagModel {
     /** Model for Bedrock players, null if the design is not in the resource pack. */
     final @Nullable ArmorStand bedrockStand;
 
+    final FlagTurn turn;
+
     final double phaseOffset;
     long ticks;
+
+    private long nextRoomCheck;
+    /** Where the cloth, the hitboxes and the stand point; they follow {@link #turn} in steps. */
+    private double shownAngle;
+
+    private double hitboxAngle;
+    private double standAngle;
 
     FlagModel(
             FlagData data,
@@ -78,28 +96,43 @@ final class FlagModel {
             List<Part> parts,
             List<Interaction> hitboxes,
             @Nullable ArmorStand bedrockStand,
+            FlagTurn turn,
             double phaseOffset) {
         this.data = data;
         this.design = design;
         this.parts = parts;
         this.hitboxes = hitboxes;
         this.bedrockStand = bedrockStand;
+        this.turn = turn;
         this.phaseOffset = phaseOffset;
+        this.shownAngle = turn.angle();
+        this.hitboxAngle = turn.home();
+        this.standAngle = turn.angle();
     }
 
-    /** @param bedrock spawns the Bedrock model, null if the design is not in the resource pack */
+    /**
+     * The hitboxes start where the flag was placed to, like those of a flag nobody looks at: a flag that has turned into
+     * the next chunk would lose them when only that one is unloaded.
+     *
+     * @param bedrock spawns the Bedrock model, null if the design is not in the resource pack
+     */
     static FlagModel spawn(
-            World world, FlagData data, FlagDesign design, int period, @Nullable BedrockFlagModel bedrock) {
+            World world,
+            FlagData data,
+            FlagDesign design,
+            FlagTurn turn,
+            int period,
+            @Nullable BedrockFlagModel bedrock) {
         Location anchor = data.anchor(world);
         double phaseOffset = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
         double[] restAngles = new double[design.width()];
-        double[][] restChain = WaveAnimation.chain(data.baseAngle(), restAngles, data.scale(), data.offset());
+        double[][] restChain = WaveAnimation.chain(turn.angle(), restAngles, data.scale(), turn.offset());
 
         List<Part> parts = new ArrayList<>(design.displayCount());
         for (int column = 0; column < design.columns().size(); column++) {
             for (FlagGrid.Run<Material> run : design.columns().get(column)) {
                 int index = column;
-                Transformation transformation = transformation(data, restAngles, restChain, index, run);
+                Transformation transformation = transformation(data, turn.angle(), restAngles, restChain, index, run);
                 BlockDisplay display = world.spawn(anchor, BlockDisplay.class, entity -> {
                     entity.setBlock(run.value().createBlockData());
                     entity.setPersistent(false);
@@ -116,11 +149,9 @@ final class FlagModel {
         double height = design.height() * data.scaleY();
         int boxes = Math.max(1, (int) Math.ceil(length / MAX_HITBOX_WIDTH));
         double boxWidth = length / boxes;
-        double base = data.baseAngle();
         List<Interaction> hitboxes = new ArrayList<>(boxes);
         for (int i = 0; i < boxes; i++) {
-            double distance = data.offset() + (i + 0.5) * boxWidth;
-            Location location = anchor.clone().add(Math.cos(base) * distance, -height, -Math.sin(base) * distance);
+            Location location = hitboxLocation(world, data, design, turn.home(), i, boxes);
             hitboxes.add(world.spawn(location, Interaction.class, entity -> {
                 entity.setPersistent(false);
                 entity.setInteractionWidth((float) boxWidth);
@@ -129,8 +160,8 @@ final class FlagModel {
             }));
         }
 
-        ArmorStand bedrockStand = bedrock == null ? null : bedrock.spawn(world, data, design);
-        return new FlagModel(data, design, List.copyOf(parts), List.copyOf(hitboxes), bedrockStand, phaseOffset);
+        ArmorStand bedrockStand = bedrock == null ? null : bedrock.spawn(world, data, design, turn);
+        return new FlagModel(data, design, List.copyOf(parts), List.copyOf(hitboxes), bedrockStand, turn, phaseOffset);
     }
 
     /** The entity that carries the animation timer. */
@@ -142,19 +173,82 @@ final class FlagModel {
         return !this.parts.isEmpty() && anchor().isValid();
     }
 
+    /** Whether the blocks around the mast have not been looked at for {@code interval} ticks. */
+    boolean isRoomCheckDue(long gameTime, long interval) {
+        boolean waiting = gameTime < this.nextRoomCheck && this.nextRoomCheck - gameTime <= interval;
+        if (!waiting) this.nextRoomCheck = gameTime + interval;
+        return !waiting;
+    }
+
     /** Moves the cloth one step further; the client interpolates over {@code period} ticks. */
     void animate(int period, WaveAnimation.Wind wind) {
         this.ticks += period;
+        show(period, wind);
+        turnHitboxes(this.turn.angle());
+        turnStand();
+    }
+
+    /** Nobody looks: only keeps the direction, so whoever arrives sees the flag where it belongs. */
+    void rest() {
+        if (distance(this.shownAngle) > REST_STEP) show(0, WaveAnimation.CALM);
+        turnHitboxes(this.turn.home());
+        turnStand();
+    }
+
+    private void show(int period, WaveAnimation.Wind wind) {
+        this.shownAngle = this.turn.angle();
         double[] angles =
                 WaveAnimation.angles(this.design.width(), this.data.scale(), this.ticks / 20.0, this.phaseOffset, wind);
-        double[][] chain = WaveAnimation.chain(this.data.baseAngle(), angles, this.data.scale(), this.data.offset());
+        double[][] chain = WaveAnimation.chain(this.shownAngle, angles, this.data.scale(), this.turn.offset());
         for (Part part : this.parts) {
             BlockDisplay display = part.display();
             if (!display.isValid()) continue;
             display.setInterpolationDelay(0);
             display.setInterpolationDuration(period);
-            display.setTransformation(transformation(this.data, angles, chain, part.column(), part.run()));
+            display.setTransformation(
+                    transformation(this.data, this.shownAngle, angles, chain, part.column(), part.run()));
         }
+    }
+
+    private double distance(double angle) {
+        return Math.abs(FlagTurn.wrap(this.turn.angle() - angle));
+    }
+
+    /** All at once, and later if one of them would leave the loaded chunks or the region (Folia). */
+    private void turnHitboxes(double angle) {
+        double length = this.data.offset() + this.design.width() * this.data.scale();
+        double way = Math.abs(FlagTurn.wrap(angle - this.hitboxAngle)) * length;
+        if (way == 0 || (way < HITBOX_STEP && angle != this.turn.home())) return;
+
+        World world = anchor().getWorld();
+        List<Location> locations = new ArrayList<>(this.hitboxes.size());
+        for (int i = 0; i < this.hitboxes.size(); i++) {
+            Location location = hitboxLocation(world, this.data, this.design, angle, i, this.hitboxes.size());
+            if (!FlagRoom.isReadable(world, location.getBlockX(), location.getBlockZ())) return;
+            locations.add(location);
+        }
+        for (int i = 0; i < locations.size(); i++) {
+            Interaction hitbox = this.hitboxes.get(i);
+            // Folia only knows the asynchronous one; at such a short distance it is done at once
+            if (hitbox.isValid()) hitbox.teleportAsync(locations.get(i));
+        }
+        this.hitboxAngle = angle;
+    }
+
+    private void turnStand() {
+        if (this.bedrockStand == null || this.standAngle == this.turn.angle()) return;
+        if (distance(this.standAngle) < STAND_STEP && !this.turn.isHome()) return;
+        this.standAngle = this.turn.angle();
+        BedrockFlagModel.turn(this.bedrockStand, this.data, this.turn);
+    }
+
+    /** Where box {@code index} of {@code boxes} stands when the cloth points to {@code angle}. */
+    private static Location hitboxLocation(
+            World world, FlagData data, FlagDesign design, double angle, int index, int boxes) {
+        double boxWidth = design.width() * data.scale() / boxes;
+        double distance = data.offset() + (index + 0.5) * boxWidth;
+        double height = design.height() * data.scaleY();
+        return data.anchor(world).add(Math.cos(angle) * distance, -height, -Math.sin(angle) * distance);
     }
 
     void remove() {
@@ -169,10 +263,9 @@ final class FlagModel {
      * {@link WaveAnimation#chain}). The top edge of the flag is level with the top of the mast.
      */
     static Transformation transformation(
-            FlagData data, double[] angles, double[][] chain, int column, FlagGrid.Run<Material> run) {
+            FlagData data, double base, double[] angles, double[][] chain, int column, FlagGrid.Run<Material> run) {
         float scale = (float) data.scale();
         float scaleY = (float) data.scaleY();
-        double base = data.baseAngle();
         float thickness = column % 2 == 0 ? THICKNESS : THICKNESS_ODD;
 
         Quaternionf rotation = new Quaternionf().rotateY((float) (base + angles[column]));
