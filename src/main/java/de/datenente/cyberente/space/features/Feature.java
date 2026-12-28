@@ -73,6 +73,10 @@ public enum Feature implements Switch<Feature> {
     SHOP("feature.shop", null),
     /** The chests of the stations open a storage of their own for every player. */
     STORAGE("feature.storage", null),
+    /** Players sell items to each other; what is sold or comes back lands in the storage of a station. */
+    AUCTION("feature.auction", STORAGE),
+    /** Loading crates that others bring to a station with a freighter, for money. */
+    PICKUP_ORDERS("feature.pickup-orders", STORAGE),
     /** A warp to every world, by its name. */
     WORLD_WARPS("feature.world-warps", null);
 
