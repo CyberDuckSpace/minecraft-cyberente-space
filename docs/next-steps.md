@@ -55,6 +55,19 @@ Auflösen, offline beim Abschluss, anderer Planet, gesperrte Mission, Piraten, G
 Offen: echte Clients (Java und Bedrock), Folia mit Spielern, zwei Server mit derselben Datenbank, Wechsel zwischen Servern
 während der Mission, Mondkühe und Signalkette zu mehreren, Ausfall der Datenbank mittendrin.
 
+## Zu prüfen: Gravitationslaser und schwere Fracht
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und drei simulierten Spielern, einer davon als Bedrock-Spieler: Container vom Start
+bis zur Belohnung, Triebwerk zu zweit in der Party (ein Mitglied geht und kommt wieder), Satellit im Frachter vom Mond zum Mars, fremde
+Spieler, Wand, geschützte Zone, Mausrad, Tippen auf Bedrock. Dazu Verlassen, Tod, Weltwechsel, entladener Chunk, gelöschte Teile, Abbrechen,
+Ausschalten, eingepackter Frachter, normaler Stopp beim Halten und `kill -9` mit beladenem Frachter: Danach gab es das Objekt genau einmal.
+Nach dem Flug wurde der Frachter für den Test neben die Markierung versetzt, nicht geflogen. Servertests auf Paper 26.2, 26.3 und Folia, dort
+nur Schalter, Hinsinken und Verschwinden.
+
+Offen: echte Clients (Java und Bedrock), vor allem Höhe und Aussehen des Modells auf Bedrock, der Strahl und wie flüssig es sich bewegt;
+Folia mit Spielern, drei Laser am Satelliten, ein zerstörter Frachter, die Grenze von 30 Minuten, feste Plätze in `missions.json` im Spiel, der
+Kauf im Shop, zwei Server mit derselben Datenbank.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und
