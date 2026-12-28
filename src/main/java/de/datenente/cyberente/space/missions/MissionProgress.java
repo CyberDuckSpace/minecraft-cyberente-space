@@ -38,13 +38,7 @@ import java.util.Optional;
  * @param tracked whether the player chose this one of the accepted missions, see {@link MissionRules#tracked}
  */
 public record MissionProgress(
-        int completed,
-        boolean active,
-        int delivered,
-        int rewardDue,
-        int dailyStage,
-        long finishedAt,
-        boolean tracked) {
+        int completed, boolean active, int delivered, int rewardDue, int dailyStage, long finishedAt, boolean tracked) {
 
     static final MissionProgress NONE = new MissionProgress(0, false, 0, 0);
 
@@ -160,13 +154,7 @@ public record MissionProgress(
     /** The same stage with another count, also to look ahead. */
     MissionProgress withDelivered(int items) {
         return new MissionProgress(
-                this.completed,
-                this.active,
-                items,
-                this.rewardDue,
-                this.dailyStage,
-                this.finishedAt,
-                this.tracked);
+                this.completed, this.active, items, this.rewardDue, this.dailyStage, this.finishedAt, this.tracked);
     }
 
     /** One more is done. Nothing changes if there is nothing to do. */
@@ -180,12 +168,6 @@ public record MissionProgress(
 
     MissionProgress withRewardDue(int stage) {
         return new MissionProgress(
-                this.completed,
-                this.active,
-                this.delivered,
-                stage,
-                this.dailyStage,
-                this.finishedAt,
-                this.tracked);
+                this.completed, this.active, this.delivered, stage, this.dailyStage, this.finishedAt, this.tracked);
     }
 }

@@ -172,8 +172,7 @@ class MissionDeskTest {
         saved(MissionProgress.NONE);
         Offer now = new Offer(Assignment.of(PLAYER, this.mission, MissionProgress.NONE), state, missing, wait);
         when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW))
-                .thenReturn(
-                        CompletableFuture.completedFuture(new MissionDatabase.Acceptance(Map.of(), now)));
+                .thenReturn(CompletableFuture.completedFuture(new MissionDatabase.Acceptance(Map.of(), now)));
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         isTold(told);
         assertEquals(1, this.told.size());

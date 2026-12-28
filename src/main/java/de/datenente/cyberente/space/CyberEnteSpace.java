@@ -80,6 +80,7 @@ import de.datenente.cyberente.space.vehicles.CarFleet;
 import de.datenente.cyberente.space.vehicles.CarGarage;
 import de.datenente.cyberente.space.vehicles.CarItem;
 import de.datenente.cyberente.space.vehicles.CarMenu;
+import de.datenente.cyberente.space.vehicles.CarModel;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.CarServices;
 import de.datenente.cyberente.space.vehicles.CarSettings;
@@ -111,6 +112,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -257,7 +259,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** Sets up the cars and their button in the quick menu; returns their command. */
     private Command registerCar(Context context) {
         CyberEnteCore core = context.core();
-        BooleanSupplier enabled = context.features().when(Feature.VEHICLE);
+        Features features = context.features();
+        Predicate<CarModel> allowed = model -> features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS);
         Path dataDirectory = getDataFolder().toPath();
         VehicleConfig.takeOver(getLogger(), dataDirectory.resolveSibling("CyberEnte"), dataDirectory);
         VehicleConfig config = new VehicleConfig(getLogger(), dataDirectory);
@@ -275,21 +278,29 @@ public final class CyberEnteSpace extends JavaPlugin {
         CarItem carItem = new CarItem(context.messages(), services.tag());
         if (config.hasRecipes()) {
             carItem.registerRecipes(this, models);
-            listen(new SwitchedRecipe(recipe -> carItem.read(recipe.getResult()).isPresent(), enabled));
+            for (boolean boat : List.of(false, true)) {
+                listen(new SwitchedRecipe(
+                        recipe -> carItem.read(recipe.getResult())
+                                .filter(car -> car.model().isBoat() == boat)
+                                .isPresent(),
+                        features.when(boat ? Feature.BOATS : Feature.CARS)));
+            }
         }
-        for (String id : models.ids()) {
-            core.getExtraItems().add("vehicle_" + id, enabled, () -> carItem.create(models.orDefault(id)));
-        }
-        CarFleet fleet = new CarFleet(services, carItem, enabled);
+        CarFleet fleet = new CarFleet(
+                services, carItem, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
+        CarGarage garage = new CarGarage(services, models, carItem, fleet, allowed);
+        garage.addTo(core.getExtraItems());
         this.carFleet = fleet;
         listen(new VehicleListener<>(fleet));
         // The worlds are loaded by then
         context.scheduler().runGlobalLater(fleet::loadAll, 1L);
-        context.features().onChange(Feature.VEHICLE, on -> {
-            if (on) fleet.loadAll();
-            else fleet.hideAll();
-        });
-        return registerCarMenu(context, new CarGarage(services, models, carItem, fleet, enabled));
+        for (Feature kind : List.of(Feature.CARS, Feature.BOATS)) {
+            features.onChange(kind, on -> {
+                if (on) fleet.loadAll();
+                else fleet.hideDisabled();
+            });
+        }
+        return registerCarMenu(context, garage);
     }
 
     private static Command registerCarMenu(Context context, CarGarage garage) {
@@ -318,7 +329,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(moonRules);
         RoomAir air = new RoomAir();
         listen(air);
-        StationZone zone = new StationZone(context.messages(), this.buildMode);
+        StationZone zone =
+                new StationZone(tasks, context.messages(), this.buildMode, features.when(Feature.STATION_BUILDING));
         listen(zone);
         WorldRules worldRules = new WorldRules(
                 features,
@@ -332,7 +344,11 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.messages());
         listen(worldRules);
         worldRules.start();
-        context.cyberEnte().getDayNight().addSky(new MoonSides(context.messages(), features.when(Feature.MOON))::bar);
+        context.cyberEnte()
+                .getDayNight()
+                .addSky(
+                        new MoonSides(context.messages(), features.when(Feature.MOON), features.when(Feature.LOBBY))
+                                ::bar);
         MoonCows cows = new MoonCows(this, tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
         listen(cows);
         cows.start();
@@ -351,6 +367,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new LaserListener(lasers, laserItem, tasks, context.messages()));
         Meteoroids meteoroids = new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS));
         meteoroids.start();
+        core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);
+        core.getSummonables().add("meteoroid", features.when(Feature.METEOROIDS), meteoroids::summon);
 
         MoonStation station = new MoonStation(getLogger(), tasks, lasers, features.when(Feature.STATION));
         listen(station);
@@ -429,7 +447,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         context.scheduler().runGlobalLater(fleet::loadAll, 1L);
         features.onChange(Feature.UFO, on -> {
             if (on) fleet.loadAll();
-            else fleet.hideAll();
+            else fleet.hideDisabled();
         });
         return pads;
     }
@@ -460,7 +478,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         context.ores()
                 .forEach((ore, item) -> context.core()
                         .getExtraItems()
-                        .add(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
+                        .addPlain(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads) {

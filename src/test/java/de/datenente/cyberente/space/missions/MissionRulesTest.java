@@ -144,7 +144,9 @@ class MissionRulesTest {
     }
 
     private Mission tracked(Map<String, MissionProgress> all) {
-        return MissionRules.tracked(this.rules.accepted(PLAYER, all)).orElseThrow().mission();
+        return MissionRules.tracked(this.rules.accepted(PLAYER, all))
+                .orElseThrow()
+                .mission();
     }
 
     @Test

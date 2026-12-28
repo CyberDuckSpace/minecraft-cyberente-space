@@ -177,8 +177,8 @@ public final class MissionDatabase implements HibernateDatabase {
 
     private static void markTracked(Map<String, SQLMission> rows, Mission tracked) {
         rows.values()
-                .forEach(row -> row.store(
-                        row.progress().withTracked(row.getMission().equals(tracked.id()))));
+                .forEach(row ->
+                        row.store(row.progress().withTracked(row.getMission().equals(tracked.id()))));
     }
 
     /** If several leaders had it as their daily mission, only one of them has it again: it was given up only once. */

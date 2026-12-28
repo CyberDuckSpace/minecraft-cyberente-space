@@ -23,14 +23,18 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a player chose for their cars (model, colour and horn, saved in their PersistentDataContainer) and the item they
@@ -41,6 +45,9 @@ public final class CarGarage {
 
     private static final int NO_SLOT = -1;
 
+    /** Slower would hardly move. */
+    private static final int MIN_OWN_KMH = 5;
+
     private final CarServices services;
     private final CarModels models;
     private final CarTag tag;
@@ -49,10 +56,11 @@ public final class CarGarage {
     private final TaskScheduler scheduler;
     private final Messages messages;
 
-    /** Whether there are cars at the moment. */
-    private final BooleanSupplier enabled;
+    /** Whether there is such a model at the moment: cars and boats have their own switches. */
+    private final Predicate<CarModel> allowed;
 
-    public CarGarage(CarServices services, CarModels models, CarItem item, CarFleet fleet, BooleanSupplier enabled) {
+    public CarGarage(
+            CarServices services, CarModels models, CarItem item, CarFleet fleet, Predicate<CarModel> allowed) {
         this.services = services;
         this.models = models;
         this.tag = services.tag();
@@ -60,11 +68,11 @@ public final class CarGarage {
         this.fleet = fleet;
         this.scheduler = services.scheduler();
         this.messages = services.messages();
-        this.enabled = enabled;
+        this.allowed = allowed;
     }
 
     public boolean isEnabled() {
-        return this.enabled.getAsBoolean();
+        return !models().isEmpty();
     }
 
     // region Item
@@ -81,8 +89,10 @@ public final class CarGarage {
         PlayerInventory inventory = player.getInventory();
         int slot = slotOf(inventory);
         if (slot != NO_SLOT) {
-            boolean same = this.item.read(inventory.getItem(slot)).equals(Optional.of(chosen));
-            if (!same) inventory.setItem(slot, this.item.create(chosen));
+            CarData carried = this.item.read(inventory.getItem(slot)).orElse(chosen);
+            CarData wanted = chosen.withMaxKmh(carried.maxKmh());
+            boolean same = carried.equals(wanted);
+            if (!same) inventory.setItem(slot, this.item.create(wanted));
             this.messages.send(player, same ? "vehicle.item.carried" : "vehicle.item.adjusted");
             return;
         }
@@ -113,8 +123,43 @@ public final class CarGarage {
     // endregion
 
     // region Choices
-    public CarModels models() {
-        return this.models;
+    /** The models there are at the moment, the usual one first. */
+    public List<CarModel> models() {
+        return this.models.ids().stream()
+                .map(this.models::orDefault)
+                .filter(this.allowed)
+                .toList();
+    }
+
+    /** All models, also those that are off: for the command tree. */
+    List<String> allModelIds() {
+        return this.models.ids();
+    }
+
+    /** For {@code /item cyberente:vehicle [model] [color] [horn] [km/h]}. */
+    public void addTo(ExtraItems items) {
+        items.addVariants(
+                "vehicle",
+                this::isEnabled,
+                List.of(
+                        ExtraItems.Choice.listed("model", this.models.ids()),
+                        ExtraItems.Choice.listed("color", CarColors.NAMES),
+                        ExtraItems.Choice.of("horn", HornKind.inputs()),
+                        ExtraItems.Choice.number("kmh", MIN_OWN_KMH, (int) VehicleConfig.MAX_SPEED_KMH)),
+                this::itemOf);
+    }
+
+    /** Null if there is no such model at the moment. */
+    private @Nullable ItemStack itemOf(Map<String, String> words) {
+        String modelId = words.get("model");
+        Optional<CarModel> model = models().stream()
+                .filter(each -> modelId == null || each.id().equals(modelId))
+                .findFirst();
+        if (model.isEmpty()) return null;
+        HornKind horn =
+                Optional.ofNullable(words.get("horn")).flatMap(HornKind::parse).orElse(HornKind.CLASSIC);
+        int maxKmh = Integer.parseInt(words.getOrDefault("kmh", String.valueOf(CarData.USUAL_SPEED)));
+        return this.item.create(new CarData(model.get(), words.getOrDefault("color", CarColors.DEFAULT), horn, maxKmh));
     }
 
     /** Top speed of a car model in km/h in the player's world, for the model lists. */
@@ -124,8 +169,11 @@ public final class CarGarage {
                 .maxSpeedKmh(model.id(), this.services.spaceWorld().test(player.getWorld()));
     }
 
+    /** If the chosen model is off, the first one there is. */
     public CarData chosenBy(Player player) {
-        return this.tag.read(player.getPersistentDataContainer());
+        CarData chosen = this.tag.read(player.getPersistentDataContainer());
+        List<CarModel> models = models();
+        return models.isEmpty() || models.contains(chosen.model()) ? chosen : chosen.withModel(models.getFirst());
     }
 
     /** Stores the model. A car that is already standing keeps its own: the boxes of the models differ too much. */

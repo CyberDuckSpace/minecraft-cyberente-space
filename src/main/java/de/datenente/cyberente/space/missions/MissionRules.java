@@ -123,7 +123,8 @@ public final class MissionRules {
     List<Offer> offers(
             UUID player, Leader leader, Map<String, MissionProgress> all, @Nullable DailyMission daily, long now) {
         return this.missions.stream()
-                .filter(mission -> mission.leaders().contains(leader) && mission.task().isOpen())
+                .filter(mission ->
+                        mission.leaders().contains(leader) && mission.task().isOpen())
                 .map(mission -> offer(player, mission, all, daily, now))
                 .filter(offer -> offer.state() != Offer.State.ACTIVE)
                 .toList();

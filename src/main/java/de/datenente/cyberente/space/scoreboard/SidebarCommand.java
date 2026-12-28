@@ -43,11 +43,7 @@ public final class SidebarCommand extends Command implements TreeCommand {
     private final Messages messages;
 
     public SidebarCommand(Sidebars sidebars, Messages messages) {
-        super(
-                "sidebar",
-                messages.raw("command.sidebar.description"),
-                messages.raw("command.sidebar.usage"),
-                List.of("seitenleiste"));
+        super("sidebar", messages.raw("command.sidebar.description"), messages.raw("command.sidebar.usage"), List.of());
         this.setPermission(PERMISSION);
         this.sidebars = sidebars;
         this.messages = messages;

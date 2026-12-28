@@ -191,7 +191,10 @@ public final class MissionBoard implements Listener {
     /** Reads one player again. */
     public void read(UUID player) {
         Known before = this.known.get(player);
-        if (before == null || !this.enabled.getAsBoolean() || this.rules.missions().isEmpty() || !this.asking.add(player)) {
+        if (before == null
+                || !this.enabled.getAsBoolean()
+                || this.rules.missions().isEmpty()
+                || !this.asking.add(player)) {
             return;
         }
         this.database.load(player).whenComplete((all, error) -> {

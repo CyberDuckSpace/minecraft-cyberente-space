@@ -84,6 +84,24 @@ public final class Meteoroids {
         if (this.enabled.getAsBoolean()) fallAround(around, 0, THREAT_DISTANCE, Impact.BLAST);
     }
 
+    /**
+     * One comes down exactly here, in any world. A crater stays only on natural moon
+     * ground, and a laser nearby shoots at it. On the region of the place.
+     */
+    public void summon(Location place) {
+        ImpactSite site = new ImpactSite(place.getWorld(), place.getBlockX(), place.getBlockZ());
+        if (!site.isLoaded()) return;
+        Impact impact = site.isNatural() ? Impact.CRATER : Impact.BLAST;
+        Optional<LaserPos> laser = this.lasers.near(place);
+        if (laser.isEmpty()) {
+            launch(site, impact, null);
+            return;
+        }
+        this.lasers.whenChecked(
+                laser.get(),
+                ready -> this.scheduler.runAt(place, () -> launch(site, impact, ready ? laser.get() : null)));
+    }
+
     private void fallAround(Location middle, double min, double max, Impact impact) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double angle = random.nextDouble(2 * Math.PI);

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
+import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.utils.Message;
@@ -33,6 +34,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -44,7 +46,7 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** Permission for {@code /vehicle}, the car menu and the help topic. */
     public static final String PERMISSION = "cyberente.vehicle";
 
-    /** Permission to get a car with {@code /vehicle}; without it players have to craft or trade one. */
+    /** Permission to get a car in the menu; without it players have to craft or trade one. */
     static final String GET_PERMISSION = "cyberente.vehicle.get";
 
     /** {@code /vehicle horn}: English only, no German twin in the suggestions (User, 2026-12-19). */
@@ -77,11 +79,7 @@ public class VehicleCommand extends Command implements TreeCommand {
     private final Messages messages;
 
     public VehicleCommand(CarGarage garage, CarMenu carMenu, BedrockPlayers bedrockPlayers, Messages messages) {
-        super(
-                "vehicle",
-                messages.raw("command.vehicle.about"),
-                messages.raw("command.vehicle.usage"),
-                List.of("fahrzeug"));
+        super("vehicle", messages.raw("command.vehicle.choose"), messages.raw("command.vehicle.usage"), List.of("vh"));
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.carMenu = carMenu;
@@ -110,8 +108,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
 
         if (args.length == 0) {
-            if (player.hasPermission(GET_PERMISSION)) this.garage.fetch(player);
-            else this.messages.send(player, "vehicle.item.not-free");
+            this.carMenu.carMenu(player);
             return true;
         }
         String firstWord = args[0];
@@ -186,25 +183,28 @@ public class VehicleCommand extends Command implements TreeCommand {
             return;
         }
         String modelName = args[1];
-        Optional<CarModel> parsed = this.garage.models().get(modelName);
+        Optional<CarModel> parsed = this.garage.models().stream()
+                .filter(model -> model.id().equalsIgnoreCase(modelName))
+                .findFirst();
         if (args.length > 2 || parsed.isEmpty()) {
             this.messages.send(
                     player,
                     "vehicle.model.usage",
-                    String.join("|", this.garage.models().ids()));
+                    this.garage.models().stream().map(CarModel::id).collect(Collectors.joining("|")));
             return;
         }
         CarModel model = parsed.get();
         this.garage.setModel(player, model);
-        this.messages.send(player, "vehicle.model.chosen", this.messages.raw(MODEL_NAME_PREFIX + model.id()));
+        this.messages.send(player, "vehicle.model.selected", this.messages.raw(MODEL_NAME_PREFIX + model.id()));
     }
 
     /** All models, one line each; a click chooses one (the current one is marked). */
     void listModels(Player player) {
         String current = this.garage.chosenBy(player).model().id();
-        this.messages.send(player, "vehicle.model.list.title");
-        for (String id : this.garage.models().ids()) {
-            CarModel model = this.garage.models().orDefault(id);
+        ChatList look = new ChatList(this.messages);
+        player.sendMessage(look.title(this.messages.text("vehicle.model.list.title")));
+        for (CarModel model : this.garage.models()) {
+            String id = model.id();
             String name = this.messages.raw(MODEL_NAME_PREFIX + id);
             long kmh = this.garage.maxSpeedKmh(player, model);
             if (id.equals(current)) {
@@ -212,8 +212,8 @@ public class VehicleCommand extends Command implements TreeCommand {
                 continue;
             }
             // Model ids are fixed lower-case words (CarModels.ID_PATTERN), so they may go into the click argument
-            String template = this.messages.raw("vehicle.model.list.entry").replace(MODEL_TOKEN, id);
-            player.sendMessage(Message.text(template, name, kmh, model.places()));
+            String template = this.messages.raw("vehicle.model.list.choice").replace(MODEL_TOKEN, id);
+            player.sendMessage(look.row(Message.text(template, name, kmh, model.places())));
         }
     }
 
@@ -249,7 +249,8 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** All horns, one line each; a click chooses one (the current one is marked). */
     void listHorns(Player player) {
         HornKind current = this.garage.chosenBy(player).horn();
-        this.messages.send(player, "vehicle.horn.list.header");
+        ChatList look = new ChatList(this.messages);
+        player.sendMessage(look.title(this.messages.text("vehicle.horn.list.header")));
         for (HornKind kind : HornKind.values()) {
             String name = this.messages.raw(kind.messageKey());
             if (kind == current) {
@@ -257,8 +258,8 @@ public class VehicleCommand extends Command implements TreeCommand {
                 continue;
             }
             // The German name is a fixed lower-case word, so it may go into the raw click argument
-            String template = this.messages.raw("vehicle.horn.list.entry").replace(HORN_TOKEN, kind.id());
-            player.sendMessage(Message.text(template, name));
+            String template = this.messages.raw("vehicle.horn.list.choice").replace(HORN_TOKEN, kind.id());
+            player.sendMessage(look.row(Message.text(template, name)));
         }
     }
 
@@ -271,7 +272,7 @@ public class VehicleCommand extends Command implements TreeCommand {
             root.then(nodes.choices(nodes.literal(word), CarColors.NAMES, null));
         }
         for (String word : MODEL_WORDS) {
-            root.then(nodes.choices(nodes.literal(word), this.garage.models().ids(), null));
+            root.then(nodes.choices(nodes.literal(word), this.garage.allModelIds(), null));
         }
     }
 }

@@ -135,8 +135,7 @@ public final class MissionDesk {
                     .findFirst()
                     .orElse(null);
             if (running != null) {
-                boolean isTracked =
-                        this.board.tracked(uuid, mission).isPresent();
+                boolean isTracked = this.board.tracked(uuid, mission).isPresent();
                 this.menu.mission(player, talk, running, isTracked);
                 return;
             }
@@ -158,25 +157,26 @@ public final class MissionDesk {
         }
         UUID uuid = player.getUniqueId();
         if (handOutDue(player, this.board.progress(uuid))) return;
-        this.steps.step(player, () -> this.database.accept(uuid, mission, talk.leader(), tracking), () -> {}, answer -> {
-            if (answer.isRefused()) {
-                refuse(player, answer.before());
-                return;
-            }
-            this.board.learn(uuid, answer.progress());
-            MissionProgress progress = MissionRules.progress(answer.progress(), mission);
-            this.messages.send(
-                    player,
-                    "mission.task.accepted",
-                    mission.task().goal(progress.stage(mission).goal()));
-            if (progress.isDaily()) this.messages.send(player, "mission.daily.accepted");
-            this.board
-                    .tracked(uuid, mission)
-                    .ifPresentOrElse(
-                            tracked -> this.overview.follow(player, tracked),
-                            () -> this.messages.send(player, "mission.task.later"));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
-        });
+        this.steps.step(
+                player, () -> this.database.accept(uuid, mission, talk.leader(), tracking), () -> {}, answer -> {
+                    if (answer.isRefused()) {
+                        refuse(player, answer.before());
+                        return;
+                    }
+                    this.board.learn(uuid, answer.progress());
+                    MissionProgress progress = MissionRules.progress(answer.progress(), mission);
+                    this.messages.send(
+                            player,
+                            "mission.task.accepted",
+                            mission.task().goal(progress.stage(mission).goal()));
+                    if (progress.isDaily()) this.messages.send(player, "mission.daily.accepted");
+                    this.board
+                            .tracked(uuid, mission)
+                            .ifPresentOrElse(
+                                    tracked -> this.overview.follow(player, tracked),
+                                    () -> this.messages.send(player, "mission.task.later"));
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
+                });
     }
 
     private void refuse(Player player, Offer offer) {

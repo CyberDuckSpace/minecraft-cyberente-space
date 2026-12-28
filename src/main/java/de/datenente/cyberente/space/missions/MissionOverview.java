@@ -158,8 +158,7 @@ public final class MissionOverview {
                 (all, accepted) -> MissionRules.tracked(accepted)
                         .ifPresentOrElse(
                                 tracked -> this.menu.confirm(player, null, tracked),
-                                () -> this.messages.send(
-                                        player, "mission.progress.none-by", this.texts.everybody())));
+                                () -> this.messages.send(player, "mission.progress.none-by", this.texts.everybody())));
     }
 
     /** {@code /mission cancel <id>}: asks first. */

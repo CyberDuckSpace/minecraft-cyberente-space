@@ -59,8 +59,7 @@ final class MissionMenu {
 
     // region Leader
     /** What the player has accepted, and what this leader has with the levels of the player for it. */
-    void leader(
-            Player player, Talk talk, MissionDatabase.Visit visit, List<Assignment> accepted, List<Offer> offers) {
+    void leader(Player player, Talk talk, MissionDatabase.Visit visit, List<Assignment> accepted, List<Offer> offers) {
         List<DialogBody> body = new ArrayList<>();
         Map<MissionType, MissionLevel> levels = this.rules.levels(visit.progress());
         types(talk.leader()).forEach(type -> body.add(line(this.texts.level(type, levels.get(type)))));
@@ -83,8 +82,7 @@ final class MissionMenu {
                         "mission.menu.locked-line", offer.mission().name(), this.texts.missing(offer.missing()))));
             }
         }
-        buttons.addAll(
-                0, accepted(accepted, (clicker, chosen) -> this.desk.open(clicker, chosen.mission(), talk)));
+        buttons.addAll(0, accepted(accepted, (clicker, chosen) -> this.desk.open(clicker, chosen.mission(), talk)));
         show(player, this.messages.text("mission.menu.title", talk.leader().name(this.messages)), body, buttons);
     }
 
@@ -192,10 +190,9 @@ final class MissionMenu {
         accepted.forEach(assignment -> body.add(line(this.texts.progress(player, assignment))));
         if (accepted.size() > 1) body.add(line(this.messages.text("mission.menu.one-tracked")));
         Assignment tracked = MissionRules.tracked(accepted).orElse(null);
-        List<ActionButton> buttons = accepted(
-                accepted, (clicker, chosen) -> mission(clicker, null, chosen, chosen.equals(tracked)));
-        buttons.add(
-                button("mission.menu.levels", Material.EXPERIENCE_BOTTLE, this.desk.overview()::showLevels));
+        List<ActionButton> buttons =
+                accepted(accepted, (clicker, chosen) -> mission(clicker, null, chosen, chosen.equals(tracked)));
+        buttons.add(button("mission.menu.levels", Material.EXPERIENCE_BOTTLE, this.desk.overview()::showLevels));
         show(player, this.messages.text("mission.menu.accepted"), body, buttons);
     }
 
@@ -231,17 +228,17 @@ final class MissionMenu {
         int done = shown.progress().delivered();
         int goal = shown.progress().stage(shown.mission()).goal();
         body.add(line(shown.item()
-                .map(item -> this.messages.text(
-                        "mission.menu.progress", done, goal, item.count(player.getInventory())))
+                .map(item -> this.messages.text("mission.menu.progress", done, goal, item.count(player.getInventory())))
                 .orElseGet(() -> this.messages.text("mission.menu.progress-outside", done, goal))));
         List<ActionButton> buttons = new ArrayList<>();
         if (isTracked) {
             if (talk != null) buttons.addAll(atLeader(talk, shown));
         } else {
             body.add(line(this.messages.text("mission.menu.resting")));
-            buttons.add(button("mission.menu.track", Material.COMPASS, clicker -> this.desk
-                    .overview()
-                    .track(clicker, shown, talk)));
+            buttons.add(button(
+                    "mission.menu.track",
+                    Material.COMPASS,
+                    clicker -> this.desk.overview().track(clicker, shown, talk)));
         }
         buttons.add(button("mission.menu.cancel", Material.RED_DYE, clicker -> confirm(clicker, talk, shown)));
         buttons.add(back("menu.back", talk));
@@ -252,10 +249,12 @@ final class MissionMenu {
     private List<ActionButton> atLeader(Talk talk, Assignment shown) {
         List<ActionButton> buttons = new ArrayList<>();
         if (shown.sender().filter(talk.leader()::equals).isPresent()) {
-            buttons.add(button("mission.menu.fetch", Material.BARREL, clicker -> this.desk.fetch(clicker, shown, talk)));
+            buttons.add(
+                    button("mission.menu.fetch", Material.BARREL, clicker -> this.desk.fetch(clicker, shown, talk)));
         }
         if (shown.isReceivedBy(talk.leader())) {
-            buttons.add(button("mission.menu.give", Material.CHEST, clicker -> this.desk.deliver(clicker, shown, talk)));
+            buttons.add(
+                    button("mission.menu.give", Material.CHEST, clicker -> this.desk.deliver(clicker, shown, talk)));
         }
         return buttons;
     }
@@ -265,9 +264,10 @@ final class MissionMenu {
         List<DialogBody> body = List.of(
                 line(this.messages.text("mission.cancel.lost")), line(this.messages.text("mission.cancel.free")));
         List<ActionButton> buttons = List.of(
-                button("mission.menu.cancel-now", Material.RED_DYE, clicker -> this.desk
-                        .overview()
-                        .cancel(clicker, shown)),
+                button(
+                        "mission.menu.cancel-now",
+                        Material.RED_DYE,
+                        clicker -> this.desk.overview().cancel(clicker, shown)),
                 back("mission.menu.keep", talk));
         show(player, this.messages.text("mission.cancel.title", shown.mission().name()), body, buttons);
     }
@@ -305,7 +305,11 @@ final class MissionMenu {
                             : this.messages.text(
                                     "mission.level.locked", mission.name(), leaders, this.texts.missing(missing))));
         }
-        show(player, this.texts.type(type), body, List.of(button("menu.back", Material.ARROW, this.desk.overview()::showLevels)));
+        show(
+                player,
+                this.texts.type(type),
+                body,
+                List.of(button("menu.back", Material.ARROW, this.desk.overview()::showLevels)));
     }
     // endregion
 

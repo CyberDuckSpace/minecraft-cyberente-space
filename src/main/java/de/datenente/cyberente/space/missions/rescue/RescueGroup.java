@@ -225,10 +225,8 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
                 .filter(boarded -> boarded.getValue().mark().equals(mark))
                 .findFirst()
                 .ifPresent(boarded -> this.aboard.remove(boarded.getKey()));
-        Assignment assignment = this.board
-                .tracked(mark.owner())
-                .filter(mark::belongsTo)
-                .orElse(null);
+        Assignment assignment =
+                this.board.tracked(mark.owner()).filter(mark::belongsTo).orElse(null);
         if (assignment == null) {
             leave(mob);
             return;

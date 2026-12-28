@@ -33,6 +33,7 @@ import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
@@ -93,7 +94,7 @@ public final class UfoListener implements Listener {
         ufo.switchBeam();
     }
 
-    /** With something in the hand, and on Bedrock. A click into the air counts as cancelled from the start. */
+    /** With something in the hand. A click into the air counts as cancelled from the start. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onUse(PlayerInteractEvent event) {
         if (!event.getAction().isRightClick()) return;
@@ -101,6 +102,19 @@ public final class UfoListener implements Listener {
         if (ufo == null) return;
         event.setCancelled(true);
         ufo.switchBeam();
+    }
+
+    /** Bedrock: see {@link UfoSlot}. Only the client causes this event, the pilot stays at the old place. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onSlot(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        UfoSlot slot = UfoSlot.of(event.getNewSlot());
+        if (slot == UfoSlot.NONE || !this.fleet.isBedrock(player)) return;
+        Ufo ufo = this.fleet.drivenBy(player);
+        if (ufo == null) return;
+        event.setCancelled(true);
+        if (slot == UfoSlot.BEAM) ufo.switchBeam();
+        else ufo.strike(player);
     }
 
     /** The pilot hits: see {@link UfoBeam}. */

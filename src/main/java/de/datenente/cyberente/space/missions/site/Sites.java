@@ -23,15 +23,14 @@
  */
 package de.datenente.cyberente.space.missions.site;
 
-import org.bukkit.event.player.PlayerQuitEvent;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.UUID;
-import java.util.Map;
-import de.datenente.cyberente.space.missions.MissionBoard;
-import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
+import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.Planet;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -40,6 +39,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 
 /**

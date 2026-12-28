@@ -127,8 +127,7 @@ class MissionBoardTest {
         slow.complete(Map.of());
 
         assertEquals(
-                Optional.of(Assignment.of(PLAYER, this.crystals, accepted)),
-                this.board.tracked(PLAYER, this.crystals));
+                Optional.of(Assignment.of(PLAYER, this.crystals, accepted)), this.board.tracked(PLAYER, this.crystals));
     }
 
     @Test
