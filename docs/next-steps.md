@@ -11,9 +11,7 @@ Geprüft mit Unit-Tests (Level, Freischalten, Pause, Tagesmission, jeder Klick a
 Annahme bis zur Belohnung, Gegner bei Tag und beim Weggehen, Gefangene 100 Blöcke zu Fuß und in einem nachgebauten
 Rettungsschiff (speichern, entfernen, neu erscheinen), Pause, doppelte Coins, ausgegebene Items (volles Inventar, Tod, Wegwerfen, Kiste, Endertruhe, Bündel, Werkbank).
 
-Noch nicht auf einem Server geprüft: mehrere Missionen annehmen, verfolgen und abbrechen (merken, wechseln, Neubetreten,
-Grenze von 5, alte Zeilen ohne Markierung, Aufräumen am Ziel), dazu nur Unit-Tests. Der Servertest auf Folia lief für die
-Missionen noch nie bis zum Ende.
+Ebenso mehrere Missionen: annehmen, merken, wechseln, abbrechen, neu beitreten, Grenze von 5, Aufräumen am Ziel. Servertests auf Paper 26.2, 26.3 und Folia.
 
 Offen, mit echten Clients (Java und Bedrock): Aussehen der Bauten und des Pakets (Modell „Fass“ auf Bedrock), wie schwer die
 Kämpfe sind, ob Gefangene auf steilem Gelände und über Gräben mitkommen, zwei Spieler am selben Lager, Tageswechsel im Spiel, Wechsel
@@ -31,6 +29,9 @@ Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spi
 nur bei eingeschaltetem Schalter, fester Boden und Licht am Spawn, Biom `cyberente:lobby`, weit draußen nichts. Offen, mit
 echten Clients: Aussehen der Station und des Himmels (Java und Bedrock), Schutz und Rückholen im Spiel, Folia, Welt aus der
 `bukkit.yml`.
+
+Als Hauptstation (`lobby_home`), geprüft auf Paper 26.2 und 26.3 mit simulierten Spielern: Beitritt aus jeder Welt, Tod und Krankenstation,
+Zurückschleudern, `/setspawn`, feste und eigene Warps, Reittier beim Beitritt, auch unter Last. Servertests auch auf Folia, dort ohne Spieler. Offen: echte Clients.
 
 ## Zu prüfen: Raumanzug
 
