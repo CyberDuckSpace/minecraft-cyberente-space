@@ -152,12 +152,13 @@ public final class CowRescue extends RescueGroup {
         if (event.getDamager() instanceof Player && isStray(event.getEntity())) event.setCancelled(true);
     }
 
-    /** New ones appear for the dead: they are no source of food and leather. */
+    /** New ones appear for the dead, if the mission goes on: they are no source of food and leather. */
     @EventHandler
     public void onDeath(EntityDeathEvent event) {
         if (!isStray(event.getEntity())) return;
         event.getDrops().clear();
         event.setDroppedExp(0);
+        mourn(event.getEntity());
     }
     // endregion
 }

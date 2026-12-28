@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions.rescue;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.FailReason;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
@@ -110,6 +111,9 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
     /** What is not saved with an entity is done again for one that comes out of a ship. On its region. */
     protected void arrive(Mob mob) {}
 
+    /** It is there and knows whose it is. On its region. */
+    protected void welcomed(Mob mob, StrayMark mark) {}
+
     /** Every time it is looked after and not home yet. On its region. */
     protected void accompany(Mob mob, Player owner) {}
 
@@ -164,6 +168,29 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
         return this.strays.containsKey(entity.getUniqueId());
     }
 
+    /** The mission of those who work on it, whoever of the party is there. */
+    private Optional<Assignment> assignmentOf(Entity entity) {
+        return Optional.ofNullable(this.strays.get(entity.getUniqueId()))
+                .flatMap(stray -> this.board
+                        .workers(stray.mark().owner(), stray.mark().stage())
+                        .stream()
+                        .findFirst()
+                        .flatMap(this.board::tracked)
+                        .filter(stray.mark()::belongsTo));
+    }
+
+    /** Whether its mission fails without it. */
+    protected final boolean isIrreplaceable(Entity entity) {
+        return assignmentOf(entity)
+                .filter(assignment -> assignment.mission().failing().isOn(FailReason.RESCUE_DIED))
+                .isPresent();
+    }
+
+    /** It is dead. */
+    protected final void mourn(Entity entity) {
+        assignmentOf(entity).ifPresent(assignment -> this.counter.report(assignment, FailReason.RESCUE_DIED));
+    }
+
     /** How many have to appear. */
     protected final int missing(Assignment assignment) {
         long latest = System.currentTimeMillis() - MAX_TRIP_MILLIS;
@@ -180,6 +207,7 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
         mark.write(mob, this.key);
         this.strays.put(mob.getUniqueId(), new Stray(mob, mark, new AtomicBoolean()));
         this.scheduler.runOnTimer(mob, task -> check(mob), null, this.checkTicks, this.checkTicks);
+        welcomed(mob, mark);
     }
 
     /** On the region of the stray. */

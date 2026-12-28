@@ -36,6 +36,8 @@ import java.util.Set;
  * @param task what to do
  * @param repeatLast whether the last stage can be done again and again
  * @param stages at least one
+ * @param work what happens on the way
+ * @param failing when it is over without a reward
  */
 public record Mission(
         String id,
@@ -46,7 +48,9 @@ public record Mission(
         Requirement requirement,
         MissionTask task,
         boolean repeatLast,
-        List<MissionStage> stages) {
+        List<MissionStage> stages,
+        FieldWork work,
+        Failing failing) {
 
     /** The stage after this many finished ones; behind the end it is the last one. */
     MissionStage stageAfter(int completed) {
@@ -63,6 +67,8 @@ public record Mission(
                 changed,
                 this.task,
                 this.repeatLast,
-                this.stages);
+                this.stages,
+                this.work,
+                this.failing);
     }
 }

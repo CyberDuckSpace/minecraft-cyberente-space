@@ -78,7 +78,9 @@ class MissionDeskTest {
             Requirement.NONE,
             this.task,
             true,
-            List.of(TestMissions.stage(1, 8)));
+            List.of(TestMissions.stage(1, 8)),
+            FieldWork.NONE,
+            Failing.NEVER);
 
     private final AtomicBoolean enabled = new AtomicBoolean(true);
     private final AtomicBoolean near = new AtomicBoolean(true);
@@ -96,7 +98,8 @@ class MissionDeskTest {
             this.wallet,
             this.board,
             this.gear,
-            this.runs);
+            this.runs,
+            mock());
     private final List<String> told = new ArrayList<>();
 
     @BeforeEach

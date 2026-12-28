@@ -187,6 +187,7 @@ final class MissionMenu {
         int coins = stage.coins() * (isDaily ? DailyMission.COIN_FACTOR : 1);
         body.add(line(this.messages.text("mission.menu.reward", this.texts.reward(stage, coins))));
         if (isDaily) body.add(line(this.messages.text("mission.daily.about")));
+        this.texts.risks(mission).forEach(risk -> body.add(line(risk)));
         return body;
     }
 

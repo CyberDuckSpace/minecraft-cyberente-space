@@ -46,9 +46,11 @@ public enum MissionType {
 
     /** In {@code missions.json}. */
     static Optional<MissionType> byId(String id) {
-        return Arrays.stream(values())
-                .filter(type -> type.name().toLowerCase(Locale.ROOT).equals(id))
-                .findFirst();
+        return Arrays.stream(values()).filter(type -> type.id().equals(id)).findFirst();
+    }
+
+    String id() {
+        return name().toLowerCase(Locale.ROOT);
     }
 
     String nameKey() {
