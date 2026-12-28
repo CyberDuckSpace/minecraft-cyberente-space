@@ -24,9 +24,11 @@
 package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.hibernate.Transactions;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.storage.CrateStorage;
+import de.datenente.cyberente.utils.hibernate.DatabaseUnavailableException;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import java.time.Clock;
@@ -36,6 +38,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Function;
+import java.util.logging.Level;
 import org.hibernate.Session;
 
 /**
@@ -129,7 +134,7 @@ public final class TripDatabase implements HibernateDatabase {
      * leaves it at that instead of failing.
      */
     public CompletableFuture<Acceptance> accept(UUID order, UUID carrier, String name) {
-        return supplyAsync("accept an order for " + carrier, session -> {
+        return supplyRepeatedly("accept an order for " + carrier, session -> {
             session.createNativeMutationQuery("UPDATE IGNORE " + SQLOrder.TABLE
                             + " SET state = 'ACCEPTED', carrier = :carrier, activeCarrier = :carrier,"
                             + " carrierName = :name, deadline = :deadline, ship = NULL"
@@ -147,6 +152,22 @@ public final class TripDatabase implements HibernateDatabase {
                     row.getState() == OrderState.OPEN && !row.getOwner().equals(carrier.toString());
             return isStillOpen ? Acceptance.BUSY : Acceptance.GONE;
         });
+    }
+
+    /** Several who accept at the same moment can block each other in the database; it then stops one, who tries again. */
+    private <T> CompletableFuture<T> supplyRepeatedly(String action, Function<Session, T> work) {
+        Transactions transactions = new Transactions(getHibernateConnection());
+        try {
+            return CompletableFuture.supplyAsync(() -> transactions.run(work), getExecutor())
+                    .whenComplete((result, failure) -> {
+                        if (failure == null) return;
+                        getHibernateConnection()
+                                .getLogger()
+                                .log(Level.WARNING, "Could not " + action, HibernateDatabase.unwrap(failure));
+                    });
+        } catch (RejectedExecutionException ex) {
+            return CompletableFuture.failedFuture(new DatabaseUnavailableException("Database is closed.", ex));
+        }
     }
 
     /** @return false if the player does not have it (any more) */
