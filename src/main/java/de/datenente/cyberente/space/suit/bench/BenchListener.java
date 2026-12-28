@@ -48,7 +48,8 @@ final class BenchListener implements Listener {
         this.enabled = enabled;
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    /** Before the protection of the station, which lets nobody use a sign. */
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onClick(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || block == null || !this.enabled.getAsBoolean()) return;
