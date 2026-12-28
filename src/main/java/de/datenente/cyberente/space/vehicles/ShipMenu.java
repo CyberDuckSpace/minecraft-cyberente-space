@@ -70,7 +70,9 @@ final class ShipMenu {
         List<ActionButton> buttons = new ArrayList<>();
         for (Destination destination : reachable) {
             buttons.add(this.dialogs.button(
-                    destination.name(this.messages), (clicker, view) -> this.fleet.fly(ship, clicker, destination)));
+                    destination.name(this.messages),
+                    destination.icon(),
+                    (clicker, view) -> this.fleet.fly(ship, clicker, destination)));
         }
         animalsButton(ship).ifPresent(buttons::add);
         if (buttons.isEmpty()) {
@@ -78,7 +80,7 @@ final class ShipMenu {
             return;
         }
         // Among the destinations, not as the exit: there Java players did not find it
-        buttons.add(this.dialogs.button(this.messages.text("ufo.trip.stay"), (clicker, view) -> {}));
+        buttons.add(this.dialogs.button(this.messages.text("ufo.trip.stay"), Material.BARRIER, (clicker, view) -> {}));
         this.dialogs.show(pilot, this.messages.text("ufo.trip.choice"), List.of(), List.of(), buttons, 1, null);
     }
 

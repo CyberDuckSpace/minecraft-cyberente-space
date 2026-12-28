@@ -27,6 +27,7 @@ import de.datenente.cyberente.menu.MenuDialogs;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /** Plain {@code /vehicle} in a spaceship: everything this ship can do, for pilots without a mouse wheel and right click. */
@@ -49,7 +50,7 @@ final class ShipToolMenu {
         List<ActionButton> buttons = new ArrayList<>();
         for (ShipTool tool : ship.tools().usable()) buttons.add(button(ship, tool));
         this.menu.animalsButton(ship).ifPresent(buttons::add);
-        buttons.add(this.dialogs.button(this.fleet.messages.text("ship.menu.close"), (clicker, view) -> {}));
+        buttons.add(this.dialogs.button(this.fleet.messages.text("ship.menu.close"), Material.BARRIER, (clicker, view) -> {}));
         this.dialogs.show(
                 pilot, this.fleet.messages.text("ship.menu.title"), List.of(), List.of(), buttons, COLUMNS, null);
     }

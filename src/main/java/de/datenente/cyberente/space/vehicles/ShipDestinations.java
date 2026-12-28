@@ -34,6 +34,7 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 
 /** The worlds a spaceship flies to: the earth (the main world) and the space worlds that are switched on. */
@@ -72,6 +73,16 @@ public final class ShipDestinations {
         /** For {@code /vehicle fly}. */
         String word() {
             return this.nameKey.substring(KEY_PREFIX.length());
+        }
+
+        /** What the ground is made of there. */
+        Material icon() {
+            return switch (word()) {
+                case "moon" -> Material.END_STONE;
+                case "mars" -> Material.RED_SAND;
+                case "lobby" -> Material.QUARTZ_BLOCK;
+                default -> Material.GRASS_BLOCK;
+            };
         }
 
         Component name(Messages messages) {

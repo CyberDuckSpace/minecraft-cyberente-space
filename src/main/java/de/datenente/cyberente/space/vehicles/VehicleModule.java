@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
@@ -152,7 +153,8 @@ public final class VehicleModule {
                 Material.MINECART,
                 menu::carMenu));
         VehicleCatalog catalog = new VehicleCatalog(List.of(
-                new CarCategory("car", "vehicle.category.car", Material.MINECART, CarModel.Kind.CAR, garage, messages),
+                new CarCategory(
+                        "car", "vehicle.category.car", Material.MINECART, CarModel.Kind.CAR, garage, messages),
                 new CarCategory(
                         "boat", "vehicle.category.boat", Material.OAK_BOAT, CarModel.Kind.BOAT, garage, messages),
                 new ShipCategory(this.ships.hangar(), messages)));
@@ -162,7 +164,10 @@ public final class VehicleModule {
                 menu,
                 catalog,
                 new VehicleGive(
-                        catalog, new VehicleGiveMenu(catalog, dialogs, messages), this.services.scheduler(), messages),
+                        catalog,
+                        new VehicleGiveMenu(catalog, dialogs, messages),
+                        this.services.scheduler(),
+                        messages),
                 new ShipCommands(this.ships.hangar(), this.words, messages),
                 this.services.core().getBedrockPlayers(),
                 messages);
@@ -184,7 +189,8 @@ public final class VehicleModule {
                 this.services.messages(),
                 models,
                 new RescueShips(),
-                new AnimalItems(this.services.messages(), this.services.plugin().getLogger()),
+                new AnimalItems(
+                        this.services.messages(), this.services.plugin().getLogger()),
                 config.getMaxAnimalsInUfo(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
@@ -195,10 +201,11 @@ public final class VehicleModule {
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
             core.getExtraItems()
-                    .add(
+                    .addVariants(
                             kind.id(),
                             features.when(kind.feature()),
-                            () -> yard.items().create(kind));
+                            List.of(ExtraItems.Choice.listed("color", CarColors.NAMES)),
+                            chosen -> yard.items().create(kind, chosen.get("color")));
         }
         yard.listeners().forEach(this::listen);
         yard.fleets().forEach((feature, fleet) -> {

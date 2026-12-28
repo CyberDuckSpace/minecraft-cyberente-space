@@ -31,9 +31,9 @@ import org.jspecify.annotations.Nullable;
 /** What a server admin can switch on and off, in {@code config.json} or with {@code /space}. */
 public enum Feature implements Switch<Feature> {
     VEHICLE("feature.vehicle", null),
-    UFO("feature.ufo", null),
+    UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
-    SHIPS("feature.ships", null),
+    SHIPS("feature.ships", VEHICLE),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),

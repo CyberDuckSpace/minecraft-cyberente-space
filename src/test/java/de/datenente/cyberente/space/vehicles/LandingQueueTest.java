@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Choice;
 import java.util.ArrayList;
@@ -141,6 +142,22 @@ class LandingQueueTest {
             for (Berth berth : berths) positions.add(berth.position());
             assertEquals(200, positions.stream().distinct().count());
         }
+    }
+
+    /** Like on the moon and Mars: one ship on each dock, the next one waits above. */
+    @Test
+    void theDocksOfTheMainStationAreLandingPads() {
+        Choice[] docks = LobbyGenerator.docks(this.world).stream()
+                .map(dock -> new Choice(dock, true))
+                .toArray(Choice[]::new);
+        List<Berth> landing = new ArrayList<>();
+        for (int i = 0; i < docks.length; i++) landing.add(reserve(docks));
+        assertEquals(4, landing.stream().map(Berth::place).distinct().count());
+        assertTrue(landing.stream().allMatch(berth -> berth.position() == 0));
+        Berth waiting = reserve(docks);
+        assertEquals(1, waiting.position());
+        landing.stream().filter(berth -> berth.place().equals(waiting.place())).forEach(Berth::release);
+        assertEquals(0, waiting.position());
     }
 
     @Test

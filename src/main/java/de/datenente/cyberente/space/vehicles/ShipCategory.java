@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import java.util.Arrays;
 import java.util.List;
@@ -94,7 +95,7 @@ record ShipCategory(ShipHangar hangar, Messages messages) implements VehicleCate
 
     @Override
     public void list(Player player) {
-        this.messages.send(player, "vehicle.ships.title");
+        player.sendMessage(new ChatList(this.messages).title(this.messages.text("vehicle.ships.list-title")));
         for (String model : models()) {
             this.messages.send(player, "vehicle.ships.entry", name(model), maxSpeedKmh(player, model), places(model));
         }

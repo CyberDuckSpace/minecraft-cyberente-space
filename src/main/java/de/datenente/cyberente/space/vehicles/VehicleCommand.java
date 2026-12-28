@@ -94,7 +94,7 @@ public class VehicleCommand extends Command implements TreeCommand {
             ShipCommands ship,
             BedrockPlayers bedrockPlayers,
             Messages messages) {
-        super("vehicle", messages.raw("command.vehicle.about"), messages.raw("command.vehicle.usage-ship"), List.of());
+        super("vehicle", messages.raw("command.vehicle.about"), messages.raw("command.vehicle.usage-ship"), List.of("vh"));
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.hangar = hangar;
