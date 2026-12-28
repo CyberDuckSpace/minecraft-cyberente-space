@@ -71,6 +71,15 @@ beim Laden des Packs, Folia.
 Geprüft auf Paper 26.3 mit simulierten Spielern (Weltwechsel, Geld, AFK, `/vanish`, `/team`, fremdes Scoreboard, Schalter,
 Ausblenden) und einem Java-Client mit und ohne Pack. Offen: Bedrock-Clients.
 
+## Zu prüfen: Lichter auf Bedrock
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten Spielern: Tag, Nacht, Bremsen vorwärts und rückwärts, Aussteigen beim Rollen,
+Spiel verlassen, Einpacken, Ausschalten, neuer Zuschauer, Raumauto, Boot, Späher und Jäger; je Wechsel ein Paket, Java-Spieler
+bekommen keines. Servertests auf Paper 26.2, 26.3 und Folia. Das Aussehen nur in gerechneten Vorschauen des Packs.
+Offen, mit einem echten Bedrock-Client über Geyser: ob das Modell den Zustand liest (`q.skin_id`, siehe
+[Autos](concepts/cars.md#lichter)), Richtung und Helligkeit der Lichtkegel, Schein auf der Straße, Bremslichter am Tag, Wolken aus dem
+Auspuff, kleine Flamme der Schiffe, Felgen von außen.
+
 ## Zu prüfen: Autos als Item
 
 Geprüft auf Paper 26.2 mit simulierten Spielern: Item holen, hinstellen, fahren, mitfahren, umlackieren, zwei packen
