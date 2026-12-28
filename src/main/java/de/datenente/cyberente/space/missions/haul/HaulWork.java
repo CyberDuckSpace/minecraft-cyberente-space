@@ -72,6 +72,12 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
     /** The middle of the object this close to the hold: it goes in. */
     private static final double LOADING = 3.5;
 
+    /** After it came out it has to get this far away first, or it would go in again while the player turns around. */
+    private static final double LEAVING = 7;
+
+    /** Moved less than this since the last check: who only passes a freighter does not load it. */
+    private static final double STILL = 1;
+
     /** This far around its start it looks for room. */
     private static final int SPREAD = 6;
 
@@ -248,14 +254,16 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
     // endregion
 
     // region Freighter
-    /** Held at the hold of a freighter it goes in. */
+    /** Held still at the hold of a freighter it goes in. */
     private void load(HaulCargo cargo, HeavyObject object) {
-        Freighter freighter = this.freighters.near(object.location(), LOADING).orElse(null);
-        if (freighter == null) {
-            cargo.fresh = false;
-            return;
-        }
-        if (cargo.fresh) return;
+        Location before = cargo.seen;
+        cargo.seen = object.location();
+        Freighter freighter = this.freighters
+                .near(object.location(), cargo.fresh ? LEAVING : LOADING)
+                .orElse(null);
+        if (freighter == null) cargo.fresh = false;
+        if (freighter == null || cargo.fresh) return;
+        if (before == null || before.distance(cargo.seen) > STILL) return;
         for (HaulCargo other : List.copyOf(this.cargos.values())) {
             if (!other.isIn(freighter.id())) continue;
             if (!workers(other).isEmpty() && !other.isLost()) {
@@ -271,6 +279,8 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
                 .getWorld()
                 .playSound(object.location(), Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.BLOCKS, 1f, 0.6f);
         cargo.aboard = new HaulCargo.Aboard(freighter.id(), System.currentTimeMillis());
+        // It may come out in another world
+        cargo.seen = null;
         object.vanish();
     }
 

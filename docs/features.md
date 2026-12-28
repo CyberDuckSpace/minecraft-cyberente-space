@@ -123,7 +123,7 @@ die Mission, einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber au
   Triebwerk mit zwei und der Satellit mit drei Lasern.
 - **Start und Ziel:** Das Objekt erscheint, sobald jemand mit der Mission näher als 64 Blöcke am Start ist. Es zählt, wenn es losgelassen in
   der Markierung (3 Blöcke um die Mitte) auf dem Boden liegt.
-- **Frachter:** Wer das Objekt hinten an einen Frachter hält, lädt es ein; in jeden passt eins. Ein Klick auf den Frachter mit dem Laser in
+- **Frachter:** Wer das Objekt eine Sekunde ruhig hinten an einen Frachter hält, lädt es ein; in jeden passt eins. Ein Klick auf den Frachter mit dem Laser in
   der Hand holt es heraus, aber nicht auf Landeplätzen, sie sind geschützt. Nach 30 Minuten an Bord, oder wenn der Frachter eingepackt oder zerstört wird, liegt es wieder
   am Start.
 - **Nichts geht verloren, nichts verdoppelt sich:** Wer den Laser weglegt, stirbt, den Server verlässt, einsteigt oder die Welt wechselt,

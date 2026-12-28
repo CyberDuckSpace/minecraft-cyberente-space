@@ -92,7 +92,7 @@ ausgeschaltet, fehlt ihr Thema.
   Schleichen schiebt es ein Stück weiter.
 - Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände und in geschützte Gebiete kommt es nicht. In einer Party
   könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start.
-- Für lange Wege: Halt das Objekt hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der
+- Für lange Wege: Halt das Objekt kurz ruhig hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der
   Hand an. Packst du ihn vorher ein, liegt das Objekt wieder am Start.
 - Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch
   aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen

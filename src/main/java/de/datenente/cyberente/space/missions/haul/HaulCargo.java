@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.gravity.HeavyOwner;
 import de.datenente.cyberente.space.missions.Assignment;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -54,6 +55,9 @@ final class HaulCargo implements HeavyOwner {
 
     /** It just came out of a freighter, and has to leave it before it can go in again. */
     volatile boolean fresh;
+
+    /** Where it was held at the last check. */
+    volatile @Nullable Location seen;
 
     volatile @Nullable HeavyObject object;
     volatile @Nullable Aboard aboard;
