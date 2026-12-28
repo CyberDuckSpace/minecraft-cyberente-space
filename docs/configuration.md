@@ -201,7 +201,7 @@ ihre `id` auch dort.
 ```
 
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Minecraft-Item und nur im Inventar-Menü zu sehen.
-- `item`: ein Item wie bei `/cyberente give` (`ufo`, `suit_helmet` …) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
+- `item`: ein Item wie bei `/item cyberente:…` (`ufo`, `suit_helmet` …) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
   ist, steht nicht im Shop; unbekannte Namen nennt das Log beim Start.
 - `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
   vierfache und achtfache Menge nehmen.
