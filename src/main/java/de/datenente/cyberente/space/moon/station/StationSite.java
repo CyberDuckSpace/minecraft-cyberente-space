@@ -33,7 +33,7 @@ import java.util.List;
  * @param z block z of the hub center
  * @param atSpawn whether this is the world spawn (which then moves into the hub)
  */
-record StationSite(int x, int z, boolean atSpawn) {
+public record StationSite(int x, int z, boolean atSpawn) {
 
     /** Distances of the alternative sites from the spawn; more than twice the reach of a station. */
     private static final int[] RINGS = {128, 256};
@@ -66,9 +66,9 @@ record StationSite(int x, int z, boolean atSpawn) {
     }
 
     /** Chunk coordinates. */
-    record ChunkPos(int x, int z) {
+    public record ChunkPos(int x, int z) {
 
-        static ChunkPos of(BlockPos pos) {
+        public static ChunkPos of(BlockPos pos) {
             return new ChunkPos(pos.x() >> 4, pos.z() >> 4);
         }
     }

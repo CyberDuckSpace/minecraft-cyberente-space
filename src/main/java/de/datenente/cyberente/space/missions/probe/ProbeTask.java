@@ -25,17 +25,22 @@ package de.datenente.cyberente.space.missions.probe;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.MissionArea;
 import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.MissionPlaces;
-import de.datenente.cyberente.space.missions.MissionTask;
+import de.datenente.cyberente.space.missions.MissionType;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.missions.site.Site;
+import de.datenente.cyberente.space.missions.site.SiteTask;
 import java.util.Optional;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-/** Bring back the data of a crashed probe; see {@link ProbeSearch}. */
-public final class ProbeTask implements MissionTask {
+/** Bring back the data of a crashed probe; see {@link ProbeAction}. */
+public final class ProbeTask implements SiteTask {
 
     /** In {@code missions.json}. */
     public static final String TYPE = "recover_probe";
@@ -46,6 +51,21 @@ public final class ProbeTask implements MissionTask {
     public ProbeTask(Messages messages, MissionPlaces places) {
         this.messages = messages;
         this.places = places;
+    }
+
+    @Override
+    public MissionType defaultType() {
+        return MissionType.SALVAGE;
+    }
+
+    @Override
+    public Set<Leader> defaultLeaders() {
+        return Set.of(Leader.LUNA);
+    }
+
+    @Override
+    public Site site() {
+        return Site.PROBE;
     }
 
     @Override
@@ -62,11 +82,11 @@ public final class ProbeTask implements MissionTask {
     /** One probe after the other, each somewhere else. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(here, MissionArea.WILDERNESS, assignment.stepId());
+        return this.places.find(Planet.MOON, here, MissionArea.WILDERNESS, assignment.stepId());
     }
 
     @Override
     public boolean isOpen() {
-        return this.places.areKnown();
+        return this.places.areKnown(Planet.MOON);
     }
 }

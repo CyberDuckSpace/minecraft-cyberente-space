@@ -50,6 +50,8 @@ public enum Feature implements Switch<Feature> {
     MARS("feature.mars", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
+    /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
+    LOBBY_HOME("feature.lobby-home", LOBBY),
     /** Crafting space suits; finished ones keep their effect. */
     SUIT("feature.suit", null),
     /** Planting chickens on farmland. */

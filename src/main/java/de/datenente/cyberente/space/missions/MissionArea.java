@@ -43,6 +43,13 @@ public enum MissionArea {
             return random.nextBoolean() ? east : 180 - east;
         }
     },
+    /** A walk away between the four directions, so never on a landing pad: for camps. */
+    OUTSKIRTS(100, 150) {
+        @Override
+        double degrees(SplittableRandom random) {
+            return 90 * random.nextInt(4) + random.nextDouble(25, 65);
+        }
+    },
     /** All around, a flight away and behind the landing pads. */
     WILDERNESS(180, 320) {
         @Override

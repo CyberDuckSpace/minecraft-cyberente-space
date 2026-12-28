@@ -26,12 +26,11 @@ package de.datenente.cyberente.space.missions.probe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.MissionItem;
+import de.datenente.cyberente.space.missions.gear.Gear;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 record ProbeData(Messages messages, String step) implements MissionItem {
 
     private static final Material MATERIAL = Material.PAPER;
-    private static final NamespacedKey KEY = SpaceKeys.of("probe_data");
+    private static final NamespacedKey MODEL = SpaceKeys.of("probe_data");
 
     @Override
     public Component name() {
@@ -52,23 +51,12 @@ record ProbeData(Messages messages, String step) implements MissionItem {
 
     @Override
     public ItemStack create(int amount) {
-        ItemStack item = ItemStack.of(MATERIAL, amount);
-        item.editMeta(meta -> {
-            meta.displayName(name().decoration(TextDecoration.ITALIC, false));
-            meta.lore(this.messages.lines("probe.data.lore").stream()
-                    .map(line -> line.decoration(TextDecoration.ITALIC, false))
-                    .toList());
-            // The model has the same name
-            meta.setItemModel(KEY);
-            meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, this.step);
-        });
-        return item;
+        return Gear.create(MATERIAL, this.step, name(), this.messages.lines("probe.data.lore"), MODEL)
+                .asQuantity(amount);
     }
 
     @Override
     public boolean matches(@Nullable ItemStack item) {
-        return item != null
-                && item.getType() == MATERIAL
-                && this.step.equals(item.getPersistentDataContainer().get(KEY, PersistentDataType.STRING));
+        return Gear.run(item).filter(this.step::equals).isPresent();
     }
 }

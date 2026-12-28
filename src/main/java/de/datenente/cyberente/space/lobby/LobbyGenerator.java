@@ -85,12 +85,24 @@ public class LobbyGenerator extends ChunkGenerator {
         return world.getGenerator() instanceof LobbyGenerator;
     }
 
-    /** The docks of a lobby, where UFOs land: standing in the middle of each. */
+    /** The landing places of a lobby, the best one first: standing in the middle of each dock. */
     public static List<Location> docks(World world) {
         return LobbyBlueprint.DOCKS.stream()
                 .map(LobbyBlueprint.Dock::center)
-                .map(dock -> new Location(world, dock.x() + 0.5, FLOOR_Y + 1, dock.z() + 0.5))
+                .map(dock -> standing(world, new BlockPos(dock.x(), 1, dock.z())))
                 .toList();
+    }
+
+    /** Where the mission leader of a lobby stands. */
+    public static Location leaderPlace(World world) {
+        BlockPos place = LobbyBlueprint.LEADER;
+        return new Location(
+                world, place.x() + 0.5, FLOOR_Y + place.y(), place.z() + 0.5, LobbyBlueprint.LEADER_YAW, 0f);
+    }
+
+    /** In the middle of a block of the blueprint. */
+    static Location standing(World world, BlockPos feet) {
+        return new Location(world, feet.x() + 0.5, FLOOR_Y + feet.y(), feet.z() + 0.5);
     }
 
     private static long chunkKey(int chunkX, int chunkZ) {
@@ -117,8 +129,7 @@ public class LobbyGenerator extends ChunkGenerator {
     /** The middle of the hub. */
     @Override
     public @NotNull Location getFixedSpawnLocation(@NotNull World world, @NotNull Random random) {
-        BlockPos spawn = LobbyBlueprint.SPAWN;
-        return new Location(world, spawn.x() + 0.5, FLOOR_Y + spawn.y(), spawn.z() + 0.5);
+        return standing(world, LobbyBlueprint.SPAWN);
     }
 
     @Override

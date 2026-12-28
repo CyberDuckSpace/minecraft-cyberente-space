@@ -4,6 +4,21 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Neue Missionen, Level und Tagesmission
+
+Geprüft mit Unit-Tests (Level, Freischalten, Pause, Tagesmission, jeder Klick auf alte Knöpfe, Bauten am Ziel) und auf Paper
+26.3 mit MariaDB und einem simulierten Spieler: Tabelle und `missions.json` der Vorversion, alle neuen Missionen einmal von der
+Annahme bis zur Belohnung, Gegner bei Tag und beim Weggehen, Gefangene 100 Blöcke zu Fuß und in einem nachgebauten
+Rettungsschiff (speichern, entfernen, neu erscheinen), Pause, doppelte Coins, ausgegebene Items (volles Inventar, Tod, Wegwerfen, Kiste, Endertruhe, Bündel, Werkbank).
+
+Noch nicht auf einem Server geprüft: mehrere Missionen annehmen, verfolgen und abbrechen (merken, wechseln, Neubetreten,
+Grenze von 5, alte Zeilen ohne Markierung, Aufräumen am Ziel), dazu nur Unit-Tests. Der Servertest auf Folia lief für die
+Missionen noch nie bis zum Ende.
+
+Offen, mit echten Clients (Java und Bedrock): Aussehen der Bauten und des Pakets (Modell „Fass“ auf Bedrock), wie schwer die
+Kämpfe sind, ob Gefangene auf steilem Gelände und über Gräben mitkommen, zwei Spieler am selben Lager, Tageswechsel im Spiel, Wechsel
+zwischen zwei Servern, Folia mit Spielern, Gefangene im echten Rettungsschiff, Menüs als Chat.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und

@@ -24,25 +24,40 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-/** A mission a player works on, and how far that is. */
-public record Assignment(UUID player, Mission mission, MissionProgress progress) {
+/**
+ * A mission a player works on, and how far that is.
+ *
+ * @param seed all places and items of the stage follow from it: who has the same seed has the same target
+ */
+public record Assignment(UUID player, Mission mission, MissionProgress progress, String seed) {
+
+    /** The only place where a seed is made: another one for each player and stage. */
+    public static Assignment of(UUID player, Mission mission, MissionProgress progress) {
+        return new Assignment(player, mission, progress, player + "/" + mission.id() + "/" + progress.completed());
+    }
 
     public int missing() {
         return this.progress.missing(this.mission);
     }
 
-    /** The same for the whole stage, another one for each player and stage. */
+    /** The same for the whole stage. */
     public String stageId() {
-        return this.player + "/" + this.mission.id() + "/" + this.progress.completed();
+        return this.seed;
     }
 
     /** Another one for each step of the stage as well. */
     public String stepId() {
-        return stageId() + "/" + this.progress.delivered();
+        return this.seed + "/" + this.progress.delivered();
+    }
+
+    /** The same stage with this many done, to look ahead. */
+    Assignment at(int delivered) {
+        return new Assignment(this.player, this.mission, this.progress.withDelivered(delivered), this.seed);
     }
 
     public Optional<MissionItem> item() {
@@ -53,7 +68,22 @@ public record Assignment(UUID player, Mission mission, MissionProgress progress)
         return this.mission.task().place(this, here);
     }
 
-    public Optional<Location> delivery(World here) {
+    public Optional<Leader> sender() {
+        return this.mission.task().sender(this);
+    }
+
+    /** Where to go first; empty if it can be done anywhere. */
+    public Optional<Way> target(World here) {
+        return sender().<Way>map(leader -> new Way.By(Set.of(leader)))
+                .or(() -> place(here).map(place -> Way.to(place, null)));
+    }
+
+    public Way delivery(World here) {
         return this.mission.task().delivery(this, here);
+    }
+
+    /** Whether this leader takes the item. */
+    boolean isReceivedBy(Leader leader) {
+        return this.mission.task().receivers(this).contains(leader);
     }
 }

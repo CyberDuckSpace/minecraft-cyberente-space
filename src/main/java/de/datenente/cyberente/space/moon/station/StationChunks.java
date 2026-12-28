@@ -38,22 +38,22 @@ import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 
 /** Reads and changes the chunks of a site, one after the other and each on the thread of its region. */
-final class StationChunks {
+public final class StationChunks {
 
     private static final long SNAPSHOT_INTERVAL_TICKS = 1L;
     private static final long PLACE_INTERVAL_TICKS = 3L;
 
     private final TaskScheduler scheduler;
 
-    StationChunks(TaskScheduler scheduler) {
+    public StationChunks(TaskScheduler scheduler) {
         this.scheduler = scheduler;
     }
 
     /** One block to place, at world coordinates. */
-    record Placement(BlockPos pos, BlockData data) {}
+    public record Placement(BlockPos pos, BlockData data) {}
 
     /** Loads (or generates) the chunks and takes their snapshots. */
-    CompletableFuture<Map<ChunkPos, ChunkSnapshot>> snapshots(World world, List<ChunkPos> chunks) {
+    public CompletableFuture<Map<ChunkPos, ChunkSnapshot>> snapshots(World world, List<ChunkPos> chunks) {
         Map<ChunkPos, ChunkSnapshot> snapshots = new ConcurrentHashMap<>();
         return forEach(world, chunks, SNAPSHOT_INTERVAL_TICKS, chunk -> {
                     ChunkSnapshot snapshot = chunk.getChunkSnapshot(false, false, false);
@@ -67,7 +67,8 @@ final class StationChunks {
      *
      * @param finish runs for every chunk after its blocks, on the same thread
      */
-    CompletableFuture<Void> place(World world, Map<ChunkPos, List<Placement>> placements, Consumer<Chunk> finish) {
+    public CompletableFuture<Void> place(
+            World world, Map<ChunkPos, List<Placement>> placements, Consumer<Chunk> finish) {
         return forEach(world, placements.keySet(), PLACE_INTERVAL_TICKS, chunk -> {
             for (Placement placement : placements.get(new ChunkPos(chunk.getX(), chunk.getZ()))) {
                 BlockPos pos = placement.pos();
@@ -75,6 +76,11 @@ final class StationChunks {
             }
             finish.accept(chunk);
         });
+    }
+
+    /** Loads the chunks and runs the action for each of them. */
+    public CompletableFuture<Void> visit(World world, Collection<ChunkPos> chunks, Consumer<Chunk> action) {
+        return forEach(world, chunks, PLACE_INTERVAL_TICKS, action);
     }
 
     private CompletableFuture<Void> forEach(

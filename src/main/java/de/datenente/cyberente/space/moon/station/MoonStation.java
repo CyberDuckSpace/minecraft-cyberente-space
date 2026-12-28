@@ -204,7 +204,7 @@ public final class MoonStation implements Listener {
     }
 
     /** All block data at once, so an invalid block is found before anything changes. */
-    static Map<BlockPos, BlockData> parse(Map<BlockPos, String> blueprint) {
+    public static Map<BlockPos, BlockData> parse(Map<BlockPos, String> blueprint) {
         Map<String, BlockData> parsed = new HashMap<>();
         Map<BlockPos, BlockData> station = new HashMap<>();
         blueprint.forEach((pos, block) -> station.put(pos, parsed.computeIfAbsent(block, Bukkit::createBlockData)));

@@ -86,6 +86,15 @@ class LobbyBlueprintTest {
         assertTrue(isStandable(spawn));
     }
 
+    /** Reached on foot, beside the way from the spawn to the docks. */
+    @Test
+    void theMissionLeaderIsNotInTheWay() {
+        BlockPos leader = LobbyBlueprint.LEADER;
+        assertTrue(walkable().contains(leader));
+        assertTrue(Math.abs(leader.x()) > LobbyBlueprint.WALK_HALF_WIDTH);
+        assertTrue(Math.abs(leader.z()) > LobbyBlueprint.WALK_HALF_WIDTH);
+    }
+
     @Test
     void theBlueprintIsAlwaysTheSame() {
         assertEquals(LOBBY, LobbyBlueprint.create());
@@ -157,16 +166,20 @@ class LobbyBlueprintTest {
         }
     }
 
+    /** Ships stop some blocks above a dock. */
     @Test
-    void theGatesAreOpenFrames() {
+    void aboveTheDocksIsNothing() {
+        int radius = LobbyBlueprint.DOCK_RADIUS;
         for (Dock dock : LobbyBlueprint.DOCKS) {
-            int distance = LobbyBlueprint.DOCK_DISTANCE + 4;
-            for (int y = 1; y <= 4; y++) {
-                assertFalse(LOBBY.containsKey(dock.at(distance, 0, y)), dock + " " + y);
-                assertTrue(LOBBY.containsKey(dock.at(distance, 2, y)), dock + " " + y);
-                assertTrue(LOBBY.containsKey(dock.at(distance, -2, y)), dock + " " + y);
+            for (int along = -radius; along <= radius; along++) {
+                for (int side = -radius; side <= radius; side++) {
+                    for (int y = 1; y <= 12; y++) {
+                        String block = LOBBY.get(dock.at(LobbyBlueprint.DOCK_DISTANCE + along, side, y));
+                        boolean rail = y == 1 && LobbyBlueprint.RAIL.equals(block);
+                        assertTrue(block == null || rail, dock + " " + along + "/" + y + "/" + side + " " + block);
+                    }
+                }
             }
-            assertEquals(StationCanvas.LAMP, LOBBY.get(dock.at(distance, 0, 5)), dock.toString());
         }
     }
 

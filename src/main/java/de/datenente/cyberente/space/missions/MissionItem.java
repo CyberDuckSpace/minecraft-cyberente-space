@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.items.ExtraItems;
 import java.util.List;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -43,6 +44,11 @@ public interface MissionItem {
     /** Whether there is a way to get it at the moment. */
     default boolean isAvailable() {
         return true;
+    }
+
+    /** The only planet that has it; empty if it is not bound to one. */
+    default Optional<Planet> planet() {
+        return Optional.empty();
     }
 
     /** An item of Minecraft. Named, enchanted or used ones do not count: nobody should lose them by accident. */
