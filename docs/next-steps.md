@@ -74,7 +74,7 @@ Spieler geprüft, keine Station).
 Geprüft mit Unit-Tests (Baupläne dicht, Möbel, Abstände, Namen, Schäden, Beute) und auf Paper 26.3 mit MariaDB und einem simulierten Spieler: Nebenbasis
 entdecken, Warp vorher und nachher, Abbauen, Lager und Endertruhe, Fass, Space Coin beim Öffnen und beim Abbauen der Kiste, beide Missionen bis zur
 Belohnung, Neustart, Schalter aus und an. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Welten: Flügel an fertigen Stationen und neben
-einem Haus, Luft in jedem Raum, Schutz, Welt neu laden.
+einem Haus, Luft in jedem Raum, Schutz, Welt neu laden. Neue Welten auf Paper 26.3 mit 38 Stationen (12 Mond, 26 Mars): alle bekamen beide Flügel.
 
 Offen: echte Clients (Java und Bedrock: Aussehen, Betten), Folia mit Stationen und Basen, Welten der Live-Server, viele neue Chunks auf einmal, zwei
 Spieler an einer Kiste. `/warp` meldet „kein freier Platz“, wenn die Chunks am Ziel genau dann entladen werden (10 Sekunden, nachdem der Letzte weg
