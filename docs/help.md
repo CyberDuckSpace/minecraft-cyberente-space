@@ -90,7 +90,7 @@ ausgeschaltet, fehlt ihr Thema.
   aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
   behältst du.
 - `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
-  dort geholt hast. `/money` zeigt dein Geld.
+  dort geholt hast. `/coins` zeigt dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 

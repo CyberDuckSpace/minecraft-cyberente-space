@@ -109,12 +109,12 @@ final class StorageTill {
         return service.withdraw(wanted.player(), price, REASON, key).thenCompose(booking -> {
             if (!booking.isDone()) {
                 return CompletableFuture.completedFuture(this.messages.text(
-                        "storage.buy.not-enough", service.format(price), service.format(booking.balance())));
+                        "storage.buy.not-enough", service.format(price), service.formatBoth(booking.balance())));
             }
             return this.database.finishPurchase(wanted, key).thenApply(ignored -> {
                 this.logger.info(
                         name + " bought compartment " + wanted.number() + " of " + wanted.base() + " for " + price);
-                return this.messages.text("storage.buy.done", wanted.number(), service.format(booking.balance()));
+                return this.messages.text("storage.buy.done", wanted.number(), service.formatShort(booking.balance()));
             });
         });
     }
