@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.moon.laser;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.moon.ParticleWall;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -48,18 +49,13 @@ final class LaserRange {
 
     static final int POINTS = (int) Math.ceil(2 * Math.PI * MoonLasers.RANGE / SPACING);
 
-    /** Close to the player the ring is a wall, so hills do not hide it. */
-    private static final double WALL_DISTANCE = 24;
-
-    private static final int WALL_BOTTOM = -1;
-    private static final int WALL_TOP = 7;
-    private static final int WALL_STEP = 2;
-
     /** Further away than this from the border it is switched off. */
     private static final double FORGET_DISTANCE = 128;
 
-    private static final Particle.DustOptions INSIDE = new Particle.DustOptions(Color.fromRGB(0x40FF90), 2f);
-    private static final Particle.DustOptions OUTSIDE = new Particle.DustOptions(Color.fromRGB(0xFF5040), 2f);
+    private static final Particle.DustOptions INSIDE =
+            new Particle.DustOptions(Color.fromRGB(0x40FF90), ParticleWall.DUST_SIZE);
+    private static final Particle.DustOptions OUTSIDE =
+            new Particle.DustOptions(Color.fromRGB(0xFF5040), ParticleWall.DUST_SIZE);
 
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -116,16 +112,11 @@ final class LaserRange {
             double angle = 2 * Math.PI * index / POINTS;
             double x = center.getX() + Math.cos(angle) * MoonLasers.RANGE;
             double z = center.getZ() + Math.sin(angle) * MoonLasers.RANGE;
-            if (Math.hypot(x - place.getX(), z - place.getZ()) > WALL_DISTANCE) {
-                light(player, x, center.getY() + 1, z, color);
+            if (Math.hypot(x - place.getX(), z - place.getZ()) > ParticleWall.DISTANCE) {
+                ParticleWall.light(player, x, center.getY() + 1, z, color);
                 continue;
             }
-            for (int up = WALL_BOTTOM; up <= WALL_TOP; up += WALL_STEP) light(player, x, place.getY() + up, z, color);
+            ParticleWall.column(player, x, z, color);
         }
-    }
-
-    private static void light(Player player, double x, double y, double z, Particle.DustOptions color) {
-        // Forced: also seen from the middle of the area
-        player.spawnParticle(Particle.DUST, x, y, z, 1, 0, 0, 0, 0, color, true);
     }
 }

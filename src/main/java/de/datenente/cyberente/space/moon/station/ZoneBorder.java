@@ -25,18 +25,23 @@ package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.settings.PlayerSetting;
+import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.build.BuildMode;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.persistence.PersistentDataType;
 
-/** Shows where the {@link StationZone} ends: a line on the ground, and a word on the way in and out. */
+/** Shows where the {@link StationZone} ends: a wall of dust, and a word on the way in and out. */
 public final class ZoneBorder implements Listener {
 
     /** Points of dust last about as long. */
@@ -46,6 +51,8 @@ public final class ZoneBorder implements Listener {
     static final int LEAVE_DISTANCE = 2;
 
     private static final int[] AROUND = {0, -LEAVE_DISTANCE, LEAVE_DISTANCE};
+
+    private static final NamespacedKey HIDDEN = SpaceKeys.of("zone_border_hidden");
 
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -70,6 +77,28 @@ public final class ZoneBorder implements Listener {
 
     public void start() {
         this.scheduler.runGlobalTimer(task -> updateAll(), PERIOD_TICKS, PERIOD_TICKS);
+    }
+
+    /** Everybody decides on the wall himself; the words stay. */
+    public PlayerSetting setting() {
+        return new PlayerSetting(
+                this.messages.text("setting.zone-border"),
+                Material.BLUE_STAINED_GLASS,
+                player -> this.messages.text(isHidden(player) ? "common.off" : "common.on"),
+                player -> this.enabled.getAsBoolean(),
+                (player, reopen) -> {
+                    toggle(player);
+                    reopen.run();
+                });
+    }
+
+    private static void toggle(Player player) {
+        if (isHidden(player)) player.getPersistentDataContainer().remove(HIDDEN);
+        else player.getPersistentDataContainer().set(HIDDEN, PersistentDataType.BOOLEAN, true);
+    }
+
+    private static boolean isHidden(Player player) {
+        return player.getPersistentDataContainer().has(HIDDEN);
     }
 
     private void updateAll() {
@@ -97,12 +126,12 @@ public final class ZoneBorder implements Listener {
         }
         // The driver sees the speed there, and builders may do everything: told once that is over
         if (!player.isInsideVehicle() && !this.buildMode.isOn(player)) tell(player, zones);
-        BorderLine.show(player, zones);
+        if (!isHidden(player)) BorderWall.show(player, zones);
     }
 
     private void tell(Player player, List<ProtectedZone> zones) {
         Location place = player.getLocation();
-        boolean inside = BorderLine.contains(zones, place.getBlockX(), place.getBlockY(), place.getBlockZ());
+        boolean inside = BorderWall.contains(zones, place.getBlockX(), place.getBlockY(), place.getBlockZ());
         boolean close = inside || isClose(zones, place);
         switch (this.visits.move(player.getUniqueId(), player.getWorld().getUID(), inside, close)) {
             case ENTERED -> player.sendActionBar(this.messages.text("zone.entered"));
@@ -115,7 +144,7 @@ public final class ZoneBorder implements Listener {
         for (int dx : AROUND) {
             for (int dy : AROUND) {
                 for (int dz : AROUND) {
-                    boolean near = BorderLine.contains(
+                    boolean near = BorderWall.contains(
                             zones, place.getBlockX() + dx, place.getBlockY() + dy, place.getBlockZ() + dz);
                     if (near) return true;
                 }

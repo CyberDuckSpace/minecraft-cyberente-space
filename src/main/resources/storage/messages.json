@@ -120,7 +120,7 @@
   "feature.boats": "Boote",
   "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",
-  "feature.zone-border": "Grenze der geschützten Zonen (Linie und Meldung)",
+  "feature.zone-wall": "Grenze der geschützten Zonen (blaue Wand und Meldung)",
   "laser.disabled": "<gray>Die Abwehr-Laser sind gerade ausgeschaltet.</gray>",
   "laser.item.lore": [
     "<gray>Schießt Meteoroiden auf dem Mond ab.</gray>",
@@ -383,6 +383,7 @@
   "scoreboard.unnamed": "CyberEnte",
   "scoreboard.versions": "<gray>Space</gray> <white>{0}</white> <dark_gray>\u00B7</dark_gray> <gray>Core</gray> <white>{1}</white>",
   "scoreboard.world": "<gray>Welt:</gray> <white>{0}</white>",
+  "setting.zone-border": "Grenze geschützter Zonen",
   "shop.bought": "<green>Gekauft:</green> <white>{0}\u00D7 {1}</white> <gray>für</gray> <gold>{2}</gold><gray>. Du hast noch {3}.</gray>",
   "shop.disabled": "<red>Der Shop hat gerade geschlossen.</red>",
   "shop.full": "<red>Dafür ist kein Platz in deinem Inventar.</red> <gray>Du hast nichts bezahlt.</gray>",

@@ -160,15 +160,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the border of the zones is off", () -> {
             isTrue(config().contains("\"zone_border\": false"), config());
             String answer = answer(help);
-            isTrue(answer.contains("Mond") && !answer.contains("blaue Linie"), answer);
+            isTrue(answer.contains("Mond") && !answer.contains("blaue Wand"), answer);
         });
         check("the border of the zones is switched on", () -> {
             space("enable zone_border");
-            eventually(() -> answer(help).contains("blaue Linie"), "no help");
+            eventually(() -> answer(help).contains("blaue Wand"), "no help");
         });
         check("the border of the zones is switched off", () -> {
             space("disable zone_border");
-            eventually(() -> !answer(help).contains("blaue Linie"), "the help stays");
+            eventually(() -> !answer(help).contains("blaue Wand"), "the help stays");
             // For the stations that are built later
             space("enable zone_border");
         });

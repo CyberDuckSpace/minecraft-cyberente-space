@@ -203,7 +203,7 @@ public final class StationZone implements Listener {
 
     // region Asking
     public boolean isProtected(Block block) {
-        return BorderLine.contains(zonesOf(block.getWorld()), block.getX(), block.getY(), block.getZ());
+        return BorderWall.contains(zonesOf(block.getWorld()), block.getX(), block.getY(), block.getZ());
     }
 
     /** Whether the building was made with this block here: it is not one that a player has put there. From any thread. */

@@ -24,7 +24,13 @@
 package de.datenente.cyberente.space.moon.station;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -39,12 +45,14 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** In the middle of the station and far away: there the line is too far to be drawn. */
 class ZoneBorderTest {
 
     static final StationSite SITE = new StationSite(100, -50, true);
@@ -57,6 +65,7 @@ class ZoneBorderTest {
     final BuildMode buildMode = mock(BuildMode.class);
     final Messages messages = mock(Messages.class);
     final TaskScheduler scheduler = mock(TaskScheduler.class);
+    final PersistentDataContainer data = mock(PersistentDataContainer.class);
     boolean enabled = true;
     final StationZone zone = new StationZone(this.scheduler, this.messages, this.buildMode);
     final ZoneBorder border =
@@ -70,6 +79,7 @@ class ZoneBorderTest {
         this.zone.refresh(this.world);
         when(this.messages.text("zone.entered")).thenReturn(ENTERED);
         when(this.messages.text("zone.left")).thenReturn(LEFT);
+        when(this.player.getPersistentDataContainer()).thenReturn(this.data);
         when(this.player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(this.player.getWorld()).thenReturn(this.world);
         when(this.player.getGameMode()).thenReturn(GameMode.SURVIVAL);
@@ -131,6 +141,47 @@ class ZoneBorderTest {
         when(this.buildMode.isOn(this.player)).thenReturn(true);
         inside();
         told(ENTERED, 0);
+    }
+
+    /** Right at the border, which is as far away as the building and its margin. */
+    void atTheBorder() {
+        for (int distance = 40; distance < 200; distance += 10) at(distance, 1);
+    }
+
+    @Test
+    void theWallCanBeHiddenButTheWordsStay() {
+        atTheBorder();
+        verify(this.player, atLeast(20))
+                .spawnParticle(
+                        any(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyInt(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyDouble(),
+                        any(Particle.DustOptions.class),
+                        anyBoolean());
+        clearInvocations(this.player);
+        when(this.data.has(any(NamespacedKey.class))).thenReturn(true);
+        atTheBorder();
+        verify(this.player, never())
+                .spawnParticle(
+                        any(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyInt(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyDouble(),
+                        anyDouble(),
+                        any(Particle.DustOptions.class),
+                        anyBoolean());
+        // On the way out again
+        told(LEFT, 1);
     }
 
     @Test

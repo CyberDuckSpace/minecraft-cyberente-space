@@ -302,6 +302,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new ZoneBorder(tasks, context.messages(), this.buildMode, zone, features.when(Feature.ZONE_BORDER));
         listen(border);
         border.start();
+        core.getPlayerSettings().add(border.setting());
         WorldRules worldRules = new WorldRules(
                 features,
                 moonRules,
