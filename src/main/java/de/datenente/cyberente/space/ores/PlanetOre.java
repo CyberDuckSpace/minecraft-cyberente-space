@@ -43,8 +43,8 @@ import org.bukkit.block.data.MultipleFacing;
  * stable.
  */
 public enum PlanetOre {
-    MOON_CRYSTAL(Material.MUSHROOM_STEM, Feature.MOON, MoonRules::isMoon, "crystal.item.name", "crystal.item.lore"),
-    MARS_ORE(Material.RED_MUSHROOM_BLOCK, Feature.MARS, LandingPads::isMars, "ore.mars.name", "ore.mars.lore");
+    MOON_CRYSTAL(Material.MUSHROOM_STEM, Feature.MOON, MoonRules::isMoon, "crystal.item.name", "ore.moon.found"),
+    MARS_ORE(Material.RED_MUSHROOM_BLOCK, Feature.MARS, LandingPads::isMars, "ore.mars.name", "ore.mars.found");
 
     private final Material material;
     private final Feature planet;

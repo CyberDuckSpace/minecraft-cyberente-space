@@ -37,6 +37,7 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TunnelBlueprintTest {
 
@@ -81,6 +82,33 @@ class TunnelBlueprintTest {
                     .count();
             assertEquals(5, stairs);
         }
+    }
+
+    /** A player on a step is almost two blocks high and still stands over the step before. */
+    @ParameterizedTest
+    @ValueSource(ints = {5, -5, 1, -1})
+    void thereAreThreeFreeBlocksOverTheStairs(int rise) {
+        Map<BlockPos, String> blocks = TunnelBlueprint.create(DISTANCE, 0, rise).orElseThrow();
+        blocks.forEach((pos, block) -> {
+            if (!block.startsWith("smooth_quartz_stairs")) return;
+            for (int up = 1; up <= 3; up++) {
+                assertEquals("air", blocks.get(new BlockPos(pos.x(), pos.y() + up, pos.z())), pos + " +" + up);
+            }
+        });
+    }
+
+    /** The rebuilding of older ones only touches the roof and the walls below it. */
+    @Test
+    void theHigherRoofOnlyChangesTheTop() {
+        Map<BlockPos, String> old =
+                TunnelBlueprint.createWithLowRoof(DISTANCE, 0, 5).orElseThrow();
+        Map<BlockPos, String> changed =
+                new HashMap<>(TunnelBlueprint.create(DISTANCE, 0, 5).orElseThrow());
+        assertTrue(changed.keySet().containsAll(old.keySet()));
+        changed.entrySet().removeAll(old.entrySet());
+        // Five steps: the new roof and what was the old one, the walls stay below it
+        assertEquals(5 * (StationCanvas.CORRIDOR_HALF_WIDTH * 2 + 1) + 5 * 3, changed.size());
+        assertTrue(TunnelBlueprint.create(DISTANCE, 0, 0).equals(TunnelBlueprint.createWithLowRoof(DISTANCE, 0, 0)));
     }
 
     @Test

@@ -39,6 +39,9 @@ final class TunnelBlueprint {
     private static final String FLOOR = "smooth_quartz";
     private static final int HEADROOM = 3;
 
+    /** Whoever climbs a step still has their head over the one before. */
+    private static final int MORE_OVER_STAIRS = 1;
+
     /** Level ground at both ends, with the doors. */
     private static final int LEVEL = 3;
 
@@ -53,11 +56,15 @@ final class TunnelBlueprint {
     /** How much higher the pad is. */
     private final int rise;
 
-    private TunnelBlueprint(BlockFace direction, int start, int end, int rise) {
+    /** Additional headroom over stairs. */
+    private final int moreOverStairs;
+
+    private TunnelBlueprint(BlockFace direction, int start, int end, int rise, int moreOverStairs) {
         this.direction = direction;
         this.start = start;
         this.end = end;
         this.rise = rise;
+        this.moreOverStairs = moreOverStairs;
     }
 
     /**
@@ -69,13 +76,22 @@ final class TunnelBlueprint {
      * @return empty if the pad lies elsewhere or too high or low for stairs
      */
     static Optional<Map<BlockPos, String>> create(int x, int z, int rise) {
+        return create(x, z, rise, MORE_OVER_STAIRS);
+    }
+
+    /** How it was built up to 0.2.8: nobody could walk up the stairs without bumping their head. */
+    static Optional<Map<BlockPos, String>> createWithLowRoof(int x, int z, int rise) {
+        return create(x, z, rise, 0);
+    }
+
+    private static Optional<Map<BlockPos, String>> create(int x, int z, int rise, int moreOverStairs) {
         if ((x == 0) == (z == 0)) return Optional.empty();
         BlockFace direction =
                 x > 0 ? BlockFace.EAST : x < 0 ? BlockFace.WEST : z > 0 ? BlockFace.SOUTH : BlockFace.NORTH;
         int start = moduleEnd(direction);
         int end = Math.abs(x + z) - PadBlueprint.PAD_RADIUS - 1;
         if (end - start - 2 * LEVEL < Math.abs(rise)) return Optional.empty();
-        TunnelBlueprint tunnel = new TunnelBlueprint(direction, start, end, rise);
+        TunnelBlueprint tunnel = new TunnelBlueprint(direction, start, end, rise, moreOverStairs);
         tunnel.build();
         return Optional.of(tunnel.canvas.blocks());
     }
@@ -92,6 +108,11 @@ final class TunnelBlueprint {
     private int floor(int distance) {
         int climbed = Math.clamp(distance - this.start - LEVEL + 1, 0, Math.abs(this.rise));
         return Integer.signum(this.rise) * climbed;
+    }
+
+    /** The stairs stand on the lower one of two blocks of the way. */
+    private boolean hasStairs(int distance) {
+        return floor(distance + 1) > floor(distance) || floor(distance - 1) > floor(distance);
     }
 
     private void build() {
@@ -114,12 +135,13 @@ final class TunnelBlueprint {
     /** One block of the way with floor, walls and roof. */
     private void section(int distance) {
         int floor = floor(distance);
+        int headroom = hasStairs(distance) ? HEADROOM + this.moreOverStairs : HEADROOM;
         int half = StationCanvas.CORRIDOR_HALF_WIDTH;
         boolean lamp = Math.floorMod(distance, StationCanvas.LAMP_SPACING) == 0;
         for (int side = -half; side <= half; side++) {
             boolean wall = Math.abs(side) == half;
             set(distance, side, floor, lamp && side == 0 ? StationCanvas.LAMP : FLOOR);
-            for (int y = 1; y <= HEADROOM; y++) {
+            for (int y = 1; y <= headroom; y++) {
                 boolean window = wall && y == 2 && !lamp;
                 set(
                         distance,
@@ -127,7 +149,7 @@ final class TunnelBlueprint {
                         floor + y,
                         window ? StationCanvas.GLASS : wall ? StationCanvas.WALL : StationCanvas.AIR);
             }
-            set(distance, side, floor + HEADROOM + 1, wall ? StationCanvas.WALL : StationCanvas.GLASS);
+            set(distance, side, floor + headroom + 1, wall ? StationCanvas.WALL : StationCanvas.GLASS);
         }
     }
 
