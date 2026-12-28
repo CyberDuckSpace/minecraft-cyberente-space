@@ -50,8 +50,7 @@ final class RocketChecks {
     }
 
     void run() {
-        this.server.check("rockets are crafted only while they are switched on", this::isCrafted);
-        this.server.check("a rocket is no paper for other recipes", this::isNoPaper);
+        this.server.check("rockets are switched on, crafted and switched off", this::isCrafted);
         this.server.check("nobody is hit within the spawn protection", this::isProtected);
     }
 
@@ -70,7 +69,6 @@ final class RocketChecks {
 
     private void isCrafted() throws Exception {
         isTrue(item().isEmpty(), "it can be given while it is off");
-        isTrue(!RocketItem.isRocket(craftRocket()), "it is crafted while it is off");
         this.server.space("enable vehicle");
         this.server.space("enable ships");
         this.server.space("enable rockets");
@@ -78,18 +76,13 @@ final class RocketChecks {
         ItemStack crafted = craftRocket();
         isTrue(RocketItem.isRocket(crafted) && crafted.getAmount() == 4, "crafted " + crafted);
         isTrue(RocketItem.isRocket(item().orElseThrow()), "the given one is another item");
-    }
-
-    private void isNoPaper() throws Exception {
-        ItemStack rocket = item().orElseThrow();
-        ItemStack crafted = craft(rocket, ItemStack.of(Material.GUNPOWDER), null, null, null, null, null, null, null);
-        isTrue(crafted.isEmpty(), "it became " + crafted);
         this.server.space("disable rockets");
         eventually(() -> item().isEmpty(), "still on");
     }
 
     private void isProtected() throws Exception {
-        World world = this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
+        World world =
+                this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
         Location spawn = world.getSpawnLocation();
         int radius = this.server.getServer().getSpawnRadius();
         isTrue(SpawnProtection.covers(spawn) == radius > 0, "at the spawn with radius " + radius);

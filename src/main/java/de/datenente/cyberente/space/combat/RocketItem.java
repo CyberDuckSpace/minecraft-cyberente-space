@@ -60,7 +60,7 @@ public final class RocketItem {
         ItemStack result = create();
         result.setAmount(FROM_ONE_RECIPE);
         CustomShapedRecipe.of()
-                .key(ID)
+                .key("ship_rocket")
                 .shape(" I ", "PGP", " G ")
                 .ingredient('I', Material.IRON_INGOT)
                 .ingredient('P', Material.PAPER)

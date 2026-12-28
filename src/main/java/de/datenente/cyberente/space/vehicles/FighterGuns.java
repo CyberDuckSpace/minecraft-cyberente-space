@@ -32,8 +32,9 @@ final class FighterGuns implements ShipAbility {
     private final VehicleTool rockets;
 
     FighterGuns(Ship ship) {
-        this.laser = new ShipLaser(ship).tool();
-        this.rockets = new RocketLauncher(ship).tool();
+        GunSight sight = new GunSight(ship);
+        this.laser = new ShipLaser(ship, sight).tool();
+        this.rockets = new RocketLauncher(ship, sight).tool();
     }
 
     @Override
