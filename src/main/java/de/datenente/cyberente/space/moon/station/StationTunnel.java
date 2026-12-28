@@ -94,12 +94,17 @@ public final class StationTunnel {
                 .map(blocks -> new Plan(hub, pad, blocks));
     }
 
+    /** On the global region. */
+    boolean isFinished(World world) {
+        return this.marker.read(world).filter(Entry::done).isPresent();
+    }
+
     /** Players must not take it apart. */
     public void protect(StationZone zone) {
         zone.add(world -> {
             StationZone.Building known = this.finished.get(world.getUID());
             if (known != null) return Stream.of(known);
-            if (this.marker.read(world).filter(Entry::done).isEmpty()) return Stream.empty();
+            if (!isFinished(world)) return Stream.empty();
             return plan(world).stream()
                     .map(plan -> new StationZone.Building(plan.station(), StationZone.solid(plan.blocks())))
                     .peek(building -> this.finished.put(world.getUID(), building));

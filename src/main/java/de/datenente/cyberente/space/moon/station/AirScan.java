@@ -79,6 +79,11 @@ final class AirScan {
     private AirScan() {}
 
     static Found from(BlockPos start, Blocks blocks) {
+        return from(start, blocks, MAX_BLOCKS);
+    }
+
+    /** @param maxBlocks from this size on it is too big */
+    static Found from(BlockPos start, Blocks blocks, int maxBlocks) {
         Set<BlockPos> inside = new HashSet<>(Set.of(start));
         Map<BlockPos, BlockPos> walls = new HashMap<>();
         Deque<BlockPos> open = new ArrayDeque<>(inside);
@@ -91,7 +96,7 @@ final class AirScan {
                 Kind kind = blocks.kind(next);
                 if (kind == Kind.UNKNOWN) return new Found(Result.UNKNOWN, inside, walls);
                 if (kind == Kind.OPEN) {
-                    if (inside.size() >= MAX_BLOCKS) return new Found(Result.TOO_BIG, inside, walls);
+                    if (inside.size() >= maxBlocks) return new Found(Result.TOO_BIG, inside, walls);
                     inside.add(next);
                     open.add(next);
                     continue;
