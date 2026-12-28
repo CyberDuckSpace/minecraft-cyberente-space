@@ -59,15 +59,19 @@ final class HeavyMotion {
         Vector there = from.clone().add(way);
         if (isFree.test(there)) return there;
 
+        boolean isBlocked = Math.hypot(way.getX(), way.getZ()) > NOTHING
+                && !isFree.test(from.clone().add(new Vector(way.getX(), 0, way.getZ())));
+        // Before sliding: beside a slope it could slide a little for ever and never get up
+        if (isBlocked) {
+            Vector over = from.clone().add(new Vector(way.getX(), STEP, way.getZ()));
+            Vector raised = from.clone().add(new Vector(0, CLIMBING, 0));
+            if (isFree.test(over) && isFree.test(raised)) return raised;
+        }
+
         Vector slid = from;
         for (Vector part : List.of(new Vector(way.getX(), 0, 0), new Vector(0, 0, way.getZ()))) {
             Vector next = slid.clone().add(part);
             if (part.length() > NOTHING && isFree.test(next)) slid = next;
-        }
-        if (slid == from && Math.hypot(way.getX(), way.getZ()) > NOTHING) {
-            Vector over = from.clone().add(new Vector(way.getX(), STEP, way.getZ()));
-            Vector raised = from.clone().add(new Vector(0, CLIMBING, 0));
-            if (isFree.test(over) && isFree.test(raised)) return raised;
         }
         Vector high = slid.clone().add(new Vector(0, way.getY(), 0));
         return Math.abs(way.getY()) > NOTHING && isFree.test(high) ? high : slid;

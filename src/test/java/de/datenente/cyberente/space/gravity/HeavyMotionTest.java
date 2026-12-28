@@ -71,6 +71,15 @@ class HeavyMotionTest {
         assertEquals(0, end.getY(), 1.0E-6);
     }
 
+    /** The way to the side never gets quite zero, that must not keep it at the foot of the slope. */
+    @Test
+    void itClimbsASlopeThatIsNotStraightAhead() {
+        Predicate<Vector> isFree = place -> place.getY() >= Math.max(0, Math.floor(place.getX()));
+        Vector end = go(new Vector(), new Vector(8.5, 0, 0.3), 200, isFree);
+        assertEquals(8.5, end.getX(), 0.1);
+        assertTrue(end.getY() >= 8 && end.getY() < 9, "above the ground: " + end);
+    }
+
     @Test
     void itSinksToTheGround() {
         Predicate<Vector> isFree = place -> place.getY() >= 1;
