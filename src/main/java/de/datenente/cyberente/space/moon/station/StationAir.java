@@ -43,11 +43,9 @@ import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 
 /**
  * Puts the {@link AirBlueprint} into finished stations, once per world and also in those from before. Only blocks of the
@@ -204,7 +202,9 @@ public final class StationAir {
         boolean isOurs(BlockPos pos, Material wanted) {
             Material type = type(pos);
             Material before = this.job.before().get(pos);
-            return this.resumed && type == wanted || (before == null ? type.isAir() : type == before);
+            // The ducts of a wing begin in the floor of the station
+            boolean isThere = type == wanted && (this.resumed || wanted == AirBlock.DUCT);
+            return isThere || (before == null ? type.isAir() : type == before);
         }
 
         boolean isFree(Spot spot) {
@@ -254,22 +254,11 @@ public final class StationAir {
                 .place(
                         job.world(),
                         placements,
-                        chunk -> placements
-                                .get(new ChunkPos(chunk.getX(), chunk.getZ()))
-                                .forEach(placement -> mark(chunk, placement)))
+                        chunk -> AirBlock.markBuilt(chunk, placements.get(new ChunkPos(chunk.getX(), chunk.getZ()))))
                 .whenComplete((ignored, error) -> {
                     if (error != null) failed(job, error);
                     else this.scheduler.runGlobal(() -> finish(job, kept));
                 });
-    }
-
-    /** On the region of the chunk. */
-    private static void mark(Chunk chunk, Placement placement) {
-        BlockPos pos = placement.pos();
-        Block block = chunk.getBlock(pos.x() & 15, pos.y(), pos.z() & 15);
-        Material type = placement.data().getMaterial();
-        if (type == AirBlock.GENERATOR) AirBlock.markGenerator(block);
-        else if (type == AirBlock.DUCT) AirBlock.markDuct(block);
     }
 
     /** On the global region. */

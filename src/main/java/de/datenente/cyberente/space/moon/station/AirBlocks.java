@@ -39,7 +39,7 @@ import org.bukkit.block.BlockSupport;
 import org.bukkit.block.data.BlockData;
 
 /** The blocks of a world for one {@link AirScan} or {@link AirSupply}, on the thread of the region where it starts. */
-final class AirBlocks implements AirScan.Blocks, AirSupply.Devices {
+public final class AirBlocks implements AirScan.Blocks, AirSupply.Devices {
 
     private static final Map<Material, AirScan.Kind> KINDS = new ConcurrentHashMap<>();
 
@@ -111,7 +111,7 @@ final class AirBlocks implements AirScan.Blocks, AirSupply.Devices {
     }
 
     /** The 3x3 blocks below a generator. */
-    static List<BlockPos> base(BlockPos generator) {
+    public static List<BlockPos> base(BlockPos generator) {
         List<BlockPos> base = new ArrayList<>();
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {

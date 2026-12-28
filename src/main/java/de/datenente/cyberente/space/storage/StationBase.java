@@ -28,7 +28,8 @@ import net.kyori.adventure.text.Component;
 /**
  * A station with a storage of its own for every player.
  *
- * @param id the key of its world: a world that is made anew under its old name still has the storage
+ * @param id the key of its world, for a side base also its own: a world that is made anew under its old name still has the
+ *     storage
  * @param name for players
  */
 public record StationBase(String id, Component name) {}

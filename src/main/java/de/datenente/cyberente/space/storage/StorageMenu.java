@@ -164,7 +164,7 @@ final class StorageMenu {
         shelves.keySet().stream()
                 .filter(id -> !known.contains(id))
                 .sorted()
-                .map(StationBases::missing)
+                .map(this.bases::missing)
                 .forEach(stations::add);
         return stations;
     }

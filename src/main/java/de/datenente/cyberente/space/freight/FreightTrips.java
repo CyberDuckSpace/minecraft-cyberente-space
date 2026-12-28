@@ -41,6 +41,7 @@ import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -173,8 +174,12 @@ final class FreightTrips implements Listener {
 
     private void check(Player player, Order order, UUID ship) {
         Location here = player.getLocation();
-        boolean isInStation =
-                here.getWorld().getKey().asString().equals(order.base()) && this.bases.isInStation(here.getBlock());
+        Block block = here.getBlock();
+        boolean isInStation = this.bases.isInStation(block)
+                && this.bases
+                        .at(block)
+                        .filter(base -> base.id().equals(order.base()))
+                        .isPresent();
         if (isInStation && !player.isDead() && isNear(here, ship)) deliver(player, order, ship);
     }
 

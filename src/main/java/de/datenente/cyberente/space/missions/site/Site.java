@@ -40,6 +40,7 @@ import static org.bukkit.Material.SMOOTH_STONE;
 import static org.bukkit.Material.SMOOTH_STONE_SLAB;
 import static org.bukkit.Material.SOUL_LANTERN;
 import static org.bukkit.Material.SPRUCE_PLANKS;
+import static org.bukkit.Material.YELLOW_CONCRETE;
 
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.moon.station.BlockPos;
@@ -98,6 +99,18 @@ public enum Site {
                     Map.entry(at(0, 2, 0), DAYLIGHT_DETECTOR),
                     Map.entry(at(-1, 2, 0), LIGHTNING_ROD)),
             Map.of(at(1, 1, 0), SEA_LANTERN)),
+    /** Boxes in front of a side base; the lamp goes on when everything is there. */
+    SUPPLY_BOX(
+            "supply_box",
+            Map.of(
+                    at(0, 0, 0), LIGHT_GRAY_CONCRETE,
+                    at(-1, 0, 0), SPRUCE_PLANKS,
+                    at(1, 0, 0), SPRUCE_PLANKS,
+                    at(1, 1, 0), YELLOW_CONCRETE,
+                    at(0, 0, 1), SMOOTH_STONE_SLAB,
+                    at(0, 1, 0), REDSTONE_LAMP,
+                    at(0, 2, 0), LIGHTNING_ROD),
+            Map.of(at(0, 1, 0), SEA_LANTERN)),
     /** Dark until it is switched on. */
     BEACON(
             "signal_beacon",
@@ -199,7 +212,7 @@ public enum Site {
     /** Camps are only there to be seen. */
     boolean isForClicks() {
         return switch (this) {
-            case PROBE, RADIO_MAST, ROVER, BEACON -> true;
+            case PROBE, RADIO_MAST, ROVER, SUPPLY_BOX, BEACON -> true;
             case PIRATE_CAMP, GUARD_POST, PRISON -> false;
         };
     }

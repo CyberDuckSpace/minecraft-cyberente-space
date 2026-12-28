@@ -50,6 +50,13 @@ public enum MissionArea {
             return 90 * random.nextInt(4) + random.nextDouble(25, 65);
         }
     },
+    /** All around a side base, seen from its door: outside of the building, on the ground that belongs to it. */
+    SIDE_BASE(34, 40) {
+        @Override
+        double degrees(SplittableRandom random) {
+            return random.nextDouble(360);
+        }
+    },
     /** All around, a flight away and behind the landing pads. */
     WILDERNESS(180, 320) {
         @Override

@@ -63,6 +63,7 @@ class MissionConfigTest {
                     "gold_ingot",
                     "diamond",
                     "bread",
+                    "torch",
                     "golden_carrot",
                     "redstone",
                     "copper_ingot",
@@ -87,7 +88,9 @@ class MissionConfigTest {
             "defeat_guards",
             "freight",
             "two_planets",
-            "signals");
+            "signals",
+            "supply_moon_base",
+            "supply_mars_base");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
