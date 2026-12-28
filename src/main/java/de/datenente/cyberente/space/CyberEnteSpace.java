@@ -376,6 +376,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         for (SuitPiece piece : SuitPiece.values()) {
             core.getExtraItems().add(piece.id(), enabled, () -> items.create(piece));
         }
+        // In the list for the Java mod
+        core.getExtraItems().addPackLook(item -> SuitItems.dress(item, true));
         // Also while it is off: finished suits stay
         listen(new SuitListener(items, context.scheduler(), core.getResourcePackPlayers()::hasPack));
     }

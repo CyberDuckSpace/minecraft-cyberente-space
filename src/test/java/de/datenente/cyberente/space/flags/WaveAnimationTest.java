@@ -93,6 +93,13 @@ class WaveAnimationTest {
     }
 
     @Test
+    void aWeakerWaveIsOnlyFlatter() {
+        double[] full = WaveAnimation.angles(15, 0.2, 3.1, 0.7, WaveAnimation.RAIN);
+        double[] half = WaveAnimation.angles(15, 0.2, 3.1, 0.7, WaveAnimation.RAIN.weakened(0.5));
+        for (int i = 0; i < full.length; i++) assertEquals(full[i] / 2, half[i], 1e-12);
+    }
+
+    @Test
     void baseAngleMatchesTheYaw() {
         // yaw 0 = south (+Z): rotateY(base) turns +X into (cos base, -sin base) = (0, 1)
         double south = flag(0).baseAngle();

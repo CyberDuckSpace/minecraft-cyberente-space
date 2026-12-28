@@ -80,6 +80,20 @@ class FlagTakeoverTest {
         assertEquals(4, settings().updatePeriod(), "a missing value has its default");
     }
 
+    /** New, so it waits for its command: beside flags from CyberEnte as well as in a file of 0.2.10, which does not know it. */
+    @Test
+    void theWindStaysOffAndKeepsItsSwitch() throws IOException {
+        cyberEnte("{\"features\": {\"flags\": true}, " + LIMITS + "}");
+        Files.writeString(
+                this.space.resolve(SpaceConfig.FILE_NAME), "{\"configVersion\": 3, \"features\": {\"worlds\": true}}");
+        Features first = start();
+        assertTrue(first.isOn(Feature.FLAGS));
+        assertFalse(first.isOn(Feature.FLAG_WIND));
+
+        first.set(Feature.FLAG_WIND, true);
+        assertTrue(start().isOn(Feature.FLAG_WIND));
+    }
+
     @Test
     void whatWasOffStaysOff() throws IOException {
         cyberEnte("{\"features\": {\"flags\": false}, " + LIMITS + "}");
