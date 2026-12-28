@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
@@ -56,6 +57,8 @@ public final class WorldsMenu {
 
     private ActionButton button(String world) {
         return this.dialogs.button(
-                Component.text(world), (clicker, view) -> this.dialogs.run(clicker, "worlds tp " + world));
+                Component.text(world),
+                Material.GRASS_BLOCK,
+                (clicker, view) -> this.dialogs.run(clicker, "worlds tp " + world));
     }
 }

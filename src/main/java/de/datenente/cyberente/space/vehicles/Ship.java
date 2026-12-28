@@ -26,7 +26,10 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
@@ -82,6 +85,8 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private Location lastPlace;
 
     private int stillTicks;
+
+    private @Nullable UUID lastPilot;
 
     private volatile boolean removed;
 
@@ -205,6 +210,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return this.body.pilot();
     }
 
+    /** Who flew last, if they are online. */
+    Optional<Player> lastPilot() {
+        return Optional.ofNullable(this.lastPilot).map(Bukkit::getPlayer);
+    }
+
     List<Player> passengers() {
         return this.body.passengers();
     }
@@ -239,6 +249,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     /** The pilot has just got in. */
     void start(Player pilot) {
+        this.lastPilot = pilot.getUniqueId();
         this.helm.takeOver(pilot);
         if (this.autopilot.isManual()) this.autopilot.takeOver();
         this.ability.stop();

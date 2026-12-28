@@ -97,28 +97,35 @@ public final class ShipLanding {
 
     /** Finds the level places among these. */
     private void look(UUID ship, List<Location> spots, int ground, Consumer<List<Choice>> found) {
+        double sky = spots.getFirst().getWorld().getMaxHeight() + 2.0 * ShipTrip.LEAVE_ABOVE_TOP;
+        withChunks(
+                this.scheduler,
+                spots,
+                ground + 1,
+                () -> found.accept(spots.stream()
+                        .filter(Bukkit::isOwnedByCurrentRegion)
+                        .filter(spot -> isGround(spot, ground))
+                        .map(spot -> new Choice(
+                                spot.clone(),
+                                this.traffic.below(spot, sky, ground, ship).isEmpty()))
+                        .toList()));
+    }
+
+    /** Runs the task on the region of the first place, when the chunks around all of them are loaded. */
+    static void withChunks(TaskScheduler scheduler, List<Location> spots, int margin, Runnable task) {
         Location first = spots.getFirst();
         World world = first.getWorld();
-        int margin = ground + 1;
         int minX = spots.stream().mapToInt(Location::getBlockX).min().orElseThrow() - margin;
         int maxX = spots.stream().mapToInt(Location::getBlockX).max().orElseThrow() + margin;
         int minZ = spots.stream().mapToInt(Location::getBlockZ).min().orElseThrow() - margin;
         int maxZ = spots.stream().mapToInt(Location::getBlockZ).max().orElseThrow() + margin;
-        double sky = world.getMaxHeight() + 2.0 * ShipTrip.LEAVE_ABOVE_TOP;
-        Runnable choose = () -> found.accept(spots.stream()
-                .filter(Bukkit::isOwnedByCurrentRegion)
-                .filter(spot -> isGround(spot, ground))
-                .map(spot -> new Choice(
-                        spot.clone(),
-                        this.traffic.below(spot, sky, ground, ship).isEmpty()))
-                .toList());
-        this.scheduler.runAt(
+        scheduler.runAt(
                 first,
                 () -> world.getChunksAtAsync(
-                        minX >> 4, minZ >> 4, maxX >> 4, maxZ >> 4, true, () -> this.scheduler.runAt(first, choose)));
+                        minX >> 4, minZ >> 4, maxX >> 4, maxZ >> 4, true, () -> scheduler.runAt(first, task)));
     }
 
-    private static boolean isGround(Location spot, int ground) {
+    static boolean isGround(Location spot, int ground) {
         World world = spot.getWorld();
         return isLevel(world::getHighestBlockYAt, spot.getBlockX(), spot.getBlockZ(), spot.getBlockY(), ground)
                 && !world.getHighestBlockAt(spot).isLiquid();

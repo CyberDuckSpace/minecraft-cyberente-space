@@ -10,13 +10,16 @@ und ist an.
 
 ```json
 {
-  "configVersion": 2,
+  "configVersion": 3,
   "features": {
     "vehicle": true,
+    "cars": true,
+    "boats": true,
     "ufo": true,
     "ships": true,
     "moon": true,
     "station": true,
+    "station_building": true,
     "cows": true,
     "meteoroids": true,
     "lasers": true,
@@ -35,11 +38,13 @@ und ist an.
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `vehicle` | Autos und Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Menüknopf, Hilfe und `/vehicle` fehlen. Damit sind auch `ufo` und `ships` aus, egal wie deren Schalter stehen |
+| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo` und `ships` ruhen |
+| `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
+| `station_building` | In Stationen, Landeplätzen und Gang und 10 Blöcke darum darf niemand Blöcke setzen oder abbauen. An: Eigene Blöcke sind erlaubt. Den Bau selbst und den Boden abbauen sowie Wasser und Lava setzen geht dort nie, außer mit `/build` |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
@@ -68,8 +73,8 @@ Pack passen).
 {
   "configVersion": 4,
   "maxSpeedKmh": 43.2, "maxReverseSpeedKmh": 10.8, "maxWaterSpeedKmh": 5.76,
-  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 43.2, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
-  "modelSpaceSpeedKmh": { "rover": 100.0 },
+  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 36.0, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
+  "modelSpaceSpeedKmh": { "rover": 50.0 },
   "maxCarsPerChunk": 8,
   "maxAnimalsInUfo": 6,
   "recipes": false,
@@ -96,7 +101,7 @@ Pack passen).
 | `configVersion` | `4` | – | Aufbau der Datei, nicht von Hand ändern (2 seit 3.9.2: die Standard-Sounds `cyberente:horn.<art>` aus 3.9.1 werden beim Start in `cyberente:vehicle/horn.<art>` umbenannt; 3 seit 3.9.3: die alte kurze Standard-Melodie wird durch die längere ersetzt; 4 seit 3.9.5: das klassische Auto übernimmt `maxSpeedKmh` in `modelMaxSpeedKmh`; eigene Werte bleiben jeweils) |
 | `maxSpeedKmh` | `43.2` | 1–100 | Höchstgeschwindigkeit vorwärts an Land für Modelle, die in `modelMaxSpeedKmh` fehlen (km/h, 1 Block = 1 m) |
 | `modelMaxSpeedKmh` | siehe oben | je 1–100 | Höchstgeschwindigkeit vorwärts je Modell, Autos an Land (Boote: auf dem Wasser; an Land kriechen sie mit 3,6 km/h). Jedes Modell erreicht sie in etwa 2 s (schnellere beschleunigen stärker); im Wasser gilt höchstens `maxWaterSpeedKmh`, rückwärts höchstens `maxReverseSpeedKmh`. Fehlende Modelle werden ergänzt |
-| `modelSpaceSpeedKmh` | `rover` 100 | je 1–100 | Höchstgeschwindigkeit in Weltraumwelten (Mond, Mars, Gruppe `space`) je Automodell; Modelle, die hier fehlen, fahren dort wie überall |
+| `modelSpaceSpeedKmh` | `rover` 50 | je 1–100 | Höchstgeschwindigkeit in Weltraumwelten (Mond, Mars, Gruppe `space`) je Automodell; Modelle, die hier fehlen, fahren dort wie überall |
 | `maxReverseSpeedKmh` | `10.8` | 1–100 | Höchstgeschwindigkeit rückwärts |
 | `maxWaterSpeedKmh` | `5.76` | 1–100 | Höchstgeschwindigkeit der Autos im Wasser |
 | `maxCarsPerChunk` | `8` | 1–50 | So viele Fahrzeuge dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |

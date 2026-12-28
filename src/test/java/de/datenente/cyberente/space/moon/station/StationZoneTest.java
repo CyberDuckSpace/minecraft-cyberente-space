@@ -27,26 +27,36 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class StationZoneTest {
 
@@ -55,13 +65,17 @@ class StationZoneTest {
 
     final World world = mock(World.class);
     final BuildMode buildMode = mock(BuildMode.class);
-    final StationZone zone = new StationZone(mock(Messages.class), this.buildMode);
+    final TaskScheduler scheduler = mock(TaskScheduler.class);
+    boolean open = true;
+    final StationZone zone = new StationZone(this.scheduler, mock(Messages.class), this.buildMode, () -> this.open);
 
     @BeforeEach
     void station() {
         when(this.world.getUID()).thenReturn(UUID.randomUUID());
         Map<BlockPos, Material> blocks = StationZone.solid(StationBlueprint.create());
-        this.zone.add(any -> Stream.of(new StationZone.Building(SITE, FLOOR, blocks)));
+        Map<BlockPos, Material> crops = StationZone.crops(StationBlueprint.create());
+        when(this.world.getChunkAtAsync(any(Location.class))).thenReturn(new CompletableFuture<>());
+        this.zone.add(any -> Stream.of(new StationZone.Building(SITE, FLOOR, blocks, crops)));
         this.zone.refresh(this.world);
     }
 
@@ -95,9 +109,106 @@ class StationZoneTest {
         assertTrue(isKept(block(lamp, Material.SEA_LANTERN)));
         assertFalse(isKept(block(lamp, Material.STONE)), "something else took its place");
         assertFalse(isKept(block(StationBlueprint.SPAWN, Material.STONE)), "put in by players");
-        assertFalse(isKept(block(new BlockPos(1, 1, -32), Material.WHEAT)), "the harvest");
-        assertFalse(isKept(block(new BlockPos(0, 1, 60), Material.SEA_LANTERN)), "outside");
+        assertFalse(isKept(block(StationBlueprint.SPAWN, Material.WHEAT)), "planted by players");
+        assertFalse(isKept(block(new BlockPos(0, 1, 90), Material.SEA_LANTERN)), "outside");
         assertTrue(isKept(block(StationBlueprint.LASER, Material.BLAST_FURNACE)));
+    }
+
+    /** The first free place next to the station, seen from its middle. */
+    static BlockPos beside(int distance) {
+        int edge = StationZone.solid(StationBlueprint.create()).keySet().stream()
+                .filter(block -> block.z() == 0)
+                .mapToInt(BlockPos::x)
+                .max()
+                .orElseThrow();
+        return new BlockPos(edge + distance, 0, 0);
+    }
+
+    @Test
+    void nobodyDigsAroundTheStation() {
+        assertTrue(isKept(block(beside(1), Material.END_STONE)));
+        assertTrue(isKept(block(beside(ZoneShape.MARGIN), Material.END_STONE)));
+        assertFalse(isKept(block(beside(ZoneShape.MARGIN + 15), Material.END_STONE)), "far away");
+        assertFalse(isKept(block(beside(3), Material.OAK_PLANKS)), "built by players");
+        this.open = false;
+        assertTrue(isKept(block(beside(3), Material.OAK_PLANKS)));
+        assertTrue(isKept(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)), "also inside");
+    }
+
+    /** One of the fields in the greenhouse. */
+    static BlockPos field() {
+        return StationZone.crops(StationBlueprint.create()).keySet().iterator().next();
+    }
+
+    Block crop(int age) {
+        Block block = block(field(), Material.WHEAT);
+        Ageable crop = mock(Ageable.class);
+        when(crop.getAge()).thenReturn(age);
+        when(crop.getMaximumAge()).thenReturn(7);
+        when(block.getBlockData()).thenReturn(crop);
+        Location place = new Location(this.world, block.getX(), block.getY(), block.getZ());
+        when(block.getLocation()).thenReturn(place);
+        return block;
+    }
+
+    BlockBreakEvent breaking(Block block) {
+        BlockBreakEvent event = mock(BlockBreakEvent.class);
+        Player player = mock(Player.class);
+        when(player.getInventory()).thenReturn(mock(PlayerInventory.class));
+        when(event.getBlock()).thenReturn(block);
+        when(event.getPlayer()).thenReturn(player);
+        return event;
+    }
+
+    @Test
+    void ripeFieldsPlantThemselvesAgain() {
+        Block field = crop(7);
+        ItemStack wheat = mock(ItemStack.class);
+        when(field.getDrops(any(), any())).thenReturn(List.of(wheat));
+        this.zone.onBreak(breaking(field));
+        Ageable crop = (Ageable) field.getBlockData();
+        verify(crop).setAge(0);
+        verify(field).setBlockData(crop);
+        verify(this.world).dropItemNaturally(any(), eq(wheat));
+    }
+
+    @Test
+    void unripeFieldsStay() {
+        Block field = crop(3);
+        BlockBreakEvent event = breaking(field);
+        this.zone.onBreak(event);
+        verify(event).setCancelled(true);
+        verify(field, never()).setBlockData(any());
+        verify(this.world, never()).dropItemNaturally(any(), any());
+    }
+
+    boolean takesWater(Block block) {
+        PlayerBucketEmptyEvent event = mock(PlayerBucketEmptyEvent.class);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getPlayer()).thenReturn(mock(Player.class));
+        this.zone.onBucketEmpty(event);
+        return Mockito.mockingDetails(event).getInvocations().stream()
+                .noneMatch(call -> call.getMethod().getName().equals("setCancelled"));
+    }
+
+    @Test
+    void waterAndLavaNeverGoIn() {
+        assertFalse(takesWater(block(StationBlueprint.SPAWN, Material.AIR)));
+        assertFalse(takesWater(block(beside(3), Material.AIR)));
+        assertTrue(takesWater(block(beside(ZoneShape.MARGIN + 15), Material.AIR)));
+        when(this.buildMode.isOn(any())).thenReturn(true);
+        assertTrue(takesWater(block(StationBlueprint.SPAWN, Material.AIR)));
+    }
+
+    @Test
+    void waterDoesNotFlowInFromOutside() {
+        BlockFromToEvent in = mock(BlockFromToEvent.class);
+        Block outside = block(beside(ZoneShape.MARGIN + 15), Material.WATER);
+        Block edge = block(beside(ZoneShape.MARGIN), Material.AIR);
+        when(in.getBlock()).thenReturn(outside);
+        when(in.getToBlock()).thenReturn(edge);
+        this.zone.onFlow(in);
+        verify(in).setCancelled(true);
     }
 
     @Test

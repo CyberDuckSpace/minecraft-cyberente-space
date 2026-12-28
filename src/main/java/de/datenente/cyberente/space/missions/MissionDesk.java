@@ -42,6 +42,7 @@ import java.util.function.Supplier;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -312,7 +313,9 @@ public final class MissionDesk {
         List<ActionButton> buttons = new ArrayList<>();
         for (Assignment offer : offered) {
             buttons.add(this.dialogs.button(
-                    Component.text(offer.mission().name()), (clicker, view) -> menu(clicker, offer, near)));
+                    Component.text(offer.mission().name()),
+                    Material.WRITABLE_BOOK,
+                    (clicker, view) -> menu(clicker, offer, near)));
         }
         show(player, this.messages.text("mission.menu.choose"), List.of(), buttons);
     }
@@ -333,7 +336,9 @@ public final class MissionDesk {
         ActionButton button = progress.active()
                 ? next(player, shown, body, near)
                 : this.dialogs.button(
-                        this.messages.text("mission.menu.accept"), (clicker, view) -> accept(clicker, mission, near));
+                        this.messages.text("mission.menu.accept"),
+                        Material.LIME_DYE,
+                        (clicker, view) -> accept(clicker, mission, near));
         show(player, this.messages.text("mission.menu.stage", mission.name(), stage.number()), body, List.of(button));
     }
 
@@ -344,15 +349,18 @@ public final class MissionDesk {
         MissionItem item = shown.item().orElse(null);
         if (item == null) {
             body.add(line(this.messages.text("mission.menu.progress-outside", done, goal)));
-            return this.dialogs.button(this.messages.text("mission.menu.go"), (clicker, view) -> {});
+            return this.dialogs.button(this.messages.text("mission.menu.go"), Material.COMPASS, (clicker, view) -> {});
         }
         body.add(line(this.messages.text("mission.menu.progress", done, goal, item.count(player.getInventory()))));
         return this.dialogs.button(
-                this.messages.text("mission.menu.give"), (clicker, view) -> deliver(clicker, shown, item, near));
+                this.messages.text("mission.menu.give"),
+                Material.CHEST,
+                (clicker, view) -> deliver(clicker, shown, item, near));
     }
 
     private void show(Player player, Component title, List<DialogBody> body, List<ActionButton> buttons) {
-        ActionButton close = this.dialogs.button(this.messages.text("mission.menu.close"), (clicker, view) -> {});
+        ActionButton close =
+                this.dialogs.button(this.messages.text("mission.menu.close"), Material.BARRIER, (clicker, view) -> {});
         this.dialogs.show(player, title, body, List.of(), buttons, 1, close);
     }
 

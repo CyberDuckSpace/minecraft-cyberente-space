@@ -5,15 +5,14 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🚗 Fahrzeuge: Autos und Boote – `/cyberente help vehicle` (oder `fahrzeug`, `boot`)
 
-- `/vehicle` gibt dir ein Fahrzeug – mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.
+- `/vehicle` öffnet das Menü für dein Fahrzeug: Modell, Farbe und Hupe wählen, Admins holen es dort auch. Es gibt Autos und Boote.
 - Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
 - **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
-- `/vehicle give` zeigt alle Fahrzeuge zum Auswählen: `car`, `boat` oder `spaceship`, zum Beispiel `/vehicle give boat motorboat`. Autos und Boote bekommst du einzeln, Raumschiffe gibt es im Shop oder von der Werkbank.
 - `/vehicle model [category] [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
-- Das Raumauto (`/vehicle model rover`) ist auf Mond und Mars am schnellsten.
+- Das Raumauto (`/vehicle model rover`) ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar.
 
@@ -21,7 +20,7 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Das UFO craftest du ([Bild](recipes.md)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
 - Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
-- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. In der Luft schwebst du dann langsam, bis du unten bist, das leere UFO auch.
+- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. Hoch oben fällst du dann schnell und wirst kurz vor dem Boden abgefangen, das leere UFO auch. Über dem Leeren kommt das leere UFO nach kurzer Zeit an den Spawn zurück.
 - Mit **F** (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Platz **6** in der Leiste. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **F** bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung.
 - **Linksklick** schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.
 - **Rechtsklick** benutzt dein Werkzeug. Du wählst es mit **Mausrad** oder Zahlentaste: **1** Strahl, **2** Tiere absetzen, **3** Hupe. Beim Aussteigen hast du deinen alten Platz in der Leiste zurück.
@@ -39,19 +38,19 @@ ausgeschaltet, fehlt ihr Thema.
 - **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Zum Einpacken schlag es zweimal, dann liegt es als Item da, die Ladung bleibt drin.
 - **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.
 - Im Raumschiff öffnet `/vehicle` ein Menü mit allem, was dein Schiff kann. Das geht auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
-- `/vehicle color [color]` färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO. `/vehicle give spaceship` zeigt alle.
+- `/vehicle color [color]` färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
 - Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen,
-  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, die rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.
+  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, von denen manche rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.
 - Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept:
   oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren,
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht. Auch die Garage hat Luft, sobald ihr Tor zugebaut ist.
-- Station, Landeplatz und der Gang dazwischen sind geschützt: Abbauen kannst du dort nur, was Spieler hingestellt haben, und die Ernte im Gewächshaus.
+- Station, Landeplatz und der Gang dazwischen sind geschützt: Abbauen kannst du dort nur, was Spieler hingestellt haben. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu. Wasser und Lava gehen dort nicht. Auch 10 Blöcke drumherum darf niemand den Boden abgraben.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
@@ -74,9 +73,9 @@ ausgeschaltet, fehlt ihr Thema.
   Missionsleiter. Im roten Gestein steckt Marserz, das gibt es nur hier.
 - Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde.
 
-## 🛰️ Lobby – `/cyberente help lobby`
+## 🛰️ Hauptstation – `/cyberente help lobby`
 
-- Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
+- Die Hauptstation ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
 - Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
   in der Mitte.
 - Kommst du von einem anderen Server, landest du hier. `/return` bringt dich zurück an deine letzte Position.

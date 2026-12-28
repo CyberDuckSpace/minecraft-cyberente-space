@@ -44,6 +44,11 @@ final class ShipRest {
     /** Without free ground it looks again after this time. */
     static final int SEARCH_INTERVAL_TICKS = 100;
 
+    /** An empty ship hovers this long over the void before it lands at the spawn. */
+    private static final int VOID_WAIT_TICKS = 100;
+
+    private static final int NEVER = -1;
+
     /** Blocks per tick to the side. */
     static final double GLIDE_SPEED = 0.3;
 
@@ -61,8 +66,11 @@ final class ShipRest {
     private boolean isSearching;
     private int searchedAt = -SEARCH_INTERVAL_TICKS;
 
-    /** Since when somebody is in the way, or -1. */
-    private int blockedSince = -1;
+    /** Since when somebody is in the way. */
+    private int blockedSince = NEVER;
+
+    /** Since when the ship hovers empty over the void. */
+    private int overVoidSince = NEVER;
 
     private @Nullable Location before;
 
@@ -79,14 +87,16 @@ final class ShipRest {
             return;
         }
         if (this.goal != null && glide(this.goal.place())) return;
-        // Over the void the ship hovers, or it would be out of reach
+        // Over the void the ship hovers, or it would be out of reach; empty it soon lands at the spawn
         if (this.ground.isOverVoid()) {
             this.flight.stop();
+            waitOverVoid();
             return;
         }
+        this.overVoidSince = NEVER;
         OptionalDouble stop = this.approach.stop();
         if (stop.isEmpty()) {
-            this.blockedSince = -1;
+            this.blockedSince = NEVER;
             this.flight.autopilot(ShipTrip.descent(this.ground.gap()));
             return;
         }
@@ -94,6 +104,19 @@ final class ShipRest {
         // Close above somebody it does not rise any more, it goes aside
         if (above > ShipTrip.LANDED_GAP) this.flight.autopilot(ShipTrip.towards(above));
         else waitOrSearch();
+    }
+
+    private void waitOverVoid() {
+        int now = this.ship.ticks();
+        if (this.overVoidSince == NEVER || !this.ship.riders().isEmpty()) this.overVoidSince = now;
+        if (now - this.overVoidSince < VOID_WAIT_TICKS) return;
+        this.overVoidSince = now;
+        this.ship
+                .fleet()
+                .bringHome(
+                        this.ship,
+                        () -> !this.ship.isRemoved() && this.ship.riders().isEmpty() && this.ground.isOverVoid(),
+                        this.ship.lastPilot().stream().toList());
     }
 
     /** Pushes against the ground now and then: if that is gone, the ship is no longer standing in the next tick. */
@@ -108,13 +131,13 @@ final class ShipRest {
         if (this.goal != null) this.goal.release();
         this.goal = null;
         this.before = null;
-        this.blockedSince = -1;
+        this.blockedSince = NEVER;
     }
 
     private void waitOrSearch() {
         this.flight.stop();
         int now = this.ship.ticks();
-        if (this.blockedSince < 0) this.blockedSince = now;
+        if (this.blockedSince == NEVER) this.blockedSince = now;
         boolean isVehicle =
                 this.approach.below().map(ShipTraffic.Obstacle::isVehicle).orElse(false);
         if (!isVehicle && now - this.blockedSince < PATIENCE_TICKS) return;

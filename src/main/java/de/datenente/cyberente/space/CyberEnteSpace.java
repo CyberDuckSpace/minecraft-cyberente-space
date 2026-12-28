@@ -262,7 +262,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(moonRules);
         RoomAir air = new RoomAir();
         listen(air);
-        StationZone zone = new StationZone(context.messages(), this.buildMode);
+        StationZone zone =
+                new StationZone(tasks, context.messages(), this.buildMode, features.when(Feature.STATION_BUILDING));
         listen(zone);
         WorldRules worldRules = new WorldRules(
                 features,
@@ -276,7 +277,11 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.messages());
         listen(worldRules);
         worldRules.start();
-        context.cyberEnte().getDayNight().addSky(new MoonSides(context.messages(), features.when(Feature.MOON))::bar);
+        context.cyberEnte()
+                .getDayNight()
+                .addSky(
+                        new MoonSides(context.messages(), features.when(Feature.MOON), features.when(Feature.LOBBY))
+                                ::bar);
         MoonCows cows = new MoonCows(this, tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
         listen(cows);
         cows.start();
@@ -295,6 +300,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new LaserListener(lasers, laserItem, tasks, context.messages()));
         Meteoroids meteoroids = new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS));
         meteoroids.start();
+        core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);
+        core.getSummonables().add("meteoroid", features.when(Feature.METEOROIDS), meteoroids::summon);
 
         MoonStation station = new MoonStation(getLogger(), tasks, lasers, features.when(Feature.STATION));
         listen(station);
@@ -367,7 +374,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         context.ores()
                 .forEach((ore, item) -> context.core()
                         .getExtraItems()
-                        .add(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
+                        .addPlain(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
     /** The leaders in the stations, what happens on the way and the progress in the database; returns the command. */

@@ -30,13 +30,18 @@ import org.jspecify.annotations.Nullable;
 
 /** What a server admin can switch on and off, in {@code config.json} or with {@code /space}. */
 public enum Feature implements Switch<Feature> {
-    VEHICLE("feature.vehicle", null),
+    /** All vehicles; which kinds there are is up to the next ones. */
+    VEHICLE("feature.vehicles", null),
+    CARS("feature.cars", VEHICLE),
+    BOATS("feature.boats", VEHICLE),
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),
+    /** Players may put own blocks into the zones of the stations and landing pads of all worlds. */
+    STATION_BUILDING("feature.station-blocks", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),

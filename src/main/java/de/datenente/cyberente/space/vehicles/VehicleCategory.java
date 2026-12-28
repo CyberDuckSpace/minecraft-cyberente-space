@@ -24,20 +24,13 @@
 package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
-/** A group of vehicles in {@code /vehicle give} and {@code /vehicle model}. A new one is one more entry in the {@link VehicleCatalog}. */
+/** A group of vehicles in {@code /vehicle model}. A new one is one more entry in the {@link VehicleCatalog}. */
 interface VehicleCategory {
 
     /** The word in the commands. */
     String id();
-
-    String nameKey();
-
-    /** Its picture in a menu made of a chest. */
-    Material icon();
 
     /** Whether these vehicles are switched on. */
     boolean isOn();
@@ -46,21 +39,7 @@ interface VehicleCategory {
     List<String> models();
 
     /** The words of all models: the suggestions stay the same while the server runs. */
-    default List<String> words() {
-        return models();
-    }
-
-    String name(String model);
-
-    long maxSpeedKmh(Player player, String model);
-
-    int places(String model);
-
-    /** One vehicle for this player. */
-    ItemStack item(Player receiver, String model);
-
-    /** What players without special rights get when they ask for one. On the thread of the player. */
-    void fetch(Player player, String model);
+    List<String> words();
 
     /** The models in the chat. */
     void list(Player player);

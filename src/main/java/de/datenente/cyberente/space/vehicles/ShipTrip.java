@@ -62,11 +62,13 @@ final class ShipTrip {
     /** The ship arrives this far below the highest block of the other world. */
     static final int ARRIVE_BELOW_TOP = 16;
 
-    static final double MAX_DESCENT = 1.4;
+    static final double MAX_DESCENT = 2;
+
     /** The last blocks are slow, so the ship does not hit the ground. */
     static final double MIN_DESCENT = 0.12;
-    /** Part of the height above the ground the ship sinks per tick. */
-    static final double DESCENT_RATIO = 0.06;
+
+    /** Part of the height above the ground the ship sinks per tick: it is caught shortly before the ground. */
+    static final double DESCENT_RATIO = 0.12;
 
     /** Closer to the ground than this, the ship has landed. */
     static final double LANDED_GAP = 0.3;

@@ -42,6 +42,9 @@ public final class CarTag {
     private static final NamespacedKey COLOR = SpaceKeys.of("car_color");
     private static final NamespacedKey HORN = SpaceKeys.of("car_horn");
 
+    /** Only cars with an own top speed have it. */
+    private static final NamespacedKey MAX_KMH = SpaceKeys.of("car_max_kmh");
+
     /** Who placed the car; nothing depends on it yet. */
     private static final NamespacedKey OWNER = SpaceKeys.of("car_owner");
 
@@ -64,10 +67,12 @@ public final class CarTag {
     public CarData read(PersistentDataContainerView container) {
         String model = text(container, MODEL);
         String color = text(container, COLOR);
+        Integer maxKmh = container.get(MAX_KMH, PersistentDataType.INTEGER);
         return new CarData(
                 this.models.orDefault(model == null ? CarModel.DEFAULT_ID : model),
                 color != null && CarColors.BLOCKS.containsKey(color) ? color : CarColors.DEFAULT,
-                horn(container).orElse(HornKind.CLASSIC));
+                horn(container).orElse(HornKind.CLASSIC),
+                maxKmh == null ? CarData.USUAL_SPEED : maxKmh);
     }
 
     /** The horn somebody chose, if they ever did. */
@@ -83,6 +88,7 @@ public final class CarTag {
         writeModel(container, car.model());
         writeColor(container, car.color());
         writeHorn(container, car.horn());
+        if (car.hasOwnSpeed()) container.set(MAX_KMH, PersistentDataType.INTEGER, car.maxKmh());
     }
 
     void writeModel(PersistentDataContainer container, CarModel model) {

@@ -27,9 +27,7 @@ import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import java.util.Arrays;
 import java.util.List;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 /** The spaceships: players buy or craft them. */
 record ShipCategory(ShipHangar hangar, Messages messages) implements VehicleCategory {
@@ -37,16 +35,6 @@ record ShipCategory(ShipHangar hangar, Messages messages) implements VehicleCate
     @Override
     public String id() {
         return "spaceship";
-    }
-
-    @Override
-    public String nameKey() {
-        return "vehicle.category.spaceship";
-    }
-
-    @Override
-    public Material icon() {
-        return Material.NETHER_STAR;
     }
 
     @Override
@@ -69,35 +57,15 @@ record ShipCategory(ShipHangar hangar, Messages messages) implements VehicleCate
     }
 
     @Override
-    public String name(String model) {
-        return this.hangar.name(kind(model));
-    }
-
-    @Override
-    public long maxSpeedKmh(Player player, String model) {
-        return this.hangar.maxSpeedKmh(kind(model));
-    }
-
-    @Override
-    public int places(String model) {
-        return this.hangar.places(kind(model));
-    }
-
-    @Override
-    public ItemStack item(Player receiver, String model) {
-        return this.hangar.create(kind(model));
-    }
-
-    @Override
-    public void fetch(Player player, String model) {
-        this.hangar.refer(player, kind(model));
-    }
-
-    @Override
     public void list(Player player) {
         player.sendMessage(new ChatList(this.messages).title(this.messages.text("vehicle.ships.list-title")));
-        for (String model : models()) {
-            this.messages.send(player, "vehicle.ships.entry", name(model), maxSpeedKmh(player, model), places(model));
+        for (ShipKind ship : this.hangar.kinds()) {
+            this.messages.send(
+                    player,
+                    "vehicle.ships.entry",
+                    this.hangar.name(ship),
+                    this.hangar.maxSpeedKmh(ship),
+                    this.hangar.places(ship));
         }
     }
 

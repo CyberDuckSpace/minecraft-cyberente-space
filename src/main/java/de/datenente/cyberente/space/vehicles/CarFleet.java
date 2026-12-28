@@ -23,8 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -46,9 +48,15 @@ public final class CarFleet extends Fleet<Car> {
 
     private final CarServices services;
     private final CarItem item;
+    private final Predicate<CarModel> allowed;
 
-    public CarFleet(CarServices services, CarItem item, BooleanSupplier enabled) {
+    /**
+     * @param enabled whether there are any cars or boats at the moment
+     * @param allowed whether there are such ones
+     */
+    public CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
         super(services.platform(), services.scheduler(), services.messages(), enabled, TEXTS);
+        this.allowed = allowed;
         this.services = services;
         this.item = item;
     }
@@ -78,6 +86,11 @@ public final class CarFleet extends Fleet<Car> {
     @Override
     boolean floats(@Nullable ItemStack used) {
         return this.item.read(used).filter(car -> car.model().isBoat()).isPresent();
+    }
+
+    @Override
+    boolean isAllowed(PersistentDataContainerView root) {
+        return this.allowed.test(this.services.tag().read(root).model());
     }
 
     @Override

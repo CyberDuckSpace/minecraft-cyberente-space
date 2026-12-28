@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
+import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.utils.Message;
@@ -45,7 +46,7 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** Permission for {@code /vehicle}, the car menu and the help topic. */
     public static final String PERMISSION = "cyberente.vehicle";
 
-    /** Permission to get a car with {@code /vehicle}; without it players have to craft or trade one. */
+    /** Permission to get a car in the menu; without it players have to craft or trade one. */
     static final String GET_PERMISSION = "cyberente.vehicle.get";
 
     /** {@code /vehicle horn}: English only, no German twin in the suggestions (User, 2026-12-19). */
@@ -77,8 +78,6 @@ public class VehicleCommand extends Command implements TreeCommand {
 
     private final VehicleCatalog catalog;
 
-    private final VehicleGive give;
-
     private final ShipCommands ship;
 
     private final BedrockPlayers bedrockPlayers;
@@ -90,17 +89,19 @@ public class VehicleCommand extends Command implements TreeCommand {
             ShipHangar hangar,
             CarMenu carMenu,
             VehicleCatalog catalog,
-            VehicleGive give,
             ShipCommands ship,
             BedrockPlayers bedrockPlayers,
             Messages messages) {
-        super("vehicle", messages.raw("command.vehicle.about"), messages.raw("command.vehicle.usage-ship"), List.of("vh"));
+        super(
+                "vehicle",
+                messages.raw("command.vehicle.choose"),
+                messages.raw("command.vehicle.usage-ship"),
+                List.of("vh"));
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.hangar = hangar;
         this.carMenu = carMenu;
         this.catalog = catalog;
-        this.give = give;
         this.ship = ship;
         this.bedrockPlayers = bedrockPlayers;
         this.messages = messages;
@@ -121,19 +122,13 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
         if (!this.testPermission(sender)) return true;
 
-        if (args.length > 0 && args[0].equalsIgnoreCase(VehicleGive.WORD)) {
-            this.give.execute(sender, List.of(args).subList(1, args.length));
-            return true;
-        }
         if (!(sender instanceof Player player)) {
             this.messages.send(sender, "common.player-only");
             return true;
         }
 
         if (args.length == 0) {
-            if (this.ship.openMenu(player)) return true;
-            if (player.hasPermission(GET_PERMISSION)) this.garage.fetch(player);
-            else this.messages.send(player, "vehicle.item.not-free");
+            if (!this.ship.openMenu(player)) this.carMenu.carMenu(player);
             return true;
         }
         String firstWord = args[0];
@@ -265,7 +260,8 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** All horns, one line each; a click chooses one (the current one is marked). */
     void listHorns(Player player) {
         HornKind current = this.garage.chosenBy(player).horn();
-        this.messages.send(player, "vehicle.horn.list.header");
+        ChatList look = new ChatList(this.messages);
+        player.sendMessage(look.title(this.messages.text("vehicle.horn.list.header")));
         for (HornKind kind : HornKind.values()) {
             String name = this.messages.raw(kind.messageKey());
             if (kind == current) {
@@ -273,8 +269,8 @@ public class VehicleCommand extends Command implements TreeCommand {
                 continue;
             }
             // The German name is a fixed lower-case word, so it may go into the raw click argument
-            String template = this.messages.raw("vehicle.horn.list.entry").replace(HORN_TOKEN, kind.id());
-            player.sendMessage(Message.text(template, name));
+            String template = this.messages.raw("vehicle.horn.list.choice").replace(HORN_TOKEN, kind.id());
+            player.sendMessage(look.row(Message.text(template, name)));
         }
     }
 
@@ -294,7 +290,6 @@ public class VehicleCommand extends Command implements TreeCommand {
             }
             root.then(model);
         }
-        root.then(this.give.arguments(nodes));
         this.ship.arguments(root, nodes);
     }
 }

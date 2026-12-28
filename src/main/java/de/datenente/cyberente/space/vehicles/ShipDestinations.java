@@ -123,6 +123,15 @@ public final class ShipDestinations {
         return KEY_PREFIX + feature.id();
     }
 
+    /** Where a ship belongs in this world: the landing places, or around the spawn. On the global region. */
+    List<Location> home(World world) {
+        return this.kinds.stream()
+                .filter(kind -> kind.isKind().test(world))
+                .findFirst()
+                .map(kind -> spots(kind, world))
+                .orElseGet(() -> ShipLanding.around(world.getSpawnLocation()));
+    }
+
     private static List<Location> spots(Kind kind, World world) {
         List<Location> pads = kind.pads().apply(world);
         return pads.isEmpty() ? ShipLanding.around(world.getSpawnLocation()) : pads;

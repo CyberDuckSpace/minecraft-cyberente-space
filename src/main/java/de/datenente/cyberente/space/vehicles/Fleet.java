@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -77,6 +79,7 @@ public abstract class Fleet<V extends Vehicle> {
     private final Texts texts;
 
     final TaskScheduler scheduler;
+    private final HomeGround homeGround;
     final Messages messages;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
@@ -92,6 +95,7 @@ public abstract class Fleet<V extends Vehicle> {
         this.platform = platform;
         this.scheduler = scheduler;
         this.boarding = new Boarding(scheduler);
+        this.homeGround = new HomeGround(scheduler, this::isRoot);
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
@@ -112,6 +116,11 @@ public abstract class Fleet<V extends Vehicle> {
         return false;
     }
 
+    /** Whether vehicles of this kind are switched on, by what the root saves. */
+    boolean isAllowed(PersistentDataContainerView root) {
+        return true;
+    }
+
     abstract ItemStack createItem(V vehicle);
 
     /** Whether this item has something in it: then even creative players have it only once. */
@@ -127,6 +136,11 @@ public abstract class Fleet<V extends Vehicle> {
     /** A player next to the vehicle clicks it while sneaking. On the region of the vehicle. */
     void clickSneaking(Player player, V vehicle) {
         pickUp(player, vehicle);
+    }
+
+    /** Free places at the spawn, the best first: there a vehicle lands that fell out of the world. On the global region. */
+    List<Location> home(World world) {
+        return ShipLanding.around(world.getSpawnLocation());
     }
 
     abstract int maxPerChunk();
@@ -183,7 +197,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** Builds the vehicle of a root, if it is not there yet. On the region of the root. */
     @Nullable V load(Marker root) {
-        if (!this.enabled.getAsBoolean() || !root.isValid()) return null;
+        if (!isOn(root) || !root.isValid()) return null;
         V old = this.vehicles.get(root.getUniqueId());
         if (old != null) {
             if (old.seat().isValid() && old.root().isValid()) return old;
@@ -193,8 +207,12 @@ public abstract class Fleet<V extends Vehicle> {
         if (vehicle == null) return null;
         this.vehicles.put(root.getUniqueId(), vehicle);
         // Folia: switched off on another thread in the meantime
-        if (!this.enabled.getAsBoolean()) hideAll();
+        if (!isOn(root)) hideDisabled();
         return vehicle;
+    }
+
+    private boolean isOn(Marker root) {
+        return this.enabled.getAsBoolean() && isAllowed(root.getPersistentDataContainer());
     }
 
     void loadLater(Entity root) {
@@ -225,13 +243,59 @@ public abstract class Fleet<V extends Vehicle> {
         if (vehicle.isRemoved()) return;
         vehicle.removeBodyLater();
         forget(vehicle);
-        this.scheduler.runOnLater(vehicle.root(), () -> load(vehicle.root()), null, REBUILD_DELAY_TICKS);
+        loadAgain(vehicle.root());
     }
 
-    /** The vehicle fell out of the world: it is back where it last stood. On its region. */
-    void rebuild(V vehicle) {
+    /** The vehicle fell out of the world: it lands at the spawn. On its region. */
+    void fellOut(V vehicle) {
+        List<Player> riders = vehicle.riders();
         dissolve(vehicle);
-        this.scheduler.runOnLater(vehicle.root(), () -> load(vehicle.root()), null, REBUILD_DELAY_TICKS);
+        bringHome(vehicle, () -> true, riders);
+    }
+
+    /**
+     * Puts a vehicle on a free place at the spawn of its world; without ground there it stays where it last stood. On
+     * its region.
+     *
+     * @param still asked before it leaves, on its region: whether it still has to
+     * @param owners who gets to know where it is now
+     */
+    void bringHome(V vehicle, BooleanSupplier still, List<Player> owners) {
+        Marker root = vehicle.root();
+        World world = root.getWorld();
+        // The world spawn is world data, on Folia it belongs to the global region
+        this.scheduler.runGlobal(() -> {
+            Location spawn = world.getSpawnLocation().add(0.5, 0, 0.5);
+            List<Location> spots = home(world).stream()
+                    .filter(spot -> spot.distanceSquared(spawn) > 1)
+                    .toList();
+            this.homeGround.find(
+                    spots,
+                    spawn,
+                    ground -> this.scheduler.runOn(
+                            root,
+                            () -> {
+                                if (!still.getAsBoolean()) return;
+                                ground.ifPresentOrElse(place -> moveHome(vehicle, place, owners), () -> {
+                                    if (vehicle.isRemoved()) loadAgain(root);
+                                });
+                            },
+                            null));
+        });
+    }
+
+    private void moveHome(V vehicle, Location place, List<Player> owners) {
+        Marker root = vehicle.root();
+        dissolve(vehicle);
+        place.setYaw(root.getYaw());
+        root.teleportAsync(place).whenComplete((moved, problem) -> {
+            loadAgain(root);
+            if (Boolean.TRUE.equals(moved)) owners.forEach(owner -> this.messages.send(owner, "vehicle.back-at-spawn"));
+        });
+    }
+
+    private void loadAgain(Marker root) {
+        this.scheduler.runOnLater(root, () -> load(root), null, REBUILD_DELAY_TICKS);
     }
 
     /** Removes everything but the root; whoever sits in the vehicle gets out. On the region of the vehicle. */
@@ -240,12 +304,13 @@ public abstract class Fleet<V extends Vehicle> {
         forget(vehicle);
     }
 
-    /** Switched off: only their roots stay in the world. */
-    public void hideAll() {
+    /** Vehicles of a kind that is off: only their roots stay in the world. */
+    public void hideDisabled() {
         for (V vehicle : this.vehicles.values()) {
             this.scheduler.runOn(
                     vehicle.seat(),
                     () -> {
+                        if (isOn(vehicle.root())) return;
                         vehicle.riders().forEach(rider -> this.messages.send(rider, this.texts.disabled()));
                         vehicle.save();
                         dissolve(vehicle);
@@ -292,6 +357,11 @@ public abstract class Fleet<V extends Vehicle> {
         location.setYaw(player.getYaw());
         Marker root = location.getWorld()
                 .spawn(location, Marker.class, marker -> placement.data().accept(marker.getPersistentDataContainer()));
+        if (!isOn(root)) {
+            root.remove();
+            this.messages.send(player, this.texts.disabled());
+            return false;
+        }
         if (load(root) == null) {
             root.remove();
             this.messages.send(player, this.texts.noSpace());

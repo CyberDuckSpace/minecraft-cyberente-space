@@ -30,18 +30,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.features.Feature;
-import de.datenente.cyberente.space.vehicles.VehicleGive.Answer;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
-import org.bukkit.Material;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class VehicleGiveTest {
+class VehicleCatalogTest {
 
     private final CarModels models = CarModels.bundled(Logger.getLogger("test"));
     private final CarGarage garage = mock(CarGarage.class);
@@ -50,12 +48,14 @@ class VehicleGiveTest {
 
     @BeforeEach
     void setUp() {
-        when(this.garage.models()).thenReturn(this.models);
-        when(this.garage.isEnabled()).thenReturn(true);
+        List<CarModel> all =
+                this.models.ids().stream().map(this.models::orDefault).toList();
+        when(this.garage.models()).thenReturn(all);
+        when(this.garage.allModels()).thenReturn(all);
         ShipHangar hangar = new ShipHangar(null, null, null, Map.of(), null, this.on::contains);
         this.catalog = new VehicleCatalog(List.of(
-                new CarCategory("car", "", Material.MINECART, CarModel.Kind.CAR, this.garage, null),
-                new CarCategory("boat", "", Material.OAK_BOAT, CarModel.Kind.BOAT, this.garage, null),
+                new CarCategory("car", "", CarModel.Kind.CAR, this.garage, null),
+                new CarCategory("boat", "", CarModel.Kind.BOAT, this.garage, null),
                 new ShipCategory(hangar, null)));
     }
 
@@ -89,26 +89,8 @@ class VehicleGiveTest {
                 List.of("ufo"), this.catalog.find("spaceship").orElseThrow().models());
         this.on.clear();
         assertTrue(this.catalog.find("spaceship").isEmpty());
-        when(this.garage.isEnabled()).thenReturn(false);
+        when(this.garage.models()).thenReturn(List.of());
         assertTrue(this.catalog.offered().isEmpty());
         assertEquals(3, this.catalog.all().size());
-    }
-
-    @Test
-    void onlyOpsGiveSeveralOrToOthers() {
-        assertEquals(Answer.FETCH, Answer.to(false, 1, false));
-        assertEquals(Answer.FORBIDDEN, Answer.to(false, 2, false));
-        assertEquals(Answer.FORBIDDEN, Answer.to(false, 1, true));
-        assertEquals(Answer.GIVE, Answer.to(true, 1, false));
-        assertEquals(Answer.GIVE, Answer.to(true, 64, true));
-    }
-
-    @Test
-    void amountsAreSmallNumbers() {
-        assertEquals(1, VehicleGive.amount("1"));
-        assertEquals(64, VehicleGive.amount("64"));
-        for (String wrong : List.of("0", "-1", "65", "x", "", "99999999999")) {
-            assertEquals(0, VehicleGive.amount(wrong), wrong);
-        }
     }
 }

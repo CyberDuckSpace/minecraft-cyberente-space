@@ -45,6 +45,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -351,6 +352,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         check("switching cars on builds it", () -> {
             space("enable vehicle");
+            // Off in a new config
+            space("enable cars");
+            space("enable boats");
             eventually(() -> seats(place) == 1 && roots(place) == 1, "no body");
         });
         check("switching twice builds only one", () -> {
@@ -489,18 +493,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
                             "motorboat",
                             "fishingboat");
                     for (String model : models) {
-                        ItemStack item = extraItems().create("vehicle_" + model).orElseThrow();
+                        ItemStack item = extraItems()
+                                .create("vehicle", Map.of("model", model))
+                                .orElseThrow();
                         String kind = item.getPersistentDataContainer().get(CAR_MODEL, PersistentDataType.STRING);
                         isTrue(model.equals(kind), model + " is marked as " + kind);
                     }
-                    return true;
-                }));
-        check(
-                "/vehicle give works in the console",
-                () -> onServer(() -> {
-                    isTrue(
-                            getServer().dispatchCommand(getServer().getConsoleSender(), "vehicle give"),
-                            "no such command");
                     return true;
                 }));
         check(
@@ -656,7 +654,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(count("test_mars", ore) > 0, "no ore on Mars");
         isTrue(count("test_moon", ore) == 0, "ore of Mars on the moon");
         isTrue(count("test_moon", PlanetOre.MOON_CRYSTAL) > 0, "no crystals on the moon");
-        isTrue(extraItems().ids().contains(ore.id()), "no item for /cyberente give");
+        isTrue(extraItems().ids().contains(ore.id()), "no item for /item");
     }
 
     /** In some chunks away from the stations. */
@@ -786,11 +784,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
             forceMoonChunks(moon, true);
             Location place = moon.getHighestBlockAt(8, 8).getLocation().add(0.5, 1, 0.5);
             List<Cow> spawned = new ArrayList<>();
-            for (int i = 0; i < 8; i++) {
-                spawned.add(moon.spawn(
+            while (spawned.size() < 8) {
+                Cow fresh = moon.spawn(
                         place,
                         Cow.class,
-                        fresh -> fresh.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true)));
+                        cow -> cow.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true));
+                // Only one in four walks backwards, chosen by the id
+                if (Math.floorMod(fresh.getUniqueId().hashCode(), 4) == 0) spawned.add(fresh);
+                else fresh.remove();
             }
             new EntitiesLoadEvent(place.getChunk(), List.copyOf(spawned)).callEvent();
             return spawned;

@@ -72,13 +72,15 @@ final class ShipHelm {
     void steer(Player pilot) {
         Input input = pilot.getCurrentInput();
         boolean byKeys = !this.steerByView;
-        this.flight.steer(new Controls(
-                input.isForward(),
-                input.isBackward(),
-                byKeys && input.isLeft(),
-                byKeys && input.isRight(),
-                input.isJump(),
-                input.isSprint()));
+        this.flight.steer(
+                new Controls(
+                        input.isForward(),
+                        input.isBackward(),
+                        byKeys && input.isLeft(),
+                        byKeys && input.isRight(),
+                        input.isJump(),
+                        input.isSprint()),
+                -ShipTrip.descent(this.ground.gap()));
         if (this.steerByView) this.flight.steerTowards(pilot.getYaw());
 
         boolean aboveSky = this.ground.isAboveSky();

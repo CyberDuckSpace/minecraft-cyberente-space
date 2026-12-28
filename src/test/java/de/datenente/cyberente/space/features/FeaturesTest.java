@@ -104,7 +104,7 @@ class FeaturesTest {
     void theFileDecidesAndMissingFeaturesAreAdded() throws IOException {
         write("{\"features\": {\"car\": false, \"ufo\": null, \"titan\": false}}");
 
-        assertFalse(this.features.isOn(Feature.VEHICLE));
+        assertFalse(this.features.isOn(Feature.CARS));
         assertTrue(this.features.isOn(Feature.UFO));
         assertTrue(written().contains("\"mars\": true"), written());
         assertTrue(written().contains("\"titan\": false"), "unknown names stay: " + written());
@@ -114,11 +114,33 @@ class FeaturesTest {
     @Test
     void carsThatWereOffStayOffUnderTheirNewName() throws IOException {
         write("{\"configVersion\": 1, \"features\": {\"car\": false}}");
-        assertTrue(written().contains("\"vehicle\": false"), written());
+        assertFalse(this.features.isOn(Feature.CARS));
+        assertFalse(this.features.isOn(Feature.BOATS));
         assertFalse(written().contains("\"car\""), written());
-        assertTrue(this.features.set(Feature.VEHICLE, true));
+        assertTrue(this.features.set(Feature.CARS, true));
         load();
-        assertTrue(this.features.isOn(Feature.VEHICLE), "the old name does not come back");
+        assertTrue(this.features.isOn(Feature.CARS), "the old name does not come back");
+    }
+
+    @Test
+    void newFeaturesWaitForTheirCommand() throws IOException {
+        write("{\"configVersion\": 3, \"features\": {\"moon\": true}}");
+        assertTrue(this.features.isOn(Feature.MOON));
+        assertFalse(this.features.isOn(Feature.SUIT));
+    }
+
+    /** Up to 0.2.8 "vehicle" was only for cars and boats. */
+    @Test
+    void ufosStayWhereCarsWereOff() throws IOException {
+        write("{\"configVersion\": 2, \"features\": {\"vehicle\": false, \"ufo\": true}}");
+        assertTrue(this.features.isOn(Feature.UFO));
+        assertFalse(this.features.isOn(Feature.CARS));
+        this.features.set(Feature.VEHICLE, false);
+        load();
+        assertFalse(this.features.isOn(Feature.UFO), "now the switch is for all kinds");
+
+        write("{\"configVersion\": 2, \"features\": {\"vehicle\": false, \"ufo\": false}}");
+        assertFalse(this.features.isOn(Feature.VEHICLE));
     }
 
     @Test

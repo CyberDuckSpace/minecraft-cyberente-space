@@ -23,87 +23,75 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.Message;
 import java.util.List;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 /**
- * Cars, or boats: everybody chooses a model and gets one of it.
+ * Cars, or boats: everybody chooses a model.
  *
  * @param kind which models belong to it
  */
-record CarCategory(String id, String nameKey, Material icon, CarModel.Kind kind, CarGarage garage, Messages messages)
+record CarCategory(String id, String nameKey, CarModel.Kind kind, CarGarage garage, Messages messages)
         implements VehicleCategory {
 
     @Override
     public boolean isOn() {
-        return this.garage.isEnabled();
+        return !models().isEmpty();
     }
 
     @Override
     public List<String> models() {
-        return this.garage.models().ids().stream()
-                .filter(id -> model(id).kind() == this.kind)
+        return ids(this.garage.models());
+    }
+
+    @Override
+    public List<String> words() {
+        return ids(this.garage.allModels());
+    }
+
+    private List<String> ids(List<CarModel> models) {
+        return models.stream()
+                .filter(model -> model.kind() == this.kind)
+                .map(CarModel::id)
                 .toList();
-    }
-
-    private CarModel model(String id) {
-        return this.garage.models().orDefault(id);
-    }
-
-    @Override
-    public String name(String model) {
-        return this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + model);
-    }
-
-    @Override
-    public long maxSpeedKmh(Player player, String model) {
-        return this.garage.maxSpeedKmh(player, model(model));
-    }
-
-    @Override
-    public int places(String model) {
-        return model(model).places();
-    }
-
-    @Override
-    public ItemStack item(Player receiver, String model) {
-        return this.garage.create(receiver, model(model));
-    }
-
-    @Override
-    public void fetch(Player player, String model) {
-        if (!player.hasPermission(VehicleCommand.GET_PERMISSION)) {
-            this.messages.send(player, "vehicle.item.not-free");
-            return;
-        }
-        this.garage.setModel(player, model(model));
-        this.garage.fetch(player);
     }
 
     /** One line each; a click chooses one (the current one is marked). */
     @Override
     public void list(Player player) {
-        String current = this.garage.chosenBy(player).model().id();
-        this.messages.send(player, "vehicle.model.list.group", this.messages.raw(this.nameKey));
-        for (String model : models()) {
-            long kmh = maxSpeedKmh(player, model);
+        CarModel current = this.garage.chosenBy(player).model();
+        ChatList look = new ChatList(this.messages);
+        player.sendMessage(look.title(this.messages.text(this.nameKey)));
+        for (CarModel model : this.garage.models()) {
+            if (model.kind() != this.kind) continue;
+            String name = name(model);
+            long kmh = this.garage.maxSpeedKmh(player, model);
             if (model.equals(current)) {
-                this.messages.send(player, "vehicle.model.list.current", name(model), kmh, places(model));
+                this.messages.send(player, "vehicle.model.list.current", name, kmh, model.places());
                 continue;
             }
             // Model ids are fixed lower-case words (CarModels.ID_PATTERN), so they may go into the click argument
-            String template = this.messages.raw("vehicle.model.list.entry").replace(VehicleCommand.MODEL_TOKEN, model);
-            player.sendMessage(Message.text(template, name(model), kmh, places(model)));
+            String template =
+                    this.messages.raw("vehicle.model.list.choice").replace(VehicleCommand.MODEL_TOKEN, model.id());
+            player.sendMessage(look.row(Message.text(template, name, kmh, model.places())));
         }
     }
 
     @Override
-    public void choose(Player player, String model) {
-        this.garage.setModel(player, model(model));
-        this.messages.send(player, "vehicle.model.chosen", name(model));
+    public void choose(Player player, String id) {
+        this.garage.models().stream()
+                .filter(model -> model.id().equals(id))
+                .findFirst()
+                .ifPresent(model -> {
+                    this.garage.setModel(player, model);
+                    this.messages.send(player, "vehicle.model.selected", name(model));
+                });
+    }
+
+    private String name(CarModel model) {
+        return this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + model.id());
     }
 }

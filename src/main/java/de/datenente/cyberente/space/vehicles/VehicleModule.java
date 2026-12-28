@@ -41,7 +41,7 @@ import de.datenente.cyberente.switches.SwitchedRecipe;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -89,16 +89,18 @@ public final class VehicleModule {
         this.services.plugin().getServer().getPluginManager().registerEvents(listener, this.services.plugin());
     }
 
-    /** The vehicles of a fleet are there as long as its feature is on. */
-    private void open(Fleet<?> fleet, Feature feature) {
+    /** The vehicles of a fleet are there as long as their feature is on. */
+    private void open(Fleet<?> fleet, Feature... kinds) {
         this.fleets.add(fleet);
         listen(new VehicleListener<>(fleet));
         // The worlds are loaded by then
         this.services.scheduler().runGlobalLater(fleet::loadAll, 1L);
-        this.services.features().onChange(feature, on -> {
-            if (on) fleet.loadAll();
-            else fleet.hideAll();
-        });
+        for (Feature kind : kinds) {
+            this.services.features().onChange(kind, on -> {
+                if (on) fleet.loadAll();
+                else fleet.hideDisabled();
+            });
+        }
     }
     // endregion
 
@@ -125,19 +127,26 @@ public final class VehicleModule {
     }
 
     private CarGarage cars(CarServices car, VehicleConfig config) {
-        BooleanSupplier enabled = this.services.features().when(Feature.VEHICLE);
+        Features features = this.services.features();
+        Predicate<CarModel> allowed = model -> features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS);
         CarModels models = car.tag().models();
         CarItem item = new CarItem(this.services.messages(), car.tag());
         if (config.hasRecipes()) {
             item.registerRecipes(this.services.plugin(), models);
-            listen(new SwitchedRecipe(recipe -> item.read(recipe.getResult()).isPresent(), enabled));
+            for (boolean boat : List.of(false, true)) {
+                listen(new SwitchedRecipe(
+                        recipe -> item.read(recipe.getResult())
+                                .filter(made -> made.model().isBoat() == boat)
+                                .isPresent(),
+                        features.when(boat ? Feature.BOATS : Feature.CARS)));
+            }
         }
-        for (String id : models.ids()) {
-            this.services.core().getExtraItems().add("vehicle_" + id, enabled, () -> item.create(models.orDefault(id)));
-        }
-        CarFleet fleet = new CarFleet(car, item, enabled);
-        open(fleet, Feature.VEHICLE);
-        return new CarGarage(car, models, item, fleet, enabled);
+        CarFleet fleet =
+                new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
+        open(fleet, Feature.CARS, Feature.BOATS);
+        CarGarage garage = new CarGarage(car, models, item, fleet, allowed);
+        garage.addTo(this.services.core().getExtraItems());
+        return garage;
     }
 
     /** {@code /vehicle} and its button in the quick menu. */
@@ -153,21 +162,14 @@ public final class VehicleModule {
                 Material.MINECART,
                 menu::carMenu));
         VehicleCatalog catalog = new VehicleCatalog(List.of(
-                new CarCategory(
-                        "car", "vehicle.category.car", Material.MINECART, CarModel.Kind.CAR, garage, messages),
-                new CarCategory(
-                        "boat", "vehicle.category.boat", Material.OAK_BOAT, CarModel.Kind.BOAT, garage, messages),
+                new CarCategory("car", "vehicle.category.car", CarModel.Kind.CAR, garage, messages),
+                new CarCategory("boat", "vehicle.category.boat", CarModel.Kind.BOAT, garage, messages),
                 new ShipCategory(this.ships.hangar(), messages)));
         return new VehicleCommand(
                 garage,
                 this.ships.hangar(),
                 menu,
                 catalog,
-                new VehicleGive(
-                        catalog,
-                        new VehicleGiveMenu(catalog, dialogs, messages),
-                        this.services.scheduler(),
-                        messages),
                 new ShipCommands(this.ships.hangar(), this.words, messages),
                 this.services.core().getBedrockPlayers(),
                 messages);
@@ -189,8 +191,7 @@ public final class VehicleModule {
                 this.services.messages(),
                 models,
                 new RescueShips(),
-                new AnimalItems(
-                        this.services.messages(), this.services.plugin().getLogger()),
+                new AnimalItems(this.services.messages(), this.services.plugin().getLogger()),
                 config.getMaxAnimalsInUfo(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,

@@ -102,7 +102,8 @@ final class ShipFlight {
         return this.drift.clone();
     }
 
-    void steer(Controls controls) {
+    /** @param maxSink how fast the ship may sink here, at least {@link #MAX_CLIMB} */
+    void steer(Controls controls, double maxSink) {
         this.drift = new Vector();
         this.speed = Math.clamp(
                 approach(
@@ -114,7 +115,7 @@ final class ShipFlight {
                 maxSpeed());
         this.climb = Math.clamp(
                 approach(this.climb, direction(controls.up(), controls.down()), CLIMB_ACCELERATION, CLIMB_ACCELERATION),
-                -MAX_CLIMB,
+                -Math.max(MAX_CLIMB, maxSink),
                 MAX_CLIMB);
         turn(direction(controls.right(), controls.left()) * TURN);
     }

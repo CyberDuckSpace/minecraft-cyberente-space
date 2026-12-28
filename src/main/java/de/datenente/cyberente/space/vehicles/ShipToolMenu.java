@@ -50,7 +50,8 @@ final class ShipToolMenu {
         List<ActionButton> buttons = new ArrayList<>();
         for (ShipTool tool : ship.tools().usable()) buttons.add(button(ship, tool));
         this.menu.animalsButton(ship).ifPresent(buttons::add);
-        buttons.add(this.dialogs.button(this.fleet.messages.text("ship.menu.close"), Material.BARRIER, (clicker, view) -> {}));
+        buttons.add(this.dialogs.button(
+                this.fleet.messages.text("ship.menu.close"), Material.BARRIER, (clicker, view) -> {}));
         this.dialogs.show(
                 pilot, this.fleet.messages.text("ship.menu.title"), List.of(), List.of(), buttons, COLUMNS, null);
     }

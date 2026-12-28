@@ -71,6 +71,7 @@ public final class ShipFleet extends Fleet<Ship> {
     private final Feature feature;
     private final ShipTexts shipTexts;
     private final ShipItems items;
+    private final ShipDestinations destinations;
     private final ShipMenu menu;
     private final ShipToolMenu toolMenu;
     private final ShipLanding landing;
@@ -94,6 +95,7 @@ public final class ShipFleet extends Fleet<Ship> {
         this.feature = feature;
         this.shipTexts = texts;
         this.items = items;
+        this.destinations = destinations;
         MenuDialogs dialogs = new MenuDialogs(services.scheduler(), services.messages());
         this.menu = new ShipMenu(this, destinations, dialogs);
         this.toolMenu = new ShipToolMenu(this, this.menu, dialogs);
@@ -174,6 +176,11 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     @Override
+    List<Location> home(World world) {
+        return this.destinations.home(world);
+    }
+
+    @Override
     int maxPerChunk() {
         return MAX_PER_CHUNK;
     }
@@ -189,13 +196,13 @@ public final class ShipFleet extends Fleet<Ship> {
     // endregion
 
     // region Getting out
-    /** The ship stays; high in the air its rider sinks slowly, like the ship itself. */
+    /** The ship stays; high in the air its rider is caught before the ground, like the ship itself. */
     @Override
     void left(Player player, Ship ship, Entity seat) {
         ship.tools().letGo(player);
         if (ship.isRemoved()) return;
         ship.save();
-        if (ship.gap() > SAFE_GAP) fallSafely(player);
+        if (ship.gap() > SAFE_GAP) SafeFall.dive(this.scheduler, player);
         else super.left(player, ship, seat);
     }
 
@@ -205,7 +212,7 @@ public final class ShipFleet extends Fleet<Ship> {
         boolean high = !riders.isEmpty() && ship.gap() > SAFE_GAP;
         riders.forEach(ship.tools()::letGo);
         super.dissolve(ship);
-        if (high) riders.forEach(this::fallSafely);
+        if (high) riders.forEach(rider -> SafeFall.dive(this.scheduler, rider));
     }
 
     /** Also on the moon: its own slow falling is missing where the world change is not noticed (Folia). */

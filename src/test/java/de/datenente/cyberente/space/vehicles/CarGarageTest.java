@@ -59,7 +59,8 @@ class CarGarageTest {
 
     static final Logger LOGGER = Logger.getLogger(CarGarageTest.class.getName());
 
-    boolean enabled = true;
+    boolean cars = true;
+    boolean boats = true;
     boolean pack;
     final CarModels models = CarModels.bundled(LOGGER);
     final WorldsConfig worlds = mock(WorldsConfig.class);
@@ -83,8 +84,12 @@ class CarGarageTest {
             this.services,
             this.models,
             this.item,
-            new CarFleet(this.services, this.item, () -> this.enabled),
-            () -> this.enabled);
+            new CarFleet(this.services, this.item, () -> this.cars || this.boats, this::isAllowed),
+            this::isAllowed);
+
+    boolean isAllowed(CarModel model) {
+        return model.isBoat() ? this.boats : this.cars;
+    }
 
     CarGarageTest() {
         when(this.player.getPersistentDataContainer()).thenReturn(this.data);
@@ -107,7 +112,8 @@ class CarGarageTest {
 
     @Test
     void switchedOffNobodyGetsACar() {
-        this.enabled = false;
+        this.cars = false;
+        this.boats = false;
         this.garage.fetch(this.player);
         verify(this.player).sendMessage(any(Component.class));
         verify(this.inventory, never()).addItem(any());
@@ -119,6 +125,20 @@ class CarGarageTest {
         this.garage.fetch(this.player);
         verify(this.player).sendMessage(any(Component.class));
         verify(this.inventory, never()).addItem(any());
+    }
+
+    /** Each kind has its own switch. */
+    @Test
+    void onlyKindsThatAreOnCanBeChosen() {
+        stored("car_model", "van");
+        this.cars = false;
+        assertTrue(this.garage.isEnabled());
+        assertTrue(this.garage.models().stream().allMatch(CarModel::isBoat));
+        assertTrue(this.garage.chosenBy(this.player).model().isBoat(), "not the van");
+        this.cars = true;
+        assertEquals("van", this.garage.chosenBy(this.player).model().id());
+        this.boats = false;
+        assertTrue(this.garage.models().stream().noneMatch(CarModel::isBoat));
     }
 
     /** The choices made while the car was part of CyberEnte. */

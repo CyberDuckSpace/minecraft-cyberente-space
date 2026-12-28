@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /** The car menu behind a button of the {@link QuickMenu}: get the item, model, colour and horn. Call on the player's thread. */
@@ -61,8 +62,7 @@ public final class CarMenu {
     }
 
     /**
-     * Like the command: get a car ({@code /vehicle}) with the chosen model, colour and horn (shown on top), or choose
-     * them. Call on the player's thread.
+     * {@code /vehicle}: choose model, colour and horn (shown on top) and get such a car. Call on the player's thread.
      */
     public void carMenu(Player player) {
         CarData chosen = this.garage.chosenBy(player);
@@ -72,14 +72,30 @@ public final class CarMenu {
         String horn = this.messages.raw(chosen.horn().messageKey());
         List<DialogBody> body =
                 List.of(DialogBody.plainMessage(this.messages.text("menu.vehicle.current", model, color, horn)));
-        List<ActionButton> buttons = List.of(
+        List<ActionButton> buttons = new ArrayList<>();
+        if (player.hasPermission(VehicleCommand.GET_PERMISSION)) {
+            buttons.add(this.dialogs.button(
+                    this.messages.text("menu.vehicle.get"), Material.MINECART, (clicker, view) -> fetch(clicker)));
+        }
+        buttons.addAll(List.of(
                 this.dialogs.button(
-                        this.messages.text("menu.vehicle.get"),
-                        (clicker, view) -> this.dialogs.run(clicker, "vehicle")),
-                this.dialogs.button(this.messages.text("menu.vehicle.model"), (clicker, view) -> modelMenu(clicker)),
-                this.dialogs.button(this.messages.text("menu.vehicle.color"), (clicker, view) -> colorMenu(clicker)),
-                this.dialogs.button(this.messages.text("menu.vehicle.horn"), (clicker, view) -> hornMenu(clicker)));
+                        this.messages.text("menu.vehicle.model"),
+                        Material.CHEST_MINECART,
+                        (clicker, view) -> modelMenu(clicker)),
+                this.dialogs.button(
+                        this.messages.text("menu.vehicle.color"),
+                        Material.BRUSH,
+                        (clicker, view) -> colorMenu(clicker)),
+                this.dialogs.button(
+                        this.messages.text("menu.vehicle.horn"),
+                        Material.GOAT_HORN,
+                        (clicker, view) -> hornMenu(clicker))));
         this.dialogs.showSubmenu(player, "menu.vehicle.title", body, List.of(), buttons, 1, this.back);
+    }
+
+    /** The menu may be older than the rights of the player. */
+    private void fetch(Player player) {
+        if (player.hasPermission(VehicleCommand.GET_PERMISSION)) this.garage.fetch(player);
     }
 
     /**
@@ -89,14 +105,15 @@ public final class CarMenu {
     public void modelMenu(Player player) {
         String current = this.garage.chosenBy(player).model().id();
         List<ActionButton> buttons = new ArrayList<>();
-        for (String id : this.garage.models().ids()) {
-            CarModel model = this.garage.models().orDefault(id);
+        for (CarModel model : this.garage.models()) {
+            String id = model.id();
             Component label = this.messages.text(
                     id.equals(current) ? "menu.vehicle.model-selected" : "menu.vehicle.model-entry",
                     this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + id),
                     this.garage.maxSpeedKmh(player, model),
                     model.places());
-            buttons.add(this.dialogs.button(label, (clicker, view) -> choose(clicker, "vehicle model " + id)));
+            buttons.add(this.dialogs.button(
+                    label, Material.MINECART, (clicker, view) -> choose(clicker, "vehicle model " + id)));
         }
         for (ShipKind ship : this.hangar.kinds()) {
             Component label = this.messages.text(
@@ -104,9 +121,11 @@ public final class CarMenu {
                     this.hangar.name(ship),
                     this.hangar.maxSpeedKmh(ship),
                     this.hangar.places(ship));
-            buttons.add(this.dialogs.button(label, (clicker, view) -> this.hangar.refer(clicker, ship)));
+            buttons.add(this.dialogs.button(
+                    label, Material.NETHER_STAR, (clicker, view) -> this.hangar.refer(clicker, ship)));
         }
-        ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
+        ActionButton back = this.dialogs.button(
+                this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> carMenu(clicker));
         this.dialogs.show(
                 player,
                 this.messages.text("menu.vehicle.models"),
@@ -123,11 +142,18 @@ public final class CarMenu {
         List<ActionButton> buttons = new ArrayList<>();
         for (String color : CarColors.NAMES) {
             Component label = selected(CarColors.NAME_PREFIX + color, color.equals(current));
-            buttons.add(this.dialogs.button(label, (clicker, view) -> choose(clicker, "vehicle color " + color)));
+            buttons.add(this.dialogs.button(
+                    label, dye(color), (clicker, view) -> choose(clicker, "vehicle color " + color)));
         }
-        ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
+        ActionButton back = this.dialogs.button(
+                this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> carMenu(clicker));
         this.dialogs.show(
                 player, this.messages.text("menu.vehicle.colors"), List.of(), List.of(), buttons, COLOR_COLUMNS, back);
+    }
+
+    private static Material dye(String color) {
+        Material dye = Material.matchMaterial(color + "_dye");
+        return dye == null ? Material.BRUSH : dye;
     }
 
     /** The name behind the key, with a tick if it is the player's current choice. */
@@ -149,10 +175,11 @@ public final class CarMenu {
         List<ActionButton> buttons = new ArrayList<>();
         for (HornKind kind : HornKind.values()) {
             Component label = selected(kind.messageKey(), kind == current);
-            buttons.add(this.dialogs.button(label, (clicker, view) -> chooseHorn(clicker, kind)));
+            buttons.add(this.dialogs.button(label, Material.GOAT_HORN, (clicker, view) -> chooseHorn(clicker, kind)));
         }
         List<DialogBody> body = List.of(DialogBody.plainMessage(this.messages.text("menu.vehicle.horn-hint")));
-        ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
+        ActionButton back = this.dialogs.button(
+                this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> carMenu(clicker));
         this.dialogs.show(
                 player, this.messages.text("menu.vehicle.horns"), body, List.of(), buttons, MenuDialogs.COLUMNS, back);
     }

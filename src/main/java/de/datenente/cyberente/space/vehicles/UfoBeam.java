@@ -92,6 +92,9 @@ final class UfoBeam {
     /** Whoever is this close to the UFO gets in. */
     static final double BOARD_GAP = UFO_GAP + 0.75;
 
+    /** Whoever is pulled up all the way gets in from here: they lag behind while the UFO climbs. */
+    static final double CLIMBING_GAP = UFO_GAP + 2;
+
     /** Blocks per tick. */
     static final double LIFT_SPEED = 0.25;
 
@@ -232,7 +235,18 @@ final class UfoBeam {
     }
 
     private boolean isAtHatch(LivingEntity target, Location ufo) {
-        return this.state == State.PULLING && ufo.getY() - target.getLocation().getY() <= BOARD_GAP;
+        return this.state == State.PULLING
+                && reachesHatch(
+                        this.caught.get(target.getUniqueId()),
+                        ufo.getY() - target.getLocation().getY());
+    }
+
+    /**
+     * @param gap how far below the UFO the beam holds them
+     * @param distance how far below it they really are
+     */
+    static boolean reachesHatch(double gap, double distance) {
+        return distance <= (gap <= UFO_GAP ? CLIMBING_GAP : BOARD_GAP);
     }
 
     /** Whoever is in the beam does not fall, but follows the UFO at their distance. */
@@ -255,13 +269,19 @@ final class UfoBeam {
         // Folia: only what this thread may touch
         if (!Bukkit.isOwnedByCurrentRegion(target) || target.isDead()) return false;
         // Riders, seats of vehicles, the mission leader and other NPCs
-        if (target.isInsideVehicle() || !target.getPassengers().isEmpty() || target.isInvulnerable()) return false;
+        if (target.isInsideVehicle() || carriesSomebody(target) || target.isInvulnerable()) return false;
         if (target instanceof ArmorStand || target instanceof Boss) return false;
         if (target instanceof Player player && !isPlaying(pilot, player)) return false;
         Location place = target.getLocation();
         double dx = place.getX() - ufo.getX();
         double dz = place.getZ() - ufo.getZ();
         return dx * dx + dz * dz <= radius * radius && isOpen(target.getEyeLocation(), ufo);
+    }
+
+    /** Not what somebody only wears, like the helmet of the moon cows: displays and stands ride on them as well. */
+    static boolean carriesSomebody(LivingEntity target) {
+        return target.getPassengers().stream()
+                .anyMatch(rider -> rider instanceof LivingEntity && !(rider instanceof ArmorStand));
     }
 
     private static boolean isPlaying(Player pilot, Player player) {

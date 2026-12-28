@@ -24,9 +24,11 @@
 package de.datenente.cyberente.space.moon;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -40,18 +42,28 @@ public final class MoonSides {
 
     private final BossBar day;
     private final BossBar night;
-    private final BooleanSupplier enabled;
+    private final BossBar station;
+    private final BooleanSupplier moon;
+    private final BooleanSupplier lobby;
 
-    public MoonSides(Messages messages, BooleanSupplier enabled) {
+    /**
+     * @param moon whether moons are on
+     * @param lobby whether the main station is on
+     */
+    public MoonSides(Messages messages, BooleanSupplier moon, BooleanSupplier lobby) {
         this.day = BossBar.bossBar(messages.text("moon.side.day"), 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
         this.night =
                 BossBar.bossBar(messages.text("moon.side.night"), 1f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
-        this.enabled = enabled;
+        this.station = BossBar.bossBar(messages.text("lobby.sky"), 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
+        this.moon = moon;
+        this.lobby = lobby;
     }
 
-    /** The bar for a place, null if it is not on the moon. */
+    /** The bar for a place, null where the time of the day counts. */
     public @Nullable BossBar bar(Location location) {
-        if (!this.enabled.getAsBoolean() || !MoonRules.isMoon(location.getWorld())) return null;
+        World world = location.getWorld();
+        if (this.lobby.getAsBoolean() && LobbyGenerator.isLobby(world)) return this.station;
+        if (!this.moon.getAsBoolean() || !MoonRules.isMoon(world)) return null;
         return isDaySide(location.getBlockX()) ? this.day : this.night;
     }
 

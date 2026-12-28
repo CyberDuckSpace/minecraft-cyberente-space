@@ -42,6 +42,10 @@ import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Cow;
+import org.bukkit.entity.Player;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
@@ -59,7 +63,7 @@ class ShipTest {
     static final Controls RIGHT = new Controls(false, false, false, true, false, false);
 
     static void steer(ShipFlight flight, Controls controls, int ticks) {
-        for (int tick = 0; tick < ticks; tick++) flight.steer(controls);
+        for (int tick = 0; tick < ticks; tick++) flight.steer(controls, 0);
     }
 
     // region Flying by hand
@@ -148,6 +152,15 @@ class ShipTest {
             ticks++;
         }
         assertTrue(ticks < 20 * 20, "landing takes " + ticks + " ticks");
+    }
+
+    @Test
+    void sinkingByHandIsFastHighUpAndCaughtBeforeTheGround() {
+        ShipFlight flight = new ShipFlight(0, 1);
+        for (int tick = 0; tick < 60; tick++) flight.steer(DOWN, -ShipTrip.descent(200));
+        assertEquals(-ShipTrip.MAX_DESCENT, flight.climb(), 1e-9);
+        flight.steer(DOWN, -ShipTrip.descent(2));
+        assertEquals(-ShipFlight.MAX_CLIMB, flight.climb(), 1e-9);
     }
 
     @Test
@@ -341,4 +354,24 @@ class ShipTest {
         return world;
     }
     // endregion
+
+    /** Moon cows wear a helmet of a display and a stand. */
+    @Test
+    void theBeamTakesCowsWithAHelmetButNotWithARider() {
+        Cow cow = mock(Cow.class);
+        when(cow.getPassengers()).thenReturn(List.of(mock(BlockDisplay.class), mock(ArmorStand.class)));
+        assertFalse(UfoBeam.carriesSomebody(cow));
+        when(cow.getPassengers()).thenReturn(List.of(mock(Player.class)));
+        assertTrue(UfoBeam.carriesSomebody(cow));
+    }
+
+    @Test
+    void whoeverIsPulledUpGetsInWhileTheUfoClimbs() {
+        // At full climbing speed they lag behind by speed / hold ratio
+        double climbing = UfoBeam.UFO_GAP + 0.51 / 0.35;
+        assertTrue(UfoBeam.reachesHatch(UfoBeam.UFO_GAP, climbing));
+        assertFalse(UfoBeam.reachesHatch(UfoBeam.UFO_GAP + 1, climbing));
+        assertTrue(UfoBeam.reachesHatch(UfoBeam.UFO_GAP + 1, UfoBeam.BOARD_GAP));
+        assertFalse(UfoBeam.reachesHatch(UfoBeam.UFO_GAP, UfoBeam.CLIMBING_GAP + 0.1));
+    }
 }
