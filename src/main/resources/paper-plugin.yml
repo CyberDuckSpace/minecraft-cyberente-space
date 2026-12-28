@@ -28,11 +28,11 @@ permissions:
     description: Erlaubt /space - Funktionen des Plugins an- und ausschalten.
     default: op
   cyberente.vehicle:
-    description: Erlaubt /vehicle (/fahrzeug) - Modell, Farbe und Hupe der Autos und Boote wählen.
+    description: Erlaubt /vehicle - Modell, Farbe und Hupe der Autos und Boote wählen.
     default: true
   cyberente.vehicle.get:
-    description: Erlaubt, mit /vehicle ein Fahrzeug zu bekommen. Ohne dieses Recht muss man es craften oder tauschen.
-    default: true
+    description: Erlaubt, im Menü von /vehicle ein Fahrzeug zu holen. Ohne dieses Recht muss man es craften oder tauschen.
+    default: op
   cyberente.build:
     description: Erlaubt /build - in geschützten Zonen (Lobby, Stationen, Landeplätze) bauen und abbauen.
     default: op
@@ -40,16 +40,16 @@ permissions:
     description: Erlaubt /mission (/miss) - eigener Fortschritt.
     default: true
   cyberente.recipes:
-    description: Erlaubt /recipes (/rezepte) - eigene Entdeckungen in einer Zufallsrezepte-Welt.
+    description: Erlaubt /recipes - eigene Entdeckungen in einer Zufallsrezepte-Welt.
     default: true
   cyberente.recipes.admin:
     description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
   cyberente.return:
-    description: Erlaubt /return (/zurueck) - aus der Lobby an die letzte Position zurück.
+    description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
     default: true
   cyberente.sidebar:
-    description: Erlaubt /sidebar (/seitenleiste) - eigene Seitenleiste aus- und einblenden.
+    description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.

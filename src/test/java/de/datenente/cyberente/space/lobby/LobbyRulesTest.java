@@ -40,6 +40,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -151,6 +152,16 @@ class LobbyRulesTest {
         EntityDamageEvent kill = damage(player, DamageCause.KILL);
         this.rules.onDamage(kill);
         verify(kill, never()).setCancelled(true);
+    }
+
+    /** Paper asks with a damage event before it reports the hit, see {@code VehicleListener#onAttack}. */
+    @Test
+    void hitsOnAHitboxReachTheVehicle() {
+        Interaction hitbox = mock(Interaction.class);
+        when(hitbox.getWorld()).thenReturn(this.lobby);
+        EntityDamageEvent hit = damage(hitbox, DamageCause.CUSTOM);
+        this.rules.onDamage(hit);
+        verify(hit, never()).setCancelled(true);
     }
 
     @Test

@@ -106,7 +106,10 @@ public final class SuitListener implements Listener {
         // The crafting grid is not part of it
         if (slot < 0 || slot >= inventory.getSize()) return;
         ItemStack item = inventory.getItem(slot);
-        if (SuitItems.dress(item, this.hasPack.test(player))) inventory.setItem(slot, item);
+        if (!SuitItems.isSuit(item)) return;
+        // A copy: if the item itself changes during the slot event, the client gets the old look and never the new one
+        ItemStack dressed = item.clone();
+        if (SuitItems.dress(dressed, this.hasPack.test(player))) inventory.setItem(slot, dressed);
     }
     // endregion
 }

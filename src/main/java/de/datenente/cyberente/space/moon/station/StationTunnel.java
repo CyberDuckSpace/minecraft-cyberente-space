@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.moon.terrain.MoonGround;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,6 +59,9 @@ public final class StationTunnel {
     private final LandingPads pads;
     private final StationChunks chunks;
     private final StationMarker marker = new StationMarker("station_tunnel");
+
+    /** The roof over the stairs is high enough, see {@link TunnelBlueprint#createWithLowRoof}. */
+    private final StationMarker highRoof = new StationMarker("station_tunnel_high_roof");
 
     /** Worlds whose tunnel is being planned or built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
@@ -105,7 +109,10 @@ public final class StationTunnel {
     /** On the global region. */
     private void start(World world) {
         Entry entry = this.marker.read(world).orElse(null);
-        if (entry != null && entry.done()) return;
+        if (entry != null && entry.done()) {
+            raiseRoof(world, entry);
+            return;
+        }
         Plan plan = plan(world).orElse(null);
         if (plan == null || !this.working.add(world.getUID())) return;
         Map<BlockPos, BlockData> blocks = MoonStation.parse(plan.blocks());
@@ -125,6 +132,52 @@ public final class StationTunnel {
             }
             build(world, plan, placements(world, plan, blocks, snapshots));
         });
+    }
+
+    /** Changes what is different in a tunnel from before; blocks of players stay. On the global region. */
+    private void raiseRoof(World world, Entry entry) {
+        if (this.highRoof.read(world).isPresent()) return;
+        Plan plan = plan(world).orElse(null);
+        if (plan == null || !this.working.add(world.getUID())) return;
+        Map<BlockPos, String> before = lowRoof(plan);
+        Map<BlockPos, String> changed = new HashMap<>(plan.blocks());
+        changed.entrySet().removeAll(before.entrySet());
+        StationZone.Building old = new StationZone.Building(plan.station(), StationZone.solid(before));
+        Map<BlockPos, BlockData> blocks = MoonStation.parse(changed);
+        Set<ChunkPos> places = new HashSet<>();
+        blocks.keySet().forEach(pos -> places.add(ChunkPos.of(inWorld(plan, pos))));
+        this.chunks
+                .snapshots(world, List.copyOf(places))
+                .thenCompose(snapshots -> {
+                    Map<ChunkPos, List<Placement>> placements = new HashMap<>();
+                    blocks.forEach((relative, data) -> {
+                        BlockPos pos = inWorld(plan, relative);
+                        Material type = type(snapshots, pos);
+                        boolean ours = MoonGround.isNatural(type) || old.has(pos.x(), pos.y(), pos.z(), type);
+                        if (ours) add(placements, pos, data);
+                    });
+                    return this.chunks.place(world, placements, chunk -> {});
+                })
+                .whenComplete((ignored, error) -> {
+                    if (error != null) failed(world, error);
+                    else this.scheduler.runGlobal(() -> raised(world, entry));
+                });
+    }
+
+    private void raised(World world, Entry entry) {
+        this.highRoof.write(world, entry);
+        this.working.remove(world.getUID());
+        this.logger.info("The tunnel in world " + world.getName() + " has a higher roof over its stairs");
+    }
+
+    private static Map<BlockPos, String> lowRoof(Plan plan) {
+        StationSite pad = plan.pad().site();
+        StationSite hub = plan.station().site();
+        return TunnelBlueprint.createWithLowRoof(
+                        pad.x() - hub.x(),
+                        pad.z() - hub.z(),
+                        plan.pad().floor() - plan.station().floor())
+                .orElseThrow();
     }
 
     private static BlockPos inWorld(Plan plan, BlockPos pos) {
@@ -194,6 +247,7 @@ public final class StationTunnel {
                 }
                 this.scheduler.runGlobal(() -> {
                     this.marker.write(world, entry.finished());
+                    this.highRoof.write(world, entry.finished());
                     this.working.remove(world.getUID());
                     this.logger.info("The tunnel to the landing pad in world " + world.getName() + " is finished");
                 });

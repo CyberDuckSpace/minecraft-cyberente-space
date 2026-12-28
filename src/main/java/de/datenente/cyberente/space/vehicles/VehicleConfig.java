@@ -49,9 +49,9 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
     /**
      * Layout of the file, counted on from CyberEnte (its versions in brackets). 1: first version (3.9.1). 2: pack sounds
      * named cyberente:vehicle/horn.* (3.9.2). 3: longer melody (3.9.3). 4: top speed per car model, classic takes the
-     * old maxSpeedKmh (3.9.5).
+     * old maxSpeedKmh (3.9.5). 5: slower rover (Space 0.2.9).
      */
-    public static final int CONFIG_VERSION = 4;
+    public static final int CONFIG_VERSION = 5;
 
     // region Ranges
     static final double MIN_SPEED_KMH = 1.0;
@@ -87,6 +87,7 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
         if (this.getStorage().getConfigVersion() < 2) renamePackSounds(this.getStorage());
         if (this.getStorage().getConfigVersion() < 3) lengthenMelody(this.getStorage());
         if (this.getStorage().getConfigVersion() < 4) keepClassicSpeed(this.getStorage());
+        if (this.getStorage().getConfigVersion() < 5) slowDownRover(this.getStorage());
         this.getStorage()
                 .setConfigVersion(Math.max(CONFIG_VERSION, this.getStorage().getConfigVersion()));
         // Save once so keys added in newer versions show up in the file
@@ -140,6 +141,15 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
     /** The classic car keeps the top speed of before (maxSpeedKmh, maybe changed by the admin). */
     static void keepClassicSpeed(VehicleObject config) {
         config.getModelMaxSpeedKmh().put(CarModel.DEFAULT_ID, config.getMaxSpeedKmh());
+    }
+
+    /** The old default speeds of the rover (43.2 and 100 km/h) get the new ones; own speeds stay. */
+    static void slowDownRover(VehicleObject config) {
+        String rover = "rover";
+        config.getModelMaxSpeedKmh()
+                .replace(rover, 43.2, VehicleObject.defaultModelSpeeds().get(rover));
+        config.getModelSpaceSpeedKmh()
+                .replace(rover, 100.0, VehicleObject.defaultSpaceSpeeds().get(rover));
     }
 
     /** Sections set to {@code null} in the file get their defaults. */

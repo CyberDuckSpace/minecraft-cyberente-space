@@ -33,6 +33,7 @@ import java.util.function.BooleanSupplier;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -99,11 +100,15 @@ public final class LobbyRules implements Listener {
     }
 
     // region Players
-    /** {@code /kill} still works. Mobs may die in the void, otherwise they would fall forever. */
+    /**
+     * {@code /kill} still works. Mobs may die in the void, otherwise they would fall forever. Hitboxes take no damage, and
+     * cancelled the hit would not reach their owner: vehicles could not be packed up.
+     */
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         Entity entity = event.getEntity();
-        if (event.getCause() == DamageCause.KILL || !isProtected(entity.getWorld())) return;
+        if (entity instanceof Interaction || event.getCause() == DamageCause.KILL) return;
+        if (!isProtected(entity.getWorld())) return;
         if (entity instanceof Player player) {
             event.setCancelled(true);
             if (event.getCause() == DamageCause.VOID) rescue(player);

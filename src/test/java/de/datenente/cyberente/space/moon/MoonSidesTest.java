@@ -24,8 +24,18 @@
 package de.datenente.cyberente.space.moon;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.junit.jupiter.api.Test;
 
 class MoonSidesTest {
@@ -38,5 +48,16 @@ class MoonSidesTest {
         assertFalse(MoonSides.isDaySide(500));
         assertFalse(MoonSides.isDaySide(-501));
         assertTrue(MoonSides.isDaySide(2000));
+    }
+
+    @Test
+    void theMainStationHasNoClockEither() {
+        Messages messages = mock(Messages.class);
+        when(messages.text(any())).thenReturn(Component.empty());
+        World lobby = mock(World.class);
+        when(lobby.getGenerator()).thenReturn(mock(LobbyGenerator.class));
+        Location inside = new Location(lobby, 0, 100, 0);
+        assertNotNull(new MoonSides(messages, () -> false, () -> true).bar(inside));
+        assertNull(new MoonSides(messages, () -> false, () -> false).bar(inside), "switched off");
     }
 }

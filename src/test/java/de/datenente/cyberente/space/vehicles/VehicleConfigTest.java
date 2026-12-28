@@ -88,7 +88,7 @@ class VehicleConfigTest {
         JsonObject speeds = written(folder, VehicleConfig.FILE_NAME).getAsJsonObject("modelMaxSpeedKmh");
         assertEquals(10, speeds.size());
         assertEquals(
-                4, written(folder, VehicleConfig.FILE_NAME).get("configVersion").getAsInt());
+                5, written(folder, VehicleConfig.FILE_NAME).get("configVersion").getAsInt());
     }
 
     @Test
@@ -113,9 +113,9 @@ class VehicleConfigTest {
         VehicleConfig config = new VehicleConfig(LOGGER, folder);
         CarSettings settings = CarSettings.of(config);
 
-        assertEquals(Map.of("rover", 100.0), config.getModelSpaceSpeedsKmh());
-        assertEquals(43, settings.maxSpeedKmh("rover", false));
-        assertEquals(100, settings.maxSpeedKmh("rover", true));
+        assertEquals(Map.of("rover", 50.0), config.getModelSpaceSpeedsKmh());
+        assertEquals(36, settings.maxSpeedKmh("rover", false));
+        assertEquals(50, settings.maxSpeedKmh("rover", true));
         assertEquals(60, settings.maxSpeedKmh("sports", true));
         assertTrue(written(folder, VehicleConfig.FILE_NAME).has("modelSpaceSpeedKmh"));
     }
@@ -289,5 +289,15 @@ class VehicleConfigTest {
                         .getHorn(HornKind.MELODY)
                         .notes()
                         .size());
+    }
+
+    /** Up to 0.2.8 the rover drove 100 km/h in space. */
+    @Test
+    void theRoverGetsSlowerUnlessItWasChanged(@TempDir Path folder) throws IOException {
+        write(folder, VehicleConfig.FILE_NAME, """
+                {"configVersion": 4, "modelMaxSpeedKmh": {"rover": 43.2}, "modelSpaceSpeedKmh": {"rover": 80}}""");
+        VehicleConfig config = new VehicleConfig(LOGGER, folder);
+        assertEquals(36, config.getModelMaxSpeedsKmh().get("rover"));
+        assertEquals(80, config.getModelSpaceSpeedsKmh().get("rover"));
     }
 }

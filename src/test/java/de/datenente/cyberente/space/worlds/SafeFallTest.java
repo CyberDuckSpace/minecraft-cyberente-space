@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.worlds;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,6 +45,24 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 class SafeFallTest {
+
+    @Test
+    void theFallIsFastAndCaughtOnceBeforeTheGround() {
+        assertEquals(SafeFall.FAST, SafeFall.push(100, 0.3, false));
+        assertEquals(SafeFall.CAUGHT, SafeFall.push(SafeFall.CATCH_GAP - 1, SafeFall.FAST, true));
+        assertEquals(0, SafeFall.push(5, SafeFall.CAUGHT, false));
+    }
+
+    @Test
+    void whoIsHeldOrLiftedIsNotPushed() {
+        assertEquals(0, SafeFall.push(100, 0, false));
+        assertEquals(0, SafeFall.push(100, -0.4, false));
+    }
+
+    @Test
+    void oneStepNeverReachesTheGround() {
+        assertTrue(SafeFall.FAST * 4 < SafeFall.CATCH_GAP);
+    }
 
     @Test
     void landingEndsIt() {

@@ -24,7 +24,11 @@
 package de.datenente.cyberente.space.moon;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Random;
+import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class MoonWalkTest {
@@ -36,5 +40,14 @@ class MoonWalkTest {
         assertEquals(0f, MoonWalk.yawAgainst(0, -1));
         assertEquals(90f, MoonWalk.yawAgainst(1, 0));
         assertEquals(-90f, MoonWalk.yawAgainst(-1, 0));
+    }
+
+    @Test
+    void onlySomeCowsDance() {
+        Random random = new Random(1);
+        long dancers = IntStream.range(0, 1000)
+                .filter(cow -> MoonWalk.isDancer(new UUID(random.nextLong(), random.nextLong())))
+                .count();
+        assertTrue(dancers > 180 && dancers < 320, dancers + " of 1000");
     }
 }
