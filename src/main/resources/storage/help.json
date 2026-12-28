@@ -8,10 +8,11 @@
       "lines": [
         "<yellow>/vehicle</yellow> (oder <yellow>/fahrzeug</yellow>) gibt dir ein Fahrzeug \u2013 mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.",
         "Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).",
-        "<white>Schleichen</white> steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.",
+        "<white>Schleichen</white> steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen. Das kann jeder, wenn niemand drin sitzt.",
         "<white>Vorwärts</white> gibt Gas, <white>Rückwärts</white> bremst bzw. fährt rückwärts, <white>Springen</white> hupt.",
         "Java: <white>A</white> und <white>D</white> lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.",
-        "<yellow>/vehicle model [model]</yellow> wählt das Modell, <yellow>/vehicle color [color]</yellow> die Farbe, <yellow>/vehicle horn [kind]</yellow> die Hupe \u2013 das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im <yellow>/menu</yellow> unter Fahrzeuge.",
+        "<yellow>/vehicle give</yellow> zeigt alle Fahrzeuge zum Auswählen: <yellow>car</yellow>, <yellow>boat</yellow> oder <yellow>spaceship</yellow>, zum Beispiel <yellow>/vehicle give boat motorboat</yellow>. Autos und Boote bekommst du einzeln, Raumschiffe gibt es im Shop oder von der Werkbank.",
+        "<yellow>/vehicle model [category] [model]</yellow> wählt das Modell, <yellow>/vehicle color [color]</yellow> die Farbe, <yellow>/vehicle horn [kind]</yellow> die Hupe \u2013 das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im <yellow>/menu</yellow> unter Fahrzeuge.",
         "<white>Boote</white> (<yellow>speedboat</yellow>, <yellow>motorboat</yellow>, <yellow>fishingboat</yellow>) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.",
         "Das Raumauto (<yellow>/vehicle model rover</yellow>) ist auf Mond und Mars am schnellsten.",
         "Das Kampfauto (<yellow>/vehicle model battle</yellow>) rammt Mobs, mit <white>Springen</white> beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.",
@@ -25,11 +26,14 @@
       "title": "UFO fliegen",
       "lines": [
         "Das UFO craftest du: oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Das Rezept steht auch im Rezeptbuch.",
-        "Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder dreimal schlagen.",
+        "Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen.",
         "<white>Springen</white> steigt, <white>Sprinten</white> sinkt: So kommst du wieder herunter. <white>Schleichen</white> steigt aus. In der Luft schwebst du dann langsam, bis du unten bist, das leere UFO auch.",
         "Mit <white>F</white> (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Flieg über den Himmel hinaus, dann kommt die Auswahl. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal <white>F</white> bricht den Start ab.",
         "<white>Linksklick</white> schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.",
-        "<white>Rechtsklick</white> wechselt den Traktorstrahl, er reicht 14 Blöcke tief. <white>Einsaugen</white> zieht Spieler ins UFO, wenn ein Platz frei ist. <white>Festhalten</white> lässt Tiere und Spieler unter dem UFO schweben und nimmt sie mit. Noch ein Klick schaltet ihn aus, dann sinken alle sanft zu Boden. In der Hauptstation tut beides niemandem etwas."
+        "<white>Rechtsklick halten</white> schaltet den Traktorstrahl ein, er reicht 32 Blöcke tief und zieht alle darunter hoch. Lange genug gehalten, sind sie ganz im UFO, wenn ein Platz frei ist, Tiere auch, zahme nur deine eigenen.",
+        "Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. <white>Kurz rechtsklicken</white> lässt alle los, dann sinken sie sanft zu Boden. Sind Tiere im UFO, lässt ein kurzer Klick am Boden sie heraus, beim Einpacken steigen sie auch aus. In der Hauptstation tut der Blitz niemandem etwas.",
+        "Bedrock: Benutzen schaltet weiter: hochziehen, festhalten, loslassen.",
+        "<white>Mausrad</white> oder eine Zahlentaste hupt, auf Bedrock ein anderer Platz in der Leiste. Die Hupe wählst du mit <yellow>/vehicle horn</yellow>."
       ]
     },
     {
@@ -38,12 +42,12 @@
       "permission": null,
       "title": "Raumschiffe",
       "lines": [
-        "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>F</white> wählt das Reiseziel.",
+        "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>F</white> wählt das Reiseziel, <white>Mausrad</white> oder eine Zahlentaste hupt.",
         "<aqua>Späher</aqua>: ein Platz, mit 117 km/h das schnellste.",
         "<aqua>Rettungsschiff</aqua>: sechs Plätze und vier Boxen. <white>Rechtsklick</white> bzw. Benutzen nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.",
-        "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, wer im Schiff sitzt mit <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Zum Einpacken schlag es dreimal, die Ladung bleibt drin.",
+        "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, wer im Schiff sitzt mit <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Zum Einpacken schlag es zweimal, die Ladung bleibt drin.",
         "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.",
-        "<yellow>/vehicle color [color]</yellow> färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO. <yellow>/vehicle model</yellow> zeigt alle."
+        "<yellow>/vehicle color [color]</yellow> färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO. <yellow>/vehicle give spaceship</yellow> zeigt alle."
       ]
     },
     {

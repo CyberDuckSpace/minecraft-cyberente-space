@@ -61,9 +61,21 @@ interface ShipAbility {
     /** The ship loses its body, is packed or changes the world: everything it holds is in its root afterwards. */
     default void close() {}
 
-    /** The key of the line above the hotbar: {0} is the speed, {1} the height, {2} the {@link #load}. */
+    /** The empty ship is about to be packed: whoever should not be in the item gets out. */
+    default void unload(Player player) {}
+
+    /** Passenger seats that are taken although nobody sits there. */
+    default int takenSeats() {
+        return 0;
+    }
+
+    /** The key of the line above the hotbar: {0} is the speed, {1} the height, {2} the {@link #statusCount}. */
     default String statusKey() {
         return "ufo.status";
+    }
+
+    default int statusCount() {
+        return load();
     }
 
     /** How many stacks or animals are in it. */

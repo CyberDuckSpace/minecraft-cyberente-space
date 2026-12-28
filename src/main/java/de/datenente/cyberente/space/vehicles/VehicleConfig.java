@@ -155,6 +155,7 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
         if (horns.getTruck() == null) horns.setTruck(defaultHorns.getTruck());
         if (horns.getBell() == null) horns.setBell(defaultHorns.getBell());
         if (horns.getBoat() == null) horns.setBoat(defaultHorns.getBoat());
+        if (horns.getUfo() == null) horns.setUfo(defaultHorns.getUfo());
         // Files from before the pack sounds: null = not written yet, "" = switched off on purpose
         for (HornKind kind : HornKind.values()) {
             VehicleObject.Horn horn = horn(horns, kind);
@@ -238,6 +239,7 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
             case TRUCK -> horns.getTruck();
             case BELL -> horns.getBell();
             case BOAT -> horns.getBoat();
+            case UFO -> horns.getUfo();
         };
     }
 

@@ -66,6 +66,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private final ShipAutopilot autopilot;
     private final ShipAbility ability;
     private final ShipHelm helm;
+    private final ShipHorn horn;
     private final CarHits hits = new CarHits();
 
     private ShipData data;
@@ -101,6 +102,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
                 new ShipAutopilot(this.flight, this.ground, this.effects, services.messages(), fleet.shipTexts());
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
+        this.horn = new ShipHorn(this);
     }
 
     /**
@@ -194,12 +196,17 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     @Override
     public @Nullable Pig freeSeat() {
-        return this.body.freeSeat();
+        return passengers().size() + this.ability.takenSeats() < places() ? this.body.freeSeat() : null;
     }
 
     @Override
     public @Nullable Player driver() {
         return this.body.pilot();
+    }
+
+    /** Seats besides that of the pilot. */
+    int places() {
+        return this.model.passengers().size();
     }
 
     List<Player> passengers() {
@@ -237,6 +244,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     /** The pilot has just got in. */
     void start(Player pilot) {
         this.helm.takeOver(pilot);
+        this.horn.takeOver();
         this.ability.stop();
         sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
     }
@@ -256,6 +264,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.ticks++;
         this.autopilot.count();
         this.ability.watch();
+        this.horn.tick();
         Player pilot = driver();
         this.body.grip(pilot, this.services.plugin());
         // Nobody in it and on the ground: only look now and then whether the ground is still there
@@ -367,6 +376,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     boolean isGrip(Entity entity) {
         return this.body.isGrip(entity);
+    }
+
+    /** The pilot changes the slot: with the mouse wheel, a number key or a tap on Bedrock. */
+    void honk(Player pilot) {
+        this.horn.press(pilot);
     }
 
     /** The pilot clicks right. */

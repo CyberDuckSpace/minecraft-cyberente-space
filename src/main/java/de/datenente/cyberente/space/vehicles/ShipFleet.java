@@ -163,6 +163,7 @@ public final class ShipFleet extends Fleet<Ship> {
 
     @Override
     boolean canPack(Player player, Ship ship) {
+        ship.ability().unload(player);
         ship.ability().close();
         if (ShipTag.size(ship.root().getPersistentDataContainer()) <= MAX_PACKED_LOAD) return true;
         this.messages.send(player, "ship.too-full-to-pack");
@@ -311,14 +312,19 @@ public final class ShipFleet extends Fleet<Ship> {
         }
     }
 
-    /** The beam has brought a player up to the UFO. On the region of the ship. */
-    void pullAboard(Player player, Ship ship) {
+    /**
+     * The beam has brought a player up to the UFO. On the region of the ship.
+     *
+     * @return false if there is no free seat
+     */
+    boolean pullAboard(Player player, Ship ship) {
         Pig seat = ship.freeSeat();
-        if (seat == null || !this.boarding.seat(player, seat)) return;
+        if (seat == null || !this.boarding.seat(player, seat)) return false;
         this.messages.send(player, "ufo.beamed-up");
         Player pilot = ship.driver();
         if (pilot != null) this.messages.send(pilot, "ufo.beamed-up-pilot", player.getName());
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.6f);
+        return true;
     }
 
     private void boardPilot(Player pilot, Ship ship, Location place) {

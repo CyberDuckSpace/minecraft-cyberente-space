@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.UnaryOperator;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 /**
@@ -102,6 +103,11 @@ public final class CarGarage {
             if (this.item.read(inventory.getItem(slot)).isPresent()) return slot;
         }
         return NO_SLOT;
+    }
+
+    /** One of this model, with the colour and the horn the player chose. */
+    ItemStack create(Player player, CarModel model) {
+        return this.item.create(chosenBy(player).withModel(model));
     }
 
     private void changeHeld(Player player, UnaryOperator<CarData> change) {

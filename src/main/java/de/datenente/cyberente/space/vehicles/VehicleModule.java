@@ -46,6 +46,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -75,8 +76,10 @@ public final class VehicleModule {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
-        this.ships = ships(new ShipDestinations(destinations(station, pads)));
-        this.command = command(cars());
+        VehicleConfig config = config();
+        CarServices car = carServices(config);
+        this.ships = ships(car, new ShipDestinations(destinations(station, pads)));
+        this.command = command(cars(car, config));
     }
 
     // region Every kind
@@ -98,32 +101,37 @@ public final class VehicleModule {
     // endregion
 
     // region Cars and boats
-    private CarGarage cars() {
-        JavaPlugin plugin = this.services.plugin();
-        CyberEnteCore core = this.services.core();
-        Logger logger = plugin.getLogger();
-        BooleanSupplier enabled = this.services.features().when(Feature.VEHICLE);
-        Path dataDirectory = plugin.getDataFolder().toPath();
+    private VehicleConfig config() {
+        Logger logger = this.services.plugin().getLogger();
+        Path dataDirectory = this.services.plugin().getDataFolder().toPath();
         VehicleConfig.takeOver(logger, dataDirectory.resolveSibling("CyberEnte"), dataDirectory);
-        VehicleConfig config = new VehicleConfig(logger, dataDirectory);
-        CarModels models = CarModels.bundled(logger);
-        CarServices car = new CarServices(
-                plugin,
+        return new VehicleConfig(logger, dataDirectory);
+    }
+
+    private CarServices carServices(VehicleConfig config) {
+        CyberEnteCore core = this.services.core();
+        return new CarServices(
+                this.services.plugin(),
                 core.getPlatform(),
                 this.services.scheduler(),
                 this.viewers,
                 this.services.messages(),
                 CarSettings.of(config),
                 new HornSpeaker(core.getResourcePackPlayers()::hasPack),
-                new CarTag(models),
+                new CarTag(CarModels.bundled(this.services.plugin().getLogger())),
                 new SpaceWorlds(core.getWorldsConfig()));
+    }
+
+    private CarGarage cars(CarServices car, VehicleConfig config) {
+        BooleanSupplier enabled = this.services.features().when(Feature.VEHICLE);
+        CarModels models = car.tag().models();
         CarItem item = new CarItem(this.services.messages(), car.tag());
         if (config.hasRecipes()) {
-            item.registerRecipes(plugin, models);
+            item.registerRecipes(this.services.plugin(), models);
             listen(new SwitchedRecipe(recipe -> item.read(recipe.getResult()).isPresent(), enabled));
         }
         for (String id : models.ids()) {
-            core.getExtraItems().add("vehicle_" + id, enabled, () -> item.create(models.orDefault(id)));
+            this.services.core().getExtraItems().add("vehicle_" + id, enabled, () -> item.create(models.orDefault(id)));
         }
         CarFleet fleet = new CarFleet(car, item, enabled);
         open(fleet, Feature.VEHICLE);
@@ -142,13 +150,30 @@ public final class VehicleModule {
                 garage::isEnabled,
                 Material.MINECART,
                 menu::carMenu));
+        VehicleCatalog catalog = new VehicleCatalog(List.of(
+                new CarCategory(
+                        "car", "vehicle.category.car", Material.MINECART, CarModel.Kind.CAR, garage, messages),
+                new CarCategory(
+                        "boat", "vehicle.category.boat", Material.OAK_BOAT, CarModel.Kind.BOAT, garage, messages),
+                new ShipCategory(this.ships.hangar(), messages)));
         return new VehicleCommand(
-                garage, this.ships.hangar(), menu, this.services.core().getBedrockPlayers(), messages);
+                garage,
+                this.ships.hangar(),
+                menu,
+                catalog,
+                new VehicleGive(
+                        catalog,
+                        new VehicleGiveMenu(catalog, dialogs, messages),
+                        this.services.scheduler(),
+                        messages),
+                this.services.core().getBedrockPlayers(),
+                messages);
     }
     // endregion
 
     // region Spaceships
-    private Shipyard ships(ShipDestinations destinations) {
+    /** @param car has the horns, which are the same for all vehicles */
+    private Shipyard ships(CarServices car, ShipDestinations destinations) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
         ShipServices ship = new ShipServices(
@@ -158,7 +183,9 @@ public final class VehicleModule {
                 this.viewers,
                 this.services.messages(),
                 ShipModels.bundled(this.services.plugin().getLogger()),
-                new RescueShips());
+                new RescueShips(),
+                car.hornSpeaker(),
+                pilot -> car.settings().horn(hornOf(car.tag(), pilot)));
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
@@ -175,6 +202,11 @@ public final class VehicleModule {
             open(fleet, feature);
         });
         return yard;
+    }
+
+    /** Who has not chosen a horn gets one that fits. */
+    private static HornKind hornOf(CarTag tag, Player pilot) {
+        return tag.horn(pilot.getPersistentDataContainer()).orElse(HornKind.UFO);
     }
 
     private List<Kind> destinations(MoonStation station, LandingPads pads) {

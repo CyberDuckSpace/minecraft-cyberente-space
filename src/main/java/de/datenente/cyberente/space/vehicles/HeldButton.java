@@ -23,18 +23,58 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/** Tells clicks apart: a held right button clicks again and again. In ticks of the vehicle. */
+/**
+ * Tells clicks apart: a held right button clicks again and again, about every four ticks, and the server does not hear
+ * when it is let go. In ticks of the vehicle.
+ */
 final class HeldButton {
 
-    /** Only a click after a pause of this many ticks counts. */
+    /** Only a click after a pause of this many ticks is a new one; without a click for so long the button is up. */
     static final int PAUSE = 8;
 
-    private int lastPress = -PAUSE;
+    /** One click can arrive several times (both hands, block and air); only after this many ticks it is a repeated one. */
+    static final int REPEAT = 3;
+
+    private int first = -PAUSE;
+    private int last = -PAUSE;
+
+    /** The last press has not been reported by {@link #wasTapped} yet. */
+    private boolean open;
 
     /** @return whether this click is a new one */
     boolean press(int tick) {
-        boolean held = tick - this.lastPress < PAUSE;
-        this.lastPress = tick;
-        return !held;
+        boolean fresh = !isRecent(tick);
+        if (fresh) {
+            this.first = tick;
+            this.open = true;
+        }
+        this.last = tick;
+        return fresh;
+    }
+
+    private boolean isRecent(int tick) {
+        return tick - this.last < PAUSE;
+    }
+
+    private boolean isRepeated() {
+        return this.last - this.first >= REPEAT;
+    }
+
+    /** Whether the button is down for longer than a tap. */
+    boolean isHeld(int tick) {
+        return isRepeated() && isRecent(tick);
+    }
+
+    /** True once after a short press, as soon as it is clear that it was one. */
+    boolean wasTapped(int tick) {
+        if (!this.open || isRecent(tick)) return false;
+        this.open = false;
+        return !isRepeated();
+    }
+
+    /** Forgets the press that is going on. */
+    void reset() {
+        this.open = false;
+        this.first = this.last;
     }
 }

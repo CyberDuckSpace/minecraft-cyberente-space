@@ -139,7 +139,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     private float yaw;
     private int ticks;
     /** The horn sequence; busy while it plays and a short gap after it. */
-    private final HornPlayer horn = new HornPlayer();
+    private final Horn horn;
 
     private @Nullable Location lastLocation;
 
@@ -151,6 +151,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     private Car(Marker root, CarServices services, CarFleet fleet) {
         this.root = new VehicleRoot(root, services.platform().isFolia());
         this.services = services;
+        this.horn = new Horn(services.hornSpeaker());
         this.fleet = fleet;
         this.messages = services.messages();
         this.settings = services.settings();
@@ -341,7 +342,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         move();
 
         if (honking) honk();
-        playHorn();
+        this.horn.tick(this.body.seat);
         if (this.weapon != null && driver != null) fight(this.weapon, driver, movement, honking);
         if (forward && hasGrip() && this.ticks % 2 == 0) exhaust();
         if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
@@ -468,15 +469,6 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     /** Starts the horn sequence; while it plays (and a short gap after it) the space bar does nothing. */
     void honk() {
         this.horn.press(this.settings.horn(this.data.horn()));
-    }
-
-    /** Plays the notes of the current tick of the horn sequence; runs every tick of the car. */
-    void playHorn() {
-        HornTune tune = this.horn.playing;
-        boolean first = this.horn.tick == 0;
-        List<HornTune.Note> notes = this.horn.next();
-        if (tune == null || notes.isEmpty()) return;
-        this.services.hornSpeaker().play(this.body.seat, tune, notes, first);
     }
 
     /** Repaints the car. On the car's region. */

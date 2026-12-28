@@ -41,8 +41,8 @@ record ShipTexts(Fleet.Texts fleet, String controlsJava, String controlsBedrock,
                     "ufo.boarded",
                     "ufo.place.no-space",
                     "ufo.place.chunk-full"),
-            "ufo.controls.java",
-            "ufo.controls.bedrock",
+            "ufo.controls.keys-java",
+            "ufo.controls.keys-bedrock",
             "ufo.trip.blocked",
             "ufo.trip.failed");
 

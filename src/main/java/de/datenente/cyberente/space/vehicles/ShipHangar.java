@@ -35,7 +35,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What {@code /vehicle} can do with spaceships: list and paint them and open their hold. It never hands one out, they
+ * What {@code /vehicle} can do with spaceships: show and paint them and open their hold. Players do not get one there, they
  * come from the workbench or the shop. Call on the player's thread.
  */
 public final class ShipHangar {
@@ -70,19 +70,14 @@ public final class ShipHangar {
         return !kinds().isEmpty();
     }
 
-    // region Lists
-    /** One line for each kind, with a hint where to get it. */
-    void list(Player player) {
-        if (!isEnabled()) return;
-        this.messages.send(player, "vehicle.ships.title");
-        for (ShipKind kind : kinds()) {
-            this.messages.send(player, "vehicle.ships.entry", name(kind), maxSpeedKmh(kind), places(kind));
-        }
-    }
-
+    // region Kinds
     /** The answer to somebody who wants to have one. */
     void refer(Player player, ShipKind kind) {
         this.messages.send(player, "vehicle.ships.not-free", name(kind));
+    }
+
+    ItemStack create(ShipKind kind) {
+        return this.items.create(kind);
     }
 
     String name(ShipKind kind) {

@@ -82,8 +82,8 @@ public final class ShipItems {
         }
         int load = ShipTag.load(meta.getPersistentDataContainer());
         if (load > 0) {
-            boolean animals = ship.kind() == ShipKind.RESCUE;
-            lore.add(this.messages.text(animals ? "ship.item.animals" : "ship.item.stacks", load));
+            boolean stacks = ship.kind() == ShipKind.FREIGHTER;
+            lore.add(this.messages.text(stacks ? "ship.item.stacks" : "ship.item.animals", load));
         }
         meta.lore(lore.stream().map(ShipItems::plain).toList());
         // The pack replaces the item model of the star for items with this name; without it the item is a star

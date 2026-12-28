@@ -31,6 +31,7 @@ import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 
 /** The clicks and keys of the pilots; everything ships share with cars is in {@link VehicleListener}. */
@@ -50,6 +51,16 @@ final class ShipListener implements Listener {
         if (ship == null) return;
         event.setCancelled(true);
         ship.chooseOrCallOff(player);
+    }
+
+    /** Mouse wheel and number keys sound the horn. Only the client causes this event, not a change by the server. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onSlot(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        Ship ship = this.fleet.drivenBy(player);
+        if (ship == null || event.getNewSlot() == event.getPreviousSlot()) return;
+        event.setCancelled(true);
+        ship.honk(player);
     }
 
     /** The pilot clicks right with an empty hand (Java): see {@link ShipBody#grip}. */

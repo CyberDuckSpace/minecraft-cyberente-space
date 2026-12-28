@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import java.util.function.Function;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -33,6 +35,7 @@ import org.bukkit.plugin.Plugin;
  *
  * @param viewers how each player sees the ships
  * @param rescue who may get into the boxes of a rescue ship
+ * @param horns the horn a pilot sounds
  */
 public record ShipServices(
         Plugin plugin,
@@ -41,4 +44,6 @@ public record ShipServices(
         CarViewers viewers,
         Messages messages,
         ShipModels models,
-        RescueShips rescue) {}
+        RescueShips rescue,
+        HornSpeaker hornSpeaker,
+        Function<Player, HornTune> horns) {}

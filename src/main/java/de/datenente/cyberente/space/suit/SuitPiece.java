@@ -53,7 +53,7 @@ public enum SuitPiece {
         this.slot = slot;
     }
 
-    /** The word for {@code /cyberente give}, also the name of its model and recipe. */
+    /** The word for {@code /item cyberente:<id>}, also the name of its model and recipe. */
     public String id() {
         return "suit_" + name().toLowerCase(Locale.ROOT);
     }

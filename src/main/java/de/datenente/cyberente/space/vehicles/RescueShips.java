@@ -94,7 +94,7 @@ public final class RescueShips {
                 Ship ship = fleet.of(entity);
                 if (ship == null || ship.isRemoved()) continue;
                 RescueBoxes boxes = boxes(ship);
-                if (boxes != null && boxes.load() < RescueBoxes.BOXES) return ship;
+                if (boxes != null && boxes.hasRoom()) return ship;
             }
         }
         return null;

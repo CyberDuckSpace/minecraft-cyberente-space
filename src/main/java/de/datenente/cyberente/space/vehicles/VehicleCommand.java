@@ -77,21 +77,33 @@ public class VehicleCommand extends Command implements TreeCommand {
 
     private final CarMenu carMenu;
 
+    private final VehicleCatalog catalog;
+
+    private final VehicleGive give;
+
     private final BedrockPlayers bedrockPlayers;
 
     private final Messages messages;
 
-    public VehicleCommand(
-            CarGarage garage, ShipHangar hangar, CarMenu carMenu, BedrockPlayers bedrockPlayers, Messages messages) {
+    VehicleCommand(
+            CarGarage garage,
+            ShipHangar hangar,
+            CarMenu carMenu,
+            VehicleCatalog catalog,
+            VehicleGive give,
+            BedrockPlayers bedrockPlayers,
+            Messages messages) {
         super(
                 "vehicle",
                 messages.raw("command.vehicle.about"),
-                messages.raw("command.vehicle.usage-ships"),
+                messages.raw("command.vehicle.usage-give"),
                 List.of("fahrzeug"));
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.hangar = hangar;
         this.carMenu = carMenu;
+        this.catalog = catalog;
+        this.give = give;
         this.bedrockPlayers = bedrockPlayers;
         this.messages = messages;
     }
@@ -111,6 +123,10 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
         if (!this.testPermission(sender)) return true;
 
+        if (args.length > 0 && args[0].equalsIgnoreCase(VehicleGive.WORD)) {
+            this.give.execute(sender, List.of(args).subList(1, args.length));
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             this.messages.send(sender, "common.player-only");
             return true;
@@ -140,7 +156,7 @@ public class VehicleCommand extends Command implements TreeCommand {
             return true;
         }
 
-        this.messages.send(sender, "vehicle.help-ships", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.help-give", String.join(", ", CarColors.NAMES));
         return true;
     }
 
@@ -160,7 +176,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         String colorWord = args[1];
         String colorName = colorWord.toLowerCase(Locale.ROOT);
         if (args.length > 2 || !CarColors.BLOCKS.containsKey(colorName)) {
-            this.messages.send(player, "vehicle.help-ships", String.join(", ", CarColors.NAMES));
+            this.messages.send(player, "vehicle.help-give", String.join(", ", CarColors.NAMES));
             return;
         }
         String name = this.messages.raw(CarColors.NAME_PREFIX + colorName);
@@ -191,62 +207,32 @@ public class VehicleCommand extends Command implements TreeCommand {
     }
 
     /**
-     * {@code /vehicle model [model]}: chooses the model of the player's cars; without one shows the models to
+     * {@code /vehicle model [category] [model]}: chooses the model of the player's cars; without one shows the models to
      * choose from (Bedrock: form).
      */
     void model(Player player, String[] args) {
         if (args.length == 1) {
-            if (this.bedrockPlayers.isBedrock(player)) {
-                this.carMenu.modelMenu(player);
-            } else {
-                listModels(player);
-            }
+            if (this.bedrockPlayers.isBedrock(player)) this.carMenu.modelMenu(player);
+            else this.catalog.offered().forEach(category -> category.list(player));
             return;
         }
-        String modelName = args[1];
-        Optional<ShipKind> ship = ShipKind.parse(modelName.toLowerCase(Locale.ROOT));
-        if (args.length == 2 && ship.isPresent()) {
-            this.hangar.refer(player, ship.get());
+        String first = args[1].toLowerCase(Locale.ROOT);
+        Optional<VehicleCategory> named = this.catalog.find(first);
+        if (named.isPresent() && args.length == 2) {
+            named.get().list(player);
             return;
         }
-        Optional<CarModel> parsed = this.garage.models().get(modelName);
-        if (args.length > 2 || parsed.isEmpty()) {
-            this.messages.send(
-                    player,
-                    "vehicle.model.usage",
-                    String.join("|", this.garage.models().ids()));
+        String model = named.isPresent() ? args[2].toLowerCase(Locale.ROOT) : first;
+        Optional<VehicleCategory> category =
+                named.or(() -> this.catalog.withModel(model)).filter(group -> group.models().contains(model));
+        int words = named.isPresent() ? 3 : 2;
+        if (category.isEmpty() || args.length > words) {
+            List<String> ids =
+                    this.catalog.offered().stream().map(VehicleCategory::id).toList();
+            this.messages.send(player, "vehicle.model.usage-category", String.join("|", ids));
             return;
         }
-        if (!this.garage.isEnabled()) {
-            this.messages.send(player, "vehicle.off");
-            return;
-        }
-        CarModel model = parsed.get();
-        this.garage.setModel(player, model);
-        this.messages.send(player, "vehicle.model.chosen", this.messages.raw(MODEL_NAME_PREFIX + model.id()));
-    }
-
-    /** All models, one line each; a click chooses one (the current one is marked). The spaceships follow. */
-    void listModels(Player player) {
-        if (this.garage.isEnabled()) listCars(player);
-        this.hangar.list(player);
-    }
-
-    private void listCars(Player player) {
-        String current = this.garage.chosenBy(player).model().id();
-        this.messages.send(player, "vehicle.model.list.title");
-        for (String id : this.garage.models().ids()) {
-            CarModel model = this.garage.models().orDefault(id);
-            String name = this.messages.raw(MODEL_NAME_PREFIX + id);
-            long kmh = this.garage.maxSpeedKmh(player, model);
-            if (id.equals(current)) {
-                this.messages.send(player, "vehicle.model.list.current", name, kmh, model.places());
-                continue;
-            }
-            // Model ids are fixed lower-case words (CarModels.ID_PATTERN), so they may go into the click argument
-            String template = this.messages.raw("vehicle.model.list.entry").replace(MODEL_TOKEN, id);
-            player.sendMessage(Message.text(template, name, kmh, model.places()));
-        }
+        category.get().choose(player, model);
     }
 
     /**
@@ -263,18 +249,18 @@ public class VehicleCommand extends Command implements TreeCommand {
             return;
         }
         if (args.length > 2) {
-            this.messages.send(player, "vehicle.horn.usage");
+            this.messages.send(player, "vehicle.horn.usage-kinds", String.join("|", HornKind.inputs()));
             return;
         }
         String kindName = args[1];
         Optional<HornKind> parsed = HornKind.parse(kindName);
         if (parsed.isEmpty()) {
-            this.messages.send(player, "vehicle.horn.usage");
+            this.messages.send(player, "vehicle.horn.usage-kinds", String.join("|", HornKind.inputs()));
             return;
         }
         HornKind kind = parsed.get();
         this.garage.setHorn(player, kind);
-        this.messages.send(player, "vehicle.horn.chosen", this.messages.raw(kind.messageKey()));
+        this.messages.send(player, "vehicle.horn.set", this.messages.raw(kind.messageKey()));
         this.garage.previewHorn(player, kind);
     }
 
@@ -303,8 +289,14 @@ public class VehicleCommand extends Command implements TreeCommand {
             root.then(nodes.choices(nodes.literal(word), CarColors.NAMES, null));
         }
         for (String word : MODEL_WORDS) {
-            root.then(nodes.choices(nodes.literal(word), this.garage.models().ids(), null));
+            LiteralArgumentBuilder<CommandSourceStack> model = nodes.literal(word);
+            for (VehicleCategory category : this.catalog.all()) {
+                nodes.choices(model, category.words(), null);
+                model.then(nodes.choices(nodes.literal(category.id()), category.words(), null));
+            }
+            root.then(model);
         }
+        root.then(this.give.arguments(nodes));
         root.then(nodes.literal(CARGO_WORD));
     }
 }

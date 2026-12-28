@@ -42,6 +42,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -84,6 +85,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final NamespacedKey UFO = new NamespacedKey("cyberente", "ufo");
 
     private static final NamespacedKey SHIP = new NamespacedKey("cyberente", "ship");
+    private static final NamespacedKey BOXES = new NamespacedKey("cyberente", "ship_boxes");
     private static final NamespacedKey HOLD = new NamespacedKey("cyberente", "ship_hold");
 
     /** The pilot and three passengers. */
@@ -412,6 +414,26 @@ public final class SpaceServerTest extends ServerTestPlugin {
             space("enable ufo");
             eventually(() -> seats(ground) == UFO_SEATS && roots(ground) == 1, "not exactly one body");
         });
+        check("animals in the UFO stay in it while it has no body", () -> {
+            byte[] animal = {1, 0, 1};
+            var type = PersistentDataType.LIST.byteArrays();
+            at(ground, () -> {
+                Marker root = nearby(ground, Marker.class).iterator().next();
+                root.getPersistentDataContainer().set(BOXES, type, List.of(animal));
+                return true;
+            });
+            space("disable ufo");
+            eventually(() -> seats(ground) == 0 && roots(ground) == 1, "the body is still there");
+            space("enable ufo");
+            eventually(() -> seats(ground) == UFO_SEATS && roots(ground) == 1, "not exactly one body");
+            at(ground, () -> {
+                Marker root = nearby(ground, Marker.class).iterator().next();
+                List<byte[]> left = root.getPersistentDataContainer().get(BOXES, type);
+                isTrue(left != null && left.size() == 1 && Arrays.equals(animal, left.getFirst()), "they have changed");
+                root.getPersistentDataContainer().remove(BOXES);
+                return true;
+            });
+        });
         check("without the ground the UFO sinks on", () -> {
             at(ground, () -> {
                 ground.getBlock().getRelative(BlockFace.DOWN).setType(Material.AIR);
@@ -452,6 +474,31 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     isTrue(ufo.getMaxStackSize() == 64, "UFOs no longer stack");
                     return true;
                 }));
+        check(
+                "every vehicle can be given as an item",
+                () -> onServer(() -> {
+                    List<String> models = List.of(
+                            "classic",
+                            "sports",
+                            "sedan",
+                            "compact",
+                            "van",
+                            "rover",
+                            "battle",
+                            "speedboat",
+                            "motorboat",
+                            "fishingboat");
+                    for (String model : models) {
+                        ItemStack item = extraItems().create("vehicle_" + model).orElseThrow();
+                        String kind = item.getPersistentDataContainer().get(CAR_MODEL, PersistentDataType.STRING);
+                        isTrue(model.equals(kind), model + " is marked as " + kind);
+                    }
+                    return true;
+                }));
+        check("/vehicle give works in the console", () -> onServer(() -> {
+            isTrue(getServer().dispatchCommand(getServer().getConsoleSender(), "vehicle give"), "no such command");
+            return true;
+        }));
         check(
                 "the ships are crafted",
                 () -> onServer(() -> {

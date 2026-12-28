@@ -189,55 +189,95 @@ class ShipTest {
         assertTrue(beam.strike(0));
         assertFalse(beam.strike(UfoBeam.FLASH_PAUSE - 1));
         assertTrue(beam.strike(UfoBeam.FLASH_PAUSE));
-        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+        assertEquals(UfoBeam.State.OFF, beam.state());
+    }
+
+    /** The button is held down: the client clicks again every four ticks. */
+    @Test
+    void aHeldButtonIsNoTap() {
+        HeldButton button = new HeldButton();
+        assertTrue(button.press(100));
+        assertFalse(button.isHeld(100), "could still be a tap");
+        for (int tick = 101; tick <= 160; tick++) {
+            if (tick % 4 == 0) assertFalse(button.press(tick));
+            assertFalse(button.wasTapped(tick));
+            if (tick >= 104) assertTrue(button.isHeld(tick));
+        }
+        assertFalse(button.isHeld(160 + HeldButton.PAUSE), "let go");
+        assertFalse(button.wasTapped(160 + HeldButton.PAUSE));
     }
 
     @Test
-    void rightClicksSwitchTheBeam() {
+    void aTapIsReportedOnce() {
+        HeldButton button = new HeldButton();
+        // One click can arrive for both hands, also a tick later
+        button.press(100);
+        button.press(100);
+        button.press(101);
+        for (int tick = 100; tick < 101 + HeldButton.PAUSE; tick++) {
+            assertFalse(button.isHeld(tick));
+            assertFalse(button.wasTapped(tick));
+        }
+        assertTrue(button.wasTapped(101 + HeldButton.PAUSE));
+        assertFalse(button.wasTapped(102 + HeldButton.PAUSE));
+
+        button.press(200);
+        button.reset();
+        assertFalse(button.wasTapped(220), "a trip has begun");
+    }
+
+    @Test
+    void aTapDropsBeforeItLetsOut() {
+        assertEquals(BeamAbility.Tap.NOTHING, tap(false, false, false, 0, true));
+        assertEquals(BeamAbility.Tap.DROP, tap(false, false, true, 0, false));
+        assertEquals(BeamAbility.Tap.DROP, tap(false, false, true, 2, true));
+        assertEquals(BeamAbility.Tap.LET_OUT, tap(false, false, false, 2, true));
+        assertEquals(BeamAbility.Tap.LAND_FIRST, tap(false, false, false, 2, false));
+    }
+
+    @Test
+    void withoutHoldingTheButtonTapsPullHoldAndDrop() {
+        assertEquals(BeamAbility.Tap.START_PULLING, tap(true, false, false, 0, false));
+        assertEquals(BeamAbility.Tap.STOP_PULLING, tap(true, true, true, 0, false));
+        assertEquals(BeamAbility.Tap.DROP, tap(true, false, true, 0, false));
+        assertEquals(BeamAbility.Tap.START_PULLING, tap(true, false, false, 2, false), "more can come along");
+        assertEquals(BeamAbility.Tap.LET_OUT, tap(true, false, false, 2, true));
+    }
+
+    private static BeamAbility.Tap tap(boolean byTaps, boolean pulling, boolean holding, int aboard, boolean landed) {
+        return new BeamAbility.Situation(byTaps, pulling, holding, aboard, landed).tap();
+    }
+
+    @Test
+    void aBeamThatHasCaughtNobodyIsOffWhenTheButtonIsLetGo() {
         UfoBeam beam = new UfoBeam(player -> {});
-        assertTrue(beam.press(100));
-        assertEquals(UfoBeam.Mode.BOARD, beam.mode());
-        // The button is held down: the client clicks again every four ticks
-        for (int tick = 104; tick < 160; tick += 4) assertFalse(beam.press(tick));
-        assertEquals(UfoBeam.Mode.BOARD, beam.mode());
-        assertTrue(beam.press(170));
-        assertEquals(UfoBeam.Mode.HOLD, beam.mode());
-        assertTrue(beam.press(180));
-        assertEquals(UfoBeam.Mode.OFF, beam.mode());
-        beam.press(200);
-        beam.stop();
-        assertEquals(UfoBeam.Mode.OFF, beam.mode());
+        beam.pull();
+        assertEquals(UfoBeam.State.PULLING, beam.state());
+        beam.hold();
+        assertEquals(UfoBeam.State.OFF, beam.state());
     }
 
     @Test
     void whomTheBeamHoldsComesAlong() {
-        // The UFO flies at its top speed, somebody hangs below
+        // The UFO flies and climbs at its top speed, somebody hangs below
         Vector ufo = new Vector(0, 0, 0);
         Vector cow = new Vector(1, -9, 0);
         for (int tick = 0; tick < 200; tick++) {
-            ufo.add(new Vector(ShipFlight.MAX_SPEED, 0, 0));
-            Vector way = ufo.clone().subtract(cow).subtract(new Vector(0, UfoBeam.HOLD_GAP, 0));
-            cow.add(UfoBeam.hold(way));
+            ufo.add(new Vector(ShipFlight.MAX_SPEED, tick < 100 ? 0.4 : 0, 0));
+            cow.add(UfoBeam.follow(ufo.clone().subtract(cow).subtract(new Vector(0, 9, 0))));
             assertTrue(Math.abs(ufo.getX() - cow.getX()) < UfoBeam.HOLD_RADIUS, "lost after " + tick);
         }
-        assertEquals(-UfoBeam.HOLD_GAP, cow.getY(), 0.01);
+        assertEquals(ufo.getY() - 9, cow.getY(), 0.01);
     }
 
     @Test
-    void theBeamLiftsOnlyABit() {
-        double height = 70;
-        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70 + UfoBeam.MAX_LIFT, 84);
-        assertEquals(70 + UfoBeam.MAX_LIFT, height, 0.01);
-        // Not into the UFO
-        height = 70;
-        for (int tick = 0; tick < 400; tick++) height += UfoBeam.lift(height, 70 + UfoBeam.MAX_LIFT, 75);
-        assertEquals(75 - UfoBeam.UFO_GAP, height, 0.01);
-        // All the way up, where players get in
-        height = 70;
-        for (int tick = 0; tick < 160; tick++) height += UfoBeam.lift(height, 84, 84);
-        assertTrue(height >= 84 - UfoBeam.BOARD_GAP, "a player reaches the UFO within eight seconds");
-        assertEquals(0, UfoBeam.lift(74, 70, 75), "nobody is pushed down");
-        assertTrue(UfoBeam.LIFT_SPEED < 0.5);
+    void theBeamPullsUpToTheHatch() {
+        double gap = UfoBeam.REACH;
+        for (int tick = 0; tick < 140; tick++) gap = UfoBeam.closer(gap);
+        assertTrue(gap <= UfoBeam.BOARD_GAP, "inside within seven seconds, also from far below");
+        for (int tick = 0; tick < 100; tick++) gap = UfoBeam.closer(gap);
+        assertEquals(UfoBeam.UFO_GAP, gap, 1e-9);
+        assertEquals(1, UfoBeam.closer(1), "nobody is pushed down");
     }
     // endregion
 

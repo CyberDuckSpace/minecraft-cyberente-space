@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** The horns of the car; the driver switches with {@code /vehicle horn}. */
+/** The horns of the vehicles; the driver chooses with {@code /vehicle horn}. */
 public enum HornKind {
     /** Two short tones (default). */
     CLASSIC("classic", "klassisch", "vehicle.horn.classic"),
@@ -41,7 +41,9 @@ public enum HornKind {
     /** A bicycle bell. */
     BELL("bell", "klingel", "vehicle.horn.bell"),
     /** A very deep, long ship's horn. */
-    BOAT("boat", "boot", "vehicle.horn.boat");
+    BOAT("boat", "boot", "vehicle.horn.boat"),
+    /** A wobbling tone up and down, for spaceships. */
+    UFO("ufo", "ufo", "vehicle.horn.ufo");
 
     /** Name in commands and in the player data. */
     private final String id;
