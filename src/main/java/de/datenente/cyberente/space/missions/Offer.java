@@ -43,6 +43,8 @@ public record Offer(Assignment assignment, State state, List<Requirement.Missing
         /** It was finished a moment ago. */
         BREAK,
         LOCKED,
+        /** The player has {@link MissionRules#MAX_ACCEPTED} missions already. */
+        FULL,
         /** All stages are done and it does not repeat. */
         FINISHED
     }

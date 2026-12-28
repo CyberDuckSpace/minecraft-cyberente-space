@@ -51,7 +51,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Those a player has to bring home. They appear when their player comes to the place, and at home each one is counted
- * and picked up. They are not saved: nothing is left when the player leaves.
+ * and picked up. They are not saved: nothing is left when the player leaves or works on another mission, and they appear
+ * again afterwards.
  */
 abstract class RescueGroup implements FieldWork, Listener, Rescued {
 
@@ -130,7 +131,7 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
     /** The mission one of them belongs to. */
     protected final Optional<Assignment> assignmentOf(Entity entity) {
         return Optional.ofNullable(this.strays.get(entity.getUniqueId()))
-                .flatMap(stray -> this.board.assignment(stray.owner(), stray.mission()));
+                .flatMap(stray -> this.board.tracked(stray.owner(), stray.mission()));
     }
 
     protected final boolean isStray(Entity entity) {
@@ -176,7 +177,7 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
     }
 
     private boolean isWanted(Stray stray) {
-        return this.board.assignment(stray.owner(), stray.mission()).isPresent();
+        return this.board.tracked(stray.owner(), stray.mission()).isPresent();
     }
 
     /** It is picked up or gives up. On its region. */
@@ -224,9 +225,9 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
                 .filter(boarded -> boarded.getValue().mark().equals(mark))
                 .findFirst()
                 .ifPresent(boarded -> this.aboard.remove(boarded.getKey()));
-        Assignment assignment = this.board.assignments(mark.owner()).stream()
+        Assignment assignment = this.board
+                .tracked(mark.owner())
                 .filter(mark::belongsTo)
-                .findFirst()
                 .orElse(null);
         if (assignment == null) {
             leave(mob);

@@ -65,7 +65,7 @@ class MissionProgressTest {
 
         MissionProgress finished = progress.deliver(MISSION, 3, NOW);
 
-        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW), finished);
+        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW, false), finished);
         assertEquals(Optional.of(STAGES.getFirst()), finished.reward(MISSION));
         assertEquals(STAGES.get(1), finished.stage(MISSION));
     }
@@ -109,7 +109,7 @@ class MissionProgressTest {
         MissionProgress almost = new MissionProgress(0, true, 7, 0);
         assertEquals(almost, new MissionProgress(0, true, 6, 0).advance(MISSION, NOW));
         MissionProgress finished = almost.advance(MISSION, NOW);
-        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW), finished);
+        assertEquals(new MissionProgress(1, false, 0, 1, 0, NOW, false), finished);
         assertEquals(finished, finished.advance(MISSION, NOW));
     }
 
@@ -158,6 +158,29 @@ class MissionProgressTest {
         assertEquals(20, next.coins(MISSION));
         assertEquals(20, next.deliver(MISSION, 16, NOW).rewardCoins(MISSION));
         assertThrows(IllegalStateException.class, finished::asDaily);
+    }
+
+    /** Only the accepted stage is given up. */
+    @Test
+    void cancellingCostsNothing() {
+        MissionProgress before = new MissionProgress(4, true, 3, 2, 3, NOW - 60_000, true);
+        MissionProgress after = before.cancel();
+        assertEquals(new MissionProgress(4, false, 0, 2, 3, NOW - 60_000, false), after);
+        assertEquals(after, after.cancel());
+        assertEquals(0, new MissionProgress(4, true, 3, 0).cancel().waitMillis(NOW), "no break");
+
+        MissionProgress daily = MissionProgress.NONE.accept(MISSION).asDaily().cancel();
+        assertEquals(MissionProgress.NONE, daily);
+        assertFalse(daily.accept(MISSION).isDaily(), "only if it is still the mission of the day");
+    }
+
+    @Test
+    void onlyAnAcceptedStageIsTracked() {
+        assertFalse(MissionProgress.NONE.withTracked(true).tracked());
+        MissionProgress tracked = MissionProgress.NONE.accept(MISSION).withTracked(true);
+        assertTrue(tracked.deliver(MISSION, 5, NOW).tracked());
+        assertFalse(tracked.deliver(MISSION, 8, NOW).tracked());
+        assertEquals(5, tracked.deliver(MISSION, 5, NOW).withTracked(false).delivered(), "it keeps its progress");
     }
 
     /** Rows from before there were breaks and daily missions. */

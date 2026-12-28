@@ -60,8 +60,12 @@ final class MissionRewards {
         this.texts = texts;
     }
 
-    /** Hands out the due items once the database knows that they are not due any more. */
-    void handOut(Player player, Mission mission, MissionProgress finished) {
+    /**
+     * Hands out the due items once the database knows that they are not due any more.
+     *
+     * @param then when the player has them
+     */
+    void handOut(Player player, Mission mission, MissionProgress finished, Runnable then) {
         MissionStage stage = finished.reward(mission).orElseThrow();
         UUID uuid = player.getUniqueId();
         if (!this.steps.begin(uuid)) return;
@@ -84,6 +88,7 @@ final class MissionRewards {
                         .isEmpty()) {
                     tellGain(player, mission);
                 }
+                then.run();
             });
         });
     }

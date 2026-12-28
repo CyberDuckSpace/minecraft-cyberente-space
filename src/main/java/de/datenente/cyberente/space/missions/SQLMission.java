@@ -76,6 +76,10 @@ public class SQLMission {
     @Column
     private @Nullable Long finishedAt;
 
+    /** {@code null} for rows from before several missions could be accepted: then the first accepted one is tracked. */
+    @Column
+    private @Nullable Boolean tracked;
+
     SQLMission(String playerUuid, String mission) {
         this.playerUuid = playerUuid;
         this.mission = mission;
@@ -88,7 +92,8 @@ public class SQLMission {
                 this.delivered,
                 this.rewardDue,
                 this.dailyStage == null ? 0 : this.dailyStage,
-                this.finishedAt == null ? 0 : this.finishedAt);
+                this.finishedAt == null ? 0 : this.finishedAt,
+                Boolean.TRUE.equals(this.tracked));
     }
 
     void store(MissionProgress progress) {
@@ -98,5 +103,6 @@ public class SQLMission {
         this.rewardDue = progress.rewardDue();
         this.dailyStage = progress.dailyStage();
         this.finishedAt = progress.finishedAt();
+        this.tracked = progress.tracked();
     }
 }

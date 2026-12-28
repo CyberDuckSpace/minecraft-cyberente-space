@@ -62,7 +62,7 @@ public final class DefeatWork implements FieldWork {
     public void look(Player player, Assignment assignment) {
         if (player.isDead() || !(assignment.mission().task() instanceof DefeatTask task)) return;
         assignment.place(player.getWorld()).ifPresent(place -> {
-            this.sites.show(player, place, task.squad().camp());
+            this.sites.show(player, assignment, place, task.squad().camp());
             if (FieldWork.isNear(player, place, SIGHT) && missing(assignment) > 0) {
                 this.scheduler.runAt(place, () -> gather(player, assignment, task.squad(), place));
             }

@@ -29,31 +29,35 @@ import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /mission}: the own progress, {@code /mission level}: the levels. */
+/** {@code /mission}: the accepted missions; to track and cancel them, and the levels. */
 public final class MissionCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.missions";
 
     private static final String LEVEL = "level";
+    private static final String TRACK = "track";
+    private static final String CANCEL = "cancel";
+    private static final String ID = "mission";
 
-    private final MissionDesk desk;
+    private final MissionOverview overview;
     private final Messages messages;
     private final BooleanSupplier enabled;
 
-    public MissionCommand(MissionDesk desk, Messages messages, BooleanSupplier enabled) {
+    MissionCommand(MissionOverview overview, Messages messages, BooleanSupplier enabled) {
         super(
                 "mission",
                 messages.raw("command.mission.description"),
                 messages.raw("command.mission.usage"),
                 List.of("miss"));
         this.setPermission(PERMISSION);
-        this.desk = desk;
+        this.overview = overview;
         this.messages = messages;
         this.enabled = enabled;
     }
@@ -76,14 +80,32 @@ public final class MissionCommand extends Command implements TreeCommand {
             this.messages.send(sender, "common.player-only");
             return true;
         }
-        String page = args.length == 0 ? "" : args[0];
-        if (LEVEL.equalsIgnoreCase(page)) this.desk.showLevels(player);
-        else this.desk.tellProgress(player);
+        String action = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        String id = args.length < 2 ? "" : args[1];
+        switch (action) {
+            case LEVEL -> this.overview.showLevels(player);
+            case TRACK -> {
+                if (id.isEmpty()) this.overview.show(player);
+                else this.overview.track(player, id);
+            }
+            case CANCEL -> {
+                if (id.isEmpty()) this.overview.askCancel(player);
+                else this.overview.askCancel(player, id);
+            }
+            default -> this.overview.show(player);
+        }
         return true;
+    }
+
+    private List<String> acceptedIds(CommandSender sender) {
+        return sender instanceof Player player ? this.overview.acceptedIds(player) : List.of();
     }
 
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
         root.then(nodes.literal(LEVEL));
+        for (String action : List.of(TRACK, CANCEL)) {
+            root.then(nodes.literal(action).then(nodes.text(ID, (sender, args) -> acceptedIds(sender))));
+        }
     }
 }

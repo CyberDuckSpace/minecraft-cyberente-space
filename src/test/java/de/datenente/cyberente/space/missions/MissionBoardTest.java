@@ -57,7 +57,7 @@ class MissionBoardTest {
     private final MissionDatabase database = mock();
     private final AtomicBoolean enabled = new AtomicBoolean(true);
     private final MissionBoard board =
-            new MissionBoard(this.database, List.of(this.crystals, this.probe), this.enabled::get);
+            new MissionBoard(this.database, new MissionRules(List.of(this.crystals, this.probe)), this.enabled::get);
     private final Player player = mock();
 
     private static Mission mission(String id, int goal, MissionTask task) {
@@ -83,7 +83,7 @@ class MissionBoardTest {
     }
 
     @Test
-    void showsTheAcceptedMissionsAndTheirTargets() {
+    void showsTheTrackedMissionAndItsTarget() {
         when(this.moon.getName()).thenReturn("moon");
         Location place = new Location(this.moon, 120.5, 0, -40.5);
         when(this.search.place(any(), any())).thenReturn(Optional.of(place));
@@ -98,6 +98,24 @@ class MissionBoardTest {
         assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());
     }
 
+    /** Resting missions are neither shown nor worked on, but what they handed out still belongs to them. */
+    @Test
+    void onlyOneMissionIsTracked() {
+        MissionProgress accepted = new MissionProgress(0, true, 1, 0);
+        saved(Map.of("crystals", accepted, "probe", accepted.withTracked(true)));
+        this.board.arrive(this.player);
+        assertEquals(2, this.board.accepted(PLAYER).size());
+        assertEquals(this.probe, this.board.tracked(PLAYER).orElseThrow().mission());
+        assertTrue(this.board.tracked(PLAYER, this.crystals).isEmpty());
+        assertEquals("probe", this.board.shown(PLAYER, this.moon).getFirst().name());
+        assertEquals(1, this.board.shown(PLAYER, this.moon).size());
+        assertTrue(this.board.runs(PLAYER).orElseThrow().contains(PLAYER + "/crystals/0/1"));
+
+        // Finished: the other one goes on
+        this.board.update(PLAYER, this.probe, new MissionProgress(1, false, 0, 1));
+        assertEquals(this.crystals, this.board.tracked(PLAYER).orElseThrow().mission());
+    }
+
     @Test
     void anOldAnswerDoesNotUndoAChange() {
         CompletableFuture<Map<String, MissionProgress>> slow = new CompletableFuture<>();
@@ -110,7 +128,7 @@ class MissionBoardTest {
 
         assertEquals(
                 Optional.of(Assignment.of(PLAYER, this.crystals, accepted)),
-                this.board.assignment(PLAYER, this.crystals));
+                this.board.tracked(PLAYER, this.crystals));
     }
 
     @Test
@@ -121,7 +139,7 @@ class MissionBoardTest {
         when(quit.getPlayer()).thenReturn(this.player);
         this.board.onQuit(quit);
         this.board.update(PLAYER, this.crystals, new MissionProgress(0, true, 1, 0));
-        assertTrue(this.board.assignments(PLAYER).isEmpty());
+        assertTrue(this.board.accepted(PLAYER).isEmpty());
     }
 
     @Test

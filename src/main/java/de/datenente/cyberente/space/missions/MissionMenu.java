@@ -32,13 +32,15 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
-/** The menus of the leaders and of {@code /mission level}. What the buttons do is up to the {@link MissionDesk}. */
+/** The menus of the leaders and of {@code /mission}. What the buttons do is up to the {@link MissionDesk}. */
 final class MissionMenu {
 
     private final MenuDialogs dialogs;
@@ -56,15 +58,17 @@ final class MissionMenu {
     }
 
     // region Leader
-    /** All missions of a leader with the levels of the player. */
-    void offers(Player player, Talk talk, MissionDatabase.Visit visit, List<Offer> offers) {
+    /** What the player has accepted, and what this leader has with the levels of the player for it. */
+    void leader(
+            Player player, Talk talk, MissionDatabase.Visit visit, List<Assignment> accepted, List<Offer> offers) {
         List<DialogBody> body = new ArrayList<>();
         Map<MissionType, MissionLevel> levels = this.rules.levels(visit.progress());
-        types(talk.leader(), offers).forEach(type -> body.add(line(this.texts.level(type, levels.get(type)))));
+        types(talk.leader()).forEach(type -> body.add(line(this.texts.level(type, levels.get(type)))));
         DailyMission daily = visit.daily();
         if (daily != null && daily.taken()) {
-            boolean running = offers.stream()
-                    .anyMatch(offer -> offer.assignment().progress().isDaily());
+            boolean running = accepted.stream()
+                    .filter(assignment -> assignment.mission().leaders().contains(talk.leader()))
+                    .anyMatch(assignment -> assignment.progress().isDaily());
             body.add(line(this.messages.text(running ? "mission.daily.running" : "mission.daily.done")));
         }
         List<ActionButton> buttons = new ArrayList<>();
@@ -79,13 +83,14 @@ final class MissionMenu {
                         "mission.menu.locked-line", offer.mission().name(), this.texts.missing(offer.missing()))));
             }
         }
+        buttons.addAll(
+                0, accepted(accepted, (clicker, chosen) -> this.desk.open(clicker, chosen.mission(), talk)));
         show(player, this.messages.text("mission.menu.title", talk.leader().name(this.messages)), body, buttons);
     }
 
-    private static Set<MissionType> types(Leader leader, List<Offer> offers) {
+    private Set<MissionType> types(Leader leader) {
         Set<MissionType> types = EnumSet.noneOf(MissionType.class);
-        offers.stream()
-                .map(Offer::mission)
+        this.rules.missions().stream()
                 .filter(mission -> mission.leaders().contains(leader))
                 .forEach(mission -> types.add(mission.type()));
         return types;
@@ -93,15 +98,8 @@ final class MissionMenu {
 
     private Component label(Offer offer) {
         Component name = Component.text(offer.mission().name());
-        MissionProgress progress = offer.assignment().progress();
         return switch (offer.state()) {
-            case ACTIVE ->
-                this.messages.text(
-                        "mission.menu.button-active",
-                        name,
-                        progress.delivered(),
-                        progress.stage(offer.mission()).goal());
-            case OPEN -> name;
+            case ACTIVE, OPEN, FULL -> name;
             case DAILY -> this.messages.text("mission.menu.button-daily", name);
             case BREAK ->
                 this.messages.text("mission.menu.button-break", name, MissionTexts.duration(offer.waitMillis()));
@@ -115,76 +113,163 @@ final class MissionMenu {
             case DAILY -> Material.SUNFLOWER;
             case BREAK -> Material.CLOCK;
             case LOCKED -> Material.GRAY_DYE;
-            case ACTIVE, OPEN, FINISHED -> offer.mission().type().icon();
+            case ACTIVE, OPEN, FULL, FINISHED -> offer.mission().type().icon();
         };
     }
 
-    /** One mission with everything about it. */
-    void offer(Player player, Talk talk, Offer offer) {
-        Mission mission = offer.mission();
-        MissionProgress progress = offer.assignment().progress();
-        MissionStage stage = progress.stage(mission);
+    /**
+     * One mission that can be accepted, or why not.
+     *
+     * @param hasOthers whether the player has to choose which one makes progress
+     */
+    void offer(Player player, Talk talk, Offer offer, boolean hasOthers) {
+        List<DialogBody> body = about(offer.assignment(), offer.state() == Offer.State.DAILY);
+        List<ActionButton> buttons = new ArrayList<>();
+        switch (offer.state()) {
+            case OPEN, DAILY -> {
+                ways(player, offer.assignment(), body);
+                if (hasOthers) {
+                    body.add(line(this.messages.text("mission.menu.which")));
+                    buttons.add(accept("mission.menu.accept-now", Material.LIME_DYE, talk, offer, Tracking.NOW));
+                    buttons.add(accept("mission.menu.accept-later", Material.CLOCK, talk, offer, Tracking.LATER));
+                } else {
+                    buttons.add(accept("mission.menu.accept", Material.LIME_DYE, talk, offer, Tracking.NOW));
+                }
+            }
+            case BREAK ->
+                body.add(line(this.messages.text("mission.menu.break", MissionTexts.duration(offer.waitMillis()))));
+            case LOCKED ->
+                body.add(line(this.messages.text("mission.menu.missing", this.texts.missing(offer.missing()))));
+            case FULL -> body.add(line(this.messages.text("mission.refused.full", MissionRules.MAX_ACCEPTED)));
+            case ACTIVE, FINISHED -> body.add(line(this.messages.text("mission.menu.finished")));
+        }
+        buttons.add(back("menu.back", talk));
+        show(player, title(offer.assignment()), body, buttons);
+    }
+
+    private ActionButton accept(String key, Material icon, Talk talk, Offer offer, Tracking tracking) {
+        return button(key, icon, clicker -> this.desk.accept(clicker, offer.mission(), talk, tracking));
+    }
+
+    /** To the leader, or to the accepted missions. */
+    private ActionButton back(String key, @Nullable Talk talk) {
+        return button(key, Material.ARROW, clicker -> {
+            if (talk == null) this.desk.overview().show(clicker);
+            else this.desk.visit(clicker, talk);
+        });
+    }
+
+    private Component title(Assignment assignment) {
+        Mission mission = assignment.mission();
+        return this.messages.text(
+                "mission.menu.stage",
+                mission.name(),
+                assignment.progress().stage(mission).number());
+    }
+
+    /** What there is to do and to get. */
+    private List<DialogBody> about(Assignment assignment, boolean isDaily) {
+        Mission mission = assignment.mission();
+        MissionStage stage = assignment.progress().stage(mission);
         List<DialogBody> body = new ArrayList<>();
         body.add(line(this.messages.text("mission.menu.job", mission.task().goal(stage.goal()))));
         if (!mission.description().isBlank()) body.add(line(Component.text(mission.description())));
-        boolean daily = offer.state() == Offer.State.DAILY || progress.isDaily();
-        int coins = stage.coins() * (daily ? DailyMission.COIN_FACTOR : 1);
+        int coins = stage.coins() * (isDaily ? DailyMission.COIN_FACTOR : 1);
         body.add(line(this.messages.text("mission.menu.reward", this.texts.reward(stage, coins))));
-        if (daily) body.add(line(this.messages.text("mission.daily.about")));
-        ActionButton back = button("menu.back", Material.ARROW, clicker -> this.desk.visit(clicker, talk));
-        List<ActionButton> buttons = switch (offer.state()) {
-            case ACTIVE -> next(player, talk, offer.assignment(), body);
-            case OPEN, DAILY -> {
-                ways(player, offer.assignment(), body);
-                yield List.of(this.dialogs.button(
-                        this.messages.text("mission.menu.accept"),
-                        Material.LIME_DYE,
-                        (clicker, view) -> this.desk.accept(clicker, mission, talk)));
-            }
-            case BREAK -> {
-                body.add(line(this.messages.text("mission.menu.break", MissionTexts.duration(offer.waitMillis()))));
-                yield List.of();
-            }
-            case LOCKED -> {
-                body.add(line(this.messages.text("mission.menu.missing", this.texts.missing(offer.missing()))));
-                yield List.of();
-            }
-            case FINISHED -> {
-                body.add(line(this.messages.text("mission.menu.finished")));
-                yield List.of();
-            }
-        };
-        List<ActionButton> all = new ArrayList<>(buttons);
-        all.add(back);
-        show(player, this.messages.text("mission.menu.stage", mission.name(), stage.number()), body, all);
+        if (isDaily) body.add(line(this.messages.text("mission.daily.about")));
+        return body;
     }
 
     private void ways(Player player, Assignment assignment, List<DialogBody> body) {
         this.texts.ways(assignment, player).forEach(way -> body.add(line(way)));
     }
+    // endregion
 
-    /** Adds how far it is and returns what can be done here. */
-    private List<ActionButton> next(Player player, Talk talk, Assignment shown, List<DialogBody> body) {
+    // region Accepted missions
+    /** Everything the player has accepted, for {@code /mission}. */
+    void accepted(Player player, List<Assignment> accepted) {
+        List<DialogBody> body = new ArrayList<>();
+        accepted.forEach(assignment -> body.add(line(this.texts.progress(player, assignment))));
+        if (accepted.size() > 1) body.add(line(this.messages.text("mission.menu.one-tracked")));
+        Assignment tracked = MissionRules.tracked(accepted).orElse(null);
+        List<ActionButton> buttons = accepted(
+                accepted, (clicker, chosen) -> mission(clicker, null, chosen, chosen.equals(tracked)));
+        buttons.add(
+                button("mission.menu.levels", Material.EXPERIENCE_BOTTLE, this.desk.overview()::showLevels));
+        show(player, this.messages.text("mission.menu.accepted"), body, buttons);
+    }
+
+    /** A button for each, the tracked one comes first. */
+    private List<ActionButton> accepted(List<Assignment> accepted, BiConsumer<Player, Assignment> onClick) {
+        Assignment tracked = MissionRules.tracked(accepted).orElse(null);
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Assignment assignment : accepted) {
+            Mission mission = assignment.mission();
+            boolean isTracked = assignment.equals(tracked);
+            ActionButton button = this.dialogs.button(
+                    this.messages.text(
+                            isTracked ? "mission.menu.button-tracked" : "mission.menu.button-resting",
+                            mission.name(),
+                            assignment.progress().delivered(),
+                            assignment.progress().stage(mission).goal()),
+                    isTracked ? Material.COMPASS : mission.type().icon(),
+                    (clicker, view) -> onClick.accept(clicker, assignment));
+            if (isTracked) buttons.addFirst(button);
+            else buttons.add(button);
+        }
+        return buttons;
+    }
+
+    /**
+     * An accepted mission.
+     *
+     * @param talk null without a leader
+     */
+    void mission(Player player, @Nullable Talk talk, Assignment shown, boolean isTracked) {
+        List<DialogBody> body = about(shown, shown.progress().isDaily());
         ways(player, shown, body);
         int done = shown.progress().delivered();
         int goal = shown.progress().stage(shown.mission()).goal();
-        MissionItem item = shown.item().orElse(null);
+        body.add(line(shown.item()
+                .map(item -> this.messages.text(
+                        "mission.menu.progress", done, goal, item.count(player.getInventory())))
+                .orElseGet(() -> this.messages.text("mission.menu.progress-outside", done, goal))));
         List<ActionButton> buttons = new ArrayList<>();
-        if (item == null) {
-            body.add(line(this.messages.text("mission.menu.progress-outside", done, goal)));
+        if (isTracked) {
+            if (talk != null) buttons.addAll(atLeader(talk, shown));
         } else {
-            body.add(line(this.messages.text("mission.menu.progress", done, goal, item.count(player.getInventory()))));
-            if (shown.sender().filter(talk.leader()::equals).isPresent()) {
-                buttons.add(button(
-                        "mission.menu.fetch", Material.BARREL, clicker -> this.desk.fetch(clicker, shown, talk)));
-            }
-            if (shown.isReceivedBy(talk.leader())) {
-                buttons.add(button(
-                        "mission.menu.give", Material.CHEST, clicker -> this.desk.deliver(clicker, shown, talk)));
-            }
+            body.add(line(this.messages.text("mission.menu.resting")));
+            buttons.add(button("mission.menu.track", Material.COMPASS, clicker -> this.desk
+                    .overview()
+                    .track(clicker, shown, talk)));
         }
-        if (buttons.isEmpty()) buttons.add(button("mission.menu.go", Material.COMPASS, clicker -> {}));
+        buttons.add(button("mission.menu.cancel", Material.RED_DYE, clicker -> confirm(clicker, talk, shown)));
+        buttons.add(back("menu.back", talk));
+        show(player, title(shown), body, buttons);
+    }
+
+    /** What can be done for the tracked mission at this leader. */
+    private List<ActionButton> atLeader(Talk talk, Assignment shown) {
+        List<ActionButton> buttons = new ArrayList<>();
+        if (shown.sender().filter(talk.leader()::equals).isPresent()) {
+            buttons.add(button("mission.menu.fetch", Material.BARREL, clicker -> this.desk.fetch(clicker, shown, talk)));
+        }
+        if (shown.isReceivedBy(talk.leader())) {
+            buttons.add(button("mission.menu.give", Material.CHEST, clicker -> this.desk.deliver(clicker, shown, talk)));
+        }
         return buttons;
+    }
+
+    /** Asks before a mission is given up. */
+    void confirm(Player player, @Nullable Talk talk, Assignment shown) {
+        List<DialogBody> body = List.of(
+                line(this.messages.text("mission.cancel.lost")), line(this.messages.text("mission.cancel.free")));
+        List<ActionButton> buttons = List.of(
+                button("mission.menu.cancel-now", Material.RED_DYE, clicker -> this.desk
+                        .overview()
+                        .cancel(clicker, shown)),
+                back("mission.menu.keep", talk));
+        show(player, this.messages.text("mission.cancel.title", shown.mission().name()), body, buttons);
     }
     // endregion
 
@@ -220,7 +305,7 @@ final class MissionMenu {
                             : this.messages.text(
                                     "mission.level.locked", mission.name(), leaders, this.texts.missing(missing))));
         }
-        show(player, this.texts.type(type), body, List.of(button("menu.back", Material.ARROW, this.desk::showLevels)));
+        show(player, this.texts.type(type), body, List.of(button("menu.back", Material.ARROW, this.desk.overview()::showLevels)));
     }
     // endregion
 

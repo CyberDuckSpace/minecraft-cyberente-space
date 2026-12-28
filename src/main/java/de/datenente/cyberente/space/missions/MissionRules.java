@@ -35,6 +35,9 @@ import org.jspecify.annotations.Nullable;
 /** Levels, what is unlocked and what a leader offers, from the saved progress. Without server and database. */
 public final class MissionRules {
 
+    /** So many missions can be accepted at a time; only one of them makes progress. */
+    static final int MAX_ACCEPTED = 5;
+
     private final List<Mission> missions;
 
     public MissionRules(List<Mission> missions) {
@@ -82,6 +85,27 @@ public final class MissionRules {
     }
     // endregion
 
+    // region Accepted
+    /** In the order of {@code missions.json}. */
+    List<Assignment> accepted(UUID player, Map<String, MissionProgress> all) {
+        return this.missions.stream()
+                .map(mission -> Assignment.of(player, mission, progress(all, mission)))
+                .filter(assignment -> assignment.progress().active())
+                .toList();
+    }
+
+    /**
+     * The only one that makes progress, the others rest. If none is marked, because it was finished or everything is from
+     * before there was a mark, it is the first one.
+     */
+    static Optional<Assignment> tracked(List<Assignment> accepted) {
+        return accepted.stream()
+                .filter(assignment -> assignment.progress().tracked())
+                .findFirst()
+                .or(() -> accepted.stream().findFirst());
+    }
+    // endregion
+
     // region Offers
     /** What can be the daily mission of a leader today. */
     List<Mission> dailyCandidates(Leader leader, Map<String, MissionProgress> all) {
@@ -95,18 +119,14 @@ public final class MissionRules {
                 .toList();
     }
 
-    /** The missions of a leader and those that lead to them; what cannot be done at the moment is left out. */
+    /** What a leader has besides the accepted missions; what cannot be done at the moment is left out. */
     List<Offer> offers(
             UUID player, Leader leader, Map<String, MissionProgress> all, @Nullable DailyMission daily, long now) {
-        List<Offer> offers = new ArrayList<>();
-        for (Mission mission : this.missions) {
-            Assignment assignment = Assignment.of(player, mission, progress(all, mission));
-            boolean shown = assignment.progress().active()
-                    ? mission.leaders().contains(leader) || assignment.leadsTo(leader)
-                    : mission.leaders().contains(leader) && mission.task().isOpen();
-            if (shown) offers.add(offer(player, mission, all, daily, now));
-        }
-        return offers;
+        return this.missions.stream()
+                .filter(mission -> mission.leaders().contains(leader) && mission.task().isOpen())
+                .map(mission -> offer(player, mission, all, daily, now))
+                .filter(offer -> offer.state() != Offer.State.ACTIVE)
+                .toList();
     }
 
     /** How one mission stands for a player. */
@@ -118,9 +138,13 @@ public final class MissionRules {
         if (progress.isFinished(mission)) return new Offer(assignment, Offer.State.FINISHED, List.of(), 0);
         List<Requirement.Missing> missing = missing(mission, all);
         if (!missing.isEmpty()) return new Offer(assignment, Offer.State.LOCKED, missing, 0);
-        if (daily != null && daily.isOpen(mission)) return new Offer(assignment, Offer.State.DAILY, List.of(), 0);
+        boolean isDaily = daily != null && daily.isOpen(mission);
         long wait = progress.waitMillis(now);
-        return new Offer(assignment, wait > 0 ? Offer.State.BREAK : Offer.State.OPEN, List.of(), wait);
+        if (!isDaily && wait > 0) return new Offer(assignment, Offer.State.BREAK, List.of(), wait);
+        if (accepted(player, all).size() >= MAX_ACCEPTED) {
+            return new Offer(assignment, Offer.State.FULL, List.of(), 0);
+        }
+        return new Offer(assignment, isDaily ? Offer.State.DAILY : Offer.State.OPEN, List.of(), 0);
     }
     // endregion
 

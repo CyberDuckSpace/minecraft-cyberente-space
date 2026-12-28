@@ -51,11 +51,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MissionBoard implements Listener {
 
-    /** More would push everything else out of the sidebar. */
-    private static final int MAX_SHOWN = 3;
-
     /**
-     * An accepted mission for the sidebar.
+     * The tracked mission for the sidebar.
      *
      * @param goal how much the stage needs
      * @param target null if it can be done anywhere
@@ -80,7 +77,7 @@ public final class MissionBoard implements Listener {
     }
 
     private final MissionDatabase database;
-    private final List<Mission> missions;
+    private final MissionRules rules;
     private final BooleanSupplier enabled;
 
     /** Only players who are online. */
@@ -90,9 +87,9 @@ public final class MissionBoard implements Listener {
 
     private final List<Consumer<UUID>> listeners = new CopyOnWriteArrayList<>();
 
-    public MissionBoard(MissionDatabase database, List<Mission> missions, BooleanSupplier enabled) {
+    public MissionBoard(MissionDatabase database, MissionRules rules, BooleanSupplier enabled) {
         this.database = database;
-        this.missions = missions;
+        this.rules = rules;
         this.enabled = enabled;
     }
 
@@ -102,25 +99,23 @@ public final class MissionBoard implements Listener {
     }
 
     /** The accepted missions in the order of {@code missions.json}; none while missions are off or not known yet. */
-    public List<Assignment> assignments(UUID player) {
-        if (!this.enabled.getAsBoolean()) return List.of();
-        Map<String, MissionProgress> all = progress(player);
-        return this.missions.stream()
-                .map(mission -> Assignment.of(player, mission, all.getOrDefault(mission.id(), MissionProgress.NONE)))
-                .filter(assignment -> assignment.progress().active())
-                .toList();
+    public List<Assignment> accepted(UUID player) {
+        return isEnabled() ? this.rules.accepted(player, progress(player)) : List.of();
     }
 
-    public Optional<Assignment> assignment(UUID player, Mission mission) {
-        return assignments(player).stream()
-                .filter(assignment -> assignment.mission().equals(mission))
-                .findFirst();
+    /** The one the player works on: only this one makes progress and has something in the world. */
+    public Optional<Assignment> tracked(UUID player) {
+        return MissionRules.tracked(accepted(player));
+    }
+
+    /** The same if it is this mission. */
+    public Optional<Assignment> tracked(UUID player, Mission mission) {
+        return tracked(player).filter(assignment -> assignment.mission().equals(mission));
     }
 
     /** For the sidebar of a player in this world. */
     public List<Active> shown(UUID player, World here) {
-        return assignments(player).stream()
-                .limit(MAX_SHOWN)
+        return tracked(player).stream()
                 .map(assignment -> new Active(
                         assignment.mission().name(),
                         assignment.progress().delivered(),
@@ -131,12 +126,12 @@ public final class MissionBoard implements Listener {
     }
 
     /**
-     * The ids of everything the player works on, see {@link Assignment#stageId} and {@link Assignment#stepId}; empty while it
+     * The ids of everything the player has accepted, also of what rests, see {@link Assignment#stageId} and {@link Assignment#stepId}; empty while it
      * is not known.
      */
     public Optional<Set<String>> runs(UUID player) {
         if (!isEnabled() || !this.known.getOrDefault(player, Known.NOTHING).complete()) return Optional.empty();
-        return Optional.of(assignments(player).stream()
+        return Optional.of(accepted(player).stream()
                 .flatMap(assignment -> Stream.of(assignment.stageId(), assignment.stepId()))
                 .collect(Collectors.toUnmodifiableSet()));
     }
@@ -196,7 +191,7 @@ public final class MissionBoard implements Listener {
     /** Reads one player again. */
     public void read(UUID player) {
         Known before = this.known.get(player);
-        if (before == null || !this.enabled.getAsBoolean() || this.missions.isEmpty() || !this.asking.add(player)) {
+        if (before == null || !this.enabled.getAsBoolean() || this.rules.missions().isEmpty() || !this.asking.add(player)) {
             return;
         }
         this.database.load(player).whenComplete((all, error) -> {

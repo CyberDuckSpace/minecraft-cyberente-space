@@ -117,7 +117,7 @@ public final class PrisonerRescue extends RescueGroup {
         if (player.isDead() || missing(assignment) <= 0 && isEverybodyFree(assignment)) return;
         assignment
                 .place(player.getWorld())
-                .ifPresent(place -> this.sites.show(player, place, Site.PRISON, middle -> {
+                .ifPresent(place -> this.sites.show(player, assignment, place, Site.PRISON, middle -> {
                     if (Bukkit.isOwnedByCurrentRegion(player) && FieldWork.isNear(player, place, SIGHT)) {
                         gather(player, assignment, middle);
                     }

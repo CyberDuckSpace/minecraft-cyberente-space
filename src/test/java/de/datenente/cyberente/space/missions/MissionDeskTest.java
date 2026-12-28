@@ -84,7 +84,7 @@ class MissionDeskTest {
     private final AtomicBoolean near = new AtomicBoolean(true);
     private final Talk talk = new Talk(Leader.LUNA, this.near::get);
     private final MissionRules rules = new MissionRules(List.of(this.mission));
-    private final MissionBoard board = new MissionBoard(this.database, this.rules.missions(), this.enabled::get);
+    private final MissionBoard board = new MissionBoard(this.database, this.rules, this.enabled::get);
     private final GearKeeper gear = mock();
     private final MissionDesk desk = new MissionDesk(
             Logger.getAnonymousLogger(),
@@ -134,14 +134,14 @@ class MissionDeskTest {
         Assignment shown = Assignment.of(PLAYER, this.mission, active(0));
         this.desk.visit(this.player, this.talk);
         this.desk.open(this.player, this.mission, this.talk);
-        this.desk.accept(this.player, this.mission, this.talk);
+        this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         this.desk.fetch(this.player, shown, this.talk);
         this.desk.deliver(this.player, shown, this.talk);
     }
 
     private void nothingHappened() {
         verify(this.database, never()).visit(any(), any());
-        verify(this.database, never()).accept(any(), any(), any());
+        verify(this.database, never()).accept(any(), any(), any(), any());
         verify(this.database, never()).deliver(any(), any(), anyInt());
         verify(this.database, never()).claimReward(any(), any(), anyInt());
         verify(this.crystal, never()).take(any(), anyInt());
@@ -163,7 +163,7 @@ class MissionDeskTest {
         saved(active(0));
         this.enabled.set(false);
         clickEverything();
-        this.desk.showLevels(this.player);
+        this.desk.overview().showLevels(this.player);
         nothingHappened();
         isTold("Missionen sind gerade ausgeschaltet.");
     }
@@ -171,13 +171,13 @@ class MissionDeskTest {
     private void acceptIsRefused(Offer.State state, List<Requirement.Missing> missing, long wait, String told) {
         saved(MissionProgress.NONE);
         Offer now = new Offer(Assignment.of(PLAYER, this.mission, MissionProgress.NONE), state, missing, wait);
-        when(this.database.accept(PLAYER, this.mission, Leader.LUNA))
+        when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW))
                 .thenReturn(
-                        CompletableFuture.completedFuture(new MissionDatabase.Acceptance(MissionProgress.NONE, now)));
-        this.desk.accept(this.player, this.mission, this.talk);
+                        CompletableFuture.completedFuture(new MissionDatabase.Acceptance(Map.of(), now)));
+        this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         isTold(told);
         assertEquals(1, this.told.size());
-        assertTrue(this.board.assignments(PLAYER).isEmpty());
+        assertTrue(this.board.accepted(PLAYER).isEmpty());
         verify(this.gear, never()).supply(any(), any());
     }
 
@@ -199,15 +199,15 @@ class MissionDeskTest {
     void whatTheMissionNeedsComesWithItAndAgainIfItIsLost() {
         saved(MissionProgress.NONE);
         Assignment accepted = Assignment.of(PLAYER, this.mission, active(0));
-        when(this.database.accept(PLAYER, this.mission, Leader.LUNA))
+        when(this.database.accept(PLAYER, this.mission, Leader.LUNA, Tracking.NOW))
                 .thenReturn(CompletableFuture.completedFuture(new MissionDatabase.Acceptance(
-                        active(0),
+                        Map.of("crystals", active(0)),
                         new Offer(
                                 Assignment.of(PLAYER, this.mission, MissionProgress.NONE),
                                 Offer.State.OPEN,
                                 List.of(),
                                 0))));
-        this.desk.accept(this.player, this.mission, this.talk);
+        this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         verify(this.gear).supply(this.player, accepted);
     }
 
@@ -228,12 +228,17 @@ class MissionDeskTest {
     }
 
     @Test
+    void theLimitIsCheckedWhenAccepting() {
+        acceptIsRefused(Offer.State.FULL, List.of(), 0, "Du hast schon 5 Missionen angenommen");
+    }
+
+    @Test
     void aMissionThatIsClosedOrOfAnotherLeaderIsNotAccepted() {
         saved(MissionProgress.NONE);
-        this.desk.accept(this.player, this.mission, new Talk(Leader.ARES, () -> true));
+        this.desk.accept(this.player, this.mission, new Talk(Leader.ARES, () -> true), Tracking.NOW);
         when(this.task.isOpen()).thenReturn(false);
-        this.desk.accept(this.player, this.mission, this.talk);
-        verify(this.database, never()).accept(any(), any(), any());
+        this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
+        verify(this.database, never()).accept(any(), any(), any(), any());
         assertEquals(2, this.told.size());
     }
 
@@ -263,7 +268,7 @@ class MissionDeskTest {
 
         answer.completeExceptionally(new IllegalStateException("no database"));
         verify(this.crystal).stacks(2);
-        assertEquals(4, this.board.assignments(PLAYER).getFirst().progress().delivered());
+        assertEquals(4, this.board.accepted(PLAYER).getFirst().progress().delivered());
     }
 
     /** Otherwise the reward of the next stage could take its place. */
@@ -272,10 +277,10 @@ class MissionDeskTest {
         saved(new MissionProgress(1, false, 0, 1));
         CompletableFuture<MissionProgress> answer = new CompletableFuture<>();
         when(this.database.claimReward(PLAYER, this.mission, 1)).thenReturn(answer);
-        this.desk.accept(this.player, this.mission, this.talk);
-        this.desk.accept(this.player, this.mission, this.talk);
+        this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
+        this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         verify(this.database).claimReward(PLAYER, this.mission, 1);
-        verify(this.database, never()).accept(any(), any(), any());
+        verify(this.database, never()).accept(any(), any(), any(), any());
 
         // It was handed out by another click already
         answer.completeExceptionally(new IllegalStateException("not due"));
@@ -288,9 +293,70 @@ class MissionDeskTest {
     void levelsAreToldWithoutALeader() {
         this.near.set(false);
         when(this.database.load(PLAYER)).thenReturn(CompletableFuture.completedFuture(Map.of()));
-        this.desk.tellProgress(this.player);
+        this.desk.overview().show(this.player);
         isTold("Du hast gerade keine Mission.");
         verify(this.database, never()).visit(any(), any());
         verify(this.player, never()).sendMessage(anyString());
+    }
+
+    private void changesTo(CompletableFuture<MissionDatabase.Change> answer, MissionProgress after, boolean isDone) {
+        answer.complete(new MissionDatabase.Change(Map.of("crystals", after), isDone));
+    }
+
+    @Test
+    void cancellingWorksAnywhereAndCostsNothing() {
+        this.near.set(false);
+        MissionProgress before = new MissionProgress(3, true, 4, 0);
+        saved(before);
+        CompletableFuture<MissionDatabase.Change> answer = new CompletableFuture<>();
+        Assignment shown = Assignment.of(PLAYER, this.mission, before);
+        when(this.database.cancel(PLAYER, shown)).thenReturn(answer);
+        this.desk.overview().cancel(this.player, shown);
+        // The second click of an impatient player
+        this.desk.overview().cancel(this.player, shown);
+        verify(this.database).cancel(PLAYER, shown);
+
+        changesTo(answer, before.cancel(), true);
+        isTold("Kristalle ist abgebrochen.");
+        assertEquals(1, this.told.size());
+        assertEquals(3, this.board.progress(PLAYER).get("crystals").completed());
+        assertTrue(this.board.accepted(PLAYER).isEmpty());
+        verify(this.wallet, never()).payOut(any());
+    }
+
+    @Test
+    void anOldStageIsNeitherCancelledNorTracked() {
+        saved(active(4));
+        Assignment old = Assignment.of(PLAYER, this.mission, active(0));
+        CompletableFuture<MissionDatabase.Change> answer = new CompletableFuture<>();
+        when(this.database.track(PLAYER, old)).thenReturn(answer);
+        this.desk.overview().track(this.player, old, null);
+        changesTo(answer, active(4), false);
+        isTold("Das ist nicht mehr aktuell.");
+        verify(this.gear, never()).supply(any(), any());
+    }
+
+    @Test
+    void whatIsTrackedGetsWhatItNeeds() {
+        saved(active(4));
+        Assignment shown = Assignment.of(PLAYER, this.mission, active(4));
+        CompletableFuture<MissionDatabase.Change> answer = new CompletableFuture<>();
+        when(this.database.track(PLAYER, shown)).thenReturn(answer);
+        this.desk.overview().track(this.player, shown, null);
+        MissionProgress tracked = active(4).withTracked(true);
+        changesTo(answer, tracked, true);
+        isTold("Du verfolgst jetzt Kristalle.");
+        verify(this.gear).supply(this.player, Assignment.of(PLAYER, this.mission, tracked));
+    }
+
+    @Test
+    void onlyAcceptedMissionsCanBeChosenByCommand() {
+        saved(active(0));
+        when(this.database.load(PLAYER)).thenReturn(CompletableFuture.completedFuture(Map.of()));
+        this.desk.overview().track(this.player, "crystals");
+        this.desk.overview().askCancel(this.player, "nothing");
+        verify(this.database, never()).track(any(), any());
+        assertEquals(2, this.told.size());
+        isTold("Die Mission nothing hast du nicht angenommen.");
     }
 }

@@ -59,6 +59,11 @@ public record DailyMission(LocalDate day, String mission, boolean taken) {
         return !this.taken && this.mission.equals(mission.id());
     }
 
+    /** It was given up: the player can still do it today. */
+    DailyMission asOpen() {
+        return new DailyMission(this.day, this.mission, false);
+    }
+
     DailyMission asTaken() {
         return new DailyMission(this.day, this.mission, true);
     }

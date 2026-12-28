@@ -56,7 +56,7 @@ class TransportTaskTest {
                 this.task,
                 true,
                 List.of(new MissionStage(1, 3, 0, 0, List.of())));
-        return Assignment.of(player, mission, new MissionProgress(completed, true, delivered, 0, 0, 0));
+        return Assignment.of(player, mission, new MissionProgress(completed, true, delivered, 0, 0, 0, false));
     }
 
     /** The next parcel is fetched where the last one was handed in: nobody flies empty. */

@@ -53,6 +53,7 @@
       "lines": [
         "In jeder Station steht jemand mit Missionen: Luna auf dem Mond, Ares auf dem Mars und Orion in der Lobby neben dem Spawn. Rechtsklick bzw. Benutzen öffnet die Missionen. Jeder hat andere, bei Orion geht es über mehrere Planeten.",
         "Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space Coins. Danach macht diese Mission 5 Minuten Pause, die anderen kannst du gleich annehmen.",
+        "Du kannst bis zu 5 Missionen annehmen, aber nur bei einer geht es voran. Mit <yellow>/mission</yellow> oder bei jedem Missionsleiter wechselst du: Die anderen ruhen und behalten ihren Stand. Abbrechen kostet nichts, nur der Stand in dieser Stufe und die Items der Mission sind weg.",
         "Es gibt fünf Typen: Abbau, Rettung, Bergung, Transport und Kampf. Jede geschaffte Stufe bringt dich im Level ihres Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, darunter steht, was dir fehlt. <yellow>/mission level</yellow> zeigt deine Level.",
         "Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.",
         "Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.",
@@ -62,7 +63,7 @@
         "Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie in die Marsstation.",
         "Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.",
         "Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen behältst du.",
-        "<yellow>/mission</yellow> zeigt deinen Fortschritt, dein Ziel und die Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du dort geholt hast. <yellow>/money</yellow> zeigt dein Geld."
+        "<yellow>/mission</yellow> zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du dort geholt hast. <yellow>/money</yellow> zeigt dein Geld."
       ]
     },
     {

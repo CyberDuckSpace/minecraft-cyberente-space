@@ -82,11 +82,6 @@ public record Assignment(UUID player, Mission mission, MissionProgress progress,
         return this.mission.task().delivery(this, here);
     }
 
-    /** Whether the player has something to do at a leader, also at one who does not offer the mission. */
-    boolean leadsTo(Leader leader) {
-        return sender().filter(leader::equals).isPresent() || isReceivedBy(leader);
-    }
-
     /** Whether this leader takes the item. */
     boolean isReceivedBy(Leader leader) {
         return this.mission.task().receivers(this).contains(leader);

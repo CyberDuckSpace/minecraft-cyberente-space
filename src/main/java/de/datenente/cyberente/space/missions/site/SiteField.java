@@ -68,7 +68,7 @@ public final class SiteField implements FieldWork, Listener {
         if (action(assignment)
                 .filter(action -> action.isNeeded(player, assignment))
                 .isEmpty()) return;
-        assignment.place(player.getWorld()).ifPresent(place -> this.sites.show(player, place, task.site()));
+        assignment.place(player.getWorld()).ifPresent(place -> this.sites.show(player, assignment, place, task.site()));
     }
 
     // region Clicks
@@ -97,15 +97,15 @@ public final class SiteField implements FieldWork, Listener {
 
     /** The mission of this player that leads to this site. */
     private Optional<Assignment> lookingFor(Player player, Site site, Chunk chunk) {
-        return this.board.assignments(player.getUniqueId()).stream()
+        return this.board
+                .tracked(player.getUniqueId())
                 .filter(assignment -> assignment.mission().task() instanceof SiteTask task && task.site() == site)
                 .filter(assignment -> assignment
                         .place(chunk.getWorld())
                         .filter(place -> place.getWorld().equals(chunk.getWorld()))
                         .filter(place ->
                                 place.getBlockX() >> 4 == chunk.getX() && place.getBlockZ() >> 4 == chunk.getZ())
-                        .isPresent())
-                .findFirst();
+                        .isPresent());
     }
     // endregion
 }

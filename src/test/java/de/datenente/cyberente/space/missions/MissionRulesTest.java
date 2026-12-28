@@ -30,14 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -89,7 +88,7 @@ class MissionRulesTest {
 
     @Test
     void onlyTheFinishedMissionHasABreak() {
-        MissionProgress justNow = new MissionProgress(1, false, 0, 0, 0, NOW - 60_000);
+        MissionProgress justNow = new MissionProgress(1, false, 0, 0, 0, NOW - 60_000, false);
         Map<String, MissionProgress> all = Map.of("cows", justNow);
         Offer offer = this.rules.offer(PLAYER, this.cows, all, null, NOW);
         assertEquals(Offer.State.BREAK, offer.state());
@@ -103,7 +102,7 @@ class MissionRulesTest {
 
     @Test
     void theDailyMissionNeedsNoBreakButOnlyOnce() {
-        Map<String, MissionProgress> all = Map.of("cows", new MissionProgress(1, false, 0, 0, 0, NOW));
+        Map<String, MissionProgress> all = Map.of("cows", new MissionProgress(1, false, 0, 0, 0, NOW, false));
         DailyMission daily = new DailyMission(TODAY, "cows", false);
         assertEquals(Offer.State.DAILY, state(this.cows, all, daily));
         assertEquals(Offer.State.BREAK, state(this.cows, all, daily.asTaken()));
@@ -123,17 +122,48 @@ class MissionRulesTest {
     }
 
     @Test
-    void aLeaderShowsTheOwnMissionsAndThoseThatLeadThere() {
+    void aLeaderOffersTheOwnMissionsThatAreNotAccepted() {
         assertEquals(4, offers(Leader.LUNA, Map.of()).size());
         assertTrue(offers(Leader.ARES, Map.of()).isEmpty());
-
-        when(this.probe.task().receivers(any())).thenReturn(Set.of(Leader.ARES));
-        assertTrue(offers(Leader.ARES, Map.of()).isEmpty());
         Map<String, MissionProgress> active = Map.of("probe", new MissionProgress(0, true, 0, 0));
-        assertEquals(List.of(this.probe), offers(Leader.ARES, active));
+        assertFalse(offers(Leader.LUNA, active).contains(this.probe));
 
         when(this.cows.task().isOpen()).thenReturn(false);
         assertFalse(offers(Leader.LUNA, Map.of()).contains(this.cows));
+    }
+
+    @Test
+    void oneAcceptedMissionIsTracked() {
+        assertTrue(MissionRules.tracked(List.of()).isEmpty());
+        MissionProgress resting = new MissionProgress(0, true, 1, 0);
+        // From before there was a mark: the first one
+        assertEquals(this.cows, tracked(Map.of("cows", resting, "probe", resting)));
+        assertEquals(this.probe, tracked(Map.of("cows", resting, "probe", resting.withTracked(true))));
+        // Only what is accepted
+        assertEquals(this.probe, tracked(Map.of("cows", finished(1).withTracked(true), "probe", resting)));
+    }
+
+    private Mission tracked(Map<String, MissionProgress> all) {
+        return MissionRules.tracked(this.rules.accepted(PLAYER, all)).orElseThrow().mission();
+    }
+
+    @Test
+    void onlySoManyMissionsCanBeAccepted() {
+        List<Mission> many = new ArrayList<>();
+        Map<String, MissionProgress> all = new HashMap<>();
+        for (int number = 0; number <= MissionRules.MAX_ACCEPTED; number++) {
+            many.add(mission("m" + number, MissionType.MINING, Requirement.NONE));
+        }
+        MissionRules full = new MissionRules(many);
+        Mission last = many.getLast();
+        for (Mission mission : many.subList(1, MissionRules.MAX_ACCEPTED)) {
+            all.put(mission.id(), new MissionProgress(0, true, 0, 0));
+        }
+        assertEquals(Offer.State.OPEN, full.offer(PLAYER, last, all, null, NOW).state());
+        all.put("m0", new MissionProgress(0, true, 0, 0));
+        Offer refused = full.offer(PLAYER, last, all, new DailyMission(TODAY, last.id(), false), NOW);
+        assertEquals(Offer.State.FULL, refused.state());
+        assertFalse(refused.isAcceptable());
     }
 
     private List<Mission> offers(Leader leader, Map<String, MissionProgress> all) {

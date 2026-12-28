@@ -138,7 +138,7 @@ public final class Enemies implements Listener {
         Player owner = Bukkit.getPlayer(enemy.owner());
         if (owner != null
                 && isNear(owner, mob)
-                && this.board.assignment(enemy.owner(), enemy.mission()).isPresent()) return;
+                && this.board.tracked(enemy.owner(), enemy.mission()).isPresent()) return;
         mob.getWorld()
                 .spawnParticle(
                         Particle.POOF, mob.getLocation().add(0, mob.getHeight() / 2, 0), 15, 0.3, 0.6, 0.3, 0.02);

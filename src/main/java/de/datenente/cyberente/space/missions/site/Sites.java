@@ -23,6 +23,12 @@
  */
 package de.datenente.cyberente.space.missions.site;
 
+import org.bukkit.event.player.PlayerQuitEvent;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
+import java.util.Map;
+import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.Planet;
@@ -48,20 +54,32 @@ public final class Sites implements Listener {
     /** A finished site stays for a moment, to be looked at. */
     private static final long FINISHED_TICKS = 15 * 20L;
 
-    private final TaskScheduler scheduler;
+    /** The last work at a site is marked as finished a moment after it is counted; that has to stay visible. */
+    private static final long TIDY_TICKS = 20L;
 
-    public Sites(TaskScheduler scheduler) {
+    /** @param stage see {@link Assignment#stageId} */
+    private record Shown(Site site, Location place, String stage) {}
+
+    private final TaskScheduler scheduler;
+    private final MissionBoard board;
+
+    /** The last site of each player. */
+    private final Map<UUID, Shown> shown = new ConcurrentHashMap<>();
+
+    public Sites(TaskScheduler scheduler, MissionBoard board) {
         this.scheduler = scheduler;
+        this.board = board;
     }
 
     /** Shows the site if the player is close enough. On the player's thread. */
-    public void show(Player player, Location place, Site site) {
-        show(player, place, site, middle -> {});
+    public void show(Player player, Assignment assignment, Location place, Site site) {
+        show(player, assignment, place, site, middle -> {});
     }
 
     /** @param then gets the middle of the site, on its region */
-    public void show(Player player, Location place, Site site, Consumer<Block> then) {
+    public void show(Player player, Assignment assignment, Location place, Site site, Consumer<Block> then) {
         if (!FieldWork.isNear(player, place, SIGHT)) return;
+        this.shown.put(player.getUniqueId(), new Shown(site, place, assignment.stageId()));
         this.scheduler.runAt(place, () -> {
             if (!place.isChunkLoaded()) return;
             Block middle = SiteBlocks.raise(site, place);
@@ -83,6 +101,36 @@ public final class Sites implements Listener {
                     }
                 },
                 FINISHED_TICKS);
+    }
+
+    /** The missions of a player have changed: the site of one that rests or is over goes. From any thread. */
+    public void tidy(UUID player) {
+        Shown last = this.shown.get(player);
+        if (last == null || isTracked(player, last)) return;
+        this.scheduler.runAtLater(
+                last.place(),
+                () -> {
+                    // Chosen again meanwhile
+                    if (isTracked(player, last)) return;
+                    this.shown.remove(player, last);
+                    if (!last.place().isChunkLoaded()) return;
+                    Chunk chunk = last.place().getChunk();
+                    if (!SiteBlocks.isFinished(last.site(), chunk)) SiteBlocks.clear(last.site(), chunk);
+                },
+                TIDY_TICKS);
+    }
+
+    private boolean isTracked(UUID player, Shown site) {
+        return this.board
+                .tracked(player)
+                .filter(assignment -> assignment.stageId().equals(site.stage()))
+                .isPresent();
+    }
+
+    /** The blocks go with the chunk. */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        this.shown.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(ignoreCancelled = true)

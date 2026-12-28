@@ -35,9 +35,16 @@ import java.util.Optional;
  * @param rewardDue number of the stage whose items the player has not received yet, 0 for none
  * @param dailyStage which finished stage (counted from 1) was or will be the last one done as {@link DailyMission}, 0 for none
  * @param finishedAt when a stage was finished that needs a break afterwards, in milliseconds; 0 for never
+ * @param tracked whether the player chose this one of the accepted missions, see {@link MissionRules#tracked}
  */
 public record MissionProgress(
-        int completed, boolean active, int delivered, int rewardDue, int dailyStage, long finishedAt) {
+        int completed,
+        boolean active,
+        int delivered,
+        int rewardDue,
+        int dailyStage,
+        long finishedAt,
+        boolean tracked) {
 
     static final MissionProgress NONE = new MissionProgress(0, false, 0, 0);
 
@@ -46,7 +53,7 @@ public record MissionProgress(
 
     /** Never the daily mission and without a break. */
     MissionProgress(int completed, boolean active, int delivered, int rewardDue) {
-        this(completed, active, delivered, rewardDue, 0, 0);
+        this(completed, active, delivered, rewardDue, 0, 0, false);
     }
 
     /** The active stage, or the next one. */
@@ -82,7 +89,13 @@ public record MissionProgress(
     MissionProgress asDaily() {
         if (!this.active) throw new IllegalStateException("nothing is accepted");
         return new MissionProgress(
-                this.completed, true, this.delivered, this.rewardDue, this.completed + 1, this.finishedAt);
+                this.completed,
+                true,
+                this.delivered,
+                this.rewardDue,
+                this.completed + 1,
+                this.finishedAt,
+                this.tracked);
     }
 
     /** What finishing the accepted stage brings. */
@@ -100,7 +113,26 @@ public record MissionProgress(
     /** Accepting twice changes nothing. */
     MissionProgress accept(Mission mission) {
         if (this.active || isFinished(mission)) return this;
-        return new MissionProgress(this.completed, true, 0, this.rewardDue, this.dailyStage, this.finishedAt);
+        return new MissionProgress(this.completed, true, 0, this.rewardDue, this.dailyStage, this.finishedAt, false);
+    }
+
+    /** Only an accepted stage can be the one that is tracked. */
+    MissionProgress withTracked(boolean chosen) {
+        return new MissionProgress(
+                this.completed,
+                this.active,
+                this.delivered,
+                this.rewardDue,
+                this.dailyStage,
+                this.finishedAt,
+                this.active && chosen);
+    }
+
+    /** Gives up the accepted stage. Finished stages, a due reward and the break stay as they are. */
+    MissionProgress cancel() {
+        if (!this.active) return this;
+        return new MissionProgress(
+                this.completed, false, 0, this.rewardDue, isDaily() ? 0 : this.dailyStage, this.finishedAt, false);
     }
 
     /**
@@ -121,13 +153,20 @@ public record MissionProgress(
                 0,
                 stage(mission).number(),
                 this.dailyStage,
-                isDaily() ? this.finishedAt : now);
+                isDaily() ? this.finishedAt : now,
+                false);
     }
 
     /** The same stage with another count, also to look ahead. */
     MissionProgress withDelivered(int items) {
         return new MissionProgress(
-                this.completed, this.active, items, this.rewardDue, this.dailyStage, this.finishedAt);
+                this.completed,
+                this.active,
+                items,
+                this.rewardDue,
+                this.dailyStage,
+                this.finishedAt,
+                this.tracked);
     }
 
     /** One more is done. Nothing changes if there is nothing to do. */
@@ -141,6 +180,12 @@ public record MissionProgress(
 
     MissionProgress withRewardDue(int stage) {
         return new MissionProgress(
-                this.completed, this.active, this.delivered, stage, this.dailyStage, this.finishedAt);
+                this.completed,
+                this.active,
+                this.delivered,
+                stage,
+                this.dailyStage,
+                this.finishedAt,
+                this.tracked);
     }
 }

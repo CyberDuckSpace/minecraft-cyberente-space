@@ -57,10 +57,10 @@ public final class MissionField {
     }
 
     private void look(Player player) {
-        for (Assignment assignment : this.board.assignments(player.getUniqueId())) {
+        this.board.tracked(player.getUniqueId()).ifPresent(assignment -> {
             MissionTask task = assignment.mission().task();
             FieldWork here = this.work.get(task.getClass());
             if (here != null && task.isOpen()) here.look(player, assignment);
-        }
+        });
     }
 }

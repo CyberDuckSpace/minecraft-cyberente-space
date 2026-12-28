@@ -107,7 +107,7 @@ public final class MissionModule {
         MissionDatabase database = new MissionDatabase(this.connection, rules, Clock.systemDefaultZone());
         MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, services.core()::getMoney);
         listen(wallet);
-        this.board = new MissionBoard(database, rules.missions(), enabled);
+        this.board = new MissionBoard(database, rules, enabled);
         listen(this.board);
         GearKeeper gear = new GearKeeper(tasks, messages, this.board);
         this.board.onChange(gear::clean);
@@ -115,7 +115,7 @@ public final class MissionModule {
         MissionDesk desk = new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear);
         this.rescued = field(planets, places, desk, gear);
         leaders(planets, places, new LeaderPosts(tasks, messages, desk, enabled));
-        this.command = new MissionCommand(desk, messages, enabled);
+        this.command = new MissionCommand(desk.overview(), messages, enabled);
     }
 
     private void listen(Listener listener) {
@@ -151,8 +151,9 @@ public final class MissionModule {
     private List<Rescued> field(Planets planets, MissionPlaces places, MissionDesk desk, GearKeeper gear) {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
-        Sites sites = new Sites(tasks);
+        Sites sites = new Sites(tasks, this.board);
         listen(sites);
+        this.board.onChange(sites::tidy);
         Enemies enemies = new Enemies(tasks, messages, this.board);
         listen(enemies);
         SiteField clicks = new SiteField(
