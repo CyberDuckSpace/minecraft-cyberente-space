@@ -344,6 +344,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         check("switching cars on builds it", () -> {
             space("enable vehicle");
+            // Off in a new config
+            space("enable cars");
+            space("enable boats");
             eventually(() -> seats(place) == 1 && roots(place) == 1, "no body");
         });
         check("switching twice builds only one", () -> {
@@ -597,11 +600,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
             forceMoonChunks(moon, true);
             Location place = moon.getHighestBlockAt(8, 8).getLocation().add(0.5, 1, 0.5);
             List<Cow> spawned = new ArrayList<>();
-            for (int i = 0; i < 8; i++) {
-                spawned.add(moon.spawn(
+            while (spawned.size() < 8) {
+                Cow fresh = moon.spawn(
                         place,
                         Cow.class,
-                        fresh -> fresh.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true)));
+                        cow -> cow.getPersistentDataContainer().set(marker, PersistentDataType.BOOLEAN, true));
+                // Only one in four walks backwards, chosen by the id
+                if (Math.floorMod(fresh.getUniqueId().hashCode(), 4) == 0) spawned.add(fresh);
+                else fresh.remove();
             }
             new EntitiesLoadEvent(place.getChunk(), List.copyOf(spawned)).callEvent();
             return spawned;
