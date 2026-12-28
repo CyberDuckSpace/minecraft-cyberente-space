@@ -186,7 +186,7 @@ public final class MissionConfig {
         check(factory != null, "there is no task \"" + task.type + "\"");
         List<MissionStage.Reward> items = new ArrayList<>(items(task.items));
         if (task.item != null) items.add(new MissionStage.Reward(item(task.item), 1));
-        return factory.create(new TaskSettings(List.copyOf(items), task.target));
+        return factory.create(new TaskSettings(List.copyOf(items), task.target, task.from, task.to));
     }
 
     private static MissionType type(String id) {
@@ -268,6 +268,11 @@ public final class MissionConfig {
         @Nullable Map<String, Integer> items;
 
         @Nullable String target;
+
+        // Planets, with or without X and Z
+        @Nullable String from;
+
+        @Nullable String to;
     }
 
     private static final class Requires {

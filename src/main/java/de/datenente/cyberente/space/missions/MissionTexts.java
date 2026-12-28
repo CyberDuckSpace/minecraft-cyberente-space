@@ -76,8 +76,9 @@ final class MissionTexts {
         return switch (way) {
             case Way.At at
             when at.room() != null -> this.messages.text(at.room().textKey(), at.x(), at.z());
+            case Way.At at -> this.messages.text("mission.delivery.place", at.x(), at.z(), at.world());
             case Way.By by -> this.messages.text("mission.delivery.by", leaders(by.leaders()));
-            default -> this.messages.text("mission.delivery.on-site");
+            case Way.OnSite onSite -> this.messages.text("mission.delivery.on-site");
         };
     }
 

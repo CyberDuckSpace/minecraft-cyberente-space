@@ -51,6 +51,8 @@ public enum Feature implements Switch<Feature> {
     LASERS("feature.lasers", MOON),
     /** The leader in the station and the missions; crystals can always be mined. */
     MISSIONS("feature.mission", MOON),
+    /** Heavy objects and the laser that moves them; for now only missions have something to carry. */
+    GRAVITY_LASER("feature.gravity-laser", MISSIONS),
     MARS("feature.mars", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),

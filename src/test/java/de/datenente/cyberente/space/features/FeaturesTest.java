@@ -171,13 +171,15 @@ class FeaturesTest {
         assertTrue(this.features.isSwitchedOn(Feature.LASERS));
         assertTrue(this.features.isOn(Feature.UFO));
         // The cows were off before
-        assertEquals(List.of("moon-", "station-", "meteoroids-", "lasers-", "missions-"), changes);
+        assertEquals(List.of("moon-", "station-", "meteoroids-", "lasers-", "missions-", "gravity_laser-"), changes);
 
         changes.clear();
         this.features.set(Feature.COWS, true);
         assertEquals(List.of(), changes, "the moon is still off");
         this.features.set(Feature.MOON, true);
-        assertEquals(List.of("moon+", "station+", "cows+", "meteoroids+", "lasers+", "missions+"), changes);
+        assertEquals(
+                List.of("moon+", "station+", "cows+", "meteoroids+", "lasers+", "missions+", "gravity_laser+"),
+                changes);
     }
 
     @Test

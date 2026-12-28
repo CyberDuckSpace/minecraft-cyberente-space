@@ -245,6 +245,11 @@ public final class VehicleModule {
     public RescueShips rescueShips() {
         return this.ships.rescueShips();
     }
+
+    /** What missions can load heavy things into. */
+    public Freighters freighters() {
+        return this.ships.freighters();
+    }
     // endregion
 
     /** {@code /vehicle}. */
