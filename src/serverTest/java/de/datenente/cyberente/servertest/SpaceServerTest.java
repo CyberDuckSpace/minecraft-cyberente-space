@@ -120,8 +120,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
-        for (String command :
-                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop")) {
+        for (String command : List.of(
+                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "auction")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -152,6 +152,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
+        AuctionChecks auction = new AuctionChecks(this);
+        auction.switched();
+        if (DATABASE) {
+            check("a trade world is made", () -> {
+                TradeWorld trade = new TradeWorld(this);
+                auction.database(trade);
+                new FreightChecks(this).database(trade);
+            });
+        }
     }
 
     /** Nobody is there to see the line; its help comes and goes with the switch. */
