@@ -23,7 +23,8 @@
         { "item": "bread", "amount": 16, "price": 8 },
         { "item": "iron_ingot", "amount": 8, "price": 15 },
         { "item": "redstone", "amount": 16, "price": 8 },
-        { "item": "moon_laser", "price": 120 }
+        { "item": "moon_laser", "price": 120 },
+        { "item": "gravity_laser", "price": 150 }
       ]
     },
     {

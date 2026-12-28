@@ -48,6 +48,7 @@ import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.freight.FreightModule;
+import de.datenente.cyberente.space.gravity.GravityModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -116,8 +117,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.ChunkGenerator;
@@ -165,8 +168,13 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.PICKUP_ORDERS);
 
     /** Features with only a line in another topic. */
-    private static final List<Feature> HELP_LINES =
-            List.of(Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.BASES, Feature.STORAGE, Feature.WORLD_WARPS);
+    private static final List<Feature> HELP_LINES = List.of(
+            Feature.ZONE_BORDER,
+            Feature.AIR_GENERATOR,
+            Feature.GRAVITY_LASER,
+            Feature.BASES,
+            Feature.STORAGE,
+            Feature.WORLD_WARPS);
 
     private @Nullable CyberEnteCore core;
 
@@ -234,7 +242,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 pads);
         registerSuit(context);
         registerOres(context);
-        MissionModule missionModule = registerMissions(context, moon, pads, bases);
+        MissionModule missionModule = registerMissions(context, moon, pads, bases, this.vehicles.freighters());
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
         Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
@@ -540,7 +548,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         return auction.command();
     }
 
-    private MissionModule registerMissions(Context context, Moon moon, LandingPads pads, BaseModule bases) {
+    private MissionModule registerMissions(
+            Context context, Moon moon, LandingPads pads, BaseModule bases, Freighters freighters) {
+        Predicate<Block> isProtected =
+                block -> moon.zone().isProtected(block) || LobbyGenerator.isLobby(block.getWorld());
+        GravityModule gravity = new GravityModule(
+                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected);
         return new MissionModule(
                 new MissionModule.Services(
                         this,
@@ -550,7 +563,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         context.features(),
                         context.ores()),
                 new MissionModule.Planets(
-                        moon.station(), pads, bases.directory(), this.stationRooms, moon.cows(), moon.meteoroids()));
+                        moon.station(), pads, bases.directory(), this.stationRooms, moon.cows(), moon.meteoroids()),
+                new MissionModule.Heavy(gravity.laser(), gravity.objects(), freighters, isProtected));
     }
 
     private void registerChickens(Context context) {
