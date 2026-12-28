@@ -192,6 +192,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return CarBody.offset(this.flight.yaw(), 0f, 1f);
     }
 
+    /** Whether it has landed and does not move. */
+    boolean isStanding() {
+        return !this.removed && this.body.isClickable();
+    }
+
     /** Blocks between the ship and the ground below it. */
     double gap() {
         return this.ground.gap();
