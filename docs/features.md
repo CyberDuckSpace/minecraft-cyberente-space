@@ -30,7 +30,7 @@ Mit dem Schalter `air_generator`, für Mond und Mars gleich. Ein Raum hat Luft, 
   neben einer Tür. Hat der Raum dazwischen ein Loch, gibt er nichts weiter.
 - **Sofort:** Nach dem Setzen und Abbauen gilt es spätestens nach einer Sekunde, eine Wartezeit gibt es nicht. Löcher verhalten sich wie bisher.
 - **Nur die eigenen Items zählen,** normale Crafter und Kupfergitter nicht. Beim Abbauen kommt das Item zurück. Explosionen und Kolben ändern
-  nichts daran, Abkratzen mit der Axt auch nicht.
+  nichts daran, Abkratzen mit der Axt auch nicht. Trichter, Werfer und Redstone wirken auf den Lufterzeuger nicht, er nimmt keine Items an.
 - **Stationen:** Gerät und Leitungen kommen einmal in jede fertige Station, auch in vorhandene: auf dem Mond vom Zentrum in Gewächshaus, Labor,
   Quartier, alle Flure und den Gang zur Landebahn, auf dem Mars nur das Gerät, dort gibt es einen Raum. Sie liegen im Boden und ersetzen
   nur, was noch wie gebaut ist. Für das Gerät gibt es mehrere Plätze; sind alle verändert, steht es im Log.

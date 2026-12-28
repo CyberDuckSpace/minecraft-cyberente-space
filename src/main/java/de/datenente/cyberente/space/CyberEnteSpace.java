@@ -51,6 +51,7 @@ import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
+import de.datenente.cyberente.space.moon.air.AirInventoryListener;
 import de.datenente.cyberente.space.moon.air.AirItem;
 import de.datenente.cyberente.space.moon.air.AirItems;
 import de.datenente.cyberente.space.moon.air.AirListener;
@@ -388,6 +389,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         for (AirItem item : items.all()) {
             context.core().getExtraItems().add(item.id(), enabled, () -> item.create(1));
         }
+        listen(new AirInventoryListener());
         listen(new AirListener(
                 items, context.messages(), enabled, WorldRules::isSpaceWorld, RoomAir::isComplete, changed));
         new StationAir(getLogger(), context.scheduler(), moon.station(), pads, tunnel, enabled, changed).start();

@@ -114,6 +114,7 @@ final class AirChecks {
                     rooms(place.getBlock());
                     return true;
                 }));
+        new AirItemChecks(this.server, place.clone().add(0, 10, 0)).run();
         this.server.check("air generators are switched off", () -> {
             this.server.space("disable air_generator");
             eventually(() -> !isGiven("air_generator"), "still on");

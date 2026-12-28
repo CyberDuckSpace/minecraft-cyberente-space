@@ -28,8 +28,10 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -44,6 +46,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 
 /** Placing, breaking and looking at air generators and ducts. */
 public final class AirListener implements Listener {
@@ -97,6 +100,7 @@ public final class AirListener implements Listener {
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         if (AirBlock.isGenerator(block)) {
+            dropContents(event.getBlock());
             drop(event, this.items.generator());
         } else if (AirBlock.isDuct(block)) {
             AirBlock.unmarkDuct(block);
@@ -107,13 +111,26 @@ public final class AirListener implements Listener {
         this.changed.run();
     }
 
+    /** Without the drops of the block the items in it would be lost: a hopper may have put some there before. */
+    private static void dropContents(Block block) {
+        if (!(block.getState(false) instanceof Container container)) return;
+        for (ItemStack item : container.getInventory().getContents()) {
+            if (item != null && !item.isEmpty()) block.getWorld().dropItemNaturally(center(block), item);
+        }
+        container.getInventory().clear();
+    }
+
+    private static Location center(Block block) {
+        return block.getLocation().toCenterLocation();
+    }
+
     /** The item instead of the plain block. */
     private static void drop(BlockBreakEvent event, AirItem item) {
         event.setDropItems(false);
         event.setExpToDrop(0);
         if (event.getPlayer().getGameMode() == GameMode.CREATIVE) return;
         Block block = event.getBlock();
-        block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), item.create(1));
+        block.getWorld().dropItemNaturally(center(block), item.create(1));
     }
 
     /** Shows the status instead of the menu of the block; placing blocks against it (sneaking) stays possible. */

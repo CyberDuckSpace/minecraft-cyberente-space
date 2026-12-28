@@ -36,7 +36,8 @@ noch ein Admin mit `/build` abbauen.
 Geprüft mit Unit-Tests (Suche, Grenzen, Bauplan in jeden Raum und in den Gang in allen vier Richtungen) und auf Paper 26.3 mit simulierten Spielern:
 aus wie bisher, Welten der Vorversion nachgerüstet samt geänderten Blöcken von Spielern, Luft in jedem Raum auf Mond und Mars, eigene Räume mit
 Gerät, Leitung an der Tür vorbei und im Freien, Abbauen, Axt, Explosion, Kolben, Löcher, Umschalten, Neustart,
-unterbrochenes Nachrüsten, kein freier Platz für das Gerät. Servertests auf Paper 26.2, 26.3 und Folia.
+unterbrochenes Nachrüsten, kein freier Platz für das Gerät. Servertests auf Paper 26.2, 26.3 und Folia, dort
+auch Trichter, Werfer und Redstone am Gerät.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Gerät und Leitungen in den Stationen, Craften, Folia mit Spielern (dort nur ein Raum ohne
 Spieler geprüft, keine Station).
 
