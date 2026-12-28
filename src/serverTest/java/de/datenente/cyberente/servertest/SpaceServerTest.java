@@ -78,6 +78,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
 import org.bukkit.block.sign.Side;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -544,6 +545,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> seats(place) == 0 && roots(place) == 1, "the body is still there");
             space("enable vehicle");
             eventually(() -> seats(place) == 1 && roots(place) == 1, "not exactly one body");
+        });
+        check("a parked car tells Bedrock players nothing and Java players do not get their model", () -> {
+            Thread.sleep(500);
+            at(place, () -> {
+                ArmorStand stand = nearby(place, ArmorStand.class).iterator().next();
+                isTrue(!stand.isVisibleByDefault(), "everybody gets the armor stand");
+                isTrue(stand.getLeftLegRotations().z() <= 0, "lights are on: " + stand.getLeftLegRotations());
+                return true;
+            });
         });
         check("without its marker the car is gone", () -> removeCar(place));
         check("the battle car has its model from the pack", () -> {
