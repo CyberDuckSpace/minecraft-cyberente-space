@@ -111,7 +111,7 @@ class StationZoneTest {
         assertTrue(isKept(block(lamp, Material.SEA_LANTERN)));
         assertTrue(isKept(block(lamp, Material.STONE)), "something else took its place");
         assertTrue(isKept(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)), "put in by players");
-        assertTrue(isKept(block(StationBlueprint.LASER, Material.BLAST_FURNACE)));
+        assertTrue(isKept(block(LaserTower.LASER, Material.BLAST_FURNACE)));
         assertFalse(isKept(block(new BlockPos(0, 1, 150), Material.SEA_LANTERN)), "outside");
     }
 

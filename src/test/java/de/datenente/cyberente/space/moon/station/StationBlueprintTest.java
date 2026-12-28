@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
@@ -84,7 +85,7 @@ class StationBlueprintTest {
 
     @Test
     void theLaserStandsOutsideOnItsBaseUnderTheSky() {
-        BlockPos laser = StationBlueprint.LASER;
+        BlockPos laser = LaserTower.LASER;
         assertTrue(STATION.get(laser).startsWith("blast_furnace"));
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -94,6 +95,29 @@ class StationBlueprintTest {
                 }
             }
         }
+    }
+
+    /** From up there the station is still inside of its range, with the middle of the landing pad. */
+    @Test
+    void theLaserReachesTheWholeStation() {
+        BlockPos laser = LaserTower.LASER;
+        for (BlockPos pos : STATION.keySet()) {
+            assertTrue(
+                    Math.hypot(pos.x() - laser.x(), pos.z() - laser.z()) <= MoonLasers.RANGE, "out of range: " + pos);
+        }
+        StationSite pad = LandingPads.besides(new StationSite(0, 0, true)).getFirst();
+        assertTrue(Math.hypot(pad.x() - laser.x(), pad.z() - laser.z()) <= MoonLasers.RANGE);
+    }
+
+    @Test
+    void theConsoleCanBeClickedFromTheGround() {
+        BlockPos console = LaserTower.CONSOLE;
+        BlockPos sign = LaserTower.SIGN;
+        assertTrue(STATION.get(console).startsWith("crafter"));
+        assertTrue(STATION.get(sign).startsWith("birch_wall_sign[facing=south"));
+        assertTrue(STATION.containsKey(new BlockPos(sign.x(), sign.y(), sign.z() - 1)), "the wall behind the sign");
+        assertFalse(STATION.containsKey(new BlockPos(console.x(), console.y(), console.z() + 1)));
+        assertFalse(STATION.containsKey(new BlockPos(console.x(), 1, console.z() + 1)));
     }
 
     @Test

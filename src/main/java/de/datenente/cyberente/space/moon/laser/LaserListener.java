@@ -49,13 +49,16 @@ public final class LaserListener implements Listener {
 
     private final MoonLasers lasers;
     private final LaserItem item;
+    private final LaserConsole console;
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final LaserRange range;
 
-    public LaserListener(MoonLasers lasers, LaserItem item, TaskScheduler scheduler, Messages messages) {
+    public LaserListener(
+            MoonLasers lasers, LaserItem item, LaserConsole console, TaskScheduler scheduler, Messages messages) {
         this.lasers = lasers;
         this.item = item;
+        this.console = console;
         this.scheduler = scheduler;
         this.messages = messages;
         this.range = new LaserRange(scheduler, messages, lasers::contains);
@@ -82,11 +85,15 @@ public final class LaserListener implements Listener {
         }
     }
 
-    /** Shows the status and switches the view of the range, instead of the furnace menu; placing blocks against it (sneaking) stays possible. */
+    /** On the laser or its console: shows the status and switches the view of the range, instead of the furnace menu; placing blocks against it (sneaking) stays possible. */
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
-        Block block = event.getClickedBlock();
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || block == null || !this.item.isLaser(block)) return;
+        Block clicked = event.getClickedBlock();
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || clicked == null) return;
+        Block block = this.item.isLaser(clicked)
+                ? clicked
+                : this.console.laser(clicked).orElse(null);
+        if (block == null) return;
         event.setUseInteractedBlock(Event.Result.DENY);
         if (event.getHand() == EquipmentSlot.HAND && !event.getPlayer().isSneaking()) {
             tellStatus(event.getPlayer(), block);

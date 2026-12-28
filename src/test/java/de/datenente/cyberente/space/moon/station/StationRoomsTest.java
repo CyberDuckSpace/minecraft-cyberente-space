@@ -47,7 +47,7 @@ class StationRoomsTest {
             assertTrue(StationRooms.inMoonStation(room), room.toString());
         }
         assertTrue(StationRooms.inMoonStation(new BlockPos(18, 1, 0)));
-        assertFalse(StationRooms.inMoonStation(StationBlueprint.LASER));
+        assertFalse(StationRooms.inMoonStation(LaserTower.LASER));
         assertFalse(StationRooms.inMoonStation(new BlockPos(18, 1, 10)));
         assertFalse(StationRooms.inMoonStation(new BlockPos(0, 20, 0)));
         assertFalse(StationRooms.inMoonStation(new BlockPos(0, 1, 60)));

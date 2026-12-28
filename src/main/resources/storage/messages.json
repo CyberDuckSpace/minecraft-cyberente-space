@@ -136,6 +136,12 @@
   "laser.range.on": "<gray>Die Grenze des Lasers leuchtet jetzt nur für dich. Noch ein Rechtsklick blendet sie aus.</gray>",
   "laser.range.outside": "<red>Nicht geschützt</red> <gray>\u00B7</gray> <white>{0}</white> <gray>Blöcke hinter der Grenze</gray>",
   "laser.ready": "<green>Der Laser ist bereit und schützt {0} Blöcke im Umkreis.</green>",
+  "laser.sign": [
+    "<bold>Abwehr-Laser</bold>",
+    "Rechtsklick",
+    "zeigt Zustand",
+    "und Reichweite"
+  ],
   "lobby.arrived": "<gray>Willkommen in der Hauptstation!</gray>",
   "lobby.arrived-back": "<gray>Willkommen in der Hauptstation!</gray> <click:run_command:'/return'><hover:show_text:'<gray>Klick: /return</gray>'><yellow>[Zurück zu deiner letzten Position]</yellow></hover></click>",
   "lobby.bay.exit": "<dark_blue><bold>Zur Halle</bold></dark_blue>",

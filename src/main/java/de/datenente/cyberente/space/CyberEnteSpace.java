@@ -57,6 +57,7 @@ import de.datenente.cyberente.space.moon.air.AirInventoryListener;
 import de.datenente.cyberente.space.moon.air.AirItem;
 import de.datenente.cyberente.space.moon.air.AirItems;
 import de.datenente.cyberente.space.moon.air.AirListener;
+import de.datenente.cyberente.space.moon.laser.LaserConsole;
 import de.datenente.cyberente.space.moon.laser.LaserItem;
 import de.datenente.cyberente.space.moon.laser.LaserListener;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
@@ -328,14 +329,16 @@ public final class CyberEnteSpace extends JavaPlugin {
         laserItem.registerRecipe(this);
         listen(new SwitchedRecipe(recipe -> laserItem.isLaser(recipe.getResult()), features.when(Feature.LASERS)));
         core.getExtraItems().add("moon_laser", features.when(Feature.LASERS), laserItem::create);
+        LaserConsole laserConsole = new LaserConsole(context.messages());
         MoonLasers lasers = new MoonLasers(
                 this,
                 tasks,
                 laserItem,
+                laserConsole,
                 core.getResourcePackPlayers(),
                 core.getBedrockPlayers(),
                 features.when(Feature.LASERS));
-        listen(new LaserListener(lasers, laserItem, tasks, context.messages()));
+        listen(new LaserListener(lasers, laserItem, laserConsole, tasks, context.messages()));
         Meteoroids meteoroids = new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS));
         meteoroids.start();
         core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);

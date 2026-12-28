@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.moon.laser.LaserPos;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
@@ -275,12 +276,18 @@ public final class MoonStation implements Listener {
     private void build(World world, Map<ChunkPos, List<Placement>> plan, Entry entry) {
         this.logger.info("Building the moon station in world " + world.getName() + " at " + coordinates(entry));
         BlockPos chest = place(entry, StationBlueprint.STARTER_CHEST);
-        BlockPos laser = place(entry, StationBlueprint.LASER);
+        BlockPos laser = place(entry, LaserTower.LASER);
+        List<BlockPos> consoles = List.of(place(entry, LaserTower.CONSOLE), place(entry, LaserTower.SIGN));
         this.chunks
                 .place(world, plan, chunk -> {
                     ChunkPos here = new ChunkPos(chunk.getX(), chunk.getZ());
                     if (ChunkPos.of(chest).equals(here)) fillChest(chunk, chest);
                     if (ChunkPos.of(laser).equals(here)) this.lasers.install(block(chunk, laser));
+                    consoles.stream()
+                            .filter(console -> ChunkPos.of(console).equals(here))
+                            .forEach(console -> this.lasers.installConsole(
+                                    block(chunk, console),
+                                    new LaserPos(world.getUID(), laser.x(), laser.y(), laser.z())));
                 })
                 .whenComplete((ignored, error) -> {
                     if (error != null) failed(world, error);
