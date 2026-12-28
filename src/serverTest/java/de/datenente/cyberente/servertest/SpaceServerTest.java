@@ -514,7 +514,18 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> warps().find(name).isPresent(), "missing");
         Location place = warps().find(name).orElseThrow().place();
         await(place.getWorld().getChunkAtAsync(place));
-        isTrue(at(place, () -> SafePlace.isSafe(place)), "not safe: " + place);
+        isTrue(
+                at(place, () -> {
+                    // Chunks that are not loaded count as solid, and nobody keeps them here
+                    for (int x = -1; x <= 1; x++) {
+                        for (int z = -1; z <= 1; z++) {
+                            place.getWorld()
+                                    .getChunkAt(place.getBlockX() + 16 * x >> 4, place.getBlockZ() + 16 * z >> 4);
+                        }
+                    }
+                    return SafePlace.isSafe(place);
+                }),
+                "not safe: " + place);
         isTrue(at(place, () -> place.getBlock().getType().isAir()), "no air: " + place);
     }
 
