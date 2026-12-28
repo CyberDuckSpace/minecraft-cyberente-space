@@ -37,10 +37,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.missions.Way;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.scoreboard.Objective;
@@ -90,29 +94,48 @@ class SidebarTest {
                 lines(unnamed, new SidebarContent("moon", null, List.of())));
     }
 
+    private static List<String> missionLines(MissionBoard.Active... missions) {
+        List<String> lines = lines(TEXTS, new SidebarContent("moon", null, List.of(missions)));
+        return lines.subList(4, lines.size());
+    }
+
     @Test
     void anAcceptedMissionGetsALine() {
-        SidebarContent content = new SidebarContent(
-                "moon",
-                null,
-                List.of(
-                        new MissionBoard.Active("Mondkristalle", 3, 8, null, null, true),
-                        new MissionBoard.Active(
-                                "Mondkühe",
-                                0,
-                                1,
-                                new MissionBoard.Target(210, -95),
-                                new MissionBoard.Target(0, 31),
-                                false)));
-        List<String> lines = lines(TEXTS, content);
+        Way field = new Way.At(210, -95, "moon", Planet.MOON, null);
+        Way garage = new Way.At(0, 31, "moon", Planet.MOON, Way.Room.GARAGE);
         assertEquals(
                 List.of(
                         "Mission: Mondkristalle 3/8",
-                        "Abgabe: Missionsleiter",
+                        "Abgabe: Luna",
                         "Mission: Mondkühe 0/1",
                         "Ziel: X 210, Z -95",
                         "Abgabe: X 0, Z 31"),
-                lines.subList(lines.size() - 5, lines.size()));
+                missionLines(
+                        new MissionBoard.Active("Mondkristalle", 3, 8, null, new Way.By(Set.of(Leader.LUNA))),
+                        new MissionBoard.Active("Mondkühe", 0, 1, field, garage)));
+    }
+
+    /** Coordinates of another world would lead to the wrong place. */
+    @Test
+    void anotherWorldOnlyGetsItsName() {
+        Way mars = new Way.At(100, 90, "mars_one", Planet.MARS, null);
+        Way elsewhere = new Way.At(1, 2, "world", null, null);
+        assertEquals(
+                List.of(
+                        "Mission: Signalkette 1/2",
+                        "Ziel: Mars",
+                        "Abgabe: am Ziel",
+                        "Mission: Fracht 0/1",
+                        "Ziel: Ares",
+                        "Abgabe: Luna",
+                        "Mission: x 0/1",
+                        "Ziel: world",
+                        "Abgabe: Luna/Ares"),
+                missionLines(
+                        new MissionBoard.Active("Signalkette", 1, 2, mars, new Way.OnSite()),
+                        new MissionBoard.Active(
+                                "Fracht", 0, 1, new Way.By(Set.of(Leader.ARES)), new Way.By(Set.of(Leader.LUNA))),
+                        new MissionBoard.Active("x", 0, 1, elsewhere, new Way.By(Set.of(Leader.ARES, Leader.LUNA)))));
     }
 
     @Test

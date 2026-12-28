@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.ores;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.MissionItem;
+import de.datenente.cyberente.space.missions.Planet;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -61,6 +63,11 @@ public final class OreItem implements MissionItem {
     @Override
     public Component name() {
         return this.messages.text(this.ore.nameKey());
+    }
+
+    @Override
+    public Optional<Planet> planet() {
+        return Planet.of(this.ore.planet());
     }
 
     @Override

@@ -29,7 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.UUID;
+import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.event.world.WorldUnloadEvent;
@@ -37,7 +40,8 @@ import org.junit.jupiter.api.Test;
 
 class MissionPlacesTest {
 
-    private final MissionPlaces places = new MissionPlaces();
+    private final Set<Planet> on = EnumSet.allOf(Planet.class);
+    private final MissionPlaces places = new MissionPlaces(this.on::contains);
 
     private static World world(int id) {
         World world = mock();
@@ -47,7 +51,7 @@ class MissionPlacesTest {
 
     private World found(World here) {
         return this.places
-                .find(here, MissionArea.WILDERNESS, "seed")
+                .find(Planet.MOON, here, MissionArea.WILDERNESS, "seed")
                 .map(Location::getWorld)
                 .orElse(null);
     }
@@ -57,16 +61,33 @@ class MissionPlacesTest {
         World earth = world(0);
         World moon = world(1);
         World secondMoon = world(2);
-        assertFalse(this.places.areKnown());
+        assertFalse(this.places.areKnown(Planet.MOON));
         assertEquals(null, found(moon));
 
-        this.places.add(new Location(moon, 0.5, 80, 0.5));
-        this.places.add(new Location(secondMoon, 0.5, 80, 0.5));
-        assertTrue(this.places.areKnown());
+        this.places.add(Planet.MOON, new Location(moon, 0.5, 80, 0.5));
+        this.places.add(Planet.MOON, new Location(secondMoon, 0.5, 80, 0.5));
+        assertTrue(this.places.areKnown(Planet.MOON));
         assertEquals(secondMoon, found(secondMoon));
         assertEquals(moon, found(earth));
 
         this.places.onWorldUnload(new WorldUnloadEvent(moon));
         assertEquals(secondMoon, found(earth));
+    }
+
+    @Test
+    void eachPlanetHasItsOwnStations() {
+        World moon = world(1);
+        World mars = world(2);
+        when(mars.getDifficulty()).thenReturn(Difficulty.PEACEFUL);
+        this.places.add(Planet.MOON, new Location(moon, 0.5, 80, 0.5));
+        assertFalse(this.places.areKnown(Planet.MARS));
+        this.places.add(Planet.MARS, new Location(mars, 0.5, 80, 0.5));
+        assertTrue(this.places.areKnown(Planet.MARS));
+        assertFalse(this.places.areDangerous(Planet.MARS));
+        assertEquals(mars, this.places.station(Planet.MARS, moon).orElseThrow().getWorld());
+        assertEquals(moon, found(mars));
+
+        this.on.remove(Planet.MARS);
+        assertFalse(this.places.areKnown(Planet.MARS));
     }
 }
