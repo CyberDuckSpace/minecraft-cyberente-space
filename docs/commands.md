@@ -23,7 +23,7 @@
 | `/auction search [name]` | – | Sucht im englischen Namen (`diamond`) und im eigenen Namen vom Amboss | `cyberente.auction` | alle |
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten | `cyberente.auction` | alle |
-| `/npc create auction` | – | Aus Core: stellt dort, wo du stehst, einen Auktionator auf. Ein Klick auf ihn ist wie `/auction` | – | OP |
+| `/npc create auction` | – | Aus Core (dort muss `npc` an sein): stellt dort, wo du stehst, einen Auktionator auf. Ein Klick auf ihn ist wie `/auction` | – | OP |
 | `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Lobby, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
 | `/return` | – | Aus der Lobby an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
