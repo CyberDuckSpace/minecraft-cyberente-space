@@ -227,6 +227,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerSuit(context);
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads, this.vehicles.freighters());
+        missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
         this.storage = registerStorage(context, moon, pads);

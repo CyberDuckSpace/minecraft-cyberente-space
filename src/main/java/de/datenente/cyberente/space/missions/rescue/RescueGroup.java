@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.FailReason;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
+import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -56,7 +57,7 @@ import org.jspecify.annotations.Nullable;
  * and picked up. In a party they follow somebody else when that player leaves. They are not saved: nothing is left when
  * nobody works on the mission any more, and they appear again afterwards.
  */
-abstract class RescueGroup implements FieldWork, Listener, Rescued {
+abstract class RescueGroup implements FieldWork, Listener, RescueShips.Guests {
 
     /** @param arriving whether it is being counted at the moment */
     private record Stray(Mob mob, StrayMark mark, AtomicBoolean arriving) {}

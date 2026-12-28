@@ -43,7 +43,6 @@ import de.datenente.cyberente.space.missions.probe.ProbeTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
 import de.datenente.cyberente.space.missions.rescue.HerdGlow;
 import de.datenente.cyberente.space.missions.rescue.PrisonerRescue;
-import de.datenente.cyberente.space.missions.rescue.Rescued;
 import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
 import de.datenente.cyberente.space.missions.rescue.RescueTask;
 import de.datenente.cyberente.space.missions.site.RepairAction;
@@ -62,6 +61,7 @@ import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.vehicles.Freighters;
+import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -110,7 +110,7 @@ public final class MissionModule {
     private final Command command;
     private final Missions missions;
     private final FailWatch failWatch;
-    private final List<Rescued> rescued;
+    private final List<RescueShips.Guests> rescued;
 
     public MissionModule(Services services, Planets planets, Heavy heavy) {
         this.services = services;
@@ -197,7 +197,7 @@ public final class MissionModule {
     }
 
     /** Registers every built-in kind of task; returns those who can be rescued. */
-    private List<Rescued> kinds(
+    private List<RescueShips.Guests> kinds(
             Planets planets, MissionPlaces places, MissionCounter counter, GearKeeper gear) {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
@@ -296,7 +296,7 @@ public final class MissionModule {
     }
 
     /** Animals and people a vehicle may take along. */
-    public List<Rescued> rescued() {
+    public List<RescueShips.Guests> rescued() {
         return this.rescued;
     }
 
