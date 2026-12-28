@@ -1,0 +1,124 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.auction;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.jspecify.annotations.Nullable;
+
+/** An offer of the auction house. The row stays when it is over, so an item is never put up twice. */
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(
+        name = "space_auction",
+        indexes = {
+            @Index(name = "ix_space_auction_state", columnList = "state, expires"),
+            @Index(name = "ix_space_auction_seller", columnList = "seller, state")
+        })
+public class SQLOffer {
+
+    static final int NAME_LENGTH = 32;
+    static final int SEARCH_LENGTH = 250;
+
+    @Id
+    @Column(length = 36)
+    private String id;
+
+    @Column(nullable = false, length = 36)
+    private String seller;
+
+    @Column(nullable = false, length = NAME_LENGTH)
+    private String sellerName;
+
+    /** The station where the item goes if nobody buys it. */
+    @Column(nullable = false, length = 100)
+    private String base;
+
+    /** {@code null} once it is in a storage. */
+    @Column(columnDefinition = "longblob")
+    private byte @Nullable [] item;
+
+    /** The type of the item, e.g. {@code minecraft:diamond}. */
+    @Column(nullable = false, length = 100)
+    private String kind;
+
+    /** Its names in small letters. */
+    @Column(nullable = false, length = SEARCH_LENGTH)
+    private String search;
+
+    @Column(nullable = false)
+    private int amount;
+
+    @Column(nullable = false)
+    private long price;
+
+    /** What the seller does not get of it. */
+    @Column(nullable = false)
+    private long fee;
+
+    @Column(nullable = false)
+    private Instant created;
+
+    @Column(nullable = false)
+    private Instant expires;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16, columnDefinition = "varchar(16)")
+    private OfferState state;
+
+    /** The server it comes from: it pays the seller. */
+    @Column(nullable = false, length = 36)
+    private String server;
+
+    // region Purchase
+    @Column(length = 36)
+    private @Nullable String buyer;
+
+    @Column(length = NAME_LENGTH)
+    private @Nullable String buyerName;
+
+    /** The station where the item goes. */
+    @Column(length = 100)
+    private @Nullable String buyerBase;
+
+    /** Identifies this try of this buyer. */
+    @Column(length = 36)
+    private @Nullable String purchase;
+
+    /** The server on which the buyer pays; only that one goes on with it. */
+    @Column(length = 36)
+    private @Nullable String buyerServer;
+    // endregion
+}

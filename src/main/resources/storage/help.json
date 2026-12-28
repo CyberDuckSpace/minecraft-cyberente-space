@@ -229,6 +229,33 @@
         "Ein Lager hat Fächer mit je 54 Plätzen. Das erste gehört dir, weitere kaufst du an der Kiste einmal mit Space Coins.",
         "Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler aufgestellt haben, bleiben normale Kisten."
       ]
+    },
+    {
+      "name": "auction",
+      "commands": ["auction"],
+      "aliases": ["auktion", "auktionshaus"],
+      "permission": "cyberente.auction",
+      "title": "Auktionshaus",
+      "lines": [
+        "<yellow>/auction</yellow> öffnet das Auktionshaus: Dort verkaufen sich Spieler gegenseitig Items zum festen Preis.",
+        "Verkaufen: Nimm den Stapel in die Hand und gib <yellow>/auction sell \\<preis></yellow> ein. Das geht in der Lobby und auf Welten mit einer Station.",
+        "Suchen: <yellow>/auction search \\<name></yellow>, mit dem englischen Namen wie diamond.",
+        "Was du kaufst, liegt in deinem Lager in der Station, die du auswählst. Was niemand kauft, kommt in dein Lager zurück.",
+        "Deine Angebote zeigt <yellow>/auction own</yellow>. Dort nimmst du sie auch zurück."
+      ]
+    },
+    {
+      "name": "pickup_orders",
+      "aliases": ["abholauftrag", "verladekiste"],
+      "permission": "cyberente.auction",
+      "title": "Abholaufträge",
+      "lines": [
+        "Stell eine <white>Verladekiste</white> dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf. Den Lohn hinterlegst du dabei.",
+        "Bis die Fracht da ist, bleibt die Kiste zu. Solange niemand den Auftrag angenommen hat, kannst du ihn zurückziehen.",
+        "Aufträge zeigt <yellow>/auction orders</yellow>. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.",
+        "Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.",
+        "Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste."
+      ]
     }
   ]
 }

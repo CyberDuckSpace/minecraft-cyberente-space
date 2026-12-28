@@ -1,0 +1,103 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.auction;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.menu.MenuButton;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.quickmenu.QuickMenu;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.payments.Cashier;
+import de.datenente.cyberente.space.storage.StationBases;
+import de.datenente.cyberente.space.storage.StorageModule;
+import de.datenente.cyberente.switches.SwitchedCommand;
+import java.time.Clock;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import org.bukkit.Material;
+import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Puts the auction house together: offers, windows, the NPC, the button in the quick menu and {@code /auction}. */
+public final class AuctionModule {
+
+    /** Tables it needs in the database of the storage. */
+    public static final List<Class<?>> ENTITIES = List.of(SQLOffer.class);
+
+    /** What it needs of the plugins. */
+    public record Services(
+            JavaPlugin plugin,
+            CyberEnteCore core,
+            QuickMenu quickMenu,
+            TaskScheduler scheduler,
+            Messages messages,
+            Features features,
+            StationBases bases) {}
+
+    private final Command command;
+
+    /** @param orders opens the pickup orders, or says that they are switched off */
+    public AuctionModule(
+            Services services,
+            StorageModule storage,
+            Cashier cashier,
+            AuctionConfig.Offers limits,
+            Consumer<Player> orders) {
+        Messages messages = services.messages();
+        TaskScheduler scheduler = services.scheduler();
+        Clock clock = Clock.systemUTC();
+        AuctionDatabase database = new AuctionDatabase(storage.connection(), storage.server(), limits, clock);
+        AuctionHouse house = new AuctionHouse(services.plugin().getLogger(), scheduler, messages, database, cashier);
+        house.start();
+        ConsignmentDesk desk = new ConsignmentDesk(scheduler, messages, database, services.bases());
+        services.plugin().getServer().getPluginManager().registerEvents(desk, services.plugin());
+
+        BooleanSupplier hasOrders = services.features().when(Feature.PICKUP_ORDERS);
+        BooleanSupplier hasOffers = services.features().when(Feature.AUCTION);
+        BooleanSupplier enabled = () -> hasOffers.getAsBoolean() || hasOrders.getAsBoolean();
+        Windows windows = new Windows(scheduler, messages);
+        AuctionAccess access = new AuctionAccess(messages, windows, cashier::money, hasOffers);
+        SellerMenu seller = new SellerMenu(messages, windows, database, desk, services.bases(), limits, access, clock);
+        AuctionMenu menu = new AuctionMenu(
+                messages, windows, database, house, services.bases(), seller, access, hasOrders, orders);
+        services.quickMenu()
+                .addButton(new MenuButton(
+                        messages.text("menu.auction"),
+                        AuctionAccess.PERMISSION,
+                        enabled,
+                        Material.GOLD_INGOT,
+                        menu::open));
+        services.core().getNpcs().register(new Auctioneer(messages, menu::open));
+        this.command = new SwitchedCommand(new AuctionCommand(menu, seller, orders, messages), enabled);
+    }
+
+    /** {@code /auction}. */
+    public Command command() {
+        return this.command;
+    }
+}

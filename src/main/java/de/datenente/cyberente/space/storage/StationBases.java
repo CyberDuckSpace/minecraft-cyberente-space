@@ -64,7 +64,7 @@ public final class StationBases {
     }
 
     /** The base this block is in: a side base, otherwise the main station of the world. */
-    Optional<StationBase> at(Block block) {
+    public Optional<StationBase> at(Block block) {
         return this.directory.sideBaseAt(block).map(StationBases::sideBase).or(() -> of(block.getWorld()));
     }
 
@@ -75,9 +75,14 @@ public final class StationBases {
     }
 
     /** The main station of a world. Other worlds have none. */
-    private Optional<StationBase> of(World world) {
+    public Optional<StationBase> of(World world) {
         if (!this.zone.hasMainStation(world)) return Optional.empty();
         return Optional.of(new StationBase(world.getKey().asString(), name(world)));
+    }
+
+    /** By its id, also if it is not on this server. */
+    public StationBase find(String id) {
+        return all().stream().filter(base -> base.id().equals(id)).findFirst().orElseGet(() -> missing(id));
     }
 
     /** A base that is not on this server, e.g. because its world is not loaded. */
@@ -101,7 +106,7 @@ public final class StationBases {
         return this.zone.isBuiltOf(block);
     }
 
-    boolean isInStation(Block block) {
+    public boolean isInStation(Block block) {
         return this.zone.isProtected(block);
     }
 }

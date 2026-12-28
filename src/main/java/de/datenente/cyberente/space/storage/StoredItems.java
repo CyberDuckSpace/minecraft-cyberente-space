@@ -57,7 +57,7 @@ public final class StoredItems {
         }
     }
 
-    static List<ItemStack> list(byte[] items) {
+    public static List<ItemStack> list(byte @Nullable [] items) {
         return Arrays.stream(read(items, 0)).filter(item -> item != null).toList();
     }
 

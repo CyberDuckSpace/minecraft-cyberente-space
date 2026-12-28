@@ -1,0 +1,15 @@
+{
+  "offers": {
+    "maxPerPlayer": 10,
+    "hours": 72,
+    "minPrice": 1,
+    "maxPrice": 1000000,
+    "feePercent": 0
+  },
+  "pickupOrders": {
+    "maxCrates": 3,
+    "hours": 2,
+    "minWage": 1,
+    "maxWage": 1000000
+  }
+}

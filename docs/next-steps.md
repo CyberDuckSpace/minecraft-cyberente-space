@@ -153,6 +153,21 @@ angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü a
 Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Ecken), zwei echte Server mit derselben Datenbank (nur die Sperre ist
 geprüft), Kicken, Folia mit Spielern.
 
+## Zu prüfen: Auktionshaus und Abholaufträge
+
+Schalter `auction` und `pickup_orders`, aus bis ein Admin sie einschaltet. Feste Preise ohne Gebote, Gekauftes und Abgelaufenes ins Lager, Lohn vorher
+hinterlegt (User, 2026-12-28).
+
+Geprüft mit Unit-Tests (Grenzen, Eingaben, Reihenfolge beim Bezahlen) und Servertests mit MariaDB: viele Käufer und Fahrer auf zwei Servern zugleich, Kaufen,
+Zurücknehmen und Ablaufen zugleich, jeder Schritt einmal abgebrochen. Dazu auf Paper 26.3 mit simulierten Spielern (einer wie von Bedrock): verkaufen, suchen,
+kaufen mit zwei Klicks, volle Shulkerkiste, Grenzen, Admin, Verlassen beim Verkaufen, Datenbank gestoppt, Verladekiste mit Explosion, Trichter und Kopie, Auftrag bis
+zur Lieferung in Station und Nebenbasis, Auktionator, sechs Abstürze (`kill -9`) bei verlangsamter Datenbank, fünf davon mit reserviertem Kauf. Danach war die
+Summe aller Items und des Geldes immer gleich. Eine offene Auszahlung und eine halbe Lieferung traf kein Absturz, das prüfen nur die Servertests. Servertests auf Paper
+26.2, 26.3 und Folia.
+
+Der Frachter stand dabei nur da, geflogen ist ihn niemand. Offen: echte Clients (Java und Bedrock: Fenster mit vielen Knöpfen, Eingabe des Preises, Figur des
+Auktionators), Fliegen mit Fracht, Folia mit Spielern, zwei echte Server mit derselben Datenbank.
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`

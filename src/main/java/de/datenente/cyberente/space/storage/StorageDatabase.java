@@ -47,6 +47,8 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
     /** All entities, for {@code Databases#openFor}. */
     static final Class<?>[] ENTITIES = {SQLCompartment.class, SQLDelivery.class};
 
+    private static final String CRATES = CrateStorage.PREFIX + "%";
+
     private final PluginDatabase database;
 
     /** The name of this server in the locks. */
@@ -95,23 +97,26 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
     }
 
     // region Looking
-    /** What the player has in each base; those never used are not in it. */
+    /** What the player has in each base, without loading crates; those never used are not in it. */
     CompletableFuture<Map<String, Shelf>> overview(UUID player) {
         return supplyAsync("read the storage of " + player, session -> {
             Map<String, Shelf> bases = new HashMap<>();
             session.createSelectionQuery(
                             "SELECT row.base, row.compartment, row.stacks FROM SQLCompartment row"
-                                    + " WHERE row.playerUuid = :player",
+                                    + " WHERE row.playerUuid = :player AND row.base NOT LIKE :crates",
                             Object[].class)
                     .setParameter("player", player.toString())
+                    .setParameter("crates", CRATES)
                     .list()
                     .forEach(row -> bases.merge(
                             (String) row[0], Shelf.EMPTY.with((Integer) row[1], (Integer) row[2]), Shelf::and));
             session.createSelectionQuery(
                             "SELECT DISTINCT row.base FROM SQLDelivery row"
-                                    + " WHERE row.playerUuid = :player AND row.items IS NOT NULL",
+                                    + " WHERE row.playerUuid = :player AND row.items IS NOT NULL"
+                                    + " AND row.base NOT LIKE :crates",
                             String.class)
                     .setParameter("player", player.toString())
+                    .setParameter("crates", CRATES)
                     .list()
                     .forEach(base -> bases.merge(base, Shelf.EMPTY.withDelivery(), Shelf::and));
             return bases;
@@ -185,7 +190,7 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
             if (change != null) {
                 boolean isNewest = store(session, change);
                 if (isNewest && change.cursor() != null) {
-                    deliver(session, player, change.compartment().base(), change.cursor(), change.cursorKey());
+                    Deliveries.add(session, player, change.compartment().base(), change.cursor(), change.cursorKey());
                 }
             }
             session.createMutationQuery("UPDATE SQLCompartment row SET row.lockServer = NULL"
@@ -221,21 +226,9 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
         if (present.isEmpty()) return CompletableFuture.completedFuture(null);
         byte[] saved = StoredItems.write(present.toArray(ItemStack[]::new));
         return supplyAsync("deliver to the storage of " + player, session -> {
-            deliver(session, player, base, saved, key);
+            Deliveries.add(session, player, base, saved, key);
             return null;
         });
-    }
-
-    /** Nothing happens if the key was used, also by a transaction of another server that is just running. */
-    private static void deliver(Session session, UUID player, String base, byte[] items, String key) {
-        session.createNativeMutationQuery("INSERT INTO " + SQLDelivery.TABLE
-                        + " (deliveryKey, playerUuid, base, items) VALUES (:key, :player, :base, :items)"
-                        + " ON DUPLICATE KEY UPDATE deliveryKey = deliveryKey")
-                .setParameter("key", key)
-                .setParameter("player", player.toString())
-                .setParameter("base", base)
-                .setParameter("items", items)
-                .executeUpdate();
     }
 
     private static List<SQLDelivery> deliveries(Session session, Compartment compartment) {

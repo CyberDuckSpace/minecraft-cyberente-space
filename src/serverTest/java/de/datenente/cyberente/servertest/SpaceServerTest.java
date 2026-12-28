@@ -124,7 +124,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases", "suit")) {
+                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases",
+                "suit", "auction")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -157,6 +158,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
+        AuctionChecks auction = new AuctionChecks(this);
+        auction.switched();
+        if (DATABASE) {
+            check("a trade world is made", () -> {
+                TradeWorld trade = new TradeWorld(this);
+                auction.database(trade);
+                new FreightChecks(this).database(trade);
+            });
+        }
         new GravityChecks(this).run();
         new GunChecks(this).run();
         new RocketChecks(this).run();

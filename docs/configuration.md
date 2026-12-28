@@ -43,6 +43,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "scoreboard": true,
     "shop": true,
     "storage": false,
+    "auction": false,
+    "pickup_orders": false,
     "world_warps": false
   }
 }
@@ -78,6 +80,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
 | `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
+| `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
+| `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
@@ -344,6 +348,34 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
 Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
 `/item cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.
 
+## Auktionshaus und Abholaufträge
+
+`auction.json` legt die Grenzen fest. Änderungen gelten nach einem Neustart. Für fehlende und falsche Werte gilt der Standard (Hinweis im Log).
+
+```json
+{
+  "offers": {
+    "maxPerPlayer": 10,
+    "hours": 72,
+    "minPrice": 1,
+    "maxPrice": 1000000,
+    "feePercent": 0
+  },
+  "pickupOrders": {
+    "maxCrates": 3,
+    "hours": 2,
+    "minWage": 1,
+    "maxWage": 1000000
+  }
+}
+```
+
+- `offers`: Angebote je Spieler (1 bis 100), wie lange sie stehen (1 bis 8760 Stunden), kleinster und größter Preis für den ganzen
+  Stapel (1 bis 1.000.000.000) und die Gebühr in Prozent (0 bis 50, abgerundet). Sie geht vom Preis ab, den der Verkäufer bekommt, und
+  verschwindet. Für ein Angebot gelten Dauer und Gebühr vom Zeitpunkt, an dem es aufgegeben wurde.
+- `pickupOrders`: Verladekisten je Spieler (1 bis 100), wie lange jemand für einen angenommenen Auftrag Zeit hat (1 bis 8760 Stunden),
+  kleinster und größter Lohn.
+
 ## Datenbank
 
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
@@ -355,3 +387,9 @@ Die Lager stehen in `space_storage` (eine Zeile je Fach mit Inhalt und Sperre) u
 Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Namen neu erstellt, sind die Sachen noch da. Fällt die
 Datenbank aus, während ein Lager offen ist, schließt es sich; die Änderung bleibt am Spieler und wird alle 30 Sekunden und beim nächsten
 Start nachgetragen. Bis dahin bleibt es gesperrt, auch auf anderen Servern mit derselben Datenbank.
+
+Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten in `space_crates`,
+Abholaufträge in `space_orders` und Geld, das Spieler noch bekommen, in `space_payouts`. Der Inhalt einer Verladekiste ist ein Fach in
+`space_storage` mit der Basis `crate:<id>`; `sealed!` als Sperre heißt, dass sie einen Auftrag hat, `removed!`, dass sie abgebaut ist. Ein hinterlegter Lohn steht auf keinem
+Konto, sondern nur im Auftrag. Bei mehreren Servern mit derselben Datenbank sehen alle dieselben Angebote; Aufträge gelten nur auf dem
+Server, auf dem die Kiste steht.
