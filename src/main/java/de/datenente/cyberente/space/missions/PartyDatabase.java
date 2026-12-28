@@ -142,18 +142,16 @@ public final class PartyDatabase implements HibernateDatabase {
             if (!offer.isAcceptable()) {
                 return new Acceptance(present == null ? null : run(session, present), offer);
             }
-            SQLPartyRun row = present;
-            if (row == null) {
-                row = new SQLPartyRun(party.id());
-                session.persist(row);
-            } else {
-                giveUp(session, row);
-                workers(session, row).forEach(session::remove);
+            if (present != null) {
+                giveUp(session, present);
+                workers(session, present).forEach(session::remove);
             }
             boolean isDaily = offer.state() == Offer.State.DAILY;
             if (isDaily) daily.store(daily.daily().asTaken());
             int stage = offer.assignment().progress().stage(mission).number();
+            SQLPartyRun row = present != null ? present : new SQLPartyRun(party.id());
             row.start(mission.id(), stage, mode, isDaily ? player : null);
+            if (present == null) session.persist(row);
             return new Acceptance(run(session, row), offer);
         });
     }
