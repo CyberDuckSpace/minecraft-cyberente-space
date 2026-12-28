@@ -83,6 +83,9 @@ class StationBenchTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void noWingTouchesTheBench(boolean isMoon) {
+        // On the ground of the station nobody looks for what players have built
+        Terrain ground = isMoon ? MoonStation.TERRAIN : LandingPads.MARS_TERRAIN;
+        for (BlockPos pos : places(isMoon)) assertTrue(ground.isFlat(pos.x(), pos.z()), pos.toString());
         for (StationWing wing : isMoon ? StationWing.MOON : StationWing.MARS) {
             for (StationWing.Place wingPlace : wing.places()) {
                 for (BlockPos pos : places(isMoon)) {
