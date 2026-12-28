@@ -40,6 +40,7 @@ import org.bukkit.event.Listener;
 public final class LobbySetup {
 
     private final LobbyRules rules;
+    private final LobbyFalls falls;
     private final LobbyHome home;
     private final LobbyArrival arrival;
     private final LobbyBay bay;
@@ -56,6 +57,7 @@ public final class LobbySetup {
             BooleanSupplier warps) {
         BooleanSupplier enabled = features.when(Feature.LOBBY);
         this.rules = new LobbyRules(scheduler, buildMode, enabled);
+        this.falls = new LobbyFalls(scheduler, buildMode, enabled, this.rules::rescue);
         BooleanSupplier isHome = features.when(Feature.LOBBY_HOME);
         this.home = new LobbyHome(logger, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
@@ -68,7 +70,7 @@ public final class LobbySetup {
     }
 
     public List<Listener> listeners() {
-        return List.of(this.rules, this.home, this.arrival, this.bay, this.revival);
+        return List.of(this.rules, this.falls, this.home, this.arrival, this.bay, this.revival);
     }
 
     /** From now on {@code /spawn} and switches from other servers lead to the lobby, which gets what it is missing. */

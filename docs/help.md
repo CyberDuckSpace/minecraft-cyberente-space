@@ -61,8 +61,8 @@ ausgeschaltet, fehlt ihr Thema.
 ## 🛰️ Lobby – `/cyberente help lobby`
 
 - Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
-- Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
-  in der Mitte.
+- Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder
+  fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.
 - Kommst du von einem anderen Server, landest du hier. `/return` bringt dich zurück an deine letzte Position.
 - Die Lobby kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit `/spawn` hier.
   Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
