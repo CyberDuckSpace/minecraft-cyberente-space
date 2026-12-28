@@ -55,8 +55,13 @@ public final class StationBases {
         return Optional.of(new StationBase(world.getKey().asString(), name(world)));
     }
 
+    /** By its id, also if it is not on this server. */
+    public StationBase find(String id) {
+        return all().stream().filter(base -> base.id().equals(id)).findFirst().orElseGet(() -> missing(id));
+    }
+
     /** A base that is not on this server, e.g. because its world is not loaded. */
-    static StationBase missing(String id) {
+    public static StationBase missing(String id) {
         return new StationBase(id, Component.text(id.substring(id.indexOf(':') + 1)));
     }
 
@@ -74,7 +79,7 @@ public final class StationBases {
         return this.zone.isBuiltOf(block);
     }
 
-    boolean isInStation(Block block) {
+    public boolean isInStation(Block block) {
         return this.zone.isProtected(block);
     }
 }

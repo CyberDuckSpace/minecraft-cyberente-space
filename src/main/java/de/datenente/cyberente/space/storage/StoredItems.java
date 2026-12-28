@@ -30,10 +30,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /** Items as bytes, and how more of them fit in. Empty slots are {@code null}. From any thread. */
-final class StoredItems {
+public final class StoredItems {
 
     /** What is saved cannot be read, e.g. because it comes from a newer Minecraft. It stays as it is. */
-    static final class UnreadableException extends RuntimeException {
+    public static final class UnreadableException extends RuntimeException {
         UnreadableException(String message, Throwable cause) {
             super(message, cause);
         }
@@ -41,7 +41,7 @@ final class StoredItems {
 
     private StoredItems() {}
 
-    static byte[] write(@Nullable ItemStack[] items) {
+    public static byte[] write(@Nullable ItemStack[] items) {
         return ItemStack.serializeItemsAsBytes(items);
     }
 
@@ -57,7 +57,7 @@ final class StoredItems {
         }
     }
 
-    static List<ItemStack> list(byte[] items) {
+    public static List<ItemStack> list(byte @Nullable [] items) {
         return Arrays.stream(read(items, 0)).filter(item -> item != null).toList();
     }
 
