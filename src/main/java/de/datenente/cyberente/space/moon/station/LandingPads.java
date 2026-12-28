@@ -60,6 +60,9 @@ public final class LandingPads implements Listener {
 
     private static final int PAD_TRANSITION = 6;
 
+    /** Pad and dome of the small station on Mars lie within this distance from its middle. */
+    public static final int MARS_STATION_RADIUS = PadBlueprint.STATION_RADIUS;
+
     static final Terrain MOON_TERRAIN = Terrain.moon(PadBlueprint.PAD_RADIUS, PAD_TRANSITION);
     static final Terrain MARS_TERRAIN = Terrain.mars(PadBlueprint.STATION_RADIUS, 2 * PAD_TRANSITION);
 
@@ -139,6 +142,15 @@ public final class LandingPads implements Listener {
             place.setYaw(PadBlueprint.STATION_LEADER_YAW);
             return place;
         });
+    }
+
+    /** The middle of the finished small station of a Mars world. On the global region. */
+    public Optional<Location> center(World world) {
+        if (!isMars(world)) return Optional.empty();
+        return this.marker
+                .read(world)
+                .filter(Entry::done)
+                .map(entry -> MoonStation.location(world, entry, new BlockPos(0, 1, 0)));
     }
 
     /** Runs {@code listener} on the global region for each world whose pad is finished, also after a restart. */

@@ -86,6 +86,15 @@ class LobbyBlueprintTest {
         assertTrue(isStandable(spawn));
     }
 
+    /** Reached on foot, beside the way from the spawn to the docks. */
+    @Test
+    void theMissionLeaderIsNotInTheWay() {
+        BlockPos leader = LobbyBlueprint.LEADER;
+        assertTrue(walkable().contains(leader));
+        assertTrue(Math.abs(leader.x()) > LobbyBlueprint.WALK_HALF_WIDTH);
+        assertTrue(Math.abs(leader.z()) > LobbyBlueprint.WALK_HALF_WIDTH);
+    }
+
     @Test
     void theBlueprintIsAlwaysTheSame() {
         assertEquals(LOBBY, LobbyBlueprint.create());

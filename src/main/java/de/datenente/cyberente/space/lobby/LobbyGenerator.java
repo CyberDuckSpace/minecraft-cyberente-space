@@ -93,6 +93,13 @@ public class LobbyGenerator extends ChunkGenerator {
                 .toList();
     }
 
+    /** Where the mission leader of a lobby stands. */
+    public static Location leaderPlace(World world) {
+        BlockPos place = LobbyBlueprint.LEADER;
+        return new Location(
+                world, place.x() + 0.5, FLOOR_Y + place.y(), place.z() + 0.5, LobbyBlueprint.LEADER_YAW, 0f);
+    }
+
     private static long chunkKey(int chunkX, int chunkZ) {
         return ((long) chunkX << Integer.SIZE) | (chunkZ & 0xFFFFFFFFL);
     }

@@ -157,7 +157,7 @@ public final class MoonCows implements Listener {
     }
 
     /** Helmet and moonwalk for a cow that appeared. On the cow's region. */
-    void prepare(Cow cow) {
+    public void prepare(Cow cow) {
         if (!cow.isValid()) return;
         MoonWalk.teach(cow, this.walkKey);
         dress(cow);

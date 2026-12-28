@@ -75,6 +75,11 @@ final class LobbyBlueprint {
     /** Where players appear: standing in the middle of the hub. */
     static final BlockPos SPAWN = new BlockPos(0, 1, 0);
 
+    /** The mission leader stands on the ring around the spawn, beside the walkways, and looks at the spawn. */
+    static final BlockPos LEADER = new BlockPos(5, 1, 5);
+
+    static final float LEADER_YAW = 135f;
+
     /** North, east, south and west; the color leads from the hub to the dock. */
     static final List<Dock> DOCKS = List.of(
             new Dock(0, -1, "light_blue_concrete"),
