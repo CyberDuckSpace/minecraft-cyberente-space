@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.combat.HitRules;
 import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -32,18 +32,15 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.damage.DamageSource;
-import org.bukkit.damage.DamageType;
-import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Mob;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 /**
- * The two cannons of the fighter: a left click of the pilot shoots to where they look, but only forwards. Only monsters
- * are hurt; players, villagers, animals and blocks are safe. In the lobby it only glows.
+ * The two cannons of the fighter: a left click of the pilot shoots to where they look, but only forwards. The
+ * {@link HitRules} say who is hurt, blocks are safe. Where nobody can be hit it only glows.
  */
 final class ShipLaser implements ShipAbility {
 
@@ -57,7 +54,7 @@ final class ShipLaser implements ShipAbility {
     /** The pilot can aim this far away from the front of the ship (degrees). */
     static final double MAX_ANGLE = 60;
 
-    /** Monsters are hit this far beside the middle of the ray, the pilot sits in a moving ship. */
+    /** Targets are hit this far beside the middle of the ray, the pilot sits in a moving ship. */
     private static final double RAY_SIZE = 0.7;
 
     /** The muzzles of the cannons, see ship-models.json: x to both sides, y, z. */
@@ -89,12 +86,17 @@ final class ShipLaser implements ShipAbility {
         RayTraceResult hit = reach < 1
                 ? null
                 : eye.getWorld()
-                        .rayTrace(eye, direction, reach, FluidCollisionMode.NEVER, true, RAY_SIZE, ShipLaser::isTarget);
+                        .rayTrace(
+                                eye,
+                                direction,
+                                reach,
+                                FluidCollisionMode.NEVER,
+                                true,
+                                RAY_SIZE,
+                                target -> isTarget(pilot, target));
         Vector end = hit == null ? eye.toVector().add(direction.multiply(reach)) : hit.getHitPosition();
         shoot(eye.getWorld(), end);
-        if (hit != null && hit.getHitEntity() instanceof Mob mob && !LobbyGenerator.isLobby(eye.getWorld())) {
-            hurt(pilot, mob);
-        }
+        if (hit != null && hit.getHitEntity() instanceof LivingEntity target) HitRules.hurt(pilot, target, DAMAGE);
     }
 
     /** Where the pilot looks, or straight on if that is not in front of the ship. */
@@ -102,8 +104,10 @@ final class ShipLaser implements ShipAbility {
         return Math.toDegrees(view.angle(forward)) <= MAX_ANGLE ? view.clone() : forward.clone();
     }
 
-    static boolean isTarget(Entity entity) {
-        return entity instanceof Enemy && CarWeapon.isTarget(entity) && Bukkit.isOwnedByCurrentRegion(entity);
+    /** Nobody shoots at who sits in the same ship. */
+    private boolean isTarget(Player pilot, Entity entity) {
+        return this.ship.services().hits().canHit(pilot, entity)
+                && !this.ship.riders().contains(entity);
     }
 
     private static double reach(Location eye, Vector direction) {
@@ -133,15 +137,5 @@ final class ShipLaser implements ShipAbility {
         }
         world.spawnParticle(Particle.CRIT, end.toLocation(world), 8, 0.2, 0.2, 0.2, 0.2);
         this.ship.sound(Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.9f);
-    }
-
-    private static void hurt(Player pilot, Mob mob) {
-        // Loot and experience belong to the pilot
-        mob.damage(
-                DAMAGE,
-                DamageSource.builder(DamageType.PLAYER_ATTACK)
-                        .withCausingEntity(pilot)
-                        .withDirectEntity(pilot)
-                        .build());
     }
 }

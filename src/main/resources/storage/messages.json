@@ -451,8 +451,8 @@
   "ship.command.on-trip": "<red>Auf der Reise geht das nicht.</red> <gray>/vehicle fly bricht den Start ab.</gray>",
   "ship.controls.bedrock": "<gray>Steuerung: vor und zurück fliegen, mit dem Blick lenken, Springen steigt, Sprinten sinkt, Schleichen steigt aus.</gray> <gray>Tippe in der Leiste auf</gray> <white>Platz 5</white> <gray>für die Hupe,</gray> <white>Platz 6</white> <gray>für Reiseziele.</gray> <gray>Alles auch als Menü und Befehl:</gray> <white>/vehicle</white>",
   "ship.controls.java": "<gray>Steuerung:</gray> <white>W/S</white> <gray>vor und zurück,</gray> <white>A/D</white> <gray>drehen,</gray> <white>Leertaste</white> <gray>hoch,</gray> <white>Sprinten (Strg)</white> <gray>runter,</gray> <white>F</white> <gray>Reiseziel wählen,</gray> <white>Shift</white> <gray>aussteigen.</gray> <white>Mausrad</white> <gray>oder Zahlentaste wählt das Werkzeug (Hupe und was das Schiff sonst kann),</gray> <white>Rechtsklick</white> <gray>benutzt es.</gray>",
-  "ship.description.fighter": [
-    "<gray>Laser gegen Monster, Platz für zwei</gray>",
+  "ship.description.fighter-guns": [
+    "<gray>Zwei Laserkanonen, Platz für zwei</gray>",
     "<gray>Rechtsklick auf den Boden: hinstellen</gray>",
     "<gray>Schleichen und Rechtsklick: einpacken</gray>"
   ],
@@ -475,7 +475,7 @@
   ],
   "ship.disabled": "<red>Diese Raumschiffe sind gerade ausgeschaltet.</red>",
   "ship.full": "<red>Das Raumschiff ist voll.</red>",
-  "ship.hint.fighter": "<gray>Laser:</gray> <white>Linksklick</white> <gray>(Bedrock: Platz 3) schießt nach vorne auf Monster.</gray>",
+  "ship.hint.fighter-laser": "<gray>Laser:</gray> <white>Linksklick</white> <gray>(Bedrock: Platz 3) schießt nach vorne. Er trifft auch Spieler, nur nicht in geschützten Gebieten und nicht deine Party.</gray>",
   "ship.hint.freighter": "<gray>Laderaum:</gray> <white>Rechtsklick</white> <gray>(Bedrock: Platz 3) oder</gray> <white>/vehicle cargo</white><gray>, von außen Schleichen und Rechtsklick.</gray>",
   "ship.hint.rescue": "<gray>Boxen:</gray> <white>Rechtsklick</white> <gray>(Bedrock: Platz 3) nimmt Tiere unter dem Schiff mit und lässt sie am Boden wieder heraus.</gray>",
   "ship.hold.broken": "<red>Der Laderaum lässt sich gerade nicht öffnen.</red> <gray>Sag bitte einem Admin Bescheid, deine Sachen bleiben gespeichert.</gray>",

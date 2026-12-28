@@ -53,14 +53,14 @@ public enum ShipKind {
             "ship.description.freighter",
             "ship.hint.freighter",
             CargoHold::new),
-    /** Shoots at monsters. */
+    /** Shoots, see {@link ShipLaser}. */
     FIGHTER(
             "ship_fighter",
             "red",
             1.3,
             "ship.name.fighter",
-            "ship.description.fighter",
-            "ship.hint.fighter",
+            "ship.description.fighter-guns",
+            "ship.hint.fighter-laser",
             ShipLaser::new);
 
     private final String id;

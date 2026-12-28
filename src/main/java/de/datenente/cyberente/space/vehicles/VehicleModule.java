@@ -30,6 +30,7 @@ import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -72,14 +73,15 @@ public final class VehicleModule {
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
      * @param pads the landing pads on the moon and on Mars
+     * @param hits who can be shot at
      */
-    public VehicleModule(Services services, MoonStation station, LandingPads pads) {
+    public VehicleModule(Services services, MoonStation station, LandingPads pads, HitRules hits) {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         VehicleConfig config = config();
         CarServices car = carServices(config);
-        this.ships = ships(car, config, new ShipDestinations(destinations(station, pads)));
+        this.ships = ships(car, config, new ShipDestinations(destinations(station, pads)), hits);
         this.command = command(cars(car, config));
     }
 
@@ -180,7 +182,7 @@ public final class VehicleModule {
 
     // region Spaceships
     /** @param car knows the cars and has the horns, which are the same for all vehicles */
-    private Shipyard ships(CarServices car, VehicleConfig config, ShipDestinations destinations) {
+    private Shipyard ships(CarServices car, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
         ShipModels models = ShipModels.bundled(this.services.plugin().getLogger());
@@ -199,7 +201,8 @@ public final class VehicleModule {
                 queue,
                 this.words,
                 car.hornSpeaker(),
-                pilot -> car.settings().horn(hornOf(car.tag(), pilot)));
+                pilot -> car.settings().horn(hornOf(car.tag(), pilot)),
+                hits);
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
