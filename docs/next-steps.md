@@ -17,6 +17,14 @@ Offen, mit echten Clients (Java und Bedrock): Aussehen der Bauten und des Pakets
 Kämpfe sind, ob Gefangene auf steilem Gelände und über Gräben mitkommen, zwei Spieler am selben Lager, Tageswechsel im Spiel, Wechsel
 zwischen zwei Servern, Folia mit Spielern, Gefangene im echten Rettungsschiff, Menüs als Chat.
 
+## Zu prüfen: Flaggen aus CyberEnte
+
+Bis CyberEnte 3.11.6 gehörten sie dorthin (User, 2026-12-28: alle Extras in Space). Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und
+simulierten Spielern, vom Stand CyberEnte 3.11.6 und Space 0.2.10 aus: Flaggen an Zaun, Säule und Wand, gestreckt und mit eigenem Entwurf, Items in Inventar und
+Kiste, eigene Grenzen und Texte, Rechte, `/give`, Menü, Hilfe, Schalter, gelöschte Welt; mit Flaggen aus vor dem Update und als neue Installation. Auch die
+gemischten Stände in beiden Reihenfolgen: Neues Space neben CyberEnte 3.11.6 lässt ihm die Flaggen (im Log stehen Warnungen zu doppelten Rechten und zum
+Hilfe-Thema), neues CyberEnte neben Space 0.2.10 lässt sie ruhen. Offen: echte Clients (Java und Bedrock), Folia mit Spielern.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und

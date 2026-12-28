@@ -32,6 +32,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
+    "flags": true,
     "worlds": true,
     "scoreboard": true,
     "shop": true,
@@ -67,7 +68,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
-Geänderte Texte von `/worlds` kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
+Geänderte Texte von `/worlds` und der Flaggen kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
 Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
 
 ## `vehicle.json`
@@ -115,11 +116,61 @@ Pack passen).
 | `maxCarsPerChunk` | `8` | 1–50 | So viele Fahrzeuge dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |
 | `maxAnimalsInUfo` | `6` | 1–12 | So viele Tiere passen in ein UFO; ein weiteres bleibt unter ihm hängen |
 | `recipes` | `false` | – | Fahrzeuge lassen sich craften: oben Zutat, Glas, Zutat; Mitte Eisenbarren, Redstoneblock, Eisenbarren; unten Leder, leer, Leder, bei Booten in der Mitte ein Eichenboot. Die Zutat bestimmt das Modell (`ingredient` in `vehicle-models.json`, beim Kampfauto ein Eisenschwert). Wer Fahrzeuge nur craften soll, bekommt das Recht `cyberente.vehicle.get` nicht. Gilt nach einem Neustart |
+| `flags` | `/flag` fehlt, Flaggen sind nicht zu sehen und nicht zu setzen. Gesetzte bleiben gespeichert und kommen beim Einschalten wieder |
 | `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat`, `.ufo` | siehe oben | – | Die sieben Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe, UFO; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, letztes Werkzeug im Raumschiff, Auswahl mit `/vehicle horn`): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4; beim UFO keiner), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
 
 **Umzug:** Fehlt `vehicle.json`, wird beim Start einmal die von CyberEnte (`plugins/CyberEnte/vehicle.json`) kopiert. Die
 alte Datei bleibt liegen, CyberEnte liest sie nicht mehr. Wer von CyberEnte 3.9.0 oder älter kommt, startet vorher einmal 3.10.7,
 sonst gelten Standardwerte.
+
+## Flaggen
+
+Bis CyberEnte 3.11.6 waren die Flaggen dort. Beim ersten Start mit einem neueren CyberEnte übernimmt Space einmal Schalter, Grenzen und `flags.json` aus
+`plugins/CyberEnte/` und schreibt die `flag-settings.json`; danach zählen nur noch die Dateien hier. Neu installiert sind sie aus. Solange CyberEnte die
+Flaggen noch selbst hat, bleiben sie dort und der Schalter `flags` hier tut nichts.
+
+### `flag-settings.json`
+
+Grenzen, gelesen beim Start. Werte außerhalb ihres Bereichs werden auf die Grenze gesetzt (einmal eine Warnung im Log), in der Datei bleiben sie stehen.
+
+```json
+{ "maxPerChunk": 8, "maxDisplays": 128, "updatePeriod": 4, "maxDesignSize": 64, "maxLength": 8.0, "maxHeight": 6.0 }
+```
+
+| Schlüssel | Standard | Bereich | Bedeutung |
+|---|---|---|---|
+| `maxPerChunk` | `8` | 1–256 | Höchstens so viele Flaggen pro Chunk; ein Limit pro Spieler gibt es nicht |
+| `maxDisplays` | `128` | 1–1024 | Entwürfe, die mehr Block-Displays brauchen, werden beim Laden übersprungen |
+| `updatePeriod` | `4` | 1–20 | Alle wie viele Ticks die Flaggen-Welle neu berechnet wird; der Client interpoliert dazwischen |
+| `maxDesignSize` | `64` | 8–256 | Größte Breite und Höhe eines Entwurfs in `flags.json` (Pixel) |
+| `maxLength` | `8.0` | 1–32 | Größte Länge eines Flaggen-Items in Blöcken (`/flag item <design> <länge>` bzw. `<länge>x<höhe>`) |
+| `maxHeight` | `6.0` | 0,5–32 | Größte Höhe einer gestreckten Flagge in Blöcken (`<länge>x<höhe>`) |
+
+### `flags.json`
+
+Eigene Flaggen-Entwürfe. Mitgeliefert sind die 27 EU-Staaten (`be`, `bg`, `cy`, `cz`, `de`, `dk`, `ee`, `es`, `fi`, `fr`, `gr`, `hr`, `hu`, `ie`, `it`, `lt`, `lu`, `lv`, `mt`, `nl`, `at`, `pl`, `pt`, `ro`, `se`, `si`, `sk`), dazu `ch` und `regenbogen` (Liste im Spiel: `/flag designs`); Einträge in `plugins/CyberEnte-Space/flags.json` ergänzen sie bzw. ersetzen einen mitgelieferten Entwurf mit derselben ID. Zwei Formen:
+
+```json
+{
+  "fr": {
+    "name": "Frankreich",
+    "stripes": { "direction": "vertical", "colors": ["blue_concrete", "white_concrete", "red_concrete"] },
+    "width": 15, "height": 10,
+    "banner": { "base": "white", "patterns": [["stripe_left", "blue"], ["stripe_right", "red"]] }
+  },
+  "ch": {
+    "name": "Schweiz",
+    "palette": { "R": "red_concrete", "W": "white_concrete" },
+    "rows": ["RRRRRRRRRR", "RRRRWWRRRR", "…"],
+    "banner": { "base": "red", "patterns": [["straight_cross", "white"], ["border", "red"]] }
+  }
+}
+```
+
+- `stripes` (Richtung `horizontal` oder `vertical`) für Streifenflaggen, `palette` + `rows` (eine Zeile pro Pixelreihe, oben zuerst) für alles andere.
+- Farben sind Block-Materialien (Beton, Wolle, Terrakotta …).
+- `banner` ist Pflicht: so sieht das Flaggen-Item aus, und Bedrock-Spieler sehen dieses Banner statt der Flagge. Muster als `[muster, farbe]`, unterste Ebene zuerst.
+- Fehlerhafte Entwürfe werden mit einer Warnung im Log übersprungen. Wird ein Entwurf entfernt, bleiben gesetzte Flaggen in der Datenbank, werden aber nicht mehr angezeigt.
 
 ## Eigene Welten in der `bukkit.yml`
 

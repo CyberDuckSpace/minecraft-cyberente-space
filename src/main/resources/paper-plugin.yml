@@ -36,6 +36,12 @@ permissions:
   cyberente.build:
     description: Erlaubt /build - in geschützten Zonen (Lobby, Stationen, Landeplätze) bauen und abbauen.
     default: op
+  cyberente.flag:
+    description: Erlaubt /flag (/flags) und das Setzen, Entfernen und Abholen von Flaggen-Items (/flag item).
+    default: true
+  cyberente.flag.give:
+    description: Erlaubt /flag give - anderen Spielern Flaggen-Items geben.
+    default: op
   cyberente.missions:
     description: Erlaubt /mission (/miss) - eigener Fortschritt.
     default: true

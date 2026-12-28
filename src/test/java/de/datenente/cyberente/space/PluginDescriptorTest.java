@@ -67,6 +67,9 @@ class PluginDescriptorTest {
             assertTrue(yml.getBoolean(dependency + ".required"));
             assertTrue(yml.getBoolean(dependency + ".join-classpath"));
             assertTrue(yml.getBoolean("permissions." + VehicleCommand.PERMISSION + ".default"));
+            // As they were in CyberEnte
+            assertTrue(yml.getBoolean("permissions.cyberente.flag.default"));
+            assertEquals("op", yml.getString("permissions.cyberente.flag.give.default"));
         }
     }
 }

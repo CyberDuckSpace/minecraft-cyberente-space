@@ -43,6 +43,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
+import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -102,6 +103,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
@@ -141,6 +143,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.SUIT,
             Feature.CHICKEN,
             Feature.RECIPES,
+            Feature.FLAGS,
             Feature.WORLDS,
             Feature.SCOREBOARD,
             Feature.SHOP);
@@ -159,6 +162,9 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable Sidebars sidebars;
 
     private @Nullable MissionModule missions;
+
+    /** Null as long as CyberEnte has them itself (up to 3.11.6). */
+    private @Nullable FlagModule flags;
 
     /** What every part needs. */
     private record Context(
@@ -214,7 +220,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command shopCommand = registerShop(context, moon, pads);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
-        Command worldsCommand = registerWorldManagement(context);
+        FlagModule flagModule = registerFlags(context);
+        this.flags = flagModule;
+        Command worldsCommand = registerWorldManagement(
+                context, flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
         Command sidebarCommand = registerScoreboard(context, missionModule.board());
         registerCommands(
                 services,
@@ -239,6 +248,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.vehicles != null) this.vehicles.close();
         // Lets queued work finish
         if (this.missions != null) this.missions.close();
+        if (this.flags != null) this.flags.close();
     }
 
     /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */
@@ -465,8 +475,25 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new RecipesCommand(recipes, discoveries, context.messages());
     }
 
+    /** Null if CyberEnte is not updated yet and still has the flags. */
+    private @Nullable FlagModule registerFlags(Context context) {
+        if (FlagModule.isInCyberEnte()) {
+            getLogger().info("CyberEnte still has the flags, they move here with its next update");
+            return null;
+        }
+        FlagModule module = new FlagModule(new FlagModule.Services(
+                this,
+                context.core(),
+                context.cyberEnte().getQuickMenu(),
+                context.scheduler(),
+                context.messages(),
+                context.features()));
+        registerCommands(context.cyberEnte(), List.of(module.command()));
+        return module;
+    }
+
     /** {@code /worlds} and its button in the quick menu. */
-    private Command registerWorldManagement(Context context) {
+    private Command registerWorldManagement(Context context, Consumer<String> onDeleted) {
         CyberEnteCore core = context.core();
         Messages messages = context.messages();
         BooleanSupplier enabled = context.features().when(Feature.WORLDS);
@@ -481,7 +508,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         core.getWorldTypes(),
                         core.getPlatform(),
                         context.scheduler(),
-                        context.cyberEnte().getFlagRegistry(),
+                        onDeleted,
                         core.getCriticalWork(),
                         messages),
                 enabled);
@@ -514,7 +541,11 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private void registerHelp(HelpTopics topics, Features features, CyberEnteCore core) {
         topics.add(CyberEnteSpace.class, getLogger());
-        for (Feature feature : HELP_TOPICS) topics.showWhile(feature.id(), features.when(feature));
+        for (Feature feature : HELP_TOPICS) {
+            // The topic is the one of CyberEnte then
+            if (feature == Feature.FLAGS && this.flags == null) continue;
+            topics.showWhile(feature.id(), features.when(feature));
+        }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
         topics.feature("party_missions", () -> core.getParties().isPresent());
     }

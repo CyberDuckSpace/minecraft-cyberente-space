@@ -27,7 +27,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.configuration.WorldsConfig;
-import de.datenente.cyberente.flags.FlagRegistry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.restart.CriticalWork;
@@ -38,6 +37,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -75,7 +75,7 @@ public class WorldsCommand extends Command implements TreeCommand {
             WorldTypes worldTypes,
             ServerPlatform platform,
             TaskScheduler scheduler,
-            FlagRegistry flagRegistry,
+            Consumer<String> onDeleted,
             CriticalWork critical,
             Messages messages) {
         super("worlds", messages.raw("command.worlds.description"), messages.raw("command.worlds.usage"), List.of("w"));
@@ -83,7 +83,7 @@ public class WorldsCommand extends Command implements TreeCommand {
         this.worldsConfig = worldsConfig;
         this.worldTypes = worldTypes;
         this.management = new WorldManagement(
-                logger, worldsConfig, worldTypes, platform, scheduler, flagRegistry, critical, messages);
+                logger, worldsConfig, worldTypes, platform, scheduler, onDeleted, critical, messages);
         this.groups = new WorldGroups(worldsConfig, messages);
         this.messages = messages;
     }
