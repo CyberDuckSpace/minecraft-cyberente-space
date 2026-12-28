@@ -51,9 +51,6 @@ permissions:
   cyberente.shop:
     description: Erlaubt /shop - Raumschiffe, Ausrüstung und Sachen für Missionen kaufen.
     default: true
-  cyberente.shop.npc:
-    description: Erlaubt /shop npc create und /shop npc remove - weitere Verkäuferinnen aufstellen und entfernen.
-    default: op
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true

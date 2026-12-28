@@ -51,6 +51,11 @@ final class ShopChecks {
 
     private static final NamespacedKey NPC_PLACE = new NamespacedKey("cyberente", "network_npc_place");
 
+    /** Of the NPCs of Core, and of a figure in the place of one. */
+    private static final NamespacedKey CORE_NPC = new NamespacedKey("cyberente", "npc");
+
+    private static final NamespacedKey CORE_STAND_IN = new NamespacedKey("cyberente", "npc_stand_in");
+
     private static final int[] LOBBY_MIDDLE = {0, 100, 0};
 
     /** One with the skin of the pack and one without. */
@@ -80,7 +85,7 @@ final class ShopChecks {
             this.server.space("enable shop");
             eventually(() -> this.server.isUsable("shop"), "still off");
         });
-        this.server.check("a placed Nova comes to life with a figure for each kind of player", () -> {
+        this.server.check("a Nova of /shop npc becomes an NPC of Core with a figure for each kind of player", () -> {
             this.server.onServer(() -> {
                 world.setChunkForceLoaded(0, 1, true);
                 return true;
@@ -95,9 +100,12 @@ final class ShopChecks {
                                         PersistentDataType.LIST.doubles(),
                                         List.of(place.x(), place.y(), place.z()));
                     }));
-            novas(place, FIGURES);
+            placedNovas(place, FIGURES);
             this.server.at(place, () -> {
-                for (Mannequin nova : nearby(place, Mannequin.class)) figure(nova);
+                for (Mannequin nova : nearby(place, Mannequin.class)) {
+                    figure(nova);
+                    isTrue(!nova.getPersistentDataContainer().has(NPC), "still has the old mark");
+                }
                 return true;
             });
         });
@@ -108,7 +116,7 @@ final class ShopChecks {
                         .forEach(Entity::remove);
                 return true;
             });
-            novas(place, 0);
+            placedNovas(place, 0);
         });
         this.server.check("the shop is switched off", () -> {
             this.server.space("disable shop");
@@ -146,6 +154,18 @@ final class ShopChecks {
                                         .filter(nova -> nova.getPersistentDataContainer()
                                                 .getOrDefault(NPC, PersistentDataType.STRING, "")
                                                 .startsWith("nova"))
+                                        .count())
+                        == count,
+                "not " + count + " figures");
+    }
+
+    private void placedNovas(Location place, int count) throws Exception {
+        eventually(
+                () -> this.server.at(
+                                place,
+                                () -> nearby(place, Mannequin.class).stream()
+                                        .filter(nova -> nova.getPersistentDataContainer()
+                                                .has(nova.isVisibleByDefault() ? CORE_NPC : CORE_STAND_IN))
                                         .count())
                         == count,
                 "not " + count + " figures");

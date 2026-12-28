@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.npc;
 
+import de.datenente.cyberente.npc.NpcLook;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -34,4 +35,10 @@ import org.bukkit.entity.Player;
  * @param description the line below the name
  * @param greeting what it says to a player who comes close, at most every five minutes
  */
-public record NpcPerson(NpcSkin skin, Component name, Component description, Function<Player, Component> greeting) {}
+public record NpcPerson(NpcSkin skin, Component name, Component description, Function<Player, Component> greeting) {
+
+    /** For players without the pack. */
+    NpcLook look() {
+        return new NpcLook(this.name, this.description, this.skin.clothes());
+    }
+}
