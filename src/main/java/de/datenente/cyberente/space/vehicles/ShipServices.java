@@ -42,6 +42,7 @@ import org.bukkit.plugin.Plugin;
  * @param parking finds the place for a vehicle that is placed
  * @param traffic who is in the way of a landing
  * @param queue which ship lands where
+ * @param vehicle for the {@link VehicleTools}
  * @param horns the horn a pilot sounds
  * @param hits who can be shot at
  * @param rockets of the fighter
@@ -59,14 +60,7 @@ public record ShipServices(
         ParkingSpace parking,
         ShipTraffic traffic,
         LandingQueue queue,
-        VehicleWords words,
-        HornSpeaker hornSpeaker,
+        VehicleServices vehicle,
         Function<Player, HornTune> horns,
         HitRules hits,
-        Rockets rockets) {
-
-    /** For the {@link VehicleTools}. */
-    VehicleServices vehicle() {
-        return new VehicleServices(this.viewers, this.messages, this.words, this.hornSpeaker);
-    }
-}
+        Rockets rockets) {}

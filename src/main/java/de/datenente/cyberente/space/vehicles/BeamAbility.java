@@ -92,11 +92,6 @@ final class BeamAbility implements ShipAbility {
     }
 
     // region Clicks
-    @Override
-    public Optional<VehicleTool> weapon() {
-        return Optional.of(VehicleTool.of(VehicleAction.FLASH, this::strike));
-    }
-
     private void strike(Player pilot) {
         if (!this.beam.strike(this.ship.ticks())) return;
         Location place = this.ship.place();
@@ -107,6 +102,7 @@ final class BeamAbility implements ShipAbility {
     @Override
     public List<VehicleTool> tools() {
         return List.of(
+                VehicleTool.of(VehicleAction.FLASH, this::strike),
                 new VehicleTool(
                         VehicleAction.BEAM,
                         () -> true,
@@ -136,8 +132,8 @@ final class BeamAbility implements ShipAbility {
     /** What the switch would do now. */
     private String nextKey() {
         return switch (situation().next()) {
-            case STOP_PULLING -> "ship.menu.beam-hold";
-            case DROP -> "ship.menu.beam-drop";
+            case STOP_PULLING -> this.beam.size() == 0 ? "ufo.beam.next-hold-nobody" : "ufo.beam.next-hold";
+            case DROP -> "ufo.beam.next-drop";
             default -> "ship.menu.beam-pull";
         };
     }
@@ -191,7 +187,7 @@ final class BeamAbility implements ShipAbility {
         // It could not be let down there again
         if (LobbyGenerator.isLobby(animal.getWorld())) return "ship.animals.not-here";
         if (AnimalBoxes.belongsToOther(animal, pilot)) return "ship.animals.not-yours";
-        return this.boxes.hasRoom() ? null : "ship.animals.full";
+        return this.boxes.hasRoom() ? null : "ship.animals.none-fits";
     }
 
     private void tellNowAndThen(Player pilot, String key) {
@@ -217,26 +213,6 @@ final class BeamAbility implements ShipAbility {
     @Override
     public int load() {
         return this.boxes.load();
-    }
-
-    @Override
-    public String statusKey(Player pilot) {
-        boolean bedrock = this.ship.services().viewers().isBedrock(pilot);
-        return switch (this.beam.state()) {
-            case OFF -> load() == 0 ? "ufo.status" : "ufo.beam.loaded";
-            case PULLING -> {
-                if (this.beam.size() == 0) yield "ufo.beam.nobody";
-                if (bedrock) yield "ufo.beam.pulling-bedrock";
-                yield this.pullingBySwitch ? "ufo.beam.pulling-switched" : "ufo.beam.pulling";
-            }
-            case HOLDING -> bedrock ? "ufo.beam.holding-bedrock" : "ufo.beam.holding";
-        };
-    }
-
-    /** Whom the beam has caught, or without a beam who is inside. */
-    @Override
-    public int statusCount() {
-        return this.beam.state() == UfoBeam.State.OFF ? load() : this.beam.size();
     }
     // endregion
 }

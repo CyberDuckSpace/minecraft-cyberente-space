@@ -33,7 +33,7 @@ import org.bukkit.plugin.Plugin;
 /**
  * What every {@link Car} needs from the plugin.
  *
- * @param words what {@code /vehicle} offers
+ * @param vehicle for the {@link VehicleTools}
  * @param parking finds the place for a vehicle that is placed
  * @param spaceWorld whether a world is one where some models are faster
  */
@@ -44,14 +44,7 @@ public record CarServices(
         CarViewers viewers,
         Messages messages,
         CarSettings settings,
-        VehicleWords words,
-        HornSpeaker hornSpeaker,
+        VehicleServices vehicle,
         CarTag tag,
         ParkingSpace parking,
-        Predicate<World> spaceWorld) {
-
-    /** For the {@link VehicleTools}. */
-    VehicleServices vehicle() {
-        return new VehicleServices(this.viewers, this.messages, this.words, this.hornSpeaker);
-    }
-}
+        Predicate<World> spaceWorld) {}

@@ -24,169 +24,199 @@
 package de.datenente.cyberente.space.vehicles;
 
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashSet;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Everything one vehicle can do, and how its driver does it: with keys and the hotbar on Java, with the places of the hotbar
- * on Bedrock ({@link VehicleSlot}), with the menu and with {@code /vehicle}. The horn is always there. On the region of the
- * vehicle.
+ * Everything one vehicle can do, and how its driver does it. The vehicle only names its {@link VehicleTool}s, this is the
+ * same for all: the {@link ControlLayout} of the driver says which key or slot does what, the {@link VehicleBar} shows it,
+ * and there are the menu and {@code /vehicle}. The horn and the menu are always there. On the region of the vehicle.
+ *
+ * <ul>
+ *   <li>Java: a slot chooses the tool, a right click uses it.
+ *   <li>Bedrock tells nobody about a click into the air with an empty hand, but always about another slot. So a tap on a
+ *       slot uses the tool at once, and the driver goes back to the empty first one, to be able to tap it again.
+ * </ul>
  */
 final class VehicleTools {
 
     /** Who keeps the button down while getting in does not use a tool with it (ticks). */
     static final int BOARDING_PAUSE = 10;
 
-    /** So long the line above the hotbar shows the tools (ticks). */
+    /** So long the line above the hotbar shows the tools, if there is no bar (ticks). */
     static final int SHOW_TICKS = 60;
 
-    private static final int HOTBAR = 9;
+    /** The client gets the real item when something changes in the inventory; so often the pictures come back (ticks). */
+    static final int REFRESH_TICKS = 20;
+
+    /** So often the names can change, for example how many hang in the beam (ticks). */
+    private static final int LOOK_TICKS = 5;
+
+    /** The slot with the own item of the driver. */
+    static final int OWN_SLOT = VehicleBar.SLOTS;
+
+    /** Where Bedrock drivers rest. */
+    private static final int REST_SLOT = 0;
 
     private final Vehicle vehicle;
     private final VehicleServices services;
+    private final ControlGroup group;
     private final Horn horn;
-    private final VehicleControls controls;
-    /** Sorted by their places on Bedrock. */
-    private final List<VehicleTool> tools;
+    private final Map<VehicleAction, VehicleTool> tools = new EnumMap<>(VehicleAction.class);
+    private final HeldButton windowButton = new HeldButton();
+
+    private ControlLayout layout;
 
     private int chosen;
+    /** The driver has their own item in the hand. */
+    private boolean ownItem;
     /** Who has the tools, and the slot they had before. */
     private @Nullable UUID driver;
 
-    private int ownSlot;
+    private int slotBefore;
     /** When the driver got in, and when they last took another tool. */
     private int since;
 
     private int changed;
+    private boolean withoutBar;
+    /** What the driver sees. */
+    private List<VehicleBar.@Nullable Picture> drawn = List.of();
 
     /**
      * @param tune what the horn sounds like if this player presses it
-     * @param controls gets the horn, which every vehicle has, and says where everything is
+     * @param own what this vehicle can do besides the horn and the menu
      */
     VehicleTools(
             Vehicle vehicle,
             VehicleServices services,
+            ControlGroup group,
             Function<Player, HornTune> tune,
-            Function<VehicleTool, VehicleControls> controls) {
+            List<VehicleTool> own) {
         this.vehicle = vehicle;
         this.services = services;
+        this.group = group;
+        this.layout = group.usual();
         this.horn = new Horn(services.hornSpeaker());
-        VehicleTool hornTool = VehicleTool.of(VehicleAction.HORN, player -> this.horn.press(tune.apply(player)));
-        this.controls = controls.apply(hornTool);
-        Set<VehicleTool> all = new LinkedHashSet<>(this.controls.hotbar());
-        all.addAll(this.controls.keys().values());
-        all.add(hornTool);
-        this.tools = all.stream()
-                .sorted(Comparator.comparing(tool -> tool.action().slot()))
-                .toList();
+        own.forEach(tool -> this.tools.put(tool.action(), tool));
+        add(VehicleTool.of(VehicleAction.HORN, player -> this.horn.press(tune.apply(player))));
+        add(VehicleTool.of(VehicleAction.MENU, player -> services.menu().accept(player)));
     }
 
-    /** Every tick in which the horn can sound. */
+    private void add(VehicleTool tool) {
+        this.tools.put(tool.action(), tool);
+    }
+
+    /** Every tick with a driver. */
     void tick() {
         this.horn.tick(this.vehicle.seat());
+        int riding = this.vehicle.ticks() - this.since;
+        if (riding % REFRESH_TICKS == 0) this.drawn = List.of();
+        if (riding % LOOK_TICKS == 0) look();
     }
 
     // region What there is
-    private List<VehicleTool> present() {
-        return this.tools.stream().filter(tool -> tool.isOn().getAsBoolean()).toList();
+    private boolean has(VehicleAction action) {
+        VehicleTool tool = this.tools.get(action);
+        return tool != null && tool.isOn().getAsBoolean();
     }
 
-    private List<VehicleTool> hotbar() {
-        return this.controls.hotbar().stream()
-                .filter(tool -> tool.isOn().getAsBoolean())
-                .toList();
+    private Stream<VehicleTool> present() {
+        return this.tools.values().stream().filter(tool -> has(tool.action()));
     }
 
-    private boolean takesHotbar() {
-        return !this.controls.hotbar().isEmpty();
+    /** What is on the slots of a Java driver, from left to right. */
+    private List<VehicleTool> slots() {
+        return this.layout.slots(this::has).stream().map(this.tools::get).toList();
+    }
+
+    /** The same on Bedrock, with what Java has on keys that do not exist there. */
+    private List<VehicleTool> places() {
+        List<VehicleAction> places = new ArrayList<>(this.layout.slots(this::has));
+        Stream.of(VehicleInput.RIGHT_CLICK, VehicleInput.LEFT_CLICK, VehicleInput.SWAP_HANDS)
+                .flatMap(key -> this.layout.on(key, this::has).stream())
+                .filter(action -> !places.contains(action))
+                .forEach(action -> places.add(Math.min(1, places.size()), action));
+        return places.stream().limit(VehicleBar.SLOTS - 1L).map(this.tools::get).toList();
     }
 
     /** The tool in the hand. Fewer than before if one was switched off. */
-    private VehicleTool chosenTool() {
-        List<VehicleTool> hotbar = hotbar();
-        return hotbar.get(Math.min(this.chosen, hotbar.size() - 1));
+    private @Nullable VehicleTool chosenTool() {
+        List<VehicleTool> slots = slots();
+        return this.ownItem || slots.isEmpty() ? null : slots.get(Math.min(this.chosen, slots.size() - 1));
     }
 
-    /** The tools with a place on Bedrock: players there have the jump key, but no others. */
-    private List<VehicleTool> placed() {
-        VehicleTool onJump = this.controls.keys().get(VehicleKey.JUMP);
-        return present().stream().filter(tool -> tool != onJump).toList();
-    }
-
-    /** What the driver can do now. */
+    /** What the driver can do now, for the menu. */
     List<VehicleTool> usable() {
-        return present().stream()
+        return present()
+                .filter(tool -> tool.action() != VehicleAction.MENU)
                 .filter(tool -> this.vehicle.canUse(tool.action()))
                 .toList();
     }
 
     /** @param word of {@code /vehicle} */
     Optional<VehicleTool> find(String word) {
-        return present().stream()
-                .filter(tool -> tool.action().word().equals(word))
-                .findFirst();
+        return present().filter(tool -> tool.action().word().equals(word)).findFirst();
     }
 
     private Set<String> words() {
-        return present().stream().map(tool -> tool.action().word()).collect(Collectors.toSet());
+        return present().map(tool -> tool.action().word()).collect(Collectors.toSet());
     }
     // endregion
 
     // region Choosing
     /**
-     * The mouse wheel goes round within the tools; other slots change nothing.
+     * The mouse wheel goes round within the tools and the own item; empty slots change nothing.
      *
-     * @param before the tool so far
+     * @param before the slot so far
      * @param slot where the driver went
      * @param count how many tools there are
      */
     static int choose(int before, int slot, int count) {
-        if (slot < count) return slot;
-        if (before == count - 1 && slot == count) return 0;
-        if (before == 0 && slot == HOTBAR - 1) return count - 1;
+        if (slot < count || slot == OWN_SLOT) return slot;
+        // With the wheel from the last tool on, or back from the own item
+        if (before == count - 1 && slot == count) return OWN_SLOT;
+        if (before == OWN_SLOT && slot == OWN_SLOT - 1) return Math.max(0, count - 1);
         return before;
     }
 
     /**
      * The driver goes to another slot: with the mouse wheel, a number key or a tap on Bedrock.
      *
-     * @param before where they were
      * @return the slot where they are now
      */
-    int turn(Player player, int before, int slot) {
-        if (isBedrock(player)) return tap(player, before, slot);
-        if (!takesHotbar()) return slot;
-        List<VehicleTool> hotbar = hotbar();
+    int turn(Player player, int slot) {
+        if (isBedrock(player)) return tap(player, slot);
         VehicleTool old = chosenTool();
-        this.chosen = choose(hotbar.indexOf(old), slot, hotbar.size());
+        int before = this.ownItem ? OWN_SLOT : this.chosen;
+        int now = choose(before, slot, slots().size());
+        this.ownItem = now == OWN_SLOT;
+        if (!this.ownItem) this.chosen = now;
         if (chosenTool() != old) {
-            old.putAway().run();
-            player.playSound(player, Sound.UI_BUTTON_CLICK, 0.3f, 1.8f);
+            if (old != null) old.putAway().run();
+            this.services.bar().click(player);
         }
         show(player);
-        return this.chosen;
+        return now;
     }
 
-    /** A place without a tool stays a slot like any other, if the driver keeps their hotbar. */
-    private int tap(Player player, int before, int slot) {
-        VehicleSlot place = VehicleSlot.of(slot);
-        Optional<VehicleTool> tool =
-                placed().stream().filter(each -> each.action().slot() == place).findFirst();
-        tool.filter(each -> !hasJustGotIn() && this.vehicle.canUse(each.action()))
-                .ifPresent(each -> useOnce(player, each));
-        if (takesHotbar()) return VehicleSlot.REST.ordinal();
-        return tool.isPresent() ? before : slot;
+    private int tap(Player player, int slot) {
+        this.ownItem = slot == OWN_SLOT;
+        if (this.ownItem) return slot;
+        List<VehicleTool> places = places();
+        int place = slot - REST_SLOT - 1;
+        if (place >= 0 && place < places.size() && !hasJustGotIn()) use(player, places.get(place), true);
+        return REST_SLOT;
     }
 
     private boolean isBedrock(Player player) {
@@ -196,24 +226,43 @@ final class VehicleTools {
     private boolean hasJustGotIn() {
         return this.vehicle.ticks() - this.since < BOARDING_PAUSE;
     }
+
+    /** With their own item in the hand drivers click like everybody else. */
+    boolean isOwnItemInHand() {
+        return this.ownItem;
+    }
     // endregion
 
     // region Using
     /** @return whether this input belongs to the vehicle; if not, it does what it always does */
-    boolean press(Player player, VehicleKey key) {
-        boolean byHotbar = key == VehicleKey.RIGHT_CLICK && takesHotbar();
-        VehicleTool tool = byHotbar ? chosenTool() : this.controls.keys().get(key);
-        if (tool == null || !tool.isOn().getAsBoolean()) return false;
-        // A Bedrock driver has no tool in the hand
-        boolean waits = byHotbar && (hasJustGotIn() || isBedrock(player));
-        if (!waits && this.vehicle.canUse(tool.action())) tool.click().accept(player);
-        return true;
+    boolean press(Player player, VehicleInput input) {
+        if (this.ownItem && input != VehicleInput.JUMP && input != VehicleInput.SWAP_HANDS) return false;
+        Optional<VehicleTool> bound = this.layout.on(input, this::has).map(this.tools::get);
+        if (bound.isPresent()) {
+            use(player, bound.get(), false);
+            return true;
+        }
+        if (input == VehicleInput.RIGHT_CLICK) {
+            VehicleTool tool = chosenTool();
+            // A Bedrock driver has no tool in the hand
+            if (tool != null && !hasJustGotIn() && !isBedrock(player)) use(player, tool, false);
+        }
+        // What the driver sees in the hand is not what they have there
+        return !this.ownItem && (input == VehicleInput.RIGHT_CLICK || input == VehicleInput.SWAP_HANDS);
+    }
+
+    private void use(Player player, VehicleTool tool, boolean once) {
+        if (!this.vehicle.canUse(tool.action())) return;
+        // A held button would open a window again and again
+        if (!once && tool.action().opensWindow() && !this.windowButton.press(this.vehicle.ticks())) return;
+        if (once) useOnce(player, tool);
+        else tool.click().accept(player);
     }
 
     /** @param tool one of {@link #usable} */
     void useOnce(Player player, VehicleTool tool) {
         tool.once().accept(player);
-        if (takesHotbar()) show(player);
+        show(player);
     }
     // endregion
 
@@ -222,57 +271,78 @@ final class VehicleTools {
     void take(Player player) {
         this.driver = player.getUniqueId();
         this.since = this.vehicle.ticks();
+        this.layout = this.services.controls().of(player, this.group);
         this.services.words().got(player, words());
-        if (!takesHotbar()) return;
-        this.ownSlot = player.getInventory().getHeldItemSlot();
+        this.slotBefore = player.getInventory().getHeldItemSlot();
         this.chosen = 0;
+        this.ownItem = false;
         player.getInventory().setHeldItemSlot(0);
         show(player);
     }
 
-    /** Somebody got out: the driver has their own slot again. */
+    /** Somebody got out: the driver has their own slot and items again. */
     void letGo(Player player) {
         if (!player.getUniqueId().equals(this.driver)) return;
         this.driver = null;
         this.services.words().lost(player);
-        if (!takesHotbar()) return;
-        chosenTool().putAway().run();
-        player.getInventory().setHeldItemSlot(this.ownSlot);
+        VehicleTool tool = chosenTool();
+        if (tool != null) tool.putAway().run();
+        player.getInventory().setHeldItemSlot(this.slotBefore);
+        this.services.bar().hide(player);
     }
     // endregion
 
-    // region Line above the hotbar
-    /** Whether the line shows the tools at the moment. */
-    boolean isShown() {
-        return this.vehicle.ticks() - this.changed < SHOW_TICKS;
+    // region Bar
+    /** The pictures again, if somebody drives. */
+    void refresh() {
+        this.drawn = List.of();
+        look();
+    }
+
+    /** Only if something has changed. */
+    private void look() {
+        Player player = this.vehicle.driver();
+        if (player != null && player.getUniqueId().equals(this.driver)) drawBar(player);
     }
 
     private void show(Player player) {
         this.changed = this.vehicle.ticks();
-        player.sendActionBar(line(player));
+        this.drawn = List.of();
+        drawBar(player);
+        if (this.withoutBar) player.sendActionBar(line(player));
+    }
+
+    private void drawBar(Player player) {
+        List<VehicleBar.@Nullable Picture> pictures = new ArrayList<>();
+        boolean bedrock = isBedrock(player);
+        if (bedrock) pictures.add(null);
+        for (VehicleTool tool : bedrock ? places() : slots()) {
+            pictures.add(new VehicleBar.Picture(tool.action().icon(), name(tool)));
+        }
+        if (pictures.equals(this.drawn)) return;
+        this.drawn = pictures;
+        this.withoutBar = !this.services.bar().show(player, pictures, bedrock);
+    }
+
+    private Component name(VehicleTool tool) {
+        return this.services.messages().text(tool.label().get(), tool.count().getAsInt());
+    }
+
+    /** Whether the line above the hotbar has to show the tools at the moment, because there is no bar. */
+    boolean isShown() {
+        return this.withoutBar && this.vehicle.ticks() - this.changed < SHOW_TICKS;
     }
 
     Component line(Player player) {
+        boolean bedrock = isBedrock(player);
+        VehicleTool inHand = bedrock ? null : chosenTool();
         List<Component> names = new ArrayList<>();
-        if (isBedrock(player)) {
-            placed().forEach(tool ->
-                    names.add(entry("ship.tools.other", tool.action().slot().number(), tool)));
-        } else {
-            VehicleTool inHand = chosenTool();
-            List<VehicleTool> hotbar = hotbar();
-            for (int slot = 0; slot < hotbar.size(); slot++) {
-                VehicleTool tool = hotbar.get(slot);
-                names.add(entry(tool == inHand ? "ship.tools.chosen" : "ship.tools.other", slot + 1, tool));
-            }
+        int number = bedrock ? 2 : 1;
+        for (VehicleTool tool : bedrock ? places() : slots()) {
+            String key = tool == inHand ? "ship.tools.chosen" : "ship.tools.other";
+            names.add(this.services.messages().text(key, number++, name(tool)));
         }
         return Component.join(JoinConfiguration.separator(Component.text("   ")), names);
-    }
-
-    private Component entry(String key, int number, VehicleTool tool) {
-        Component name = this.services
-                .messages()
-                .text(tool.action().nameKey(), tool.count().getAsInt());
-        return this.services.messages().text(key, number, name);
     }
     // endregion
 }

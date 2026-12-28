@@ -245,9 +245,7 @@ public final class ShipFleet extends Fleet<Ship> {
     /** The pilot has chosen. On their thread, which is the region of the ship as long as they sit in it. */
     void fly(Ship ship, Player pilot, Destination destination) {
         if (drivenBy(pilot) != ship || !ship.startTrip()) return;
-        boolean bedrock = this.services.viewers().isBedrock(pilot);
-        String key = bedrock ? "ufo.trip.course-bedrock" : "ufo.trip.course";
-        this.messages.send(pilot, key, this.messages.raw(destination.nameKey()));
+        this.messages.send(pilot, "ufo.trip.heading", this.messages.raw(destination.nameKey()));
         int trip = ship.autopilot().trip();
         this.landing.reserve(
                 ship.root().getUniqueId(),

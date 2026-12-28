@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -166,14 +165,17 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 : this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
         this.body = new CarBody(place, this, services, fleet);
         this.tools = new VehicleTools(
-                this, services.vehicle(), driver -> this.settings.horn(this.data.horn()), this::controls);
+                this,
+                services.vehicle(),
+                isBoat() ? ControlGroup.BOAT : ControlGroup.CAR,
+                driver -> this.settings.horn(this.data.horn()),
+                actions());
         this.lights = new CarLights(this::brightness, new BedrockSignal(this.body.bedrockBody)::show);
     }
 
-    private VehicleControls controls(VehicleTool horn) {
-        if (this.weapon == null) return VehicleControls.byKeys(Map.of(), horn);
-        VehicleTool bite = VehicleTool.of(VehicleAction.BITE, driver -> bite(this.weapon));
-        return VehicleControls.byKeys(Map.of(VehicleKey.JUMP, bite), horn);
+    private List<VehicleTool> actions() {
+        CarWeapon mouth = this.weapon;
+        return mouth == null ? List.of() : List.of(VehicleTool.of(VehicleAction.BITE, driver -> bite(mouth)));
     }
 
     /**
@@ -268,6 +270,11 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     }
 
     @Override
+    public boolean isGrip(Entity entity) {
+        return this.body.grip.is(entity);
+    }
+
+    @Override
     public VehicleTools tools() {
         return this.tools;
     }
@@ -339,6 +346,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
             return;
         }
         Player driver = driver();
+        this.body.grip.hold(this.tools.isOwnItemInHand() ? null : driver, this.services.plugin());
         if (driver == null) this.lights.off();
         if (driver == null && this.speed == 0) {
             stand();
@@ -366,7 +374,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         }
         move();
 
-        if (jumping) this.tools.press(driver, VehicleKey.JUMP);
+        if (jumping) this.tools.press(driver, VehicleInput.JUMP);
         this.tools.tick();
         if (this.weapon != null && driver != null) fight(this.weapon, driver, movement);
         if (forward && hasGrip() && this.ticks % 2 == 0) exhaust();

@@ -23,12 +23,32 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/** The inputs of a driver that can have an action. A vehicle that steers with one of them has none on it. */
-enum VehicleKey {
+import java.util.List;
+import java.util.stream.Stream;
+
+/** Everything a driver can press that can have an action, see {@link ControlLayout}. */
+enum VehicleInput {
     /** As long as it is down, the action is used every tick. */
     JUMP,
     /** Only Java has it. */
     SWAP_HANDS,
     LEFT_CLICK,
-    RIGHT_CLICK
+    /** Without an action of its own it uses the chosen slot. */
+    RIGHT_CLICK,
+    SLOT_1,
+    SLOT_2,
+    SLOT_3,
+    SLOT_4,
+    SLOT_5,
+    SLOT_6,
+    SLOT_7,
+    SLOT_8;
+
+    /** The places of the bar from left to right. The ninth slot is always the own item of the driver. */
+    static final List<VehicleInput> SLOTS =
+            Stream.of(values()).filter(VehicleInput::isSlot).toList();
+
+    boolean isSlot() {
+        return ordinal() >= SLOT_1.ordinal();
+    }
 }

@@ -198,7 +198,10 @@ public final class CarGarage {
             // Delays start at 1 tick (0 throws on Folia)
             this.scheduler.runOnLater(
                     player,
-                    () -> this.services.hornSpeaker().playTo(player, player.getLocation(), tune, notes, first),
+                    () -> this.services
+                            .vehicle()
+                            .hornSpeaker()
+                            .playTo(player, player.getLocation(), tune, notes, first),
                     null,
                     tick + 1L);
         }

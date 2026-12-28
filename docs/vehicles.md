@@ -5,31 +5,35 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 
 | Klasse | Aufgabe |
 |---|---|
-| `VehicleAction` | Was es überhaupt gibt: Wort für `/vehicle`, Name, Symbol und Platz auf Bedrock (`VehicleSlot`) |
-| `VehicleTool` | Eine Aktion eines bestimmten Fahrzeugs: was sie tut, wann es sie gibt (`when`), die Zahl im Namen |
-| `VehicleControls` | Welche Taste (`VehicleKey`) oder welcher Platz der Leiste was auslöst |
-| `VehicleTools` | Führt das aus, für jedes Fahrzeug gleich; bringt die Hupe mit |
-| `Vehicle` | Das Fahrzeug: `tools()`, `canUse(action)`, `setColor`, `setHorn` |
-| `Vehicles` | Alle Flotten: wer fährt gerade was |
+| `VehicleAction` | Was es überhaupt gibt: Wort für `/vehicle`, Name und Bild |
+| `VehicleTool` | Eine Aktion eines bestimmten Fahrzeugs: was sie tut, wann es sie gibt (`when`), ihr Name gerade (`labelled`), die Zahl darin |
+| `ControlLayout` | Welche Taste und welcher Platz der Leiste was auslöst. Kennt kein Fahrzeug; was eins nicht kann, wird übersprungen |
+| `ControlGroup` | Auto, Boot, Schiff: je eine übliche Belegung |
+| `ControlChoice` | Die Belegung eines Spielers, beim Einsteigen gefragt; bisher für alle die übliche |
+| `VehicleTools` | Führt alles aus, für jedes Fahrzeug gleich; bringt Hupe und Bordmenü mit |
+| `VehicleBar`, `PacketBar` | Bilder über der Leiste, nur beim Client |
+| `Vehicle`, `Vehicles` | Das Fahrzeug (`tools()`, `canUse(action)`, …) und alle Flotten |
 | `DriverListener`, `ActionCommands`, `VehicleToolMenu` | Tasten, `/vehicle <wort>` und Menü, ohne ein Fahrzeug zu kennen |
 
 **Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, `/vehicle horn` und `/vehicle color` gehen über `Vehicles`.
 
-**Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, und das Fahrzeug nennt ein `VehicleTool` dafür. Beispiel Rakete:
+**Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:
 
 ```java
 VehicleTool.of(VehicleAction.ROCKET, this::count, this::fire).when(this.rockets::isEnabled)
 ```
 
-**Neues Fahrzeug:** `Vehicle` und `Fleet` umsetzen, im Konstruktor `VehicleTools` mit seinen `VehicleControls` anlegen und die Flotte in
+**Neues Fahrzeug:** `Vehicle` und `Fleet` umsetzen, im Konstruktor `VehicleTools` mit seiner `ControlGroup` und seinen Aktionen anlegen und die Flotte in
 `VehicleModule#open` anmelden.
 
-- `VehicleControls.byKeys`: Der Fahrer behält seine Leiste. Die Hupe nimmt die erste freie Taste, Leertaste vor F.
-- `VehicleControls.byHotbar`: Die Leiste wählt das Werkzeug, Rechtsklick benutzt es, die Hupe ist das letzte.
+**Leiste:** Der Client bekommt je Platz ein `ClientboundSetPlayerInventoryPacket`, das Inventar auf dem Server ändert sich nie. Paper hat dafür keine
+Methode, deshalb sucht `PacketBar` das Paket beim Start; findet es keins, stehen die Namen als Text in der Actionbar. Der Server schickt bei
+Änderungen das echte Item, darum kommen die Bilder jede Sekunde neu. Auf Java sind sie Papier mit fremdem Aussehen, sonst würde der Client
+einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener` ab.
 
-Auf Bedrock kommt nur ein Wechsel des Platzes sicher an. Dort wirkt ein Tipp auf den Platz aus `VehicleSlot` sofort.
+**Bedrock:** Nur ein Wechsel des Platzes kommt sicher an. Dort wirkt ein Tipp sofort, der Fahrer bleibt auf dem leeren ersten Platz.
 
-Eine eigene Tastenwahl je Spieler kann später `VehicleControls` ersetzen, sonst muss sich dafür nichts ändern.
+**`DriverGrip`:** Java meldet Rechtsklicks mit leerer Hand nicht, darum ist um den Fahrer etwas zum Klicken, außer mit dem eigenen Item in der Hand.
 
 **Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen, das Menü von `/vehicle` in Autos und Booten (Modell, Farbe,
 Hupe) und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Boxen und Reisen.

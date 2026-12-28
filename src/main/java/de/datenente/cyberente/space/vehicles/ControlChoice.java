@@ -23,31 +23,13 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/**
- * The places of the hotbar for a Bedrock driver, the same in every vehicle. Bedrock tells nobody about a click into the air
- * with an empty hand, but always about another place: there a tap on a place uses the tool at once, and the driver goes
- * back, so that they can tap the same place again. In vehicles that need the hotbar they stay on the first one.
- */
-enum VehicleSlot {
-    /** The driver of a vehicle that needs the hotbar rests here. */
-    REST,
-    /** The beam of the UFO or the rockets of the fighter. */
-    BEAM,
-    /** The weapon, the boxes or the hold: whatever this vehicle has. */
-    MAIN,
-    ANIMALS,
-    HORN,
-    /** Bedrock has no key for it. */
-    MENU,
-    NONE;
+import org.bukkit.entity.Player;
 
-    /** @param slot counted from 0 */
-    static VehicleSlot of(int slot) {
-        return slot < NONE.ordinal() ? values()[slot] : NONE;
-    }
+/** The layout a driver chose for a kind of vehicle. Asked when they get in, on their thread. */
+interface ControlChoice {
 
-    /** As players count them. */
-    int number() {
-        return ordinal() + 1;
-    }
+    /** Everybody has the usual one. */
+    ControlChoice USUAL = (driver, group) -> group.usual();
+
+    ControlLayout of(Player driver, ControlGroup group);
 }

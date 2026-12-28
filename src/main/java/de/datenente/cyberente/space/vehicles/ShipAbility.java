@@ -36,12 +36,7 @@ interface ShipAbility {
     /** A ship that only flies. */
     ShipAbility NONE = new ShipAbility() {};
 
-    /** What a left click does, with every tool. */
-    default Optional<VehicleTool> weapon() {
-        return Optional.empty();
-    }
-
-    /** What a right click can do, besides the horn; the first one is chosen when somebody gets in. */
+    /** What it can do besides flying, the horn and the menu. */
     default List<VehicleTool> tools() {
         return List.of();
     }
@@ -71,15 +66,6 @@ interface ShipAbility {
 
     /** The ship loses its body, is packed or changes the world: everything it holds is in its root afterwards. */
     default void close() {}
-
-    /** The key of the line above the hotbar: {0} is the speed, {1} the height, {2} the {@link #statusCount}. */
-    default String statusKey(Player pilot) {
-        return "ufo.status";
-    }
-
-    default int statusCount() {
-        return load();
-    }
 
     /** How many stacks or animals are in it. */
     default int load() {

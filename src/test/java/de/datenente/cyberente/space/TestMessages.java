@@ -25,6 +25,8 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.messages.Messages;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 /** The bundled texts of this plugin, without a file in a plugin folder. */
 public final class TestMessages {
@@ -35,5 +37,10 @@ public final class TestMessages {
         Messages messages = new Messages(CyberEnteSpace.class, Logger.getLogger(TestMessages.class.getName()), null);
         messages.load();
         return messages;
+    }
+
+    /** The text without colors. */
+    public static String plain(Component text) {
+        return PlainTextComponentSerializer.plainText().serialize(text);
     }
 }

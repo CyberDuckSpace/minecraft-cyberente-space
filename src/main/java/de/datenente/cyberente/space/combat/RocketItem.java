@@ -73,7 +73,7 @@ public final class RocketItem {
         ItemStack item = ItemStack.of(MATERIAL);
         item.editMeta(meta -> {
             meta.displayName(this.messages.text("rocket.item.name").decoration(TextDecoration.ITALIC, false));
-            meta.lore(this.messages.lines("rocket.item.lore").stream()
+            meta.lore(this.messages.lines("rocket.item.description").stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             meta.setItemModel(LOOK.getKey());

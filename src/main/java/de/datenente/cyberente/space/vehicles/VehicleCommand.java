@@ -262,7 +262,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         HornKind kind = parsed.get();
         this.garage.setHorn(player, kind);
         this.vehicles.drivenBy(player).ifPresent(vehicle -> vehicle.setHorn(kind));
-        this.messages.send(player, "vehicle.horn.set-for-all", this.messages.raw(kind.messageKey()));
+        this.messages.send(player, "vehicle.horn.chosen", this.messages.raw(kind.messageKey()));
         this.garage.previewHorn(player, kind);
     }
 
