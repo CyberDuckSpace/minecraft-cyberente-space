@@ -24,13 +24,17 @@
 package de.datenente.cyberente.servertest;
 
 import com.destroystokyo.paper.entity.ai.GoalKey;
+import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.places.MainSpawn;
+import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitItems;
+import de.datenente.cyberente.warps.Warps;
 import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Equippable;
@@ -237,6 +241,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
         check("/worlds makes a lobby only while lobbies are on", this::makesLobby);
+        check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -252,6 +257,16 @@ public final class SpaceServerTest extends ServerTestPlugin {
             // See PadBlueprint and StationBlueprint
             leader("test_mars", "landing_pad", 4, 25);
             leader("test_moon", "moon_station", 5, -5);
+        });
+        for (String warp : List.of("lobby", "mondstation", "mondlandeplatz", "marsstation")) {
+            check("the warp " + warp + " leads to a free place", () -> warp(warp));
+        }
+        check("without the moon its warps are gone", () -> {
+            space("disable moon");
+            eventually(() -> warps().find("mondstation").isEmpty(), "still there");
+            isTrue(warps().find("marsstation").isPresent(), "Mars is gone too");
+            space("enable moon");
+            eventually(() -> warps().find("mondlandeplatz").isPresent(), "not back");
         });
     }
 
@@ -304,6 +319,32 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(LOBBY_BIOME.equals(biome), "the biome is " + biome);
         Location away = new Location(world, 300, 0, 300);
         isTrue(at(away, () -> world.getHighestBlockYAt(away)) < world.getMinHeight(), "there is ground far away");
+    }
+
+    /** {@code /spawn} leads there, the main world is as before without it. */
+    private void lobbyIsHome() throws Exception {
+        MainSpawn spawn = getPlugin(CyberEnte.class).getServices().getMainSpawn();
+        World main = getServer().getWorlds().getFirst();
+        isTrue(onServer(spawn::location).getWorld().equals(main), "home before it is switched on");
+        space("enable lobby_home");
+        eventually(
+                () -> onServer(spawn::location).getWorld().getName().equals(LOBBY), "the main world is still the home");
+        space("disable lobby");
+        eventually(() -> onServer(spawn::location).getWorld().equals(main), "home while lobbies are off");
+        space("enable lobby");
+        eventually(() -> onServer(spawn::homeWorld).getName().equals(LOBBY), "not back");
+    }
+
+    private static Warps warps() {
+        return getPlugin(CyberEnte.class).getServices().getWarps();
+    }
+
+    private void warp(String name) throws Exception {
+        eventually(() -> warps().find(name).isPresent(), "missing");
+        Location place = warps().find(name).orElseThrow().place();
+        await(place.getWorld().getChunkAtAsync(place));
+        isTrue(at(place, () -> SafePlace.isSafe(place)), "not safe: " + place);
+        isTrue(at(place, () -> place.getBlock().getType().isAir()), "no air: " + place);
     }
 
     /** A registered world that is not loaded, as when the plugin with its generator is missing. */

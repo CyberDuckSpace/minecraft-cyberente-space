@@ -128,6 +128,19 @@ public final class LandingPads implements Listener {
                                 entry.site().z() + place.z() + 0.5)))
                 .toList();
     }
+
+    /**
+     * Where players arrive without a UFO: beside the target of the finished pad on the moon, on Mars in the dome of the
+     * station. On the global region.
+     */
+    public Optional<Location> arrival(World world) {
+        return this.marker.read(world).filter(Entry::done).map(entry -> {
+            if (isMars(world)) return MoonStation.location(world, entry, PadBlueprint.STATION_SPAWN);
+            Location place = MoonStation.location(world, entry, PadBlueprint.PAD_ARRIVAL);
+            place.setYaw(PadBlueprint.PAD_ARRIVAL_YAW);
+            return place;
+        });
+    }
     // endregion
 
     // region Mission leader

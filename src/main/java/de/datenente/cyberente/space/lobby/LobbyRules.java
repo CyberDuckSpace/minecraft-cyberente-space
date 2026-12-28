@@ -204,7 +204,12 @@ public final class LobbyRules implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
-        if (OWN_SPAWNS.contains(event.getSpawnReason()))
-            protect(event, event.getEntity().getWorld(), null);
+        if (!OWN_SPAWNS.contains(event.getSpawnReason()) || isBackWithRider(event)) return;
+        protect(event, event.getEntity().getWorld(), null);
+    }
+
+    /** The horse of a player who joins: without it here the game would lose it. New mounts have not lived yet. */
+    private static boolean isBackWithRider(CreatureSpawnEvent event) {
+        return event.getSpawnReason() == SpawnReason.MOUNT && event.getEntity().getTicksLived() > 0;
     }
 }

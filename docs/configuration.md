@@ -22,6 +22,7 @@ und ist an.
     "missions": true,
     "mars": true,
     "lobby": true,
+    "lobby_home": true,
     "suit": true,
     "chicken": true,
     "chicken_reward": true,
@@ -43,7 +44,8 @@ und ist an.
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Der Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not verschwinden |
 | `mars` | Keine neuen Marswelten, keine Mission „Marserz“, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
-| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Die Welt bleibt samt Station |
+| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
+| `lobby_home` | Beitritt, Tod ohne Bett und `/spawn` führen wie in Minecraft in die Hauptwelt. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist; wer in einer anderen Welt war, bleibt dort, und ein Bett in der Hauptwelt zählt weiter. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
