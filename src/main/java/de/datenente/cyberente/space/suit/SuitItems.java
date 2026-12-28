@@ -25,10 +25,16 @@ package de.datenente.cyberente.space.suit;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.suit.modules.ModuleSet;
+import de.datenente.cyberente.space.suit.modules.SuitModule;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -41,15 +47,13 @@ import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The items of the space suit. Without the resource pack they look like netherite armor; the look of the pack is only
- * put on for wearers who have it ({@link #dress}), since a client shows nothing for armor textures it does not know.
+ * The items of the space suit. Without the resource pack they look like the armor they are made from; the look of the pack
+ * is only put on for wearers who have it ({@link #dress}), since a client shows nothing for armor textures it does not
+ * know.
  */
 public final class SuitItems {
 
     private static final NamespacedKey MARK = SpaceKeys.of("space_suit");
-
-    /** The armor texture in the resource pack. */
-    private static final Key WORN = SpaceKeys.of("suit");
 
     private final Messages messages;
 
@@ -60,24 +64,39 @@ public final class SuitItems {
     /** @param crystal a moon crystal: the suit needs a trip to the moon first */
     public void registerRecipes(Plugin plugin, ItemStack crystal) {
         for (SuitPiece piece : SuitPiece.values()) {
-            ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, piece.id()), create(piece));
-            recipe.shape("WXW", "CNC", "W W");
-            recipe.setIngredient('W', Material.WHITE_WOOL);
-            recipe.setIngredient('X', piece.extra());
-            recipe.setIngredient('C', new RecipeChoice.ExactChoice(crystal));
-            // By material: also enchanted or damaged armor
-            recipe.setIngredient('N', piece.armor());
-            plugin.getServer().addRecipe(recipe);
+            for (SuitMaterial material : SuitMaterial.values()) registerRecipe(plugin, piece, material, crystal);
         }
     }
 
-    public ItemStack create(SuitPiece piece) {
-        return upgrade(piece, ItemStack.of(piece.armor()));
+    private void registerRecipe(Plugin plugin, SuitPiece piece, SuitMaterial material, ItemStack crystal) {
+        ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(plugin, material.id(piece)), create(piece, material));
+        recipe.shape("WXW", "CNC", "W W");
+        recipe.setIngredient('W', Material.WHITE_WOOL);
+        recipe.setIngredient('X', piece.extra());
+        recipe.setIngredient('C', new RecipeChoice.ExactChoice(crystal));
+        // By material: also enchanted or damaged armor
+        recipe.setIngredient('N', material.armor(piece));
+        plugin.getServer().addRecipe(recipe);
+    }
+
+    public ItemStack create(SuitPiece piece, SuitMaterial material) {
+        return upgrade(piece, ItemStack.of(material.armor(piece)));
     }
 
     /** The suit made from this armor; enchantments, damage, trim and a name from the anvil stay. */
     private ItemStack upgrade(SuitPiece piece, ItemStack armor) {
         ItemStack item = armor.asOne();
+        addMiningBonus(piece, item);
+        // Not the display name, that is the one from the anvil
+        item.editMeta(meta -> {
+            meta.itemName(this.messages.text("suit.item." + piece.id()));
+            meta.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, piece.name());
+        });
+        describe(piece, item);
+        return item;
+    }
+
+    private static void addMiningBonus(SuitPiece piece, ItemStack item) {
         // Any own modifier replaces all of the material: the armor points have to be listed as well
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.itemAttributes();
         ItemAttributeModifiers present = item.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS);
@@ -87,16 +106,81 @@ public final class SuitItems {
         }
         modifiers.addModifier(Attribute.BLOCK_BREAK_SPEED, piece.miningBonus());
         item.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, modifiers);
-        item.editMeta(meta -> {
-            // Not the display name, that is the one from the anvil
-            meta.itemName(this.messages.text("suit.item." + piece.id()));
-            meta.lore(this.messages.lines("suit.item.lore", Math.round(SuitPiece.MINING_BONUS * 100)).stream()
-                    .map(line -> line.decoration(TextDecoration.ITALIC, false))
-                    .toList());
-            meta.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, piece.name());
-        });
+    }
+
+    /**
+     * What a suit becomes on the smithing table: of netherite now, but still with the protection of what it was before.
+     * Other items stay as they are.
+     */
+    public ItemStack afterSmithing(ItemStack result) {
+        SuitPiece piece = pieceOf(result);
+        if (piece == null) return result;
+        ItemStack item = result.clone();
+        item.resetData(DataComponentTypes.ATTRIBUTE_MODIFIERS);
+        addMiningBonus(piece, item);
+        describe(piece, item);
+        // The next slot event dresses it for its owner
+        undress(item);
         return item;
     }
+
+    // region Modules
+    public static ModuleSet modulesOf(@Nullable ItemStack item) {
+        return isSuit(item) ? ModuleSet.read(item.getPersistentDataContainer()) : ModuleSet.NONE;
+    }
+
+    /** How many modules this item can have; 0 if it is no suit. */
+    public static int slotsOf(@Nullable ItemStack item) {
+        SuitPiece piece = pieceOf(item);
+        return piece == null
+                ? 0
+                : SuitMaterial.of(piece, item.getType())
+                        .map(SuitMaterial::slots)
+                        .orElse(0);
+    }
+
+    /** The same suit with these modules. */
+    public ItemStack withModules(ItemStack suit, ModuleSet modules) {
+        ItemStack item = suit.clone();
+        item.editPersistentDataContainer(modules::write);
+        describe(pieceOf(item), item);
+        return item;
+    }
+
+    private void describe(@Nullable SuitPiece piece, ItemStack item) {
+        if (piece == null) return;
+        boolean isNetherite = item.getType() == piece.armor();
+        List<Component> lines = new ArrayList<>(this.messages.lines(
+                isNetherite ? "suit.item.lore" : "suit.item.lore-armor", Math.round(SuitPiece.MINING_BONUS * 100)));
+        ModuleSet modules = modulesOf(item);
+        if (!modules.isEmpty()) {
+            lines.add(this.messages.text("suit.item.modules", modules.size(), slotsOf(item)));
+            modules.modules().forEach((module, installed) -> lines.add(line(module, installed)));
+        }
+        item.editMeta(meta -> meta.lore(lines.stream()
+                .map(line -> line.decoration(TextDecoration.ITALIC, false))
+                .toList()));
+    }
+
+    private Component line(SuitModule module, ModuleSet.Installed installed) {
+        return this.messages.text(
+                installed.isOn() ? "suit.item.module" : "suit.item.module-off",
+                this.messages.text(module.nameKey()),
+                SuitModule.numeral(installed.level()));
+    }
+
+    /** Suits with modules never break: at the last point the modules rest until the suit is repaired. */
+    public static boolean isWornOut(ItemStack item) {
+        return spareDurability(item) <= 0;
+    }
+
+    /** How often it can be damaged before only the last point is left. */
+    static int spareDurability(ItemStack item) {
+        Integer max = item.getData(DataComponentTypes.MAX_DAMAGE);
+        if (max == null || item.hasData(DataComponentTypes.UNBREAKABLE)) return Integer.MAX_VALUE;
+        return max - 1 - Objects.requireNonNullElse(item.getData(DataComponentTypes.DAMAGE), 0);
+    }
+    // endregion
 
     /**
      * What really comes out of a crafting grid whose recipe makes a part of the suit.
@@ -107,14 +191,14 @@ public final class SuitItems {
         SuitPiece piece = pieceOf(result);
         if (piece == null) return result;
         for (ItemStack ingredient : grid) {
-            if (ingredient == null || ingredient.getType() != piece.armor()) continue;
+            if (ingredient == null || ingredient.getType() != result.getType()) continue;
             return isSuit(ingredient) ? null : upgrade(piece, ingredient);
         }
         return result;
     }
 
     /** The part of the suit this item is. */
-    private static @Nullable SuitPiece pieceOf(@Nullable ItemStack item) {
+    public static @Nullable SuitPiece pieceOf(@Nullable ItemStack item) {
         if (item == null || item.isEmpty()) return null;
         String name = item.getPersistentDataContainer().get(MARK, PersistentDataType.STRING);
         for (SuitPiece piece : SuitPiece.values()) {
@@ -127,6 +211,13 @@ public final class SuitItems {
         return pieceOf(item) != null;
     }
 
+    /** Whether it is a suit that is not made of netherite. */
+    public static boolean isOtherArmor(@Nullable ItemStack item) {
+        SuitPiece piece = pieceOf(item);
+        return piece != null && item.getType() != piece.armor();
+    }
+
+    // region Look
     /**
      * Gives a part of the suit the look of the resource pack or takes it away.
      *
@@ -134,17 +225,28 @@ public final class SuitItems {
      */
     public static boolean dress(@Nullable ItemStack item, boolean packLook) {
         SuitPiece piece = pieceOf(item);
-        if (piece == null || packLook == piece.model().equals(item.getData(DataComponentTypes.ITEM_MODEL))) {
-            return false;
-        }
-        if (!packLook) {
-            item.resetData(DataComponentTypes.ITEM_MODEL);
-            item.resetData(DataComponentTypes.EQUIPPABLE);
-            return true;
-        }
-        Equippable netherite = piece.armor().getDefaultData(DataComponentTypes.EQUIPPABLE);
-        item.setData(DataComponentTypes.ITEM_MODEL, piece.model());
-        item.setData(DataComponentTypes.EQUIPPABLE, netherite.toBuilder().assetId(WORN));
+        SuitMaterial material =
+                piece == null ? null : SuitMaterial.of(piece, item.getType()).orElse(null);
+        if (material == null) return false;
+        boolean hasBackpack = modulesOf(item).level(SuitModule.BACKPACK) > 0;
+        Key model = SuitPiece.key(material.id(piece), hasBackpack);
+        Key present = item.getData(DataComponentTypes.ITEM_MODEL);
+        if (!packLook) return isOurs(present) && undress(item);
+        if (model.equals(present)) return false;
+        Equippable armor = item.getType().getDefaultData(DataComponentTypes.EQUIPPABLE);
+        item.setData(DataComponentTypes.ITEM_MODEL, model);
+        item.setData(DataComponentTypes.EQUIPPABLE, armor.toBuilder().assetId(material.worn(hasBackpack)));
         return true;
     }
+
+    private static boolean isOurs(@Nullable Key model) {
+        return model != null && model.namespace().equals(MARK.namespace());
+    }
+
+    private static boolean undress(ItemStack item) {
+        item.resetData(DataComponentTypes.ITEM_MODEL);
+        item.resetData(DataComponentTypes.EQUIPPABLE);
+        return true;
+    }
+    // endregion
 }

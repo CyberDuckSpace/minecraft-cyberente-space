@@ -1,0 +1,59 @@
+{
+  "modules": {
+    "night_vision": [
+      { "coins": 40, "crystals": 4, "ore": 0 },
+      { "coins": 80, "crystals": 6, "ore": 4 },
+      { "coins": 150, "crystals": 8, "ore": 8 }
+    ],
+    "scanner": [
+      { "coins": 60, "crystals": 6, "ore": 0 },
+      { "coins": 120, "crystals": 8, "ore": 6 },
+      { "coins": 220, "crystals": 12, "ore": 12 }
+    ],
+    "air": [
+      { "coins": 30, "crystals": 4, "ore": 0 },
+      { "coins": 60, "crystals": 6, "ore": 2 },
+      { "coins": 120, "crystals": 8, "ore": 6 }
+    ],
+    "backpack": [
+      { "coins": 60, "crystals": 6, "ore": 0 },
+      { "coins": 140, "crystals": 10, "ore": 6 },
+      { "coins": 260, "crystals": 16, "ore": 12 }
+    ],
+    "jetpack": [
+      { "coins": 120, "crystals": 8, "ore": 4 },
+      { "coins": 240, "crystals": 12, "ore": 10 },
+      { "coins": 400, "crystals": 16, "ore": 20 }
+    ],
+    "shield": [
+      { "coins": 80, "crystals": 6, "ore": 4 },
+      { "coins": 180, "crystals": 10, "ore": 10 },
+      { "coins": 320, "crystals": 16, "ore": 16 }
+    ],
+    "speed": [
+      { "coins": 50, "crystals": 4, "ore": 0 },
+      { "coins": 110, "crystals": 8, "ore": 4 },
+      { "coins": 200, "crystals": 12, "ore": 10 }
+    ],
+    "mining": [
+      { "coins": 60, "crystals": 6, "ore": 0 },
+      { "coins": 130, "crystals": 10, "ore": 6 },
+      { "coins": 240, "crystals": 16, "ore": 12 }
+    ],
+    "jump_jets": [
+      { "coins": 40, "crystals": 4, "ore": 0 },
+      { "coins": 90, "crystals": 6, "ore": 4 },
+      { "coins": 170, "crystals": 10, "ore": 8 }
+    ],
+    "soft_landing": [
+      { "coins": 40, "crystals": 4, "ore": 0 },
+      { "coins": 80, "crystals": 6, "ore": 4 },
+      { "coins": 150, "crystals": 8, "ore": 8 }
+    ],
+    "magnet": [
+      { "coins": 50, "crystals": 4, "ore": 0 },
+      { "coins": 100, "crystals": 8, "ore": 4 },
+      { "coins": 180, "crystals": 10, "ore": 10 }
+    ]
+  }
+}

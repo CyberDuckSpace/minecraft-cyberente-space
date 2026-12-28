@@ -64,6 +64,7 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationAir;
+import de.datenente.cyberente.space.moon.station.StationBench;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
@@ -85,9 +86,7 @@ import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
-import de.datenente.cyberente.space.suit.SuitItems;
-import de.datenente.cyberente.space.suit.SuitListener;
-import de.datenente.cyberente.space.suit.SuitPiece;
+import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.warps.StationWarps;
 import de.datenente.cyberente.space.warps.WorldWarps;
@@ -153,8 +152,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.STORAGE);
 
     /** Features with only a line in another topic. */
-    private static final List<Feature> HELP_LINES =
-            List.of(Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.STORAGE, Feature.WORLD_WARPS);
+    private static final List<Feature> HELP_LINES = List.of(
+            Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.SUIT_MODULES, Feature.STORAGE, Feature.WORLD_WARPS);
 
     private @Nullable CyberEnteCore core;
 
@@ -164,6 +163,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable VehicleModule vehicles;
 
     private @Nullable Sidebars sidebars;
+
+    private @Nullable SuitSetup suits;
 
     private @Nullable MissionModule missions;
 
@@ -219,7 +220,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
                 moon.station(),
                 pads);
-        registerSuit(context);
+        this.suits = registerSuit(context, moon, pads);
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads);
         this.missions = missionModule;
@@ -238,6 +239,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         this.vehicles.command(),
                         missionModule.command(),
                         shopCommand,
+                        this.suits.command(),
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
@@ -253,6 +255,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.scheduler != null) this.scheduler.shutdown();
         if (this.sidebars != null) this.sidebars.stop();
         if (this.vehicles != null) this.vehicles.close();
+        if (this.suits != null) this.suits.close();
         // Lets queued work finish
         if (this.missions != null) this.missions.close();
         if (this.storage != null) this.storage.close();
@@ -364,17 +367,28 @@ public final class CyberEnteSpace extends JavaPlugin {
         types.offerWhile(type, context.features().when(feature));
     }
 
-    private void registerSuit(Context context) {
-        CyberEnteCore core = context.core();
-        BooleanSupplier enabled = context.features().when(Feature.SUIT);
-        SuitItems items = new SuitItems(context.messages());
-        items.registerRecipes(this, context.ores().get(PlanetOre.MOON_CRYSTAL).create(1));
-        listen(new SwitchedRecipe(recipe -> SuitItems.isSuit(recipe.getResult()), enabled));
-        for (SuitPiece piece : SuitPiece.values()) {
-            core.getExtraItems().add(piece.id(), enabled, () -> items.create(piece));
-        }
-        // Also while it is off: finished suits stay
-        listen(new SuitListener(items, context.scheduler(), core.getResourcePackPlayers()::hasPack));
+    private SuitSetup registerSuit(Context context, Moon moon, LandingPads pads) {
+        BooleanSupplier hasModules = context.features().when(Feature.SUIT_MODULES);
+        StationBench bench = new StationBench(
+                getLogger(),
+                context.scheduler(),
+                moon.station(),
+                pads,
+                hasModules,
+                () -> context.messages().lines("suit.bench.sign"));
+        context.features().onChange(Feature.SUIT_MODULES, on -> {
+            if (on) bench.buildMissing();
+        });
+        return new SuitSetup(new SuitSetup.Services(
+                this,
+                context.core(),
+                context.cyberEnte().getQuickMenu(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                context.ores(),
+                context.cyberEnte().getVanish()::isVanished,
+                moon.zone()::isProtected));
     }
 
     private LandingPads registerPads(Context context, Moon moon) {

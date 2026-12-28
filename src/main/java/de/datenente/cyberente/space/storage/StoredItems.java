@@ -30,10 +30,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /** Items as bytes, and how more of them fit in. Empty slots are {@code null}. From any thread. */
-final class StoredItems {
+public final class StoredItems {
 
     /** What is saved cannot be read, e.g. because it comes from a newer Minecraft. It stays as it is. */
-    static final class UnreadableException extends RuntimeException {
+    public static final class UnreadableException extends RuntimeException {
         UnreadableException(String message, Throwable cause) {
             super(message, cause);
         }
@@ -41,12 +41,12 @@ final class StoredItems {
 
     private StoredItems() {}
 
-    static byte[] write(@Nullable ItemStack[] items) {
+    public static byte[] write(@Nullable ItemStack[] items) {
         return ItemStack.serializeItemsAsBytes(items);
     }
 
     /** @param items {@code null} if nothing was ever saved */
-    static @Nullable ItemStack[] read(byte @Nullable [] items, int slots) {
+    public static @Nullable ItemStack[] read(byte @Nullable [] items, int slots) {
         if (items == null) return new ItemStack[slots];
         try {
             ItemStack[] read = ItemStack.deserializeItemsFromBytes(items);
@@ -61,11 +61,11 @@ final class StoredItems {
         return Arrays.stream(read(items, 0)).filter(item -> item != null).toList();
     }
 
-    static @Nullable ItemStack orNull(@Nullable ItemStack item) {
+    public static @Nullable ItemStack orNull(@Nullable ItemStack item) {
         return item == null || item.isEmpty() ? null : item;
     }
 
-    static int stacks(@Nullable ItemStack[] items) {
+    public static int stacks(@Nullable ItemStack[] items) {
         return (int) Arrays.stream(items).filter(item -> orNull(item) != null).count();
     }
 

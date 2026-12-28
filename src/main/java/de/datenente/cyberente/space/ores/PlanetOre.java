@@ -89,7 +89,7 @@ public enum PlanetOre {
     }
 
     /** The ore at this place, if its planet is this world. */
-    static Optional<PlanetOre> at(Block block) {
+    public static Optional<PlanetOre> at(Block block) {
         return Arrays.stream(values())
                 .filter(ore -> block.getType() == ore.material
                         && ore.isOre(block.getBlockData())

@@ -56,6 +56,8 @@ public enum Feature implements Switch<Feature> {
     LOBBY_HOME("feature.lobby-home", LOBBY),
     /** Crafting space suits; finished ones keep their effect. */
     SUIT("feature.suit", null),
+    /** Suits of other armor, modules for them and the suit bench. What is built in stays in the suits while it is off. */
+    SUIT_MODULES("feature.suit-modules", SUIT),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),

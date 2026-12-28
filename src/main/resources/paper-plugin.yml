@@ -60,6 +60,9 @@ permissions:
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true
+  cyberente.suit:
+    description: Erlaubt /suit und die Anzugbank - Raumanzug ausbauen und seine Module benutzen.
+    default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.
     default: op
