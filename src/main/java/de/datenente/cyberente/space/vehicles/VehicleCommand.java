@@ -56,6 +56,9 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** {@code /vehicle model}: English only, like {@link #HORN_WORDS}. */
     static final List<String> MODEL_WORDS = List.of("model");
 
+    /** {@code /vehicle cargo}: opens the hold of the freighter the player sits in. */
+    static final String CARGO_WORD = "cargo";
+
     /** Messages key prefix of the model names: {@code vehicle.model.name.<id>}. */
     public static final String MODEL_NAME_PREFIX = "vehicle.model.name.";
 
@@ -70,35 +73,39 @@ public class VehicleCommand extends Command implements TreeCommand {
 
     private final CarGarage garage;
 
+    private final ShipHangar hangar;
+
     private final CarMenu carMenu;
 
     private final BedrockPlayers bedrockPlayers;
 
     private final Messages messages;
 
-    public VehicleCommand(CarGarage garage, CarMenu carMenu, BedrockPlayers bedrockPlayers, Messages messages) {
+    public VehicleCommand(
+            CarGarage garage, ShipHangar hangar, CarMenu carMenu, BedrockPlayers bedrockPlayers, Messages messages) {
         super(
                 "vehicle",
                 messages.raw("command.vehicle.about"),
-                messages.raw("command.vehicle.usage"),
+                messages.raw("command.vehicle.usage-ships"),
                 List.of("fahrzeug"));
         this.setPermission(PERMISSION);
         this.garage = garage;
+        this.hangar = hangar;
         this.carMenu = carMenu;
         this.bedrockPlayers = bedrockPlayers;
         this.messages = messages;
     }
 
-    /** Nobody sees the command while cars are switched off. */
+    /** Nobody sees the command while cars and spaceships are switched off. */
     @Override
     public boolean testPermissionSilent(@NotNull CommandSender target) {
-        return this.garage.isEnabled() && super.testPermissionSilent(target);
+        return (this.garage.isEnabled() || this.hangar.isEnabled()) && super.testPermissionSilent(target);
     }
 
     @Override
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
-        if (!this.garage.isEnabled()) {
+        if (!this.garage.isEnabled() && !this.hangar.isEnabled()) {
             this.messages.send(sender, "vehicle.off");
             return true;
         }
@@ -116,6 +123,10 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
         String firstWord = args[0];
         String first = firstWord.toLowerCase(Locale.ROOT);
+        if (first.equals(CARGO_WORD) && args.length == 1) {
+            this.hangar.openHold(player);
+            return true;
+        }
         if (HORN_WORDS.contains(first)) {
             horn(player, args);
             return true;
@@ -129,13 +140,13 @@ public class VehicleCommand extends Command implements TreeCommand {
             return true;
         }
 
-        this.messages.send(sender, "vehicle.help", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.help-ships", String.join(", ", CarColors.NAMES));
         return true;
     }
 
     /**
-     * {@code /vehicle color [color]}: chooses the colour of the player's cars (the car they drive is repainted at once);
-     * without one shows the colours to choose from.
+     * {@code /vehicle color [color]}: paints the spaceship the player flies or holds, or else chooses the colour of their
+     * cars (the car they drive is repainted at once); without one shows the colours to choose from.
      */
     void color(Player player, String[] args) {
         if (args.length == 1) {
@@ -149,11 +160,18 @@ public class VehicleCommand extends Command implements TreeCommand {
         String colorWord = args[1];
         String colorName = colorWord.toLowerCase(Locale.ROOT);
         if (args.length > 2 || !CarColors.BLOCKS.containsKey(colorName)) {
-            this.messages.send(player, "vehicle.help", String.join(", ", CarColors.NAMES));
+            this.messages.send(player, "vehicle.help-ships", String.join(", ", CarColors.NAMES));
             return;
         }
-        this.garage.setColor(player, colorName);
-        this.messages.send(player, "vehicle.color.chosen", this.messages.raw(CarColors.NAME_PREFIX + colorName));
+        String name = this.messages.raw(CarColors.NAME_PREFIX + colorName);
+        if (this.hangar.paint(player, colorName)) {
+            this.messages.send(player, "vehicle.color.ship", name);
+        } else if (this.garage.isEnabled()) {
+            this.garage.setColor(player, colorName);
+            this.messages.send(player, "vehicle.color.chosen", name);
+        } else {
+            this.messages.send(player, "vehicle.color.no-ship");
+        }
     }
 
     /** The colours in one line, the current one marked; a click chooses one. */
@@ -186,6 +204,11 @@ public class VehicleCommand extends Command implements TreeCommand {
             return;
         }
         String modelName = args[1];
+        Optional<ShipKind> ship = ShipKind.parse(modelName.toLowerCase(Locale.ROOT));
+        if (args.length == 2 && ship.isPresent()) {
+            this.hangar.refer(player, ship.get());
+            return;
+        }
         Optional<CarModel> parsed = this.garage.models().get(modelName);
         if (args.length > 2 || parsed.isEmpty()) {
             this.messages.send(
@@ -194,13 +217,22 @@ public class VehicleCommand extends Command implements TreeCommand {
                     String.join("|", this.garage.models().ids()));
             return;
         }
+        if (!this.garage.isEnabled()) {
+            this.messages.send(player, "vehicle.off");
+            return;
+        }
         CarModel model = parsed.get();
         this.garage.setModel(player, model);
         this.messages.send(player, "vehicle.model.chosen", this.messages.raw(MODEL_NAME_PREFIX + model.id()));
     }
 
-    /** All models, one line each; a click chooses one (the current one is marked). */
+    /** All models, one line each; a click chooses one (the current one is marked). The spaceships follow. */
     void listModels(Player player) {
+        if (this.garage.isEnabled()) listCars(player);
+        this.hangar.list(player);
+    }
+
+    private void listCars(Player player) {
         String current = this.garage.chosenBy(player).model().id();
         this.messages.send(player, "vehicle.model.list.title");
         for (String id : this.garage.models().ids()) {
@@ -273,5 +305,6 @@ public class VehicleCommand extends Command implements TreeCommand {
         for (String word : MODEL_WORDS) {
             root.then(nodes.choices(nodes.literal(word), this.garage.models().ids(), null));
         }
+        root.then(nodes.literal(CARGO_WORD));
     }
 }

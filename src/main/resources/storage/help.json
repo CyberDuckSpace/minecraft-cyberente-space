@@ -33,6 +33,20 @@
       ]
     },
     {
+      "name": "ships",
+      "aliases": ["raumschiffe"],
+      "permission": null,
+      "title": "Raumschiffe",
+      "lines": [
+        "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>F</white> wählt das Reiseziel.",
+        "<aqua>Späher</aqua>: ein Platz, mit 117 km/h das schnellste.",
+        "<aqua>Rettungsschiff</aqua>: sechs Plätze und vier Boxen. <white>Rechtsklick</white> bzw. Benutzen nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.",
+        "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, wer im Schiff sitzt mit <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Zum Einpacken schlag es dreimal, die Ladung bleibt drin.",
+        "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.",
+        "<yellow>/vehicle color [color]</yellow> färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO. <yellow>/vehicle model</yellow> zeigt alle."
+      ]
+    },
+    {
       "name": "moon",
       "aliases": ["mond"],
       "permission": null,

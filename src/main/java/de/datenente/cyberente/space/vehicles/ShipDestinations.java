@@ -35,13 +35,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-/** The worlds a UFO flies to: the earth (the main world) and the space worlds that are switched on. */
-public final class UfoDestinations {
+/** The worlds a spaceship flies to: the earth (the main world) and the space worlds that are switched on. */
+public final class ShipDestinations {
 
     private final List<Kind> kinds;
 
     /** @param kinds the kinds of space worlds, in the order they are offered */
-    public UfoDestinations(List<Kind> kinds) {
+    public ShipDestinations(List<Kind> kinds) {
         this.kinds = List.copyOf(kinds);
     }
 
@@ -80,7 +80,7 @@ public final class UfoDestinations {
         List<Destination> all = new ArrayList<>();
         // A server can have the lobby or the moon as its main world
         if (this.kinds.stream().noneMatch(kind -> kind.isKind().test(main))) {
-            all.add(new Destination(main, "ufo.destination.earth", false, UfoLanding.around(main.getSpawnLocation())));
+            all.add(new Destination(main, "ufo.destination.earth", false, ShipLanding.around(main.getSpawnLocation())));
         }
         for (Kind kind : this.kinds) {
             if (!kind.open().getAsBoolean()) continue;
@@ -98,6 +98,6 @@ public final class UfoDestinations {
 
     private static List<Location> spots(Kind kind, World world) {
         List<Location> pads = kind.pads().apply(world);
-        return pads.isEmpty() ? UfoLanding.around(world.getSpawnLocation()) : pads;
+        return pads.isEmpty() ? ShipLanding.around(world.getSpawnLocation()) : pads;
     }
 }

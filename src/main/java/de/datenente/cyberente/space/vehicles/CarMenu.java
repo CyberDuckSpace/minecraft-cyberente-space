@@ -46,13 +46,17 @@ public final class CarMenu {
     /** Knows the player's current model, colour and horn. */
     private final CarGarage garage;
 
+    /** Knows the spaceships, which are only shown. */
+    private final ShipHangar hangar;
+
     /** Opens the main menu. */
     private final Consumer<Player> back;
 
-    public CarMenu(MenuDialogs dialogs, Messages messages, CarGarage garage, Consumer<Player> back) {
+    public CarMenu(MenuDialogs dialogs, Messages messages, CarGarage garage, ShipHangar hangar, Consumer<Player> back) {
         this.dialogs = dialogs;
         this.messages = messages;
         this.garage = garage;
+        this.hangar = hangar;
         this.back = back;
     }
 
@@ -78,7 +82,10 @@ public final class CarMenu {
         this.dialogs.showSubmenu(player, "menu.vehicle.title", body, List.of(), buttons, 1, this.back);
     }
 
-    /** The car models, the current one marked; a click chooses one and goes back to the car menu. */
+    /**
+     * The car models, the current one marked; a click chooses one and goes back to the car menu. The spaceships are listed
+     * below, a click tells where to get them.
+     */
     public void modelMenu(Player player) {
         String current = this.garage.chosenBy(player).model().id();
         List<ActionButton> buttons = new ArrayList<>();
@@ -90,6 +97,14 @@ public final class CarMenu {
                     this.garage.maxSpeedKmh(player, model),
                     model.places());
             buttons.add(this.dialogs.button(label, (clicker, view) -> choose(clicker, "vehicle model " + id)));
+        }
+        for (ShipKind ship : this.hangar.kinds()) {
+            Component label = this.messages.text(
+                    "menu.vehicle.ship-entry",
+                    this.hangar.name(ship),
+                    this.hangar.maxSpeedKmh(ship),
+                    this.hangar.places(ship));
+            buttons.add(this.dialogs.button(label, (clicker, view) -> this.hangar.refer(clicker, ship)));
         }
         ActionButton back = this.dialogs.button(this.messages.text("menu.back"), (clicker, view) -> carMenu(clicker));
         this.dialogs.show(

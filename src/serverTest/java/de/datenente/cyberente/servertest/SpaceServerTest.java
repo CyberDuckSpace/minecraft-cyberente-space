@@ -83,6 +83,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
     private static final NamespacedKey UFO = new NamespacedKey("cyberente", "ufo");
 
+    private static final NamespacedKey SHIP = new NamespacedKey("cyberente", "ship");
+    private static final NamespacedKey HOLD = new NamespacedKey("cyberente", "ship_hold");
+
     /** The pilot and three passengers. */
     private static final int UFO_SEATS = 4;
 
@@ -118,6 +121,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         if (!FOLIA) checkWorlds();
         cars();
         ufos();
+        ships();
+        freighter();
     }
 
     /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
@@ -418,6 +423,139 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 return true;
             });
         });
+    }
+
+    /** The UFO is always there, these have a switch of their own. */
+    private void ships() {
+        List<String> ships = List.of("ship_scout", "ship_rescue", "ship_freighter", "ship_fighter");
+        check(
+                "the ships are off",
+                () -> ships.forEach(ship -> isTrue(extraItems().create(ship).isEmpty(), ship + " can be given")));
+        check("the ships are switched on", () -> {
+            space("enable ships");
+            eventually(
+                    () -> ships.stream()
+                            .allMatch(ship -> extraItems().create(ship).isPresent()),
+                    "still off");
+        });
+        check(
+                "every ship is its own item and does not stack",
+                () -> onServer(() -> {
+                    for (String ship : ships) {
+                        ItemStack item = extraItems().create(ship).orElseThrow();
+                        String kind = item.getPersistentDataContainer().get(SHIP, PersistentDataType.STRING);
+                        isTrue(ship.equals(kind), ship + " is marked as " + kind);
+                        isTrue(item.getMaxStackSize() == 1, ship + " stacks");
+                    }
+                    ItemStack ufo = extraItems().create("ufo").orElseThrow();
+                    isTrue(ufo.getPersistentDataContainer().has(UFO), "the UFO lost its mark");
+                    isTrue(ufo.getMaxStackSize() == 64, "UFOs no longer stack");
+                    return true;
+                }));
+        check(
+                "the ships are crafted",
+                () -> onServer(() -> {
+                    Material eye = Material.ENDER_EYE;
+                    Material iron = Material.IRON_BLOCK;
+                    Material glass = Material.GLASS;
+                    Material diamond = Material.DIAMOND_BLOCK;
+                    Material rocket = Material.FIREWORK_ROCKET;
+                    Material lead = Material.LEAD;
+                    Material chest = Material.CHEST;
+                    Material redstone = Material.REDSTONE_BLOCK;
+                    Material netherite = Material.NETHERITE_INGOT;
+                    crafts("ship_scout", null, glass, null, iron, eye, iron, rocket, diamond, rocket);
+                    crafts("ship_rescue", glass, glass, glass, iron, eye, iron, lead, diamond, lead);
+                    crafts("ship_freighter", iron, chest, iron, chest, eye, chest, iron, diamond, iron);
+                    crafts("ship_fighter", redstone, glass, redstone, iron, eye, iron, diamond, netherite, diamond);
+                    return true;
+                }));
+    }
+
+    private void crafts(String ship, Material... grid) {
+        ItemStack[] items = Stream.of(grid)
+                .map(material -> material == null ? null : ItemStack.of(material))
+                .toArray(ItemStack[]::new);
+        ItemStack crafted = getServer().craftItem(items, getServer().getWorlds().getFirst());
+        isTrue(crafted.equals(extraItems().create(ship).orElseThrow()), ship + " crafted: " + crafted);
+    }
+
+    /** What lies in the hold is only in the root; it must be the same after everything that takes the body away. */
+    private void freighter() {
+        World world = getServer().getWorlds().getFirst();
+        // In a chunk of its own, far away from everything that keeps chunks loaded
+        Location place = new Location(world, 1608.5, 200, 1608.5);
+        int chunk = 1608 >> 4;
+        ItemStack[] cargo = new ItemStack[54];
+        cargo[0] = ItemStack.of(Material.DIAMOND, 64);
+        cargo[53] = ItemStack.of(Material.NETHERITE_SWORD);
+        byte[] items = ItemStack.serializeItemsAsBytes(cargo);
+        check("a freighter with a load gets its body", () -> {
+            onServer(() -> {
+                world.setChunkForceLoaded(chunk, chunk, true);
+                return true;
+            });
+            at(place, () -> {
+                place.getBlock().getRelative(BlockFace.DOWN).setType(Material.STONE);
+                return world.spawn(place, Marker.class, marker -> {
+                    marker.getPersistentDataContainer().set(SHIP, PersistentDataType.STRING, "ship_freighter");
+                    marker.getPersistentDataContainer().set(HOLD, PersistentDataType.BYTE_ARRAY, items);
+                });
+            });
+            space("disable ships");
+            space("enable ships");
+            eventually(() -> seats(place) == 2 && roots(place) == 1, "it has no body with two seats");
+            isTrue(holds(place, cargo), "the load has changed");
+        });
+        check("switching off and on keeps the load", () -> {
+            space("disable ships");
+            eventually(() -> seats(place) == 0 && roots(place) == 1, "the body is still there");
+            space("enable ships");
+            eventually(() -> seats(place) == 2 && roots(place) == 1, "not exactly one body");
+            isTrue(holds(place, cargo), "the load has changed");
+        });
+        check("unloading and loading the chunk keeps the load", () -> {
+            onServer(() -> {
+                world.setChunkForceLoaded(chunk, chunk, false);
+                return true;
+            });
+            eventually(() -> onServer(() -> !world.isChunkLoaded(chunk, chunk)), "the chunk stays loaded");
+            onServer(() -> {
+                world.setChunkForceLoaded(chunk, chunk, true);
+                return true;
+            });
+            hasOneBody(place, 2);
+            isTrue(holds(place, cargo), "the load has changed");
+            at(place, () -> {
+                nearby(place, Marker.class).forEach(Entity::remove);
+                return true;
+            });
+            onServer(() -> {
+                world.setChunkForceLoaded(chunk, chunk, false);
+                return true;
+            });
+        });
+    }
+
+    private boolean holds(Location place, ItemStack[] cargo) throws Exception {
+        byte[] items = at(
+                place,
+                () -> nearby(place, Marker.class)
+                        .iterator()
+                        .next()
+                        .getPersistentDataContainer()
+                        .get(HOLD, PersistentDataType.BYTE_ARRAY));
+        ItemStack[] found = ItemStack.deserializeItemsFromBytes(items);
+        return found.length == cargo.length && found[0].equals(cargo[0]) && found[53].equals(cargo[53]);
+    }
+
+    /** What an unloaded chunk leaves behind of a body must not come back beside the new one. */
+    private void hasOneBody(Location place, int seats) throws Exception {
+        try {
+            eventually(() -> seats(place) == seats && roots(place) == 1, "not exactly one body");
+        } catch (AssertionError problem) {
+            throw new AssertionError(problem.getMessage() + ": " + seats(place) + " seats, " + roots(place) + " roots");
+        }
     }
 
     private int hitboxes(Location place) throws Exception {

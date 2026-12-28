@@ -48,11 +48,11 @@ public final class CarViewers {
     public CarView viewOf(Player player) {
         if (isBedrock(player)) return CarView.BEDROCK;
         if (player.getListeningPluginChannels().contains(MOD_CHANNEL)) return CarView.MOD;
-        return ufoViewOf(player);
+        return shipViewOf(player);
     }
 
-    /** The mod does not draw UFOs. */
-    CarView ufoViewOf(Player player) {
+    /** The mod does not draw spaceships. */
+    CarView shipViewOf(Player player) {
         if (isBedrock(player)) return CarView.BEDROCK;
         return this.hasPack.test(player) ? CarView.PACK : CarView.BLOCKS;
     }

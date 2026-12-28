@@ -32,6 +32,8 @@ import org.jspecify.annotations.Nullable;
 public enum Feature implements Switch<Feature> {
     VEHICLE("feature.vehicle", null),
     UFO("feature.ufo", null),
+    /** Scout, rescue ship, freighter and fighter. */
+    SHIPS("feature.ships", null),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),

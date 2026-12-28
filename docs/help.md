@@ -25,6 +25,15 @@ ausgeschaltet, fehlt ihr Thema.
 - **Linksklick** schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.
 - **Rechtsklick** wechselt den Traktorstrahl, er reicht 14 Blöcke tief. **Einsaugen** zieht Spieler ins UFO, wenn ein Platz frei ist. **Festhalten** lässt Tiere und Spieler unter dem UFO schweben und nimmt sie mit. Noch ein Klick schaltet ihn aus, dann sinken alle sanft zu Boden. In der Hauptstation tut beides niemandem etwas.
 
+## 🚀 Raumschiffe – `/cyberente help ships` (oder `raumschiffe`)
+
+- Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **F** wählt das Reiseziel.
+- **Späher**: ein Platz, mit 117 km/h das schnellste.
+- **Rettungsschiff**: sechs Plätze und vier Boxen. **Rechtsklick** bzw. Benutzen nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.
+- **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Zum Einpacken schlag es dreimal, die Ladung bleibt drin.
+- **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.
+- `/vehicle color [color]` färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO. `/vehicle model` zeigt alle.
+
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
 - Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen,

@@ -24,12 +24,12 @@
 package de.datenente.cyberente.space.vehicles;
 
 /**
- * The automatic flight of a UFO to another world: the underside spins up, the UFO shoots into the sky, changes the
+ * The automatic flight of a spaceship to another world: the underside spins up, the ship shoots into the sky, changes the
  * world up there and sinks to the ground on the other side. Pure numbers, per tick.
  */
-final class UfoTrip {
+final class ShipTrip {
 
-    /** What the UFO is doing. */
+    /** What the ship is doing. */
     enum Phase {
         /** The pilot flies. */
         MANUAL,
@@ -39,10 +39,10 @@ final class UfoTrip {
         DESCENT
     }
 
-    /** Ticks the underside spins up before the UFO starts. */
+    /** Ticks the underside spins up before the ship starts. */
     static final int WARMUP_TICKS = 60;
 
-    /** The UFO lifts off slowly while it spins up. */
+    /** The ship lifts off slowly while it spins up. */
     static final double WARMUP_CLIMB = 0.04;
 
     static final double ASCENT_ACCELERATION = 0.04;
@@ -54,25 +54,25 @@ final class UfoTrip {
     /** Blocked for this many ticks, the trip is called off. */
     static final int BLOCKED_TICKS = 20;
 
-    /** The UFO leaves the world this far above its highest block; flying there by hand starts the trip too. */
+    /** The ship leaves the world this far above its highest block; flying there by hand starts the trip too. */
     static final int LEAVE_ABOVE_TOP = 24;
 
-    /** The UFO arrives this far below the highest block of the other world. */
+    /** The ship arrives this far below the highest block of the other world. */
     static final int ARRIVE_BELOW_TOP = 16;
 
     static final double MAX_DESCENT = 1.4;
-    /** The last blocks are slow, so the UFO does not hit the ground. */
+    /** The last blocks are slow, so the ship does not hit the ground. */
     static final double MIN_DESCENT = 0.12;
-    /** Part of the height above the ground the UFO sinks per tick. */
+    /** Part of the height above the ground the ship sinks per tick. */
     static final double DESCENT_RATIO = 0.06;
 
-    /** Closer to the ground than this, the UFO has landed. */
+    /** Closer to the ground than this, the ship has landed. */
     static final double LANDED_GAP = 0.3;
 
     /** Degrees the underside turns per tick at the end of the warm-up and during the trip. */
     static final float TRIP_SPIN = 30f;
 
-    private UfoTrip() {}
+    private ShipTrip() {}
 
     /** The climb of the next tick of the ascent. */
     static double ascent(double climb) {
@@ -87,7 +87,7 @@ final class UfoTrip {
     /** Degrees the underside turns per tick, this far into the warm-up. */
     static float warmupSpin(int ticks) {
         float progress = Math.clamp((float) ticks / WARMUP_TICKS, 0f, 1f);
-        return UfoFlight.IDLE_SPIN + (TRIP_SPIN - UfoFlight.IDLE_SPIN) * progress;
+        return ShipFlight.IDLE_SPIN + (TRIP_SPIN - ShipFlight.IDLE_SPIN) * progress;
     }
 
     /** Seconds until the start, for the countdown. */

@@ -25,11 +25,9 @@ package de.datenente.cyberente.space.vehicles;
 
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 /** All cars in the world, see {@link Fleet}. */
@@ -42,6 +40,9 @@ public final class CarFleet extends Fleet<Car> {
             "vehicle.boarded",
             "vehicle.place.blocked",
             "vehicle.place.too-many");
+
+    /** Free blocks a car needs. */
+    private static final int HEIGHT = 2;
 
     private final CarServices services;
     private final CarItem item;
@@ -63,11 +64,15 @@ public final class CarFleet extends Fleet<Car> {
     }
 
     @Override
-    Optional<Consumer<PersistentDataContainer>> readItem(@Nullable ItemStack used, Player player) {
-        return this.item.read(used).map(car -> root -> {
-            this.services.tag().write(root, car);
-            this.services.tag().writeOwner(root, player.getUniqueId());
-        });
+    Optional<Placement> readItem(@Nullable ItemStack used, Player player) {
+        return this.item
+                .read(used)
+                .map(car -> new Placement(
+                        root -> {
+                            this.services.tag().write(root, car);
+                            this.services.tag().writeOwner(root, player.getUniqueId());
+                        },
+                        HEIGHT));
     }
 
     @Override
@@ -78,11 +83,6 @@ public final class CarFleet extends Fleet<Car> {
     @Override
     ItemStack createItem(Car car) {
         return this.item.create(car.data());
-    }
-
-    @Override
-    int height() {
-        return 2;
     }
 
     @Override

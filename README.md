@@ -14,6 +14,10 @@
 ## 🔨 Rezepte
 
 <img src="docs/images/recipes/ufo.svg" alt="Rezept: UFO" width="400">
+<img src="docs/images/recipes/ship_scout.svg" alt="Rezept: Späher" width="400">
+<img src="docs/images/recipes/ship_rescue.svg" alt="Rezept: Rettungsschiff" width="400">
+<img src="docs/images/recipes/ship_freighter.svg" alt="Rezept: Frachter" width="400">
+<img src="docs/images/recipes/ship_fighter.svg" alt="Rezept: Jäger" width="400">
 <img src="docs/images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="400">
 <img src="docs/images/recipes/suit.svg" alt="Rezept: Raumanzug" width="400">
 <img src="docs/images/recipes/vehicle_classic.svg" alt="Rezept: Klassisches Auto" width="400">

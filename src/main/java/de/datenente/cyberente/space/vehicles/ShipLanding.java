@@ -36,29 +36,26 @@ import org.bukkit.entity.Entity;
 import org.bukkit.util.BoundingBox;
 
 /**
- * Finds the place where a UFO comes down: level ground without another UFO. Nothing is built or removed for it; if no
- * place is good, the UFO lands on top of whatever is at the first one.
+ * Finds the place where a spaceship comes down: level ground without another ship. Nothing is built or removed for it; if
+ * no place is good, the ship lands on top of whatever is at the first one.
  */
-public final class UfoLanding {
-
-    /** Half the width of the ground a UFO needs. */
-    static final int HALF_WIDTH = 2;
+public final class ShipLanding {
 
     /** Higher above or below the wanted ground than this it is a roof, a tree or a hole. */
     static final int MAX_STEP = 3;
 
-    /** Two UFOs stand at least this far apart. */
-    static final double UFO_DISTANCE = 5;
+    /** Two ships stand at least this far apart, whatever their kinds. */
+    static final double SHIP_DISTANCE = 7;
 
     private static final int[] RINGS = {8, 16, 24};
 
     private final TaskScheduler scheduler;
-    private final Predicate<Entity> isUfo;
+    private final Predicate<Entity> isShip;
 
-    /** @param isUfo whether an entity is the root of a UFO */
-    UfoLanding(TaskScheduler scheduler, Predicate<Entity> isUfo) {
+    /** @param isShip whether an entity is the root of a ship */
+    ShipLanding(TaskScheduler scheduler, Predicate<Entity> isShip) {
         this.scheduler = scheduler;
-        this.isUfo = isUfo;
+        this.isShip = isShip;
     }
 
     /** The place itself, then places around it, the nearest first. */
@@ -76,18 +73,22 @@ public final class UfoLanding {
         return spots;
     }
 
-    /** Loads the chunks and hands over the best of the places, on the region of the first one. */
-    void find(List<Location> spots, Consumer<Location> found) {
+    /**
+     * Loads the chunks and hands over the best of the places, on the region of the first one.
+     *
+     * @param ground half the width of the ground the ship needs
+     */
+    void find(List<Location> spots, int ground, Consumer<Location> found) {
         Location first = spots.getFirst();
         World world = first.getWorld();
-        int margin = HALF_WIDTH + 1;
+        int margin = ground + 1;
         int minX = spots.stream().mapToInt(Location::getBlockX).min().orElseThrow() - margin;
         int maxX = spots.stream().mapToInt(Location::getBlockX).max().orElseThrow() + margin;
         int minZ = spots.stream().mapToInt(Location::getBlockZ).min().orElseThrow() - margin;
         int maxZ = spots.stream().mapToInt(Location::getBlockZ).max().orElseThrow() + margin;
         Runnable choose = () -> found.accept(spots.stream()
                 .filter(Bukkit::isOwnedByCurrentRegion)
-                .filter(this::isFree)
+                .filter(spot -> isFree(spot, ground))
                 .findFirst()
                 .orElse(first)
                 .clone());
@@ -97,29 +98,31 @@ public final class UfoLanding {
                         minX >> 4, minZ >> 4, maxX >> 4, maxZ >> 4, true, () -> this.scheduler.runAt(first, choose)));
     }
 
-    private boolean isFree(Location spot) {
+    private boolean isFree(Location spot, int ground) {
         World world = spot.getWorld();
-        if (!isLevel(world::getHighestBlockYAt, spot.getBlockX(), spot.getBlockZ(), spot.getBlockY())) return false;
+        if (!isLevel(world::getHighestBlockYAt, spot.getBlockX(), spot.getBlockZ(), spot.getBlockY(), ground))
+            return false;
         if (world.getHighestBlockAt(spot).isLiquid()) return false;
         BoundingBox column = new BoundingBox(
-                spot.getX() - UFO_DISTANCE,
+                spot.getX() - SHIP_DISTANCE,
                 world.getMinHeight(),
-                spot.getZ() - UFO_DISTANCE,
-                spot.getX() + UFO_DISTANCE,
-                world.getMaxHeight() + 2.0 * UfoTrip.LEAVE_ABOVE_TOP,
-                spot.getZ() + UFO_DISTANCE);
-        return world.getNearbyEntities(column, this.isUfo).isEmpty();
+                spot.getZ() - SHIP_DISTANCE,
+                spot.getX() + SHIP_DISTANCE,
+                world.getMaxHeight() + 2.0 * ShipTrip.LEAVE_ABOVE_TOP,
+                spot.getZ() + SHIP_DISTANCE);
+        return world.getNearbyEntities(column, this.isShip).isEmpty();
     }
 
     /**
      * @param highest the highest block of a column
      * @param y where one would stand
+     * @param half half the width of the ground that is needed
      */
-    static boolean isLevel(IntBinaryOperator highest, int x, int z, int y) {
+    static boolean isLevel(IntBinaryOperator highest, int x, int z, int y, int half) {
         int lowest = Integer.MAX_VALUE;
         int top = Integer.MIN_VALUE;
-        for (int dx = -HALF_WIDTH; dx <= HALF_WIDTH; dx++) {
-            for (int dz = -HALF_WIDTH; dz <= HALF_WIDTH; dz++) {
+        for (int dx = -half; dx <= half; dx++) {
+            for (int dz = -half; dz <= half; dz++) {
                 int ground = highest.applyAsInt(x + dx, z + dz) + 1;
                 lowest = Math.min(lowest, ground);
                 top = Math.max(top, ground);

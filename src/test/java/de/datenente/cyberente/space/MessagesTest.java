@@ -34,7 +34,7 @@ import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.vehicles.CarColors;
 import de.datenente.cyberente.space.vehicles.CarModels;
-import de.datenente.cyberente.space.vehicles.UfoDestinations;
+import de.datenente.cyberente.space.vehicles.ShipDestinations;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.switches.SwitchCommands;
 import java.io.IOException;
@@ -80,7 +80,7 @@ class MessagesTest {
         keys.addAll(SwitchCommands.messageKeys(SpaceCommand.TEXTS, List.of(Feature.values())));
         for (SuitPiece piece : SuitPiece.values()) keys.add("suit.item." + piece.id());
         for (Feature space : List.of(Feature.LOBBY, Feature.MOON, Feature.MARS)) {
-            keys.add(UfoDestinations.nameKey(space));
+            keys.add(ShipDestinations.nameKey(space));
         }
         CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))

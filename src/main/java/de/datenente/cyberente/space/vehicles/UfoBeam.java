@@ -51,7 +51,7 @@ import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What comes out below a {@link Ufo}: a left click of the pilot is a flash that hurts whoever is right below, a right
+ * What comes out below a {@link Ship}: a left click of the pilot is a flash that hurts whoever is right below, a right
  * click switches the tractor beam. It pulls players into a free seat, or holds everybody below the UFO, so cows can be carried.
  * On the region of the UFO.
  */
@@ -239,8 +239,10 @@ final class UfoBeam {
             double radius = held && this.caught.containsKey(entity.getUniqueId()) ? HOLD_RADIUS : RADIUS;
             if (!(entity instanceof LivingEntity target) || !isTarget(pilot, target, ufo, radius)) continue;
             present.add(target.getUniqueId());
+            double caughtAt = grab(target, tick);
             boolean boards = !held && aboard != null && target instanceof Player;
-            pull(target, ufo, tick, boards);
+            if (held) holdBelow(ufo, target);
+            else liftTo(boards ? ufo.getY() : caughtAt + MAX_LIFT, target, ufo);
             if (boards && target.getLocation().getY() >= ufo.getY() - BOARD_GAP) {
                 aboard.accept((Player) target);
                 // The seat may have been the last one
@@ -250,7 +252,12 @@ final class UfoBeam {
         this.caught.keySet().retainAll(present);
     }
 
-    private void pull(LivingEntity target, Location ufo, int tick, boolean boards) {
+    /**
+     * Whoever is in the beam does not fall any more.
+     *
+     * @return how high they were when the beam caught them
+     */
+    private double grab(LivingEntity target, int tick) {
         double height = target.getLocation().getY();
         Double before = this.caught.putIfAbsent(target.getUniqueId(), height);
         if (before == null || tick % SAFE_FALL_INTERVAL_TICKS == 0) {
@@ -259,13 +266,16 @@ final class UfoBeam {
         }
         if (before == null && target instanceof Player player) this.fallSafely.accept(player);
         target.setFallDistance(0f);
-        if (this.mode == Mode.HOLD) {
-            Location place = target.getLocation();
-            target.setVelocity(hold(ufo.toVector().subtract(place.toVector()).subtract(new Vector(0, HOLD_GAP, 0))));
-            return;
-        }
-        double highest = boards ? ufo.getY() : (before == null ? height : before) + MAX_LIFT;
-        double lift = lift(height, highest, ufo.getY());
+        return before == null ? height : before;
+    }
+
+    private static void holdBelow(Location ufo, LivingEntity target) {
+        Location place = target.getLocation();
+        target.setVelocity(hold(ufo.toVector().subtract(place.toVector()).subtract(new Vector(0, HOLD_GAP, 0))));
+    }
+
+    private static void liftTo(double highest, LivingEntity target, Location ufo) {
+        double lift = lift(target.getLocation().getY(), highest, ufo.getY());
         target.setVelocity(target.getVelocity().multiply(0.5).setY(lift));
     }
 

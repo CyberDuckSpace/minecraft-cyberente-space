@@ -1,0 +1,400 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.vehicles;
+
+import de.datenente.cyberente.scheduler.TaskHandle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Marker;
+import org.bukkit.entity.Pig;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A spaceship of any {@link ShipKind}: its shape comes from {@link ShipModels}, what only this kind can do is its
+ * {@link ShipAbility}. It stands in the world like a {@link Car}: only its root is saved. The pilot flies it with W/S and
+ * A/D, with the jump key up and the sprint key down; it hovers without keys. Without a pilot it sinks to the ground.
+ *
+ * <p>It also flies on its own to other worlds ({@link ShipAutopilot}): the pilot chooses one with the key for swapping
+ * hands, or is asked above the sky. The {@link ShipFleet} knows where it goes and carries everybody to the other world,
+ * where the ship comes down by itself.
+ *
+ * <p>Runs on the seat's entity scheduler (Folia: the region owning the ship), like a car.
+ */
+public final class Ship implements Vehicle, Consumer<TaskHandle> {
+
+    /** A flying ship saves its place this often. */
+    static final int SAVE_INTERVAL_TICKS = 10;
+
+    /** This long without moving, and the ship can be clicked everywhere. */
+    static final int SETTLE_TICKS = 5;
+
+    private final VehicleRoot root;
+    private final ShipModel model;
+    private final ShipBody body;
+    private final ShipServices services;
+    private final ShipFleet fleet;
+    private final ShipFlight flight;
+    private final ShipGround ground;
+    private final ShipEffects effects;
+    private final ShipAutopilot autopilot;
+    private final ShipAbility ability;
+    private final ShipHelm helm;
+    private final CarHits hits = new CarHits();
+
+    private ShipData data;
+
+    private TaskHandle task = TaskHandle.NONE;
+    private int ticks;
+
+    /** The angle of the underside. */
+    private float spin;
+
+    /** Where the ship was in the last tick, and for how many ticks it has not moved. */
+    private Location lastPlace;
+
+    private int stillTicks;
+
+    private volatile boolean removed;
+
+    // region Building
+    private Ship(Marker root, ShipData data, ShipServices services, ShipFleet fleet) {
+        this.root = new VehicleRoot(root, services.platform().isFolia());
+        this.data = data;
+        this.model = services.models().of(data.kind());
+        this.services = services;
+        this.fleet = fleet;
+        Location place = this.root.place();
+        place.setPitch(0f);
+        this.lastPlace = place;
+        this.flight = new ShipFlight(place.getYaw(), data.kind().pace());
+        this.body = new ShipBody(place, this, fleet);
+        this.ground = new ShipGround(this.body.seat, this.model.height());
+        this.effects = new ShipEffects(this.body.seat, this.model.engines());
+        this.autopilot =
+                new ShipAutopilot(this.flight, this.ground, this.effects, services.messages(), fleet.shipTexts());
+        this.ability = data.kind().ability(this);
+        this.helm = new ShipHelm(this, this.flight, this.ground);
+    }
+
+    /**
+     * Builds the ship around its root. On the region of the root.
+     *
+     * @return the ship, or null if another plugin did not let it spawn (nothing but the root is left)
+     */
+    static @Nullable Ship build(Marker root, ShipData data, ShipServices services, ShipFleet fleet) {
+        Ship ship = new Ship(root, data, services, fleet);
+        TaskHandle task = services.scheduler().runOnTimer(ship.body.seat, ship, () -> fleet.lost(ship), 1L, 1L);
+        if (task == null || !ship.body.seat.isValid()) {
+            fleet.dissolve(ship);
+            return null;
+        }
+        ship.task = task;
+        for (Player online : services.plugin().getServer().getOnlinePlayers()) ship.showTo(online);
+        return ship;
+    }
+
+    @Override
+    public void showTo(Player viewer) {
+        if (this.removed) return;
+        this.body.showTo(viewer, this.services.viewers().shipViewOf(viewer), this.services.plugin());
+    }
+
+    /** Paints the ship, also while it flies. */
+    void setColor(String color) {
+        this.data = this.data.withColor(color);
+        ShipTag.write(root().getPersistentDataContainer(), this.data);
+        this.body.paint(this.data);
+    }
+    // endregion
+
+    // region Who and where
+    @Override
+    public Marker root() {
+        return this.root.marker();
+    }
+
+    @Override
+    public Pig seat() {
+        return this.body.seat;
+    }
+
+    ShipData data() {
+        return this.data;
+    }
+
+    ShipModel model() {
+        return this.model;
+    }
+
+    ShipServices services() {
+        return this.services;
+    }
+
+    ShipFleet fleet() {
+        return this.fleet;
+    }
+
+    ShipAbility ability() {
+        return this.ability;
+    }
+
+    int ticks() {
+        return this.ticks;
+    }
+
+    /** The middle of the ship on its lowest level; the yaw is where its front points. */
+    Location place() {
+        Location place = this.body.seat.getLocation();
+        place.setYaw(this.flight.yaw());
+        place.setPitch(0f);
+        return place;
+    }
+
+    /** The direction of the front, length 1. */
+    Vector forward() {
+        return CarBody.offset(this.flight.yaw(), 0f, 1f);
+    }
+
+    /** Blocks between the ship and the ground below it. */
+    double gap() {
+        return this.ground.gap();
+    }
+
+    @Override
+    public boolean isPassengerSeat(Entity entity) {
+        return this.body.passengerSeats.contains(entity);
+    }
+
+    @Override
+    public @Nullable Pig freeSeat() {
+        return this.body.freeSeat();
+    }
+
+    @Override
+    public @Nullable Player driver() {
+        return this.body.pilot();
+    }
+
+    List<Player> passengers() {
+        return this.body.passengers();
+    }
+
+    @Override
+    public List<Player> riders() {
+        List<Player> riders = new ArrayList<>(passengers());
+        Player pilot = driver();
+        if (pilot != null) riders.add(pilot);
+        return riders;
+    }
+
+    @Override
+    public boolean hit() {
+        return this.hits.hit(this.ticks);
+    }
+
+    @Override
+    public @Nullable Location exit(Entity seat) {
+        return CarExit.find(this.body.seat.getLocation(), this.flight.yaw(), this.model.exits());
+    }
+
+    /** Also in the air: a ship that loads there sinks to the ground. */
+    @Override
+    public boolean save() {
+        return this.body.seat.isValid() && this.root.moveTo(place());
+    }
+
+    void sound(Sound sound, float volume, float pitch) {
+        this.effects.sound(sound, volume, pitch);
+    }
+
+    /** The pilot has just got in. */
+    void start(Player pilot) {
+        this.helm.takeOver(pilot);
+        this.ability.stop();
+        sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
+    }
+    // endregion
+
+    // region Flying
+    @Override
+    public void accept(TaskHandle handle) {
+        if (this.removed) {
+            handle.cancel();
+            return;
+        }
+        if (this.root.isGone()) {
+            this.fleet.dissolve(this);
+            return;
+        }
+        this.ticks++;
+        this.autopilot.count();
+        this.ability.watch();
+        Player pilot = driver();
+        this.body.grip(pilot, this.services.plugin());
+        // Nobody in it and on the ground: only look now and then whether the ground is still there
+        boolean parked = this.body.isClickable() && this.autopilot.isManual() && riders().isEmpty();
+        if (parked && this.ticks % ShipAutopilot.STANDING_INTERVAL_TICKS > 1) return;
+        if (steer(pilot)) return;
+        move();
+        settle();
+        if (parked) return;
+        this.spin = Car.wrap(this.spin + this.autopilot.spin());
+        if (this.ticks % ShipModel.INTERPOLATION_TICKS == 0) this.body.spin(this.spin);
+        this.effects.show(this.autopilot.phase(), this.autopilot.phaseTicks(), this.ticks, pilot != null, this.flight);
+        if (pilot != null) this.ability.tick(pilot);
+        if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
+    }
+
+    /**
+     * Pilot or autopilot say where to fly.
+     *
+     * @return whether the ship left this world
+     */
+    private boolean steer(@Nullable Player pilot) {
+        if (pilot == null && this.autopilot.phase() != ShipTrip.Phase.DESCENT) {
+            this.autopilot.rest(this.ticks);
+            return false;
+        }
+        if (this.autopilot.isManual()) {
+            this.helm.steer(pilot);
+            return false;
+        }
+        this.helm.letGo();
+        Location destination = this.autopilot.departure();
+        if (destination == null) {
+            this.autopilot.fly(pilot, this.body.seat.getLocation().getY());
+            return false;
+        }
+        // Folia: the root must have arrived here before it can go on
+        if (this.root.isMoving()) return false;
+        this.fleet.depart(this, destination);
+        return true;
+    }
+
+    private void move() {
+        // Not into the void
+        if (this.flight.climb() < 0 && this.ground.isAtBottom()) this.flight.stop();
+        // Only the small seat collides: without this the riders would be pushed into the ceiling
+        if (this.flight.climb() > 0 && !this.ground.freeAbove(this.flight.climb())) this.flight.ceiling();
+        float yaw = this.flight.yaw();
+        Vector velocity = forward().multiply(this.flight.speed()).setY(this.flight.climb());
+        this.body.seat.setVelocity(velocity);
+        this.body.seat.setRotation(yaw, 0f);
+        this.body.moveSeats(velocity, yaw);
+        this.body.pose(yaw, this.flight.tilt());
+    }
+
+    /** Has the ship stopped, it gets its hitbox; does it move, the clicks reach the blocks around it again. */
+    private void settle() {
+        Location place = place();
+        boolean turned = this.model.turnsClicks() && place.getYaw() != this.lastPlace.getYaw();
+        boolean moved = turned || place.distanceSquared(this.lastPlace) > 1.0E-6;
+        this.lastPlace = place;
+        if (moved) {
+            this.stillTicks = 0;
+            this.body.lift();
+            return;
+        }
+        this.stillTicks++;
+        if (this.body.isClickable() || this.stillTicks < SETTLE_TICKS) return;
+        // A pilot can hover anywhere, passengers get in where the ship has landed
+        if (driver() != null && !this.ground.isLanded()) return;
+        this.body.stand();
+        save();
+    }
+    // endregion
+
+    // region Trip
+    /** The pilot pressed the key for trips: asks where to go, or calls the start off as long as the ship is here. */
+    void chooseOrCallOff(Player pilot) {
+        switch (this.autopilot.phase()) {
+            case MANUAL -> this.fleet.choose(this, pilot);
+            case WARMUP, ASCENT -> this.autopilot.callOff(pilot, "ufo.trip.aborted");
+            case DESCENT -> {}
+        }
+    }
+
+    /** @return whether the ship starts; not if it is on a trip already */
+    boolean startTrip() {
+        if (!this.autopilot.start()) return false;
+        this.ability.stop();
+        return true;
+    }
+
+    /** The fleet found the way. */
+    void cleared(Location target) {
+        this.autopilot.cleared(target);
+    }
+
+    /** The ship has just arrived high above another world. */
+    void land() {
+        this.autopilot.land();
+    }
+    // endregion
+
+    // region Clicks of the pilot
+    /** The pilot clicks left. */
+    void strike(Player pilot) {
+        if (this.autopilot.isManual()) this.ability.strike(pilot);
+    }
+
+    boolean isGrip(Entity entity) {
+        return this.body.isGrip(entity);
+    }
+
+    /** The pilot clicks right. */
+    void use(Player pilot) {
+        if (this.autopilot.isManual()) this.ability.use(pilot);
+    }
+    // endregion
+
+    // region Removal
+    @Override
+    public boolean isRemoved() {
+        return this.removed;
+    }
+
+    @Override
+    public void removeBody() {
+        this.removed = true;
+        this.ability.close();
+        this.task.cancel();
+        this.body.remove();
+    }
+
+    @Override
+    public void removeBodyLater() {
+        this.removed = true;
+        this.ability.close();
+        this.task.cancel();
+        this.body.removeLater(this.services.scheduler());
+    }
+    // endregion
+}

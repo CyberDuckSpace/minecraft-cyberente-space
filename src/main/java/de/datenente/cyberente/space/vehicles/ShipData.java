@@ -23,22 +23,26 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.platform.ServerPlatform;
-import de.datenente.cyberente.scheduler.TaskScheduler;
-import java.util.function.BooleanSupplier;
-import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 /**
- * What every {@link Ufo} needs from the plugin.
+ * What makes a spaceship look as it does; saved in its item and in its root ({@link ShipTag}).
  *
- * @param enabled whether there are UFOs at the moment
- * @param hasPack whether a player has loaded the resource pack
+ * @param color one of {@link CarColors#NAMES}; null only for a UFO nobody has painted
  */
-public record UfoServices(
-        Plugin plugin,
-        ServerPlatform platform,
-        TaskScheduler scheduler,
-        CarViewers viewers,
-        Messages messages,
-        BooleanSupplier enabled) {}
+record ShipData(ShipKind kind, @Nullable String color) {
+
+    static ShipData of(ShipKind kind) {
+        return new ShipData(kind, kind.defaultColor());
+    }
+
+    ShipData withColor(String newColor) {
+        return new ShipData(this.kind, newColor);
+    }
+
+    /** The name of the look in the resource pack: the item model in the world, the custom model data in the inventory. */
+    String itemModel() {
+        String name = "cyberente:" + this.kind.id();
+        return this.color == null ? name : name + "_" + this.color;
+    }
+}

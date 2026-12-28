@@ -91,27 +91,7 @@ import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitListener;
 import de.datenente.cyberente.space.suit.SuitPiece;
-import de.datenente.cyberente.space.vehicles.CarFleet;
-import de.datenente.cyberente.space.vehicles.CarGarage;
-import de.datenente.cyberente.space.vehicles.CarItem;
-import de.datenente.cyberente.space.vehicles.CarMenu;
-import de.datenente.cyberente.space.vehicles.CarModels;
-import de.datenente.cyberente.space.vehicles.CarServices;
-import de.datenente.cyberente.space.vehicles.CarSettings;
-import de.datenente.cyberente.space.vehicles.CarTag;
-import de.datenente.cyberente.space.vehicles.CarViewers;
-import de.datenente.cyberente.space.vehicles.HornSpeaker;
-import de.datenente.cyberente.space.vehicles.SpaceWorlds;
-import de.datenente.cyberente.space.vehicles.UfoDestinations;
-import de.datenente.cyberente.space.vehicles.UfoDestinations.Kind;
-import de.datenente.cyberente.space.vehicles.UfoFleet;
-import de.datenente.cyberente.space.vehicles.UfoItem;
-import de.datenente.cyberente.space.vehicles.UfoLanding;
-import de.datenente.cyberente.space.vehicles.UfoListener;
-import de.datenente.cyberente.space.vehicles.UfoServices;
-import de.datenente.cyberente.space.vehicles.VehicleCommand;
-import de.datenente.cyberente.space.vehicles.VehicleConfig;
-import de.datenente.cyberente.space.vehicles.VehicleListener;
+import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
@@ -127,7 +107,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
@@ -159,6 +138,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     static final List<Feature> HELP_TOPICS = List.of(
             Feature.VEHICLE,
             Feature.UFO,
+            Feature.SHIPS,
             Feature.MOON,
             Feature.MISSIONS,
             Feature.MARS,
@@ -174,9 +154,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** Own scheduler, so the tasks of this plugin stop with it. */
     private @Nullable TaskScheduler scheduler;
 
-    private @Nullable CarFleet carFleet;
-
-    private @Nullable UfoFleet ufoFleet;
+    private @Nullable VehicleModule vehicles;
 
     private @Nullable PluginDatabase database;
 
@@ -222,10 +200,13 @@ public final class CyberEnteSpace extends JavaPlugin {
         Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
         listen(this.buildMode);
-        Command carCommand = registerCar(context);
         Moon moon = registerWorlds(context);
         Command returnCommand = registerLobby(context);
-        LandingPads pads = registerUfo(context, moon);
+        LandingPads pads = registerPads(context, moon);
+        this.vehicles = new VehicleModule(
+                new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
+                moon.station(),
+                pads);
         registerSuit(context);
         registerOres(context);
         Command missionCommand = registerMissions(context, moon, pads);
@@ -236,7 +217,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerCommands(
                 services,
                 List.of(
-                        carCommand,
+                        this.vehicles.command(),
                         missionCommand,
                         recipesCommand,
                         worldsCommand,
@@ -249,11 +230,10 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Tasks first, so none touches a car or UFO that is being removed
+        // Tasks first, so none touches a vehicle that is being removed
         if (this.scheduler != null) this.scheduler.shutdown();
         if (this.sidebars != null) this.sidebars.stop();
-        if (this.carFleet != null) this.carFleet.clean();
-        if (this.ufoFleet != null) this.ufoFleet.clean();
+        if (this.vehicles != null) this.vehicles.close();
         // Lets queued work finish
         if (this.database != null) this.database.close();
     }
@@ -268,58 +248,6 @@ public final class CyberEnteSpace extends JavaPlugin {
     // region Registration
     private void listen(Listener listener) {
         getServer().getPluginManager().registerEvents(listener, this);
-    }
-
-    /** Sets up the cars and their button in the quick menu; returns their command. */
-    private Command registerCar(Context context) {
-        CyberEnteCore core = context.core();
-        BooleanSupplier enabled = context.features().when(Feature.VEHICLE);
-        Path dataDirectory = getDataFolder().toPath();
-        VehicleConfig.takeOver(getLogger(), dataDirectory.resolveSibling("CyberEnte"), dataDirectory);
-        VehicleConfig config = new VehicleConfig(getLogger(), dataDirectory);
-        CarModels models = CarModels.bundled(getLogger());
-        CarServices services = new CarServices(
-                this,
-                core.getPlatform(),
-                context.scheduler(),
-                new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack),
-                context.messages(),
-                CarSettings.of(config),
-                new HornSpeaker(core.getResourcePackPlayers()::hasPack),
-                new CarTag(models),
-                new SpaceWorlds(core.getWorldsConfig()));
-        CarItem carItem = new CarItem(context.messages(), services.tag());
-        if (config.hasRecipes()) {
-            carItem.registerRecipes(this, models);
-            listen(new SwitchedRecipe(recipe -> carItem.read(recipe.getResult()).isPresent(), enabled));
-        }
-        for (String id : models.ids()) {
-            core.getExtraItems().add("vehicle_" + id, enabled, () -> carItem.create(models.orDefault(id)));
-        }
-        CarFleet fleet = new CarFleet(services, carItem, enabled);
-        this.carFleet = fleet;
-        listen(new VehicleListener<>(fleet));
-        // The worlds are loaded by then
-        context.scheduler().runGlobalLater(fleet::loadAll, 1L);
-        context.features().onChange(Feature.VEHICLE, on -> {
-            if (on) fleet.loadAll();
-            else fleet.hideAll();
-        });
-        return registerCarMenu(context, new CarGarage(services, models, carItem, fleet, enabled));
-    }
-
-    private static Command registerCarMenu(Context context, CarGarage garage) {
-        Messages messages = context.messages();
-        QuickMenu quickMenu = context.cyberEnte().getQuickMenu();
-        CarMenu carMenu =
-                new CarMenu(new MenuDialogs(context.scheduler(), messages), messages, garage, quickMenu::open);
-        quickMenu.addButton(new MenuButton(
-                messages.text("menu.vehicle"),
-                VehicleCommand.PERMISSION,
-                garage::isEnabled,
-                Material.MINECART,
-                carMenu::carMenu));
-        return new VehicleCommand(garage, carMenu, context.core().getBedrockPlayers(), messages);
     }
 
     /** The moon (survival, low gravity, cows with helmets, station, meteoroids, lasers) and Mars. */
@@ -408,13 +336,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(new SuitListener(items, context.scheduler(), core.getResourcePackPlayers()::hasPack));
     }
 
-    private LandingPads registerUfo(Context context, Moon moon) {
-        CyberEnteCore core = context.core();
+    private LandingPads registerPads(Context context, Moon moon) {
         Features features = context.features();
-        UfoItem ufoItem = new UfoItem(context.messages());
-        ufoItem.registerRecipe(this);
-        listen(new SwitchedRecipe(recipe -> ufoItem.isUfo(recipe.getResult()), features.when(Feature.UFO)));
-        core.getExtraItems().add("ufo", features.when(Feature.UFO), ufoItem::create);
         LandingPads pads = new LandingPads(
                 getLogger(),
                 context.scheduler(),
@@ -428,39 +351,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         features.onChange(Feature.MARS, on -> {
             if (on) pads.buildMissingOnMars();
         });
-        UfoFleet fleet = new UfoFleet(
-                new UfoServices(
-                        this,
-                        core.getPlatform(),
-                        context.scheduler(),
-                        new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack),
-                        context.messages(),
-                        features.when(Feature.UFO)),
-                ufoItem,
-                destinations(features, pads, moon.station()));
-        this.ufoFleet = fleet;
-        listen(new VehicleListener<>(fleet));
-        listen(new UfoListener(fleet, ufoItem));
-        // The worlds are loaded by then
-        context.scheduler().runGlobalLater(fleet::loadAll, 1L);
-        features.onChange(Feature.UFO, on -> {
-            if (on) fleet.loadAll();
-            else fleet.hideAll();
-        });
         return pads;
-    }
-
-    private static UfoDestinations destinations(Features features, LandingPads pads, MoonStation station) {
-        return new UfoDestinations(List.of(
-                new Kind(Feature.LOBBY, LobbyGenerator::isLobby, features.when(Feature.LOBBY), LobbyGenerator::docks),
-                new Kind(Feature.MOON, MoonRules::isMoon, features.when(Feature.MOON), moon -> {
-                    List<Location> pad = pads.landing(moon);
-                    // No room for a pad, or it is not finished yet
-                    return !pad.isEmpty()
-                            ? pad
-                            : station.landingPlace(moon).map(UfoLanding::around).orElse(List.of());
-                }),
-                new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing)));
     }
 
     private static Map<PlanetOre, OreItem> ores(Messages messages, Features features) {
