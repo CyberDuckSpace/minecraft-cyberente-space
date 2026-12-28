@@ -207,6 +207,7 @@ ihre `id` auch dort.
   "requires": { "level": 2, "missions": { "moon_crystal": 3 } },
   "task": { "type": "deliver", "item": "redstone" },
   "repeatLast": false,
+  "fail": { "minutes": 20, "on": ["player_died"] },
   "stages": [
     { "amount": 64, "coins": 10, "experience": 50, "items": { "diamond": 1 } }
   ]
@@ -215,9 +216,8 @@ ihre `id` auch dort.
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
 - `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
-  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Neue Missionsleiter entstehen im Code mit
-  einem Eintrag in `missions/Leader` (Gebäude, Farbe, Platz daneben), einem Namen in `messages.json` und Missionen mit seiner
-  `id` hier.
+  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Weitere Missionsleiter bringt ein
+  Plugin über die [API](missions-api.md) mit, hier steht dann seine `id`.
 - `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
 - `requires`: was man vorher braucht, darf fehlen. `level` ist das Level im Typ der Mission (1 bis 10), `missions` sagt, wie viele
   Stufen anderer Missionen geschafft sein müssen. Gibt es eine davon nicht mehr, gilt sie nicht als Bedingung.
@@ -235,6 +235,8 @@ ihre `id` auch dort.
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
   | `haul` | [Schwere Fracht](features.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravity_laser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
 
+  Weitere Arten bringen Plugins über die [API](missions-api.md) mit. Fehlt das Plugin, wird die Mission übersprungen.
+
   Alle außer `deliver` brauchen die fertige Station auf ihrem Planeten (`transport` und `signal` auf Mond und Mars, `haul` bei Start und Ziel), sonst fehlen
   sie im Menü. `defeat` braucht außerdem eine Welt, die nicht friedlich ist.
   Bei `haul` heißt `moon` oder `mars` ein Platz, den das Plugin für jeden Spieler und jedes Objekt sucht. Einen festen gibt man mit X und Z an:
@@ -245,6 +247,14 @@ ihre `id` auch dort.
 
   Feste Plätze müssen außerhalb der geschützten Zonen liegen, dort hinein kommt kein schweres Objekt.
 - `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `fail`: woran die Mission [scheitert](features.md#missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
+  Datei; dort trägt man es selbst nach. `minutes` ist das Zeitlimit, in `on` stehen die Gründe:
+
+  | Grund | Wann | Bei |
+  |---|---|---|
+  | `player_died` | Der Spieler stirbt im Umkreis von 64 Blöcken um das Ziel, ohne Ziel überall | allen |
+  | `rescue_died` | Eine Kuh oder ein befreiter Gefangener stirbt | `rescue_cows`, `rescue_people` |
+  | `cargo_destroyed` | Der Frachter mit dem Objekt wird zerstört oder eingepackt | `haul` |
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `items`: Belohnung, darf fehlen.
 

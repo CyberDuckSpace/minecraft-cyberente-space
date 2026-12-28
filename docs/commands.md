@@ -16,6 +16,12 @@
 | `/mission track <Mission>` | `/miss track` | Diese angenommene Mission verfolgen, z. B. `rescue_cows`; die bisherige ruht und behält ihren Stand | `cyberente.missions` | alle |
 | `/mission cancel [Mission]` | `/miss cancel` | Eine Mission kostenlos abbrechen, ohne Angabe die aktive; vorher kommt eine Rückfrage. Die Mission der Party endet damit für alle | `cyberente.missions` | alle |
 | `/mission level` | `/miss level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
+| `/mission admin show <Spieler>` | `/miss admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
+| `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es wie immer beim Missionsleiter | `cyberente.missions.admin` | OP |
+| `/mission admin cancel\|fail <Spieler> <Mission> [confirm]` | – | Abbrechen (ohne Pause) oder scheitern lassen (mit Pause), bei der Mission der Party für alle. Ohne `confirm` steht nur da, was verloren geht | `cyberente.missions.admin` | OP |
+| `/mission admin unlock\|lock <Spieler> <Mission>` | – | Mission ohne ihre Bedingungen freischalten oder das zurücknehmen | `cyberente.missions.admin` | OP |
+| `/mission admin pause <Spieler> <Mission> <Minuten>` | – | Pause der Mission ändern, 0 bis 5; 0 beendet sie | `cyberente.missions.admin` | OP |
+| `/mission admin level <Spieler> <Typ> <Level> [confirm]` | – | Level in einem Typ setzen, 1 bis 10; weniger als bisher nur mit `confirm`. Geschaffte Stufen bleiben | `cyberente.missions.admin` | OP |
 | `/shop` | – | Öffnet den Shop: Raumschiffe, Ausrüstung und Sachen für Missionen für Space Coins | `cyberente.shop` | alle |
 | `/npc create shop` | – | Aus [Core](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, `/npc remove` entfernt sie. Die Nova in den Stationen steht von selbst da. `/shop npc` sagt nur noch, wie es jetzt geht | `cyberente.npc` | OP |
 | `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Lobby, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |

@@ -57,7 +57,18 @@ public final class TestMissions {
 
     /** Of Luna, with one stage of two that repeats. */
     public static Mission mission(String id, MissionType type, Requirement requirement) {
-        return new Mission(id, id, "", type, Set.of(Leader.LUNA), requirement, task(), true, List.of(stage(1, 2)));
+        return new Mission(
+                id,
+                id,
+                "",
+                type,
+                Set.of(Leader.LUNA),
+                requirement,
+                task(),
+                true,
+                List.of(stage(1, 2)),
+                FieldWork.NONE,
+                Failing.NEVER);
     }
 
     public static Requirement needs(int level, Map<String, Integer> missions) {

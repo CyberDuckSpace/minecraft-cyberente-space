@@ -187,6 +187,10 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
         new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
         new File(data, "updater.json").text = '{"enabled": false}'
+        // Written before missions could fail; the new ones are added to it
+        def space = new File(folder, "plugins/CyberEnte-Space")
+        space.mkdirs()
+        new File(space, "missions.json").text = file("src/serverTest/resources/old-missions.json").text
         if (database != null) {
             def (host, port) = database.split(":")
             new File(data, "mysql.json").text = groovy.json.JsonOutput.toJson(

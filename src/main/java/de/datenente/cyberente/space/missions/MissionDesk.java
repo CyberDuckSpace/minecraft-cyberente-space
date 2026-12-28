@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.hibernate.database.PlayerDatabase;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -62,6 +63,7 @@ public final class MissionDesk {
     private final MissionOverview overview;
     private final PartyRuns runs;
     private final PartyDesk party;
+    private final MissionControl control;
     private final MissionCounter counter;
 
     public MissionDesk(
@@ -73,7 +75,8 @@ public final class MissionDesk {
             MissionWallet wallet,
             MissionBoard board,
             GearKeeper gear,
-            PartyRuns runs) {
+            PartyRuns runs,
+            AdminDatabase admin) {
         this.steps = new MissionSteps(logger, scheduler, messages);
         this.messages = messages;
         this.database = database;
@@ -81,7 +84,7 @@ public final class MissionDesk {
         this.board = board;
         this.gear = gear;
         this.runs = runs;
-        this.texts = new MissionTexts(messages, wallet);
+        this.texts = new MissionTexts(messages, wallet, board.timers());
         this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
         MenuDialogs dialogs = new MenuDialogs(scheduler, messages);
@@ -89,8 +92,10 @@ public final class MissionDesk {
         this.menu = new MissionMenu(dialogs, messages, this.texts, rules, this, partyMenu);
         this.overview = new MissionOverview(
                 this.steps, messages, database, rules, board, this.texts, this.menu, gear, this.party, partyMenu);
-        this.counter =
-                new MissionCounter(this.steps, scheduler, messages, database, board, runs, this.rewards, this.overview);
+        this.control =
+                new MissionControl(this.steps, messages, database, admin, board, runs, this.rewards, this.overview);
+        this.counter = new MissionCounter(
+                this.steps, scheduler, messages, database, board, runs, this.rewards, this.overview, this.control);
     }
 
     /** What works without a leader. */
@@ -103,14 +108,25 @@ public final class MissionDesk {
         return this.counter;
     }
 
+    /** Starts and ends missions from outside. */
+    MissionControl control() {
+        return this.control;
+    }
+
+    /** The orders of admins. */
+    MissionAdmin admin(Logger logger, PlayerDatabase players) {
+        return new MissionAdmin(logger, this.messages, players, this.rules, this.control, this.runs, this.texts);
+    }
+
     /** What is only for parties. */
     PartyDesk party() {
         return this.party;
     }
 
     /** Tells a party what happens to its mission. */
-    PartyNews news(Function<UUID, @Nullable Player> online) {
-        return new PartyNews(this.steps, this.messages, this.rules, this.board, this.runs, this.overview, online);
+    PartyNews news(MissionEvents events, Function<UUID, @Nullable Player> online) {
+        return new PartyNews(
+                events, this.steps, this.messages, this.rules, this.board, this.runs, this.overview, online);
     }
 
     // region Leader

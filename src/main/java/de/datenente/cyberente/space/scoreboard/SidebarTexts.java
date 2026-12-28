@@ -71,6 +71,7 @@ final class SidebarTexts {
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
         for (MissionBoard.Active mission : content.missions()) {
             lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
+            if (mission.timeLeft() != null) lines.add(this.messages.text("scoreboard.time-left", mission.timeLeft()));
             if (mission.target() != null) lines.add(target(mission.target(), content.world()));
             lines.add(delivery(mission.delivery(), content.world()));
         }

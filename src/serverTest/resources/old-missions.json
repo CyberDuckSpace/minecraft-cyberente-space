@@ -1,0 +1,19 @@
+{
+  "missions": [
+    {
+      "id": "rescue_cows",
+      "name": "Alte Mondk\u00FChe",
+      "description": "Meteoroiden bedrohen eine Herde.",
+      "task": { "type": "rescue_cows" },
+      "repeatLast": true,
+      "stages": [{ "amount": 2, "coins": 20, "experience": 80, "items": { "bread": 8 } }]
+    },
+    {
+      "id": "moon_crystal",
+      "name": "Mondkristalle",
+      "task": { "type": "deliver", "item": "cyberente:moon_crystal" },
+      "repeatLast": true,
+      "stages": [{ "amount": 8, "coins": 10, "experience": 50, "items": { "iron_ingot": 8 } }]
+    }
+  ]
+}

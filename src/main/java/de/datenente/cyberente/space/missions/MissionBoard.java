@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,9 +59,15 @@ public final class MissionBoard implements Listener {
      * @param goal how much the stage needs
      * @param target null if it can be done anywhere
      * @param delivery where to bring it
+     * @param timeLeft minutes and seconds, null without a limit
      */
     public record Active(
-            String name, int delivered, int goal, @Nullable Way target, Way delivery) {}
+            String name,
+            int delivered,
+            int goal,
+            @Nullable Way target,
+            Way delivery,
+            @Nullable String timeLeft) {}
 
     /**
      * @param changes counted, so an answer that is older than the last change is dropped
@@ -81,6 +88,7 @@ public final class MissionBoard implements Listener {
     private final MissionRules rules;
     private final PartyRuns parties;
     private final BooleanSupplier enabled;
+    private final MissionTimers timers = new MissionTimers();
 
     /** Only players who are online. */
     private final Map<UUID, Known> known = new ConcurrentHashMap<>();
@@ -147,7 +155,8 @@ public final class MissionBoard implements Listener {
                         assignment.progress().delivered(),
                         assignment.progress().stage(assignment.mission()).goal(),
                         assignment.target(here).orElse(null),
-                        assignment.delivery(here)))
+                        assignment.delivery(here),
+                        timeLeft(assignment)))
                 .toList();
     }
 
@@ -167,6 +176,16 @@ public final class MissionBoard implements Listener {
     /** Everything that is known about the own missions of a player, by the id of the mission. */
     Map<String, MissionProgress> progress(UUID player) {
         return this.known.getOrDefault(player, Known.NOTHING).missions();
+    }
+
+    private @Nullable String timeLeft(Assignment assignment) {
+        OptionalLong left = this.timers.left(assignment);
+        return left.isPresent() ? MissionTexts.duration(left.getAsLong()) : null;
+    }
+
+    /** How long they still have for missions with a time limit. */
+    MissionTimers timers() {
+        return this.timers;
     }
     // endregion
 

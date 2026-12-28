@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,14 +42,16 @@ final class MissionTexts {
 
     private final Messages messages;
     private final MissionWallet wallet;
+    private final MissionTimers timers;
 
-    MissionTexts(Messages messages, MissionWallet wallet) {
+    MissionTexts(Messages messages, MissionWallet wallet, MissionTimers timers) {
         this.messages = messages;
         this.wallet = wallet;
+        this.timers = timers;
     }
 
     // region Where to go
-    /** Where to go and where to bring it, one line each. Whoever has fetched the freight only needs the second one. */
+    /** Where to go, where to bring it and how long there is time, one line each. Whoever has fetched the freight only needs the second one. */
     List<Component> ways(Assignment assignment, Player player) {
         World here = player.getWorld();
         boolean fetched = assignment.sender().isPresent()
@@ -61,6 +62,9 @@ final class MissionTexts {
         List<Component> ways = new ArrayList<>();
         if (!fetched) assignment.target(here).map(this::target).ifPresent(ways::add);
         ways.add(delivery(assignment.delivery(here)));
+        this.timers
+                .left(assignment)
+                .ifPresent(left -> ways.add(this.messages.text("mission.fail.time-left", duration(left))));
         return ways;
     }
 
@@ -94,7 +98,7 @@ final class MissionTexts {
 
     /** All leaders there are. */
     Component everybody() {
-        return leaders(EnumSet.allOf(Leader.class));
+        return leaders(Set.copyOf(Leader.all()));
     }
 
     /** Only who, e.g. "Luna oder Ares". */
@@ -128,6 +132,26 @@ final class MissionTexts {
                         stage.number(),
                         progress.delivered(),
                         stage.goal()));
+    }
+
+    /** When a mission fails, one line each; nothing for most. */
+    List<Component> risks(Mission mission) {
+        Failing failing = mission.failing();
+        List<Component> risks = new ArrayList<>();
+        if (failing.hasLimit()) {
+            risks.add(this.messages.text("mission.fail.about-time", duration(failing.limitMillis())));
+        }
+        List<Component> conditions = failing.reasons().stream()
+                .sorted()
+                .flatMap(reason -> reason.conditionKey().stream())
+                .<Component>map(this.messages::text)
+                .toList();
+        if (!conditions.isEmpty()) {
+            Component separator = this.messages.text("mission.fail.or");
+            risks.add(this.messages.text(
+                    "mission.fail.about", Component.join(JoinConfiguration.separator(separator), conditions)));
+        }
+        return risks;
     }
 
     Component reward(MissionStage stage, int coins) {
