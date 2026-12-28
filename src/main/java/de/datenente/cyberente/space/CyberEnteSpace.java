@@ -61,6 +61,7 @@ import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.moon.station.ZoneBorder;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -137,6 +138,9 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.WORLDS,
             Feature.SCOREBOARD,
             Feature.SHOP);
+
+    /** Features with only a line in another topic. */
+    private static final List<Feature> HELP_LINES = List.of(Feature.ZONE_BORDER, Feature.WORLD_WARPS);
 
     private @Nullable CyberEnteCore core;
 
@@ -266,6 +270,15 @@ public final class CyberEnteSpace extends JavaPlugin {
         StationZone zone =
                 new StationZone(tasks, context.messages(), this.buildMode, features.when(Feature.STATION_BUILDING));
         listen(zone);
+        ZoneBorder border = new ZoneBorder(
+                tasks,
+                context.messages(),
+                this.buildMode,
+                zone,
+                features.when(Feature.ZONE_BORDER),
+                features.when(Feature.STATION_BUILDING));
+        listen(border);
+        border.start();
         WorldRules worldRules = new WorldRules(
                 features,
                 moonRules,
@@ -484,8 +497,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         for (Feature feature : HELP_TOPICS) {
             topics.showWhile(feature.id(), features.when(feature));
         }
-        // Only a line of a topic
-        topics.feature(Feature.WORLD_WARPS.id(), features.when(Feature.WORLD_WARPS));
+        for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
     }
 
     private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {

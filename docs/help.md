@@ -51,6 +51,7 @@ ausgeschaltet, fehlt ihr Thema.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht. Auch die Garage hat Luft, sobald ihr Tor zugebaut ist.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Abbauen kannst du dort nur, was Spieler hingestellt haben. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu. Wasser und Lava gehen dort nicht. Auch 10 Blöcke drumherum darf niemand den Boden abgraben.
+- Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 

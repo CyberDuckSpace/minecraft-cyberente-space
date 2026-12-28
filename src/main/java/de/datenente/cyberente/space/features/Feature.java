@@ -42,6 +42,8 @@ public enum Feature implements Switch<Feature> {
     STATION("feature.station", MOON),
     /** Players may put own blocks into the zones of the stations and landing pads of all worlds. */
     STATION_BUILDING("feature.station-blocks", null),
+    /** Where these zones end: a line on the ground and a message on the way in and out. */
+    ZONE_BORDER("feature.zone-border", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),

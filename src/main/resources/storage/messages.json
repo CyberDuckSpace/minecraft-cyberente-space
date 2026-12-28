@@ -63,6 +63,7 @@
   "feature.boats": "Boote",
   "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",
+  "feature.zone-border": "Grenze der geschützten Zonen (Linie und Meldung)",
   "laser.disabled": "<gray>Die Abwehr-Laser sind gerade ausgeschaltet.</gray>",
   "laser.item.lore": [
     "<gray>Schießt Meteoroiden auf dem Mond ab.</gray>",
@@ -583,5 +584,8 @@
     "<gray>/worlds group \\<gruppe> \\<add|remove> \\<welt></gray>"
   ],
   "worlds.welcome-mars": "Erfolgreich in <rainbow> mars </rainbow> teleportiert!",
-  "worlds.welcome-moon": "Erfolgreich in <rainbow> moon </rainbow> teleportiert!"
+  "worlds.welcome-moon": "Erfolgreich in <rainbow> moon </rainbow> teleportiert!",
+  "zone.entered": "<aqua>Ab hier ist alles geschützt.</aqua> <gray>Abbauen und Bauen geht nicht.</gray>",
+  "zone.entered-open": "<aqua>Ab hier ist alles geschützt.</aqua> <gray>Abbauen geht nicht, eigene Blöcke setzen schon.</gray>",
+  "zone.left": "<aqua>Hier ist nichts mehr geschützt.</aqua>"
 }
