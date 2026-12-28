@@ -39,6 +39,8 @@ import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
 import de.datenente.cyberente.space.chicken.ChickenReward;
 import de.datenente.cyberente.space.chicken.RandomChickenReward;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
@@ -222,7 +224,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
                 moon.station(),
-                pads);
+                pads,
+                hitRules(shared, moon));
         registerSuit(context);
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads, this.vehicles.freighters());
@@ -463,9 +466,19 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new StorageModule(this, context.core(), context.scheduler(), context.messages(), features, bases);
     }
 
+    /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
+    private static HitRules hitRules(CyberEnteCore core, Moon moon) {
+        return new HitRules(
+                place -> isProtected(moon, place.getBlock()) || SpawnProtection.covers(place),
+                player -> core.getParties().flatMap(parties -> parties.of(player)));
+    }
+
+    private static boolean isProtected(Moon moon, Block block) {
+        return moon.zone().isProtected(block) || LobbyGenerator.isLobby(block.getWorld());
+    }
+
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads, Freighters freighters) {
-        Predicate<Block> isProtected =
-                block -> moon.zone().isProtected(block) || LobbyGenerator.isLobby(block.getWorld());
+        Predicate<Block> isProtected = block -> isProtected(moon, block);
         GravityModule gravity = new GravityModule(
                 this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected);
         return new MissionModule(
