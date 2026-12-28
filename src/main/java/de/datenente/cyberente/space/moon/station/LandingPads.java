@@ -305,7 +305,7 @@ public final class LandingPads implements Listener {
     }
 
     private void build(World world, Plan plan, Map<BlockPos, BlockData> blocks, StationSurvey survey, Entry entry) {
-        Map<ChunkPos, List<StationChunks.Placement>> placements = MoonStation.plan(survey, blocks, entry);
+        Map<ChunkPos, List<StationChunks.Placement>> placements = survey.placements(entry.floor(), blocks);
         this.scheduler.runGlobal(() -> {
             this.marker.write(world, entry);
             this.chunks.place(world, placements, chunk -> {}).whenComplete((ignored, error) -> {

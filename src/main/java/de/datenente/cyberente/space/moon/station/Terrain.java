@@ -36,18 +36,18 @@ import org.bukkit.Material;
  * @param natural what the ground is made of; anything else was built by players
  * @param fill the material that fills holes
  */
-record Terrain(int radius, int transition, Predicate<Material> natural, Material fill) {
+public record Terrain(int radius, int transition, Predicate<Material> natural, Material fill) {
 
-    static Terrain moon(int radius, int transition) {
+    public static Terrain moon(int radius, int transition) {
         return new Terrain(radius, transition, MoonGround::isNatural, Material.END_STONE);
     }
 
-    static Terrain mars(int radius, int transition) {
+    public static Terrain mars(int radius, int transition) {
         return new Terrain(radius, transition, MarsGround::isNatural, Material.RED_SANDSTONE);
     }
 
     /** Distance from the center up to which blocks change. */
-    int reach() {
+    public int reach() {
         return this.radius + this.transition;
     }
 

@@ -112,6 +112,7 @@
   "feature.ufo": "UFO",
   "feature.vehicles": "Fahrzeuge: alle Arten (/vehicle)",
   "feature.cars": "Autos",
+  "feature.bases": "Größere Stationen, Nebenbasen und kaputte Basen",
   "feature.boats": "Boote",
   "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",

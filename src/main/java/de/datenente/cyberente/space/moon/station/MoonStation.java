@@ -29,8 +29,6 @@ import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
-import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -237,7 +235,7 @@ public final class MoonStation implements Listener {
                 return;
             }
             Entry entry = new Entry(site, floor.getAsInt(), false);
-            Map<ChunkPos, List<Placement>> plan = plan(survey, station, entry);
+            Map<ChunkPos, List<Placement>> plan = survey.placements(entry.floor(), station);
             this.scheduler.runGlobal(() -> {
                 this.marker.write(world, entry);
                 build(world, plan, entry);
@@ -248,7 +246,7 @@ public final class MoonStation implements Listener {
     /** Goes on after a restart; the blocks there are the unfinished station, so they are not checked. */
     private void resume(World world, Map<BlockPos, BlockData> station, Entry entry) {
         survey(world, entry.site(), survey -> {
-            Map<ChunkPos, List<Placement>> plan = plan(survey, station, entry);
+            Map<ChunkPos, List<Placement>> plan = survey.placements(entry.floor(), station);
             this.scheduler.runGlobal(() -> build(world, plan, entry));
         });
     }
@@ -274,21 +272,6 @@ public final class MoonStation implements Listener {
     // endregion
 
     // region Building
-    /** Levelled ground with the station on top, sorted by chunk. */
-    static Map<ChunkPos, List<Placement>> plan(StationSurvey survey, Map<BlockPos, BlockData> station, Entry entry) {
-        Map<Material, BlockData> ground = new EnumMap<>(Material.class);
-        Map<BlockPos, BlockData> blocks = new HashMap<>();
-        survey.levelling(entry.floor())
-                .forEach((pos, material) ->
-                        blocks.put(pos, ground.computeIfAbsent(material, Material::createBlockData)));
-        station.forEach((pos, data) -> blocks.put(survey.world(pos.x(), entry.floor() + pos.y(), pos.z()), data));
-
-        Map<ChunkPos, List<Placement>> plan = new HashMap<>();
-        blocks.forEach((pos, data) -> plan.computeIfAbsent(ChunkPos.of(pos), chunk -> new ArrayList<>())
-                .add(new Placement(pos, data)));
-        return plan;
-    }
-
     private void build(World world, Map<ChunkPos, List<Placement>> plan, Entry entry) {
         this.logger.info("Building the moon station in world " + world.getName() + " at " + coordinates(entry));
         BlockPos chest = place(entry, StationBlueprint.STARTER_CHEST);
