@@ -23,37 +23,31 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+/**
+ * The places of the hotbar for a Bedrock driver, the same in every vehicle. Bedrock tells nobody about a click into the air
+ * with an empty hand, but always about another place: there a tap on a place uses the tool at once, and the driver goes
+ * back, so that they can tap the same place again. In vehicles that need the hotbar they stay on the first one.
+ */
+enum VehicleSlot {
+    /** The driver of a vehicle that needs the hotbar rests here. */
+    REST,
+    /** The beam of the UFO or the rockets of the fighter. */
+    BEAM,
+    /** The weapon, the boxes or the hold: whatever this vehicle has. */
+    MAIN,
+    ANIMALS,
+    HORN,
+    /** Bedrock has no key for it. */
+    MENU,
+    NONE;
 
-import java.util.List;
-import java.util.stream.IntStream;
-import org.junit.jupiter.api.Test;
-
-class ShipSlotTest {
-
-    @Test
-    void everyPlaceOfTheHotbarHasItsMeaning() {
-        assertEquals(
-                List.of(
-                        ShipSlot.REST,
-                        ShipSlot.BEAM,
-                        ShipSlot.MAIN,
-                        ShipSlot.ANIMALS,
-                        ShipSlot.HORN,
-                        ShipSlot.MENU,
-                        ShipSlot.NONE,
-                        ShipSlot.NONE,
-                        ShipSlot.NONE),
-                IntStream.range(0, 9).mapToObj(ShipSlot::of).toList());
+    /** @param slot counted from 0 */
+    static VehicleSlot of(int slot) {
+        return slot < NONE.ordinal() ? values()[slot] : NONE;
     }
 
-    /** The texts name these numbers. */
-    @Test
-    void playersCountFromOne() {
-        assertEquals(2, ShipSlot.BEAM.number());
-        assertEquals(3, ShipSlot.MAIN.number());
-        assertEquals(4, ShipSlot.ANIMALS.number());
-        assertEquals(5, ShipSlot.HORN.number());
-        assertEquals(6, ShipSlot.MENU.number());
+    /** As players count them. */
+    int number() {
+        return ordinal() + 1;
     }
 }

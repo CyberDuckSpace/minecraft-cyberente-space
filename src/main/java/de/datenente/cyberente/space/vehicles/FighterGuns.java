@@ -23,30 +23,27 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.function.Consumer;
-import java.util.function.IntSupplier;
-import java.util.function.Supplier;
-import org.bukkit.entity.Player;
+import java.util.List;
+import java.util.Optional;
 
-/**
- * An action of one ship. On Java the slot of the hotbar chooses it and a right click uses it. A tap on its {@link ShipSlot}
- * on Bedrock, the menu and {@code /vehicle} use it at once.
- *
- * @param label the key of what it does next, for the menu; {0} is the count
- * @param count the number in its name
- * @param click a right click; a held button does this again and again
- * @param once used without a button that can be held
- * @param putAway the pilot takes another tool or gets out
- */
-record ShipTool(
-        ShipAction action,
-        Supplier<String> label,
-        IntSupplier count,
-        Consumer<Player> click,
-        Consumer<Player> once,
-        Runnable putAway) {
+/** What the fighter shoots with: the laser needs nothing, every rocket is an item. */
+final class FighterGuns implements ShipAbility {
+    private final VehicleTool laser;
+    private final VehicleTool rockets;
 
-    static ShipTool of(ShipAction action, IntSupplier count, Consumer<Player> click) {
-        return new ShipTool(action, action::nameKey, count, click, click, () -> {});
+    FighterGuns(Ship ship) {
+        GunSight sight = new GunSight(ship);
+        this.laser = new ShipLaser(ship, sight).tool();
+        this.rockets = new RocketLauncher(ship, sight).tool();
+    }
+
+    @Override
+    public Optional<VehicleTool> weapon() {
+        return Optional.of(this.laser);
+    }
+
+    @Override
+    public List<VehicleTool> tools() {
+        return List.of(this.rockets);
     }
 }

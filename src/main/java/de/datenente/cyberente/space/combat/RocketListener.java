@@ -21,35 +21,32 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.vehicles;
+package de.datenente.cyberente.space.combat;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
+import java.util.Arrays;
+import org.bukkit.block.Container;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.CrafterCraftEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
-/**
- * Which words {@code /vehicle} offers to whom: a pilot only sees what their ship can do. The server builds the commands of
- * a player on another thread, which must not look for their ship.
- */
-final class ShipWords {
-
-    private final Map<UUID, Set<String>> pilots = new ConcurrentHashMap<>();
-
-    /** Everybody else sees all of them; the command says that they need a ship. */
-    boolean offers(CommandSender sender, String word) {
-        if (!(sender instanceof Player player)) return true;
-        Set<String> words = this.pilots.get(player.getUniqueId());
-        return words == null || words.contains(word);
+/** The ammunition is paper: it must not become a book or a map. */
+public final class RocketListener implements Listener {
+    @EventHandler
+    public void onCraft(PrepareItemCraftEvent event) {
+        if (holdsRocket(event.getInventory().getMatrix())) event.getInventory().setResult(null);
     }
 
-    void got(Player pilot, Set<String> words) {
-        if (!Set.copyOf(words).equals(this.pilots.put(pilot.getUniqueId(), Set.copyOf(words)))) pilot.updateCommands();
+    @EventHandler(ignoreCancelled = true)
+    public void onCrafter(CrafterCraftEvent event) {
+        if (!(event.getBlock().getState(false) instanceof Container crafter)) return;
+        Inventory inventory = crafter.getInventory();
+        if (holdsRocket(inventory.getContents())) event.setCancelled(true);
     }
 
-    void lost(Player pilot) {
-        if (this.pilots.remove(pilot.getUniqueId()) != null) pilot.updateCommands();
+    private static boolean holdsRocket(ItemStack[] items) {
+        return Arrays.stream(items).anyMatch(RocketItem::isRocket);
     }
 }

@@ -27,24 +27,26 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.bukkit.Material;
 
-/** Everything a pilot can do besides steering: its place on Bedrock, its word for {@code /vehicle} and its looks. */
-enum ShipAction {
-    BEAM(ShipSlot.BEAM, "beam", "ship.tool.beam", Material.BEACON, false),
-    FLASH(ShipSlot.MAIN, "flash", "ship.tool.flash", Material.LIGHTNING_ROD, false),
-    LASER(ShipSlot.MAIN, "laser", "ship.tool.laser", Material.BLAZE_ROD, false),
-    BOXES(ShipSlot.MAIN, "animals", "ship.tool.boxes", Material.LEAD, false),
-    HOLD(ShipSlot.MAIN, "cargo", "ship.tool.hold", Material.CHEST, true),
-    LET_DOWN(ShipSlot.ANIMALS, "animals", "ship.tool.animals", Material.LEAD, false),
-    HORN(ShipSlot.HORN, "honk", "ship.tool.horn", Material.GOAT_HORN, false),
-    FLY(ShipSlot.MENU, "fly", "ship.tool.menu", Material.COMPASS, true);
+/** Everything a driver can do besides steering: its place on Bedrock, its word for {@code /vehicle} and its looks. */
+enum VehicleAction {
+    BEAM(VehicleSlot.BEAM, "beam", "ship.tool.beam", Material.BEACON, false),
+    ROCKET(VehicleSlot.BEAM, "rocket", "ship.tool.rocket", Material.FIREWORK_ROCKET, false),
+    FLASH(VehicleSlot.MAIN, "flash", "ship.tool.flash", Material.LIGHTNING_ROD, false),
+    LASER(VehicleSlot.MAIN, "laser", "ship.tool.laser", Material.BLAZE_ROD, false),
+    BOXES(VehicleSlot.MAIN, "animals", "ship.tool.boxes", Material.LEAD, false),
+    BITE(VehicleSlot.MAIN, "bite", "vehicle.tool.bite", Material.IRON_SWORD, false),
+    HOLD(VehicleSlot.MAIN, "cargo", "ship.tool.hold", Material.CHEST, true),
+    LET_DOWN(VehicleSlot.ANIMALS, "animals", "ship.tool.animals", Material.LEAD, false),
+    HORN(VehicleSlot.HORN, "honk", "ship.tool.horn", Material.GOAT_HORN, false),
+    FLY(VehicleSlot.MENU, "fly", "ship.tool.menu", Material.COMPASS, true);
 
-    private final ShipSlot slot;
+    private final VehicleSlot slot;
     private final String word;
     private final String nameKey;
     private final Material icon;
     private final boolean opensWindow;
 
-    ShipAction(ShipSlot slot, String word, String nameKey, Material icon, boolean opensWindow) {
+    VehicleAction(VehicleSlot slot, String word, String nameKey, Material icon, boolean opensWindow) {
         this.slot = slot;
         this.word = word;
         this.nameKey = nameKey;
@@ -54,14 +56,14 @@ enum ShipAction {
 
     /** The words for {@code /vehicle}. */
     static List<String> words() {
-        return Stream.of(values()).map(ShipAction::word).distinct().toList();
+        return Stream.of(values()).map(VehicleAction::word).distinct().toList();
     }
 
-    ShipSlot slot() {
+    VehicleSlot slot() {
         return this.slot;
     }
 
-    /** One word can mean different actions, but not in the same ship. */
+    /** One word can mean different actions, but not in the same vehicle. */
     String word() {
         return this.word;
     }

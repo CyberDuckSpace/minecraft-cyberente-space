@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -55,7 +56,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The pig is not saddled, so the client never takes control of it: the server reads the
  * driver's keys ({@link Player#getCurrentInput()}) every tick and sets speed, direction and
- * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn and bite, shift get out.
+ * rotation. Controls: W accelerate, S brake / reverse, A/D steer, space horn, shift get out. What
+ * else it can do is in its {@link VehicleTools}: in a car with a mouth space bites, and the horn is on another key.
  *
  * <p>A boat is a car that floats ({@link BoatFloat}): it has its top speed on water and crawls on land.
  *
@@ -139,8 +141,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     private double speed;
     private float yaw;
     private int ticks;
-    /** The horn sequence; busy while it plays and a short gap after it. */
-    private final Horn horn;
+    private final VehicleTools tools;
 
     private @Nullable Location lastLocation;
 
@@ -152,7 +153,6 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     private Car(Marker root, CarServices services, CarFleet fleet) {
         this.root = new VehicleRoot(root, services.platform().isFolia());
         this.services = services;
-        this.horn = new Horn(services.hornSpeaker());
         this.fleet = fleet;
         this.messages = services.messages();
         this.settings = services.settings();
@@ -165,7 +165,15 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 ? CarSettings.toBlocksPerTick(this.data.maxKmh())
                 : this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
         this.body = new CarBody(place, this, services, fleet);
+        this.tools = new VehicleTools(
+                this, services.vehicle(), driver -> this.settings.horn(this.data.horn()), this::controls);
         this.lights = new CarLights(this::brightness, new BedrockSignal(this.body.bedrockBody)::show);
+    }
+
+    private VehicleControls controls(VehicleTool horn) {
+        if (this.weapon == null) return VehicleControls.byKeys(Map.of(), horn);
+        VehicleTool bite = VehicleTool.of(VehicleAction.BITE, driver -> bite(this.weapon));
+        return VehicleControls.byKeys(Map.of(VehicleKey.JUMP, bite), horn);
     }
 
     /**
@@ -254,8 +262,19 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 this.body.center(), this.yaw, CarExit.places(this.body.model.length(), this.body.isLeft(seat)));
     }
 
+    @Override
+    public int ticks() {
+        return this.ticks;
+    }
+
+    @Override
+    public VehicleTools tools() {
+        return this.tools;
+    }
+
     /** The driver has just got in. */
     void start(Player driver) {
+        this.tools.take(driver);
         this.steerByView = this.services.viewers().isBedrock(driver);
         this.standing = false;
         this.body.drive();
@@ -334,7 +353,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         boolean backward = input != null && input.isBackward();
         boolean left = input != null && input.isLeft();
         boolean right = input != null && input.isRight();
-        boolean honking = input != null && input.isJump();
+        boolean jumping = input != null && input.isJump();
 
         Vector movement = detectCrash();
         if (driver != null) this.lights.drive(isBraking(this.speed, forward, backward));
@@ -347,22 +366,25 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         }
         move();
 
-        if (honking) honk();
-        this.horn.tick(this.body.seat);
-        if (this.weapon != null && driver != null) fight(this.weapon, driver, movement, honking);
+        if (jumping) this.tools.press(driver, VehicleKey.JUMP);
+        this.tools.tick();
+        if (this.weapon != null && driver != null) fight(this.weapon, driver, movement);
         if (forward && hasGrip() && this.ticks % 2 == 0) exhaust();
         if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
         if (driver != null && this.ticks % SPEEDOMETER_INTERVAL_TICKS == 0) speedometer(driver);
     }
 
-    private void fight(CarWeapon used, Player driver, Vector movement, boolean bite) {
+    private void fight(CarWeapon used, Player driver, Vector movement) {
         Vector forward = CarBody.offset(this.yaw, 0f, 1f);
         Location center = this.body.center();
         if (used.snaps(this.ticks)) used.bite(driver, center, forward);
         used.hitWhileDriving(driver, center, forward, movement);
-        if (bite && used.open(this.ticks)) {
-            center.getWorld().playSound(center, Sound.BLOCK_PISTON_EXTEND, 1f, 0.9f);
-        }
+    }
+
+    private void bite(CarWeapon used) {
+        if (!used.open(this.ticks)) return;
+        Location center = this.body.center();
+        center.getWorld().playSound(center, Sound.BLOCK_PISTON_EXTEND, 1f, 0.9f);
     }
 
     /** The speed after one tick without gas. */
@@ -477,20 +499,21 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     // endregion
 
     // region Effects
-    /** Starts the horn sequence; while it plays (and a short gap after it) the space bar does nothing. */
-    void honk() {
-        this.horn.press(this.settings.horn(this.data.horn()));
-    }
-
-    /** Repaints the car. On the car's region. */
-    void setColor(String color) {
+    @Override
+    public void setColor(String color) {
         this.data = this.data.withColor(color);
         this.services.tag().writeColor(this.root.marker().getPersistentDataContainer(), color);
         this.body.setColor(color);
     }
 
-    /** Switches the horn (the next press of the space bar uses it). On the car's region. */
-    void setHorn(HornKind kind) {
+    /** All cars of a driver have the colour they chose. */
+    @Override
+    public boolean hasOwnColor() {
+        return false;
+    }
+
+    @Override
+    public void setHorn(HornKind kind) {
         this.data = this.data.withHorn(kind);
         this.services.tag().writeHorn(this.root.marker().getPersistentDataContainer(), kind);
     }

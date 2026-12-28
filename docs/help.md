@@ -13,7 +13,7 @@ ausgeschaltet, fehlt ihr Thema.
 - `/vehicle model [category] [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
 - Das Raumauto (`/vehicle model rover`) ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
-- Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
+- Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort auf **F**, auf Bedrock tippst du in der Leiste auf **5**. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
@@ -32,11 +32,12 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🚀 Raumschiffe – `/cyberente help ships` (oder `raumschiffe`)
 
-- Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **F** wählt das Reiseziel, **Mausrad** oder Zahlentaste das Werkzeug, **Rechtsklick** benutzt es. Die Hupe haben alle. Bedrock: Tippe in der Leiste auf **3** für Boxen, Laderaum oder Laser, **5** Hupe, **6** Reiseziele.
+- Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **F** wählt das Reiseziel, **Mausrad** oder Zahlentaste das Werkzeug, **Rechtsklick** benutzt es. Die Hupe haben alle. Bedrock: Tippe in der Leiste auf **2** für Raketen, **3** für Boxen, Laderaum oder Laser, **5** Hupe, **6** Reiseziele.
 - **Späher**: ein Platz, mit 117 km/h das schnellste.
 - **Rettungsschiff**: sechs Plätze und vier Boxen. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, mit **F** auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.
 - **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Zum Einpacken schlag es zweimal, dann liegt es als Item da, die Ladung bleibt drin.
-- **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.
+- **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.
+- Raketen (nur mit eingeschaltetem `rockets`): **Rechtsklick** (Bedrock: Platz **2**, auch `/vehicle rocket`) schießt eine ab, alle zwei Sekunden. Sie fliegt 60 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine.
 - Im Raumschiff öffnet `/vehicle` ein Menü mit allem, was dein Schiff kann. Das geht auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
 - `/vehicle color [color]` färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO.
 

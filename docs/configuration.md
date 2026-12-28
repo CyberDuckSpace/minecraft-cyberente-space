@@ -17,6 +17,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "boats": true,
     "ufo": true,
     "ships": true,
+    "rockets": false,
     "moon": true,
     "station": true,
     "zone_border": false,
@@ -50,7 +51,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo` und `ships` ruhen |
 | `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
-| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu |
+| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu. Auch `rockets` ruht |
+| `rockets` | Standard. Der Jäger hat nur seinen Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießt er [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Linie am Boden die Grenze, jedem Spieler nur das Stück im Umkreis von 12 Blöcken, und beim Betreten und Verlassen kommt eine Meldung. Am Schutz selbst ändert sich nichts |
@@ -292,6 +294,7 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 - `price`: Preis dafür in Space Coins, 1 bis 1.000.000.
 
 Den Gravitationslaser gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man ihn ein: `{ "item": "gravity_laser", "price": 150 }`.
+Ebenso die Raketen des Jägers, in neuen Dateien unter „Kampf“: `{ "item": "ship_rocket", "amount": 8, "price": 20 }`.
 
 Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
 
