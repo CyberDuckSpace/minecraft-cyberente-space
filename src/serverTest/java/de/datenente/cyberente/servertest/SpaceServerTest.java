@@ -418,7 +418,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(text.equals("Krankenstation"), "the sign says " + text);
         for (int x : new int[] {4, 6, 8, 10}) {
             Location place = new Location(world, x + 0.5, 101, -20.5);
-            isTrue(at(place, () -> SafePlace.isSafe(place)), "not free: " + place);
+            // It needs its chunk loaded
+            isTrue(at(place, () -> place.getChunk().isLoaded() && SafePlace.isSafe(place)), "not free: " + place);
         }
     }
 
