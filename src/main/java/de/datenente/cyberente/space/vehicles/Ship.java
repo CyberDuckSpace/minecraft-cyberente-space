@@ -71,6 +71,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private final ShipHelm helm;
     private final ShipHorn horn;
     private final ShipTools tools;
+    private final BedrockSignal bedrockSignal;
     private final CarHits hits = new CarHits();
 
     private ShipData data;
@@ -102,6 +103,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.lastPlace = place;
         this.flight = new ShipFlight(place.getYaw(), data.kind().pace());
         this.body = new ShipBody(place, this, fleet);
+        this.bedrockSignal = new BedrockSignal(this.body.bedrockBody);
         this.ground = new ShipGround(this.body.seat, this.model.height());
         this.effects = new ShipEffects(this.body.seat, this.model.engines());
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
@@ -279,6 +281,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.ability.watch();
         this.horn.tick();
         Player pilot = driver();
+        this.bedrockSignal.show(pilot == null ? BedrockSignal.NOBODY : BedrockSignal.DRIVEN);
         this.body.grip(pilot, this.services.plugin());
         // Nobody in it and on the ground: only look now and then whether the ground is still there
         boolean parked = this.body.isClickable() && this.autopilot.isManual() && riders().isEmpty();

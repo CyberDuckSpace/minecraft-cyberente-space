@@ -1,6 +1,6 @@
 # Konzept: Flaggen
 
-Status: **umgesetzt**; offen: Wind-Richtung pro Welt, evtl. Rezept für das Flaggen-Item. Bedrock-Modell aus dem Resource Pack noch ungetestet.
+Status: **umgesetzt**, der Wind mit eigener Richtung als Schalter `flag_wind`; offen: evtl. Rezept für das Flaggen-Item. Bedrock-Modell aus dem Resource Pack noch ungetestet.
 Pfade relativ zu `src/main/java/de/datenente/cyberente/space/`. Entscheidungen: [ADR-017, ADR-069](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/decisions.md).
 
 ## Ziel
@@ -76,8 +76,32 @@ winkel_i = atan(d offset / dx)                  // Spalte dreht sich mit der Wel
 - Die Flagge fällt ab, wenn ihr Block abgebaut wird; bei einer Säule auch, wenn einer der zwei
   Blöcke darunter fehlt. Beim Spawnen wird geprüft, ob der Halt noch da ist
   (`FlagMasts.isValid`). Wird eine Wand rundherum abgebaut, bleibt die Flagge am letzten Block.
-- Ausbaustufe: globaler **Wind pro Welt**, der langsam die Richtung wechselt; alle
-  Flaggen drehen sich (interpoliert) mit.
+
+### Wind
+
+Mit dem Schalter `flag_wind` (Standard: aus) hat jede Welt einen Wind mit einer Richtung. Sie folgt allein aus Weltname und
+Spielzeit (`WindDirection`): drei langsame Schwingungen um eine Grundrichtung, höchstens 0,9° pro Sekunde, mit der Zeit aus allen
+Richtungen. So sind sich alle Flaggen einer Welt einig, gespeichert wird nichts, und nach Neustart oder Chunk-Load geht es ohne
+Sprung weiter. Wie stark es weht, bestimmt wie immer das Wetter.
+
+| Flagge | Verhalten |
+|---|---|
+| an einem frei stehenden Mast, auch weiter unten oder gestreckt | dreht sich mit dem Wind |
+| an einem Mast mit Blöcken in Reichweite des Tuchs | bleibt, wie sie gesetzt wurde: Sie würde sich in die Blöcke drehen |
+| auf einer Säule, an einer Wand | bleibt: Das Tuch hängt an der Blockkante bzw. Wandfläche |
+
+- **Frei stehend:** Im ganzen Kreis, den das Tuch beim Drehen überstreicht, sind nur durchlässige Blöcke; der eigene Mast zählt
+  nicht, ein zweiter Mast schon. Geprüft wird beim Spawnen und danach alle 2 Sekunden (`FlagRoom`). Nicht geladene Chunks und fremde Regionen
+  (Folia) gelten als frei. Baut jemand etwas in den Kreis, dreht sich die Flagge zurück, wenn möglich außen herum (`FlagTurn`), sonst
+  auf dem kurzen Weg.
+- **Am Mast:** Schräg beginnt das Tuch etwas weiter außen (0,15 bis 0,21 Blöcke), damit es nicht in die Ecken des Pfostens ragt.
+- **Welle:** Flaggen, die sich nicht drehen, wehen schwächer, je mehr der Wind von vorne kommt, bis zur Hälfte. Stärker als ohne Wind
+  weht keine, sie ragt also nirgends weiter in Nachbarblöcke.
+- **Tempo:** Zum Wind hin oder zurück dreht sich eine Flagge mit höchstens 20° pro Sekunde. Sieht niemand zu, zeigt sie gleich in die richtige
+  Richtung und wird nur alle 3° nachgestellt.
+- **Kosten:** Die Richtung steckt in den Transformationen, die für die Welle ohnehin gesendet werden. Dazu kommen nur die Klickflächen,
+  sobald die Spitze des Tuchs 0,25 Blöcke von ihnen entfernt ist, und für Bedrock der Rüstungsständer in Schritten von 1,4°.
+- **Bedrock:** Der Rüstungsständer dreht sich mit. Die Welle kommt aus dem Resource Pack und bleibt immer gleich.
 
 ### Flaggen-Item (entschieden)
 
@@ -281,6 +305,10 @@ flags/
  ├─ FlagDesigns           lädt/validiert flags.json (Ressource + Plugin-Ordner)
  ├─ FlagModel             Raster → Spalten-Runs → BlockDisplays
  ├─ WaveAnimation         berechnet Transformationen pro Tick, Wetter-Parameter
+ ├─ WindDirection         Richtung des Windes einer Welt aus Name und Spielzeit
+ ├─ FlagTurn              wohin eine Flagge gerade zeigt, dreht sie ohne Sprung
+ ├─ FlagRoom              sucht Blöcke, in die sie sich drehen würde
+ ├─ FlagWind              verbindet Wind, Schalter und Flagge
  ├─ FlagItem              Item bauen/lesen, PDC-Schlüssel (einzige Stelle)
  ├─ FlagRegistry          Laden, Platzieren, Entfernen
  ├─ FlagIndex             Cache nach ID, Mast und Chunk
