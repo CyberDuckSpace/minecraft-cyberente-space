@@ -69,6 +69,17 @@ auch Trichter, Werfer und Redstone am Gerät.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Gerät und Leitungen in den Stationen, Craften, Folia mit Spielern (dort nur ein Raum ohne
 Spieler geprüft, keine Station).
 
+## Zu prüfen: Flügel, Nebenbasen und kaputte Basen
+
+Geprüft mit Unit-Tests (Baupläne dicht, Möbel, Abstände, Namen, Schäden, Beute) und auf Paper 26.3 mit MariaDB und einem simulierten Spieler: Nebenbasis
+entdecken, Warp vorher und nachher, Abbauen, Lager und Endertruhe, Fass, Space Coin beim Öffnen und beim Abbauen der Kiste, beide Missionen bis zur
+Belohnung, Neustart, Schalter aus und an. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Welten: Flügel an fertigen Stationen und neben
+einem Haus, Luft in jedem Raum, Schutz, Welt neu laden.
+
+Offen: echte Clients (Java und Bedrock: Aussehen, Betten), Folia mit Stationen und Basen, Welten der Live-Server, viele neue Chunks auf einmal, zwei
+Spieler an einer Kiste. `/warp` meldet „kein freier Platz“, wenn die Chunks am Ziel genau dann entladen werden (10 Sekunden, nachdem der Letzte weg
+ist); beim nächsten Versuch geht es. Das liegt an `Arrival` in CyberEnte und gilt für alle Warps.
+
 ## Zu prüfen: Lager in den Stationen
 
 An das Lager kommt man nur in geschützten Basen; kaputte Basen haben nur Beute in normalen Kisten (User, 2026-12-28). Items für einen Spieler legen

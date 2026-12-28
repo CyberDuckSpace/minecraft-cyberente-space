@@ -69,13 +69,14 @@ zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
 
 - **Abstand:** mindestens 512 Blöcke zum Welt-Spawn und 300 zur Hauptstation. Je Feld von 384×384 Blöcken gibt es höchstens eine Basis, in einem
   von vier Feldern eine Nebenbasis, in drei Vierteln der anderen eine kaputte. Zwei Basen sind mindestens 80 Blöcke auseinander.
-- **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht.
+- **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht (auf dem Mond stand an 13 von 16 geprüften Plätzen eine). Eine nach der
+  anderen wird gebaut, jede dauert etwa 3 Sekunden.
 - **Vier Grundrisse** (`BaseLayout`), jeder gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus. Alles
   liegt im Umkreis von 16 Blöcken.
 
 **Nebenbasis:** geschützt wie die Hauptstation (auch 30 Blöcke darum), sobald der erste Block steht. Mit Betten, Werkbank, Ofen, Lufterzeuger, zwei
 Lagerkisten, Endertruhe und einem Fass mit einmaliger Beute. Jede hat einen Namen (z. B. Aurora auf dem Mond, Olympus auf dem Mars). Wer als
-Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin, und ihr Lager steht an jeder Endertruhe. Das
+Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin (mit `warps` in CyberEnte), und ihr Lager steht an jeder Endertruhe. Das
 [Lager](#funktionen) gehört zu Welt und Name; in einer neu erzeugten Welt mit demselben Namen ist es wieder da.
 
 **Kaputte Basis:** derselbe Bau mit Löchern, dunklen Lampen und Spinnweben, nicht geschützt, jeder darf sie abbauen. Ein oder zwei Kisten mit
