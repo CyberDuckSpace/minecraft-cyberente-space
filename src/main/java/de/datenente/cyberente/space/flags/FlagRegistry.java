@@ -96,6 +96,7 @@ public final class FlagRegistry {
             FlagDesigns designs,
             FlagItem flagItem,
             BedrockFlagModel bedrock,
+            FlagWind wind,
             int maxPerChunk,
             int period,
             Messages messages) {
@@ -107,7 +108,7 @@ public final class FlagRegistry {
         this.maxPerChunk = maxPerChunk;
         this.messages = messages;
         this.spawner = new FlagSpawner(
-                logger, scheduler, this.index, designs, bedrock, period, id -> remove(id, Removal.DROP_SILENTLY));
+                logger, scheduler, this.index, designs, bedrock, wind, period, id -> remove(id, Removal.DROP_SILENTLY));
     }
 
     // region Loading
@@ -248,9 +249,9 @@ public final class FlagRegistry {
             return true;
         }
         runAtNow(mast, () -> {
-            this.spawner.despawn(id);
             World world = mast.getWorld();
             Location center = center(world, data);
+            this.spawner.despawn(id);
             if (removal.dropsItem) world.dropItemNaturally(center, item(data));
             if (removal.effects) {
                 world.playSound(center, Sound.BLOCK_WOOL_BREAK, 1f, 1f);
@@ -298,12 +299,12 @@ public final class FlagRegistry {
     // endregion
 
     // region Helpers
-    /** Middle of the cloth at rest. */
+    /** Middle of the cloth without its wave. */
     Location center(World world, FlagData data) {
         int width = design(data).map(FlagDesign::width).orElse(5);
         int height = design(data).map(FlagDesign::height).orElse(3);
         double distance = data.offset() + width * data.scale() / 2;
-        double base = data.baseAngle();
+        double base = this.spawner.angle(data);
         return data.anchor(world)
                 .add(Math.cos(base) * distance, -height * data.scaleY() / 2, -Math.sin(base) * distance);
     }

@@ -63,6 +63,8 @@ public enum Feature implements Switch<Feature> {
     RECIPES("feature.recipes", null),
     /** {@code /flag} and the flags in the world; while they are off the placed ones are hidden. */
     FLAGS("feature.flags", null),
+    /** Every world has a wind that slowly changes its direction; flags on free-standing masts turn with it. */
+    FLAG_WIND("feature.flag-wind", FLAGS),
     /** {@code /worlds}; CyberEnte loads the worlds in any case. */
     WORLDS("feature.worlds", null),
     /** The sidebar with server, world, coordinates and money. */

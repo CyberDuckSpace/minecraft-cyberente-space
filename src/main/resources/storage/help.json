@@ -164,6 +164,7 @@
         "Rechtsklick bzw. Benutzen mit dem Item setzt die Flagge \u2013 am Mast auch weiter unten statt an der Spitze; am Mast und auf der Säule hängt sie rechts, beim <white>Schleichen</white> links.",
         "Mit der Hand abschlagen oder <yellow>/flag remove</yellow> entfernt sie, das Item bekommst du zurück.",
         "Rechtsklick bzw. Benutzen auf die Flagge zeigt Infos.",
+        { "feature": "flag_wind", "text": "Steht der Mast frei, also ohne Blöcke rundherum in Reichweite des Tuchs, dreht sich die Flagge mit dem Wind." },
         "Größe: klein, mittel, gross, Länge in Blöcken (4) oder Länge \u00D7 Höhe (4x2)."
       ]
     },

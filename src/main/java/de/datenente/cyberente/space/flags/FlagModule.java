@@ -88,6 +88,7 @@ public final class FlagModule {
                 this.designs,
                 this.item,
                 new BedrockFlagModel(plugin, this.core.getBedrockPlayers()),
+                new FlagWind(features.when(Feature.FLAG_WIND)),
                 settings.maxPerChunk(),
                 settings.updatePeriod(),
                 messages);
