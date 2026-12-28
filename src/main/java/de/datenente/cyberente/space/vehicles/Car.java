@@ -120,6 +120,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     private final Messages messages;
     private final CarSettings settings;
     private final CarHits hits = new CarHits();
+    private final CarLights lights;
 
     /** Only for models with a mouth. */
     private final @Nullable CarWeapon weapon;
@@ -164,6 +165,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 ? CarSettings.toBlocksPerTick(this.data.maxKmh())
                 : this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
         this.body = new CarBody(place, this, services, fleet);
+        this.lights = new CarLights(this::brightness, new BedrockSignal(this.body.bedrockBody)::show);
     }
 
     /**
@@ -318,6 +320,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
             return;
         }
         Player driver = driver();
+        if (driver == null) this.lights.off();
         if (driver == null && this.speed == 0) {
             stand();
             return;
@@ -334,6 +337,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         boolean honking = input != null && input.isJump();
 
         Vector movement = detectCrash();
+        if (driver != null) this.lights.drive(isBraking(this.speed, forward, backward));
         if (driver == null) this.speed = roll(this.speed, PARKING_BRAKE);
         else accelerate(forward, backward);
         if (this.steerByView && driver != null) {
@@ -364,6 +368,11 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     /** The speed after one tick without gas. */
     static double roll(double speed, double friction) {
         return speed > 0 ? Math.max(0, speed - friction) : Math.min(0, speed + friction);
+    }
+
+    /** Whether the driver slows the car down, instead of letting it roll. */
+    static boolean isBraking(double speed, boolean forward, boolean backward) {
+        return forward != backward && (forward ? speed < 0 : speed > 0);
     }
 
     void accelerate(boolean forward, boolean backward) {
@@ -495,6 +504,11 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 .add(0, EXHAUST_HEIGHT, 0);
         if (isBoat()) rear.getWorld().spawnParticle(Particle.SPLASH, rear, 6, 0.3, 0.05, 0.2, 0.1);
         else rear.getWorld().spawnParticle(Particle.SMOKE, rear, 1, 0.05, 0.05, 0.05, 0.01);
+    }
+
+    /** One block up: a car can stand in a slab or in snow. */
+    private int brightness() {
+        return this.body.seat.getLocation().add(0, 1, 0).getBlock().getLightLevel();
     }
 
     void speedometer(Player driver) {
