@@ -42,6 +42,8 @@ public enum Feature implements Switch<Feature> {
     STATION("feature.station", MOON),
     /** Where the protected zones of stations and landing pads end: a line on the ground and a message on the way in and out. */
     ZONE_BORDER("feature.zone-border", null),
+    /** On moon and Mars only rooms with an air generator have air; finished stations get one. */
+    AIR_GENERATOR("feature.air-generator", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),

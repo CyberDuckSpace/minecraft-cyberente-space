@@ -86,8 +86,7 @@ final class TunnelBlueprint {
 
     private static Optional<Map<BlockPos, String>> create(int x, int z, int rise, int moreOverStairs) {
         if ((x == 0) == (z == 0)) return Optional.empty();
-        BlockFace direction =
-                x > 0 ? BlockFace.EAST : x < 0 ? BlockFace.WEST : z > 0 ? BlockFace.SOUTH : BlockFace.NORTH;
+        BlockFace direction = direction(x, z);
         int start = moduleEnd(direction);
         int end = Math.abs(x + z) - PadBlueprint.PAD_RADIUS - 1;
         if (end - start - 2 * LEVEL < Math.abs(rise)) return Optional.empty();
@@ -96,8 +95,13 @@ final class TunnelBlueprint {
         return Optional.of(tunnel.canvas.blocks());
     }
 
+    /** The way from the station to a pad straight in one direction. */
+    static BlockFace direction(int x, int z) {
+        return x > 0 ? BlockFace.EAST : x < 0 ? BlockFace.WEST : z > 0 ? BlockFace.SOUTH : BlockFace.NORTH;
+    }
+
     /** Where the door to the station is: in the wall of the room or dome, in the south at the end of the drive. */
-    private static int moduleEnd(BlockFace direction) {
+    static int moduleEnd(BlockFace direction) {
         return switch (direction) {
             case NORTH -> StationBlueprint.GREENHOUSE_DISTANCE + StationBlueprint.GREENHOUSE_RADIUS;
             case SOUTH -> StationBlueprint.ROOM_DISTANCE + StationBlueprint.ROOM_HALF + 4;

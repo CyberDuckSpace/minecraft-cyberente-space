@@ -155,7 +155,7 @@ public final class WorldRules implements Listener {
     private void gravity(Player player, String rules) {
         Breath breath = this.air.breathe(player);
         tell(player, breath);
-        if (breath != Breath.NONE) {
+        if (breath.hasAir()) {
             for (PotionEffectType type : MoonRules.GRAVITY) {
                 PotionEffect effect = player.getPotionEffect(type);
                 // Potions of the player go on
@@ -171,7 +171,12 @@ public final class WorldRules implements Listener {
         Breath before = this.breaths.put(player.getUniqueId(), breath);
         if (breath == Breath.LEAKING) player.sendActionBar(this.messages.text("air.leaking"));
         else if (before != null && before != breath) {
-            player.sendActionBar(this.messages.text(breath == Breath.AIR ? "air.inside" : "air.none"));
+            String text = switch (breath) {
+                case AIR, LEAKING -> "air.inside";
+                case UNSUPPLIED -> "air.no-generator";
+                case NONE -> "air.none";
+            };
+            player.sendActionBar(this.messages.text(text));
         }
     }
 
@@ -184,7 +189,8 @@ public final class WorldRules implements Listener {
         return player.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
     }
 
-    private static boolean isSpaceWorld(World world) {
+    /** Moon or Mars. */
+    public static boolean isSpaceWorld(World world) {
         return MoonRules.isMoon(world) || world.getGenerator() instanceof MarsGenerator;
     }
 
