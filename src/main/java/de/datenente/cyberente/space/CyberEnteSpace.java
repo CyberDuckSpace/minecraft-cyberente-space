@@ -61,6 +61,7 @@ import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.StationAir;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -367,8 +368,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 features.when(Feature.MARS));
         pads.addRooms(this.stationRooms);
         pads.protect(moon.zone());
-        new StationTunnel(getLogger(), context.scheduler(), moon.station(), pads).protect(moon.zone());
-        registerAirGenerators(context, moon);
+        StationTunnel tunnel = new StationTunnel(getLogger(), context.scheduler(), moon.station(), pads);
+        tunnel.protect(moon.zone());
+        registerAirGenerators(context, moon, pads, tunnel);
         listen(pads);
         features.onChange(Feature.MARS, on -> {
             if (on) pads.buildMissingOnMars();
@@ -377,7 +379,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The devices that give rooms their air, as items and in the stations. */
-    private void registerAirGenerators(Context context, Moon moon) {
+    private void registerAirGenerators(Context context, Moon moon, LandingPads pads, StationTunnel tunnel) {
         BooleanSupplier enabled = context.features().when(Feature.AIR_GENERATOR);
         Runnable changed = moon.air()::changed;
         AirItems items = new AirItems(context.messages());
@@ -388,6 +390,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         }
         listen(new AirListener(
                 items, context.messages(), enabled, WorldRules::isSpaceWorld, RoomAir::isComplete, changed));
+        new StationAir(getLogger(), context.scheduler(), moon.station(), pads, tunnel, enabled, changed).start();
     }
 
     private static Map<PlanetOre, OreItem> ores(Messages messages, Features features) {
