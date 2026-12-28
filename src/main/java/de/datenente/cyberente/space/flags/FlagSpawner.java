@@ -58,6 +58,7 @@ final class FlagSpawner {
     private final FlagIndex index;
     private final FlagDesigns designs;
     private final BedrockFlagModel bedrock;
+    private final FlagWind wind;
     private final int period;
 
     /** Called with the flag's id if its mast is gone. */
@@ -77,6 +78,7 @@ final class FlagSpawner {
             FlagIndex index,
             FlagDesigns designs,
             BedrockFlagModel bedrock,
+            FlagWind wind,
             int period,
             Consumer<UUID> onMastLost) {
         this.logger = logger;
@@ -84,6 +86,7 @@ final class FlagSpawner {
         this.index = index;
         this.designs = designs;
         this.bedrock = bedrock;
+        this.wind = wind;
         this.period = period;
         this.onMastLost = onMastLost;
     }
@@ -157,7 +160,11 @@ final class FlagSpawner {
 
         FlagModel existing = this.spawned.get(id);
         if (existing != null) {
-            if (existing.isValid()) return;
+            if (existing.isValid()) {
+                // Its chunk came back before it was really unloaded: the wind went on without it
+                step(world, existing);
+                return;
+            }
             despawn(id);
         }
 
@@ -177,7 +184,8 @@ final class FlagSpawner {
         }
 
         BedrockFlagModel bedrockModel = this.designs.inResourcePack(design.get().id()) ? this.bedrock : null;
-        FlagModel model = FlagModel.spawn(world, data, design.get(), this.period, bedrockModel);
+        FlagTurn turn = this.wind.start(world, data, design.get());
+        FlagModel model = FlagModel.spawn(world, data, design.get(), turn, this.period, bedrockModel);
         this.spawned.put(id, model);
         model.hitboxes.forEach(hitbox -> this.byHitbox.put(hitbox.getUniqueId(), id));
 
@@ -193,12 +201,21 @@ final class FlagSpawner {
             return;
         }
         // Its chunk is about to be unloaded, but may still come back with the same entities
-        if (!model.isValid()) return;
-        BlockDisplay anchor = model.anchor();
-        // Nobody looks: costs nothing
-        if (anchor.getTrackedBy().isEmpty()) return;
-        World world = anchor.getWorld();
-        model.animate(this.period, WaveAnimation.wind(world.hasStorm(), world.isThundering()));
+        if (model.isValid()) step(model.anchor().getWorld(), model);
+    }
+
+    private void step(World world, FlagModel model) {
+        boolean watched = !model.anchor().getTrackedBy().isEmpty();
+        this.wind.blow(world, model, this.period, watched);
+        // Nobody looks: costs next to nothing
+        if (watched) model.animate(this.period, this.wind.wave(world, model.turn.angle()));
+        else model.rest();
+    }
+
+    /** Where the flag points right now, or where it was placed to if it is not spawned. */
+    double angle(FlagData data) {
+        FlagModel model = this.spawned.get(data.id());
+        return model == null ? data.baseAngle() : model.turn.angle();
     }
 
     /** The anchor was removed (chunk unload, killed …): forget the model, it is respawned on the next chunk load. */

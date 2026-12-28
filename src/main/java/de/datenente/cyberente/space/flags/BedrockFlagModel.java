@@ -82,17 +82,25 @@ public final class BedrockFlagModel {
     }
 
     /**
-     * Spawns the stand at the anchor, facing the flag direction; shown to nobody yet. It is moved
+     * Where the stand of a flag belongs: at the anchor, facing the flag direction. It is moved
      * along the flag direction so the cloth starts where it does for Java players: the pack geometry
      * has its own (scaled) distance from the stand built in. For a stretched flag the Bedrock model
      * is scaled evenly by its length.
      */
-    ArmorStand spawn(World world, FlagData data, FlagDesign design) {
+    static Location location(World world, FlagData data, FlagTurn turn) {
+        double shift = turn.offset() - PACK_OFFSET * entityScale(data.scale());
+        double directionX = Math.cos(turn.angle());
+        double directionZ = -Math.sin(turn.angle());
+        Location location = data.anchor(world).add(directionX * shift, 0, directionZ * shift);
+        location.setYaw(turn.isHome() ? data.yaw() : (float) Math.toDegrees(Math.atan2(-directionX, directionZ)));
+        return location;
+    }
+
+    /** Spawns the stand; shown to nobody yet. */
+    ArmorStand spawn(World world, FlagData data, FlagDesign design, FlagTurn turn) {
         ItemStack item = item(design);
         double entityScale = entityScale(data.scale());
-        double shift = data.offset() - PACK_OFFSET * entityScale;
-        Location location = data.anchor(world).add(data.directionX() * shift, 0, data.directionZ() * shift);
-        location.setYaw(data.yaw());
+        Location location = location(world, data, turn);
         return world.spawn(location, ArmorStand.class, stand -> {
             stand.setVisibleByDefault(false);
             // Bedrock still draws the equipment of invisible armor stands
@@ -103,7 +111,7 @@ public final class BedrockFlagModel {
             stand.setGravity(false);
             stand.setPersistent(false);
             stand.setBasePlate(false);
-            stand.setRotation(data.yaw(), 0f);
+            stand.setRotation(location.getYaw(), 0f);
             AttributeInstance scale = stand.getAttribute(Attribute.SCALE);
             if (scale != null) scale.setBaseValue(entityScale);
             stand.getEquipment().setItem(EquipmentSlot.HEAD, item);
@@ -114,6 +122,12 @@ public final class BedrockFlagModel {
                 }
             }
         });
+    }
+
+    /** Moves the stand to where the flag points now. */
+    static void turn(ArmorStand stand, FlagData data, FlagTurn turn) {
+        // Folia only knows the asynchronous one; at such a short distance it is done at once
+        if (stand.isValid()) stand.teleportAsync(location(stand.getWorld(), data, turn));
     }
 
     /** Shows the stand to the player if they are a Bedrock player in the same world. */

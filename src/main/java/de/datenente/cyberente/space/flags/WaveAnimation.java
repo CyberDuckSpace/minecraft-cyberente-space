@@ -44,7 +44,13 @@ public final class WaveAnimation {
      * @param speed angular speed ω of the wave, in radians per second
      * @param waveLength length of one wave along the flag, in blocks
      */
-    public record Wind(double amplitude, double speed, double waveLength) {}
+    public record Wind(double amplitude, double speed, double waveLength) {
+
+        /** The same wave, only flatter: another speed or length would make the cloth jump. */
+        Wind weakened(double part) {
+            return new Wind(this.amplitude * part, this.speed, this.waveLength);
+        }
+    }
 
     public static final Wind CALM = new Wind(0.14, 3.5, 2.6);
     public static final Wind RAIN = new Wind(0.24, 5.5, 2.2);
