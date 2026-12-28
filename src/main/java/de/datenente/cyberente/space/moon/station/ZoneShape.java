@@ -23,9 +23,11 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,6 +36,8 @@ final class ZoneShape {
 
     /** Blocks around a building that belong to its zone, also above and below it. */
     static final int MARGIN = 10;
+
+    private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     private record Column(int x, int z) {}
 
@@ -75,6 +79,19 @@ final class ZoneShape {
                 || !this.inside.containsKey(new Column(column.x() - 1, column.z()))
                 || !this.inside.containsKey(new Column(column.x(), column.z() + 1))
                 || !this.inside.containsKey(new Column(column.x(), column.z() - 1));
+    }
+
+    /** The outline of the zone seen from above. */
+    List<BorderEdge> border() {
+        List<BorderEdge> border = new ArrayList<>();
+        for (Column column : this.around) {
+            for (int[] step : STEPS) {
+                Column next = new Column(column.x() + step[0], column.z() + step[1]);
+                if (this.around.contains(next) || this.inside.containsKey(next)) continue;
+                border.add(new BorderEdge(column.x(), column.z(), step[0], step[1]));
+            }
+        }
+        return List.copyOf(border);
     }
 
     /** Between floor and roof. */

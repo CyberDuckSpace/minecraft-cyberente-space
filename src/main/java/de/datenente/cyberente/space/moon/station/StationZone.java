@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -103,30 +104,6 @@ public final class StationZone implements Listener {
         }
     }
 
-    /** A building with the ground around it. */
-    private record Zone(Building building, ZoneShape shape) {
-
-        boolean isInside(Block block) {
-            return this.shape.isInside(x(block), y(block), z(block));
-        }
-
-        boolean isAround(Block block) {
-            return this.shape.isAround(x(block), y(block), z(block));
-        }
-
-        private int x(Block block) {
-            return block.getX() - this.building.site().x();
-        }
-
-        private int y(Block block) {
-            return block.getY() - this.building.floor();
-        }
-
-        private int z(Block block) {
-            return block.getZ() - this.building.site().z();
-        }
-    }
-
     private static final Set<Material> CROPS =
             Set.of(Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS);
 
@@ -138,7 +115,7 @@ public final class StationZone implements Listener {
     private final BooleanSupplier open;
 
     private final List<Function<World, Stream<Building>>> sources = new CopyOnWriteArrayList<>();
-    private final Map<UUID, List<Zone>> zones = new ConcurrentHashMap<>();
+    private final Map<UUID, List<ProtectedZone>> zones = new ConcurrentHashMap<>();
 
     public StationZone(TaskScheduler scheduler, Messages messages, BuildMode buildMode, BooleanSupplier open) {
         this.scheduler = scheduler;
@@ -154,14 +131,19 @@ public final class StationZone implements Listener {
 
     /** Looks for finished buildings. On the global region. */
     public void refresh(World world) {
-        List<Zone> found = this.sources.stream()
+        List<ProtectedZone> before = this.zones.getOrDefault(world.getUID(), List.of());
+        List<ProtectedZone> found = this.sources.stream()
                 .flatMap(source -> source.apply(world))
-                .map(building ->
-                        new Zone(building, new ZoneShape(building.blocks().keySet())))
+                .map(building -> known(before, building).orElseGet(() -> new ProtectedZone(building)))
                 .toList();
-        List<Zone> before = this.zones.put(world.getUID(), found);
+        this.zones.put(world.getUID(), found);
         // Fields harvested before they planted themselves again
-        if (before == null || before.size() < found.size()) found.forEach(zone -> plantMissing(world, zone.building()));
+        if (before.size() < found.size()) found.forEach(zone -> plantMissing(world, zone.building()));
+    }
+
+    /** Its shape is a lot of work and stays the same. */
+    private static Optional<ProtectedZone> known(List<ProtectedZone> zones, Building building) {
+        return zones.stream().filter(zone -> zone.building().equals(building)).findFirst();
     }
 
     private void plantMissing(World world, Building building) {
@@ -208,7 +190,7 @@ public final class StationZone implements Listener {
     }
 
     private boolean isProtected(Block block, Material type) {
-        List<Zone> all = zonesOf(block);
+        List<ProtectedZone> all = zonesOf(block);
         if (all.stream().anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), type))) {
             return true;
         }
@@ -217,12 +199,12 @@ public final class StationZone implements Listener {
         return !this.open.getAsBoolean() && isInside(block, all);
     }
 
-    private static boolean isCrop(Block block, Material type, List<Zone> all) {
+    private static boolean isCrop(Block block, Material type, List<ProtectedZone> all) {
         return CROPS.contains(type)
                 && all.stream().anyMatch(zone -> zone.building().isField(block.getX(), block.getY(), block.getZ()));
     }
 
-    private static boolean isInside(Block block, List<Zone> all) {
+    private static boolean isInside(Block block, List<ProtectedZone> all) {
         return all.stream().anyMatch(zone -> zone.isInside(block));
     }
 
@@ -230,12 +212,17 @@ public final class StationZone implements Listener {
         return zonesOf(block).stream().anyMatch(zone -> zone.isInside(block) || zone.isAround(block));
     }
 
-    private List<Zone> zonesOf(Block block) {
-        return this.zones.getOrDefault(block.getWorld().getUID(), List.of());
+    private List<ProtectedZone> zonesOf(Block block) {
+        return zonesOf(block.getWorld());
+    }
+
+    /** From any thread. */
+    List<ProtectedZone> zonesOf(World world) {
+        return this.zones.getOrDefault(world.getUID(), List.of());
     }
 
     /** Close to a building and not inside of another one. */
-    private static boolean isAround(Block block, List<Zone> all) {
+    private static boolean isAround(Block block, List<ProtectedZone> all) {
         return all.stream().anyMatch(zone -> zone.isAround(block)) && !isInside(block, all);
     }
 
@@ -250,7 +237,7 @@ public final class StationZone implements Listener {
 
     /** Something new at this place, where {@code replaced} is now. */
     private void protectFromBuilding(Cancellable event, Block block, Material replaced, Player player) {
-        List<Zone> all = zonesOf(block);
+        List<ProtectedZone> all = zonesOf(block);
         boolean closed = !this.open.getAsBoolean() && isInZone(block) && !isCrop(block, block.getType(), all);
         boolean own =
                 all.stream().anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), replaced));
