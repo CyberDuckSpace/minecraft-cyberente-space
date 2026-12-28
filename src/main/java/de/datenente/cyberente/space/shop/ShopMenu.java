@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
@@ -57,6 +58,7 @@ final class ShopMenu {
     private final ShopItems items;
     private final ShopTill till;
     private final BooleanSupplier enabled;
+    private final Predicate<Player> hasPack;
 
     ShopMenu(
             TaskScheduler scheduler,
@@ -65,7 +67,8 @@ final class ShopMenu {
             List<ShopGroup> groups,
             ShopItems items,
             ShopTill till,
-            BooleanSupplier enabled) {
+            BooleanSupplier enabled,
+            Predicate<Player> hasPack) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.dialogs = new MenuDialogs(scheduler, messages);
@@ -74,6 +77,7 @@ final class ShopMenu {
         this.items = items;
         this.till = till;
         this.enabled = enabled;
+        this.hasPack = hasPack;
     }
 
     /** Something that can be bought now. */
@@ -113,7 +117,7 @@ final class ShopMenu {
             if (goods(group).isEmpty()) continue;
             buttons.add(this.dialogs.button(
                     Component.text(group.name()),
-                    icon(group),
+                    icon(player, group),
                     (clicker, view) -> visit(clicker, now -> showGroup(clicker, group, now))));
         }
         ActionButton close =
@@ -123,11 +127,11 @@ final class ShopMenu {
     }
 
     /** The first thing for sale if there is no such item or its feature is off. */
-    private MenuIcon icon(ShopGroup group) {
+    private MenuIcon icon(Player player, ShopGroup group) {
         return Stream.concat(Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item))
                 .flatMap(id -> this.items.create(id).stream())
                 .findFirst()
-                .map(MenuIcon::of)
+                .map(item -> ShopItems.icon(item, this.hasPack.test(player)))
                 .orElseGet(() -> MenuIcon.of(Material.PAPER));
     }
 
@@ -145,7 +149,7 @@ final class ShopMenu {
         for (Goods goods : goods(group)) {
             buttons.add(this.dialogs.button(
                     label(goods),
-                    MenuIcon.of(goods.item()),
+                    ShopItems.icon(goods.item(), this.hasPack.test(player)),
                     (clicker, view) -> visit(clicker, now -> showGoods(clicker, group, goods.offer(), now, null))));
         }
         List<DialogBody> body = List.of(
@@ -185,7 +189,9 @@ final class ShopMenu {
                     ? this.messages.text("shop.menu.buy-one", price)
                     : this.messages.text("shop.menu.buy", amount, price);
             buttons.add(this.dialogs.button(
-                    label, MenuIcon.of(item.get()), (clicker, view) -> buy(clicker, group, offer, packs)));
+                    label,
+                    ShopItems.icon(item.get(), this.hasPack.test(player)),
+                    (clicker, view) -> buy(clicker, group, offer, packs)));
         }
         List<DialogBody> body = new ArrayList<>();
         if (result != null) body.add(text(result));
