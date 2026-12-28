@@ -47,6 +47,7 @@ import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.gravity.GravityModule;
+import de.datenente.cyberente.space.guns.GunModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -165,6 +166,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
             Feature.GRAVITY_LASER,
+            Feature.GUNS,
             Feature.STORAGE,
             Feature.WORLD_WARPS);
 
@@ -492,8 +494,11 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads, Freighters freighters) {
         Predicate<Block> isProtected = block -> isProtected(moon, block);
+        HitRules rules = hitRules(context.core(), moon);
         GravityModule gravity = new GravityModule(
-                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected);
+                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected, rules);
+        GunModule guns =
+                new GunModule(this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
         return new MissionModule(
                 new MissionModule.Services(
                         this,
@@ -503,7 +508,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         context.features(),
                         context.ores()),
                 new MissionModule.Planets(moon.station(), pads, this.stationRooms, moon.cows(), moon.meteoroids()),
-                new MissionModule.Heavy(gravity.laser(), gravity.objects(), freighters, isProtected));
+                new MissionModule.Heavy(gravity.laser(), gravity.objects(), freighters, isProtected),
+                guns::lend);
     }
 
     private void registerChickens(Context context) {

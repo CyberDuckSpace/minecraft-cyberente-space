@@ -32,24 +32,37 @@ import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
 
 /** Defeat the enemies in their camp; see {@link DefeatWork}. */
-public record DefeatTask(Messages messages, MissionPlaces places, Squad squad) implements MissionTask {
+public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, Weapons weapons) implements MissionTask {
 
     /** In {@code missions.json}. */
     public static final String TYPE = "defeat";
 
-    public static TaskSettings.Factory factory(Messages messages, MissionPlaces places) {
+    /** What the leader lends for it. */
+    @FunctionalInterface
+    public interface Weapons {
+
+        /**
+         * @param run see {@link de.datenente.cyberente.space.missions.gear.Gear}
+         * @return nothing while there are none
+         */
+        List<ItemStack> lend(String run);
+    }
+
+    public static TaskSettings.Factory factory(Messages messages, MissionPlaces places, Weapons weapons) {
         return settings -> Arrays.stream(Squad.values())
                 .filter(squad -> squad.name().toLowerCase(Locale.ROOT).equals(settings.target()))
                 .findFirst()
-                .map(squad -> new DefeatTask(messages, places, squad))
+                .map(squad -> new DefeatTask(messages, places, squad, weapons))
                 .orElseThrow(() ->
                         new IllegalArgumentException("\"target\" is neither pirates nor guards: " + settings.target()));
     }
@@ -73,6 +86,11 @@ public record DefeatTask(Messages messages, MissionPlaces places, Squad squad) i
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
         return this.places.find(this.squad.planet(), here, MissionArea.OUTSKIRTS, assignment.stageSeed());
+    }
+
+    @Override
+    public List<ItemStack> supplies(Assignment assignment) {
+        return this.weapons.lend(assignment.stageId());
     }
 
     @Override

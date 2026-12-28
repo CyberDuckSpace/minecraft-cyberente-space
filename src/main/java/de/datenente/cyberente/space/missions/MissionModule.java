@@ -105,6 +105,7 @@ public final class MissionModule {
 
     private final Services services;
     private final Heavy heavy;
+    private final DefeatTask.Weapons weapons;
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final Command command;
@@ -112,9 +113,10 @@ public final class MissionModule {
     private final FailWatch failWatch;
     private final List<RescueShips.Guests> rescued;
 
-    public MissionModule(Services services, Planets planets, Heavy heavy) {
+    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons) {
         this.services = services;
         this.heavy = heavy;
+        this.weapons = weapons;
         JavaPlugin plugin = services.plugin();
         Logger logger = plugin.getLogger();
         Messages messages = services.messages();
@@ -244,7 +246,7 @@ public final class MissionModule {
                 new SiteWork(sites, new SignalAction(counter, sites)));
         kind(
                 DefeatTask.TYPE,
-                DefeatTask.factory(messages, places),
+                DefeatTask.factory(messages, places, this.weapons),
                 new DefeatWork(tasks, messages, sites, enemies, this.board, counter));
         kind(TransportTask.TYPE, TaskSettings.Factory.always(new TransportTask(messages, places)), FieldWork.NONE);
         kind(

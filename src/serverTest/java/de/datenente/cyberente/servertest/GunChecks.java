@@ -1,0 +1,315 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.await;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.gravity.GravityLaser;
+import de.datenente.cyberente.space.gravity.Held;
+import de.datenente.cyberente.space.gravity.HeldMobs;
+import de.datenente.cyberente.space.gravity.LaserHands;
+import de.datenente.cyberente.space.guns.LaserShot;
+import de.datenente.cyberente.space.vehicles.CarViewers;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.bukkit.Difficulty;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Cow;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Husk;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Ravager;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** The weapons. Nobody is there: a husk that stands still has them in its hand. */
+final class GunChecks {
+
+    private static final String GUN = "laser_gun";
+    private static final NamespacedKey CALM = new NamespacedKey("cyberente", "gravity_held");
+    private static final int HEIGHT = 220;
+
+    /** The way from the husk to the wall, along x; all in one chunk. */
+    private static final int LENGTH = 13;
+
+    private final SpaceServerTest server;
+    private final AtomicBoolean enabled = new AtomicBoolean(true);
+
+    /** Everything beyond this x is protected. */
+    private volatile double border = Double.MAX_VALUE;
+
+    private Location floor;
+
+    GunChecks(SpaceServerTest server) {
+        this.server = server;
+    }
+
+    private static Optional<ItemStack> gun() {
+        return JavaPlugin.getPlugin(CyberEnteCore.class).getExtraItems().create(GUN);
+    }
+
+    void run() {
+        this.server.check("the laser gun is switched on and off", () -> {
+            isTrue(gun().isEmpty(), "it can be given while it is off");
+            this.server.space("enable guns");
+            eventually(() -> gun().isPresent(), "still off");
+            this.server.space("disable guns");
+            eventually(() -> gun().isEmpty(), "still on");
+        });
+        this.server.check("there is a place to shoot", this::prepare);
+        PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
+        HitRules rules = new HitRules(place -> place.getX() >= this.border, player -> Optional.empty());
+        this.server.check("a shot hurts monsters, not cows, and stops at walls and zones", () -> {
+            LaserShot shot = new LaserShot(rules, scheduler);
+            this.server.at(this.floor, () -> shoots(shot));
+        });
+        CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
+        Messages messages = this.server.texts();
+        GravityLaser laser = new GravityLaser(messages);
+        LaserHands hands = new LaserHands(laser);
+        HeldMobs mobs = new HeldMobs(new HeldMobs.Services(
+                core.getPlatform().isFolia(),
+                scheduler,
+                messages,
+                new CarViewers(core.getBedrockPlayers(), player -> false),
+                hands,
+                rules,
+                this.enabled::get));
+        this.server.check("a flung monster is hurt by the wall and is itself again", () -> flings(laser, hands, mobs));
+        this.server.check("a flung monster stops at a zone", () -> stopsAtZone(laser, hands, mobs));
+        this.server.check("the laser lets go when it is put away or switched off", () -> letsGo(laser, mobs));
+        this.server.check("no monster stays without a mind", () -> wakes(mobs));
+        this.server.check("the laser does not take everything", () -> refuses(laser, mobs));
+        scheduler.shutdown();
+    }
+
+    private void prepare() throws Exception {
+        World world =
+                this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
+        this.floor = new Location(world, 97.5, HEIGHT, 104.5, -90, 0);
+        await(world.getChunkAtAsync(this.floor));
+        this.server.onServer(() -> {
+            world.setDifficulty(Difficulty.NORMAL);
+            world.setChunkForceLoaded(this.floor.getBlockX() >> 4, this.floor.getBlockZ() >> 4, true);
+            return true;
+        });
+        this.server.at(this.floor, () -> {
+            for (int x = 0; x <= LENGTH; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    block(x, -1, z).setType(Material.STONE);
+                    for (int y = 0; y < 5 && x == LENGTH; y++) block(x, y, z).setType(Material.STONE);
+                }
+            }
+            return true;
+        });
+    }
+
+    private Block block(int x, int y, int z) {
+        return this.floor.clone().add(x, y, z).getBlock();
+    }
+
+    private <T extends Mob> T mob(Class<T> type, double distance) {
+        return this.floor.getWorld().spawn(this.floor.clone().add(distance, 0.2, 0), type, false, mob -> {
+            mob.setRemoveWhenFarAway(false);
+            mob.setSilent(true);
+            if (mob instanceof Husk husk) husk.setAdult();
+        });
+    }
+
+    /** Looks along the way. */
+    private Husk holder() {
+        Husk holder = mob(Husk.class, 0);
+        holder.setAI(false);
+        holder.setRotation(-90, 0);
+        return holder;
+    }
+
+    private boolean shoots(LaserShot shot) {
+        Husk shooter = holder();
+        Location aim = shooter.getEyeLocation();
+        Cow cow = mob(Cow.class, 4);
+        Husk target = mob(Husk.class, 8);
+        double full = target.getHealth();
+        try {
+            this.border = this.floor.getX() + 6;
+            isTrue(!shot.fire(shooter, aim) && target.getHealth() == full, "hurt in a zone");
+            this.border = Double.MAX_VALUE;
+            block(6, 1, 0).setType(Material.STONE);
+            isTrue(!shot.fire(shooter, aim) && target.getHealth() == full, "through a wall");
+            isTrue(block(6, 1, 0).getType() == Material.STONE, "the wall is broken");
+            block(6, 1, 0).setType(Material.AIR);
+            isTrue(shot.fire(shooter, aim), "not hit");
+            isTrue(target.getHealth() < full, "not hurt");
+            isTrue(shooter.equals(target.getLastDamageCause().getDamageSource().getCausingEntity()), "by nobody");
+            isTrue(cow.getHealth() == cow.getAttribute(Attribute.MAX_HEALTH).getValue(), "a cow");
+        } finally {
+            this.border = Double.MAX_VALUE;
+            for (Entity entity : new Entity[] {shooter, cow, target}) entity.remove();
+        }
+        return true;
+    }
+
+    /** Both of a check. */
+    private record Pair(Husk holder, Husk monster) {}
+
+    private Pair hold(GravityLaser laser, HeldMobs mobs) throws Exception {
+        Pair pair = this.server.at(this.floor, () -> {
+            Husk holder = holder();
+            holder.getEquipment().setItemInMainHand(laser.create());
+            Husk monster = mob(Husk.class, 4);
+            Optional<String> problem = mobs.grab(holder, monster);
+            isTrue(problem.isEmpty(), "not taken: " + problem);
+            isTrue(!monster.isAware(), "it still thinks");
+            isTrue(mobs.grab(holder, monster).isPresent(), "taken twice");
+            return new Pair(holder, monster);
+        });
+        // The eyes of the holder are higher than its middle
+        eventually(
+                () -> this.server.at(
+                        this.floor, () -> pair.monster().getLocation().getY() > HEIGHT + 0.6),
+                "it does not float");
+        return pair;
+    }
+
+    private void remove(Pair pair) throws Exception {
+        this.server.at(this.floor, () -> {
+            pair.holder().remove();
+            pair.monster().remove();
+            return true;
+        });
+    }
+
+    private boolean isItself(Mob mob) throws Exception {
+        return this.server.at(
+                this.floor,
+                () -> mob.isAware() && !mob.getPersistentDataContainer().has(CALM));
+    }
+
+    private void flings(GravityLaser laser, LaserHands hands, HeldMobs mobs) throws Exception {
+        Pair pair = hold(laser, mobs);
+        this.server.at(this.floor, () -> {
+            Held held = hands.heldBy(pair.holder().getUniqueId());
+            held.fling(pair.holder().getUniqueId());
+            isTrue(hands.heldBy(pair.holder().getUniqueId()) == null, "still in the hand");
+            return true;
+        });
+        eventually(() -> isItself(pair.monster()), "it stays calm");
+        this.server.at(this.floor, () -> {
+            Husk monster = pair.monster();
+            double x = monster.getLocation().getX() - this.floor.getX();
+            isTrue(x > LENGTH - 3, "it came only " + x + " blocks far");
+            isTrue(monster.getHealth() < 18 && !monster.isDead(), "health " + monster.getHealth());
+            Entity cause = monster.getLastDamageCause().getDamageSource().getCausingEntity();
+            isTrue(pair.holder().equals(cause), "hurt by " + cause);
+            return true;
+        });
+        remove(pair);
+    }
+
+    private void stopsAtZone(GravityLaser laser, LaserHands hands, HeldMobs mobs) throws Exception {
+        Pair pair = hold(laser, mobs);
+        this.border = Math.floor(this.floor.getX()) + 8;
+        this.server.at(this.floor, () -> {
+            hands.heldBy(pair.holder().getUniqueId()).fling(pair.holder().getUniqueId());
+            return true;
+        });
+        eventually(() -> isItself(pair.monster()), "it stays calm");
+        this.server.at(this.floor, () -> {
+            isTrue(pair.monster().getBoundingBox().getMaxX() < this.border, "it is in the zone");
+            return true;
+        });
+        this.border = Double.MAX_VALUE;
+        remove(pair);
+    }
+
+    private void letsGo(GravityLaser laser, HeldMobs mobs) throws Exception {
+        Pair armed = hold(laser, mobs);
+        this.server.at(this.floor, () -> {
+            armed.holder().getEquipment().setItemInMainHand(null);
+            return true;
+        });
+        eventually(() -> isItself(armed.monster()), "held without a laser");
+        remove(armed);
+        Pair dead = hold(laser, mobs);
+        this.server.at(this.floor, () -> {
+            dead.holder().remove();
+            return true;
+        });
+        eventually(() -> isItself(dead.monster()), "held by nobody");
+        remove(dead);
+        Pair off = hold(laser, mobs);
+        this.enabled.set(false);
+        eventually(() -> isItself(off.monster()), "held while it is off");
+        this.enabled.set(true);
+        remove(off);
+    }
+
+    /** As it is saved when the server stops. */
+    private void wakes(HeldMobs mobs) throws Exception {
+        this.server.at(this.floor, () -> {
+            Husk monster = mob(Husk.class, 4);
+            monster.setAware(false);
+            mobs.onAdd(new EntityAddToWorldEvent(monster, monster.getWorld()));
+            isTrue(!monster.isAware(), "somebody else wants it like that");
+            monster.getPersistentDataContainer().set(CALM, PersistentDataType.BOOLEAN, true);
+            mobs.onAdd(new EntityAddToWorldEvent(monster, monster.getWorld()));
+            isTrue(monster.isAware(), "it does not wake up");
+            monster.remove();
+            return true;
+        });
+    }
+
+    private void refuses(GravityLaser laser, HeldMobs mobs) throws Exception {
+        this.server.at(this.floor, () -> {
+            Husk holder = holder();
+            holder.getEquipment().setItemInMainHand(laser.create());
+            Cow cow = mob(Cow.class, 4);
+            Ravager ravager = mob(Ravager.class, 6);
+            Husk still = mob(Husk.class, 8);
+            still.setAI(false);
+            Husk monster = mob(Husk.class, 4);
+            this.border = this.floor.getX();
+            isTrue(mobs.grab(holder, monster).isPresent(), "out of a zone");
+            this.border = Double.MAX_VALUE;
+            for (Mob mob : new Mob[] {cow, ravager, still}) {
+                isTrue(mobs.grab(holder, mob).isPresent(), "it takes " + mob.getType());
+            }
+            for (Entity entity : new Entity[] {holder, cow, ravager, still, monster}) entity.remove();
+            return true;
+        });
+    }
+}

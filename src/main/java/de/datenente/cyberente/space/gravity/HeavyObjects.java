@@ -35,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -49,19 +48,17 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
-import org.jspecify.annotations.Nullable;
 
-/** All {@link HeavyObject}s of the server and who holds which one. */
+/** All {@link HeavyObject}s of the server. */
 public final class HeavyObjects implements Listener {
 
     /** Marks every entity they consist of. */
     static final NamespacedKey KEY = SpaceKeys.of("heavy_object");
 
-    private static final int CHUNK = 16;
-
     /**
      * What they need.
      *
+     * @param hands who holds which one
      * @param isProtected places they stay out of
      * @param enabled while it is off all of them disappear
      */
@@ -71,21 +68,21 @@ public final class HeavyObjects implements Listener {
             TaskScheduler scheduler,
             Messages messages,
             CarViewers viewers,
+            LaserHands hands,
             Predicate<Block> isProtected,
             BooleanSupplier enabled) {}
 
     private final Services services;
+    private final Room room;
 
     /** By the id of their box. */
     private final Map<UUID, HeavyObject> objects = new ConcurrentHashMap<>();
-
-    /** By the player. */
-    private final Map<UUID, HeavyObject> held = new ConcurrentHashMap<>();
 
     private final List<HeavyHatch> hatches = new CopyOnWriteArrayList<>();
 
     public HeavyObjects(Services services) {
         this.services = services;
+        this.room = new Room(services.isProtected());
     }
 
     Services services() {
@@ -145,29 +142,11 @@ public final class HeavyObjects implements Listener {
     boolean isFree(World world, Vector foot, HeavyKind kind) {
         BoundingBox box = HeavyObject.box(foot, kind);
         if (box.getMinY() < world.getMinHeight() || box.getMaxY() > world.getMaxHeight()) return false;
-        for (double x : new double[] {box.getMinX(), box.getMaxX()}) {
-            for (double z : new double[] {box.getMinZ(), box.getMaxZ()}) {
-                int chunkX = Math.floorDiv((int) Math.floor(x), CHUNK);
-                int chunkZ = Math.floorDiv((int) Math.floor(z), CHUNK);
-                if (!world.isChunkLoaded(chunkX, chunkZ) || !Bukkit.isOwnedByCurrentRegion(world, chunkX, chunkZ)) {
-                    return false;
-                }
-            }
-        }
-        return !world.hasCollisionsIn(box) && !isProtected(world, foot, kind);
+        return this.room.isHere(world, box) && !world.hasCollisionsIn(box) && !this.room.isProtected(world, box);
     }
 
-    /** A zone is never as thin as an object: its corners are enough. */
     boolean isProtected(World world, Vector foot, HeavyKind kind) {
-        BoundingBox box = HeavyObject.box(foot, kind);
-        for (double x : new double[] {box.getMinX(), box.getMaxX()}) {
-            for (double z : new double[] {box.getMinZ(), box.getMaxZ()}) {
-                Block corner =
-                        world.getBlockAt((int) Math.floor(x), (int) Math.floor(box.getMinY()), (int) Math.floor(z));
-                if (this.services.isProtected().test(corner)) return true;
-            }
-        }
-        return false;
+        return this.room.isProtected(world, HeavyObject.box(foot, kind));
     }
     // endregion
 
@@ -175,23 +154,6 @@ public final class HeavyObjects implements Listener {
     /** The object this entity belongs to. */
     public Optional<HeavyObject> of(Entity entity) {
         return Optional.ofNullable(this.objects.get(entity.getUniqueId()));
-    }
-
-    /** What the laser of this player holds. */
-    @Nullable HeavyObject heldBy(Player player) {
-        return this.held.get(player.getUniqueId());
-    }
-
-    void held(Player player, HeavyObject object) {
-        this.held.put(player.getUniqueId(), object);
-    }
-
-    void released(UUID player, HeavyObject object) {
-        this.held.remove(player, object);
-    }
-
-    boolean isArmed(Player player) {
-        return GravityLaser.isLaser(player.getInventory().getItemInMainHand());
     }
 
     /** The laser takes hold of it if it may. On the region of both. */

@@ -78,6 +78,14 @@ Offen: echte Clients (Java und Bedrock), vor allem Höhe und Aussehen des Modell
 Folia mit Spielern, drei Laser am Satelliten, ein zerstörter Frachter, die Grenze von 30 Minuten, feste Plätze in `missions.json` im Spiel, der
 Kauf im Shop, zwei Server mit derselben Datenbank.
 
+## Zu prüfen: Waffen
+
+Geprüft mit Unit-Tests, Servertests (mit Monstern als Schützen) und auf Paper 26.3 mit drei simulierten Spielern, einer davon als
+Bedrock-Spieler: Schießen, PvP, Party, Greifen, Schleudern, Verlassen, Tod, Weltwechsel und die geliehene Laser Gun.
+
+Offen: echte Clients (Java und Bedrock), vor allem Haltung der Laser Gun, Strahl und wie flüssig das Monster folgt; Folia mit Spielern,
+Schutz-Plugins, der Kauf im Shop.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und
