@@ -28,6 +28,9 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.missions.site.Site;
+import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitItems;
@@ -45,11 +48,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -247,12 +253,20 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
         check("a tunnel leads from the station to the landing pad", this::tunnel);
-        check("a mission leader stands in both stations", () -> {
+        check("a mission leader stands in both stations and in the lobby", () -> {
             space("enable missions");
             // See PadBlueprint and StationBlueprint
-            leader("test_mars", "landing_pad", 4, 25);
-            leader("test_moon", "moon_station", 5, -5);
+            leader("test_mars", "landing_pad", 4, 25, "Ares");
+            leader("test_moon", "moon_station", 5, -5, "Luna");
+            World lobby = Objects.requireNonNull(onServer(() -> getServer().getWorld(LOBBY)));
+            Location orion = LobbyGenerator.leaderPlace(lobby);
+            standsThere(orion, "Orion");
+            isTrue(at(orion, () -> orion.getBlock().isEmpty()), "in a block");
+            isTrue(at(orion, () -> orion.getBlock().getRelative(BlockFace.DOWN).isSolid()), "no floor");
         });
+        for (String world : List.of("test_moon", "test_mars")) {
+            check("the sites of missions come and go in " + world, () -> sites(world));
+        }
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -487,20 +501,85 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
     }
 
-    private void leader(String name, String mark, int x, int z) throws Exception {
+    private void leader(String name, String mark, int x, int z, String person) throws Exception {
         World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
         int[] station = onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", mark), PersistentDataType.INTEGER_ARRAY));
-        Location place = new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5);
+        standsThere(new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5), person);
+    }
+
+    private void standsThere(Location place, String person) throws Exception {
         onServer(() -> {
             place.getChunk().setForceLoaded(true);
             return true;
         });
-        eventually(() -> at(place, () -> nearby(place, Villager.class).size()) == 1, "nobody in " + name);
+        eventually(
+                () -> at(
+                                place,
+                                () -> nearby(place, Villager.class).stream()
+                                        .filter(leader -> PlainTextComponentSerializer.plainText()
+                                                .serialize(leader.customName())
+                                                .startsWith(person))
+                                        .count())
+                        == 1,
+                "no " + person + " in " + place.getWorld().getName());
         onServer(() -> {
             place.getChunk().setForceLoaded(false);
             return true;
         });
+    }
+
+    /** Each one only takes air, keeps what a player has built there, and leaves everything as it was. */
+    private void sites(String name) throws Exception {
+        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        Location place = new Location(world, 408, 0, 408);
+        // Making it can take longer than a step may
+        CompletableFuture<Chunk> loading = world.getChunkAtAsync(place);
+        eventually(loading::isDone, "the chunk is missing");
+        onServer(() -> {
+            // Something built all over the chunk, only a corner is free
+            Chunk chunk = place.getChunk();
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    if (x > 6 || z > 6)
+                        top(chunk, x, z).getRelative(BlockFace.UP).setType(Material.OAK_PLANKS);
+                }
+            }
+            for (Site site : Site.values()) {
+                List<String> before = blocks(chunk);
+                Block middle = SiteBlocks.raise(site, place);
+                List<String> with = blocks(chunk);
+                isTrue(!before.equals(with), site + " is not there");
+                for (int index = 0; index < before.size(); index++) {
+                    boolean kept = before.get(index).equals(with.get(index));
+                    isTrue(kept || before.get(index).equals("AIR"), site + " replaced " + before.get(index));
+                }
+                isTrue(SiteBlocks.find(site, chunk).equals(Optional.of(middle)), site + " is not known");
+                isTrue(SiteBlocks.raise(site, place).equals(middle), site + " is there twice");
+                isTrue(blocks(chunk).equals(with), site + " changed");
+                SiteBlocks.clear(site, chunk);
+                isTrue(blocks(chunk).equals(before), site + " left something");
+                isTrue(SiteBlocks.find(site, chunk).isEmpty(), site + " is still known");
+            }
+            return true;
+        });
+    }
+
+    private static Block top(Chunk chunk, int x, int z) {
+        return chunk.getWorld().getHighestBlockAt(chunk.getX() * 16 + x, chunk.getZ() * 16 + z);
+    }
+
+    /** Everything around the surface, on Mars it is far below the one of the moon. */
+    private static List<String> blocks(Chunk chunk) {
+        ChunkSnapshot blocks = chunk.getChunkSnapshot();
+        List<String> all = new ArrayList<>();
+        for (int index = 0; index < 256; index++) {
+            for (int y = -60; y < 160; y++) {
+                Material type = blocks.getBlockType(index & 15, y, index >> 4);
+                all.add(type.isAir() ? "AIR" : type.name());
+            }
+        }
+        return all;
     }
 
     private boolean isFinished(World world, NamespacedKey mark) throws Exception {
