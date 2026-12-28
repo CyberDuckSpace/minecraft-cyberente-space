@@ -60,6 +60,9 @@ ausgeschaltet, fehlt ihr Thema.
 - Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie in die
   Marsstation.
 - Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.
+- Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch
+  aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
+  behältst du.
 - `/mission` zeigt deinen Fortschritt, dein Ziel und die Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
   dort geholt hast. `/money` zeigt dein Geld.
 

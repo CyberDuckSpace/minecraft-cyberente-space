@@ -110,6 +110,12 @@
   "mission.disabled": "<red>Missionen sind gerade ausgeschaltet.</red>",
   "mission.enemy.guard": "<red>Wächter</red>",
   "mission.enemy.pirate": "<red>Weltraumpirat</red>",
+  "mission.gear.dropped": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <gray>Das gehörte zu deiner Mission und ist jetzt weg. Du bekommst es dort neu, wo du es bekommen hast.</gray>",
+  "mission.gear.no-room": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <red>Dein Inventar ist voll:</red> <aqua>{0}</aqua> <gray>passt nicht hinein. Mach einen Platz frei und klick noch einmal.</gray>",
+  "mission.gear.wheat.lore": [
+    "<gray>Für die Mondkühe deiner Mission.</gray>",
+    "<gray>Danach verschwindet er wieder.</gray>"
+  ],
   "mission.goal.defeat-guards": "{0} Wächter auf dem Mars besiegen",
   "mission.goal.defeat-pirates": "{0} Weltraumpiraten auf dem Mond besiegen",
   "mission.goal.items": "{0} bringen",

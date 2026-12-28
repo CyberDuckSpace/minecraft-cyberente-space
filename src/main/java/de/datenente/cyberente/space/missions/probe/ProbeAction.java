@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions.probe;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.missions.site.SiteTask;
@@ -40,9 +41,11 @@ import org.bukkit.entity.Player;
 public final class ProbeAction implements SiteTask.Action {
 
     private final Messages messages;
+    private final GearKeeper gear;
 
-    public ProbeAction(Messages messages) {
+    public ProbeAction(Messages messages, GearKeeper gear) {
         this.messages = messages;
+        this.gear = gear;
     }
 
     @Override
@@ -55,8 +58,7 @@ public final class ProbeAction implements SiteTask.Action {
 
     @Override
     public void use(Player player, Assignment assignment, Site site, Chunk chunk) {
-        // What does not fit is dropped
-        player.give(assignment.item().orElseThrow().create(1));
+        if (!this.gear.hand(player, assignment.item().orElseThrow().create(1))) return;
         this.messages.send(player, "mission.probe.found");
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 0.8f, 1.6f);
         SiteBlocks.clear(site, chunk);

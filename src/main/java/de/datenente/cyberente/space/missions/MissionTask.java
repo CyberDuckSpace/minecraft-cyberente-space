@@ -82,8 +82,8 @@ public interface MissionTask {
         return receivers.isEmpty() ? new Way.OnSite() : new Way.By(receivers);
     }
 
-    /** What the leader gives along when a stage is accepted. */
-    default List<ItemStack> supplies() {
+    /** What the leader gives along for a stage, as {@link de.datenente.cyberente.space.missions.gear.Gear}. */
+    default List<ItemStack> supplies(Assignment assignment) {
         return List.of();
     }
 

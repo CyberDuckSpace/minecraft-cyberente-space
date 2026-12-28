@@ -61,6 +61,7 @@
         "Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du gehst.",
         "Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie in die Marsstation.",
         "Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.",
+        "Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen behältst du.",
         "<yellow>/mission</yellow> zeigt deinen Fortschritt, dein Ziel und die Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du dort geholt hast. <yellow>/money</yellow> zeigt dein Geld."
       ]
     },

@@ -29,6 +29,8 @@ import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.missions.gear.Gear;
+import de.datenente.cyberente.space.missions.gear.GearSweep;
 import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.ores.OreItem;
@@ -36,7 +38,9 @@ import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitItems;
 import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.BundleContents;
 import io.papermc.paper.datacomponent.item.Equippable;
+import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
@@ -75,6 +79,7 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
@@ -247,6 +252,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
         });
+        check("things of a mission go and own ones stay", () -> onServer(this::gear));
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
         check("a moon cow learns the moonwalk", this::moonwalk);
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
@@ -527,6 +533,53 @@ public final class SpaceServerTest extends ServerTestPlugin {
             place.getChunk().setForceLoaded(false);
             return true;
         });
+    }
+
+    /** A full inventory: things of two runs, also in a bundle and a shulker box, between own ones of the same kind. */
+    private boolean gear() {
+        ItemStack own = ItemStack.of(Material.WHEAT, 7);
+        ItemStack over = Gear.create(Material.WHEAT, "over", null, List.of(), null);
+        ItemStack running = Gear.create(Material.WHEAT, "running", null, List.of(), null);
+        isTrue(!Gear.isGear(own) && !own.isSimilar(over) && !over.isSimilar(running), "they are all the same");
+
+        ItemStack bundle = ItemStack.of(Material.BUNDLE);
+        bundle.setData(DataComponentTypes.BUNDLE_CONTENTS, BundleContents.bundleContents(List.of(over, own, running)));
+        ItemStack box = ItemStack.of(Material.SHULKER_BOX);
+        box.setData(
+                DataComponentTypes.CONTAINER,
+                ItemContainerContents.containerContents(List.of(own, over, bundle, running)));
+
+        Inventory inventory = getServer().createInventory(null, 27);
+        for (int slot = 0; slot < inventory.getSize(); slot++) inventory.setItem(slot, own);
+        inventory.setItem(3, over);
+        inventory.setItem(4, running);
+        inventory.setItem(5, box);
+        GearSweep.sweep(inventory, "over"::equals);
+
+        isTrue(inventory.getItem(3) == null, "it is still there");
+        isTrue(running.equals(inventory.getItem(4)), "the one of the other run is gone");
+        for (int slot = 6; slot < inventory.getSize(); slot++) {
+            isTrue(own.equals(inventory.getItem(slot)), "own things are gone");
+        }
+        List<ItemStack> inBox = Objects.requireNonNull(inventory.getItem(5))
+                .getData(DataComponentTypes.CONTAINER)
+                .contents();
+        isTrue(
+                inBox.get(0).equals(own)
+                        && inBox.get(1).isEmpty()
+                        && inBox.get(3).equals(running),
+                "box: " + inBox);
+        List<ItemStack> inBundle =
+                inBox.get(2).getData(DataComponentTypes.BUNDLE_CONTENTS).contents();
+        isTrue(inBundle.equals(List.of(own, running)), "bundle: " + inBundle);
+
+        List<ItemStack> drops = new ArrayList<>(List.of(own, over, bundle, own));
+        GearSweep.sweep(drops, "over"::equals);
+        isTrue(drops.size() == 3 && drops.get(0) == own && drops.get(2) == own, "drops: " + drops);
+
+        ItemStack before = inventory.getItem(5);
+        isTrue(GearSweep.without(before, "over"::equals) == before, "it was changed for nothing");
+        return true;
     }
 
     /** Each one only takes air, keeps what a player has built there, and leaves everything as it was. */

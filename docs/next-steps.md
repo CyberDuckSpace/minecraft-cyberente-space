@@ -9,7 +9,7 @@ Entscheidungen (ADR).
 Geprüft mit Unit-Tests (Level, Freischalten, Pause, Tagesmission, jeder Klick auf alte Knöpfe, Bauten am Ziel) und auf Paper
 26.3 mit MariaDB und einem simulierten Spieler: Tabelle und `missions.json` der Vorversion, alle neuen Missionen einmal von der
 Annahme bis zur Belohnung, Gegner bei Tag und beim Weggehen, Gefangene 100 Blöcke zu Fuß und in einem nachgebauten
-Rettungsschiff (speichern, entfernen, neu erscheinen), Pause, doppelte Coins. Auf Folia ohne Spieler: Missionsleiter und
+Rettungsschiff (speichern, entfernen, neu erscheinen), Pause, doppelte Coins, ausgegebene Items (volles Inventar, Tod, Wegwerfen, Kiste, Endertruhe, Bündel, Werkbank). Auf Folia ohne Spieler: Missionsleiter und
 Bauten.
 
 Offen, mit echten Clients (Java und Bedrock): Aussehen der Bauten und des Pakets (Modell „Fass“ auf Bedrock), wie schwer die

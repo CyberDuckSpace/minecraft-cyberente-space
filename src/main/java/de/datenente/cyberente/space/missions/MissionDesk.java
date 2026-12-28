@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,7 @@ public final class MissionDesk {
     private final MissionRules rules;
     private final MissionRewards rewards;
     private final MissionBoard board;
+    private final GearKeeper gear;
     private final MissionTexts texts;
     private final MissionMenu menu;
 
@@ -67,13 +69,15 @@ public final class MissionDesk {
             MissionDatabase database,
             MissionRules rules,
             MissionWallet wallet,
-            MissionBoard board) {
+            MissionBoard board,
+            GearKeeper gear) {
         this.steps = new MissionSteps(logger, scheduler, messages);
         this.scheduler = scheduler;
         this.messages = messages;
         this.database = database;
         this.rules = rules;
         this.board = board;
+        this.gear = gear;
         this.texts = new MissionTexts(messages, wallet);
         this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
         this.menu = new MissionMenu(new MenuDialogs(scheduler, messages), messages, this.texts, rules, this);
@@ -87,6 +91,9 @@ public final class MissionDesk {
         this.steps.step(player, () -> this.database.visit(uuid, talk.leader()), () -> {}, visit -> {
             this.board.learn(uuid, visit.progress());
             if (handOutDue(player, visit.progress())) return;
+            this.board.assignments(uuid).stream()
+                    .filter(assignment -> assignment.mission().leaders().contains(talk.leader()))
+                    .forEach(assignment -> this.gear.supply(player, assignment));
             List<Offer> offers = this.rules.offers(uuid, talk.leader(), visit.progress(), visit.daily(), visit.now());
             if (offers.isEmpty()) this.messages.send(player, "mission.none");
             else this.menu.offers(player, talk, visit, offers);
@@ -140,8 +147,9 @@ public final class MissionDesk {
                     "mission.task.accepted",
                     mission.task().goal(progress.stage(mission).goal()));
             if (progress.isDaily()) this.messages.send(player, "mission.daily.accepted");
-            tellWays(player, Assignment.of(uuid, mission, progress));
-            player.give(mission.task().supplies());
+            Assignment accepted = Assignment.of(uuid, mission, progress);
+            tellWays(player, accepted);
+            this.gear.supply(player, accepted);
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
         });
     }
@@ -166,8 +174,7 @@ public final class MissionDesk {
             this.messages.send(player, "mission.transport.carried");
             return;
         }
-        // What does not fit is dropped
-        player.give(item.create(1));
+        if (!this.gear.hand(player, item.create(1))) return;
         this.messages.send(player, "mission.transport.fetched");
         tellWays(player, shown);
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 1f, 0.8f);

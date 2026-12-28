@@ -31,6 +31,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -127,5 +128,39 @@ class MissionBoardTest {
     void askingForStrangersReadsNothing() {
         this.board.refresh(List.of(PLAYER));
         verify(this.database, never()).load(PLAYER);
+    }
+
+    /** Nothing may be taken from a player while it is not known what they work on. */
+    @Test
+    void runsAreOnlyToldOnceTheyAreKnown() {
+        CompletableFuture<Map<String, MissionProgress>> slow = new CompletableFuture<>();
+        when(this.database.load(PLAYER)).thenReturn(slow);
+        this.board.arrive(this.player);
+        assertTrue(this.board.runs(PLAYER).isEmpty());
+        slow.complete(Map.of("crystals", new MissionProgress(3, true, 2, 0)));
+
+        String stage = PLAYER + "/crystals/3";
+        assertEquals(Optional.of(Set.of(stage, stage + "/2")), this.board.runs(PLAYER));
+        this.enabled.set(false);
+        assertTrue(this.board.runs(PLAYER).isEmpty());
+        assertTrue(this.board.runs(new UUID(3, 4)).isEmpty());
+    }
+
+    @Test
+    void aRunEndsWithItsStepAndWithTheStage() {
+        List<UUID> changed = new ArrayList<>();
+        this.board.onChange(changed::add);
+        saved(Map.of("crystals", new MissionProgress(0, true, 0, 0)));
+        this.board.arrive(this.player);
+        assertEquals(1, changed.size());
+        this.board.read(PLAYER);
+        assertEquals(1, changed.size(), "nothing is new");
+
+        String stage = PLAYER + "/crystals/0";
+        this.board.update(PLAYER, this.crystals, new MissionProgress(0, true, 1, 0));
+        assertEquals(Optional.of(Set.of(stage, stage + "/1")), this.board.runs(PLAYER));
+        this.board.update(PLAYER, this.crystals, new MissionProgress(1, false, 0, 1));
+        assertEquals(Optional.of(Set.of()), this.board.runs(PLAYER));
+        assertEquals(List.of(PLAYER, PLAYER, PLAYER), changed);
     }
 }

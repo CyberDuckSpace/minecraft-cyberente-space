@@ -38,6 +38,7 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,7 @@ import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,6 +85,7 @@ class MissionDeskTest {
     private final Talk talk = new Talk(Leader.LUNA, this.near::get);
     private final MissionRules rules = new MissionRules(List.of(this.mission));
     private final MissionBoard board = new MissionBoard(this.database, this.rules.missions(), this.enabled::get);
+    private final GearKeeper gear = mock();
     private final MissionDesk desk = new MissionDesk(
             Logger.getAnonymousLogger(),
             this.scheduler,
@@ -90,7 +93,8 @@ class MissionDeskTest {
             this.database,
             this.rules,
             this.wallet,
-            this.board);
+            this.board,
+            this.gear);
     private final List<String> told = new ArrayList<>();
 
     @BeforeEach
@@ -174,7 +178,7 @@ class MissionDeskTest {
         isTold(told);
         assertEquals(1, this.told.size());
         assertTrue(this.board.assignments(PLAYER).isEmpty());
-        verify(this.task, never()).supplies();
+        verify(this.gear, never()).supply(any(), any());
     }
 
     @Test
@@ -189,6 +193,33 @@ class MissionDeskTest {
                 List.of(new Requirement.Missing.Level(MissionType.MINING, 2, 1)),
                 0,
                 "Dir fehlt Abbau Level 2 (du hast 1).");
+    }
+
+    @Test
+    void whatTheMissionNeedsComesWithItAndAgainIfItIsLost() {
+        saved(MissionProgress.NONE);
+        Assignment accepted = Assignment.of(PLAYER, this.mission, active(0));
+        when(this.database.accept(PLAYER, this.mission, Leader.LUNA))
+                .thenReturn(CompletableFuture.completedFuture(new MissionDatabase.Acceptance(
+                        active(0),
+                        new Offer(
+                                Assignment.of(PLAYER, this.mission, MissionProgress.NONE),
+                                Offer.State.OPEN,
+                                List.of(),
+                                0))));
+        this.desk.accept(this.player, this.mission, this.talk);
+        verify(this.gear).supply(this.player, accepted);
+    }
+
+    @Test
+    void nothingIsFetchedWithoutRoomForIt() {
+        saved(active(0));
+        when(this.crystal.create(1)).thenReturn(mock());
+        Assignment shown = Assignment.of(PLAYER, this.mission, active(0));
+        this.desk.fetch(this.player, shown, this.talk);
+        verify(this.gear).hand(any(), any());
+        assertTrue(this.told.isEmpty(), "only the keeper says why: " + this.told);
+        verify(this.player, never()).give(any(ItemStack.class));
     }
 
     @Test

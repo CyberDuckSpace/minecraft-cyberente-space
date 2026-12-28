@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.Way;
+import de.datenente.cyberente.space.missions.gear.Gear;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -91,8 +92,9 @@ public final class RescueTask implements MissionTask {
 
     /** Cows follow wheat. */
     @Override
-    public List<ItemStack> supplies() {
-        return List.of(ItemStack.of(Material.WHEAT));
+    public List<ItemStack> supplies(Assignment assignment) {
+        return List.of(Gear.create(
+                Material.WHEAT, assignment.stageId(), null, this.messages.lines("mission.gear.wheat.lore"), null));
     }
 
     @Override

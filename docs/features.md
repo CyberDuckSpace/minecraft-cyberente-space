@@ -74,7 +74,7 @@ Die Zutat **X**: Glas (Helm), Redstoneblock (Oberteil), Eisenbarren (Hose), Schl
   der Seitenleiste. Bauten am Ziel ersetzen nur Luft, lassen sich nicht abbauen und verschwinden wieder. Das funktioniert auch
   in längst erkundeten Welten.
 - **Mondkühe retten:** Etwa 100 Blöcke vor der Station steht eine Herde, sobald der Spieler näher als 40 Blöcke ist. Sie folgt
-  Weizen (einen gibt es beim Annehmen) oder einer Leine, unterwegs fallen alle 10 s Meteoroiden ohne Krater und Erz. Jede Kuh,
+  Weizen (einen gibt Luna mit) oder einer eigenen Leine, unterwegs fallen alle 10 s Meteoroiden ohne Krater und Erz. Jede Kuh,
   die in der Station ankommt, wird gezählt und abgeholt; für tote kommen neue nach. Spieler können sie nicht schlagen, und sie
   hinterlassen nichts.
 - **Sonde bergen:** 180 bis 320 Blöcke vor der Station steht eine Sonde mit Lichtstrahl. Ein Klick gibt den Datenspeicher, dann
@@ -90,6 +90,12 @@ Die Zutat **X**: Glas (Helm), Redstoneblock (Oberteil), Eisenbarren (Hose), Schl
 - **Fracht liefern:** abwechselnd von Luna zu Ares und zurück. Das Paket gilt nur für den Spieler und diese Lieferung; geht es
   verloren, gibt der Absender ein neues.
 - **Signalkette:** Leuchtfeuer anklicken, abwechselnd auf Mond und Mars.
+- **Ausgegebene Items:** Den Weizen für die Kühe, den Datenspeicher und die Fracht gibt die Mission selbst aus. Sie sind
+  markiert und verschwinden, sobald ihre Stufe oder Lieferung vorbei ist: aus Inventar, Händen, Cursor, Werkbank, Endertruhe
+  und aus Bündeln und Shulker-Kisten darin; aus einer Kiste, wenn der Spieler sie öffnet; war er offline, beim nächsten
+  Betreten. Beim Wegwerfen, beim Tod und bei anderen Spielern verschwinden sie auch. Man kann sie weder verarbeiten noch
+  verfüttern oder aufhängen. Wer sie verliert oder keinen Platz im Inventar hatte, bekommt sie dort neu, wo es sie gab. Eigene
+  Items bleiben immer, auch gleiche.
 - **Sternpunkte** von früher werden beim nächsten Betreten 1:1 zu Space Coins; ist das Geld in Core aus, folgt die Auszahlung
   später.
 - **Erze der Planeten:** Mondkristall-Erz in neuen Mond-Chunks zwischen Höhe -40 und 80, Marserz in neuen Mars-Chunks zwischen

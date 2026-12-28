@@ -32,6 +32,8 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
 import de.datenente.cyberente.space.missions.combat.Enemies;
+import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.missions.gear.GearListener;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
 import de.datenente.cyberente.space.missions.probe.ProbeTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
@@ -107,8 +109,11 @@ public final class MissionModule {
         listen(wallet);
         this.board = new MissionBoard(database, rules.missions(), enabled);
         listen(this.board);
-        MissionDesk desk = new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board);
-        this.rescued = field(planets, places, desk);
+        GearKeeper gear = new GearKeeper(tasks, messages, this.board);
+        this.board.onChange(gear::clean);
+        listen(new GearListener(gear));
+        MissionDesk desk = new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear);
+        this.rescued = field(planets, places, desk, gear);
         leaders(planets, places, new LeaderPosts(tasks, messages, desk, enabled));
         this.command = new MissionCommand(desk, messages, enabled);
     }
@@ -143,7 +148,7 @@ public final class MissionModule {
     }
 
     /** What happens on the way; returns those who can be rescued. */
-    private List<Rescued> field(Planets planets, MissionPlaces places, MissionDesk desk) {
+    private List<Rescued> field(Planets planets, MissionPlaces places, MissionDesk desk, GearKeeper gear) {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
         Sites sites = new Sites(tasks);
@@ -155,7 +160,7 @@ public final class MissionModule {
                 this.board,
                 sites,
                 Map.of(
-                        ProbeTask.class, new ProbeAction(messages),
+                        ProbeTask.class, new ProbeAction(messages, gear),
                         RepairTask.class, new RepairAction(tasks, messages, desk, sites),
                         SignalTask.class, new SignalAction(desk, sites)));
         listen(clicks);
