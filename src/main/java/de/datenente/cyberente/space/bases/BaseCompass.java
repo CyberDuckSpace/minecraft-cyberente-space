@@ -97,6 +97,10 @@ final class BaseCompass implements Listener {
     /** Replaces the one the player has. On the player's thread, for a base in the same world. */
     void give(Player player, OfficialBase base) {
         end(player);
+        if (distance(player, base) <= ARRIVAL_DISTANCE) {
+            this.messages.send(player, "base.compass.arrived", base.name());
+            return;
+        }
         PlayerInventory inventory = player.getInventory();
         int slot = freeSlot(inventory);
         if (slot < 0) {
