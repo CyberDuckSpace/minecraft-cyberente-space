@@ -120,8 +120,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
-        for (String command :
-                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop")) {
+        for (String command : List.of(
+                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -149,6 +149,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         cars();
         ufos();
         ships();
+        new PlaceChecks(this, new BaseChecks(this)).parking();
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
@@ -250,7 +251,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
     }
 
-    private static ExtraItems extraItems() {
+    static ExtraItems extraItems() {
         return getPlugin(CyberEnteCore.class).getExtraItems();
     }
 
@@ -365,7 +366,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
         new StorageChecks(this).stations("test_moon", "test_mars");
         BaseChecks bases = new BaseChecks(this);
         bases.stations("test_moon", "test_mars");
+        PlaceChecks places = new PlaceChecks(this, bases);
+        places.stations("test_moon", "test_mars");
         bases.newWorld();
+        places.newWorld(BaseChecks.NEW_WORLD);
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */

@@ -178,7 +178,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }, serverTestJar.flatMap {
         it.archiveFile
     })
-    timeout = Duration.ofMinutes(6)
+    timeout = Duration.ofMinutes(8)
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()

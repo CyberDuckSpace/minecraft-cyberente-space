@@ -62,7 +62,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** The wings of the main stations, side bases and broken bases. */
 final class BaseChecks {
 
-    private static final String NEW_WORLD = "test_bases";
+    static final String NEW_WORLD = "test_bases";
     private static final NamespacedKey SMALL_BASES = key("small_bases");
     private static final int RADIUS = 16;
 
@@ -333,20 +333,51 @@ final class BaseChecks {
     // endregion
 
     // region World
-    private World world(String name) throws Exception {
+    World world(String name) throws Exception {
         return Objects.requireNonNull(
                 this.server.onServer(() -> this.server.getServer().getWorld(name)), name);
     }
 
-    private int[] mark(String name, String key) throws Exception {
+    int[] mark(String name, String key) throws Exception {
         World world = world(name);
         return this.server.onServer(
                 () -> world.getPersistentDataContainer().get(key(key), PersistentDataType.INTEGER_ARRAY));
     }
 
-    private boolean isDone(String world, String key) throws Exception {
+    boolean isDone(String world, String key) throws Exception {
         int[] mark = mark(world, key);
         return mark != null && mark[4] == 1;
+    }
+
+    /** How many finished side bases have a pad: a ring of yellow around a lamp in front of the door. */
+    int sidePads(String name) throws Exception {
+        int pads = 0;
+        for (Side base : sides(world(name))) {
+            if (base.isDone() && hasPad(base)) pads++;
+        }
+        return pads;
+    }
+
+    private boolean hasPad(Side base) throws Exception {
+        Location middle = base.at(0, 0, 0);
+        load(middle);
+        return this.server.at(middle, () -> {
+            around(middle);
+            for (int away = 12; away <= 30; away++) {
+                for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    if (isPad(base.at(way[0] * away, 0, way[1] * away).getBlock())) return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    /** The ring has its yellow beside the lamps, see SmallPad. */
+    private static boolean isPad(Block middle) {
+        return middle.getType() == Material.SEA_LANTERN
+                && middle.getRelative(6, 0, 0).getType() == Material.SEA_LANTERN
+                && middle.getRelative(-6, 0, 0).getType() == Material.SEA_LANTERN
+                && middle.getRelative(5, 0, 2).getType() == Material.YELLOW_CONCRETE;
     }
 
     /** As the registry saves them. */
@@ -400,7 +431,7 @@ final class BaseChecks {
     }
 
     /** Fire is one of the things that cannot harm a protected block. */
-    private boolean isProtected(Location place) throws Exception {
+    boolean isProtected(Location place) throws Exception {
         load(place);
         return this.server.at(place, () -> {
             BlockBurnEvent event = new BlockBurnEvent(place.getBlock(), null);
@@ -451,7 +482,7 @@ final class BaseChecks {
         }
     }
 
-    private Material type(Location place) throws Exception {
+    Material type(Location place) throws Exception {
         load(place);
         return this.server.at(place, () -> place.getBlock().getType());
     }
@@ -461,7 +492,7 @@ final class BaseChecks {
         chunk.get(PATIENCE_SECONDS, TimeUnit.SECONDS);
     }
 
-    private static void patiently(Callable<Boolean> condition, String otherwise) throws Exception {
+    static void patiently(Callable<Boolean> condition, String otherwise) throws Exception {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(PATIENCE_SECONDS);
         while (!condition.call()) {
             isTrue(System.nanoTime() < end, otherwise);
