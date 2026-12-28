@@ -43,15 +43,16 @@ import de.datenente.cyberente.space.missions.haul.HaulWork;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
 import de.datenente.cyberente.space.missions.probe.ProbeTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
+import de.datenente.cyberente.space.missions.rescue.HerdGlow;
 import de.datenente.cyberente.space.missions.rescue.PrisonerRescue;
 import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
 import de.datenente.cyberente.space.missions.rescue.RescueTask;
-import de.datenente.cyberente.space.missions.rescue.Rescued;
 import de.datenente.cyberente.space.missions.site.RepairAction;
 import de.datenente.cyberente.space.missions.site.RepairTask;
 import de.datenente.cyberente.space.missions.site.SignalAction;
 import de.datenente.cyberente.space.missions.site.SignalTask;
 import de.datenente.cyberente.space.missions.site.SiteField;
+import de.datenente.cyberente.space.missions.site.SiteWork;
 import de.datenente.cyberente.space.missions.site.Sites;
 import de.datenente.cyberente.space.missions.transport.TransportTask;
 import de.datenente.cyberente.space.moon.MoonCows;
@@ -62,6 +63,7 @@ import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.vehicles.Freighters;
+import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -113,7 +115,9 @@ public final class MissionModule {
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final Command command;
-    private final List<Rescued> rescued;
+    private final Missions missions;
+    private final FailWatch failWatch;
+    private final List<RescueShips.Guests> rescued;
 
     public MissionModule(Services services, Planets planets, Heavy heavy) {
         this.services = services;
@@ -133,32 +137,57 @@ public final class MissionModule {
                                 .toList()
                         : List.of());
         listen(places);
-        MissionRules rules = new MissionRules(new MissionConfig(logger, this::item, tasks(places))
-                .load(plugin.getDataFolder().toPath()));
-        MissionDatabase database = new MissionDatabase(this.connection, rules, Clock.systemDefaultZone());
+        MissionRules rules = new MissionRules(List.of());
+        MissionCatalog catalog = new MissionCatalog(logger, this::item, rules);
+        MissionEvents events = new MissionEvents(tasks);
+        Clock clock = Clock.systemDefaultZone();
+        MissionDatabase database = new MissionDatabase(this.connection, rules, clock, events);
         MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, services.core()::getMoney);
         listen(wallet);
-        PartyRuns runs = new PartyRuns(
-                new PartyDatabase(this.connection, rules, Clock.systemDefaultZone()),
-                rules,
-                services.core()::getParties);
+        PartyRuns runs =
+                new PartyRuns(new PartyDatabase(this.connection, rules, clock), rules, services.core()::getParties);
         this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
         GearKeeper gear = new GearKeeper(tasks, messages, this.board);
         this.board.onChange(gear::clean);
         listen(new GearListener(gear));
-        MissionDesk desk = new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear, runs);
+
+        AdminDatabase admin = new AdminDatabase(this.connection, rules, clock, events);
+        MissionDesk desk =
+                new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear, runs, admin);
         listen(desk.party());
-        parties(desk, database, runs);
-        this.rescued = field(planets, places, desk.counter(), gear);
-        leaders(planets, places, new LeaderPosts(tasks, messages, desk, enabled));
-        this.command = new MissionCommand(desk.overview(), messages, enabled);
+        parties(desk, database, runs, events);
+        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled);
+        this.missions = new Missions(catalog, rules, places, this.board, events, desk, posts::open);
+        this.rescued = kinds(planets, places, desk.counter(), gear);
+        catalog.load(plugin.getDataFolder().toPath());
+        // The other plugins are enabled by then
+        tasks.runGlobal(catalog::tellWaiting);
+        new MissionField(tasks, this.board).start();
+        this.failWatch = failing(desk.control(), database, runs);
+        this.missions.addListener(this.failWatch);
+        leaders(planets, places, posts);
+        this.command = new MissionCommand(
+                desk.overview(),
+                desk.admin(logger, services.core().getDatabases().getPlayerDatabase()),
+                messages,
+                enabled);
+    }
+
+    private FailWatch failing(MissionControl control, MissionDatabase database, PartyRuns runs) {
+        FailWatch watch = new FailWatch(this.services.scheduler(), this.board, control, (assignment, used) -> {
+            if (assignment.isParty()) runs.use(assignment, used);
+            else database.use(assignment.player(), assignment, used);
+        });
+        listen(watch);
+        watch.start();
+        return watch;
     }
 
     /** What happens to the parties; nothing while they are switched off in Core. */
-    private void parties(MissionDesk desk, MissionDatabase database, PartyRuns runs) {
+    private void parties(MissionDesk desk, MissionDatabase database, PartyRuns runs, MissionEvents events) {
         this.services.core().getParties().ifPresent(parties -> {
-            PartyNews news = desk.news(Bukkit::getPlayer);
+            PartyNews news = desk.news(events, Bukkit::getPlayer);
             runs.onChange(news);
             PartyWatch watch = new PartyWatch(
                     this.services.plugin().getLogger(), this.services.messages(), database, this.board, runs, news);
@@ -171,29 +200,6 @@ public final class MissionModule {
         this.services.plugin().getServer().getPluginManager().registerEvents(listener, this.services.plugin());
     }
 
-    /** Every kind of task in {@code missions.json}. */
-    private Map<String, TaskSettings.Factory> tasks(MissionPlaces places) {
-        Messages messages = this.services.messages();
-        MissionTask cows =
-                new RescueTask(messages, places, this.services.features().when(Feature.COWS));
-        return Map.of(
-                DeliverTask.TYPE, settings -> new DeliverTask(messages, settings.items()),
-                RescueTask.TYPE, TaskSettings.Factory.always(cows),
-                ProbeTask.TYPE, TaskSettings.Factory.always(new ProbeTask(messages, places)),
-                RepairTask.TYPE, RepairTask.factory(messages, places),
-                DefeatTask.TYPE, DefeatTask.factory(messages, places),
-                PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)),
-                HaulTask.TYPE,
-                        HaulTask.factory(new HaulTask.Services(
-                                messages,
-                                places,
-                                this.heavy.laser(),
-                                this.heavy.isProtected(),
-                                this.services.features().when(Feature.GRAVITY_LASER))),
-                TransportTask.TYPE, TaskSettings.Factory.always(new TransportTask(messages, places)),
-                SignalTask.TYPE, TaskSettings.Factory.always(new SignalTask(messages, places)));
-    }
-
     private Optional<MissionItem> item(String key) {
         for (Map.Entry<PlanetOre, OreItem> ore : this.services.ores().entrySet()) {
             if (OreItem.keyOf(ore.getKey()).equals(key)) return Optional.of(ore.getValue());
@@ -203,45 +209,71 @@ public final class MissionModule {
                 .map(MissionItem::plain);
     }
 
-    /** What happens on the way; returns those who can be rescued. */
-    private List<Rescued> field(Planets planets, MissionPlaces places, MissionCounter counter, GearKeeper gear) {
+    /** Registers every built-in kind of task; returns those who can be rescued. */
+    private List<RescueShips.Guests> kinds(
+            Planets planets, MissionPlaces places, MissionCounter counter, GearKeeper gear) {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
+        Features features = this.services.features();
         Sites sites = new Sites(tasks, this.board);
         listen(sites);
         this.board.onChange(sites::tidy);
+        listen(new SiteField(messages, this.board));
         Enemies enemies = new Enemies(tasks, messages, this.board);
         listen(enemies);
-        SiteField clicks = new SiteField(
-                messages,
-                this.board,
-                sites,
-                Map.of(
-                        ProbeTask.class, new ProbeAction(messages, gear),
-                        RepairTask.class, new RepairAction(tasks, messages, counter, sites),
-                        SignalTask.class, new SignalAction(counter, sites)));
-        listen(clicks);
+        CyberEnteCore core = this.services.core();
+        HerdGlow glow = new HerdGlow(
+                this.services.plugin(),
+                tasks,
+                core.getBedrockPlayers(),
+                core.getPlatform().isFolia(),
+                this.board);
         CowRescue cows = new CowRescue(
-                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), this.board, counter);
+                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), glow, this.board, counter);
         listen(cows);
         PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
         listen(prisoners);
         HaulWork haul =
                 new HaulWork(tasks, messages, this.heavy.objects(), this.heavy.freighters(), this.board, counter);
         listen(haul);
-        new MissionField(
-                        tasks,
-                        this.board,
-                        Map.of(
-                                ProbeTask.class, clicks,
-                                RepairTask.class, clicks,
-                                SignalTask.class, clicks,
-                                RescueTask.class, cows,
-                                PrisonerTask.class, prisoners,
-                                HaulTask.class, haul,
-                                DefeatTask.class, new DefeatWork(tasks, messages, sites, enemies, this.board, counter)))
-                .start();
+
+        kind(DeliverTask.TYPE, settings -> new DeliverTask(messages, settings.items()), FieldWork.NONE);
+        kind(
+                RescueTask.TYPE,
+                TaskSettings.Factory.always(new RescueTask(messages, places, features.when(Feature.COWS))),
+                cows);
+        kind(PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)), prisoners);
+        kind(
+                ProbeTask.TYPE,
+                TaskSettings.Factory.always(new ProbeTask(messages, places)),
+                new SiteWork(sites, new ProbeAction(messages, gear)));
+        kind(
+                RepairTask.TYPE,
+                RepairTask.factory(messages, places),
+                new SiteWork(sites, new RepairAction(tasks, messages, counter, sites)));
+        kind(
+                SignalTask.TYPE,
+                TaskSettings.Factory.always(new SignalTask(messages, places)),
+                new SiteWork(sites, new SignalAction(counter, sites)));
+        kind(
+                DefeatTask.TYPE,
+                DefeatTask.factory(messages, places),
+                new DefeatWork(tasks, messages, sites, enemies, this.board, counter));
+        kind(TransportTask.TYPE, TaskSettings.Factory.always(new TransportTask(messages, places)), FieldWork.NONE);
+        kind(
+                HaulTask.TYPE,
+                HaulTask.factory(new HaulTask.Services(
+                        messages,
+                        places,
+                        this.heavy.laser(),
+                        this.heavy.isProtected(),
+                        features.when(Feature.GRAVITY_LASER))),
+                haul);
         return List.of(cows, prisoners);
+    }
+
+    private void kind(String type, TaskSettings.Factory tasks, FieldWork work) {
+        this.missions.registerKind(new MissionKind(type, tasks, work));
     }
 
     private void leaders(Planets planets, MissionPlaces places, LeaderPosts posts) {
@@ -266,18 +298,24 @@ public final class MissionModule {
         return this.command;
     }
 
+    /** For other plugins. */
+    public Missions missions() {
+        return this.missions;
+    }
+
     /** What the players are working on, for the sidebar. */
     public MissionBoard board() {
         return this.board;
     }
 
     /** Animals and people a vehicle may take along. */
-    public List<Rescued> rescued() {
+    public List<RescueShips.Guests> rescued() {
         return this.rescued;
     }
 
     /** After the scheduler: lets queued work finish. */
     public void close() {
+        this.failWatch.save();
         this.connection.close();
     }
 }

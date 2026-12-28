@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
@@ -67,6 +68,9 @@ public final class LeaderPosts implements Listener {
 
     private record Spot(UUID world, Leader leader) {}
 
+    /** A building with its place for the leaders. */
+    private record Building(Leader.Home home, Location place) {}
+
     /** Buttons of the menu only work this close (blocks). */
     private static final double REACH = 10;
 
@@ -75,6 +79,7 @@ public final class LeaderPosts implements Listener {
     private final MissionDesk desk;
     private final BooleanSupplier enabled;
 
+    private final Set<Building> buildings = ConcurrentHashMap.newKeySet();
     private final Map<Spot, Post> posts = new ConcurrentHashMap<>();
     private final Map<Spot, Entity> figures = new ConcurrentHashMap<>();
 
@@ -88,11 +93,21 @@ public final class LeaderPosts implements Listener {
     // region Appearing
     /** A building is there, with this place for the leaders at home in it. One for each world. */
     public void open(Leader.Home home, Location place) {
-        for (Leader leader : Leader.in(home)) {
-            Post post = new Post(leader, leader.beside(place));
-            this.posts.put(post.spot(), post);
-            appear(post);
-        }
+        this.buildings.add(new Building(home, place));
+        Leader.in(home).forEach(leader -> post(leader, place));
+    }
+
+    private void post(Leader leader, Location place) {
+        Post post = new Post(leader, leader.beside(place));
+        this.posts.put(post.spot(), post);
+        appear(post);
+    }
+
+    /** Somebody new, in every building of theirs that is there already. */
+    void open(Leader leader) {
+        this.buildings.stream()
+                .filter(building -> building.home() == leader.home())
+                .forEach(building -> post(leader, building.place()));
     }
 
     /** In a lobby everything is there from the start. */
@@ -126,6 +141,7 @@ public final class LeaderPosts implements Listener {
     @EventHandler
     public void onWorldUnload(WorldUnloadEvent event) {
         UUID world = event.getWorld().getUID();
+        this.buildings.removeIf(building -> building.place().getWorld().getUID().equals(world));
         this.posts.keySet().removeIf(spot -> spot.world().equals(world));
         this.figures.keySet().removeIf(spot -> spot.world().equals(world));
     }

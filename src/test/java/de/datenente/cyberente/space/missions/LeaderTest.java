@@ -41,7 +41,7 @@ class LeaderTest {
     void everybodyHasAPlaceAndANameOfTheirOwn() {
         Set<String> places = new HashSet<>();
         Set<String> names = new HashSet<>();
-        for (Leader leader : Leader.values()) {
+        for (Leader leader : Leader.all()) {
             assertTrue(places.add(leader.home() + " " + leader.aside()), leader + " stands in somebody else");
             assertTrue(
                     names.add(PlainTextComponentSerializer.plainText().serialize(leader.name(TestMessages.bundled()))));

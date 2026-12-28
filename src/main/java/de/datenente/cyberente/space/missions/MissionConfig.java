@@ -32,7 +32,9 @@ import com.google.gson.JsonPrimitive;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -68,20 +70,40 @@ public final class MissionConfig {
 
     private static final int MAX_VALUE = 1_000_000;
 
+    /** A day. */
+    private static final int MAX_MINUTES = 24 * 60;
+
+    private static final long MILLIS_PER_MINUTE = 60_000;
+
     private final Logger logger;
     private final Function<String, Optional<MissionItem>> items;
-    private final Map<String, TaskSettings.Factory> tasks;
+    private final Function<String, Optional<MissionKind>> kinds;
     private final Gson gson = new Gson();
+
+    /** Entries that only miss a kind or a leader. */
+    private final List<Waiting> waiting = new ArrayList<>();
+
+    /** @param reason what it waits for */
+    private record Waiting(JsonElement entry, String reason) {}
+
+    /** A plugin can still bring what is missing. */
+    private static final class MissingException extends IllegalArgumentException {
+        MissingException(String message) {
+            super(message);
+        }
+    }
 
     /**
      * @param items finds an item by its key
-     * @param tasks the kinds of tasks by their type
+     * @param kinds finds a kind of task by its type
      */
     public MissionConfig(
-            Logger logger, Function<String, Optional<MissionItem>> items, Map<String, TaskSettings.Factory> tasks) {
+            Logger logger,
+            Function<String, Optional<MissionItem>> items,
+            Function<String, Optional<MissionKind>> kinds) {
         this.logger = logger;
         this.items = items;
-        this.tasks = Map.copyOf(tasks);
+        this.kinds = kinds;
     }
 
     public List<Mission> load(Path dataDirectory) {
@@ -131,34 +153,65 @@ public final class MissionConfig {
                 : null;
     }
 
+    /** Everything in the file that can be done. */
     List<Mission> read(JsonObject json) {
+        List<Mission> missions = entries(json);
+        Set<String> ids = new HashSet<>();
+        missions.forEach(mission -> ids.add(mission.id()));
+        this.waiting.forEach(entry -> ids.add(id(entry.entry())));
+        return missions.stream().map(mission -> reachable(mission, ids)).toList();
+    }
+
+    private List<Mission> entries(JsonObject json) {
+        if (json.get(MISSIONS) instanceof JsonArray entries) return read(entries.asList());
+        this.logger.warning(FILE_NAME + " has no list \"missions\"");
+        return List.of();
+    }
+
+    private List<Mission> read(List<JsonElement> entries) {
         List<Mission> missions = new ArrayList<>();
-        if (!(json.get(MISSIONS) instanceof JsonArray entries)) {
-            this.logger.warning(FILE_NAME + " has no list \"missions\"");
-            return missions;
-        }
         for (JsonElement entry : entries) {
             try {
-                Mission mission = mission(this.gson.fromJson(entry, Entry.class));
+                Mission mission = mission(entry);
                 check(missions.stream().noneMatch(other -> other.id().equals(mission.id())), "the id is there twice");
                 missions.add(mission);
+            } catch (MissingException ex) {
+                this.waiting.add(new Waiting(entry, ex.getMessage()));
             } catch (JsonParseException | IllegalArgumentException ex) {
-                this.logger.warning("Skipping a mission in " + FILE_NAME + ": " + ex.getMessage() + " in " + entry);
+                skip(entry, ex.getMessage());
             }
         }
-        return missions.stream().map(mission -> reachable(mission, missions)).toList();
+        return missions;
+    }
+
+    private void skip(JsonElement entry, String reason) {
+        this.logger.warning("Skipping a mission in " + FILE_NAME + ": " + reason + " in " + entry);
+    }
+
+    /** What can be read by now of the missions that waited for a kind or a leader. */
+    List<Mission> retry() {
+        List<JsonElement> entries = this.waiting.stream().map(Waiting::entry).toList();
+        this.waiting.clear();
+        return read(entries);
+    }
+
+    /** Nobody has registered what these need. */
+    void tellWaiting() {
+        this.waiting.forEach(entry -> skip(entry.entry(), entry.reason()));
     }
 
     /** A mission that is needed for another one can be deleted by the admin: then it is not needed any more. */
-    private Mission reachable(Mission mission, List<Mission> all) {
+    private Mission reachable(Mission mission, Set<String> ids) {
         Map<String, Integer> needed = new HashMap<>(mission.requirement().missions());
-        needed.keySet().retainAll(all.stream().map(Mission::id).toList());
+        needed.keySet().retainAll(ids);
         if (needed.size() == mission.requirement().missions().size()) return mission;
         this.logger.warning(mission.id() + " in " + FILE_NAME + " requires a mission that is not there, ignoring that");
         return mission.with(new Requirement(mission.requirement().level(), Map.copyOf(needed)));
     }
 
-    private Mission mission(@Nullable Entry entry) {
+    /** One entry of the list; an {@link IllegalArgumentException} or {@link JsonParseException} tells what is wrong. */
+    Mission mission(JsonElement json) {
+        Entry entry = this.gson.fromJson(json, Entry.class);
         check(entry != null && entry.id != null && ID.matcher(entry.id).matches(), "\"id\" needs a-z, 0-9 and _");
         check(entry.name != null && !entry.name.isBlank(), "\"name\" is missing");
         check(entry.stages != null && !entry.stages.isEmpty(), "\"stages\" is empty");
@@ -167,7 +220,9 @@ public final class MissionConfig {
             check(stage != null, "a stage is empty");
             stages.add(stage(stages.size() + 1, stage));
         }
-        MissionTask task = task(entry.task);
+        check(entry.task != null && entry.task.type != null, "\"task\" has no \"type\"");
+        MissionKind kind = kind(entry.task.type);
+        MissionTask task = kind.tasks().create(settings(entry.task));
         return new Mission(
                 entry.id,
                 entry.name,
@@ -177,16 +232,35 @@ public final class MissionConfig {
                 requirement(entry.requires),
                 task,
                 !Boolean.FALSE.equals(entry.repeatLast),
-                List.copyOf(stages));
+                List.copyOf(stages),
+                kind.work(),
+                failing(entry.fail));
     }
 
-    private MissionTask task(@Nullable Task task) {
-        check(task != null && task.type != null, "\"task\" has no \"type\"");
-        TaskSettings.Factory factory = this.tasks.get(task.type);
-        check(factory != null, "there is no task \"" + task.type + "\"");
+    private static Failing failing(@Nullable Fail fail) {
+        if (fail == null) return Failing.NEVER;
+        double minutes = fail.minutes == null ? 0 : fail.minutes;
+        check(
+                fail.minutes == null || minutes > 0 && minutes <= MAX_MINUTES,
+                "\"minutes\" is not between 0 and " + MAX_MINUTES);
+        Set<FailReason> reasons = EnumSet.noneOf(FailReason.class);
+        if (fail.on != null) fail.on.forEach(id -> reasons.add(reason(id)));
+        return new Failing(Math.round(minutes * MILLIS_PER_MINUTE), Set.copyOf(reasons));
+    }
+
+    private static FailReason reason(@Nullable String id) {
+        return FailReason.inFile(id)
+                .orElseThrow(() -> new IllegalArgumentException("a mission cannot fail on \"" + id + "\""));
+    }
+
+    private MissionKind kind(String type) {
+        return this.kinds.apply(type).orElseThrow(() -> new MissingException("there is no task \"" + type + "\""));
+    }
+
+    private TaskSettings settings(Task task) {
         List<MissionStage.Reward> items = new ArrayList<>(items(task.items));
         if (task.item != null) items.add(new MissionStage.Reward(item(task.item), 1));
-        return factory.create(new TaskSettings(List.copyOf(items), task.target, task.from, task.to));
+        return new TaskSettings(List.copyOf(items), task.target, task.from, task.to);
     }
 
     private static MissionType type(String id) {
@@ -194,7 +268,7 @@ public final class MissionConfig {
     }
 
     private static Leader leader(String id) {
-        return Leader.byId(id).orElseThrow(() -> new IllegalArgumentException("there is no leader \"" + id + "\""));
+        return Leader.byId(id).orElseThrow(() -> new MissingException("there is no leader \"" + id + "\""));
     }
 
     private static Requirement requirement(@Nullable Requires requires) {
@@ -257,6 +331,15 @@ public final class MissionConfig {
         @Nullable Boolean repeatLast;
 
         @Nullable List<@Nullable Stage> stages;
+
+        // Missing = never fails
+        @Nullable Fail fail;
+    }
+
+    private static final class Fail {
+        @Nullable Double minutes;
+
+        @Nullable List<@Nullable String> on;
     }
 
     private static final class Task {

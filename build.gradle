@@ -191,6 +191,10 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         def coreData = new File(folder, "plugins/CyberEnte-Core")
         coreData.mkdirs()
         new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}}'
+        // Written before missions could fail; the new ones are added to it
+        def space = new File(folder, "plugins/CyberEnte-Space")
+        space.mkdirs()
+        new File(space, "missions.json").text = file("src/serverTest/resources/old-missions.json").text
         if (database != null) {
             def (host, port) = database.split(":")
             new File(data, "mysql.json").text = groovy.json.JsonOutput.toJson(

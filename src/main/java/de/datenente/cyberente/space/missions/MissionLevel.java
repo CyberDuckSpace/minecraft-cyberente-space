@@ -38,6 +38,11 @@ public record MissionLevel(int level, int finished, int next) {
 
     public static final int MAX = THRESHOLDS.length + 1;
 
+    /** How many finished stages this level needs. */
+    static int stages(int level) {
+        return level <= 1 ? 0 : THRESHOLDS[level - 2];
+    }
+
     public static MissionLevel of(int finished) {
         for (int index = 0; index < THRESHOLDS.length; index++) {
             if (finished < THRESHOLDS[index]) return new MissionLevel(index + 1, finished, THRESHOLDS[index]);

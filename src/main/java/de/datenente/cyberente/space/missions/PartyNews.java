@@ -35,6 +35,7 @@ import org.jspecify.annotations.Nullable;
 /** Tells the players of a party what happens to its mission: each step once, wherever it was made. */
 final class PartyNews implements PartyRuns.Listener {
 
+    private final MissionEvents events;
     private final MissionSteps steps;
     private final Messages messages;
     private final MissionRules rules;
@@ -45,6 +46,7 @@ final class PartyNews implements PartyRuns.Listener {
 
     /** @param online the player with this id, null if they are not on this server */
     PartyNews(
+            MissionEvents events,
             MissionSteps steps,
             Messages messages,
             MissionRules rules,
@@ -52,6 +54,7 @@ final class PartyNews implements PartyRuns.Listener {
             PartyRuns runs,
             MissionOverview overview,
             Function<UUID, @Nullable Player> online) {
+        this.events = events;
         this.steps = steps;
         this.messages = messages;
         this.rules = rules;
@@ -69,12 +72,40 @@ final class PartyNews implements PartyRuns.Listener {
         boolean isNew = before == null || !before.id().equals(after.id());
         for (PartyMember member : party.members()) {
             UUID player = member.id();
+            if (this.online.apply(player) != null) {
+                if (isNew && before != null) replaced(player, before);
+                tellListeners(player, mission, isNew ? null : before, after);
+            }
             if (player.equals(informed)) continue;
             if (isNew) {
                 if (after.active()) tell(player, online -> started(online, mission, after));
             } else {
                 tellStep(player, mission, before, after);
             }
+        }
+    }
+
+    /** The party has another mission now. */
+    private void replaced(UUID player, PartyRun before) {
+        if (!before.isOpenFor(player)) return;
+        this.rules
+                .byId(before.mission())
+                .ifPresent(mission -> this.events.tell(listener -> listener.cancelled(player, mission)));
+    }
+
+    private void tellListeners(UUID player, Mission mission, @Nullable PartyRun before, PartyRun after) {
+        if (before == null) {
+            if (after.active()) this.events.tell(listener -> listener.accepted(player, mission));
+        } else if (!before.isOpenFor(player)) {
+            return;
+        } else if (after.failed() != null) {
+            this.events.tell(listener -> listener.failed(player, mission, after.failed()));
+        } else if (after.isFinishedFor(player, mission)) {
+            this.events.tell(listener -> listener.finished(player, mission, after.stage()));
+        } else if (!after.active()) {
+            this.events.tell(listener -> listener.cancelled(player, mission));
+        } else if (after.deliveredBy(player) > before.deliveredBy(player)) {
+            this.events.tell(listener -> listener.progressed(player, mission, after.deliveredBy(player)));
         }
     }
 
@@ -89,7 +120,12 @@ final class PartyNews implements PartyRuns.Listener {
 
     private void tellStep(UUID player, Mission mission, PartyRun before, PartyRun after) {
         if (!before.isOpenFor(player)) return;
-        if (after.isFinishedFor(player, mission)) {
+        if (after.failed() != null) {
+            tell(player, online -> {
+                this.board.read(player);
+                this.overview.failed(online, mission, after.failed());
+            });
+        } else if (after.isFinishedFor(player, mission)) {
             tell(player, online -> {
                 this.messages.send(online, "mission.task.finished-outside", mission.name());
                 next(online);
@@ -135,12 +171,15 @@ final class PartyNews implements PartyRuns.Listener {
     /** The player is not in the party any more. */
     void lost(UUID player, PartyRun run) {
         if (!run.isOpenFor(player) || !this.board.isEnabled()) return;
-        this.rules
-                .byId(run.mission())
-                .ifPresent(mission -> tell(player, online -> {
-                    this.messages.send(online, "mission.party.lost", mission.name());
-                    this.overview.tellNext(online);
-                }));
+        this.rules.byId(run.mission()).ifPresent(mission -> {
+            if (this.online.apply(player) != null) {
+                this.events.tell(listener -> listener.cancelled(player, mission));
+            }
+            tell(player, online -> {
+                this.messages.send(online, "mission.party.lost", mission.name());
+                this.overview.tellNext(online);
+            });
+        });
     }
     // endregion
 

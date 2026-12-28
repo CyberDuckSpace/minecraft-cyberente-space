@@ -36,6 +36,8 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyKind;
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.Failing;
+import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionPlaces;
@@ -99,8 +101,11 @@ class HaulTaskTest {
                 new Requirement(1, Map.of()),
                 task,
                 true,
-                List.of(new MissionStage(1, 3, 0, 0, List.of())));
-        return Assignment.of(new UUID(1, 2), mission, new MissionProgress(0, true, delivered, 0, 0, 0, false));
+                List.of(new MissionStage(1, 3, 0, 0, List.of())),
+                FieldWork.NONE,
+                Failing.NEVER);
+        return Assignment.of(
+                new UUID(1, 2), mission, new MissionProgress(0, true, delivered, 0, 0, 0, false, 0, false));
     }
 
     private void stations() {

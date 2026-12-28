@@ -17,6 +17,16 @@ Offen, mit echten Clients (Java und Bedrock): Aussehen der Bauten und des Pakets
 Kämpfe sind, ob Gefangene auf steilem Gelände und über Gräben mitkommen, zwei Spieler am selben Lager, Tageswechsel im Spiel, Wechsel
 zwischen zwei Servern, Folia mit Spielern, Gefangene im echten Rettungsschiff, Menüs als Chat.
 
+## Zu prüfen: Missionen scheitern, API und Admin-Befehle
+
+Geprüft mit Unit-Tests, Servertests (Aufgabenart, Leiter und Mission aus einem anderen Plugin, alte `missions.json`, jeder Grund, `/mission admin` von der
+Konsole für einen Spieler, der offline ist) und auf Paper 26.3 mit MariaDB und simulierten Spielern: Zeitlimit in der Seitenleiste, Ruhen,
+Verlassen und Wiederkommen, Tod am Ziel und weit weg, toter Gefangener, zerstörter Frachter mit Container, Scheitern in der Party, Gefangener im
+Rettungsschiff hinein und hinaus, Kühe leuchten nur für den Spieler mit der Mission.
+
+Offen: echte Clients (Java und Bedrock) mit Leuchten, Funken und Titel, ob das unsichtbare Leucht-Tier auf Bedrock wirklich fehlt, Folia mit Spielern, zwei Server mit derselben Party,
+ob 20 und 30 Minuten passen.
+
 ## Zu prüfen: Flaggen aus CyberEnte
 
 Bis CyberEnte 3.11.6 gehörten sie dorthin (User, 2026-12-28: alle Extras in Space). Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und

@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.Mockito.mock;
 
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.Failing;
+import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionProgress;
@@ -55,8 +57,11 @@ class TransportTaskTest {
                 new Requirement(1, Map.of()),
                 this.task,
                 true,
-                List.of(new MissionStage(1, 3, 0, 0, List.of())));
-        return Assignment.of(player, mission, new MissionProgress(completed, true, delivered, 0, 0, 0, false));
+                List.of(new MissionStage(1, 3, 0, 0, List.of())),
+                FieldWork.NONE,
+                Failing.NEVER);
+        return Assignment.of(
+                player, mission, new MissionProgress(completed, true, delivered, 0, 0, 0, false, 0, false));
     }
 
     /** The next parcel is fetched where the last one was handed in: nobody flies empty. */

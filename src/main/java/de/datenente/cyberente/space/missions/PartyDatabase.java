@@ -233,6 +233,41 @@ public final class PartyDatabase implements HibernateDatabase {
     }
 
     /**
+     * The mission is over for all, without a reward. The answer is the run as it is now; empty if it was another one.
+     *
+     * @param party everybody has the break
+     */
+    CompletableFuture<Optional<PartyRun>> fail(Party party, Assignment shown, FailReason reason) {
+        return supplyAsync("fail the mission of the party " + party.id(), session -> {
+            SQLPartyRun row = lock(session, party.id());
+            if (row == null || !row.isActive()) return Optional.empty();
+            PartyRun before = run(session, row);
+            if (!before.isRunOf(shown)) return Optional.empty();
+            long now = this.clock.millis();
+            for (PartyMember member : party.members()) {
+                if (!before.isOpenFor(member.id())) continue;
+                Map<String, SQLMission> rows = MissionTables.lockedRows(session, member.id());
+                String mission = shown.mission().id();
+                SQLMission own = MissionTables.row(session, member.id(), mission, rows.get(mission));
+                // What they have accepted themselves only rests
+                if (!own.isActive()) own.store(own.progress().withFinishedAt(now));
+            }
+            row.fail(reason);
+            return Optional.of(run(session, row));
+        });
+    }
+
+    /** Saves how much of the time limit is used. The answer is the run as it is now; empty if it was another one. */
+    CompletableFuture<Optional<PartyRun>> use(UUID party, Assignment shown, long millis) {
+        return supplyAsync("save the time of the party " + party, session -> {
+            SQLPartyRun row = lock(session, party);
+            if (row == null || !row.isActive() || !run(session, row).isRunOf(shown)) return Optional.empty();
+            row.use(millis);
+            return Optional.of(run(session, row));
+        });
+    }
+
+    /**
      * Players have left the party: they lose the mission.
      *
      * @param rest who is still in it
