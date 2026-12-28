@@ -41,6 +41,7 @@ import de.datenente.cyberente.space.missions.haul.HaulWork;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
 import de.datenente.cyberente.space.missions.probe.ProbeTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
+import de.datenente.cyberente.space.missions.rescue.HerdGlow;
 import de.datenente.cyberente.space.missions.rescue.PrisonerRescue;
 import de.datenente.cyberente.space.missions.rescue.Rescued;
 import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
@@ -208,8 +209,14 @@ public final class MissionModule {
         Enemies enemies = new Enemies(tasks, messages, this.board);
         listen(enemies);
         CyberEnteCore core = this.services.core();
+        HerdGlow glow = new HerdGlow(
+                this.services.plugin(),
+                tasks,
+                core.getBedrockPlayers(),
+                core.getPlatform().isFolia(),
+                this.board);
         CowRescue cows = new CowRescue(
-                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), this.board, counter);
+                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), glow, this.board, counter);
         listen(cows);
         PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
         listen(prisoners);
