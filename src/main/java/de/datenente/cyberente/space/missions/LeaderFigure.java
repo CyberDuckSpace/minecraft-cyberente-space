@@ -47,18 +47,18 @@ final class LeaderFigure {
             figure.setCollidable(false);
             figure.setGravity(false);
             figure.setAdult();
-            figure.setVillagerType(type(leader));
+            figure.setVillagerType(type(leader.home()));
             figure.setProfession(Villager.Profession.CARTOGRAPHER);
             figure.customName(this.messages.text("mission.leader.tag", leader.name(this.messages)));
             figure.setCustomNameVisible(true);
         });
     }
 
-    private static Villager.Type type(Leader leader) {
-        return switch (leader) {
-            case LUNA -> Villager.Type.SNOW;
-            case ARES -> Villager.Type.DESERT;
-            case ORION -> Villager.Type.TAIGA;
+    private static Villager.Type type(Leader.Home home) {
+        return switch (home) {
+            case MOON_STATION -> Villager.Type.SNOW;
+            case MARS_STATION -> Villager.Type.DESERT;
+            case LOBBY -> Villager.Type.TAIGA;
         };
     }
 }

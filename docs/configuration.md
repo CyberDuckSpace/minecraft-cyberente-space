@@ -141,7 +141,9 @@ ihre `id` auch dort.
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
 - `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
-  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden.
+  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Neue Missionsleiter entstehen im Code mit
+  einem Eintrag in `missions/Leader` (Gebäude, Farbe, Platz daneben), einem Namen in `messages.json` und Missionen mit seiner
+  `id` hier.
 - `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
 - `requires`: was man vorher braucht, darf fehlen. `level` ist das Level im Typ der Mission (1 bis 10), `missions` sagt, wie viele
   Stufen anderer Missionen geschafft sein müssen. Gibt es eine davon nicht mehr, gilt sie nicht als Bedingung.

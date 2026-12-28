@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -88,6 +89,11 @@ final class MissionTexts {
                         "mission.leader.at", leader.name(this.messages), leader.place(this.messages)))
                 .toList();
         return Component.join(JoinConfiguration.separator(this.messages.text("mission.leader.or")), names);
+    }
+
+    /** All leaders there are. */
+    Component everybody() {
+        return leaders(EnumSet.allOf(Leader.class));
     }
 
     /** Only who, e.g. "Luna oder Ares". */

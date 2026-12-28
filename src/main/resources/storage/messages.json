@@ -176,7 +176,7 @@
   "mission.probe.found": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <green>Datenspeicher geborgen!</green> <gray>Bring ihn zum Missionsleiter.</gray>",
   "mission.progress.count": "<gray>Geschaffte Stufen: {0}. Deine Level zeigt</gray> <yellow>/mission level</yellow><gray>.</gray>",
   "mission.progress.due": "<gold>Deine Belohnung wartet. Jeder Missionsleiter gibt sie dir.</gold>",
-  "mission.progress.none": "<gray>Du hast gerade keine Mission. Luna in der Mondstation, Ares in der Marsstation und Orion in der Lobby haben welche für dich.</gray>",
+  "mission.progress.none-by": "<gray>Du hast gerade keine Mission. Welche bekommst du bei {0}.</gray>",
   "mission.refused.active": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <aqua>{0}</aqua> <gray>hast du schon angenommen. Deinen Stand zeigt</gray> <yellow>/mission</yellow><gray>.</gray>",
   "mission.refused.break": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <aqua>{0}</aqua> <gray>macht noch</gray> <yellow>{1}</yellow> <gray>Minuten Pause.</gray>",
   "mission.refused.locked": "<gradient:#b388ff:#40c4ff><bold>Mission</bold></gradient> <dark_gray>\u00BB</dark_gray> <aqua>{0}</aqua> <gray>ist noch gesperrt. Dir fehlt {1}.</gray>",

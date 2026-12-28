@@ -26,32 +26,51 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Location;
 import org.jspecify.annotations.Nullable;
 
-/** The people who hand out missions, each with their own ones. */
+/**
+ * The people who hand out missions, each with their own ones. Another one needs an entry here, a name in {@code
+ * messages.json} and missions with its id in {@code missions.json}.
+ */
 public enum Leader {
-    /** In the moon station. */
-    LUNA("mission.leader.luna", "mission.leader.place.moon", NamedTextColor.AQUA, Planet.MOON),
-    /** In the station on Mars. */
-    ARES("mission.leader.ares", "mission.leader.place.mars", NamedTextColor.RED, Planet.MARS),
-    /** In the lobby, for missions on several planets. */
-    ORION("mission.leader.orion", "mission.leader.place.lobby", NamedTextColor.LIGHT_PURPLE, null);
+    LUNA("mission.leader.luna", NamedTextColor.AQUA, Home.MOON_STATION, 0),
+    ARES("mission.leader.ares", NamedTextColor.RED, Home.MARS_STATION, 0),
+    /** For missions on several planets. */
+    ORION("mission.leader.orion", NamedTextColor.LIGHT_PURPLE, Home.LOBBY, 0);
+
+    /** The buildings with a place for leaders. */
+    public enum Home {
+        MOON_STATION("mission.leader.place.moon", Planet.MOON),
+        MARS_STATION("mission.leader.place.mars", Planet.MARS),
+        LOBBY("mission.leader.place.lobby", null);
+
+        private final String nameKey;
+        private final @Nullable Planet planet;
+
+        Home(String nameKey, @Nullable Planet planet) {
+            this.nameKey = nameKey;
+            this.planet = planet;
+        }
+    }
 
     private final String nameKey;
-    private final String placeKey;
     private final NamedTextColor color;
-    private final @Nullable Planet planet;
+    private final Home home;
+    private final int aside;
 
-    Leader(String nameKey, String placeKey, NamedTextColor color, @Nullable Planet planet) {
+    /** @param aside this many blocks to the left of the place in the building, seen from the front; free floor is needed */
+    Leader(String nameKey, NamedTextColor color, Home home, int aside) {
         this.nameKey = nameKey;
-        this.placeKey = placeKey;
         this.color = color;
-        this.planet = planet;
+        this.home = home;
+        this.aside = aside;
     }
 
     /** In {@code missions.json}, in the database and the skin of the figure. */
@@ -63,10 +82,29 @@ public enum Leader {
         return Arrays.stream(values()).filter(leader -> leader.id().equals(id)).findFirst();
     }
 
-    /** Who stands on a planet. */
+    Home home() {
+        return this.home;
+    }
+
+    int aside() {
+        return this.aside;
+    }
+
+    /** Everybody who stands in a building. */
+    static List<Leader> in(Home home) {
+        return Arrays.stream(values()).filter(leader -> leader.home == home).toList();
+    }
+
+    /** Where this one stands, next to the others: {@code place} is the one of the building, looking into the room. */
+    Location beside(Location place) {
+        double yaw = Math.toRadians(place.getYaw());
+        return place.clone().add(-Math.cos(yaw) * this.aside, 0, -Math.sin(yaw) * this.aside);
+    }
+
+    /** Who has the missions of a planet if they do not say more: the first one there. */
     static Leader on(Planet planet) {
         return Arrays.stream(values())
-                .filter(leader -> leader.planet == planet)
+                .filter(leader -> leader.home.planet == planet)
                 .findFirst()
                 .orElseThrow();
     }
@@ -86,6 +124,6 @@ public enum Leader {
 
     /** The building this one stands in. */
     Component place(Messages messages) {
-        return messages.text(this.placeKey);
+        return messages.text(this.home.nameKey);
     }
 }

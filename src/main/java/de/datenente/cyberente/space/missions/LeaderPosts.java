@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
@@ -54,9 +55,17 @@ public final class LeaderPosts implements Listener {
     private record Post(Leader leader, Location place) {
 
         boolean isIn(Chunk chunk) {
-            return this.place.getBlockX() >> 4 == chunk.getX() && this.place.getBlockZ() >> 4 == chunk.getZ();
+            return this.place.getWorld().equals(chunk.getWorld())
+                    && this.place.getBlockX() >> 4 == chunk.getX()
+                    && this.place.getBlockZ() >> 4 == chunk.getZ();
+        }
+
+        Spot spot() {
+            return new Spot(this.place.getWorld().getUID(), this.leader);
         }
     }
+
+    private record Spot(UUID world, Leader leader) {}
 
     /** Buttons of the menu only work this close (blocks). */
     private static final double REACH = 10;
@@ -66,10 +75,8 @@ public final class LeaderPosts implements Listener {
     private final MissionDesk desk;
     private final BooleanSupplier enabled;
 
-    /** By world. */
-    private final Map<UUID, Post> posts = new ConcurrentHashMap<>();
-
-    private final Map<UUID, Entity> figures = new ConcurrentHashMap<>();
+    private final Map<Spot, Post> posts = new ConcurrentHashMap<>();
+    private final Map<Spot, Entity> figures = new ConcurrentHashMap<>();
 
     public LeaderPosts(TaskScheduler scheduler, Messages messages, MissionDesk desk, BooleanSupplier enabled) {
         this.scheduler = scheduler;
@@ -79,11 +86,13 @@ public final class LeaderPosts implements Listener {
     }
 
     // region Appearing
-    /** The building of a leader is there, with this place for them. One for each world. */
-    public void standAt(Leader leader, Location place) {
-        Post post = new Post(leader, place);
-        this.posts.put(place.getWorld().getUID(), post);
-        appear(post);
+    /** A building is there, with this place for the leaders at home in it. One for each world. */
+    public void open(Leader.Home home, Location place) {
+        for (Leader leader : Leader.in(home)) {
+            Post post = new Post(leader, leader.beside(place));
+            this.posts.put(post.spot(), post);
+            appear(post);
+        }
     }
 
     /** In a lobby everything is there from the start. */
@@ -92,9 +101,9 @@ public final class LeaderPosts implements Listener {
         lobby(event.getWorld());
     }
 
-    /** Orion stands in every lobby. Other worlds are ignored. */
+    /** Every lobby has its leaders. Other worlds are ignored. */
     void lobby(World world) {
-        if (LobbyGenerator.isLobby(world)) standAt(Leader.ORION, LobbyGenerator.leaderPlace(world));
+        if (LobbyGenerator.isLobby(world)) open(Leader.Home.LOBBY, LobbyGenerator.leaderPlace(world));
     }
 
     /** Missions were switched on or off. */
@@ -109,15 +118,16 @@ public final class LeaderPosts implements Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        Post post = this.posts.get(event.getWorld().getUID());
-        if (post != null && post.isIn(event.getChunk())) appear(post);
+        for (Post post : this.posts.values()) {
+            if (post.isIn(event.getChunk())) appear(post);
+        }
     }
 
     @EventHandler
     public void onWorldUnload(WorldUnloadEvent event) {
         UUID world = event.getWorld().getUID();
-        this.posts.remove(world);
-        this.figures.remove(world);
+        this.posts.keySet().removeIf(spot -> spot.world().equals(world));
+        this.figures.keySet().removeIf(spot -> spot.world().equals(world));
     }
 
     /** Entities can only be added once the chunk is completely loaded, so a tick later. */
@@ -127,26 +137,28 @@ public final class LeaderPosts implements Listener {
 
     private void spawn(Post post) {
         if (!this.enabled.getAsBoolean() || !post.place().isChunkLoaded()) return;
-        UUID world = post.place().getWorld().getUID();
-        Entity present = this.figures.get(world);
+        Entity present = this.figures.get(post.spot());
         if (present != null && present.isValid()) return;
-        this.figures.put(world, this.figure.spawn(post.leader(), post.place()));
+        this.figures.put(post.spot(), this.figure.spawn(post.leader(), post.place()));
     }
     // endregion
 
     // region Players
-    private boolean isLeader(Entity entity) {
-        return entity.equals(this.figures.get(entity.getWorld().getUID()));
+    private Optional<Post> postOf(Entity entity) {
+        return this.figures.entrySet().stream()
+                .filter(figure -> figure.getValue().equals(entity))
+                .findFirst()
+                .map(figure -> this.posts.get(figure.getKey()));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onTalk(PlayerInteractEntityEvent event) {
-        if (!isLeader(event.getRightClicked())) return;
+        Post post = postOf(event.getRightClicked()).orElse(null);
+        if (post == null) return;
         // No trading
         event.setCancelled(true);
         Player player = event.getPlayer();
-        Post post = this.posts.get(player.getWorld().getUID());
-        if (event.getHand() != EquipmentSlot.HAND || post == null) return;
+        if (event.getHand() != EquipmentSlot.HAND) return;
         this.desk.visit(player, new Talk(post.leader(), () -> isNear(player, post)));
     }
 
@@ -159,7 +171,7 @@ public final class LeaderPosts implements Listener {
     /** Players in creative mode could hurt it otherwise. */
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (isLeader(event.getEntity())) event.setCancelled(true);
+        if (postOf(event.getEntity()).isPresent()) event.setCancelled(true);
     }
     // endregion
 }

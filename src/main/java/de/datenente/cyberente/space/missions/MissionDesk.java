@@ -304,7 +304,7 @@ public final class MissionDesk {
                 if (progress.isDaily()) this.messages.send(player, "mission.daily.about");
             }
             if (due) this.messages.send(player, "mission.progress.due");
-            else if (!open) this.messages.send(player, "mission.progress.none");
+            else if (!open) this.messages.send(player, "mission.progress.none-by", this.texts.everybody());
             this.messages.send(player, "mission.progress.count", completed);
         });
     }

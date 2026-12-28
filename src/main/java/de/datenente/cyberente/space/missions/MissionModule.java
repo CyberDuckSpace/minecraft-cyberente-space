@@ -183,11 +183,11 @@ public final class MissionModule {
         this.services.plugin().getServer().getWorlds().forEach(posts::lobby);
         planets.station().onReady(world -> {
             planets.station().center(world).ifPresent(middle -> places.add(Planet.MOON, middle));
-            planets.station().leaderPlace(world).ifPresent(place -> posts.standAt(Leader.LUNA, place));
+            planets.station().leaderPlace(world).ifPresent(place -> posts.open(Leader.Home.MOON_STATION, place));
         });
         planets.pads().onReady(world -> {
             planets.pads().center(world).ifPresent(middle -> places.add(Planet.MARS, middle));
-            planets.pads().leaderPlace(world).ifPresent(place -> posts.standAt(Leader.ARES, place));
+            planets.pads().leaderPlace(world).ifPresent(place -> posts.open(Leader.Home.MARS_STATION, place));
         });
         this.services.features().onChange(Feature.MISSIONS, on -> {
             posts.switched(on);
