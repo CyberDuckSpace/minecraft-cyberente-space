@@ -118,7 +118,7 @@ final class ShipBody {
         this.ring = spawnBoxes(world, location, this.model.ring(), color);
         this.packHull = spawnPackModel(world, location, itemModel);
         this.packRing = this.model.ring().isEmpty() ? null : spawnPackModel(world, location, RING_ITEM);
-        this.bedrockBody = CarBody.spawnBedrockBody(world, location, item(itemModel));
+        this.bedrockBody = BedrockStand.spawn(world, location, item(itemModel));
         this.bedrockBody.setVisibleByDefault(false);
         fleet.track(this.seat, ship);
         fleet.track(this.bedrockBody, ship);

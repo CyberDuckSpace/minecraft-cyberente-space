@@ -51,8 +51,8 @@ public final class CarViewers {
         return shipViewOf(player);
     }
 
-    /** The mod does not draw spaceships. */
-    CarView shipViewOf(Player player) {
+    /** The mod does not draw spaceships and heavy objects. */
+    public CarView shipViewOf(Player player) {
         if (isBedrock(player)) return CarView.BEDROCK;
         return this.hasPack.test(player) ? CarView.PACK : CarView.BLOCKS;
     }

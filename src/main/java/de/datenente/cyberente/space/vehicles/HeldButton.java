@@ -25,9 +25,9 @@ package de.datenente.cyberente.space.vehicles;
 
 /**
  * Tells clicks apart: a held right button clicks again and again, about every four ticks, and the server does not hear
- * when it is let go. In ticks of the vehicle.
+ * when it is let go. In ticks of anything that counts them, for example of the vehicle.
  */
-final class HeldButton {
+public final class HeldButton {
 
     /** Only a click after a pause of this many ticks is a new one; without a click for so long the button is up. */
     static final int PAUSE = 8;
@@ -42,7 +42,7 @@ final class HeldButton {
     private boolean open;
 
     /** @return whether this click is a new one */
-    boolean press(int tick) {
+    public boolean press(int tick) {
         boolean fresh = !isRecent(tick);
         if (fresh) {
             this.first = tick;

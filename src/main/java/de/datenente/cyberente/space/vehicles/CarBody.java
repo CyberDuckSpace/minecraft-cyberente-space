@@ -144,7 +144,7 @@ final class CarBody {
         this.parts =
                 this.model.spawn(world, location, CarColors.BLOCKS.get(this.color), PASSENGER_HEIGHT, this.bodyParts);
         this.packBody = spawnPackBody(world, location, this.model, this.color);
-        this.bedrockBody = spawnBedrockBody(world, location, carItem(this.model, this.color, 0f));
+        this.bedrockBody = BedrockStand.spawn(world, location, carItem(this.model, this.color, 0f));
         this.bedrockBody.setVisibleByDefault(false);
         fleet.track(this.seat, car);
         fleet.track(this.bedrockBody, car);
@@ -164,31 +164,6 @@ final class CarBody {
             display.setPersistent(false);
             display.setRotation(location.getYaw(), 0f);
             display.setVisibleByDefault(false);
-        });
-    }
-
-    /** The body for Bedrock players: an invisible armor stand that wears the car model. */
-    static ArmorStand spawnBedrockBody(World world, Location location, ItemStack bedrockModel) {
-        return world.spawn(location, ArmorStand.class, stand -> {
-            // Bedrock still draws the equipment of invisible armor stands
-            stand.setInvisible(true);
-            stand.setInvulnerable(true);
-            stand.setSilent(true);
-            stand.setGravity(false);
-            stand.setPersistent(false);
-            stand.setBasePlate(false);
-            // No hitbox: Bedrock players (driver included) would otherwise click the stand instead of
-            // the blocks in front of the car. Geyser seats a marker 0.3375 blocks above the ground,
-            // the resource pack moves the model down by that much (BEDROCK_Y_OFFSET)
-            stand.setMarker(true);
-            stand.setRotation(location.getYaw(), 0f);
-            stand.getEquipment().setItem(EquipmentSlot.HEAD, bedrockModel);
-            for (EquipmentSlot slot : EquipmentSlot.values()) {
-                if (stand.canUseEquipmentSlot(slot)) {
-                    stand.addEquipmentLock(slot, ArmorStand.LockType.ADDING_OR_CHANGING);
-                    stand.addEquipmentLock(slot, ArmorStand.LockType.REMOVING_OR_CHANGING);
-                }
-            }
         });
     }
 
