@@ -151,6 +151,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
+        new GravityChecks(this).run();
     }
 
     /** Nobody is there to see the line; its help comes and goes with the switch. */
@@ -241,7 +242,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return getPlugin(CyberEnteCore.class).getExtraItems();
     }
 
-    private Messages texts() {
+    Messages texts() {
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), null);
         messages.load();
         return messages;
