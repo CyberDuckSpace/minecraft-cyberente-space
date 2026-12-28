@@ -84,7 +84,8 @@ class MissionDeskTest {
     private final AtomicBoolean near = new AtomicBoolean(true);
     private final Talk talk = new Talk(Leader.LUNA, this.near::get);
     private final MissionRules rules = new MissionRules(List.of(this.mission));
-    private final MissionBoard board = new MissionBoard(this.database, this.rules, this.enabled::get);
+    private final PartyRuns runs = new PartyRuns(mock(), this.rules, Optional::empty);
+    private final MissionBoard board = new MissionBoard(this.database, this.rules, this.runs, this.enabled::get);
     private final GearKeeper gear = mock();
     private final MissionDesk desk = new MissionDesk(
             Logger.getAnonymousLogger(),
@@ -94,7 +95,8 @@ class MissionDeskTest {
             this.rules,
             this.wallet,
             this.board,
-            this.gear);
+            this.gear,
+            this.runs);
     private final List<String> told = new ArrayList<>();
 
     @BeforeEach

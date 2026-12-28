@@ -48,13 +48,21 @@ final class MissionMenu {
     private final MissionTexts texts;
     private final MissionRules rules;
     private final MissionDesk desk;
+    private final PartyMenu party;
 
-    MissionMenu(MenuDialogs dialogs, Messages messages, MissionTexts texts, MissionRules rules, MissionDesk desk) {
+    MissionMenu(
+            MenuDialogs dialogs,
+            Messages messages,
+            MissionTexts texts,
+            MissionRules rules,
+            MissionDesk desk,
+            PartyMenu party) {
         this.dialogs = dialogs;
         this.messages = messages;
         this.texts = texts;
         this.rules = rules;
         this.desk = desk;
+        this.party = party;
     }
 
     // region Leader
@@ -82,7 +90,7 @@ final class MissionMenu {
                         "mission.menu.locked-line", offer.mission().name(), this.texts.missing(offer.missing()))));
             }
         }
-        buttons.addAll(0, accepted(accepted, (clicker, chosen) -> this.desk.open(clicker, chosen.mission(), talk)));
+        buttons.addAll(0, accepted(accepted, (clicker, chosen) -> this.desk.open(clicker, chosen, talk)));
         show(player, this.messages.text("mission.menu.title", talk.leader().name(this.messages)), body, buttons);
     }
 
@@ -125,6 +133,10 @@ final class MissionMenu {
         List<ActionButton> buttons = new ArrayList<>();
         switch (offer.state()) {
             case OPEN, DAILY -> {
+                if (this.party.isFor(player)) {
+                    this.party.choose(player, talk, offer, body, buttons);
+                    break;
+                }
                 ways(player, offer.assignment(), body);
                 if (hasOthers) {
                     body.add(line(this.messages.text("mission.menu.which")));
@@ -203,9 +215,10 @@ final class MissionMenu {
         for (Assignment assignment : accepted) {
             Mission mission = assignment.mission();
             boolean isTracked = assignment.equals(tracked);
+            String key = isTracked ? "mission.menu.button-tracked" : "mission.menu.button-resting";
             ActionButton button = this.dialogs.button(
                     this.messages.text(
-                            isTracked ? "mission.menu.button-tracked" : "mission.menu.button-resting",
+                            assignment.isParty() ? "mission.party.button" : key,
                             mission.name(),
                             assignment.progress().delivered(),
                             assignment.progress().stage(mission).goal()),
@@ -230,17 +243,20 @@ final class MissionMenu {
         body.add(line(shown.item()
                 .map(item -> this.messages.text("mission.menu.progress", done, goal, item.count(player.getInventory())))
                 .orElseGet(() -> this.messages.text("mission.menu.progress-outside", done, goal))));
+        this.party.about(player, shown).ifPresent(body::add);
         List<ActionButton> buttons = new ArrayList<>();
         if (isTracked) {
             if (talk != null) buttons.addAll(atLeader(talk, shown));
-        } else {
+        } else if (!this.party.areOwnResting(player)) {
             body.add(line(this.messages.text("mission.menu.resting")));
             buttons.add(button(
                     "mission.menu.track",
                     Material.COMPASS,
                     clicker -> this.desk.overview().track(clicker, shown, talk)));
         }
-        buttons.add(button("mission.menu.cancel", Material.RED_DYE, clicker -> confirm(clicker, talk, shown)));
+        if (!shown.isParty() || this.party.mayDecide(player)) {
+            buttons.add(button("mission.menu.cancel", Material.RED_DYE, clicker -> confirm(clicker, talk, shown)));
+        }
         buttons.add(back("menu.back", talk));
         show(player, title(shown), body, buttons);
     }
@@ -261,8 +277,10 @@ final class MissionMenu {
 
     /** Asks before a mission is given up. */
     void confirm(Player player, @Nullable Talk talk, Assignment shown) {
-        List<DialogBody> body = List.of(
-                line(this.messages.text("mission.cancel.lost")), line(this.messages.text("mission.cancel.free")));
+        List<DialogBody> body = new ArrayList<>();
+        if (shown.isParty()) body.add(line(this.messages.text("mission.party.cancel-all")));
+        body.add(line(this.messages.text("mission.cancel.lost")));
+        body.add(line(this.messages.text("mission.cancel.free")));
         List<ActionButton> buttons = List.of(
                 button(
                         "mission.menu.cancel-now",

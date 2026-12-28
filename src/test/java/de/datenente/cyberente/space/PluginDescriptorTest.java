@@ -62,7 +62,6 @@ class PluginDescriptorTest {
             assertEquals("op", yml.getString("permissions." + WorldsCommand.PERMISSION + ".forcedelete.default"));
             assertEquals("op", yml.getString("permissions." + BuildMode.PERMISSION + ".default"));
             assertTrue(yml.getBoolean("permissions." + ShopCommand.PERMISSION + ".default"));
-            assertEquals("op", yml.getString("permissions." + ShopCommand.NPC_PERMISSION + ".default"));
             String dependency = "dependencies.server." + CyberEnte.class.getSimpleName();
             assertEquals("BEFORE", yml.getString(dependency + ".load"));
             assertTrue(yml.getBoolean(dependency + ".required"));

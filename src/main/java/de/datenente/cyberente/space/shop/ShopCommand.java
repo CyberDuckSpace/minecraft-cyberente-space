@@ -27,6 +27,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.npc.Npcs;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import org.bukkit.command.Command;
@@ -34,25 +35,22 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /shop} opens the shop, {@code /shop npc create|remove} places more shopkeepers. */
+/** {@code /shop} opens the shop. {@code /shop npc}, as it was up to 0.2.10, says how shopkeepers are placed now. */
 public final class ShopCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.shop";
-    public static final String NPC_PERMISSION = "cyberente.shop.npc";
 
     private static final String NPC = "npc";
     private static final String CREATE = "create";
     private static final String REMOVE = "remove";
 
     private final ShopMenu menu;
-    private final Shopkeeper keeper;
     private final Messages messages;
 
-    ShopCommand(ShopMenu menu, Shopkeeper keeper, Messages messages) {
+    ShopCommand(ShopMenu menu, Messages messages) {
         super("shop", messages.raw("command.shop.description"), messages.raw("command.shop.usage"), List.of());
         this.setPermission(PERMISSION);
         this.menu = menu;
-        this.keeper = keeper;
         this.messages = messages;
     }
 
@@ -64,29 +62,17 @@ public final class ShopCommand extends Command implements TreeCommand {
             this.messages.send(sender, "common.player-only");
         } else if (args.length == 0) {
             this.menu.open(player);
-        } else if (args.length == 2 && args[0].equalsIgnoreCase(NPC)) {
-            npc(player, args[1]);
+        } else if (args[0].equalsIgnoreCase(NPC) && player.hasPermission(Npcs.PERMISSION)) {
+            this.messages.send(player, "shop.npc.now-npc-command");
         } else {
             this.messages.send(player, "common.usage", this.getUsage());
         }
         return true;
     }
 
-    private void npc(Player player, String action) {
-        if (!player.hasPermission(NPC_PERMISSION)) {
-            this.messages.send(player, "common.no-permission");
-        } else if (action.equalsIgnoreCase(CREATE)) {
-            this.keeper.place(player);
-            this.messages.send(player, "shop.npc.created");
-        } else if (action.equalsIgnoreCase(REMOVE)) {
-            this.messages.send(player, this.keeper.remove(player) ? "shop.npc.removed" : "shop.npc.not-found");
-        } else {
-            this.messages.send(player, "common.usage", this.messages.raw("command.shop.usage-npc"));
-        }
-    }
-
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(nodes.literal(NPC, NPC_PERMISSION).then(nodes.literal(CREATE)).then(nodes.literal(REMOVE)));
+        root.then(
+                nodes.literal(NPC, Npcs.PERMISSION).then(nodes.literal(CREATE)).then(nodes.literal(REMOVE)));
     }
 }

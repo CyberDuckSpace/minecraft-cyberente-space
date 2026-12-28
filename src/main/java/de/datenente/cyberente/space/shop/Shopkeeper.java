@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -39,8 +40,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
 
-/** Nova: one in every lobby and every finished station, and those admins have placed. */
+/** Nova: one in every lobby and every finished station, and those admins place with {@code /npc create shop}. */
 final class Shopkeeper implements Listener {
+
+    /** Never change it: placed NPCs would lose what they do. */
+    private static final String KIND = "shop";
 
     private final StationNpc nova;
 
@@ -48,7 +52,7 @@ final class Shopkeeper implements Listener {
      * @param enabled whether the shop is open at the moment
      * @param onClick opens the shop, or says that it is closed
      */
-    Shopkeeper(StationNpcs npcs, Messages messages, BooleanSupplier enabled, Consumer<Player> onClick) {
+    Shopkeeper(StationNpcs npcs, Npcs core, Messages messages, BooleanSupplier enabled, Consumer<Player> onClick) {
         this.nova = npcs.add(
                 new NpcPerson(
                         NpcSkin.NOVA,
@@ -57,6 +61,7 @@ final class Shopkeeper implements Listener {
                         player -> messages.text("shop.npc.greeting", player.getName())),
                 enabled,
                 onClick);
+        npcs.offer(this.nova, core, KIND);
     }
 
     /** Takes her place in every station, as soon as it is finished. */
@@ -74,16 +79,4 @@ final class Shopkeeper implements Listener {
     private void moveInto(World world) {
         if (LobbyGenerator.isLobby(world)) this.nova.standAt(LobbyGenerator.shopPlace(world));
     }
-
-    // region Placed by admins
-    /** On the player's thread. */
-    void place(Player player) {
-        this.nova.create(player);
-    }
-
-    /** Removes the nearest one an admin has placed; false if there is none. On the player's thread. */
-    boolean remove(Player player) {
-        return this.nova.remove(player);
-    }
-    // endregion
 }

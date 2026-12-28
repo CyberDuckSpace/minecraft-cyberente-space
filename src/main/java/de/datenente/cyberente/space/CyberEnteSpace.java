@@ -244,7 +244,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         lobby.returnCommand(),
                         new BuildCommand(this.buildMode, messages),
                         new SpaceCommand(features, taskScheduler, messages, getLogger(), services.getSwitchLinks())));
-        registerHelp(services.getHelpTopics(), features);
+        registerHelp(services.getHelpTopics(), features, core);
     }
 
     @Override
@@ -558,7 +558,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 () -> enabled.getAsBoolean() && core.getPlatform().supportsScoreboards());
     }
 
-    private void registerHelp(HelpTopics topics, Features features) {
+    private void registerHelp(HelpTopics topics, Features features, CyberEnteCore core) {
         topics.add(CyberEnteSpace.class, getLogger());
         for (Feature feature : HELP_TOPICS) {
             // The topic is the one of CyberEnte then
@@ -566,6 +566,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             topics.showWhile(feature.id(), features.when(feature));
         }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
+        topics.feature("party_missions", () -> core.getParties().isPresent());
     }
 
     private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {

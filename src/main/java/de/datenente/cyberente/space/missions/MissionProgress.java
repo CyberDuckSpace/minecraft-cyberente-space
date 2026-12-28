@@ -157,6 +157,23 @@ public record MissionProgress(
                 this.completed, this.active, items, this.rewardDue, this.dailyStage, this.finishedAt, this.tracked);
     }
 
+    /**
+     * The player has finished a stage of this mission with the party: that counts like one of their own. What they have
+     * accepted themselves stays.
+     *
+     * @param now the break starts, but not after the daily mission
+     */
+    MissionProgress finishedInParty(boolean isDaily, long now) {
+        return new MissionProgress(
+                this.completed + 1,
+                this.active,
+                this.delivered,
+                this.rewardDue,
+                this.dailyStage == 0 ? 0 : this.dailyStage + 1,
+                isDaily ? this.finishedAt : now,
+                this.tracked);
+    }
+
     /** One more is done. Nothing changes if there is nothing to do. */
     MissionProgress advance(Mission mission, long now) {
         return this.active ? deliver(mission, 1, now) : this;

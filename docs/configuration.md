@@ -65,7 +65,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
-| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Von Admins aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
+| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
@@ -236,6 +236,9 @@ ihre `id` auch dort.
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `items`: Belohnung, darf fehlen.
 
+Gemeinsame [Missionen in der Party](features.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
+eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, stellt ihr Leiter mit `/party settings` ein.
+
 ## Shop
 
 `shop.json` enthält das Angebot von `/shop`, in Gruppen. Änderungen gelten nach einem Neustart. Einträge mit Fehlern werden
@@ -286,7 +289,8 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
 ## Datenbank
 
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
-`space_daily_missions` (Tagesmissionen) und `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
+`space_daily_missions` (Tagesmissionen), `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist),
+`space_party_missions` und `space_party_workers` (Mission jeder Party) und `space_party_rewards` (noch nicht abgeholte Anteile)
 legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
 
 Die Lager stehen in `space_storage` (eine Zeile je Fach mit Inhalt und Sperre) und `space_storage_deliveries` (Items, die auf Platz im

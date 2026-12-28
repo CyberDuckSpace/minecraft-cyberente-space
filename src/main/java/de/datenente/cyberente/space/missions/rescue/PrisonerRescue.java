@@ -29,7 +29,7 @@ import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
-import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.combat.Enemies;
@@ -102,8 +102,8 @@ public final class PrisonerRescue extends RescueGroup {
             Sites sites,
             Enemies enemies,
             MissionBoard board,
-            MissionDesk desk) {
-        super(scheduler, board, desk, SpaceKeys.of("rescue_prisoner"), MAX_GROUP, CHECK_TICKS);
+            MissionCounter counter) {
+        super(scheduler, board, counter, SpaceKeys.of("rescue_prisoner"), MAX_GROUP, CHECK_TICKS);
         this.messages = messages;
         this.places = places;
         this.sites = sites;
@@ -157,22 +157,22 @@ public final class PrisonerRescue extends RescueGroup {
     }
 
     private void talk(Player player, Entity prisoner) {
-        Assignment assignment = assignmentOf(prisoner)
-                .filter(found -> found.player().equals(player.getUniqueId()))
-                .orElse(null);
+        Assignment assignment = assignmentOf(player, prisoner).orElse(null);
         if (assignment == null) {
             this.messages.send(player, "mission.prisoner.foreign");
         } else if (this.enemies.present(assignment) > 0) {
             this.messages.send(player, "mission.prisoner.guarded");
-        } else if (!this.free.contains(prisoner.getUniqueId())) {
+        } else if (!this.free.contains(prisoner.getUniqueId()) || !isWith(player, prisoner)) {
             List<Mob> all = group(assignment);
-            all.forEach(mob -> this.scheduler.runOn(mob, () -> free(mob), null));
+            all.forEach(mob -> this.scheduler.runOn(mob, () -> free(mob, player.getUniqueId()), null));
             this.messages.send(player, "mission.prisoner.free");
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_CELEBRATE, SoundCategory.NEUTRAL, 1f, 1f);
         }
     }
 
-    private void free(Mob prisoner) {
+    /** They follow this player, also those who followed somebody else of the party. */
+    private void free(Mob prisoner, UUID player) {
+        follow(prisoner, player);
         prisoner.getPersistentDataContainer().set(FREE_KEY, PersistentDataType.BOOLEAN, true);
         this.free.add(prisoner.getUniqueId());
     }
@@ -180,16 +180,12 @@ public final class PrisonerRescue extends RescueGroup {
     /** Runs twice a second for each prisoner. */
     @Override
     protected void accompany(Mob prisoner, Player owner) {
-        // On Folia a player in another region is far away
-        boolean near = Bukkit.isOwnedByCurrentRegion(owner)
-                && owner.getWorld().equals(prisoner.getWorld())
-                && owner.getLocation().distance(prisoner.getLocation()) <= LOST;
         if (!this.free.contains(prisoner.getUniqueId())) {
             // The guards go as well: with the next visit the camp is as it was, nobody gets past them by waiting
-            if (!near) leave(prisoner);
+            if (!isAnybodyNear(prisoner, LOST)) leave(prisoner);
             return;
         }
-        if (!near) {
+        if (!isNear(owner, prisoner, LOST)) {
             prisoner.getPathfinder().stopPathfinding();
             return;
         }

@@ -36,7 +36,8 @@ import org.bukkit.entity.Player;
 
 /**
  * A person in the stations, made with {@link StationNpcs#add}: a mission leader or the shopkeeper. It stands in one place
- * of each world, always there while it is switched on and never saved with the world; admins can place more.
+ * of each world, always there while it is switched on and never saved with the world. Admins place more with
+ * {@link StationNpcs#offer}.
  */
 public final class StationNpc {
 
@@ -117,18 +118,6 @@ public final class StationNpc {
 
     private static boolean isLoaded(Location place) {
         return place.getWorld().isChunkLoaded(place.getBlockX() >> CHUNK_BITS, place.getBlockZ() >> CHUNK_BITS);
-    }
-    // endregion
-
-    // region Placed by admins
-    /** Another one where the player stands, saved with the world. On the player's thread. */
-    public void create(Player player) {
-        this.npcs.clickNpcs().create(player, id());
-    }
-
-    /** Removes the nearest one that was placed; false if there is none. On the player's thread. */
-    public boolean remove(Player player) {
-        return this.npcs.clickNpcs().remove(player, id());
     }
     // endregion
 }

@@ -69,6 +69,10 @@ ausgeschaltet, fehlt ihr Thema.
   Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, darunter steht, was dir fehlt. `/mission
   level` zeigt deine Level.
 - Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.
+- Nur mit eingeschalteter Party: In einer Party habt ihr alle dieselbe Mission mit demselben Ziel. Wer sie annimmt, wählt:
+  **gemeinsam** zählt alles zusammen und ihr teilt die Belohnung, **jeder für sich** zählt einzeln und jeder bekommt die ganze.
+- Ebenso: Trittst du einer Party bei, endet deine laufende Mission. Nimmt die Party eine neue an, endet die alte für alle.
+  Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange.
 - Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine
   Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.
 - Mondkühe retten: Geh zum Ziel, dort steht die Herde. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an
@@ -86,7 +90,7 @@ ausgeschaltet, fehlt ihr Thema.
   aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
   behältst du.
 - `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
-  dort geholt hast. `/money` zeigt dein Geld.
+  dort geholt hast. `/coins` zeigt dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 

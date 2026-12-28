@@ -25,6 +25,17 @@ Kiste, eigene Grenzen und Texte, Rechte, `/give`, Menü, Hilfe, Schalter, gelös
 gemischten Stände in beiden Reihenfolgen: Neues Space neben CyberEnte 3.11.6 lässt ihm die Flaggen (im Log stehen Warnungen zu doppelten Rechten und zum
 Hilfe-Thema), neues CyberEnte neben Space 0.2.10 lässt sie ruhen. Offen: echte Clients (Java und Bedrock), Folia mit Spielern.
 
+## Zu prüfen: Missionen in der Party
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und drei simulierten Spielern: Warnung beim Beitreten, gemeinsam und jeder
+für sich, gleichzeitig abgeben, annehmen und reparieren, 60 gleichzeitige Schritte auf die Datenbank (genau eine Belohnung je
+Spieler), Tagesmission, neue Mission mit Rückfrage, Einstellung `missions`, Abbrechen, Verlassen, Hinauswerfen, Leiter geht,
+Auflösen, offline beim Abschluss, anderer Planet, gesperrte Mission, Piraten, Gefangene, Fracht, Neustart mittendrin, Update von
+0.2.10 mit laufender Mission, Party wieder ausgeschaltet. Servertests auf Paper 26.2, 26.3 und Folia.
+
+Offen: echte Clients (Java und Bedrock), Folia mit Spielern, zwei Server mit derselben Datenbank, Wechsel zwischen Servern
+während der Mission, Mondkühe und Signalkette zu mehreren, Ausfall der Datenbank mittendrin.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und
@@ -154,7 +165,7 @@ dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
 ## Zu prüfen: Shop
 
-Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Stationen und mit `/shop npc`, Kaufen in jeder Menge, zu wenig Geld, volles
+Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Stationen und mit `/npc create shop`, eine mit 0.2.10 aufgestellte nach dem Update, Name, Skin und Entfernen mit `/npc`, `npc` in Core aus, Kaufen in jeder Menge, zu wenig Geld, volles
 Inventar vor und während der Zahlung, alte Fenster, Verlassen beim Kauf, Datenbank-Ausfall, Schalter, Rechte, Server ohne Geld. Servertests auch auf 26.2
 und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und des Menüs.
 

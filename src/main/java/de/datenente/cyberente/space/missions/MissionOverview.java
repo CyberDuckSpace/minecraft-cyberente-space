@@ -50,6 +50,8 @@ public final class MissionOverview {
     private final MissionTexts texts;
     private final MissionMenu menu;
     private final GearKeeper gear;
+    private final PartyDesk party;
+    private final PartyMenu partyMenu;
 
     MissionOverview(
             MissionSteps steps,
@@ -59,7 +61,9 @@ public final class MissionOverview {
             MissionBoard board,
             MissionTexts texts,
             MissionMenu menu,
-            GearKeeper gear) {
+            GearKeeper gear,
+            PartyDesk party,
+            PartyMenu partyMenu) {
         this.steps = steps;
         this.messages = messages;
         this.database = database;
@@ -68,6 +72,8 @@ public final class MissionOverview {
         this.texts = texts;
         this.menu = menu;
         this.gear = gear;
+        this.party = party;
+        this.partyMenu = partyMenu;
     }
 
     // region Looking
@@ -78,6 +84,7 @@ public final class MissionOverview {
                     .anyMatch(mission ->
                             MissionRules.progress(all, mission).reward(mission).isPresent());
             if (isDue) this.messages.send(player, "mission.progress.due");
+            else this.party.tellDue(player);
             if (!accepted.isEmpty()) {
                 this.menu.accepted(player, accepted);
                 return;
@@ -108,7 +115,7 @@ public final class MissionOverview {
         UUID uuid = player.getUniqueId();
         this.steps.step(player, () -> this.database.load(uuid), () -> {}, all -> {
             this.board.learn(uuid, all);
-            then.accept(all, this.rules.accepted(uuid, all));
+            then.accept(all, this.board.accepted(uuid));
         });
     }
 
@@ -132,6 +139,10 @@ public final class MissionOverview {
      */
     void track(Player player, Assignment shown, @Nullable Talk talk) {
         UUID uuid = player.getUniqueId();
+        if (shown.isParty() || this.partyMenu.areOwnResting(player)) {
+            this.messages.send(player, "mission.party.own-rests");
+            return;
+        }
         change(player, () -> this.database.track(uuid, shown), all -> {
             Assignment tracked = Assignment.of(uuid, shown.mission(), MissionRules.progress(all, shown.mission()));
             this.messages.send(player, "mission.tracked", shown.mission().name());
@@ -143,6 +154,10 @@ public final class MissionOverview {
 
     /** Ends a mission. Only what was done for this stage and the items it handed out are gone. */
     void cancel(Player player, Assignment shown) {
+        if (shown.isParty()) {
+            this.party.cancel(player, shown);
+            return;
+        }
         UUID uuid = player.getUniqueId();
         boolean wasTracked = this.board.tracked(uuid, shown.mission()).isPresent();
         change(player, () -> this.database.cancel(uuid, shown), all -> {
@@ -157,16 +172,21 @@ public final class MissionOverview {
                 player,
                 (all, accepted) -> MissionRules.tracked(accepted)
                         .ifPresentOrElse(
-                                tracked -> this.menu.confirm(player, null, tracked),
+                                tracked -> askCancel(player, tracked),
                                 () -> this.messages.send(player, "mission.progress.none-by", this.texts.everybody())));
     }
 
     /** {@code /mission cancel <id>}: asks first. */
     void askCancel(Player player, String id) {
-        load(
-                player,
-                (all, accepted) ->
-                        find(player, accepted, id).ifPresent(found -> this.menu.confirm(player, null, found)));
+        load(player, (all, accepted) -> find(player, accepted, id).ifPresent(found -> askCancel(player, found)));
+    }
+
+    private void askCancel(Player player, Assignment shown) {
+        if (shown.isParty() && !this.party.mayDecide(player)) {
+            this.messages.send(player, "mission.party.not-allowed");
+        } else {
+            this.menu.confirm(player, null, shown);
+        }
     }
 
     private Optional<Assignment> find(Player player, List<Assignment> accepted, String id) {
@@ -201,7 +221,21 @@ public final class MissionOverview {
 
     /** Where to go for the tracked mission and what it needs. */
     void follow(Player player, Assignment tracked) {
+        tellWays(player, tracked);
+        supply(player, tracked);
+    }
+
+    void tellWays(Player player, Assignment tracked) {
         this.texts.ways(tracked, player).forEach(player::sendMessage);
+    }
+
+    /** How far it is, and where to go next. */
+    void tellProgress(Player player, Assignment tracked) {
+        player.sendMessage(this.texts.progress(player, tracked));
+        tellWays(player, tracked);
+    }
+
+    void supply(Player player, Assignment tracked) {
         this.gear.supply(player, tracked);
     }
     // endregion

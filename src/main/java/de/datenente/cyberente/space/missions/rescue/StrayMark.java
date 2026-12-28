@@ -34,6 +34,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Whose mission somebody belongs to, kept with the entity: it stays when a ship carries them away.
  *
+ * @param owner whom they follow
  * @param stage see {@link Assignment#stageId}: those of an old stage do not count for the next one
  */
 record StrayMark(UUID owner, String mission, String stage) {
@@ -45,8 +46,13 @@ record StrayMark(UUID owner, String mission, String stage) {
         return new StrayMark(assignment.player(), assignment.mission().id(), assignment.stageId());
     }
 
+    /** Whoever of a party found them, they belong to all of it. */
     boolean belongsTo(Assignment assignment) {
-        return equals(of(assignment));
+        return this.mission.equals(assignment.mission().id()) && this.stage.equals(assignment.stageId());
+    }
+
+    StrayMark with(UUID newOwner) {
+        return new StrayMark(newOwner, this.mission, this.stage);
     }
 
     void write(Entity entity, NamespacedKey key) {

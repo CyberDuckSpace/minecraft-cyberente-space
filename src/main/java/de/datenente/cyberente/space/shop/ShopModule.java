@@ -80,10 +80,10 @@ public final class ShopModule {
                 .addButton(new MenuButton(
                         messages.text("menu.shop"), ShopCommand.PERMISSION, enabled, Material.EMERALD, menu::open));
 
-        Shopkeeper keeper = new Shopkeeper(services.npcs(), messages, enabled, menu::open);
+        Shopkeeper keeper = new Shopkeeper(services.npcs(), core.getNpcs(), messages, enabled, menu::open);
         listen(keeper);
         keeper.moveIn(station, pads);
-        this.command = new SwitchedCommand(new ShopCommand(menu, keeper, messages), enabled);
+        this.command = new SwitchedCommand(new ShopCommand(menu, messages), enabled);
     }
 
     private void listen(Listener listener) {

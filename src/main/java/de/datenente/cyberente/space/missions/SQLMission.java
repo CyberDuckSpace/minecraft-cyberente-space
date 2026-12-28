@@ -32,12 +32,17 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 import org.jspecify.annotations.Nullable;
 
-/** The {@link MissionProgress} of a player in one mission. */
+/**
+ * The {@link MissionProgress} of a player in one mission. Only what has changed is written: the party can finish a stage while
+ * the player chooses something.
+ */
 @Getter
 @NoArgsConstructor
 @Entity
+@DynamicUpdate
 @Table(
         name = "space_missions",
         uniqueConstraints =

@@ -56,8 +56,9 @@ class MissionBoardTest {
     private final Mission probe = mission("probe", 2, this.search);
     private final MissionDatabase database = mock();
     private final AtomicBoolean enabled = new AtomicBoolean(true);
-    private final MissionBoard board =
-            new MissionBoard(this.database, new MissionRules(List.of(this.crystals, this.probe)), this.enabled::get);
+    private final MissionRules rules = new MissionRules(List.of(this.crystals, this.probe));
+    private final MissionBoard board = new MissionBoard(
+            this.database, this.rules, new PartyRuns(mock(), this.rules, Optional::empty), this.enabled::get);
     private final Player player = mock();
 
     private static Mission mission(String id, int goal, MissionTask task) {

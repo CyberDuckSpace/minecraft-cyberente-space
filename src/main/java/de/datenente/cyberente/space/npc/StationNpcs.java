@@ -28,6 +28,7 @@ import de.datenente.cyberente.npc.ClickNpcListener;
 import de.datenente.cyberente.npc.ClickNpcs;
 import de.datenente.cyberente.npc.NpcLook;
 import de.datenente.cyberente.npc.NpcRole;
+import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import java.util.List;
@@ -63,7 +64,10 @@ public final class StationNpcs implements Listener, NpcRole {
     /** The place of an NPC in the format of {@link ClickNpcs}, which brings those with a place to life. */
     private static final NamespacedKey PLACE_KEY = SpaceKeys.of("network_npc_place");
 
-    /** A job is the id of the person, for all but placed NPCs with one of these behind it. */
+    /**
+     * A job is the id of the person with one of these behind it. Without one it was placed with {@code /shop npc} up to 0.2.10,
+     * see {@link PlacedPerson}.
+     */
     private static final String STANDING = "@station";
 
     private static final String PACK_FIGURE = "@pack";
@@ -74,7 +78,6 @@ public final class StationNpcs implements Listener, NpcRole {
     private final Plugin plugin;
     private final TaskScheduler scheduler;
     private final NpcViewers viewers;
-    private final ClickNpcs clickNpcs;
 
     private final Map<String, StationNpc> npcs = new ConcurrentHashMap<>();
 
@@ -82,7 +85,6 @@ public final class StationNpcs implements Listener, NpcRole {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.viewers = viewers;
-        this.clickNpcs = new ClickNpcs(scheduler, MARK, this);
     }
 
     /** Once, before the first world is loaded. */
@@ -90,7 +92,8 @@ public final class StationNpcs implements Listener, NpcRole {
         PluginManager events = this.plugin.getServer().getPluginManager();
         events.registerEvents(this, this.plugin);
         // Clicks and protection
-        events.registerEvents(new ClickNpcListener(this.clickNpcs, this::click), this.plugin);
+        events.registerEvents(
+                new ClickNpcListener(new ClickNpcs(this.scheduler, MARK, this), this::click), this.plugin);
         this.scheduler.runGlobalTimer(task -> this.npcs.values().forEach(StationNpc::keep), KEEP_TICKS, KEEP_TICKS);
     }
 
@@ -104,6 +107,18 @@ public final class StationNpcs implements Listener, NpcRole {
         StationNpc npc = new StationNpc(this, person, enabled, onClick);
         this.npcs.put(npc.id(), npc);
         return npc;
+    }
+
+    /**
+     * From now on admins place this person with {@code /npc create <kind>}. Those placed before there was {@code /npc} are
+     * handed over to Core.
+     *
+     * @param kind never change it: NPCs would lose what they do
+     */
+    public void offer(StationNpc npc, Npcs core, String kind) {
+        PlacedPerson placed = new PlacedPerson(this, core, kind, npc);
+        core.register(placed);
+        this.plugin.getServer().getPluginManager().registerEvents(placed, this.plugin);
     }
 
     private void click(Player player, String job) {
@@ -122,20 +137,33 @@ public final class StationNpcs implements Listener, NpcRole {
         });
     }
 
-    /** Also for placed NPCs that are loaded with their chunk. */
     @EventHandler
     public void onAdd(EntityAddToWorldEvent event) {
-        if (event.getEntity() instanceof Mannequin figure) addPackFigure(figure);
-    }
-
-    private void addPackFigure(Mannequin figure) {
+        if (!(event.getEntity() instanceof Mannequin figure)) return;
         String job = figure.getPersistentDataContainer().get(MARK_KEY, PersistentDataType.STRING);
         if (job == null || job.endsWith(PACK_FIGURE)) return;
         StationNpc npc = this.npcs.get(idOf(job));
-        if (npc == null) return;
-        PackFigure second =
-                new PackFigure(this.plugin, this.scheduler, this.viewers, figure, npc.person(), npc.id() + PACK_FIGURE);
+        if (npc != null) addPackFigure(figure, npc.person(), new Standing(npc));
+    }
+
+    /** @param role what the second figure is */
+    void addPackFigure(Mannequin figure, NpcPerson person, PackFigure.Role role) {
+        PackFigure second = new PackFigure(this.plugin, this.scheduler, this.viewers, figure, person.skin(), role);
         this.scheduler.runOnTimer(figure, second, null, 1, PackFigure.PERIOD_TICKS);
+    }
+
+    /** One that stands somewhere by itself: a click on either figure is the same. */
+    private record Standing(StationNpc npc) implements PackFigure.Role {
+
+        @Override
+        public Optional<NpcLook> look() {
+            return Optional.of(this.npc.person().look());
+        }
+
+        @Override
+        public void mark(Mannequin figure) {
+            figure.getPersistentDataContainer().set(MARK_KEY, PersistentDataType.STRING, this.npc.id() + PACK_FIGURE);
+        }
     }
 
     static String idOf(String job) {
@@ -151,10 +179,6 @@ public final class StationNpcs implements Listener, NpcRole {
     TaskScheduler scheduler() {
         return this.scheduler;
     }
-
-    ClickNpcs clickNpcs() {
-        return this.clickNpcs;
-    }
     // endregion
 
     // region Role
@@ -165,8 +189,7 @@ public final class StationNpcs implements Listener, NpcRole {
         StationNpc npc = this.npcs.get(id);
         // Placed by another version of the plugin
         if (npc == null) return new NpcLook(Component.text(id), Component.empty(), null);
-        NpcPerson person = npc.person();
-        return new NpcLook(person.name(), person.description(), person.skin().clothes());
+        return npc.person().look();
     }
 
     @Override

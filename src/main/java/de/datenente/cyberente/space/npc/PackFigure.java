@@ -23,15 +23,16 @@
  */
 package de.datenente.cyberente.space.npc;
 
+import de.datenente.cyberente.npc.NpcLook;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import java.util.Optional;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.profile.PlayerTextures;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +42,16 @@ import org.jspecify.annotations.Nullable;
  * game, and looks the same way; every player sees only one of them. Runs on the timer of the first figure.
  */
 final class PackFigure implements Consumer<TaskHandle> {
+
+    /** What the figure is besides its skin. */
+    interface Role {
+
+        /** Name and description right now; empty while everybody sees the plain figure. */
+        Optional<NpcLook> look();
+
+        /** Clicks on the figure count for the NPC. Before it is in the world. */
+        void mark(Mannequin figure);
+    }
 
     static final long PERIOD_TICKS = 5;
 
@@ -53,48 +64,62 @@ final class PackFigure implements Consumer<TaskHandle> {
     private final TaskScheduler scheduler;
     private final NpcViewers viewers;
     private final Mannequin plain;
-    private final NpcPerson person;
-    private final String job;
+    private final NpcSkin skin;
+    private final Role role;
 
     private @Nullable Mannequin figure;
     private int runs;
 
-    /** @param job the mark of this figure, so clicks on it count as well */
-    PackFigure(
-            Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, Mannequin plain, NpcPerson person, String job) {
+    PackFigure(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, Mannequin plain, NpcSkin skin, Role role) {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.viewers = viewers;
         this.plain = plain;
-        this.person = person;
-        this.job = job;
+        this.skin = skin;
+        this.role = role;
     }
 
     @Override
     public void accept(TaskHandle task) {
         // Its chunk is at the edge of the loaded ones: nobody is there, and a new figure would not be valid either
         if (!this.plain.isValid()) return;
+        NpcLook look = this.role.look().orElse(null);
+        if (look == null) {
+            leave();
+            return;
+        }
         Mannequin present = this.figure;
         if (present == null || !present.isValid()) {
-            present = spawn();
+            present = spawn(look);
             this.figure = present;
         }
         Location place = this.plain.getLocation();
         if (present.getLocation().distanceSquared(place) > 0) present.teleportAsync(place);
+        if (!look.name().equals(present.customName())) present.customName(look.name());
         present.setRotation(place.getYaw(), place.getPitch());
         if (this.runs++ % SHOW_EVERY_RUNS == 0) showToPlayers(present);
     }
 
-    private Mannequin spawn() {
+    /** The NPC does something else now, or has a skin that everybody sees. */
+    private void leave() {
+        if (this.figure == null) return;
+        this.figure.remove();
+        this.figure = null;
+        for (Player player : this.plain.getWorld().getPlayers()) {
+            if (!player.canSee(this.plain)) player.showEntity(this.plugin, this.plain);
+        }
+    }
+
+    private Mannequin spawn(NpcLook look) {
         Mannequin spawned = this.plain.getWorld().spawn(this.plain.getLocation(), Mannequin.class, npc -> {
             prepare(npc);
-            npc.getPersistentDataContainer().set(StationNpcs.MARK_KEY, PersistentDataType.STRING, this.job);
+            this.role.mark(npc);
             npc.setVisibleByDefault(false);
-            npc.customName(this.person.name());
+            npc.customName(look.name());
             npc.setCustomNameVisible(true);
-            npc.setDescription(this.person.description());
+            npc.setDescription(look.description());
             npc.setProfile(ResolvableProfile.resolvableProfile()
-                    .skinPatch(skin -> skin.body(this.person.skin().texture()).model(PlayerTextures.SkinModel.CLASSIC))
+                    .skinPatch(patch -> patch.body(this.skin.texture()).model(PlayerTextures.SkinModel.CLASSIC))
                     .build());
         });
         // On its own timer: that of the plain figure ends with it

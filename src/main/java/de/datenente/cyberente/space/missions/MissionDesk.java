@@ -32,11 +32,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.logging.Logger;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Accepting missions, handing in items and rewards. Buttons can be old and clicked from anywhere, so every step checks
@@ -44,15 +46,11 @@ import org.bukkit.inventory.ItemStack;
  *
  * <p>Items leave the inventory before they are saved and come back if that fails. A finished mission is saved with
  * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving. What is done
- * outside is counted here as well, so this is the only place that counts and rewards.
+ * outside is up to the {@link MissionCounter}, and what is for a whole party to the {@link PartyDesk}.
  */
 public final class MissionDesk {
 
-    /** While another step of the player is saved, counting waits for this long. */
-    private static final long RETRY_TICKS = 5L;
-
     private final MissionSteps steps;
-    private final TaskScheduler scheduler;
     private final Messages messages;
     private final MissionDatabase database;
     private final MissionRules rules;
@@ -62,6 +60,9 @@ public final class MissionDesk {
     private final MissionTexts texts;
     private final MissionMenu menu;
     private final MissionOverview overview;
+    private final PartyRuns runs;
+    private final PartyDesk party;
+    private final MissionCounter counter;
 
     public MissionDesk(
             Logger logger,
@@ -71,23 +72,45 @@ public final class MissionDesk {
             MissionRules rules,
             MissionWallet wallet,
             MissionBoard board,
-            GearKeeper gear) {
+            GearKeeper gear,
+            PartyRuns runs) {
         this.steps = new MissionSteps(logger, scheduler, messages);
-        this.scheduler = scheduler;
         this.messages = messages;
         this.database = database;
         this.rules = rules;
         this.board = board;
         this.gear = gear;
+        this.runs = runs;
         this.texts = new MissionTexts(messages, wallet);
         this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
-        this.menu = new MissionMenu(new MenuDialogs(scheduler, messages), messages, this.texts, rules, this);
-        this.overview = new MissionOverview(this.steps, messages, database, rules, board, this.texts, this.menu, gear);
+        this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
+        MenuDialogs dialogs = new MenuDialogs(scheduler, messages);
+        PartyMenu partyMenu = new PartyMenu(dialogs, messages, rules, runs, this.party, this);
+        this.menu = new MissionMenu(dialogs, messages, this.texts, rules, this, partyMenu);
+        this.overview = new MissionOverview(
+                this.steps, messages, database, rules, board, this.texts, this.menu, gear, this.party, partyMenu);
+        this.counter =
+                new MissionCounter(this.steps, scheduler, messages, database, board, runs, this.rewards, this.overview);
     }
 
     /** What works without a leader. */
     MissionOverview overview() {
         return this.overview;
+    }
+
+    /** Counts what is done outside. */
+    MissionCounter counter() {
+        return this.counter;
+    }
+
+    /** What is only for parties. */
+    PartyDesk party() {
+        return this.party;
+    }
+
+    /** Tells a party what happens to its mission. */
+    PartyNews news(Function<UUID, @Nullable Player> online) {
+        return new PartyNews(this.steps, this.messages, this.rules, this.board, this.runs, this.overview, online);
     }
 
     // region Leader
@@ -101,12 +124,16 @@ public final class MissionDesk {
         this.steps.step(player, () -> this.database.visit(uuid, talk.leader()), () -> {}, visit -> {
             this.board.learn(uuid, visit.progress());
             if (handOutDue(player, visit.progress())) return;
+            if (visit.isPartyRewardDue()) {
+                this.party.handOutDue(player, () -> {});
+                return;
+            }
             this.board
                     .tracked(uuid)
                     .filter(tracked -> tracked.mission().leaders().contains(talk.leader()))
                     .ifPresent(tracked -> this.gear.supply(player, tracked));
-            List<Assignment> accepted = this.rules.accepted(uuid, visit.progress());
-            List<Offer> offers = this.rules.offers(uuid, talk.leader(), visit.progress(), visit.daily(), visit.now());
+            List<Assignment> accepted = this.board.accepted(uuid);
+            List<Offer> offers = offers(player, talk, visit);
             if (offers.isEmpty() && accepted.isEmpty()) this.messages.send(player, "mission.none");
             else this.menu.leader(player, talk, visit, accepted, offers);
         });
@@ -123,39 +150,70 @@ public final class MissionDesk {
         return false;
     }
 
-    /** Opens one mission as it stands now, not as the list showed it. */
+    private List<Offer> offers(Player player, Talk talk, MissionDatabase.Visit visit) {
+        UUID uuid = player.getUniqueId();
+        int room = this.runs.acceptingFor(uuid).isPresent() ? MissionRules.UNLIMITED : MissionRules.MAX_ACCEPTED;
+        return this.rules.offers(uuid, talk.leader(), visit.progress(), visit.daily(), visit.now(), room);
+    }
+
+    /** Opens an accepted mission as it stands now, not as the list showed it. */
+    void open(Player player, Assignment shown, Talk talk) {
+        look(player, talk, visit -> {
+            UUID uuid = player.getUniqueId();
+            this.board.accepted(uuid).stream()
+                    .filter(now -> now.mission().equals(shown.mission()) && now.isParty() == shown.isParty())
+                    .findFirst()
+                    .ifPresentOrElse(
+                            now -> this.menu.mission(player, talk, now, isTracked(uuid, now)),
+                            () -> this.messages.send(player, "mission.refused.old"));
+        });
+    }
+
+    private boolean isTracked(UUID player, Assignment assignment) {
+        return this.board.tracked(player).filter(assignment::equals).isPresent();
+    }
+
+    /** The same for one that can be accepted. If it is accepted meanwhile it shows that. */
     void open(Player player, Mission mission, Talk talk) {
+        look(player, talk, visit -> {
+            UUID uuid = player.getUniqueId();
+            List<Assignment> accepted = this.board.accepted(uuid);
+            Offer offer = offers(player, talk, visit).stream()
+                    .filter(found -> found.mission().equals(mission))
+                    .findFirst()
+                    .orElse(null);
+            if (offer != null) {
+                this.menu.offer(player, talk, offer, !accepted.isEmpty());
+                return;
+            }
+            accepted.stream()
+                    .filter(assignment -> assignment.mission().equals(mission))
+                    .findFirst()
+                    .ifPresentOrElse(
+                            running -> this.menu.mission(player, talk, running, isTracked(uuid, running)),
+                            () -> this.messages.send(player, "mission.none"));
+        });
+    }
+
+    /** Asks the database how everything stands. */
+    private void look(Player player, Talk talk, Consumer<MissionDatabase.Visit> then) {
         if (isAway(player, talk)) return;
         UUID uuid = player.getUniqueId();
         this.steps.step(player, () -> this.database.visit(uuid, talk.leader()), () -> {}, visit -> {
             this.board.learn(uuid, visit.progress());
-            List<Assignment> accepted = this.rules.accepted(uuid, visit.progress());
-            Assignment running = accepted.stream()
-                    .filter(assignment -> assignment.mission().equals(mission))
-                    .findFirst()
-                    .orElse(null);
-            if (running != null) {
-                boolean isTracked = this.board.tracked(uuid, mission).isPresent();
-                this.menu.mission(player, talk, running, isTracked);
-                return;
-            }
-            this.rules.offers(uuid, talk.leader(), visit.progress(), visit.daily(), visit.now()).stream()
-                    .filter(offer -> offer.mission().equals(mission))
-                    .findFirst()
-                    .ifPresentOrElse(
-                            offer -> this.menu.offer(player, talk, offer, !accepted.isEmpty()),
-                            () -> this.messages.send(player, "mission.none"));
+            then.accept(visit);
         });
     }
 
     /** @param tracking whether the player wants to work on it at once */
     void accept(Player player, Mission mission, Talk talk, Tracking tracking) {
-        if (isAway(player, talk)) return;
-        if (!mission.leaders().contains(talk.leader()) || !mission.task().isOpen()) {
-            this.messages.send(player, "mission.none");
+        if (isAway(player, talk) || isClosed(player, mission, talk)) return;
+        UUID uuid = player.getUniqueId();
+        if (this.runs.acceptingFor(uuid).isPresent()) {
+            // The player has come into a party meanwhile
+            this.messages.send(player, "mission.refused.old");
             return;
         }
-        UUID uuid = player.getUniqueId();
         if (handOutDue(player, this.board.progress(uuid))) return;
         this.steps.step(
                 player, () -> this.database.accept(uuid, mission, talk.leader(), tracking), () -> {}, answer -> {
@@ -177,6 +235,18 @@ public final class MissionDesk {
                                     () -> this.messages.send(player, "mission.task.later"));
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
                 });
+    }
+
+    /** @param expected see {@link PartyDesk#accept} */
+    void acceptForParty(Player player, Mission mission, Talk talk, PartyMode mode, @Nullable String expected) {
+        if (isAway(player, talk) || isClosed(player, mission, talk)) return;
+        this.party.accept(player, mission, talk.leader(), mode, expected, offer -> refuse(player, offer));
+    }
+
+    private boolean isClosed(Player player, Mission mission, Talk talk) {
+        if (mission.leaders().contains(talk.leader()) && mission.task().isOpen()) return false;
+        this.messages.send(player, "mission.none");
+        return true;
     }
 
     private void refuse(Player player, Offer offer) {
@@ -202,7 +272,7 @@ public final class MissionDesk {
         }
         if (!this.gear.hand(player, item.create(1))) return;
         this.messages.send(player, "mission.transport.fetched");
-        tellWays(player, shown);
+        this.overview.tellWays(player, shown);
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 1f, 0.8f);
     }
 
@@ -219,18 +289,22 @@ public final class MissionDesk {
         int amount = taken.stream().mapToInt(MissionStage.Reward::amount).sum();
         UUID uuid = player.getUniqueId();
         Runnable giveBack = () -> player.give(stacks(taken));
+        Consumer<Assignment> more = next -> {
+            this.messages.send(
+                    player, "mission.task.handed-in", MissionTexts.items(this.messages, taken), next.missing());
+            this.overview.tellWays(player, next);
+        };
+        if (shown.isParty()) {
+            this.party.deliver(player, shown, amount, giveBack, more, () -> this.overview.tellNext(player));
+            return;
+        }
         this.steps.step(player, () -> this.database.deliver(uuid, shown, amount), giveBack, progress -> {
             this.board.update(uuid, mission, progress);
             if (progress.reward(mission).isPresent()) {
                 this.rewards.handOut(player, mission, progress, () -> this.overview.tellNext(player));
                 return;
             }
-            this.messages.send(
-                    player,
-                    "mission.task.handed-in",
-                    MissionTexts.items(this.messages, taken),
-                    progress.missing(mission));
-            tellWays(player, Assignment.of(uuid, mission, progress));
+            more.accept(Assignment.of(uuid, mission, progress));
         });
     }
 
@@ -281,51 +355,4 @@ public final class MissionDesk {
         return true;
     }
     // endregion
-
-    // region Counting
-    /**
-     * Counts something the player did outside. From any thread.
-     *
-     * @param done whether it is saved
-     * @return false if the player is in the middle of another step: try again later
-     */
-    public boolean count(Player player, Mission mission, Consumer<Boolean> done) {
-        UUID uuid = player.getUniqueId();
-        if (!this.steps.begin(uuid)) return false;
-        this.database.advance(uuid, mission).whenComplete((progress, error) -> {
-            this.steps.end(uuid);
-            if (error == null) this.board.update(uuid, mission, progress);
-            done.accept(error == null);
-            if (error != null) return;
-            this.steps.run(player, () -> {}, () -> {
-                if (progress.active()) {
-                    tell(player, Assignment.of(uuid, mission, progress));
-                } else if (progress.reward(mission).isPresent()) {
-                    this.messages.send(player, "mission.task.finished-outside", mission.name());
-                    this.rewards.tellGain(player, mission);
-                    this.overview.tellNext(player);
-                }
-            });
-        });
-        return true;
-    }
-
-    /** The same for things that cannot be done again: waits for the other step. */
-    public void countSoon(Player player, Mission mission, Consumer<Boolean> done) {
-        if (count(player, mission, done)) return;
-        Runnable gone = () -> done.accept(false);
-        if (this.scheduler.runOnLater(player, () -> countSoon(player, mission, done), gone, RETRY_TICKS) == null) {
-            gone.run();
-        }
-    }
-    // endregion
-
-    private void tell(Player player, Assignment assignment) {
-        player.sendMessage(this.texts.progress(player, assignment));
-        tellWays(player, assignment);
-    }
-
-    private void tellWays(Player player, Assignment assignment) {
-        this.texts.ways(assignment, player).forEach(player::sendMessage);
-    }
 }

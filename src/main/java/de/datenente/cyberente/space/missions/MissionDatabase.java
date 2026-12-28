@@ -28,8 +28,6 @@ import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
 import java.time.Clock;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,7 +35,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
 import org.hibernate.Session;
 import org.jspecify.annotations.Nullable;
 
@@ -45,16 +42,25 @@ import org.jspecify.annotations.Nullable;
 public final class MissionDatabase implements HibernateDatabase {
 
     /** All entities, for {@code Databases#openFor}. */
-    public static final Class<?>[] ENTITIES = {SQLMission.class, SQLPoints.class, SQLDailyMission.class};
+    public static final Class<?>[] ENTITIES = {
+        SQLMission.class,
+        SQLPoints.class,
+        SQLDailyMission.class,
+        SQLPartyRun.class,
+        SQLPartyWorker.class,
+        SQLPartyReward.class
+    };
 
     private final PluginDatabase database;
     private final MissionRules rules;
+    private final MissionTables tables;
     private final Clock clock;
 
     /** @param clock its time zone says when a day begins */
     public MissionDatabase(PluginDatabase database, MissionRules rules, Clock clock) {
         this.database = database;
         this.rules = rules;
+        this.tables = new MissionTables(rules);
         this.clock = clock;
     }
 
@@ -64,9 +70,10 @@ public final class MissionDatabase implements HibernateDatabase {
      * @param progress by the id of the mission
      * @param daily null if there is none today
      * @param now when this was true
+     * @param isPartyRewardDue whether a mission of a party still brings something
      */
     record Visit(
-            Map<String, MissionProgress> progress, @Nullable DailyMission daily, long now) {}
+            Map<String, MissionProgress> progress, @Nullable DailyMission daily, long now, boolean isPartyRewardDue) {}
 
     /**
      * The answer to accepting.
@@ -101,18 +108,27 @@ public final class MissionDatabase implements HibernateDatabase {
 
     /** By the id of the mission; those the player never accepted are not in it. */
     CompletableFuture<Map<String, MissionProgress>> load(UUID player) {
-        return supplyAsync("load the missions of " + player, session -> progress(rows(session, player)));
+        return supplyAsync(
+                "load the missions of " + player,
+                session -> MissionTables.progress(MissionTables.rows(session, player)));
     }
 
     /** Everything for the menu of a leader; the first visit of the day chooses the daily mission. */
     CompletableFuture<Visit> visit(UUID player, Leader leader) {
         return supplyAsync("load the missions of " + player, session -> {
             Moment now = Moment.now(this.clock);
-            Map<String, SQLMission> rows = rows(session, player);
-            DailyMission daily = daily(session, player, leader, rows, now)
+            Map<String, SQLMission> rows = MissionTables.rows(session, player);
+            DailyMission daily = this.tables
+                    .daily(session, player, leader, rows, now)
                     .map(SQLDailyMission::daily)
                     .orElse(null);
-            return new Visit(progress(rows), daily, now.millis());
+            return new Visit(
+                    MissionTables.progress(rows),
+                    daily,
+                    now.millis(),
+                    !this.tables
+                            .partyRewards(session, player, LockModeType.NONE)
+                            .isEmpty());
         });
     }
 
@@ -124,22 +140,28 @@ public final class MissionDatabase implements HibernateDatabase {
     CompletableFuture<Acceptance> accept(UUID player, Mission mission, Leader leader, Tracking tracking) {
         return supplyAsync("accept a mission of " + player, session -> {
             Moment now = Moment.now(this.clock);
-            Map<String, SQLMission> rows = rows(session, player);
-            SQLDailyMission daily = daily(session, player, leader, rows, now).orElse(null);
+            Map<String, SQLMission> rows = MissionTables.rows(session, player);
+            SQLDailyMission daily =
+                    this.tables.daily(session, player, leader, rows, now).orElse(null);
             Offer offer = this.rules.offer(
-                    player, mission, progress(rows), daily == null ? null : daily.daily(), now.millis());
-            if (!offer.isAcceptable()) return new Acceptance(progress(rows), offer);
+                    player,
+                    mission,
+                    MissionTables.progress(rows),
+                    daily == null ? null : daily.daily(),
+                    now.millis(),
+                    MissionRules.MAX_ACCEPTED);
+            if (!offer.isAcceptable()) return new Acceptance(MissionTables.progress(rows), offer);
             Optional<Mission> before = tracked(player, rows);
             MissionProgress accepted = offer.assignment().progress().accept(mission);
             if (offer.state() == Offer.State.DAILY) {
                 accepted = accepted.asDaily();
                 daily.store(daily.daily().asTaken());
             }
-            SQLMission row = row(session, player, mission.id(), rows.get(mission.id()));
+            SQLMission row = MissionTables.row(session, player, mission.id(), rows.get(mission.id()));
             row.store(accepted);
             rows.put(mission.id(), row);
             markTracked(rows, tracking == Tracking.LATER ? before.orElse(mission) : mission);
-            return new Acceptance(progress(rows), offer);
+            return new Acceptance(MissionTables.progress(rows), offer);
         });
     }
 
@@ -155,7 +177,7 @@ public final class MissionDatabase implements HibernateDatabase {
             SQLMission row = rows.get(shown.mission().id());
             MissionProgress before = row.progress();
             row.store(before.cancel());
-            if (before.isDaily()) reopenDaily(session, player, shown.mission());
+            if (before.isDaily()) MissionTables.reopenDaily(session, player, shown.mission());
         });
     }
 
@@ -163,16 +185,17 @@ public final class MissionDatabase implements HibernateDatabase {
     private CompletableFuture<Change> changeAccepted(
             String action, UUID player, Assignment shown, BiConsumer<Session, Map<String, SQLMission>> change) {
         return supplyAsync(action, session -> {
-            Map<String, SQLMission> rows = rows(session, player);
-            boolean isAccepted = this.rules.accepted(player, progress(rows)).stream()
+            Map<String, SQLMission> rows = MissionTables.rows(session, player);
+            boolean isAccepted = this.rules.accepted(player, MissionTables.progress(rows)).stream()
                     .anyMatch(accepted -> accepted.stageId().equals(shown.stageId()));
             if (isAccepted) change.accept(session, rows);
-            return new Change(progress(rows), isAccepted);
+            return new Change(MissionTables.progress(rows), isAccepted);
         });
     }
 
     private Optional<Mission> tracked(UUID player, Map<String, SQLMission> rows) {
-        return MissionRules.tracked(this.rules.accepted(player, progress(rows))).map(Assignment::mission);
+        return MissionRules.tracked(this.rules.accepted(player, MissionTables.progress(rows)))
+                .map(Assignment::mission);
     }
 
     private static void markTracked(Map<String, SQLMission> rows, Mission tracked) {
@@ -181,73 +204,7 @@ public final class MissionDatabase implements HibernateDatabase {
                         row.store(row.progress().withTracked(row.getMission().equals(tracked.id()))));
     }
 
-    /** If several leaders had it as their daily mission, only one of them has it again: it was given up only once. */
-    private static void reopenDaily(Session session, UUID player, Mission mission) {
-        session
-                .createSelectionQuery(
-                        "FROM SQLDailyMission row WHERE row.playerUuid = :player AND row.mission = :mission",
-                        SQLDailyMission.class)
-                .setParameter("player", player.toString())
-                .setParameter("mission", mission.id())
-                .list()
-                .stream()
-                .filter(row -> row.daily().taken())
-                .max(Comparator.comparing(row -> row.daily().day()))
-                .ifPresent(row -> row.store(row.daily().asOpen()));
-    }
     // endregion
-
-    /** Today's mission of a leader. If the player already works on it, that counts from now on. */
-    private Optional<SQLDailyMission> daily(
-            Session session, UUID player, Leader leader, Map<String, SQLMission> rows, Moment now) {
-        SQLDailyMission saved = session.createSelectionQuery(
-                        "FROM SQLDailyMission row WHERE row.playerUuid = :player AND row.leader = :leader",
-                        SQLDailyMission.class)
-                .setParameter("player", player.toString())
-                .setParameter("leader", leader.id())
-                .uniqueResult();
-        boolean isToday = saved != null
-                && saved.daily().day().equals(now.day())
-                && this.rules.byId(saved.daily().mission()).isPresent();
-        if (!isToday) {
-            Optional<DailyMission> chosen =
-                    DailyMission.choose(this.rules.dailyCandidates(leader, progress(rows)), player, leader, now.day());
-            if (chosen.isEmpty()) return Optional.empty();
-            SQLDailyMission today = saved == null ? new SQLDailyMission(player.toString(), leader.id()) : saved;
-            today.store(chosen.get());
-            if (saved == null) session.persist(today);
-            saved = today;
-        }
-        SQLMission working = rows.get(saved.daily().mission());
-        if (!saved.daily().taken()
-                && working != null
-                && working.progress().active()
-                && !working.progress().isDaily()) {
-            working.store(working.progress().asDaily());
-            saved.store(saved.daily().asTaken());
-        }
-        return Optional.of(saved);
-    }
-
-    private static Map<String, SQLMission> rows(Session session, UUID player) {
-        return session
-                .createSelectionQuery("FROM SQLMission row WHERE row.playerUuid = :player", SQLMission.class)
-                .setParameter("player", player.toString())
-                .list()
-                .stream()
-                .collect(Collectors.toMap(SQLMission::getMission, row -> row, (one, other) -> one, HashMap::new));
-    }
-
-    private static Map<String, MissionProgress> progress(Map<String, SQLMission> rows) {
-        return rows.values().stream().collect(Collectors.toMap(SQLMission::getMission, SQLMission::progress));
-    }
-
-    private static SQLMission row(Session session, UUID player, String mission, @Nullable SQLMission present) {
-        if (present != null) return present;
-        SQLMission created = new SQLMission(player.toString(), mission);
-        session.persist(created);
-        return created;
-    }
 
     /** Hands in items for what the player was shown; the coins of a finished stage are added at once. */
     CompletableFuture<MissionProgress> deliver(UUID player, Assignment shown, int items) {
@@ -288,7 +245,7 @@ public final class MissionDatabase implements HibernateDatabase {
     private CompletableFuture<MissionProgress> work(
             String action, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
         return supplyAsync(action, session -> {
-            boolean rests = tracked(player, rows(session, player))
+            boolean rests = tracked(player, MissionTables.rows(session, player))
                     .filter(tracked -> !tracked.equals(mission))
                     .isPresent();
             return change(session, player, mission, progress -> {
@@ -305,51 +262,30 @@ public final class MissionDatabase implements HibernateDatabase {
 
     private static MissionProgress change(
             Session session, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
-        SQLMission row = row(
-                session, player, mission.id(), find(session, player, mission).orElse(null));
+        SQLMission row = MissionTables.row(
+                session,
+                player,
+                mission.id(),
+                MissionTables.find(session, player, mission).orElse(null));
         MissionProgress before = row.progress();
         MissionProgress after = change.apply(before);
         row.store(after);
-        if (after.completed() > before.completed()) addPoints(session, player, before.coins(mission));
+        if (after.completed() > before.completed()) MissionTables.addPoints(session, player, before.coins(mission));
         return after;
-    }
-
-    private static Optional<SQLMission> find(Session session, UUID player, Mission mission) {
-        return session.createSelectionQuery(
-                        "FROM SQLMission row WHERE row.playerUuid = :player AND row.mission = :mission",
-                        SQLMission.class)
-                .setParameter("player", player.toString())
-                .setParameter("mission", mission.id())
-                .uniqueResultOptional();
     }
 
     /** The money the player still has to get for finished missions. */
     CompletableFuture<Optional<SQLPoints.Payment>> duePayment(UUID player) {
         return supplyAsync(
                 "read the mission money of " + player,
-                session -> points(session, player).flatMap(SQLPoints::duePayment));
+                session -> MissionTables.points(session, player).flatMap(SQLPoints::duePayment));
     }
 
     /** Remembers that this payment has arrived. */
     CompletableFuture<Void> finishPayment(UUID player, String key) {
         return supplyAsync("save the mission money of " + player, session -> {
-            points(session, player).ifPresent(row -> row.finishPayment(key));
+            MissionTables.points(session, player).ifPresent(row -> row.finishPayment(key));
             return null;
         });
-    }
-
-    /** Locked, a payment and a finished mission can come at the same time. */
-    private static Optional<SQLPoints> points(Session session, UUID player) {
-        return Optional.ofNullable(session.find(SQLPoints.class, player.toString(), LockModeType.PESSIMISTIC_WRITE));
-    }
-
-    private static void addPoints(Session session, UUID player, int amount) {
-        points(session, player)
-                .orElseGet(() -> {
-                    SQLPoints created = new SQLPoints(player.toString());
-                    session.persist(created);
-                    return created;
-                })
-                .add(amount);
     }
 }
