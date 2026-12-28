@@ -104,6 +104,12 @@ Strukturen als Datapack (ADR-047, 3.10.1): In 3.10.1 wurden sie gefunden, aber n
 fehlte, in 3.10.2 behoben); Chunks aus 3.10.1 bleiben leer. Die Korrektur ist nur gebaut und mit Unit-Tests geprüft: Serverstart mit dem Datapack, `/locate structure cyberente:moon_*`, Höhe und Drehung der Strukturen auf
 dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
+## Zu prüfen: Shop
+
+Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Stationen und mit `/shop npc`, Kaufen in jeder Menge, zu wenig Geld, volles
+Inventar vor und während der Zahlung, alte Fenster, Verlassen beim Kauf, Datenbank-Ausfall, Schalter, Rechte, Server ohne Geld. Servertests auch auf 26.2
+und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und des Menüs.
+
 ## Zu prüfen: UFO und Raumschiffe
 
 Geprüft auf Paper 26.3 mit simulierten Piloten: Fliegen, Aussteigen, Laderaum, Boxen, Laser, Strahl und Tiere, Hupe, Plätze auf Bedrock,
