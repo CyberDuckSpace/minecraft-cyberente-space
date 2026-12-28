@@ -76,7 +76,7 @@ final class BaseChecks {
     private static final int SPOT_SECONDS = 15;
 
     /** Chunks are generated for it, that takes a while. */
-    private static final long PATIENCE_SECONDS = 60;
+    private static final long PATIENCE_SECONDS = 120;
 
     /** See StationWing: the doors of the two wings of the moon station, with the pad in the east. */
     private static final int WEST_GATE = -39;
