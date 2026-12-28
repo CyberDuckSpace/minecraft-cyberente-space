@@ -18,7 +18,8 @@ Was CyberEnte-Space kann. Jede Funktion lässt sich einzeln abschalten, siehe [K
 | 🌍 Welten verwalten | Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden. Generatoren: `MOON`, `MARS`, `LOBBY`, `LUCKY_BLOCK`, `TEST` | `/worlds`, `/menu` (Welten) | `config.json` (`worlds`); `worlds.json` von CyberEnte |
 | 📊 Seitenleiste | Rechts am Rand: Logo, Servername, Versionen von Space und Core, Welt, Space Coins und die aktive Mission mit Stand, Ziel und Abgabe (Geld und Mission höchstens 5 Sekunden alt). Der Servername ist `network.server` in der `config.json` von Core, ohne ihn steht dort „CyberEnte“. Das Logo sehen Java-Spieler mit Resource Pack. Zeigt ein anderes Plugin oder `/scoreboard` dort schon etwas an, bleibt sie weg. Anzeigen in der Tabliste und unter den Namen (Tode, Leben) bleiben. Nicht auf Folia | automatisch, `/sidebar` | `config.json` (`scoreboard`) |
 | 🛒 Shop | Raumschiffe, Sachen für Missionen, Waffen und Rüstung und der Raumanzug für **Space Coins**: Gruppe wählen, dann das Item, dann die Menge; das eigene Geld steht darüber. Verkaufen kann man nichts. Was es gerade nicht gibt, weil die Funktion aus ist, steht nicht da. Reicht das Geld nicht oder ist das Inventar voll, wird nichts abgebucht. Bezahlt und geliefert wird genau einmal: Fällt die Datenbank mitten im Kauf aus, geht der Spieler oder stürzt der Server ab, bleibt der Kauf am Spieler gespeichert und wird nachgeholt (nach 30 Sekunden, beim nächsten Betreten, nach dem Respawn oder beim Öffnen des Shops). Ist das Geld in Core aus, sagt der Shop das. **Nova**, die Verkäuferin, steht in jeder Lobby, in der fertigen Mondstation und in der Marsstation; Admins stellen mit `/npc create shop` weitere auf ([NPCs](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md)). Sie schaut Spieler an und grüßt höchstens alle fünf Minuten. Java-Spieler mit dem Pack sehen ihren eigenen Skin, alle anderen eine Figur aus dem Spiel in grüner Kleidung | `/shop`, Klick auf Nova, `/menu` unter Shop | `config.json` (`shop`), [`shop.json`](configuration.md#shop) |
-| 📦 Lager | Jeder Spieler hat in jeder fertigen Station (Mond und Mars) ein eigenes Lager mit Fächern zu je 54 Plätzen. Das erste ist frei, weitere kosten einmal **Space Coins**; ist das Geld in Core aus, gibt es nur die, die man schon hat. **Zugriff:** Die Kisten der Station öffnen das Lager dort, jede Endertruhe im geschützten Bereich die aller Stationen. Fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; hat jemand alle Plätze für die Endertruhe verbaut, steht es im Log. Eine Kiste mit Inhalt von früher öffnet sich normal, bis sie leer ist; Kisten von Spielern bleiben Kisten. In anderen Welten ändert sich nichts. **Sicherheit:** Jede Änderung steht mit dem Inventar in derselben Spielerdatei und geht dann in die Datenbank, nach einem Absturz oder Ausfall wird sie nachgetragen. Ohne Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer | Kisten und Endertruhe in den Stationen | `config.json` (`storage`), [`storage.json`](configuration.md#lager) |
+| 📦 Lager | Jeder Spieler hat in jeder fertigen Station (Mond und Mars) ein eigenes Lager mit Fächern zu je 54 Plätzen. Das erste ist frei, weitere kosten einmal **Space Coins**; ist das Geld in Core aus, gibt es nur die, die man schon hat. **Zugriff:** Die Kisten der Station öffnen das Lager dort, jede Endertruhe im geschützten Bereich die aller Stationen. Nebenbasen haben je ein eigenes, gefundene stehen mit an der Endertruhe. Fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; hat jemand alle Plätze für die Endertruhe verbaut, steht es im Log. Eine Kiste mit Inhalt von früher öffnet sich normal, bis sie leer ist; Kisten von Spielern bleiben Kisten. In anderen Welten ändert sich nichts. **Sicherheit:** Jede Änderung steht mit dem Inventar in derselben Spielerdatei und geht dann in die Datenbank, nach einem Absturz oder Ausfall wird sie nachgetragen. Ohne Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer | Kisten und Endertruhe in den Stationen | `config.json` (`storage`), [`storage.json`](configuration.md#lager) |
+| 🏕️ Basen | Größere Hauptstationen auf Mond und Mars, dazu **Nebenbasen** und **kaputte Basen** draußen in neu erzeugtem Land. Einzelheiten: [unten](#basen) | Hingehen, `/warp base_<name>` | `config.json` (`bases`) |
 | 🎚️ Schalter | Funktionen im laufenden Betrieb an- und ausschalten, ohne Neustart | `/space` | `config.json` |
 
 ## Lufterzeuger und Luftleitungen
@@ -34,12 +35,53 @@ Mit dem Schalter `air_generator`, für Mond und Mars gleich. Ein Raum hat Luft, 
 - **Nur die eigenen Items zählen,** normale Crafter und Kupfergitter nicht. Beim Abbauen kommt das Item zurück. Explosionen und Kolben ändern
   nichts daran, Abkratzen mit der Axt auch nicht. Trichter, Werfer und Redstone wirken auf den Lufterzeuger nicht, er nimmt keine Items an.
 - **Stationen:** Gerät und Leitungen kommen einmal in jede fertige Station, auch in vorhandene: auf dem Mond vom Zentrum in Gewächshaus, Labor,
-  Quartier, alle Flure und den Gang zur Landebahn, auf dem Mars nur das Gerät, dort gibt es einen Raum. Sie liegen im Boden und ersetzen
+  Quartier, alle Flure und den Gang zur Landebahn, auf dem Mars nur das Gerät, dort gibt es einen Raum. Die Flügel und Nebenbasen (Schalter `bases`) haben ihre Leitungen von Anfang an. Sie liegen im Boden und ersetzen
   nur, was noch wie gebaut ist. Für das Gerät gibt es mehrere Plätze; sind alle verändert, steht es im Log.
 
 **Grenzen einer Suche:** 512 Leitungen (`AirSupply.MAX_DUCTS`) und 30.000 Blöcke Luft in anderen Räumen (`MAX_BLOCKS`), ein Raum wie bisher
 höchstens 20.000. Gesucht wird nur für Räume, in denen jemand ist, höchstens alle 2 Sekunden, nach mehr als 5.000 Blöcken alle 8, und
 sofort nach jeder Änderung an Gerät oder Leitung. Teile in nicht geladenen Chunks sind unbekannt, dann gilt das letzte Ergebnis.
+
+## Basen
+
+Mit dem Schalter `bases`, für Mond und Mars. Gebaut wird nur auf natürlichem Boden: Blöcke von Spielern ersetzt nichts davon.
+
+### Hauptstation
+
+Eine fertige Station mit Landeplatz bekommt einmal zwei **Flügel**, auch in vorhandenen Welten. Jeder hat hinter einer Eisentür eine
+Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), ist dicht und hängt mit Leitungen im Boden am Lufterzeuger der Station.
+
+| Welt | Flügel | Räume | Wo |
+|---|---|---|---|
+| Mond | Versorgung | Küche, Werkstatt, Lager | Westen, sonst Osten oder Norden |
+| Mond | Wissenschaft | Krankenzimmer, Kontrollraum, Schlafraum | Norden, sonst Osten oder Westen |
+| Mars | Wohnen | Gewächshaus, Schlafraum, Küche | südlich der Kuppel |
+| Mars | Betrieb | Werkstatt, Kontrollraum, Lager | vom Wohnflügel nach Westen, sonst Osten |
+
+Auf dem Mond liegt nie ein Flügel auf der Seite des Landeplatzes oder vor der Garage im Süden. Hat jemand auf allen Plätzen eines
+Flügels gebaut oder dort die Station verändert, bleibt sie ohne ihn (steht im Log); beim nächsten Start wird wieder nachgesehen.
+Auf dem Mars stehen die Bücherregale an der Südwand der Kuppel im Weg der Tür und kommen weg.
+
+### Nebenbasen und kaputte Basen
+
+Sie entstehen in neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen einer Welt sucht das Plugin selbst (höchstens
+zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
+
+- **Abstand:** mindestens 512 Blöcke zum Welt-Spawn und 300 zur Hauptstation. Je Feld von 384×384 Blöcken gibt es höchstens eine Basis, in einem
+  von vier Feldern eine Nebenbasis, in drei Vierteln der anderen eine kaputte. Zwei Basen sind mindestens 80 Blöcke auseinander.
+- **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht.
+- **Vier Grundrisse** (`BaseLayout`), jeder gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus. Alles
+  liegt im Umkreis von 16 Blöcken.
+
+**Nebenbasis:** geschützt wie die Hauptstation (auch 30 Blöcke darum), sobald der erste Block steht. Mit Betten, Werkbank, Ofen, Lufterzeuger, zwei
+Lagerkisten, Endertruhe und einem Fass mit einmaliger Beute. Jede hat einen Namen (z. B. Aurora auf dem Mond, Olympus auf dem Mars). Wer als
+Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin, und ihr Lager steht an jeder Endertruhe. Das
+[Lager](#funktionen) gehört zu Welt und Name; in einer neu erzeugten Welt mit demselben Namen ist es wieder da.
+
+**Kaputte Basis:** derselbe Bau mit Löchern, dunklen Lampen und Spinnweben, nicht geschützt, jeder darf sie abbauen. Ein oder zwei Kisten mit
+Beute, manchmal steht noch der Lufterzeuger (nur mit dem Schalter `air_generator`). In einer Kiste liegt dazu ein **Space Coin** als Item über 30 bis
+120, wenn Items für Geld in Core eingeschaltet sind. Er entsteht erst, wenn jemand die Kiste zum ersten Mal öffnet oder abbaut, und
+für jede Kiste nur einmal.
 
 ## Missionen
 
@@ -57,6 +99,8 @@ sofort nach jeder Änderung an Gerät oder Leitung. Teile in nicht geladenen Chu
 | Fracht liefern | Orion | Transport | 1, 2, 3 | 30, 60, 100 | sofort |
 | Proben zweier Planeten | Orion | Abbau | 16, 32, 64 | 30, 60, 110 | Abbau Level 3 |
 | Signalkette | Orion | Transport | 2, 3, 4 | 35, 65, 110 | Transport Level 2 |
+| Nebenbasis versorgen | Luna | Transport | 1, 2, 3 | 35, 70, 110 | Transport Level 2, Schalter `bases` |
+| Außenposten versorgen | Ares | Transport | 1, 2, 3 | 35, 70, 110 | Transport Level 2, Schalter `bases` |
 
 - **Level:** Jede geschaffte Stufe zählt für ihren Typ, auch alle von früher. Level 2 bis 10 kommen mit 3, 7, 12, 18, 25, 33,
   42, 52 und 63 Stufen. Gesperrte Missionen stehen grau im Menü, mit dem, was fehlt.
