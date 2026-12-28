@@ -97,11 +97,8 @@ final class LobbyBlueprint {
     /** The ring in the floor around the spawn; the colored lines start behind it. */
     private static final int SPAWN_RING = 6;
 
-    /** How far the gate of a dock stands behind its middle, and the size of its opening. */
-    private static final int GATE_OFFSET = 4;
-
-    private static final int GATE_HALF_WIDTH = 2;
-    private static final int GATE_HEIGHT = 5;
+    /** The colored circle on a dock. */
+    private static final int CIRCLE_RADIUS = 4;
 
     private static final int DOOR_HEIGHT = 3;
     private static final int PILLAR_OFFSET = 8;
@@ -112,7 +109,7 @@ final class LobbyBlueprint {
     private LobbyBlueprint() {}
 
     /**
-     * A place for a portal or an NPC at the end of a walkway.
+     * A landing place at the end of a walkway; above it is nothing, so that ships can stop there.
      *
      * @param directionX -1, 0 or 1; the other direction is 0 then
      * @param color the line in the floor that leads there
@@ -143,7 +140,6 @@ final class LobbyBlueprint {
             lobby.walkway(dock);
         }
         lobby.rails();
-        for (Dock dock : DOCKS) lobby.gate(dock);
         Map<BlockPos, String> blocks = new LinkedHashMap<>(lobby.canvas.blocks());
         blocks.values().removeIf(StationCanvas.AIR::equals);
         return Collections.unmodifiableMap(blocks);
@@ -209,7 +205,7 @@ final class LobbyBlueprint {
                 floor(dock.at(distance, side, 0), FLOOR);
             }
         }
-        for (int distance = SPAWN_RING + 1; distance < DOCK_DISTANCE - GATE_OFFSET; distance++) {
+        for (int distance = SPAWN_RING + 1; distance < DOCK_DISTANCE - CIRCLE_RADIUS; distance++) {
             floor(dock.at(distance, 0, 0), dock.color());
         }
         // Through the whole shell of the dome, which is thicker near the floor
@@ -226,27 +222,15 @@ final class LobbyBlueprint {
     private void dock(Dock dock) {
         BlockPos center = dock.center();
         disc(center.x(), center.z(), 0, DOCK_RADIUS, FLOOR);
-        int inner = (GATE_OFFSET - 1) * (GATE_OFFSET - 1);
-        int outer = GATE_OFFSET * GATE_OFFSET;
-        for (int dx = -GATE_OFFSET; dx <= GATE_OFFSET; dx++) {
-            for (int dz = -GATE_OFFSET; dz <= GATE_OFFSET; dz++) {
+        int inner = (CIRCLE_RADIUS - 1) * (CIRCLE_RADIUS - 1);
+        int outer = CIRCLE_RADIUS * CIRCLE_RADIUS;
+        for (int dx = -CIRCLE_RADIUS; dx <= CIRCLE_RADIUS; dx++) {
+            for (int dz = -CIRCLE_RADIUS; dz <= CIRCLE_RADIUS; dz++) {
                 int flat = dx * dx + dz * dz;
                 if (flat > inner && flat <= outer) this.canvas.set(center.x() + dx, 0, center.z() + dz, dock.color());
             }
         }
         this.canvas.set(center.x(), 0, center.z(), StationCanvas.LAMP);
-    }
-
-    /** An empty frame at the far side of the dock: the place for a portal. */
-    private void gate(Dock dock) {
-        int distance = DOCK_DISTANCE + GATE_OFFSET;
-        for (int side : new int[] {-GATE_HALF_WIDTH, GATE_HALF_WIDTH}) {
-            this.canvas.fill(dock.at(distance, side, 1), dock.at(distance, side, GATE_HEIGHT - 1), PILLAR);
-        }
-        for (int side = -GATE_HALF_WIDTH; side <= GATE_HALF_WIDTH; side++) {
-            BlockPos pos = dock.at(distance, side, GATE_HEIGHT);
-            this.canvas.set(pos.x(), pos.y(), pos.z(), side == 0 ? StationCanvas.LAMP : StationCanvas.WALL);
-        }
     }
 
     /** A rail on every floor block at an edge. Doors stay open: they are air already. */

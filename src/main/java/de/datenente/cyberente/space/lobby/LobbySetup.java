@@ -1,0 +1,99 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.lobby;
+
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.network.Network;
+import de.datenente.cyberente.places.MainSpawn;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.logging.Logger;
+import org.bukkit.command.Command;
+import org.bukkit.event.Listener;
+
+/** Puts the parts of the lobby together: its protection, the room for the revived, the way there and the way back. */
+public final class LobbySetup {
+
+    private final LobbyRules rules;
+    private final LobbyFalls falls;
+    private final LobbyHome home;
+    private final LobbyArrival arrival;
+    private final LobbyFrames frames;
+    private final LobbyBay bay;
+    private final LobbyRevival revival;
+    private final Command returnCommand;
+
+    /** @param warps whether there is a {@code /warp} at the moment */
+    public LobbySetup(
+            Logger logger,
+            TaskScheduler scheduler,
+            Messages messages,
+            Features features,
+            BuildMode buildMode,
+            BooleanSupplier warps) {
+        BooleanSupplier enabled = features.when(Feature.LOBBY);
+        this.rules = new LobbyRules(scheduler, buildMode, enabled);
+        this.falls = new LobbyFalls(scheduler, buildMode, enabled, this.rules::rescue);
+        this.frames = new LobbyFrames(logger, scheduler, enabled);
+        BooleanSupplier isHome = features.when(Feature.LOBBY_HOME);
+        this.home = new LobbyHome(logger, scheduler, isHome);
+        this.bay = new LobbyBay(logger, scheduler, messages, isHome);
+        this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, warps);
+        this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home);
+        for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME)) {
+            features.onChange(feature, on -> renovate());
+        }
+        this.returnCommand = new ReturnCommand(this.arrival, messages);
+    }
+
+    public List<Listener> listeners() {
+        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay, this.revival);
+    }
+
+    /** From now on {@code /spawn} and switches from other servers lead to the lobby, which gets what it is missing. */
+    public void connect(MainSpawn spawn, Network network) {
+        spawn.homeIn(this.home::world);
+        network.onArrival(this.arrival::arrive);
+        renovate();
+    }
+
+    /** Lobbies from before get what the generator does by now. */
+    private void renovate() {
+        this.frames.removeLeft();
+        this.bay.buildMissing();
+    }
+
+    /** Tells other ways to travel which world is hidden. */
+    public LobbyHome home() {
+        return this.home;
+    }
+
+    public Command returnCommand() {
+        return this.returnCommand;
+    }
+}

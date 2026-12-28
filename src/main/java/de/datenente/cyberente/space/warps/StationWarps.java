@@ -1,0 +1,116 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.warps;
+
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.LobbyHome;
+import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.warps.FixedWarp;
+import de.datenente.cyberente.warps.Warps;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+
+/**
+ * The fixed warps to the lobby and the stations, as soon as they are finished: the other way to travel than by ship. With
+ * several worlds of a kind they lead to the first one that is loaded.
+ */
+public final class StationWarps {
+
+    static final String LOBBY = "lobby";
+    static final String MOON_STATION = "mondstation";
+    static final String MOON_PAD = "mondlandeplatz";
+    static final String MARS_STATION = "marsstation";
+
+    private final Messages messages;
+    private final Warps warps;
+    private final Features features;
+
+    /** By world: read from any thread, unlike the marks of the buildings on the world. */
+    private final Map<UUID, Location> moonStations = new ConcurrentHashMap<>();
+
+    private final Map<UUID, Location> moonPads = new ConcurrentHashMap<>();
+    private final Map<UUID, Location> marsStations = new ConcurrentHashMap<>();
+
+    public StationWarps(Messages messages, Warps warps, Features features) {
+        this.messages = messages;
+        this.warps = warps;
+        this.features = features;
+    }
+
+    /** Whether there is a {@code /warp} is up to CyberEnte. */
+    public void add(MoonStation station, LandingPads pads) {
+        station.onReady(world -> station.center(world).ifPresent(place -> remember(this.moonStations, place)));
+        pads.onReady(world -> {
+            Map<UUID, Location> places = MoonRules.isMoon(world) ? this.moonPads : this.marsStations;
+            pads.arrival(world).ifPresent(place -> remember(places, place));
+        });
+        add(
+                LOBBY,
+                "warp.lobby",
+                Material.NETHER_STAR,
+                Feature.LOBBY,
+                () -> LobbyHome.lobby().map(LobbyHome::spawn));
+        add(MOON_STATION, "warp.moon-station", Material.END_STONE, Feature.MOON, () -> first(this.moonStations));
+        add(MOON_PAD, "warp.moon-pad", Material.YELLOW_CONCRETE, Feature.MOON, () -> first(this.moonPads));
+        add(MARS_STATION, "warp.mars-station", Material.RED_SANDSTONE, Feature.MARS, () -> first(this.marsStations));
+    }
+
+    /** @param feature the warp is only there while it is on */
+    private void add(String id, String nameKey, Material icon, Feature feature, Supplier<Optional<Location>> place) {
+        BooleanSupplier open = this.features.when(feature);
+        this.warps.add(new FixedWarp(
+                id, this.messages.text(nameKey), icon, () -> open.getAsBoolean() ? place.get() : Optional.empty()));
+    }
+
+    private static void remember(Map<UUID, Location> places, Location place) {
+        places.put(place.getWorld().getUID(), place);
+    }
+
+    /** In the order of the worlds; a world that is gone is not among them. */
+    private static Optional<Location> first(Map<UUID, Location> places) {
+        return Bukkit.getWorlds().stream()
+                .filter(world -> places.containsKey(world.getUID()))
+                .findFirst()
+                .map(world -> at(world, places.get(world.getUID())));
+    }
+
+    /** A world that was unloaded and loaded again is another object. */
+    private static Location at(World world, Location place) {
+        Location here = place.clone();
+        here.setWorld(world);
+        return here;
+    }
+}

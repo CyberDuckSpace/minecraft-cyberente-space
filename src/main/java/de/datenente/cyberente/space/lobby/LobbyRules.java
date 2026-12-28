@@ -54,17 +54,14 @@ import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps lobby worlds as they are: nobody gets hurt or hungry, nothing is built, broken, blown up or burnt, no mobs
- * come on their own, and who falls off is brought back to the spawn. Only {@link BuildMode} lets admins build.
+ * come on their own, and the void leads to the spawn. Only {@link BuildMode} lets admins build. {@link LobbyFalls} keeps
+ * players on the station.
  */
 public final class LobbyRules implements Listener {
-
-    /** Below this height a falling player is brought back, long before the void would hurt. */
-    static final int RESCUE_Y = LobbyGenerator.FLOOR_Y - 24;
 
     /** Mobs the game spawns on its own, and what comes with them. */
     private static final Set<SpawnReason> OWN_SPAWNS = EnumSet.of(
@@ -129,16 +126,8 @@ public final class LobbyRules implements Listener {
         if (event.getFoodLevel() < player.getFoodLevel()) event.setCancelled(true);
     }
 
-    /** Who flies (creative, spectator) is not falling. */
-    @EventHandler(ignoreCancelled = true)
-    public void onMove(PlayerMoveEvent event) {
-        if (event.getTo().getY() >= RESCUE_Y) return;
-        Player player = event.getPlayer();
-        if (!player.isFlying() && isProtected(player.getWorld())) rescue(player);
-    }
-
     /** Back to the spawn of the world: read on the global region, the teleport on the thread of the player. */
-    private void rescue(Player player) {
+    void rescue(Player player) {
         UUID id = player.getUniqueId();
         if (!this.rescued.add(id)) return;
         World world = player.getWorld();
@@ -209,7 +198,12 @@ public final class LobbyRules implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
-        if (OWN_SPAWNS.contains(event.getSpawnReason()))
-            protect(event, event.getEntity().getWorld(), null);
+        if (!OWN_SPAWNS.contains(event.getSpawnReason()) || isBackWithRider(event)) return;
+        protect(event, event.getEntity().getWorld(), null);
+    }
+
+    /** The horse of a player who joins: without it here the game would lose it. New mounts have not lived yet. */
+    private static boolean isBackWithRider(CreatureSpawnEvent event) {
+        return event.getSpawnReason() == SpawnReason.MOUNT && event.getEntity().getTicksLived() > 0;
     }
 }

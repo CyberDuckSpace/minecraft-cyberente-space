@@ -43,10 +43,8 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
-import de.datenente.cyberente.space.lobby.LobbyArrival;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
-import de.datenente.cyberente.space.lobby.LobbyRules;
-import de.datenente.cyberente.space.lobby.ReturnCommand;
+import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionModule;
@@ -98,6 +96,7 @@ import de.datenente.cyberente.space.vehicles.UfoServices;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.space.vehicles.VehicleConfig;
 import de.datenente.cyberente.space.vehicles.VehicleListener;
+import de.datenente.cyberente.space.warps.StationWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
@@ -209,8 +208,9 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(this.buildMode);
         Command carCommand = registerCar(context);
         Moon moon = registerWorlds(context);
-        Command returnCommand = registerLobby(context);
+        LobbySetup lobby = registerLobby(context);
         LandingPads pads = registerUfo(context, moon);
+        new StationWarps(messages, services.getWarps(), features).add(moon.station(), pads);
         registerSuit(context);
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads);
@@ -227,7 +227,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
-                        returnCommand,
+                        lobby.returnCommand(),
                         new BuildCommand(this.buildMode, messages),
                         new SpaceCommand(features, taskScheduler, messages, getLogger(), services.getSwitchLinks())));
         registerHelp(services.getHelpTopics(), features);
@@ -380,15 +380,15 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new Moon(station, zone, cows, meteoroids);
     }
 
-    /** The floating lobby, its protection and the way back; returns the command for it. */
-    private Command registerLobby(Context context) {
+    /** The floating lobby with everything around it. */
+    private LobbySetup registerLobby(Context context) {
         addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
-        BooleanSupplier enabled = context.features().when(Feature.LOBBY);
-        listen(new LobbyRules(context.scheduler(), this.buildMode, enabled));
-        LobbyArrival arrival = new LobbyArrival(context.scheduler(), enabled, context.messages());
-        listen(arrival);
-        context.core().getNetwork().onArrival(arrival::arrive);
-        return new ReturnCommand(arrival, context.messages());
+        BooleanSupplier warps = context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
+        LobbySetup lobby = new LobbySetup(
+                getLogger(), context.scheduler(), context.messages(), context.features(), this.buildMode, warps);
+        lobby.listeners().forEach(this::listen);
+        lobby.connect(context.cyberEnte().getMainSpawn(), context.core().getNetwork());
+        return lobby;
     }
 
     private static void addWorldType(Context context, WorldType type, Feature feature) {

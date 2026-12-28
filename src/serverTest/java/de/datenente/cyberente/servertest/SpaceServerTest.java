@@ -24,9 +24,12 @@
 package de.datenente.cyberente.servertest;
 
 import com.destroystokyo.paper.entity.ai.GoalKey;
+import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.places.MainSpawn;
+import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.gear.Gear;
@@ -36,6 +39,7 @@ import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitItems;
+import de.datenente.cyberente.warps.Warps;
 import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BundleContents;
@@ -69,6 +73,8 @@ import org.bukkit.WorldCreator;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
@@ -89,6 +95,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private static final String WORLD = "zwei";
     private static final String LOBBY = "lobby";
+    private static final String NEW_LOBBY = "lobby_new";
+    private static final String BUILT_LOBBY = "lobby_built";
+    private static final NamespacedKey FRAMES_REMOVED = new NamespacedKey("cyberente", "lobby_frames_removed");
     private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
@@ -248,6 +257,28 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
         check("/worlds makes a lobby only while lobbies are on", this::makesLobby);
+        check("a lobby without a bay is generated", () -> {
+            isTrue(!onServer(() -> hasBay(LOBBY)), "there is a bay although the lobby is not the home");
+            answer("worlds generate " + BUILT_LOBBY + " normal lobby");
+            Location built = new Location(onServer(() -> getServer().getWorld(BUILT_LOBBY)), 7, 102, -19);
+            at(built, () -> {
+                built.getBlock().setType(Material.GOLD_BLOCK);
+                return true;
+            });
+            oldFrame(built.getWorld());
+        });
+        check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
+        check("an old lobby gets its bay", () -> bay(LOBBY));
+        check("a new lobby gets its bay", () -> {
+            answer("worlds generate " + NEW_LOBBY + " normal lobby");
+            bay(NEW_LOBBY);
+        });
+        check("a lobby in which somebody built stays as it is", () -> {
+            isTrue(!onServer(() -> hasBay(BUILT_LOBBY)), "it has a bay");
+            Location wall = new Location(getServer().getWorld(BUILT_LOBBY), 12, 101, -19);
+            isTrue(at(wall, () -> wall.getBlock().getType().isAir()), "blocks of the bay");
+        });
+        check("the old frame on a dock is gone, other blocks stay", this::frameIsGone);
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -273,6 +304,16 @@ public final class SpaceServerTest extends ServerTestPlugin {
         for (String world : List.of("test_moon", "test_mars")) {
             check("the sites of missions come and go in " + world, () -> sites(world));
         }
+        for (String warp : List.of("lobby", "mondstation", "mondlandeplatz", "marsstation")) {
+            check("the warp " + warp + " leads to a free place", () -> warp(warp));
+        }
+        check("without the moon its warps are gone", () -> {
+            space("disable moon");
+            eventually(() -> warps().find("mondstation").isEmpty(), "still there");
+            isTrue(warps().find("marsstation").isPresent(), "Mars is gone too");
+            space("enable moon");
+            eventually(() -> warps().find("mondlandeplatz").isPresent(), "not back");
+        });
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -324,6 +365,92 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(LOBBY_BIOME.equals(biome), "the biome is " + biome);
         Location away = new Location(world, 300, 0, 300);
         isTrue(at(away, () -> world.getHighestBlockYAt(away)) < world.getMinHeight(), "there is ground far away");
+    }
+
+    /** {@code /spawn} leads there, the main world is as before without it. */
+    private void lobbyIsHome() throws Exception {
+        MainSpawn spawn = getPlugin(CyberEnte.class).getServices().getMainSpawn();
+        World main = getServer().getWorlds().getFirst();
+        isTrue(onServer(spawn::location).getWorld().equals(main), "home before it is switched on");
+        space("enable lobby_home");
+        eventually(
+                () -> onServer(spawn::location).getWorld().getName().equals(LOBBY), "the main world is still the home");
+        space("disable lobby");
+        eventually(() -> onServer(spawn::location).getWorld().equals(main), "home while lobbies are off");
+        space("enable lobby");
+        eventually(() -> onServer(spawn::homeWorld).getName().equals(LOBBY), "not back");
+    }
+
+    /** A frame as lobbies had it before, one of its blocks replaced; the world does not know that it was looked at. */
+    private void oldFrame(World world) throws Exception {
+        at(new Location(world, 0, 101, -42), () -> {
+            for (int x : new int[] {-2, 2}) {
+                for (int y = 101; y <= 104; y++) world.getBlockAt(x, y, -42).setType(Material.QUARTZ_PILLAR);
+            }
+            for (int x = -2; x <= 2; x++) world.getBlockAt(x, 105, -42).setType(Material.WHITE_CONCRETE);
+            world.getBlockAt(0, 105, -42).setType(Material.SEA_LANTERN);
+            world.getBlockAt(2, 102, -42).setType(Material.GOLD_BLOCK);
+            world.getBlockAt(0, 101, -42).setType(Material.QUARTZ_PILLAR);
+            return true;
+        });
+        onServer(() -> {
+            world.getPersistentDataContainer().remove(FRAMES_REMOVED);
+            return true;
+        });
+    }
+
+    private void frameIsGone() throws Exception {
+        World world = getServer().getWorld(BUILT_LOBBY);
+        eventually(() -> onServer(() -> world.getPersistentDataContainer().has(FRAMES_REMOVED)), "nobody looked");
+        at(new Location(world, 0, 101, -42), () -> {
+            for (int x = -2; x <= 2; x++) {
+                for (int y = 101; y <= 105; y++) {
+                    Material left = world.getBlockAt(x, y, -42).getType();
+                    Material expected = x == 2 && y == 102
+                            ? Material.GOLD_BLOCK
+                            : x == 0 && y == 101 ? Material.QUARTZ_PILLAR : Material.AIR;
+                    isTrue(left == expected, x + "/" + y + " is " + left);
+                }
+            }
+            return true;
+        });
+    }
+
+    private boolean hasBay(String name) {
+        return Boolean.TRUE.equals(Objects.requireNonNull(getServer().getWorld(name))
+                .getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));
+    }
+
+    /** Finished, with a sign over the door and free places in front of the capsules. */
+    private void bay(String name) throws Exception {
+        for (int attempt = 0; attempt < 10 && !onServer(() -> hasBay(name)); attempt++) Thread.sleep(1000);
+        isTrue(onServer(() -> hasBay(name)), "no finished bay");
+        World world = getServer().getWorld(name);
+        Location sign = new Location(world, 3, 104, -12);
+        String text = at(
+                sign,
+                () -> PlainTextComponentSerializer.plainText()
+                        .serialize(((Sign) sign.getBlock().getState())
+                                .getSide(Side.FRONT)
+                                .line(1)));
+        isTrue(text.equals("Krankenstation"), "the sign says " + text);
+        for (int x : new int[] {4, 6, 8, 10}) {
+            Location place = new Location(world, x + 0.5, 101, -20.5);
+            isTrue(at(place, () -> SafePlace.isSafe(place)), "not free: " + place);
+        }
+    }
+
+    private static Warps warps() {
+        return getPlugin(CyberEnte.class).getServices().getWarps();
+    }
+
+    private void warp(String name) throws Exception {
+        eventually(() -> warps().find(name).isPresent(), "missing");
+        Location place = warps().find(name).orElseThrow().place();
+        await(place.getWorld().getChunkAtAsync(place));
+        isTrue(at(place, () -> SafePlace.isSafe(place)), "not safe: " + place);
+        isTrue(at(place, () -> place.getBlock().getType().isAir()), "no air: " + place);
     }
 
     /** A registered world that is not loaded, as when the plugin with its generator is missing. */
