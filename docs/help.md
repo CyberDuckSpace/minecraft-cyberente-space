@@ -49,8 +49,9 @@ ausgeschaltet, fehlt ihr Thema.
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
-- Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht. Auch die Garage hat Luft, sobald ihr Tor zugebaut ist.
-- Station, Landeplatz und der Gang dazwischen sind geschützt: Abbauen kannst du dort nur, was Spieler hingestellt haben. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu. Wasser und Lava gehen dort nicht. Auch 10 Blöcke drumherum darf niemand den Boden abgraben.
+- Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
+- Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
+- Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 

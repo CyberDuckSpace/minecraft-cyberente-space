@@ -23,70 +23,77 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.IntSummaryStatistics;
+import java.util.List;
 import java.util.Set;
 
-/** What is inside of a building and what is close to it, relative to its middle. */
+/** A building and what is close to it, relative to its middle. */
 final class ZoneShape {
 
     /** Blocks around a building that belong to its zone, also above and below it. */
-    static final int MARGIN = 10;
+    static final int MARGIN = 30;
 
-    private record Column(int x, int z) {}
+    private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    private record Span(int min, int max) {
+    private record Column(int x, int z) {
 
-        Span with(int y) {
-            return new Span(Math.min(this.min, y), Math.max(this.max, y));
+        Column next(int[] step) {
+            return new Column(this.x + step[0], this.z + step[1]);
+        }
+
+        boolean isClose(int toX, int toZ) {
+            int dx = this.x - toX;
+            int dz = this.z - toZ;
+            return dx * dx + dz * dz <= MARGIN * MARGIN;
         }
     }
 
-    /** From the lowest to the highest block of the building. */
-    private final Map<Column, Span> inside = new HashMap<>();
-
-    private final Set<Column> around = new HashSet<>();
-    private Span height = new Span(Integer.MAX_VALUE, Integer.MIN_VALUE);
+    private final Set<Column> columns = new HashSet<>();
+    private final int bottom;
+    private final int top;
 
     ZoneShape(Collection<BlockPos> blocks) {
-        for (BlockPos block : blocks) {
-            Column column = new Column(block.x(), block.z());
-            Span span = this.inside.get(column);
-            this.inside.put(column, span == null ? new Span(block.y(), block.y()) : span.with(block.y()));
-            this.height = this.height.with(block.y());
-        }
-        for (Column column : this.inside.keySet()) {
-            // What is around the others is around the edge
-            if (!isEdge(column)) continue;
-            for (int dx = -MARGIN; dx <= MARGIN; dx++) {
-                for (int dz = -MARGIN; dz <= MARGIN; dz++) {
-                    if (dx * dx + dz * dz <= MARGIN * MARGIN) {
-                        this.around.add(new Column(column.x() + dx, column.z() + dz));
-                    }
-                }
+        for (BlockPos block : blocks) this.columns.add(new Column(block.x(), block.z()));
+        IntSummaryStatistics height = blocks.stream().mapToInt(BlockPos::y).summaryStatistics();
+        this.bottom = height.getMin() - MARGIN;
+        this.top = height.getMax() + MARGIN;
+        addMargin();
+    }
+
+    private void addMargin() {
+        // What is close to the others is close to the edge
+        List<Column> edge = this.columns.stream()
+                .filter(column -> Arrays.stream(STEPS).anyMatch(step -> !this.columns.contains(column.next(step))))
+                .toList();
+        IntSummaryStatistics wide = edge.stream().mapToInt(Column::x).summaryStatistics();
+        IntSummaryStatistics deep = edge.stream().mapToInt(Column::z).summaryStatistics();
+        for (int x = wide.getMin() - MARGIN; x <= wide.getMax() + MARGIN; x++) {
+            for (int z = deep.getMin() - MARGIN; z <= deep.getMax() + MARGIN; z++) {
+                int toX = x;
+                int toZ = z;
+                if (edge.stream().anyMatch(column -> column.isClose(toX, toZ))) this.columns.add(new Column(x, z));
             }
         }
     }
 
-    private boolean isEdge(Column column) {
-        return !this.inside.containsKey(new Column(column.x() + 1, column.z()))
-                || !this.inside.containsKey(new Column(column.x() - 1, column.z()))
-                || !this.inside.containsKey(new Column(column.x(), column.z() + 1))
-                || !this.inside.containsKey(new Column(column.x(), column.z() - 1));
+    /** The outline of the zone seen from above. */
+    List<BorderEdge> border() {
+        List<BorderEdge> border = new ArrayList<>();
+        for (Column column : this.columns) {
+            for (int[] step : STEPS) {
+                if (this.columns.contains(column.next(step))) continue;
+                border.add(new BorderEdge(column.x(), column.z(), step[0], step[1]));
+            }
+        }
+        return List.copyOf(border);
     }
 
-    /** Between floor and roof. */
-    boolean isInside(int x, int y, int z) {
-        Span span = this.inside.get(new Column(x, z));
-        return span != null && y >= span.min() && y <= span.max();
-    }
-
-    /** Next to, above or below the building. */
-    boolean isAround(int x, int y, int z) {
-        if (y < this.height.min() - MARGIN || y > this.height.max() + MARGIN || isInside(x, y, z)) return false;
-        Column column = new Column(x, z);
-        return this.around.contains(column) || this.inside.containsKey(column);
+    /** In the building, next to it, above or below. */
+    boolean contains(int x, int y, int z) {
+        return y >= this.bottom && y <= this.top && this.columns.contains(new Column(x, z));
     }
 }

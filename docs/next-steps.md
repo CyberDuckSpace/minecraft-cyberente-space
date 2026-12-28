@@ -23,6 +23,14 @@ Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 
 eigenem Raum, Loch in der Kuppel und Reparatur, Schutz und `/build`, Abgabe der Kuh-Mission, Blitz, Festhalten im Flug, Einsaugen. Der
 Rechtsklick mit leerer Hand auch im Java-Client. Offen: Aussehen der Partikel und des Gangs, Bedrock-Clients, Folia mit Spielern.
 
+## Zu prüfen: Geschützte Zonen und ihre Grenze
+
+In der Basis und 30 Blöcke darum ist alles fest (User, 2026-12-28), Benutzen und Ernten gehen. Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten
+Spielern: jeder Block der Mondstation, Setzen, Feuer, Wasser, Bilder, Rüstungsständer, Axt, Kessel, Schilder (mit `/build` geht dasselbe), Türen mit Knopf,
+Druckplatte, Kiste, Geräte, Ernte, UFO auf der Landebahn; dazu Linie und Meldung an zwölf Stellen auf Mond und Mars. Servertests auf Paper 26.2, 26.3 und Folia.
+Offen, mit echten Clients (Java und Bedrock): Aussehen der Linie, auch in Fahrzeugen, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
+noch ein Admin mit `/build` abbauen.
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`

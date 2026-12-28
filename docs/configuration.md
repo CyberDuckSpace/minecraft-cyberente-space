@@ -19,7 +19,7 @@ und ist an.
     "ships": true,
     "moon": true,
     "station": true,
-    "station_building": true,
+    "zone_border": false,
     "cows": true,
     "meteoroids": true,
     "lasers": true,
@@ -47,7 +47,7 @@ und ist an.
 | `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
-| `station_building` | In Stationen, Landeplätzen und Gang und 10 Blöcke darum darf niemand Blöcke setzen oder abbauen. An: Eigene Blöcke sind erlaubt. Den Bau selbst und den Boden abbauen sowie Wasser und Lava setzen geht dort nie, außer mit `/build` |
+| `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Linie am Boden die Grenze, jedem Spieler nur das Stück im Umkreis von 12 Blöcken, und beim Betreten und Verlassen kommt eine Meldung. Am Schutz selbst ändert sich nichts |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |

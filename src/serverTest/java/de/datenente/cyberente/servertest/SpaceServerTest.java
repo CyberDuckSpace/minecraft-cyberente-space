@@ -138,6 +138,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
+        checkZoneBorder();
         checkSidebar();
         checkSuit();
         // Folia cannot make worlds while it runs
@@ -147,6 +148,26 @@ public final class SpaceServerTest extends ServerTestPlugin {
         ships();
         freighter();
         new ShopChecks(this).placed();
+    }
+
+    /** Nobody is there to see the line; its help comes and goes with the switch. */
+    private void checkZoneBorder() {
+        String help = "cyberente help moon";
+        check("the border of the zones is off", () -> {
+            isTrue(config().contains("\"zone_border\": false"), config());
+            String answer = answer(help);
+            isTrue(answer.contains("Mond") && !answer.contains("blaue Linie"), answer);
+        });
+        check("the border of the zones is switched on", () -> {
+            space("enable zone_border");
+            eventually(() -> answer(help).contains("blaue Linie"), "no help");
+        });
+        check("the border of the zones is switched off", () -> {
+            space("disable zone_border");
+            eventually(() -> !answer(help).contains("blaue Linie"), "the help stays");
+            // For the stations that are built later
+            space("enable zone_border");
+        });
     }
 
     /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
