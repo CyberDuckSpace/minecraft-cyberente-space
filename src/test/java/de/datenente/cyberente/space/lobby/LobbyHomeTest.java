@@ -42,7 +42,6 @@ import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -51,6 +50,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,11 +63,11 @@ class LobbyHomeTest {
     private final World moon = mock(World.class);
     private final World lobby = mock(World.class);
     private final Location spawn = new Location(this.lobby, 0.5, 101, 0.5);
+    private final Plugin plugin = mock(Plugin.class);
     private final TaskScheduler scheduler = mock(TaskScheduler.class);
     private final UUID id = UUID.randomUUID();
     private boolean enabled = true;
-    private final LobbyHome home =
-            new LobbyHome(Logger.getLogger(LobbyHomeTest.class.getName()), this.scheduler, () -> this.enabled);
+    private final LobbyHome home = new LobbyHome(this.plugin, this.scheduler, () -> this.enabled);
     private MockedStatic<Bukkit> bukkit;
 
     @BeforeEach
@@ -150,8 +150,10 @@ class LobbyHomeTest {
         Entity horse = mock(Entity.class);
         Location there = new Location(this.lobby, 500, 64, 500);
         when(horse.getLocation()).thenReturn(there);
-        when(horse.teleportAsync(any(Location.class), any(), any()))
-                .thenReturn(CompletableFuture.completedFuture(true));
+        CompletableFuture<Boolean> moved = new CompletableFuture<>();
+        when(horse.teleportAsync(any(Location.class), any(), any())).thenReturn(moved);
+        CompletableFuture<Chunk> target = new CompletableFuture<>();
+        when(this.main.getChunkAtAsync(any(Location.class))).thenReturn(target);
         CompletableFuture<Chunk> loaded = new CompletableFuture<>();
         when(this.lobby.getChunkAtAsync(there)).thenReturn(loaded);
         when(player.getUniqueId()).thenReturn(this.id);
@@ -161,8 +163,15 @@ class LobbyHomeTest {
         when(join.getPlayer()).thenReturn(player);
 
         this.home.onJoin(join);
+        target.complete(mock(Chunk.class));
         verify(horse, never()).teleportAsync(any(Location.class), any(), any());
         loaded.complete(mock(Chunk.class));
+        for (World world : List.of(this.main, this.lobby)) {
+            verify(world).addPluginChunkTicket(31, 31, this.plugin);
+            verify(world, never()).removePluginChunkTicket(31, 31, this.plugin);
+        }
+        moved.complete(true);
+        for (World world : List.of(this.main, this.lobby)) verify(world).removePluginChunkTicket(31, 31, this.plugin);
 
         ArgumentCaptor<Location> back = ArgumentCaptor.forClass(Location.class);
         verify(horse).teleportAsync(back.capture(), any(), any());

@@ -38,13 +38,13 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.warps.WarpCommand;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,12 +59,12 @@ class LobbyRevivalTest {
     private final Location capsule = new Location(this.lobby, 4.5, 101, -20.5);
     private final Player player = mock(Player.class);
     private final Messages messages = mock(Messages.class);
+    private final Plugin plugin = mock(Plugin.class);
     private final TaskScheduler scheduler = mock(TaskScheduler.class);
     private final LobbyBay bay = mock(LobbyBay.class);
     private boolean isHome = true;
     private boolean warps = true;
-    private final LobbyHome home =
-            new LobbyHome(Logger.getLogger(LobbyRevivalTest.class.getName()), this.scheduler, () -> this.isHome);
+    private final LobbyHome home = new LobbyHome(this.plugin, this.scheduler, () -> this.isHome);
     private final LobbyRevival revival =
             new LobbyRevival(this.scheduler, this.messages, this.home, this.bay, () -> this.warps);
     private MockedStatic<Bukkit> bukkit;

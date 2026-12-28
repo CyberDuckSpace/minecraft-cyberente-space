@@ -38,6 +38,7 @@ import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -48,6 +49,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
+import org.bukkit.plugin.Plugin;
 
 /**
  * Makes the lobby the home of the server: whoever would appear in the main world appears in the lobby. Players in all
@@ -58,6 +60,7 @@ public final class LobbyHome implements Listener {
     /** How long a join waits for the global region. */
     private static final long WAIT_SECONDS = 5L;
 
+    private final Plugin plugin;
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
@@ -65,8 +68,9 @@ public final class LobbyHome implements Listener {
     /** Players who are joining in the lobby instead of the main world, and their place there. */
     private final Map<UUID, Location> moved = new ConcurrentHashMap<>();
 
-    public LobbyHome(Logger logger, TaskScheduler scheduler, BooleanSupplier enabled) {
-        this.logger = logger;
+    public LobbyHome(Plugin plugin, TaskScheduler scheduler, BooleanSupplier enabled) {
+        this.plugin = plugin;
+        this.logger = plugin.getLogger();
         this.scheduler = scheduler;
         this.enabled = enabled;
     }
@@ -157,11 +161,15 @@ public final class LobbyHome implements Listener {
         });
     }
 
-    /** The vehicle stands in a chunk nobody has loaded yet; until then the game does not move it. */
+    /**
+     * The vehicle stands in a chunk nobody has loaded yet; until then the game does not move it. Both chunks stay loaded
+     * until it is back, otherwise the lobby would unload it while the main world still loads. That one comes first, so the
+     * vehicle does not fall into the void meanwhile.
+     */
     private void sendBack(Entity vehicle, Location before) {
         Location here = vehicle.getLocation();
-        here.getWorld()
-                .getChunkAtAsync(here)
+        load(before)
+                .thenCompose(chunk -> load(here))
                 .thenRun(() -> this.scheduler.runAt(
                         here,
                         () -> vehicle.teleportAsync(
@@ -169,7 +177,19 @@ public final class LobbyHome implements Listener {
                                 .thenAccept(moved -> {
                                     if (!moved)
                                         this.logger.warning("A vehicle stays in the lobby at " + here.toVector());
+                                    release(before);
+                                    release(here);
                                 })));
+    }
+
+    /** Loads the chunk and keeps it until {@link #release}. */
+    private CompletableFuture<Chunk> load(Location place) {
+        place.getWorld().addPluginChunkTicket(place.getBlockX() >> 4, place.getBlockZ() >> 4, this.plugin);
+        return place.getWorld().getChunkAtAsync(place);
+    }
+
+    private void release(Location place) {
+        place.getWorld().removePluginChunkTicket(place.getBlockX() >> 4, place.getBlockZ() >> 4, this.plugin);
     }
     // endregion
 }
