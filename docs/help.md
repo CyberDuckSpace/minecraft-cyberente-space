@@ -139,6 +139,8 @@ ausgeschaltet, fehlt ihr Thema.
   hängt sie rechts, beim **Schleichen** links; an der Wand ragt sie heraus.
 - Mit der Hand abschlagen oder `/flag remove` entfernt die Flagge, das Item bekommst du zurück.
   Rechtsklick bzw. Benutzen auf die Flagge zeigt Infos.
+- Mit dem Schalter `flag_wind`: Steht der Mast frei, also ohne Blöcke rundherum in Reichweite des Tuchs, dreht sich die Flagge
+  mit dem Wind.
 - Größe: `klein`, `mittel`, `gross`, die Länge in Blöcken (z. B. `4`) oder Länge × Höhe (z. B. `4x2`).
 
 ## 🌍 Welten – `/cyberente help worlds` (oder `welten`)

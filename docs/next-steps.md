@@ -25,6 +25,15 @@ Kiste, eigene Grenzen und Texte, Rechte, `/give`, Menü, Hilfe, Schalter, gelös
 gemischten Stände in beiden Reihenfolgen: Neues Space neben CyberEnte 3.11.6 lässt ihm die Flaggen (im Log stehen Warnungen zu doppelten Rechten und zum
 Hilfe-Thema), neues CyberEnte neben Space 0.2.10 lässt sie ruhen. Offen: echte Clients (Java und Bedrock), Folia mit Spielern.
 
+## Zu prüfen: Wind für Flaggen
+
+Schalter `flag_wind`, aus bis ein Admin ihn einschaltet; Verhalten im [Konzept](concepts/flags.md#wind). Geprüft mit Unit-Tests (Richtung, Tempo, Weg um
+Hindernisse, Abstand vom Mast) und auf Paper 26.3 mit simulierten Spielern an jeder Art von Mast, frei, unter der Spitze, gestreckt und mit Block daneben: aus
+wie bisher, ein- und ausschalten, Gewitter, weggehen und wiederkommen, Neustart, neue Wand neben dem Mast, Abschlagen am gedrehten Tuch, Richtung des Bedrock-Modells
+in den Daten. Pakete je Flagge: 225 Updates der 45 Displays pro Sekunde mit und ohne Wind, dazu mit Wind etwa eins pro Sekunde für die Klickflächen.
+Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Spieler. Offen, mit echten Clients (Java und Bedrock): Aussehen beim Drehen, ob das
+Bedrock-Modell weich dreht, Folia mit Spielern.
+
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 
 Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 mit simulierten Spielern: Luft in Station, Gang und
