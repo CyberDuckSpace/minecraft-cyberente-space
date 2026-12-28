@@ -69,7 +69,8 @@ Rechtsklick mit leerer Hand auch im Java-Client. Offen: Aussehen der Partikel un
 In der Basis und 30 Blöcke darum ist alles fest (User, 2026-12-28), Benutzen und Ernten gehen. Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten
 Spielern: jeder Block der Mondstation, Setzen, Feuer, Wasser, Bilder, Rüstungsständer, Axt, Kessel, Schilder (mit `/build` geht dasselbe), Türen mit Knopf,
 Druckplatte, Kiste, Geräte, Ernte, UFO auf der Landebahn; dazu Linie und Meldung an zwölf Stellen auf Mond und Mars. Servertests auf Paper 26.2, 26.3 und Folia.
-Offen, mit echten Clients (Java und Bedrock): Aussehen der Linie, auch in Fahrzeugen, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
+Die Linie ist jetzt eine Wand aus Partikeln, jeder schaltet sie in `/settings` für sich ab.
+Offen, mit echten Clients (Java und Bedrock): Aussehen der Wand, auch in Fahrzeugen und hoch in der Luft, und Folia mit Spielern. Was Spieler dort früher gebaut haben, kann nur
 noch ein Admin mit `/build` abbauen.
 
 ## Zu prüfen: Lufterzeuger und Luftleitungen
@@ -92,6 +93,14 @@ einem Haus, Luft in jedem Raum, Schutz, Welt neu laden.
 Offen: echte Clients (Java und Bedrock: Aussehen, Betten), Folia mit Stationen und Basen, Welten der Live-Server, viele neue Chunks auf einmal, zwei
 Spieler an einer Kiste. `/warp` meldet „kein freier Platz“, wenn die Chunks am Ziel genau dann entladen werden (10 Sekunden, nachdem der Letzte weg
 ist); beim nächsten Versuch geht es. Das liegt an `Arrival` in CyberEnte und gilt für alle Warps.
+
+## Zu prüfen: Startbahn, Landeplätze, `/bases` und Turm
+
+Geprüft mit Unit-Tests, Servertests und auf Paper 26.3 mit einem simulierten Spieler: Bahn auf Mond und Mars, Landeplätze der Nebenbasen, Turm mit
+Schaltpult, `/bases`, der Kompass (Kiste, Trichter, Amboss, Rahmen, Wegwerfen, Kopie, Tod, Verlassen, Weltwechsel, Ankunft), Fahrzeuge aller Arten weichen
+beim Hinstellen aus.
+Offen: echte Clients (Java und Bedrock: Aussehen, Nadel des Kompasses auf Mond und Mars), Folia mit Stationen, Welten der Live-Server.
+Fertige Mondstationen behalten ihren alten Laser, fertige Nebenbasen bleiben ohne Landeplatz.
 
 ## Zu prüfen: Lager in den Stationen
 
