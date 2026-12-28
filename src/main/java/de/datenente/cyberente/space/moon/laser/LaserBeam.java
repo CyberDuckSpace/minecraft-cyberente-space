@@ -35,30 +35,56 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The shot: a red beam for Java players (block displays) and particles, which Bedrock players see too. */
+/** A shot: a beam for Java players (block displays) and particles, which Bedrock players see too. */
 public final class LaserBeam {
 
     static final long VISIBLE_TICKS = 12L;
 
-    private static final float CORE_WIDTH = 0.12f;
-    private static final float GLOW_WIDTH = 0.34f;
     private static final float VIEW_RANGE = 4f;
-    private static final double PARTICLE_SPACING = 1.5;
-    private static final Particle.DustOptions DUST = new Particle.DustOptions(Color.fromRGB(0xFF2020), 1.6f);
+
+    /** Without a length it has no direction. */
+    private static final double SHORTEST = 0.01;
+
+    /**
+     * How it looks.
+     *
+     * @param core the bright line in the middle
+     * @param glow what is around it
+     * @param spacing between two particles (blocks)
+     */
+    public record Look(
+            Material core,
+            float coreWidth,
+            Material glow,
+            float glowWidth,
+            Particle.DustOptions dust,
+            double spacing,
+            long visibleTicks) {}
+
+    /** Of the lasers on the moon. */
+    static final Look MOON = new Look(
+            Material.REDSTONE_BLOCK,
+            0.12f,
+            Material.RED_STAINED_GLASS,
+            0.34f,
+            new Particle.DustOptions(Color.fromRGB(0xFF2020), 1.6f),
+            1.5,
+            VISIBLE_TICKS);
 
     private LaserBeam() {}
 
     /** On the region of {@code from}. */
-    static void show(Location from, Location to, TaskScheduler scheduler) {
+    public static void show(Location from, Location to, Look look, TaskScheduler scheduler) {
         Vector way = to.toVector().subtract(from.toVector());
         double length = way.length();
-        spawn(from, way, Material.REDSTONE_BLOCK, CORE_WIDTH, scheduler);
-        spawn(from, way, Material.RED_STAINED_GLASS, GLOW_WIDTH, scheduler);
+        if (length < SHORTEST) return;
+        spawn(from, way, look.core(), look.coreWidth(), look.visibleTicks(), scheduler);
+        spawn(from, way, look.glow(), look.glowWidth(), look.visibleTicks(), scheduler);
 
-        Vector step = way.clone().normalize().multiply(PARTICLE_SPACING);
+        Vector step = way.clone().normalize().multiply(look.spacing());
         Location point = from.clone();
-        for (double done = 0; done < length; done += PARTICLE_SPACING) {
-            from.getWorld().spawnParticle(Particle.DUST, point, 1, 0, 0, 0, 0, DUST, true);
+        for (double done = 0; done < length; done += look.spacing()) {
+            from.getWorld().spawnParticle(Particle.DUST, point, 1, 0, 0, 0, 0, look.dust(), true);
             point.add(step);
         }
     }
@@ -69,7 +95,8 @@ public final class LaserBeam {
         return LaserHead.bar(rotation, new Vector3f(-width / 2, 0, -width / 2), width, (float) way.length());
     }
 
-    private static void spawn(Location from, Vector way, Material material, float width, TaskScheduler scheduler) {
+    private static void spawn(
+            Location from, Vector way, Material material, float width, long ticks, TaskScheduler scheduler) {
         BlockDisplay beam = from.getWorld().spawn(from, BlockDisplay.class, display -> {
             display.setBlock(material.createBlockData());
             display.setTransformation(along(way, width));
@@ -77,6 +104,6 @@ public final class LaserBeam {
             display.setViewRange(VIEW_RANGE);
             display.setPersistent(false);
         });
-        scheduler.runOnLater(beam, beam::remove, null, VISIBLE_TICKS);
+        scheduler.runOnLater(beam, beam::remove, null, ticks);
     }
 }

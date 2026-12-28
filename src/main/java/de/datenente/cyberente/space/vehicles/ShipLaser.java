@@ -23,29 +23,20 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.space.lobby.LobbyGenerator;
-import java.util.Optional;
-import org.bukkit.Bukkit;
+import de.datenente.cyberente.space.combat.HitRules;
 import org.bukkit.Color;
-import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.damage.DamageSource;
-import org.bukkit.damage.DamageType;
-import org.bukkit.entity.Enemy;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
-import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 /**
- * The two cannons of the fighter: a left click of the pilot shoots to where they look, but only forwards. Only monsters
- * are hurt; players, villagers, animals and blocks are safe. In the lobby it only glows.
+ * The two cannons of the fighter: a left click of the pilot shoots to where they look, but only forwards. The
+ * {@link HitRules} say who is hurt, blocks are safe. Where nobody can be hit it only glows.
  */
-final class ShipLaser implements ShipAbility {
+final class ShipLaser {
 
     /** Four hearts. */
     static final double DAMAGE = 8;
@@ -54,66 +45,30 @@ final class ShipLaser implements ShipAbility {
 
     static final double REACH = 40;
 
-    /** The pilot can aim this far away from the front of the ship (degrees). */
-    static final double MAX_ANGLE = 60;
-
-    /** Monsters are hit this far beside the middle of the ray, the pilot sits in a moving ship. */
-    private static final double RAY_SIZE = 0.7;
-
     /** The muzzles of the cannons, see ship-models.json: x to both sides, y, z. */
     private static final Vector MUZZLE = new Vector(2.5, 0.8, 0.7);
-
-    /** The ray is looked for in steps of this length: Folia only lets us look into our own region. */
-    private static final int STEP = 4;
 
     private static final Particle.DustOptions RED = new Particle.DustOptions(Color.fromRGB(0xFF2A1E), 1.1f);
 
     private final Ship ship;
+    private final GunSight sight;
     private int lastShot = -COOLDOWN_TICKS;
 
-    ShipLaser(Ship ship) {
+    ShipLaser(Ship ship, GunSight sight) {
         this.ship = ship;
+        this.sight = sight;
     }
 
-    @Override
-    public Optional<ShipTool> weapon() {
-        return Optional.of(ShipTool.of(ShipAction.LASER, () -> 0, this::strike));
+    VehicleTool tool() {
+        return VehicleTool.of(VehicleAction.LASER, this::strike);
     }
 
     private void strike(Player pilot) {
         if (this.ship.ticks() - this.lastShot < COOLDOWN_TICKS) return;
         this.lastShot = this.ship.ticks();
-        Location eye = pilot.getEyeLocation();
-        Vector direction = aim(eye.getDirection(), this.ship.forward());
-        double reach = reach(eye, direction);
-        RayTraceResult hit = reach < 1
-                ? null
-                : eye.getWorld()
-                        .rayTrace(eye, direction, reach, FluidCollisionMode.NEVER, true, RAY_SIZE, ShipLaser::isTarget);
-        Vector end = hit == null ? eye.toVector().add(direction.multiply(reach)) : hit.getHitPosition();
-        shoot(eye.getWorld(), end);
-        if (hit != null && hit.getHitEntity() instanceof Mob mob && !LobbyGenerator.isLobby(eye.getWorld())) {
-            hurt(pilot, mob);
-        }
-    }
-
-    /** Where the pilot looks, or straight on if that is not in front of the ship. */
-    static Vector aim(Vector view, Vector forward) {
-        return Math.toDegrees(view.angle(forward)) <= MAX_ANGLE ? view.clone() : forward.clone();
-    }
-
-    static boolean isTarget(Entity entity) {
-        return entity instanceof Enemy && CarWeapon.isTarget(entity) && Bukkit.isOwnedByCurrentRegion(entity);
-    }
-
-    private static double reach(Location eye, Vector direction) {
-        double reach = 0;
-        while (reach < REACH) {
-            Location next = eye.clone().add(direction.clone().multiply(reach + STEP));
-            if (!next.isChunkLoaded() || !Bukkit.isOwnedByCurrentRegion(next)) break;
-            reach += STEP;
-        }
-        return reach;
+        GunSight.Aim aim = this.sight.look(pilot, REACH);
+        shoot(pilot.getWorld(), aim.end());
+        if (aim.target() != null) HitRules.hurt(pilot, aim.target(), DAMAGE);
     }
 
     private void shoot(World world, Vector end) {
@@ -133,15 +88,5 @@ final class ShipLaser implements ShipAbility {
         }
         world.spawnParticle(Particle.CRIT, end.toLocation(world), 8, 0.2, 0.2, 0.2, 0.2);
         this.ship.sound(Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.9f);
-    }
-
-    private static void hurt(Player pilot, Mob mob) {
-        // Loot and experience belong to the pilot
-        mob.damage(
-                DAMAGE,
-                DamageSource.builder(DamageType.PLAYER_ATTACK)
-                        .withCausingEntity(pilot)
-                        .withDirectEntity(pilot)
-                        .build());
     }
 }

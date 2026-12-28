@@ -23,37 +23,27 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.util.List;
-import java.util.stream.IntStream;
-import org.junit.jupiter.api.Test;
+import java.util.Optional;
 
-class ShipSlotTest {
+/** What the fighter shoots with: the laser needs nothing, every rocket is an item. */
+final class FighterGuns implements ShipAbility {
+    private final VehicleTool laser;
+    private final VehicleTool rockets;
 
-    @Test
-    void everyPlaceOfTheHotbarHasItsMeaning() {
-        assertEquals(
-                List.of(
-                        ShipSlot.REST,
-                        ShipSlot.BEAM,
-                        ShipSlot.MAIN,
-                        ShipSlot.ANIMALS,
-                        ShipSlot.HORN,
-                        ShipSlot.MENU,
-                        ShipSlot.NONE,
-                        ShipSlot.NONE,
-                        ShipSlot.NONE),
-                IntStream.range(0, 9).mapToObj(ShipSlot::of).toList());
+    FighterGuns(Ship ship) {
+        GunSight sight = new GunSight(ship);
+        this.laser = new ShipLaser(ship, sight).tool();
+        this.rockets = new RocketLauncher(ship, sight).tool();
     }
 
-    /** The texts name these numbers. */
-    @Test
-    void playersCountFromOne() {
-        assertEquals(2, ShipSlot.BEAM.number());
-        assertEquals(3, ShipSlot.MAIN.number());
-        assertEquals(4, ShipSlot.ANIMALS.number());
-        assertEquals(5, ShipSlot.HORN.number());
-        assertEquals(6, ShipSlot.MENU.number());
+    @Override
+    public Optional<VehicleTool> weapon() {
+        return Optional.of(this.laser);
+    }
+
+    @Override
+    public List<VehicleTool> tools() {
+        return List.of(this.rockets);
     }
 }

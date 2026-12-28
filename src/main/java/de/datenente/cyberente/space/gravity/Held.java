@@ -21,30 +21,22 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.vehicles;
+package de.datenente.cyberente.space.gravity;
 
-import org.bukkit.entity.Player;
+import java.util.UUID;
 
-/** The horn of a ship: a tool of the pilot. */
-final class ShipHorn {
+/** What a {@link GravityLaser} holds. Everything on the region of both. */
+public interface Held {
 
-    private final Ship ship;
-    private final Horn horn;
+    /** The laser lets go. */
+    void release(UUID holder);
 
-    ShipHorn(Ship ship) {
-        this.ship = ship;
-        this.horn = new Horn(ship.services().hornSpeaker());
-    }
+    /** Further away or closer. */
+    void push(UUID holder, double blocks);
 
-    ShipTool tool() {
-        return ShipTool.of(ShipAction.HORN, () -> 0, this::press);
-    }
+    /** The left mouse button: away with it, as far as that is good for it. */
+    void fling(UUID holder);
 
-    private void press(Player pilot) {
-        this.horn.press(this.ship.services().horns().apply(pilot));
-    }
-
-    void tick() {
-        this.horn.tick(this.ship.seat());
-    }
+    /** The only button Bedrock players have for the air. */
+    void tap(UUID holder, boolean isSneaking);
 }

@@ -21,34 +21,42 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.vehicles;
+package de.datenente.cyberente.space.gravity;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
-import org.junit.jupiter.api.Test;
+/** Who has the {@link GravityLaser} in the hand and what it holds: one thing at a time. */
+public final class LaserHands {
 
-class ShipToolsTest {
+    private final GravityLaser laser;
+    private final Map<UUID, Held> held = new ConcurrentHashMap<>();
 
-    @Test
-    void theFirstSlotsAreTheTools() {
-        for (int slot = 0; slot < 3; slot++) assertEquals(slot, ShipTools.choose(1, slot, 3));
+    public LaserHands(GravityLaser laser) {
+        this.laser = laser;
     }
 
-    @Test
-    void theWheelGoesRoundWithinTheTools() {
-        assertEquals(0, ShipTools.choose(2, 3, 3));
-        assertEquals(2, ShipTools.choose(0, 8, 3));
+    boolean isArmed(LivingEntity holder) {
+        return this.laser.isHeldBy(holder);
     }
 
-    @Test
-    void otherSlotsChangeNothing() {
-        assertEquals(1, ShipTools.choose(1, 7, 3));
-        assertEquals(0, ShipTools.choose(0, 4, 3));
-        assertEquals(2, ShipTools.choose(2, 8, 3));
+    GravityLaser laser() {
+        return this.laser;
     }
 
-    @Test
-    void aShipWithOnlyAHornKeepsIt() {
-        for (int slot = 0; slot < 9; slot++) assertEquals(0, ShipTools.choose(0, slot, 1));
+    /** Null if it holds nothing. */
+    public @Nullable Held heldBy(UUID holder) {
+        return this.held.get(holder);
+    }
+
+    void take(UUID holder, Held thing) {
+        this.held.put(holder, thing);
+    }
+
+    void drop(UUID holder, Held thing) {
+        this.held.remove(holder, thing);
     }
 }

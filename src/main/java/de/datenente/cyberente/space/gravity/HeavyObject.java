@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Runs on the scheduler of its box (Folia: the region that owns it; who holds it is close and in the same one).
  */
-public final class HeavyObject {
+public final class HeavyObject implements Held {
 
     static final int CHECK_TICKS = 20;
 
@@ -65,6 +65,9 @@ public final class HeavyObject {
 
     /** For the box at walls and floors: it may touch them. */
     private static final double GAP = 0.02;
+
+    /** One step away from the player (blocks). */
+    private static final double NUDGE = 1;
 
     private static final int BAR_TICKS = 10;
     private static final int DUST_TICKS = 4;
@@ -173,32 +176,45 @@ public final class HeavyObject {
         GravityBeam beam =
                 new GravityBeam(middle(), eye, this.objects.services().folia());
         this.grips.put(player.getUniqueId(), new Grip(distance, this.yaw - eye.getYaw(), beam));
-        this.objects.held(player, this);
+        this.objects.services().hands().take(player.getUniqueId(), this);
         this.resting = false;
         this.world.playSound(middle(), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.8f, 1.7f);
         tellStatus();
     }
 
-    void release(UUID player) {
+    @Override
+    public void release(UUID player) {
         Grip grip = this.grips.remove(player);
         if (grip == null) return;
         grip.beam().remove();
-        this.objects.released(player, this);
+        this.objects.services().hands().drop(player, this);
         this.lastHolder = player;
         this.world.playSound(middle(), Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.8f, 1.7f);
     }
 
-    /** Further away or closer. */
-    void push(Player player, double blocks) {
-        this.grips.computeIfPresent(player.getUniqueId(), (id, grip) -> grip.at(limit(grip.distance() + blocks)));
+    @Override
+    public void push(UUID player, double blocks) {
+        this.grips.computeIfPresent(player, (id, grip) -> grip.at(limit(grip.distance() + blocks)));
         tellStatus();
     }
 
-    /** One step further away, and from the end back to the start: for those who have only one button. */
-    void pushAround(Player player, double blocks) {
+    /** Nothing a mission needs is lost: it only gets a gentle push and stays in the beam. */
+    @Override
+    public void fling(UUID player) {
+        push(player, NUDGE);
+    }
+
+    /** One button: it lets go, and while sneaking it moves one step on, from the end back to the start. */
+    @Override
+    public void tap(UUID player, boolean isSneaking) {
+        if (isSneaking) pushAround(player);
+        else release(player);
+    }
+
+    private void pushAround(UUID player) {
         this.grips.computeIfPresent(
-                player.getUniqueId(),
-                (id, grip) -> grip.at(grip.distance() >= MAX_DISTANCE ? limit(0) : limit(grip.distance() + blocks)));
+                player,
+                (id, grip) -> grip.at(grip.distance() >= MAX_DISTANCE ? limit(0) : limit(grip.distance() + 2 * NUDGE)));
         tellStatus();
     }
 
@@ -214,7 +230,7 @@ public final class HeavyObject {
                 && player.getWorld().equals(this.world)
                 && !player.isInsideVehicle()
                 && player.getEyeLocation().distanceSquared(middle()) <= BREAKING * BREAKING
-                && this.objects.isArmed(player)
+                && this.objects.services().hands().isArmed(player)
                 && (this.ticks % CHECK_TICKS != 0 || this.owner.mayMove(player));
     }
     // endregion
@@ -346,7 +362,7 @@ public final class HeavyObject {
         this.task.cancel();
         for (Map.Entry<UUID, Grip> grip : new ArrayList<>(this.grips.entrySet())) {
             grip.getValue().beam().remove();
-            this.objects.released(grip.getKey(), this);
+            this.objects.services().hands().drop(grip.getKey(), this);
         }
         this.objects.forget(this);
         this.owner.gone(this);

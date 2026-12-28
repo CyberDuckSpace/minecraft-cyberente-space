@@ -40,12 +40,15 @@ import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
 import de.datenente.cyberente.space.chicken.ChickenReward;
 import de.datenente.cyberente.space.chicken.RandomChickenReward;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.gravity.GravityModule;
+import de.datenente.cyberente.space.guns.GunModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -161,10 +164,12 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES = List.of(
+            Feature.ROCKETS,
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
             Feature.BASES,
             Feature.GRAVITY_LASER,
+            Feature.GUNS,
             Feature.STORAGE,
             Feature.WORLD_WARPS);
 
@@ -231,7 +236,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
                 moon.station(),
-                pads);
+                pads,
+                hitRules(shared, moon));
         registerSuit(context);
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads, bases, this.vehicles.freighters());
@@ -498,12 +504,25 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new StorageModule(this, context.core(), context.scheduler(), context.messages(), features, bases);
     }
 
+    /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
+    private static HitRules hitRules(CyberEnteCore core, Moon moon) {
+        return new HitRules(
+                place -> isProtected(moon, place.getBlock()) || SpawnProtection.covers(place),
+                player -> core.getParties().flatMap(parties -> parties.of(player)));
+    }
+
+    private static boolean isProtected(Moon moon, Block block) {
+        return moon.zone().isProtected(block) || LobbyGenerator.isLobby(block.getWorld());
+    }
+
     private MissionModule registerMissions(
             Context context, Moon moon, LandingPads pads, BaseModule bases, Freighters freighters) {
-        Predicate<Block> isProtected =
-                block -> moon.zone().isProtected(block) || LobbyGenerator.isLobby(block.getWorld());
+        Predicate<Block> isProtected = block -> isProtected(moon, block);
+        HitRules rules = hitRules(context.core(), moon);
         GravityModule gravity = new GravityModule(
-                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected);
+                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected, rules);
+        GunModule guns =
+                new GunModule(this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
         return new MissionModule(
                 new MissionModule.Services(
                         this,
@@ -514,7 +533,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         context.ores()),
                 new MissionModule.Planets(
                         moon.station(), pads, bases.directory(), this.stationRooms, moon.cows(), moon.meteoroids()),
-                new MissionModule.Heavy(gravity.laser(), gravity.objects(), freighters, isProtected));
+                new MissionModule.Heavy(gravity.laser(), gravity.objects(), freighters, isProtected),
+                guns::lend);
     }
 
     private void registerChickens(Context context) {

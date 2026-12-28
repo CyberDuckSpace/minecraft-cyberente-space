@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import java.util.List;
 import org.bukkit.entity.Entity;
 
-/** The horn in one vehicle. On its region. */
+/** The horn in one vehicle, see {@link VehicleTools}. On its region. */
 final class Horn {
 
     private final HornSpeaker speaker;

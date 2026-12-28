@@ -55,6 +55,16 @@ Auflösen, offline beim Abschluss, anderer Planet, gesperrte Mission, Piraten, G
 Offen: echte Clients (Java und Bedrock), Folia mit Spielern, zwei Server mit derselben Datenbank, Wechsel zwischen Servern
 während der Mission, Mondkühe und Signalkette zu mehreren, Ausfall der Datenbank mittendrin.
 
+## Zu prüfen: Raketen, neue Trefferregeln und Tasten im Kampfauto
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten Spielern, einer davon als Bedrock-Spieler: Zubeißen und Hupe im Kampfauto auf getrennten
+Tasten und mit `/vehicle`, Hupe in Auto und Boot, Farbe beim Fahren; Raketen auf Spieler, Dorfbewohner und den eigenen Hund, Wand, Glas bleibt heil, Nachladen,
+Munition, Mitflieger, PvP aus, Kreativmodus, Party mit und ohne Schaden, `spawn-protection`, Lobby, Ausschalten und Verlassen im Flug, Rezept.
+Servertests (Paper 26.2, 26.3 und Folia) prüfen nur Schalter, Rezept und Spawnschutz.
+
+Offen: echte Clients (Java und Bedrock), vor allem Aussehen und Neigung der Rakete auf Bedrock; Treffer aus schneller Fahrt und mit Verzögerung,
+Folia mit Spielern, geschützte Gebiete auf Mond und Mars mit Raketen, Schutz-Plugins, Kauf im Shop, `/vanish`.
+
 ## Zu prüfen: Gravitationslaser und schwere Fracht
 
 Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und drei simulierten Spielern, einer davon als Bedrock-Spieler: Container vom Start
@@ -67,6 +77,14 @@ nur Schalter, Hinsinken und Verschwinden.
 Offen: echte Clients (Java und Bedrock), vor allem Höhe und Aussehen des Modells auf Bedrock, der Strahl und wie flüssig es sich bewegt;
 Folia mit Spielern, drei Laser am Satelliten, ein zerstörter Frachter, die Grenze von 30 Minuten, feste Plätze in `missions.json` im Spiel, der
 Kauf im Shop, zwei Server mit derselben Datenbank.
+
+## Zu prüfen: Waffen
+
+Geprüft mit Unit-Tests, Servertests (mit Monstern als Schützen) und auf Paper 26.3 mit drei simulierten Spielern, einer davon als
+Bedrock-Spieler: Schießen, PvP, Party, Greifen, Schleudern, Verlassen, Tod, Weltwechsel und die geliehene Laser Gun.
+
+Offen: echte Clients (Java und Bedrock), vor allem Haltung der Laser Gun, Strahl und wie flüssig das Monster folgt; Folia mit Spielern,
+Schutz-Plugins, der Kauf im Shop.
 
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
 

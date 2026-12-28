@@ -77,17 +77,13 @@ class CarGarageTest {
             this.viewers,
             TestMessages.bundled(),
             new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of("rover", 100 / Car.BLOCKS_PER_TICK_TO_KMH), Map.of(), 8),
+            new VehicleWords(),
             new HornSpeaker(viewer -> this.pack),
             new CarTag(this.models),
             new ParkingSpace(root -> Optional.empty()),
             this.spaceWorlds);
     final CarItem item = new CarItem(TestMessages.bundled(), this.services.tag());
-    final CarGarage garage = new CarGarage(
-            this.services,
-            this.models,
-            this.item,
-            new CarFleet(this.services, this.item, () -> this.cars || this.boats, this::isAllowed),
-            this::isAllowed);
+    final CarGarage garage = new CarGarage(this.services, this.models, this.item, this::isAllowed);
 
     boolean isAllowed(CarModel model) {
         return model.isBoat() ? this.boats : this.cars;

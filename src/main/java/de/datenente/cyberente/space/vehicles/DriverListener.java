@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -34,64 +35,64 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 
-/** The clicks and keys of the pilots; everything ships share with cars is in {@link VehicleListener}. */
-final class ShipListener implements Listener {
+/**
+ * The clicks and keys of the drivers of one fleet, see {@link VehicleTools}; everything else that happens to vehicles is in
+ * {@link VehicleListener}. The jump key is no event, vehicles read it while they drive.
+ */
+final class DriverListener implements Listener {
 
-    private final ShipFleet fleet;
+    private final Fleet<?> fleet;
 
-    ShipListener(ShipFleet fleet) {
+    DriverListener(Fleet<?> fleet) {
         this.fleet = fleet;
     }
 
-    /** The key for swapping hands shows where the ship can fly, or calls the start off. */
+    /** What the vehicle does with an input does nothing else. */
+    private void press(Player player, VehicleKey key, Cancellable event) {
+        Vehicle vehicle = this.fleet.drivenBy(player);
+        if (vehicle != null && vehicle.tools().press(player, key)) event.setCancelled(true);
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
-        Player player = event.getPlayer();
-        Ship ship = this.fleet.drivenBy(player);
-        if (ship == null) return;
-        event.setCancelled(true);
-        ship.chooseOrCallOff(player);
+        press(event.getPlayer(), VehicleKey.SWAP_HANDS, event);
     }
 
     /**
-     * Mouse wheel and number keys choose the tool, a tap on Bedrock uses it, see {@link ShipTools}. Only the client causes this event, not a
-     * change by the server.
+     * Mouse wheel and number keys choose the tool, a tap on Bedrock uses it. Only the client causes this event, not a change
+     * by the server.
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSlot(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
-        Ship ship = this.fleet.drivenBy(player);
-        if (ship == null) return;
-        int slot = ship.tools().turn(player, event.getNewSlot());
+        Vehicle vehicle = this.fleet.drivenBy(player);
+        if (vehicle == null) return;
+        int slot = vehicle.tools().turn(player, event.getPreviousSlot(), event.getNewSlot());
         if (slot == event.getNewSlot()) return;
         event.setCancelled(true);
         player.getInventory().setHeldItemSlot(slot);
     }
 
-    /** The pilot clicks right with an empty hand (Java): see {@link ShipBody#grip}. */
+    /** The driver clicks right with an empty hand (Java): see {@link ShipBody#grip}. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onGrip(PlayerInteractEntityEvent event) {
-        Ship ship = this.fleet.drivenBy(event.getPlayer());
-        if (ship == null || !ship.isGrip(event.getRightClicked())) return;
+        Vehicle vehicle = this.fleet.drivenBy(event.getPlayer());
+        if (vehicle == null || !vehicle.isGrip(event.getRightClicked())) return;
         event.setCancelled(true);
-        ship.use(event.getPlayer());
+        vehicle.tools().press(event.getPlayer(), VehicleKey.RIGHT_CLICK);
     }
 
     /** With something in the hand. A click into the air counts as cancelled from the start. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onUse(PlayerInteractEvent event) {
-        if (!event.getAction().isRightClick()) return;
-        Ship ship = this.fleet.drivenBy(event.getPlayer());
-        if (ship == null) return;
-        event.setCancelled(true);
-        ship.use(event.getPlayer());
+        if (event.getAction().isRightClick()) press(event.getPlayer(), VehicleKey.RIGHT_CLICK, event);
     }
 
-    /** The pilot hits: see {@link ShipAbility#weapon}. */
+    /** The driver hits. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSwing(PlayerAnimationEvent event) {
         if (event.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
-        Ship ship = this.fleet.drivenBy(event.getPlayer());
-        if (ship != null) ship.strike(event.getPlayer());
+        Vehicle vehicle = this.fleet.drivenBy(event.getPlayer());
+        if (vehicle != null) vehicle.tools().press(event.getPlayer(), VehicleKey.LEFT_CLICK);
     }
 }

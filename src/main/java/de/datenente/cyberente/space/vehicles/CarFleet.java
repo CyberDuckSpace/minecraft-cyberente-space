@@ -103,7 +103,20 @@ public final class CarFleet extends Fleet<Car> {
     @Override
     void started(Player driver, Car car) {
         car.start(driver);
-        this.messages.send(driver, car.data().model().hasMouth() ? "vehicle.controls.bite" : "vehicle.controls");
+        this.messages.send(driver, controlsKey(driver, car));
+    }
+
+    private String controlsKey(Player driver, Car car) {
+        if (!car.data().model().hasMouth()) return "vehicle.controls";
+        return this.services.viewers().isBedrock(driver)
+                ? "vehicle.controls.battle-bedrock"
+                : "vehicle.controls.battle-java";
+    }
+
+    /** Drivers of cars get the menu for all their cars: model, colour and horn. */
+    @Override
+    boolean openMenu(Player driver) {
+        return false;
     }
 
     @Override

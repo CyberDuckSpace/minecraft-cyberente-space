@@ -1,0 +1,112 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.guns;
+
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.RegionRay;
+import de.datenente.cyberente.space.moon.laser.LaserBeam;
+import de.datenente.cyberente.space.tools.HandTool;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+
+/**
+ * One shot of a {@link LaserGun}: a beam to the first block or target. Anybody can shoot, with or without the item; whoever
+ * lets them has to wait {@link #COOLDOWN_TICKS} in between. Blocks stay as they are.
+ */
+public final class LaserShot {
+
+    /** Three hearts. */
+    public static final double DAMAGE = 6;
+
+    public static final int COOLDOWN_TICKS = 15;
+
+    /** Blocks from the eyes. */
+    public static final double RANGE = 32;
+
+    /** It hits this far beside the line. */
+    private static final double SIZE = 0.15;
+
+    private static final LaserBeam.Look LOOK = new LaserBeam.Look(
+            Material.LIME_CONCRETE,
+            0.05f,
+            Material.LIME_STAINED_GLASS,
+            0.13f,
+            new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.7f),
+            0.7,
+            4L);
+
+    private final HitRules rules;
+    private final TaskScheduler scheduler;
+
+    public LaserShot(HitRules rules, TaskScheduler scheduler) {
+        this.rules = rules;
+        this.scheduler = scheduler;
+    }
+
+    /** Animals and villagers are in nobody's way. */
+    static boolean isOpponent(Entity entity) {
+        return entity instanceof Enemy || entity instanceof Player;
+    }
+
+    /** Another plugin or the world can be against it. */
+    private static boolean hurts(LivingEntity shooter, LivingEntity target) {
+        double before = target.getHealth() + target.getAbsorptionAmount();
+        HitRules.hurt(shooter, target, DAMAGE);
+        return target.isDead() || target.getHealth() + target.getAbsorptionAmount() < before;
+    }
+
+    /**
+     * On the region of the shooter.
+     *
+     * @param aim from the eyes to where they shoot
+     * @return whether somebody was hurt
+     */
+    public boolean fire(LivingEntity shooter, Location aim) {
+        RegionRay ray = RegionRay.cast(
+                aim,
+                aim.getDirection(),
+                RANGE,
+                SIZE,
+                entity -> isOpponent(entity) && this.rules.canHit(shooter, entity));
+        Location muzzle = HandTool.muzzle(aim).toLocation(aim.getWorld());
+        LaserBeam.show(muzzle, ray.end(), LOOK, this.scheduler);
+        aim.getWorld().playSound(muzzle, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.6f, 2f);
+        aim.getWorld().spawnParticle(Particle.CRIT, ray.end(), 6, 0.1, 0.1, 0.1, 0.15);
+        LivingEntity target = ray.target();
+        if (target == null || !hurts(shooter, target)) return false;
+        if (shooter instanceof Player player) {
+            player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
+        }
+        return true;
+    }
+}

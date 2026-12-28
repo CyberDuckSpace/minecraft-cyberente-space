@@ -229,9 +229,9 @@ class ShipKindTest {
     void theFighterShootsOnlyForwards() {
         Vector front = new Vector(0, 0, 1);
         Vector aside = new Vector(1, 0, 2).normalize();
-        assertEquals(aside, ShipLaser.aim(aside, front));
-        assertEquals(front, ShipLaser.aim(new Vector(0, 0, -1), front));
-        assertEquals(front, ShipLaser.aim(new Vector(1, 0, 0), front));
+        assertEquals(aside, GunSight.direction(aside, front));
+        assertEquals(front, GunSight.direction(new Vector(0, 0, -1), front));
+        assertEquals(front, GunSight.direction(new Vector(1, 0, 0), front));
     }
     // endregion
 }

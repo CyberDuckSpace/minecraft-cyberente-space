@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
+import de.datenente.cyberente.space.tools.HandTool;
 import java.util.List;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -37,12 +38,6 @@ import org.bukkit.util.Vector;
 
 /** The beam between a player and what their laser holds: a block display, and dust for Bedrock players. */
 final class GravityBeam {
-
-    /** Where the beam starts, seen from the eyes: in the right hand (blocks). */
-    private static final double FORWARD = 0.7;
-
-    private static final double RIGHT = 0.35;
-    private static final double DOWN = 0.35;
 
     private static final float WIDTH = 0.09f;
     private static final double DUST_SPACING = 0.8;
@@ -67,17 +62,7 @@ final class GravityBeam {
     }
 
     private static Vector way(Location middle, Location eye) {
-        return hand(eye).subtract(middle.toVector());
-    }
-
-    private static Vector hand(Location eye) {
-        Vector forward = eye.getDirection();
-        double yaw = Math.toRadians(eye.getYaw());
-        Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
-        return eye.toVector()
-                .add(forward.multiply(FORWARD))
-                .add(right.multiply(RIGHT))
-                .subtract(new Vector(0, DOWN, 0));
+        return HandTool.muzzle(eye).subtract(middle.toVector());
     }
 
     /** Every {@link HeavyBody#MOVE_TICKS}. */

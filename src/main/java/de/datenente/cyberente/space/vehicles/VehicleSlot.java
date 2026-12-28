@@ -23,33 +23,31 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-
 /**
- * Which words {@code /vehicle} offers to whom: a pilot only sees what their ship can do. The server builds the commands of
- * a player on another thread, which must not look for their ship.
+ * The places of the hotbar for a Bedrock driver, the same in every vehicle. Bedrock tells nobody about a click into the air
+ * with an empty hand, but always about another place: there a tap on a place uses the tool at once, and the driver goes
+ * back, so that they can tap the same place again. In vehicles that need the hotbar they stay on the first one.
  */
-final class ShipWords {
+enum VehicleSlot {
+    /** The driver of a vehicle that needs the hotbar rests here. */
+    REST,
+    /** The beam of the UFO or the rockets of the fighter. */
+    BEAM,
+    /** The weapon, the boxes or the hold: whatever this vehicle has. */
+    MAIN,
+    ANIMALS,
+    HORN,
+    /** Bedrock has no key for it. */
+    MENU,
+    NONE;
 
-    private final Map<UUID, Set<String>> pilots = new ConcurrentHashMap<>();
-
-    /** Everybody else sees all of them; the command says that they need a ship. */
-    boolean offers(CommandSender sender, String word) {
-        if (!(sender instanceof Player player)) return true;
-        Set<String> words = this.pilots.get(player.getUniqueId());
-        return words == null || words.contains(word);
+    /** @param slot counted from 0 */
+    static VehicleSlot of(int slot) {
+        return slot < NONE.ordinal() ? values()[slot] : NONE;
     }
 
-    void got(Player pilot, Set<String> words) {
-        if (!Set.copyOf(words).equals(this.pilots.put(pilot.getUniqueId(), Set.copyOf(words)))) pilot.updateCommands();
-    }
-
-    void lost(Player pilot) {
-        if (this.pilots.remove(pilot.getUniqueId()) != null) pilot.updateCommands();
+    /** As players count them. */
+    int number() {
+        return ordinal() + 1;
     }
 }

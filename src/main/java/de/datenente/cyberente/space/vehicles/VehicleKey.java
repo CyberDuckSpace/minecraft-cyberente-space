@@ -23,30 +23,12 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/**
- * The places of the hotbar for a Bedrock pilot, the same in every ship. Bedrock tells nobody about a click into the air
- * with an empty hand, but always about another place: there a tap on a place uses the tool at once, and the pilot stays on
- * the first one, so that they can tap the same place again.
- */
-enum ShipSlot {
-    /** The pilot rests here. */
-    REST,
-    BEAM,
-    /** The weapon, the boxes or the hold: whatever this kind of ship has. */
-    MAIN,
-    ANIMALS,
-    HORN,
-    /** Bedrock has no key for it. */
-    MENU,
-    NONE;
-
-    /** @param slot counted from 0 */
-    static ShipSlot of(int slot) {
-        return slot < NONE.ordinal() ? values()[slot] : NONE;
-    }
-
-    /** As players count them. */
-    int number() {
-        return ordinal() + 1;
-    }
+/** The inputs of a driver that can have an action. A vehicle that steers with one of them has none on it. */
+enum VehicleKey {
+    /** As long as it is down, the action is used every tick. */
+    JUMP,
+    /** Only Java has it. */
+    SWAP_HANDS,
+    LEFT_CLICK,
+    RIGHT_CLICK
 }

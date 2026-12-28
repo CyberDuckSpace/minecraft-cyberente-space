@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
 import de.datenente.cyberente.space.worlds.SafeFall;
+import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -73,7 +74,6 @@ public final class ShipFleet extends Fleet<Ship> {
     private final ShipItems items;
     private final ShipDestinations destinations;
     private final ShipMenu menu;
-    private final ShipToolMenu toolMenu;
     private final ShipLanding landing;
 
     /** Roots between two worlds: they get no body until they have arrived. */
@@ -102,9 +102,7 @@ public final class ShipFleet extends Fleet<Ship> {
         this.shipTexts = texts;
         this.items = items;
         this.destinations = destinations;
-        MenuDialogs dialogs = new MenuDialogs(services.scheduler(), services.messages());
-        this.menu = new ShipMenu(this, destinations, dialogs);
-        this.toolMenu = new ShipToolMenu(this, this.menu, dialogs);
+        this.menu = new ShipMenu(this, destinations, new MenuDialogs(services.scheduler(), services.messages()));
         this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
@@ -205,18 +203,19 @@ public final class ShipFleet extends Fleet<Ship> {
     /** The ship stays; high in the air its rider is caught before the ground, like the ship itself. */
     @Override
     void left(Player player, Ship ship, Entity seat) {
+        if (!ship.isRemoved()) ship.save();
+        if (ship.isRemoved() || ship.gap() <= SAFE_GAP) {
+            super.left(player, ship, seat);
+            return;
+        }
         ship.tools().letGo(player);
-        if (ship.isRemoved()) return;
-        ship.save();
-        if (ship.gap() > SAFE_GAP) SafeFall.dive(this.scheduler, player);
-        else super.left(player, ship, seat);
+        SafeFall.dive(this.scheduler, player);
     }
 
     @Override
     void dissolve(Ship ship) {
         List<Player> riders = ship.isRemoved() ? List.of() : ship.riders();
         boolean high = !riders.isEmpty() && ship.gap() > SAFE_GAP;
-        riders.forEach(ship.tools()::letGo);
         super.dissolve(ship);
         if (high) riders.forEach(rider -> SafeFall.dive(this.scheduler, rider));
     }
@@ -237,9 +236,10 @@ public final class ShipFleet extends Fleet<Ship> {
         this.menu.flyTo(ship, pilot, destination);
     }
 
-    /** Everything the ship can do. */
-    void showTools(Ship ship, Player pilot) {
-        this.toolMenu.show(ship, pilot);
+    /** The animals on board are listed like the tools. */
+    @Override
+    List<ActionButton> extraButtons(Ship ship) {
+        return this.menu.animalsButton(ship).stream().toList();
     }
 
     /** The pilot has chosen. On their thread, which is the region of the ship as long as they sit in it. */

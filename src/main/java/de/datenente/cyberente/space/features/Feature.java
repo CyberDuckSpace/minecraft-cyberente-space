@@ -37,6 +37,8 @@ public enum Feature implements Switch<Feature> {
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
+    /** The second weapon of the fighter; everybody can be hit, see {@code HitRules}. */
+    ROCKETS("feature.rockets", SHIPS),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),
@@ -53,6 +55,8 @@ public enum Feature implements Switch<Feature> {
     MISSIONS("feature.mission", MOON),
     /** Heavy objects and the laser that moves them; for now only missions have something to carry. */
     GRAVITY_LASER("feature.gravity-laser", MISSIONS),
+    /** The laser gun; and the gravity laser, if it is on, also takes monsters. */
+    GUNS("feature.guns", null),
     MARS("feature.mars", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),

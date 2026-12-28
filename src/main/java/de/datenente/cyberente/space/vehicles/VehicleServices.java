@@ -23,30 +23,12 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.function.Consumer;
-import java.util.function.IntSupplier;
-import java.util.function.Supplier;
-import org.bukkit.entity.Player;
+import de.datenente.cyberente.messages.Messages;
 
 /**
- * An action of one ship. On Java the slot of the hotbar chooses it and a right click uses it. A tap on its {@link ShipSlot}
- * on Bedrock, the menu and {@code /vehicle} use it at once.
+ * What the actions of every {@link Vehicle} need from the plugin.
  *
- * @param label the key of what it does next, for the menu; {0} is the count
- * @param count the number in its name
- * @param click a right click; a held button does this again and again
- * @param once used without a button that can be held
- * @param putAway the pilot takes another tool or gets out
+ * @param viewers who plays Bedrock
+ * @param words what {@code /vehicle} offers
  */
-record ShipTool(
-        ShipAction action,
-        Supplier<String> label,
-        IntSupplier count,
-        Consumer<Player> click,
-        Consumer<Player> once,
-        Runnable putAway) {
-
-    static ShipTool of(ShipAction action, IntSupplier count, Consumer<Player> click) {
-        return new ShipTool(action, action::nameKey, count, click, click, () -> {});
-    }
-}
+record VehicleServices(CarViewers viewers, Messages messages, VehicleWords words, HornSpeaker hornSpeaker) {}
