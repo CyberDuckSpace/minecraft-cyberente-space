@@ -28,7 +28,9 @@ import de.datenente.cyberente.space.vehicles.UfoFlight.Controls;
 import de.datenente.cyberente.space.vehicles.UfoTrip.Phase;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
+import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -71,6 +73,9 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
 
     /** A flying UFO saves its place this often. */
     static final int SAVE_INTERVAL_TICKS = 10;
+
+    /** An empty UFO hovers this long over the void before it lands at the spawn. */
+    private static final int VOID_WAIT_TICKS = 100;
 
     /** A UFO without pilot looks this often whether it still stands on something. */
     static final int STANDING_INTERVAL_TICKS = 20;
@@ -117,6 +122,11 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
     private double lastHeight;
 
     private int blockedTicks;
+
+    /** The tick since which the UFO hovers empty over the void, 0 if it does not. */
+    private int overVoidSince;
+
+    private @Nullable UUID lastPilot;
 
     private volatile boolean removed;
 
@@ -218,6 +228,7 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
     /** The pilot has just got in. */
     void start(Player pilot) {
         this.steerByView = this.services.viewers().isBedrock(pilot);
+        this.lastPilot = pilot.getUniqueId();
         this.beam.stop();
         sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
     }
@@ -298,14 +309,30 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
         if (this.ticks % SAVE_INTERVAL_TICKS == 0) save();
     }
 
-    /** Nobody flies: down to the ground. Over the void the UFO hovers, or it would be out of reach. */
+    /** Nobody flies: down to the ground. Over the void the UFO hovers, and empty it soon lands at the spawn. */
     private void rest() {
         if (this.phase != Phase.MANUAL) enter(Phase.MANUAL);
-        if (isOverVoid()) this.flight.stop();
-        else if (!isStanding()) this.flight.autopilot(UfoTrip.descent(gap()));
+        if (isOverVoid()) {
+            this.flight.stop();
+            waitOverVoid();
+            return;
+        }
+        this.overVoidSince = 0;
+        if (!isStanding()) this.flight.autopilot(UfoTrip.descent(gap()));
         // Pushes against the ground: if that is gone, the UFO is no longer standing in the next tick
         else if (this.ticks % STANDING_INTERVAL_TICKS == 0) this.flight.autopilot(-UfoTrip.MIN_DESCENT);
         else this.flight.stop();
+    }
+
+    private void waitOverVoid() {
+        if (this.overVoidSince == 0 || !riders().isEmpty()) this.overVoidSince = this.ticks;
+        if (this.ticks - this.overVoidSince < VOID_WAIT_TICKS) return;
+        this.overVoidSince = this.ticks;
+        Player last = this.lastPilot == null ? null : Bukkit.getPlayer(this.lastPilot);
+        this.fleet.bringHome(
+                this,
+                () -> !this.removed && riders().isEmpty() && isOverVoid(),
+                last == null ? List.of() : List.of(last));
     }
 
     /** Has the UFO stopped, it gets its hitbox; does it move, the clicks reach the blocks around it again. */
@@ -329,13 +356,15 @@ public final class Ufo implements Vehicle, Consumer<TaskHandle> {
     private void manual(Player pilot) {
         Input input = pilot.getCurrentInput();
         boolean byKeys = !this.steerByView;
-        this.flight.steer(new Controls(
-                input.isForward(),
-                input.isBackward(),
-                byKeys && input.isLeft(),
-                byKeys && input.isRight(),
-                input.isJump(),
-                input.isSprint()));
+        this.flight.steer(
+                new Controls(
+                        input.isForward(),
+                        input.isBackward(),
+                        byKeys && input.isLeft(),
+                        byKeys && input.isRight(),
+                        input.isJump(),
+                        input.isSprint()),
+                -UfoTrip.descent(gap()));
         if (this.steerByView) this.flight.steerTowards(pilot.getYaw());
 
         boolean aboveSky = this.body.seat.getLocation().getY() >= leaveHeight();

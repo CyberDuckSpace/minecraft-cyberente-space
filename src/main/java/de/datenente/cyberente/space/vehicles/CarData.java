@@ -27,18 +27,35 @@ package de.datenente.cyberente.space.vehicles;
  * What makes a car: the same for the item, a placed car and the choice of a player.
  *
  * @param color a key of {@link CarColors#BLOCKS}
+ * @param maxKmh its own top speed, or {@link #USUAL_SPEED}
  */
-public record CarData(CarModel model, String color, HornKind horn) {
+public record CarData(CarModel model, String color, HornKind horn, int maxKmh) {
+
+    /** The usual top speed of the model. */
+    public static final int USUAL_SPEED = 0;
+
+    /** With the usual top speed. */
+    public CarData(CarModel model, String color, HornKind horn) {
+        this(model, color, horn, USUAL_SPEED);
+    }
 
     public CarData withModel(CarModel other) {
-        return new CarData(other, this.color, this.horn);
+        return new CarData(other, this.color, this.horn, this.maxKmh);
     }
 
     public CarData withColor(String other) {
-        return new CarData(this.model, other, this.horn);
+        return new CarData(this.model, other, this.horn, this.maxKmh);
     }
 
     public CarData withHorn(HornKind other) {
-        return new CarData(this.model, this.color, other);
+        return new CarData(this.model, this.color, other, this.maxKmh);
+    }
+
+    public CarData withMaxKmh(int other) {
+        return new CarData(this.model, this.color, this.horn, other);
+    }
+
+    public boolean hasOwnSpeed() {
+        return this.maxKmh != USUAL_SPEED;
     }
 }

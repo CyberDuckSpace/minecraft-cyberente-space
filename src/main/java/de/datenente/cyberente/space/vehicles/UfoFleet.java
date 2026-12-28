@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.vehicles.UfoDestinations.Destination;
 import de.datenente.cyberente.space.worlds.SafeFall;
 import io.papermc.paper.registry.data.dialog.ActionButton;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -69,7 +71,6 @@ public final class UfoFleet extends Fleet<Ufo> {
     private final UfoItem item;
     private final UfoDestinations destinations;
     private final MenuDialogs dialogs;
-    private final UfoLanding landing;
 
     /** Roots between two worlds: they get no body until they have arrived. */
     private final Set<UUID> travelling = ConcurrentHashMap.newKeySet();
@@ -83,7 +84,6 @@ public final class UfoFleet extends Fleet<Ufo> {
         this.item = item;
         this.destinations = destinations;
         this.dialogs = new MenuDialogs(services.scheduler(), services.messages());
-        this.landing = new UfoLanding(services.scheduler(), this::isRoot);
     }
 
     // region Kind of vehicle
@@ -108,6 +108,11 @@ public final class UfoFleet extends Fleet<Ufo> {
     }
 
     @Override
+    List<Location> home(World world) {
+        return this.destinations.home(world);
+    }
+
+    @Override
     int height() {
         return (int) Math.ceil(Ufo.HEIGHT);
     }
@@ -120,18 +125,23 @@ public final class UfoFleet extends Fleet<Ufo> {
     @Override
     void started(Player pilot, Ufo ufo) {
         ufo.start(pilot);
-        boolean bedrock = this.services.viewers().isBedrock(pilot);
-        this.messages.send(pilot, bedrock ? "ufo.controls.bedrock" : "ufo.controls.java");
+        boolean bedrock = isBedrock(pilot);
+        if (bedrock) pilot.getInventory().setHeldItemSlot(UfoSlot.REST);
+        this.messages.send(pilot, bedrock ? "ufo.controls.bedrock-slots" : "ufo.controls.java");
+    }
+
+    boolean isBedrock(Player player) {
+        return this.services.viewers().isBedrock(player);
     }
     // endregion
 
     // region Getting out
-    /** The UFO stays; high in the air its rider sinks slowly, like the UFO itself. */
+    /** The UFO stays; high in the air its rider is caught before the ground, like the UFO itself. */
     @Override
     void left(Player player, Ufo ufo, Entity seat) {
         if (ufo.isRemoved()) return;
         ufo.save();
-        if (ufo.gap() > SAFE_GAP) fallSafely(player);
+        if (ufo.gap() > SAFE_GAP) SafeFall.dive(this.scheduler, player);
         else super.left(player, ufo, seat);
     }
 
@@ -140,7 +150,7 @@ public final class UfoFleet extends Fleet<Ufo> {
         List<Player> riders = ufo.isRemoved() ? List.of() : ufo.riders();
         boolean high = !riders.isEmpty() && ufo.gap() > SAFE_GAP;
         super.dissolve(ufo);
-        if (high) riders.forEach(this::fallSafely);
+        if (high) riders.forEach(rider -> SafeFall.dive(this.scheduler, rider));
     }
 
     /** Also on the moon: its own slow falling is missing where the world change is not noticed (Folia). */
@@ -178,12 +188,16 @@ public final class UfoFleet extends Fleet<Ufo> {
             this.messages.send(pilot, "ufo.trip.no-destination");
             return;
         }
-        List<ActionButton> buttons = reachable.stream()
-                .map(destination -> this.dialogs.button(
-                        destination.name(this.messages), (clicker, view) -> fly(ufo, clicker, destination)))
-                .toList();
-        ActionButton stay = this.dialogs.button(this.messages.text("ufo.trip.stay"), (clicker, view) -> {});
-        this.dialogs.show(pilot, this.messages.text("ufo.trip.choice"), List.of(), List.of(), buttons, 1, stay);
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Destination destination : reachable) {
+            buttons.add(this.dialogs.button(
+                    destination.name(this.messages),
+                    Material.ENDER_PEARL,
+                    (clicker, view) -> fly(ufo, clicker, destination)));
+        }
+        // Among the destinations, not as the exit: there Java players did not find it
+        buttons.add(this.dialogs.button(this.messages.text("ufo.trip.stay"), Material.BARRIER, (clicker, view) -> {}));
+        this.dialogs.show(pilot, this.messages.text("ufo.trip.choice"), List.of(), List.of(), buttons, 1, null);
     }
 
     /** The pilot has chosen. On their thread, which is the region of the UFO as long as they sit in it. */

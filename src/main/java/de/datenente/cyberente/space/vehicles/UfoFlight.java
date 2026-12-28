@@ -84,14 +84,15 @@ final class UfoFlight {
         return this.yaw;
     }
 
-    void steer(Controls controls) {
+    /** @param maxSink how fast the UFO may sink here, at least {@link #MAX_CLIMB} */
+    void steer(Controls controls, double maxSink) {
         this.speed = Math.clamp(
                 approach(this.speed, direction(controls.forward(), controls.backward()), ACCELERATION, DRAG),
                 -MAX_REVERSE,
                 MAX_SPEED);
         this.climb = Math.clamp(
                 approach(this.climb, direction(controls.up(), controls.down()), CLIMB_ACCELERATION, CLIMB_ACCELERATION),
-                -MAX_CLIMB,
+                -Math.max(MAX_CLIMB, maxSink),
                 MAX_CLIMB);
         turn(direction(controls.right(), controls.left()) * TURN);
     }
