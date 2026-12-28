@@ -32,6 +32,9 @@ nur bei eingeschaltetem Schalter, fester Boden und Licht am Spawn, Biom `cyberen
 echten Clients: Aussehen der Station und des Himmels (Java und Bedrock), Schutz und Rückholen im Spiel, Folia, Welt aus der
 `bukkit.yml`.
 
+Als Hauptstation (`lobby_home`), geprüft auf Paper 26.2 und 26.3 mit simulierten Spielern: Beitritt aus jeder Welt, Tod und Krankenstation,
+Zurückschleudern, `/setspawn`, feste und eigene Warps, Reittier beim Beitritt, auch unter Last. Servertests auch auf Folia, dort ohne Spieler. Offen: echte Clients.
+
 ## Zu prüfen: Raumanzug
 
 Geprüft mit Unit-Tests und auf Paper 26.2 und 26.3 ohne Spieler: Items, Rezepte, Schalter, Attribute, Übernahme der
