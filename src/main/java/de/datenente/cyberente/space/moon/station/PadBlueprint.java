@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -105,13 +104,11 @@ final class PadBlueprint {
         station.pad(STATION_PAD_Z);
         station.dome();
         StorageCorner.MARS.addTo(station.canvas);
-        station.canvas.foundation();
+        station.canvas.foundation(Palette.MARS.ground());
         List<BlockPos> landing = PARKING.stream()
                 .map(place -> new BlockPos(place.x(), place.y(), place.z() + STATION_PAD_Z))
                 .toList();
-        Map<BlockPos, String> blocks = new HashMap<>(station.canvas.blocks());
-        blocks.replaceAll((place, block) -> block.equals(StationCanvas.FOUNDATION) ? "red_sandstone" : block);
-        return new Building(blocks, landing);
+        return new Building(station.canvas.blocks(), landing);
     }
 
     // region Pad

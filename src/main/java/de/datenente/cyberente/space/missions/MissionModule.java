@@ -27,6 +27,8 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
@@ -84,7 +86,12 @@ public final class MissionModule {
 
     /** What the missions need of moon and Mars. */
     public record Planets(
-            MoonStation station, LandingPads pads, StationRooms rooms, MoonCows cows, Meteoroids meteoroids) {}
+            MoonStation station,
+            LandingPads pads,
+            BaseDirectory bases,
+            StationRooms rooms,
+            MoonCows cows,
+            Meteoroids meteoroids) {}
 
     private final Services services;
     private final PluginDatabase connection;
@@ -101,7 +108,13 @@ public final class MissionModule {
         BooleanSupplier enabled = services.features().when(Feature.MISSIONS);
         this.connection = services.core().getDatabases().openFor(plugin, MissionDatabase.ENTITIES);
 
-        MissionPlaces places = new MissionPlaces(planet -> services.features().isOn(planet.feature()));
+        MissionPlaces places = new MissionPlaces(
+                planet -> services.features().isOn(planet.feature()),
+                world -> services.features().isOn(Feature.BASES)
+                        ? planets.bases().sideBases(world).stream()
+                                .map(OfficialBase::place)
+                                .toList()
+                        : List.of());
         listen(places);
         MissionRules rules = new MissionRules(new MissionConfig(logger, this::item, tasks(places))
                 .load(plugin.getDataFolder().toPath()));

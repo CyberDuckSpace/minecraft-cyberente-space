@@ -23,18 +23,23 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
+import org.bukkit.block.data.BlockData;
 
 /**
  * The present blocks of a site from chunk snapshots. Snapshots are immutable, so everything here may run
  * asynchronously.
  */
-final class StationSurvey {
+public final class StationSurvey {
 
     /** Up to this far below the new ground there must be no player blocks (cellars). */
     private static final int CHECK_DEPTH = 6;
@@ -48,12 +53,33 @@ final class StationSurvey {
     private final int minHeight;
     private final int maxHeight;
 
+    /** Columns that stay as they are: something of the plugin stands there. */
+    private final Columns kept;
+
+    /** Columns of blocks, relative to the middle of the site. */
+    @FunctionalInterface
+    interface Columns {
+        boolean contains(int dx, int dz);
+    }
+
     /**
      * @param minHeight lowest block of the world
      * @param maxHeight first height above the world
      */
-    StationSurvey(
+    public StationSurvey(
             StationSite site, Terrain terrain, Map<ChunkPos, ChunkSnapshot> chunks, int minHeight, int maxHeight) {
+        this(site, terrain, chunks, minHeight, maxHeight, (dx, dz) -> false);
+    }
+
+    /** @param kept columns that are neither checked nor levelled */
+    StationSurvey(
+            StationSite site,
+            Terrain terrain,
+            Map<ChunkPos, ChunkSnapshot> chunks,
+            int minHeight,
+            int maxHeight,
+            Columns kept) {
+        this.kept = kept;
         this.site = site;
         this.terrain = terrain;
         this.chunks = Map.copyOf(chunks);
@@ -62,7 +88,7 @@ final class StationSurvey {
     }
 
     /** The floor height (average ground) if the station can be built here, empty if players built something. */
-    OptionalInt freeFloor() {
+    public OptionalInt freeFloor() {
         long sum = 0;
         int columns = 0;
         int radius = this.terrain.radius();
@@ -77,14 +103,19 @@ final class StationSurvey {
         return isNatural(floor) ? OptionalInt.of(floor) : OptionalInt.empty();
     }
 
-    private boolean isNatural(int floor) {
+    /** Whether players have built nothing on the way to this height of the floor. */
+    boolean isNatural(int floor) {
         int reach = this.terrain.reach();
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
-                if (this.terrain.isAffected(dx, dz) && !isNaturalColumn(dx, dz, floor)) return false;
+                if (isAffected(dx, dz) && !isNaturalColumn(dx, dz, floor)) return false;
             }
         }
         return true;
+    }
+
+    private boolean isAffected(int dx, int dz) {
+        return this.terrain.isAffected(dx, dz) && !this.kept.contains(dx, dz);
     }
 
     private boolean isNaturalColumn(int dx, int dz, int floor) {
@@ -102,7 +133,7 @@ final class StationSurvey {
         int reach = this.terrain.reach();
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
-                if (this.terrain.isAffected(dx, dz)) level(dx, dz, floor, changes);
+                if (isAffected(dx, dz)) level(dx, dz, floor, changes);
             }
         }
         return changes;
@@ -117,6 +148,47 @@ final class StationSurvey {
         for (int y = height; y > lowest && isOpen(type(dx, y, dz)); y--) {
             changes.put(world(dx, y, dz), this.terrain.fill());
         }
+    }
+
+    /**
+     * Levelled ground with a building on top, sorted by chunk.
+     *
+     * @param building relative to the middle of the site and its floor
+     */
+    public Map<ChunkPos, List<Placement>> placements(int floor, Map<BlockPos, BlockData> building) {
+        Map<Material, BlockData> ground = new EnumMap<>(Material.class);
+        Map<BlockPos, BlockData> blocks = new HashMap<>();
+        levelling(floor)
+                .forEach((pos, material) ->
+                        blocks.put(pos, ground.computeIfAbsent(material, Material::createBlockData)));
+        building.forEach((pos, data) -> blocks.put(world(pos.x(), floor + pos.y(), pos.z()), data));
+
+        Map<ChunkPos, List<Placement>> placements = new HashMap<>();
+        blocks.forEach((pos, data) -> placements
+                .computeIfAbsent(ChunkPos.of(pos), chunk -> new ArrayList<>())
+                .add(new Placement(pos, data)));
+        return placements;
+    }
+
+    /** How much higher the highest ground of the flat area is than the lowest. */
+    public int slope() {
+        int lowest = Integer.MAX_VALUE;
+        int highest = Integer.MIN_VALUE;
+        int radius = this.terrain.radius();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (!this.terrain.isFlat(dx, dz)) continue;
+                int ground = ground(dx, dz);
+                lowest = Math.min(lowest, ground);
+                highest = Math.max(highest, ground);
+            }
+        }
+        return highest - lowest;
+    }
+
+    /** What stands at a place of the site. */
+    Material at(BlockPos pos, int floor) {
+        return type(pos.x(), floor + pos.y(), pos.z());
     }
 
     BlockPos world(int dx, int y, int dz) {

@@ -87,6 +87,7 @@ final class BorderLine {
     /** The points of the line around somebody standing at {@code place}. */
     static List<Vector> points(List<ProtectedZone> zones, Vector place, Ground ground) {
         return zones.stream()
+                .filter(zone -> zone.isNear(place.getX(), place.getZ(), RANGE))
                 .flatMap(zone -> zone.border().stream())
                 .filter(edge -> edge.distanceSquared(place.getX(), place.getZ()) <= RANGE * RANGE)
                 .sorted(Comparator.comparingDouble(edge -> edge.distanceSquared(place.getX(), place.getZ())))

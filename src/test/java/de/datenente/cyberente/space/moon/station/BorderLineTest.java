@@ -47,13 +47,15 @@ class BorderLineTest {
 
     /** A building of a single block at 0/0. */
     static ProtectedZone block(int x) {
-        return new ProtectedZone(
-                new Building(new StationSite(x, 0, true), FLOOR, Map.of(new BlockPos(0, 0, 0), Material.SEA_LANTERN)));
+        return zone(new StationSite(x, 0, true), Map.of(new BlockPos(0, 0, 0), Material.SEA_LANTERN));
     }
 
     static ProtectedZone station() {
-        return new ProtectedZone(
-                new Building(new StationSite(100, -50, true), FLOOR, StationZone.solid(StationBlueprint.create())));
+        return zone(new StationSite(100, -50, true), StationZone.solid(StationBlueprint.create()));
+    }
+
+    private static ProtectedZone zone(StationSite site, Map<BlockPos, Material> blocks) {
+        return new ProtectedZone(new Building(site, FLOOR, blocks), new ZoneShape(blocks.keySet()));
     }
 
     static List<Vector> at(double x, double y, double z, Ground ground, ProtectedZone... zones) {

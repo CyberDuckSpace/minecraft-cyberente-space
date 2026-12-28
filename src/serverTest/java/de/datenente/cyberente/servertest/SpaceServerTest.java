@@ -364,6 +364,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
         new StorageChecks(this).stations("test_moon", "test_mars");
+        BaseChecks bases = new BaseChecks(this);
+        bases.stations("test_moon", "test_mars");
+        bases.newWorld();
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -500,7 +503,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         }
     }
 
-    private static Warps warps() {
+    static Warps warps() {
         return getPlugin(CyberEnte.class).getServices().getWarps();
     }
 

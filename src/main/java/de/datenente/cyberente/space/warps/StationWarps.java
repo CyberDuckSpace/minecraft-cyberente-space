@@ -52,9 +52,9 @@ import org.bukkit.World;
 public final class StationWarps {
 
     static final String LOBBY = "lobby";
-    static final String MOON_STATION = "moon_station";
+    public static final String MOON_STATION = "moon_station";
     static final String MOON_PAD = "moon_pad";
-    static final String MARS_STATION = "mars_station";
+    public static final String MARS_STATION = "mars_station";
 
     private final Messages messages;
     private final Warps warps;

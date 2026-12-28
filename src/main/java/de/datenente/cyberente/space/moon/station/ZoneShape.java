@@ -56,6 +56,13 @@ final class ZoneShape {
     private final int bottom;
     private final int top;
 
+    /** The outer columns to each side: most questions are about places far away. */
+    private int west;
+
+    private int east;
+    private int north;
+    private int south;
+
     ZoneShape(Collection<BlockPos> blocks) {
         for (BlockPos block : blocks) this.columns.add(new Column(block.x(), block.z()));
         IntSummaryStatistics height = blocks.stream().mapToInt(BlockPos::y).summaryStatistics();
@@ -71,8 +78,12 @@ final class ZoneShape {
                 .toList();
         IntSummaryStatistics wide = edge.stream().mapToInt(Column::x).summaryStatistics();
         IntSummaryStatistics deep = edge.stream().mapToInt(Column::z).summaryStatistics();
-        for (int x = wide.getMin() - MARGIN; x <= wide.getMax() + MARGIN; x++) {
-            for (int z = deep.getMin() - MARGIN; z <= deep.getMax() + MARGIN; z++) {
+        this.west = wide.getMin() - MARGIN;
+        this.east = wide.getMax() + MARGIN;
+        this.north = deep.getMin() - MARGIN;
+        this.south = deep.getMax() + MARGIN;
+        for (int x = this.west; x <= this.east; x++) {
+            for (int z = this.north; z <= this.south; z++) {
                 int toX = x;
                 int toZ = z;
                 if (edge.stream().anyMatch(column -> column.isClose(toX, toZ))) this.columns.add(new Column(x, z));
@@ -94,6 +105,14 @@ final class ZoneShape {
 
     /** In the building, next to it, above or below. */
     boolean contains(int x, int y, int z) {
-        return y >= this.bottom && y <= this.top && this.columns.contains(new Column(x, z));
+        return y >= this.bottom && y <= this.top && isNear(x, z, 0) && this.columns.contains(new Column(x, z));
+    }
+
+    /** Whether a column of the zone can be this close. */
+    boolean isNear(double x, double z, int range) {
+        return x >= this.west - range
+                && x <= this.east + 1 + range
+                && z >= this.north - range
+                && z <= this.south + 1 + range;
     }
 }

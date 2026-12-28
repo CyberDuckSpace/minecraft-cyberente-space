@@ -78,4 +78,19 @@ class StationBenchTest {
         }
         for (BlockPos place : places(isMoon)) assertFalse(others.contains(place), place.toString());
     }
+
+    /** The wings may come before or after the bench. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void noWingTouchesTheBench(boolean isMoon) {
+        for (StationWing wing : isMoon ? StationWing.MOON : StationWing.MARS) {
+            for (StationWing.Place wingPlace : wing.places()) {
+                for (BlockPos pos : places(isMoon)) {
+                    for (BlockPos used : List.of(pos, near(pos, 1, 0), near(pos, 0, 1), near(pos, 1, 1))) {
+                        assertFalse(wingPlace.blocks().containsKey(used), wing.id() + " " + used);
+                    }
+                }
+            }
+        }
+    }
 }

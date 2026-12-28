@@ -54,7 +54,7 @@ public record StationSite(int x, int z, boolean atSpawn) {
     }
 
     /** All chunks with affected blocks. */
-    List<ChunkPos> chunks(Terrain terrain) {
+    public List<ChunkPos> chunks(Terrain terrain) {
         int reach = terrain.reach();
         List<ChunkPos> chunks = new ArrayList<>();
         for (int cx = (this.x - reach) >> 4; cx <= (this.x + reach) >> 4; cx++) {
