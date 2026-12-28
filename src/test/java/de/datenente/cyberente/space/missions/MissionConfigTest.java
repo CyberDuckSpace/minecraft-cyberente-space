@@ -119,7 +119,7 @@ class MissionConfigTest {
             "repair",
             RepairTask.factory(mock(), mock()),
             "defeat",
-            DefeatTask.factory(mock(), mock()),
+            DefeatTask.factory(mock(), mock(), run -> List.of()),
             "rescue_people",
             TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
             "haul",

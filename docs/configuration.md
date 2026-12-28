@@ -28,6 +28,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "lasers": true,
     "missions": true,
     "gravity_laser": false,
+    "guns": false,
     "mars": true,
     "lobby": true,
     "lobby_home": true,
@@ -63,6 +64,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
+| `guns` | Standard. Die [Laser Gun](features.md#waffen) fehlt in Shop und Kampfmissionen und schießt nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** trifft die Laser Gun auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
@@ -293,7 +295,8 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
   vierfache und achtfache Menge nehmen.
 - `price`: Preis dafür in Space Coins, 1 bis 1.000.000.
 
-Den Gravitationslaser gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man ihn ein: `{ "item": "gravity_laser", "price": 150 }`.
+Gravitationslaser und Laser Gun gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man sie ein:
+`{ "item": "gravity_laser", "price": 150 }` unter „Missionen“ und `{ "item": "laser_gun", "price": 200 }` unter „Kampf“.
 Ebenso die Raketen des Jägers, in neuen Dateien unter „Kampf“: `{ "item": "ship_rocket", "amount": 8, "price": 20 }`.
 
 Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.

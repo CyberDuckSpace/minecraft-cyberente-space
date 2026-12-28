@@ -27,7 +27,6 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import de.datenente.cyberente.space.vehicles.HeldButton;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,28 +34,25 @@ import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.block.Container;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.CrafterCraftEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.util.RayTraceResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The buttons of the {@link GravityLaser}. A right click takes the object the player aims at and lets it go again, the
- * mouse wheel moves it while sneaking. On Bedrock a right click into the air does not arrive: there a tap or left click
- * does the same, and with sneaking it moves the object one step.
+ * The buttons of the {@link GravityLaser}. A right click takes the object or monster the player aims at and lets it go
+ * again, a left click flings it away, the mouse wheel moves it while sneaking. On Bedrock a right click into the air does not
+ * arrive: there a tap or left click takes it too, and what the next one does is up to {@link Held#tap}.
  */
 final class GravityListener implements Listener {
 
@@ -71,14 +67,18 @@ final class GravityListener implements Listener {
     private static final long TICK_NANOS = 50_000_000L;
 
     private final HeavyObjects objects;
+    private final HeldMobs mobs;
+    private final LaserHands hands;
     private final Messages messages;
     private final CarViewers viewers;
 
     /** A held button and a click that arrives twice count once. */
     private final Map<UUID, HeldButton> buttons = new ConcurrentHashMap<>();
 
-    GravityListener(HeavyObjects objects, Messages messages, CarViewers viewers) {
+    GravityListener(HeavyObjects objects, HeldMobs mobs, LaserHands hands, Messages messages, CarViewers viewers) {
         this.objects = objects;
+        this.mobs = mobs;
+        this.hands = hands;
         this.messages = messages;
         this.viewers = viewers;
     }
@@ -87,17 +87,19 @@ final class GravityListener implements Listener {
     /** Clicks into the air arrive as cancelled. */
     @EventHandler(priority = EventPriority.LOW)
     public void onUse(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND || !GravityLaser.isLaser(event.getItem())) return;
+        if (event.getHand() != EquipmentSlot.HAND || !this.hands.laser().is(event.getItem())) return;
         Player player = event.getPlayer();
         if (event.getAction().isLeftClick()) {
-            if (this.viewers.isBedrock(player)) tap(player);
+            // Nothing is mined with what hangs in front of it
+            if (this.hands.heldBy(player.getUniqueId()) != null) event.setCancelled(true);
+            pressLeft(player);
             return;
         }
         if (!event.getAction().isRightClick()) return;
         // Doors and chests open as with any other item, unless the laser holds something
         boolean opens = event.getClickedBlock() != null
                 && event.getClickedBlock().getType().isInteractable()
-                && this.objects.heldBy(player) == null;
+                && this.hands.heldBy(player.getUniqueId()) == null;
         if (opens) return;
         event.setUseInteractedBlock(Event.Result.DENY);
         event.setUseItemInHand(Event.Result.DENY);
@@ -110,16 +112,17 @@ final class GravityListener implements Listener {
         Player player = event.getPlayer();
         Entity clicked = event.getRightClicked();
         HeavyObject object = this.objects.of(clicked).orElse(null);
-        boolean isArmed = event.getHand() == EquipmentSlot.HAND && this.objects.isArmed(player);
+        boolean isArmed = event.getHand() == EquipmentSlot.HAND && this.hands.isArmed(player);
         if (!isArmed) {
             if (object == null) return;
             event.setCancelled(true);
             if (event.getHand() == EquipmentSlot.HAND && isNew(player)) this.messages.send(player, "gravity.too-heavy");
             return;
         }
-        if (this.objects.heldBy(player) != null || object != null) {
+        boolean isBusy = this.hands.heldBy(player.getUniqueId()) != null;
+        if (isBusy || object != null || this.mobs.isMonster(clicked)) {
             event.setCancelled(true);
-            if (isNew(player)) toggle(player, object);
+            if (isNew(player)) toggle(player, clicked);
             return;
         }
         if (!this.objects.isEnabled() || !isPlaying(player)) return;
@@ -130,20 +133,28 @@ final class GravityListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onAttack(PrePlayerAttackEntityEvent event) {
         Player player = event.getPlayer();
-        HeavyObject object = this.objects.of(event.getAttacked()).orElse(null);
-        if (object == null) return;
-        event.setCancelled(true);
-        if (!this.viewers.isBedrock(player) || !this.objects.isArmed(player)) return;
-        if (player.isSneaking() && this.objects.heldBy(player) != null) tap(player);
-        else if (isNew(player)) toggle(player, object);
+        Entity attacked = event.getAttacked();
+        boolean isObject = this.objects.of(attacked).isPresent();
+        if (this.hands.heldBy(player.getUniqueId()) != null) {
+            event.setCancelled(true);
+            pressLeft(player);
+            return;
+        }
+        boolean takes = this.viewers.isBedrock(player)
+                && this.hands.isArmed(player)
+                && (isObject || this.mobs.isMonster(attacked));
+        if (isObject || takes) event.setCancelled(true);
+        if (takes && isNew(player)) toggle(player, attacked);
     }
 
-    /** The one button of Bedrock players. */
-    private void tap(Player player) {
-        if (!isNew(player)) return;
-        HeavyObject held = this.objects.heldBy(player);
-        if (held != null && player.isSneaking()) held.pushAround(player, 2 * PUSH);
-        else toggle(player);
+    /** For Bedrock players it is the only button that works everywhere. */
+    private void pressLeft(Player player) {
+        boolean isBedrock = this.viewers.isBedrock(player);
+        Held held = this.hands.heldBy(player.getUniqueId());
+        if (held == null && !isBedrock || !isNew(player)) return;
+        if (held == null) toggle(player);
+        else if (isBedrock) held.tap(player.getUniqueId(), player.isSneaking());
+        else held.fling(player.getUniqueId());
     }
 
     private boolean isNew(Player player) {
@@ -161,28 +172,40 @@ final class GravityListener implements Listener {
 
     // region Holding
     private void toggle(Player player) {
-        toggle(player, this.objects.heldBy(player) == null ? aim(player) : null);
+        toggle(player, this.hands.heldBy(player.getUniqueId()) == null ? aim(player) : null);
     }
 
-    /** @param aimed null if there is nothing: then a held one is only let go */
-    private void toggle(Player player, @Nullable HeavyObject aimed) {
+    /** @param aimed null if there is nothing: then what is held is only let go */
+    private void toggle(Player player, @Nullable Entity aimed) {
         if (!isPlaying(player)) return;
         if (!this.objects.isEnabled()) {
             this.messages.send(player, "gravity.off");
             return;
         }
-        HeavyObject held = this.objects.heldBy(player);
+        Held held = this.hands.heldBy(player.getUniqueId());
         if (held != null) held.release(player.getUniqueId());
-        else if (aimed != null) this.objects.grab(player, aimed);
-        else player.sendActionBar(this.messages.text("gravity.nothing"));
+        else if (aimed == null) player.sendActionBar(this.messages.text("gravity.nothing-found"));
+        else take(player, aimed);
+    }
+
+    private void take(Player player, Entity aimed) {
+        HeavyObject object = this.objects.of(aimed).orElse(null);
+        if (object != null) {
+            this.objects.grab(player, object);
+        } else if (player.isInsideVehicle()) {
+            this.messages.send(player, "gravity.in-vehicle");
+        } else if (aimed instanceof Mob mob) {
+            String controls = this.viewers.isBedrock(player) ? "gravity.mob.controls-bedrock" : "gravity.mob.controls";
+            this.messages.send(player, this.mobs.grab(player, mob).orElse(controls));
+        }
     }
 
     private static boolean isPlaying(Player player) {
         return player.getGameMode() != GameMode.SPECTATOR && !player.isDead();
     }
 
-    /** What the player looks at, if no wall is in between. */
-    private @Nullable HeavyObject aim(Player player) {
+    /** What the laser could take where the player looks, if no wall is in between. */
+    private @Nullable Entity aim(Player player) {
         Location eye = player.getEyeLocation();
         // Folia: the reach is shorter than a chunk
         if (!Bukkit.isOwnedByCurrentRegion(eye, 1)) return null;
@@ -194,43 +217,23 @@ final class GravityListener implements Listener {
                         FluidCollisionMode.NEVER,
                         true,
                         AIM_SIZE,
-                        entity -> this.objects.of(entity).isPresent());
-        Entity found = hit == null ? null : hit.getHitEntity();
-        return found == null ? null : this.objects.of(found).orElse(null);
+                        entity -> this.objects.of(entity).isPresent() || this.mobs.isMonster(entity));
+        return hit == null ? null : hit.getHitEntity();
     }
 
     /** The mouse wheel, and on Bedrock the other places of the hotbar. Without sneaking the laser is put away. */
     @EventHandler(ignoreCancelled = true)
     public void onScroll(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
-        HeavyObject held = this.objects.heldBy(player);
+        Held held = this.hands.heldBy(player.getUniqueId());
         if (held == null || !player.isSneaking()) return;
         event.setCancelled(true);
-        held.push(player, isDown(event.getPreviousSlot(), event.getNewSlot()) ? -PUSH : PUSH);
+        held.push(player.getUniqueId(), isDown(event.getPreviousSlot(), event.getNewSlot()) ? -PUSH : PUSH);
     }
 
     /** From the last place to the first one is one step on. */
     static boolean isDown(int from, int to) {
         return Math.floorMod(to - from, SLOTS) <= SLOTS / 2;
-    }
-    // endregion
-
-    // region Crafting
-    /** It is no ingredient. */
-    @EventHandler
-    public void onCraft(PrepareItemCraftEvent event) {
-        if (holdsLaser(event.getInventory())) event.getInventory().setResult(null);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onCrafter(CrafterCraftEvent event) {
-        if (event.getBlock().getState(false) instanceof Container crafter && holdsLaser(crafter.getInventory())) {
-            event.setCancelled(true);
-        }
-    }
-
-    private static boolean holdsLaser(Inventory inventory) {
-        return Arrays.stream(inventory.getContents()).anyMatch(GravityLaser::isLaser);
     }
     // endregion
 }

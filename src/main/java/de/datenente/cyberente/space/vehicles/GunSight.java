@@ -23,13 +23,11 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import org.bukkit.Bukkit;
-import org.bukkit.FluidCollisionMode;
+import de.datenente.cyberente.space.combat.RegionRay;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
@@ -40,8 +38,6 @@ final class GunSight {
 
     /** Targets are found this far beside the middle of the ray, the pilot sits in a moving ship. */
     private static final double RAY_SIZE = 0.7;
-    /** The ray is looked for in steps of this length: Folia only lets us look into our own region. */
-    private static final int STEP = 4;
 
     private final Ship ship;
 
@@ -59,20 +55,8 @@ final class GunSight {
     Aim look(Player pilot, double reach) {
         Location eye = pilot.getEyeLocation();
         Vector direction = direction(eye.getDirection(), this.ship.forward());
-        double free = reach(eye, direction, reach);
-        RayTraceResult hit = free < 1
-                ? null
-                : eye.getWorld()
-                        .rayTrace(
-                                eye,
-                                direction,
-                                free,
-                                FluidCollisionMode.NEVER,
-                                true,
-                                RAY_SIZE,
-                                target -> isTarget(pilot, target));
-        if (hit == null) return new Aim(eye.toVector().add(direction.multiply(free)), null);
-        return new Aim(hit.getHitPosition(), hit.getHitEntity() instanceof LivingEntity target ? target : null);
+        RegionRay ray = RegionRay.cast(eye, direction, reach, RAY_SIZE, target -> isTarget(pilot, target));
+        return new Aim(ray.end().toVector(), ray.target());
     }
 
     /** Where the pilot looks, or straight on if that is not in front of the ship. */
@@ -84,15 +68,5 @@ final class GunSight {
     private boolean isTarget(Player pilot, Entity entity) {
         return this.ship.services().hits().canHit(pilot, entity)
                 && !this.ship.riders().contains(entity);
-    }
-
-    private static double reach(Location eye, Vector direction, double most) {
-        double reach = 0;
-        while (reach < most) {
-            Location next = eye.clone().add(direction.clone().multiply(reach + STEP));
-            if (!next.isChunkLoaded() || !Bukkit.isOwnedByCurrentRegion(next)) break;
-            reach += STEP;
-        }
-        return reach;
     }
 }

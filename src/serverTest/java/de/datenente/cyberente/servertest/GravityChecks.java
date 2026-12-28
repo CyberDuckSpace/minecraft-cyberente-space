@@ -29,10 +29,12 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyKind;
 import de.datenente.cyberente.space.gravity.HeavyObject;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.gravity.HeavyOwner;
+import de.datenente.cyberente.space.gravity.LaserHands;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -102,6 +104,7 @@ final class GravityChecks {
                 scheduler,
                 messages,
                 new CarViewers(core.getBedrockPlayers(), player -> false),
+                new LaserHands(new GravityLaser(messages)),
                 block -> block.getX() > 45,
                 enabled::get));
         HeavyOwner owner = new HeavyOwner() {

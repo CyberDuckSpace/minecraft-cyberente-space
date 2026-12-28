@@ -183,7 +183,7 @@ public final class MoonLasers {
                     () -> {
                         if (this.lasers.get(laser) != head) return;
                         Location muzzle = head.middle();
-                        LaserBeam.show(muzzle, target, this.scheduler);
+                        LaserBeam.show(muzzle, target, LaserBeam.MOON, this.scheduler);
                         muzzle.getWorld()
                                 .playSound(
                                         muzzle,

@@ -43,7 +43,7 @@ import org.bukkit.entity.Tameable;
  * Who may be hit where, the same for every weapon of the plugin: everybody, players too, except in protected zones
  * (User, 2026-12-28). The party of the attacker is safe as long as it does not allow damage, their pets as well.
  *
- * <p>The damage itself is a normal hit of the player: the world decides about PvP, other plugins can cancel it, and loot,
+ * <p>The damage itself is a normal hit of the attacker: the world decides about PvP, other plugins can cancel it, and loot,
  * experience and the kill belong to the attacker.
  */
 public final class HitRules {
@@ -65,11 +65,11 @@ public final class HitRules {
     }
 
     /** On the region of the attacker; what belongs to another region cannot be hit. */
-    public boolean canHit(Player attacker, Entity target) {
+    public boolean canHit(LivingEntity attacker, Entity target) {
         return Bukkit.isOwnedByCurrentRegion(target) && isAllowed(attacker, target);
     }
 
-    boolean isAllowed(Player attacker, Entity target) {
+    boolean isAllowed(LivingEntity attacker, Entity target) {
         return target instanceof LivingEntity living
                 && !living.equals(attacker)
                 && isVulnerable(living)
@@ -84,31 +84,31 @@ public final class HitRules {
     }
 
     /** Nobody shoots at players out of a zone where they are safe themselves, or finds hidden ones that way. */
-    private boolean isFairGame(Player attacker, Player target) {
+    private boolean isFairGame(LivingEntity attacker, Player target) {
         return !target.getGameMode().isInvulnerable()
-                && attacker.canSee(target)
+                && (!(attacker instanceof Player player) || player.canSee(target))
                 && !isProtected(attacker.getLocation());
     }
 
-    private boolean isFriend(Player attacker, LivingEntity target) {
+    private boolean isFriend(LivingEntity attacker, LivingEntity target) {
         if (target instanceof Player player) return isSpared(attacker, player.getUniqueId());
         if (!(target instanceof Tameable pet) || !pet.isTamed()) return false;
         UUID owner = pet.getOwnerUniqueId();
         return owner != null && (owner.equals(attacker.getUniqueId()) || isSpared(attacker, owner));
     }
 
-    private boolean isSpared(Player attacker, UUID other) {
+    private boolean isSpared(LivingEntity attacker, UUID other) {
         return this.partyOf
                 .apply(attacker.getUniqueId())
                 .filter(party -> party.contains(other) && !party.has(PartySetting.DAMAGE))
                 .isPresent();
     }
 
-    /** On the region of both. */
-    public static void hurt(Player attacker, LivingEntity target, double damage) {
+    /** On the region of both. Who is no player, for example a guard, hits like a mob. */
+    public static void hurt(LivingEntity attacker, LivingEntity target, double damage) {
         target.damage(
                 damage,
-                DamageSource.builder(DamageType.PLAYER_ATTACK)
+                DamageSource.builder(attacker instanceof Player ? DamageType.PLAYER_ATTACK : DamageType.MOB_ATTACK)
                         .withCausingEntity(attacker)
                         .withDirectEntity(attacker)
                         .build());

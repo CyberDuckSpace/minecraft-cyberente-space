@@ -26,8 +26,10 @@ package de.datenente.cyberente.space.gravity;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.tools.HandToolListener;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -35,28 +37,45 @@ import org.bukkit.block.Block;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Puts the gravity laser and the heavy objects together. What there is to carry comes from others, first of all missions. */
+/** Puts the gravity laser and the heavy objects together. What there is to carry comes from others, first of all missions.
+ * As a weapon the laser also takes monsters. */
 public final class GravityModule {
 
     private final GravityLaser laser;
     private final HeavyObjects objects;
 
-    /** @param isProtected where heavy objects stay out */
+    /**
+     * @param isProtected where nothing gets in or out
+     * @param rules which monsters it may take
+     */
     public GravityModule(
             JavaPlugin plugin,
             CyberEnteCore core,
             TaskScheduler scheduler,
             Messages messages,
             Features features,
-            Predicate<Block> isProtected) {
+            Predicate<Block> isProtected,
+            HitRules rules) {
         BooleanSupplier enabled = features.when(Feature.GRAVITY_LASER);
         CarViewers viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         this.laser = new GravityLaser(messages);
+        LaserHands hands = new LaserHands(this.laser);
         this.objects = new HeavyObjects(new HeavyObjects.Services(
-                plugin, core.getPlatform().isFolia(), scheduler, messages, viewers, isProtected, enabled));
+                plugin, core.getPlatform().isFolia(), scheduler, messages, viewers, hands, isProtected, enabled));
+        BooleanSupplier guns = features.when(Feature.GUNS);
+        HeldMobs mobs = new HeldMobs(new HeldMobs.Services(
+                core.getPlatform().isFolia(),
+                scheduler,
+                messages,
+                viewers,
+                hands,
+                rules,
+                () -> enabled.getAsBoolean() && guns.getAsBoolean()));
         PluginManager events = plugin.getServer().getPluginManager();
         events.registerEvents(this.objects, plugin);
-        events.registerEvents(new GravityListener(this.objects, messages, viewers), plugin);
+        events.registerEvents(mobs, plugin);
+        events.registerEvents(new GravityListener(this.objects, mobs, hands, messages, viewers), plugin);
+        events.registerEvents(new HandToolListener(this.laser), plugin);
         core.getExtraItems().add(GravityLaser.ID, enabled, this.laser::create);
     }
 

@@ -89,6 +89,14 @@ ausgeschaltet, fehlt ihr Thema.
   derselben Stelle einen neuen.
 - Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du
   gehst.
+- Laser Gun (nur mit eingeschaltetem `guns`): Für Kampfmissionen leiht dir der Missionsleiter eine, eine eigene gibt
+  es im Shop. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock
+  tippst du. Sie trifft Monster und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
+  solange ihr das dort nicht einschaltet. Blöcke bleiben ganz.
+- Der Gravitationslaser packt auch Monster (mit `guns` und `gravity_laser`): Rechtsklick hebt es an, Linksklick
+  schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg,
+  Schleichen und Tippen lässt es los. Es tut sich weh, wo es aufprallt. Nach 10 Sekunden lässt der Laser los. Bosse
+  und sehr große Monster packt er nicht.
 - Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die
   Marsstation.
 - Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.

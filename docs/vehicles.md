@@ -37,4 +37,5 @@ Hupe) und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Boxen
 ## Waffen
 
 Wer wo getroffen werden darf, steht nur in `combat/HitRules`. Jede Waffe fragt `canHit(angreifer, ziel)` und verletzt mit `HitRules.hurt`, dann
-gelten PvP der Welt, andere Plugins und die Party von selbst. Die Regeln für Spieler: [Raketen und Laser](features.md#raketen-und-laser-des-jägers).
+gelten PvP der Welt, andere Plugins und die Party von selbst. Angreifen kann jedes Lebewesen, auch eine Wache.
+Einen Strahl bis zum ersten Block oder Ziel liefert `combat/RegionRay`, er endet an der Region. Die Regeln für Spieler: [Raketen und Laser](features.md#raketen-und-laser-des-jägers).
