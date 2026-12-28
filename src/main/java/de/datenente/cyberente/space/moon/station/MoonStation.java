@@ -122,9 +122,11 @@ public final class MoonStation implements Listener {
 
     /** Players must not take finished stations apart. */
     public void protect(StationZone zone) {
-        Map<BlockPos, Material> blocks = StationZone.solid(StationBlueprint.create());
+        Map<BlockPos, String> station = StationBlueprint.create();
+        Map<BlockPos, Material> blocks = StationZone.solid(station);
+        Map<BlockPos, Material> crops = StationZone.crops(station);
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(entry, blocks)));
+                .map(entry -> new StationZone.Building(entry.site(), entry.floor(), blocks, crops)));
     }
 
     /** On the global region. */
@@ -211,7 +213,7 @@ public final class MoonStation implements Listener {
     }
 
     /** All block data at once, so an invalid block is found before anything changes. */
-    static Map<BlockPos, BlockData> parse(Map<BlockPos, String> blueprint) {
+    public static Map<BlockPos, BlockData> parse(Map<BlockPos, String> blueprint) {
         Map<String, BlockData> parsed = new HashMap<>();
         Map<BlockPos, BlockData> station = new HashMap<>();
         blueprint.forEach((pos, block) -> station.put(pos, parsed.computeIfAbsent(block, Bukkit::createBlockData)));

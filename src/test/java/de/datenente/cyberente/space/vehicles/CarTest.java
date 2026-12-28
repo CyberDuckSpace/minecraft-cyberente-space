@@ -68,18 +68,15 @@ class CarTest {
     }
 
     @Test
-    void aCarNeedsSomeHitsInARow() {
+    void aCarNeedsTwoHitsInARow() {
         CarHits hits = new CarHits();
         assertFalse(hits.hit(100));
-        assertFalse(hits.hit(110));
-        assertTrue(hits.hit(120));
+        assertTrue(hits.hit(110));
 
         CarHits slow = new CarHits();
         assertFalse(slow.hit(100));
-        assertFalse(slow.hit(110));
-        assertFalse(slow.hit(110 + CarHits.MAX_BREAK_TICKS + 1));
-        assertFalse(slow.hit(160));
-        assertTrue(slow.hit(170));
+        assertFalse(slow.hit(100 + CarHits.MAX_BREAK_TICKS + 1));
+        assertTrue(slow.hit(150));
     }
 
     @Test

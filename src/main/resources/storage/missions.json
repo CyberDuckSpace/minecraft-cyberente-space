@@ -4,6 +4,8 @@
       "id": "moon_crystal",
       "name": "Mondkristalle",
       "description": "Das Erz liegt im Gestein unter der Oberfl\u00E4che, du brauchst mindestens eine Steinspitzhacke.",
+      "leader": "luna",
+      "type": "mining",
       "task": { "type": "deliver", "item": "cyberente:moon_crystal" },
       "repeatLast": true,
       "stages": [
@@ -16,6 +18,8 @@
       "id": "mars_ore",
       "name": "Marserz",
       "description": "Gibt es nur auf dem Mars, im roten Gestein. Du brauchst mindestens eine Steinspitzhacke.",
+      "leader": "ares",
+      "type": "mining",
       "task": { "type": "deliver", "item": "cyberente:mars_ore" },
       "repeatLast": true,
       "stages": [
@@ -28,6 +32,8 @@
       "id": "rescue_cows",
       "name": "Mondk\u00FChe retten",
       "description": "Meteoroiden bedrohen eine Herde. K\u00FChe folgen Weizen oder einer Leine. Das Tor der Garage im S\u00FCden steht offen.",
+      "leader": "luna",
+      "type": "rescue",
       "task": { "type": "rescue_cows" },
       "repeatLast": true,
       "stages": [
@@ -40,6 +46,8 @@
       "id": "recover_probe",
       "name": "Sonde bergen",
       "description": "Eine Sonde ist abgest\u00FCrzt, ihr Licht siehst du von weitem. Klick sie an und bring mir den Datenspeicher.",
+      "leader": "luna",
+      "type": "salvage",
       "task": { "type": "recover_probe" },
       "repeatLast": true,
       "stages": [
@@ -47,7 +55,138 @@
         { "amount": 2, "coins": 35, "experience": 180, "items": { "gold_ingot": 8, "diamond": 2 } },
         { "amount": 3, "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 4 } }
       ]
+    },
+    {
+      "id": "repair_masts",
+      "name": "Funkmasten reparieren",
+      "description": "Ohne Funk sind wir hier taub. Bring das Material mit und klick den Mast am Ziel an.",
+      "leader": "luna",
+      "type": "salvage",
+      "requires": { "level": 2 },
+      "task": { "type": "repair", "target": "radio_mast", "items": { "iron_ingot": 6, "redstone": 8, "copper_ingot": 4 } },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 100, "items": { "redstone": 16, "gold_ingot": 6 } },
+        { "amount": 2, "coins": 50, "experience": 200, "items": { "gold_ingot": 10, "diamond": 3 } },
+        { "amount": 3, "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "clear_pirates",
+      "name": "Piraten vertreiben",
+      "description": "Weltraumpiraten haben ein Lager aufgeschlagen. Nimm eine Waffe und eine R\u00FCstung mit, sie kommen zu mehreren.",
+      "leader": "luna",
+      "type": "combat",
+      "requires": { "missions": { "rescue_cows": 3 } },
+      "task": { "type": "defeat", "target": "pirates" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 3, "coins": 30, "experience": 120, "items": { "cooked_beef": 8, "iron_ingot": 12 } },
+        { "amount": 5, "coins": 55, "experience": 220, "items": { "golden_carrot": 8, "diamond": 3 } },
+        { "amount": 7, "coins": 90, "experience": 380, "items": { "golden_apple": 2, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "repair_rovers",
+      "name": "Rover reparieren",
+      "description": "Unsere Rover sind im Staub liegen geblieben. Bring das Material mit und klick den Rover am Ziel an.",
+      "leader": "ares",
+      "type": "salvage",
+      "task": { "type": "repair", "target": "rover", "items": { "iron_ingot": 6, "redstone": 4, "coal": 8 } },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 20, "experience": 90, "items": { "redstone": 16, "gold_ingot": 4 } },
+        { "amount": 2, "coins": 45, "experience": 190, "items": { "gold_ingot": 8, "diamond": 3 } },
+        { "amount": 3, "coins": 80, "experience": 330, "items": { "gold_ingot": 16, "diamond": 5 } }
+      ]
+    },
+    {
+      "id": "free_prisoners",
+      "name": "Gefangene befreien",
+      "description": "Unsere Leute sitzen in einem bewachten Lager. Besieg die W\u00E4chter, sprich die Gefangenen an und bring sie in die Station.",
+      "leader": "ares",
+      "type": "rescue",
+      "requires": { "level": 2 },
+      "task": { "type": "rescue_people" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 40, "experience": 150, "items": { "cooked_beef": 8, "gold_ingot": 8 } },
+        { "amount": 2, "coins": 75, "experience": 280, "items": { "golden_carrot": 12, "diamond": 4 } },
+        { "amount": 3, "coins": 120, "experience": 450, "items": { "golden_apple": 3, "diamond": 8 } }
+      ]
+    },
+    {
+      "id": "defeat_guards",
+      "name": "W\u00E4chter ausschalten",
+      "description": "Alte W\u00E4chter bewachen einen Posten und lassen niemanden vorbei. Ohne R\u00FCstung solltest du nicht gehen.",
+      "leader": "ares",
+      "type": "combat",
+      "requires": { "level": 2 },
+      "task": { "type": "defeat", "target": "guards" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 4, "coins": 35, "experience": 140, "items": { "arrow": 16, "iron_ingot": 12 } },
+        { "amount": 6, "coins": 65, "experience": 260, "items": { "golden_carrot": 8, "diamond": 4 } },
+        { "amount": 8, "coins": 100, "experience": 420, "items": { "golden_apple": 2, "diamond": 7 } }
+      ]
+    },
+    {
+      "id": "freight",
+      "name": "Fracht liefern",
+      "description": "Hol die Fracht in der einen Station ab und bring sie in die andere. Daf\u00FCr brauchst du ein Raumschiff.",
+      "leader": "orion",
+      "type": "transport",
+      "task": { "type": "transport" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 30, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 2, "coins": 60, "experience": 200, "items": { "gold_ingot": 8, "ender_pearl": 2 } },
+        { "amount": 3, "coins": 100, "experience": 350, "items": { "gold_ingot": 16, "diamond": 5 } }
+      ]
+    },
+    {
+      "id": "two_planets",
+      "name": "Proben zweier Planeten",
+      "description": "Die Forscher wollen beides vergleichen: Mondkristalle und Marserz, von jedem die H\u00E4lfte.",
+      "leader": "orion",
+      "type": "mining",
+      "requires": { "level": 3 },
+      "task": { "type": "deliver", "items": { "cyberente:moon_crystal": 1, "cyberente:mars_ore": 1 } },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 16, "coins": 30, "experience": 120, "items": { "gold_ingot": 8, "diamond": 2 } },
+        { "amount": 32, "coins": 60, "experience": 240, "items": { "gold_ingot": 12, "diamond": 5 } },
+        { "amount": 64, "coins": 110, "experience": 450, "items": { "gold_ingot": 24, "diamond": 10 } }
+      ]
+    },
+    {
+      "id": "signals",
+      "name": "Signalkette",
+      "description": "Die Leuchtfeuer auf Mond und Mars sind aus. Klick sie an, immer abwechselnd eins hier und eins dort.",
+      "leader": "orion",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "signal" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 2, "coins": 35, "experience": 120, "items": { "redstone": 16, "gold_ingot": 6 } },
+        { "amount": 3, "coins": 65, "experience": 230, "items": { "gold_ingot": 10, "diamond": 3 } },
+        { "amount": 4, "coins": 110, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
     }
   ],
-  "known": ["moon_crystal", "mars_ore", "rescue_cows", "recover_probe"]
+  "known": [
+    "moon_crystal",
+    "mars_ore",
+    "rescue_cows",
+    "recover_probe",
+    "repair_masts",
+    "clear_pirates",
+    "repair_rovers",
+    "free_prisoners",
+    "defeat_guards",
+    "freight",
+    "two_planets",
+    "signals"
+  ]
 }

@@ -48,7 +48,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Players from another server arrive in the lobby instead of where they were last, which can be in mid-air. Their place is
- * saved on them, so they can go back as long as they are in the lobby, also after a restart.
+ * saved on them, so they can go back as long as they are in the lobby, also after a restart. Not into the main world, if
+ * {@link LobbyHome} hides it.
  */
 public final class LobbyArrival implements Listener {
 
@@ -62,43 +63,39 @@ public final class LobbyArrival implements Listener {
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
     private final Messages messages;
+    private final LobbyHome home;
 
-    public LobbyArrival(TaskScheduler scheduler, BooleanSupplier enabled, Messages messages) {
+    public LobbyArrival(TaskScheduler scheduler, BooleanSupplier enabled, Messages messages, LobbyHome home) {
         this.scheduler = scheduler;
         this.enabled = enabled;
         this.messages = messages;
+        this.home = home;
     }
 
     // region Arrive
     /** On the player's thread. Without a lobby the player stays where they are. */
     public void arrive(Player player) {
         if (!this.enabled.getAsBoolean()) return;
-        lobby().ifPresent(lobby -> {
+        LobbyHome.lobby().ifPresent(lobby -> {
             Location last = player.getLocation();
-            boolean fromLobby = LobbyGenerator.isLobby(player.getWorld());
             player.leaveVehicle();
             // The world spawn is world data, on Folia it belongs to the global region
             this.scheduler.runGlobal(() -> {
-                Location spawn = lobby.getSpawnLocation().toCenterLocation();
-                spawn.setY(lobby.getSpawnLocation().getY());
+                Location spawn = LobbyHome.spawn(lobby);
                 this.scheduler.runOn(
                         player,
                         () -> player.teleportAsync(spawn, TeleportCause.PLUGIN).thenAccept(moved -> {
-                            if (moved) this.scheduler.runOn(player, () -> arrived(player, last, fromLobby), null);
+                            if (moved) this.scheduler.runOn(player, () -> arrived(player, last), null);
                         }),
                         null);
             });
         });
     }
 
-    private void arrived(Player player, Location last, boolean fromLobby) {
+    private void arrived(Player player, Location last) {
         // Who left from the lobby may still have a place to go back to
-        if (!fromLobby) save(player, last);
+        if (!LobbyGenerator.isLobby(last.getWorld())) save(player, last);
         this.messages.send(player, hasPlace(player) ? "lobby.arrived-back" : "lobby.arrived");
-    }
-
-    private static Optional<World> lobby() {
-        return Bukkit.getWorlds().stream().filter(LobbyGenerator::isLobby).findFirst();
     }
     // endregion
 
@@ -106,7 +103,7 @@ public final class LobbyArrival implements Listener {
     /** For {@code /return}, on the player's thread. */
     void goBack(Player player) {
         if (!LobbyGenerator.isLobby(player.getWorld())) {
-            this.messages.send(player, "lobby.return.not-here");
+            this.messages.send(player, "lobby.return.only-in-station");
             return;
         }
         Location last = read(player);
@@ -175,18 +172,18 @@ public final class LobbyArrival implements Listener {
                 List.of(last.x(), last.y(), last.z(), (double) last.getYaw(), (double) last.getPitch()));
     }
 
-    private static boolean hasPlace(Player player) {
+    private boolean hasPlace(Player player) {
         return read(player) != null;
     }
 
-    /** Null without one, or if its world is gone. */
-    private static @Nullable Location read(Player player) {
+    /** Null without one, or if its world is gone or hidden. */
+    private @Nullable Location read(Player player) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         String id = data.get(WORLD_KEY, PersistentDataType.STRING);
         List<Double> place = data.get(PLACE_KEY, PersistentDataType.LIST.doubles());
         if (id == null || place == null || place.size() != PLACE_SIZE) return null;
         World world = Bukkit.getWorld(UUID.fromString(id));
-        if (world == null) return null;
+        if (world == null || this.home.isHidden(world)) return null;
         return new Location(
                 world,
                 place.get(0),

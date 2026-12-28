@@ -10,18 +10,22 @@ und ist an.
 
 ```json
 {
-  "configVersion": 2,
+  "configVersion": 3,
   "features": {
     "vehicle": true,
+    "cars": true,
+    "boats": true,
     "ufo": true,
     "moon": true,
     "station": true,
+    "station_building": true,
     "cows": true,
     "meteoroids": true,
     "lasers": true,
     "missions": true,
     "mars": true,
     "lobby": true,
+    "lobby_home": true,
     "suit": true,
     "chicken": true,
     "chicken_reward": true,
@@ -35,16 +39,19 @@ und ist an.
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `vehicle` | Autos und Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
+| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats` und `ufo` ruhen |
+| `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
+| `station_building` | In Stationen, Landeplätzen und Gang und 10 Blöcke darum darf niemand Blöcke setzen oder abbauen. An: Eigene Blöcke sind erlaubt. Den Bau selbst und den Boden abbauen sowie Wasser und Lava setzen geht dort nie, außer mit `/build` |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
-| `missions` | Der Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not verschwinden |
-| `mars` | Keine neuen Marswelten, keine Mission „Marserz“, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
-| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Sturz ins Nichts). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Die Welt bleibt samt Station |
+| `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
+| `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
+| `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
@@ -68,8 +75,8 @@ Pack passen).
 {
   "configVersion": 4,
   "maxSpeedKmh": 43.2, "maxReverseSpeedKmh": 10.8, "maxWaterSpeedKmh": 5.76,
-  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 43.2, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
-  "modelSpaceSpeedKmh": { "rover": 100.0 },
+  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 36.0, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
+  "modelSpaceSpeedKmh": { "rover": 50.0 },
   "maxCarsPerChunk": 8,
   "recipes": false,
   "horns": {
@@ -95,7 +102,7 @@ Pack passen).
 | `configVersion` | `4` | – | Aufbau der Datei, nicht von Hand ändern (2 seit 3.9.2: die Standard-Sounds `cyberente:horn.<art>` aus 3.9.1 werden beim Start in `cyberente:vehicle/horn.<art>` umbenannt; 3 seit 3.9.3: die alte kurze Standard-Melodie wird durch die längere ersetzt; 4 seit 3.9.5: das klassische Auto übernimmt `maxSpeedKmh` in `modelMaxSpeedKmh`; eigene Werte bleiben jeweils) |
 | `maxSpeedKmh` | `43.2` | 1–100 | Höchstgeschwindigkeit vorwärts an Land für Modelle, die in `modelMaxSpeedKmh` fehlen (km/h, 1 Block = 1 m) |
 | `modelMaxSpeedKmh` | siehe oben | je 1–100 | Höchstgeschwindigkeit vorwärts je Modell, Autos an Land (Boote: auf dem Wasser; an Land kriechen sie mit 3,6 km/h). Jedes Modell erreicht sie in etwa 2 s (schnellere beschleunigen stärker); im Wasser gilt höchstens `maxWaterSpeedKmh`, rückwärts höchstens `maxReverseSpeedKmh`. Fehlende Modelle werden ergänzt |
-| `modelSpaceSpeedKmh` | `rover` 100 | je 1–100 | Höchstgeschwindigkeit in Weltraumwelten (Mond, Mars, Gruppe `space`) je Automodell; Modelle, die hier fehlen, fahren dort wie überall |
+| `modelSpaceSpeedKmh` | `rover` 50 | je 1–100 | Höchstgeschwindigkeit in Weltraumwelten (Mond, Mars, Gruppe `space`) je Automodell; Modelle, die hier fehlen, fahren dort wie überall |
 | `maxReverseSpeedKmh` | `10.8` | 1–100 | Höchstgeschwindigkeit rückwärts |
 | `maxWaterSpeedKmh` | `5.76` | 1–100 | Höchstgeschwindigkeit der Autos im Wasser |
 | `maxCarsPerChunk` | `8` | 1–50 | So viele Fahrzeuge dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |
@@ -113,13 +120,13 @@ Mond, Mars und Lobby gehen auch als Welt aus der `bukkit.yml`: `generator: Cyber
 
 ## Welt-Gruppen
 
-Mond und Mars sind Survival-Welten und können in einer Gruppe sein (`/worlds group`). Das UFO reist als Fahrzeug mit und
+Mond und Mars sind Survival-Welten und können in einer Gruppe sein (`/worlds group`). Für Orions Missionen müssen Mond, Mars
+und Lobby in derselben Gruppe sein: Sonst fehlen Fracht und Erze nach dem Weltwechsel im Inventar. Das UFO reist als Fahrzeug mit und
 braucht zum Fliegen kein Item.
 
 ## Missionen
 
-`missions.json` enthält die Missionen des Missionsleiters. Weitere einfach in die Liste eintragen und neu starten; bei mehreren
-zeigt er eine Auswahl. Einträge mit Fehlern werden übersprungen (Hinweis im Log).
+`missions.json` enthält die Missionen aller Missionsleiter. Weitere einfach in die Liste eintragen und neu starten. Einträge mit Fehlern werden übersprungen (Hinweis im Log).
 
 Bringt ein Update neue Missionen mit, hängt das Plugin sie beim Start einmal hinten an; eigene Einträge bleiben, wie sie sind.
 Was es schon angehängt hat, steht in `known`: Eine gelöschte Mission kommt deshalb nicht wieder. Wer sie zurück will, löscht
@@ -130,6 +137,9 @@ ihre `id` auch dort.
   "id": "redstone",
   "name": "Redstone",
   "description": "Das Labor braucht Nachschub.",
+  "leader": "luna",
+  "type": "mining",
+  "requires": { "level": 2, "missions": { "moon_crystal": 3 } },
   "task": { "type": "deliver", "item": "redstone" },
   "repeatLast": false,
   "stages": [
@@ -139,15 +149,28 @@ ihre `id` auch dort.
 ```
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
+- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
+  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Neue Missionsleiter entstehen im Code mit
+  einem Eintrag in `missions/Leader` (Gebäude, Farbe, Platz daneben), einem Namen in `messages.json` und Missionen mit seiner
+  `id` hier.
+- `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
+- `requires`: was man vorher braucht, darf fehlen. `level` ist das Level im Typ der Mission (1 bis 10), `missions` sagt, wie viele
+  Stufen anderer Missionen geschafft sein müssen. Gibt es eine davon nicht mehr, gilt sie nicht als Bedingung.
 - `task`: was zu tun ist. `amount` in der Stufe zählt, wie viel davon.
 
   | `type` | Aufgabe |
   |---|---|
-  | `deliver` | Items bringen, dazu gehört `item` |
+  | `deliver` | Items bringen, dazu gehört `item` oder `items` mit mehreren; die Zahlen sind die Anteile, `amount` die Summe |
   | `rescue_cows` | Mondkühe in die Raumstation führen; höchstens 6 stehen gleichzeitig bereit |
   | `recover_probe` | Datenspeicher aus Sonden holen, eine Sonde nach der anderen |
+  | `repair` | `target` ist `radio_mast` (Mond) oder `rover` (Mars), `items` das Material für jedes Stück |
+  | `defeat` | Gegner besiegen, `target` ist `pirates` (Mond) oder `guards` (Mars) |
+  | `rescue_people` | Gefangene auf dem Mars befreien und in die Station bringen; höchstens 4 gleichzeitig |
+  | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
+  | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
 
-  Die letzten beiden brauchen eine Mondwelt mit fertiger Station, sonst bietet er sie nicht an.
+  Alle außer `deliver` brauchen die fertige Station auf ihrem Planeten (die letzten beiden auf Mond und Mars), sonst fehlen
+  sie im Menü. `defeat` braucht außerdem eine Welt, die nicht friedlich ist.
 - `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `items`: Belohnung, darf fehlen.
@@ -184,6 +207,6 @@ Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst 
 
 ## Datenbank
 
-Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt) und
-`space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
-legt das Plugin selbst an. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
+`space_daily_missions` (Tagesmissionen) und `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist)
+legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).

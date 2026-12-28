@@ -31,9 +31,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -49,17 +51,26 @@ class MissionBoardTest {
     private static final UUID PLAYER = new UUID(1, 2);
 
     private final World moon = mock();
-    private final MissionTask search = mock();
-    private final Mission crystals = mission("crystals", 8, mock());
+    private final MissionTask search = TestMissions.task();
+    private final Mission crystals = mission("crystals", 8, TestMissions.task());
     private final Mission probe = mission("probe", 2, this.search);
     private final MissionDatabase database = mock();
     private final AtomicBoolean enabled = new AtomicBoolean(true);
     private final MissionBoard board =
-            new MissionBoard(this.database, List.of(this.crystals, this.probe), this.enabled::get);
+            new MissionBoard(this.database, new MissionRules(List.of(this.crystals, this.probe)), this.enabled::get);
     private final Player player = mock();
 
     private static Mission mission(String id, int goal, MissionTask task) {
-        return new Mission(id, id, "", task, true, List.of(new MissionStage(1, goal, 0, 0, List.of())));
+        return new Mission(
+                id,
+                id,
+                "",
+                MissionType.MINING,
+                Set.of(Leader.LUNA),
+                Requirement.NONE,
+                task,
+                true,
+                List.of(new MissionStage(1, goal, 0, 0, List.of())));
     }
 
     @BeforeEach
@@ -72,21 +83,37 @@ class MissionBoardTest {
     }
 
     @Test
-    void showsTheAcceptedMissionsAndTheirTargets() {
-        when(this.search.place(any(), any())).thenReturn(Optional.of(new Location(this.moon, 120.5, 0, -40.5)));
-        when(this.search.delivery(any(), any())).thenReturn(Optional.of(new Location(this.moon, 0.5, 0, 31.5)));
+    void showsTheTrackedMissionAndItsTarget() {
+        when(this.moon.getName()).thenReturn("moon");
+        Location place = new Location(this.moon, 120.5, 0, -40.5);
+        when(this.search.place(any(), any())).thenReturn(Optional.of(place));
         saved(Map.of("crystals", new MissionProgress(2, false, 0, 0), "probe", new MissionProgress(0, true, 1, 0)));
         this.board.arrive(this.player);
 
+        Way target = new Way.At(120, -41, "moon", null, null);
         assertEquals(
-                List.of(new MissionBoard.Active(
-                        "probe", 1, 2, new MissionBoard.Target(120, -41), new MissionBoard.Target(0, 31), false)),
+                List.of(new MissionBoard.Active("probe", 1, 2, target, new Way.OnSite())),
                 this.board.shown(PLAYER, this.moon));
-        assertEquals(
-                List.of(new MissionBoard.Active("probe", 1, 2, null, null, false)),
-                this.board.shown(PLAYER, mock(World.class)));
         this.enabled.set(false);
         assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());
+    }
+
+    /** Resting missions are neither shown nor worked on, but what they handed out still belongs to them. */
+    @Test
+    void onlyOneMissionIsTracked() {
+        MissionProgress accepted = new MissionProgress(0, true, 1, 0);
+        saved(Map.of("crystals", accepted, "probe", accepted.withTracked(true)));
+        this.board.arrive(this.player);
+        assertEquals(2, this.board.accepted(PLAYER).size());
+        assertEquals(this.probe, this.board.tracked(PLAYER).orElseThrow().mission());
+        assertTrue(this.board.tracked(PLAYER, this.crystals).isEmpty());
+        assertEquals("probe", this.board.shown(PLAYER, this.moon).getFirst().name());
+        assertEquals(1, this.board.shown(PLAYER, this.moon).size());
+        assertTrue(this.board.runs(PLAYER).orElseThrow().contains(PLAYER + "/crystals/0/1"));
+
+        // Finished: the other one goes on
+        this.board.update(PLAYER, this.probe, new MissionProgress(1, false, 0, 1));
+        assertEquals(this.crystals, this.board.tracked(PLAYER).orElseThrow().mission());
     }
 
     @Test
@@ -100,8 +127,7 @@ class MissionBoardTest {
         slow.complete(Map.of());
 
         assertEquals(
-                Optional.of(new Assignment(PLAYER, this.crystals, accepted)),
-                this.board.assignment(PLAYER, this.crystals));
+                Optional.of(Assignment.of(PLAYER, this.crystals, accepted)), this.board.tracked(PLAYER, this.crystals));
     }
 
     @Test
@@ -112,12 +138,46 @@ class MissionBoardTest {
         when(quit.getPlayer()).thenReturn(this.player);
         this.board.onQuit(quit);
         this.board.update(PLAYER, this.crystals, new MissionProgress(0, true, 1, 0));
-        assertTrue(this.board.assignments(PLAYER).isEmpty());
+        assertTrue(this.board.accepted(PLAYER).isEmpty());
     }
 
     @Test
     void askingForStrangersReadsNothing() {
         this.board.refresh(List.of(PLAYER));
         verify(this.database, never()).load(PLAYER);
+    }
+
+    /** Nothing may be taken from a player while it is not known what they work on. */
+    @Test
+    void runsAreOnlyToldOnceTheyAreKnown() {
+        CompletableFuture<Map<String, MissionProgress>> slow = new CompletableFuture<>();
+        when(this.database.load(PLAYER)).thenReturn(slow);
+        this.board.arrive(this.player);
+        assertTrue(this.board.runs(PLAYER).isEmpty());
+        slow.complete(Map.of("crystals", new MissionProgress(3, true, 2, 0)));
+
+        String stage = PLAYER + "/crystals/3";
+        assertEquals(Optional.of(Set.of(stage, stage + "/2")), this.board.runs(PLAYER));
+        this.enabled.set(false);
+        assertTrue(this.board.runs(PLAYER).isEmpty());
+        assertTrue(this.board.runs(new UUID(3, 4)).isEmpty());
+    }
+
+    @Test
+    void aRunEndsWithItsStepAndWithTheStage() {
+        List<UUID> changed = new ArrayList<>();
+        this.board.onChange(changed::add);
+        saved(Map.of("crystals", new MissionProgress(0, true, 0, 0)));
+        this.board.arrive(this.player);
+        assertEquals(1, changed.size());
+        this.board.read(PLAYER);
+        assertEquals(1, changed.size(), "nothing is new");
+
+        String stage = PLAYER + "/crystals/0";
+        this.board.update(PLAYER, this.crystals, new MissionProgress(0, true, 1, 0));
+        assertEquals(Optional.of(Set.of(stage, stage + "/1")), this.board.runs(PLAYER));
+        this.board.update(PLAYER, this.crystals, new MissionProgress(1, false, 0, 1));
+        assertEquals(Optional.of(Set.of()), this.board.runs(PLAYER));
+        assertEquals(List.of(PLAYER, PLAYER, PLAYER), changed);
     }
 }

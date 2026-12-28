@@ -32,6 +32,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /** The {@link MissionProgress} of a player in one mission. */
 @Getter
@@ -67,13 +68,32 @@ public class SQLMission {
     @Column(nullable = false)
     private int rewardDue;
 
+    /** See {@link MissionProgress#dailyStage}; {@code null} for rows from before the daily missions. */
+    @Column
+    private @Nullable Integer dailyStage;
+
+    /** In milliseconds; {@code null} for rows from before the break. */
+    @Column
+    private @Nullable Long finishedAt;
+
+    /** {@code null} for rows from before several missions could be accepted: then the first accepted one is tracked. */
+    @Column
+    private @Nullable Boolean tracked;
+
     SQLMission(String playerUuid, String mission) {
         this.playerUuid = playerUuid;
         this.mission = mission;
     }
 
     MissionProgress progress() {
-        return new MissionProgress(this.completed, this.active, this.delivered, this.rewardDue);
+        return new MissionProgress(
+                this.completed,
+                this.active,
+                this.delivered,
+                this.rewardDue,
+                this.dailyStage == null ? 0 : this.dailyStage,
+                this.finishedAt == null ? 0 : this.finishedAt,
+                Boolean.TRUE.equals(this.tracked));
     }
 
     void store(MissionProgress progress) {
@@ -81,5 +101,8 @@ public class SQLMission {
         this.active = progress.active();
         this.delivered = progress.delivered();
         this.rewardDue = progress.rewardDue();
+        this.dailyStage = progress.dailyStage();
+        this.finishedAt = progress.finishedAt();
+        this.tracked = progress.tracked();
     }
 }

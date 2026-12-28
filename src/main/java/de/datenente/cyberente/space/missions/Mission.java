@@ -24,20 +24,45 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * A mission from {@code missions.json}, stage by stage.
  *
  * @param id the progress of the players is saved under it
+ * @param type finished stages count for its level
+ * @param leaders who offers it, mostly one
+ * @param requirement what unlocks it
  * @param task what to do
  * @param repeatLast whether the last stage can be done again and again
  * @param stages at least one
  */
 public record Mission(
-        String id, String name, String description, MissionTask task, boolean repeatLast, List<MissionStage> stages) {
+        String id,
+        String name,
+        String description,
+        MissionType type,
+        Set<Leader> leaders,
+        Requirement requirement,
+        MissionTask task,
+        boolean repeatLast,
+        List<MissionStage> stages) {
 
     /** The stage after this many finished ones; behind the end it is the last one. */
     MissionStage stageAfter(int completed) {
         return this.stages.get(Math.min(completed, this.stages.size() - 1));
+    }
+
+    Mission with(Requirement changed) {
+        return new Mission(
+                this.id,
+                this.name,
+                this.description,
+                this.type,
+                this.leaders,
+                changed,
+                this.task,
+                this.repeatLast,
+                this.stages);
     }
 }

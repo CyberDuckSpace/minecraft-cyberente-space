@@ -44,6 +44,11 @@ final class PadBlueprint {
             new BlockPos(0, 1, 12),
             new BlockPos(0, 1, -12));
 
+    /** Where players arrive without a UFO: beside the target, between the parking places. */
+    static final BlockPos PAD_ARRIVAL = new BlockPos(8, 1, 8);
+
+    static final float PAD_ARRIVAL_YAW = 135f;
+
     /** Everything of the small station fits into this distance from its center. */
     static final int STATION_RADIUS = 31;
 

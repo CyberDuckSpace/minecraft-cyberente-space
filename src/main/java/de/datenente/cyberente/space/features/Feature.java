@@ -30,11 +30,16 @@ import org.jspecify.annotations.Nullable;
 
 /** What a server admin can switch on and off, in {@code config.json} or with {@code /space}. */
 public enum Feature implements Switch<Feature> {
-    VEHICLE("feature.vehicle", null),
-    UFO("feature.ufo", null),
+    /** All vehicles; which kinds there are is up to the next ones. */
+    VEHICLE("feature.vehicles", null),
+    CARS("feature.cars", VEHICLE),
+    BOATS("feature.boats", VEHICLE),
+    UFO("feature.ufo", VEHICLE),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),
+    /** Players may put own blocks into the zones of the stations and landing pads of all worlds. */
+    STATION_BUILDING("feature.station-blocks", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
     LASERS("feature.lasers", MOON),
@@ -43,6 +48,8 @@ public enum Feature implements Switch<Feature> {
     MARS("feature.mars", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
+    /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
+    LOBBY_HOME("feature.lobby-home", LOBBY),
     /** Crafting space suits; finished ones keep their effect. */
     SUIT("feature.suit", null),
     /** Planting chickens on farmland. */

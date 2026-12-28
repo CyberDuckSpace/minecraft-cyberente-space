@@ -85,6 +85,20 @@ class PadBlueprintTest {
         }
     }
 
+    /** By warp, also while UFOs are parked on all places. */
+    @Test
+    void whoArrivesWithoutAUfoStandsFreeBesideTheUfos() {
+        BlockPos arrival = PadBlueprint.PAD_ARRIVAL;
+        assertTrue(PAD.blocks().containsKey(new BlockPos(arrival.x(), 0, arrival.z())), "no floor");
+        for (int y = 1; y < 40; y++) {
+            assertFalse(PAD.blocks().containsKey(new BlockPos(arrival.x(), y, arrival.z())), "in the way at " + y);
+        }
+        for (BlockPos ufo : PAD.landing()) {
+            double distance = Math.hypot(ufo.x() - arrival.x(), ufo.z() - arrival.z());
+            assertTrue(distance > UFO + 2, "too near to " + ufo);
+        }
+    }
+
     @Test
     void theMissionLeaderStandsFreeInTheDome() {
         BlockPos leader = PadBlueprint.STATION_LEADER;

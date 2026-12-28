@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.recipes;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
+import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.Message;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -59,11 +60,7 @@ public final class RecipesCommand extends Command implements TreeCommand {
     private final Messages messages;
 
     public RecipesCommand(RandomRecipes recipes, RecipeDiscoveries discoveries, Messages messages) {
-        super(
-                "recipes",
-                messages.raw("command.recipes.description"),
-                messages.raw("command.recipes.usage"),
-                List.of("rezepte"));
+        super("recipes", messages.raw("command.recipes.description"), messages.raw("command.recipes.usage"), List.of());
         this.setPermission(PERMISSION);
         this.recipes = recipes;
         this.discoveries = discoveries;
@@ -121,7 +118,8 @@ public final class RecipesCommand extends Command implements TreeCommand {
         }
         int pages = pages(found.size());
         int page = (int) Math.clamp(wanted.getAsLong(), 1, pages);
-        this.messages.send(player, "recipes.header", found.size(), mapping.size(), page, pages);
+        player.sendMessage(new ChatList(this.messages)
+                .title(this.messages.text("recipes.header", found.size(), mapping.size(), page, pages)));
         found.stream()
                 .skip((long) (page - 1) * ENTRIES_PER_PAGE)
                 .limit(ENTRIES_PER_PAGE)

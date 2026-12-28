@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Only its root is saved: a {@link Marker} (players and mobs never notice it) with the {@link CarData}. Everything
  * else, the {@link CarBody}, is built anew when the root loads. The root is never part of the body, so no saved player
  * and no saved chunk can contain a second car; it follows the car while that has ground below it. A car that falls out
- * of the world is back where it last stood.
+ * of the world lands at the spawn.
  *
  * <p>The body is an invisible, AI-less baby pig (the seat, it does the physics: gravity, block
  * collision and driving up single blocks via the step height) with the {@link CarModel} block
@@ -159,7 +159,9 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         this.yaw = place.getYaw();
         CarModel model = this.data.model();
         this.weapon = model.hasMouth() ? new CarWeapon() : null;
-        this.topSpeed = this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
+        this.topSpeed = this.data.hasOwnSpeed()
+                ? CarSettings.toBlocksPerTick(this.data.maxKmh())
+                : this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
         this.body = new CarBody(place, this, services, fleet);
     }
 
@@ -311,7 +313,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         }
         this.ticks++;
         if (this.body.seat.getY() < this.root.marker().getWorld().getMinHeight() - VOID_DEPTH) {
-            this.fleet.rebuild(this);
+            this.fleet.fellOut(this);
             return;
         }
         Player driver = driver();

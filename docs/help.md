@@ -5,65 +5,87 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🚗 Fahrzeuge: Autos und Boote – `/cyberente help vehicle` (oder `fahrzeug`, `boot`)
 
-- `/vehicle` (oder `/fahrzeug`) gibt dir ein Fahrzeug – mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.
+- `/vehicle` öffnet das Menü für dein Fahrzeug: Modell, Farbe und Hupe wählen, Admins holen es dort auch. Es gibt Autos und Boote.
 - Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
-- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen. Das kann jeder, wenn niemand drin sitzt.
+- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
 - `/vehicle model [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
-- Das Raumauto (`/vehicle model rover`) ist auf Mond und Mars am schnellsten.
+- Das Raumauto (`/vehicle model rover`) ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
-- Das UFO craftest du ([Bild](features.md#-rezepte)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
-- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder dreimal schlagen.
-- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. In der Luft schwebst du dann langsam, bis du unten bist, das leere UFO auch.
+- Das UFO craftest du ([Bild](recipes.md)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
+- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
+- **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. Hoch oben fällst du dann schnell und wirst kurz vor dem Boden abgefangen, das leere UFO auch. Über dem Leeren kommt das leere UFO nach kurzer Zeit an den Spawn zurück.
 - Mit **F** (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Flieg über den Himmel hinaus, dann kommt die Auswahl. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **F** bricht den Start ab.
 - **Linksklick** schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.
-- **Rechtsklick** wechselt den Traktorstrahl, er reicht 14 Blöcke tief. **Einsaugen** zieht Spieler ins UFO, wenn ein Platz frei ist. **Festhalten** lässt Tiere und Spieler unter dem UFO schweben und nimmt sie mit. Noch ein Klick schaltet ihn aus, dann sinken alle sanft zu Boden. In der Hauptstation tut beides niemandem etwas.
+- **Rechtsklick** wechselt den Traktorstrahl, er reicht 32 Blöcke tief. **Einsaugen** zieht Spieler ins UFO, wenn ein Platz frei ist. **Festhalten** lässt Tiere und Spieler unter dem UFO schweben und nimmt sie mit. Noch ein Klick schaltet ihn aus, dann sinken alle sanft zu Boden. In der Hauptstation tut beides niemandem etwas.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
 - Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen,
-  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, die rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.
+  Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, von denen manche rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.
 - Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept:
   oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren,
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht. Auch die Garage hat Luft, sobald ihr Tor zugebaut ist.
-- Station, Landeplatz und der Gang dazwischen sind geschützt: Abbauen kannst du dort nur, was Spieler hingestellt haben, und die Ernte im Gewächshaus.
+- Station, Landeplatz und der Gang dazwischen sind geschützt: Abbauen kannst du dort nur, was Spieler hingestellt haben. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu. Wasser und Lava gehen dort nicht. Auch 10 Blöcke drumherum darf niemand den Boden abgraben.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
-- Der Missionsleiter steht in der Raumstation auf dem Mond und in der Station auf dem Mars. Rechtsklick bzw. Benutzen
-  öffnet seine Missionen.
+- In jeder Station steht jemand mit Missionen: Luna auf dem Mond, Ares auf dem Mars und Orion in der Lobby neben dem
+  Spawn. Rechtsklick bzw. Benutzen öffnet die Missionen. Jeder hat andere, bei Orion geht es über mehrere Planeten.
+- Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
+  Coins. Danach macht diese Mission 5 Minuten Pause, die anderen kannst du gleich annehmen.
+- Du kannst bis zu 5 Missionen annehmen, aber nur bei einer geht es voran. Mit `/mission` oder bei jedem Missionsleiter
+  wechselst du: Die anderen ruhen und behalten ihren Stand. Abbrechen kostet nichts, nur der Stand in dieser Stufe und die
+  Items der Mission sind weg.
+- Es gibt fünf Typen: Abbau, Rettung, Bergung, Transport und Kampf. Jede geschaffte Stufe bringt dich im Level ihres
+  Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, darunter steht, was dir fehlt. `/mission
+  level` zeigt deine Level.
+- Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.
 - Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine
   Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.
 - Mondkühe retten: Geh zum Ziel, dort steht die Herde. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an
   einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh,
   wartet am Ziel eine neue.
-- Sonde bergen: Am Ziel steht eine Sonde mit einem Lichtstrahl. Klick sie an und bring den Datenspeicher zum
-  Missionsleiter. Verlierst du ihn, hol dir an derselben Stelle einen neuen.
-- Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
-  Coins.
-- `/mission` zeigt deinen Fortschritt, dein Ziel und die Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du dort geholt hast. `/money` zeigt dein Geld.
+- Sonde, Funkmast, Rover und Leuchtfeuer: Am Ziel siehst du einen Lichtstrahl. Klick an, was dort steht. Zum Reparieren
+  brauchst du das Material im Inventar. Den Datenspeicher der Sonde bringst du zu Luna; verlierst du ihn, hol dir an
+  derselben Stelle einen neuen.
+- Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du
+  gehst.
+- Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie in die
+  Marsstation.
+- Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.
+- Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch
+  aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
+  behältst du.
+- `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
+  dort geholt hast. `/money` zeigt dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
 
-- Auf dem Mars springst du höher. Eine kleine Station mit Landeplatz erwartet dein UFO, dort steht auch ein
-  Missionsleiter. Im roten Gestein steckt Marserz, das gibt es nur hier.
+- Auf dem Mars springst du höher. Eine kleine Station mit Landeplatz erwartet dein UFO, dort steht auch
+  Ares mit seinen Missionen. Im roten Gestein steckt Marserz, das gibt es nur hier.
 - Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde.
 
-## 🛰️ Lobby – `/cyberente help lobby`
+## 🛰️ Hauptstation – `/cyberente help lobby`
 
-- Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
-- Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
-  in der Mitte.
+- Die Hauptstation ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring
+  außen herum.
+- Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder
+  fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.
 - Kommst du von einem anderen Server, landest du hier. `/return` bringt dich zurück an deine letzte Position.
+- Die Hauptstation kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit `/spawn` hier.
+  Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
+- Sind Warps an, bringt dich `/warp` auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond
+  und zur Marsstation.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Admins
   schalten dort mit `/build` das Bauen ein.
 

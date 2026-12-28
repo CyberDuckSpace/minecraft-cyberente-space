@@ -29,17 +29,25 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.missions.combat.DefeatTask;
+import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
+import de.datenente.cyberente.space.missions.site.RepairTask;
+import de.datenente.cyberente.space.missions.site.SignalTask;
+import de.datenente.cyberente.space.missions.transport.TransportTask;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -56,24 +64,64 @@ class MissionConfigTest {
                     "diamond",
                     "bread",
                     "golden_carrot",
-                    "redstone")
+                    "redstone",
+                    "copper_ingot",
+                    "coal",
+                    "cooked_beef",
+                    "golden_apple",
+                    "arrow",
+                    "ender_pearl")
             .collect(Collectors.toMap(key -> key, key -> mock(MissionItem.class)));
 
-    private static final MissionTask RESCUE = mock();
-    private static final MissionTask PROBE = mock();
-    private static final List<String> BUNDLED = List.of("moon_crystal", "mars_ore", "rescue_cows", "recover_probe");
+    private static final MissionTask RESCUE = task(MissionType.RESCUE);
+    private static final MissionTask PROBE = task(MissionType.SALVAGE);
+    private static final List<String> BUNDLED = List.of(
+            "moon_crystal",
+            "mars_ore",
+            "rescue_cows",
+            "recover_probe",
+            "repair_masts",
+            "clear_pirates",
+            "repair_rovers",
+            "free_prisoners",
+            "defeat_guards",
+            "freight",
+            "two_planets",
+            "signals");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
+
+    private static MissionTask task(MissionType type) {
+        MissionTask task = mock();
+        when(task.defaultType()).thenReturn(type);
+        when(task.defaultLeaders()).thenReturn(Set.of(Leader.LUNA));
+        return task;
+    }
 
     @TempDir
     Path folder;
 
     private final MissionConfig config = new MissionConfig(
             Logger.getLogger(MissionConfigTest.class.getName()),
-            mock(Messages.class),
             key -> Optional.ofNullable(ITEMS.get(key)),
-            Map.of("rescue_cows", RESCUE, "recover_probe", PROBE));
+            Map.of(
+                    "deliver",
+                    settings -> new DeliverTask(mock(Messages.class), settings.items()),
+                    "rescue_cows",
+                    TaskSettings.Factory.always(RESCUE),
+                    "recover_probe",
+                    TaskSettings.Factory.always(PROBE),
+                    "repair",
+                    RepairTask.factory(mock(), mock()),
+                    "defeat",
+                    DefeatTask.factory(mock(), mock()),
+                    "rescue_people",
+                    TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
+                    "transport",
+                    TaskSettings.Factory.always(new TransportTask(mock(), mock())),
+                    "signal",
+                    TaskSettings.Factory.always(new SignalTask(mock(), mock()))));
 
     @Test
     void theFileIsWrittenOnce() throws IOException {
@@ -108,7 +156,11 @@ class MissionConfigTest {
 
         List<Mission> missions = this.config.load(this.folder);
 
-        assertEquals(List.of("rescue_cows", "moon_crystal", "mars_ore", "recover_probe"), ids(missions));
+        assertEquals(
+                Stream.concat(Stream.of("rescue_cows", "moon_crystal"), BUNDLED.stream())
+                        .distinct()
+                        .toList(),
+                ids(missions));
         assertEquals("Meine", missions.get(1).name());
         assertEquals(5, missions.get(1).stages().getFirst().goal());
         assertInstanceOf(DeliverTask.class, missions.getFirst().task());
@@ -125,7 +177,7 @@ class MissionConfigTest {
     @Test
     void theOldMissionDoesNotComeBack() throws IOException {
         Files.writeString(file(), "{\"missions\": []}");
-        assertEquals(BUNDLED.subList(1, 4), ids(this.config.load(this.folder)));
+        assertEquals(BUNDLED.subList(1, BUNDLED.size()), ids(this.config.load(this.folder)));
     }
 
     private Path file() {
@@ -172,5 +224,75 @@ class MissionConfigTest {
     private List<Mission> read(String... missions) {
         String json = "{\"missions\": [" + String.join(",", missions) + "]}";
         return this.config.read(JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    /** Every bundled mission can be read, says who has it, and can be reached. */
+    @Test
+    void theBundledMissionsFitTogether() {
+        MissionRules rules = new MissionRules(this.config.load(this.folder));
+        assertEquals(BUNDLED, ids(rules.missions()));
+        for (Mission mission : rules.missions()) {
+            assertEquals(1, mission.leaders().size(), mission.id());
+            assertEquals(3, mission.stages().size(), mission.id());
+        }
+        assertEquals(Set.of(Leader.ORION), rules.byId("freight").orElseThrow().leaders());
+        assertEquals(
+                MissionType.COMBAT, rules.byId("defeat_guards").orElseThrow().type());
+        assertEquals(
+                Map.of("rescue_cows", 3),
+                rules.byId("clear_pirates").orElseThrow().requirement().missions());
+
+        // Finish what is unlocked again and again: in the end nothing may be locked
+        Map<String, MissionProgress> all = new HashMap<>();
+        for (int round = 0; round < 10; round++) {
+            for (Mission mission : rules.missions()) {
+                if (rules.missing(mission, all).isEmpty()) {
+                    all.put(
+                            mission.id(),
+                            TestMissions.finished(
+                                    MissionRules.progress(all, mission).completed() + 1));
+                }
+            }
+        }
+        assertEquals(BUNDLED.size(), all.size());
+    }
+
+    @Test
+    void anEntryFromBeforeKeepsItsLeaders() {
+        List<Mission> missions = read(
+                mission("own", TASK, STAGES),
+                mission("set", TASK + ", \"leader\": \"orion\", \"type\": \"combat\"", STAGES),
+                mission("nobody", TASK + ", \"leader\": \"bob\"", STAGES),
+                mission("nothing", TASK + ", \"type\": \"sleep\"", STAGES));
+        assertEquals(List.of("own", "set"), ids(missions));
+        assertEquals(Leader.stationed(), missions.getFirst().leaders());
+        assertEquals(MissionType.MINING, missions.getFirst().type());
+        assertEquals(Requirement.NONE, missions.getFirst().requirement());
+        assertEquals(Set.of(Leader.ORION), missions.getLast().leaders());
+        assertEquals(MissionType.COMBAT, missions.getLast().type());
+    }
+
+    @Test
+    void whatIsMissingInTheFileIsNotRequired() {
+        String requires = ", \"requires\": {\"level\": 2, \"missions\": {\"first\": 3, \"deleted\": 1}}";
+        List<Mission> missions = read(
+                mission("first", TASK, STAGES),
+                mission("second", TASK + requires, STAGES),
+                mission("level", TASK + ", \"requires\": {\"level\": 11}", STAGES),
+                mission("never", TASK + ", \"requires\": {\"missions\": {\"first\": 0}}", STAGES));
+        assertEquals(List.of("first", "second"), ids(missions));
+        assertEquals(new Requirement(2, Map.of("first", 3)), missions.getLast().requirement());
+    }
+
+    @Test
+    void aTaskNeedsItsSettings() {
+        List<Mission> missions = read(
+                mission("target", "\"task\": {\"type\": \"defeat\", \"target\": \"cows\"}", STAGES),
+                mission("none", "\"task\": {\"type\": \"defeat\"}", STAGES),
+                mission("material", "\"task\": {\"type\": \"repair\", \"target\": \"rover\"}", STAGES),
+                mission("items", "\"task\": {\"type\": \"deliver\"}", STAGES),
+                mission("good", "\"task\": {\"type\": \"defeat\", \"target\": \"pirates\"}", STAGES));
+        assertEquals(List.of("good"), ids(missions));
+        assertEquals(Set.of(Leader.LUNA), missions.getFirst().leaders());
     }
 }

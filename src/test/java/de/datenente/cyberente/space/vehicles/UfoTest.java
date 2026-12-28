@@ -41,6 +41,10 @@ import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Cow;
+import org.bukkit.entity.Player;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
@@ -56,7 +60,7 @@ class UfoTest {
     static final Controls RIGHT = new Controls(false, false, false, true, false, false);
 
     static void steer(UfoFlight flight, Controls controls, int ticks) {
-        for (int tick = 0; tick < ticks; tick++) flight.steer(controls);
+        for (int tick = 0; tick < ticks; tick++) flight.steer(controls, 0);
     }
 
     // region Flying by hand
@@ -145,6 +149,15 @@ class UfoTest {
             ticks++;
         }
         assertTrue(ticks < 20 * 20, "landing takes " + ticks + " ticks");
+    }
+
+    @Test
+    void sinkingByHandIsFastHighUpAndCaughtBeforeTheGround() {
+        UfoFlight flight = new UfoFlight(0);
+        for (int tick = 0; tick < 60; tick++) flight.steer(DOWN, -UfoTrip.descent(200));
+        assertEquals(-UfoTrip.MAX_DESCENT, flight.climb(), 1e-9);
+        flight.steer(DOWN, -UfoTrip.descent(2));
+        assertEquals(-UfoFlight.MAX_CLIMB, flight.climb(), 1e-9);
     }
 
     @Test
@@ -313,4 +326,14 @@ class UfoTest {
         return world;
     }
     // endregion
+
+    /** Moon cows wear a helmet of a display and a stand. */
+    @Test
+    void theBeamTakesCowsWithAHelmetButNotWithARider() {
+        Cow cow = mock(Cow.class);
+        when(cow.getPassengers()).thenReturn(List.of(mock(BlockDisplay.class), mock(ArmorStand.class)));
+        assertFalse(UfoBeam.carriesSomebody(cow));
+        when(cow.getPassengers()).thenReturn(List.of(mock(Player.class)));
+        assertTrue(UfoBeam.carriesSomebody(cow));
+    }
 }

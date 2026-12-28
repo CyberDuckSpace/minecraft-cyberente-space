@@ -30,20 +30,33 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldUnloadEvent;
 
-/** Places for missions around the stations of the moon worlds. From any thread. */
+/** Places for missions around the stations of moon and Mars. From any thread. */
 public final class MissionPlaces implements Listener {
 
-    /** The middle of the finished stations by world, in the order they were found. */
-    private final Map<UUID, Location> stations = Collections.synchronizedMap(new LinkedHashMap<>());
+    /** @param middle of the finished station */
+    private record Station(Planet planet, Location middle) {}
 
-    public void add(Location station) {
-        this.stations.put(station.getWorld().getUID(), station);
+    private final Predicate<Planet> enabled;
+
+    /** By world, in the order they were found. */
+    private final Map<UUID, Station> stations = Collections.synchronizedMap(new LinkedHashMap<>());
+
+    /** @param enabled whether a planet is switched on */
+    public MissionPlaces(Predicate<Planet> enabled) {
+        this.enabled = enabled;
+    }
+
+    public void add(Planet planet, Location station) {
+        this.stations.put(station.getWorld().getUID(), new Station(planet, station));
     }
 
     @EventHandler
@@ -52,34 +65,47 @@ public final class MissionPlaces implements Listener {
     }
 
     /** Without a station there is nowhere to go. */
-    public boolean areKnown() {
-        return !this.stations.isEmpty();
+    public boolean areKnown(Planet planet) {
+        return this.enabled.test(planet) && ofPlanet(planet).findFirst().isPresent();
     }
 
-    /** In {@code here} if it has a station, otherwise in the first world with one. Without a height. */
-    public Optional<Location> find(World here, MissionArea area, String seed) {
-        return station(here).map(station -> {
+    /** Whether there can be enemies: a peaceful world has none. */
+    public boolean areDangerous(Planet planet) {
+        return this.enabled.test(planet)
+                && ofPlanet(planet)
+                        .findFirst()
+                        .filter(world -> world.middle().getWorld().getDifficulty() != Difficulty.PEACEFUL)
+                        .isPresent();
+    }
+
+    /** In {@code here} if it has a station on this planet, otherwise in the first world with one. Without a height. */
+    public Optional<Location> find(Planet planet, World here, MissionArea area, String seed) {
+        return station(planet, here).map(middle -> {
             MissionArea.Offset offset = area.offset(seed);
             return new Location(
-                    station.getWorld(),
-                    station.getBlockX() + offset.x() + 0.5,
-                    0,
-                    station.getBlockZ() + offset.z() + 0.5);
+                    middle.getWorld(), middle.getBlockX() + offset.x() + 0.5, 0, middle.getBlockZ() + offset.z() + 0.5);
         });
     }
 
-    /** The garage of the same station. Without a height. */
+    /** The garage of the moon station. Without a height. */
     public Optional<Location> garage(World here) {
-        return station(here)
-                .map(station -> new Location(
-                        station.getWorld(), station.getX(), 0, station.getZ() + MoonStation.GARAGE_DISTANCE));
+        return station(Planet.MOON, here)
+                .map(middle ->
+                        new Location(middle.getWorld(), middle.getX(), 0, middle.getZ() + MoonStation.GARAGE_DISTANCE));
     }
 
-    private Optional<Location> station(World here) {
-        Location station = this.stations.get(here.getUID());
-        if (station != null) return Optional.of(station);
+    /** The middle of the station, in the same world as {@link #find}. */
+    public Optional<Location> station(Planet planet, World here) {
+        Station station = this.stations.get(here.getUID());
+        if (station != null && station.planet() == planet) {
+            return Optional.of(station.middle().clone());
+        }
+        return ofPlanet(planet).findFirst().map(found -> found.middle().clone());
+    }
+
+    private Stream<Station> ofPlanet(Planet planet) {
         synchronized (this.stations) {
-            return List.copyOf(this.stations.values()).stream().findFirst();
+            return List.copyOf(this.stations.values()).stream().filter(station -> station.planet() == planet);
         }
     }
 }

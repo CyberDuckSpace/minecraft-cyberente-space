@@ -29,10 +29,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
-import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -60,9 +60,6 @@ public final class MissionConfig {
     /** In the files from before {@link #KNOWN}. */
     private static final Set<String> FIRST_MISSIONS = Set.of("moon_crystal");
 
-    /** The kind that needs an item. */
-    private static final String DELIVER = "deliver";
-
     /** Fits into the column of the database. */
     private static final Pattern ID = Pattern.compile("[a-z0-9_]{1,64}");
 
@@ -72,22 +69,17 @@ public final class MissionConfig {
     private static final int MAX_VALUE = 1_000_000;
 
     private final Logger logger;
-    private final Messages messages;
     private final Function<String, Optional<MissionItem>> items;
-    private final Map<String, MissionTask> tasks;
+    private final Map<String, TaskSettings.Factory> tasks;
     private final Gson gson = new Gson();
 
     /**
      * @param items finds an item by its key
-     * @param tasks the other kinds of tasks by their type
+     * @param tasks the kinds of tasks by their type
      */
     public MissionConfig(
-            Logger logger,
-            Messages messages,
-            Function<String, Optional<MissionItem>> items,
-            Map<String, MissionTask> tasks) {
+            Logger logger, Function<String, Optional<MissionItem>> items, Map<String, TaskSettings.Factory> tasks) {
         this.logger = logger;
-        this.messages = messages;
         this.items = items;
         this.tasks = Map.copyOf(tasks);
     }
@@ -154,7 +146,16 @@ public final class MissionConfig {
                 this.logger.warning("Skipping a mission in " + FILE_NAME + ": " + ex.getMessage() + " in " + entry);
             }
         }
-        return List.copyOf(missions);
+        return missions.stream().map(mission -> reachable(mission, missions)).toList();
+    }
+
+    /** A mission that is needed for another one can be deleted by the admin: then it is not needed any more. */
+    private Mission reachable(Mission mission, List<Mission> all) {
+        Map<String, Integer> needed = new HashMap<>(mission.requirement().missions());
+        needed.keySet().retainAll(all.stream().map(Mission::id).toList());
+        if (needed.size() == mission.requirement().missions().size()) return mission;
+        this.logger.warning(mission.id() + " in " + FILE_NAME + " requires a mission that is not there, ignoring that");
+        return mission.with(new Requirement(mission.requirement().level(), Map.copyOf(needed)));
     }
 
     private Mission mission(@Nullable Entry entry) {
@@ -166,22 +167,51 @@ public final class MissionConfig {
             check(stage != null, "a stage is empty");
             stages.add(stage(stages.size() + 1, stage));
         }
-        String description = entry.description == null ? "" : entry.description;
+        MissionTask task = task(entry.task);
         return new Mission(
                 entry.id,
                 entry.name,
-                description,
-                task(entry.task),
+                entry.description == null ? "" : entry.description,
+                entry.type == null ? task.defaultType() : type(entry.type),
+                entry.leader == null ? task.defaultLeaders() : Set.of(leader(entry.leader)),
+                requirement(entry.requires),
+                task,
                 !Boolean.FALSE.equals(entry.repeatLast),
                 List.copyOf(stages));
     }
 
     private MissionTask task(@Nullable Task task) {
         check(task != null && task.type != null, "\"task\" has no \"type\"");
-        if (DELIVER.equals(task.type)) return new DeliverTask(this.messages, item(task.item));
-        MissionTask other = this.tasks.get(task.type);
-        check(other != null, "there is no task \"" + task.type + "\"");
-        return other;
+        TaskSettings.Factory factory = this.tasks.get(task.type);
+        check(factory != null, "there is no task \"" + task.type + "\"");
+        List<MissionStage.Reward> items = new ArrayList<>(items(task.items));
+        if (task.item != null) items.add(new MissionStage.Reward(item(task.item), 1));
+        return factory.create(new TaskSettings(List.copyOf(items), task.target));
+    }
+
+    private static MissionType type(String id) {
+        return MissionType.byId(id).orElseThrow(() -> new IllegalArgumentException("there is no type \"" + id + "\""));
+    }
+
+    private static Leader leader(String id) {
+        return Leader.byId(id).orElseThrow(() -> new IllegalArgumentException("there is no leader \"" + id + "\""));
+    }
+
+    private static Requirement requirement(@Nullable Requires requires) {
+        if (requires == null) return Requirement.NONE;
+        int level = requires.level == null ? 1 : requires.level;
+        check(level >= 1 && level <= MissionLevel.MAX, "\"level\" is not between 1 and " + MissionLevel.MAX);
+        Map<String, Integer> missions = requires.missions == null ? Map.of() : requires.missions;
+        missions.values()
+                .forEach(times -> check(times != null && times >= 1, "a number in \"requires\" is less than 1"));
+        return new Requirement(level, Map.copyOf(missions));
+    }
+
+    private List<MissionStage.Reward> items(@Nullable Map<String, Integer> entries) {
+        if (entries == null) return List.of();
+        return entries.entrySet().stream()
+                .map(entry -> new MissionStage.Reward(item(entry.getKey()), amount(entry.getValue())))
+                .toList();
     }
 
     private MissionStage stage(int number, Stage stage) {
@@ -189,11 +219,7 @@ public final class MissionConfig {
         check(
                 stage.experience >= 0 && stage.experience <= MAX_VALUE,
                 "\"experience\" is not between 0 and " + MAX_VALUE);
-        List<MissionStage.Reward> rewards = new ArrayList<>();
-        if (stage.items != null) {
-            stage.items.forEach((key, amount) -> rewards.add(new MissionStage.Reward(item(key), amount(amount))));
-        }
-        return new MissionStage(number, amount(stage.amount), stage.coins, stage.experience, List.copyOf(rewards));
+        return new MissionStage(number, amount(stage.amount), stage.coins, stage.experience, items(stage.items));
     }
 
     private MissionItem item(@Nullable String key) {
@@ -219,6 +245,12 @@ public final class MissionConfig {
 
         @Nullable String description;
 
+        @Nullable String type;
+
+        @Nullable String leader;
+
+        @Nullable Requires requires;
+
         @Nullable Task task;
 
         // Missing = true
@@ -230,7 +262,18 @@ public final class MissionConfig {
     private static final class Task {
         @Nullable String type;
 
+        // One of the two, both together is fine as well
         @Nullable String item;
+
+        @Nullable Map<String, Integer> items;
+
+        @Nullable String target;
+    }
+
+    private static final class Requires {
+        @Nullable Integer level;
+
+        @Nullable Map<String, Integer> missions;
     }
 
     private static final class Stage {

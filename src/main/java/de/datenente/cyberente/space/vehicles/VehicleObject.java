@@ -67,7 +67,7 @@ public class VehicleObject {
         speeds.put("sedan", 54.0);
         speeds.put("compact", 36.0);
         speeds.put("van", 32.4);
-        speeds.put("rover", 43.2);
+        speeds.put("rover", 36.0);
         speeds.put("battle", 54.0);
         speeds.put("speedboat", 72.0);
         speeds.put("motorboat", 54.0);
@@ -78,7 +78,7 @@ public class VehicleObject {
     /** The default top speeds in space worlds (km/h): only the rover is faster there. */
     public static Map<String, Double> defaultSpaceSpeeds() {
         Map<String, Double> speeds = new LinkedHashMap<>();
-        speeds.put("rover", 100.0);
+        speeds.put("rover", 50.0);
         return speeds;
     }
 
