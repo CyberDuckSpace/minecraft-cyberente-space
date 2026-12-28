@@ -1,0 +1,70 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.gravity;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.vehicles.CarViewers;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import org.bukkit.block.Block;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Puts the gravity laser and the heavy objects together. What there is to carry comes from others, first of all missions. */
+public final class GravityModule {
+
+    private final GravityLaser laser;
+    private final HeavyObjects objects;
+
+    /** @param isProtected where heavy objects stay out */
+    public GravityModule(
+            JavaPlugin plugin,
+            CyberEnteCore core,
+            TaskScheduler scheduler,
+            Messages messages,
+            Features features,
+            Predicate<Block> isProtected) {
+        BooleanSupplier enabled = features.when(Feature.GRAVITY_LASER);
+        CarViewers viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
+        this.laser = new GravityLaser(messages);
+        this.objects = new HeavyObjects(new HeavyObjects.Services(
+                plugin, core.getPlatform().isFolia(), scheduler, messages, viewers, isProtected, enabled));
+        PluginManager events = plugin.getServer().getPluginManager();
+        events.registerEvents(this.objects, plugin);
+        events.registerEvents(new GravityListener(this.objects, messages, viewers), plugin);
+        core.getExtraItems().add(GravityLaser.ID, enabled, this.laser::create);
+    }
+
+    public GravityLaser laser() {
+        return this.laser;
+    }
+
+    public HeavyObjects objects() {
+        return this.objects;
+    }
+}

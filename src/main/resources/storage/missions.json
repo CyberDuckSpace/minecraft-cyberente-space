@@ -173,6 +173,50 @@
         { "amount": 3, "coins": 65, "experience": 230, "items": { "gold_ingot": 10, "diamond": 3 } },
         { "amount": 4, "coins": 110, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
+    },
+    {
+      "id": "haul_container",
+      "name": "Container bergen",
+      "description": "Ein Container ist vom Kurs abgekommen. Er ist zu schwer zum Tragen: Nimm den Gravitationslaser und stell ihn in die Markierung.",
+      "leader": "luna",
+      "type": "transport",
+      "task": { "type": "haul", "target": "container", "from": "moon", "to": "moon" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 2, "coins": 50, "experience": 200, "items": { "gold_ingot": 8, "redstone": 16 } },
+        { "amount": 3, "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 4 } }
+      ]
+    },
+    {
+      "id": "haul_engine",
+      "name": "Triebwerk holen",
+      "description": "Irgendwo da draußen liegt ein Triebwerk, das wir noch brauchen. Mit zwei Lasern geht es doppelt so schnell.",
+      "leader": "ares",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "haul", "target": "engine", "from": "mars", "to": "mars" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 35, "experience": 120, "items": { "iron_ingot": 16, "redstone": 8 } },
+        { "amount": 2, "coins": 70, "experience": 230, "items": { "gold_ingot": 12, "diamond": 3 } },
+        { "amount": 3, "coins": 115, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "haul_satellite",
+      "name": "Satellit zum Mars",
+      "description": "Der Satellit liegt auf dem Mond und soll zum Mars. Halt ihn hinten an einen Frachter, dann fliegt er mit. Klick den Frachter am Ziel mit dem Laser an.",
+      "leader": "orion",
+      "type": "transport",
+      "requires": { "level": 3 },
+      "task": { "type": "haul", "target": "satellite", "from": "moon", "to": "mars" },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 50, "experience": 180, "items": { "gold_ingot": 8, "ender_pearl": 2 } },
+        { "amount": 2, "coins": 100, "experience": 330, "items": { "gold_ingot": 16, "diamond": 4 } },
+        { "amount": 3, "coins": 160, "experience": 520, "items": { "gold_ingot": 24, "diamond": 8 } }
+      ]
     }
   ],
   "known": [
@@ -187,6 +231,9 @@
     "defeat_guards",
     "freight",
     "two_planets",
-    "signals"
+    "signals",
+    "haul_container",
+    "haul_engine",
+    "haul_satellite"
   ]
 }

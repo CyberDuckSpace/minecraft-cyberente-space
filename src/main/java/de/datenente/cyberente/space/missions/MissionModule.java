@@ -29,11 +29,15 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.gravity.GravityLaser;
+import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
 import de.datenente.cyberente.space.missions.combat.Enemies;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.missions.gear.GearListener;
+import de.datenente.cyberente.space.missions.haul.HaulTask;
+import de.datenente.cyberente.space.missions.haul.HaulWork;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
 import de.datenente.cyberente.space.missions.probe.ProbeTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
@@ -55,14 +59,17 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.vehicles.Freighters;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -86,14 +93,24 @@ public final class MissionModule {
     public record Planets(
             MoonStation station, LandingPads pads, StationRooms rooms, MoonCows cows, Meteoroids meteoroids) {}
 
+    /**
+     * What the missions with something heavy need.
+     *
+     * @param isProtected where nothing heavy gets in
+     */
+    public record Heavy(
+            GravityLaser laser, HeavyObjects objects, Freighters freighters, Predicate<Block> isProtected) {}
+
     private final Services services;
+    private final Heavy heavy;
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final Command command;
     private final List<Rescued> rescued;
 
-    public MissionModule(Services services, Planets planets) {
+    public MissionModule(Services services, Planets planets, Heavy heavy) {
         this.services = services;
+        this.heavy = heavy;
         JavaPlugin plugin = services.plugin();
         Logger logger = plugin.getLogger();
         Messages messages = services.messages();
@@ -153,6 +170,13 @@ public final class MissionModule {
                 RepairTask.TYPE, RepairTask.factory(messages, places),
                 DefeatTask.TYPE, DefeatTask.factory(messages, places),
                 PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)),
+                HaulTask.TYPE,
+                        HaulTask.factory(new HaulTask.Services(
+                                messages,
+                                places,
+                                this.heavy.laser(),
+                                this.heavy.isProtected(),
+                                this.services.features().when(Feature.GRAVITY_LASER))),
                 TransportTask.TYPE, TaskSettings.Factory.always(new TransportTask(messages, places)),
                 SignalTask.TYPE, TaskSettings.Factory.always(new SignalTask(messages, places)));
     }
@@ -189,6 +213,9 @@ public final class MissionModule {
         listen(cows);
         PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
         listen(prisoners);
+        HaulWork haul =
+                new HaulWork(tasks, messages, this.heavy.objects(), this.heavy.freighters(), this.board, counter);
+        listen(haul);
         new MissionField(
                         tasks,
                         this.board,
@@ -198,6 +225,7 @@ public final class MissionModule {
                                 SignalTask.class, clicks,
                                 RescueTask.class, cows,
                                 PrisonerTask.class, prisoners,
+                                HaulTask.class, haul,
                                 DefeatTask.class, new DefeatWork(tasks, messages, sites, enemies, this.board, counter)))
                 .start();
         return List.of(cows, prisoners);

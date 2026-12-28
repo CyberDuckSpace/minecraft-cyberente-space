@@ -36,6 +36,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
+import de.datenente.cyberente.space.missions.haul.HaulTask;
 import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
 import de.datenente.cyberente.space.missions.site.RepairTask;
 import de.datenente.cyberente.space.missions.site.SignalTask;
@@ -87,7 +88,10 @@ class MissionConfigTest {
             "defeat_guards",
             "freight",
             "two_planets",
-            "signals");
+            "signals",
+            "haul_container",
+            "haul_engine",
+            "haul_satellite");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
@@ -118,6 +122,8 @@ class MissionConfigTest {
                     DefeatTask.factory(mock(), mock()),
                     "rescue_people",
                     TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
+                    "haul",
+                    HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), block -> false, () -> true)),
                     "transport",
                     TaskSettings.Factory.always(new TransportTask(mock(), mock())),
                     "signal",

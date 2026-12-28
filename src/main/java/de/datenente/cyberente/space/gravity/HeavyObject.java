@@ -1,0 +1,360 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.gravity;
+
+import de.datenente.cyberente.scheduler.TaskHandle;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Something heavy in the world. It floats in front of those who hold it with a {@link GravityLaser}, slower the heavier it
+ * is, and sinks to the ground when nobody does. It goes through no walls, stays out of protected places and changes no
+ * blocks. It is not saved: its {@link HeavyOwner} makes another one if it is still needed.
+ *
+ * <p>Runs on the scheduler of its box (Folia: the region that owns it; who holds it is close and in the same one).
+ */
+public final class HeavyObject {
+
+    static final int CHECK_TICKS = 20;
+
+    /** The laser can hold it this far away (blocks from the eyes to its middle). */
+    static final double MAX_DISTANCE = 8;
+
+    /** Between the player and its edge. */
+    static final double MIN_SPACE = 2.5;
+
+    /** Further away than this the beam breaks. */
+    static final double BREAKING = 14;
+
+    /** For the box at walls and floors: it may touch them. */
+    private static final double GAP = 0.02;
+
+    private static final int BAR_TICKS = 10;
+    private static final int DUST_TICKS = 4;
+
+    /** @param turn how it was turned when the laser took it, compared with the player */
+    private record Grip(double distance, float turn, GravityBeam beam) {
+
+        Grip at(double newDistance) {
+            return new Grip(newDistance, this.turn, this.beam);
+        }
+    }
+
+    private final HeavyObjects objects;
+    private final HeavyKind kind;
+    private final HeavyOwner owner;
+    private final World world;
+    private final HeavyBody body;
+
+    /** In the order they came; it turns with the first one. */
+    private final Map<UUID, Grip> grips = new LinkedHashMap<>();
+
+    private Vector foot;
+    private float yaw;
+    private boolean resting;
+    private boolean moved;
+    private boolean refused;
+    private @Nullable UUID lastHolder;
+    private TaskHandle task = TaskHandle.NONE;
+    private int ticks;
+    private volatile boolean removed;
+
+    HeavyObject(HeavyObjects objects, HeavyKind kind, HeavyOwner owner, Location place) {
+        this.objects = objects;
+        this.kind = kind;
+        this.owner = owner;
+        this.world = place.getWorld();
+        this.foot = place.toVector();
+        this.yaw = place.getYaw();
+        this.body = objects.body(location(), kind);
+    }
+
+    /** @return false if another plugin did not let it spawn */
+    boolean start() {
+        TaskHandle handle =
+                this.objects.services().scheduler().runOnTimer(this.body.box(), ignored -> tick(), null, 1L, 1L);
+        if (handle != null) this.task = handle;
+        return handle != null && this.body.isComplete();
+    }
+
+    // region Asking
+    public HeavyKind kind() {
+        return this.kind;
+    }
+
+    /** What its owner can schedule on. */
+    public Entity anchor() {
+        return this.body.box();
+    }
+
+    /** The middle of its bottom. */
+    public Location location() {
+        return new Location(this.world, this.foot.getX(), this.foot.getY(), this.foot.getZ(), this.yaw, 0f);
+    }
+
+    private Location middle() {
+        return location().add(0, this.kind.height() / 2, 0);
+    }
+
+    public boolean isHeld() {
+        return !this.grips.isEmpty();
+    }
+
+    /** It lies on something and nobody holds it. */
+    public boolean isResting() {
+        return this.resting && !isHeld();
+    }
+
+    public boolean isRemoved() {
+        return this.removed;
+    }
+
+    /** Who holds it right now. */
+    public List<Player> holders() {
+        return this.grips.keySet().stream()
+                .map(Bukkit::getPlayer)
+                .filter(player -> player != null)
+                .toList();
+    }
+
+    /** Who has put it down. */
+    public Optional<UUID> lastHolder() {
+        return Optional.ofNullable(this.lastHolder);
+    }
+
+    HeavyOwner owner() {
+        return this.owner;
+    }
+    // endregion
+
+    // region Holding
+    /** On its region, close to the player. */
+    void grab(Player player) {
+        if (this.removed || this.grips.containsKey(player.getUniqueId())) return;
+        Location eye = player.getEyeLocation();
+        double distance = limit(eye.distance(middle()));
+        GravityBeam beam =
+                new GravityBeam(middle(), eye, this.objects.services().folia());
+        this.grips.put(player.getUniqueId(), new Grip(distance, this.yaw - eye.getYaw(), beam));
+        this.objects.held(player, this);
+        this.resting = false;
+        this.world.playSound(middle(), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.8f, 1.7f);
+        tellStatus();
+    }
+
+    void release(UUID player) {
+        Grip grip = this.grips.remove(player);
+        if (grip == null) return;
+        grip.beam().remove();
+        this.objects.released(player, this);
+        this.lastHolder = player;
+        this.world.playSound(middle(), Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.8f, 1.7f);
+    }
+
+    /** Further away or closer. */
+    void push(Player player, double blocks) {
+        this.grips.computeIfPresent(player.getUniqueId(), (id, grip) -> grip.at(limit(grip.distance() + blocks)));
+        tellStatus();
+    }
+
+    /** One step further away, and from the end back to the start: for those who have only one button. */
+    void pushAround(Player player, double blocks) {
+        this.grips.computeIfPresent(
+                player.getUniqueId(),
+                (id, grip) -> grip.at(grip.distance() >= MAX_DISTANCE ? limit(0) : limit(grip.distance() + blocks)));
+        tellStatus();
+    }
+
+    private double limit(double distance) {
+        return Math.clamp(distance, this.kind.width() / 2 + MIN_SPACE, MAX_DISTANCE);
+    }
+
+    /** Offline, dead, in another world, too far away, without the laser in the hand or without the mission. */
+    private boolean canHold(@Nullable Player player) {
+        return player != null
+                && !player.isDead()
+                && Bukkit.isOwnedByCurrentRegion(player)
+                && player.getWorld().equals(this.world)
+                && !player.isInsideVehicle()
+                && player.getEyeLocation().distanceSquared(middle()) <= BREAKING * BREAKING
+                && this.objects.isArmed(player)
+                && (this.ticks % CHECK_TICKS != 0 || this.owner.mayMove(player));
+    }
+    // endregion
+
+    // region Moving
+    private void tick() {
+        if (this.removed) return;
+        this.ticks++;
+        for (UUID holder : List.copyOf(this.grips.keySet())) {
+            if (!canHold(Bukkit.getPlayer(holder))) release(holder);
+        }
+        if (isHeld()) follow();
+        else if (!this.resting) sink();
+        if (this.ticks % HeavyBody.MOVE_TICKS == 0) show();
+        if (this.ticks % CHECK_TICKS != 0) return;
+        if (!this.body.isComplete()) {
+            leave();
+            return;
+        }
+        this.body.showToPlayers();
+        // The ground can be dug away
+        if (!isHeld() && this.resting) this.resting = !isFree(this.foot.clone().subtract(new Vector(0, 0.1, 0)));
+        if (this.objects.isEnabled()) this.owner.check(this);
+        else leave();
+    }
+
+    /** To the middle of where the holders look. */
+    private void follow() {
+        Vector target = new Vector();
+        boolean first = true;
+        for (Map.Entry<UUID, Grip> entry : this.grips.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null) continue;
+            Location eye = player.getEyeLocation();
+            target.add(eye.getDirection().multiply(entry.getValue().distance()).add(eye.toVector()));
+            if (first) turn(eye.getYaw() + entry.getValue().turn());
+            first = false;
+        }
+        target.multiply(1.0 / this.grips.size()).subtract(new Vector(0, this.kind.height() / 2, 0));
+        this.refused = false;
+        go(HeavyMotion.towards(this.foot, target, this.kind.speed(this.grips.size()), this::isFree));
+        if (this.ticks % BAR_TICKS == 0) tellStatus();
+    }
+
+    private void turn(float newYaw) {
+        if (newYaw != this.yaw) this.moved = true;
+        this.yaw = newYaw;
+    }
+
+    private void sink() {
+        Vector lower = HeavyMotion.sink(this.foot, this::isFree);
+        if (lower == this.foot) {
+            this.resting = true;
+            Location place = location();
+            this.world.playSound(place, Sound.BLOCK_NETHERITE_BLOCK_FALL, SoundCategory.BLOCKS, 1f, 0.7f);
+            this.world.spawnParticle(
+                    Particle.POOF, place, 12, this.kind.width() / 3, 0.05, this.kind.width() / 3, 0.02);
+        }
+        go(lower);
+    }
+
+    private void go(Vector next) {
+        if (next == this.foot) return;
+        this.foot = next;
+        this.moved = true;
+    }
+
+    /** Whether it fits there: nothing solid, nothing protected and nothing another region has to say. */
+    private boolean isFree(Vector place) {
+        boolean free = this.objects.isFree(this.world, place, this.kind);
+        if (!free && this.objects.isProtected(this.world, place, this.kind)) this.refused = true;
+        return free;
+    }
+
+    static BoundingBox box(Vector foot, HeavyKind kind) {
+        double half = kind.width() / 2 - GAP;
+        return new BoundingBox(
+                foot.getX() - half,
+                foot.getY() + GAP / 2,
+                foot.getZ() - half,
+                foot.getX() + half,
+                foot.getY() + kind.height() - GAP,
+                foot.getZ() + half);
+    }
+
+    private void show() {
+        if (this.moved) this.body.moveTo(location());
+        this.moved = false;
+        if (!isHeld()) return;
+        Location middle = middle();
+        List<Player> bedrock = this.ticks % DUST_TICKS == 0 ? this.body.bedrockViewers() : List.of();
+        this.grips.forEach((uuid, grip) -> {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player == null) return;
+            Location eye = player.getEyeLocation();
+            grip.beam().show(middle, eye);
+            GravityBeam.dust(middle, eye, bedrock);
+        });
+    }
+
+    private void tellStatus() {
+        for (Player player : holders()) {
+            double distance = this.grips.get(player.getUniqueId()).distance();
+            this.objects.tellStatus(player, this.kind, distance, this.grips.size(), this.refused);
+        }
+    }
+    // endregion
+
+    // region Leaving
+    /** It disappears for good. On its region. */
+    public void leave() {
+        if (this.removed) return;
+        Location middle = middle();
+        this.world.spawnParticle(Particle.END_ROD, middle, 40, 0.6, 0.6, 0.6, 0.05);
+        this.world.playSound(middle, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, SoundCategory.NEUTRAL, 1f, 0.8f);
+        vanish();
+    }
+
+    /** The same without a sign. On its region. */
+    public void vanish() {
+        gone();
+        this.body.remove();
+    }
+
+    /** It is removed or unloaded already. On its region. */
+    void gone() {
+        if (this.removed) return;
+        this.removed = true;
+        this.task.cancel();
+        for (Map.Entry<UUID, Grip> grip : new ArrayList<>(this.grips.entrySet())) {
+            grip.getValue().beam().remove();
+            this.objects.released(grip.getKey(), this);
+        }
+        this.objects.forget(this);
+        this.owner.gone(this);
+    }
+
+    /** The block it lies on or floats above. */
+    public Block ground() {
+        return location().subtract(0, 0.5, 0).getBlock();
+    }
+    // endregion
+}

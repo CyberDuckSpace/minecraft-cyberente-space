@@ -73,6 +73,11 @@ public final class Shipyard {
         return this.services.rescue();
     }
 
+    /** What missions can load heavy things into. */
+    public Freighters freighters() {
+        return new Freighters(this.fleets.values());
+    }
+
     public void registerRecipes() {
         new ShipRecipes(this.items).register(this.services.plugin());
     }

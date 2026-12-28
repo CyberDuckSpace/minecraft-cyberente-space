@@ -30,12 +30,13 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** The shot: a red beam for Java players (block displays) and particles, which Bedrock players see too. */
-final class LaserBeam {
+public final class LaserBeam {
 
     static final long VISIBLE_TICKS = 12L;
 
@@ -50,10 +51,9 @@ final class LaserBeam {
     /** On the region of {@code from}. */
     static void show(Location from, Location to, TaskScheduler scheduler) {
         Vector way = to.toVector().subtract(from.toVector());
-        float length = (float) way.length();
-        Quaternionf rotation = LaserHead.rotationTo(way.toVector3f().normalize());
-        spawn(from, rotation, length, Material.REDSTONE_BLOCK, CORE_WIDTH, scheduler);
-        spawn(from, rotation, length, Material.RED_STAINED_GLASS, GLOW_WIDTH, scheduler);
+        double length = way.length();
+        spawn(from, way, Material.REDSTONE_BLOCK, CORE_WIDTH, scheduler);
+        spawn(from, way, Material.RED_STAINED_GLASS, GLOW_WIDTH, scheduler);
 
         Vector step = way.clone().normalize().multiply(PARTICLE_SPACING);
         Location point = from.clone();
@@ -63,16 +63,16 @@ final class LaserBeam {
         }
     }
 
-    private static void spawn(
-            Location from,
-            Quaternionf rotation,
-            float length,
-            Material material,
-            float width,
-            TaskScheduler scheduler) {
+    /** Stretches a block display from its place along this way. */
+    public static Transformation along(Vector way, float width) {
+        Quaternionf rotation = LaserHead.rotationTo(way.toVector3f().normalize());
+        return LaserHead.bar(rotation, new Vector3f(-width / 2, 0, -width / 2), width, (float) way.length());
+    }
+
+    private static void spawn(Location from, Vector way, Material material, float width, TaskScheduler scheduler) {
         BlockDisplay beam = from.getWorld().spawn(from, BlockDisplay.class, display -> {
             display.setBlock(material.createBlockData());
-            display.setTransformation(LaserHead.bar(rotation, new Vector3f(-width / 2, 0, -width / 2), width, length));
+            display.setTransformation(along(way, width));
             display.setBrightness(new Display.Brightness(15, 15));
             display.setViewRange(VIEW_RANGE);
             display.setPersistent(false);
