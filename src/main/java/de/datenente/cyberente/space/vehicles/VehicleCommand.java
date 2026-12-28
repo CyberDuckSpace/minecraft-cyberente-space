@@ -78,7 +78,8 @@ public class VehicleCommand extends Command implements TreeCommand {
 
     private final VehicleCatalog catalog;
 
-    private final ShipCommands ship;
+    private final Vehicles vehicles;
+    private final ActionCommands actions;
 
     private final BedrockPlayers bedrockPlayers;
 
@@ -89,20 +90,22 @@ public class VehicleCommand extends Command implements TreeCommand {
             ShipHangar hangar,
             CarMenu carMenu,
             VehicleCatalog catalog,
-            ShipCommands ship,
+            Vehicles vehicles,
+            ActionCommands actions,
             BedrockPlayers bedrockPlayers,
             Messages messages) {
         super(
                 "vehicle",
                 messages.raw("command.vehicle.choose"),
-                messages.raw("command.vehicle.usage-ship"),
+                messages.raw("command.vehicle.usage-actions"),
                 List.of("vh"));
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.hangar = hangar;
         this.carMenu = carMenu;
         this.catalog = catalog;
-        this.ship = ship;
+        this.vehicles = vehicles;
+        this.actions = actions;
         this.bedrockPlayers = bedrockPlayers;
         this.messages = messages;
     }
@@ -128,12 +131,12 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
 
         if (args.length == 0) {
-            if (!this.ship.openMenu(player)) this.carMenu.carMenu(player);
+            if (!this.vehicles.openMenu(player)) this.carMenu.carMenu(player);
             return true;
         }
         String firstWord = args[0];
         String first = firstWord.toLowerCase(Locale.ROOT);
-        if (this.ship.execute(
+        if (this.actions.execute(
                 player,
                 Stream.of(args).map(word -> word.toLowerCase(Locale.ROOT)).toList())) return true;
         if (HORN_WORDS.contains(first)) {
@@ -149,13 +152,13 @@ public class VehicleCommand extends Command implements TreeCommand {
             return true;
         }
 
-        this.messages.send(sender, "vehicle.help-ship", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.help-actions", String.join(", ", CarColors.NAMES));
         return true;
     }
 
     /**
-     * {@code /vehicle color [color]}: paints the spaceship the player flies or holds, or else chooses the colour of their
-     * cars (the car they drive is repainted at once); without one shows the colours to choose from.
+     * {@code /vehicle color [color]}: paints the vehicle the player drives or the spaceship they hold, or else chooses the
+     * colour of their cars; without one shows the colours to choose from.
      */
     void color(Player player, String[] args) {
         if (args.length == 1) {
@@ -169,14 +172,19 @@ public class VehicleCommand extends Command implements TreeCommand {
         String colorWord = args[1];
         String colorName = colorWord.toLowerCase(Locale.ROOT);
         if (args.length > 2 || !CarColors.BLOCKS.containsKey(colorName)) {
-            this.messages.send(player, "vehicle.help-ship", String.join(", ", CarColors.NAMES));
+            this.messages.send(player, "vehicle.help-actions", String.join(", ", CarColors.NAMES));
             return;
         }
         String name = this.messages.raw(CarColors.NAME_PREFIX + colorName);
-        if (this.hangar.paint(player, colorName)) {
+        Optional<Vehicle> driven = this.vehicles.drivenBy(player);
+        if (driven.filter(Vehicle::hasOwnColor).isPresent()) {
+            driven.get().setColor(colorName);
+            this.messages.send(player, "vehicle.color.painted", name);
+        } else if (this.hangar.paintHeld(player, colorName)) {
             this.messages.send(player, "vehicle.color.ship", name);
         } else if (this.garage.isEnabled()) {
             this.garage.setColor(player, colorName);
+            driven.ifPresent(vehicle -> vehicle.setColor(colorName));
             this.messages.send(player, "vehicle.color.chosen", name);
         } else {
             this.messages.send(player, "vehicle.color.no-ship");
@@ -253,7 +261,8 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
         HornKind kind = parsed.get();
         this.garage.setHorn(player, kind);
-        this.messages.send(player, "vehicle.horn.set", this.messages.raw(kind.messageKey()));
+        this.vehicles.drivenBy(player).ifPresent(vehicle -> vehicle.setHorn(kind));
+        this.messages.send(player, "vehicle.horn.set-for-all", this.messages.raw(kind.messageKey()));
         this.garage.previewHorn(player, kind);
     }
 
@@ -290,6 +299,6 @@ public class VehicleCommand extends Command implements TreeCommand {
             }
             root.then(model);
         }
-        this.ship.arguments(root, nodes);
+        this.actions.arguments(root, nodes);
     }
 }

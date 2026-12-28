@@ -24,46 +24,52 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-/** Plain {@code /vehicle} in a spaceship: everything this ship can do, for pilots without a mouse wheel and right click. */
-final class ShipToolMenu {
+/**
+ * Plain {@code /vehicle} while driving: everything this vehicle can do, for drivers without a mouse wheel and right click.
+ *
+ * @param <V> the kind of vehicle
+ */
+final class VehicleToolMenu<V extends Vehicle> {
 
     private static final int COLUMNS = 1;
 
-    private final ShipFleet fleet;
-    private final ShipMenu menu;
+    private final Fleet<V> fleet;
     private final MenuDialogs dialogs;
+    private final Messages messages;
 
-    ShipToolMenu(ShipFleet fleet, ShipMenu menu, MenuDialogs dialogs) {
+    VehicleToolMenu(Fleet<V> fleet, MenuDialogs dialogs) {
         this.fleet = fleet;
-        this.menu = menu;
         this.dialogs = dialogs;
+        this.messages = fleet.messages;
     }
 
-    void show(Ship ship, Player pilot) {
-        if (this.fleet.drivenBy(pilot) != ship) return;
+    void show(V vehicle, Player driver) {
+        if (this.fleet.drivenBy(driver) != vehicle) return;
         List<ActionButton> buttons = new ArrayList<>();
-        for (ShipTool tool : ship.tools().usable()) buttons.add(button(ship, tool));
-        this.menu.animalsButton(ship).ifPresent(buttons::add);
-        buttons.add(this.dialogs.button(
-                this.fleet.messages.text("ship.menu.close"), Material.BARRIER, (clicker, view) -> {}));
+        for (VehicleTool tool : vehicle.tools().usable()) buttons.add(button(vehicle, tool));
+        buttons.addAll(this.fleet.extraButtons(vehicle));
+        buttons.add(
+                this.dialogs.button(this.messages.text("ship.menu.close"), Material.BARRIER, (clicker, view) -> {}));
         this.dialogs.show(
-                pilot, this.fleet.messages.text("ship.menu.title"), List.of(), List.of(), buttons, COLUMNS, null);
+                driver, this.messages.text("vehicle.menu.title"), List.of(), List.of(), buttons, COLUMNS, null);
     }
 
-    private ActionButton button(Ship ship, ShipTool tool) {
+    private ActionButton button(V vehicle, VehicleTool tool) {
         return this.dialogs.button(
-                this.fleet.messages.text(tool.label().get(), tool.count().getAsInt()),
+                this.messages.text(tool.label().get(), tool.count().getAsInt()),
                 tool.action().icon(),
                 (clicker, view) -> {
-                    if (this.fleet.drivenBy(clicker) != ship) return;
-                    ship.tools().useOnce(clicker, tool);
-                    if (!tool.action().opensWindow()) show(ship, clicker);
+                    if (this.fleet.drivenBy(clicker) != vehicle) return;
+                    // A trip can have begun since
+                    if (vehicle.tools().usable().contains(tool)) vehicle.tools().useOnce(clicker, tool);
+                    if (!tool.action().opensWindow()) show(vehicle, clicker);
                 });
     }
 }

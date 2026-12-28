@@ -30,6 +30,10 @@ import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.RocketItem;
+import de.datenente.cyberente.space.combat.RocketListener;
+import de.datenente.cyberente.space.combat.Rockets;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -39,8 +43,8 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
 import de.datenente.cyberente.switches.SwitchedRecipe;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.Location;
@@ -66,21 +70,22 @@ public final class VehicleModule {
     private final Services services;
     private final CarViewers viewers;
     private final Shipyard ships;
-    private final List<Fleet<?>> fleets = new ArrayList<>();
-    private final ShipWords words = new ShipWords();
+    private final Vehicles vehicles = new Vehicles();
+    private final VehicleWords words = new VehicleWords();
     private final Command command;
 
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
      * @param pads the landing pads on the moon and on Mars
+     * @param hits who can be shot at
      */
-    public VehicleModule(Services services, MoonStation station, LandingPads pads) {
+    public VehicleModule(Services services, MoonStation station, LandingPads pads, HitRules hits) {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         VehicleConfig config = config();
         CarServices car = carServices(config);
-        this.ships = ships(car, config, new ShipDestinations(destinations(station, pads)));
+        this.ships = ships(car, config, new ShipDestinations(destinations(station, pads)), hits);
         this.command = command(cars(car, config));
     }
 
@@ -91,8 +96,9 @@ public final class VehicleModule {
 
     /** The vehicles of a fleet are there as long as their feature is on. */
     private void open(Fleet<?> fleet, Feature... kinds) {
-        this.fleets.add(fleet);
+        this.vehicles.add(fleet);
         listen(new VehicleListener<>(fleet));
+        listen(new DriverListener(fleet));
         // The worlds are loaded by then
         this.services.scheduler().runGlobalLater(fleet::loadAll, 1L);
         for (Feature kind : kinds) {
@@ -121,6 +127,7 @@ public final class VehicleModule {
                 this.viewers,
                 this.services.messages(),
                 CarSettings.of(config),
+                this.words,
                 new HornSpeaker(core.getResourcePackPlayers()::hasPack),
                 new CarTag(CarModels.bundled(this.services.plugin().getLogger())),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -144,7 +151,7 @@ public final class VehicleModule {
         CarFleet fleet =
                 new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
         open(fleet, Feature.CARS, Feature.BOATS);
-        CarGarage garage = new CarGarage(car, models, item, fleet, allowed);
+        CarGarage garage = new CarGarage(car, models, item, allowed);
         garage.addTo(this.services.core().getExtraItems());
         return garage;
     }
@@ -170,7 +177,8 @@ public final class VehicleModule {
                 this.ships.hangar(),
                 menu,
                 catalog,
-                new ShipCommands(this.ships.hangar(), this.words, messages),
+                this.vehicles,
+                new ActionCommands(this.vehicles, this.ships.hangar(), this.words, messages),
                 this.services.core().getBedrockPlayers(),
                 messages);
     }
@@ -178,7 +186,7 @@ public final class VehicleModule {
 
     // region Spaceships
     /** @param car knows the cars and has the horns, which are the same for all vehicles */
-    private Shipyard ships(CarServices car, VehicleConfig config, ShipDestinations destinations) {
+    private Shipyard ships(CarServices car, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
         ShipModels models = ShipModels.bundled(this.services.plugin().getLogger());
@@ -197,7 +205,9 @@ public final class VehicleModule {
                 queue,
                 this.words,
                 car.hornSpeaker(),
-                pilot -> car.settings().horn(hornOf(car.tag(), pilot)));
+                pilot -> car.settings().horn(hornOf(car.tag(), pilot)),
+                hits,
+                rockets(hits));
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
@@ -211,10 +221,27 @@ public final class VehicleModule {
         yard.listeners().forEach(this::listen);
         yard.fleets().forEach((feature, fleet) -> {
             listen(new SwitchedRecipe(recipe -> fleet.isItem(recipe.getResult()), features.when(feature)));
-            listen(new ShipListener(fleet));
             open(fleet, feature);
         });
         return yard;
+    }
+
+    /** The rockets of the fighter with their ammunition. */
+    private Rockets rockets(HitRules hits) {
+        CyberEnteCore core = this.services.core();
+        BooleanSupplier enabled = this.services.features().when(Feature.ROCKETS);
+        RocketItem item = new RocketItem(this.services.messages());
+        item.registerRecipe(this.services.plugin());
+        listen(new SwitchedRecipe(recipe -> RocketItem.isRocket(recipe.getResult()), enabled));
+        listen(new RocketListener());
+        core.getExtraItems().add(RocketItem.ID, enabled, item::create);
+        return new Rockets(
+                this.services.plugin(),
+                this.services.scheduler(),
+                this.viewers,
+                core.getPlatform().isFolia(),
+                hits,
+                enabled);
     }
 
     /** Who has not chosen a horn gets one that fits. */
@@ -259,6 +286,6 @@ public final class VehicleModule {
 
     /** The server stops; after the scheduler. */
     public void close() {
-        this.fleets.forEach(Fleet::clean);
+        this.vehicles.close();
     }
 }

@@ -25,7 +25,9 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -69,8 +71,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private final ShipAutopilot autopilot;
     private final ShipAbility ability;
     private final ShipHelm helm;
-    private final ShipHorn horn;
-    private final ShipTools tools;
+    private final VehicleTools tools;
     private final BedrockSignal bedrockSignal;
     private final CarHits hits = new CarHits();
 
@@ -109,8 +110,16 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
-        this.horn = new ShipHorn(this);
-        this.tools = new ShipTools(this, this.ability, this.horn.tool());
+        this.tools = new VehicleTools(this, services.vehicle(), services.horns(), this::controls);
+    }
+
+    /** The slots choose what a right click does; every ship can travel. */
+    private VehicleControls controls(VehicleTool horn) {
+        Map<VehicleKey, VehicleTool> keys = new EnumMap<>(VehicleKey.class);
+        VehicleTool trip = VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff);
+        keys.put(VehicleKey.SWAP_HANDS, trip.labelled("ship.menu.fly"));
+        this.ability.weapon().ifPresent(weapon -> keys.put(VehicleKey.LEFT_CLICK, weapon));
+        return VehicleControls.byHotbar(keys, this.ability.tools(), horn);
     }
 
     /**
@@ -136,8 +145,8 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.body.showTo(viewer, this.services.viewers().shipViewOf(viewer), this.services.plugin());
     }
 
-    /** Paints the ship, also while it flies. */
-    void setColor(String color) {
+    @Override
+    public void setColor(String color) {
         this.data = this.data.withColor(color);
         ShipTag.write(root().getPersistentDataContainer(), this.data);
         this.body.paint(this.data);
@@ -175,7 +184,8 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return this.ability;
     }
 
-    int ticks() {
+    @Override
+    public int ticks() {
         return this.ticks;
     }
 
@@ -279,7 +289,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.ticks++;
         this.autopilot.count();
         this.ability.watch();
-        this.horn.tick();
+        this.tools.tick();
         Player pilot = driver();
         this.bedrockSignal.show(pilot == null ? BedrockSignal.NOBODY : BedrockSignal.DRIVEN);
         this.body.grip(pilot, this.services.plugin());
@@ -384,24 +394,21 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     }
     // endregion
 
-    // region Clicks of the pilot
-    /** The pilot clicks left. */
-    void strike(Player pilot) {
-        if (this.autopilot.isInHand())
-            this.ability.weapon().ifPresent(weapon -> weapon.click().accept(pilot));
+    // region Tools of the pilot
+    /** On a trip they can only call it off. */
+    @Override
+    public boolean canUse(VehicleAction action) {
+        return action == VehicleAction.FLY || this.autopilot.isInHand();
     }
 
-    boolean isGrip(Entity entity) {
+    @Override
+    public boolean isGrip(Entity entity) {
         return this.body.isGrip(entity);
     }
 
-    ShipTools tools() {
+    @Override
+    public VehicleTools tools() {
         return this.tools;
-    }
-
-    /** The pilot clicks right. */
-    void use(Player pilot) {
-        if (this.autopilot.isInHand()) this.tools.use(pilot);
     }
     // endregion
 
