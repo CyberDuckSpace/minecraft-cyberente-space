@@ -33,9 +33,10 @@ final class ProtectedZone {
     private final ZoneShape shape;
     private final List<BorderEdge> border;
 
-    ProtectedZone(Building building) {
+    /** @param shape of its blocks */
+    ProtectedZone(Building building, ZoneShape shape) {
         this.building = building;
-        this.shape = new ZoneShape(building.blocks().keySet());
+        this.shape = shape;
         this.border = this.shape.border().stream()
                 .map(edge -> edge.moved(building.site().x(), building.site().z()))
                 .toList();
@@ -43,6 +44,16 @@ final class ProtectedZone {
 
     Building building() {
         return this.building;
+    }
+
+    ZoneShape shape() {
+        return this.shape;
+    }
+
+    /** Whether its outline can be this close to a place. */
+    boolean isNear(double x, double z, int range) {
+        return this.shape.isNear(
+                x - this.building.site().x(), z - this.building.site().z(), range);
     }
 
     /** Its outline seen from above, the same at every height of the zone. */

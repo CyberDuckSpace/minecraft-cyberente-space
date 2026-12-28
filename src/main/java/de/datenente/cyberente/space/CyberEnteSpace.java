@@ -34,6 +34,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
@@ -216,6 +217,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         LobbySetup lobby = registerLobby(context);
         LandingPads pads = registerPads(context, moon);
         registerWarps(context, moon, pads);
+        BaseModule bases = registerBases(context, moon, pads);
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
                 moon.station(),
@@ -225,7 +227,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         MissionModule missionModule = registerMissions(context, moon, pads);
         this.missions = missionModule;
         Command shopCommand = registerShop(context, moon, pads);
-        this.storage = registerStorage(context, moon, pads);
+        this.storage = registerStorage(context, moon, pads, bases);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         FlagModule flagModule = registerFlags(context);
@@ -414,6 +416,21 @@ public final class CyberEnteSpace extends JavaPlugin {
         });
     }
 
+    /** Side bases and broken bases out in the worlds. */
+    private BaseModule registerBases(Context context, Moon moon, LandingPads pads) {
+        CyberEnteServices cyberEnte = context.cyberEnte();
+        BaseModule.Services services = new BaseModule.Services(
+                this,
+                context.core(),
+                cyberEnte.getWarps(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                cyberEnte.getFeatures().when(de.datenente.cyberente.features.Feature.WARPS),
+                moon.air()::changed);
+        return new BaseModule(services, moon.station(), pads, moon.zone());
+    }
+
     /** The devices that give rooms their air, as items and in the stations. */
     private void registerAirGenerators(Context context, Moon moon, LandingPads pads, StationTunnel tunnel) {
         BooleanSupplier enabled = context.features().when(Feature.AIR_GENERATOR);
@@ -463,14 +480,14 @@ public final class CyberEnteSpace extends JavaPlugin {
         return new ShopModule(services, moon.station(), pads).command();
     }
 
-    private StorageModule registerStorage(Context context, Moon moon, LandingPads pads) {
+    private StorageModule registerStorage(Context context, Moon moon, LandingPads pads, BaseModule smallBases) {
         Features features = context.features();
         StationStorage chests = new StationStorage(
                 getLogger(), context.scheduler(), moon.station(), pads, features.when(Feature.STORAGE));
         features.onChange(Feature.STORAGE, on -> {
             if (on) chests.buildMissing();
         });
-        StationBases bases = new StationBases(moon.zone(), context.messages());
+        StationBases bases = new StationBases(moon.zone(), context.messages(), smallBases.directory());
         return new StorageModule(this, context.core(), context.scheduler(), context.messages(), features, bases);
     }
 

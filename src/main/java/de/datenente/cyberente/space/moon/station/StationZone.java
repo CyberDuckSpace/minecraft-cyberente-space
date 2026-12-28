@@ -84,8 +84,18 @@ public final class StationZone implements Listener {
      * A finished building in its world, with the blocks that belong to it.
      *
      * @param crops what grows on its fields
+     * @param isMain whether it belongs to the main station of its world
      */
-    record Building(StationSite site, int floor, Map<BlockPos, Material> blocks, Map<BlockPos, Material> crops) {
+    public record Building(
+            StationSite site,
+            int floor,
+            Map<BlockPos, Material> blocks,
+            Map<BlockPos, Material> crops,
+            boolean isMain) {
+
+        Building(StationSite site, int floor, Map<BlockPos, Material> blocks, Map<BlockPos, Material> crops) {
+            this(site, floor, blocks, crops, true);
+        }
 
         Building(StationSite site, int floor, Map<BlockPos, Material> blocks) {
             this(site, floor, blocks, Map.of());
@@ -122,7 +132,7 @@ public final class StationZone implements Listener {
     }
 
     /** @param source asked on the global region */
-    void add(Function<World, Stream<Building>> source) {
+    public void add(Function<World, Stream<Building>> source) {
         this.sources.add(source);
     }
 
@@ -131,7 +141,7 @@ public final class StationZone implements Listener {
         List<ProtectedZone> before = this.zones.getOrDefault(world.getUID(), List.of());
         List<ProtectedZone> found = this.sources.stream()
                 .flatMap(source -> source.apply(world))
-                .map(building -> known(before, building).orElseGet(() -> new ProtectedZone(building)))
+                .map(building -> known(before, building).orElseGet(() -> new ProtectedZone(building, shape(building))))
                 .toList();
         this.zones.put(world.getUID(), found);
         // Fields harvested before they planted themselves again
@@ -141,6 +151,16 @@ public final class StationZone implements Listener {
     /** Its shape is a lot of work and stays the same. */
     private static Optional<ProtectedZone> known(List<ProtectedZone> zones, Building building) {
         return zones.stream().filter(zone -> zone.building().equals(building)).findFirst();
+    }
+
+    /** Side bases of the same kind share theirs. */
+    private ZoneShape shape(Building building) {
+        return this.zones.values().stream()
+                .flatMap(List::stream)
+                .filter(zone -> zone.building().blocks() == building.blocks())
+                .findFirst()
+                .map(ProtectedZone::shape)
+                .orElseGet(() -> new ZoneShape(building.blocks().keySet()));
     }
 
     private void plantMissing(World world, Building building) {
@@ -161,7 +181,7 @@ public final class StationZone implements Listener {
     }
 
     /** What grows on the fields of a building. */
-    static Map<BlockPos, Material> crops(Map<BlockPos, String> blueprint) {
+    public static Map<BlockPos, Material> crops(Map<BlockPos, String> blueprint) {
         Map<BlockPos, Material> crops = new HashMap<>();
         blueprint.forEach((pos, block) -> {
             Material type = Material.matchMaterial(block.replaceFirst("\\[.*", ""));
@@ -171,7 +191,7 @@ public final class StationZone implements Listener {
     }
 
     /** What belongs to a building: no air and no plants. */
-    static Map<BlockPos, Material> solid(Map<BlockPos, String> blueprint) {
+    public static Map<BlockPos, Material> solid(Map<BlockPos, String> blueprint) {
         Map<BlockPos, Material> solid = new HashMap<>();
         blueprint.forEach((pos, block) -> {
             int properties = block.indexOf('[');
@@ -192,9 +212,18 @@ public final class StationZone implements Listener {
                 .anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), block.getType()));
     }
 
-    /** Whether something is finished in this world. From any thread. */
-    public boolean hasBuildings(World world) {
-        return !zonesOf(world).isEmpty();
+    /** Whether something of the main station is finished in this world. From any thread. */
+    public boolean hasMainStation(World world) {
+        return zonesOf(world).stream().anyMatch(zone -> zone.building().isMain());
+    }
+
+    /** Whether a main station stands this close to a place, seen from its middle. From any thread. */
+    public boolean isNearMainStation(World world, int x, int z, int distance) {
+        return zonesOf(world).stream()
+                .map(ProtectedZone::building)
+                .filter(Building::isMain)
+                .anyMatch(building ->
+                        Math.hypot(building.site().x() - x, building.site().z() - z) < distance);
     }
 
     private boolean isCrop(Block block) {
