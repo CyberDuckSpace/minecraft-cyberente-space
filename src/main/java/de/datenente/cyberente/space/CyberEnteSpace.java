@@ -401,7 +401,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
         BooleanSupplier warps = context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
         LobbySetup lobby = new LobbySetup(
-                getLogger(), context.scheduler(), context.messages(), context.features(), this.buildMode, warps);
+                this, context.scheduler(), context.messages(), context.features(), this.buildMode, warps);
         lobby.listeners().forEach(this::listen);
         lobby.connect(context.cyberEnte().getMainSpawn(), context.core().getNetwork());
         return lobby;
