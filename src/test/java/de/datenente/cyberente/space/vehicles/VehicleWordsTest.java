@@ -37,12 +37,12 @@ import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 
-class ShipWordsTest {
+class VehicleWordsTest {
 
-    private final ShipWords words = new ShipWords();
+    private final VehicleWords words = new VehicleWords();
     private final Player player = mock(Player.class);
 
-    ShipWordsTest() {
+    VehicleWordsTest() {
         when(this.player.getUniqueId()).thenReturn(UUID.randomUUID());
     }
 
@@ -67,6 +67,8 @@ class ShipWordsTest {
 
     @Test
     void everyActionHasItsWord() {
-        assertEquals(List.of("beam", "flash", "laser", "animals", "cargo", "honk", "fly"), ShipAction.words());
+        assertEquals(
+                List.of("beam", "rocket", "flash", "laser", "animals", "bite", "cargo", "honk", "fly"),
+                VehicleAction.words());
     }
 }

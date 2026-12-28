@@ -23,10 +23,12 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -81,6 +83,7 @@ public abstract class Fleet<V extends Vehicle> {
     final TaskScheduler scheduler;
     private final HomeGround homeGround;
     final Messages messages;
+    private final VehicleToolMenu<V> toolMenu;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
     private final Map<UUID, V> vehicles = new ConcurrentHashMap<>();
@@ -99,6 +102,7 @@ public abstract class Fleet<V extends Vehicle> {
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
+        this.toolMenu = new VehicleToolMenu<>(this, new MenuDialogs(scheduler, messages));
     }
 
     // region Kind of vehicle
@@ -151,6 +155,21 @@ public abstract class Fleet<V extends Vehicle> {
     /** The message for somebody who finds no seat. */
     String fullKey(V vehicle) {
         return this.texts.full();
+    }
+    // endregion
+
+    // region Menu of the driver
+    /** @return false if this player drives none of these vehicles, or there is no such menu */
+    boolean openMenu(Player driver) {
+        V vehicle = drivenBy(driver);
+        if (vehicle == null) return false;
+        this.toolMenu.show(vehicle, driver);
+        return true;
+    }
+
+    /** What the menu has besides the tools. */
+    List<ActionButton> extraButtons(V vehicle) {
+        return List.of();
     }
     // endregion
 
@@ -300,7 +319,10 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** Removes everything but the root; whoever sits in the vehicle gets out. On the region of the vehicle. */
     void dissolve(V vehicle) {
-        if (!vehicle.isRemoved()) vehicle.removeBody();
+        if (!vehicle.isRemoved()) {
+            vehicle.riders().forEach(vehicle.tools()::letGo);
+            vehicle.removeBody();
+        }
         forget(vehicle);
     }
 
@@ -459,6 +481,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** Somebody got out: they stand next to the vehicle, not in the middle of it. On the region of the vehicle. */
     void left(Player player, V vehicle, Entity seat) {
+        vehicle.tools().letGo(player);
         if (vehicle.isRemoved()) return;
         Location exit = vehicle.exit(seat);
         if (exit != null) this.boarding.standAt(player, exit);

@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What a player chose for their cars (model, colour and horn, saved in their PersistentDataContainer) and the item they
- * get with it. A new choice also changes the car they drive and the car item in their hand. Call on the player's
+ * get with it. A new choice also changes the car item in their hand. Call on the player's
  * thread.
  */
 public final class CarGarage {
@@ -52,20 +52,17 @@ public final class CarGarage {
     private final CarModels models;
     private final CarTag tag;
     private final CarItem item;
-    private final CarFleet fleet;
     private final TaskScheduler scheduler;
     private final Messages messages;
 
     /** Whether there is such a model at the moment: cars and boats have their own switches. */
     private final Predicate<CarModel> allowed;
 
-    public CarGarage(
-            CarServices services, CarModels models, CarItem item, CarFleet fleet, Predicate<CarModel> allowed) {
+    public CarGarage(CarServices services, CarModels models, CarItem item, Predicate<CarModel> allowed) {
         this.services = services;
         this.models = models;
         this.tag = services.tag();
         this.item = item;
-        this.fleet = fleet;
         this.scheduler = services.scheduler();
         this.messages = services.messages();
         this.allowed = allowed;
@@ -179,19 +176,15 @@ public final class CarGarage {
         changeHeld(player, held -> held.withModel(model));
     }
 
-    /** Stores the colour and repaints the car the player drives. */
+    /** Stores the colour; who drives a car repaints that as well. */
     public void setColor(Player player, String color) {
         this.tag.writeColor(player.getPersistentDataContainer(), color);
-        Car car = this.fleet.drivenBy(player);
-        if (car != null) car.setColor(color);
         changeHeld(player, held -> held.withColor(color));
     }
 
-    /** Stores the horn and switches that of the car the player drives. */
+    /** Stores the horn; the vehicle the player drives has to hear of it as well. */
     public void setHorn(Player player, HornKind kind) {
         this.tag.writeHorn(player.getPersistentDataContainer(), kind);
-        Car car = this.fleet.drivenBy(player);
-        if (car != null) car.setHorn(kind);
         changeHeld(player, held -> held.withHorn(kind));
     }
 

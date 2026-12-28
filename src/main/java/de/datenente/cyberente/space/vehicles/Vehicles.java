@@ -23,32 +23,40 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.bukkit.entity.Player;
 
-import org.junit.jupiter.api.Test;
+/** The fleets of all kinds of vehicles. Call on the thread of the player. */
+final class Vehicles {
 
-class ShipToolsTest {
+    private final List<Fleet<?>> fleets = new CopyOnWriteArrayList<>();
 
-    @Test
-    void theFirstSlotsAreTheTools() {
-        for (int slot = 0; slot < 3; slot++) assertEquals(slot, ShipTools.choose(1, slot, 3));
+    void add(Fleet<?> fleet) {
+        this.fleets.add(fleet);
     }
 
-    @Test
-    void theWheelGoesRoundWithinTheTools() {
-        assertEquals(0, ShipTools.choose(2, 3, 3));
-        assertEquals(2, ShipTools.choose(0, 8, 3));
+    /** What this player drives. */
+    Optional<Vehicle> drivenBy(Player player) {
+        return this.fleets.stream()
+                .<Vehicle>map(fleet -> fleet.drivenBy(player))
+                .filter(Objects::nonNull)
+                .findFirst();
     }
 
-    @Test
-    void otherSlotsChangeNothing() {
-        assertEquals(1, ShipTools.choose(1, 7, 3));
-        assertEquals(0, ShipTools.choose(0, 4, 3));
-        assertEquals(2, ShipTools.choose(2, 8, 3));
+    /**
+     * Shows the driver what their vehicle can do.
+     *
+     * @return false if they drive nothing with such a menu
+     */
+    boolean openMenu(Player player) {
+        return this.fleets.stream().anyMatch(fleet -> fleet.openMenu(player));
     }
 
-    @Test
-    void aShipWithOnlyAHornKeepsIt() {
-        for (int slot = 0; slot < 9; slot++) assertEquals(0, ShipTools.choose(0, slot, 1));
+    /** The server stops; after the scheduler. */
+    void close() {
+        this.fleets.forEach(Fleet::clean);
     }
 }

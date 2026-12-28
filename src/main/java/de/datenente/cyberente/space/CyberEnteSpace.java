@@ -162,6 +162,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES = List.of(
+            Feature.ROCKETS,
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
             Feature.GRAVITY_LASER,
