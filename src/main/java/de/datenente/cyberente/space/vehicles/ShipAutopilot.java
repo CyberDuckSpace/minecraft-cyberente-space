@@ -24,7 +24,9 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipTrip.Phase;
+import java.util.OptionalDouble;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -41,14 +43,13 @@ final class ShipAutopilot {
     /** Without an answer where to fly after this many ticks, the start is called off. */
     static final int ROUTE_TIMEOUT_TICKS = 2 * ShipTrip.WARMUP_TICKS;
 
-    /** A ship without pilot looks this often whether it still stands on something. */
-    static final int STANDING_INTERVAL_TICKS = 20;
-
     private final ShipFlight flight;
     private final ShipGround ground;
     private final ShipEffects effects;
     private final Messages messages;
     private final ShipTexts texts;
+    private final ShipApproach approach;
+    private final ShipRest rest;
 
     private Phase phase = Phase.MANUAL;
     private int phaseTicks;
@@ -61,12 +62,20 @@ final class ShipAutopilot {
 
     private int blockedTicks;
 
-    ShipAutopilot(ShipFlight flight, ShipGround ground, ShipEffects effects, Messages messages, ShipTexts texts) {
+    /** Counts the starts, so that a late answer is not taken for a new trip. */
+    private int trip;
+
+    /** The ship has waited above its landing place. */
+    private boolean hasWaited;
+
+    ShipAutopilot(Ship ship, ShipFlight flight, ShipGround ground, ShipEffects effects) {
         this.flight = flight;
         this.ground = ground;
         this.effects = effects;
-        this.messages = messages;
-        this.texts = texts;
+        this.messages = ship.services().messages();
+        this.texts = ship.fleet().shipTexts();
+        this.approach = new ShipApproach(ship, ground);
+        this.rest = new ShipRest(ship, flight, ground, this.approach);
     }
 
     // region State
@@ -78,12 +87,24 @@ final class ShipAutopilot {
         return this.phase == Phase.MANUAL;
     }
 
+    /** Whether the pilot can use what the ship can do: they fly, or could at any moment. */
+    boolean isInHand() {
+        return isManual() || this.phase == Phase.WAITING;
+    }
+
+    /** Whether any key of the pilot ends what the autopilot does. */
+    boolean yieldsToKeys() {
+        return this.phase == Phase.WAITING || this.phase == Phase.DESCENT && this.hasWaited;
+    }
+
     int phaseTicks() {
         return this.phaseTicks;
     }
 
+    /** Every tick. */
     void count() {
         this.phaseTicks++;
+        this.approach.watch();
     }
 
     private void enter(Phase next) {
@@ -102,24 +123,62 @@ final class ShipAutopilot {
     boolean start() {
         if (!isManual()) return false;
         enter(Phase.WARMUP);
+        this.trip++;
+        this.approach.release();
         this.destination = null;
         this.effects.sound(Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 1.4f);
         return true;
     }
 
-    /** The fleet found the way. */
-    void cleared(Location target) {
-        if (this.phase == Phase.WARMUP) this.destination = target;
+    /** Which start this is. */
+    int trip() {
+        return this.trip;
     }
 
-    /** The ship has just arrived high above another world. */
-    void land() {
+    /** The fleet found the way, and a place to land for this ship. */
+    void cleared(int trip, Berth berth) {
+        if (this.phase != Phase.WARMUP || trip != this.trip) {
+            berth.release();
+            return;
+        }
+        this.approach.take(berth);
+        Location target = berth.place();
+        target.setY(target.getWorld().getMaxHeight() - ShipTrip.ARRIVE_BELOW_TOP);
+        this.destination = target;
+    }
+
+    /** The ship changes the world and gives its place in the queue to whoever brings it there. */
+    @Nullable Berth handOver() {
+        return this.approach.handOver();
+    }
+
+    /**
+     * The ship has just arrived high above another world.
+     *
+     * @param berth null if it had to stay in its world
+     */
+    void land(@Nullable Berth berth) {
+        if (berth != null) this.approach.arrive(berth);
+        this.hasWaited = false;
         enter(Phase.DESCENT);
+    }
+
+    /** The pilot flies by hand from now on. */
+    void takeOver() {
+        enter(Phase.MANUAL);
+        this.approach.release();
+        this.rest.end();
+    }
+
+    /** The ship is gone from here. */
+    void close() {
+        this.approach.release();
+        this.rest.end();
     }
 
     /** Back to flying by hand; the ship hovers where it is. */
     void callOff(Player pilot, String messageKey) {
-        enter(Phase.MANUAL);
+        takeOver();
         this.flight.stop();
         this.messages.send(pilot, messageKey);
     }
@@ -138,7 +197,7 @@ final class ShipAutopilot {
             case ASCENT -> {
                 if (pilot != null) ascend(pilot, height);
             }
-            case DESCENT -> descend(pilot);
+            case DESCENT, WAITING -> descend(pilot, height);
         }
     }
 
@@ -166,32 +225,51 @@ final class ShipAutopilot {
         else this.flight.autopilot(ShipTrip.ascent(this.flight.climb()));
     }
 
-    private void descend(@Nullable Player pilot) {
+    private void descend(@Nullable Player pilot, double height) {
+        OptionalDouble stop = this.approach.stop();
+        if (stop.isPresent()) {
+            // An empty ship does not wait, see ShipRest
+            if (pilot == null) takeOver();
+            else hover(pilot, height - stop.getAsDouble());
+            return;
+        }
+        if (this.phase == Phase.WAITING) enter(Phase.DESCENT);
         if (!this.ground.isLanded()) {
             this.flight.autopilot(ShipTrip.descent(this.ground.gap()));
             return;
         }
         enter(Phase.MANUAL);
+        this.approach.landed();
         this.flight.stop();
         this.effects.landed();
         if (pilot != null) this.messages.send(pilot, "ufo.trip.landed");
     }
+
+    /** @param above how far the ship is above the height where it waits */
+    private void hover(Player pilot, double above) {
+        boolean isThere = Math.abs(above) <= ShipTrip.LANDED_GAP;
+        if (isThere) this.flight.stop();
+        else this.flight.autopilot(ShipTrip.towards(above));
+        if (isThere && this.phase == Phase.DESCENT) {
+            this.hasWaited = true;
+            enter(Phase.WAITING);
+        }
+        if (this.phase == Phase.WAITING && this.phaseTicks % COUNTDOWN_INTERVAL_TICKS == 0) {
+            pilot.sendActionBar(this.messages.text("ufo.trip.waiting"));
+        }
+    }
     // endregion
 
-    /** Nobody flies: down to the ground. Over the void the ship hovers, or it would be out of reach. */
-    void rest(int ticks) {
-        if (!isManual()) enter(Phase.MANUAL);
-        if (this.ground.isOverVoid()) this.flight.stop();
-        else if (!this.ground.isStanding()) this.flight.autopilot(ShipTrip.descent(this.ground.gap()));
-        // Pushes against the ground: if that is gone, the ship is no longer standing in the next tick
-        else if (ticks % STANDING_INTERVAL_TICKS == 0) this.flight.autopilot(-ShipTrip.MIN_DESCENT);
-        else this.flight.stop();
+    /** Nobody flies. */
+    void rest() {
+        if (!isManual()) takeOver();
+        this.rest.tick();
     }
 
     /** Degrees the underside turns in this tick. */
     float spin() {
         return switch (this.phase) {
-            case MANUAL -> this.flight.spin();
+            case MANUAL, WAITING -> this.flight.spin();
             case WARMUP -> ShipTrip.warmupSpin(this.phaseTicks);
             case ASCENT, DESCENT -> ShipTrip.TRIP_SPIN;
         };

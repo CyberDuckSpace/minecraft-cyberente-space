@@ -67,6 +67,11 @@ public final class ShipModels {
         return this.models.get(kind);
     }
 
+    /** The height of the tallest ship. */
+    double tallest() {
+        return this.models.values().stream().mapToDouble(ShipModel::height).max().orElseThrow();
+    }
+
     private static ShipModel read(JsonObject model) {
         return new ShipModel(
                 model.get("height").getAsDouble(),

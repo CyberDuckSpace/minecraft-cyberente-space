@@ -24,38 +24,37 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
+import de.datenente.cyberente.space.vehicles.LandingQueue.Choice;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntBinaryOperator;
-import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.Entity;
-import org.bukkit.util.BoundingBox;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Finds the place where a spaceship comes down: level ground without another ship. Nothing is built or removed for it; if
- * no place is good, the ship lands on top of whatever is at the first one.
+ * Finds the place where a spaceship comes down: level ground, if possible without another ship. Nothing is built
+ * or removed for it.
  */
 public final class ShipLanding {
 
     /** Higher above or below the wanted ground than this it is a roof, a tree or a hole. */
     static final int MAX_STEP = 3;
 
-    /** Two ships stand at least this far apart, whatever their kinds. */
-    static final double SHIP_DISTANCE = 7;
-
     private static final int[] RINGS = {8, 16, 24};
 
     private final TaskScheduler scheduler;
-    private final Predicate<Entity> isShip;
+    private final ShipTraffic traffic;
+    private final LandingQueue queue;
 
-    /** @param isShip whether an entity is the root of a ship */
-    ShipLanding(TaskScheduler scheduler, Predicate<Entity> isShip) {
+    ShipLanding(TaskScheduler scheduler, ShipTraffic traffic, LandingQueue queue) {
         this.scheduler = scheduler;
-        this.isShip = isShip;
+        this.traffic = traffic;
+        this.queue = queue;
     }
 
     /** The place itself, then places around it, the nearest first. */
@@ -74,11 +73,27 @@ public final class ShipLanding {
     }
 
     /**
-     * Loads the chunks and hands over the best of the places, on the region of the first one.
+     * Loads the chunks and reserves the best of the places, on the region of the first one. If all are in use, the ship
+     * waits above one of them.
      *
      * @param ground half the width of the ground the ship needs
      */
-    void find(List<Location> spots, int ground, Consumer<Location> found) {
+    void reserve(UUID ship, List<Location> spots, int ground, Consumer<Berth> found) {
+        look(ship, spots, ground, choices -> {
+            // Nowhere is it level: on top of whatever is at the first one
+            List<Choice> possible = choices.isEmpty() ? List.of(new Choice(spots.getFirst(), true)) : choices;
+            found.accept(this.queue.reserve(ship, possible));
+        });
+    }
+
+    /** Like {@link #reserve}, but only free ground; null if there is none. */
+    void reserveFree(UUID ship, List<Location> spots, int ground, Consumer<@Nullable Berth> found) {
+        look(ship, spots, ground, choices -> found.accept(
+                this.queue.reserveFree(ship, choices).orElse(null)));
+    }
+
+    /** Finds the level places among these. */
+    private void look(UUID ship, List<Location> spots, int ground, Consumer<List<Choice>> found) {
         Location first = spots.getFirst();
         World world = first.getWorld();
         int margin = ground + 1;
@@ -86,31 +101,24 @@ public final class ShipLanding {
         int maxX = spots.stream().mapToInt(Location::getBlockX).max().orElseThrow() + margin;
         int minZ = spots.stream().mapToInt(Location::getBlockZ).min().orElseThrow() - margin;
         int maxZ = spots.stream().mapToInt(Location::getBlockZ).max().orElseThrow() + margin;
+        double sky = world.getMaxHeight() + 2.0 * ShipTrip.LEAVE_ABOVE_TOP;
         Runnable choose = () -> found.accept(spots.stream()
                 .filter(Bukkit::isOwnedByCurrentRegion)
-                .filter(spot -> isFree(spot, ground))
-                .findFirst()
-                .orElse(first)
-                .clone());
+                .filter(spot -> isGround(spot, ground))
+                .map(spot -> new Choice(
+                        spot.clone(),
+                        this.traffic.below(spot, sky, ground, ship).isEmpty()))
+                .toList());
         this.scheduler.runAt(
                 first,
                 () -> world.getChunksAtAsync(
                         minX >> 4, minZ >> 4, maxX >> 4, maxZ >> 4, true, () -> this.scheduler.runAt(first, choose)));
     }
 
-    private boolean isFree(Location spot, int ground) {
+    private static boolean isGround(Location spot, int ground) {
         World world = spot.getWorld();
-        if (!isLevel(world::getHighestBlockYAt, spot.getBlockX(), spot.getBlockZ(), spot.getBlockY(), ground))
-            return false;
-        if (world.getHighestBlockAt(spot).isLiquid()) return false;
-        BoundingBox column = new BoundingBox(
-                spot.getX() - SHIP_DISTANCE,
-                world.getMinHeight(),
-                spot.getZ() - SHIP_DISTANCE,
-                spot.getX() + SHIP_DISTANCE,
-                world.getMaxHeight() + 2.0 * ShipTrip.LEAVE_ABOVE_TOP,
-                spot.getZ() + SHIP_DISTANCE);
-        return world.getNearbyEntities(column, this.isShip).isEmpty();
+        return isLevel(world::getHighestBlockYAt, spot.getBlockX(), spot.getBlockZ(), spot.getBlockY(), ground)
+                && !world.getHighestBlockAt(spot).isLiquid();
     }
 
     /**

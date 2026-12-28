@@ -34,7 +34,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
-import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -44,7 +43,6 @@ import org.bukkit.entity.Boss;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.metadata.MetadataValue;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
@@ -99,9 +97,6 @@ final class UfoBeam {
 
     private static final int SAFE_FALL_INTERVAL_TICKS = 20;
     private static final int MAX_TARGETS = 8;
-
-    /** Plugins that hide players mark them with this. */
-    private static final String VANISHED = "vanished";
 
     /** Afterwards players sink slowly to the ground, also over a cliff. */
     private final Consumer<Player> fallSafely;
@@ -270,10 +265,7 @@ final class UfoBeam {
     }
 
     private static boolean isPlaying(Player pilot, Player player) {
-        return player.getGameMode() != GameMode.SPECTATOR
-                && !player.isFlying()
-                && pilot.canSee(player)
-                && player.getMetadata(VANISHED).stream().noneMatch(MetadataValue::asBoolean);
+        return ShipTraffic.isThere(player) && !player.isFlying() && pilot.canSee(player);
     }
 
     /** Not through a roof. */

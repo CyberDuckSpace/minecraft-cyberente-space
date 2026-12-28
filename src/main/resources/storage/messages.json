@@ -297,6 +297,7 @@
   "ufo.trip.landed": "<green>Gelandet.</green> <gray>Du fliegst wieder selbst.</gray>",
   "ufo.trip.no-destination": "<red>Von hier aus gibt es gerade kein anderes Ziel.</red>",
   "ufo.trip.stay": "<gray>Hier bleiben</gray>",
+  "ufo.trip.waiting": "<yellow>Landeplatz belegt</yellow> <gray>(landet, sobald er frei ist; steuern: selbst fliegen, Shift: aussteigen)</gray>",
   "vehicle.boarded": "<green>Du fährst mit.</green> <gray>Schleichen (Shift) steigt aus.</gray>",
   "vehicle.break-hint": "<yellow>Noch ein Schlag</yellow> <gray>baut das Fahrzeug ab</gray>",
   "vehicle.cargo.no-freighter": "<red>Einen Laderaum hat nur der Frachter.</red> <gray>Setz dich hinein, dann öffnet ihn /vehicle cargo.</gray>",

@@ -58,6 +58,17 @@ final class ShipHelm {
         this.askedUpThere = true;
     }
 
+    /** Whether the pilot presses a key that flies the ship. */
+    static boolean isSteering(Player pilot) {
+        Input input = pilot.getCurrentInput();
+        return input.isForward()
+                || input.isBackward()
+                || input.isLeft()
+                || input.isRight()
+                || input.isJump()
+                || input.isSprint();
+    }
+
     void steer(Player pilot) {
         Input input = pilot.getCurrentInput();
         boolean byKeys = !this.steerByView;

@@ -61,7 +61,7 @@ final class ShipEffects {
         Location below = this.seat.getLocation().add(0, 0.2, 0);
         World world = below.getWorld();
         switch (phase) {
-            case MANUAL -> {
+            case MANUAL, WAITING -> {
                 if (!isFlown) return;
                 if (ticks % HUM_INTERVAL_TICKS == 0) sound(Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.6f);
                 if (ticks % 2 == 0 && flight.speed() > flight.maxSpeed() * FIRE_SPEED) fire(flight.yaw());

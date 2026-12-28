@@ -98,8 +98,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.body = new ShipBody(place, this, fleet);
         this.ground = new ShipGround(this.body.seat, this.model.height());
         this.effects = new ShipEffects(this.body.seat, this.model.engines());
-        this.autopilot =
-                new ShipAutopilot(this.flight, this.ground, this.effects, services.messages(), fleet.shipTexts());
+        this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
         this.horn = new ShipHorn(this);
@@ -244,6 +243,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     /** The pilot has just got in. */
     void start(Player pilot) {
         this.helm.takeOver(pilot);
+        if (this.autopilot.isManual()) this.autopilot.takeOver();
         this.horn.takeOver();
         this.ability.stop();
         sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
@@ -269,7 +269,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.body.grip(pilot, this.services.plugin());
         // Nobody in it and on the ground: only look now and then whether the ground is still there
         boolean parked = this.body.isClickable() && this.autopilot.isManual() && riders().isEmpty();
-        if (parked && this.ticks % ShipAutopilot.STANDING_INTERVAL_TICKS > 1) return;
+        if (parked && this.ticks % ShipRest.STANDING_INTERVAL_TICKS > 1) return;
         if (steer(pilot)) return;
         move();
         settle();
@@ -288,9 +288,10 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
      */
     private boolean steer(@Nullable Player pilot) {
         if (pilot == null && this.autopilot.phase() != ShipTrip.Phase.DESCENT) {
-            this.autopilot.rest(this.ticks);
+            this.autopilot.rest();
             return false;
         }
+        if (pilot != null && this.autopilot.yieldsToKeys() && ShipHelm.isSteering(pilot)) this.autopilot.takeOver();
         if (this.autopilot.isManual()) {
             this.helm.steer(pilot);
             return false;
@@ -313,7 +314,10 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         // Only the small seat collides: without this the riders would be pushed into the ceiling
         if (this.flight.climb() > 0 && !this.ground.freeAbove(this.flight.climb())) this.flight.ceiling();
         float yaw = this.flight.yaw();
-        Vector velocity = forward().multiply(this.flight.speed()).setY(this.flight.climb());
+        Vector velocity = forward()
+                .multiply(this.flight.speed())
+                .add(this.flight.drift())
+                .setY(this.flight.climb());
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(yaw, 0f);
         this.body.moveSeats(velocity, yaw);
@@ -346,7 +350,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         switch (this.autopilot.phase()) {
             case MANUAL -> this.fleet.choose(this, pilot);
             case WARMUP, ASCENT -> this.autopilot.callOff(pilot, "ufo.trip.aborted");
-            case DESCENT -> {}
+            case DESCENT, WAITING -> {
+                if (!this.autopilot.yieldsToKeys()) return;
+                this.autopilot.takeOver();
+                this.fleet.choose(this, pilot);
+            }
         }
     }
 
@@ -357,21 +365,15 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return true;
     }
 
-    /** The fleet found the way. */
-    void cleared(Location target) {
-        this.autopilot.cleared(target);
-    }
-
-    /** The ship has just arrived high above another world. */
-    void land() {
-        this.autopilot.land();
+    ShipAutopilot autopilot() {
+        return this.autopilot;
     }
     // endregion
 
     // region Clicks of the pilot
     /** The pilot clicks left. */
     void strike(Player pilot) {
-        if (this.autopilot.isManual()) this.ability.strike(pilot);
+        if (this.autopilot.isInHand()) this.ability.strike(pilot);
     }
 
     boolean isGrip(Entity entity) {
@@ -385,7 +387,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     /** The pilot clicks right. */
     void use(Player pilot) {
-        if (this.autopilot.isManual()) this.ability.use(pilot);
+        if (this.autopilot.isInHand()) this.ability.use(pilot);
     }
     // endregion
 
@@ -399,6 +401,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     public void removeBody() {
         this.removed = true;
         this.ability.close();
+        this.autopilot.close();
         this.task.cancel();
         this.body.remove();
     }
@@ -407,6 +410,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     public void removeBodyLater() {
         this.removed = true;
         this.ability.close();
+        this.autopilot.close();
         this.task.cancel();
         this.body.removeLater(this.services.scheduler());
     }

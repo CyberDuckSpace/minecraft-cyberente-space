@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import org.bukkit.util.Vector;
+
 /**
  * How a spaceship flies by hand: speed, climb and direction from the keys of the pilot. It hovers without keys and turns on
  * the spot. Pure numbers, per tick (20 ticks = 1 second).
@@ -69,6 +71,9 @@ final class ShipFlight {
     private double climb;
     private float yaw;
 
+    /** Blocks per tick to the side, without turning. */
+    private Vector drift = new Vector();
+
     /** @param pace how fast the ship is, 1 = like the UFO; it climbs and turns like the others */
     ShipFlight(float yaw, double pace) {
         this.yaw = yaw;
@@ -93,7 +98,12 @@ final class ShipFlight {
         return this.yaw;
     }
 
+    Vector drift() {
+        return this.drift.clone();
+    }
+
     void steer(Controls controls) {
+        this.drift = new Vector();
         this.speed = Math.clamp(
                 approach(
                         this.speed,
@@ -124,6 +134,13 @@ final class ShipFlight {
     void autopilot(double climb) {
         this.speed = 0;
         this.climb = climb;
+        this.drift = new Vector();
+    }
+
+    /** The autopilot flies to the side. */
+    void glide(Vector way, double climb) {
+        autopilot(climb);
+        this.drift = way.clone();
     }
 
     void stop() {

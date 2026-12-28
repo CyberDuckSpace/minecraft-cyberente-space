@@ -25,15 +25,18 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
 import de.datenente.cyberente.space.worlds.SafeFall;
 import io.papermc.paper.registry.data.dialog.ActionButton;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -94,13 +97,7 @@ public final class ShipFleet extends Fleet<Ship> {
         this.items = items;
         this.destinations = destinations;
         this.dialogs = new MenuDialogs(services.scheduler(), services.messages());
-        this.landing = new ShipLanding(services.scheduler(), ShipFleet::isShip);
-    }
-
-    /** Whether this entity is what is saved of a spaceship of any kind. */
-    private static boolean isShip(Entity entity) {
-        return entity instanceof Marker marker
-                && ShipTag.read(marker.getPersistentDataContainer()).isPresent();
+        this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
     ShipTexts shipTexts() {
@@ -245,10 +242,34 @@ public final class ShipFleet extends Fleet<Ship> {
     private void fly(Ship ship, Player pilot, Destination destination) {
         if (drivenBy(pilot) != ship || !ship.startTrip()) return;
         this.messages.send(pilot, "ufo.trip.course", this.messages.raw(destination.nameKey()));
-        this.landing.find(destination.spots(), ship.model().ground(), spot -> {
-            spot.setY(spot.getWorld().getMaxHeight() - ShipTrip.ARRIVE_BELOW_TOP);
-            this.scheduler.runOn(ship.seat(), () -> ship.cleared(spot), null);
-        });
+        int trip = ship.autopilot().trip();
+        this.landing.reserve(
+                ship.root().getUniqueId(),
+                destination.spots(),
+                ship.model().ground(),
+                berth -> runOn(ship.seat(), () -> ship.autopilot().cleared(trip, berth), berth::release));
+    }
+
+    /**
+     * Looks for free ground for an empty ship that hovers above others.
+     *
+     * @param places the landing places where it is, if it came on a trip
+     * @param found on the region of the ship, with null if there is none
+     */
+    void findRefuge(Ship ship, List<Location> places, Consumer<@Nullable Berth> found) {
+        Location ground = ship.place().subtract(0, ship.gap(), 0);
+        List<Location> spots = new ArrayList<>(ShipLanding.around(ground));
+        places.stream().filter(place -> isNear(place, ground)).forEach(spots::add);
+        this.landing.reserveFree(
+                ship.root().getUniqueId(), spots, ship.model().ground(), berth -> runOn(
+                        ship.seat(), () -> found.accept(berth), () -> {
+                            if (berth != null) berth.release();
+                        }));
+    }
+
+    private static boolean isNear(Location place, Location other) {
+        return place.getWorld().equals(other.getWorld())
+                && place.distanceSquared(other) < MAX_BOARDING_DISTANCE * MAX_BOARDING_DISTANCE;
     }
     // endregion
 
@@ -276,6 +297,7 @@ public final class ShipFleet extends Fleet<Ship> {
         // Without the pilot the chunk would unload, and the root with it
         world.addPluginChunkTicket(chunkX, chunkZ, this.services.plugin());
         this.travelling.add(root.getUniqueId());
+        Berth berth = ship.autopilot().handOver();
         dissolve(ship);
 
         Runnable release = () -> {
@@ -285,12 +307,16 @@ public final class ShipFleet extends Fleet<Ship> {
         };
         Runnable arrive = () -> {
             release.run();
-            arrive(root, pilot, passengers);
+            arrive(root, pilot, passengers, berth);
+        };
+        Runnable lost = () -> {
+            release.run();
+            if (berth != null) berth.release();
         };
         pilot.teleportAsync(target).whenComplete((arrived, problem) -> {
             Runnable follow =
-                    () -> root.teleportAsync(target).whenComplete((moved, trouble) -> runOn(root, arrive, release));
-            runOn(root, Boolean.TRUE.equals(arrived) ? follow : arrive, release);
+                    () -> root.teleportAsync(target).whenComplete((moved, trouble) -> runOn(root, arrive, lost));
+            runOn(root, Boolean.TRUE.equals(arrived) ? follow : arrive, lost);
         });
     }
 
@@ -299,12 +325,15 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     /** The root is where it stays, in the other world if everything went well. On its region. */
-    private void arrive(Marker root, Player pilot, List<Player> passengers) {
+    private void arrive(Marker root, Player pilot, List<Player> passengers, @Nullable Berth berth) {
         Ship ship = load(root);
+        Location place = root.getLocation();
+        boolean isThere =
+                ship != null && berth != null && berth.place().getWorld().equals(place.getWorld());
+        if (berth != null && !isThere) berth.release();
         // Switched off on the way: the riders sink on their own
         if (ship == null) return;
-        ship.land();
-        Location place = root.getLocation();
+        ship.autopilot().land(isThere ? berth : null);
         place.getWorld().playSound(place, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 2f, 0.9f);
         boardPilot(pilot, ship, place);
         for (Player passenger : passengers) {
@@ -346,8 +375,7 @@ public final class ShipFleet extends Fleet<Ship> {
                 () -> {
                     fallSafely(rider);
                     Location now = rider.getLocation();
-                    boolean near = now.getWorld().equals(place.getWorld())
-                            && now.distanceSquared(place) < MAX_BOARDING_DISTANCE * MAX_BOARDING_DISTANCE;
+                    boolean near = isNear(now, place);
                     if (!near || rider.isInsideVehicle() || rider.isDead() || ship.isRemoved()) return;
                     Pig seat = free.get();
                     if (seat != null && this.boarding.seat(rider, seat) && seat == ship.seat()) ship.start(rider);

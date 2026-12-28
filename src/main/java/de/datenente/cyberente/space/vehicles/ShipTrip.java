@@ -36,7 +36,9 @@ final class ShipTrip {
         /** Spinning up before the start; the pilot can still call it off. */
         WARMUP,
         ASCENT,
-        DESCENT
+        DESCENT,
+        /** The landing place is in use: the ship hovers above it until it is free or the pilot flies. */
+        WAITING
     }
 
     /** Ticks the underside spins up before the ship starts. */
@@ -72,7 +74,31 @@ final class ShipTrip {
     /** Degrees the underside turns per tick at the end of the warm-up and during the trip. */
     static final float TRIP_SPIN = 30f;
 
+    /** A ship waits this far above whatever is in its way (blocks). */
+    static final double HOVER_ABOVE = 5;
+
+    /** Between two waiting ships there is this much room. */
+    static final double HOVER_ROOM = 2;
+
+    static final double MAX_RISE = 0.3;
+
     private ShipTrip() {}
+
+    /**
+     * How high a ship waits for its landing place.
+     *
+     * @param top of what stands there, or the ground
+     * @param position how many others wait below it
+     * @param shipHeight of the tallest ship
+     */
+    static double hoverHeight(double top, int position, double shipHeight) {
+        return top + HOVER_ABOVE + position * (shipHeight + HOVER_ROOM);
+    }
+
+    /** The climb to a height where the ship stops; {@code above} is how far it still is above that. */
+    static double towards(double above) {
+        return above > 0 ? descent(above) : Math.min(MAX_RISE, -above);
+    }
 
     /** The climb of the next tick of the ascent. */
     static double ascent(double climb) {

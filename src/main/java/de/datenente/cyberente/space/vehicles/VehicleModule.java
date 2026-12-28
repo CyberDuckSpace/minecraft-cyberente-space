@@ -172,18 +172,22 @@ public final class VehicleModule {
     // endregion
 
     // region Spaceships
-    /** @param car has the horns, which are the same for all vehicles */
+    /** @param car knows the cars and has the horns, which are the same for all vehicles */
     private Shipyard ships(CarServices car, ShipDestinations destinations) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
+        ShipModels models = ShipModels.bundled(this.services.plugin().getLogger());
+        LandingQueue queue = new LandingQueue();
         ShipServices ship = new ShipServices(
                 this.services.plugin(),
                 core.getPlatform(),
                 this.services.scheduler(),
                 this.viewers,
                 this.services.messages(),
-                ShipModels.bundled(this.services.plugin().getLogger()),
+                models,
                 new RescueShips(),
+                new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
+                queue,
                 car.hornSpeaker(),
                 pilot -> car.settings().horn(hornOf(car.tag(), pilot)));
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
