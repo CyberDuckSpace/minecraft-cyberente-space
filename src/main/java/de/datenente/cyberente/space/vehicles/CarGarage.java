@@ -125,15 +125,12 @@ public final class CarGarage {
     // region Choices
     /** The models there are at the moment, the usual one first. */
     public List<CarModel> models() {
-        return this.models.ids().stream()
-                .map(this.models::orDefault)
-                .filter(this.allowed)
-                .toList();
+        return allModels().stream().filter(this.allowed).toList();
     }
 
     /** All models, also those that are off: for the command tree. */
-    List<String> allModelIds() {
-        return this.models.ids();
+    List<CarModel> allModels() {
+        return this.models.ids().stream().map(this.models::orDefault).toList();
     }
 
     /** For {@code /item cyberente:vehicle [model] [color] [horn] [km/h]}. */

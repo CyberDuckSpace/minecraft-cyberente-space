@@ -16,6 +16,7 @@ und ist an.
     "cars": true,
     "boats": true,
     "ufo": true,
+    "ships": true,
     "moon": true,
     "station": true,
     "station_building": true,
@@ -39,9 +40,10 @@ und ist an.
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats` und `ufo` ruhen |
-| `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. `/vehicle`, Menüknopf und Hilfe fehlen |
+| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo` und `ships` ruhen |
+| `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
+| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `station_building` | In Stationen, Landeplätzen und Gang und 10 Blöcke darum darf niemand Blöcke setzen oder abbauen. An: Eigene Blöcke sind erlaubt. Den Bau selbst und den Boden abbauen sowie Wasser und Lava setzen geht dort nie, außer mit `/build` |
@@ -78,6 +80,7 @@ Pack passen).
   "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 36.0, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
   "modelSpaceSpeedKmh": { "rover": 50.0 },
   "maxCarsPerChunk": 8,
+  "maxAnimalsInUfo": 6,
   "recipes": false,
   "horns": {
     "classic": { "sound": "minecraft:block.note_block.didgeridoo", "volume": 1.5,
@@ -106,8 +109,9 @@ Pack passen).
 | `maxReverseSpeedKmh` | `10.8` | 1–100 | Höchstgeschwindigkeit rückwärts |
 | `maxWaterSpeedKmh` | `5.76` | 1–100 | Höchstgeschwindigkeit der Autos im Wasser |
 | `maxCarsPerChunk` | `8` | 1–50 | So viele Fahrzeuge dürfen in einem Chunk stehen; ein weiteres lässt sich dort nicht hinstellen |
+| `maxAnimalsInUfo` | `6` | 1–12 | So viele Tiere passen in ein UFO; ein weiteres bleibt unter ihm hängen |
 | `recipes` | `false` | – | Fahrzeuge lassen sich craften: oben Zutat, Glas, Zutat; Mitte Eisenbarren, Redstoneblock, Eisenbarren; unten Leder, leer, Leder, bei Booten in der Mitte ein Eichenboot. Die Zutat bestimmt das Modell (`ingredient` in `vehicle-models.json`, beim Kampfauto ein Eisenschwert). Wer Fahrzeuge nur craften soll, bekommt das Recht `cyberente.vehicle.get` nicht. Gilt nach einem Neustart |
-| `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat` | siehe oben | – | Die sechs Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, Auswahl mit `/vehicle horn`): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
+| `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat`, `.ufo` | siehe oben | – | Die sieben Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe, UFO; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, letztes Werkzeug im Raumschiff, Auswahl mit `/vehicle horn`): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4; beim UFO keiner), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
 
 **Umzug:** Fehlt `vehicle.json`, wird beim Start einmal die von CyberEnte (`plugins/CyberEnte/vehicle.json`) kopiert. Die
 alte Datei bleibt liegen, CyberEnte liest sie nicht mehr. Wer von CyberEnte 3.9.0 oder älter kommt, startet vorher einmal 3.10.7,

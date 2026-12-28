@@ -23,20 +23,28 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.bukkit.entity.Player;
 
-import org.junit.jupiter.api.Test;
+/** The horn of a ship: a tool of the pilot. */
+final class ShipHorn {
 
-class UfoSlotTest {
-    @Test
-    void secondAndThirdPlaceAreTools() {
-        assertEquals(UfoSlot.BEAM, UfoSlot.of(1));
-        assertEquals(UfoSlot.FLASH, UfoSlot.of(2));
+    private final Ship ship;
+    private final Horn horn;
+
+    ShipHorn(Ship ship) {
+        this.ship = ship;
+        this.horn = new Horn(ship.services().hornSpeaker());
     }
 
-    @Test
-    void theRestingPlaceAndAllOthersDoNothing() {
-        assertEquals(UfoSlot.NONE, UfoSlot.of(UfoSlot.REST));
-        for (int slot = 3; slot < 9; slot++) assertEquals(UfoSlot.NONE, UfoSlot.of(slot));
+    ShipTool tool() {
+        return ShipTool.of(ShipAction.HORN, () -> 0, this::press);
+    }
+
+    private void press(Player pilot) {
+        this.horn.press(this.ship.services().horns().apply(pilot));
+    }
+
+    void tick() {
+        this.horn.tick(this.ship.seat());
     }
 }

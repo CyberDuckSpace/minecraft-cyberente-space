@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 578 254" width="578" height="254" font-family="sans-serif" role="img" aria-label="Rezept: Jäger">
+<rect width="578" height="254" rx="12" fill="#2b2f36"/>
+<text x="16" y="28" font-size="16" font-weight="bold" fill="#fff">Jäger</text>
+<rect x="16" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 46)"><path d="M24 6 42 15 24 24 6 15Z" fill="#ff4a32"/><path d="M6 15 24 24V43L6 34Z" fill="#c21a0b"/><path d="M42 15 24 24V43L42 34Z" fill="#960f05"/></g>
+<rect x="78" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 46)"><rect x="7" y="7" width="34" height="34" rx="2" fill="#d8f1f8" fill-opacity=".45" stroke="#eafaff" stroke-width="3"/><path d="M13 25 25 13M14 33 33 14" stroke="#fff" stroke-width="3"/></g>
+<rect x="140" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 46)"><path d="M24 6 42 15 24 24 6 15Z" fill="#ff4a32"/><path d="M6 15 24 24V43L6 34Z" fill="#c21a0b"/><path d="M42 15 24 24V43L42 34Z" fill="#960f05"/></g>
+<rect x="16" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 108)"><path d="M24 6 42 15 24 24 6 15Z" fill="#f4f4f4"/><path d="M6 15 24 24V43L6 34Z" fill="#c9c9c9"/><path d="M42 15 24 24V43L42 34Z" fill="#aeaeae"/></g>
+<rect x="78" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 108)"><circle cx="24" cy="24" r="16" fill="#2f7a46"/><circle cx="24" cy="24" r="11" fill="#9fdc74"/><ellipse cx="24" cy="24" rx="3" ry="10" fill="#12301c"/><circle cx="18" cy="17" r="3" fill="#e6ffd2"/></g>
+<rect x="140" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 108)"><path d="M24 6 42 15 24 24 6 15Z" fill="#f4f4f4"/><path d="M6 15 24 24V43L6 34Z" fill="#c9c9c9"/><path d="M42 15 24 24V43L42 34Z" fill="#aeaeae"/></g>
+<rect x="16" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 170)"><path d="M24 6 42 15 24 24 6 15Z" fill="#a9fff6"/><path d="M6 15 24 24V43L6 34Z" fill="#4fd6cc"/><path d="M42 15 24 24V43L42 34Z" fill="#2ba9a0"/></g>
+<rect x="78" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 170)"><path d="M12 20 36 14 44 27 20 34Z" fill="#6a5d60"/><path d="M12 20 20 34V40L6 28Z" fill="#352c2f"/><path d="M20 34 44 27V33L20 40Z" fill="#352c2f"/></g>
+<rect x="140" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 170)"><path d="M24 6 42 15 24 24 6 15Z" fill="#a9fff6"/><path d="M6 15 24 24V43L6 34Z" fill="#4fd6cc"/><path d="M42 15 24 24V43L42 34Z" fill="#2ba9a0"/></g>
+<path d="M208 127.0h20v-9l16 14-16 14v-9h-20Z" fill="#c9d1da"/>
+<rect x="256" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(260 108)"><path d="M24 1 28 18 45 34V39L30 36 29 44H19L18 36 3 39V34L20 18Z" fill="#c4302b"/><path d="M22 14H26L28 24V31H20V24Z" fill="#bfeaff"/><path d="M7 17H10V36H7ZM38 17H41V36H38Z" fill="#3a4152"/><path d="M7 13H10V17H7ZM38 13H41V17H38Z" fill="#ff5a4a"/><path d="M19 44H23V47H19ZM25 44H29V47H25Z" fill="#ff8a1e"/></g>
+<g transform="translate(332 42) scale(.55)"><path d="M24 6 42 15 24 24 6 15Z" fill="#ff4a32"/><path d="M6 15 24 24V43L6 34Z" fill="#c21a0b"/><path d="M42 15 24 24V43L42 34Z" fill="#960f05"/></g>
+<text x="368" y="61" font-size="15" fill="#e6ebf0">2× Redstoneblock</text>
+<g transform="translate(332 76) scale(.55)"><rect x="7" y="7" width="34" height="34" rx="2" fill="#d8f1f8" fill-opacity=".45" stroke="#eafaff" stroke-width="3"/><path d="M13 25 25 13M14 33 33 14" stroke="#fff" stroke-width="3"/></g>
+<text x="368" y="95" font-size="15" fill="#e6ebf0">1× Glas</text>
+<g transform="translate(332 110) scale(.55)"><path d="M24 6 42 15 24 24 6 15Z" fill="#f4f4f4"/><path d="M6 15 24 24V43L6 34Z" fill="#c9c9c9"/><path d="M42 15 24 24V43L42 34Z" fill="#aeaeae"/></g>
+<text x="368" y="129" font-size="15" fill="#e6ebf0">2× Eisenblock</text>
+<g transform="translate(332 144) scale(.55)"><circle cx="24" cy="24" r="16" fill="#2f7a46"/><circle cx="24" cy="24" r="11" fill="#9fdc74"/><ellipse cx="24" cy="24" rx="3" ry="10" fill="#12301c"/><circle cx="18" cy="17" r="3" fill="#e6ffd2"/></g>
+<text x="368" y="163" font-size="15" fill="#e6ebf0">1× Enderauge</text>
+<g transform="translate(332 178) scale(.55)"><path d="M24 6 42 15 24 24 6 15Z" fill="#a9fff6"/><path d="M6 15 24 24V43L6 34Z" fill="#4fd6cc"/><path d="M42 15 24 24V43L42 34Z" fill="#2ba9a0"/></g>
+<text x="368" y="197" font-size="15" fill="#e6ebf0">2× Diamantblock</text>
+<g transform="translate(332 212) scale(.55)"><path d="M12 20 36 14 44 27 20 34Z" fill="#6a5d60"/><path d="M12 20 20 34V40L6 28Z" fill="#352c2f"/><path d="M20 34 44 27V33L20 40Z" fill="#352c2f"/></g>
+<text x="368" y="231" font-size="15" fill="#e6ebf0">1× Netheritbarren</text>
+</svg>

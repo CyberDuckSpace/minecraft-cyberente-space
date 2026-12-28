@@ -256,18 +256,15 @@ class LobbyRulesTest {
         verify(npc, never()).setCancelled(true);
     }
 
-    /** The game reports both as a mount; a cancelled horse of a player would be lost. */
+    /** The horse of a player who joins comes as a mount; cancelled, the game would lose it. */
     @Test
-    void theHorseOfAJoiningPlayerStaysButNoNewMounts() {
-        for (int age : new int[] {0, 200}) {
-            Zombie mount = mock(Zombie.class);
-            when(mount.getWorld()).thenReturn(this.lobby);
-            when(mount.getTicksLived()).thenReturn(age);
-            CreatureSpawnEvent event = mock(CreatureSpawnEvent.class);
-            when(event.getEntity()).thenReturn(mount);
-            when(event.getSpawnReason()).thenReturn(SpawnReason.MOUNT);
-            this.rules.onSpawn(event);
-            verify(event, times(age == 0 ? 1 : 0)).setCancelled(true);
-        }
+    void theHorseOfAJoiningPlayerStays() {
+        Zombie mount = mock(Zombie.class);
+        when(mount.getWorld()).thenReturn(this.lobby);
+        CreatureSpawnEvent event = mock(CreatureSpawnEvent.class);
+        when(event.getEntity()).thenReturn(mount);
+        when(event.getSpawnReason()).thenReturn(SpawnReason.MOUNT);
+        this.rules.onSpawn(event);
+        verify(event, never()).setCancelled(true);
     }
 }

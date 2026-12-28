@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.SpaceKeys;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -53,6 +54,10 @@ public final class CarTag {
         this.models = models;
     }
 
+    CarModels models() {
+        return this.models;
+    }
+
     /** Whether an item or entity is a car. */
     public boolean isCar(PersistentDataContainerView container) {
         return container.has(MODEL);
@@ -62,13 +67,17 @@ public final class CarTag {
     public CarData read(PersistentDataContainerView container) {
         String model = text(container, MODEL);
         String color = text(container, COLOR);
-        String horn = text(container, HORN);
         Integer maxKmh = container.get(MAX_KMH, PersistentDataType.INTEGER);
         return new CarData(
                 this.models.orDefault(model == null ? CarModel.DEFAULT_ID : model),
                 color != null && CarColors.BLOCKS.containsKey(color) ? color : CarColors.DEFAULT,
-                horn == null ? HornKind.CLASSIC : HornKind.parse(horn).orElse(HornKind.CLASSIC),
+                horn(container).orElse(HornKind.CLASSIC),
                 maxKmh == null ? CarData.USUAL_SPEED : maxKmh);
+    }
+
+    /** The horn somebody chose, if they ever did. */
+    Optional<HornKind> horn(PersistentDataContainerView container) {
+        return Optional.ofNullable(text(container, HORN)).flatMap(HornKind::parse);
     }
 
     private static @Nullable String text(PersistentDataContainerView container, NamespacedKey key) {

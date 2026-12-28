@@ -23,24 +23,26 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import org.jspecify.annotations.Nullable;
+
 /**
- * What the places of the hotbar do for a Bedrock pilot. Bedrock tells nobody about a click into the air with an empty
- * hand, but always about another place in the hotbar.
+ * What makes a spaceship look as it does; saved in its item and in its root ({@link ShipTag}).
+ *
+ * @param color one of {@link CarColors#NAMES}; null only for a UFO nobody has painted
  */
-enum UfoSlot {
-    /** An ordinary place, the pilot rests here. */
-    NONE,
-    BEAM,
-    FLASH;
+record ShipData(ShipKind kind, @Nullable String color) {
 
-    static final int REST = 0;
+    static ShipData of(ShipKind kind) {
+        return new ShipData(kind, kind.defaultColor());
+    }
 
-    /** @param slot counted from 0 */
-    static UfoSlot of(int slot) {
-        return switch (slot) {
-            case 1 -> BEAM;
-            case 2 -> FLASH;
-            default -> NONE;
-        };
+    ShipData withColor(String newColor) {
+        return new ShipData(this.kind, newColor);
+    }
+
+    /** The name of the look in the resource pack: the item model in the world, the custom model data in the inventory. */
+    String itemModel() {
+        String name = "cyberente:" + this.kind.id();
+        return this.color == null ? name : name + "_" + this.color;
     }
 }

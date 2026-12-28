@@ -35,6 +35,7 @@ import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.Plugin;
 
 /** Puts the parts of the lobby together: its protection, the room for the revived, the way there and the way back. */
 public final class LobbySetup {
@@ -50,18 +51,19 @@ public final class LobbySetup {
 
     /** @param warps whether there is a {@code /warp} at the moment */
     public LobbySetup(
-            Logger logger,
+            Plugin plugin,
             TaskScheduler scheduler,
             Messages messages,
             Features features,
             BuildMode buildMode,
             BooleanSupplier warps) {
+        Logger logger = plugin.getLogger();
         BooleanSupplier enabled = features.when(Feature.LOBBY);
         this.rules = new LobbyRules(scheduler, buildMode, enabled);
         this.falls = new LobbyFalls(scheduler, buildMode, enabled, this.rules::rescue);
         this.frames = new LobbyFrames(logger, scheduler, enabled);
         BooleanSupplier isHome = features.when(Feature.LOBBY_HOME);
-        this.home = new LobbyHome(logger, scheduler, isHome);
+        this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home);

@@ -30,18 +30,23 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 
-/** The worlds a UFO flies to: the earth (the main world) and the space worlds that are switched on. */
-public final class UfoDestinations {
+/** The worlds a spaceship flies to: the earth (the main world) and the space worlds that are switched on. */
+public final class ShipDestinations {
+
+    private static final String KEY_PREFIX = "ufo.destination.";
+    private static final String EARTH_KEY = "ufo.destination.earth";
 
     private final List<Kind> kinds;
 
     /** @param kinds the kinds of space worlds, in the order they are offered */
-    public UfoDestinations(List<Kind> kinds) {
+    public ShipDestinations(List<Kind> kinds) {
         this.kinds = List.copyOf(kinds);
     }
 
@@ -65,12 +70,34 @@ public final class UfoDestinations {
      */
     record Destination(World world, String nameKey, boolean several, List<Location> spots) {
 
+        /** For {@code /vehicle fly}. */
+        String word() {
+            return this.nameKey.substring(KEY_PREFIX.length());
+        }
+
+        /** What the ground is made of there. */
+        Material icon() {
+            return switch (word()) {
+                case "moon" -> Material.END_STONE;
+                case "mars" -> Material.RED_SAND;
+                case "lobby" -> Material.QUARTZ_BLOCK;
+                default -> Material.GRASS_BLOCK;
+            };
+        }
+
         Component name(Messages messages) {
             String name = messages.raw(this.nameKey);
             return this.several
                     ? messages.text("ufo.destination.several", name, this.world.getName())
                     : messages.text("ufo.destination.single", name);
         }
+    }
+
+    /** The words for all of them, whether they can be reached or not. */
+    List<String> words() {
+        return Stream.concat(Stream.of(EARTH_KEY), this.kinds.stream().map(kind -> nameKey(kind.feature())))
+                .map(key -> key.substring(KEY_PREFIX.length()))
+                .toList();
     }
 
     /** What can be reached from a world. On the global region. */
@@ -80,7 +107,7 @@ public final class UfoDestinations {
         List<Destination> all = new ArrayList<>();
         // A server can have the lobby or the moon as its main world
         if (this.kinds.stream().noneMatch(kind -> kind.isKind().test(main))) {
-            all.add(new Destination(main, "ufo.destination.earth", false, UfoLanding.around(main.getSpawnLocation())));
+            all.add(new Destination(main, EARTH_KEY, false, ShipLanding.around(main.getSpawnLocation())));
         }
         for (Kind kind : this.kinds) {
             if (!kind.open().getAsBoolean()) continue;
@@ -93,20 +120,20 @@ public final class UfoDestinations {
     }
 
     public static String nameKey(Feature feature) {
-        return "ufo.destination." + feature.id();
+        return KEY_PREFIX + feature.id();
     }
 
-    /** Where a UFO belongs in this world: the landing places, or around the spawn. On the global region. */
+    /** Where a ship belongs in this world: the landing places, or around the spawn. On the global region. */
     List<Location> home(World world) {
         return this.kinds.stream()
                 .filter(kind -> kind.isKind().test(world))
                 .findFirst()
                 .map(kind -> spots(kind, world))
-                .orElseGet(() -> UfoLanding.around(world.getSpawnLocation()));
+                .orElseGet(() -> ShipLanding.around(world.getSpawnLocation()));
     }
 
     private static List<Location> spots(Kind kind, World world) {
         List<Location> pads = kind.pads().apply(world);
-        return pads.isEmpty() ? UfoLanding.around(world.getSpawnLocation()) : pads;
+        return pads.isEmpty() ? ShipLanding.around(world.getSpawnLocation()) : pads;
     }
 }
