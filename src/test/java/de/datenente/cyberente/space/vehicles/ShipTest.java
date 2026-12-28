@@ -227,25 +227,17 @@ class ShipTest {
     }
 
     @Test
-    void aTapDropsBeforeItLetsOut() {
-        assertEquals(BeamAbility.Tap.NOTHING, tap(false, false, false, 0, true));
-        assertEquals(BeamAbility.Tap.DROP, tap(false, false, true, 0, false));
-        assertEquals(BeamAbility.Tap.DROP, tap(false, false, true, 2, true));
-        assertEquals(BeamAbility.Tap.LET_OUT, tap(false, false, false, 2, true));
-        assertEquals(BeamAbility.Tap.LAND_FIRST, tap(false, false, false, 2, false));
+    void aShortClickDropsWhomTheBeamHolds() {
+        assertEquals(BeamAbility.Tap.NOTHING, new BeamAbility.Situation(false, false).tap());
+        assertEquals(BeamAbility.Tap.DROP, new BeamAbility.Situation(false, true).tap());
+        assertEquals(BeamAbility.Tap.STOP_PULLING, new BeamAbility.Situation(true, true).tap());
     }
 
     @Test
-    void withoutHoldingTheButtonTapsPullHoldAndDrop() {
-        assertEquals(BeamAbility.Tap.START_PULLING, tap(true, false, false, 0, false));
-        assertEquals(BeamAbility.Tap.STOP_PULLING, tap(true, true, true, 0, false));
-        assertEquals(BeamAbility.Tap.DROP, tap(true, false, true, 0, false));
-        assertEquals(BeamAbility.Tap.START_PULLING, tap(true, false, false, 2, false), "more can come along");
-        assertEquals(BeamAbility.Tap.LET_OUT, tap(true, false, false, 2, true));
-    }
-
-    private static BeamAbility.Tap tap(boolean byTaps, boolean pulling, boolean holding, int aboard, boolean landed) {
-        return new BeamAbility.Situation(byTaps, pulling, holding, aboard, landed).tap();
+    void theSwitchPullsHoldsAndDrops() {
+        assertEquals(BeamAbility.Tap.START_PULLING, new BeamAbility.Situation(false, false).next());
+        assertEquals(BeamAbility.Tap.STOP_PULLING, new BeamAbility.Situation(true, true).next());
+        assertEquals(BeamAbility.Tap.DROP, new BeamAbility.Situation(false, true).next());
     }
 
     @Test

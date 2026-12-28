@@ -77,7 +77,8 @@ class LandingQueueTest {
         // All in use: one above each, only then two above the same
         List<Integer> waiting = new ArrayList<>();
         for (int i = 0; i < 3; i++) waiting.add(reserve(pads).place().getBlockX());
-        assertEquals(List.of(0, 0, 12), waiting.stream().sorted().toList());
+        assertEquals(List.of(0, 12, 24), waiting.stream().sorted().toList());
+        assertEquals(0, reserve(pads).place().getBlockX());
     }
 
     @Test

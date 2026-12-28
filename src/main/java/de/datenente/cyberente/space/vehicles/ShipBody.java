@@ -377,7 +377,8 @@ final class ShipBody {
     /** Removes all entities; pilot and passengers are ejected. */
     void remove() {
         for (Entity entity : entities()) {
-            // Not isValid(): that is also false for what an unloaded chunk left behind, and it would come back with the chunk
+            // Not isValid(): that is also false for what an unloaded chunk left behind, and it would come back with the
+            // chunk
             if (entity.isDead()) continue;
             entity.eject();
             entity.remove();

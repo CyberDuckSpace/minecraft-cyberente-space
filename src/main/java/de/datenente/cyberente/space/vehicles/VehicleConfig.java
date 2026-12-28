@@ -57,6 +57,7 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
     static final double MIN_SPEED_KMH = 1.0;
     static final double MAX_SPEED_KMH = 100.0;
     static final int MAX_CARS_PER_CHUNK = 50;
+    static final int MAX_ANIMALS_IN_UFO = 12;
     static final double MIN_HORN_VOLUME = 0.1;
     static final double MAX_HORN_VOLUME = 4.0;
     static final int MAX_HORN_NOTES = 32;
@@ -214,6 +215,10 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
     // region Placing and crafting
     public int getMaxCarsPerChunk() {
         return bounded("maxCarsPerChunk", this.getStorage().getMaxCarsPerChunk(), 1, MAX_CARS_PER_CHUNK);
+    }
+
+    public int getMaxAnimalsInUfo() {
+        return bounded("maxAnimalsInUfo", this.getStorage().getMaxAnimalsInUfo(), 1, MAX_ANIMALS_IN_UFO);
     }
 
     public boolean hasRecipes() {

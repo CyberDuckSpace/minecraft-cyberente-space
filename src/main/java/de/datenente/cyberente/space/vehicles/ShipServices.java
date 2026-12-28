@@ -35,6 +35,8 @@ import org.bukkit.plugin.Plugin;
  *
  * @param viewers how each player sees the ships
  * @param rescue who may get into the boxes of a rescue ship
+ * @param animals creatures as items and in the ships
+ * @param ufoAnimals how many of them fit into a UFO
  * @param traffic who is in the way of a landing
  * @param queue which ship lands where
  * @param horns the horn a pilot sounds
@@ -47,7 +49,10 @@ public record ShipServices(
         Messages messages,
         ShipModels models,
         RescueShips rescue,
+        AnimalItems animals,
+        int ufoAnimals,
         ShipTraffic traffic,
         LandingQueue queue,
+        ShipWords words,
         HornSpeaker hornSpeaker,
         Function<Player, HornTune> horns) {}

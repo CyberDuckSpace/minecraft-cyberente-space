@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import java.util.List;
+import java.util.Optional;
 import org.bukkit.entity.Player;
 
 /**
@@ -34,11 +36,20 @@ interface ShipAbility {
     /** A ship that only flies. */
     ShipAbility NONE = new ShipAbility() {};
 
-    /** The pilot clicks left. */
-    default void strike(Player pilot) {}
+    /** What a left click does, with every tool. */
+    default Optional<ShipTool> weapon() {
+        return Optional.empty();
+    }
 
-    /** The pilot clicks right; a held button does this again and again. */
-    default void use(Player pilot) {}
+    /** What a right click can do, besides the horn; the first one is chosen when somebody gets in. */
+    default List<ShipTool> tools() {
+        return List.of();
+    }
+
+    /** The animals on board, if this ship takes any. */
+    default Optional<AnimalBoxes> animals() {
+        return Optional.empty();
+    }
 
     /**
      * Somebody next to the standing ship clicks it while sneaking.
@@ -61,16 +72,8 @@ interface ShipAbility {
     /** The ship loses its body, is packed or changes the world: everything it holds is in its root afterwards. */
     default void close() {}
 
-    /** The empty ship is about to be packed: whoever should not be in the item gets out. */
-    default void unload(Player player) {}
-
-    /** Passenger seats that are taken although nobody sits there. */
-    default int takenSeats() {
-        return 0;
-    }
-
     /** The key of the line above the hotbar: {0} is the speed, {1} the height, {2} the {@link #statusCount}. */
-    default String statusKey() {
+    default String statusKey(Player pilot) {
         return "ufo.status";
     }
 

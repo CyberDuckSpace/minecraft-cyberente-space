@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Animals;
@@ -74,7 +75,7 @@ final class RescueBoxes implements ShipAbility {
 
     RescueBoxes(Ship ship) {
         this.ship = ship;
-        this.boxes = new AnimalBoxes(ship, () -> BOXES);
+        this.boxes = new AnimalBoxes(ship, BOXES);
     }
 
     // region Clicks
@@ -87,7 +88,16 @@ final class RescueBoxes implements ShipAbility {
     }
 
     @Override
-    public void use(Player pilot) {
+    public List<ShipTool> tools() {
+        return List.of(ShipTool.of(ShipAction.BOXES, this::load, this::use));
+    }
+
+    @Override
+    public Optional<AnimalBoxes> animals() {
+        return Optional.of(this.boxes);
+    }
+
+    private void use(Player pilot) {
         if (!this.button.press(this.ship.ticks())) return;
         List<LivingEntity> near = near(pilot);
         boolean landed = this.ship.gap() < LANDED_GAP;
@@ -164,7 +174,7 @@ final class RescueBoxes implements ShipAbility {
     // endregion
 
     @Override
-    public String statusKey() {
+    public String statusKey(Player pilot) {
         return "ship.status.animals";
     }
 

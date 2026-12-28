@@ -23,8 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.utils.Message;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.utils.Message;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,8 +35,7 @@ import org.bukkit.inventory.ItemStack;
  *
  * @param kind which models belong to it
  */
-record CarCategory(
-        String id, String nameKey, Material icon, CarModel.Kind kind, CarGarage garage, Messages messages)
+record CarCategory(String id, String nameKey, Material icon, CarModel.Kind kind, CarGarage garage, Messages messages)
         implements VehicleCategory {
 
     @Override

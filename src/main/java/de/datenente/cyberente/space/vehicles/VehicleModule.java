@@ -66,6 +66,7 @@ public final class VehicleModule {
     private final CarViewers viewers;
     private final Shipyard ships;
     private final List<Fleet<?>> fleets = new ArrayList<>();
+    private final ShipWords words = new ShipWords();
     private final Command command;
 
     /**
@@ -78,7 +79,7 @@ public final class VehicleModule {
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         VehicleConfig config = config();
         CarServices car = carServices(config);
-        this.ships = ships(car, new ShipDestinations(destinations(station, pads)));
+        this.ships = ships(car, config, new ShipDestinations(destinations(station, pads)));
         this.command = command(cars(car, config));
     }
 
@@ -151,8 +152,7 @@ public final class VehicleModule {
                 Material.MINECART,
                 menu::carMenu));
         VehicleCatalog catalog = new VehicleCatalog(List.of(
-                new CarCategory(
-                        "car", "vehicle.category.car", Material.MINECART, CarModel.Kind.CAR, garage, messages),
+                new CarCategory("car", "vehicle.category.car", Material.MINECART, CarModel.Kind.CAR, garage, messages),
                 new CarCategory(
                         "boat", "vehicle.category.boat", Material.OAK_BOAT, CarModel.Kind.BOAT, garage, messages),
                 new ShipCategory(this.ships.hangar(), messages)));
@@ -162,10 +162,8 @@ public final class VehicleModule {
                 menu,
                 catalog,
                 new VehicleGive(
-                        catalog,
-                        new VehicleGiveMenu(catalog, dialogs, messages),
-                        this.services.scheduler(),
-                        messages),
+                        catalog, new VehicleGiveMenu(catalog, dialogs, messages), this.services.scheduler(), messages),
+                new ShipCommands(this.ships.hangar(), this.words, messages),
                 this.services.core().getBedrockPlayers(),
                 messages);
     }
@@ -173,7 +171,7 @@ public final class VehicleModule {
 
     // region Spaceships
     /** @param car knows the cars and has the horns, which are the same for all vehicles */
-    private Shipyard ships(CarServices car, ShipDestinations destinations) {
+    private Shipyard ships(CarServices car, VehicleConfig config, ShipDestinations destinations) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
         ShipModels models = ShipModels.bundled(this.services.plugin().getLogger());
@@ -186,8 +184,11 @@ public final class VehicleModule {
                 this.services.messages(),
                 models,
                 new RescueShips(),
+                new AnimalItems(this.services.messages(), this.services.plugin().getLogger()),
+                config.getMaxAnimalsInUfo(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
+                this.words,
                 car.hornSpeaker(),
                 pilot -> car.settings().horn(hornOf(car.tag(), pilot)));
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);

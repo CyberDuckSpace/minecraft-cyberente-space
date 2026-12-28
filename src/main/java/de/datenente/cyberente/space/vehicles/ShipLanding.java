@@ -88,8 +88,11 @@ public final class ShipLanding {
 
     /** Like {@link #reserve}, but only free ground; null if there is none. */
     void reserveFree(UUID ship, List<Location> spots, int ground, Consumer<@Nullable Berth> found) {
-        look(ship, spots, ground, choices -> found.accept(
-                this.queue.reserveFree(ship, choices).orElse(null)));
+        look(
+                ship,
+                spots,
+                ground,
+                choices -> found.accept(this.queue.reserveFree(ship, choices).orElse(null)));
     }
 
     /** Finds the level places among these. */

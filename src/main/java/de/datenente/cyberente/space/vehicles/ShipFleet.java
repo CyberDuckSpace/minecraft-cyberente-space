@@ -28,7 +28,6 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
 import de.datenente.cyberente.space.worlds.SafeFall;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -72,8 +71,8 @@ public final class ShipFleet extends Fleet<Ship> {
     private final Feature feature;
     private final ShipTexts shipTexts;
     private final ShipItems items;
-    private final ShipDestinations destinations;
-    private final MenuDialogs dialogs;
+    private final ShipMenu menu;
+    private final ShipToolMenu toolMenu;
     private final ShipLanding landing;
 
     /** Roots between two worlds: they get no body until they have arrived. */
@@ -95,8 +94,9 @@ public final class ShipFleet extends Fleet<Ship> {
         this.feature = feature;
         this.shipTexts = texts;
         this.items = items;
-        this.destinations = destinations;
-        this.dialogs = new MenuDialogs(services.scheduler(), services.messages());
+        MenuDialogs dialogs = new MenuDialogs(services.scheduler(), services.messages());
+        this.menu = new ShipMenu(this, destinations, dialogs);
+        this.toolMenu = new ShipToolMenu(this, this.menu, dialogs);
         this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
@@ -160,7 +160,6 @@ public final class ShipFleet extends Fleet<Ship> {
 
     @Override
     boolean canPack(Player player, Ship ship) {
-        ship.ability().unload(player);
         ship.ability().close();
         if (ShipTag.size(ship.root().getPersistentDataContainer()) <= MAX_PACKED_LOAD) return true;
         this.messages.send(player, "ship.too-full-to-pack");
@@ -193,6 +192,7 @@ public final class ShipFleet extends Fleet<Ship> {
     /** The ship stays; high in the air its rider sinks slowly, like the ship itself. */
     @Override
     void left(Player player, Ship ship, Entity seat) {
+        ship.tools().letGo(player);
         if (ship.isRemoved()) return;
         ship.save();
         if (ship.gap() > SAFE_GAP) fallSafely(player);
@@ -203,6 +203,7 @@ public final class ShipFleet extends Fleet<Ship> {
     void dissolve(Ship ship) {
         List<Player> riders = ship.isRemoved() ? List.of() : ship.riders();
         boolean high = !riders.isEmpty() && ship.gap() > SAFE_GAP;
+        riders.forEach(ship.tools()::letGo);
         super.dissolve(ship);
         if (high) riders.forEach(this::fallSafely);
     }
@@ -216,32 +217,24 @@ public final class ShipFleet extends Fleet<Ship> {
     // region Choosing where to go
     /** Shows the pilot where they can fly. */
     void choose(Ship ship, Player pilot) {
-        World from = pilot.getWorld();
-        // Worlds and the marks of the landing pads belong to the global region
-        this.scheduler.runGlobal(() -> {
-            List<Destination> reachable = this.destinations.from(from);
-            this.scheduler.runOn(pilot, () -> showChoice(ship, pilot, reachable), null);
-        });
+        this.menu.open(ship, pilot);
     }
 
-    private void showChoice(Ship ship, Player pilot, List<Destination> reachable) {
-        if (drivenBy(pilot) != ship) return;
-        if (reachable.isEmpty()) {
-            this.messages.send(pilot, "ufo.trip.no-destination");
-            return;
-        }
-        List<ActionButton> buttons = reachable.stream()
-                .map(destination -> this.dialogs.button(
-                        destination.name(this.messages), (clicker, view) -> fly(ship, clicker, destination)))
-                .toList();
-        ActionButton stay = this.dialogs.button(this.messages.text("ufo.trip.stay"), (clicker, view) -> {});
-        this.dialogs.show(pilot, this.messages.text("ufo.trip.choice"), List.of(), List.of(), buttons, 1, stay);
+    void flyTo(Ship ship, Player pilot, String destination) {
+        this.menu.flyTo(ship, pilot, destination);
+    }
+
+    /** Everything the ship can do. */
+    void showTools(Ship ship, Player pilot) {
+        this.toolMenu.show(ship, pilot);
     }
 
     /** The pilot has chosen. On their thread, which is the region of the ship as long as they sit in it. */
-    private void fly(Ship ship, Player pilot, Destination destination) {
+    void fly(Ship ship, Player pilot, Destination destination) {
         if (drivenBy(pilot) != ship || !ship.startTrip()) return;
-        this.messages.send(pilot, "ufo.trip.course", this.messages.raw(destination.nameKey()));
+        boolean bedrock = this.services.viewers().isBedrock(pilot);
+        String key = bedrock ? "ufo.trip.course-bedrock" : "ufo.trip.course";
+        this.messages.send(pilot, key, this.messages.raw(destination.nameKey()));
         int trip = ship.autopilot().trip();
         this.landing.reserve(
                 ship.root().getUniqueId(),
@@ -261,10 +254,12 @@ public final class ShipFleet extends Fleet<Ship> {
         List<Location> spots = new ArrayList<>(ShipLanding.around(ground));
         places.stream().filter(place -> isNear(place, ground)).forEach(spots::add);
         this.landing.reserveFree(
-                ship.root().getUniqueId(), spots, ship.model().ground(), berth -> runOn(
-                        ship.seat(), () -> found.accept(berth), () -> {
-                            if (berth != null) berth.release();
-                        }));
+                ship.root().getUniqueId(),
+                spots,
+                ship.model().ground(),
+                berth -> runOn(ship.seat(), () -> found.accept(berth), () -> {
+                    if (berth != null) berth.release();
+                }));
     }
 
     private static boolean isNear(Location place, Location other) {

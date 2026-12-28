@@ -52,7 +52,7 @@ class VehicleGiveTest {
     void setUp() {
         when(this.garage.models()).thenReturn(this.models);
         when(this.garage.isEnabled()).thenReturn(true);
-        ShipHangar hangar = new ShipHangar(null, null, null, Map.of(), this.on::contains);
+        ShipHangar hangar = new ShipHangar(null, null, null, Map.of(), null, this.on::contains);
         this.catalog = new VehicleCatalog(List.of(
                 new CarCategory("car", "", Material.MINECART, CarModel.Kind.CAR, this.garage, null),
                 new CarCategory("boat", "", Material.OAK_BOAT, CarModel.Kind.BOAT, this.garage, null),
@@ -85,7 +85,8 @@ class VehicleGiveTest {
     @Test
     void whatIsSwitchedOffIsNotOffered() {
         this.on.remove(Feature.SHIPS);
-        assertEquals(List.of("ufo"), this.catalog.find("spaceship").orElseThrow().models());
+        assertEquals(
+                List.of("ufo"), this.catalog.find("spaceship").orElseThrow().models());
         this.on.clear();
         assertTrue(this.catalog.find("spaceship").isEmpty());
         when(this.garage.isEnabled()).thenReturn(false);

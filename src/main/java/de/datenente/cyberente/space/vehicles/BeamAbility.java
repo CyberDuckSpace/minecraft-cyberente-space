@@ -23,63 +23,81 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import java.util.List;
+import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What the UFO can do: flashes and the tractor beam below it, see {@link UfoBeam}. The beam pulls as long as the pilot holds
- * the right button; a tap drops whom it holds. Players get a seat, creatures {@link AnimalBoxes take one too}.
+ * the right button; a tap drops whom it holds. Players get a seat, creatures come into the {@link AnimalBoxes store}.
  */
 final class BeamAbility implements ShipAbility {
 
-    /** What a tap does. */
+    /** The beam shines this long for an animal on its way down (ticks). */
+    private static final int GLOW_TICKS = 40;
+
+    /** Not more often than this the pilot hears that somebody cannot come in (ticks). */
+    private static final int TELL_PAUSE = 100;
+
+    /** What a short click or a switch does. */
     enum Tap {
         DROP,
-        LET_OUT,
-        LAND_FIRST,
-        /** Only for Bedrock, see {@link Situation#byTaps}. */
         START_PULLING,
         STOP_PULLING,
         NOTHING
     }
 
     /**
-     * @param byTaps the client does not tell whether the button is held (Bedrock): one tap starts to pull, the next one ends it
-     * @param pulling whether a tap has started the beam
+     * @param pulling whether a switch has started the beam
      * @param holding whether somebody hangs in the beam
-     * @param aboard creatures inside
      */
-    record Situation(boolean byTaps, boolean pulling, boolean holding, int aboard, boolean landed) {
+    record Situation(boolean pulling, boolean holding) {
 
+        /** A short click; holding the button is what pulls. */
         Tap tap() {
+            return this.pulling || this.holding ? next() : Tap.NOTHING;
+        }
+
+        /** The place on Bedrock, the menu and the command: pull, hold, drop. */
+        Tap next() {
             if (this.pulling) return Tap.STOP_PULLING;
-            if (this.holding) return Tap.DROP;
-            if (this.aboard > 0 && this.landed) return Tap.LET_OUT;
-            if (this.byTaps) return Tap.START_PULLING;
-            return this.aboard > 0 ? Tap.LAND_FIRST : Tap.NOTHING;
+            return this.holding ? Tap.DROP : Tap.START_PULLING;
         }
     }
 
     private final Ship ship;
     private final UfoBeam beam;
     private final AnimalBoxes boxes;
+    private final AnimalHatch hatch;
     private final HeldButton button = new HeldButton();
+    private final HeldButton hatchButton = new HeldButton();
 
-    /** Bedrock: pulls until the next tap. */
-    private boolean pullingByTap;
+    /** Pulls until the next tap or switch. */
+    private boolean pullingBySwitch;
+
+    private int glowUntil;
+    private int lastTold = -TELL_PAUSE;
 
     BeamAbility(Ship ship) {
         this.ship = ship;
         this.beam = new UfoBeam(ship.fleet()::fallSafely);
-        this.boxes = new AnimalBoxes(ship, () -> ship.places() - ship.passengers().size());
+        this.boxes = new AnimalBoxes(ship, ship.services().ufoAnimals());
+        this.hatch = new AnimalHatch(ship, this.boxes);
     }
 
     // region Clicks
     @Override
-    public void strike(Player pilot) {
+    public Optional<ShipTool> weapon() {
+        return Optional.of(ShipTool.of(ShipAction.FLASH, () -> 0, this::strike));
+    }
+
+    private void strike(Player pilot) {
         if (!this.beam.strike(this.ship.ticks())) return;
         Location place = this.ship.place();
         UfoBeam.flash(place, this.ship.gap());
@@ -87,26 +105,50 @@ final class BeamAbility implements ShipAbility {
     }
 
     @Override
-    public void use(Player pilot) {
-        this.button.press(this.ship.ticks());
+    public List<ShipTool> tools() {
+        return List.of(
+                new ShipTool(
+                        ShipAction.BEAM,
+                        this::nextKey,
+                        this.beam::size,
+                        pilot -> this.button.press(this.ship.ticks()),
+                        pilot -> act(situation().next()),
+                        this::letGoOfButton),
+                ShipTool.of(ShipAction.LET_DOWN, this::load, this::letDown));
     }
 
-    private void tap(Player pilot) {
-        Situation now = new Situation(
-                this.ship.services().viewers().isBedrock(pilot),
-                this.pullingByTap,
-                this.beam.state() != UfoBeam.State.OFF,
-                load(),
-                this.ship.gap() < RescueBoxes.LANDED_GAP);
-        switch (now.tap()) {
+    /** Whom the beam has caught hangs on, also with another tool. */
+    private void letGoOfButton() {
+        this.button.reset();
+        this.pullingBySwitch = false;
+    }
+
+    private void letDown(Player pilot) {
+        int tick = this.ship.ticks();
+        if (this.hatchButton.press(tick) && this.hatch.letDownLast(pilot)) this.glowUntil = tick + GLOW_TICKS;
+    }
+
+    private Situation situation() {
+        return new Situation(this.pullingBySwitch, this.beam.state() != UfoBeam.State.OFF);
+    }
+
+    /** What the switch would do now. */
+    private String nextKey() {
+        return switch (situation().next()) {
+            case STOP_PULLING -> "ship.menu.beam-hold";
+            case DROP -> "ship.menu.beam-drop";
+            default -> "ship.menu.beam-pull";
+        };
+    }
+
+    private void act(Tap tap) {
+        switch (tap) {
             case DROP -> {
                 this.beam.stop();
                 off();
             }
-            case LET_OUT -> letOut(pilot);
-            case LAND_FIRST -> tell(pilot, "ufo.animals.land-first");
-            case START_PULLING -> this.pullingByTap = true;
-            case STOP_PULLING -> this.pullingByTap = false;
+            case START_PULLING -> this.pullingBySwitch = true;
+            case STOP_PULLING -> this.pullingBySwitch = false;
             case NOTHING -> off();
         }
     }
@@ -114,55 +156,61 @@ final class BeamAbility implements ShipAbility {
     private void off() {
         this.ship.sound(Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 1.8f);
     }
-
-    private void tell(Player pilot, String key, Object... values) {
-        this.ship.services().messages().send(pilot, key, values);
-    }
     // endregion
 
     // region Beam
     @Override
     public void tick(Player pilot) {
         int tick = this.ship.ticks();
-        if (this.button.wasTapped(tick)) tap(pilot);
-        boolean pulls = this.pullingByTap || this.button.isHeld(tick);
+        if (this.button.wasTapped(tick)) act(situation().tap());
+        boolean pulls = this.pullingBySwitch || this.button.isHeld(tick);
         boolean pulled = this.beam.state() == UfoBeam.State.PULLING;
         if (pulls && !pulled) this.ship.sound(Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.8f);
         if (pulls) this.beam.pull();
         else if (pulled) this.beam.hold();
+        if (tick < this.glowUntil) UfoBeam.glow(this.ship.place(), this.ship.gap(), tick);
         this.beam.tick(pilot, this.ship.place(), this.ship.gap(), tick, target -> takeIn(target, pilot));
     }
 
     private boolean takeIn(LivingEntity target, Player pilot) {
         if (target instanceof Player player) return this.ship.fleet().pullAboard(player, this.ship);
-        if (!(target instanceof Mob) || AnimalBoxes.belongsToOther(target, pilot)) return false;
+        if (!(target instanceof Mob)) return false;
+        String problem = problem(target, pilot);
+        if (problem != null) {
+            tellNowAndThen(pilot, problem);
+            return false;
+        }
         if (!this.boxes.take(target, pilot)) return false;
-        tell(pilot, "ufo.animals.aboard", load());
+        this.ship.services().messages().send(pilot, "ship.animals.stored", load(), this.boxes.places());
         return true;
     }
 
-    private void letOut(Player player) {
-        int out = this.boxes.letOut(player);
-        tell(player, load() == 0 ? "ufo.animals.out" : "ufo.animals.stuck", out, load());
+    /** @return the key of the message that says why an animal stays below the UFO, null if it may come in */
+    private @Nullable String problem(LivingEntity animal, Player pilot) {
+        // It could not be let down there again
+        if (LobbyGenerator.isLobby(animal.getWorld())) return "ship.animals.not-here";
+        if (AnimalBoxes.belongsToOther(animal, pilot)) return "ship.animals.not-yours";
+        return this.boxes.hasRoom() ? null : "ship.animals.full";
+    }
+
+    private void tellNowAndThen(Player pilot, String key) {
+        int tick = this.ship.ticks();
+        if (tick - this.lastTold < TELL_PAUSE) return;
+        this.lastTold = tick;
+        this.ship.services().messages().send(pilot, key);
     }
 
     @Override
     public void stop() {
         this.beam.stop();
-        this.button.reset();
-        this.pullingByTap = false;
+        letGoOfButton();
     }
     // endregion
 
     // region On board
     @Override
-    public void unload(Player player) {
-        if (load() > 0) letOut(player);
-    }
-
-    @Override
-    public int takenSeats() {
-        return load();
+    public Optional<AnimalBoxes> animals() {
+        return Optional.of(this.boxes);
     }
 
     @Override
@@ -171,11 +219,16 @@ final class BeamAbility implements ShipAbility {
     }
 
     @Override
-    public String statusKey() {
+    public String statusKey(Player pilot) {
+        boolean bedrock = this.ship.services().viewers().isBedrock(pilot);
         return switch (this.beam.state()) {
-            case OFF -> load() == 0 ? "ufo.beam.off" : "ufo.beam.loaded";
-            case PULLING -> this.beam.size() == 0 ? "ufo.beam.nobody" : "ufo.beam.pulling";
-            case HOLDING -> "ufo.beam.holding";
+            case OFF -> load() == 0 ? "ufo.status" : "ufo.beam.loaded";
+            case PULLING -> {
+                if (this.beam.size() == 0) yield "ufo.beam.nobody";
+                if (bedrock) yield "ufo.beam.pulling-bedrock";
+                yield this.pullingBySwitch ? "ufo.beam.pulling-switched" : "ufo.beam.pulling";
+            }
+            case HOLDING -> bedrock ? "ufo.beam.holding-bedrock" : "ufo.beam.holding";
         };
     }
 

@@ -33,6 +33,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -56,9 +57,6 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** {@code /vehicle model}: English only, like {@link #HORN_WORDS}. */
     static final List<String> MODEL_WORDS = List.of("model");
 
-    /** {@code /vehicle cargo}: opens the hold of the freighter the player sits in. */
-    static final String CARGO_WORD = "cargo";
-
     /** Messages key prefix of the model names: {@code vehicle.model.name.<id>}. */
     public static final String MODEL_NAME_PREFIX = "vehicle.model.name.";
 
@@ -81,6 +79,8 @@ public class VehicleCommand extends Command implements TreeCommand {
 
     private final VehicleGive give;
 
+    private final ShipCommands ship;
+
     private final BedrockPlayers bedrockPlayers;
 
     private final Messages messages;
@@ -91,19 +91,17 @@ public class VehicleCommand extends Command implements TreeCommand {
             CarMenu carMenu,
             VehicleCatalog catalog,
             VehicleGive give,
+            ShipCommands ship,
             BedrockPlayers bedrockPlayers,
             Messages messages) {
-        super(
-                "vehicle",
-                messages.raw("command.vehicle.about"),
-                messages.raw("command.vehicle.usage-give"),
-                List.of("fahrzeug"));
+        super("vehicle", messages.raw("command.vehicle.about"), messages.raw("command.vehicle.usage-ship"), List.of());
         this.setPermission(PERMISSION);
         this.garage = garage;
         this.hangar = hangar;
         this.carMenu = carMenu;
         this.catalog = catalog;
         this.give = give;
+        this.ship = ship;
         this.bedrockPlayers = bedrockPlayers;
         this.messages = messages;
     }
@@ -133,16 +131,16 @@ public class VehicleCommand extends Command implements TreeCommand {
         }
 
         if (args.length == 0) {
+            if (this.ship.openMenu(player)) return true;
             if (player.hasPermission(GET_PERMISSION)) this.garage.fetch(player);
             else this.messages.send(player, "vehicle.item.not-free");
             return true;
         }
         String firstWord = args[0];
         String first = firstWord.toLowerCase(Locale.ROOT);
-        if (first.equals(CARGO_WORD) && args.length == 1) {
-            this.hangar.openHold(player);
-            return true;
-        }
+        if (this.ship.execute(
+                player,
+                Stream.of(args).map(word -> word.toLowerCase(Locale.ROOT)).toList())) return true;
         if (HORN_WORDS.contains(first)) {
             horn(player, args);
             return true;
@@ -156,7 +154,7 @@ public class VehicleCommand extends Command implements TreeCommand {
             return true;
         }
 
-        this.messages.send(sender, "vehicle.help-give", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.help-ship", String.join(", ", CarColors.NAMES));
         return true;
     }
 
@@ -176,7 +174,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         String colorWord = args[1];
         String colorName = colorWord.toLowerCase(Locale.ROOT);
         if (args.length > 2 || !CarColors.BLOCKS.containsKey(colorName)) {
-            this.messages.send(player, "vehicle.help-give", String.join(", ", CarColors.NAMES));
+            this.messages.send(player, "vehicle.help-ship", String.join(", ", CarColors.NAMES));
             return;
         }
         String name = this.messages.raw(CarColors.NAME_PREFIX + colorName);
@@ -223,8 +221,8 @@ public class VehicleCommand extends Command implements TreeCommand {
             return;
         }
         String model = named.isPresent() ? args[2].toLowerCase(Locale.ROOT) : first;
-        Optional<VehicleCategory> category =
-                named.or(() -> this.catalog.withModel(model)).filter(group -> group.models().contains(model));
+        Optional<VehicleCategory> category = named.or(() -> this.catalog.withModel(model))
+                .filter(group -> group.models().contains(model));
         int words = named.isPresent() ? 3 : 2;
         if (category.isEmpty() || args.length > words) {
             List<String> ids =
@@ -297,6 +295,6 @@ public class VehicleCommand extends Command implements TreeCommand {
             root.then(model);
         }
         root.then(this.give.arguments(nodes));
-        root.then(nodes.literal(CARGO_WORD));
+        this.ship.arguments(root, nodes);
     }
 }

@@ -108,7 +108,8 @@ final class ShipApproach {
         if (position == 0 && below.isEmpty()) return OptionalDouble.empty();
         double floor = this.ship.place().getY() - this.ground.gap();
         double top = Math.max(floor, below.map(ShipTraffic.Obstacle::top).orElse(floor));
-        return OptionalDouble.of(ShipTrip.hoverHeight(top, position, this.ship.services().models().tallest()));
+        return OptionalDouble.of(ShipTrip.hoverHeight(
+                top, position, this.ship.services().models().tallest()));
     }
 
     /** Who stands below the ship, as of a moment ago. */

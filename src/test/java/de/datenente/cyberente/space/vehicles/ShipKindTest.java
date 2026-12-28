@@ -128,7 +128,8 @@ class ShipKindTest {
         doAnswer(call -> values.put(call.getArgument(0), call.getArgument(2)))
                 .when(container)
                 .set(any(), any(PersistentDataType.class), any());
-        when(container.has(any())).thenAnswer(call -> values.containsKey(call.<NamespacedKey>getArgument(0)));
+        when(container.has(any(NamespacedKey.class)))
+                .thenAnswer(call -> values.containsKey(call.<NamespacedKey>getArgument(0)));
         when(container.get(any(), any(PersistentDataType.class))).thenAnswer(call -> values.get(call.getArgument(0)));
         when(container.getOrDefault(any(), any(PersistentDataType.class), any()))
                 .thenAnswer(call -> values.getOrDefault(call.getArgument(0), call.getArgument(2)));

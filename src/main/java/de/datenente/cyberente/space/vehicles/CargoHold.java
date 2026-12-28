@@ -65,7 +65,11 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     // region Opening
     @Override
-    public void use(Player pilot) {
+    public List<ShipTool> tools() {
+        return List.of(ShipTool.of(ShipAction.HOLD, this::load, this::use));
+    }
+
+    private void use(Player pilot) {
         if (this.button.press(this.ship.ticks())) show(pilot);
     }
 
@@ -176,7 +180,7 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     // endregion
 
     @Override
-    public String statusKey() {
+    public String statusKey(Player pilot) {
         return "ship.status.stacks";
     }
 

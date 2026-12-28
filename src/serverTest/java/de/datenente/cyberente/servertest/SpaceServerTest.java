@@ -40,9 +40,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -495,10 +495,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     }
                     return true;
                 }));
-        check("/vehicle give works in the console", () -> onServer(() -> {
-            isTrue(getServer().dispatchCommand(getServer().getConsoleSender(), "vehicle give"), "no such command");
-            return true;
-        }));
+        check(
+                "/vehicle give works in the console",
+                () -> onServer(() -> {
+                    isTrue(
+                            getServer().dispatchCommand(getServer().getConsoleSender(), "vehicle give"),
+                            "no such command");
+                    return true;
+                }));
         check(
                 "the ships are crafted",
                 () -> onServer(() -> {

@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -75,7 +76,11 @@ final class ShipLaser implements ShipAbility {
     }
 
     @Override
-    public void strike(Player pilot) {
+    public Optional<ShipTool> weapon() {
+        return Optional.of(ShipTool.of(ShipAction.LASER, () -> 0, this::strike));
+    }
+
+    private void strike(Player pilot) {
         if (this.ship.ticks() - this.lastShot < COOLDOWN_TICKS) return;
         this.lastShot = this.ship.ticks();
         Location eye = pilot.getEyeLocation();

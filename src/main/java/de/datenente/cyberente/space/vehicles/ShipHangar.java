@@ -28,6 +28,8 @@ import de.datenente.cyberente.space.features.Feature;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -44,6 +46,7 @@ public final class ShipHangar {
     private final ShipModels models;
     private final Messages messages;
     private final Map<Feature, ShipFleet> fleets;
+    private final ShipDestinations destinations;
     private final Predicate<Feature> isOn;
 
     ShipHangar(
@@ -51,11 +54,13 @@ public final class ShipHangar {
             ShipModels models,
             Messages messages,
             Map<Feature, ShipFleet> fleets,
+            ShipDestinations destinations,
             Predicate<Feature> isOn) {
         this.items = items;
         this.models = models;
         this.messages = messages;
         this.fleets = fleets;
+        this.destinations = destinations;
         this.isOn = isOn;
     }
 
@@ -99,10 +104,9 @@ public final class ShipHangar {
      * @return false if there is none
      */
     boolean paint(Player player, String color) {
-        for (ShipFleet fleet : this.fleets.values()) {
-            Ship flown = fleet.drivenBy(player);
-            if (flown == null) continue;
-            flown.setColor(color);
+        Optional<Ship> flown = flownBy(player);
+        if (flown.isPresent()) {
+            flown.get().setColor(color);
             return true;
         }
         ItemStack held = player.getInventory().getItemInMainHand();
@@ -110,6 +114,19 @@ public final class ShipHangar {
         this.items.paint(held, color);
         player.getInventory().setItemInMainHand(held);
         return true;
+    }
+
+    /** On the thread of the player. */
+    Optional<Ship> flownBy(Player player) {
+        return this.fleets.values().stream()
+                .map(fleet -> fleet.drivenBy(player))
+                .filter(Objects::nonNull)
+                .findFirst();
+    }
+
+    /** The words for {@code /vehicle fly}. */
+    List<String> destinations() {
+        return this.destinations.words();
     }
 
     /** Opens the hold of the ship the player sits in. */

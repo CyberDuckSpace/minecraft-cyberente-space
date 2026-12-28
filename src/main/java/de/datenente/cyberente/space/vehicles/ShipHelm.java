@@ -91,9 +91,14 @@ final class ShipHelm {
     }
 
     private void status(Player pilot) {
+        if (this.ship.tools().isShown()) {
+            pilot.sendActionBar(this.ship.tools().line(pilot));
+            return;
+        }
         long kmh = Math.round(Math.abs(this.flight.speed()) * Car.BLOCKS_PER_TICK_TO_KMH);
         long height = Math.max(0, Math.round(this.ground.gap()));
         ShipAbility ability = this.ship.ability();
-        pilot.sendActionBar(this.ship.services().messages().text(ability.statusKey(), kmh, height, ability.statusCount()));
+        pilot.sendActionBar(
+                this.ship.services().messages().text(ability.statusKey(pilot), kmh, height, ability.statusCount()));
     }
 }

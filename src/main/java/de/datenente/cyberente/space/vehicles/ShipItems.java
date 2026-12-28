@@ -53,7 +53,13 @@ public final class ShipItems {
 
     // region Creating
     public ItemStack create(ShipKind kind) {
-        return create(ShipData.of(kind), null);
+        return create(kind, null);
+    }
+
+    /** @param color null for the usual one */
+    public ItemStack create(ShipKind kind, @Nullable String color) {
+        ShipData ship = ShipData.of(kind);
+        return create(color == null ? ship : ship.withColor(color), (PersistentDataContainerView) null);
     }
 
     /** @param load where the load comes from, null for an empty ship */
@@ -63,8 +69,9 @@ public final class ShipItems {
             ShipTag.write(meta.getPersistentDataContainer(), ship);
             if (load != null) ShipTag.copyLoad(load, meta.getPersistentDataContainer());
             look(meta, ship);
-            // What is in it belongs to one ship only. UFOs from before these ships stack
-            if (ship.kind() != ShipKind.UFO) meta.setMaxStackSize(1);
+            // What is in it belongs to one ship only. Empty UFOs stack, as they did before there were other ships
+            boolean isEmpty = load == null || ShipTag.load(load) == 0;
+            if (ship.kind() != ShipKind.UFO || !isEmpty) meta.setMaxStackSize(1);
         });
         return item;
     }

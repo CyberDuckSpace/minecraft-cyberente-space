@@ -25,33 +25,22 @@ package de.datenente.cyberente.space.vehicles;
 
 import org.bukkit.entity.Player;
 
-/**
- * The horn of a {@link Ship}: the space bar already climbs, so the pilot turns the mouse wheel or presses a number key.
- * On the region of the ship.
- */
+/** The horn of a ship: a tool of the pilot. */
 final class ShipHorn {
-
-    /** Who gets in while turning the wheel does not sound it (ticks). */
-    static final int BOARDING_PAUSE = 10;
 
     private final Ship ship;
     private final Horn horn;
-
-    /** When the pilot got in. */
-    private int since;
 
     ShipHorn(Ship ship) {
         this.ship = ship;
         this.horn = new Horn(ship.services().hornSpeaker());
     }
 
-    /** The pilot has just got in. */
-    void takeOver() {
-        this.since = this.ship.ticks();
+    ShipTool tool() {
+        return ShipTool.of(ShipAction.HORN, () -> 0, this::press);
     }
 
-    void press(Player pilot) {
-        if (this.ship.ticks() - this.since < BOARDING_PAUSE) return;
+    private void press(Player pilot) {
         this.horn.press(this.ship.services().horns().apply(pilot));
     }
 

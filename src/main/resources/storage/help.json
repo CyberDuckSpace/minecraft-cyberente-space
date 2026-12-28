@@ -6,7 +6,7 @@
       "permission": "cyberente.vehicle",
       "title": "Fahrzeuge: Autos und Boote",
       "lines": [
-        "<yellow>/vehicle</yellow> (oder <yellow>/fahrzeug</yellow>) gibt dir ein Fahrzeug \u2013 mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.",
+        "<yellow>/vehicle</yellow> gibt dir ein Fahrzeug \u2013 mit deinem Modell, deiner Farbe und deiner Hupe. Es gibt Autos und Boote.",
         "Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).",
         "<white>Schleichen</white> steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.",
         "<white>Vorwärts</white> gibt Gas, <white>Rückwärts</white> bremst bzw. fährt rückwärts, <white>Springen</white> hupt.",
@@ -28,12 +28,14 @@
         "Das UFO craftest du: oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Das Rezept steht auch im Rezeptbuch.",
         "Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.",
         "<white>Springen</white> steigt, <white>Sprinten</white> sinkt: So kommst du wieder herunter. <white>Schleichen</white> steigt aus. In der Luft schwebst du dann langsam, bis du unten bist, das leere UFO auch.",
-        "Mit <white>F</white> (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Flieg über den Himmel hinaus, dann kommt die Auswahl. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal <white>F</white> bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung.",
+        "Mit <white>F</white> (Hände tauschen) wählst du dein Reiseziel: Erde, Hauptstation, Mond oder Mars. Bedrock: Platz <white>6</white> in der Leiste. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal <white>F</white> bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung.",
         "<white>Linksklick</white> schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.",
-        "<white>Rechtsklick halten</white> schaltet den Traktorstrahl ein, er reicht 32 Blöcke tief und zieht alle darunter hoch. Lange genug gehalten, sind sie ganz im UFO, wenn ein Platz frei ist, Tiere auch, zahme nur deine eigenen.",
-        "Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. <white>Kurz rechtsklicken</white> lässt alle los, dann sinken sie sanft zu Boden. Sind Tiere im UFO, lässt ein kurzer Klick am Boden sie heraus, beim Einpacken steigen sie auch aus. In der Hauptstation tut der Blitz niemandem etwas.",
-        "Bedrock: Benutzen schaltet weiter: hochziehen, festhalten, loslassen.",
-        "<white>Mausrad</white> oder eine Zahlentaste hupt, auf Bedrock ein anderer Platz in der Leiste. Die Hupe wählst du mit <yellow>/vehicle horn</yellow>."
+        "<white>Rechtsklick</white> benutzt dein Werkzeug. Du wählst es mit <white>Mausrad</white> oder Zahlentaste: <white>1</white> Strahl, <white>2</white> Tiere absetzen, <white>3</white> Hupe. Beim Aussteigen hast du deinen alten Platz in der Leiste zurück.",
+        "<white>Strahl:</white> Rechtsklick halten zieht alle unter dem UFO hoch, bis 32 Blöcke tief. Lange genug gehalten, sitzen Spieler auf einem freien Platz und Tiere sind an Bord (sechs passen hinein, zahme nur deine eigenen). Ist kein Platz mehr, bleiben sie unter dem UFO hängen.",
+        "Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. <white>Kurz rechtsklicken</white> lässt alle los, dann sinken sie sanft zu Boden. In der Hauptstation tut der Blitz niemandem etwas.",
+        "<white>Bedrock:</white> Tippe in der Leiste auf einen Platz, das wirkt sofort: <white>2</white> Strahl (erst hochziehen, dann festhalten, dann loslassen), <white>3</white> Blitz, <white>4</white> ein Tier absetzen, <white>5</white> Hupe, <white>6</white> Reiseziele und Tiere an Bord.",
+        "<white>Tiere absetzen:</white> Jeder Rechtsklick lässt ein Tier sanft hinunter, das letzte zuerst. Mit <white>F</white> siehst du alle Tiere an Bord und kannst jedes einzeln absetzen oder als Item ins Inventar nehmen. Rechtsklick mit dem Item auf den Boden setzt es wieder ab.",
+        "<white>Hupe:</white> Welche es ist, wählst du mit <yellow>/vehicle horn</yellow>."
       ]
     },
     {
@@ -42,11 +44,12 @@
       "permission": null,
       "title": "Raumschiffe",
       "lines": [
-        "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>F</white> wählt das Reiseziel, <white>Mausrad</white> oder eine Zahlentaste hupt.",
+        "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>F</white> wählt das Reiseziel, <white>Mausrad</white> oder Zahlentaste das Werkzeug, <white>Rechtsklick</white> benutzt es. Die Hupe haben alle. Bedrock: Tippe in der Leiste auf <white>3</white> für Boxen, Laderaum oder Laser, <white>5</white> Hupe, <white>6</white> Reiseziele.",
         "<aqua>Späher</aqua>: ein Platz, mit 117 km/h das schnellste.",
-        "<aqua>Rettungsschiff</aqua>: sechs Plätze und vier Boxen. <white>Rechtsklick</white> bzw. Benutzen nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.",
+        "<aqua>Rettungsschiff</aqua>: sechs Plätze und vier Boxen. <white>Rechtsklick</white> nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, mit <white>F</white> auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst.",
         "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, wer im Schiff sitzt mit <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Zum Einpacken schlag es zweimal, dann liegt es als Item da, die Ladung bleibt drin.",
         "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Nur Monster werden getroffen, Spieler, Dorfbewohner und Tiere sind sicher.",
+        "Im Raumschiff öffnet <yellow>/vehicle</yellow> ein Menü mit allem, was dein Schiff kann. Das geht auch einzeln: <yellow>/vehicle beam</yellow> (hochziehen, festhalten, loslassen), <yellow>/vehicle flash</yellow> oder <yellow>/vehicle laser</yellow>, <yellow>/vehicle animals</yellow> (Tier absetzen oder Boxen), <yellow>/vehicle cargo</yellow>, <yellow>/vehicle honk</yellow> und <yellow>/vehicle fly [destination]</yellow>, zum Beispiel <yellow>/vehicle fly moon</yellow>.",
         "<yellow>/vehicle color [color]</yellow> färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO. <yellow>/vehicle give spaceship</yellow> zeigt alle."
       ]
     },

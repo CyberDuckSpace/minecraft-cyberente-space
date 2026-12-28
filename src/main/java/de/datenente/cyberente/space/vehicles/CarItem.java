@@ -86,7 +86,12 @@ public final class CarItem {
 
     /** A new car of a model, as it is crafted. */
     public ItemStack create(CarModel model) {
-        return create(new CarData(model, CarColors.DEFAULT, HornKind.CLASSIC));
+        return create(model, null);
+    }
+
+    /** @param color null for the usual one */
+    public ItemStack create(CarModel model, @Nullable String color) {
+        return create(new CarData(model, color == null ? CarColors.DEFAULT : color, HornKind.CLASSIC));
     }
 
     /** The car behind an item, empty if it is none. */

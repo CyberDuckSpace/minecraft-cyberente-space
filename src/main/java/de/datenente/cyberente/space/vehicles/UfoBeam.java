@@ -194,7 +194,7 @@ final class UfoBeam {
                 ufo.getZ() + radius);
     }
 
-    private static void glow(Location ufo, double gap, int tick) {
+    static void glow(Location ufo, double gap, int tick) {
         World world = ufo.getWorld();
         double length = Math.min(gap, REACH);
         for (double down = 0.5; down < length; down += 1) {

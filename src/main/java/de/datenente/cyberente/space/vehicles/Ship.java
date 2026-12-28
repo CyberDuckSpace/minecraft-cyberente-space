@@ -67,6 +67,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private final ShipAbility ability;
     private final ShipHelm helm;
     private final ShipHorn horn;
+    private final ShipTools tools;
     private final CarHits hits = new CarHits();
 
     private ShipData data;
@@ -102,6 +103,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
         this.horn = new ShipHorn(this);
+        this.tools = new ShipTools(this, this.ability, this.horn.tool());
     }
 
     /**
@@ -195,17 +197,12 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     @Override
     public @Nullable Pig freeSeat() {
-        return passengers().size() + this.ability.takenSeats() < places() ? this.body.freeSeat() : null;
+        return this.body.freeSeat();
     }
 
     @Override
     public @Nullable Player driver() {
         return this.body.pilot();
-    }
-
-    /** Seats besides that of the pilot. */
-    int places() {
-        return this.model.passengers().size();
     }
 
     List<Player> passengers() {
@@ -244,8 +241,8 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     void start(Player pilot) {
         this.helm.takeOver(pilot);
         if (this.autopilot.isManual()) this.autopilot.takeOver();
-        this.horn.takeOver();
         this.ability.stop();
+        this.tools.take(pilot);
         sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
     }
     // endregion
@@ -314,10 +311,8 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         // Only the small seat collides: without this the riders would be pushed into the ceiling
         if (this.flight.climb() > 0 && !this.ground.freeAbove(this.flight.climb())) this.flight.ceiling();
         float yaw = this.flight.yaw();
-        Vector velocity = forward()
-                .multiply(this.flight.speed())
-                .add(this.flight.drift())
-                .setY(this.flight.climb());
+        Vector velocity =
+                forward().multiply(this.flight.speed()).add(this.flight.drift()).setY(this.flight.climb());
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(yaw, 0f);
         this.body.moveSeats(velocity, yaw);
@@ -373,21 +368,21 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     // region Clicks of the pilot
     /** The pilot clicks left. */
     void strike(Player pilot) {
-        if (this.autopilot.isInHand()) this.ability.strike(pilot);
+        if (this.autopilot.isInHand())
+            this.ability.weapon().ifPresent(weapon -> weapon.click().accept(pilot));
     }
 
     boolean isGrip(Entity entity) {
         return this.body.isGrip(entity);
     }
 
-    /** The pilot changes the slot: with the mouse wheel, a number key or a tap on Bedrock. */
-    void honk(Player pilot) {
-        this.horn.press(pilot);
+    ShipTools tools() {
+        return this.tools;
     }
 
     /** The pilot clicks right. */
     void use(Player pilot) {
-        if (this.autopilot.isInHand()) this.ability.use(pilot);
+        if (this.autopilot.isInHand()) this.tools.use(pilot);
     }
     // endregion
 

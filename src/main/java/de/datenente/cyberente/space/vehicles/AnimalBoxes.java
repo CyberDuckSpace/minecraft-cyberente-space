@@ -23,13 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import io.papermc.paper.entity.EntitySerializationFlag;
 import de.datenente.cyberente.space.worlds.SafeFall;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.function.IntSupplier;
-import java.util.logging.Level;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -38,7 +35,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
-import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
@@ -51,10 +47,10 @@ final class AnimalBoxes {
 
     private final Ship ship;
 
-    /** How many can be on board at the moment. */
-    private final IntSupplier places;
+    /** How many can be on board. */
+    private final int places;
 
-    AnimalBoxes(Ship ship, IntSupplier places) {
+    AnimalBoxes(Ship ship, int places) {
         this.ship = ship;
         this.places = places;
     }
@@ -63,8 +59,12 @@ final class AnimalBoxes {
         return ShipTag.load(container());
     }
 
+    int places() {
+        return this.places;
+    }
+
     boolean hasRoom() {
-        return load() < this.places.getAsInt();
+        return load() < this.places;
     }
 
     /** Nobody takes the tame animals of others away. */
@@ -88,8 +88,7 @@ final class AnimalBoxes {
         }
         animal.setFallDistance(0f);
         List<byte[]> aboard = new ArrayList<>(ShipTag.boxes(container()));
-        // Also those that would not be saved with the world
-        aboard.add(Bukkit.getUnsafe().serializeEntity(animal, EntitySerializationFlag.FORCE));
+        aboard.add(AnimalItems.picture(animal));
         this.ship.services().rescue().loaded(animal, pilot);
         animal.remove();
         ShipTag.writeBoxes(container(), aboard);
@@ -123,21 +122,53 @@ final class AnimalBoxes {
 
     private @Nullable Entity spawn(byte[] animal) {
         Location exit = this.ship.exit(this.ship.seat());
-        Location place = exit == null ? this.ship.place() : exit;
-        try {
-            Entity fresh = Bukkit.getUnsafe().deserializeEntity(animal, place.getWorld(), false);
-            fresh.setFallDistance(0f);
-            boolean inTheAir = this.ship.gap() >= RescueBoxes.LANDED_GAP;
-            if (inTheAir && fresh instanceof LivingEntity guest) SafeFall.slowAnimal(guest);
-            return fresh.spawnAt(place, SpawnReason.CUSTOM) ? fresh : null;
-        } catch (RuntimeException problem) {
-            this.ship
-                    .services()
-                    .plugin()
-                    .getLogger()
-                    .log(Level.SEVERE, "Cannot let an animal out of the ship " + this.ship.root(), problem);
-            return null;
+        Entity fresh = this.ship.services().animals().spawn(animal, exit == null ? this.ship.place() : exit);
+        boolean inTheAir = this.ship.gap() >= RescueBoxes.LANDED_GAP;
+        if (inTheAir && fresh instanceof LivingEntity guest) SafeFall.slowAnimal(guest);
+        return fresh;
+    }
+
+    List<byte[]> pictures() {
+        return ShipTag.boxes(container());
+    }
+
+    /** What a picture shows; it does not appear in the world. Null if it cannot be read. */
+    @Nullable Entity look(byte[] picture) {
+        return this.ship.services().animals().look(picture, this.ship.seat().getWorld());
+    }
+
+    /** @return false if it is no longer here */
+    boolean remove(byte[] picture) {
+        List<byte[]> aboard = new ArrayList<>(pictures());
+        for (int index = aboard.size() - 1; index >= 0; index--) {
+            if (!Arrays.equals(aboard.get(index), picture)) continue;
+            aboard.remove(index);
+            ShipTag.writeBoxes(container(), aboard);
+            return true;
         }
+        return false;
+    }
+
+    /**
+     * One of them gets out and sinks slowly.
+     *
+     * @return false if it is no longer here, or cannot get out: then it stays
+     */
+    boolean release(byte[] picture, Location place, Player pilot) {
+        if (!remove(picture)) return false;
+        Entity fresh = this.ship.services().animals().spawn(picture, place);
+        if (fresh == null) {
+            List<byte[]> aboard = new ArrayList<>(pictures());
+            aboard.add(picture);
+            ShipTag.writeBoxes(container(), aboard);
+            return false;
+        }
+        if (fresh instanceof LivingEntity guest) {
+            SafeFall.slowAnimal(guest);
+            this.ship.services().rescue().unloaded(guest, pilot);
+        }
+        this.ship.sound(Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 1.8f);
+        return true;
     }
 
     private PersistentDataContainer container() {

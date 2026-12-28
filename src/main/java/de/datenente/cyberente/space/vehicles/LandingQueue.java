@@ -56,8 +56,7 @@ final class LandingQueue {
 
     /** Takes the first place that is free and nobody flies to, or else one of those with the fewest others before. */
     synchronized Berth reserve(UUID ship, List<Choice> choices) {
-        Choice best =
-                choices.stream().min(Comparator.comparingInt(this::ahead)).orElseThrow();
+        Choice best = choices.stream().min(Comparator.comparingInt(this::ahead)).orElseThrow();
         return add(ship, best, choices);
     }
 

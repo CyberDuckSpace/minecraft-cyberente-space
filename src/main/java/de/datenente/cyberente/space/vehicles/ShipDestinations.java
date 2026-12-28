@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -37,6 +38,9 @@ import org.bukkit.World;
 
 /** The worlds a spaceship flies to: the earth (the main world) and the space worlds that are switched on. */
 public final class ShipDestinations {
+
+    private static final String KEY_PREFIX = "ufo.destination.";
+    private static final String EARTH_KEY = "ufo.destination.earth";
 
     private final List<Kind> kinds;
 
@@ -65,12 +69,24 @@ public final class ShipDestinations {
      */
     record Destination(World world, String nameKey, boolean several, List<Location> spots) {
 
+        /** For {@code /vehicle fly}. */
+        String word() {
+            return this.nameKey.substring(KEY_PREFIX.length());
+        }
+
         Component name(Messages messages) {
             String name = messages.raw(this.nameKey);
             return this.several
                     ? messages.text("ufo.destination.several", name, this.world.getName())
                     : messages.text("ufo.destination.single", name);
         }
+    }
+
+    /** The words for all of them, whether they can be reached or not. */
+    List<String> words() {
+        return Stream.concat(Stream.of(EARTH_KEY), this.kinds.stream().map(kind -> nameKey(kind.feature())))
+                .map(key -> key.substring(KEY_PREFIX.length()))
+                .toList();
     }
 
     /** What can be reached from a world. On the global region. */
@@ -80,7 +96,7 @@ public final class ShipDestinations {
         List<Destination> all = new ArrayList<>();
         // A server can have the lobby or the moon as its main world
         if (this.kinds.stream().noneMatch(kind -> kind.isKind().test(main))) {
-            all.add(new Destination(main, "ufo.destination.earth", false, ShipLanding.around(main.getSpawnLocation())));
+            all.add(new Destination(main, EARTH_KEY, false, ShipLanding.around(main.getSpawnLocation())));
         }
         for (Kind kind : this.kinds) {
             if (!kind.open().getAsBoolean()) continue;
@@ -93,7 +109,7 @@ public final class ShipDestinations {
     }
 
     public static String nameKey(Feature feature) {
-        return "ufo.destination." + feature.id();
+        return KEY_PREFIX + feature.id();
     }
 
     private static List<Location> spots(Kind kind, World world) {

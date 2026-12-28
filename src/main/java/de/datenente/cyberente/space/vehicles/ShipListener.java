@@ -53,14 +53,19 @@ final class ShipListener implements Listener {
         ship.chooseOrCallOff(player);
     }
 
-    /** Mouse wheel and number keys sound the horn. Only the client causes this event, not a change by the server. */
+    /**
+     * Mouse wheel and number keys choose the tool, a tap on Bedrock uses it, see {@link ShipTools}. Only the client causes this event, not a
+     * change by the server.
+     */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSlot(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
         Ship ship = this.fleet.drivenBy(player);
-        if (ship == null || event.getNewSlot() == event.getPreviousSlot()) return;
+        if (ship == null) return;
+        int slot = ship.tools().turn(player, event.getNewSlot());
+        if (slot == event.getNewSlot()) return;
         event.setCancelled(true);
-        ship.honk(player);
+        player.getInventory().setHeldItemSlot(slot);
     }
 
     /** The pilot clicks right with an empty hand (Java): see {@link ShipBody#grip}. */
@@ -72,7 +77,7 @@ final class ShipListener implements Listener {
         ship.use(event.getPlayer());
     }
 
-    /** With something in the hand, and on Bedrock. A click into the air counts as cancelled from the start. */
+    /** With something in the hand. A click into the air counts as cancelled from the start. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onUse(PlayerInteractEvent event) {
         if (!event.getAction().isRightClick()) return;
@@ -82,7 +87,7 @@ final class ShipListener implements Listener {
         ship.use(event.getPlayer());
     }
 
-    /** The pilot hits: see {@link ShipAbility#strike}. */
+    /** The pilot hits: see {@link ShipAbility#weapon}. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSwing(PlayerAnimationEvent event) {
         if (event.getAnimationType() != PlayerAnimationType.ARM_SWING) return;

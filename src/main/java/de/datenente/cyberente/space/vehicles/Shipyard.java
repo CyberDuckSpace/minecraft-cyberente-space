@@ -45,7 +45,7 @@ public final class Shipyard {
         this.items = new ShipItems(services.messages());
         add(Feature.UFO, ShipTexts.UFO, destinations, isOn);
         add(Feature.SHIPS, ShipTexts.SHIPS, destinations, isOn);
-        this.hangar = new ShipHangar(this.items, services.models(), services.messages(), fleets(), isOn);
+        this.hangar = new ShipHangar(this.items, services.models(), services.messages(), fleets(), destinations, isOn);
     }
 
     private void add(Feature feature, ShipTexts texts, ShipDestinations destinations, Predicate<Feature> isOn) {
@@ -79,6 +79,9 @@ public final class Shipyard {
 
     /** What belongs to no single fleet. */
     public List<Listener> listeners() {
-        return List.of(new ShipItemListener(this.services.scheduler(), this.items), new CargoListener());
+        return List.of(
+                new ShipItemListener(this.services.scheduler(), this.items),
+                new CargoListener(),
+                new AnimalItemListener(this.services.animals(), this.services.messages()));
     }
 }
