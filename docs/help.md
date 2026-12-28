@@ -52,6 +52,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
 - Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat.
+- Die Kisten in der Station öffnen dein Lager, das nur du siehst, wenn ein Admin das eingeschaltet hat: `/cyberente help storage`.
 
 ## 💎 Missionen – `/cyberente help missions` (oder `mission`, `missionen`)
 
@@ -90,6 +91,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Auf dem Mars springst du höher. Eine kleine Station mit Landeplatz erwartet dein UFO, dort steht auch
   Ares mit seinen Missionen. Im roten Gestein steckt Marserz, das gibt es nur hier.
 - Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde.
+- Die Kisten in der Station öffnen dein Lager, das nur du siehst, wenn ein Admin das eingeschaltet hat: `/cyberente help storage`.
 
 ## 🛰️ Hauptstation – `/cyberente help lobby`
 
@@ -145,3 +147,11 @@ ausgeschaltet, fehlt ihr Thema.
   bekommst du für Missionen.
 - Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.
 - Verkaufen kannst du hier nichts.
+
+## 📦 Lager in den Stationen – `/cyberente help storage` (oder `lager`)
+
+- Rechtsklick bzw. Benutzen auf eine Kiste der Station auf Mond oder Mars öffnet dein Lager dort. Was darin liegt, siehst nur du.
+- Jede Station hat ein eigenes Lager. Die Endertruhe in einer Station öffnet die Lager aller Stationen.
+- Ein Lager hat Fächer mit je 54 Plätzen. Das erste gehört dir, weitere kaufst du an der Kiste einmal mit Space Coins.
+- Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler
+  aufgestellt haben, bleiben normale Kisten.
