@@ -28,6 +28,7 @@ import de.datenente.cyberente.utils.configuration.JsonDocument;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.logging.Logger;
 
 /**
@@ -39,8 +40,11 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
 
     public static final String FILE_NAME = "config.json";
 
-    /** Layout of the file. 1: first version (0.1.1). 2: the feature "car" is called "vehicle" (0.2.6). */
-    static final int CONFIG_VERSION = 2;
+    /**
+     * Layout of the file. 1: first version (0.1.1). 2: the feature "car" is called "vehicle" (0.2.6).
+     * 3: "vehicle" is for all kinds, also UFOs (0.2.9).
+     */
+    static final int CONFIG_VERSION = 3;
 
     /** The name of {@link Feature#VEHICLE} in layout 1. */
     private static final String OLD_VEHICLE = "car";
@@ -68,8 +72,11 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
         // Whoever switched cars off must not get them back under the new name
         Boolean oldVehicle = written.remove(OLD_VEHICLE);
         if (oldVehicle != null) written.putIfAbsent(Feature.VEHICLE.id(), oldVehicle);
+        // Up to layout 2 a missing feature was on. Since then new ones wait for their command
+        boolean onIfMissing = storage.getConfigVersion() < CONFIG_VERSION;
+        if (onIfMissing) splitVehicles(written);
         for (Feature feature : Feature.values()) {
-            features.put(feature.id(), !Boolean.FALSE.equals(written.get(feature.id())));
+            features.put(feature.id(), Objects.requireNonNullElse(written.get(feature.id()), onIfMissing));
         }
         written.forEach(features::putIfAbsent);
         storage.setFeatures(features);
@@ -77,9 +84,18 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
         this.save();
     }
 
+    /** Up to layout 2 UFOs did not depend on the switch for cars and boats: they stay as they were. */
+    private static void splitVehicles(Map<String, Boolean> written) {
+        boolean withoutCars = Boolean.FALSE.equals(written.get(Feature.VEHICLE.id()));
+        if (!withoutCars || Boolean.FALSE.equals(written.get(Feature.UFO.id()))) return;
+        written.put(Feature.VEHICLE.id(), true);
+        written.put(Feature.CARS.id(), false);
+        written.put(Feature.BOATS.id(), false);
+    }
+
     @Override
     public boolean isOn(Feature feature) {
-        return !Boolean.FALSE.equals(this.getStorage().getFeatures().get(feature.id()));
+        return Boolean.TRUE.equals(this.getStorage().getFeatures().get(feature.id()));
     }
 
     @Override

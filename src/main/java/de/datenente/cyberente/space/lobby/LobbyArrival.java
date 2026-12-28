@@ -106,7 +106,7 @@ public final class LobbyArrival implements Listener {
     /** For {@code /return}, on the player's thread. */
     void goBack(Player player) {
         if (!LobbyGenerator.isLobby(player.getWorld())) {
-            this.messages.send(player, "lobby.return.not-here");
+            this.messages.send(player, "lobby.return.only-in-station");
             return;
         }
         Location last = read(player);
