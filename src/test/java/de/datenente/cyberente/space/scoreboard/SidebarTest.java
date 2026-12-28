@@ -150,7 +150,7 @@ class SidebarTest {
     void withoutCoordinatesHereThereIsNoPosition() {
         Way mars = new Way.At(100, 90, "mars", Planet.MARS, null);
         MissionBoard.Active signal = new MissionBoard.Active("Signalkette", 1, 2, mars, new Way.OnSite(), null);
-        assertEquals(List.of("Mission: Signalkette 1/2", "Ziel: Mars", "Abgabe: am Ziel"), linesAt(signal));
+        assertEquals(List.of("Mission: Signalkette 1/2", "Ziel: Mars"), linesAt(signal));
         assertEquals(List.of(), linesAt());
     }
 
@@ -163,7 +163,6 @@ class SidebarTest {
                 List.of(
                         "Mission: Signalkette 1/2",
                         "Ziel: Mars",
-                        "Abgabe: am Ziel",
                         "Mission: Fracht 0/1",
                         "Ziel: Ares",
                         "Abgabe: Luna",

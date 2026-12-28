@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.Way;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 
@@ -78,7 +79,7 @@ final class SidebarTexts {
             if (compared < 0 && SidebarContent.isHere(mission.target(), content.world())) compared = lines.size();
             if (mission.target() != null) lines.add(target(mission.target(), content));
             if (compared < 0 && SidebarContent.isHere(mission.delivery(), content.world())) compared = lines.size();
-            lines.add(delivery(mission.delivery(), content));
+            delivery(mission.delivery(), content).ifPresent(lines::add);
         }
         SidebarContent.Position own = content.position();
         if (own != null && compared >= 0) {
@@ -97,13 +98,15 @@ final class SidebarTexts {
         };
     }
 
-    private Component delivery(Way way, SidebarContent content) {
+    /** Empty if there is nowhere else to go after the target. */
+    private Optional<Component> delivery(Way way, SidebarContent content) {
         return switch (way) {
             case Way.At at
-            when SidebarContent.isHere(at, content.world()) -> compared("scoreboard.delivery-way", at, content);
-            case Way.At at -> this.messages.text("scoreboard.delivery-away", away(at));
-            case Way.By by -> this.messages.text("scoreboard.delivery-by", names(by));
-            case Way.OnSite onSite -> this.messages.text("scoreboard.delivery-here");
+            when SidebarContent.isHere(at, content.world()) ->
+                Optional.of(compared("scoreboard.delivery-way", at, content));
+            case Way.At at -> Optional.of(this.messages.text("scoreboard.delivery-away", away(at)));
+            case Way.By by -> Optional.of(this.messages.text("scoreboard.delivery-by", names(by)));
+            case Way.OnSite onSite -> Optional.empty();
         };
     }
 

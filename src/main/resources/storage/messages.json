@@ -643,7 +643,6 @@
   "rocket.protected": "<red>In geschützten Gebieten starten keine Raketen.</red>",
   "scoreboard.delivery-away": "<gray>Abgabe:</gray> <green>{0}</green>",
   "scoreboard.delivery-by": "<gray>Abgabe:</gray> <green>{0}</green>",
-  "scoreboard.delivery-here": "<gray>Abgabe:</gray> <green>am Ziel</green>",
   "scoreboard.delivery-way": "<gray>Abgabe:</gray> <green>X {0} <yellow>({1})</yellow>, Z {2} <yellow>({3})</yellow></green>",
   "scoreboard.hidden": "<gray>Seitenleiste ausgeblendet. <yellow>/sidebar</yellow> holt sie zurück.</gray>",
   "scoreboard.mission": "<gray>Mission:</gray> <light_purple>{0}</light_purple> <white>{1}/{2}</white>",
