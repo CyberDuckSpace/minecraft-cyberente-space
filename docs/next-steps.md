@@ -106,11 +106,8 @@ dem Gelände, Beute in den Truhen, keine Struktur an der Station.
 
 ## Zu prüfen: UFO und Raumschiffe
 
-Stand 2026-12-28, `feat/ships`: Build mit allen Unit-Tests und der Servertest auf 26.3 sind grün (58 Prüfungen), aber **vor** der Umstellung auf Core 3.1.6
-(`ExtraItems.Choice`, `ChatList`). Danach nur mit `javac` geprüft: mit dem fertigen Core neu bauen und testen. 26.2 und Folia sind nicht gelaufen.
-Der Test mit simulierten Piloten lief nur zum Teil: Fliegen, Aussteigen und Laderaum gingen. Bei den Boxen gab es Fehlschläge („vier steigen aus“
-zählte fünf, Missionsgäste stiegen nicht wie erwartet aus), die Testspieler waren dabei aber schon tot; ob Test oder Code schuld ist, ist offen.
-Strahl und Tiere, Plätze auf Bedrock, `/vehicle` im Raumschiff und das Warten über Landeplätzen (Mond, Hauptstation) sind so noch nie gelaufen.
+Geprüft auf Paper 26.3 mit simulierten Piloten: Fliegen, Aussteigen, Laderaum, Boxen, Laser, Strahl und Tiere, Hupe, Plätze auf Bedrock,
+`/vehicle` im Raumschiff, Reisen zu Mond, Hauptstation und Erde, Neustart mit Ladung. Servertests auf Paper 26.2, 26.3 und Folia.
 
 Offen, mit echten Clients: Flug von Hand und Neigung (Java und Bedrock), Aussehen von Pack-Modellen, Icons, Blitz, Strahl, Lasern und
 Landeplätzen, Höhe auf Bedrock (`BEDROCK_Y_OFFSET` in `scripts/generate_ufo.py` und `scripts/generate_ships.py` im Pack), Laderaum und Wahl der Werkzeuge auf
