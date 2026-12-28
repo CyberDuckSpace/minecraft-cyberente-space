@@ -6,7 +6,7 @@ ausgeschaltet, fehlt ihr Thema.
 ## 🚗 Fahrzeuge: Autos und Boote – `/cyberente help vehicle` (oder `fahrzeug`, `boot`)
 
 - `/vehicle` öffnet das Menü für dein Fahrzeug: Modell, Farbe und Hupe wählen, Admins holen es dort auch. Es gibt Autos und Boote.
-- Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
+- Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
 - **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.

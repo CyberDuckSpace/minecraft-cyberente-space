@@ -704,6 +704,7 @@
   "vehicle.model.usage-category": "<red>Benutze /vehicle model [{0}] [model]</red> <gray>(ohne alles: Auswahl)</gray>",
   "vehicle.no-free-seat": "<red>Hier ist kein Platz mehr frei.</red>",
   "vehicle.off": "<red>Fahrzeuge sind gerade ausgeschaltet.</red>",
+  "vehicle.place.beside": "<gray>Dort steht schon ein Fahrzeug, deins steht jetzt daneben.</gray>",
   "vehicle.place.blocked": "<red>Hier ist kein Platz für ein Fahrzeug.</red>",
   "vehicle.place.too-many": "<red>Hier stehen schon {0} Fahrzeuge.</red> <gray>Such dir einen Platz ein Stück weiter.</gray>",
   "vehicle.ships.entry": "<gray>\u25B8</gray> <aqua>{0}</aqua> <gray>({1} km/h, {2} Plätze)</gray>",

@@ -33,6 +33,7 @@ import org.bukkit.plugin.Plugin;
 /**
  * What every {@link Car} needs from the plugin.
  *
+ * @param parking finds the place for a vehicle that is placed
  * @param spaceWorld whether a world is one where some models are faster
  */
 public record CarServices(
@@ -44,4 +45,5 @@ public record CarServices(
         CarSettings settings,
         HornSpeaker hornSpeaker,
         CarTag tag,
+        ParkingSpace parking,
         Predicate<World> spaceWorld) {}

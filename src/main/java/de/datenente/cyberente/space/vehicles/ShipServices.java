@@ -37,6 +37,7 @@ import org.bukkit.plugin.Plugin;
  * @param rescue who may get into the boxes of a rescue ship
  * @param animals creatures as items and in the ships
  * @param ufoAnimals how many of them fit into a UFO
+ * @param parking finds the place for a vehicle that is placed
  * @param traffic who is in the way of a landing
  * @param queue which ship lands where
  * @param horns the horn a pilot sounds
@@ -51,6 +52,7 @@ public record ShipServices(
         RescueShips rescue,
         AnimalItems animals,
         int ufoAnimals,
+        ParkingSpace parking,
         ShipTraffic traffic,
         LandingQueue queue,
         ShipWords words,

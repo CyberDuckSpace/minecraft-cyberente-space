@@ -55,7 +55,7 @@ final class HomeGround {
     private final TaskScheduler scheduler;
     private final Predicate<Entity> isVehicle;
 
-    /** @param isVehicle whether an entity is another vehicle of this kind */
+    /** @param isVehicle whether an entity is a vehicle of any kind */
     HomeGround(TaskScheduler scheduler, Predicate<Entity> isVehicle) {
         this.scheduler = scheduler;
         this.isVehicle = isVehicle;
@@ -110,7 +110,7 @@ final class HomeGround {
         return world.getHighestBlockYAt(place) >= world.getMinHeight();
     }
 
-    /** Whether no other vehicle of this kind stands there or is on its way down. */
+    /** Whether no other vehicle stands there or is on its way down. */
     private boolean isApart(Location spot) {
         World world = spot.getWorld();
         BoundingBox column = new BoundingBox(

@@ -41,6 +41,7 @@ import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -78,6 +79,7 @@ class CarGarageTest {
             new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of("rover", 100 / Car.BLOCKS_PER_TICK_TO_KMH), Map.of(), 8),
             new HornSpeaker(viewer -> this.pack),
             new CarTag(this.models),
+            new ParkingSpace(root -> Optional.empty()),
             this.spaceWorlds);
     final CarItem item = new CarItem(TestMessages.bundled(), this.services.tag());
     final CarGarage garage = new CarGarage(
