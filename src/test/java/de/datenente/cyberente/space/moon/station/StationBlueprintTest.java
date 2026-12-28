@@ -141,6 +141,17 @@ class StationBlueprintTest {
         assertEquals("chest", name(STATION.get(StationBlueprint.STARTER_CHEST)));
     }
 
+    @Test
+    void theShopkeeperStandsFreeInTheHubAwayFromTheLeader() {
+        BlockPos shop = StationBlueprint.SHOP;
+        BlockPos leader = StationBlueprint.LEADER;
+        assertEquals(StationCanvas.AIR, STATION.get(shop));
+        assertEquals(StationCanvas.AIR, STATION.get(new BlockPos(shop.x(), shop.y() + 1, shop.z())));
+        assertEquals("smooth_quartz", name(STATION.get(new BlockPos(shop.x(), 0, shop.z()))));
+        assertTrue(StationRooms.inMoonStation(shop));
+        assertTrue(Math.hypot(shop.x() - leader.x(), shop.z() - leader.z()) > 6);
+    }
+
     static long count(String property) {
         return STATION.values().stream()
                 .filter(block -> block.contains(property))

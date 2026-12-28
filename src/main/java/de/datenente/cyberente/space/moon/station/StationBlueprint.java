@@ -66,6 +66,11 @@ final class StationBlueprint {
 
     static final float LEADER_YAW = 45f;
 
+    /** The shopkeeper stands on the other side of the ring. */
+    static final BlockPos SHOP = new BlockPos(-6, 1, 6);
+
+    static final float SHOP_YAW = -135f;
+
     static final BlockPos STARTER_CHEST = new BlockPos(-31, 1, -7);
 
     /** The defense laser between hub, lab and garage, on its base of metal. */

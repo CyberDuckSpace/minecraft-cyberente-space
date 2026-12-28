@@ -67,7 +67,10 @@ class HelpTopicsTest {
         for (JsonElement topic : HELP.getAsJsonArray("topics")) {
             assertFalse(topic.getAsJsonObject().getAsJsonArray("lines").isEmpty());
             for (JsonElement line : topic.getAsJsonObject().getAsJsonArray("lines")) {
-                assertDoesNotThrow(() -> strict.deserialize(line.getAsString()), line.getAsString());
+                // A line of a feature is an object
+                String text =
+                        line.isJsonObject() ? line.getAsJsonObject().get("text").getAsString() : line.getAsString();
+                assertDoesNotThrow(() -> strict.deserialize(text), text);
             }
         }
     }

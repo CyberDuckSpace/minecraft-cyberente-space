@@ -27,3 +27,4 @@ Grundlagen stehen in der [Folia-Doku von CyberEnte](https://github.com/keksgaune
 | Krankenstation | Einmal je Lobby gebaut wie die Mondstation: prüfen und setzen je Chunk in seiner Region (`StationChunks`), Merker an der Welt per `runGlobal` | `lobby/LobbyBay`, `lobby/BayBlueprint` |
 | Alte Torrahmen der Lobby | Einmal je Lobby: vergleichen und entfernen in einem Zug je Chunk in seiner Region (`StationChunks.visit`), Merker an der Welt per `runGlobal` | `lobby/LobbyFrames` |
 | Feste Warps | Orte in `ConcurrentHashMap`s, gefüllt im globalen Thread, sobald ein Bauwerk fertig ist | `warps/StationWarps` |
+| Warps je Welt | angelegt beim Laden der Welt; ihr Spawn wird aus jedem Thread gelesen | `warps/WorldWarps` |

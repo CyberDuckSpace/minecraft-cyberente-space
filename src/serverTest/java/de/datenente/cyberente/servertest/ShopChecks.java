@@ -1,0 +1,198 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
+
+import de.datenente.cyberente.space.CyberEnteSpace;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** {@code /shop} and the figures of Nova. */
+final class ShopChecks {
+
+    /** Of the NPCs in the stations: the job, and the place in the format of Core. */
+    private static final NamespacedKey NPC = new NamespacedKey("cyberente", "station_npc");
+
+    private static final NamespacedKey NPC_PLACE = new NamespacedKey("cyberente", "network_npc_place");
+
+    private static final int[] LOBBY_MIDDLE = {0, 100, 0};
+
+    /** One with the skin of the pack and one without. */
+    private static final int FIGURES = 2;
+
+    private static final int LOAD_TRIES = 12;
+    private static final long LOAD_PAUSE_MILLIS = 200;
+
+    private final SpaceServerTest server;
+
+    ShopChecks(SpaceServerTest server) {
+        this.server = server;
+    }
+
+    /** Nova where an admin has placed her, as saved with the world; switches the shop on and off. */
+    void placed() {
+        World world = this.server.getServer().getWorlds().getFirst();
+        Location place = new Location(world, 8.5, 200, 24.5);
+        this.server.check("/shop is off", () -> isTrue(!this.server.isUsable("shop"), "usable"));
+        this.server.check("the shop is written and has no mistakes", () -> {
+            Path folder =
+                    JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
+            isTrue(Files.readString(folder.resolve("shop.json")).contains("ship_scout"), "shop.json is not complete");
+            isTrue(!Files.readString(Path.of("logs/latest.log")).contains("in shop.json: "), "a bundled mistake");
+        });
+        this.server.check("/shop is switched on", () -> {
+            this.server.space("enable shop");
+            eventually(() -> this.server.isUsable("shop"), "still off");
+        });
+        this.server.check("a placed Nova comes to life with a figure for each kind of player", () -> {
+            this.server.onServer(() -> {
+                world.setChunkForceLoaded(0, 1, true);
+                return true;
+            });
+            this.server.at(
+                    place,
+                    () -> world.spawn(place, Mannequin.class, nova -> {
+                        nova.getPersistentDataContainer().set(NPC, PersistentDataType.STRING, "nova");
+                        nova.getPersistentDataContainer()
+                                .set(
+                                        NPC_PLACE,
+                                        PersistentDataType.LIST.doubles(),
+                                        List.of(place.x(), place.y(), place.z()));
+                    }));
+            novas(place, FIGURES);
+            this.server.at(place, () -> {
+                for (Mannequin nova : nearby(place, Mannequin.class)) figure(nova);
+                return true;
+            });
+        });
+        this.server.check("the second figure goes with the first one", () -> {
+            this.server.at(place, () -> {
+                nearby(place, Mannequin.class).stream()
+                        .filter(Entity::isVisibleByDefault)
+                        .forEach(Entity::remove);
+                return true;
+            });
+            novas(place, 0);
+        });
+        this.server.check("the shop is switched off", () -> {
+            this.server.space("disable shop");
+            eventually(() -> !this.server.isUsable("shop"), "still on");
+        });
+    }
+
+    /** Nova where she stands by herself, see LobbyBlueprint, PadBlueprint and StationBlueprint. */
+    void stations(String lobby, String moon, String mars) {
+        this.server.check("Nova stands in the lobby and in both stations while the shop is on", () -> {
+            this.server.space("enable shop");
+            standingNova(lobby, world -> LOBBY_MIDDLE, -7, 5);
+            standingNova(mars, saved("landing_pad"), -4, 17);
+            standingNova(moon, saved("moon_station"), -6, 6);
+            this.server.space("disable shop");
+            eventually(
+                    () -> this.server.onServer(() -> this.server.getServer().getWorlds().stream()
+                            .allMatch(world ->
+                                    world.getEntitiesByClass(Mannequin.class).isEmpty())),
+                    "somebody is left");
+        });
+    }
+
+    /** The middle of a station, as saved on its world. */
+    private static Function<World, int[]> saved(String key) {
+        return world -> world.getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", key), PersistentDataType.INTEGER_ARRAY);
+    }
+
+    private void novas(Location place, int count) throws Exception {
+        eventually(
+                () -> this.server.at(
+                                place,
+                                () -> nearby(place, Mannequin.class).stream()
+                                        .filter(nova -> nova.getPersistentDataContainer()
+                                                .getOrDefault(NPC, PersistentDataType.STRING, "")
+                                                .startsWith("nova"))
+                                        .count())
+                        == count,
+                "not " + count + " figures");
+    }
+
+    /** Players without the pack would see a missing texture, so only the plain one is shown to everybody at first. */
+    private static void figure(Mannequin nova) {
+        boolean plain = nova.isVisibleByDefault();
+        String skin = String.valueOf(nova.getProfile().skinPatch().body());
+        isTrue(skin.equals(plain ? "minecraft:entity/player/wide/kai" : "cyberente:entity/npc/nova"), "skin " + skin);
+        Material worn = nova.getEquipment().getChestplate().getType();
+        isTrue(worn == (plain ? Material.LEATHER_CHESTPLATE : Material.AIR), "wears " + worn);
+        isTrue(nova.customName() != null && nova.isCustomNameVisible(), "no name");
+        isTrue(nova.getDescription() != null, "no description");
+        isTrue(plain || !nova.isPersistent(), "the second figure is saved");
+    }
+
+    /** She stands in her place while the shop is on, comes back when somebody kills her and is never saved. */
+    private void standingNova(String name, Function<World, int[]> middle, int x, int z) throws Exception {
+        World world = Objects.requireNonNull(
+                this.server.onServer(() -> this.server.getServer().getWorld(name)));
+        int[] station = this.server.onServer(() -> middle.apply(world));
+        Location place = new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5);
+        // Loaded, but nothing moves there yet: no figure for every second of it
+        for (int i = 0; i < LOAD_TRIES; i++) {
+            world.getChunkAtAsync(place).get(30, TimeUnit.SECONDS);
+            Thread.sleep(LOAD_PAUSE_MILLIS);
+        }
+        this.server.onServer(() -> {
+            place.getChunk().setForceLoaded(true);
+            return true;
+        });
+        novas(place, FIGURES);
+        isTrue(this.server.at(place, () -> place.getBlock().getType()) == Material.AIR, "she stands in a block");
+        isTrue(
+                this.server.at(
+                        place, () -> nearby(place, Mannequin.class).stream().noneMatch(Entity::isPersistent)),
+                "saved with the world");
+        List<Entity> killed = this.server.at(place, () -> {
+            List<Entity> all = List.copyOf(nearby(place, Mannequin.class));
+            all.forEach(Entity::remove);
+            return all;
+        });
+        eventually(
+                () -> this.server.at(
+                        place, () -> nearby(place, Mannequin.class).stream().noneMatch(killed::contains)),
+                "the old ones are still there");
+        novas(place, FIGURES);
+    }
+}

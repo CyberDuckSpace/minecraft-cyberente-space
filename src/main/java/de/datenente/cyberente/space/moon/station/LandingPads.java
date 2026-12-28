@@ -157,6 +157,16 @@ public final class LandingPads implements Listener {
         });
     }
 
+    /** Where the shopkeeper of the small station stands; empty until it is finished. On the global region. */
+    public Optional<Location> shopPlace(World world) {
+        if (!isMars(world)) return Optional.empty();
+        return this.marker.read(world).filter(Entry::done).map(entry -> {
+            Location place = MoonStation.location(world, entry, PadBlueprint.STATION_SHOP);
+            place.setYaw(PadBlueprint.STATION_SHOP_YAW);
+            return place;
+        });
+    }
+
     /** The middle of the finished small station of a Mars world. On the global region. */
     public Optional<Location> center(World world) {
         if (!isMars(world)) return Optional.empty();

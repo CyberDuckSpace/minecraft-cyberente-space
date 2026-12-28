@@ -120,7 +120,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command :
-                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build")) {
+                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -146,6 +146,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         ufos();
         ships();
         freighter();
+        new ShopChecks(this).placed();
     }
 
     /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
@@ -312,16 +313,17 @@ public final class SpaceServerTest extends ServerTestPlugin {
         for (String world : List.of("test_moon", "test_mars")) {
             check("the sites of missions come and go in " + world, () -> sites(world));
         }
-        for (String warp : List.of("lobby", "mondstation", "mondlandeplatz", "marsstation")) {
+        for (String warp : List.of("lobby", "moon_station", "moon_pad", "mars_station")) {
             check("the warp " + warp + " leads to a free place", () -> warp(warp));
         }
         check("without the moon its warps are gone", () -> {
             space("disable moon");
-            eventually(() -> warps().find("mondstation").isEmpty(), "still there");
-            isTrue(warps().find("marsstation").isPresent(), "Mars is gone too");
+            eventually(() -> warps().find("moon_station").isEmpty(), "still there");
+            isTrue(warps().find("mars_station").isPresent(), "Mars is gone too");
             space("enable moon");
-            eventually(() -> warps().find("mondlandeplatz").isPresent(), "not back");
+            eventually(() -> warps().find("moon_pad").isPresent(), "not back");
         });
+        new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -330,6 +332,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) != null, "the world is missing");
         eventually(() -> worlds().contains(WORLD), "the world is not registered");
         isTrue(answer("worlds list").contains(WORLD), "not in the list");
+        space("enable world_warps");
+        eventually(() -> warps().find(WORLD).isPresent(), "no warp to the world");
+        isTrue(warps().find("world").isEmpty(), "a warp to the main world");
+        space("disable world_warps");
+        eventually(() -> warps().find(WORLD).isEmpty(), "the warp stays when it is switched off");
+        space("enable world_warps");
         answer("worlds groups add " + GROUP);
         answer("worlds group " + GROUP + " add " + WORLD);
         eventually(() -> answer("worlds groups").contains(GROUP + ": " + WORLD), "not in the group");
@@ -340,6 +348,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
         answer("worlds delete " + WORLD);
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
+        isTrue(warps().find(WORLD).isEmpty(), "a warp to a world that is gone");
+        space("disable world_warps");
         eventually(() -> Files.notExists(folder), "the files are still there");
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
     }
@@ -1003,7 +1013,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                         .toList());
     }
 
-    private void space(String arguments) throws Exception {
+    void space(String arguments) throws Exception {
         onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space " + arguments));
     }
 
@@ -1016,7 +1026,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     /** Like {@link #onServer}, on the region of a place (Folia). */
-    private <T> T at(Location place, Callable<T> action) throws Exception {
+    <T> T at(Location place, Callable<T> action) throws Exception {
         CompletableFuture<T> result = new CompletableFuture<>();
         getServer().getRegionScheduler().execute(this, place, () -> {
             try {
@@ -1028,7 +1038,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return await(result);
     }
 
-    private static <T extends Entity> Collection<T> nearby(Location place, Class<T> type) {
+    static <T extends Entity> Collection<T> nearby(Location place, Class<T> type) {
         return place.getWorld().getNearbyEntitiesByType(type, place, 4);
     }
     // endregion

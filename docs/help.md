@@ -101,6 +101,7 @@ ausgeschaltet, fehlt ihr Thema.
   Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
 - Sind Warps an, bringt dich `/warp` auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond
   und zur Marsstation.
+- In jede andere Welt kommst du mit `/warp <welt>`, wenn ein Admin das eingeschaltet hat.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Admins
   schalten dort mit `/build` das Bauen ein.
 
@@ -134,3 +135,12 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.
 - `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.
+
+## 🛒 Shop – `/cyberente help shop` (oder `nova`)
+
+- `/shop` öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond
+  und in der Station auf dem Mars.
+- Dort gibt es Raumschiffe, Sachen für die Missionen, Waffen und Rüstung und den Raumanzug. Bezahlt wird mit Space Coins, die
+  bekommst du für Missionen.
+- Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.
+- Verkaufen kannst du hier nichts.

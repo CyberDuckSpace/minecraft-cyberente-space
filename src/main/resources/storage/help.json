@@ -106,7 +106,8 @@
         "Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.",
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",
         "Die Hauptstation kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",
-        "Sind Warps an, bringt dich <yellow>/warp</yellow> auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond und zur Marsstation."
+        "Sind Warps an, bringt dich <yellow>/warp</yellow> auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond und zur Marsstation.",
+        { "feature": "world_warps", "text": "In jede andere Welt kommst du mit <yellow>/warp \\<welt></yellow>." }
       ]
     },
     {
@@ -159,6 +160,18 @@
       "lines": [
         "Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.",
         "<yellow>/sidebar</yellow> blendet sie aus und wieder ein. Das bleibt gespeichert."
+      ]
+    },
+    {
+      "name": "shop",
+      "aliases": ["nova"],
+      "permission": "cyberente.shop",
+      "title": "Shop",
+      "lines": [
+        "<yellow>/shop</yellow> öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond und in der Station auf dem Mars.",
+        "Dort gibt es Raumschiffe, Sachen für die Missionen, Waffen und Rüstung und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
+        "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
+        "Verkaufen kannst du hier nichts."
       ]
     }
   ]

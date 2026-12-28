@@ -153,6 +153,15 @@ public final class MoonStation implements Listener {
         });
     }
 
+    /** Where the shopkeeper stands; empty until the station is finished. On the global region. */
+    public Optional<Location> shopPlace(World world) {
+        return this.marker.read(world).filter(Entry::done).map(entry -> {
+            Location place = location(world, entry, StationBlueprint.SHOP);
+            place.setYaw(StationBlueprint.SHOP_YAW);
+            return place;
+        });
+    }
+
     /** Runs {@code listener} on the global region for each world whose station is finished, also after a restart. */
     public void onReady(Consumer<World> listener) {
         this.readyListeners.add(listener);

@@ -62,6 +62,8 @@ import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.OreListener;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -71,11 +73,13 @@ import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
+import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitListener;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.warps.StationWarps;
+import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
@@ -83,6 +87,7 @@ import de.datenente.cyberente.switches.SwitchedCommand;
 import de.datenente.cyberente.switches.SwitchedRecipe;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
+import de.datenente.cyberente.warps.Warps;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -130,7 +135,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.CHICKEN,
             Feature.RECIPES,
             Feature.WORLDS,
-            Feature.SCOREBOARD);
+            Feature.SCOREBOARD,
+            Feature.SHOP);
 
     private @Nullable CyberEnteCore core;
 
@@ -185,7 +191,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Moon moon = registerWorlds(context);
         LobbySetup lobby = registerLobby(context);
         LandingPads pads = registerPads(context, moon);
-        new StationWarps(messages, services.getWarps(), features).add(moon.station(), pads);
+        registerWarps(context, moon, pads);
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
                 moon.station(),
@@ -194,6 +200,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerOres(context);
         MissionModule missionModule = registerMissions(context, moon, pads);
         this.missions = missionModule;
+        Command shopCommand = registerShop(context, moon, pads);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
@@ -203,6 +210,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 List.of(
                         this.vehicles.command(),
                         missionModule.command(),
+                        shopCommand,
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
@@ -230,6 +238,15 @@ public final class CyberEnteSpace extends JavaPlugin {
     // endregion
 
     // region Registration
+    private void registerWarps(Context context, Moon moon, LandingPads pads) {
+        Warps warps = context.cyberEnte().getWarps();
+        StationWarps stations = new StationWarps(context.messages(), warps, context.features());
+        stations.add(moon.station(), pads);
+        WorldWarps worlds = new WorldWarps(warps, context.features(), stations::leadInto);
+        worlds.addAll();
+        listen(worlds);
+    }
+
     private void listen(Listener listener) {
         getServer().getPluginManager().registerEvents(listener, this);
     }
@@ -361,6 +378,23 @@ public final class CyberEnteSpace extends JavaPlugin {
                         .addPlain(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
+    private Command registerShop(Context context, Moon moon, LandingPads pads) {
+        StationNpcs npcs = new StationNpcs(
+                this,
+                context.scheduler(),
+                NpcViewers.of(context.core(), context.cyberEnte().getVanish()));
+        npcs.start();
+        ShopModule.Services services = new ShopModule.Services(
+                this,
+                context.core(),
+                context.cyberEnte().getQuickMenu(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                npcs);
+        return new ShopModule(services, moon.station(), pads).command();
+    }
+
     private MissionModule registerMissions(Context context, Moon moon, LandingPads pads) {
         return new MissionModule(
                 new MissionModule.Services(
@@ -450,6 +484,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         for (Feature feature : HELP_TOPICS) {
             topics.showWhile(feature.id(), features.when(feature));
         }
+        // Only a line of a topic
+        topics.feature(Feature.WORLD_WARPS.id(), features.when(Feature.WORLD_WARPS));
     }
 
     private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {

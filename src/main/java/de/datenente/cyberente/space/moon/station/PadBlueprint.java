@@ -66,6 +66,11 @@ final class PadBlueprint {
 
     static final float STATION_LEADER_YAW = 135f;
 
+    /** The shopkeeper stands across from the leader, beside the door. */
+    static final BlockPos STATION_SHOP = new BlockPos(-4, 1, DOME_Z - 4);
+
+    static final float STATION_SHOP_YAW = -45f;
+
     private static final String GROUND = "gray_concrete";
     private static final String RUNWAY = "black_concrete";
     private static final String MARK = "white_concrete";

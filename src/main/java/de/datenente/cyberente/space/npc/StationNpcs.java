@@ -1,0 +1,183 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.npc;
+
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import de.datenente.cyberente.npc.ClickNpcListener;
+import de.datenente.cyberente.npc.ClickNpcs;
+import de.datenente.cyberente.npc.NpcLook;
+import de.datenente.cyberente.npc.NpcRole;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.SpaceKeys;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.WorldUnloadEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
+
+/**
+ * All {@link StationNpc}s. The NPCs of Core do most of it: click, protection, look at players, greeting, clothes. This
+ * adds the figure with the skin of the pack and NPCs that stand somewhere by themselves.
+ */
+public final class StationNpcs implements Listener, NpcRole {
+
+    private static final String MARK = "station_npc";
+
+    /** Holds the job of an NPC. Never change it: placed NPCs would lose their job. */
+    static final NamespacedKey MARK_KEY = SpaceKeys.of(MARK);
+
+    /** The place of an NPC in the format of {@link ClickNpcs}, which brings those with a place to life. */
+    private static final NamespacedKey PLACE_KEY = SpaceKeys.of("network_npc_place");
+
+    /** A job is the id of the person, for all but placed NPCs with one of these behind it. */
+    private static final String STANDING = "@station";
+
+    private static final String PACK_FIGURE = "@pack";
+    private static final char SEPARATOR = '@';
+
+    private static final long KEEP_TICKS = 20;
+
+    private final Plugin plugin;
+    private final TaskScheduler scheduler;
+    private final NpcViewers viewers;
+    private final ClickNpcs clickNpcs;
+
+    private final Map<String, StationNpc> npcs = new ConcurrentHashMap<>();
+
+    public StationNpcs(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers) {
+        this.plugin = plugin;
+        this.scheduler = scheduler;
+        this.viewers = viewers;
+        this.clickNpcs = new ClickNpcs(scheduler, MARK, this);
+    }
+
+    /** Once, before the first world is loaded. */
+    public void start() {
+        PluginManager events = this.plugin.getServer().getPluginManager();
+        events.registerEvents(this, this.plugin);
+        // Clicks and protection
+        events.registerEvents(new ClickNpcListener(this.clickNpcs, this::click), this.plugin);
+        this.scheduler.runGlobalTimer(task -> this.npcs.values().forEach(StationNpc::keep), KEEP_TICKS, KEEP_TICKS);
+    }
+
+    /**
+     * Adds a person; it stands nowhere yet.
+     *
+     * @param enabled whether it stands in its places at the moment; asked again and again
+     * @param onClick gets the player, on the player's thread; also for NPCs admins have placed while it is off
+     */
+    public StationNpc add(NpcPerson person, BooleanSupplier enabled, Consumer<Player> onClick) {
+        StationNpc npc = new StationNpc(this, person, enabled, onClick);
+        this.npcs.put(npc.id(), npc);
+        return npc;
+    }
+
+    private void click(Player player, String job) {
+        StationNpc npc = this.npcs.get(idOf(job));
+        if (npc != null) npc.click(player);
+    }
+
+    // region Figures
+    /** On the region of the place. */
+    Mannequin spawn(StationNpc npc, Location place) {
+        return place.getWorld().spawn(place, Mannequin.class, figure -> {
+            PackFigure.prepare(figure);
+            PersistentDataContainer data = figure.getPersistentDataContainer();
+            data.set(MARK_KEY, PersistentDataType.STRING, npc.id() + STANDING);
+            data.set(PLACE_KEY, PersistentDataType.LIST.doubles(), List.of(place.x(), place.y(), place.z()));
+        });
+    }
+
+    /** Also for placed NPCs that are loaded with their chunk. */
+    @EventHandler
+    public void onAdd(EntityAddToWorldEvent event) {
+        if (event.getEntity() instanceof Mannequin figure) addPackFigure(figure);
+    }
+
+    private void addPackFigure(Mannequin figure) {
+        String job = figure.getPersistentDataContainer().get(MARK_KEY, PersistentDataType.STRING);
+        if (job == null || job.endsWith(PACK_FIGURE)) return;
+        StationNpc npc = this.npcs.get(idOf(job));
+        if (npc == null) return;
+        PackFigure second =
+                new PackFigure(this.plugin, this.scheduler, this.viewers, figure, npc.person(), npc.id() + PACK_FIGURE);
+        this.scheduler.runOnTimer(figure, second, null, 1, PackFigure.PERIOD_TICKS);
+    }
+
+    static String idOf(String job) {
+        int end = job.indexOf(SEPARATOR);
+        return end < 0 ? job : job.substring(0, end);
+    }
+
+    @EventHandler
+    public void onWorldUnload(WorldUnloadEvent event) {
+        this.npcs.values().forEach(npc -> npc.forget(event.getWorld()));
+    }
+
+    TaskScheduler scheduler() {
+        return this.scheduler;
+    }
+
+    ClickNpcs clickNpcs() {
+        return this.clickNpcs;
+    }
+    // endregion
+
+    // region Role
+    /** Of the figure without the pack. */
+    @Override
+    public NpcLook look(String job) {
+        String id = idOf(job);
+        StationNpc npc = this.npcs.get(id);
+        // Placed by another version of the plugin
+        if (npc == null) return new NpcLook(Component.text(id), Component.empty(), null);
+        NpcPerson person = npc.person();
+        return new NpcLook(person.name(), person.description(), person.skin().clothes());
+    }
+
+    @Override
+    public Optional<Component> greeting(Player player, String job) {
+        return Optional.ofNullable(this.npcs.get(idOf(job)))
+                .map(npc -> npc.person().greeting().apply(player));
+    }
+
+    @Override
+    public boolean sees(Player player) {
+        return !this.viewers.hidden().test(player);
+    }
+    // endregion
+}

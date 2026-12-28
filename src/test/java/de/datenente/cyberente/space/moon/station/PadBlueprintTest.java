@@ -112,6 +112,19 @@ class PadBlueprintTest {
     }
 
     @Test
+    void theShopkeeperStandsFreeInTheDomeAwayFromTheLeader() {
+        BlockPos shop = PadBlueprint.STATION_SHOP;
+        BlockPos leader = PadBlueprint.STATION_LEADER;
+        assertTrue(StationRooms.inMarsStation(shop));
+        assertEquals(StationCanvas.AIR, STATION.blocks().get(shop));
+        assertEquals(StationCanvas.AIR, STATION.blocks().get(new BlockPos(shop.x(), shop.y() + 1, shop.z())));
+        assertEquals("smooth_quartz", STATION.blocks().get(new BlockPos(shop.x(), 0, shop.z())));
+        assertTrue(Math.hypot(shop.x() - leader.x(), shop.z() - leader.z()) > 6);
+        // The way from the door to the middle
+        assertTrue(Math.abs(shop.x()) > 2);
+    }
+
+    @Test
     void theDomeHasRoomForTheSpawnAndADoor() {
         BlockPos spawn = PadBlueprint.STATION_SPAWN;
         assertEquals(StationCanvas.AIR, STATION.blocks().get(spawn));
