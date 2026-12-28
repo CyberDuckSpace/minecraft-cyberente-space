@@ -148,6 +148,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         ships();
         freighter();
         new ShopChecks(this).placed();
+        new StorageChecks(this).switched();
     }
 
     /** Nobody is there to see the line; its help comes and goes with the switch. */
@@ -345,6 +346,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> warps().find("moon_pad").isPresent(), "not back");
         });
         new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
+        new StorageChecks(this).stations("test_moon", "test_mars");
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -1121,7 +1123,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return view.normalize().dot(way.normalize()) < -0.9;
     }
 
-    private static String config() throws IOException {
+    static String config() throws IOException {
         return Files.readString(Path.of("plugins", "CyberEnte-Space", "config.json"));
     }
 
