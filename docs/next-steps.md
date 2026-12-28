@@ -23,6 +23,13 @@ Geprüft mit Unit-Tests (Station, Gang und Lecks am Bauplan) und auf Paper 26.3 
 eigenem Raum, Loch in der Kuppel und Reparatur, Schutz und `/build`, Abgabe der Kuh-Mission, Blitz, Festhalten im Flug, Einsaugen. Der
 Rechtsklick mit leerer Hand auch im Java-Client. Offen: Aussehen der Partikel und des Gangs, Bedrock-Clients, Folia mit Spielern.
 
+## Zu prüfen: Grenze der geschützten Zonen
+
+Geprüft mit Unit-Tests (Umriss, Linie am Boden, Meldungen) und auf Paper 26.3 mit simulierten Spielern: Linie an zwölf Stellen auf Mond und Mars
+genau dort, wo das Abbauen wieder erlaubt ist, nur für den, der nah dran ist; Meldung beim Betreten und Verlassen, keine beim Hin und Her, auf einem
+Reittier, als Zuschauer, mit `/build` und hoch oben; Schalter. Servertests auf Paper 26.2, 26.3 und Folia (Schalter und Hilfe). Offen, mit echten Clients
+(Java und Bedrock): Aussehen und Sichtbarkeit der Linie, auch in Fahrzeugen, und Folia mit Spielern.
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`
