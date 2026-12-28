@@ -14,7 +14,7 @@ version = project.property("version")
 def serverVersion = "26.2"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
 def cyberEnteVersion = "3.11.6"
-def coreVersion = "4.0.0-beta.1"
+def coreVersion = "4.0.0-beta.2"
 // -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
 def localCore = providers.gradleProperty("coreJar").orNull

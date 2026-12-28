@@ -232,6 +232,17 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     isTrue(!SuitItems.dress(ItemStack.of(Material.NETHERITE_HELMET), true), "dressed plain netherite");
                     return true;
                 }));
+        check(
+                "the Java mod gets the suit with the look of the pack",
+                () -> onServer(() -> {
+                    List<Key> looks = extraItems().allWithPack().stream()
+                            .filter(SuitItems::isSuit)
+                            .map(suit -> suit.getData(DataComponentTypes.ITEM_MODEL))
+                            .toList();
+                    isTrue(looks.size() == 4, "not four parts: " + looks);
+                    isTrue(looks.stream().allMatch(look -> look.asString().startsWith("cyberente:suit_")), "" + looks);
+                    return true;
+                }));
         check("the suit is switched off", () -> {
             space("disable suit");
             eventually(() -> extraItems().create("suit_helmet").isEmpty(), "still on");
