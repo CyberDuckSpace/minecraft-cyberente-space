@@ -64,8 +64,8 @@ ausgeschaltet, fehlt ihr Thema.
 - Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst du herunter, stehst du wieder
   in der Mitte.
 - Kommst du von einem anderen Server, landest du hier. `/return` bringt dich zurück an deine letzte Position.
-- Die Lobby kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt, nach einem Tod ohne Bett und mit
-  `/spawn` hier. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
+- Die Lobby kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit `/spawn` hier.
+  Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
 - Sind Warps an, bringt dich `/warp` auch ohne UFO zur Lobby, zur Mondstation, zum Landeplatz auf dem Mond und zur
   Marsstation.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Admins

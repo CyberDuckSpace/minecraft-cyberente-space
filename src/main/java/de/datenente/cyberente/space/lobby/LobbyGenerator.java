@@ -89,8 +89,13 @@ public class LobbyGenerator extends ChunkGenerator {
     public static List<Location> docks(World world) {
         return LobbyBlueprint.DOCKS.stream()
                 .map(LobbyBlueprint.Dock::center)
-                .map(dock -> new Location(world, dock.x() + 0.5, FLOOR_Y + 1, dock.z() + 0.5))
+                .map(dock -> standing(world, new BlockPos(dock.x(), 1, dock.z())))
                 .toList();
+    }
+
+    /** In the middle of a block of the blueprint. */
+    static Location standing(World world, BlockPos feet) {
+        return new Location(world, feet.x() + 0.5, FLOOR_Y + feet.y(), feet.z() + 0.5);
     }
 
     private static long chunkKey(int chunkX, int chunkZ) {
@@ -117,8 +122,7 @@ public class LobbyGenerator extends ChunkGenerator {
     /** The middle of the hub. */
     @Override
     public @NotNull Location getFixedSpawnLocation(@NotNull World world, @NotNull Random random) {
-        BlockPos spawn = LobbyBlueprint.SPAWN;
-        return new Location(world, spawn.x() + 0.5, FLOOR_Y + spawn.y(), spawn.z() + 0.5);
+        return standing(world, LobbyBlueprint.SPAWN);
     }
 
     @Override

@@ -96,7 +96,7 @@ public final class StationCanvas {
     }
 
     /** A square room with windows and a lit roof; {@code half} is the distance from the center to the walls. */
-    void room(int centerX, int centerZ, int half, int roof, String floor) {
+    public void room(int centerX, int centerZ, int half, int roof, String floor) {
         for (int dx = -half; dx <= half; dx++) {
             for (int dz = -half; dz <= half; dz++) {
                 int x = centerX + dx;

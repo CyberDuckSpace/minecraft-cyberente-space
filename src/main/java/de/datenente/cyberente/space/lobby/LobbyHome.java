@@ -47,14 +47,11 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
 /**
  * Makes the lobby the home of the server: whoever would appear in the main world appears in the lobby. Players in all
  * other worlds stay there. Without a loaded lobby everything is as in Minecraft.
- *
- * <p>Folia reports no respawns, but it cannot load a lobby beside the main world either.
  */
 public final class LobbyHome implements Listener {
 
@@ -99,7 +96,7 @@ public final class LobbyHome implements Listener {
     }
 
     /** Where to go instead of this world, empty if it is fine. On the global region. */
-    private Optional<Location> insteadOf(World world) {
+    Optional<Location> insteadOf(World world) {
         return isHidden(world) ? world().map(LobbyHome::spawn) : Optional.empty();
     }
     // endregion
@@ -175,11 +172,4 @@ public final class LobbyHome implements Listener {
                                 })));
     }
     // endregion
-
-    /** A bed or an anchor still counts, also one in the main world. */
-    @EventHandler
-    public void onRespawn(PlayerRespawnEvent event) {
-        if (event.isBedSpawn() || event.isAnchorSpawn()) return;
-        insteadOf(event.getRespawnLocation().getWorld()).ifPresent(event::setRespawnLocation);
-    }
 }

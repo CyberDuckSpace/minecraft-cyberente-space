@@ -50,7 +50,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,18 +110,6 @@ class LobbyHomeTest {
         return event.getSpawnLocation();
     }
 
-    private Location respawns(World world, boolean bed, boolean anchor) {
-        PlayerRespawnEvent event = new PlayerRespawnEvent(
-                mock(Player.class),
-                new Location(world, 5, 64, 5),
-                bed,
-                anchor,
-                false,
-                PlayerRespawnEvent.RespawnReason.DEATH);
-        this.home.onRespawn(event);
-        return event.getRespawnLocation();
-    }
-
     @Test
     void whoWouldJoinInTheMainWorldJoinsInTheLobby() {
         assertEquals(this.spawn, joins(new Location(this.main, 5, 64, 5), true));
@@ -132,18 +119,9 @@ class LobbyHomeTest {
     }
 
     @Test
-    void onlyABedOrAnAnchorLeadsIntoTheMainWorld() {
-        assertEquals(this.spawn, respawns(this.main, false, false));
-        assertEquals(this.main, respawns(this.main, true, false).getWorld());
-        assertEquals(this.moon, respawns(this.moon, false, true).getWorld());
-        assertEquals(this.moon, respawns(this.moon, false, false).getWorld());
-    }
-
-    @Test
     void withoutALobbyEverythingIsAsBefore() {
         this.bukkit.when(Bukkit::getWorlds).thenReturn(List.of(this.main, this.moon));
         assertEquals(this.main, joins(new Location(this.main, 5, 64, 5), true).getWorld());
-        assertEquals(this.main, respawns(this.main, false, false).getWorld());
         assertTrue(this.home.world().isEmpty());
         assertFalse(this.home.isHidden(this.main));
     }

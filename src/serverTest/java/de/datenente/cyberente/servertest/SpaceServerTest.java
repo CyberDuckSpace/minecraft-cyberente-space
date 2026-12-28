@@ -54,6 +54,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -63,6 +64,8 @@ import org.bukkit.WorldCreator;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
@@ -82,6 +85,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private static final String WORLD = "zwei";
     private static final String LOBBY = "lobby";
+    private static final String NEW_LOBBY = "lobby_new";
+    private static final String BUILT_LOBBY = "lobby_built";
     private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
@@ -241,7 +246,26 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
         check("/worlds makes a lobby only while lobbies are on", this::makesLobby);
+        check("a lobby without a bay is generated", () -> {
+            isTrue(!onServer(() -> hasBay(LOBBY)), "there is a bay although the lobby is not the home");
+            answer("worlds generate " + BUILT_LOBBY + " normal lobby");
+            Location built = new Location(onServer(() -> getServer().getWorld(BUILT_LOBBY)), 7, 102, -19);
+            at(built, () -> {
+                built.getBlock().setType(Material.GOLD_BLOCK);
+                return true;
+            });
+        });
         check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
+        check("an old lobby gets its bay", () -> bay(LOBBY));
+        check("a new lobby gets its bay", () -> {
+            answer("worlds generate " + NEW_LOBBY + " normal lobby");
+            bay(NEW_LOBBY);
+        });
+        check("a lobby in which somebody built stays as it is", () -> {
+            isTrue(!onServer(() -> hasBay(BUILT_LOBBY)), "it has a bay");
+            Location wall = new Location(getServer().getWorld(BUILT_LOBBY), 12, 101, -19);
+            isTrue(at(wall, () -> wall.getBlock().getType().isAir()), "blocks of the bay");
+        });
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -333,6 +357,31 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(spawn::location).getWorld().equals(main), "home while lobbies are off");
         space("enable lobby");
         eventually(() -> onServer(spawn::homeWorld).getName().equals(LOBBY), "not back");
+    }
+
+    private boolean hasBay(String name) {
+        return Boolean.TRUE.equals(Objects.requireNonNull(getServer().getWorld(name))
+                .getPersistentDataContainer()
+                .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));
+    }
+
+    /** Finished, with a sign over the door and free places in front of the capsules. */
+    private void bay(String name) throws Exception {
+        for (int attempt = 0; attempt < 10 && !onServer(() -> hasBay(name)); attempt++) Thread.sleep(1000);
+        isTrue(onServer(() -> hasBay(name)), "no finished bay");
+        World world = getServer().getWorld(name);
+        Location sign = new Location(world, 3, 104, -12);
+        String text = at(
+                sign,
+                () -> PlainTextComponentSerializer.plainText()
+                        .serialize(((Sign) sign.getBlock().getState())
+                                .getSide(Side.FRONT)
+                                .line(1)));
+        isTrue(text.equals("Krankenstation"), "the sign says " + text);
+        for (int x : new int[] {4, 6, 8, 10}) {
+            Location place = new Location(world, x + 0.5, 101, -20.5);
+            isTrue(at(place, () -> SafePlace.isSafe(place)), "not free: " + place);
+        }
     }
 
     private static Warps warps() {
