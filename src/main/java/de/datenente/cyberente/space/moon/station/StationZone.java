@@ -145,7 +145,7 @@ public final class StationZone implements Listener {
                 .toList();
         this.zones.put(world.getUID(), found);
         // Fields harvested before they planted themselves again
-        if (before.size() < found.size()) found.forEach(zone -> plantMissing(world, zone.building()));
+        found.stream().filter(zone -> !before.contains(zone)).forEach(zone -> plantMissing(world, zone.building()));
     }
 
     /** Its shape is a lot of work and stays the same. */
