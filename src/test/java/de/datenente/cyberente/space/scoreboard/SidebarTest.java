@@ -56,7 +56,7 @@ import org.junit.jupiter.api.Test;
 class SidebarTest {
 
     private static final SidebarTexts TEXTS = new SidebarTexts(TestMessages.bundled(), "space", "0.2.3", "3.1.1");
-    private static final SidebarContent MOON = new SidebarContent("moon", "1.234 Space Coins", List.of());
+    private static final SidebarContent MOON = new SidebarContent("moon", "1.234 Space Coins", List.of(), null);
     private static final String LOGO = "\uE001";
 
     private final Scoreboard board = mock();
@@ -91,11 +91,12 @@ class SidebarTest {
         SidebarTexts unnamed = new SidebarTexts(TestMessages.bundled(), "server", "0.2.3", "3.1.1");
         assertEquals(
                 List.of("", "Server: CyberEnte", "Space 0.2.3 \u00B7 Core 3.1.1", "Welt: moon"),
-                lines(unnamed, new SidebarContent("moon", null, List.of())));
+                lines(unnamed, new SidebarContent("moon", null, List.of(), null)));
     }
 
     private static List<String> missionLines(MissionBoard.Active... missions) {
-        List<String> lines = lines(TEXTS, new SidebarContent("moon", null, List.of(missions)));
+        List<String> lines = lines(
+                TEXTS, new SidebarContent("moon", null, List.of(missions), new SidebarContent.Position(200, -95)));
         return lines.subList(4, lines.size());
     }
 
@@ -108,11 +109,49 @@ class SidebarTest {
                         "Mission: Mondkristalle 3/8",
                         "Abgabe: Luna",
                         "Mission: Mondkühe 0/1",
-                        "Ziel: X 210, Z -95",
-                        "Abgabe: X 0, Z 31"),
+                        "Du: X 200, Z -95",
+                        "Ziel: X 210 (+10), Z -95 (0)",
+                        "Abgabe: X 0 (-200), Z 31 (+126)"),
                 missionLines(
                         new MissionBoard.Active("Mondkristalle", 3, 8, null, new Way.By(Set.of(Leader.LUNA)), null),
                         new MissionBoard.Active("Mondkühe", 0, 1, field, garage, null)));
+    }
+
+    private static List<String> linesAt(MissionBoard.Active... missions) {
+        SidebarContent content =
+                new SidebarContent("moon", null, List.of(missions), new SidebarContent.Position(12, -7));
+        List<String> lines = lines(TEXTS, content);
+        return lines.subList(4, lines.size());
+    }
+
+    @Test
+    void theOwnPositionIsOnceAboveTheFirstCoordinates() {
+        Way field = new Way.At(210, -95, "moon", Planet.MOON, null);
+        Way garage = new Way.At(0, 31, "moon", Planet.MOON, Way.Room.GARAGE);
+        Way luna = new Way.By(Set.of(Leader.LUNA));
+        MissionBoard.Active cows = new MissionBoard.Active("Mondkühe", 0, 1, field, garage, null);
+        assertEquals(
+                List.of(
+                        "Mission: Mondkühe 0/1",
+                        "Du: X 12, Z -7",
+                        "Ziel: X 210 (+198), Z -95 (-88)",
+                        "Abgabe: X 0 (-12), Z 31 (+38)",
+                        "Mission: Mondkühe 0/1",
+                        "Ziel: X 210 (+198), Z -95 (-88)",
+                        "Abgabe: X 0 (-12), Z 31 (+38)"),
+                linesAt(cows, cows));
+        assertEquals(
+                List.of("Mission: x 0/1", "Ziel: Luna", "Du: X 12, Z -7", "Abgabe: X 0 (-12), Z 31 (+38)"),
+                linesAt(new MissionBoard.Active("x", 0, 1, luna, garage, null)));
+    }
+
+    /** Then walking would only send lines for nothing. */
+    @Test
+    void withoutCoordinatesHereThereIsNoPosition() {
+        Way mars = new Way.At(100, 90, "mars", Planet.MARS, null);
+        MissionBoard.Active signal = new MissionBoard.Active("Signalkette", 1, 2, mars, new Way.OnSite(), null);
+        assertEquals(List.of("Mission: Signalkette 1/2", "Ziel: Mars", "Abgabe: am Ziel"), linesAt(signal));
+        assertEquals(List.of(), linesAt());
     }
 
     /** Coordinates of another world would lead to the wrong place. */
@@ -156,10 +195,10 @@ class SidebarTest {
         verify(world).setScore(-3);
         this.scores.values().forEach(score -> clearInvocations(score));
 
-        this.sidebar.show(new SidebarContent("moon", "1.234 Space Coins", List.of()), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", "1.234 Space Coins", List.of(), null), TEXTS);
         this.scores.values().forEach(score -> verifyNoInteractions(score));
 
-        this.sidebar.show(new SidebarContent("mars", "1.234 Space Coins", List.of()), TEXTS);
+        this.sidebar.show(new SidebarContent("mars", "1.234 Space Coins", List.of(), null), TEXTS);
         verify(world).customName(any());
         verify(world, never()).setScore(anyInt());
         verifyNoInteractions(this.scores.get("line2"), this.scores.get("line4"));
@@ -167,11 +206,11 @@ class SidebarTest {
 
     @Test
     void theMoneyLineComesAndGoes() {
-        this.sidebar.show(new SidebarContent("moon", null, List.of()), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", null, List.of(), null), TEXTS);
         assertEquals(4, this.scores.size());
         this.sidebar.show(MOON, TEXTS);
         verify(this.scores.get("line4")).setScore(-4);
-        this.sidebar.show(new SidebarContent("moon", null, List.of()), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", null, List.of(), null), TEXTS);
         verify(this.board).resetScores("line4");
     }
 }

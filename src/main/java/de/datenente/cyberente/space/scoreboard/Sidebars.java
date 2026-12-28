@@ -43,6 +43,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
@@ -227,10 +228,12 @@ public final class Sidebars {
     }
 
     private SidebarContent content(Player player) {
+        Location place = player.getLocation();
         return new SidebarContent(
                 player.getWorld().getName(),
                 this.balances.text(player.getUniqueId()),
-                this.missions.shown(player.getUniqueId(), player.getWorld()));
+                this.missions.shown(player.getUniqueId(), player.getWorld()),
+                new SidebarContent.Position(place.getBlockX(), place.getBlockZ()));
     }
     // endregion
 }

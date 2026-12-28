@@ -189,6 +189,7 @@ ausgeschaltet, fehlt ihr Thema.
 ## 📊 Seitenleiste – `/cyberente help scoreboard` (oder `sidebar`, `seitenleiste`)
 
 - Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.
+- Hat die Mission Koordinaten in deiner Welt, steht darüber, wo du gerade bist. In Klammern steht, wie viele Blöcke noch fehlen: Bei (+20) muss deine Zahl um 20 größer werden, bei (-20) kleiner.
 - `/sidebar` blendet sie aus und wieder ein. Das bleibt gespeichert.
 
 ## 🛒 Shop – `/cyberente help shop` (oder `nova`)

@@ -24,7 +24,9 @@
 package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.Way;
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -32,5 +34,26 @@ import org.jspecify.annotations.Nullable;
  *
  * @param money with the currency; null if there is no money or it is not known yet
  * @param missions the accepted ones
+ * @param position of the player; left out if no mission has coordinates in this world, so walking changes nothing
  */
-record SidebarContent(String world, @Nullable String money, List<MissionBoard.Active> missions) {}
+record SidebarContent(
+        String world,
+        @Nullable String money,
+        List<MissionBoard.Active> missions,
+        @Nullable Position position) {
+
+    /** The block a player is in, as F3 says it. */
+    record Position(int x, int z) {}
+
+    SidebarContent {
+        String here = world;
+        boolean compared = missions.stream()
+                .anyMatch(mission -> isHere(mission.target(), here) || isHere(mission.delivery(), here));
+        position = compared ? Objects.requireNonNull(position) : null;
+    }
+
+    /** Coordinates only help in the world of the player. */
+    static boolean isHere(@Nullable Way way, String world) {
+        return way instanceof Way.At at && world.equals(at.world());
+    }
+}
