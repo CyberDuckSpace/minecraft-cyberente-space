@@ -56,3 +56,15 @@ Bedrock-Spieler kommen über Geyser. Was geht und was nicht:
   kämen ins Pack. Das ist nicht gebaut und nicht ausprobiert.
 
 Deshalb sehen heute alle Bedrock-Spieler dasselbe Modell; Räder und Maul bewegen sich dort nicht.
+
+### Lichter
+
+Das Modell am Rüstungsständer weiß nicht, ob jemand fährt, bremst oder wie dunkel es ist. `vehicles/BedrockSignal` sagt es ihm mit
+dem linken Bein des Ständers, das niemand sieht. Geyser macht aus dessen Winkel `q.skin_id`, das Pack liest sie dort
+(`docs/development.md` im Pack).
+
+- Winkel um Z = Zustand × 10 + 5 Grad, bei 0 kein Winkel. Zustand = Summe aus 1 (Fahrer), 2 (dunkel), 4 (bremst).
+- Autos und Boote (`vehicles/CarLights`): dunkel ab Lichtstufe 7, wieder hell ab 10, gefragt zweimal je Sekunde. Bremslichter bleiben
+  mindestens 6 Ticks an. Raumschiffe melden nur den Piloten.
+- Ohne Fahrer ist der Zustand ab dem nächsten Tick 0. Ein Paket gibt es nur beim Wechsel und nur für Bedrock-Spieler.
+- Ein altes Pack beachtet das Bein nicht. Ein neues Pack lässt ohne diese Angabe alles aus, was einen Fahrer braucht.
