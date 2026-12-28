@@ -43,6 +43,9 @@ ausgeschaltet, fehlt ihr Thema.
   Spawn. Rechtsklick bzw. Benutzen öffnet die Missionen. Jeder hat andere, bei Orion geht es über mehrere Planeten.
 - Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
   Coins. Danach macht diese Mission 5 Minuten Pause, die anderen kannst du gleich annehmen.
+- Du kannst bis zu 5 Missionen annehmen, aber nur bei einer geht es voran. Mit `/mission` oder bei jedem Missionsleiter
+  wechselst du: Die anderen ruhen und behalten ihren Stand. Abbrechen kostet nichts, nur der Stand in dieser Stufe und die
+  Items der Mission sind weg.
 - Es gibt fünf Typen: Abbau, Rettung, Bergung, Transport und Kampf. Jede geschaffte Stufe bringt dich im Level ihres
   Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, darunter steht, was dir fehlt. `/mission
   level` zeigt deine Level.
@@ -63,7 +66,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch
   aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
   behältst du.
-- `/mission` zeigt deinen Fortschritt, dein Ziel und die Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
+- `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
   dort geholt hast. `/money` zeigt dein Geld.
 
 ## 🔴 Mars – `/cyberente help mars`
