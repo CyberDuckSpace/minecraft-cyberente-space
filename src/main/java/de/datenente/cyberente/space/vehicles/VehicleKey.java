@@ -23,28 +23,12 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import org.bukkit.entity.Player;
-
-/** The horn of a ship: a tool of the pilot. */
-final class ShipHorn {
-
-    private final Ship ship;
-    private final Horn horn;
-
-    ShipHorn(Ship ship) {
-        this.ship = ship;
-        this.horn = new Horn(ship.services().hornSpeaker());
-    }
-
-    ShipTool tool() {
-        return ShipTool.of(ShipAction.HORN, () -> 0, this::press);
-    }
-
-    private void press(Player pilot) {
-        this.horn.press(this.ship.services().horns().apply(pilot));
-    }
-
-    void tick() {
-        this.horn.tick(this.ship.seat());
-    }
+/** The inputs of a driver that can have an action. A vehicle that steers with one of them has none on it. */
+enum VehicleKey {
+    /** As long as it is down, the action is used every tick. */
+    JUMP,
+    /** Only Java has it. */
+    SWAP_HANDS,
+    LEFT_CLICK,
+    RIGHT_CLICK
 }

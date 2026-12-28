@@ -23,33 +23,37 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * Which words {@code /vehicle} offers to whom: a pilot only sees what their ship can do. The server builds the commands of
- * a player on another thread, which must not look for their ship.
- */
-final class ShipWords {
+import java.util.List;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
 
-    private final Map<UUID, Set<String>> pilots = new ConcurrentHashMap<>();
+class VehicleSlotTest {
 
-    /** Everybody else sees all of them; the command says that they need a ship. */
-    boolean offers(CommandSender sender, String word) {
-        if (!(sender instanceof Player player)) return true;
-        Set<String> words = this.pilots.get(player.getUniqueId());
-        return words == null || words.contains(word);
+    @Test
+    void everyPlaceOfTheHotbarHasItsMeaning() {
+        assertEquals(
+                List.of(
+                        VehicleSlot.REST,
+                        VehicleSlot.BEAM,
+                        VehicleSlot.MAIN,
+                        VehicleSlot.ANIMALS,
+                        VehicleSlot.HORN,
+                        VehicleSlot.MENU,
+                        VehicleSlot.NONE,
+                        VehicleSlot.NONE,
+                        VehicleSlot.NONE),
+                IntStream.range(0, 9).mapToObj(VehicleSlot::of).toList());
     }
 
-    void got(Player pilot, Set<String> words) {
-        if (!Set.copyOf(words).equals(this.pilots.put(pilot.getUniqueId(), Set.copyOf(words)))) pilot.updateCommands();
-    }
-
-    void lost(Player pilot) {
-        if (this.pilots.remove(pilot.getUniqueId()) != null) pilot.updateCommands();
+    /** The texts name these numbers. */
+    @Test
+    void playersCountFromOne() {
+        assertEquals(2, VehicleSlot.BEAM.number());
+        assertEquals(3, VehicleSlot.MAIN.number());
+        assertEquals(4, VehicleSlot.ANIMALS.number());
+        assertEquals(5, VehicleSlot.HORN.number());
+        assertEquals(6, VehicleSlot.MENU.number());
     }
 }

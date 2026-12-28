@@ -99,16 +99,11 @@ public final class ShipHangar {
     // endregion
 
     /**
-     * Paints the ship the player flies, or the one in their hand.
+     * Paints the ship in the hand of the player.
      *
      * @return false if there is none
      */
-    boolean paint(Player player, String color) {
-        Optional<Ship> flown = flownBy(player);
-        if (flown.isPresent()) {
-            flown.get().setColor(color);
-            return true;
-        }
+    boolean paintHeld(Player player, String color) {
         ItemStack held = player.getInventory().getItemInMainHand();
         if (!ShipItems.isShip(held)) return false;
         this.items.paint(held, color);

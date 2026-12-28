@@ -31,28 +31,19 @@ import java.util.List;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 
-/** The words of {@code /vehicle} for the pilot of a spaceship; each one does the same as the tool. */
-final class ShipCommands {
+/** The words of {@code /vehicle} for whoever drives; each one does the same as the tool. */
+final class ActionCommands {
 
+    private final Vehicles vehicles;
     private final ShipHangar hangar;
-    private final ShipWords words;
+    private final VehicleWords words;
     private final Messages messages;
 
-    ShipCommands(ShipHangar hangar, ShipWords words, Messages messages) {
+    ActionCommands(Vehicles vehicles, ShipHangar hangar, VehicleWords words, Messages messages) {
+        this.vehicles = vehicles;
         this.hangar = hangar;
         this.words = words;
         this.messages = messages;
-    }
-
-    /**
-     * Plain {@code /vehicle}.
-     *
-     * @return false if the player flies no spaceship
-     */
-    boolean openMenu(Player player) {
-        Optional<Ship> ship = this.hangar.flownBy(player);
-        ship.ifPresent(flown -> flown.fleet().showTools(flown, player));
-        return ship.isPresent();
     }
 
     /**
@@ -61,35 +52,37 @@ final class ShipCommands {
      */
     boolean execute(Player player, List<String> args) {
         String word = args.getFirst();
-        boolean flight = word.equals(ShipAction.FLY.word());
-        if (!ShipAction.words().contains(word) || args.size() > (flight ? 2 : 1)) return false;
-        Optional<Ship> flown = this.hangar.flownBy(player);
-        if (flown.isEmpty()) {
+        boolean flight = word.equals(VehicleAction.FLY.word());
+        if (!VehicleAction.words().contains(word) || args.size() > (flight ? 2 : 1)) return false;
+        Optional<Vehicle> driven = this.vehicles.drivenBy(player);
+        if (driven.isEmpty()) {
             // Passengers reach into the hold as well
-            if (word.equals(ShipAction.HOLD.word())) this.hangar.openHold(player);
-            else this.messages.send(player, "ship.command.no-ship");
+            if (word.equals(VehicleAction.HOLD.word())) this.hangar.openHold(player);
+            else this.messages.send(player, "vehicle.action.no-vehicle");
             return true;
         }
-        Ship ship = flown.get();
-        Optional<ShipTool> tool = ship.tools().find(word);
-        if (tool.isEmpty()) this.messages.send(player, "ship.command.not-this-ship");
-        else if (!canUse(ship, tool.get(), args)) this.messages.send(player, "ship.command.on-trip");
-        else if (args.size() == 2) ship.fleet().flyTo(ship, player, args.get(1));
-        else ship.tools().useOnce(player, tool.get());
+        VehicleTools tools = driven.get().tools();
+        Optional<VehicleTool> tool = tools.find(word);
+        if (tool.isEmpty()) this.messages.send(player, "vehicle.action.not-this-one");
+        else if (!tools.usable().contains(tool.get())) this.messages.send(player, "ship.command.on-trip");
+        else if (args.size() == 2) flyTo(player, args.get(1));
+        else tools.useOnce(player, tool.get());
         return true;
     }
 
     /** On a trip the bare word calls it off, but there is no new destination. */
-    private static boolean canUse(Ship ship, ShipTool tool, List<String> args) {
-        return ship.tools().usable().contains(tool)
-                && (args.size() == 1 || ship.autopilot().isInHand());
+    private void flyTo(Player player, String destination) {
+        this.hangar.flownBy(player).ifPresent(ship -> {
+            if (ship.autopilot().isInHand()) ship.fleet().flyTo(ship, player, destination);
+            else this.messages.send(player, "ship.command.on-trip");
+        });
     }
 
     void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        for (String word : ShipAction.words()) {
+        for (String word : VehicleAction.words()) {
             LiteralArgumentBuilder<CommandSourceStack> node =
                     nodes.literal(word).requires(source -> this.words.offers(source.getSender(), word));
-            if (word.equals(ShipAction.FLY.word())) nodes.choices(node, this.hangar.destinations(), null);
+            if (word.equals(VehicleAction.FLY.word())) nodes.choices(node, this.hangar.destinations(), null);
             root.then(node);
         }
     }

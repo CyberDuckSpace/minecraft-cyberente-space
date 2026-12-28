@@ -76,8 +76,8 @@ final class ShipLaser implements ShipAbility {
     }
 
     @Override
-    public Optional<ShipTool> weapon() {
-        return Optional.of(ShipTool.of(ShipAction.LASER, () -> 0, this::strike));
+    public Optional<VehicleTool> weapon() {
+        return Optional.of(VehicleTool.of(VehicleAction.LASER, this::strike));
     }
 
     private void strike(Player pilot) {

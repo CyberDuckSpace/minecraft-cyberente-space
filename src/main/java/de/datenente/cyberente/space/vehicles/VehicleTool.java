@@ -23,30 +23,47 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import org.bukkit.entity.Player;
 
 /**
- * An action of one ship. On Java the slot of the hotbar chooses it and a right click uses it. A tap on its {@link ShipSlot}
- * on Bedrock, the menu and {@code /vehicle} use it at once.
+ * An action of one vehicle. On Java it has a key, or the slot of the hotbar chooses it and a right click uses it, see
+ * {@link VehicleControls}. A tap on its {@link VehicleSlot} on Bedrock, the menu and {@code /vehicle} use it at once.
  *
+ * @param isOn whether the vehicle has it at the moment
  * @param label the key of what it does next, for the menu; {0} is the count
  * @param count the number in its name
- * @param click a right click; a held button does this again and again
+ * @param click its key or a right click; a held one does this again and again
  * @param once used without a button that can be held
- * @param putAway the pilot takes another tool or gets out
+ * @param putAway the driver takes another tool or gets out
  */
-record ShipTool(
-        ShipAction action,
+record VehicleTool(
+        VehicleAction action,
+        BooleanSupplier isOn,
         Supplier<String> label,
         IntSupplier count,
         Consumer<Player> click,
         Consumer<Player> once,
         Runnable putAway) {
 
-    static ShipTool of(ShipAction action, IntSupplier count, Consumer<Player> click) {
-        return new ShipTool(action, action::nameKey, count, click, click, () -> {});
+    static VehicleTool of(VehicleAction action, Consumer<Player> click) {
+        return of(action, () -> 0, click);
+    }
+
+    static VehicleTool of(VehicleAction action, IntSupplier count, Consumer<Player> click) {
+        return new VehicleTool(action, () -> true, action::nameKey, count, click, click, () -> {});
+    }
+
+    /** The same one, but the menu says what it does. */
+    VehicleTool labelled(String key) {
+        return new VehicleTool(this.action, this.isOn, () -> key, this.count, this.click, this.once, this.putAway);
+    }
+
+    /** The same one, but only at times. */
+    VehicleTool when(BooleanSupplier isOn) {
+        return new VehicleTool(this.action, isOn, this.label, this.count, this.click, this.once, this.putAway);
     }
 }

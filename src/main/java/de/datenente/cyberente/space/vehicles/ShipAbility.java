@@ -37,12 +37,12 @@ interface ShipAbility {
     ShipAbility NONE = new ShipAbility() {};
 
     /** What a left click does, with every tool. */
-    default Optional<ShipTool> weapon() {
+    default Optional<VehicleTool> weapon() {
         return Optional.empty();
     }
 
     /** What a right click can do, besides the horn; the first one is chosen when somebody gets in. */
-    default List<ShipTool> tools() {
+    default List<VehicleTool> tools() {
         return List.of();
     }
 

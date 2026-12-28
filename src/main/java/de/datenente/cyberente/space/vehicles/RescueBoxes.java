@@ -88,8 +88,8 @@ final class RescueBoxes implements ShipAbility {
     }
 
     @Override
-    public List<ShipTool> tools() {
-        return List.of(ShipTool.of(ShipAction.BOXES, this::load, this::use));
+    public List<VehicleTool> tools() {
+        return List.of(VehicleTool.of(VehicleAction.BOXES, this::load, this::use));
     }
 
     @Override

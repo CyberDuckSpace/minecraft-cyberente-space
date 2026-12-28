@@ -54,6 +54,35 @@ interface Vehicle {
     /** Everybody in the vehicle. */
     List<Player> riders();
 
+    /** Counts while the vehicle is there. */
+    int ticks();
+
+    // region What it can do
+    /** Everything the driver can do, the horn included: keys, hotbar, menu and {@code /vehicle} come from here. */
+    VehicleTools tools();
+
+    /** Whether the driver can do this now; asked with every use. */
+    default boolean canUse(VehicleAction action) {
+        return true;
+    }
+
+    /** Whether this is what the driver clicks right with an empty hand. */
+    default boolean isGrip(Entity entity) {
+        return false;
+    }
+
+    /** Paints it, also while it moves. */
+    void setColor(String color);
+
+    /** Whether the colour is only that of this vehicle, and not the one its driver chose for all of theirs. */
+    default boolean hasOwnColor() {
+        return true;
+    }
+
+    /** The driver chose another horn. Only for vehicles that keep one; the others ask for the choice of the driver. */
+    default void setHorn(HornKind kind) {}
+    // endregion
+
     /** Shows a player the look their client can draw. */
     void showTo(Player viewer);
 

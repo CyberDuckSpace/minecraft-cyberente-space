@@ -53,6 +53,12 @@ public record ShipServices(
         int ufoAnimals,
         ShipTraffic traffic,
         LandingQueue queue,
-        ShipWords words,
+        VehicleWords words,
         HornSpeaker hornSpeaker,
-        Function<Player, HornTune> horns) {}
+        Function<Player, HornTune> horns) {
+
+    /** For the {@link VehicleTools}. */
+    VehicleServices vehicle() {
+        return new VehicleServices(this.viewers, this.messages, this.words, this.hornSpeaker);
+    }
+}

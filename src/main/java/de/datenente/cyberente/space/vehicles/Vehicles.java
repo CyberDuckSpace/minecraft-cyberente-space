@@ -23,37 +23,40 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.util.List;
-import java.util.stream.IntStream;
-import org.junit.jupiter.api.Test;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.bukkit.entity.Player;
 
-class ShipSlotTest {
+/** The fleets of all kinds of vehicles. Call on the thread of the player. */
+final class Vehicles {
 
-    @Test
-    void everyPlaceOfTheHotbarHasItsMeaning() {
-        assertEquals(
-                List.of(
-                        ShipSlot.REST,
-                        ShipSlot.BEAM,
-                        ShipSlot.MAIN,
-                        ShipSlot.ANIMALS,
-                        ShipSlot.HORN,
-                        ShipSlot.MENU,
-                        ShipSlot.NONE,
-                        ShipSlot.NONE,
-                        ShipSlot.NONE),
-                IntStream.range(0, 9).mapToObj(ShipSlot::of).toList());
+    private final List<Fleet<?>> fleets = new CopyOnWriteArrayList<>();
+
+    void add(Fleet<?> fleet) {
+        this.fleets.add(fleet);
     }
 
-    /** The texts name these numbers. */
-    @Test
-    void playersCountFromOne() {
-        assertEquals(2, ShipSlot.BEAM.number());
-        assertEquals(3, ShipSlot.MAIN.number());
-        assertEquals(4, ShipSlot.ANIMALS.number());
-        assertEquals(5, ShipSlot.HORN.number());
-        assertEquals(6, ShipSlot.MENU.number());
+    /** What this player drives. */
+    Optional<Vehicle> drivenBy(Player player) {
+        return this.fleets.stream()
+                .<Vehicle>map(fleet -> fleet.drivenBy(player))
+                .filter(Objects::nonNull)
+                .findFirst();
+    }
+
+    /**
+     * Shows the driver what their vehicle can do.
+     *
+     * @return false if they drive nothing with such a menu
+     */
+    boolean openMenu(Player player) {
+        return this.fleets.stream().anyMatch(fleet -> fleet.openMenu(player));
+    }
+
+    /** The server stops; after the scheduler. */
+    void close() {
+        this.fleets.forEach(Fleet::clean);
     }
 }

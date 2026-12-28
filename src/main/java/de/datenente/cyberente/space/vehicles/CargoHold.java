@@ -65,8 +65,8 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     // region Opening
     @Override
-    public List<ShipTool> tools() {
-        return List.of(ShipTool.of(ShipAction.HOLD, this::load, this::use));
+    public List<VehicleTool> tools() {
+        return List.of(VehicleTool.of(VehicleAction.HOLD, this::load, this::use));
     }
 
     private void use(Player pilot) {

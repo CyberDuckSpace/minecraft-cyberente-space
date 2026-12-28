@@ -93,8 +93,8 @@ final class BeamAbility implements ShipAbility {
 
     // region Clicks
     @Override
-    public Optional<ShipTool> weapon() {
-        return Optional.of(ShipTool.of(ShipAction.FLASH, () -> 0, this::strike));
+    public Optional<VehicleTool> weapon() {
+        return Optional.of(VehicleTool.of(VehicleAction.FLASH, this::strike));
     }
 
     private void strike(Player pilot) {
@@ -105,16 +105,17 @@ final class BeamAbility implements ShipAbility {
     }
 
     @Override
-    public List<ShipTool> tools() {
+    public List<VehicleTool> tools() {
         return List.of(
-                new ShipTool(
-                        ShipAction.BEAM,
+                new VehicleTool(
+                        VehicleAction.BEAM,
+                        () -> true,
                         this::nextKey,
                         this.beam::size,
                         pilot -> this.button.press(this.ship.ticks()),
                         pilot -> act(situation().next()),
                         this::letGoOfButton),
-                ShipTool.of(ShipAction.LET_DOWN, this::load, this::letDown));
+                VehicleTool.of(VehicleAction.LET_DOWN, this::load, this::letDown));
     }
 
     /** Whom the beam has caught hangs on, also with another tool. */
