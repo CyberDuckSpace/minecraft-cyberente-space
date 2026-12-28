@@ -161,6 +161,14 @@ class HitRulesTest {
     }
 
     @Test
+    void aGuardHitsPlayersToo() {
+        Zombie guard = at(Zombie.class, OUTSIDE);
+        assertTrue(this.rules.isAllowed(guard, player(OUTSIDE)));
+        assertFalse(this.rules.isAllowed(guard, player(INSIDE)));
+        assertFalse(this.rules.isAllowed(guard, guard));
+    }
+
+    @Test
     void theSpawnProtectionIsASquare() {
         Location spawn = new Location(this.world, 100, 64, -100);
         assertTrue(SpawnProtection.covers(spawn, 16, new Location(this.world, 116, 200, -116)));
