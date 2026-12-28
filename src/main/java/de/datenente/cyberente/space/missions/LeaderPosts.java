@@ -78,16 +78,23 @@ public final class LeaderPosts implements Listener {
     private final LeaderFigure figure;
     private final MissionDesk desk;
     private final BooleanSupplier enabled;
+    private final LeaderPlaces places;
 
     private final Set<Building> buildings = ConcurrentHashMap.newKeySet();
     private final Map<Spot, Post> posts = new ConcurrentHashMap<>();
     private final Map<Spot, Entity> figures = new ConcurrentHashMap<>();
 
-    public LeaderPosts(TaskScheduler scheduler, Messages messages, MissionDesk desk, BooleanSupplier enabled) {
+    LeaderPosts(
+            TaskScheduler scheduler,
+            Messages messages,
+            MissionDesk desk,
+            BooleanSupplier enabled,
+            LeaderPlaces places) {
         this.scheduler = scheduler;
         this.figure = new LeaderFigure(messages);
         this.desk = desk;
         this.enabled = enabled;
+        this.places = places;
     }
 
     // region Appearing
@@ -100,6 +107,7 @@ public final class LeaderPosts implements Listener {
     private void post(Leader leader, Location place) {
         Post post = new Post(leader, leader.beside(place));
         this.posts.put(post.spot(), post);
+        this.places.put(leader, post.place());
         appear(post);
     }
 
@@ -143,6 +151,7 @@ public final class LeaderPosts implements Listener {
         UUID world = event.getWorld().getUID();
         this.buildings.removeIf(building -> building.place().getWorld().getUID().equals(world));
         this.posts.keySet().removeIf(spot -> spot.world().equals(world));
+        this.places.forget(world);
         this.figures.keySet().removeIf(spot -> spot.world().equals(world));
     }
 

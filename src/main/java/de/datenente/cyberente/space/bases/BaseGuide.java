@@ -27,6 +27,8 @@ import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.missions.Planet;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
@@ -53,6 +55,9 @@ import org.bukkit.entity.Player;
  */
 final class BaseGuide {
 
+    /** Blocks to the middle of the base where the compass has done its job. */
+    static final double ARRIVAL_DISTANCE = 30;
+
     private static final String COMMAND = "/" + BasesCommand.NAME + " ";
     private static final String SHIP_COMMAND = "/vehicle fly ";
     private static final String WARP_COMMAND = "/warp ";
@@ -61,7 +66,7 @@ final class BaseGuide {
     private final MenuDialogs menus;
     private final BedrockPlayers bedrockPlayers;
     private final BaseDirectory directory;
-    private final BaseCompass compass;
+    private final WayCompass compass;
     private final Predicate<Planet> enabled;
     private final Travel travel;
 
@@ -74,7 +79,7 @@ final class BaseGuide {
             MenuDialogs menus,
             BedrockPlayers bedrockPlayers,
             BaseDirectory directory,
-            BaseCompass compass,
+            WayCompass compass,
             Predicate<Planet> enabled,
             Travel travel) {
         this.messages = messages;
@@ -183,10 +188,19 @@ final class BaseGuide {
             // Says nothing about bases that nobody has found yet
             this.messages.send(player, "base.unknown", id);
         } else if (isHere(player, base)) {
-            this.compass.give(player, base);
+            this.compass.give(player, destination(base));
         } else {
             tellWay(player, base);
         }
+    }
+
+    private Destination destination(OfficialBase base) {
+        return new Destination(
+                base.name(),
+                base.place(),
+                ARRIVAL_DISTANCE,
+                COMMAND + base.id(),
+                () -> Planet.of(base.place().getWorld()).filter(this.enabled).isPresent());
     }
 
     private static boolean isHere(Player player, OfficialBase base) {

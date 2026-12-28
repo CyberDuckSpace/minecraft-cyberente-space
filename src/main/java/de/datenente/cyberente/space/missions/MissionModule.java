@@ -29,6 +29,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
@@ -91,6 +92,7 @@ public final class MissionModule {
             TaskScheduler scheduler,
             Messages messages,
             Features features,
+            WayCompass compass,
             Map<PlanetOre, OreItem> ores) {}
 
     /** What the missions need of moon and Mars. */
@@ -155,11 +157,13 @@ public final class MissionModule {
         listen(new GearListener(gear));
 
         AdminDatabase admin = new AdminDatabase(this.connection, rules, clock, events);
-        MissionDesk desk =
-                new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear, runs, admin);
+        LeaderPlaces leaderPlaces = new LeaderPlaces();
+        MissionCompass compass = new MissionCompass(services.compass(), messages, this.board, leaderPlaces);
+        MissionDesk desk = new MissionDesk(
+                logger, tasks, messages, database, rules, wallet, this.board, gear, runs, admin, compass);
         listen(desk.party());
         parties(desk, database, runs, events);
-        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled);
+        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, leaderPlaces);
         this.missions = new Missions(catalog, rules, places, this.board, events, desk, posts::open);
         this.rescued = kinds(planets, places, desk.counter(), gear);
         catalog.load(plugin.getDataFolder().toPath());

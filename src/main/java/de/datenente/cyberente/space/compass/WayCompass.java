@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.bases;
+package de.datenente.cyberente.space.compass;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
@@ -34,7 +34,6 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -59,65 +58,61 @@ import org.bukkit.inventory.meta.CompassMeta;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The compass that leads a player to a base. There is one for each player, only in the own inventory, and it is gone as soon as
- * it is not needed: at the base, in another world, after leaving or dying, or when it is thrown away. It is {@link Gear}, so it
+ * The compass that leads a player to a {@link Destination}: a base, or the place of a mission. There is one for each player, only
+ * in the own inventory, and it is gone as soon as it is not needed: when they are there, when the destination is over, in another
+ * world, after leaving or dying, or when it is thrown away. It is {@link Gear}, so it
  * cannot be used for anything else.
  */
-final class BaseCompass implements Listener {
-
-    /** Blocks to the middle of the base. */
-    static final double ARRIVAL_DISTANCE = 30;
+public final class WayCompass implements Listener {
 
     private static final long PERIOD_TICKS = 10L;
 
     /** Other inventories of the player are there by then. */
     private static final long CLEAN_DELAY_TICKS = 20L;
 
+    /** From when only bases had one: those that are left over still have to go. */
     private static final String RUN = Gear.outsideRun("base_compass");
 
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final BooleanSupplier enabled;
 
     private final Map<UUID, Trip> trips = new ConcurrentHashMap<>();
     private final AtomicLong count = new AtomicLong();
 
     /** @param run the mark of the compass, never the same twice */
     private record Trip(
-            String run, OfficialBase base, @Nullable TaskHandle task) {}
+            String run, Destination destination, @Nullable TaskHandle task) {}
 
-    /** @param enabled whether there are compasses at the moment */
-    BaseCompass(TaskScheduler scheduler, Messages messages, BooleanSupplier enabled) {
+    public WayCompass(TaskScheduler scheduler, Messages messages) {
         this.scheduler = scheduler;
         this.messages = messages;
-        this.enabled = enabled;
     }
 
     // region Trip
-    /** Replaces the one the player has. On the player's thread, for a base in the same world. */
-    void give(Player player, OfficialBase base) {
+    /** Replaces the one the player has. On the player's thread, for a destination in the same world. */
+    public void give(Player player, Destination destination) {
         end(player);
-        if (distance(player, base) <= ARRIVAL_DISTANCE) {
-            this.messages.send(player, "base.compass.arrived", base.name());
+        if (distance(player, destination) <= destination.arrival()) {
+            this.messages.send(player, "compass.arrived", destination.name());
             return;
         }
         PlayerInventory inventory = player.getInventory();
         int slot = freeSlot(inventory);
         if (slot < 0) {
-            this.messages.send(player, "base.compass.no-room");
+            this.messages.send(player, "compass.no-room");
             return;
         }
         String run = RUN + "/" + player.getUniqueId() + "/" + System.currentTimeMillis() + "/"
                 + this.count.incrementAndGet();
-        inventory.setItem(slot, create(run, base));
+        inventory.setItem(slot, create(run, destination));
         TaskHandle task = this.scheduler.runOnTimer(
                 player,
                 handle -> tick(handle, player, run),
                 () -> this.trips.remove(player.getUniqueId()),
                 PERIOD_TICKS,
                 PERIOD_TICKS);
-        this.trips.put(player.getUniqueId(), new Trip(run, base, task));
-        this.messages.send(player, "base.compass.given", base.name(), distance(player, base));
+        this.trips.put(player.getUniqueId(), new Trip(run, destination, task));
+        this.messages.send(player, "compass.given", destination.name(), distance(player, destination));
     }
 
     /** In the hand if that is empty, otherwise the hotbar first. */
@@ -126,15 +121,15 @@ final class BaseCompass implements Listener {
         return held.isEmpty() ? inventory.getHeldItemSlot() : inventory.firstEmpty();
     }
 
-    private ItemStack create(String run, OfficialBase base) {
+    private ItemStack create(String run, Destination destination) {
         ItemStack compass = Gear.create(
                 Material.COMPASS,
                 run,
-                this.messages.text("base.compass.name", base.name()),
-                this.messages.lines("base.compass.lore"),
+                this.messages.text("compass.name", destination.name()),
+                this.messages.lines("compass.lore"),
                 null);
         compass.editMeta(CompassMeta.class, meta -> {
-            meta.setLodestone(base.place());
+            meta.setLodestone(destination.place());
             // There is no lodestone
             meta.setLodestoneTracked(false);
         });
@@ -147,25 +142,30 @@ final class BaseCompass implements Listener {
             task.cancel();
             return;
         }
-        OfficialBase base = trip.base();
-        if (!player.getWorld().equals(base.place().getWorld())) {
+        Destination destination = trip.destination();
+        if (!player.getWorld().equals(destination.place().getWorld())) {
             leave(player);
-        } else if (!this.enabled.getAsBoolean() || compasses(player, run) != 1) {
+        } else if (compasses(player, run) != 1) {
             end(player);
-        } else if (distance(player, base) <= ARRIVAL_DISTANCE) {
+        } else if (!destination.isWanted().getAsBoolean()) {
             end(player);
-            this.messages.send(player, "base.compass.arrived", base.name());
+            this.messages.send(player, "compass.over");
+        } else if (distance(player, destination) <= destination.arrival()) {
+            end(player);
+            this.messages.send(player, "compass.arrived", destination.name());
         } else if (isHeld(player, run) && !player.isInsideVehicle()) {
             // The driver sees the speed there
-            player.sendActionBar(this.messages.text("base.compass.distance", base.name(), distance(player, base)));
+            player.sendActionBar(
+                    this.messages.text("compass.distance", destination.name(), distance(player, destination)));
         }
     }
 
     /** Without the height, in whole blocks. */
-    private static int distance(Player player, OfficialBase base) {
+    private static int distance(Player player, Destination destination) {
         Location place = player.getLocation();
         return (int) Math.round(Math.hypot(
-                place.getX() - base.place().getX(), place.getZ() - base.place().getZ()));
+                place.getX() - destination.place().getX(),
+                place.getZ() - destination.place().getZ()));
     }
 
     private static boolean isHeld(Player player, String run) {
@@ -186,7 +186,7 @@ final class BaseCompass implements Listener {
     }
 
     private static boolean isCompass(@Nullable ItemStack item) {
-        return Gear.run(item).filter(BaseCompass::isCompass).isPresent();
+        return Gear.run(item).filter(WayCompass::isCompass).isPresent();
     }
 
     private static boolean isCompass(String run) {
@@ -197,12 +197,12 @@ final class BaseCompass implements Listener {
     private boolean end(Player player) {
         Trip trip = this.trips.remove(player.getUniqueId());
         if (trip != null && trip.task() != null) trip.task().cancel();
-        GearSweep.sweep(player, BaseCompass::isCompass);
+        GearSweep.sweep(player, WayCompass::isCompass);
         return trip != null;
     }
 
     private void leave(Player player) {
-        if (end(player)) this.messages.send(player, "base.compass.other-world");
+        if (end(player)) this.messages.send(player, "compass.other-world");
     }
     // endregion
 
@@ -244,7 +244,7 @@ final class BaseCompass implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         end(event.getPlayer());
-        GearSweep.sweep(event.getDrops(), BaseCompass::isCompass);
+        GearSweep.sweep(event.getDrops(), WayCompass::isCompass);
     }
 
     /** It vanishes, see {@link de.datenente.cyberente.space.missions.gear.GearListener}. */
@@ -252,14 +252,18 @@ final class BaseCompass implements Listener {
     public void onDrop(PlayerDropItemEvent event) {
         if (!isCompass(event.getItemDrop().getItemStack())) return;
         event.getItemDrop().remove();
-        end(event.getPlayer());
-        this.messages.send(event.getPlayer(), "base.compass.dropped");
+        Player player = event.getPlayer();
+        Trip trip = this.trips.get(player.getUniqueId());
+        end(player);
+        if (trip != null) {
+            this.messages.send(player, "compass.dropped", trip.destination().command());
+        }
     }
 
     /** It can only be moved around in the own inventory. */
     @EventHandler(ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        boolean isMoved = touched(event).anyMatch(BaseCompass::isCompass);
+        boolean isMoved = touched(event).anyMatch(WayCompass::isCompass);
         if (isMoved && !staysInOwnInventory(event)) event.setCancelled(true);
     }
 

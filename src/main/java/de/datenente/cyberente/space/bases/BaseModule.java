@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.bases;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.Planet;
@@ -65,6 +66,7 @@ public final class BaseModule {
             TaskScheduler scheduler,
             Messages messages,
             Features features,
+            WayCompass compass,
             BooleanSupplier canWarp,
             Runnable airChanged) {}
 
@@ -106,14 +108,12 @@ public final class BaseModule {
         CyberEnteCore core = services.core();
         Features features = services.features();
         BooleanSupplier isOn = features.when(Feature.BASES);
-        BaseCompass compass = new BaseCompass(services.scheduler(), services.messages(), isOn);
-        listen(services, compass);
         BaseGuide guide = new BaseGuide(
                 services.messages(),
                 core.getMenuDialogs(),
                 core.getBedrockPlayers(),
                 this.directory,
-                compass,
+                services.compass(),
                 enabled,
                 new BaseGuide.Travel(
                         () -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS), services.canWarp()));

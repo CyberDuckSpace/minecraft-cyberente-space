@@ -99,6 +99,7 @@ class MissionDeskTest {
             this.board,
             this.gear,
             this.runs,
+            mock(),
             mock());
     private final List<String> told = new ArrayList<>();
 

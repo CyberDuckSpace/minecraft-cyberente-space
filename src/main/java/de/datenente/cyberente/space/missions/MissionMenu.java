@@ -49,6 +49,7 @@ final class MissionMenu {
     private final MissionRules rules;
     private final MissionDesk desk;
     private final PartyMenu party;
+    private final MissionCompass compass;
 
     MissionMenu(
             MenuDialogs dialogs,
@@ -56,13 +57,15 @@ final class MissionMenu {
             MissionTexts texts,
             MissionRules rules,
             MissionDesk desk,
-            PartyMenu party) {
+            PartyMenu party,
+            MissionCompass compass) {
         this.dialogs = dialogs;
         this.messages = messages;
         this.texts = texts;
         this.rules = rules;
         this.desk = desk;
         this.party = party;
+        this.compass = compass;
     }
 
     // region Leader
@@ -248,6 +251,10 @@ final class MissionMenu {
         List<ActionButton> buttons = new ArrayList<>();
         if (isTracked) {
             if (talk != null) buttons.addAll(atLeader(talk, shown));
+            this.compass
+                    .ends(player, shown)
+                    .forEach(end -> buttons.add(button(
+                            end.buttonKey(), Material.COMPASS, clicker -> this.compass.give(clicker, shown, end))));
         } else if (!this.party.areOwnResting(player)) {
             body.add(line(this.messages.text("mission.menu.resting")));
             buttons.add(button(

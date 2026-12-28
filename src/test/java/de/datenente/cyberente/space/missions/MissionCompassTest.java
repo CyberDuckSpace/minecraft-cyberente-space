@@ -1,0 +1,128 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.WayCompass;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+class MissionCompassTest {
+
+    private static final UUID PLAYER = new UUID(1, 2);
+
+    private final World moon = world("moon");
+    private final Player player = mock();
+    private final WayCompass compass = mock();
+    private final MissionBoard board = mock();
+    private final LeaderPlaces leaders = new LeaderPlaces();
+    private final MissionCompass missions =
+            new MissionCompass(this.compass, TestMessages.bundled(), this.board, this.leaders);
+    private final Mission mission = TestMissions.mission("cows", MissionType.values()[0], Requirement.NONE);
+    private final Assignment assignment = Assignment.of(PLAYER, this.mission, new MissionProgress(0, true, 0, 0));
+
+    private static World world(String name) {
+        World world = mock();
+        when(world.getName()).thenReturn(name);
+        when(world.getUID()).thenReturn(UUID.nameUUIDFromBytes(name.getBytes()));
+        return world;
+    }
+
+    @BeforeEach
+    void onTheMoon() {
+        when(this.player.getUniqueId()).thenReturn(PLAYER);
+        when(this.player.getWorld()).thenReturn(this.moon);
+        when(this.player.getLocation()).thenReturn(new Location(this.moon, 0, 80, 0));
+        when(this.board.tracked(PLAYER)).thenReturn(Optional.of(this.assignment));
+        targetAt(new Location(this.moon, 210, 70, -95));
+    }
+
+    private void targetAt(Location place) {
+        when(this.mission.task().place(any(), any())).thenReturn(Optional.of(place));
+    }
+
+    private Destination given(MissionCompass.End end) {
+        this.missions.give(this.player, this.assignment, end);
+        ArgumentCaptor<Destination> given = ArgumentCaptor.captor();
+        verify(this.compass).give(eq(this.player), given.capture());
+        return given.getValue();
+    }
+
+    @Test
+    void itLeadsToTheTargetAsLongAsTheMissionDoes() {
+        assertEquals(List.of(MissionCompass.End.TARGET), this.missions.ends(this.player, this.assignment));
+        Destination target = given(MissionCompass.End.TARGET);
+        assertEquals(210, target.place().getBlockX());
+        assertEquals(-95, target.place().getBlockZ());
+        assertTrue(target.isWanted().getAsBoolean());
+        targetAt(new Location(this.moon, 5, 70, 5));
+        assertFalse(target.isWanted().getAsBoolean());
+    }
+
+    @Test
+    void itIsOverWithTheMission() {
+        Destination target = given(MissionCompass.End.TARGET);
+        when(this.board.tracked(PLAYER)).thenReturn(Optional.empty());
+        assertFalse(target.isWanted().getAsBoolean());
+    }
+
+    @Test
+    void theDeliveryIsTheNearestLeaderInThisWorld() {
+        when(this.mission.task().delivery(any(), any())).thenReturn(new Way.By(Set.of(Leader.LUNA, Leader.ARES)));
+        this.leaders.put(Leader.ARES, new Location(world("mars"), 1, 70, 1));
+        assertEquals(List.of(MissionCompass.End.TARGET), this.missions.ends(this.player, this.assignment));
+        this.leaders.put(Leader.LUNA, new Location(this.moon, 40, 70, 8));
+        assertEquals(40, given(MissionCompass.End.DELIVERY).place().getBlockX());
+    }
+
+    @Test
+    void thereIsNoneToAnotherWorldOrFromAnOldButton() {
+        targetAt(new Location(world("mars"), 210, 70, -95));
+        assertEquals(List.of(), this.missions.ends(this.player, this.assignment));
+        this.missions.give(this.player, this.assignment, MissionCompass.End.TARGET);
+        targetAt(new Location(this.moon, 210, 70, -95));
+        when(this.board.tracked(PLAYER)).thenReturn(Optional.empty());
+        this.missions.give(this.player, this.assignment, MissionCompass.End.TARGET);
+        verify(this.compass, never()).give(any(), any());
+    }
+}
