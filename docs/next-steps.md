@@ -41,6 +41,19 @@ auch Trichter, Werfer und Redstone am Gerät.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Gerät und Leitungen in den Stationen, Craften, Folia mit Spielern (dort nur ein Raum ohne
 Spieler geprüft, keine Station).
 
+## Zu prüfen: Lager in den Stationen
+
+An das Lager kommt man nur in geschützten Basen; kaputte Basen haben nur Beute in normalen Kisten (User, 2026-12-28). Items für einen Spieler legen
+andere Teile mit `StorageService.put` in sein Lager, auch wenn er offline ist.
+
+Geprüft mit Unit-Tests (Einräumen ohne Verlust, Preise, Reihenfolge der Datenbank, Plätze der Kisten) und auf Paper 26.3 mit MariaDB und simulierten Spielern:
+aus wie bisher, zwei Spieler an einer Kiste, beide Stationen, Endertruhe, Kaufen mit genug und zu wenig Geld und mit zwei Klicks, volle Fächer, alte Kisten,
+andere Welten, Weltwechsel, Verlassen und Tod mit Items an der Maus, Ausschalten, Stopp und Absturz (`kill -9`) bei offenem Lager, Datenbank gestoppt und
+angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü als Kiste. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Stationen.
+
+Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Ecken), zwei echte Server mit derselben Datenbank (nur die Sperre ist
+geprüft), Kicken, Folia mit Spielern.
+
 ## Zu prüfen: Lobby
 
 Geprüft mit Unit-Tests (Bauplan, Generator, Schutz) und auf Paper 26.3 ohne Spieler: `/worlds generate lobby NORMAL LOBBY`
