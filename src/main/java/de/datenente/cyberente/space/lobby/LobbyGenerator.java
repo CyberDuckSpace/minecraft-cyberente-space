@@ -85,7 +85,7 @@ public class LobbyGenerator extends ChunkGenerator {
         return world.getGenerator() instanceof LobbyGenerator;
     }
 
-    /** The docks of a lobby, where UFOs land: standing in the middle of each. */
+    /** The landing places of a lobby, the best one first: standing in the middle of each dock. */
     public static List<Location> docks(World world) {
         return LobbyBlueprint.DOCKS.stream()
                 .map(LobbyBlueprint.Dock::center)

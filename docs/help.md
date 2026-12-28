@@ -58,16 +58,17 @@ ausgeschaltet, fehlt ihr Thema.
   Missionsleiter. Im roten Gestein steckt Marserz, das gibt es nur hier.
 - Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde.
 
-## 🛰️ Lobby – `/cyberente help lobby`
+## 🛰️ Hauptstation – `/cyberente help lobby`
 
-- Die Lobby ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Toren und ein Ring außen herum.
+- Die Hauptstation ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring
+  außen herum.
 - Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder
   fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.
 - Kommst du von einem anderen Server, landest du hier. `/return` bringt dich zurück an deine letzte Position.
-- Die Lobby kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit `/spawn` hier.
+- Die Hauptstation kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit `/spawn` hier.
   Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
-- Sind Warps an, bringt dich `/warp` auch ohne UFO zur Lobby, zur Mondstation, zum Landeplatz auf dem Mond und zur
-  Marsstation.
+- Sind Warps an, bringt dich `/warp` auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond
+  und zur Marsstation.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Admins
   schalten dort mit `/build` das Bauen ein.
 

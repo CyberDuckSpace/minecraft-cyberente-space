@@ -78,6 +78,11 @@ public final class StationChunks {
         });
     }
 
+    /** Loads the chunks and runs the action for each of them. */
+    public CompletableFuture<Void> visit(World world, Collection<ChunkPos> chunks, Consumer<Chunk> action) {
+        return forEach(world, chunks, PLACE_INTERVAL_TICKS, action);
+    }
+
     private CompletableFuture<Void> forEach(
             World world, Collection<ChunkPos> chunks, long intervalTicks, Consumer<Chunk> action) {
         CompletableFuture<?>[] done = new CompletableFuture<?>[chunks.size()];

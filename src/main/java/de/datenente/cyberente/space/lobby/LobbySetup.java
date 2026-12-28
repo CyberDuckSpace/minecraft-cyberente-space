@@ -43,6 +43,7 @@ public final class LobbySetup {
     private final LobbyFalls falls;
     private final LobbyHome home;
     private final LobbyArrival arrival;
+    private final LobbyFrames frames;
     private final LobbyBay bay;
     private final LobbyRevival revival;
     private final Command returnCommand;
@@ -58,25 +59,32 @@ public final class LobbySetup {
         BooleanSupplier enabled = features.when(Feature.LOBBY);
         this.rules = new LobbyRules(scheduler, buildMode, enabled);
         this.falls = new LobbyFalls(scheduler, buildMode, enabled, this.rules::rescue);
+        this.frames = new LobbyFrames(logger, scheduler, enabled);
         BooleanSupplier isHome = features.when(Feature.LOBBY_HOME);
         this.home = new LobbyHome(logger, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home);
         for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME)) {
-            features.onChange(feature, on -> this.bay.buildMissing());
+            features.onChange(feature, on -> renovate());
         }
         this.returnCommand = new ReturnCommand(this.arrival, messages);
     }
 
     public List<Listener> listeners() {
-        return List.of(this.rules, this.falls, this.home, this.arrival, this.bay, this.revival);
+        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay, this.revival);
     }
 
     /** From now on {@code /spawn} and switches from other servers lead to the lobby, which gets what it is missing. */
     public void connect(MainSpawn spawn, Network network) {
         spawn.homeIn(this.home::world);
         network.onArrival(this.arrival::arrive);
+        renovate();
+    }
+
+    /** Lobbies from before get what the generator does by now. */
+    private void renovate() {
+        this.frames.removeLeft();
         this.bay.buildMissing();
     }
 

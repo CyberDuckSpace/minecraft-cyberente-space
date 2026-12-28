@@ -87,6 +87,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final String LOBBY = "lobby";
     private static final String NEW_LOBBY = "lobby_new";
     private static final String BUILT_LOBBY = "lobby_built";
+    private static final NamespacedKey FRAMES_REMOVED = new NamespacedKey("cyberente", "lobby_frames_removed");
     private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
     private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
@@ -254,6 +255,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 built.getBlock().setType(Material.GOLD_BLOCK);
                 return true;
             });
+            oldFrame(built.getWorld());
         });
         check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
         check("an old lobby gets its bay", () -> bay(LOBBY));
@@ -266,6 +268,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             Location wall = new Location(getServer().getWorld(BUILT_LOBBY), 12, 101, -19);
             isTrue(at(wall, () -> wall.getBlock().getType().isAir()), "blocks of the bay");
         });
+        check("the old frame on a dock is gone, other blocks stay", this::frameIsGone);
         check("/worlds is switched off", () -> {
             answer("space disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -357,6 +360,41 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(spawn::location).getWorld().equals(main), "home while lobbies are off");
         space("enable lobby");
         eventually(() -> onServer(spawn::homeWorld).getName().equals(LOBBY), "not back");
+    }
+
+    /** A frame as lobbies had it before, one of its blocks replaced; the world does not know that it was looked at. */
+    private void oldFrame(World world) throws Exception {
+        at(new Location(world, 0, 101, -42), () -> {
+            for (int x : new int[] {-2, 2}) {
+                for (int y = 101; y <= 104; y++) world.getBlockAt(x, y, -42).setType(Material.QUARTZ_PILLAR);
+            }
+            for (int x = -2; x <= 2; x++) world.getBlockAt(x, 105, -42).setType(Material.WHITE_CONCRETE);
+            world.getBlockAt(0, 105, -42).setType(Material.SEA_LANTERN);
+            world.getBlockAt(2, 102, -42).setType(Material.GOLD_BLOCK);
+            world.getBlockAt(0, 101, -42).setType(Material.QUARTZ_PILLAR);
+            return true;
+        });
+        onServer(() -> {
+            world.getPersistentDataContainer().remove(FRAMES_REMOVED);
+            return true;
+        });
+    }
+
+    private void frameIsGone() throws Exception {
+        World world = getServer().getWorld(BUILT_LOBBY);
+        eventually(() -> onServer(() -> world.getPersistentDataContainer().has(FRAMES_REMOVED)), "nobody looked");
+        at(new Location(world, 0, 101, -42), () -> {
+            for (int x = -2; x <= 2; x++) {
+                for (int y = 101; y <= 105; y++) {
+                    Material left = world.getBlockAt(x, y, -42).getType();
+                    Material expected = x == 2 && y == 102
+                            ? Material.GOLD_BLOCK
+                            : x == 0 && y == 101 ? Material.QUARTZ_PILLAR : Material.AIR;
+                    isTrue(left == expected, x + "/" + y + " is " + left);
+                }
+            }
+            return true;
+        });
     }
 
     private boolean hasBay(String name) {

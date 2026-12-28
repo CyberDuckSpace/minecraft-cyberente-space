@@ -63,8 +63,8 @@ class LobbyFallsTest {
     private final Gust gust = mock(Gust.class);
     private final TaskScheduler scheduler = mock(TaskScheduler.class);
     private long now = 100_000;
-    private final LobbyFalls falls = new LobbyFalls(
-            this.scheduler, this.buildMode, () -> true, this.atSpawn::add, this.gust, () -> this.now);
+    private final LobbyFalls falls =
+            new LobbyFalls(this.scheduler, this.buildMode, () -> true, this.atSpawn::add, this.gust, () -> this.now);
 
     @BeforeEach
     void setUp() {
