@@ -75,6 +75,11 @@ final class LobbyBlueprint {
     /** Where players appear: standing in the middle of the hub. */
     static final BlockPos SPAWN = new BlockPos(0, 1, 0);
 
+    /** The shopkeeper stands beside a pillar, between two walkways, and looks at the spawn. */
+    static final BlockPos SHOP = new BlockPos(-7, 1, 5);
+
+    static final float SHOP_YAW = -125f;
+
     /** North, east, south and west; the color leads from the hub to the dock. */
     static final List<Dock> DOCKS = List.of(
             new Dock(0, -1, "light_blue_concrete"),

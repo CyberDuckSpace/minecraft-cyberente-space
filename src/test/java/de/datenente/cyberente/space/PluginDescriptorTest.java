@@ -31,6 +31,7 @@ import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.shop.ShopCommand;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import java.io.IOException;
@@ -60,6 +61,8 @@ class PluginDescriptorTest {
             assertEquals("op", yml.getString("permissions." + WorldsCommand.PERMISSION + ".default"));
             assertEquals("op", yml.getString("permissions." + WorldsCommand.PERMISSION + ".forcedelete.default"));
             assertEquals("op", yml.getString("permissions." + BuildMode.PERMISSION + ".default"));
+            assertTrue(yml.getBoolean("permissions." + ShopCommand.PERMISSION + ".default"));
+            assertEquals("op", yml.getString("permissions." + ShopCommand.NPC_PERMISSION + ".default"));
             String dependency = "dependencies.server." + CyberEnte.class.getSimpleName();
             assertEquals("BEFORE", yml.getString(dependency + ".load"));
             assertTrue(yml.getBoolean(dependency + ".required"));

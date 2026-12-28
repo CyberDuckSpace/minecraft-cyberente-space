@@ -53,7 +53,9 @@ public enum Feature implements Switch<Feature> {
     /** {@code /worlds}; CyberEnte loads the worlds in any case. */
     WORLDS("feature.worlds", null),
     /** The sidebar with server, world, coordinates and money. */
-    SCOREBOARD("feature.scoreboard", null);
+    SCOREBOARD("feature.scoreboard", null),
+    /** {@code /shop} and the shopkeeper in the stations. */
+    SHOP("feature.shop", null);
 
     private final String messageKey;
 

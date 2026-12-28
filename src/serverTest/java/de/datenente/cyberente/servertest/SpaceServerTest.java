@@ -94,7 +94,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command :
-                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build")) {
+                List.of("space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -118,6 +118,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         if (!FOLIA) checkWorlds();
         cars();
         ufos();
+        new ShopChecks(this).placed();
     }
 
     /** Folia has no scoreboards: there the switch does nothing and breaks nothing. */
@@ -253,6 +254,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             leader("test_mars", "landing_pad", 4, 25);
             leader("test_moon", "moon_station", 5, -5);
         });
+        new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -556,7 +558,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                         .toList());
     }
 
-    private void space(String arguments) throws Exception {
+    void space(String arguments) throws Exception {
         onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space " + arguments));
     }
 
@@ -569,7 +571,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     /** Like {@link #onServer}, on the region of a place (Folia). */
-    private <T> T at(Location place, Callable<T> action) throws Exception {
+    <T> T at(Location place, Callable<T> action) throws Exception {
         CompletableFuture<T> result = new CompletableFuture<>();
         getServer().getRegionScheduler().execute(this, place, () -> {
             try {
@@ -581,7 +583,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return await(result);
     }
 
-    private static <T extends Entity> Collection<T> nearby(Location place, Class<T> type) {
+    static <T extends Entity> Collection<T> nearby(Location place, Class<T> type) {
         return place.getWorld().getNearbyEntitiesByType(type, place, 4);
     }
     // endregion

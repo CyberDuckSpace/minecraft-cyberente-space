@@ -27,7 +27,8 @@ und ist an.
     "chicken_reward": true,
     "recipes": true,
     "worlds": true,
-    "scoreboard": true
+    "scoreboard": true,
+    "shop": true
   }
 }
 ```
@@ -50,6 +51,7 @@ und ist an.
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
+| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Von Admins aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
 Geänderte Texte von `/worlds` kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
@@ -149,6 +151,36 @@ ihre `id` auch dort.
 - `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `items`: Belohnung, darf fehlen.
+
+## Shop
+
+`shop.json` enthält das Angebot von `/shop`, in Gruppen. Änderungen gelten nach einem Neustart. Einträge mit Fehlern werden
+übersprungen (Hinweis im Log). Updates ändern eine vorhandene Datei nicht; wer das neue Angebot will, löscht sie.
+
+```json
+{
+  "groups": [
+    {
+      "name": "Missionen",
+      "icon": "iron_pickaxe",
+      "items": [
+        { "item": "lead", "price": 5 },
+        { "item": "bread", "amount": 16, "price": 8 },
+        { "item": "moon_laser", "price": 120 }
+      ]
+    }
+  ]
+}
+```
+
+- `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Minecraft-Item und nur im Inventar-Menü zu sehen.
+- `item`: ein Item wie bei `/cyberente give` (`ufo`, `suit_helmet` …) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
+  ist, steht nicht im Shop; unbekannte Namen nennt das Log beim Start.
+- `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
+  vierfache und achtfache Menge nehmen.
+- `price`: Preis dafür in Space Coins, 1 bis 1.000.000.
+
+Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
 
 ## Datenbank
 

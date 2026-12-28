@@ -87,6 +87,14 @@ class LobbyBlueprintTest {
     }
 
     @Test
+    void theShopkeeperStandsInTheHubBesideTheWalkways() {
+        BlockPos shop = LobbyBlueprint.SHOP;
+        assertTrue(walkable().contains(shop));
+        assertTrue(Math.hypot(shop.x(), shop.z()) < LobbyBlueprint.HUB_RADIUS - 3, "in the shell");
+        assertTrue(Math.min(Math.abs(shop.x()), Math.abs(shop.z())) > LobbyBlueprint.WALK_HALF_WIDTH);
+    }
+
+    @Test
     void theBlueprintIsAlwaysTheSame() {
         assertEquals(LOBBY, LobbyBlueprint.create());
         assertEquals(

@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "name": "Raumschiffe",
+      "icon": "firework_rocket",
+      "items": [
+        { "item": "ufo", "price": 300 },
+        { "item": "ship_scout", "price": 400 },
+        { "item": "ship_rescue", "price": 500 },
+        { "item": "ship_freighter", "price": 600 },
+        { "item": "ship_fighter", "price": 800 }
+      ]
+    },
+    {
+      "name": "Missionen",
+      "icon": "iron_pickaxe",
+      "items": [
+        { "item": "lead", "price": 5 },
+        { "item": "wheat", "amount": 16, "price": 4 },
+        { "item": "stone_pickaxe", "price": 3 },
+        { "item": "iron_pickaxe", "price": 12 },
+        { "item": "torch", "amount": 32, "price": 4 },
+        { "item": "bread", "amount": 16, "price": 8 },
+        { "item": "iron_ingot", "amount": 8, "price": 15 },
+        { "item": "redstone", "amount": 16, "price": 8 },
+        { "item": "moon_laser", "price": 120 }
+      ]
+    },
+    {
+      "name": "Kampf",
+      "icon": "iron_sword",
+      "items": [
+        { "item": "iron_sword", "price": 12 },
+        { "item": "bow", "price": 10 },
+        { "item": "arrow", "amount": 32, "price": 8 },
+        { "item": "shield", "price": 10 },
+        { "item": "iron_helmet", "price": 20 },
+        { "item": "iron_chestplate", "price": 32 },
+        { "item": "iron_leggings", "price": 28 },
+        { "item": "iron_boots", "price": 16 },
+        { "item": "cooked_beef", "amount": 16, "price": 12 },
+        { "item": "golden_apple", "price": 25 }
+      ]
+    },
+    {
+      "name": "Raumanzug",
+      "icon": "netherite_helmet",
+      "items": [
+        { "item": "suit_helmet", "price": 250 },
+        { "item": "suit_chestplate", "price": 400 },
+        { "item": "suit_leggings", "price": 350 },
+        { "item": "suit_boots", "price": 200 }
+      ]
+    }
+  ]
+}

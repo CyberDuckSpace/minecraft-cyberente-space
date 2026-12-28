@@ -93,6 +93,12 @@ public class LobbyGenerator extends ChunkGenerator {
                 .toList();
     }
 
+    /** Where the shopkeeper of a lobby stands. */
+    public static Location shopPlace(World world) {
+        BlockPos shop = LobbyBlueprint.SHOP;
+        return new Location(world, shop.x() + 0.5, FLOOR_Y + shop.y(), shop.z() + 0.5, LobbyBlueprint.SHOP_YAW, 0);
+    }
+
     private static long chunkKey(int chunkX, int chunkZ) {
         return ((long) chunkX << Integer.SIZE) | (chunkZ & 0xFFFFFFFFL);
     }

@@ -79,6 +79,8 @@ import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationTunnel;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.OreListener;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -88,6 +90,7 @@ import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
+import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitListener;
 import de.datenente.cyberente.space.suit.SuitPiece;
@@ -167,7 +170,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.CHICKEN,
             Feature.RECIPES,
             Feature.WORLDS,
-            Feature.SCOREBOARD);
+            Feature.SCOREBOARD,
+            Feature.SHOP);
 
     private @Nullable CyberEnteCore core;
 
@@ -229,6 +233,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         registerSuit(context);
         registerOres(context);
         Command missionCommand = registerMissions(context, moon, pads);
+        Command shopCommand = registerShop(context, moon, pads);
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
@@ -238,6 +243,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 List.of(
                         carCommand,
                         missionCommand,
+                        shopCommand,
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
@@ -523,6 +529,23 @@ public final class CyberEnteSpace extends JavaPlugin {
             if (on) getServer().getOnlinePlayers().forEach(board::arrive);
         });
         return new MissionCommand(desk, messages, enabled);
+    }
+
+    private Command registerShop(Context context, Moon moon, LandingPads pads) {
+        StationNpcs npcs = new StationNpcs(
+                this,
+                context.scheduler(),
+                NpcViewers.of(context.core(), context.cyberEnte().getVanish()));
+        npcs.start();
+        ShopModule.Services services = new ShopModule.Services(
+                this,
+                context.core(),
+                context.cyberEnte().getQuickMenu(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                npcs);
+        return new ShopModule(services, moon.station(), pads).command();
     }
 
     private static Optional<MissionItem> missionItem(String key, Map<PlanetOre, OreItem> ores) {

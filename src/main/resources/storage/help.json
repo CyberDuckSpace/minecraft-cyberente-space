@@ -131,6 +131,18 @@
         "Rechts am Rand stehen Server, die Versionen von Space und Core, Welt, dein Geld und deine angenommene Mission.",
         "<yellow>/sidebar</yellow> blendet sie aus und wieder ein. Das bleibt gespeichert."
       ]
+    },
+    {
+      "name": "shop",
+      "aliases": ["nova"],
+      "permission": "cyberente.shop",
+      "title": "Shop",
+      "lines": [
+        "<yellow>/shop</yellow> öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond und in der Station auf dem Mars.",
+        "Dort gibt es Raumschiffe, Sachen für die Missionen, Waffen und Rüstung und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
+        "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
+        "Verkaufen kannst du hier nichts."
+      ]
     }
   ]
 }
