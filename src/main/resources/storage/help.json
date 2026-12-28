@@ -63,7 +63,9 @@
         "In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.",
         "Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.",
         "Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.",
-        { "feature": "zone_border", "text": "Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört." }
+        { "feature": "zone_border", "text": "Eine blaue Linie am Boden zeigt auf Mond und Mars, wo der geschützte Bereich aufhört." },
+        { "feature": "air_generator", "text": "Ein Raum auf Mond und Mars braucht für seine Luft auch einen <white>Lufterzeuger</white>. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3\u00D73 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen." },
+        { "feature": "air_generator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." }
       ]
     },
     {

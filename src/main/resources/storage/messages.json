@@ -1,6 +1,21 @@
 {
+  "air.generator.disabled": "<gray>Die Lufterzeuger sind gerade ausgeschaltet, dichte Räume haben auch so Luft.</gray>",
+  "air.generator.no-base": "<red>Der Lufterzeuger braucht unter sich 3\u00D73 Metallblöcke</red> <gray>(Eisen, Gold, Diamant, Smaragd oder Netherit).</gray>",
+  "air.generator.not-needed": "<gray>Hier gibt es überall Luft, der Lufterzeuger ist nur Deko.</gray>",
+  "air.generator.ready": "<green>Der Lufterzeuger läuft.</green> <gray>Luft bekommt der dichte Raum, in dem er steht, und jeder, zu dem eine Luftleitung führt.</gray>",
   "air.inside": "<green>Hier gibt es Luft.</green>",
+  "air.item.duct.lore": [
+    "<gray>Bringt Luft von einem dichten Raum zum nächsten,</gray>",
+    "<gray>auch an einer Tür vorbei. Ist selbst dicht.</gray>"
+  ],
+  "air.item.duct.name": "<aqua>Luftleitung</aqua>",
+  "air.item.generator.lore": [
+    "<gray>Gibt einem dichten Raum mit Tür Luft</gray>",
+    "<gray>Auf 3\u00D73 Metallblöcke stellen</gray>"
+  ],
+  "air.item.generator.name": "<aqua>Lufterzeuger</aqua>",
   "air.leaking": "<red><bold>Die Luft entweicht!</bold></red> <gray>Schließ das Loch.</gray>",
+  "air.no-generator": "<yellow>Dicht, aber ohne Luft.</yellow> <gray>Es fehlt ein Lufterzeuger oder eine Luftleitung.</gray>",
   "air.none": "<gray>Hier gibt es keine Luft.</gray>",
   "animal.item.baby": "<gray>Jungtier</gray>",
   "animal.item.health": "<gray>Leben: {0} Herzen</gray>",
@@ -40,6 +55,7 @@
   "command.worlds.usage": "/worlds",
   "ore.moon.found": ["<gray>Erz vom Mond</gray>"],
   "crystal.item.name": "<aqua>Mondkristall</aqua>",
+  "feature.air-generator": "Lufterzeuger und Luftleitungen (ohne sie keine Luft in Räumen)",
   "feature.chicken": "Hühner beschwören",
   "feature.chicken-reward": "Überraschung nach dem Beschwören",
   "feature.cows": "Mondkühe mit Helm",

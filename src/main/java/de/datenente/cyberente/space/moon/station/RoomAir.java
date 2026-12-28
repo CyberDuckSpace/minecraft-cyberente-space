@@ -28,20 +28,25 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The air in the rooms of moon and Mars, those of the stations and those players build: whoever is in a tight room
- * walks as on Earth. Rooms are looked at only while somebody is in them.
+ * walks as on Earth. Rooms are looked at only while somebody is in them. With generators switched on a room also needs
+ * one, see {@link AirSupply}.
  */
 public final class RoomAir implements Listener {
 
@@ -50,7 +55,13 @@ public final class RoomAir implements Listener {
         AIR,
         /** There is still air, but it leaves through a hole. */
         LEAKING,
-        NONE
+        /** The room is tight, but no generator leads its air there. */
+        UNSUPPLIED,
+        NONE;
+
+        public boolean hasAir() {
+            return this == AIR || this == LEAKING;
+        }
     }
 
     /** More rooms of a world are not remembered, the oldest is forgotten. */
@@ -64,53 +75,102 @@ public final class RoomAir implements Listener {
 
     private static final long CAVE_MILLIS = 8_000L;
 
+    /** Looking for a generator took this many blocks of air: next time later, as in a cave. */
+    private static final int MUCH_AIR = 5_000;
+
+    /** Whether rooms need a generator at the moment. */
+    private final BooleanSupplier generators;
+
+    /** Counts what happens to generators and ducts: after that rooms are looked at anew, at once. */
+    private final AtomicInteger changes = new AtomicInteger();
+
     private final Map<UUID, List<AirRoom>> rooms = new ConcurrentHashMap<>();
 
     /** When to look again for a room around a player. */
     private final Map<UUID, Long> nextLook = new ConcurrentHashMap<>();
 
-    /** On the thread of the player, about once per second. */
-    public Breath breathe(Player player) {
-        return breathe(player.getUniqueId(), player.getEyeLocation(), System.currentTimeMillis());
+    public RoomAir(BooleanSupplier generators) {
+        this.generators = generators;
     }
 
-    private Breath breathe(UUID player, Location eyes, long now) {
+    /** A generator or a duct came or went. From any thread. */
+    public void changed() {
+        this.changes.incrementAndGet();
+    }
+
+    /** Whether this generator has its base. On its region. */
+    public static boolean isComplete(Block generator) {
+        return new AirBlocks(generator.getWorld())
+                .hasBase(new BlockPos(generator.getX(), generator.getY(), generator.getZ()));
+    }
+
+    /** On the thread of the player, about once per second. */
+    public Breath breathe(Player player) {
+        return breathe(player.getUniqueId(), player.getEyeLocation());
+    }
+
+    /** What somebody has around them whose eyes are here. On the region of the place. */
+    public Breath breathe(UUID player, Location eyes) {
+        long now = System.currentTimeMillis();
         World world = eyes.getWorld();
         List<AirRoom> known = this.rooms.computeIfAbsent(world.getUID(), unknown -> new CopyOnWriteArrayList<>());
         BlockPos head = new BlockPos(eyes.getBlockX(), eyes.getBlockY(), eyes.getBlockZ());
         AirBlocks blocks = new AirBlocks(world);
         // In a doorway: the room beside it counts
         if (blocks.kind(head) != AirScan.Kind.OPEN) {
-            return AirScan.neighbours(head).stream().anyMatch(beside -> hasAir(known, beside, now))
+            return AirScan.neighbours(head).stream().anyMatch(beside -> hasAir(known, beside, blocks, now))
                     ? Breath.AIR
                     : Breath.NONE;
         }
         AirRoom room = find(known, head);
-        if (room == null) return look(player, known, head, blocks, now) ? Breath.AIR : Breath.NONE;
-        if (room.isDue(now)) room = check(room, known, head, blocks, now);
+        if (room == null) room = look(player, known, head, blocks, now);
+        else if (room.isDue(now) || isOutdated(room)) room = check(room, known, head, blocks, now);
+        if (room == null) return Breath.NONE;
+        if (!isSupplied(room, blocks, now)) return room.isLeaking() ? Breath.NONE : Breath.UNSUPPLIED;
         if (!room.isLeaking()) return Breath.AIR;
         boolean air = room.hasAir(now);
         blow(world, room.holes(), air);
         return air ? Breath.LEAKING : Breath.NONE;
     }
 
-    private static AirRoom find(List<AirRoom> known, BlockPos pos) {
+    private static @Nullable AirRoom find(List<AirRoom> known, BlockPos pos) {
         return known.stream().filter(room -> room.contains(pos)).findFirst().orElse(null);
     }
 
-    private static boolean hasAir(List<AirRoom> known, BlockPos pos, long now) {
+    private boolean hasAir(List<AirRoom> known, BlockPos pos, AirBlocks blocks, long now) {
         AirRoom room = find(known, pos);
-        return room != null && room.hasAir(now);
+        return room != null && room.hasAir(now) && isSupplied(room, blocks, now);
     }
 
-    /** @return whether there is a tight room around this block */
-    private boolean look(UUID player, List<AirRoom> known, BlockPos head, AirBlocks blocks, long now) {
-        if (now < this.nextLook.getOrDefault(player, 0L)) return false;
+    /** A new device may stand where there was air. */
+    private boolean isOutdated(AirRoom room) {
+        return this.generators.getAsBoolean() && room.supply().change() != this.changes.get();
+    }
+
+    private boolean isSupplied(AirRoom room, AirBlocks blocks, long now) {
+        if (!this.generators.getAsBoolean()) return true;
+        int change = this.changes.get();
+        if (!room.supply().isDue(change, now)) return room.supply().found();
+        AirSupply.Found supply = AirSupply.of(room.inside(), room.walls(), blocks, blocks);
+        boolean found = switch (supply.result()) {
+            case FOUND -> true;
+            case NONE -> false;
+            case UNKNOWN -> room.supply().found();
+        };
+        long pause = supply.looked() > MUCH_AIR ? CAVE_MILLIS : LOOK_MILLIS;
+        room.supply(new AirRoom.Supply(found, change, now + pause));
+        return found;
+    }
+
+    /** @return the tight room around this block, null if there is none */
+    private @Nullable AirRoom look(UUID player, List<AirRoom> known, BlockPos head, AirBlocks blocks, long now) {
+        if (now < this.nextLook.getOrDefault(player, 0L)) return null;
         AirScan.Found found = AirScan.from(head, blocks);
         this.nextLook.put(player, now + (found.result() == AirScan.Result.TOO_BIG ? CAVE_MILLIS : LOOK_MILLIS));
-        if (found.result() != AirScan.Result.TIGHT) return false;
-        remember(known, new AirRoom(found, now), head);
-        return true;
+        if (found.result() != AirScan.Result.TIGHT) return null;
+        AirRoom room = new AirRoom(found, now);
+        remember(known, room, head);
+        return room;
     }
 
     /** Whether the room is still tight; it may have grown or shrunk as well. */
@@ -119,6 +179,7 @@ public final class RoomAir implements Listener {
         switch (found.result()) {
             case TIGHT -> {
                 AirRoom checked = new AirRoom(found, now);
+                checked.supply(room.supply());
                 remember(known, checked, head);
                 return checked;
             }
