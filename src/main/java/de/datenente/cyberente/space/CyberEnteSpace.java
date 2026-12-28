@@ -156,7 +156,7 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES =
-            List.of(Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.STORAGE, Feature.WORLD_WARPS);
+            List.of(Feature.ZONE_BORDER, Feature.AIR_GENERATOR, Feature.BASES, Feature.STORAGE, Feature.WORLD_WARPS);
 
     private @Nullable CyberEnteCore core;
 
