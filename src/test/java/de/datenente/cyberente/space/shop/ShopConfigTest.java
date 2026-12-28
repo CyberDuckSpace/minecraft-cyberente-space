@@ -34,12 +34,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-import org.bukkit.Material;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,7 +66,7 @@ class ShopConfigTest {
             @Override
             public void close() {}
         });
-        this.config = new ShopConfig(logger, name -> Optional.ofNullable(Material.matchMaterial(name)));
+        this.config = new ShopConfig(logger);
     }
 
     private List<ShopGroup> read(String json) {
@@ -106,7 +104,7 @@ class ShopConfigTest {
                 "{\"groups\": [{\"name\": \"Obst\", \"icon\": \"apple\", \"items\": [{\"item\": \"apple\", \"price\": 2}]}]}";
         Files.writeString(file, own);
         assertEquals(
-                List.of(new ShopGroup("Obst", Material.APPLE, List.of(new ShopOffer("apple", 1, 2)))),
+                List.of(new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)))),
                 this.config.load(this.folder));
         assertEquals(own, Files.readString(file));
     }
@@ -149,13 +147,13 @@ class ShopConfigTest {
                 {"groups": [
                   {"icon": "stone", "items": []},
                   {"name": " ", "icon": "stone", "items": []},
-                  {"name": "A", "icon": "nothing", "items": []},
+                  {"name": "A", "icon": "No Name", "items": []},
                   {"name": "B", "items": []},
                   {"name": "C", "icon": "stone"},
                   7,
                   {"name": "D", "icon": "minecraft:stone", "items": []}
                 ]}""");
-        assertEquals(List.of(new ShopGroup("D", Material.STONE, List.of())), groups);
+        assertEquals(List.of(new ShopGroup("D", "minecraft:stone", List.of())), groups);
         assertEquals(6, this.warnings.size(), this.warnings.toString());
         assertEquals(List.of(), read("{}"));
     }

@@ -75,7 +75,7 @@ public final class CarMenu {
         List<ActionButton> buttons = new ArrayList<>();
         if (player.hasPermission(VehicleCommand.GET_PERMISSION)) {
             buttons.add(this.dialogs.button(
-                    this.messages.text("menu.vehicle.get"), Material.MINECART, (clicker, view) -> fetch(clicker)));
+                    this.messages.text("menu.vehicle.get"), CarItem.icon(chosen), (clicker, view) -> fetch(clicker)));
         }
         buttons.addAll(List.of(
                 this.dialogs.button(
@@ -103,7 +103,8 @@ public final class CarMenu {
      * below, a click tells where to get them.
      */
     public void modelMenu(Player player) {
-        String current = this.garage.chosenBy(player).model().id();
+        CarData chosen = this.garage.chosenBy(player);
+        String current = chosen.model().id();
         List<ActionButton> buttons = new ArrayList<>();
         for (CarModel model : this.garage.models()) {
             String id = model.id();
@@ -113,7 +114,9 @@ public final class CarMenu {
                     this.garage.maxSpeedKmh(player, model),
                     model.places());
             buttons.add(this.dialogs.button(
-                    label, Material.MINECART, (clicker, view) -> choose(clicker, "vehicle model " + id)));
+                    label,
+                    CarItem.icon(new CarData(model, chosen.color(), chosen.horn())),
+                    (clicker, view) -> choose(clicker, "vehicle model " + id)));
         }
         for (ShipKind ship : this.hangar.kinds()) {
             Component label = this.messages.text(
@@ -122,7 +125,7 @@ public final class CarMenu {
                     this.hangar.maxSpeedKmh(ship),
                     this.hangar.places(ship));
             buttons.add(this.dialogs.button(
-                    label, Material.NETHER_STAR, (clicker, view) -> this.hangar.refer(clicker, ship)));
+                    label, ShipItems.icon(ship), (clicker, view) -> this.hangar.refer(clicker, ship)));
         }
         ActionButton back = this.dialogs.button(
                 this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> carMenu(clicker));

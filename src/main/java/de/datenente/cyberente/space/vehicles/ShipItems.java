@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.ArrayList;
@@ -93,11 +94,22 @@ public final class ShipItems {
             lore.add(this.messages.text(stacks ? "ship.item.stacks" : "ship.item.animals", load));
         }
         meta.lore(lore.stream().map(ShipItems::plain).toList());
+        model(meta, ship);
+    }
+
+    private static void model(ItemMeta meta, ShipData ship) {
         // The pack replaces the item model of the star for items with this name; without it the item is a star
         meta.setEnchantmentGlintOverride(false);
         CustomModelDataComponent model = meta.getCustomModelDataComponent();
         model.setStrings(List.of(ship.itemModel()));
         meta.setCustomModelDataComponent(model);
+    }
+
+    /** For a button of a menu. */
+    static MenuIcon icon(ShipKind kind) {
+        ItemStack item = ItemStack.of(MATERIAL);
+        item.editMeta(meta -> model(meta, ShipData.of(kind)));
+        return MenuIcon.of(item);
     }
 
     private static Component plain(Component line) {

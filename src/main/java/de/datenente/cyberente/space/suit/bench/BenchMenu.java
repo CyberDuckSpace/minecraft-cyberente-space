@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.suit.bench;
 
 import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.suit.SuitCommand;
 import de.datenente.cyberente.space.suit.SuitItems;
@@ -103,7 +104,7 @@ final class BenchMenu {
                     SuitItems.modulesOf(item).size(),
                     SuitItems.slotsOf(item));
             buttons.add(this.dialogs.button(
-                    label, item.getType(), (clicker, view) -> showPart(clicker, bench, part, null)));
+                    label, MenuIcon.of(item), (clicker, view) -> showPart(clicker, bench, part, null)));
         }
         Component hint = this.messages.text("suit.bench.choose");
         ActionButton close =
@@ -124,7 +125,9 @@ final class BenchMenu {
                         ? this.messages.text("suit.bench.module", name)
                         : this.messages.text("suit.bench.module-there", name, SuitModule.numeral(level));
                 buttons.add(this.dialogs.button(
-                        label, module.icon(), (clicker, view) -> showModule(clicker, bench, part, module, null)));
+                        label,
+                        ModuleItems.icon(module),
+                        (clicker, view) -> showModule(clicker, bench, part, module, null)));
             }
             Component slots = this.messages.text("suit.bench.slots", present.size(), SuitItems.slotsOf(item));
             ActionButton back = back(clicker -> showParts(clicker, bench, null));

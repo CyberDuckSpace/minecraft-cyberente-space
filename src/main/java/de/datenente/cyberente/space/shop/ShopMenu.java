@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -35,6 +36,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -111,13 +113,22 @@ final class ShopMenu {
             if (goods(group).isEmpty()) continue;
             buttons.add(this.dialogs.button(
                     Component.text(group.name()),
-                    group.icon(),
+                    icon(group),
                     (clicker, view) -> visit(clicker, now -> showGroup(clicker, group, now))));
         }
         ActionButton close =
                 this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
         List<DialogBody> body = List.of(text(this.messages.text("shop.menu.balance", visit.money())));
         show(player, this.messages.text("shop.menu.title"), body, buttons, close);
+    }
+
+    /** The first thing for sale if there is no such item or its feature is off. */
+    private MenuIcon icon(ShopGroup group) {
+        return Stream.concat(Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item))
+                .flatMap(id -> this.items.create(id).stream())
+                .findFirst()
+                .map(MenuIcon::of)
+                .orElseGet(() -> MenuIcon.of(Material.PAPER));
     }
 
     /** Things whose feature is off or that this version does not have are left out. */
@@ -134,7 +145,7 @@ final class ShopMenu {
         for (Goods goods : goods(group)) {
             buttons.add(this.dialogs.button(
                     label(goods),
-                    goods.item().getType(),
+                    MenuIcon.of(goods.item()),
                     (clicker, view) -> visit(clicker, now -> showGoods(clicker, group, goods.offer(), now, null))));
         }
         List<DialogBody> body = List.of(
@@ -174,7 +185,7 @@ final class ShopMenu {
                     ? this.messages.text("shop.menu.buy-one", price)
                     : this.messages.text("shop.menu.buy", amount, price);
             buttons.add(this.dialogs.button(
-                    label, item.get().getType(), (clicker, view) -> buy(clicker, group, offer, packs)));
+                    label, MenuIcon.of(item.get()), (clicker, view) -> buy(clicker, group, offer, packs)));
         }
         List<DialogBody> body = new ArrayList<>();
         if (result != null) body.add(text(result));

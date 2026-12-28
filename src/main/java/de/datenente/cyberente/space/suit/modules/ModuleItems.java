@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.suit.modules;
 
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -58,11 +59,7 @@ public final class ModuleItems {
     public ItemStack create(Kind kind) {
         ItemStack item = ItemStack.of(MATERIAL);
         item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
-        // The pack has a picture for each; other echo shards stay as they are
-        String look = SpaceKeys.of("suit_module_" + kind.module().id()).asString();
-        item.setData(
-                DataComponentTypes.CUSTOM_MODEL_DATA,
-                CustomModelData.customModelData().addString(look));
+        look(item, kind.module());
         item.editMeta(meta -> {
             meta.itemName(name(kind));
             meta.lore(List.of(plain(effect(kind)), plain(this.messages.text("suit.module.lore"))));
@@ -71,6 +68,21 @@ public final class ModuleItems {
             meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, kind.level());
         });
         return item;
+    }
+
+    /** The pack has a picture for each; other echo shards stay as they are. */
+    private static void look(ItemStack item, SuitModule module) {
+        item.setData(
+                DataComponentTypes.CUSTOM_MODEL_DATA,
+                CustomModelData.customModelData()
+                        .addString(SpaceKeys.of("suit_module_" + module.id()).asString()));
+    }
+
+    /** For a button of a menu. */
+    public static MenuIcon icon(SuitModule module) {
+        ItemStack item = ItemStack.of(MATERIAL);
+        look(item, module);
+        return new MenuIcon(module.icon(), item);
     }
 
     private static Component plain(Component line) {

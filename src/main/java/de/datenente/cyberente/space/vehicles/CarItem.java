@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.CustomShapedRecipe;
 import java.util.ArrayList;
@@ -33,6 +34,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
@@ -72,13 +74,24 @@ public final class CarItem {
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             meta.setMaxStackSize(1);
-            meta.setItemModel(LOOK);
-            CustomModelDataComponent look = meta.getCustomModelDataComponent();
-            look.setStrings(List.of(car.model().itemModel(car.color())));
-            meta.setCustomModelDataComponent(look);
+            look(meta, car);
             this.tag.write(meta.getPersistentDataContainer(), car);
         });
         return item;
+    }
+
+    private static void look(ItemMeta meta, CarData car) {
+        meta.setItemModel(LOOK);
+        CustomModelDataComponent look = meta.getCustomModelDataComponent();
+        look.setStrings(List.of(car.model().itemModel(car.color())));
+        meta.setCustomModelDataComponent(look);
+    }
+
+    /** For a button of a menu. */
+    static MenuIcon icon(CarData car) {
+        ItemStack item = ItemStack.of(MATERIAL);
+        item.editMeta(meta -> look(meta, car));
+        return MenuIcon.of(item);
     }
 
     private List<Component> hints(CarModel model, String horn) {

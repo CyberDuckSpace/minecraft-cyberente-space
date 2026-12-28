@@ -27,11 +27,17 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.items.ExtraItems;
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import org.bukkit.Location;
@@ -85,6 +91,7 @@ final class ShopChecks {
             this.server.space("enable shop");
             eventually(() -> this.server.isUsable("shop"), "still off");
         });
+        this.server.check("all of our items with an own look have a picture for the menus", this::pictures);
         this.server.check("a Nova of /shop npc becomes an NPC of Core with a figure for each kind of player", () -> {
             this.server.onServer(() -> {
                 world.setChunkForceLoaded(0, 1, true);
@@ -122,6 +129,25 @@ final class ShopChecks {
             this.server.space("disable shop");
             eventually(() -> !this.server.isUsable("shop"), "still on");
         });
+    }
+
+    private void pictures() throws Exception {
+        Set<String> known;
+        try (InputStream file = CyberEnteCore.class.getResourceAsStream("/own-menu-icons.txt")) {
+            known = Set.copyOf(new String(file.readAllBytes(), StandardCharsets.UTF_8)
+                    .lines()
+                    .toList());
+        }
+        ExtraItems items = JavaPlugin.getPlugin(CyberEnteCore.class).getExtraItems();
+        List<String> looks = items.ids().stream()
+                .flatMap(id -> items.create(id).stream())
+                .map(item -> MenuIcon.of(item).look())
+                .filter(Objects::nonNull)
+                .toList();
+        isTrue(!looks.isEmpty(), "nothing has an own look");
+        List<String> missing =
+                looks.stream().filter(look -> !known.contains(look)).toList();
+        isTrue(missing.isEmpty(), "no picture of " + missing);
     }
 
     /** Nova where she stands by herself, see LobbyBlueprint, PadBlueprint and StationBlueprint. */

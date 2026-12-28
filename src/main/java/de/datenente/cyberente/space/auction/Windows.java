@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.auction;
 
 import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import io.papermc.paper.registry.data.dialog.ActionButton;
@@ -63,6 +64,10 @@ public final class Windows {
     }
 
     public ActionButton button(Component label, Material icon, Consumer<Player> onClick) {
+        return button(label, MenuIcon.of(icon), onClick);
+    }
+
+    public ActionButton button(Component label, MenuIcon icon, Consumer<Player> onClick) {
         return this.dialogs.button(label, icon, (clicker, view) -> onClick.accept(clicker));
     }
 

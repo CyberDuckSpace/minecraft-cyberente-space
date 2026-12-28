@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.auction;
 
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.storage.StationBase;
@@ -154,7 +155,7 @@ final class SellerMenu {
                                             this.facts.label(offer.item()),
                                             visit.service().format(offer.price()),
                                             hoursLeft(offer)),
-                                    offer.item().getType(),
+                                    MenuIcon.of(offer.item()),
                                     clicker -> showOwn(clicker, offer, back)))
                             .toList();
                     this.windows.list(

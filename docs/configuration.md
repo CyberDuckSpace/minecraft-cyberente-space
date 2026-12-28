@@ -294,7 +294,8 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 }
 ```
 
-- `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Minecraft-Item und nur im Inventar-Menü zu sehen.
+- `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
+  Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
 - `item`: ein Item wie bei `/item cyberente:…` (`ufo`, `suit_helmet` …) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
   ist, steht nicht im Shop; unbekannte Namen nennt das Log beim Start.
 - `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
