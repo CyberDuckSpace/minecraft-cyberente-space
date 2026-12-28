@@ -84,6 +84,7 @@ class CarGarageTest {
                     new HornSpeaker(viewer -> this.pack),
                     ControlChoice.USUAL,
                     mock(VehicleBar.class),
+                    driver -> {},
                     driver -> {}),
             new CarTag(this.models),
             new ParkingSpace(root -> Optional.empty()),

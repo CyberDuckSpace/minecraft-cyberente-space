@@ -126,7 +126,8 @@ class VehicleToolsTest {
                 new HornSpeaker(viewer -> false),
                 (driver, kind) -> this.choice.of(driver, kind),
                 this.bar,
-                driver -> this.done.add("menu"));
+                driver -> this.done.add("menu"),
+                driver -> {});
         VehicleTools tools = new VehicleTools(
                 this.vehicle,
                 services,
@@ -250,6 +251,26 @@ class VehicleToolsTest {
         car.press(this.driver, VehicleInput.SWAP_HANDS);
         assertFalse(car.press(this.driver, VehicleInput.JUMP), "a car has no beam");
         assertEquals(List.of("horn"), this.done);
+    }
+
+    @Test
+    void aKeyCanTakeTheNextTool() {
+        this.choice = (driver, group) -> group.usual().with(VehicleInput.JUMP, VehicleAction.NEXT);
+        VehicleTools tools = tools(ControlGroup.CAR);
+        assertTrue(tools.press(this.driver, VehicleInput.JUMP));
+        // Still held
+        tools.press(this.driver, VehicleInput.JUMP);
+        verify(this.inventory).setHeldItemSlot(1);
+        assertTrue(tools.press(this.driver, VehicleInput.RIGHT_CLICK));
+    }
+
+    @Test
+    void newControlsCountWhileDriving() {
+        VehicleTools tools = tools(ControlGroup.CAR);
+        assertEquals(List.of("Hupe", "Bordmenü"), this.shown);
+        this.choice = (driver, group) -> OwnControls.USUAL.withOneItem(true).of(group);
+        tools.adopt(this.driver);
+        assertEquals(List.of("Bordmenü"), this.shown);
     }
 
     @Test

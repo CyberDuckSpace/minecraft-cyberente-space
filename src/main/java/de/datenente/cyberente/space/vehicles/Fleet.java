@@ -94,14 +94,18 @@ public abstract class Fleet<V extends Vehicle> {
 
     final Boarding boarding;
 
-    /** @param enabled whether there are such vehicles at the moment */
+    /**
+     * @param enabled whether there are such vehicles at the moment
+     * @param controlMenu where a driver changes the controls
+     */
     Fleet(
             ServerPlatform platform,
             TaskScheduler scheduler,
             Messages messages,
             ParkingSpace parking,
             BooleanSupplier enabled,
-            Texts texts) {
+            Texts texts,
+            Consumer<Player> controlMenu) {
         this.platform = platform;
         this.scheduler = scheduler;
         this.boarding = new Boarding(scheduler);
@@ -110,7 +114,7 @@ public abstract class Fleet<V extends Vehicle> {
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
-        this.toolMenu = new VehicleToolMenu<>(this, new MenuDialogs(scheduler, messages));
+        this.toolMenu = new VehicleToolMenu<>(this, new MenuDialogs(scheduler, messages), controlMenu);
     }
 
     // region Kind of vehicle

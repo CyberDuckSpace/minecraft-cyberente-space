@@ -35,6 +35,7 @@ import org.bukkit.entity.Player;
  * @param controls who wants what on which key
  * @param bar shows drivers what is on their slots
  * @param menu opens what {@code /vehicle} opens for a driver
+ * @param controlMenu where a driver changes the controls
  */
 record VehicleServices(
         CarViewers viewers,
@@ -43,4 +44,5 @@ record VehicleServices(
         HornSpeaker hornSpeaker,
         ControlChoice controls,
         VehicleBar bar,
-        Consumer<Player> menu) {}
+        Consumer<Player> menu,
+        Consumer<Player> controlMenu) {}

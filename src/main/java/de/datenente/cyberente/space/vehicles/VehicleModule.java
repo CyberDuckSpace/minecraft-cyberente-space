@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -50,6 +51,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -79,6 +81,10 @@ public final class VehicleModule {
     /** What plain {@code /vehicle} opens for drivers. The vehicles are there before their menus. */
     private Consumer<Player> menu = player -> {};
 
+    private final ControlStorage controlStorage;
+    private final DriverControls controls;
+    private final ControlMenu controlMenu;
+
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
      * @param pads the landing pads on the moon and on Mars
@@ -88,11 +94,38 @@ public final class VehicleModule {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
+        this.controlStorage = new ControlStorage(core.getDatabases()
+                .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class));
+        this.controls = new DriverControls(
+                services.scheduler(),
+                services.messages(),
+                this.controlStorage::load,
+                this.controlStorage::save,
+                player -> this.vehicles
+                        .drivenBy(player)
+                        .ifPresent(vehicle -> vehicle.tools().adopt(player)));
+        listen(this.controls);
+        this.controlMenu = new ControlMenu(
+                new Menus(services.scheduler(), services.messages()),
+                services.messages(),
+                this.controls,
+                this.viewers,
+                this::isOn);
+        core.getPlayerSettings().add(this.controlMenu.setting());
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         CarServices car = carServices(config, shipModels);
         this.ships = ships(car, shipModels, config, new ShipDestinations(destinations(station, pads)), hits);
         this.command = command(cars(car, config));
+    }
+
+    private boolean isOn(ControlGroup group) {
+        Features features = this.services.features();
+        return switch (group) {
+            case CAR -> features.isOn(Feature.CARS);
+            case BOAT -> features.isOn(Feature.BOATS);
+            case SHIP -> Stream.of(ShipKind.values()).map(ShipKind::feature).anyMatch(features::isOn);
+        };
     }
 
     // region Every kind
@@ -139,9 +172,10 @@ public final class VehicleModule {
                         this.services.messages(),
                         this.words,
                         new HornSpeaker(core.getResourcePackPlayers()::hasPack),
-                        ControlChoice.USUAL,
+                        this.controls,
                         new PacketBar(this.services.plugin().getLogger()),
-                        driver -> this.menu.accept(driver)),
+                        driver -> this.menu.accept(driver),
+                        driver -> this.controlMenu.open(driver, this.menu::accept)),
                 tag,
                 new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -189,7 +223,13 @@ public final class VehicleModule {
         Messages messages = this.services.messages();
         QuickMenu quickMenu = this.services.quickMenu();
         MenuDialogs dialogs = new MenuDialogs(this.services.scheduler(), messages);
-        CarMenu menu = new CarMenu(dialogs, messages, garage, this.ships.hangar(), quickMenu::open);
+        CarMenu menu = new CarMenu(
+                dialogs,
+                messages,
+                garage,
+                this.ships.hangar(),
+                quickMenu::open,
+                player -> this.controlMenu.open(player, this.menu::accept));
         quickMenu.addButton(new MenuButton(
                 messages.text("menu.vehicle"),
                 VehicleCommand.PERMISSION,
@@ -318,5 +358,6 @@ public final class VehicleModule {
     /** The server stops; after the scheduler. */
     public void close() {
         this.vehicles.close();
+        this.controlStorage.close();
     }
 }

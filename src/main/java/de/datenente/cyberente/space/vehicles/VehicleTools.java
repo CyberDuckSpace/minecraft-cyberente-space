@@ -84,6 +84,7 @@ final class VehicleTools {
     /** Who has the tools, and the slot they had before. */
     private @Nullable UUID driver;
 
+    private boolean bedrock;
     private int slotBefore;
     /** When the driver got in, and when they last took another tool. */
     private int since;
@@ -111,6 +112,7 @@ final class VehicleTools {
         own.forEach(tool -> this.tools.put(tool.action(), tool));
         add(VehicleTool.of(VehicleAction.HORN, player -> this.horn.press(tune.apply(player))));
         add(VehicleTool.of(VehicleAction.MENU, player -> services.menu().accept(player)));
+        add(VehicleTool.of(VehicleAction.NEXT, this::takeNext).when(() -> !this.bedrock));
     }
 
     private void add(VehicleTool tool) {
@@ -159,7 +161,7 @@ final class VehicleTools {
     /** What the driver can do now, for the menu. */
     List<VehicleTool> usable() {
         return present()
-                .filter(tool -> tool.action() != VehicleAction.MENU)
+                .filter(tool -> tool.action() != VehicleAction.MENU && tool.action() != VehicleAction.NEXT)
                 .filter(tool -> this.vehicle.canUse(tool.action()))
                 .toList();
     }
@@ -170,7 +172,10 @@ final class VehicleTools {
     }
 
     private Set<String> words() {
-        return present().map(tool -> tool.action().word()).collect(Collectors.toSet());
+        return present()
+                .map(tool -> tool.action().word())
+                .filter(VehicleAction.words()::contains)
+                .collect(Collectors.toSet());
     }
     // endregion
 
@@ -208,6 +213,13 @@ final class VehicleTools {
         }
         show(player);
         return now;
+    }
+
+    private void takeNext(Player player) {
+        int count = slots().size();
+        if (count == 0) return;
+        int next = this.ownItem ? 0 : (this.chosen + 1) % count;
+        player.getInventory().setHeldItemSlot(turn(player, next));
     }
 
     private int tap(Player player, int slot) {
@@ -254,7 +266,7 @@ final class VehicleTools {
     private void use(Player player, VehicleTool tool, boolean once) {
         if (!this.vehicle.canUse(tool.action())) return;
         // A held button would open a window again and again
-        if (!once && tool.action().opensWindow() && !this.windowButton.press(this.vehicle.ticks())) return;
+        if (!once && tool.action().isOncePerPress() && !this.windowButton.press(this.vehicle.ticks())) return;
         if (once) useOnce(player, tool);
         else tool.click().accept(player);
     }
@@ -271,12 +283,24 @@ final class VehicleTools {
     void take(Player player) {
         this.driver = player.getUniqueId();
         this.since = this.vehicle.ticks();
+        this.bedrock = isBedrock(player);
         this.layout = this.services.controls().of(player, this.group);
         this.services.words().got(player, words());
         this.slotBefore = player.getInventory().getHeldItemSlot();
         this.chosen = 0;
         this.ownItem = false;
         player.getInventory().setHeldItemSlot(0);
+        show(player);
+    }
+
+    /** The driver has just chosen other controls. */
+    void adopt(Player player) {
+        if (!player.getUniqueId().equals(this.driver)) return;
+        VehicleTool old = chosenTool();
+        if (old != null) old.putAway().run();
+        this.layout = this.services.controls().of(player, this.group);
+        this.chosen = 0;
+        if (!this.ownItem) player.getInventory().setHeldItemSlot(0);
         show(player);
     }
 

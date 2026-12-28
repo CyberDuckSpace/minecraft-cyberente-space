@@ -23,38 +23,95 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.Map;
+import java.util.List;
+import org.bukkit.Material;
 
 /** Vehicles that are controlled the same way. */
 enum ControlGroup {
-    CAR(groundLayout()),
-    BOAT(groundLayout()),
-    SHIP(new ControlLayout(Map.of())
-            .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
-            .with(VehicleInput.LEFT_CLICK, VehicleAction.LASER, VehicleAction.FLASH)
-            .with(
-                    VehicleInput.SLOT_1,
+    CAR(
+            "controls.group.car",
+            Material.MINECART,
+            VehicleInput.KEYS,
+            List.of(VehicleAction.HORN, VehicleAction.BITE, VehicleAction.MENU, VehicleAction.NEXT),
+            groundLayout()),
+    BOAT(
+            "controls.group.boat",
+            Material.OAK_BOAT,
+            VehicleInput.KEYS,
+            List.of(VehicleAction.HORN, VehicleAction.MENU, VehicleAction.NEXT),
+            groundLayout()),
+    /** The jump key flies up. */
+    SHIP(
+            "controls.group.ship",
+            Material.FIREWORK_ROCKET,
+            List.of(VehicleInput.SWAP_HANDS, VehicleInput.LEFT_CLICK, VehicleInput.RIGHT_CLICK),
+            List.of(
                     VehicleAction.BEAM,
+                    VehicleAction.FLASH,
+                    VehicleAction.LASER,
                     VehicleAction.ROCKET,
                     VehicleAction.BOXES,
-                    VehicleAction.HOLD)
-            .with(VehicleInput.SLOT_2, VehicleAction.LET_DOWN)
-            .with(VehicleInput.SLOT_3, VehicleAction.HORN)
-            .with(VehicleInput.SLOT_4, VehicleAction.FLY)
-            .with(VehicleInput.SLOT_5, VehicleAction.MENU));
+                    VehicleAction.LET_DOWN,
+                    VehicleAction.HOLD,
+                    VehicleAction.HORN,
+                    VehicleAction.FLY,
+                    VehicleAction.MENU,
+                    VehicleAction.NEXT),
+            ControlLayout.EMPTY
+                    .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
+                    .with(VehicleInput.LEFT_CLICK, VehicleAction.LASER, VehicleAction.FLASH)
+                    .with(
+                            VehicleInput.SLOT_1,
+                            VehicleAction.BEAM,
+                            VehicleAction.ROCKET,
+                            VehicleAction.BOXES,
+                            VehicleAction.HOLD)
+                    .with(VehicleInput.SLOT_2, VehicleAction.LET_DOWN)
+                    .with(VehicleInput.SLOT_3, VehicleAction.HORN)
+                    .with(VehicleInput.SLOT_4, VehicleAction.FLY)
+                    .with(VehicleInput.SLOT_5, VehicleAction.MENU));
 
+    private final String nameKey;
+    private final Material icon;
+    private final List<VehicleInput> keys;
+    private final List<VehicleAction> choices;
     private final ControlLayout usual;
 
-    ControlGroup(ControlLayout usual) {
+    /**
+     * @param keys which ones are free, as the vehicle does not steer with them
+     * @param choices what can be on them
+     */
+    ControlGroup(
+            String nameKey, Material icon, List<VehicleInput> keys, List<VehicleAction> choices, ControlLayout usual) {
+        this.nameKey = nameKey;
+        this.icon = icon;
+        this.keys = keys;
+        this.choices = choices;
         this.usual = usual;
     }
 
     private static ControlLayout groundLayout() {
-        return new ControlLayout(Map.of())
+        return ControlLayout.EMPTY
                 .with(VehicleInput.JUMP, VehicleAction.BITE, VehicleAction.HORN)
                 .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
                 .with(VehicleInput.SLOT_1, VehicleAction.HORN)
                 .with(VehicleInput.SLOT_2, VehicleAction.MENU);
+    }
+
+    String nameKey() {
+        return this.nameKey;
+    }
+
+    Material icon() {
+        return this.icon;
+    }
+
+    List<VehicleInput> keys() {
+        return this.keys;
+    }
+
+    List<VehicleAction> choices() {
+        return this.choices;
     }
 
     /** For drivers who have not chosen their own. */

@@ -53,12 +53,22 @@ public final class CarMenu {
     /** Opens the main menu. */
     private final Consumer<Player> back;
 
-    public CarMenu(MenuDialogs dialogs, Messages messages, CarGarage garage, ShipHangar hangar, Consumer<Player> back) {
+    /** Where players choose their keys. */
+    private final Consumer<Player> controlMenu;
+
+    public CarMenu(
+            MenuDialogs dialogs,
+            Messages messages,
+            CarGarage garage,
+            ShipHangar hangar,
+            Consumer<Player> back,
+            Consumer<Player> controlMenu) {
         this.dialogs = dialogs;
         this.messages = messages;
         this.garage = garage;
         this.hangar = hangar;
         this.back = back;
+        this.controlMenu = controlMenu;
     }
 
     /**
@@ -89,7 +99,11 @@ public final class CarMenu {
                 this.dialogs.button(
                         this.messages.text("menu.vehicle.horn"),
                         Material.GOAT_HORN,
-                        (clicker, view) -> hornMenu(clicker))));
+                        (clicker, view) -> hornMenu(clicker)),
+                this.dialogs.button(
+                        this.messages.text("controls.button"),
+                        Material.COMPARATOR,
+                        (clicker, view) -> this.controlMenu.accept(clicker))));
         this.dialogs.showSubmenu(player, "menu.vehicle.title", body, List.of(), buttons, 1, this.back);
     }
 

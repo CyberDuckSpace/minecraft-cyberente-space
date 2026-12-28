@@ -29,24 +29,43 @@ import java.util.stream.Stream;
 /** Everything a driver can press that can have an action, see {@link ControlLayout}. */
 enum VehicleInput {
     /** As long as it is down, the action is used every tick. */
-    JUMP,
+    JUMP("controls.input.jump"),
     /** Only Java has it. */
-    SWAP_HANDS,
-    LEFT_CLICK,
+    SWAP_HANDS("controls.input.swap"),
+    LEFT_CLICK("controls.input.left"),
     /** Without an action of its own it uses the chosen slot. */
-    RIGHT_CLICK,
-    SLOT_1,
-    SLOT_2,
-    SLOT_3,
-    SLOT_4,
-    SLOT_5,
-    SLOT_6,
-    SLOT_7,
-    SLOT_8;
+    RIGHT_CLICK("controls.input.right"),
+    SLOT_1("controls.input.slot"),
+    SLOT_2("controls.input.slot"),
+    SLOT_3("controls.input.slot"),
+    SLOT_4("controls.input.slot"),
+    SLOT_5("controls.input.slot"),
+    SLOT_6("controls.input.slot"),
+    SLOT_7("controls.input.slot"),
+    SLOT_8("controls.input.slot");
 
     /** The places of the bar from left to right. The ninth slot is always the own item of the driver. */
     static final List<VehicleInput> SLOTS =
             Stream.of(values()).filter(VehicleInput::isSlot).toList();
+
+    static final List<VehicleInput> KEYS =
+            Stream.of(values()).filter(input -> !input.isSlot()).toList();
+
+    private final String nameKey;
+
+    VehicleInput(String nameKey) {
+        this.nameKey = nameKey;
+    }
+
+    /** {0} is the number of a slot. */
+    String nameKey() {
+        return this.nameKey;
+    }
+
+    /** Whether the server hears of it from a Bedrock client with empty hands. */
+    boolean isOnBedrock() {
+        return this != SWAP_HANDS && this != RIGHT_CLICK;
+    }
 
     boolean isSlot() {
         return ordinal() >= SLOT_1.ordinal();
