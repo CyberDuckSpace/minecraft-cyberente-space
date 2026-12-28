@@ -26,6 +26,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "meteoroids": true,
     "lasers": true,
     "missions": true,
+    "gravity_laser": false,
     "mars": true,
     "lobby": true,
     "lobby_home": true,
@@ -59,6 +60,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
+| `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
@@ -207,6 +209,7 @@ ihre `id` auch dort.
   "requires": { "level": 2, "missions": { "moon_crystal": 3 } },
   "task": { "type": "deliver", "item": "redstone" },
   "repeatLast": false,
+  "fail": { "minutes": 20, "on": ["player_died"] },
   "stages": [
     { "amount": 64, "coins": 10, "experience": 50, "items": { "diamond": 1 } }
   ]
@@ -215,9 +218,8 @@ ihre `id` auch dort.
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
 - `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
-  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Neue Missionsleiter entstehen im Code mit
-  einem Eintrag in `missions/Leader` (Gebäude, Farbe, Platz daneben), einem Namen in `messages.json` und Missionen mit seiner
-  `id` hier.
+  Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Weitere Missionsleiter bringt ein
+  Plugin über die [API](missions-api.md) mit, hier steht dann seine `id`.
 - `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
 - `requires`: was man vorher braucht, darf fehlen. `level` ist das Level im Typ der Mission (1 bis 10), `missions` sagt, wie viele
   Stufen anderer Missionen geschafft sein müssen. Gibt es eine davon nicht mehr, gilt sie nicht als Bedingung.
@@ -233,10 +235,28 @@ ihre `id` auch dort.
   | `rescue_people` | Gefangene auf dem Mars befreien und in die Station bringen; höchstens 4 gleichzeitig |
   | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
+  | `haul` | [Schwere Fracht](features.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravity_laser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
 
-  Alle außer `deliver` brauchen die fertige Station auf ihrem Planeten (die letzten beiden auf Mond und Mars), sonst fehlen
+  Weitere Arten bringen Plugins über die [API](missions-api.md) mit. Fehlt das Plugin, wird die Mission übersprungen.
+
+  Alle außer `deliver` brauchen die fertige Station auf ihrem Planeten (`transport` und `signal` auf Mond und Mars, `haul` bei Start und Ziel), sonst fehlen
   sie im Menü. `defeat` braucht außerdem eine Welt, die nicht friedlich ist.
+  Bei `haul` heißt `moon` oder `mars` ein Platz, den das Plugin für jeden Spieler und jedes Objekt sucht. Einen festen gibt man mit X und Z an:
+
+  ```json
+  "task": { "type": "haul", "target": "engine", "from": "moon", "to": "mars 120 -340" }
+  ```
+
+  Feste Plätze müssen außerhalb der geschützten Zonen liegen, dort hinein kommt kein schweres Objekt.
 - `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `fail`: woran die Mission [scheitert](features.md#missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
+  Datei; dort trägt man es selbst nach. `minutes` ist das Zeitlimit, in `on` stehen die Gründe:
+
+  | Grund | Wann | Bei |
+  |---|---|---|
+  | `player_died` | Der Spieler stirbt im Umkreis von 64 Blöcken um das Ziel, ohne Ziel überall | allen |
+  | `rescue_died` | Eine Kuh oder ein befreiter Gefangener stirbt | `rescue_cows`, `rescue_people` |
+  | `cargo_destroyed` | Der Frachter mit dem Objekt wird zerstört oder eingepackt | `haul` |
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `items`: Belohnung, darf fehlen.
 
@@ -270,6 +290,8 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 - `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
   vierfache und achtfache Menge nehmen.
 - `price`: Preis dafür in Space Coins, 1 bis 1.000.000.
+
+Den Gravitationslaser gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man ihn ein: `{ "item": "gravity_laser", "price": 150 }`.
 
 Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
 

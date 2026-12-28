@@ -36,7 +36,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /mission}: the accepted missions; to track and cancel them, and the levels. */
+/** {@code /mission}: the accepted missions; to track and cancel them, and the levels. The rest is up to the {@link MissionAdmin}. */
 public final class MissionCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.missions";
@@ -47,17 +47,19 @@ public final class MissionCommand extends Command implements TreeCommand {
     private static final String ID = "mission";
 
     private final MissionOverview overview;
+    private final MissionAdmin admin;
     private final Messages messages;
     private final BooleanSupplier enabled;
 
-    MissionCommand(MissionOverview overview, Messages messages, BooleanSupplier enabled) {
+    MissionCommand(MissionOverview overview, MissionAdmin admin, Messages messages, BooleanSupplier enabled) {
         super(
                 "mission",
                 messages.raw("command.mission.description"),
-                messages.raw("command.mission.usage"),
+                messages.raw("command.mission.usage-all"),
                 List.of("miss"));
         this.setPermission(PERMISSION);
         this.overview = overview;
+        this.admin = admin;
         this.messages = messages;
         this.enabled = enabled;
     }
@@ -76,6 +78,14 @@ public final class MissionCommand extends Command implements TreeCommand {
             return true;
         }
         if (!this.testPermission(sender)) return true;
+        if (args.length > 0 && args[0].equalsIgnoreCase(MissionAdmin.NAME)) {
+            if (sender.hasPermission(MissionAdmin.PERMISSION)) {
+                this.admin.execute(sender, List.of(args).subList(1, args.length));
+            } else {
+                this.messages.send(sender, "common.no-permission");
+            }
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             this.messages.send(sender, "common.player-only");
             return true;
@@ -104,6 +114,7 @@ public final class MissionCommand extends Command implements TreeCommand {
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
         root.then(nodes.literal(LEVEL));
+        root.then(this.admin.arguments(nodes));
         for (String action : List.of(TRACK, CANCEL)) {
             root.then(nodes.literal(action).then(nodes.text(ID, (sender, args) -> acceptedIds(sender))));
         }

@@ -36,6 +36,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
+import de.datenente.cyberente.space.missions.haul.HaulTask;
 import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
 import de.datenente.cyberente.space.missions.site.RepairTask;
 import de.datenente.cyberente.space.missions.site.SignalTask;
@@ -90,7 +91,10 @@ class MissionConfigTest {
             "two_planets",
             "signals",
             "supply_moon_base",
-            "supply_mars_base");
+            "supply_mars_base",
+            "haul_container",
+            "haul_engine",
+            "haul_satellite");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
@@ -105,26 +109,30 @@ class MissionConfigTest {
     @TempDir
     Path folder;
 
+    private static final Map<String, TaskSettings.Factory> KINDS = Map.of(
+            "deliver",
+            settings -> new DeliverTask(mock(Messages.class), settings.items()),
+            "rescue_cows",
+            TaskSettings.Factory.always(RESCUE),
+            "recover_probe",
+            TaskSettings.Factory.always(PROBE),
+            "repair",
+            RepairTask.factory(mock(), mock()),
+            "defeat",
+            DefeatTask.factory(mock(), mock()),
+            "rescue_people",
+            TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
+            "haul",
+            HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), block -> false, () -> true)),
+            "transport",
+            TaskSettings.Factory.always(new TransportTask(mock(), mock())),
+            "signal",
+            TaskSettings.Factory.always(new SignalTask(mock(), mock())));
+
     private final MissionConfig config = new MissionConfig(
             Logger.getLogger(MissionConfigTest.class.getName()),
             key -> Optional.ofNullable(ITEMS.get(key)),
-            Map.of(
-                    "deliver",
-                    settings -> new DeliverTask(mock(Messages.class), settings.items()),
-                    "rescue_cows",
-                    TaskSettings.Factory.always(RESCUE),
-                    "recover_probe",
-                    TaskSettings.Factory.always(PROBE),
-                    "repair",
-                    RepairTask.factory(mock(), mock()),
-                    "defeat",
-                    DefeatTask.factory(mock(), mock()),
-                    "rescue_people",
-                    TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
-                    "transport",
-                    TaskSettings.Factory.always(new TransportTask(mock(), mock())),
-                    "signal",
-                    TaskSettings.Factory.always(new SignalTask(mock(), mock()))));
+            type -> Optional.ofNullable(KINDS.get(type)).map(factory -> new MissionKind(type, factory)));
 
     @Test
     void theFileIsWrittenOnce() throws IOException {
@@ -297,5 +305,63 @@ class MissionConfigTest {
                 mission("good", "\"task\": {\"type\": \"defeat\", \"target\": \"pirates\"}", STAGES));
         assertEquals(List.of("good"), ids(missions));
         assertEquals(Set.of(Leader.LUNA), missions.getFirst().leaders());
+    }
+
+    @Test
+    void aMissionSaysWhenItFails() {
+        List<Mission> missions = read(
+                mission("never", TASK, STAGES),
+                mission("time", TASK, STAGES + ", \"fail\": {\"minutes\": 1.5}"),
+                mission(
+                        "both",
+                        TASK,
+                        STAGES + ", \"fail\": {\"minutes\": 5, \"on\": [\"player_died\", \"rescue_died\"]}"),
+                mission("zero", TASK, STAGES + ", \"fail\": {\"minutes\": 0}"),
+                mission("reason", TASK, STAGES + ", \"fail\": {\"on\": [\"rain\"]}"),
+                mission("stopped", TASK, STAGES + ", \"fail\": {\"on\": [\"stopped\"]}"));
+        assertEquals(List.of("never", "time", "both"), ids(missions));
+        assertEquals(Failing.NEVER, missions.getFirst().failing());
+        assertEquals(new Failing(90_000, Set.of()), missions.get(1).failing());
+        assertEquals(
+                new Failing(300_000, Set.of(FailReason.PLAYER_DIED, FailReason.RESCUE_DIED)),
+                missions.getLast().failing());
+    }
+
+    /** An old file keeps its missions as they are: none of them fails. */
+    @Test
+    void onlyNewEntriesFail() throws IOException {
+        Files.writeString(file(), "{\"missions\": [" + mission("rescue_cows", TASK, STAGES) + "]}");
+        List<Mission> missions = this.config.load(this.folder);
+        assertEquals(Failing.NEVER, missions.getFirst().failing());
+        Mission prisoners = missions.stream()
+                .filter(mission -> mission.id().equals("free_prisoners"))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(prisoners.failing().hasLimit() && prisoners.failing().isOn(FailReason.RESCUE_DIED));
+    }
+
+    @Test
+    void aMissionWaitsForItsKind() {
+        Map<String, MissionKind> kinds = new HashMap<>();
+        MissionConfig late = new MissionConfig(
+                Logger.getLogger(MissionConfigTest.class.getName()),
+                key -> Optional.empty(),
+                type -> Optional.ofNullable(kinds.get(type)));
+        String ping = mission("ping", "\"task\": {\"type\": \"ping\"}", STAGES);
+        String pong =
+                mission("pong", "\"requires\": {\"missions\": {\"ping\": 1}}, \"task\": {\"type\": \"pong\"}", STAGES);
+        kinds.put("pong", new MissionKind("pong", TaskSettings.Factory.always(PROBE)));
+        List<Mission> missions = late.read(JsonParser.parseString("{\"missions\": [" + ping + "," + pong + "]}")
+                .getAsJsonObject());
+        assertEquals(List.of("pong"), ids(missions));
+        assertEquals(Map.of("ping", 1), missions.getFirst().requirement().missions(), "it can still come");
+        assertTrue(late.retry().isEmpty());
+
+        FieldWork work = (player, assignment) -> {};
+        kinds.put("ping", new MissionKind("ping", TaskSettings.Factory.always(RESCUE), work));
+        List<Mission> found = late.retry();
+        assertEquals(List.of("ping"), ids(found));
+        assertSame(work, found.getFirst().work());
+        assertTrue(late.retry().isEmpty(), "only once");
     }
 }

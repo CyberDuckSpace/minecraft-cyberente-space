@@ -63,7 +63,9 @@ class DeliverTaskTest {
                 Requirement.NONE,
                 both,
                 true,
-                List.of(TestMissions.stage(1, 16)));
+                List.of(TestMissions.stage(1, 16)),
+                FieldWork.NONE,
+                Failing.NEVER);
         return Assignment.of(new UUID(1, 2), mission, new MissionProgress(0, true, delivered, 0));
     }
 

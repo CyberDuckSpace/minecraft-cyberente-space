@@ -35,6 +35,7 @@
       "leader": "luna",
       "type": "rescue",
       "task": { "type": "rescue_cows" },
+      "fail": { "minutes": 20 },
       "repeatLast": true,
       "stages": [
         { "amount": 2, "coins": 20, "experience": 80, "items": { "bread": 8, "iron_ingot": 8 } },
@@ -79,6 +80,7 @@
       "type": "combat",
       "requires": { "missions": { "rescue_cows": 3 } },
       "task": { "type": "defeat", "target": "pirates" },
+      "fail": { "on": ["player_died"] },
       "repeatLast": true,
       "stages": [
         { "amount": 3, "coins": 30, "experience": 120, "items": { "cooked_beef": 8, "iron_ingot": 12 } },
@@ -108,6 +110,7 @@
       "type": "rescue",
       "requires": { "level": 2 },
       "task": { "type": "rescue_people" },
+      "fail": { "minutes": 30, "on": ["rescue_died"] },
       "repeatLast": true,
       "stages": [
         { "amount": 1, "coins": 40, "experience": 150, "items": { "cooked_beef": 8, "gold_ingot": 8 } },
@@ -123,6 +126,7 @@
       "type": "combat",
       "requires": { "level": 2 },
       "task": { "type": "defeat", "target": "guards" },
+      "fail": { "on": ["player_died"] },
       "repeatLast": true,
       "stages": [
         { "amount": 4, "coins": 35, "experience": 140, "items": { "arrow": 16, "iron_ingot": 12 } },
@@ -203,6 +207,53 @@
         { "amount": 2, "coins": 70, "experience": 240, "items": { "gold_ingot": 12, "diamond": 3 } },
         { "amount": 3, "coins": 110, "experience": 400, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
+    },
+    {
+      "id": "haul_container",
+      "name": "Container bergen",
+      "description": "Ein Container ist vom Kurs abgekommen. Er ist zu schwer zum Tragen: Nimm den Gravitationslaser und stell ihn in die Markierung.",
+      "leader": "luna",
+      "type": "transport",
+      "task": { "type": "haul", "target": "container", "from": "moon", "to": "moon" },
+      "fail": { "on": ["cargo_destroyed"] },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 2, "coins": 50, "experience": 200, "items": { "gold_ingot": 8, "redstone": 16 } },
+        { "amount": 3, "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 4 } }
+      ]
+    },
+    {
+      "id": "haul_engine",
+      "name": "Triebwerk holen",
+      "description": "Irgendwo da draußen liegt ein Triebwerk, das wir noch brauchen. Mit zwei Lasern geht es doppelt so schnell.",
+      "leader": "ares",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "haul", "target": "engine", "from": "mars", "to": "mars" },
+      "fail": { "on": ["cargo_destroyed"] },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 35, "experience": 120, "items": { "iron_ingot": 16, "redstone": 8 } },
+        { "amount": 2, "coins": 70, "experience": 230, "items": { "gold_ingot": 12, "diamond": 3 } },
+        { "amount": 3, "coins": 115, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "haul_satellite",
+      "name": "Satellit zum Mars",
+      "description": "Der Satellit liegt auf dem Mond und soll zum Mars. Halt ihn hinten an einen Frachter, dann fliegt er mit. Klick den Frachter am Ziel mit dem Laser an.",
+      "leader": "orion",
+      "type": "transport",
+      "requires": { "level": 3 },
+      "task": { "type": "haul", "target": "satellite", "from": "moon", "to": "mars" },
+      "fail": { "on": ["cargo_destroyed"] },
+      "repeatLast": true,
+      "stages": [
+        { "amount": 1, "coins": 50, "experience": 180, "items": { "gold_ingot": 8, "ender_pearl": 2 } },
+        { "amount": 2, "coins": 100, "experience": 330, "items": { "gold_ingot": 16, "diamond": 4 } },
+        { "amount": 3, "coins": 160, "experience": 520, "items": { "gold_ingot": 24, "diamond": 8 } }
+      ]
     }
   ],
   "known": [
@@ -219,6 +270,9 @@
     "two_planets",
     "signals",
     "supply_moon_base",
-    "supply_mars_base"
+    "supply_mars_base",
+    "haul_container",
+    "haul_engine",
+    "haul_satellite"
   ]
 }

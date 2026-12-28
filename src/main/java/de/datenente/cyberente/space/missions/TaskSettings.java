@@ -31,9 +31,14 @@ import org.jspecify.annotations.Nullable;
  *
  * @param items to deliver, or the material for each piece of work
  * @param target what the task is about, if there are several kinds
+ * @param from where something is fetched, if the task says it
+ * @param to where it is brought
  */
 public record TaskSettings(
-        List<MissionStage.Reward> items, @Nullable String target) {
+        List<MissionStage.Reward> items,
+        @Nullable String target,
+        @Nullable String from,
+        @Nullable String to) {
 
     /** Makes the task of a mission; an {@link IllegalArgumentException} tells what is wrong with the settings. */
     @FunctionalInterface

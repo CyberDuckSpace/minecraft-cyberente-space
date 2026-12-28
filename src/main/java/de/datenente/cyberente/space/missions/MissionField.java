@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -35,14 +34,10 @@ public final class MissionField {
 
     private final TaskScheduler scheduler;
     private final MissionBoard board;
-    private final Map<Class<? extends MissionTask>, FieldWork> work;
 
-    /** @param work by the class of the tasks that need something in the world */
-    public MissionField(
-            TaskScheduler scheduler, MissionBoard board, Map<Class<? extends MissionTask>, FieldWork> work) {
+    public MissionField(TaskScheduler scheduler, MissionBoard board) {
         this.scheduler = scheduler;
         this.board = board;
-        this.work = Map.copyOf(work);
     }
 
     public void start() {
@@ -58,9 +53,8 @@ public final class MissionField {
 
     private void look(Player player) {
         this.board.tracked(player.getUniqueId()).ifPresent(assignment -> {
-            MissionTask task = assignment.mission().task();
-            FieldWork here = this.work.get(task.getClass());
-            if (here != null && task.isOpen()) here.look(player, assignment);
+            Mission mission = assignment.mission();
+            if (mission.task().isOpen()) mission.work().look(player, assignment);
         });
     }
 }

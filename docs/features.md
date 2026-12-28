@@ -102,6 +102,9 @@ für jede Kiste nur einmal.
 | Signalkette | Orion | Transport | 2, 3, 4 | 35, 65, 110 | Transport Level 2 |
 | Nebenbasis versorgen | Luna | Transport | 1, 2, 3 | 35, 70, 110 | Transport Level 2, Schalter `bases` |
 | Außenposten versorgen | Ares | Transport | 1, 2, 3 | 35, 70, 110 | Transport Level 2, Schalter `bases` |
+| Container bergen | Luna | Transport | 1, 2, 3 | 25, 50, 85 | sofort, mit [`gravity_laser`](#schwere-fracht) |
+| Triebwerk holen | Ares | Transport | 1, 2, 3 | 35, 70, 115 | Transport Level 2, mit `gravity_laser` |
+| Satellit zum Mars | Orion | Transport | 1, 2, 3 | 50, 100, 160 | Transport Level 3, mit `gravity_laser` |
 
 - **Level:** Jede geschaffte Stufe zählt für ihren Typ, auch alle von früher. Level 2 bis 10 kommen mit 3, 7, 12, 18, 25, 33,
   42, 52 und 63 Stufen. Gesperrte Missionen stehen grau im Menü, mit dem, was fehlt.
@@ -112,6 +115,18 @@ für jede Kiste nur einmal.
   nur für die aktive. Ist sie geschafft oder abgebrochen, geht es mit der nächsten weiter.
 - **Abbrechen** kostet nichts: keine Coins, keine Pause, kein Level. Weg sind nur der Stand in dieser Stufe und die Items, die
   diese Mission ausgegeben hat; Abgegebenes gibt es nicht zurück. Eine abgebrochene Tagesmission bleibt für heute offen.
+- **Scheitern:** Manche Missionen können scheitern; was bei welcher zählt, steht im Menü und ist [einstellbar](configuration.md#missionen).
+  Dann ist sie vorbei: keine Belohnung, die ausgegebenen Items sind weg, 5 Minuten Pause, danach geht sie von vorn. Level bleiben. Eine
+  gescheiterte Tagesmission ist für heute vorbei. Mitgeliefert:
+
+  | Mission | Scheitert |
+  |---|---|
+  | Mondkühe retten | nach 20 Minuten |
+  | Gefangene befreien | nach 30 Minuten, oder wenn ein befreiter Gefangener stirbt |
+  | Piraten vertreiben, Wächter ausschalten | wenn der Spieler im Umkreis von 64 Blöcken um das Ziel stirbt |
+  | Container, Triebwerk, Satellit | wenn der Frachter mit dem Objekt zerstört oder eingepackt wird |
+
+  Die Restzeit steht in der Seitenleiste und läuft nur, solange jemand die Mission verfolgt; einen Neustart übersteht sie.
 - **Pause:** Nach einer Stufe macht nur diese Mission 5 Minuten Pause. Das Menü zeigt die Restzeit.
 - **Tagesmission:** Jeder Missionsleiter hat für jeden Spieler eine am Tag, ausgewählt beim ersten Besuch aus dem, was
   freigeschaltet ist. Eine Stufe davon bringt doppelte Coins und braucht keine Pause. Um Mitternacht (Zeit des Servers) kommt
@@ -122,7 +137,7 @@ für jede Kiste nur einmal.
 - **Mondkühe retten:** Etwa 100 Blöcke vor der Station steht eine Herde, sobald der Spieler näher als 40 Blöcke ist. Sie folgt
   Weizen (einen gibt Luna mit) oder einer eigenen Leine, unterwegs fallen alle 10 s Meteoroiden ohne Krater und Erz. Jede Kuh,
   die in der Station ankommt, wird gezählt und abgeholt; für tote kommen neue nach. Spieler können sie nicht schlagen, und sie
-  hinterlassen nichts.
+  hinterlassen nichts. Nur wer die Mission verfolgt, sieht die Kühe leuchten, in der Party alle; auf Bedrock sind es Funken über der Kuh.
 - **Sonde bergen:** 180 bis 320 Blöcke vor der Station steht eine Sonde mit Lichtstrahl. Ein Klick gibt den Datenspeicher, dann
   verschwindet sie. Er gilt nur für den Spieler und diese Sonde; geht er verloren, steht sie wieder da.
 - **Reparieren:** Am Ziel (ebenso weit weg) steht ein Funkmast oder Rover mit dunkler Lampe. Ein Klick mit dem Material im
@@ -132,11 +147,12 @@ für jede Kiste nur einmal.
   gleichzeitig. Sie greifen nur Spieler an, verändern keine Blöcke, brennen nicht und hinterlassen nur Erfahrung. Geht der
   Spieler weg, verschwinden sie. In einer friedlichen Welt gibt es diese Missionen nicht.
 - **Gefangene befreien:** Drei Wächter bewachen das Lager. Sind sie besiegt, macht ein Rechtsklick auf einen Gefangenen alle
-  frei. Sie folgen dem Spieler und zählen, sobald sie auf dem Gelände der Marsstation sind. Verletzen kann sie niemand.
+  frei. Sie folgen dem Spieler und zählen, sobald sie auf dem Gelände der Marsstation sind. Spieler können sie nicht verletzen, alles andere schon, solange die Mission
+  daran scheitern kann. Befreite nimmt auch das Rettungsschiff mit.
 - **Fracht liefern:** abwechselnd von Luna zu Ares und zurück. Das Paket gilt nur für den Spieler und diese Lieferung; geht es
   verloren, gibt der Absender ein neues.
 - **Signalkette:** Leuchtfeuer anklicken, abwechselnd auf Mond und Mars.
-- **Ausgegebene Items:** Den Weizen für die Kühe, den Datenspeicher und die Fracht gibt die Mission selbst aus. Sie sind
+- **Ausgegebene Items:** Den Weizen für die Kühe, den Datenspeicher, die Fracht und den geliehenen Gravitationslaser gibt die Mission selbst aus. Sie sind
   markiert und verschwinden, sobald ihre Stufe oder Lieferung vorbei oder abgebrochen ist: aus Inventar, Händen, Cursor, Werkbank, Endertruhe
   und aus Bündeln und Shulker-Kisten darin; aus einer Kiste, wenn der Spieler sie öffnet; war er offline, beim nächsten
   Betreten. Beim Wegwerfen, beim Tod und bei anderen Spielern verschwinden sie auch. Man kann sie weder verarbeiten noch
@@ -147,6 +163,35 @@ für jede Kiste nur einmal.
 - **Erze der Planeten:** Mondkristall-Erz in neuen Mond-Chunks zwischen Höhe -40 und 80, Marserz in neuen Mars-Chunks zwischen
   -50 und 40; beide werden so schnell abgebaut wie Eisenerz und geben ab der Steinspitzhacke ein Stück (Glück und Behutsamkeit
   ändern nichts). Aussehen der Kristalle ab Pack 3.0.11, Marserz und Datenspeicher ab Pack 3.0.15, ohne Pack ein Pilzblock.
+
+### Schwere Fracht
+
+Mit eingeschaltetem `gravity_laser`. Container, Triebwerk und Satellit bewegt nur der Gravitationslaser. Der Missionsleiter leiht ihn für
+die Mission, einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber auch nur für Objekte der eigenen Mission oder der Party.
+
+| | Java | Bedrock |
+|---|---|---|
+| Anheben, loslassen | Rechtsklick, bis 12 Blöcke weit | Tippen oder Linksklick |
+| Näher, weiter weg (bis 8 Blöcke) | Schleichen und Mausrad | Schleichen und tippen: 2 Blöcke weiter, am Ende wieder nah; oder schleichen und den Platz wechseln |
+
+- **Bewegen:** Das Objekt folgt dem Blick, ein Strahl zeigt, wer es hält. Es geht nicht durch Wände und nicht in geschützte Zonen, ändert
+  keine Blöcke, schwebt über Hindernisse, die nicht zu hoch sind, und lässt sich weder einstecken noch schieben. Ohne Laser sinkt es zu
+  Boden.
+- **Gewicht:** Ein Laser reicht immer, mehrere sind schneller. Volles Tempo (10 Blöcke pro Sekunde) hat der Container mit einem, das
+  Triebwerk mit zwei und der Satellit mit drei Lasern.
+- **Start und Ziel:** Das Objekt erscheint, sobald jemand mit der Mission näher als 64 Blöcke am Start ist. Es zählt, wenn es losgelassen in
+  der Markierung (3 Blöcke um die Mitte) auf dem Boden liegt.
+- **Frachter:** Wer das Objekt eine Sekunde ruhig hinten an einen Frachter hält, lädt es ein; in jeden passt eins. Ein Klick auf den Frachter mit dem Laser in
+  der Hand holt es heraus, aber nicht auf Landeplätzen, sie sind geschützt. Nach 30 Minuten an Bord liegt es wieder am Start. Wird der Frachter eingepackt oder
+  zerstört, scheitert die Mission; ohne `fail` in der `missions.json` liegt es dann auch wieder am Start.
+- **Nichts geht verloren, nichts verdoppelt sich:** Wer den Laser weglegt, stirbt, den Server verlässt, einsteigt oder die Welt wechselt,
+  lässt das Objekt los. Sind alle weg, der Chunk entladen, die Mission nicht mehr aktiv oder der Server neu gestartet, liegt es beim
+  nächsten Mal wieder am Start. Mit der Mission verschwindet es.
+
+### Missionen aus anderen Plugins
+
+Andere Plugins können Aufgabenarten, Missionen und Missionsleiter ergänzen und Missionen starten oder beenden:
+[API für Missionen](missions-api.md).
 
 ### Missionen in der Party
 
@@ -163,6 +208,7 @@ bleibt alles wie oben.
   fertig sind.
 - **Eine zur Zeit:** Nimmt die Party eine neue an, endet die laufende für alle, nach einer Rückfrage. Auch `/mission cancel` beendet sie für
   alle. Beides darf nur, wer annehmen darf.
+- **Scheitern:** Scheitert sie bei einem, dann bei allen. Wer noch daran arbeitete, hat danach die Pause.
 - **Beitreten** beendet die eigene laufende Mission, vorher kommt eine Warnung. Dafür ist man sofort bei der Mission der Party dabei.
   Andere eigene Missionen ruhen, solange die Party eine hat, und behalten ihren Stand.
 - **Verlassen:** Wer geht, hinausgeworfen wird oder zu lange offline ist, hat die Mission nicht mehr. Die anderen machen weiter, auch

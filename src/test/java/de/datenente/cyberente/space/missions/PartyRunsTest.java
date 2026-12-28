@@ -38,6 +38,8 @@ import de.datenente.cyberente.party.JoinWarning;
 import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.party.PartyMember;
 import de.datenente.cyberente.party.PartyRole;
+import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
 import java.util.ArrayList;
 import java.util.List;
@@ -247,4 +249,58 @@ class PartyRunsTest {
         assertEquals("cows", tracked(ANNA));
     }
     // endregion
+
+    @Test
+    void theMissionFailsForEverybodyOnce() {
+        this.parties.set(ANNA, BEN);
+        refresh(together(1, true, 1));
+        List<String> heard = new ArrayList<>();
+        TaskScheduler scheduler = mock();
+        when(scheduler.runGlobal(any())).thenAnswer(call -> {
+            call.getArgument(0, Runnable.class).run();
+            return TaskHandle.NONE;
+        });
+        MissionEvents events = new MissionEvents(scheduler);
+        events.add(new MissionListener() {
+            @Override
+            public void failed(UUID player, Mission mission, FailReason reason) {
+                heard.add(player + " " + mission.id() + " " + reason);
+            }
+
+            @Override
+            public void cancelled(UUID player, Mission mission) {
+                heard.add("cancelled");
+            }
+        });
+        this.runs.onChange(new PartyNews(
+                events,
+                mock(),
+                TestMessages.bundled(),
+                this.rules,
+                this.board,
+                this.runs,
+                mock(),
+                id -> id.equals(CARLA) ? null : player(id)));
+        PartyRun failed = new PartyRun(
+                TestParties.PARTY,
+                "run",
+                "crystals",
+                1,
+                PartyMode.TOGETHER,
+                1,
+                null,
+                Map.of(),
+                false,
+                FailReason.CARGO_DESTROYED,
+                0,
+                2);
+        when(this.database.fail(any(), any(), any()))
+                .thenReturn(CompletableFuture.completedFuture(Optional.of(failed)));
+        assertTrue(this.runs
+                .fail(this.runs.assignment(ANNA).orElseThrow(), FailReason.CARGO_DESTROYED)
+                .join());
+        refresh(failed);
+        assertEquals(List.of(ANNA + " crystals CARGO_DESTROYED", BEN + " crystals CARGO_DESTROYED"), heard);
+        assertEquals("cows", tracked(ANNA), "the own one goes on");
+    }
 }
