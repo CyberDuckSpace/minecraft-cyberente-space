@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.worlds;
 
 import de.datenente.cyberente.configuration.WorldsConfig;
-import de.datenente.cyberente.flags.FlagRegistry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.restart.CriticalWork;
@@ -36,6 +35,7 @@ import de.datenente.cyberente.utils.worlds.WorldUnloader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
@@ -58,7 +58,10 @@ final class WorldManagement {
     private final WorldTypes worldTypes;
     final ServerPlatform platform;
     final TaskScheduler scheduler;
-    final FlagRegistry flagRegistry;
+
+    /** Gets the name of a deleted world: what is kept outside of its files has to go as well. */
+    private final Consumer<String> onDeleted;
+
     /** Creating, unloading and deleting worlds: no server restart meanwhile. */
     final CriticalWork critical;
 
@@ -70,7 +73,7 @@ final class WorldManagement {
             WorldTypes worldTypes,
             ServerPlatform platform,
             TaskScheduler scheduler,
-            FlagRegistry flagRegistry,
+            Consumer<String> onDeleted,
             CriticalWork critical,
             Messages messages) {
         this.critical = critical;
@@ -79,7 +82,7 @@ final class WorldManagement {
         this.worldTypes = worldTypes;
         this.platform = platform;
         this.scheduler = scheduler;
-        this.flagRegistry = flagRegistry;
+        this.onDeleted = onDeleted;
         this.messages = messages;
     }
 
@@ -185,7 +188,7 @@ final class WorldManagement {
 
     private void forget(String world) {
         this.worldsConfig.removeWorld(world);
-        this.flagRegistry.removeWorld(world);
+        this.onDeleted.accept(world);
     }
 
     /** {@code /worlds forcedelete}: any world folder (imported, vanilla …), separate permission. */

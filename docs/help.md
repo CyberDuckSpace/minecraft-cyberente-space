@@ -130,6 +130,19 @@ ausgeschaltet, fehlt ihr Thema.
   schon entdeckt hast.
 - Craften geht dort nur einzeln, ohne Shift. Endertruhen und Portale sind gesperrt.
 
+## 🚩 Flaggen – `/cyberente help flags` (oder `flaggen`)
+
+- Ein Flaggen-Item bekommst du mit `/flag item <design> [größe]`, alle Designs zeigt `/flag designs`.
+- Baue einen Fahnenmast: oben ein Zaun, eine Mauer, ein Eisengitter, eine Kette, ein Endstab oder ein
+  Blitzableiter. Auch die Oberseite einer Säule aus vollen Blöcken oder die Seite einer Wand geht –
+  jeweils mindestens 3 Blöcke hoch.
+- Rechtsklick bzw. Benutzen mit dem Item setzt die Flagge – am Mast auch weiter unten statt an der Spitze
+  (die Flagge hängt ab der Oberkante des angeklickten Blocks). Am Mast und auf der Säule
+  hängt sie rechts, beim **Schleichen** links; an der Wand ragt sie heraus.
+- Mit der Hand abschlagen oder `/flag remove` entfernt die Flagge, das Item bekommst du zurück.
+  Rechtsklick bzw. Benutzen auf die Flagge zeigt Infos.
+- Größe: `klein`, `mittel`, `gross`, die Länge in Blöcken (z. B. `4`) oder Länge × Höhe (z. B. `4x2`).
+
 ## 🌍 Welten – `/cyberente help worlds` (oder `welten`)
 
 - Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen

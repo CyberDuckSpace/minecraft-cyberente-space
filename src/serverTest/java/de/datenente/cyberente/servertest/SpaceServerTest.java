@@ -141,6 +141,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         checkZoneBorder();
         checkSidebar();
         checkSuit();
+        new FlagChecks(this).run();
         new AirChecks(this).devices();
         // Folia cannot make worlds while it runs
         if (!FOLIA) checkWorlds();

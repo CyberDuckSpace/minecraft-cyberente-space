@@ -61,6 +61,8 @@ public enum Feature implements Switch<Feature> {
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
     /** Worlds with random recipes. */
     RECIPES("feature.recipes", null),
+    /** {@code /flag} and the flags in the world; while they are off the placed ones are hidden. */
+    FLAGS("feature.flags", null),
     /** {@code /worlds}; CyberEnte loads the worlds in any case. */
     WORLDS("feature.worlds", null),
     /** The sidebar with server, world, coordinates and money. */
