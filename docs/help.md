@@ -54,6 +54,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Eine blaue Wand aus Partikeln zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat. In den `/settings` blendest du sie für dich aus.
 - Weit draußen auf Mond und Mars stehen **Nebenbasen**, wenn ein Admin das eingeschaltet hat: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin.
 - Neben den Landeplätzen der Stationen liegt dann eine **Start- und Landebahn**, vor jeder Nebenbasis ein kleiner Landeplatz.
+- `/bases` zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. `/bases <base>` gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet.
 - **Kaputte Basen** gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst.
 - Wenn ein Admin die Lufterzeuger eingeschaltet hat: Ein Raum auf Mond und Mars braucht für seine Luft auch einen **Lufterzeuger**. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3×3 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen.
 - Ebenso: Eine **Luftleitung** bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas.

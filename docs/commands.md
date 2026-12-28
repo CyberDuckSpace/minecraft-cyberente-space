@@ -20,6 +20,7 @@
 | `/npc create shop` | – | Aus [Core](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, `/npc remove` entfernt sie. Die Nova in den Stationen steht von selbst da. `/shop npc` sagt nur noch, wie es jetzt geht | `cyberente.npc` | OP |
 | `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Lobby, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
 | `/return` | – | Aus der Lobby an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
+| `/bases [base]` | – | Offizielle Basen auf Mond und Mars mit Koordinaten: die Stationen und die entdeckten Nebenbasen, von den anderen nur die Anzahl. Mit Name gibt es einen Kompass dorthin, in einer anderen Welt den Weg. Auf Bedrock als Menü. Nur mit dem Schalter `bases` | `cyberente.bases` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
 | `/recipes [seite]` | – | In einer Zufallsrezepte-Welt: was du dort schon entdeckt hast (Rezept → Ergebnis), 10 je Seite | `cyberente.recipes` | alle |
 | `/recipes reshuffle <welt> [seed]` | – | Schaltet Zufallsrezepte in der Welt ein und mischt sie neu, ohne Seed zufällig (Welt aus `worlds.json`); warnt ohne eigene Welt-Gruppe | `cyberente.recipes.admin` | OP |

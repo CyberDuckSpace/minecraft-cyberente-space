@@ -34,10 +34,12 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.switches.SwitchedCommand;
 import de.datenente.cyberente.warps.Warps;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
+import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -48,6 +50,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class BaseModule {
 
     private final BaseDirectory directory;
+    private final Command command;
 
     /**
      * What the bases need.
@@ -95,7 +98,26 @@ public final class BaseModule {
         sites.start();
 
         BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
+        this.command = command(services, enabled);
         new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
+    }
+
+    private Command command(Services services, Predicate<Planet> enabled) {
+        CyberEnteCore core = services.core();
+        Features features = services.features();
+        BooleanSupplier isOn = features.when(Feature.BASES);
+        BaseCompass compass = new BaseCompass(services.scheduler(), services.messages(), isOn);
+        listen(services, compass);
+        BaseGuide guide = new BaseGuide(
+                services.messages(),
+                core.getMenuDialogs(),
+                core.getBedrockPlayers(),
+                this.directory,
+                compass,
+                enabled,
+                new BaseGuide.Travel(
+                        () -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS), services.canWarp()));
+        return new SwitchedCommand(new BasesCommand(guide, services.messages()), isOn);
     }
 
     /** The main stations get wings, and a runway after that. */
@@ -115,6 +137,11 @@ public final class BaseModule {
 
     private static void listen(Services services, Listener listener) {
         services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
+    }
+
+    /** {@code /bases}. */
+    public Command command() {
+        return this.command;
     }
 
     /** All protected bases, with the main stations. */

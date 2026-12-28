@@ -42,6 +42,9 @@ permissions:
   cyberente.flag.give:
     description: Erlaubt /flag give - anderen Spielern Flaggen-Items geben.
     default: op
+  cyberente.bases:
+    description: Erlaubt /bases - offizielle Basen mit Koordinaten und ein Kompass dorthin.
+    default: true
   cyberente.missions:
     description: Erlaubt /mission (/miss) - eigener Fortschritt.
     default: true

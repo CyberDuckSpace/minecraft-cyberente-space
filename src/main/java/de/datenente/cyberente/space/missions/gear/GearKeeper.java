@@ -94,7 +94,7 @@ public final class GearKeeper {
     private void clean(Player player) {
         UUID uuid = player.getUniqueId();
         this.board.runs(uuid).ifPresent(runs -> {
-            take(player, run -> !runs.contains(run));
+            GearSweep.sweep(player, run -> Gear.isMissionRun(run) && !runs.contains(run));
             // It can be a chest with things of others
             GearSweep.sweep(player.getOpenInventory().getTopInventory(), isOverFor(uuid, runs));
         });
@@ -102,15 +102,6 @@ public final class GearKeeper {
 
     private static Predicate<String> isOverFor(UUID player, Set<String> runs) {
         return run -> Gear.isOf(run, player) && !runs.contains(run);
-    }
-
-    /** Everything the player has: also armour, both hands and the ender chest. */
-    private static void take(Player player, Predicate<String> isOver) {
-        GearSweep.sweep(player.getInventory(), isOver);
-        GearSweep.sweep(player.getEnderChest(), isOver);
-        ItemStack held = player.getItemOnCursor();
-        ItemStack rest = GearSweep.without(held, isOver);
-        if (rest != held) player.setItemOnCursor(rest);
     }
 
     /** Somebody opens a chest: what they put into it for a mission that is over goes. On the player's thread. */
@@ -127,14 +118,16 @@ public final class GearKeeper {
     /** The dead lose all of it, also if they keep the rest. It is handed out again where it came from. */
     void die(Player player, List<ItemStack> drops) {
         GearSweep.sweep(drops, run -> true);
-        take(player, run -> true);
+        GearSweep.sweep(player, run -> true);
         GearSweep.sweep(player.getOpenInventory().getTopInventory(), run -> Gear.isOf(run, player.getUniqueId()));
     }
 
     /** What stays of an item that is thrown away; null if nothing. */
     @Nullable ItemStack drop(Player player, ItemStack item) {
         ItemStack rest = GearSweep.without(item, run -> true);
-        if (rest != item) this.messages.send(player, "mission.gear.dropped");
+        boolean isOutside =
+                Gear.run(item).filter(run -> !Gear.isMissionRun(run)).isPresent();
+        if (rest != item && !isOutside) this.messages.send(player, "mission.gear.dropped");
         return rest;
     }
     // endregion

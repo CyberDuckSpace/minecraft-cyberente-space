@@ -240,6 +240,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 List.of(
                         this.vehicles.command(),
                         missionModule.command(),
+                        bases.command(),
                         shopCommand,
                         recipesCommand,
                         worldsCommand,
