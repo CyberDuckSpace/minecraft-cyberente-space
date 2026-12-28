@@ -86,6 +86,14 @@ ausgeschaltet, fehlt ihr Thema.
 - Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie in die
   Marsstation.
 - Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Verlierst du sie, bekommst du dort eine neue.
+- Schwere Fracht (nur mit eingeschaltetem `gravity_laser`): Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür leiht dir
+  der Missionsleiter den Gravitationslaser. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt
+  es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim
+  Schleichen schiebt es ein Stück weiter.
+- Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände und in geschützte Gebiete kommt es nicht. In einer Party
+  könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start.
+- Für lange Wege: Halt das Objekt hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der
+  Hand an. Packst du ihn vorher ein, liegt das Objekt wieder am Start.
 - Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch
   aus Kisten. Es verschwindet auch, wenn du es wegwirfst oder stirbst, dann hol es dir dort neu. Deine eigenen Sachen
   behältst du.
