@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.auction;
 
+import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.auction.AuctionDatabase.Kind;
@@ -175,7 +176,7 @@ final class AuctionMenu {
                             "auction.list.entry",
                             this.facts.label(offer.item()),
                             visit.service().format(offer.price())),
-                    offer.item().getType(),
+                    MenuIcon.of(offer.item()),
                     clicker -> show(clicker, offer, query)));
         }
         if (!page.offers().isEmpty()) {

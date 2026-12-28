@@ -27,6 +27,7 @@ import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.suit.backpack.Backpacks;
 import de.datenente.cyberente.space.suit.effects.SuitEffects;
+import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.ModuleSet.Installed;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
@@ -97,15 +98,17 @@ final class SuitMenu {
             case BACKPACK ->
                 this.dialogs.button(
                         this.messages.text("suit.menu.open-backpack", name),
-                        module.icon(),
+                        ModuleItems.icon(module),
                         (clicker, view) -> openBackpack(clicker));
             case SCANNER ->
                 this.dialogs.button(
-                        this.messages.text("suit.menu.scan", name), module.icon(), (clicker, view) -> scan(clicker));
+                        this.messages.text("suit.menu.scan", name),
+                        ModuleItems.icon(module),
+                        (clicker, view) -> scan(clicker));
             default ->
                 this.dialogs.button(
                         this.messages.text(installed.isOn() ? "suit.menu.on" : "suit.menu.off", name),
-                        module.icon(),
+                        ModuleItems.icon(module),
                         (clicker, view) -> {
                             toggle(clicker, module);
                             open(clicker);

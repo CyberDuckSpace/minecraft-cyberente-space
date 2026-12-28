@@ -33,11 +33,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
-import org.bukkit.Material;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,13 +53,10 @@ final class ShopConfig {
     private static final int MAX_PRICE = 1_000_000;
 
     private final Logger logger;
-    private final Function<String, Optional<Material>> icons;
     private final Gson gson = new Gson();
 
-    /** @param icons finds an item of Minecraft by its name */
-    ShopConfig(Logger logger, Function<String, Optional<Material>> icons) {
+    ShopConfig(Logger logger) {
         this.logger = logger;
-        this.icons = icons;
     }
 
     List<ShopGroup> load(Path dataDirectory) {
@@ -95,9 +89,7 @@ final class ShopConfig {
     private ShopGroup group(@Nullable Group group) {
         check(group != null && group.name != null && !group.name.isBlank(), "\"name\" is missing");
         check(group.items != null, "\"items\" is missing");
-        Material icon = Optional.ofNullable(group.icon)
-                .flatMap(this.icons)
-                .orElseThrow(() -> new IllegalArgumentException("there is no icon \"" + group.icon + "\""));
+        check(group.icon != null && ITEM.matcher(group.icon).matches(), "there is no icon \"" + group.icon + "\"");
         List<ShopOffer> offers = new ArrayList<>();
         for (JsonElement entry : group.items) {
             try {
@@ -106,7 +98,7 @@ final class ShopConfig {
                 skipped("an item", entry, ex);
             }
         }
-        return new ShopGroup(group.name, icon, List.copyOf(offers));
+        return new ShopGroup(group.name, group.icon, List.copyOf(offers));
     }
 
     private static ShopOffer offer(@Nullable Offer offer) {

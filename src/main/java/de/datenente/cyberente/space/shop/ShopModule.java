@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
@@ -79,8 +80,8 @@ public final class ShopModule {
         BooleanSupplier enabled = services.features().when(Feature.SHOP);
 
         ShopItems items = new ShopItems(core.getExtraItems());
-        List<ShopGroup> groups = new ShopConfig(logger, ShopItems::material)
-                .load(services.plugin().getDataFolder().toPath());
+        List<ShopGroup> groups =
+                new ShopConfig(logger).load(services.plugin().getDataFolder().toPath());
         // All plugins have added their items by then
         scheduler.runGlobalLater(() -> logUnknown(logger, groups, items), 1L);
 
@@ -103,8 +104,9 @@ public final class ShopModule {
 
     private static void logUnknown(Logger logger, List<ShopGroup> groups, ShopItems items) {
         String unknown = groups.stream()
-                .flatMap(group -> group.offers().stream())
-                .map(ShopOffer::item)
+                .flatMap(group -> Stream.concat(
+                        Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item)))
+                .distinct()
                 .filter(item -> !items.isKnown(item))
                 .collect(Collectors.joining(", "));
         if (unknown.isEmpty()) return;

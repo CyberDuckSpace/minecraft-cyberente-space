@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.shop;
 
 import java.util.List;
-import org.bukkit.Material;
 
 /** A page of the shop. */
-record ShopGroup(String name, Material icon, List<ShopOffer> offers) {}
+record ShopGroup(String name, String icon, List<ShopOffer> offers) {}

@@ -2,7 +2,7 @@
   "groups": [
     {
       "name": "Raumschiffe",
-      "icon": "firework_rocket",
+      "icon": "ship_scout",
       "items": [
         { "item": "ufo", "price": 300 },
         { "item": "ship_scout", "price": 400 },
@@ -29,7 +29,7 @@
     },
     {
       "name": "Kampf",
-      "icon": "iron_sword",
+      "icon": "laser_gun",
       "items": [
         { "item": "iron_sword", "price": 12 },
         { "item": "laser_gun", "price": 200 },
@@ -47,7 +47,7 @@
     },
     {
       "name": "Raumanzug",
-      "icon": "netherite_helmet",
+      "icon": "suit_helmet",
       "items": [
         { "item": "suit_helmet", "price": 250 },
         { "item": "suit_chestplate", "price": 400 },
