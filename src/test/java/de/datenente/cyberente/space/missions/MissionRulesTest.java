@@ -53,7 +53,9 @@ class MissionRulesTest {
     private final MissionRules rules = new MissionRules(List.of(this.cows, this.probe, this.masts, this.pirates));
 
     private Offer.State state(Mission mission, Map<String, MissionProgress> all, DailyMission daily) {
-        return this.rules.offer(PLAYER, mission, all, daily, NOW).state();
+        return this.rules
+                .offer(PLAYER, mission, all, daily, NOW, MissionRules.MAX_ACCEPTED)
+                .state();
     }
 
     @Test
@@ -90,14 +92,16 @@ class MissionRulesTest {
     void onlyTheFinishedMissionHasABreak() {
         MissionProgress justNow = new MissionProgress(1, false, 0, 0, 0, NOW - 60_000, false);
         Map<String, MissionProgress> all = Map.of("cows", justNow);
-        Offer offer = this.rules.offer(PLAYER, this.cows, all, null, NOW);
+        Offer offer = this.rules.offer(PLAYER, this.cows, all, null, NOW, MissionRules.MAX_ACCEPTED);
         assertEquals(Offer.State.BREAK, offer.state());
         assertEquals(4 * 60_000, offer.waitMillis());
         assertFalse(offer.isAcceptable());
         assertEquals(Offer.State.OPEN, state(this.probe, all, null));
         assertEquals(
                 Offer.State.OPEN,
-                this.rules.offer(PLAYER, this.cows, all, null, NOW + 4 * 60_000).state());
+                this.rules
+                        .offer(PLAYER, this.cows, all, null, NOW + 4 * 60_000, MissionRules.MAX_ACCEPTED)
+                        .state());
     }
 
     @Test
@@ -161,15 +165,19 @@ class MissionRulesTest {
         for (Mission mission : many.subList(1, MissionRules.MAX_ACCEPTED)) {
             all.put(mission.id(), new MissionProgress(0, true, 0, 0));
         }
-        assertEquals(Offer.State.OPEN, full.offer(PLAYER, last, all, null, NOW).state());
+        assertEquals(
+                Offer.State.OPEN,
+                full.offer(PLAYER, last, all, null, NOW, MissionRules.MAX_ACCEPTED)
+                        .state());
         all.put("m0", new MissionProgress(0, true, 0, 0));
-        Offer refused = full.offer(PLAYER, last, all, new DailyMission(TODAY, last.id(), false), NOW);
+        Offer refused = full.offer(
+                PLAYER, last, all, new DailyMission(TODAY, last.id(), false), NOW, MissionRules.MAX_ACCEPTED);
         assertEquals(Offer.State.FULL, refused.state());
         assertFalse(refused.isAcceptable());
     }
 
     private List<Mission> offers(Leader leader, Map<String, MissionProgress> all) {
-        return this.rules.offers(PLAYER, leader, all, null, NOW).stream()
+        return this.rules.offers(PLAYER, leader, all, null, NOW, MissionRules.MAX_ACCEPTED).stream()
                 .map(Offer::mission)
                 .toList();
     }

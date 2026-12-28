@@ -1,0 +1,127 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
+
+/** The last {@link PartyRun} of a party, one row for each: whoever changes something locks it first. */
+@Getter
+@NoArgsConstructor
+@Entity
+@Table(name = "space_party_missions")
+public class SQLPartyRun {
+
+    @Id
+    @Column(nullable = false, length = 36)
+    private String partyUuid;
+
+    /** The id of the {@link PartyRun}. */
+    @Column(nullable = false, length = 36)
+    private String runUuid;
+
+    @Column(nullable = false, length = 64)
+    private String mission;
+
+    @Column(nullable = false)
+    private int stage;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16, columnDefinition = "varchar(16)")
+    private PartyMode mode;
+
+    @Column(nullable = false)
+    private int delivered;
+
+    /** Whose daily mission it is. */
+    @Column(length = 36)
+    private @Nullable String dailyUuid;
+
+    @Column(nullable = false)
+    private boolean active;
+
+    @Column(nullable = false)
+    private int version;
+
+    SQLPartyRun(UUID party) {
+        this.partyUuid = party.toString();
+    }
+
+    /** Takes the place of the one before. */
+    void start(String newMission, int newStage, PartyMode newMode, @Nullable UUID daily) {
+        this.runUuid = UUID.randomUUID().toString();
+        this.mission = newMission;
+        this.stage = newStage;
+        this.mode = newMode;
+        this.delivered = 0;
+        this.dailyUuid = daily == null ? null : daily.toString();
+        this.active = true;
+        this.version++;
+    }
+
+    void deliver(int total) {
+        this.delivered = total;
+        this.version++;
+    }
+
+    /** Something changed for one of the players. */
+    void touch() {
+        this.version++;
+    }
+
+    void loseDaily() {
+        this.dailyUuid = null;
+        this.version++;
+    }
+
+    /** The rest stays to be looked at until the next one starts. */
+    void end() {
+        this.active = false;
+        this.version++;
+    }
+
+    PartyRun run(List<SQLPartyWorker> workers) {
+        return new PartyRun(
+                UUID.fromString(this.partyUuid),
+                this.runUuid,
+                this.mission,
+                this.stage,
+                this.mode,
+                this.delivered,
+                this.dailyUuid == null ? null : UUID.fromString(this.dailyUuid),
+                workers.stream().collect(Collectors.toMap(SQLPartyWorker::player, SQLPartyWorker::worker)),
+                this.active,
+                this.version);
+    }
+}

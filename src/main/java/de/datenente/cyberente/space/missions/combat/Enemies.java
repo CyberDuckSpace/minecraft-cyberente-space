@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.missions.combat;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
-import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.Map;
 import java.util.UUID;
@@ -47,7 +46,7 @@ import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 
 /**
- * The mobs of missions. Each belongs to a player and goes when that player is away. They only fight players, change no
+ * The mobs of missions. Each belongs to the stage of a player or a party and goes when nobody who works on it is near. They only fight players, change no
  * blocks, do not burn and leave nothing.
  */
 public final class Enemies implements Listener {
@@ -58,13 +57,17 @@ public final class Enemies implements Listener {
     private static final int MIN_SPREAD = 4;
     private static final int ATTEMPTS_PER_BLOCK = 4;
 
-    /** Further away from their player they go (blocks). */
+    /** Further away from the players they go (blocks). */
     private static final double LEASH = 72;
 
     private static final long CHECK_TICKS = 40L;
 
-    /** @param onDefeat told how to say that the death is counted; until then the dead one still counts as present */
-    private record Enemy(Mob mob, UUID owner, Mission mission, Consumer<Runnable> onDefeat) {}
+    /**
+     * @param owner for whom it appeared
+     * @param stage see {@link Assignment#stageId}
+     * @param onDefeat told how to say that the death is counted; until then the dead one still counts as present
+     */
+    private record Enemy(Mob mob, UUID owner, String stage, Consumer<Runnable> onDefeat) {}
 
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -77,11 +80,10 @@ public final class Enemies implements Listener {
         this.board = board;
     }
 
-    /** How many a player has around them for a mission. From any thread. */
+    /** How many there are for a stage. From any thread. */
     public int present(Assignment assignment) {
         return (int) this.enemies.values().stream()
-                .filter(enemy -> enemy.owner().equals(assignment.player())
-                        && enemy.mission().equals(assignment.mission()))
+                .filter(enemy -> enemy.stage().equals(assignment.stageId()))
                 .count();
     }
 
@@ -110,7 +112,7 @@ public final class Enemies implements Listener {
             Mob mob = spawn(squad, squad.member(found), ground);
             // Another plugin or a peaceful world does not want it
             if (!mob.isValid()) return found;
-            this.enemies.put(mob.getUniqueId(), new Enemy(mob, assignment.player(), assignment.mission(), onDefeat));
+            this.enemies.put(mob.getUniqueId(), new Enemy(mob, assignment.player(), assignment.stageId(), onDefeat));
             if (Bukkit.isOwnedByCurrentRegion(player)) mob.setTarget(player);
             this.scheduler.runOnTimer(mob, task -> check(mob), null, CHECK_TICKS, CHECK_TICKS);
             found++;
@@ -135,10 +137,10 @@ public final class Enemies implements Listener {
     private void check(Mob mob) {
         Enemy enemy = this.enemies.get(mob.getUniqueId());
         if (enemy == null || mob.isDead()) return;
-        Player owner = Bukkit.getPlayer(enemy.owner());
-        if (owner != null
-                && isNear(owner, mob)
-                && this.board.tracked(enemy.owner(), enemy.mission()).isPresent()) return;
+        boolean isWanted = this.board.workers(enemy.owner(), enemy.stage()).stream()
+                .map(Bukkit::getPlayer)
+                .anyMatch(player -> player != null && isNear(player, mob));
+        if (isWanted) return;
         mob.getWorld()
                 .spawnParticle(
                         Particle.POOF, mob.getLocation().add(0, mob.getHeight() / 2, 0), 15, 0.3, 0.6, 0.3, 0.02);
@@ -146,11 +148,11 @@ public final class Enemies implements Listener {
     }
 
     /** On Folia a player in another region is far away. */
-    private static boolean isNear(Player owner, Mob mob) {
-        return Bukkit.isOwnedByCurrentRegion(owner)
-                && owner.getWorld().equals(mob.getWorld())
-                && !owner.isDead()
-                && owner.getLocation().distanceSquared(mob.getLocation()) <= LEASH * LEASH;
+    private static boolean isNear(Player player, Mob mob) {
+        return Bukkit.isOwnedByCurrentRegion(player)
+                && player.getWorld().equals(mob.getWorld())
+                && !player.isDead()
+                && player.getLocation().distanceSquared(mob.getLocation()) <= LEASH * LEASH;
     }
 
     /** Away, unloaded or gone in a peaceful world. The dead stay here until they are counted. */

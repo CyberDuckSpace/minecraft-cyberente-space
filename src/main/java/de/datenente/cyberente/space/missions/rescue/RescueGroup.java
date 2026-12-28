@@ -26,15 +26,16 @@ package de.datenente.cyberente.space.missions.rescue;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
-import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionBoard;
-import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionCounter;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -51,18 +52,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Those a player has to bring home. They appear when their player comes to the place, and at home each one is counted
- * and picked up. They are not saved: nothing is left when the player leaves or works on another mission, and they appear
- * again afterwards.
+ * and picked up. In a party they follow somebody else when that player leaves. They are not saved: nothing is left when
+ * nobody works on the mission any more, and they appear again afterwards.
  */
 abstract class RescueGroup implements FieldWork, Listener, Rescued {
 
     /** @param arriving whether it is being counted at the moment */
-    protected record Stray(Mob mob, UUID owner, Mission mission, AtomicBoolean arriving) {
-
-        boolean belongsTo(Assignment assignment) {
-            return this.owner.equals(assignment.player()) && this.mission.equals(assignment.mission());
-        }
-    }
+    private record Stray(Mob mob, StrayMark mark, AtomicBoolean arriving) {}
 
     /** @param since in milliseconds */
     private record Boarded(StrayMark mark, long since) {}
@@ -72,7 +68,7 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
 
     protected final TaskScheduler scheduler;
     private final MissionBoard board;
-    private final MissionDesk desk;
+    private final MissionCounter counter;
     private final int maxGroup;
     private final long checkTicks;
     private final Map<UUID, Stray> strays = new ConcurrentHashMap<>();
@@ -91,13 +87,13 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
     protected RescueGroup(
             TaskScheduler scheduler,
             MissionBoard board,
-            MissionDesk desk,
+            MissionCounter counter,
             NamespacedKey key,
             int maxGroup,
             long checkTicks) {
         this.scheduler = scheduler;
         this.board = board;
-        this.desk = desk;
+        this.counter = counter;
         this.key = key;
         this.maxGroup = maxGroup;
         this.checkTicks = checkTicks;
@@ -123,15 +119,45 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
     // region Group
     protected final List<Mob> group(Assignment assignment) {
         return this.strays.values().stream()
-                .filter(stray -> stray.belongsTo(assignment))
+                .filter(stray -> stray.mark().belongsTo(assignment))
                 .map(Stray::mob)
                 .toList();
     }
 
-    /** The mission one of them belongs to. */
-    protected final Optional<Assignment> assignmentOf(Entity entity) {
+    /** The mission of this player if this one belongs to it. */
+    protected final Optional<Assignment> assignmentOf(Player player, Entity entity) {
         return Optional.ofNullable(this.strays.get(entity.getUniqueId()))
-                .flatMap(stray -> this.board.tracked(stray.owner(), stray.mission()));
+                .flatMap(stray -> this.board.tracked(player.getUniqueId()).filter(stray.mark()::belongsTo));
+    }
+
+    /** Whether this one follows the player. */
+    protected final boolean isWith(Player player, Entity entity) {
+        Stray stray = this.strays.get(entity.getUniqueId());
+        return stray != null && stray.mark().owner().equals(player.getUniqueId());
+    }
+
+    /** Whether somebody who works on its mission is less than this far away (blocks). On its region. */
+    protected final boolean isAnybodyNear(Mob mob, double reach) {
+        Stray stray = this.strays.get(mob.getUniqueId());
+        return stray != null
+                && this.board.workers(stray.mark().owner(), stray.mark().stage()).stream()
+                        .map(Bukkit::getPlayer)
+                        .anyMatch(player -> player != null && isNear(player, mob, reach));
+    }
+
+    /** On Folia a player in another region is far away. */
+    protected static boolean isNear(Player player, Mob mob, double reach) {
+        return Bukkit.isOwnedByCurrentRegion(player)
+                && player.getWorld().equals(mob.getWorld())
+                && player.getLocation().distance(mob.getLocation()) <= reach;
+    }
+
+    /** From now on it follows this player of the same party. On its region. */
+    protected final void follow(Mob mob, UUID player) {
+        Stray after = this.strays.computeIfPresent(
+                mob.getUniqueId(),
+                (id, stray) -> new Stray(stray.mob(), stray.mark().with(player), stray.arriving()));
+        if (after != null) after.mark().write(mob, this.key);
     }
 
     protected final boolean isStray(Entity entity) {
@@ -150,34 +176,37 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
 
     protected final void welcome(Mob mob, Assignment assignment) {
         mob.setPersistent(false);
-        StrayMark.of(assignment).write(mob, this.key);
-        Stray stray = new Stray(mob, assignment.player(), assignment.mission(), new AtomicBoolean());
-        this.strays.put(mob.getUniqueId(), stray);
-        this.scheduler.runOnTimer(mob, task -> check(stray), null, this.checkTicks, this.checkTicks);
+        StrayMark mark = StrayMark.of(assignment);
+        mark.write(mob, this.key);
+        this.strays.put(mob.getUniqueId(), new Stray(mob, mark, new AtomicBoolean()));
+        this.scheduler.runOnTimer(mob, task -> check(mob), null, this.checkTicks, this.checkTicks);
     }
 
     /** On the region of the stray. */
-    private void check(Stray stray) {
-        if (stray.arriving().get()) return;
-        Player owner = Bukkit.getPlayer(stray.owner());
-        if (owner == null || !isWanted(stray)) {
-            leave(stray.mob());
+    private void check(Mob mob) {
+        Stray stray = this.strays.get(mob.getUniqueId());
+        if (stray == null || stray.arriving().get()) return;
+        Player owner = this.board.workers(stray.mark().owner(), stray.mark().stage()).stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+        Assignment assignment = owner == null ? null : assignmentOf(owner, mob).orElse(null);
+        if (assignment == null) {
+            leave(mob);
             return;
         }
-        if (!isHome(stray.mob().getLocation())) {
-            accompany(stray.mob(), owner);
+        if (!isWith(owner, mob)) follow(mob, owner.getUniqueId());
+        if (!isHome(mob.getLocation())) {
+            accompany(mob, owner);
             return;
         }
         stray.arriving().set(true);
-        boolean counting = this.desk.count(owner, stray.mission(), saved -> {
-            if (saved) this.scheduler.runOn(stray.mob(), () -> leave(stray.mob()), null);
+        boolean counting = this.counter.count(owner, assignment, saved -> {
+            if (saved) this.scheduler.runOn(mob, () -> leave(mob), null);
             else stray.arriving().set(false);
         });
         if (!counting) stray.arriving().set(false);
-    }
-
-    private boolean isWanted(Stray stray) {
-        return this.board.tracked(stray.owner(), stray.mission()).isPresent();
     }
 
     /** It is picked up or gives up. On its region. */
@@ -225,8 +254,12 @@ abstract class RescueGroup implements FieldWork, Listener, Rescued {
                 .filter(boarded -> boarded.getValue().mark().equals(mark))
                 .findFirst()
                 .ifPresent(boarded -> this.aboard.remove(boarded.getKey()));
-        Assignment assignment =
-                this.board.tracked(mark.owner()).filter(mark::belongsTo).orElse(null);
+        // Who brought them is with them
+        Assignment assignment = Stream.of(pilot.getUniqueId(), mark.owner())
+                .flatMap(first -> this.board.workers(first, mark.stage()).stream())
+                .findFirst()
+                .flatMap(this.board::tracked)
+                .orElse(null);
         if (assignment == null) {
             leave(mob);
             return;

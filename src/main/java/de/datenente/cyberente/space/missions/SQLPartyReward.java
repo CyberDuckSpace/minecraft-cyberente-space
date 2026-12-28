@@ -1,0 +1,84 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import java.util.UUID;
+import lombok.NoArgsConstructor;
+
+/** A {@link PartyReward} the player has not received yet. The row goes when it is handed out. */
+@NoArgsConstructor
+@Entity
+@Table(
+        name = "space_party_rewards",
+        indexes = @Index(name = "ix_space_party_rewards_player", columnList = "playerUuid"))
+public class SQLPartyReward {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 36)
+    private String playerUuid;
+
+    @Column(nullable = false, length = 64)
+    private String mission;
+
+    @Column(nullable = false)
+    private int stage;
+
+    /** See {@link PartyShare}. */
+    @Column(nullable = false)
+    private int sharePart;
+
+    @Column(nullable = false)
+    private int shareParts;
+
+    @Column(nullable = false)
+    private int coins;
+
+    @Column(nullable = false)
+    private boolean counted;
+
+    SQLPartyReward(UUID player, PartyReward reward) {
+        this.playerUuid = player.toString();
+        this.mission = reward.mission();
+        this.stage = reward.stage();
+        this.sharePart = reward.share().part();
+        this.shareParts = reward.share().parts();
+        this.coins = reward.coins();
+        this.counted = reward.counted();
+    }
+
+    PartyReward reward() {
+        return new PartyReward(
+                this.mission, this.stage, new PartyShare(this.sharePart, this.shareParts), this.coins, this.counted);
+    }
+}

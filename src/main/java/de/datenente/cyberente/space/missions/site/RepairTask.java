@@ -121,7 +121,7 @@ public final class RepairTask implements SiteTask {
 
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(this.target.planet, here, MissionArea.WILDERNESS, assignment.stepId());
+        return this.places.find(this.target.planet, here, MissionArea.WILDERNESS, assignment.stepSeed());
     }
 
     @Override

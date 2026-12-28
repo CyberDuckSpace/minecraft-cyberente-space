@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.missions.site;
 
 import de.datenente.cyberente.space.missions.Assignment;
-import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.MissionCounter;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -32,11 +32,11 @@ import org.bukkit.entity.Player;
 /** Switches a beacon on: a click is enough. */
 public final class SignalAction implements SiteTask.Action {
 
-    private final MissionDesk desk;
+    private final MissionCounter counter;
     private final Sites sites;
 
-    public SignalAction(MissionDesk desk, Sites sites) {
-        this.desk = desk;
+    public SignalAction(MissionCounter counter, Sites sites) {
+        this.counter = counter;
         this.sites = sites;
     }
 
@@ -48,7 +48,7 @@ public final class SignalAction implements SiteTask.Action {
     @Override
     public void use(Player player, Assignment assignment, Site site, Chunk chunk) {
         Location place = SiteBlocks.find(site, chunk).orElseThrow().getLocation();
-        this.desk.count(player, assignment.mission(), saved -> {
+        this.counter.countStep(player, assignment, saved -> {
             if (saved) this.sites.finish(site, place);
         });
     }

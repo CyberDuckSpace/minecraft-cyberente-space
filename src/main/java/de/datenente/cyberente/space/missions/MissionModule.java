@@ -61,6 +61,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
@@ -107,15 +108,33 @@ public final class MissionModule {
         MissionDatabase database = new MissionDatabase(this.connection, rules, Clock.systemDefaultZone());
         MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, services.core()::getMoney);
         listen(wallet);
-        this.board = new MissionBoard(database, rules, enabled);
+        PartyRuns runs = new PartyRuns(
+                new PartyDatabase(this.connection, rules, Clock.systemDefaultZone()),
+                rules,
+                services.core()::getParties);
+        this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
         GearKeeper gear = new GearKeeper(tasks, messages, this.board);
         this.board.onChange(gear::clean);
         listen(new GearListener(gear));
-        MissionDesk desk = new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear);
-        this.rescued = field(planets, places, desk, gear);
+        MissionDesk desk = new MissionDesk(logger, tasks, messages, database, rules, wallet, this.board, gear, runs);
+        listen(desk.party());
+        parties(desk, database, runs);
+        this.rescued = field(planets, places, desk.counter(), gear);
         leaders(planets, places, new LeaderPosts(tasks, messages, desk, enabled));
         this.command = new MissionCommand(desk.overview(), messages, enabled);
+    }
+
+    /** What happens to the parties; nothing while they are switched off in Core. */
+    private void parties(MissionDesk desk, MissionDatabase database, PartyRuns runs) {
+        this.services.core().getParties().ifPresent(parties -> {
+            PartyNews news = desk.news(Bukkit::getPlayer);
+            runs.onChange(news);
+            PartyWatch watch = new PartyWatch(
+                    this.services.plugin().getLogger(), this.services.messages(), database, this.board, runs, news);
+            listen(watch);
+            watch.start(parties, this.services.scheduler());
+        });
     }
 
     private void listen(Listener listener) {
@@ -148,7 +167,7 @@ public final class MissionModule {
     }
 
     /** What happens on the way; returns those who can be rescued. */
-    private List<Rescued> field(Planets planets, MissionPlaces places, MissionDesk desk, GearKeeper gear) {
+    private List<Rescued> field(Planets planets, MissionPlaces places, MissionCounter counter, GearKeeper gear) {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
         Sites sites = new Sites(tasks, this.board);
@@ -162,13 +181,13 @@ public final class MissionModule {
                 sites,
                 Map.of(
                         ProbeTask.class, new ProbeAction(messages, gear),
-                        RepairTask.class, new RepairAction(tasks, messages, desk, sites),
-                        SignalTask.class, new SignalAction(desk, sites)));
+                        RepairTask.class, new RepairAction(tasks, messages, counter, sites),
+                        SignalTask.class, new SignalAction(counter, sites)));
         listen(clicks);
-        CowRescue cows =
-                new CowRescue(tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), this.board, desk);
+        CowRescue cows = new CowRescue(
+                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), this.board, counter);
         listen(cows);
-        PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, desk);
+        PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
         listen(prisoners);
         new MissionField(
                         tasks,
@@ -179,7 +198,7 @@ public final class MissionModule {
                                 SignalTask.class, clicks,
                                 RescueTask.class, cows,
                                 PrisonerTask.class, prisoners,
-                                DefeatTask.class, new DefeatWork(tasks, messages, sites, enemies, desk)))
+                                DefeatTask.class, new DefeatWork(tasks, messages, sites, enemies, this.board, counter)))
                 .start();
         return List.of(cows, prisoners);
     }
