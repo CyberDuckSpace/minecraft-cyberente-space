@@ -1,0 +1,30 @@
+# 🔨 Rezepte
+
+An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/item cyberente:<item>`
+(`ufo`, `moon_laser`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, `vehicle_<modell>`).
+
+<img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
+
+Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöcke.
+
+<img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
+
+**Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist.
+
+<img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">
+<img src="images/recipes/suit_chestplate.svg" alt="Rezept: Raumanzug, Oberteil" width="400">
+<img src="images/recipes/suit_leggings.svg" alt="Rezept: Raumanzug, Hose" width="400">
+<img src="images/recipes/suit_boots.svg" alt="Rezept: Raumanzug, Stiefel" width="400">
+
+**Fahrzeuge:** Die Zutat oben links und rechts bestimmt das Modell. Craften geht nur mit `recipes` in `vehicle.json`.
+
+<img src="images/recipes/vehicle_classic.svg" alt="Rezept: Klassisches Auto" width="400">
+<img src="images/recipes/vehicle_sports.svg" alt="Rezept: Sportwagen" width="400">
+<img src="images/recipes/vehicle_sedan.svg" alt="Rezept: Limousine" width="400">
+<img src="images/recipes/vehicle_compact.svg" alt="Rezept: Kleinwagen" width="400">
+<img src="images/recipes/vehicle_van.svg" alt="Rezept: Bus" width="400">
+<img src="images/recipes/vehicle_rover.svg" alt="Rezept: Raumauto" width="400">
+<img src="images/recipes/vehicle_battle.svg" alt="Rezept: Kampfauto" width="400">
+<img src="images/recipes/vehicle_speedboat.svg" alt="Rezept: Rennboot" width="400">
+<img src="images/recipes/vehicle_motorboat.svg" alt="Rezept: Motorboot" width="400">
+<img src="images/recipes/vehicle_fishingboat.svg" alt="Rezept: Fischerboot" width="400">

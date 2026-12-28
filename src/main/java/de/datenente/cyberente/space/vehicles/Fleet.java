@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -72,6 +74,7 @@ public abstract class Fleet<V extends Vehicle> {
     private final Texts texts;
 
     final TaskScheduler scheduler;
+    final UfoLanding landing;
     final Messages messages;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
@@ -87,6 +90,7 @@ public abstract class Fleet<V extends Vehicle> {
     Fleet(ServerPlatform platform, TaskScheduler scheduler, Messages messages, BooleanSupplier enabled, Texts texts) {
         this.platform = platform;
         this.scheduler = scheduler;
+        this.landing = new UfoLanding(scheduler, this::isRoot);
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
@@ -107,10 +111,20 @@ public abstract class Fleet<V extends Vehicle> {
         return false;
     }
 
+    /** Whether vehicles of this kind are switched on, by what the root saves. */
+    boolean isAllowed(PersistentDataContainerView root) {
+        return true;
+    }
+
     abstract ItemStack createItem(V vehicle);
 
     /** Free blocks a vehicle needs above the ground. */
     abstract int height();
+
+    /** Free places at the spawn, the best first: there a vehicle lands that fell out of the world. On the global region. */
+    List<Location> home(World world) {
+        return UfoLanding.around(world.getSpawnLocation());
+    }
 
     abstract int maxPerChunk();
 
@@ -166,7 +180,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** Builds the vehicle of a root, if it is not there yet. On the region of the root. */
     @Nullable V load(Marker root) {
-        if (!this.enabled.getAsBoolean() || !root.isValid()) return null;
+        if (!isOn(root) || !root.isValid()) return null;
         V old = this.vehicles.get(root.getUniqueId());
         if (old != null) {
             if (old.seat().isValid() && old.root().isValid()) return old;
@@ -176,8 +190,12 @@ public abstract class Fleet<V extends Vehicle> {
         if (vehicle == null) return null;
         this.vehicles.put(root.getUniqueId(), vehicle);
         // Folia: switched off on another thread in the meantime
-        if (!this.enabled.getAsBoolean()) hideAll();
+        if (!isOn(root)) hideDisabled();
         return vehicle;
+    }
+
+    private boolean isOn(Marker root) {
+        return this.enabled.getAsBoolean() && isAllowed(root.getPersistentDataContainer());
     }
 
     void loadLater(Entity root) {
@@ -206,13 +224,59 @@ public abstract class Fleet<V extends Vehicle> {
         if (vehicle.isRemoved()) return;
         vehicle.removeBodyLater();
         forget(vehicle);
-        this.scheduler.runOnLater(vehicle.root(), () -> load(vehicle.root()), null, REBUILD_DELAY_TICKS);
+        loadAgain(vehicle.root());
     }
 
-    /** The vehicle fell out of the world: it is back where it last stood. On its region. */
-    void rebuild(V vehicle) {
+    /** The vehicle fell out of the world: it lands at the spawn. On its region. */
+    void fellOut(V vehicle) {
+        List<Player> riders = vehicle.riders();
         dissolve(vehicle);
-        this.scheduler.runOnLater(vehicle.root(), () -> load(vehicle.root()), null, REBUILD_DELAY_TICKS);
+        bringHome(vehicle, () -> true, riders);
+    }
+
+    /**
+     * Puts a vehicle on a free place at the spawn of its world; without ground there it stays where it last stood. On
+     * its region.
+     *
+     * @param still asked before it leaves, on its region: whether it still has to
+     * @param owners who gets to know where it is now
+     */
+    void bringHome(V vehicle, BooleanSupplier still, List<Player> owners) {
+        Marker root = vehicle.root();
+        World world = root.getWorld();
+        // The world spawn is world data, on Folia it belongs to the global region
+        this.scheduler.runGlobal(() -> {
+            Location spawn = world.getSpawnLocation().add(0.5, 0, 0.5);
+            List<Location> spots = home(world).stream()
+                    .filter(spot -> spot.distanceSquared(spawn) > 1)
+                    .toList();
+            this.landing.findGround(
+                    spots,
+                    spawn,
+                    ground -> this.scheduler.runOn(
+                            root,
+                            () -> {
+                                if (!still.getAsBoolean()) return;
+                                ground.ifPresentOrElse(place -> moveHome(vehicle, place, owners), () -> {
+                                    if (vehicle.isRemoved()) loadAgain(root);
+                                });
+                            },
+                            null));
+        });
+    }
+
+    private void moveHome(V vehicle, Location place, List<Player> owners) {
+        Marker root = vehicle.root();
+        dissolve(vehicle);
+        place.setYaw(root.getYaw());
+        root.teleportAsync(place).whenComplete((moved, problem) -> {
+            loadAgain(root);
+            if (Boolean.TRUE.equals(moved)) owners.forEach(owner -> this.messages.send(owner, "vehicle.back-at-spawn"));
+        });
+    }
+
+    private void loadAgain(Marker root) {
+        this.scheduler.runOnLater(root, () -> load(root), null, REBUILD_DELAY_TICKS);
     }
 
     /** Removes everything but the root; whoever sits in the vehicle gets out. On the region of the vehicle. */
@@ -221,12 +285,13 @@ public abstract class Fleet<V extends Vehicle> {
         forget(vehicle);
     }
 
-    /** Switched off: only their roots stay in the world. */
-    public void hideAll() {
+    /** Vehicles of a kind that is off: only their roots stay in the world. */
+    public void hideDisabled() {
         for (V vehicle : this.vehicles.values()) {
             this.scheduler.runOn(
                     vehicle.seat(),
                     () -> {
+                        if (isOn(vehicle.root())) return;
                         vehicle.riders().forEach(rider -> this.messages.send(rider, this.texts.disabled()));
                         vehicle.save();
                         dissolve(vehicle);
@@ -274,6 +339,11 @@ public abstract class Fleet<V extends Vehicle> {
         location.setYaw(player.getYaw());
         Marker root = location.getWorld()
                 .spawn(location, Marker.class, marker -> data.accept(marker.getPersistentDataContainer()));
+        if (!isOn(root)) {
+            root.remove();
+            this.messages.send(player, this.texts.disabled());
+            return false;
+        }
         if (load(root) == null) {
             root.remove();
             this.messages.send(player, this.texts.noSpace());
@@ -298,31 +368,49 @@ public abstract class Fleet<V extends Vehicle> {
         return count;
     }
 
-    /** A player hits a vehicle: after a few hits in a row it is an item again. On the region of the vehicle. */
+    /**
+     * A player hits a vehicle: after two hits in a row it lies there as an item, like a block. On the region of the
+     * vehicle.
+     */
     void hit(Player player, V vehicle) {
         // Riders reach the hitbox of their own vehicle
         if (vehicle.riders().contains(player) || isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_HIT, 1f, 1f);
-        if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) pickUp(player, vehicle);
+        if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) {
+            remove(player, vehicle).ifPresent(item -> location.getWorld().dropItemNaturally(location, item));
+        } else {
+            // Holding the button counts only once, unlike with blocks
+            player.sendActionBar(this.messages.text("vehicle.break-hint"));
+        }
     }
 
-    /** Turns an empty vehicle into its item. On the region of the vehicle: whoever comes second gets nothing. */
+    /** Puts an empty vehicle into the inventory. On the region of the vehicle. */
     void pickUp(Player player, V vehicle) {
-        if (isInUse(player, vehicle) || vehicle.isRemoved() || !vehicle.root().isValid()) return;
+        if (isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
-        ItemStack picked = createItem(vehicle);
+        remove(player, vehicle)
+                .ifPresent(item -> player.getInventory()
+                        .addItem(item)
+                        .values()
+                        .forEach(rest -> location.getWorld().dropItemNaturally(location, rest)));
+    }
+
+    /**
+     * Turns an empty vehicle into its item.
+     *
+     * @return empty for whoever comes second, and in creative mode if they have one: placing did not take it away
+     */
+    private Optional<ItemStack> remove(Player player, V vehicle) {
+        if (vehicle.isRemoved() || !vehicle.root().isValid()) return Optional.empty();
+        Location location = vehicle.seat().getLocation();
+        ItemStack item = createItem(vehicle);
         dissolve(vehicle);
         vehicle.root().remove();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_BREAK, 1f, 1f);
-        // Like with blocks: placing did not take the item away
         boolean hasOne = player.getGameMode() == GameMode.CREATIVE
-                && player.getInventory().containsAtLeast(picked, 1);
-        if (hasOne) return;
-        player.getInventory()
-                .addItem(picked)
-                .values()
-                .forEach(rest -> location.getWorld().dropItemNaturally(location, rest));
+                && player.getInventory().containsAtLeast(item, 1);
+        return hasOne ? Optional.empty() : Optional.of(item);
     }
 
     private boolean isInUse(Player player, V vehicle) {

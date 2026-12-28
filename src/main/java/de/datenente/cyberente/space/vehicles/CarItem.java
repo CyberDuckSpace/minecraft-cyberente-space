@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.CustomShapedRecipe;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
@@ -65,7 +66,9 @@ public final class CarItem {
         item.editMeta(meta -> {
             meta.displayName(
                     this.messages.text("vehicle.item.name", model, color).decoration(TextDecoration.ITALIC, false));
-            meta.lore(hints(car.model(), horn).stream()
+            List<Component> lore = new ArrayList<>(hints(car.model(), horn));
+            if (car.hasOwnSpeed()) lore.addFirst(this.messages.text("vehicle.item.speed", car.maxKmh()));
+            meta.lore(lore.stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             meta.setMaxStackSize(1);

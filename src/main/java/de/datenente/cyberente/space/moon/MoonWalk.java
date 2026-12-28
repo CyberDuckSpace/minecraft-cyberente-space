@@ -29,6 +29,7 @@ import com.destroystokyo.paper.entity.ai.GoalType;
 import com.destroystokyo.paper.entity.ai.MobGoals;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -41,6 +42,9 @@ import org.bukkit.util.Vector;
  * parents stay as they are. The cow is pushed and turned by hand, as its own walking always goes forward.
  */
 final class MoonWalk implements Goal<Cow> {
+
+    /** One of this many moon cows walks backwards, the others walk like any cow. */
+    static final int DANCER_CHANCE = 4;
 
     /** Where the strolls of an animal are among its goals. */
     static final int PRIORITY = 5;
@@ -84,8 +88,14 @@ final class MoonWalk implements Goal<Cow> {
         this.key = key;
     }
 
-    /** Goals are not saved: call it for every cow that appears. On the cow's region. */
+    /** Chance decides, but by the id: a cow stays what it is after a restart. */
+    static boolean isDancer(UUID cow) {
+        return Math.floorMod(cow.hashCode(), DANCER_CHANCE) == 0;
+    }
+
+    /** For dancers only. Goals are not saved: call it for every cow that appears. On the cow's region. */
     static void teach(Cow cow, GoalKey<Cow> key) {
+        if (!isDancer(cow.getUniqueId())) return;
         MobGoals goals = Bukkit.getMobGoals();
         if (goals.hasGoal(cow, key)) return;
         for (Goal<Cow> goal : List.copyOf(goals.getAllGoals(cow))) {

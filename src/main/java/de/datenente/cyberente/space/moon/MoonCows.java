@@ -141,9 +141,14 @@ public final class MoonCows implements Listener {
         }
         Block ground = world.getHighestBlockAt(x, z);
         if (!MoonGround.isSurface(ground.getType())) return Optional.empty();
-        Cow spawned = world.spawn(ground.getLocation().add(0.5, 1, 0.5), Cow.class, this::mark);
+        return Optional.of(spawn(ground.getLocation().add(0.5, 1, 0.5)));
+    }
+
+    /** On the region of the place, in any world. */
+    public Cow spawn(Location place) {
+        Cow spawned = place.getWorld().spawn(place, Cow.class, this::mark);
         prepare(spawned);
-        return Optional.of(spawned);
+        return spawned;
     }
     // endregion
 
