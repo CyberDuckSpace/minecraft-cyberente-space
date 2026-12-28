@@ -1,0 +1,471 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.DATABASE;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.bases.BaseGrid;
+import de.datenente.cyberente.space.bases.BaseKind;
+import de.datenente.cyberente.space.moon.air.AirBlock;
+import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.RoomAir.Breath;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Chest;
+import org.bukkit.block.Container;
+import org.bukkit.entity.Item;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.loot.LootTables;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** The wings of the main stations, side bases and broken bases. */
+final class BaseChecks {
+
+    private static final String NEW_WORLD = "test_bases";
+    private static final NamespacedKey SMALL_BASES = key("small_bases");
+    private static final int RADIUS = 16;
+
+    /** So far a base may be from its first place. */
+    private static final int SHIFT = 24;
+
+    /** Chunks are generated for it, that takes a while. */
+    private static final long PATIENCE_SECONDS = 90;
+
+    /** See StationWing: the doors of the two wings of the moon station, with the pad in the east. */
+    private static final int WEST_GATE = -39;
+
+    private static final int NORTH_GATE = -42;
+
+    private final SpaceServerTest server;
+    private final RoomAir air = new RoomAir(() -> true);
+
+    BaseChecks(SpaceServerTest server) {
+        this.server = server;
+    }
+
+    /** What the world remembers of a side base. */
+    private record Side(World world, String name, int x, int floor, int z, boolean isDone) {
+
+        Location at(int dx, int dy, int dz) {
+            return new Location(this.world, this.x + dx, this.floor + dy, this.z + dz);
+        }
+    }
+
+    private static NamespacedKey key(String name) {
+        return new NamespacedKey("cyberente", name);
+    }
+
+    // region Finished stations
+    /** Stations that were finished before the switch, with a block of a player where a wing should stand. */
+    void stations(String moon, String mars) {
+        this.server.check("without the switch there are no wings and no small bases", () -> {
+            isTrue(SpaceServerTest.config().contains("\"bases\": false"), "it is on");
+            for (String world : List.of(moon, mars)) {
+                for (String wing : List.of("wing_supply", "wing_science", "wing_living", "wing_operations")) {
+                    isTrue(mark(world, wing) == null, wing + " in " + world);
+                }
+                isTrue(
+                        this.server.onServer(
+                                () -> !world(world).getPersistentDataContainer().has(SMALL_BASES)),
+                        "bases in " + world);
+            }
+        });
+        this.server.check("finished stations get their wings, but not where players have built", () -> {
+            int[] station = mark(moon, "moon_station");
+            Location house = new Location(world(moon), station[0] + 5, station[1] + 3, station[2] - 60);
+            load(house);
+            this.server.at(house, () -> {
+                house.getBlock().setType(Material.BRICKS);
+                return true;
+            });
+            this.server.space("enable bases");
+            patiently(() -> isDone(moon, "wing_supply"), "no first wing on the moon");
+            patiently(() -> isDone(mars, "wing_living") && isDone(mars, "wing_operations"), "no wings on Mars");
+            Location gate = new Location(world(moon), station[0], station[1] + 1, station[2] + NORTH_GATE);
+            isTrue(mark(moon, "wing_science") == null, "a wing on the house");
+            isTrue(type(house) == Material.BRICKS, "the house is gone");
+            isTrue(type(gate) != Material.IRON_DOOR, "a door to nowhere");
+
+            this.server.at(house, () -> {
+                house.getBlock().setType(Material.AIR);
+                return true;
+            });
+            this.server.space("disable bases");
+            this.server.space("enable bases");
+            patiently(() -> isDone(moon, "wing_science"), "no second wing");
+            isTrue(type(gate) == Material.IRON_DOOR, "no door");
+        });
+        this.server.check("every room of the wings has air", () -> {
+            wings(moon);
+            int[] middle = mark(mars, "landing_pad");
+            // See StationWing: south of the dome, and west of that
+            int[][] rooms = {{3, 47}, {0, 64}, {20, 44}, {-20, 44}, {-38, 47}, {-41, 24}, {-41, 64}, {-61, 44}};
+            for (int[] room : rooms) breathes(world(mars), middle, room[0], room[1]);
+        });
+        this.server.check("the wings are protected", () -> {
+            int[] station = mark(moon, "moon_station");
+            isTrue(isProtected(new Location(world(moon), station[0] - 53, station[1], station[2])), "the moon");
+            int[] small = mark(mars, "landing_pad");
+            isTrue(isProtected(new Location(world(mars), small[0], small[1], small[2] + 64)), "Mars");
+        });
+        this.server.check("side bases are built on moon and Mars", () -> {
+            for (String world : List.of(moon, mars)) {
+                patiently(() -> sides(world(world)).stream().anyMatch(Side::isDone), "none in " + world);
+                works(sides(world(world)).getFirst());
+            }
+            isTrue(!names(world(moon)).equals(names(world(mars))), "the same names");
+        });
+        this.server.check(
+                "the warp to a side base waits for somebody who finds it",
+                () -> isTrue(
+                        SpaceServerTest.warps().find("base_aurora").isEmpty()
+                                && SpaceServerTest.warps().find("base_olympus").isEmpty(),
+                        "it is there already"));
+    }
+
+    private void wings(String moon) throws Exception {
+        int[] middle = mark(moon, "moon_station");
+        int[][] rooms = {{-50, 3}, {-53, 20}, {-53, -20}, {-73, 2}, {3, -53}, {20, -56}, {-20, -56}, {2, -76}};
+        for (int[] room : rooms) breathes(world(moon), middle, room[0], room[1]);
+        Location west = new Location(world(moon), middle[0] + WEST_GATE, middle[1] + 1, middle[2]);
+        isTrue(type(west) == Material.IRON_DOOR, "no door in the west");
+    }
+
+    /** Protected, with air, storage and loot. */
+    private void works(Side base) throws Exception {
+        isTrue(isProtected(base.at(0, 0, 0)) && isProtected(base.at(0, 0, 40)), "not protected");
+        isTrue(!isProtected(base.at(0, 0, 80)), "far away is protected as well");
+        Block generator = only(base, AirBlock.GENERATOR);
+        isTrue(count(base, Material.CHEST) == 2 && count(base, Material.ENDER_CHEST) == 1, "no storage");
+        Block barrel = only(base, Material.BARREL);
+        isTrue(this.server.at(barrel.getLocation(), () -> ((Barrel) barrel.getState(false)).hasLootTable()), "no loot");
+        this.server.at(generator.getLocation(), () -> {
+            around(generator.getLocation());
+            ensure(AirBlock.isGenerator(generator), "a plain crafter");
+            Breath breath = this.air.breathe(
+                    UUID.randomUUID(),
+                    generator.getLocation().toCenterLocation().add(0, 1, 0));
+            ensure(breath == Breath.AIR, "no air: " + breath);
+            return true;
+        });
+    }
+    // endregion
+
+    // region New world
+    /** The usual case: everything is on when the world is made. */
+    void newWorld() {
+        this.server.check("a new moon gets its station with wings and side bases", () -> {
+            create();
+            for (String part : List.of("moon_station", "landing_pad", "wing_supply", "wing_science")) {
+                patiently(() -> isDone(NEW_WORLD, part), "no " + part);
+            }
+            wings(NEW_WORLD);
+            patiently(
+                    () -> sides(world(NEW_WORLD)).stream().filter(Side::isDone).count() >= 3,
+                    "only " + sides(world(NEW_WORLD)));
+        });
+        this.server.check("a broken base has loot and is not protected", () -> broken(false));
+        if (DATABASE) this.server.check("a chest of a broken base gives a Space Coin once", () -> broken(true));
+        this.server.check("the side bases are still known when the world comes back", () -> {
+            List<Side> before = sides(world(NEW_WORLD));
+            this.server.onServer(() -> this.server.getServer().unloadWorld(NEW_WORLD, true));
+            create();
+            patiently(() -> isProtected(before.getFirst().at(0, 0, 0)), "not protected any more");
+            isTrue(
+                    sides(world(NEW_WORLD)).stream()
+                            .map(Side::name)
+                            .toList()
+                            .equals(before.stream().map(Side::name).toList()),
+                    "others: " + sides(world(NEW_WORLD)));
+        });
+        this.server.check("without the switch new land stays empty", () -> {
+            this.server.space("disable bases");
+            int before = sides(world(NEW_WORLD)).size();
+            BaseGrid.Spot spot = spot(BaseKind.BROKEN, 2);
+            load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
+            Thread.sleep(3_000);
+            isTrue(chests(spot).isEmpty(), "a base");
+            isTrue(sides(world(NEW_WORLD)).size() == before, "a new side base");
+            isTrue(isProtected(sides(world(NEW_WORLD)).getFirst().at(0, 0, 0)), "the old ones are not protected");
+        });
+    }
+
+    private void create() throws Exception {
+        World world = this.server.onServer(() -> this.server
+                .getServer()
+                .createWorld(new WorldCreator(NEW_WORLD).seed(7).generator("CyberEnte:MOON")));
+        isTrue(world != null, "no world");
+    }
+
+    private void broken(boolean withCoins) throws Exception {
+        if (withCoins) {
+            CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
+            this.server.answer("cyberente enable coins");
+            patiently(() -> core.getCoins().isPresent(), "coins are off");
+        }
+        BaseGrid.Spot spot = spot(BaseKind.BROKEN, withCoins ? 1 : 0);
+        load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
+        patiently(() -> !chests(spot).isEmpty(), "no base at " + spot);
+        // The last chunk may come later
+        Thread.sleep(1_000);
+        Block chest = chests(spot).stream()
+                .filter(block -> has(block, "loot_coins"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no chest with coins"));
+        Location place = chest.getLocation();
+        isTrue(!isProtected(place), "protected");
+        isTrue(this.server.at(place, () -> ((Chest) chest.getState(false)).hasLootTable()), "no loot");
+        // Opens it as a player would
+        fill(chest);
+        if (!withCoins) {
+            isTrue(coins(chest) == 0, "coins although they are off");
+            return;
+        }
+        patiently(() -> coins(chest) == 1, "no coin");
+        this.server.at(place, () -> {
+            Chest again = (Chest) chest.getState();
+            again.setLootTable(LootTables.SIMPLE_DUNGEON.getLootTable());
+            return again.update();
+        });
+        fill(chest);
+        Thread.sleep(2_000);
+        isTrue(coins(chest) == 1, "money out of nothing: " + coins(chest));
+    }
+
+    /** A hopper below takes something out: then the chest is filled. */
+    private void fill(Block chest) throws Exception {
+        this.server.at(chest.getLocation(), () -> {
+            chest.getRelative(0, -1, 0).setType(Material.HOPPER);
+            return true;
+        });
+        patiently(
+                () -> this.server.at(chest.getLocation(), () -> !((Chest) chest.getState(false)).hasLootTable()),
+                "nobody opens the chest");
+    }
+
+    /** In the chest, in the hopper below and on the ground. */
+    private int coins(Block chest) throws Exception {
+        return this.server.at(chest.getLocation(), () -> {
+            int coins = 0;
+            for (Block block : List.of(chest, chest.getRelative(0, -1, 0))) {
+                BlockState state = block.getState(false);
+                if (state instanceof Container container) {
+                    coins += (int) Arrays.stream(container.getInventory().getContents())
+                            .filter(BaseChecks::isCoin)
+                            .count();
+                }
+            }
+            return coins
+                    + (int) chest.getWorld().getNearbyEntities(chest.getLocation(), 4, 4, 4).stream()
+                            .filter(entity -> entity instanceof Item item && isCoin(item.getItemStack()))
+                            .count();
+        });
+    }
+
+    private static boolean isCoin(ItemStack item) {
+        return item != null
+                && !item.isEmpty()
+                && item.getPersistentDataContainer().getKeys().stream()
+                        .anyMatch(key -> key.getKey().contains("coin"));
+    }
+
+    /** One that nobody has seen, outside of the land around the first side bases. */
+    private BaseGrid.Spot spot(BaseKind kind, int index) throws Exception {
+        World world = world(NEW_WORLD);
+        return this.server.onServer(() -> {
+            Location spawn = world.getSpawnLocation();
+            BaseGrid grid = new BaseGrid(world.getSeed(), spawn.getBlockX(), spawn.getBlockZ());
+            int found = 0;
+            for (int cell = 10; cell < 40; cell++) {
+                BaseGrid.Spot spot = grid.inCell(cell, 10).orElse(null);
+                if (spot != null && spot.kind() == kind && found++ == index) return spot;
+            }
+            throw new IllegalStateException("no spot");
+        });
+    }
+
+    private List<Block> chests(BaseGrid.Spot spot) throws Exception {
+        int reach = RADIUS + SHIFT;
+        return blocks(new Location(world(NEW_WORLD), spot.x(), 0, spot.z()), reach, Material.CHEST);
+    }
+    // endregion
+
+    // region World
+    private World world(String name) throws Exception {
+        return Objects.requireNonNull(
+                this.server.onServer(() -> this.server.getServer().getWorld(name)), name);
+    }
+
+    private int[] mark(String name, String key) throws Exception {
+        World world = world(name);
+        return this.server.onServer(
+                () -> world.getPersistentDataContainer().get(key(key), PersistentDataType.INTEGER_ARRAY));
+    }
+
+    private boolean isDone(String world, String key) throws Exception {
+        int[] mark = mark(world, key);
+        return mark != null && mark[4] == 1;
+    }
+
+    /** As the registry saves them. */
+    private List<Side> sides(World world) throws Exception {
+        return this.server.onServer(() -> world
+                .getPersistentDataContainer()
+                .getOrDefault(SMALL_BASES, PersistentDataType.LIST.dataContainers(), List.of())
+                .stream()
+                .filter(base -> "SIDE".equals(base.get(key("kind"), PersistentDataType.STRING)))
+                .map(base -> side(world, base))
+                .toList());
+    }
+
+    private static Side side(World world, PersistentDataContainer base) {
+        int[] numbers = base.get(key("numbers"), PersistentDataType.INTEGER_ARRAY);
+        String name = base.get(key("name"), PersistentDataType.STRING);
+        return new Side(world, name, numbers[0], numbers[1], numbers[2], numbers[4] == 1);
+    }
+
+    private List<String> names(World world) throws Exception {
+        return sides(world).stream().map(Side::name).toList();
+    }
+
+    private void breathes(World world, int[] middle, int x, int z) throws Exception {
+        Location eyes = new Location(world, middle[0] + x + 0.5, middle[1] + 2.5, middle[2] + z + 0.5);
+        load(eyes);
+        this.server.at(eyes, () -> {
+            around(eyes);
+            around(new Location(world, middle[0], middle[1], middle[2]));
+            this.air.changed();
+            Breath breath = this.air.breathe(UUID.randomUUID(), eyes);
+            ensure(breath == Breath.AIR, world.getName() + " " + x + " " + z + ": " + breath);
+            return true;
+        });
+    }
+
+    /** On the server: it hands on only exceptions to the thread of the checks. */
+    private static void ensure(boolean condition, String otherwise) {
+        if (!condition) throw new IllegalStateException(otherwise);
+    }
+
+    /** On Paper, where everything is one region. */
+    private static void around(Location middle) {
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                middle.getWorld()
+                        .getChunkAt((middle.getBlockX() >> 4) + dx, (middle.getBlockZ() >> 4) + dz)
+                        .load();
+            }
+        }
+    }
+
+    /** Fire is one of the things that cannot harm a protected block. */
+    private boolean isProtected(Location place) throws Exception {
+        load(place);
+        return this.server.at(place, () -> {
+            BlockBurnEvent event = new BlockBurnEvent(place.getBlock(), null);
+            this.server.getServer().getPluginManager().callEvent(event);
+            return event.isCancelled();
+        });
+    }
+
+    private Block only(Side base, Material type) throws Exception {
+        List<Block> found = blocks(base.at(0, 0, 0), RADIUS, type);
+        isTrue(found.size() == 1, found.size() + " of " + type);
+        return found.getFirst();
+    }
+
+    private int count(Side base, Material type) throws Exception {
+        return blocks(base.at(0, 0, 0), RADIUS, type).size();
+    }
+
+    /** Blocks with a state of their own around a place. */
+    private List<Block> blocks(Location middle, int reach, Material type) throws Exception {
+        load(middle);
+        return this.server.at(middle, () -> {
+            World world = middle.getWorld();
+            List<Block> found = new ArrayList<>();
+            for (int x = (middle.getBlockX() - reach) >> 4; x <= (middle.getBlockX() + reach) >> 4; x++) {
+                for (int z = (middle.getBlockZ() - reach) >> 4; z <= (middle.getBlockZ() + reach) >> 4; z++) {
+                    Chunk chunk = world.getChunkAt(x, z);
+                    for (BlockState state : chunk.getTileEntities()) {
+                        if (state.getType() == type
+                                && Math.abs(state.getX() - middle.getBlockX()) <= reach
+                                && Math.abs(state.getZ() - middle.getBlockZ()) <= reach) found.add(state.getBlock());
+                    }
+                }
+            }
+            return found;
+        });
+    }
+
+    private boolean has(Block block, String key) {
+        try {
+            return this.server.at(
+                    block.getLocation(),
+                    () -> ((Chest) block.getState(false))
+                            .getPersistentDataContainer()
+                            .has(key(key)));
+        } catch (Exception failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
+    private Material type(Location place) throws Exception {
+        load(place);
+        return this.server.at(place, () -> place.getBlock().getType());
+    }
+
+    private static void load(Location place) throws Exception {
+        CompletableFuture<Chunk> chunk = place.getWorld().getChunkAtAsync(place);
+        chunk.get(PATIENCE_SECONDS, TimeUnit.SECONDS);
+    }
+
+    private static void patiently(Callable<Boolean> condition, String otherwise) throws Exception {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(PATIENCE_SECONDS);
+        while (!condition.call()) {
+            isTrue(System.nanoTime() < end, otherwise);
+            Thread.sleep(200);
+        }
+    }
+    // endregion
+}
