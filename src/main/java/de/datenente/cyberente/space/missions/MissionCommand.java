@@ -35,10 +35,12 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /mission}: the own progress. */
+/** {@code /mission}: the own progress, {@code /mission level}: the levels. */
 public final class MissionCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.missions";
+
+    private static final String LEVEL = "level";
 
     private final MissionDesk desk;
     private final Messages messages;
@@ -70,12 +72,18 @@ public final class MissionCommand extends Command implements TreeCommand {
             return true;
         }
         if (!this.testPermission(sender)) return true;
-        if (sender instanceof Player player) this.desk.tellProgress(player);
-        else this.messages.send(sender, "common.player-only");
+        if (!(sender instanceof Player player)) {
+            this.messages.send(sender, "common.player-only");
+            return true;
+        }
+        String page = args.length == 0 ? "" : args[0];
+        if (LEVEL.equalsIgnoreCase(page)) this.desk.showLevels(player);
+        else this.desk.tellProgress(player);
         return true;
     }
 
-    /** No arguments. */
     @Override
-    public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {}
+    public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
+        root.then(nodes.literal(LEVEL));
+    }
 }

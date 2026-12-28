@@ -33,10 +33,21 @@ import java.util.Optional;
  * @param active whether the next stage is accepted
  * @param delivered what is already done of it: items handed in, animals saved
  * @param rewardDue number of the stage whose items the player has not received yet, 0 for none
+ * @param dailyStage which finished stage (counted from 1) was or will be the last one done as {@link DailyMission}, 0 for none
+ * @param finishedAt when a stage was finished that needs a break afterwards, in milliseconds; 0 for never
  */
-public record MissionProgress(int completed, boolean active, int delivered, int rewardDue) {
+public record MissionProgress(
+        int completed, boolean active, int delivered, int rewardDue, int dailyStage, long finishedAt) {
 
     static final MissionProgress NONE = new MissionProgress(0, false, 0, 0);
+
+    /** After a finished stage the same mission cannot be accepted for this long. */
+    static final long BREAK_MILLIS = 5 * 60 * 1000L;
+
+    /** Never the daily mission and without a break. */
+    MissionProgress(int completed, boolean active, int delivered, int rewardDue) {
+        this(completed, active, delivered, rewardDue, 0, 0);
+    }
 
     /** The active stage, or the next one. */
     MissionStage stage(Mission mission) {
@@ -55,28 +66,73 @@ public record MissionProgress(int completed, boolean active, int delivered, int 
                 && this.completed >= mission.stages().size();
     }
 
+    /** How long the break still takes. A clock that was set back does not make it longer. */
+    long waitMillis(long now) {
+        if (this.active || this.finishedAt == 0) return 0;
+        return Math.clamp(this.finishedAt + BREAK_MILLIS - now, 0, BREAK_MILLIS);
+    }
+
+    // region Daily mission
+    /** Whether the accepted stage counts as the daily mission. */
+    boolean isDaily() {
+        return this.active && this.dailyStage == this.completed + 1;
+    }
+
+    /** Makes the accepted stage the daily mission. */
+    MissionProgress asDaily() {
+        if (!this.active) throw new IllegalStateException("nothing is accepted");
+        return new MissionProgress(
+                this.completed, true, this.delivered, this.rewardDue, this.completed + 1, this.finishedAt);
+    }
+
+    /** What finishing the accepted stage brings. */
+    int coins(Mission mission) {
+        return stage(mission).coins() * (isDaily() ? DailyMission.COIN_FACTOR : 1);
+    }
+
+    /** What the stage whose reward is due has brought. */
+    int rewardCoins(Mission mission) {
+        boolean daily = this.dailyStage > 0 && this.dailyStage == this.completed;
+        return reward(mission).map(MissionStage::coins).orElse(0) * (daily ? DailyMission.COIN_FACTOR : 1);
+    }
+    // endregion
+
     /** Accepting twice changes nothing. */
     MissionProgress accept(Mission mission) {
         if (this.active || isFinished(mission)) return this;
-        return new MissionProgress(this.completed, true, 0, this.rewardDue);
+        return new MissionProgress(this.completed, true, 0, this.rewardDue, this.dailyStage, this.finishedAt);
     }
 
-    /** Hands in items, never more than {@link #missing}; the last one finishes the stage. */
-    MissionProgress deliver(Mission mission, int items) {
+    /**
+     * Hands in items, never more than {@link #missing}; the last one finishes the stage.
+     *
+     * @param now the break starts, but not after the daily mission
+     */
+    MissionProgress deliver(Mission mission, int items, long now) {
         int missing = missing(mission);
         if (items < 0 || items > missing) {
             throw new IllegalArgumentException(items + " items, " + missing + " missing");
         }
         if (!this.active) return this;
-        if (items < missing) {
-            return new MissionProgress(this.completed, true, this.delivered + items, this.rewardDue);
-        }
-        return new MissionProgress(this.completed + 1, false, 0, stage(mission).number());
+        if (items < missing) return withDelivered(this.delivered + items);
+        return new MissionProgress(
+                this.completed + 1,
+                false,
+                0,
+                stage(mission).number(),
+                this.dailyStage,
+                isDaily() ? this.finishedAt : now);
+    }
+
+    /** The same stage with another count, also to look ahead. */
+    MissionProgress withDelivered(int items) {
+        return new MissionProgress(
+                this.completed, this.active, items, this.rewardDue, this.dailyStage, this.finishedAt);
     }
 
     /** One more is done. Nothing changes if there is nothing to do. */
-    MissionProgress advance(Mission mission) {
-        return this.active ? deliver(mission, 1) : this;
+    MissionProgress advance(Mission mission, long now) {
+        return this.active ? deliver(mission, 1, now) : this;
     }
 
     Optional<MissionStage> reward(Mission mission) {
@@ -84,6 +140,7 @@ public record MissionProgress(int completed, boolean active, int delivered, int 
     }
 
     MissionProgress withRewardDue(int stage) {
-        return new MissionProgress(this.completed, this.active, this.delivered, stage);
+        return new MissionProgress(
+                this.completed, this.active, this.delivered, stage, this.dailyStage, this.finishedAt);
     }
 }

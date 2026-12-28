@@ -35,10 +35,11 @@ public final class MissionField {
 
     private final TaskScheduler scheduler;
     private final MissionBoard board;
-    private final Map<MissionTask, FieldWork> work;
+    private final Map<Class<? extends MissionTask>, FieldWork> work;
 
-    /** @param work for tasks that need something in the world */
-    public MissionField(TaskScheduler scheduler, MissionBoard board, Map<MissionTask, FieldWork> work) {
+    /** @param work by the class of the tasks that need something in the world */
+    public MissionField(
+            TaskScheduler scheduler, MissionBoard board, Map<Class<? extends MissionTask>, FieldWork> work) {
         this.scheduler = scheduler;
         this.board = board;
         this.work = Map.copyOf(work);
@@ -58,7 +59,7 @@ public final class MissionField {
     private void look(Player player) {
         for (Assignment assignment : this.board.assignments(player.getUniqueId())) {
             MissionTask task = assignment.mission().task();
-            FieldWork here = this.work.get(task);
+            FieldWork here = this.work.get(task.getClass());
             if (here != null && task.isOpen()) here.look(player, assignment);
         }
     }

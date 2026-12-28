@@ -25,9 +25,11 @@ package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.Way;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 
 /** The title and the lines of the sidebar. */
 final class SidebarTexts {
@@ -69,12 +71,42 @@ final class SidebarTexts {
         if (content.money() != null) lines.add(this.messages.text("scoreboard.money", content.money()));
         for (MissionBoard.Active mission : content.missions()) {
             lines.add(this.messages.text("scoreboard.mission", mission.name(), mission.delivered(), mission.goal()));
-            MissionBoard.Target target = mission.target();
-            if (target != null) lines.add(this.messages.text("scoreboard.target", target.x(), target.z()));
-            MissionBoard.Target delivery = mission.delivery();
-            if (delivery != null) lines.add(this.messages.text("scoreboard.delivery", delivery.x(), delivery.z()));
-            else if (mission.forLeader()) lines.add(this.messages.text("scoreboard.delivery-leader"));
+            if (mission.target() != null) lines.add(target(mission.target(), content.world()));
+            lines.add(delivery(mission.delivery(), content.world()));
         }
         return lines;
+    }
+
+    private Component target(Way way, String here) {
+        return switch (way) {
+            case Way.At at when here.equals(at.world()) -> this.messages.text("scoreboard.target", at.x(), at.z());
+            case Way.At at -> this.messages.text("scoreboard.target-away", away(at));
+            case Way.By by -> this.messages.text("scoreboard.target-leader", names(by));
+            case Way.OnSite onSite -> this.messages.text("scoreboard.target-here");
+        };
+    }
+
+    private Component delivery(Way way, String here) {
+        return switch (way) {
+            case Way.At at when here.equals(at.world()) -> this.messages.text("scoreboard.delivery", at.x(), at.z());
+            case Way.At at -> this.messages.text("scoreboard.delivery-away", away(at));
+            case Way.By by -> this.messages.text("scoreboard.delivery-by", names(by));
+            case Way.OnSite onSite -> this.messages.text("scoreboard.delivery-here");
+        };
+    }
+
+    /** The coordinates would only be confusing in another world. */
+    private Component away(Way.At at) {
+        return at.planet() == null
+                ? Component.text(at.world())
+                : this.messages.text(at.planet().nameKey());
+    }
+
+    private Component names(Way.By by) {
+        List<Component> names = by.leaders().stream()
+                .sorted()
+                .map(leader -> leader.name(this.messages))
+                .toList();
+        return Component.join(JoinConfiguration.separator(Component.text("/")), names);
     }
 }

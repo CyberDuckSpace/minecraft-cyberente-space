@@ -1,0 +1,88 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions.combat;
+
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.FieldWork;
+import de.datenente.cyberente.space.missions.MissionDesk;
+import de.datenente.cyberente.space.missions.site.Sites;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
+/**
+ * The camps of {@link DefeatTask}. The enemies appear when their player comes close, and new ones for those that are
+ * still needed. Each death is counted, whoever helped.
+ */
+public final class DefeatWork implements FieldWork {
+
+    /** The enemies appear when the player is this close. */
+    private static final double SIGHT = 40;
+
+    /** At most this many at a time, a stage can have more. */
+    private static final int MAX_GROUP = 4;
+
+    private final TaskScheduler scheduler;
+    private final Messages messages;
+    private final Sites sites;
+    private final Enemies enemies;
+    private final MissionDesk desk;
+
+    public DefeatWork(TaskScheduler scheduler, Messages messages, Sites sites, Enemies enemies, MissionDesk desk) {
+        this.scheduler = scheduler;
+        this.messages = messages;
+        this.sites = sites;
+        this.enemies = enemies;
+        this.desk = desk;
+    }
+
+    @Override
+    public void look(Player player, Assignment assignment) {
+        if (player.isDead() || !(assignment.mission().task() instanceof DefeatTask task)) return;
+        assignment.place(player.getWorld()).ifPresent(place -> {
+            this.sites.show(player, place, task.squad().camp());
+            if (FieldWork.isNear(player, place, SIGHT) && missing(assignment) > 0) {
+                this.scheduler.runAt(place, () -> gather(player, assignment, task.squad(), place));
+            }
+        });
+    }
+
+    private int missing(Assignment assignment) {
+        return Math.min(assignment.missing(), MAX_GROUP) - this.enemies.present(assignment);
+    }
+
+    /** On the region of the place. */
+    private void gather(Player player, Assignment assignment, Squad squad, Location place) {
+        boolean isFirst = this.enemies.present(assignment) == 0;
+        int found = this.enemies.spawn(
+                player,
+                assignment,
+                squad,
+                place,
+                missing(assignment),
+                counted -> this.desk.countSoon(player, assignment.mission(), saved -> counted.run()));
+        if (isFirst && found > 0) this.messages.send(player, "mission.defeat.found");
+    }
+}

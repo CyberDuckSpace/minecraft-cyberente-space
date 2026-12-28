@@ -25,11 +25,16 @@ package de.datenente.cyberente.space.missions.rescue;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.MissionArea;
 import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.MissionTask;
+import de.datenente.cyberente.space.missions.MissionType;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.missions.Way;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -55,6 +60,16 @@ public final class RescueTask implements MissionTask {
     }
 
     @Override
+    public MissionType defaultType() {
+        return MissionType.RESCUE;
+    }
+
+    @Override
+    public Set<Leader> defaultLeaders() {
+        return Set.of(Leader.LUNA);
+    }
+
+    @Override
     public Component goal(int amount) {
         return this.messages.text("mission.goal.rescue", amount);
     }
@@ -62,18 +77,16 @@ public final class RescueTask implements MissionTask {
     /** All cows of a stage stand at the same place. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(here, MissionArea.GARAGE_SIDE, assignment.stageId());
+        return this.places.find(Planet.MOON, here, MissionArea.GARAGE_SIDE, assignment.stageId());
     }
 
     /** The gate of the garage is open; every other room will do as well. */
     @Override
-    public Optional<Location> delivery(Assignment assignment, World here) {
-        return this.places.garage(here);
-    }
-
-    @Override
-    public boolean isForLeader() {
-        return false;
+    public Way delivery(Assignment assignment, World here) {
+        return this.places
+                .garage(here)
+                .map(garage -> Way.to(garage, Way.Room.GARAGE))
+                .orElseGet(Way.OnSite::new);
     }
 
     /** Cows follow wheat. */
@@ -84,6 +97,6 @@ public final class RescueTask implements MissionTask {
 
     @Override
     public boolean isOpen() {
-        return this.cows.getAsBoolean() && this.places.areKnown();
+        return this.cows.getAsBoolean() && this.places.areKnown(Planet.MOON);
     }
 }

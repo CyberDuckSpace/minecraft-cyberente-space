@@ -32,7 +32,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
-import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -54,19 +53,11 @@ public final class MissionBoard implements Listener {
      * An accepted mission for the sidebar.
      *
      * @param goal how much the stage needs
-     * @param target null if there is nothing to go to in the player's world
-     * @param delivery where to bring it, null if that is not in the player's world or {@code forLeader}
-     * @param forLeader whether it is handed in at the mission leader
+     * @param target null if it can be done anywhere
+     * @param delivery where to bring it
      */
     public record Active(
-            String name,
-            int delivered,
-            int goal,
-            @Nullable Target target,
-            @Nullable Target delivery,
-            boolean forLeader) {}
-
-    public record Target(int x, int z) {}
+            String name, int delivered, int goal, @Nullable Way target, Way delivery) {}
 
     /** @param changes counted, so an answer that is older than the last change is dropped */
     private record Known(Map<String, MissionProgress> missions, int changes) {
@@ -96,13 +87,16 @@ public final class MissionBoard implements Listener {
     }
 
     // region Reading
+    boolean isEnabled() {
+        return this.enabled.getAsBoolean();
+    }
+
     /** The accepted missions in the order of {@code missions.json}; none while missions are off or not known yet. */
     public List<Assignment> assignments(UUID player) {
         if (!this.enabled.getAsBoolean()) return List.of();
-        Map<String, MissionProgress> all =
-                this.known.getOrDefault(player, Known.NOTHING).missions();
+        Map<String, MissionProgress> all = progress(player);
         return this.missions.stream()
-                .map(mission -> new Assignment(player, mission, all.getOrDefault(mission.id(), MissionProgress.NONE)))
+                .map(mission -> Assignment.of(player, mission, all.getOrDefault(mission.id(), MissionProgress.NONE)))
                 .filter(assignment -> assignment.progress().active())
                 .toList();
     }
@@ -121,16 +115,14 @@ public final class MissionBoard implements Listener {
                         assignment.mission().name(),
                         assignment.progress().delivered(),
                         assignment.progress().stage(assignment.mission()).goal(),
-                        target(assignment.place(here), here),
-                        target(assignment.delivery(here), here),
-                        assignment.mission().task().isForLeader()))
+                        assignment.target(here).orElse(null),
+                        assignment.delivery(here)))
                 .toList();
     }
 
-    private static @Nullable Target target(Optional<Location> place, World here) {
-        return place.filter(found -> here.equals(found.getWorld()))
-                .map(found -> new Target(found.getBlockX(), found.getBlockZ()))
-                .orElse(null);
+    /** Everything that is known about a player, by the id of the mission. */
+    Map<String, MissionProgress> progress(UUID player) {
+        return this.known.getOrDefault(player, Known.NOTHING).missions();
     }
     // endregion
 
@@ -154,6 +146,11 @@ public final class MissionBoard implements Listener {
     /** The player did something. */
     void update(UUID player, Mission mission, MissionProgress progress) {
         this.known.computeIfPresent(player, (id, before) -> before.with(mission.id(), progress));
+    }
+
+    /** What the database said just now, while no step of the player was running. */
+    void learn(UUID player, Map<String, MissionProgress> all) {
+        this.known.computeIfPresent(player, (id, before) -> new Known(Map.copyOf(all), before.changes() + 1));
     }
 
     /** Reads these players again: somebody can change the database. Who cannot be read keeps what was known. */

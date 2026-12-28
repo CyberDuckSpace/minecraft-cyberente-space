@@ -28,7 +28,6 @@ import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.commands.brigadier.BrigadierCommands;
 import de.datenente.cyberente.commands.help.HelpTopics;
 import de.datenente.cyberente.core.CyberEnteCore;
-import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
@@ -49,22 +48,8 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyRules;
 import de.datenente.cyberente.space.lobby.ReturnCommand;
 import de.datenente.cyberente.space.mars.MarsGenerator;
-import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionBoard;
-import de.datenente.cyberente.space.missions.MissionCommand;
-import de.datenente.cyberente.space.missions.MissionConfig;
-import de.datenente.cyberente.space.missions.MissionDatabase;
-import de.datenente.cyberente.space.missions.MissionDesk;
-import de.datenente.cyberente.space.missions.MissionField;
-import de.datenente.cyberente.space.missions.MissionItem;
-import de.datenente.cyberente.space.missions.MissionLeader;
-import de.datenente.cyberente.space.missions.MissionPlaces;
-import de.datenente.cyberente.space.missions.MissionTask;
-import de.datenente.cyberente.space.missions.MissionWallet;
-import de.datenente.cyberente.space.missions.probe.ProbeSearch;
-import de.datenente.cyberente.space.missions.probe.ProbeTask;
-import de.datenente.cyberente.space.missions.rescue.CowRescue;
-import de.datenente.cyberente.space.missions.rescue.RescueTask;
+import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
@@ -125,7 +110,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -178,10 +162,9 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private @Nullable UfoFleet ufoFleet;
 
-    private @Nullable PluginDatabase database;
-
     private @Nullable Sidebars sidebars;
-    private MissionBoard missionBoard;
+
+    private @Nullable MissionModule missions;
 
     /** What every part needs. */
     private record Context(
@@ -228,16 +211,17 @@ public final class CyberEnteSpace extends JavaPlugin {
         LandingPads pads = registerUfo(context, moon);
         registerSuit(context);
         registerOres(context);
-        Command missionCommand = registerMissions(context, moon, pads);
+        MissionModule missionModule = registerMissions(context, moon, pads);
+        this.missions = missionModule;
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         Command worldsCommand = registerWorldManagement(context);
-        Command sidebarCommand = registerScoreboard(context);
+        Command sidebarCommand = registerScoreboard(context, missionModule.board());
         registerCommands(
                 services,
                 List.of(
                         carCommand,
-                        missionCommand,
+                        missionModule.command(),
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
@@ -255,7 +239,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.carFleet != null) this.carFleet.clean();
         if (this.ufoFleet != null) this.ufoFleet.clean();
         // Lets queued work finish
-        if (this.database != null) this.database.close();
+        if (this.missions != null) this.missions.close();
     }
 
     /** For worlds of {@code bukkit.yml}; {@code CyberEnte:MOON} from before works as well. */
@@ -479,59 +463,16 @@ public final class CyberEnteSpace extends JavaPlugin {
                         .add(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
-    /** The leaders in the stations, what happens on the way and the progress in the database; returns the command. */
-    private Command registerMissions(Context context, Moon moon, LandingPads pads) {
-        PluginDatabase connection = context.core().getDatabases().openFor(this, MissionDatabase.ENTITIES);
-        this.database = connection;
-        Messages messages = context.messages();
-        TaskScheduler tasks = context.scheduler();
-        BooleanSupplier enabled = context.features().when(Feature.MISSIONS);
-        MissionPlaces places = new MissionPlaces();
-        listen(places);
-        MissionTask rescue = new RescueTask(messages, places, context.features().when(Feature.COWS));
-        MissionTask probe = new ProbeTask(messages, places);
-        List<Mission> all = new MissionConfig(
-                        getLogger(),
-                        messages,
-                        key -> missionItem(key, context.ores()),
-                        Map.of(RescueTask.TYPE, rescue, ProbeTask.TYPE, probe))
-                .load(getDataFolder().toPath());
-
-        MissionDatabase missions = new MissionDatabase(connection);
-        MissionWallet wallet = new MissionWallet(getLogger(), tasks, messages, missions, context.core()::getMoney);
-        listen(wallet);
-        MissionBoard board = new MissionBoard(missions, all, enabled);
-        this.missionBoard = board;
-        listen(board);
-        MissionDesk desk = new MissionDesk(getLogger(), tasks, messages, missions, all, wallet, board);
-
-        CowRescue cows = new CowRescue(tasks, messages, moon.cows(), moon.meteoroids(), this.stationRooms, board, desk);
-        listen(cows);
-        ProbeSearch probes = new ProbeSearch(tasks, messages, board);
-        listen(probes);
-        new MissionField(tasks, board, Map.of(rescue, cows, probe, probes)).start();
-
-        MissionLeader leader = new MissionLeader(tasks, messages, desk, enabled);
-        listen(leader);
-        moon.station().onReady(world -> {
-            moon.station().center(world).ifPresent(places::add);
-            moon.station().leaderPlace(world).ifPresent(leader::standAt);
-        });
-        pads.onReady(world -> pads.leaderPlace(world).ifPresent(leader::standAt));
-        context.features().onChange(Feature.MISSIONS, on -> {
-            leader.switched(on);
-            if (on) getServer().getOnlinePlayers().forEach(board::arrive);
-        });
-        return new MissionCommand(desk, messages, enabled);
-    }
-
-    private static Optional<MissionItem> missionItem(String key, Map<PlanetOre, OreItem> ores) {
-        for (PlanetOre ore : ores.keySet()) {
-            if (OreItem.keyOf(ore).equals(key)) return Optional.of(ores.get(ore));
-        }
-        return Optional.ofNullable(Material.matchMaterial(key))
-                .filter(material -> material.isItem() && !material.isAir())
-                .map(MissionItem::plain);
+    private MissionModule registerMissions(Context context, Moon moon, LandingPads pads) {
+        return new MissionModule(
+                new MissionModule.Services(
+                        this,
+                        context.core(),
+                        context.scheduler(),
+                        context.messages(),
+                        context.features(),
+                        context.ores()),
+                new MissionModule.Planets(moon.station(), pads, this.stationRooms, moon.cows(), moon.meteoroids()));
     }
 
     private void registerChickens(Context context) {
@@ -582,7 +523,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The sidebar and {@code /sidebar}, which hides it for a player. */
-    private Command registerScoreboard(Context context) {
+    private Command registerScoreboard(Context context, MissionBoard missionBoard) {
         CyberEnteCore core = context.core();
         BooleanSupplier enabled = context.features().when(Feature.SCOREBOARD);
         Sidebars bars = new Sidebars(
@@ -594,7 +535,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 List.of(getPluginMeta().getVersion(), core.getPluginMeta().getVersion()),
                 context.messages(),
                 core::getMoney,
-                this.missionBoard);
+                missionBoard);
         this.sidebars = bars;
         context.features().onChange(Feature.SCOREBOARD, on -> {
             if (on) bars.start();

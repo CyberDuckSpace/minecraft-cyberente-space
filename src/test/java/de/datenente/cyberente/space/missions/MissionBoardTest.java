@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -49,8 +50,8 @@ class MissionBoardTest {
     private static final UUID PLAYER = new UUID(1, 2);
 
     private final World moon = mock();
-    private final MissionTask search = mock();
-    private final Mission crystals = mission("crystals", 8, mock());
+    private final MissionTask search = TestMissions.task();
+    private final Mission crystals = mission("crystals", 8, TestMissions.task());
     private final Mission probe = mission("probe", 2, this.search);
     private final MissionDatabase database = mock();
     private final AtomicBoolean enabled = new AtomicBoolean(true);
@@ -59,7 +60,16 @@ class MissionBoardTest {
     private final Player player = mock();
 
     private static Mission mission(String id, int goal, MissionTask task) {
-        return new Mission(id, id, "", task, true, List.of(new MissionStage(1, goal, 0, 0, List.of())));
+        return new Mission(
+                id,
+                id,
+                "",
+                MissionType.MINING,
+                Set.of(Leader.LUNA),
+                Requirement.NONE,
+                task,
+                true,
+                List.of(new MissionStage(1, goal, 0, 0, List.of())));
     }
 
     @BeforeEach
@@ -73,18 +83,16 @@ class MissionBoardTest {
 
     @Test
     void showsTheAcceptedMissionsAndTheirTargets() {
-        when(this.search.place(any(), any())).thenReturn(Optional.of(new Location(this.moon, 120.5, 0, -40.5)));
-        when(this.search.delivery(any(), any())).thenReturn(Optional.of(new Location(this.moon, 0.5, 0, 31.5)));
+        when(this.moon.getName()).thenReturn("moon");
+        Location place = new Location(this.moon, 120.5, 0, -40.5);
+        when(this.search.place(any(), any())).thenReturn(Optional.of(place));
         saved(Map.of("crystals", new MissionProgress(2, false, 0, 0), "probe", new MissionProgress(0, true, 1, 0)));
         this.board.arrive(this.player);
 
+        Way target = new Way.At(120, -41, "moon", null, null);
         assertEquals(
-                List.of(new MissionBoard.Active(
-                        "probe", 1, 2, new MissionBoard.Target(120, -41), new MissionBoard.Target(0, 31), false)),
+                List.of(new MissionBoard.Active("probe", 1, 2, target, new Way.OnSite())),
                 this.board.shown(PLAYER, this.moon));
-        assertEquals(
-                List.of(new MissionBoard.Active("probe", 1, 2, null, null, false)),
-                this.board.shown(PLAYER, mock(World.class)));
         this.enabled.set(false);
         assertTrue(this.board.shown(PLAYER, this.moon).isEmpty());
     }
@@ -100,7 +108,7 @@ class MissionBoardTest {
         slow.complete(Map.of());
 
         assertEquals(
-                Optional.of(new Assignment(PLAYER, this.crystals, accepted)),
+                Optional.of(Assignment.of(PLAYER, this.crystals, accepted)),
                 this.board.assignment(PLAYER, this.crystals));
     }
 

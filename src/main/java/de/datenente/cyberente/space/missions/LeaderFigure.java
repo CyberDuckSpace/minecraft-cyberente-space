@@ -1,0 +1,64 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.missions;
+
+import de.datenente.cyberente.messages.Messages;
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Villager;
+
+/** What a {@link Leader} looks like. The only place that knows it: the posts only need an entity to click on. */
+final class LeaderFigure {
+
+    private final Messages messages;
+
+    LeaderFigure(Messages messages) {
+        this.messages = messages;
+    }
+
+    /** Lets the figure appear, not saved with the world. On the region of the place. */
+    Entity spawn(Leader leader, Location place) {
+        return place.getWorld().spawn(place, Villager.class, figure -> {
+            figure.setPersistent(false);
+            figure.setAI(false);
+            figure.setInvulnerable(true);
+            figure.setSilent(true);
+            figure.setCollidable(false);
+            figure.setGravity(false);
+            figure.setAdult();
+            figure.setVillagerType(type(leader));
+            figure.setProfession(Villager.Profession.CARTOGRAPHER);
+            figure.customName(this.messages.text("mission.leader.tag", leader.name(this.messages)));
+            figure.setCustomNameVisible(true);
+        });
+    }
+
+    private static Villager.Type type(Leader leader) {
+        return switch (leader) {
+            case LUNA -> Villager.Type.SNOW;
+            case ARES -> Villager.Type.DESERT;
+            case ORION -> Villager.Type.TAIGA;
+        };
+    }
+}

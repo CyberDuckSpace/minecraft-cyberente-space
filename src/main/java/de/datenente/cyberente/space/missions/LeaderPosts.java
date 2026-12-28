@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,103 +35,108 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 /**
- * The person in the stations who hands out missions. Not saved with the world: it appears whenever its chunk is
- * loaded, so there is never a second one.
+ * Where the {@link Leader}s stand: one in each station and lobby. They are not saved with the world: each appears whenever
+ * its chunk is loaded, so there is never a second one.
  */
-public final class MissionLeader implements Listener {
+public final class LeaderPosts implements Listener {
+
+    private record Post(Leader leader, Location place) {
+
+        boolean isIn(Chunk chunk) {
+            return this.place.getBlockX() >> 4 == chunk.getX() && this.place.getBlockZ() >> 4 == chunk.getZ();
+        }
+    }
 
     /** Buttons of the menu only work this close (blocks). */
     private static final double REACH = 10;
 
     private final TaskScheduler scheduler;
-    private final Messages messages;
+    private final LeaderFigure figure;
     private final MissionDesk desk;
     private final BooleanSupplier enabled;
 
-    /** Places in the finished stations, by world. */
-    private final Map<UUID, Location> places = new ConcurrentHashMap<>();
+    /** By world. */
+    private final Map<UUID, Post> posts = new ConcurrentHashMap<>();
 
-    private final Map<UUID, Villager> leaders = new ConcurrentHashMap<>();
+    private final Map<UUID, Entity> figures = new ConcurrentHashMap<>();
 
-    public MissionLeader(TaskScheduler scheduler, Messages messages, MissionDesk desk, BooleanSupplier enabled) {
+    public LeaderPosts(TaskScheduler scheduler, Messages messages, MissionDesk desk, BooleanSupplier enabled) {
         this.scheduler = scheduler;
-        this.messages = messages;
+        this.figure = new LeaderFigure(messages);
         this.desk = desk;
         this.enabled = enabled;
     }
 
     // region Appearing
-    /** The station of a world is there, with this place for the leader. One for each world. */
-    public void standAt(Location place) {
-        this.places.put(place.getWorld().getUID(), place);
-        appear(place);
+    /** The building of a leader is there, with this place for them. One for each world. */
+    public void standAt(Leader leader, Location place) {
+        Post post = new Post(leader, place);
+        this.posts.put(place.getWorld().getUID(), post);
+        appear(post);
+    }
+
+    /** In a lobby everything is there from the start. */
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        lobby(event.getWorld());
+    }
+
+    /** Orion stands in every lobby. Other worlds are ignored. */
+    void lobby(World world) {
+        if (LobbyGenerator.isLobby(world)) standAt(Leader.ORION, LobbyGenerator.leaderPlace(world));
     }
 
     /** Missions were switched on or off. */
     public void switched(boolean on) {
         if (on) {
-            this.places.values().forEach(this::appear);
+            this.posts.values().forEach(this::appear);
             return;
         }
-        this.leaders.values().forEach(leader -> this.scheduler.runOn(leader, leader::remove, null));
-        this.leaders.clear();
+        this.figures.values().forEach(figure -> this.scheduler.runOn(figure, figure::remove, null));
+        this.figures.clear();
     }
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        Location place = this.places.get(event.getWorld().getUID());
-        if (place == null) return;
-        Chunk chunk = event.getChunk();
-        if (place.getBlockX() >> 4 == chunk.getX() && place.getBlockZ() >> 4 == chunk.getZ()) appear(place);
+        Post post = this.posts.get(event.getWorld().getUID());
+        if (post != null && post.isIn(event.getChunk())) appear(post);
     }
 
     @EventHandler
     public void onWorldUnload(WorldUnloadEvent event) {
         UUID world = event.getWorld().getUID();
-        this.places.remove(world);
-        this.leaders.remove(world);
+        this.posts.remove(world);
+        this.figures.remove(world);
     }
 
     /** Entities can only be added once the chunk is completely loaded, so a tick later. */
-    private void appear(Location place) {
-        this.scheduler.runAtLater(place, () -> spawn(place), 1L);
+    private void appear(Post post) {
+        this.scheduler.runAtLater(post.place(), () -> spawn(post), 1L);
     }
 
-    private void spawn(Location place) {
-        World world = place.getWorld();
-        if (!this.enabled.getAsBoolean() || !place.isChunkLoaded()) return;
-        Villager present = this.leaders.get(world.getUID());
+    private void spawn(Post post) {
+        if (!this.enabled.getAsBoolean() || !post.place().isChunkLoaded()) return;
+        UUID world = post.place().getWorld().getUID();
+        Entity present = this.figures.get(world);
         if (present != null && present.isValid()) return;
-        this.leaders.put(world.getUID(), world.spawn(place, Villager.class, leader -> {
-            leader.setPersistent(false);
-            leader.setAI(false);
-            leader.setInvulnerable(true);
-            leader.setSilent(true);
-            leader.setCollidable(false);
-            leader.setGravity(false);
-            leader.setAdult();
-            leader.setVillagerType(Villager.Type.SNOW);
-            leader.setProfession(Villager.Profession.CARTOGRAPHER);
-            leader.customName(this.messages.text("mission.leader"));
-            leader.setCustomNameVisible(true);
-        }));
+        this.figures.put(world, this.figure.spawn(post.leader(), post.place()));
     }
     // endregion
 
     // region Players
     private boolean isLeader(Entity entity) {
-        return entity.equals(this.leaders.get(entity.getWorld().getUID()));
+        return entity.equals(this.figures.get(entity.getWorld().getUID()));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -139,14 +145,15 @@ public final class MissionLeader implements Listener {
         // No trading
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (event.getHand() == EquipmentSlot.HAND) this.desk.visit(player, () -> isNear(player));
+        Post post = this.posts.get(player.getWorld().getUID());
+        if (event.getHand() != EquipmentSlot.HAND || post == null) return;
+        this.desk.visit(player, new Talk(post.leader(), () -> isNear(player, post)));
     }
 
-    private boolean isNear(Player player) {
-        Location place = this.places.get(player.getWorld().getUID());
+    private boolean isNear(Player player, Post post) {
         return this.enabled.getAsBoolean()
-                && place != null
-                && place.distanceSquared(player.getLocation()) <= REACH * REACH;
+                && post.place().getWorld().equals(player.getWorld())
+                && post.place().distanceSquared(player.getLocation()) <= REACH * REACH;
     }
 
     /** Players in creative mode could hurt it otherwise. */

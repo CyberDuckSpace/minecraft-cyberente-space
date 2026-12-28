@@ -34,5 +34,6 @@ import java.util.List;
  */
 public record MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {
 
+    /** Some items. */
     public record Reward(MissionItem item, int amount) {}
 }

@@ -58,6 +58,16 @@ class MissionAreaTest {
     }
 
     @Test
+    void campsLieBetweenThePads() {
+        for (int stage = 0; stage < 1000; stage++) {
+            MissionArea.Offset place = MissionArea.OUTSKIRTS.offset("a/" + stage);
+            double distance = Math.hypot(place.x(), place.z());
+            assertTrue(distance > 99 && distance < 151, place.toString());
+            assertTrue(Math.abs(place.z()) > PAD_REACH && Math.abs(place.x()) > PAD_REACH, place.toString());
+        }
+    }
+
+    @Test
     void probesLieBehindThePads() {
         for (int stage = 0; stage < 1000; stage++) {
             MissionArea.Offset place = MissionArea.WILDERNESS.offset("a/" + stage);

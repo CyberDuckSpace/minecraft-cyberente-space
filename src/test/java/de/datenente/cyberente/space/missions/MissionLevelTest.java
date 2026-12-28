@@ -21,31 +21,30 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.missions.probe;
+package de.datenente.cyberente.space.missions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.datenente.cyberente.space.moon.station.BlockPos;
-import de.datenente.cyberente.space.moon.terrain.MoonGround;
 import org.junit.jupiter.api.Test;
 
-class ProbeWreckTest {
+class MissionLevelTest {
 
     @Test
-    void itStandsOnTheGroundAndNeverCrossesAChunk() {
-        assertTrue(ProbeWreck.PARTS.containsKey(new BlockPos(0, 0, 0)));
-        for (BlockPos part : ProbeWreck.PARTS.keySet()) {
-            assertTrue(Math.abs(part.x()) <= ProbeWreck.HALF_LENGTH && Math.abs(part.z()) <= ProbeWreck.HALF_WIDTH);
-            assertTrue(part.y() >= 0, part.toString());
-        }
+    void theLevelsBeginAtTheirThresholds() {
+        assertEquals(new MissionLevel(1, 0, 3), MissionLevel.of(0));
+        assertEquals(new MissionLevel(1, 2, 3), MissionLevel.of(2));
+        assertEquals(new MissionLevel(2, 3, 7), MissionLevel.of(3));
+        assertEquals(new MissionLevel(3, 7, 12), MissionLevel.of(7));
+        assertEquals(new MissionLevel(9, 62, 63), MissionLevel.of(62));
+        assertFalse(MissionLevel.of(62).isHighest());
     }
 
-    /** Then no meteoroid hits it, and it cannot be taken for ground. */
     @Test
-    void itIsNoMoonGround() {
-        ProbeWreck.PARTS.values().forEach(part -> assertFalse(MoonGround.isNatural(part), part.toString()));
-        assertEquals(9, ProbeWreck.PARTS.size());
+    void theHighestLevelHasNoNextOne() {
+        assertEquals(new MissionLevel(MissionLevel.MAX, 63, 0), MissionLevel.of(63));
+        assertEquals(10, MissionLevel.of(10_000).level());
+        assertTrue(MissionLevel.of(63).isHighest());
     }
 }

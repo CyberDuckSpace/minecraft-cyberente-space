@@ -27,6 +27,7 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
+import java.time.Clock;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,17 +36,46 @@ import java.util.concurrent.Executor;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import org.hibernate.Session;
+import org.jspecify.annotations.Nullable;
 
 /** Progress and earned points of the players. Each change is one transaction. */
 public final class MissionDatabase implements HibernateDatabase {
 
     /** All entities, for {@code Databases#openFor}. */
-    public static final Class<?>[] ENTITIES = {SQLMission.class, SQLPoints.class};
+    public static final Class<?>[] ENTITIES = {SQLMission.class, SQLPoints.class, SQLDailyMission.class};
 
     private final PluginDatabase database;
+    private final MissionRules rules;
+    private final Clock clock;
 
-    public MissionDatabase(PluginDatabase database) {
+    /** @param clock its time zone says when a day begins */
+    public MissionDatabase(PluginDatabase database, MissionRules rules, Clock clock) {
         this.database = database;
+        this.rules = rules;
+        this.clock = clock;
+    }
+
+    /**
+     * What a leader has to know.
+     *
+     * @param progress by the id of the mission
+     * @param daily null if there is none today
+     * @param now when this was true
+     */
+    record Visit(
+            Map<String, MissionProgress> progress, @Nullable DailyMission daily, long now) {}
+
+    /**
+     * The answer to accepting.
+     *
+     * @param progress unchanged if it was refused
+     * @param before how the mission stood: only {@link Offer#isAcceptable} ones are accepted
+     */
+    record Acceptance(MissionProgress progress, Offer before) {
+
+        boolean isRefused() {
+            return !this.before.isAcceptable();
+        }
     }
 
     @Override
@@ -60,48 +90,141 @@ public final class MissionDatabase implements HibernateDatabase {
 
     /** By the id of the mission; those the player never accepted are not in it. */
     CompletableFuture<Map<String, MissionProgress>> load(UUID player) {
-        return supplyAsync(
-                "load the missions of " + player,
-                session -> session
-                        .createSelectionQuery("FROM SQLMission row WHERE row.playerUuid = :player", SQLMission.class)
-                        .setParameter("player", player.toString())
-                        .list()
-                        .stream()
-                        .collect(Collectors.toMap(SQLMission::getMission, SQLMission::progress)));
+        return supplyAsync("load the missions of " + player, session -> progress(rows(session, player)));
     }
 
-    CompletableFuture<MissionProgress> accept(UUID player, Mission mission) {
-        return change("accept a mission of " + player, player, mission, progress -> progress.accept(mission));
+    /** Everything for the menu of a leader; the first visit of the day chooses the daily mission. */
+    CompletableFuture<Visit> visit(UUID player, Leader leader) {
+        return supplyAsync("load the missions of " + player, session -> {
+            Moment now = Moment.now(this.clock);
+            Map<String, SQLMission> rows = rows(session, player);
+            DailyMission daily = daily(session, player, leader, rows, now)
+                    .map(SQLDailyMission::daily)
+                    .orElse(null);
+            return new Visit(progress(rows), daily, now.millis());
+        });
     }
 
-    /** Hands in items; the coins of a finished stage are added at once. */
-    CompletableFuture<MissionProgress> deliver(UUID player, Mission mission, int items) {
-        return change("save the delivery of " + player, player, mission, progress -> progress.deliver(mission, items));
+    /** Accepts a mission if the player may do that now: checked here again, the menu can be old. */
+    CompletableFuture<Acceptance> accept(UUID player, Mission mission, Leader leader) {
+        return supplyAsync("accept a mission of " + player, session -> {
+            Moment now = Moment.now(this.clock);
+            Map<String, SQLMission> rows = rows(session, player);
+            SQLDailyMission daily = daily(session, player, leader, rows, now).orElse(null);
+            Offer offer = this.rules.offer(
+                    player, mission, progress(rows), daily == null ? null : daily.daily(), now.millis());
+            MissionProgress progress = offer.assignment().progress();
+            if (!offer.isAcceptable()) return new Acceptance(progress, offer);
+            MissionProgress accepted = progress.accept(mission);
+            if (offer.state() == Offer.State.DAILY) {
+                accepted = accepted.asDaily();
+                daily.store(daily.daily().asTaken());
+            }
+            row(session, player, mission.id(), rows.get(mission.id())).store(accepted);
+            return new Acceptance(accepted, offer);
+        });
+    }
+
+    /** Today's mission of a leader. If the player already works on it, that counts from now on. */
+    private Optional<SQLDailyMission> daily(
+            Session session, UUID player, Leader leader, Map<String, SQLMission> rows, Moment now) {
+        SQLDailyMission saved = session.createSelectionQuery(
+                        "FROM SQLDailyMission row WHERE row.playerUuid = :player AND row.leader = :leader",
+                        SQLDailyMission.class)
+                .setParameter("player", player.toString())
+                .setParameter("leader", leader.id())
+                .uniqueResult();
+        boolean isToday = saved != null
+                && saved.daily().day().equals(now.day())
+                && this.rules.byId(saved.daily().mission()).isPresent();
+        if (!isToday) {
+            Optional<DailyMission> chosen =
+                    DailyMission.choose(this.rules.dailyCandidates(leader, progress(rows)), player, leader, now.day());
+            if (chosen.isEmpty()) return Optional.empty();
+            SQLDailyMission today = saved == null ? new SQLDailyMission(player.toString(), leader.id()) : saved;
+            today.store(chosen.get());
+            if (saved == null) session.persist(today);
+            saved = today;
+        }
+        SQLMission working = rows.get(saved.daily().mission());
+        if (!saved.daily().taken()
+                && working != null
+                && working.progress().active()
+                && !working.progress().isDaily()) {
+            working.store(working.progress().asDaily());
+            saved.store(saved.daily().asTaken());
+        }
+        return Optional.of(saved);
+    }
+
+    private static Map<String, SQLMission> rows(Session session, UUID player) {
+        return session
+                .createSelectionQuery("FROM SQLMission row WHERE row.playerUuid = :player", SQLMission.class)
+                .setParameter("player", player.toString())
+                .list()
+                .stream()
+                .collect(Collectors.toMap(SQLMission::getMission, row -> row));
+    }
+
+    private static Map<String, MissionProgress> progress(Map<String, SQLMission> rows) {
+        return rows.values().stream().collect(Collectors.toMap(SQLMission::getMission, SQLMission::progress));
+    }
+
+    private static SQLMission row(Session session, UUID player, String mission, @Nullable SQLMission present) {
+        if (present != null) return present;
+        SQLMission created = new SQLMission(player.toString(), mission);
+        session.persist(created);
+        return created;
+    }
+
+    /** Hands in items for what the player was shown; the coins of a finished stage are added at once. */
+    CompletableFuture<MissionProgress> deliver(UUID player, Assignment shown, int items) {
+        Mission mission = shown.mission();
+        return change("save the delivery of " + player, player, mission, progress -> {
+            // The items were for another step: an old menu
+            if (progress.completed() != shown.progress().completed()
+                    || progress.delivered() != shown.progress().delivered()) {
+                throw new IllegalStateException("the mission has changed");
+            }
+            return progress.deliver(mission, items, this.clock.millis());
+        });
     }
 
     /** Counts something that was done outside. */
     CompletableFuture<MissionProgress> advance(UUID player, Mission mission) {
-        return change("save the mission of " + player, player, mission, progress -> progress.advance(mission));
+        return change(
+                "save the mission of " + player,
+                player,
+                mission,
+                progress -> progress.advance(mission, this.clock.millis()));
     }
 
-    /** Remembers whether the items of a reward are still due (0 = no). */
-    CompletableFuture<MissionProgress> rewardDue(UUID player, Mission mission, int stage) {
+    /** The items of a finished stage are handed out now. Fails if somebody else was faster, so nobody gets them twice. */
+    CompletableFuture<MissionProgress> claimReward(UUID player, Mission mission, int stage) {
+        return change("save the reward of " + player, player, mission, progress -> {
+            if (progress.rewardDue() != stage) throw new IllegalStateException("the reward is not due any more");
+            return progress.withRewardDue(0);
+        });
+    }
+
+    /** The items could not be handed out after all. */
+    CompletableFuture<MissionProgress> returnReward(UUID player, Mission mission, int stage) {
         return change("save the reward of " + player, player, mission, progress -> progress.withRewardDue(stage));
     }
 
     private CompletableFuture<MissionProgress> change(
             String action, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
         return supplyAsync(action, session -> {
-            SQLMission row = find(session, player, mission).orElseGet(() -> {
-                SQLMission created = new SQLMission(player.toString(), mission.id());
-                session.persist(created);
-                return created;
-            });
+            SQLMission row = row(
+                    session,
+                    player,
+                    mission.id(),
+                    find(session, player, mission).orElse(null));
             MissionProgress before = row.progress();
             MissionProgress after = change.apply(before);
             row.store(after);
             if (after.completed() > before.completed()) {
-                addPoints(session, player, before.stage(mission).coins());
+                addPoints(session, player, before.coins(mission));
             }
             return after;
         });
