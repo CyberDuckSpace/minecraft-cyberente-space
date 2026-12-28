@@ -671,7 +671,7 @@
   "suit.scanner.above": "{0} Blöcke über dir",
   "suit.scanner.below": "{0} Blöcke unter dir",
   "suit.scanner.east": "Osten",
-  "suit.scanner.found": "<aqua>Scanner:</aqua> <white>{0}</white> <gray>Erzblöcke. Der nächste ist {1} Blöcke entfernt, Richtung {2}, {3}.</gray>",
+  "suit.scanner.found": "<aqua>Scanner:</aqua> <white>{0}\u00d7</white> <gray>Erz. Das nächste ist {1} Blöcke entfernt, Richtung {2}, {3}.</gray>",
   "suit.scanner.level": "auf deiner Höhe",
   "suit.scanner.none": "<gray>Du trägst keinen Scanner. Ein Raumanzug-Helm bekommt ihn an der</gray> <yellow>Anzugbank</yellow> <gray>in der Station.</gray>",
   "suit.scanner.north": "Norden",
