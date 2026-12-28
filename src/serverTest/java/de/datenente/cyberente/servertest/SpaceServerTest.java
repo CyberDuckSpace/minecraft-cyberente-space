@@ -124,7 +124,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases")) {
+                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases", "suit")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -145,6 +145,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         checkZoneBorder();
         checkSidebar();
         checkSuit();
+        new SuitChecks(this).switched();
         new FlagChecks(this).run();
         new AirChecks(this).devices();
         // Folia cannot make worlds while it runs
@@ -344,6 +345,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
         check("a tunnel leads from the station to the landing pad", this::tunnel);
         new AirChecks(this).stations("test_moon", "test_mars");
+        new SuitChecks(this).stations("test_moon", "test_mars");
         check("a mission leader stands in both stations and in the lobby", () -> {
             space("enable missions");
             // See PadBlueprint and StationBlueprint

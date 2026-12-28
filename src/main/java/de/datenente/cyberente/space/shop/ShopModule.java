@@ -46,6 +46,17 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Puts the shop together: what it sells, the windows, the payment, the shopkeeper and the button in the quick menu. */
 public final class ShopModule {
 
+    private static final ShopTill.Counter COUNTER = new ShopTill.Counter(
+            "shop",
+            new ShopTill.Texts(
+                    "shop.no-money",
+                    "shop.order.open",
+                    "shop.full",
+                    "shop.order.kept",
+                    "shop.not-enough",
+                    "shop.order.full",
+                    "shop.bought"));
+
     /** What the shop needs of the plugins. */
     public record Services(
             JavaPlugin plugin,
@@ -73,7 +84,7 @@ public final class ShopModule {
         // All plugins have added their items by then
         scheduler.runGlobalLater(() -> logUnknown(logger, groups, items), 1L);
 
-        ShopTill till = new ShopTill(logger, scheduler, messages, core::getMoney);
+        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, core::getMoney);
         listen(till);
         ShopMenu menu = new ShopMenu(scheduler, messages, core::getMoney, groups, items, till, enabled);
         services.quickMenu()

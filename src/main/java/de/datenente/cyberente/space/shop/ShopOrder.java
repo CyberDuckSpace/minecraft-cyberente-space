@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.space.SpaceKeys;
+import java.util.List;
 import java.util.UUID;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -39,45 +40,50 @@ import org.jspecify.annotations.Nullable;
  * @param id makes the payment happen only once
  * @param item one of it
  * @param price for all of it
+ * @param handedIn items paid besides the money; they come back if the money is not enough
  */
-record ShopOrder(UUID id, ItemStack item, int amount, long price) {
+record ShopOrder(UUID id, ItemStack item, int amount, long price, List<ItemStack> handedIn) {
 
-    private static final NamespacedKey ORDER = SpaceKeys.of("shop_order");
     private static final NamespacedKey ID = SpaceKeys.of("id");
     private static final NamespacedKey ITEM = SpaceKeys.of("item");
     private static final NamespacedKey AMOUNT = SpaceKeys.of("amount");
     private static final NamespacedKey PRICE = SpaceKeys.of("price");
-
-    /** For the bookings of Core. */
-    String bookingKey(UUID player) {
-        return "space:shop:" + this.id + ":" + player;
-    }
+    private static final NamespacedKey HANDED_IN = SpaceKeys.of("handed_in");
 
     // region Saved on the player
-    static @Nullable ShopOrder of(Player player) {
-        PersistentDataContainer order =
-                player.getPersistentDataContainer().get(ORDER, PersistentDataType.TAG_CONTAINER);
+    /** @param key where a counter saves its orders */
+    static @Nullable ShopOrder of(Player player, NamespacedKey key) {
+        PersistentDataContainer order = player.getPersistentDataContainer().get(key, PersistentDataType.TAG_CONTAINER);
         if (order == null) return null;
         String id = order.get(ID, PersistentDataType.STRING);
         byte[] item = order.get(ITEM, PersistentDataType.BYTE_ARRAY);
         Integer amount = order.get(AMOUNT, PersistentDataType.INTEGER);
         Long price = order.get(PRICE, PersistentDataType.LONG);
         if (id == null || item == null || amount == null || price == null) return null;
-        return new ShopOrder(UUID.fromString(id), ItemStack.deserializeBytes(item), amount, price);
+        byte[] handedIn = order.get(HANDED_IN, PersistentDataType.BYTE_ARRAY);
+        return new ShopOrder(
+                UUID.fromString(id),
+                ItemStack.deserializeBytes(item),
+                amount,
+                price,
+                handedIn == null ? List.of() : List.of(ItemStack.deserializeItemsFromBytes(handedIn)));
     }
 
-    void save(Player player) {
+    void save(Player player, NamespacedKey key) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         PersistentDataContainer order = data.getAdapterContext().newPersistentDataContainer();
         order.set(ID, PersistentDataType.STRING, this.id.toString());
         order.set(ITEM, PersistentDataType.BYTE_ARRAY, this.item.serializeAsBytes());
         order.set(AMOUNT, PersistentDataType.INTEGER, this.amount);
         order.set(PRICE, PersistentDataType.LONG, this.price);
-        data.set(ORDER, PersistentDataType.TAG_CONTAINER, order);
+        if (!this.handedIn.isEmpty()) {
+            order.set(HANDED_IN, PersistentDataType.BYTE_ARRAY, ItemStack.serializeItemsAsBytes(this.handedIn));
+        }
+        data.set(key, PersistentDataType.TAG_CONTAINER, order);
     }
 
-    static void clear(Player player) {
-        player.getPersistentDataContainer().remove(ORDER);
+    static void clear(Player player, NamespacedKey key) {
+        player.getPersistentDataContainer().remove(key);
     }
     // endregion
 }

@@ -27,6 +27,16 @@ Rettungsschiff hinein und hinaus, Kühe leuchten nur für den Spieler mit der Mi
 Offen: echte Clients (Java und Bedrock) mit Leuchten, Funken und Titel, ob das unsichtbare Leucht-Tier auf Bedrock wirklich fehlt, Folia mit Spielern, zwei Server mit derselben Party,
 ob 20 und 30 Minuten passen.
 
+## Zu prüfen: Module im Raumanzug und Anzugbank
+
+Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und simulierten Spielern: kaufen, einbauen, ausbauen, zu wenig Geld oder Kristalle, volles
+Inventar, zwei Fenster gleichzeitig, jedes Modul mit Wirkung, Rucksack beim Ablegen, Tausch, Tod (mit und ohne Kopf), Verlassen, Stopp,
+Absturz und zu zweit, Kopien, 32 KB, Ausschalten und Einschalten, ein nachgebauter Bedrock-Spieler, Absturz und Datenbank-Ausfall beim Kauf, ohne Geld
+und ohne Mars. Servertests auf Paper 26.2, 26.3 und Folia.
+
+Offen, mit echten Clients (Java und Bedrock): Aussehen von Anzügen, Rucksack, Modulen und Bank, Gefühl von Jetpack und Sprungdüsen, Scanner
+auf Bedrock, Folia mit Spielern. Alle Preise und Stärken sind Vorschläge.
+
 ## Zu prüfen: Flaggen aus CyberEnte
 
 Bis CyberEnte 3.11.6 gehörten sie dorthin (User, 2026-12-28: alle Extras in Space). Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und

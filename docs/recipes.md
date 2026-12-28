@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/item cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -24,7 +24,9 @@ Raketen für den Jäger gibt es vier auf einmal. Craften geht nur mit dem Schalt
 
 Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `air_generator`.
 
-**Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist.
+**Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
+`suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant. Module gibt es nicht an der Werkbank, sondern an der
+Anzugbank in den Stationen ([Preise](configuration.md#anzugbank)).
 
 <img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">
 <img src="images/recipes/suit_chestplate.svg" alt="Rezept: Raumanzug, Oberteil" width="400">
