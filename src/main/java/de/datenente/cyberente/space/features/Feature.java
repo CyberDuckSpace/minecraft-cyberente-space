@@ -64,7 +64,9 @@ public enum Feature implements Switch<Feature> {
     /** The sidebar with server, world, coordinates and money. */
     SCOREBOARD("feature.scoreboard", null),
     /** {@code /shop} and the shopkeeper in the stations. */
-    SHOP("feature.shop", null);
+    SHOP("feature.shop", null),
+    /** A warp to every world, by its name. */
+    WORLD_WARPS("feature.world-warps", null);
 
     private final String messageKey;
 

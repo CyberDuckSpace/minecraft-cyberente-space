@@ -61,6 +61,7 @@
   "feature.vehicles": "Fahrzeuge: alle Arten (/vehicle)",
   "feature.cars": "Autos",
   "feature.boats": "Boote",
+  "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",
   "laser.disabled": "<gray>Die Abwehr-Laser sind gerade ausgeschaltet.</gray>",
   "laser.item.lore": [

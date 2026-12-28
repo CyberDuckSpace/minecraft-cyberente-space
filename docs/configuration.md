@@ -33,7 +33,8 @@ und ist an.
     "recipes": true,
     "worlds": true,
     "scoreboard": true,
-    "shop": true
+    "shop": true,
+    "world_warps": false
   }
 }
 ```
@@ -61,6 +62,7 @@ und ist an.
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
 | `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Von Admins aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
+| `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
 Geänderte Texte von `/worlds` kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.

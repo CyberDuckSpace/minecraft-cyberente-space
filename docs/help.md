@@ -101,6 +101,7 @@ ausgeschaltet, fehlt ihr Thema.
   Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.
 - Sind Warps an, bringt dich `/warp` auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond
   und zur Marsstation.
+- In jede andere Welt kommst du mit `/warp <welt>`, wenn ein Admin das eingeschaltet hat.
 - OPs legen sie mit `/worlds generate lobby NORMAL LOBBY` an und betreten sie mit `/worlds tp lobby`. Admins
   schalten dort mit `/build` das Bauen ein.
 

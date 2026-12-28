@@ -31,7 +31,7 @@ echten Clients: Aussehen der Station und des Himmels (Java und Bedrock), Schutz 
 `bukkit.yml`.
 
 Als Hauptstation (`lobby_home`), geprüft auf Paper 26.2 und 26.3 mit simulierten Spielern: Beitritt aus jeder Welt, Tod und Krankenstation,
-Zurückschleudern, `/setspawn`, feste und eigene Warps, Reittier beim Beitritt, auch unter Last. Servertests auch auf Folia, dort ohne Spieler. Offen: echte Clients.
+Zurückschleudern, `/setspawn`, feste und eigene Warps, Warps je Welt (nur Servertest), Reittier beim Beitritt, auch unter Last. Servertests auch auf Folia, dort ohne Spieler. Offen: echte Clients.
 
 ## Zu prüfen: Raumanzug
 

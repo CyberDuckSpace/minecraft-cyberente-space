@@ -313,15 +313,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         for (String world : List.of("test_moon", "test_mars")) {
             check("the sites of missions come and go in " + world, () -> sites(world));
         }
-        for (String warp : List.of("lobby", "mondstation", "mondlandeplatz", "marsstation")) {
+        for (String warp : List.of("lobby", "moon_station", "moon_pad", "mars_station")) {
             check("the warp " + warp + " leads to a free place", () -> warp(warp));
         }
         check("without the moon its warps are gone", () -> {
             space("disable moon");
-            eventually(() -> warps().find("mondstation").isEmpty(), "still there");
-            isTrue(warps().find("marsstation").isPresent(), "Mars is gone too");
+            eventually(() -> warps().find("moon_station").isEmpty(), "still there");
+            isTrue(warps().find("mars_station").isPresent(), "Mars is gone too");
             space("enable moon");
-            eventually(() -> warps().find("mondlandeplatz").isPresent(), "not back");
+            eventually(() -> warps().find("moon_pad").isPresent(), "not back");
         });
         new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
     }
@@ -332,6 +332,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) != null, "the world is missing");
         eventually(() -> worlds().contains(WORLD), "the world is not registered");
         isTrue(answer("worlds list").contains(WORLD), "not in the list");
+        space("enable world_warps");
+        eventually(() -> warps().find(WORLD).isPresent(), "no warp to the world");
+        isTrue(warps().find("world").isEmpty(), "a warp to the main world");
+        space("disable world_warps");
+        eventually(() -> warps().find(WORLD).isEmpty(), "the warp stays when it is switched off");
+        space("enable world_warps");
         answer("worlds groups add " + GROUP);
         answer("worlds group " + GROUP + " add " + WORLD);
         eventually(() -> answer("worlds groups").contains(GROUP + ": " + WORLD), "not in the group");
@@ -342,6 +348,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
         answer("worlds delete " + WORLD);
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
+        isTrue(warps().find(WORLD).isEmpty(), "a warp to a world that is gone");
+        space("disable world_warps");
         eventually(() -> Files.notExists(folder), "the files are still there");
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
     }

@@ -32,10 +32,12 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.warps.FixedWarp;
 import de.datenente.cyberente.warps.Warps;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.bukkit.Bukkit;
@@ -50,9 +52,9 @@ import org.bukkit.World;
 public final class StationWarps {
 
     static final String LOBBY = "lobby";
-    static final String MOON_STATION = "mondstation";
-    static final String MOON_PAD = "mondlandeplatz";
-    static final String MARS_STATION = "marsstation";
+    static final String MOON_STATION = "moon_station";
+    static final String MOON_PAD = "moon_pad";
+    static final String MARS_STATION = "mars_station";
 
     private final Messages messages;
     private final Warps warps;
@@ -63,6 +65,9 @@ public final class StationWarps {
 
     private final Map<UUID, Location> moonPads = new ConcurrentHashMap<>();
     private final Map<UUID, Location> marsStations = new ConcurrentHashMap<>();
+
+    /** Of all warps, empty while there is none. */
+    private final List<Supplier<Optional<Location>>> places = new CopyOnWriteArrayList<>();
 
     public StationWarps(Messages messages, Warps warps, Features features) {
         this.messages = messages;
@@ -91,8 +96,16 @@ public final class StationWarps {
     /** @param feature the warp is only there while it is on */
     private void add(String id, String nameKey, Material icon, Feature feature, Supplier<Optional<Location>> place) {
         BooleanSupplier open = this.features.when(feature);
-        this.warps.add(new FixedWarp(
-                id, this.messages.text(nameKey), icon, () -> open.getAsBoolean() ? place.get() : Optional.empty()));
+        Supplier<Optional<Location>> now = () -> open.getAsBoolean() ? place.get() : Optional.empty();
+        this.places.add(now);
+        this.warps.add(new FixedWarp(id, this.messages.text(nameKey), icon, now));
+    }
+
+    /** Whether one of them leads into this world now. From any thread. */
+    public boolean leadInto(World world) {
+        return this.places.stream()
+                .flatMap(place -> place.get().stream())
+                .anyMatch(place -> world.equals(place.getWorld()));
     }
 
     private static void remember(Map<UUID, Location> places, Location place) {

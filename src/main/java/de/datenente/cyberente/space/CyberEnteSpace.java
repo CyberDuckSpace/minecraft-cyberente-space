@@ -79,6 +79,7 @@ import de.datenente.cyberente.space.suit.SuitListener;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.warps.StationWarps;
+import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
@@ -86,6 +87,7 @@ import de.datenente.cyberente.switches.SwitchedCommand;
 import de.datenente.cyberente.switches.SwitchedRecipe;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
+import de.datenente.cyberente.warps.Warps;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -189,7 +191,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Moon moon = registerWorlds(context);
         LobbySetup lobby = registerLobby(context);
         LandingPads pads = registerPads(context, moon);
-        new StationWarps(messages, services.getWarps(), features).add(moon.station(), pads);
+        registerWarps(context, moon, pads);
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
                 moon.station(),
@@ -236,6 +238,15 @@ public final class CyberEnteSpace extends JavaPlugin {
     // endregion
 
     // region Registration
+    private void registerWarps(Context context, Moon moon, LandingPads pads) {
+        Warps warps = context.cyberEnte().getWarps();
+        StationWarps stations = new StationWarps(context.messages(), warps, context.features());
+        stations.add(moon.station(), pads);
+        WorldWarps worlds = new WorldWarps(warps, context.features(), stations::leadInto);
+        worlds.addAll();
+        listen(worlds);
+    }
+
     private void listen(Listener listener) {
         getServer().getPluginManager().registerEvents(listener, this);
     }
@@ -473,6 +484,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         for (Feature feature : HELP_TOPICS) {
             topics.showWhile(feature.id(), features.when(feature));
         }
+        // Only a line of a topic
+        topics.feature(Feature.WORLD_WARPS.id(), features.when(Feature.WORLD_WARPS));
     }
 
     private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {
