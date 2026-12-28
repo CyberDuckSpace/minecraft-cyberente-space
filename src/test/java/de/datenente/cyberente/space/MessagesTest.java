@@ -62,7 +62,10 @@ class MessagesTest {
 
     static boolean isKeyLiteral(String literal) {
         // Permissions and file names look the same
-        return !literal.startsWith("cyberente.") && !literal.endsWith(".json") && !literal.endsWith(".mcmeta");
+        return !literal.startsWith("cyberente.")
+                && !literal.endsWith(".json")
+                && !literal.endsWith(".txt")
+                && !literal.endsWith(".mcmeta");
     }
 
     static Set<String> usedKeys() throws IOException {

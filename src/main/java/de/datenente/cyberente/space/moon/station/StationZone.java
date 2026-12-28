@@ -182,8 +182,19 @@ public final class StationZone implements Listener {
     }
 
     // region Asking
-    boolean isProtected(Block block) {
+    public boolean isProtected(Block block) {
         return BorderLine.contains(zonesOf(block.getWorld()), block.getX(), block.getY(), block.getZ());
+    }
+
+    /** Whether the building was made with this block here: it is not one that a player has put there. From any thread. */
+    public boolean isBuiltOf(Block block) {
+        return zonesOf(block.getWorld()).stream()
+                .anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), block.getType()));
+    }
+
+    /** Whether something is finished in this world. From any thread. */
+    public boolean hasBuildings(World world) {
+        return !zonesOf(world).isEmpty();
     }
 
     private boolean isCrop(Block block) {

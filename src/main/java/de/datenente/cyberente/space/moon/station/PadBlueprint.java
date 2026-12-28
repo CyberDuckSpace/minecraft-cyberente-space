@@ -104,6 +104,7 @@ final class PadBlueprint {
         PadBlueprint station = new PadBlueprint();
         station.pad(STATION_PAD_Z);
         station.dome();
+        StorageCorner.MARS.addTo(station.canvas);
         station.canvas.foundation();
         List<BlockPos> landing = PARKING.stream()
                 .map(place -> new BlockPos(place.x(), place.y(), place.z() + STATION_PAD_Z))
