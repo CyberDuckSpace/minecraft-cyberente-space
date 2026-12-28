@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/item cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -19,6 +19,10 @@ Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöc
 <img src="images/recipes/air_duct.svg" alt="Rezept: Luftleitung" width="420">
 
 Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `air_generator`.
+
+<img src="images/recipes/loading_crate.svg" alt="Rezept: Verladekiste" width="420">
+
+Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders`.
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist.
 

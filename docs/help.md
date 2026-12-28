@@ -176,3 +176,19 @@ ausgeschaltet, fehlt ihr Thema.
 - Ein Lager hat Fächer mit je 54 Plätzen. Das erste gehört dir, weitere kaufst du an der Kiste einmal mit Space Coins.
 - Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler
   aufgestellt haben, bleiben normale Kisten.
+
+## 🔨 Auktionshaus – `/cyberente help auction` (oder `auktion`, `auktionshaus`)
+
+- `/auction` öffnet das Auktionshaus: Dort verkaufen sich Spieler gegenseitig Items zum festen Preis.
+- Verkaufen: Nimm den Stapel in die Hand und gib `/auction sell <preis>` ein. Das geht in der Lobby und auf Welten mit einer Station.
+- Suchen: `/auction search <name>`, mit dem englischen Namen wie diamond.
+- Was du kaufst, liegt in deinem Lager in der Station, die du auswählst. Was niemand kauft, kommt in dein Lager zurück.
+- Deine Angebote zeigt `/auction own`. Dort nimmst du sie auch zurück.
+
+## 🚚 Abholaufträge – `/cyberente help pickup_orders` (oder `abholauftrag`, `verladekiste`)
+
+- Stell eine Verladekiste dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf. Den Lohn hinterlegst du dabei.
+- Bis die Fracht da ist, bleibt die Kiste zu. Solange niemand den Auftrag angenommen hat, kannst du ihn zurückziehen.
+- Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.
+- Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.
+- Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.
