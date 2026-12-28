@@ -32,6 +32,7 @@
       "icon": "iron_sword",
       "items": [
         { "item": "iron_sword", "price": 12 },
+        { "item": "laser_gun", "price": 200 },
         { "item": "bow", "price": 10 },
         { "item": "arrow", "amount": 32, "price": 8 },
         { "item": "shield", "price": 10 },

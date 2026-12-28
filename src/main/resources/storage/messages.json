@@ -143,6 +143,14 @@
   "gravity.protected": "<red>Das Gebiet ist geschützt, schwere Objekte bleiben draußen.</red>",
   "gravity.status": "<aqua>{0}</aqua> <gray>\u00B7 {1} Blöcke entfernt \u00B7</gray> <aqua>{2} von {3}</aqua> <gray>Lasern</gray>",
   "gravity.too-heavy": "<gray>Das ist zu schwer für dich. Nimm den</gray> <aqua>Gravitationslaser</aqua> <gray>in die Hand und klick es an.</gray>",
+  "guns.in-vehicle": "<gray>Steig erst aus, dann kannst du schießen.</gray>",
+  "guns.laser.lore": [
+    "<gray>Trifft Monster und Spieler, bis 32 Blöcke weit.</gray>",
+    "<gray>Rechtsklick (Bedrock: Tippen): schießen</gray>",
+    "<gray>In geschützten Gebieten trifft sie niemanden.</gray>"
+  ],
+  "guns.laser.name": "<green>Laser Gun</green>",
+  "guns.off": "<gray>Die Waffen sind gerade ausgeschaltet.</gray>",
   "haul.full": "<gray>In diesem Frachter ist schon ein schweres Objekt.</gray>",
   "haul.loaded": "<aqua>{0}</aqua> <gray>ist im Frachter. Klick den Frachter am Ziel mit dem Gravitationslaser an, dann kommt es wieder heraus.</gray>",
   "haul.no-room": "<gray>Hinter dem Frachter ist kein Platz, oder das Gebiet ist geschützt. Lande woanders, am besten neben der Markierung.</gray>",

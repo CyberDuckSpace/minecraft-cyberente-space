@@ -103,14 +103,16 @@ public final class MissionModule {
 
     private final Services services;
     private final Heavy heavy;
+    private final DefeatTask.Weapons weapons;
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final Command command;
     private final List<Rescued> rescued;
 
-    public MissionModule(Services services, Planets planets, Heavy heavy) {
+    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons) {
         this.services = services;
         this.heavy = heavy;
+        this.weapons = weapons;
         JavaPlugin plugin = services.plugin();
         Logger logger = plugin.getLogger();
         Messages messages = services.messages();
@@ -168,7 +170,7 @@ public final class MissionModule {
                 RescueTask.TYPE, TaskSettings.Factory.always(cows),
                 ProbeTask.TYPE, TaskSettings.Factory.always(new ProbeTask(messages, places)),
                 RepairTask.TYPE, RepairTask.factory(messages, places),
-                DefeatTask.TYPE, DefeatTask.factory(messages, places),
+                DefeatTask.TYPE, DefeatTask.factory(messages, places, this.weapons),
                 PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)),
                 HaulTask.TYPE,
                         HaulTask.factory(new HaulTask.Services(

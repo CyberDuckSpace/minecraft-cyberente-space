@@ -94,7 +94,7 @@ sofort nach jeder Änderung an Gerät oder Leitung. Teile in nicht geladenen Chu
 - **Fracht liefern:** abwechselnd von Luna zu Ares und zurück. Das Paket gilt nur für den Spieler und diese Lieferung; geht es
   verloren, gibt der Absender ein neues.
 - **Signalkette:** Leuchtfeuer anklicken, abwechselnd auf Mond und Mars.
-- **Ausgegebene Items:** Den Weizen für die Kühe, den Datenspeicher, die Fracht und den geliehenen Gravitationslaser gibt die Mission selbst aus. Sie sind
+- **Ausgegebene Items:** Den Weizen für die Kühe, den Datenspeicher, die Fracht, die Laser Gun und den geliehenen Gravitationslaser gibt die Mission selbst aus. Sie sind
   markiert und verschwinden, sobald ihre Stufe oder Lieferung vorbei oder abgebrochen ist: aus Inventar, Händen, Cursor, Werkbank, Endertruhe
   und aus Bündeln und Shulker-Kisten darin; aus einer Kiste, wenn der Spieler sie öffnet; war er offline, beim nächsten
   Betreten. Beim Wegwerfen, beim Tod und bei anderen Spielern verschwinden sie auch. Man kann sie weder verarbeiten noch
@@ -129,6 +129,30 @@ die Mission, einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber au
 - **Nichts geht verloren, nichts verdoppelt sich:** Wer den Laser weglegt, stirbt, den Server verlässt, einsteigt oder die Welt wechselt,
   lässt das Objekt los. Sind alle weg, der Chunk entladen, die Mission nicht mehr aktiv oder der Server neu gestartet, liegt es beim
   nächsten Mal wieder am Start. Mit der Mission verschwindet es.
+
+### Waffen
+
+Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coins (Gravitationslaser).
+
+| | Java | Bedrock |
+|---|---|---|
+| Laser Gun: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
+| Gravitationslaser: Monster packen | Rechtsklick, bis 12 Blöcke weit | Tippen oder Linksklick |
+| Monster wegschleudern | Linksklick | Tippen oder Linksklick |
+| Monster loslassen | Rechtsklick | Schleichen und tippen |
+| Abstand (bis 8 Blöcke) | Schleichen und Mausrad | Schleichen und den Platz wechseln |
+
+- **Laser Gun:** 6 Schaden (3 Herzen), 32 Blöcke weit, alle 0,75 Sekunden ein Schuss, ohne Munition. Der Missionsleiter leiht sie für
+  Kampfmissionen (`defeat`). Blöcke bleiben ganz.
+- **Wen sie trifft:** Monster und Spieler. Nicht in geschützten Zonen und in der Lobby, und niemanden aus der eigenen Party, solange dort
+  „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer
+  geschützten Zone steht, trifft keine Spieler. Der Schaden ist ein normaler Angriff des Schützen: PvP der Welt und
+  Schutz-Plugins gelten.
+- **Gravitationslaser:** packt zusätzlich Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe, dafür muss auch `gravity_laser` an sein. Keine Bosse, Wärter,
+  Shulker, Reiter, angeleinte oder von anderen stillgelegte Monster. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
+- **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 12 (6 Herzen), und zählt für den Spieler. In oder aus geschützten Zonen kommt kein
+  Monster. Schwere Fracht schiebt ein Linksklick nur einen Block weiter weg.
+- **Niemand bleibt hängen:** Nach Tod, Verlassen, Weltwechsel, entladenem Chunk oder Neustart verhält sich das Monster wieder normal.
 
 ### Missionen in der Party
 
