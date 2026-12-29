@@ -300,7 +300,10 @@ bei jedem Auto.
 
 - **Linksklick** schießt einen Laser aus dem Turm: 60 Blöcke weit, zweieinhalb Herzen, alle 0,7 Sekunden, also schwächer als beim Jäger. **Rechtsklick** schießt eine Rakete aus dem
   Inventar, nur mit `rockets`. Gehupt wird mit der Leertaste. Auf Bedrock tippt man in der Leiste.
-- Gezielt und getroffen wird nach denselben Regeln wie beim [Jäger](#raketen-und-laser-des-jägers), höchstens 60 Grad zur Seite, nie in geschützten Gebieten.
+- **Turm:** Er folgt dem Blick des Fahrers rundum, höchstens 180 Grad pro Sekunde, die Kanone dazu je 45 Grad hoch und runter. Laser und Raketen gehen dorthin, wohin der Turm
+  gerade zeigt, auch wenn er sich noch dreht. Ohne Fahrer bleibt er stehen. Alle auf Java sehen ihn sich drehen, auch ohne Resource Pack; auf Bedrock zeigt das Modell immer nach
+  vorne, nur der Schuss folgt.
+- Getroffen wird nach denselben Regeln wie beim [Jäger](#raketen-und-laser-des-jägers), nie in geschützten Gebieten.
 - **Schutz:** Bei allen, die drin sitzen, kommt nur die Hälfte des Schadens an. Hunger, Ertrinken, Gift und der Sturz ins Leere wirken ganz.
 - **Abbauen** braucht fünf Schläge hintereinander statt zwei.
 

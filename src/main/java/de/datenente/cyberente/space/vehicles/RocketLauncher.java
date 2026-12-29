@@ -29,7 +29,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-/** Shoots rockets to where the driver looks, in turns from both sides of the vehicle. */
+/** Shoots rockets to where the weapons point ({@link ArmedVehicle#aim}), in turns from both sides of the vehicle. */
 final class RocketLauncher {
     /** Two seconds. */
     static final int RELOAD_TICKS = 40;
@@ -94,9 +94,6 @@ final class RocketLauncher {
     }
 
     private Location rail() {
-        Location place = this.vehicle.place();
-        return place.add(CarBody.offset(
-                        place.getYaw(), (float) (this.side * this.rail.getX()), (float) this.rail.getZ()))
-                .add(0, this.rail.getY(), 0);
+        return this.vehicle.mount(this.rail.clone().setX(this.side * this.rail.getX()));
     }
 }

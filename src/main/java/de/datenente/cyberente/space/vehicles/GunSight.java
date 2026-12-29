@@ -31,9 +31,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
-/** What the driver of an armed vehicle aims at: where they look, but only forwards. */
+/** What the driver of an armed vehicle aims at: where its weapons point, see {@link ArmedVehicle#aim}. */
 final class GunSight {
-    /** The pilot can aim this far away from the front of the vehicle (degrees). */
+    /** Weapons that only shoot forwards aim this far away from the front of the vehicle (degrees). */
     static final double MAX_ANGLE = 60;
 
     /** Targets are found this far beside the middle of the ray, the pilot sits in a moving ship. */
@@ -54,7 +54,7 @@ final class GunSight {
     /** @param reach how far the weapon shoots */
     Aim look(Player pilot, double reach) {
         Location eye = pilot.getEyeLocation();
-        Vector direction = direction(eye.getDirection(), this.vehicle.forward());
+        Vector direction = this.vehicle.aim(eye.getDirection());
         RegionRay ray = RegionRay.cast(eye, direction, reach, RAY_SIZE, target -> isTarget(pilot, target));
         return new Aim(ray.end().toVector(), ray.target());
     }

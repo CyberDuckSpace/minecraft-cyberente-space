@@ -33,7 +33,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /**
- * The cannons of an {@link ArmedVehicle}: a left click of the driver shoots to where they look, but only forwards. The
+ * The cannons of an {@link ArmedVehicle}: a left click of the driver shoots to where they point ({@link ArmedVehicle#aim}). The
  * {@link HitRules} say who is hurt, blocks are safe. Where nobody can be hit it only glows.
  */
 final class VehicleLaser {
@@ -97,9 +97,9 @@ final class VehicleLaser {
         Vector muzzle = this.strength.muzzle();
         boolean isSingle = muzzle.getX() == 0;
         for (int side = isSingle ? 1 : -1; side <= 1; side += 2) {
-            Vector from = place.toVector()
-                    .add(CarBody.offset(place.getYaw(), (float) (side * muzzle.getX()), (float) muzzle.getZ()))
-                    .add(new Vector(0, muzzle.getY(), 0));
+            Vector from = this.vehicle
+                    .mount(muzzle.clone().setX(side * muzzle.getX()))
+                    .toVector();
             Vector way = end.clone().subtract(from);
             int points = Math.max(1, (int) (way.length() * DENSITY));
             for (int point = 0; point <= points; point++) {

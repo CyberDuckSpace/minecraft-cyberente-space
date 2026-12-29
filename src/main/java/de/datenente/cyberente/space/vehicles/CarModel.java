@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
  * @param passengers the places of the passengers (x, z); others get in with a right click
  * @param parts the boxes of the model
  * @param ingredient what the recipe of this car needs
- * @param turret where the laser of an armoured car comes out; null for all others
+ * @param turret of an armoured car; null for all others
  */
 public record CarModel(
         String id,
@@ -62,7 +62,7 @@ public record CarModel(
         List<Vector2f> passengers,
         List<Part> parts,
         Material ingredient,
-        @Nullable Vector3f turret) {
+        @Nullable Turret turret) {
 
     /** The model of the cars up to 3.9.3 and of players who never chose one. */
     public static final String DEFAULT_ID = "classic";
@@ -222,18 +222,61 @@ public record CarModel(
         }
     }
 
+    /** The moving parts of a turret. */
+    public enum TurretPart {
+        /** Turns with everything on it. */
+        BASE("turret"),
+        /** The cannon, which also goes up and down. */
+        GUN("gun");
+
+        /** In the names of the item models in the resource pack. */
+        private final String modelName;
+
+        TurretPart(String modelName) {
+            this.modelName = modelName;
+        }
+
+        /** The part of a {@code "turret"} value in vehicle-models.json, e.g. {@code "gun"}. */
+        static TurretPart parse(String name) {
+            return valueOf(name.toUpperCase(Locale.ROOT));
+        }
+    }
+
+    /**
+     * How the turret of an armoured car moves.
+     *
+     * @param muzzle where the laser comes out while it points forward
+     * @param center what the turret turns around (x, z)
+     * @param hinge what the cannon goes up and down around, while it points forward
+     */
+    public record Turret(Vector3f muzzle, Vector2f center, Vector3f hinge) {
+
+        /** Moves a point of this part and returns how it is turned. */
+        Quaternionf move(Vector3f point, TurretPart part, TurretPose pose) {
+            if (part == TurretPart.GUN) {
+                Quaternionf lifted = new Quaternionf().rotationX((float) Math.toRadians(pose.pitch()));
+                lifted.transform(point.sub(this.hinge)).add(this.hinge);
+            }
+            Vector3f middle = new Vector3f(this.center.x, 0f, this.center.y);
+            pose.turned(TurretPart.BASE).transform(point.sub(middle)).add(middle);
+            return pose.turned(part);
+        }
+    }
+
     /**
      * One box of the model.
      *
      * @param center center of the box
      * @param size size of the box
-     * @param mouth which part of the mouth it is, null if it does not move
+     * @param mouth which part of the mouth it is, null if it is none
+     * @param turret which part of the turret it is, null if it is none
      */
     public record Part(
             Role role,
             Vector3f center,
             Vector3f size,
-            @Nullable Mouth mouth) {
+            @Nullable Mouth mouth,
+            @Nullable TurretPart turret) {
 
         float minZ() {
             return this.center.z - this.size.z / 2f;
@@ -259,6 +302,12 @@ public record CarModel(
         return ITEM_MODEL_PREFIX + model + color;
     }
 
+    /** The name of a part of the turret in the resource pack; the cannon has the same colour on every car. */
+    String turretModel(TurretPart part, String color) {
+        String name = ITEM_MODEL_PREFIX + this.id + "_" + part.modelName;
+        return part == TurretPart.GUN ? name : name + "_" + color;
+    }
+
     /**
      * Spawns the parts at the given location, not yet mounted.
      *
@@ -273,7 +322,7 @@ public record CarModel(
             Material material = part.role().material == null ? bodyMaterial : part.role().material;
             BlockDisplay spawned = world.spawn(location, BlockDisplay.class, display -> {
                 display.setBlock(material.createBlockData());
-                display.setTransformation(transformation(part, heightOffset, this.driver, 0f, BitePose.REST));
+                display.setTransformation(transformation(part, heightOffset, 0f, BitePose.REST, TurretPose.REST));
                 display.setInterpolationDuration(TURN_INTERPOLATION_TICKS);
                 display.setPersistent(false);
                 display.setRotation(location.getYaw(), 0f);
@@ -297,11 +346,32 @@ public record CarModel(
         Vector3f corner = new Vector3f(part.center()).sub(size.x / 2f, size.y / 2f, size.z / 2f);
         Quaternionf jaw =
                 part.mouth() == null ? new Quaternionf() : part.mouth().move(corner, bite);
-        corner.sub(driver.x, (float) heightOffset, driver.y);
+        return onSeat(corner, jaw, new Vector3f(size), heightOffset, driver, turn);
+    }
+
+    /** Like the other one, also for the parts of the turret. */
+    Transformation transformation(Part part, double heightOffset, float turn, BitePose bite, TurretPose pose) {
+        if (this.turret == null || part.turret() == null) {
+            return transformation(part, heightOffset, this.driver, turn, bite);
+        }
+        Vector3f corner = new Vector3f(part.center()).sub(new Vector3f(part.size()).div(2f));
+        Quaternionf turned = this.turret.move(corner, part.turret(), pose);
+        return onSeat(corner, turned, new Vector3f(part.size()), heightOffset, this.driver, turn);
+    }
+
+    /**
+     * From the car to the driver's seat, where the displays ride.
+     *
+     * @param point of the car where the display begins
+     * @param turned how the part is turned in the car
+     */
+    private static Transformation onSeat(
+            Vector3f point, Quaternionf turned, Vector3f scale, double heightOffset, Vector2f driver, float turn) {
+        point.sub(driver.x, (float) heightOffset, driver.y);
         // Clients draw a display turned by -yaw around Y; a larger yaw is a turn by -turn
         Quaternionf rotation = new Quaternionf().rotationY((float) Math.toRadians(-turn));
-        rotation.transform(corner);
-        return new Transformation(corner, rotation.mul(jaw), new Vector3f(size), new Quaternionf());
+        rotation.transform(point);
+        return new Transformation(point, rotation.mul(turned), scale, new Quaternionf());
     }
 
     /**
@@ -312,18 +382,37 @@ public record CarModel(
      * @param turn see {@link #transformation}
      */
     static Transformation packTransformation(double heightOffset, Vector2f driver, float turn) {
-        Vector3f offset = new Vector3f(-driver.x, PACK_MODEL_LIFT - (float) heightOffset, -driver.y);
-        Quaternionf rotation = new Quaternionf().rotationY((float) Math.toRadians(-turn));
-        return new Transformation(rotation.transform(offset), rotation, new Vector3f(1f), new Quaternionf());
+        Vector3f middle = new Vector3f(0f, PACK_MODEL_LIFT, 0f);
+        return onSeat(middle, new Quaternionf(), new Vector3f(1f), heightOffset, driver, turn);
     }
 
-    /** Puts every display (in the order of {@link #parts}) at the given turn and bite, interpolated by the clients. */
-    void move(List<BlockDisplay> displays, double heightOffset, float turn, BitePose bite) {
+    /** The same for a part of the turret, whose item model is drawn at the same place as the car. */
+    Transformation packTurretTransformation(TurretPart part, double heightOffset, float turn, TurretPose pose) {
+        if (this.turret == null) throw new IllegalStateException(this.id + " has no turret");
+        Vector3f middle = new Vector3f(0f, PACK_MODEL_LIFT, 0f);
+        Quaternionf turned = this.turret.move(middle, part, pose);
+        return onSeat(middle, turned, new Vector3f(1f), heightOffset, this.driver, turn);
+    }
+
+    /**
+     * Puts the displays (in the order of {@link #parts}) at the given turn, bite and turret, interpolated by the
+     * clients.
+     *
+     * @param onlyTurret leaves all other displays alone
+     */
+    void move(
+            List<BlockDisplay> displays,
+            double heightOffset,
+            float turn,
+            BitePose bite,
+            TurretPose pose,
+            boolean onlyTurret) {
         for (int index = 0; index < displays.size(); index++) {
             BlockDisplay display = displays.get(index);
-            if (!display.isValid()) continue;
+            Part part = this.parts.get(index);
+            if (!display.isValid() || onlyTurret && part.turret() == null) continue;
             display.setInterpolationDelay(0);
-            display.setTransformation(transformation(this.parts.get(index), heightOffset, this.driver, turn, bite));
+            display.setTransformation(transformation(part, heightOffset, turn, bite, pose));
         }
     }
 }

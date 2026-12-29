@@ -65,7 +65,12 @@ Einen Strahl bis zum ersten Block oder Ziel liefert `combat/RegionRay`, er endet
 Wer von dort verletzt, ob Laser Gun, Fahrzeug, Wache oder Räuber, wird vom Energieschild aufgehalten. Schutz gegen Laser in einem Anzug gehört auch dorthin.
 
 **Bewaffnete Fahrzeuge** setzen `ArmedVehicle` um (`place()`, `forward()`, `guns()`) und nennen ein `VehicleLaser`, einen `RocketLauncher` oder beides als `VehicleTool`; ein `GunSight` zielt für
-beide. Ein Auto mit `"turret": [x, y, z]` in `vehicle-models.json` ist ein Panzerwagen: Dort kommt der Laser heraus, `ArmorListener` hält Schaden ab.
+beide. Wohin die Waffen zeigen, sagt das Fahrzeug mit `aim(blick)`: ohne eigene Regel nach vorne, bis 60 Grad zur Seite. `mount(punkt)` ist der Ort der Mündung.
+
+**Panzerwagen** ist jedes Auto mit `"turret"` in `vehicle-models.json`: `muzzle` (dort kommt der Laser heraus), `center` (x, z, darum dreht sich der Turm) und `hinge` (darum geht die
+Kanone hoch und runter). Bei den Teilen steht `"turret": "base"` oder `"gun"`. `CarTurret` folgt dem Blick, `TurretPose` rechnet die Winkel, `ArmorListener` hält Schaden ab.
+Mit Pack zeichnet `PackTurret` den Turm als zwei eigene Item-Displays. Sie sind „Luft“ mit dem Namen des Teils in `custom_model_data`: Ein altes Pack zeigt dort nichts und am Auto
+weiter den festen Turm. Die Zahl 1 am Auto sagt dem neuen Pack, dass es den festen weglässt; ein altes Plugin schickt sie nicht.
 
 ## Strahl und Frachtboxen
 

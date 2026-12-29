@@ -16,7 +16,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: **Mausrad** wählt, **Rechtsklick** benutzt, Bedrock tippt darauf. Platz **9** bleibt dein eigenes Item, **F** öffnet das Bordmenü. Lieber nur ein Bild oder andere Tasten? Das stellst du in den `/settings` ein.
-- Nur mit eingeschaltetem `armored_car`: **Panzerwagen**: zwei Plätze, langsam, vom Mars. **Linksklick** schießt mit einem Laser, **Rechtsklick** mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge.
+- Nur mit eingeschaltetem `armored_car`: **Panzerwagen**: zwei Plätze, langsam, vom Mars. **Linksklick** schießt mit einem Laser, **Rechtsklick** mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Der Turm folgt deinem Blick rundum. Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge.
 
 ## 🏁 Autorennen – `/cyberente help races` (oder `rennen`)
 

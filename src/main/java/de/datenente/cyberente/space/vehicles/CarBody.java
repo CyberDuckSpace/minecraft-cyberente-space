@@ -109,6 +109,9 @@ final class CarBody {
     /** The whole car as one item model for Java players with the resource pack, hidden from everyone else. */
     final ItemDisplay packBody;
 
+    /** Next to {@link #packBody}, only for armoured cars. */
+    private final @Nullable PackTurret packTurret;
+
     /** Stand-in body for Bedrock players (wears the car model), hidden from everyone else. */
     final ArmorStand bedrockBody;
 
@@ -124,10 +127,11 @@ final class CarBody {
 
     private String color;
 
-    /** The yaw and the mouth the displays show right now. */
+    /** The yaw, the mouth and the turret the displays show right now. */
     private float shownYaw;
 
     private BitePose shownBite = BitePose.REST;
+    private TurretPose shownTurret = TurretPose.REST;
 
     // region Spawning
     /**
@@ -152,6 +156,8 @@ final class CarBody {
         this.parts =
                 this.model.spawn(world, location, CarColors.BLOCKS.get(this.color), PASSENGER_HEIGHT, this.bodyParts);
         this.packBody = spawnPackBody(world, location, this.model, this.color);
+        this.packTurret =
+                this.model.isArmored() ? new PackTurret(location, this.model, this.color, PASSENGER_HEIGHT) : null;
         this.bedrockBody = BedrockStand.spawn(world, location, carItem(this.model, this.color, 0f));
         this.bedrockBody.setVisibleByDefault(false);
         this.bedrockSignal = new BedrockSignal(this.bedrockBody);
@@ -163,13 +169,14 @@ final class CarBody {
         // Before any player gets in: the first passenger is never a player, so the client never takes control
         this.parts.forEach(this.seat::addPassenger);
         this.seat.addPassenger(this.packBody);
+        if (this.packTurret != null) this.packTurret.displays().forEach(this.seat::addPassenger);
         this.seat.addPassenger(this.bedrockBody);
     }
 
     /** The model of the resource pack; shown only to Java players who have the pack ({@link #showTo}). */
     private static ItemDisplay spawnPackBody(World world, Location location, CarModel model, String color) {
         return world.spawn(location, ItemDisplay.class, display -> {
-            display.setItemStack(carItem(model, color, 0f));
+            display.setItemStack(packItem(model, color));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTransformation(CarModel.packTransformation(PASSENGER_HEIGHT, model.driver(), 0f));
             display.setInterpolationDuration(CarModel.TURN_INTERPOLATION_TICKS);
@@ -203,10 +210,15 @@ final class CarBody {
         });
     }
 
+    /** What {@link #packBody} shows with a shut mouth. */
+    private static ItemStack packItem(CarModel model, String color) {
+        return carItem(model, color, model.isArmored() ? PackTurret.TURRET_APART : 0f);
+    }
+
     /**
      * The car item of the resource pack (item display and Bedrock stand-in), see {@link CarModel#itemModel}.
      *
-     * @param signal the mouth ({@link BitePose#signal}); only models with a mouth look at it
+     * @param signal the mouth ({@link BitePose#signal}) or {@link PackTurret#TURRET_APART}; other models ignore it
      */
     private static ItemStack carItem(CarModel model, String color, float signal) {
         CustomItem item = CustomItem.of(Material.PAPER).itemModel(model.itemModel(color));
@@ -355,14 +367,20 @@ final class CarBody {
     }
 
     /**
-     * Turns the displays to the yaw of the car and moves the mouth.
+     * Turns the displays to the yaw of the car and moves the mouth and the turret.
      *
      * @param speed blocks per tick, below 0 = backwards
      */
-    void turn(float yaw, BitePose bite, double speed) {
-        if (yaw != this.shownYaw || !bite.equals(this.shownBite)) {
-            float turn = Car.wrap(yaw - this.spawnYaw);
-            this.model.move(this.parts, PASSENGER_HEIGHT, turn, bite);
+    void turn(float yaw, BitePose bite, TurretPose turret, double speed) {
+        float turn = Car.wrap(yaw - this.spawnYaw);
+        boolean moves = yaw != this.shownYaw || !bite.equals(this.shownBite);
+        if (moves || !turret.equals(this.shownTurret)) {
+            // While only the turret turns, the rest of the car costs no packets
+            this.model.move(this.parts, PASSENGER_HEIGHT, turn, bite, turret, !moves);
+            if (this.packTurret != null) this.packTurret.move(turn, turret);
+            this.shownTurret = turret;
+        }
+        if (moves) {
             if (this.packBody.isValid()) {
                 this.packBody.setInterpolationDelay(0);
                 this.packBody.setTransformation(
@@ -390,7 +408,9 @@ final class CarBody {
         Plugin plugin = this.services.plugin();
         boolean blocks = view == CarView.BLOCKS;
         this.parts.forEach(part -> show(viewer, plugin, part, blocks));
-        show(viewer, plugin, this.packBody, view == CarView.PACK || view == CarView.MOD);
+        boolean pack = view == CarView.PACK || view == CarView.MOD;
+        show(viewer, plugin, this.packBody, pack);
+        if (this.packTurret != null) this.packTurret.displays().forEach(part -> show(viewer, plugin, part, pack));
         boolean bedrock = view == CarView.BEDROCK;
         if (this.bedrockCar != null) {
             if (bedrock) this.bedrockCar.showTo(viewer, this.seat, this.shownYaw);
@@ -432,7 +452,8 @@ final class CarBody {
             if (part.isValid()) part.setBlock(block.createBlockData());
         }
         ItemStack item = carItem(this.model, newColor, 0f);
-        if (this.packBody.isValid()) this.packBody.setItemStack(item);
+        if (this.packBody.isValid()) this.packBody.setItemStack(packItem(this.model, newColor));
+        if (this.packTurret != null) this.packTurret.setColor(newColor);
         this.bedrockBody.getEquipment().setItem(EquipmentSlot.HEAD, item);
         if (this.bedrockCar != null) this.bedrockCar.paint(newColor);
     }
@@ -442,6 +463,7 @@ final class CarBody {
     private List<Entity> all() {
         List<Entity> all = new ArrayList<>(this.parts);
         all.add(this.packBody);
+        if (this.packTurret != null) all.addAll(this.packTurret.displays());
         all.add(this.bedrockBody);
         Entity carrier = this.bedrockCar == null ? null : this.bedrockCar.close();
         if (carrier != null) all.add(carrier);

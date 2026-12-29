@@ -365,7 +365,7 @@ Erweiterung und Pack ins Release kommen und die anderen Fahrzeuge folgen.
 
 Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests
 (`CombatChecks`) laufen auf Paper 26.2, 26.3 und Folia: Craften mit Verzauberung, Laser gegen beide Schilde, Schalter von `combat_gear`. Offen: alles mit Spielern auf Java und Bedrock, vor allem Schild und Med-Kit auf Bedrock, Ration
-essen auf Bedrock, Blick aus dem Panzerwagen, Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
+essen auf Bedrock, Blick aus dem Panzerwagen, Drehen des Turms (mit Pack, ohne Pack, mit Mod), Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
 
 ## Zu prüfen: UFO und Raumschiffe
 
