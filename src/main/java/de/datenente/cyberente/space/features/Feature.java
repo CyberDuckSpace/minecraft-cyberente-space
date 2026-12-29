@@ -77,6 +77,8 @@ public enum Feature implements Switch<Feature> {
     GUNS("feature.guns", null),
     /** Energy blade, energy shield, space ration and med kit; while it is off shop and missions have the normal things. */
     COMBAT_GEAR("feature.combat-gear", null),
+    /** Drill and mining laser; while it is off they mine nothing. */
+    MINING_TOOLS("feature.mining-tools", null),
     MARS("feature.mars", null),
     /** Raiders and other hostile mobs outside of the protected zones. */
     MARS_MONSTERS("feature.mars-monsters", MARS),
@@ -105,7 +107,7 @@ public enum Feature implements Switch<Feature> {
      * the suits while it is off.
      */
     COMBAT_SUIT("feature.combat-suit", SUIT_MODULES),
-    /** Levels for laser gun, gravity laser and tractor beams at the suit bench; bought ones stay saved while it is off. */
+    /** Levels for weapons, mining tools, gravity laser and tractor beams at the suit bench; bought ones stay saved while it is off. */
     UPGRADES("feature.value-upgrades", SUIT_MODULES),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
@@ -204,6 +206,7 @@ public enum Feature implements Switch<Feature> {
                             SUIT_MODULES,
                             COMBAT_SUIT,
                             UPGRADES,
+                            MINING_TOOLS,
                             CHICKEN,
                             CHICKEN_REWARD,
                             RECIPES,

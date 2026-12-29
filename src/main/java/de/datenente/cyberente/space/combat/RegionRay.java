@@ -29,6 +29,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.BoundingBox;
@@ -70,7 +72,27 @@ public record RegionRay(Location end, @Nullable LivingEntity target) {
         return Optional.ofNullable(look(from, way, range, size, isTarget).entity());
     }
 
-    private record Hit(Vector end, @Nullable Entity entity) {}
+    /**
+     * The first block somebody looks at.
+     *
+     * @param end where it stops
+     * @param block null if there is none
+     * @param face the side that is hit; null without a block
+     */
+    public record Aim(
+            Location end, @Nullable Block block, @Nullable BlockFace face) {}
+
+    /** On the region of the start. Creatures are in nobody's way. */
+    public static Aim aim(Location from, Vector way, double range) {
+        Hit hit = look(from, way, range, 0, entity -> false);
+        return new Aim(hit.end().toLocation(from.getWorld()), hit.block(), hit.face());
+    }
+
+    private record Hit(
+            Vector end,
+            @Nullable Entity entity,
+            @Nullable Block block,
+            @Nullable BlockFace face) {}
 
     private static Hit look(Location from, Vector way, double range, double size, Predicate<Entity> isTarget) {
         World world = from.getWorld();
@@ -89,10 +111,12 @@ public record RegionRay(Location end, @Nullable LivingEntity target) {
                     true,
                     size,
                     isTarget);
-            if (hit != null) return new Hit(hit.getHitPosition(), hit.getHitEntity());
+            if (hit != null) {
+                return new Hit(hit.getHitPosition(), hit.getHitEntity(), hit.getHitBlock(), hit.getHitBlockFace());
+            }
             reach = further;
         }
-        return new Hit(along(from, direction, reach), null);
+        return new Hit(along(from, direction, reach), null, null, null);
     }
 
     private static Vector along(Location from, Vector direction, double distance) {

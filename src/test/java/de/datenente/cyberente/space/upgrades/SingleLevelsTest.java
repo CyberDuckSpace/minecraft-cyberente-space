@@ -43,6 +43,8 @@ import org.junit.jupiter.api.io.TempDir;
 /** Items and files from Space 2.0, where a device had one level for everything. */
 class SingleLevelsTest {
 
+    private static final List<Device> OLD = List.of(GunPower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE);
+
     private final Logger logger = mock();
 
     @TempDir
@@ -78,7 +80,7 @@ class SingleLevelsTest {
 
     /** For each value and level that somebody can have: at least as good as in the old file. */
     private void nothingIsWorse(UpgradeConfig config) {
-        for (Device device : UpgradeConfigTest.DEVICES) {
+        for (Device device : OLD) {
             for (int level = 1; level <= levels(device.id()).size(); level++) {
                 for (DeviceValue value : device.values()) {
                     List<Step> steps = config.steps(device).get(value);
@@ -200,6 +202,7 @@ class SingleLevelsTest {
         SingleLevels before = new SingleLevels(this.folder.resolve("missing"), this.logger);
         JsonObject own = this.old.deepCopy();
         assertFalse(before.convert(own, resource(UpgradeConfig.FILE_NAME)));
-        assertEquals(resource(UpgradeConfig.FILE_NAME), own, "but the new form counts");
+        JsonObject bundled = resource(UpgradeConfig.FILE_NAME);
+        OLD.forEach(device -> assertEquals(bundled.get(device.id()), own.get(device.id()), "but the new form counts"));
     }
 }
