@@ -79,8 +79,7 @@ final class BuyList {
     /** What can be sold there now, everything once. What is switched off is left out. */
     List<Goods> at(Counter counter) {
         List<Goods> all = new ArrayList<>();
-        for (ShopGroup group : this.groups) {
-            if (!counter.has(group)) continue;
+        for (ShopGroup group : counter.of(this.groups)) {
             for (Goods goods : this.items.goods(group)) {
                 ItemStack item = goods.item();
                 if (all.stream().noneMatch(other -> other.isSame(item))) all.add(goods);

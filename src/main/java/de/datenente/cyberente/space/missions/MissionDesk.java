@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.hibernate.database.PlayerDatabase;
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
@@ -70,6 +70,7 @@ public final class MissionDesk {
             Logger logger,
             TaskScheduler scheduler,
             Messages messages,
+            Menus menus,
             MissionDatabase database,
             MissionRules rules,
             MissionWallet wallet,
@@ -88,9 +89,8 @@ public final class MissionDesk {
         this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
         this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
-        MenuDialogs dialogs = new MenuDialogs(scheduler, messages);
-        PartyMenu partyMenu = new PartyMenu(dialogs, messages, rules, runs, this.party, this);
-        this.menu = new MissionMenu(dialogs, messages, this.texts, rules, this, partyMenu, compass);
+        PartyMenu partyMenu = new PartyMenu(menus, messages, rules, runs, this.party, this);
+        this.menu = new MissionMenu(menus, messages, this.texts, rules, this, partyMenu, compass);
         this.overview = new MissionOverview(
                 this.steps, messages, database, rules, board, this.texts, this.menu, gear, this.party, partyMenu);
         this.control =

@@ -32,6 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 
@@ -86,7 +87,7 @@ final class SaleTill {
     private final Supplier<Optional<MoneyService>> money;
     private final SalesBook book;
     private final Sellers sellers;
-    private final long limit;
+    private final LongSupplier limit;
     private final News news;
 
     /** Orders that are being paid. */
@@ -102,7 +103,7 @@ final class SaleTill {
             Supplier<Optional<MoneyService>> money,
             SalesBook book,
             Sellers sellers,
-            long limit,
+            LongSupplier limit,
             News news) {
         this.logger = logger;
         this.messages = messages;
@@ -143,7 +144,7 @@ final class SaleTill {
         UUID player = seller.id();
         String key = order.key(player);
         this.book
-                .reserve(player, order.day(), order.price(), key, this.limit)
+                .reserve(player, order.day(), order.price(), key, this.limit.getAsLong())
                 .thenCompose(entry -> entry.isAccepted()
                         ? book(service, player, order, key, entry.earned())
                         : CompletableFuture.completedFuture(new Outcome(Result.OVER_LIMIT, 0, entry.earned())))

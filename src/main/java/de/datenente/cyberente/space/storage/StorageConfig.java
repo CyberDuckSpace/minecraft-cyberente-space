@@ -61,8 +61,8 @@ public record StorageConfig(Growth own, Growth station) {
     private static final String PAGE_PRICES = "pagePrices";
 
     private static final int USUAL_MAX_PAGES = 2;
-    private static final Growth USUAL_OWN = new Growth(List.of(25L, 50L, 75L), List.of(100L), USUAL_MAX_PAGES);
-    private static final Growth USUAL_STATION = new Growth(List.of(250L, 500L, 750L), List.of(1000L), USUAL_MAX_PAGES);
+    private static final Growth USUAL_OWN = new Growth(List.of(50L, 100L, 150L), List.of(500L), USUAL_MAX_PAGES);
+    private static final Growth USUAL_STATION = new Growth(List.of(250L, 500L, 750L), List.of(1500L), USUAL_MAX_PAGES);
 
     /** As many as a menu shown as chest has buttons. */
     private static final int MOST_PAGES = 36;

@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -132,12 +133,18 @@ final class MissionTexts {
                         stage.goal()));
     }
 
+    /** How far away it is; empty for a stage nearby. */
+    Optional<Component> distance(MissionStage stage) {
+        return Optional.ofNullable(stage.distance())
+                .map(distance -> this.messages.text("mission.menu.distance", distance.from(), distance.to()));
+    }
+
     /** When a mission fails, one line each; nothing for most. */
-    List<Component> risks(Mission mission) {
+    List<Component> risks(Mission mission, MissionStage stage) {
         Failing failing = mission.failing();
         List<Component> risks = new ArrayList<>();
         if (failing.hasLimit()) {
-            risks.add(this.messages.text("mission.fail.about-time", duration(failing.limitMillis())));
+            risks.add(this.messages.text("mission.fail.about-time", duration(failing.limitMillis(stage))));
         }
         List<Component> conditions = failing.reasons().stream()
                 .sorted()
@@ -157,6 +164,7 @@ final class MissionTexts {
         for (MissionStage.Reward reward : stage.rewards()) parts.add(amount(reward));
         if (stage.experience() > 0) parts.add(this.messages.text("mission.reward.experience", stage.experience()));
         if (coins > 0) this.wallet.text(coins).ifPresent(parts::add);
+        if (stage.coinItem() > 0) this.wallet.itemText(stage.coinItem()).ifPresent(parts::add);
         return Component.join(JoinConfiguration.commas(true), parts);
     }
 

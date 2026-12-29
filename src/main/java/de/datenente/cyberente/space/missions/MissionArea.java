@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions;
 import java.nio.charset.StandardCharsets;
 import java.util.SplittableRandom;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How places of missions lie around a station. The place follows from the seed alone: nothing has to be saved, it is the
@@ -74,17 +75,36 @@ public enum MissionArea {
     }
 
     /** Blocks from the middle of the station. */
-    record Offset(int x, int z) {}
+    record Offset(int x, int z) {
+
+        Offset plus(int dx, int dz) {
+            return new Offset(this.x + dx, this.z + dz);
+        }
+
+        Offset times(double factor) {
+            return new Offset((int) Math.round(this.x * factor), (int) Math.round(this.z * factor));
+        }
+
+        double distance() {
+            return Math.hypot(this.x, this.z);
+        }
+    }
 
     /** 0 is east, 90 is south. */
     abstract double degrees(SplittableRandom random);
 
+    /** Nearby. */
     Offset offset(String seed) {
+        return offset(seed, null);
+    }
+
+    /** @param far in the same directions, but so far away; null for nearby */
+    Offset offset(String seed, @Nullable Distance far) {
         long mixed =
                 UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8)).getMostSignificantBits();
         SplittableRandom random = new SplittableRandom(mixed);
         double angle = Math.toRadians(degrees(random));
-        double distance = random.nextDouble(this.minDistance, this.maxDistance);
+        double distance = far == null ? random.nextDouble(this.minDistance, this.maxDistance) : far.choose(random);
         return new Offset((int) Math.round(Math.cos(angle) * distance), (int) Math.round(Math.sin(angle) * distance));
     }
 }

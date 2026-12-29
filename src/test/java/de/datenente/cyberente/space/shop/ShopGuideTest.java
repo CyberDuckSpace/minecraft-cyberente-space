@@ -48,17 +48,19 @@ import org.mockito.MockedStatic;
 
 class ShopGuideTest {
 
+    private static final ShopStation MOON = new ShopStation("moon");
+    private static final ShopStation MARS = new ShopStation("mars");
     private static final String TOOL = "gravity_laser";
 
     private final MoneyService money = mock();
     private final ShopItems items = mock();
     private final Player player = mock();
     private final World world = mock();
-    private List<ShopStation> stations = List.of(ShopStation.LOBBY, ShopStation.MOON);
+    private List<ShopStation> stations = List.of(ShopStation.LOBBY, MOON);
     private boolean isOn = true;
     private boolean ownGoods = true;
     private boolean hasMoney = true;
-    private Set<ShopStation> soldIn = Set.of(ShopStation.MOON);
+    private Set<ShopStation> soldIn = Set.of(MOON);
 
     @BeforeEach
     void prepare() {
@@ -72,7 +74,7 @@ class ShopGuideTest {
         ShopGuide guide = new ShopGuide(
                 TestMessages.bundled(),
                 () -> this.hasMoney ? Optional.of(this.money) : Optional.empty(),
-                List.of(new ShopGroup("Werkzeug", "paper", List.of(new ShopOffer(TOOL, 1, 150)), this.soldIn)),
+                () -> List.of(new ShopGroup("Werkzeug", "paper", List.of(new ShopOffer(TOOL, 1, 150)), this.soldIn)),
                 this.items,
                 () -> this.isOn,
                 () -> this.ownGoods,
@@ -88,7 +90,7 @@ class ShopGuideTest {
 
     @Test
     void saysStationAndPrice() {
-        assertEquals("Shop in der " + name(ShopStation.MOON) + ", 150 Coins", where(TOOL));
+        assertEquals("Shop in der " + name(MOON) + ", 150 Coins", where(TOOL));
         this.ownGoods = false;
         assertEquals("/shop, 150 Coins", where(TOOL));
     }
@@ -102,11 +104,11 @@ class ShopGuideTest {
     @Test
     void whatNobodyCanBuyIsLent() {
         assertEquals("lent", where("laser_gun"), "not in the shop");
-        this.soldIn = Set.of(ShopStation.MARS);
+        this.soldIn = Set.of(MARS);
         assertEquals("lent", where(TOOL), "there is no station on Mars");
         this.soldIn = Set.of(ShopStation.OTHER);
         assertEquals("lent", where(TOOL), "nobody could say where");
-        this.soldIn = ShopStation.ALL;
+        this.soldIn = ShopGroup.EVERYWHERE;
         this.hasMoney = false;
         assertEquals("lent", where(TOOL), "there is no money");
         this.hasMoney = true;

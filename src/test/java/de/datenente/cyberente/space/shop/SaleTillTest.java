@@ -233,7 +233,7 @@ class SaleTillTest {
                 () -> Optional.of(this.money),
                 this.book,
                 sellers,
-                LIMIT,
+                () -> LIMIT,
                 (player, day, earned) -> assertEquals(DAY, day));
     }
 

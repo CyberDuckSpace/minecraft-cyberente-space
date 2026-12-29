@@ -69,6 +69,9 @@ permissions:
   cyberente.shop:
     description: Erlaubt /shop - Raumschiffe, Ausrüstung und Sachen für Missionen kaufen.
     default: true
+  cyberente.shop.admin:
+    description: Erlaubt /shop reset - mitgelieferte Preise übernehmen.
+    default: op
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true

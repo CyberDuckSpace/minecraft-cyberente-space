@@ -70,7 +70,8 @@ public final class PrisonerTask implements MissionTask {
     /** All prisoners of a stage are in the same camp. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(Planet.MARS, here, MissionArea.OUTSKIRTS, assignment.stageSeed());
+        return this.places.find(
+                Planet.MARS, here, MissionArea.OUTSKIRTS, assignment.distance(), assignment.stageSeed());
     }
 
     @Override

@@ -217,7 +217,7 @@ public final class PartyDatabase implements HibernateDatabase {
                     .store(own.finishedInParty(isDaily, this.clock.millis()));
         }
         int coins = share.of(stage.coins()) * (isDaily ? DailyMission.COIN_FACTOR : 1);
-        MissionTables.addPoints(session, player, coins);
+        MissionTables.addEarnings(session, player, mission, coins, share.of(stage.coinItem()));
         session.persist(
                 new SQLPartyReward(player, new PartyReward(mission.id(), stage.number(), share, coins, isCounted)));
     }
@@ -351,9 +351,10 @@ public final class PartyDatabase implements HibernateDatabase {
         return supplyAsync("save the party rewards of " + player, session -> {
             List<SQLPartyReward> due = this.tables.partyRewards(session, player, LockModeType.PESSIMISTIC_WRITE);
             due.forEach(session::remove);
-            return new Claim(
-                    due.stream().map(SQLPartyReward::reward).toList(),
-                    MissionTables.progress(MissionTables.rows(session, player)));
+            List<PartyReward> rewards = due.stream().map(SQLPartyReward::reward).toList();
+            MissionTables.fetchCoinItems(
+                    session, player, rewards.stream().map(PartyReward::mission).toList());
+            return new Claim(rewards, MissionTables.progress(MissionTables.rows(session, player)));
         });
     }
 

@@ -23,8 +23,10 @@
  */
 package de.datenente.cyberente.space.suit.bench;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.suit.SuitCommand;
 import de.datenente.cyberente.space.suit.SuitItems;
@@ -34,13 +36,13 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -59,7 +61,7 @@ final class BenchMenu {
     private static final double REACH = 8;
 
     private final Messages messages;
-    private final MenuDialogs dialogs;
+    private final Menus menus;
     private final SuitWorkshop workshop;
     private final BenchCounter counter;
     private final ModuleItems modules;
@@ -67,13 +69,13 @@ final class BenchMenu {
 
     BenchMenu(
             Messages messages,
-            MenuDialogs dialogs,
+            Menus menus,
             SuitWorkshop workshop,
             BenchCounter counter,
             ModuleItems modules,
             BooleanSupplier enabled) {
         this.messages = messages;
-        this.dialogs = dialogs;
+        this.menus = menus;
         this.workshop = workshop;
         this.counter = counter;
         this.modules = modules;
@@ -95,7 +97,7 @@ final class BenchMenu {
             this.messages.send(player, "suit.bench.no-suit");
             return;
         }
-        List<ActionButton> buttons = new ArrayList<>();
+        List<MenuEntry> buttons = new ArrayList<>();
         for (Part part : parts) {
             ItemStack item = this.workshop.item(player, part).orElseThrow();
             Component label = this.messages.text(
@@ -103,13 +105,10 @@ final class BenchMenu {
                     item.effectiveName(),
                     SuitItems.modulesOf(item).size(),
                     SuitItems.slotsOf(item));
-            buttons.add(this.dialogs.button(
-                    label, MenuIcon.of(item), (clicker, view) -> showPart(clicker, bench, part, null)));
+            buttons.add(MenuEntry.of(label, MenuIcon.of(item), clicker -> showPart(clicker, bench, part, null)));
         }
         Component hint = this.messages.text("suit.bench.choose");
-        ActionButton close =
-                this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
-        show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, close);
+        show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, null);
     }
     // endregion
 
@@ -117,56 +116,61 @@ final class BenchMenu {
     private void showPart(Player player, Location bench, Part part, @Nullable Component result) {
         withItem(player, bench, part, item -> {
             ModuleSet present = SuitItems.modulesOf(item);
-            List<ActionButton> buttons = new ArrayList<>();
+            List<MenuEntry> buttons = new ArrayList<>();
             for (SuitModule module : SuitModule.of(part.piece())) {
                 int level = present.level(module);
                 Component name = this.messages.text(module.nameKey());
                 Component label = level == 0
                         ? this.messages.text("suit.bench.module", name)
                         : this.messages.text("suit.bench.module-there", name, SuitModule.numeral(level));
-                buttons.add(this.dialogs.button(
-                        label,
-                        ModuleItems.icon(module),
-                        (clicker, view) -> showModule(clicker, bench, part, module, null)));
+                buttons.add(MenuEntry.of(
+                        label, ModuleItems.icon(module), clicker -> showModule(clicker, bench, part, module, null)));
             }
             Component slots = this.messages.text("suit.bench.slots", present.size(), SuitItems.slotsOf(item));
-            ActionButton back = back(clicker -> showParts(clicker, bench, null));
-            show(player, item.effectiveName(), body(result, slots), buttons, back);
+            show(
+                    player,
+                    item.effectiveName(),
+                    body(result, slots),
+                    buttons,
+                    clicker -> showParts(clicker, bench, null));
         });
     }
 
     private void showModule(Player player, Location bench, Part part, SuitModule module, @Nullable Component result) {
         withItem(player, bench, part, item -> {
             int level = SuitItems.modulesOf(item).level(module);
-            List<ActionButton> buttons = new ArrayList<>();
+            List<MenuEntry> buttons = new ArrayList<>();
             if (level < SuitModule.MAX_LEVEL) {
                 Kind next = new Kind(module, level + 1);
                 Component label = this.messages.text(
                         level == 0 ? "suit.bench.buy" : "suit.bench.upgrade", SuitModule.numeral(next.level()));
-                buttons.add(this.dialogs.button(
-                        label, Material.EMERALD, (clicker, view) -> buy(clicker, bench, part, next)));
+                buttons.add(MenuEntry.of(label, Material.EMERALD, clicker -> buy(clicker, bench, part, next)));
             }
             for (int carried : this.workshop.carried(player, module)) {
                 if (carried == level) continue;
                 Kind kind = new Kind(module, carried);
-                buttons.add(this.dialogs.button(
+                buttons.add(MenuEntry.of(
                         this.messages.text("suit.bench.install", SuitModule.numeral(carried)),
                         Material.ECHO_SHARD,
-                        (clicker, view) -> install(clicker, bench, part, kind)));
+                        clicker -> install(clicker, bench, part, kind)));
             }
             if (level > 0) {
-                buttons.add(this.dialogs.button(
+                buttons.add(MenuEntry.of(
                         this.messages.text("suit.bench.remove"),
                         Material.SHEARS,
-                        (clicker, view) -> remove(clicker, bench, part, module)));
+                        clicker -> remove(clicker, bench, part, module)));
             }
-            ActionButton back = back(clicker -> showPart(clicker, bench, part, null));
-            show(player, this.messages.text(module.nameKey()), describe(module, level, result), buttons, back);
+            show(
+                    player,
+                    this.messages.text(module.nameKey()),
+                    describe(module, level, result),
+                    buttons,
+                    clicker -> showPart(clicker, bench, part, null));
         });
     }
 
     /** What each level does and costs. */
-    private List<DialogBody> describe(SuitModule module, int level, @Nullable Component result) {
+    private List<Component> describe(SuitModule module, int level, @Nullable Component result) {
         List<Component> lines = new ArrayList<>();
         if (result != null) lines.add(result);
         for (int each = 1; each <= SuitModule.MAX_LEVEL; each++) {
@@ -266,22 +270,21 @@ final class BenchMenu {
     // endregion
 
     // region Windows
+    /** @param back null if there is no window before this one */
     private void show(
-            Player player, Component title, List<DialogBody> body, List<ActionButton> buttons, ActionButton exit) {
-        this.dialogs.show(player, title, body, List.of(), buttons, MenuDialogs.COLUMNS, exit);
+            Player player,
+            Component title,
+            List<Component> texts,
+            List<MenuEntry> buttons,
+            @Nullable Consumer<Player> back) {
+        Menu.Builder menu = Menu.list(title).buttons(buttons);
+        texts.forEach(menu::text);
+        if (back != null) menu.back(back);
+        this.menus.show(player, menu.build());
     }
 
-    private ActionButton back(Consumer<Player> to) {
-        return this.dialogs.button(
-                this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> to.accept(clicker));
-    }
-
-    private static List<DialogBody> body(@Nullable Component... lines) {
-        List<DialogBody> body = new ArrayList<>();
-        for (Component line : lines) {
-            if (line != null) body.add(DialogBody.plainMessage(line));
-        }
-        return body;
+    private static List<Component> body(@Nullable Component... lines) {
+        return Stream.of(lines).filter(Objects::nonNull).toList();
     }
     // endregion
 }

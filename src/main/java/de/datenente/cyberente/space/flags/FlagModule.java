@@ -28,7 +28,6 @@ import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -131,11 +130,8 @@ public final class FlagModule {
     }
 
     private void addMenu(Services services, BooleanSupplier enabled) {
-        FlagMenu menu = new FlagMenu(
-                new MenuDialogs(services.scheduler(), services.messages()),
-                services.messages(),
-                this.designs,
-                services.quickMenu()::open);
+        FlagMenu menu =
+                new FlagMenu(this.core.getMenus(), services.messages(), this.designs, services.quickMenu()::open);
         services.quickMenu()
                 .addButton(new MenuButton(
                         services.messages().text("menu.flag"),

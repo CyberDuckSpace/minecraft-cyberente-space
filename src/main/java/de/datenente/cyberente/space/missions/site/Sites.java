@@ -27,6 +27,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.Map;
 import java.util.UUID;
@@ -62,13 +63,15 @@ public final class Sites implements Listener {
 
     private final TaskScheduler scheduler;
     private final MissionBoard board;
+    private final MissionPlaces places;
 
     /** The last site of each player. */
     private final Map<UUID, Shown> shown = new ConcurrentHashMap<>();
 
-    public Sites(TaskScheduler scheduler, MissionBoard board) {
+    public Sites(TaskScheduler scheduler, MissionBoard board, MissionPlaces places) {
         this.scheduler = scheduler;
         this.board = board;
+        this.places = places;
     }
 
     /** Shows the site if the player is close enough. On the player's thread. */
@@ -79,9 +82,15 @@ public final class Sites implements Listener {
     /** @param then gets the middle of the site, on its region */
     public void show(Player player, Assignment assignment, Location place, Site site, Consumer<Block> then) {
         if (!FieldWork.isNear(player, place, SIGHT)) return;
-        this.shown.put(player.getUniqueId(), new Shown(site, place, assignment.stageId()));
+        Shown before = this.shown.put(player.getUniqueId(), new Shown(site, place, assignment.stageId()));
+        // The next step, or something came in the way of the last place
+        if (before != null && !before.place().equals(place)) {
+            this.scheduler.runAtLater(before.place(), () -> takeAway(before), TIDY_TICKS);
+        }
         this.scheduler.runAt(place, () -> {
             if (!place.isChunkLoaded()) return;
+            boolean isThere = SiteBlocks.find(site, place.getChunk()).isPresent();
+            if (!isThere && !this.places.mayUse(place, () -> assignment.place(place.getWorld()))) return;
             Block middle = SiteBlocks.raise(site, place);
             SiteBlocks.signal(middle);
             then.accept(middle);
@@ -113,11 +122,16 @@ public final class Sites implements Listener {
                     // Chosen again meanwhile
                     if (isTracked(player, last)) return;
                     this.shown.remove(player, last);
-                    if (isNeeded(last) || !last.place().isChunkLoaded()) return;
-                    Chunk chunk = last.place().getChunk();
-                    if (!SiteBlocks.isFinished(last.site(), chunk)) SiteBlocks.clear(last.site(), chunk);
+                    takeAway(last);
                 },
                 TIDY_TICKS);
+    }
+
+    /** On the region of the site. */
+    private void takeAway(Shown site) {
+        if (isNeeded(site) || !site.place().isChunkLoaded()) return;
+        Chunk chunk = site.place().getChunk();
+        if (!SiteBlocks.isFinished(site.site(), chunk)) SiteBlocks.clear(site.site(), chunk);
     }
 
     /** Whether somebody else of the same party still has to go there. */

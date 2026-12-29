@@ -42,7 +42,7 @@ final class ShopGuide implements ToolShop {
 
     private final Messages messages;
     private final Supplier<Optional<MoneyService>> money;
-    private final List<ShopGroup> groups;
+    private final Supplier<List<ShopGroup>> groups;
     private final ShopItems items;
     private final BooleanSupplier enabled;
     private final BooleanSupplier ownGoods;
@@ -56,7 +56,7 @@ final class ShopGuide implements ToolShop {
     ShopGuide(
             Messages messages,
             Supplier<Optional<MoneyService>> money,
-            List<ShopGroup> groups,
+            Supplier<List<ShopGroup>> groups,
             ShopItems items,
             BooleanSupplier enabled,
             BooleanSupplier ownGoods,
@@ -71,44 +71,37 @@ final class ShopGuide implements ToolShop {
     }
 
     /** An offer and where. */
-    private record Found(ShopOffer offer, Set<ShopStation> stations) {}
+    private record Found(ShopOffer offer, ShopStation station) {}
 
     @Override
     public Optional<Component> whereToBuy(Player player, String item) {
         if (!this.enabled.getAsBoolean() || !player.hasPermission(ShopCommand.PERMISSION)) return Optional.empty();
         Optional<MoneyService> service = this.money.get();
         if (service.isEmpty() || this.items.create(item).isEmpty()) return Optional.empty();
-        Stream<Found> offers = this.groups.stream()
-                .flatMap(group -> group.offers().stream()
-                        .filter(offer -> offer.isFor(item) && !this.items.isReplaced(offer))
-                        .map(offer -> new Found(offer, group.stations())));
-        Comparator<Found> cheapest =
-                Comparator.comparingInt(found -> found.offer().price());
+        Comparator<ShopOffer> cheapest = Comparator.comparingInt(ShopOffer::price);
         if (!this.ownGoods.getAsBoolean()) {
-            return offers.min(cheapest)
-                    .map(found -> this.messages.text(
-                            "shop.where.anywhere",
-                            service.get().format(found.offer().price())));
+            return offers(this.groups.get(), item)
+                    .min(cheapest)
+                    .map(offer -> this.messages.text(
+                            "shop.where.anywhere", service.get().format(offer.price())));
         }
-        Set<ShopStation> open = this.stations.get().collect(Collectors.toSet());
         ShopStation here = ShopStation.of(player.getWorld());
-        return offers.map(found -> new Found(
-                        found.offer(),
-                        found.stations().stream()
-                                // Nobody could say where that is
-                                .filter(station -> station != ShopStation.OTHER && open.contains(station))
-                                .collect(Collectors.toSet())))
-                .filter(found -> !found.stations().isEmpty())
-                .min(cheapest)
+        Set<ShopStation> open = this.stations.get().collect(Collectors.toSet());
+        // The first of the cheapest: here, else in the order of the menus
+        return Stream.concat(Stream.of(here), ShopStation.MAIN.stream())
+                .filter(station -> ShopStation.MAIN.contains(station) && open.contains(station))
+                .flatMap(station ->
+                        offers(ShopGroup.at(this.groups.get(), station), item).map(offer -> new Found(offer, station)))
+                .min(Comparator.comparing(Found::offer, cheapest))
                 .map(found -> this.messages.text(
                         "shop.where.station",
-                        this.messages.text(nearest(found.stations(), here).nameKey()),
+                        this.messages.text(found.station().nameKey()),
                         service.get().format(found.offer().price())));
     }
 
-    private static ShopStation nearest(Set<ShopStation> stations, ShopStation here) {
-        return stations.contains(here)
-                ? here
-                : stations.stream().min(Comparator.naturalOrder()).orElseThrow();
+    private Stream<ShopOffer> offers(List<ShopGroup> groups, String item) {
+        return groups.stream()
+                .flatMap(group -> group.offers().stream())
+                .filter(offer -> offer.isFor(item) && !this.items.isReplaced(offer));
     }
 }

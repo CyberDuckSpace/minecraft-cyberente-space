@@ -62,8 +62,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
   },
   "storage": {
     "maxPages": 2,
-    "own": { "rowPrices": [25, 50, 75], "pagePrices": [100] },
-    "station": { "rowPrices": [250, 500, 750], "pagePrices": [1000] }
+    "own": { "rowPrices": [50, 100, 150], "pagePrices": [500] },
+    "station": { "rowPrices": [250, 500, 750], "pagePrices": [1500] }
   }
 }
 ```
@@ -307,6 +307,14 @@ ihre `id` auch dort.
   | `rescue_died` | Eine Kuh oder ein befreiter Gefangener stirbt | `rescue_cows`, `rescue_people` |
   | `cargo_destroyed` | Der Frachter mit dem Objekt wird zerstört oder eingepackt | `haul` |
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
+- `coinItem`: wie viele Space Coins die letzte Stufe zusätzlich als Item gibt, bei jeder Wiederholung. Fehlt es, ist es die Hälfte ihrer
+  `coins`; `0` heißt keins.
+- `distance` in einer Stufe: wie weit das Ziel von der Station weg ist, `[300, 500]` sind 300 bis 500 Blöcke (erlaubt 80 bis 5000). Fehlt es,
+  liegt es nah. Es gilt nicht für `deliver`, `transport`, Nebenbasen und feste Plätze, bei `haul` nur für den Start. `fail.minutes` gilt für ein nahes Ziel, für
+  weite kommen 2 Minuten je 100 Blöcke über 150 dazu.
+
+Eine Datei von früher bekommt die Entfernungen einmal beim Start: nur bei mitgelieferten Missionen, deren Aufgabe und Stufenzahl noch
+stimmen. Danach steht `"distances": true` darin, und was ein Admin löscht, bleibt weg.
 - `items`: Belohnung, darf fehlen.
 
 Gemeinsame [Missionen in der Party](features.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
@@ -315,7 +323,12 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 ## Shop
 
 `shop.json` enthält das Angebot von `/shop`, in Gruppen. Änderungen gelten nach einem Neustart. Einträge mit Fehlern werden
-übersprungen (Hinweis im Log). Updates ändern eine vorhandene Datei nicht; wer das neue Angebot will, löscht sie.
+übersprungen (Hinweis im Log). Warum die
+Preise so sind, steht in [Preise und Verdienst](economy.md).
+
+**Preise eines Updates übernehmen:** Updates ändern eine vorhandene Datei nicht. `/shop reset confirm` (auch in der Konsole) kopiert sie nach
+`shop-<Datum>_<Zeit>.json` daneben und nimmt sofort die mitgelieferte; Eigenes trägt man danach wieder ein. Ist der Shop aus, geht dasselbe von Hand: Datei
+umbenennen und neu starten.
 
 ```json
 {
@@ -325,14 +338,14 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
       "icon": "iron_pickaxe",
       "stations": ["moon"],
       "items": [
-        { "item": "iron_pickaxe", "price": 12 },
-        { "item": "moon_laser", "price": 120 }
+        { "item": "iron_pickaxe", "price": 15 },
+        { "item": "moon_laser", "price": 250 }
       ]
     }
   ],
   "purchases": {
     "name": "Vega",
-    "dailyLimit": 200,
+    "dailyLimit": 500,
     "groups": [
       {
         "name": "Ernte und Brennstoff",
@@ -348,8 +361,10 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
   Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
-- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars` und `other` (Novas und Vegas, die Admins in
-  anderen Welten aufgestellt haben). Ohne Angabe überall.
+- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars`, spätere Planeten
+  genauso, dazu einzelne Nebenbasen mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall. Nennt eine Gruppe eine Nebenbasis, hat diese nur
+  noch solche Gruppen und die ohne Angabe, sonst hat sie das Angebot ihres Planeten; Angebot und Ankauf zählen getrennt. `other` aus alten Dateien gibt es
+  nur bei NPCs, die alles haben.
 - `item`: ein Item wie bei `/give <spieler> cyberente:…` (`ufo`, `suit_helmet` …), eine Variante davon (`vehicle:rover`) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
   ist, steht nicht im Shop; unbekannte Namen nennt das Log beim Start.
 - `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
@@ -359,13 +374,20 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
   `{ "item": "iron_sword", "price": 12, "without": "energy_blade" }`.
 
 Neues Angebot gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man es ein, zum Beispiel
-`{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 20 }`,
-bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "price": 60 }`, `{ "item": "energy_shield", "price": 80 }`,
-`{ "item": "space_ration", "amount": 8, "price": 20 }`, `{ "item": "med_kit", "price": 35 }`, `{ "item": "vehicle:armored", "price": 450 }`, wobei Eisenschwert,
+`{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 30 }`,
+bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "price": 120 }`, `{ "item": "energy_shield", "price": 150 }`,
+`{ "item": "space_ration", "amount": 8, "price": 20 }`, `{ "item": "med_kit", "price": 35 }`, `{ "item": "vehicle:armored", "price": 4000 }`, wobei Eisenschwert,
 Schild, Steak und goldener Apfel ein `without` bekommen, Bogen und Pfeile eins mit `laser_gun`,
 und die Fahrzeuge (`vehicle:compact`, `vehicle:classic` …, Modelle wie bei [`/vehicle model`](commands.md)).
 
 Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
+
+### Angebot eines NPCs
+
+`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars` oder der Name einer Nebenbasis. Ohne Angabe gilt
+die Station oder Nebenbasis, in der sie stehen, woanders alles; so auch bei allen, die schon stehen. Ändern: NPC ansehen und `/npc set shop <angebot>`, oder
+schleichen und ihn anklicken. Es steht in der `npcs.json` von Core und wirkt nur mit `station_shops`. Gibt es die Nebenbasis nicht mehr, bleibt ihr Angebot; einen
+Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 ### Ankauf
 
@@ -488,6 +510,7 @@ falsche Werte gilt der Standard (Hinweis im Log).
 
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
 `space_daily_missions` (Tagesmissionen), `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist),
+`space_coin_rewards` (Coin-Items, die noch ausstehen),
 `space_party_missions` und `space_party_workers` (Mission jeder Party) und `space_party_rewards` (noch nicht abgeholte Anteile)
 legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
 

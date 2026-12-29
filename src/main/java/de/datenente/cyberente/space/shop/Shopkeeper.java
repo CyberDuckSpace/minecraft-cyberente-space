@@ -27,12 +27,15 @@ import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.npc.NpcJob;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.StationNpc;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.bukkit.Location;
@@ -46,12 +49,15 @@ import org.bukkit.event.world.WorldLoadEvent;
  * Somebody of the shop: one in every lobby and every finished station, and those admins place with
  * {@code /npc create <kind>}. Nova sells, Vega buys.
  */
-final class Shopkeeper implements Listener {
+final class Shopkeeper implements Listener, NpcJob {
 
     /** Never change them: placed NPCs would lose what they do. */
     static final String SELLS = "shop";
 
     static final String BUYS = "sell";
+
+    /** The goods of the station she stands in. */
+    private static final String NO_TARGET = "";
 
     /**
      * Where somebody stands in each kind of station.
@@ -66,10 +72,16 @@ final class Shopkeeper implements Listener {
     private final StationNpc npc;
     private final Places places;
 
+    private final ShopStations stations;
+    private final OfferMenu offers;
+    private final BiConsumer<Player, ShopStation> onClick;
+
     /**
      * @param kind see {@link #SELLS}
      * @param enabled whether she stands in the stations at the moment
-     * @param onClick opens her window, or says that she is not there
+     * @param stations what admins can choose for those they place
+     * @param offers where they do it
+     * @param onClick opens her window with the goods of a station, or says that she is not there
      */
     Shopkeeper(
             StationNpcs npcs,
@@ -78,11 +90,38 @@ final class Shopkeeper implements Listener {
             NpcPerson person,
             Places places,
             BooleanSupplier enabled,
-            Consumer<Player> onClick) {
-        this.npc = npcs.add(person, enabled, onClick);
+            ShopStations stations,
+            OfferMenu offers,
+            BiConsumer<Player, ShopStation> onClick) {
         this.places = places;
-        npcs.offer(this.npc, core, kind);
+        this.stations = stations;
+        this.offers = offers;
+        this.onClick = onClick;
+        this.npc = npcs.add(person, enabled, player -> click(player, NO_TARGET));
+        npcs.offer(this.npc, core, kind, this);
     }
+
+    // region Goods
+    @Override
+    public List<String> targets() {
+        return this.stations.targets();
+    }
+
+    @Override
+    public Optional<String> findTarget(String typed) {
+        return this.stations.findTarget(typed);
+    }
+
+    @Override
+    public void click(Player player, String target) {
+        this.onClick.accept(player, this.stations.of(target, player.getLocation()));
+    }
+
+    @Override
+    public void choose(Player player, String target, BiPredicate<Player, String> change) {
+        this.offers.open(player, this.npc.name(), target, change);
+    }
+    // endregion
 
     /** Takes her place in every station, as soon as it is finished. */
     void moveIn(MoonStation station, LandingPads pads) {

@@ -6,11 +6,12 @@
       "stations": ["lobby"],
       "items": [
         { "item": "lead", "price": 5 },
-        { "item": "wheat", "amount": 16, "price": 4 },
+        { "item": "wheat", "amount": 16, "price": 6 },
         { "item": "torch", "amount": 32, "price": 4 },
         { "item": "bread", "amount": 16, "price": 8 },
         { "item": "cooked_beef", "amount": 16, "price": 12, "without": "space_ration" },
-        { "item": "iron_ingot", "amount": 8, "price": 15 },
+        { "item": "space_ration", "amount": 8, "price": 20 },
+        { "item": "iron_ingot", "amount": 8, "price": 20 },
         { "item": "redstone", "amount": 16, "price": 8 },
         { "item": "stone_pickaxe", "price": 3 }
       ]
@@ -20,10 +21,14 @@
       "icon": "suit_helmet",
       "stations": ["lobby"],
       "items": [
-        { "item": "suit_helmet", "price": 250 },
-        { "item": "suit_chestplate", "price": 400 },
-        { "item": "suit_leggings", "price": 350 },
-        { "item": "suit_boots", "price": 200 }
+        { "item": "suit_iron_helmet", "price": 170 },
+        { "item": "suit_iron_chestplate", "price": 260 },
+        { "item": "suit_iron_leggings", "price": 230 },
+        { "item": "suit_iron_boots", "price": 140 },
+        { "item": "suit_helmet", "price": 850 },
+        { "item": "suit_chestplate", "price": 1300 },
+        { "item": "suit_leggings", "price": 1150 },
+        { "item": "suit_boots", "price": 700 }
       ]
     },
     {
@@ -31,14 +36,14 @@
       "icon": "vehicle:classic",
       "stations": ["lobby"],
       "items": [
-        { "item": "vehicle:compact", "price": 80 },
-        { "item": "vehicle:classic", "price": 120 },
-        { "item": "vehicle:sedan", "price": 140 },
-        { "item": "vehicle:van", "price": 160 },
-        { "item": "vehicle:sports", "price": 180 },
-        { "item": "vehicle:fishingboat", "price": 80 },
-        { "item": "vehicle:motorboat", "price": 120 },
-        { "item": "vehicle:speedboat", "price": 160 }
+        { "item": "vehicle:compact", "price": 350 },
+        { "item": "vehicle:classic", "price": 450 },
+        { "item": "vehicle:sedan", "price": 550 },
+        { "item": "vehicle:van", "price": 600 },
+        { "item": "vehicle:sports", "price": 900 },
+        { "item": "vehicle:fishingboat", "price": 300 },
+        { "item": "vehicle:motorboat", "price": 450 },
+        { "item": "vehicle:speedboat", "price": 700 }
       ]
     },
     {
@@ -46,12 +51,12 @@
       "icon": "ship_scout",
       "stations": ["moon"],
       "items": [
-        { "item": "vehicle:rover", "price": 220 },
-        { "item": "ufo", "price": 300 },
-        { "item": "ship_scout", "price": 400 },
-        { "item": "ship_rescue", "price": 500 },
-        { "item": "ship_freighter", "price": 600 },
-        { "item": "ship_fighter", "price": 800 }
+        { "item": "vehicle:rover", "price": 1000 },
+        { "item": "ufo", "price": 1200 },
+        { "item": "ship_scout", "price": 2500 },
+        { "item": "ship_rescue", "price": 3500 },
+        { "item": "ship_freighter", "price": 5000 },
+        { "item": "ship_fighter", "price": 10000 }
       ]
     },
     {
@@ -59,8 +64,8 @@
       "icon": "iron_pickaxe",
       "stations": ["moon"],
       "items": [
-        { "item": "iron_pickaxe", "price": 12 },
-        { "item": "moon_laser", "price": 120 },
+        { "item": "iron_pickaxe", "price": 15 },
+        { "item": "moon_laser", "price": 250 },
         { "item": "gravity_laser", "price": 150 }
       ]
     },
@@ -69,8 +74,8 @@
       "icon": "laser_gun",
       "stations": ["mars"],
       "items": [
-        { "item": "energy_blade", "price": 60 },
-        { "item": "energy_shield", "price": 80 },
+        { "item": "energy_blade", "price": 120 },
+        { "item": "energy_shield", "price": 150 },
         { "item": "laser_gun", "price": 200 },
         { "item": "space_ration", "amount": 8, "price": 20 },
         { "item": "med_kit", "price": 35 },
@@ -79,21 +84,23 @@
         { "item": "bow", "price": 10, "without": "laser_gun" },
         { "item": "arrow", "amount": 32, "price": 8, "without": "laser_gun" },
         { "item": "golden_apple", "price": 25, "without": "med_kit" },
-        { "item": "ship_rocket", "amount": 8, "price": 20 },
-        { "item": "vehicle:battle", "price": 260 },
-        { "item": "vehicle:armored", "price": 450 }
+        { "item": "ship_rocket", "amount": 8, "price": 30 },
+        { "item": "vehicle:battle", "price": 1100 },
+        { "item": "vehicle:armored", "price": 4000 }
       ]
     }
   ],
   "purchases": {
     "name": "Vega",
-    "dailyLimit": 200,
+    "dailyLimit": 500,
     "groups": [
       {
         "name": "Ernte und Brennstoff",
         "stations": ["lobby"],
         "items": [
           { "item": "wheat", "amount": 8, "price": 1 },
+          { "item": "carrot", "amount": 8, "price": 1 },
+          { "item": "potato", "amount": 8, "price": 1 },
           { "item": "coal", "amount": 4, "price": 1 },
           { "item": "redstone", "amount": 4, "price": 1 }
         ]
@@ -113,7 +120,18 @@
         "items": [
           { "item": "mars_ore", "price": 6 },
           { "item": "diamond", "price": 8 },
-          { "item": "emerald", "price": 4 }
+          { "item": "emerald", "price": 2 }
+        ]
+      },
+      {
+        "name": "Beute vom Mars",
+        "stations": ["mars"],
+        "items": [
+          { "item": "copper_ingot", "amount": 4, "price": 1 },
+          { "item": "quartz", "amount": 4, "price": 1 },
+          { "item": "string", "amount": 4, "price": 1 },
+          { "item": "spider_eye", "amount": 2, "price": 1 },
+          { "item": "armadillo_scute", "price": 1 }
         ]
       }
     ]

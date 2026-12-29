@@ -76,7 +76,8 @@ public final class SignalTask implements SiteTask {
 
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(planet(assignment), here, MissionArea.WILDERNESS, assignment.stepSeed());
+        return this.places.find(
+                planet(assignment), here, MissionArea.WILDERNESS, assignment.distance(), assignment.stepSeed());
     }
 
     @Override

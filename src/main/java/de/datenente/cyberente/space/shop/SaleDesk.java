@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -72,7 +73,7 @@ final class SaleDesk {
     private final Services services;
     private final SalesBook book;
     private final BuyList buyList;
-    private final long limit;
+    private final LongSupplier limit;
     private final BooleanSupplier enabled;
     private final BooleanSupplier ownGoods;
     private final OnlineSellers sellers;
@@ -90,7 +91,7 @@ final class SaleDesk {
             Services services,
             SalesBook book,
             BuyList buyList,
-            long limit,
+            LongSupplier limit,
             BooleanSupplier enabled,
             BooleanSupplier ownGoods) {
         this.services = services;
@@ -113,8 +114,12 @@ final class SaleDesk {
     }
 
     // region Opening
-    /** A click on the buyer. On the player's thread. */
-    void open(Player player) {
+    /**
+     * A click on the buyer. On the player's thread.
+     *
+     * @param station whose goods she buys while every station has its own
+     */
+    void open(Player player, ShopStation station) {
         PlayerSeller seller = this.sellers.of(player);
         boolean isPaying = this.till.goOn(seller);
         int waiting = seller.handBack();
@@ -128,7 +133,7 @@ final class SaleDesk {
             tell(player, "sell.waiting", waiting);
             return;
         }
-        Counter counter = Counter.at(player, this.ownGoods.getAsBoolean());
+        Counter counter = Counter.at(player, this.ownGoods.getAsBoolean() ? station : null);
         List<Goods> goods = this.buyList.at(counter);
         if (goods.isEmpty()) {
             tell(player, "sell.nothing");
@@ -160,8 +165,8 @@ final class SaleDesk {
     private void show(Player player, Counter counter, List<Goods> goods, LocalDate day, long earned) {
         if (!canStay(player, counter)) return;
         PlayerSeller seller = this.sellers.of(player);
-        SaleWindow window =
-                new SaleWindow(this.services.messages(), counter, seller.group(), goods, this.limit, day, earned);
+        SaleWindow window = new SaleWindow(
+                this.services.messages(), counter, seller.group(), goods, this.limit.getAsLong(), day, earned);
         // Closes the one before
         this.services.pictures().open(player, window.getInventory(), window.pictures());
         // Another plugin does not want it
