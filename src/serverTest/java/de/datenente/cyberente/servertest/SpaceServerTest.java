@@ -188,6 +188,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     protected Set<String> needs(String group) {
         return switch (group) {
             case "terrain", "planets" -> Set.of("worlds");
+            case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("terrain");
             case "life", "station-air", "station-suit", "station-missions", "station-shops", "station-storage" ->
@@ -375,6 +376,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             places.newWorld(BaseChecks.NEW_WORLD);
         });
         worldGroup("planets", () -> new PlanetChecks(this, bases).run());
+        worldGroup("life-verdania", () -> life.verdania("test_mars"));
     }
 
     private void checkLobbies() {

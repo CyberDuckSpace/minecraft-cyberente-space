@@ -83,9 +83,13 @@ final class LifeChecks {
     void worlds(String moon, String mars) {
         this.server.check("monsters of Mars appear, are marked and go without players", () -> monsters(mars));
         this.server.check("animals of Mars stay what they are in a ship", () -> animals(mars));
-        this.server.check("animals of Verdania stay what they are and keep their glow", () -> rare(mars));
         this.server.check("a moon cow wears a suit", () -> suit(moon));
         this.server.check("only weak monsters appear by themselves on the moon", () -> weak(moon));
+    }
+
+    /** After the checks of the planets: switching Verdania on makes its world. */
+    void verdania(String mars) {
+        this.server.check("animals of Verdania stay what they are and keep their glow", () -> rare(mars));
     }
 
     private static Optional<Consumer<Location>> find(String id) {

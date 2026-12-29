@@ -96,9 +96,24 @@ public abstract class ServerTestPlugin extends JavaPlugin {
         try {
             checks();
             finishGroups();
+        } catch (Throwable failure) {
+            // Outside of a check: without this the checks after it would be missing and nobody would notice
+            getLogger().log(Level.WARNING, "The checks stopped", failure);
+            this.results.add("FAIL the checks stopped: " + failure);
         } finally {
+            findLostErrors();
             write();
             getServer().getGlobalRegionScheduler().execute(this, getServer()::shutdown);
+        }
+    }
+
+    /** Mistakes in tasks and listeners reach no check, the server only writes them down. */
+    private void findLostErrors() {
+        try (Stream<String> log = Files.lines(Path.of("logs/latest.log"))) {
+            log.filter(line -> line.contains(" generated an exception") || line.contains("Could not pass event"))
+                    .forEach(line -> this.results.add("FAIL error in the log: " + line));
+        } catch (IOException | UncheckedIOException ex) {
+            this.results.add("FAIL the log cannot be read: " + ex);
         }
     }
 

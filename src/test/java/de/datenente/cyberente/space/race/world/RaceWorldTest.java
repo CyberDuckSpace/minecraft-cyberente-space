@@ -81,11 +81,7 @@ class RaceWorldTest {
         });
         RaceWorld races = new RaceWorld(
                 new RaceWorld.Services(
-                        Logger.getAnonymousLogger(),
-                        scheduler,
-                        platform,
-                        mock(WorldsConfig.class),
-                        new CriticalWork()),
+                        Logger.getAnonymousLogger(), scheduler, platform, mock(WorldsConfig.class), new CriticalWork()),
                 mock(ChunkGenerator.class));
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
                 MockedStatic<CustomWorldCreator> creator = mockStatic(CustomWorldCreator.class)) {
