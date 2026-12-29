@@ -29,6 +29,7 @@ import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
@@ -200,7 +201,11 @@ public final class VehicleModule {
 
     private void findBedrockEntities() {
         this.bedrockEntities = BedrockEntities.find(
-                this.services.plugin(), () -> this.services.features().isOn(Feature.BEDROCK_CARS), this::showAgain);
+                this.services.plugin(),
+                () -> this.services.features().isOn(Feature.BEDROCK_CARS),
+                player ->
+                        BedrockCar.isIn(this.services.core().getBedrockPacks().version(player, BedrockPacks.CYBERENTE)),
+                this::showAgain);
     }
 
     /** Everybody sees the vehicles anew. On any thread. */

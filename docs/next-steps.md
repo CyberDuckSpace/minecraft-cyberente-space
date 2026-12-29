@@ -356,10 +356,10 @@ Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft 
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
 ## Zu prüfen: Kampfauto als eigene Entity auf Bedrock
 
-Schalter `bedrock_cars`, aus. Der Versuch steht in [concepts/cars.md](concepts/cars.md#eigene-entity-für-bedrock-versuch). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
+Schalter `bedrock_cars`, aus. Ein- und Ausschalten: [concepts/cars.md](concepts/cars.md#eigene-entity-für-bedrock). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
 Protokoll-Client, der nichts zeichnet: Ersetzen, Farbe, Tempo, Maul, Licht, Bremse, Schalter aus und an, weggehen und wiederkommen, Entfernen, ohne Erweiterung. Offen, nur am Gerät:
-Aussehen und Höhe, Sitz des Fahrers, Drehrichtung und Lenkung, Räder, Material der Lichter, Auspuff, Treffer und Einsteigen durch Antippen, Ruckeln. Danach entscheiden, ob
-Erweiterung und Pack ins Release kommen und die anderen Fahrzeuge folgen.
+Aussehen und Höhe, Sitz des Fahrers, Drehrichtung und Lenkung, Räder, Material der Lichter, Auspuff, Treffer und Einsteigen durch Antippen, Ruckeln. Die Prüfung, ob ein Spieler das
+Pack hat, lief nur in Unit-Tests. Danach entscheiden, ob die anderen Fahrzeuge folgen.
 
 ## Zu prüfen: Kampf-Sachen und Panzerwagen
 
