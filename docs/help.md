@@ -91,8 +91,7 @@ ausgeschaltet, fehlt ihr Thema.
   derselben Stelle einen neuen.
 - Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du
   gehst.
-- Laser Gun (nur mit eingeschaltetem `guns`): Für Kampfmissionen leiht dir der Missionsleiter eine, eine eigene gibt
-  es im Shop. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock
+- Laser Gun (nur mit eingeschaltetem `guns`): Für Kampfmissionen brauchst du eine: Der Missionsleiter leiht sie dir oder sagt, wo du sie kaufst. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock
   tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
   solange ihr das dort nicht einschaltet. Blöcke bleiben ganz.
 - Der Gravitationslaser packt auch Monster (mit `guns` und `gravity_laser`): Rechtsklick hebt es an, Linksklick
@@ -102,8 +101,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die
   Marsstation.
 - Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Du bekommst sie einmal, danach zeigt die Seitenleiste nur noch die Abgabe. Verlierst du sie, bekommst du dort eine neue.
-- Schwere Fracht (nur mit eingeschaltetem `gravity_laser`): Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür leiht dir
-  der Missionsleiter den Gravitationslaser. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt
+- Schwere Fracht (nur mit eingeschaltetem `gravity_laser`): Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür brauchst du den Gravitationslaser: Der Missionsleiter leiht ihn dir oder sagt, wo du ihn kaufst. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt
   es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim
   Schleichen schiebt es ein Stück weiter.
 - Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände kommt es nicht, in geschützte Gebiete schon. In einer Party
@@ -197,10 +195,12 @@ ausgeschaltet, fehlt ihr Thema.
 
 - `/shop` öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond
   und in der Station auf dem Mars.
-- Dort gibt es Raumschiffe, Sachen für die Missionen, Waffen und Rüstung und den Raumanzug. Bezahlt wird mit Space Coins, die
+- Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die
   bekommst du für Missionen.
 - Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.
-- Verkaufen kannst du hier nichts.
+- Nur mit eingeschaltetem `station_shops`: Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. `/shop` zeigt dir unterwegs, was es wo gibt.
+- Nur mit eingeschaltetem `selling`: Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht.
+- Nur mit eingeschaltetem `own_gear`: Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter.
 
 ## 📦 Lager in den Stationen – `/cyberente help storage` (oder `lager`)
 

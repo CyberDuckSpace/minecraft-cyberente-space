@@ -264,6 +264,13 @@ Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Statio
 Inventar vor und während der Zahlung, alte Fenster, Verlassen beim Kauf, Datenbank-Ausfall, Schalter, Rechte, Server ohne Geld. Servertests auch auf 26.2
 und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und des Menüs.
 
+## Zu prüfen: Verkaufen, Shops der Stationen, eigenes Werkzeug
+
+Schalter `selling`, `station_shops`, `own_gear`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Bezahlen genau einmal, Ausfall,
+Tageslimit, volles Konto, Preise, Orte). Servertests sind geschrieben, aber noch nicht gelaufen. Offen: alles mit Spielern, Java und Bedrock, Paper und Folia: Fenster schließen,
+Tod, Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der Maus, volles Inventar, zwei Server, Datenbank-Ausfall. Der Skin von Vega
+(`entity/npc/vega`) fehlt noch im Pack: Ohne ihn sehen Java-Spieler mit Pack dort eine fehlende Textur, also erst das Pack, dann `selling`.
+
 ## Zu prüfen: UFO und Raumschiffe
 
 Geprüft auf Paper 26.3 mit simulierten Piloten: Fliegen, Aussteigen, Laderaum, Boxen, Laser, Strahl und Tiere, Hupe, Plätze auf Bedrock,

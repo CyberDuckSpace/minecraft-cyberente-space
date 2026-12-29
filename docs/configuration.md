@@ -42,6 +42,9 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "worlds": true,
     "scoreboard": true,
     "shop": true,
+    "selling": false,
+    "station_shops": false,
+    "own_gear": false,
     "storage": false,
     "auction": false,
     "pickup_orders": false,
@@ -78,7 +81,10 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
-| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Ein schon bezahlter Kauf wird trotzdem geliefert |
+| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Auch `selling`, `station_shops` und `own_gear` ruhen. Ein schon bezahlter Kauf wird trotzdem geliefert |
+| `selling` | Standard. Niemand kauft etwas an, Vega fehlt. **Eingeschaltet** steht sie in den Stationen neben Nova, siehe [Ankauf](#ankauf). Beim Ausschalten schließen sich offene Fenster, die Sachen gehen zurück, ein laufender Verkauf wird noch bezahlt |
+| `station_shops` | Standard. Jede Nova und `/shop` überall verkaufen alles. **Eingeschaltet** hat jede Station die Gruppen, die in `shop.json` bei `stations` stehen, gekauft wird nur bei Nova, `/shop` zeigt sonst nur, was es wo gibt. Dasselbe gilt für den Ankauf |
+| `own_gear` | Standard. Missionsleiter leihen Laser Gun, Gravitationslaser und Weizen. **Eingeschaltet** steht bei der Mission und in `/mission`, was fehlt und wo man es kauft. Was auf diesem Server nicht zu kaufen ist, leihen sie weiter. Fracht und Datenspeicher gibt immer die Mission |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
 | `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
 | `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
@@ -282,31 +288,57 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 {
   "groups": [
     {
-      "name": "Missionen",
+      "name": "Werkzeug",
       "icon": "iron_pickaxe",
+      "stations": ["moon"],
       "items": [
-        { "item": "lead", "price": 5 },
-        { "item": "bread", "amount": 16, "price": 8 },
+        { "item": "iron_pickaxe", "price": 12 },
         { "item": "moon_laser", "price": 120 }
       ]
     }
-  ]
+  ],
+  "purchases": {
+    "name": "Vega",
+    "dailyLimit": 200,
+    "groups": [
+      {
+        "name": "Ernte und Brennstoff",
+        "stations": ["lobby"],
+        "items": [
+          { "item": "wheat", "amount": 8, "price": 1 }
+        ]
+      }
+    ]
+  }
 }
 ```
 
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
   Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
-- `item`: ein Item wie bei `/item cyberente:…` (`ufo`, `suit_helmet` …) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
+- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars` und `other` (Novas und Vegas, die Admins in
+  anderen Welten aufgestellt haben). Ohne Angabe überall.
+- `item`: ein Item wie bei `/item cyberente:…` (`ufo`, `suit_helmet` …), eine Variante davon (`vehicle:rover`) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
   ist, steht nicht im Shop; unbekannte Namen nennt das Log beim Start.
 - `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
   vierfache und achtfache Menge nehmen.
 - `price`: Preis dafür in Space Coins, 1 bis 1.000.000.
 
-Gravitationslaser und Laser Gun gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man sie ein:
-`{ "item": "gravity_laser", "price": 150 }` unter „Missionen“ und `{ "item": "laser_gun", "price": 200 }` unter „Kampf“.
-Ebenso die Raketen des Jägers, in neuen Dateien unter „Kampf“: `{ "item": "ship_rocket", "amount": 8, "price": 20 }`.
+Neues Angebot gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man es ein, zum Beispiel
+`{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 20 }`
+und die Fahrzeuge (`vehicle:compact`, `vehicle:classic` …, Modelle wie bei [`/vehicle model`](commands.md)).
 
 Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
+
+### Ankauf
+
+`purchases` ist, was Vega kauft (Schalter `selling`). Fehlt es in einer Datei von früher, gilt das mitgelieferte.
+
+- `name`: wie sie heißt. `dailyLimit`: so viele Space Coins kann jeder Spieler am Tag damit verdienen, auf allen Servern mit derselben
+  Datenbank zusammen. Der Tag wechselt um Mitternacht der Serverzeit.
+- `groups`: wie oben, ohne `icon`. `price` bekommt der Spieler für `amount` Stück, gekauft werden nur ganze Packen.
+- Sie kauft nur, was genau so aussieht wie neu: nichts Verzaubertes, Benanntes, Beschädigtes, Gefülltes und nichts Geliehenes.
+- Der Preis muss unter dem liegen, was das Item oder alle Zutaten dafür im Shop kosten. Sonst kauft sie es nicht, und das Log nennt es
+  beim Start.
 
 ## Lager
 
