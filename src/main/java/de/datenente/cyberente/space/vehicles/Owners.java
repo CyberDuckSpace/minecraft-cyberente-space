@@ -39,8 +39,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Who may do what with a vehicle, the same for all kinds: it belongs to whoever placed it, and only they and their party drive, dye,
- * pack and open it, until it is free ({@link OwnerRules}). Then it belongs to the next one who drives it. Admins always may. On the region of the
- * vehicle.
+ * pack and open it, until it is free ({@link OwnerRules}). Then it belongs to the next one who drives it. Admins always may. Nobody may with one
+ * that is lent ({@link Loan}). On the region of the vehicle.
  */
 final class Owners {
 
@@ -99,6 +99,7 @@ final class Owners {
     // region Who may
     /** Whether they may drive, dye and pack it and reach into its hold. */
     boolean mayUse(Player player, Vehicle vehicle) {
+        if (Loan.isLent(vehicle)) return false;
         return isOwner(player, vehicle)
                 || isInParty(player, vehicle)
                 || player.hasPermission(ADMIN_PERMISSION)
@@ -107,11 +108,13 @@ final class Owners {
 
     /** Whether somebody who may not {@link #mayUse use} it may take a passenger seat: with somebody who drives it or with its owner. */
     boolean mayRide(Player player, Vehicle vehicle) {
+        if (Loan.isLent(vehicle)) return false;
         return vehicle.driver() != null || isOwnerAboard(vehicle) || mayUse(player, vehicle);
     }
 
     /** Vehicles from before the owner was saved have none and are free. */
     boolean isFree(Vehicle vehicle) {
+        if (Loan.isLent(vehicle)) return false;
         UUID owner = vehicle.owner();
         return owner == null || !isOwnerAboard(vehicle) && freeAt(owner, vehicle) <= this.clock.getAsLong();
     }
@@ -140,6 +143,10 @@ final class Owners {
 
     /** Tells whose it is and when it will be free. */
     void refuse(Player player, Vehicle vehicle) {
+        if (Loan.isLent(vehicle)) {
+            this.messages.send(player, "vehicle.lent");
+            return;
+        }
         UUID owner = vehicle.owner();
         if (owner == null) return;
         String name = this.people.name(owner);

@@ -62,6 +62,16 @@ und ohne Mars. Servertests auf Paper 26.2, 26.3 und Folia.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Anzügen, Rucksack, Modulen und Bank, Gefühl von Jetpack und Sprungdüsen, Scanner
 auf Bedrock, Folia mit Spielern. Alle Preise und Stärken sind Vorschläge.
 
+## Zu prüfen: Autorennen
+
+Noch nichts davon lief auf einem Server.
+
+- Einschalten, während der Server läuft, und nach einem Neustart: Rennwelt da, Rennecke in der Lobby mit Auto und vier Tafeln.
+- Allein auf Zeit und zu zweit, Java und Bedrock: Countdown, Tore, Rückwärtsfahren, Aussteigen und wieder einsteigen, `/race reset`, Ziel, Rückweg.
+- Alle vier Längen und Aussehen ansehen: Bordsteine, Hügel mit Stufen, Tempo in den Kurven.
+- Einsatz: Topf, Absage, Verlassen vor und nach dem Start, Server mitten im Rennen beenden.
+- Verbindung trennen, `/kill` und Teleport im Rennen: Platz, Items und eigenes Fahrzeug sind danach wie vorher.
+
 ## Zu prüfen: Kampfanzug
 
 Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit

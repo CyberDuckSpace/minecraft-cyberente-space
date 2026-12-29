@@ -109,6 +109,8 @@ import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.payments.SQLPayout;
 import de.datenente.cyberente.space.planets.PlanetModule;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.race.RaceModule;
+import de.datenente.cyberente.space.race.world.RaceGenerator;
 import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
@@ -178,6 +180,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** Features with a help topic of the same name. */
     static final List<Feature> HELP_TOPICS = List.of(
             Feature.VEHICLE,
+            Feature.RACES,
             Feature.UFO,
             Feature.SHIPS,
             Feature.MOON,
@@ -248,6 +251,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable HeavyObjects heavyObjects;
 
     private @Nullable StationChestModule stationChest;
+    private @Nullable RaceModule races;
     private @Nullable ShopModule shop;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
@@ -344,6 +348,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 bases,
                 this.vehicles.freighters(),
                 StorageConfig.load(config, dataDirectory, getLogger()));
+        RaceModule raceModule = registerRaces(context, this.vehicles);
+        this.races = raceModule;
         registerChickens(context);
         registerLife(context, moon, missionModule.board());
         Command recipesCommand = registerRecipes(context);
@@ -361,6 +367,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         shopModule.command(),
                         this.suits.command(),
                         auctionCommand,
+                        raceModule.command(),
                         recipesCommand,
                         worldsCommand,
                         sidebarCommand,
@@ -385,6 +392,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.guards != null) end.now("guards", this.guards::close);
         // Lets queued work finish
         if (this.missions != null) end.now("missions", this.missions::close);
+        if (this.races != null) end.now("races", this.races::close);
         if (this.storage != null) end.now("storage", this.storage::close);
         if (this.flags != null) end.now("flags", this.flags::close);
     }
@@ -408,7 +416,11 @@ public final class CyberEnteSpace extends JavaPlugin {
         StationWarps stations = new StationWarps(context.messages(), warps, context.features());
         stations.add(moon.station(), pads);
         planets.forEach(stations::add);
-        WorldWarps worlds = new WorldWarps(warps, context.features(), stations::leadInto);
+        WorldWarps worlds = new WorldWarps(
+                warps,
+                context.features(),
+                // Nobody has anything to do there without a race
+                world -> stations.leadInto(world) || RaceGenerator.isRaceWorld(world));
         worlds.addAll();
         listen(worlds);
     }
@@ -655,6 +667,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         AuctionModule.ENTITIES,
                         StationChestModule.ENTITIES,
                         FreightModule.ENTITIES,
+                        RaceModule.ENTITIES,
                         SalesDatabase.ENTITIES)
                 .flatMap(List::stream)
                 .toList();
@@ -726,6 +739,27 @@ public final class CyberEnteSpace extends JavaPlugin {
                 config.offers(),
                 freight::open);
         return auction.command();
+    }
+
+    /** The stakes are in the database of the storage. */
+    private RaceModule registerRaces(Context context, VehicleModule cars) {
+        CyberEnteCore core = context.core();
+        CyberEnteServices cyberEnte = context.cyberEnte();
+        StorageModule database = Objects.requireNonNull(this.storage);
+        return new RaceModule(
+                new RaceModule.Services(
+                        this,
+                        core,
+                        cyberEnte.getQuickMenu(),
+                        context.scheduler(),
+                        context.messages(),
+                        context.features(),
+                        this.buildMode,
+                        cyberEnte.getTravelFade(),
+                        cyberEnte.getMainSpawn()::location),
+                database,
+                new Cashier(new Payouts(database.connection(), database.server()), core::getMoney),
+                cars.lentCars());
     }
 
     private MissionModule registerMissions(

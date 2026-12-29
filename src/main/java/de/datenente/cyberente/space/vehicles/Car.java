@@ -153,6 +153,9 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
 
     private volatile boolean removed;
 
+    /** Stands still whatever its driver does, see {@link LentCar#hold}. */
+    private volatile boolean isHeld;
+
     // region Building
     private Car(Marker root, CarServices services, CarFleet fleet) {
         this.root = new VehicleRoot(root, services.platform().isFolia());
@@ -320,6 +323,10 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         return this.tools;
     }
 
+    void hold(boolean isHeld) {
+        this.isHeld = isHeld;
+    }
+
     /** The driver has just got in. */
     void start(Player driver) {
         this.tools.take(driver);
@@ -407,7 +414,8 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
 
         Vector movement = detectCrash();
         if (driver != null) this.lights.drive(isBraking(this.speed, forward, backward));
-        if (driver == null) this.speed = roll(this.speed, PARKING_BRAKE);
+        if (this.isHeld) this.speed = 0;
+        else if (driver == null) this.speed = roll(this.speed, PARKING_BRAKE);
         else accelerate(forward, backward);
         if (this.steerByView && driver != null) {
             this.yaw = steerTowards(this.yaw, driver.getYaw(), this.speed);

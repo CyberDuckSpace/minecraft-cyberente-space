@@ -79,7 +79,7 @@ public final class LobbySetup {
     }
 
     public List<Listener> listeners() {
-        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay, this.revival);
+        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay.listener(), this.revival);
     }
 
     /** From now on {@code /spawn} and switches from other servers lead to the lobby, which gets what it is missing. */
