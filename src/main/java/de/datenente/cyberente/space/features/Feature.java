@@ -118,6 +118,8 @@ public enum Feature implements Switch<Feature> {
     FLAGS("feature.flags", null),
     /** Every world has a wind that slowly changes its direction; flags on free-standing masts turn with it. */
     FLAG_WIND("feature.flag-wind", FLAGS),
+    /** Iris sells flags in the main station; needs the money of Core. */
+    FLAG_SHOP("feature.flag-shop", FLAGS),
     /** {@code /worlds}; CyberEnte loads the worlds in any case. */
     WORLDS("feature.worlds", null),
     /** The sidebar with server, world, coordinates and money. */
@@ -212,7 +214,7 @@ public enum Feature implements Switch<Feature> {
                             RECIPES,
                             FLAGS,
                             FLAG_WIND -> "features.group.items";
-                    case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
+                    case FLAG_SHOP, SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
                         "features.group.economy";
                     case LOBBY, LOBBY_HOME, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
                 });

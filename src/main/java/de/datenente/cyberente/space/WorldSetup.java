@@ -1,0 +1,223 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
+import de.datenente.cyberente.features.SwitchedRecipe;
+import de.datenente.cyberente.menu.MenuButton;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.quickmenu.QuickMenu;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.life.LifeConfig;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbySetup;
+import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.moon.MoonCows;
+import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.MoonSides;
+import de.datenente.cyberente.space.moon.laser.LaserConsole;
+import de.datenente.cyberente.space.moon.laser.LaserItem;
+import de.datenente.cyberente.space.moon.laser.LaserListener;
+import de.datenente.cyberente.space.moon.laser.MoonLasers;
+import de.datenente.cyberente.space.moon.meteor.MeteorWeather;
+import de.datenente.cyberente.space.moon.meteor.Meteoroids;
+import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.RoomAir;
+import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.moon.station.ZoneBorder;
+import de.datenente.cyberente.space.moon.station.ZoneDecoration;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.recipes.RandomRecipeListener;
+import de.datenente.cyberente.space.recipes.RandomRecipes;
+import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
+import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.worlds.WorldRules;
+import de.datenente.cyberente.space.worlds.WorldsCommand;
+import de.datenente.cyberente.space.worlds.WorldsMenu;
+import de.datenente.cyberente.utils.worlds.WorldType;
+import de.datenente.cyberente.utils.worlds.WorldTypes;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import org.bukkit.Material;
+import org.bukkit.command.Command;
+
+/** The worlds: moon, Mars, lobby, those with random recipes, and {@code /worlds}. */
+final class WorldSetup {
+
+    private final SpaceContext context;
+
+    /** The first tick comes after the start: all plugins have added their recipes. */
+    private static final long RECIPE_LOAD_DELAY_TICKS = 2L;
+
+    WorldSetup(SpaceContext context) {
+        this.context = context;
+    }
+
+    /** The moon (survival, low gravity, cows with helmets, station, meteoroids, lasers) and Mars. */
+    Moon moon() {
+        CyberEnteCore core = this.context.core();
+        TaskScheduler tasks = this.context.scheduler();
+        Features features = this.context.features();
+        addWorldType(new WorldType("MOON", new MoonGenerator(), true), Feature.MOON);
+        addWorldType(new WorldType("MARS", new MarsGenerator(), true), Feature.MARS);
+
+        MoonRules moonRules = new MoonRules(features.when(Feature.MOON));
+        this.context.listen(moonRules);
+        RoomAir air = new RoomAir(features.when(Feature.AIR_GENERATOR));
+        this.context.listen(air);
+        StationZone zone = new StationZone(tasks, this.context.messages(), this.context.buildMode());
+        this.context.listen(zone);
+        this.context.listen(new ZoneDecoration(zone));
+        ZoneBorder border = new ZoneBorder(
+                tasks, this.context.messages(), this.context.buildMode(), zone, features.when(Feature.ZONE_BORDER));
+        this.context.listen(border);
+        border.start();
+        core.getPlayerSettings().add(border.setting());
+        WorldRules worldRules = new WorldRules(
+                features,
+                moonRules,
+                air,
+                world -> {
+                    this.context.rooms().refresh(world);
+                    zone.refresh(world);
+                },
+                tasks,
+                this.context.messages());
+        this.context.listen(worldRules);
+        worldRules.start();
+        this.context
+                .cyberEnte()
+                .getDayNight()
+                .addSky(new MoonSides(
+                        this.context.messages(), features.when(Feature.MOON), features.when(Feature.LOBBY))::bar);
+        MoonCows cows =
+                new MoonCows(this.context.plugin(), tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
+        this.context.listen(cows);
+        cows.start();
+
+        LaserItem laserItem = new LaserItem(this.context.messages());
+        laserItem.registerRecipe(this.context.plugin());
+        this.context.listen(
+                new SwitchedRecipe(recipe -> laserItem.isLaser(recipe.getResult()), features.when(Feature.LASERS)));
+        core.getExtraItems().add("moon_laser", features.when(Feature.LASERS), laserItem::create);
+        LaserConsole laserConsole = new LaserConsole(this.context.messages());
+        MoonLasers lasers = new MoonLasers(
+                this.context.plugin(),
+                tasks,
+                laserItem,
+                laserConsole,
+                core.getResourcePackPlayers(),
+                core.getBedrockPlayers(),
+                features.when(Feature.LASERS));
+        this.context.listen(new LaserListener(lasers, laserItem, laserConsole, tasks, this.context.messages()));
+        LifeConfig life = LifeConfig.load(this.context.folder(), this.context.logger());
+        BooleanSupplier isStormy = features.when(Feature.METEOR_SHOWERS);
+        Meteoroids meteoroids = new Meteoroids(
+                tasks,
+                lasers,
+                features.when(Feature.METEOROIDS),
+                () -> isStormy.getAsBoolean() ? life.weather() : MeteorWeather.CALM,
+                zone::isNear);
+        meteoroids.start();
+        core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);
+        core.getSummonables().add("meteoroid", features.when(Feature.METEOROIDS), meteoroids::summon);
+
+        MoonStation station = new MoonStation(this.context.logger(), tasks, lasers, features.when(Feature.STATION));
+        this.context.listen(station);
+        station.addRooms(this.context.rooms());
+        station.protect(zone);
+        features.onChange(Feature.STATION, on -> {
+            if (on) station.buildMissing();
+        });
+        return new Moon(station, zone, air, cows, meteoroids, life);
+    }
+
+    /** The floating lobby with everything around it. */
+    LobbySetup lobby() {
+        addWorldType(new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
+        BooleanSupplier warps =
+                this.context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
+        LobbySetup lobby = new LobbySetup(
+                this.context.plugin(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                this.context.buildMode(),
+                warps,
+                this.context.cyberEnte().getTravelFade());
+        lobby.listeners().forEach(this.context::listen);
+        lobby.connect(
+                this.context.cyberEnte().getMainSpawn(), this.context.core().getNetwork());
+        return lobby;
+    }
+
+    private void addWorldType(WorldType type, Feature feature) {
+        WorldTypes types = this.context.core().getWorldTypes();
+        types.register(type);
+        types.offerWhile(type, this.context.features().when(feature));
+    }
+
+    /** The worlds with random recipes; returns their command. */
+    Command recipes() {
+        RandomRecipes recipes = new RandomRecipes(
+                this.context.logger(),
+                this.context.core().getWorldsConfig(),
+                this.context.features().when(Feature.RECIPES));
+        RecipeDiscoveries discoveries = new RecipeDiscoveries();
+        this.context.listen(new RandomRecipeListener(recipes, discoveries, this.context.messages()));
+        this.context
+                .scheduler()
+                .runGlobalLater(
+                        () -> recipes.load(this.context.plugin().getServer().recipeIterator()),
+                        RECIPE_LOAD_DELAY_TICKS);
+        return new RecipesCommand(recipes, discoveries, this.context.messages());
+    }
+
+    /** {@code /worlds} and its button in the quick menu. */
+    Command management(Consumer<String> onDeleted) {
+        CyberEnteCore core = this.context.core();
+        Messages messages = this.context.messages();
+        BooleanSupplier enabled = this.context.features().when(Feature.WORLDS);
+        QuickMenu quickMenu = this.context.cyberEnte().getQuickMenu();
+        WorldsMenu menu = new WorldsMenu(SpaceMenus.travel(core, messages), messages, quickMenu::open);
+        quickMenu.addButton(new MenuButton(
+                messages.text("menu.worlds"), WorldsCommand.PERMISSION, enabled, Material.GRASS_BLOCK, menu::open));
+        return new SwitchedCommand(
+                new WorldsCommand(
+                        this.context.logger(),
+                        core.getWorldsConfig(),
+                        core.getWorldTypes(),
+                        core.getPlatform(),
+                        this.context.scheduler(),
+                        this.context.cyberEnte().getTravelFade(),
+                        onDeleted,
+                        core.getCriticalWork(),
+                        messages),
+                enabled);
+    }
+}

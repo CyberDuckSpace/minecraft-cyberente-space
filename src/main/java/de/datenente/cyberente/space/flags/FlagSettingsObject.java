@@ -48,4 +48,11 @@ public class FlagSettingsObject {
 
     /** Largest height of a stretched flag item in blocks. */
     double maxHeight = 6.0;
+
+    /** What a flag costs in the flag shop, by its size. */
+    int priceSmall = 150;
+
+    int priceMedium = 300;
+
+    int priceLarge = 600;
 }

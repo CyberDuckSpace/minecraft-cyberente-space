@@ -1,6 +1,6 @@
 # Konzept: Flaggen
 
-Status: **umgesetzt**, der Wind mit eigener Richtung als Schalter `flag_wind`; offen: evtl. Rezept für das Flaggen-Item. Bedrock-Modell aus dem Resource Pack noch ungetestet.
+Status: **umgesetzt**, der Wind mit eigener Richtung als Schalter `flag_wind`; das Flaggen-Item verkauft Iris im Flaggen-Shop (`flag_shop`), ein Rezept gibt es nicht. Bedrock-Modell aus dem Resource Pack noch ungetestet.
 Pfade relativ zu `src/main/java/de/datenente/cyberente/space/`. Entscheidungen: [ADR-017, ADR-069](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/decisions.md).
 
 ## Ziel
