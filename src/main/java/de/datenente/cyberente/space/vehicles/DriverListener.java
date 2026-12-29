@@ -47,6 +47,12 @@ import org.bukkit.inventory.PlayerInventory;
  */
 final class DriverListener implements Listener {
 
+    /** The server sends the real item right after a cancelled click, before the next tick. */
+    private static final long AFTER_CLICK_TICKS = 1L;
+
+    /** After a click in the inventory some items are only sent in the next tick. */
+    private static final long AFTER_INVENTORY_TICKS = 2L;
+
     private final Fleet<?> fleet;
 
     DriverListener(Fleet<?> fleet) {
@@ -56,7 +62,9 @@ final class DriverListener implements Listener {
     /** What the vehicle does with an input does nothing else. */
     private void press(Player player, VehicleInput key, Cancellable event) {
         Vehicle vehicle = this.fleet.drivenBy(player);
-        if (vehicle != null && vehicle.tools().press(player, key)) event.setCancelled(true);
+        if (vehicle == null || !vehicle.tools().press(player, key)) return;
+        event.setCancelled(true);
+        refreshLater(player, AFTER_CLICK_TICKS);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -86,6 +94,7 @@ final class DriverListener implements Listener {
         if (vehicle == null || !vehicle.isGrip(event.getRightClicked())) return;
         event.setCancelled(true);
         vehicle.tools().press(event.getPlayer(), VehicleInput.RIGHT_CLICK);
+        refreshLater(event.getPlayer(), AFTER_CLICK_TICKS);
     }
 
     /** With something in the hand. A click into the air counts as cancelled from the start. */
@@ -101,7 +110,7 @@ final class DriverListener implements Listener {
         // With a window open the driver sees their own items
         if (vehicle == null || vehicle.tools().isOwnItemInHand() || hasWindow(event.getPlayer())) return;
         event.setCancelled(true);
-        refreshSoon(event.getPlayer());
+        refreshLater(event.getPlayer(), AFTER_INVENTORY_TICKS);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -110,7 +119,7 @@ final class DriverListener implements Listener {
         if (this.fleet.drivenBy(player) == null) return;
         boolean onPicture = event.getClickedInventory() instanceof PlayerInventory && isPicture(event.getSlot());
         if (onPicture || isPicture(event.getHotbarButton())) event.setCancelled(true);
-        refreshSoon(player);
+        refreshLater(player, AFTER_INVENTORY_TICKS);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -122,12 +131,13 @@ final class DriverListener implements Listener {
                 .anyMatch(slot ->
                         view.getInventory(slot) instanceof PlayerInventory && isPicture(view.convertSlot(slot)));
         if (onPicture) event.setCancelled(true);
-        refreshSoon(player);
+        refreshLater(player, AFTER_INVENTORY_TICKS);
     }
 
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
-        if (event.getPlayer() instanceof Player player && this.fleet.drivenBy(player) != null) refreshSoon(player);
+        if (event.getPlayer() instanceof Player player && this.fleet.drivenBy(player) != null)
+            refreshLater(player, AFTER_INVENTORY_TICKS);
     }
 
     private static boolean hasWindow(Player player) {
@@ -139,8 +149,8 @@ final class DriverListener implements Listener {
         return slot >= 0 && slot < VehicleBar.SLOTS;
     }
 
-    /** The server sends the real items after the event, some only in the next tick. */
-    private void refreshSoon(Player player) {
+    /** The pictures again, after the server has sent the real items. */
+    private void refreshLater(Player player, long ticks) {
         this.fleet.scheduler.runOnLater(
                 player,
                 () -> {
@@ -148,7 +158,7 @@ final class DriverListener implements Listener {
                     if (vehicle != null) vehicle.tools().refresh();
                 },
                 null,
-                2L);
+                ticks);
     }
 
     /** The driver hits. */
