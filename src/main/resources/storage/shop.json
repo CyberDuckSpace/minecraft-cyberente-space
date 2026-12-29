@@ -3,7 +3,7 @@
     {
       "name": "Grundausstattung",
       "icon": "bread",
-      "stations": ["lobby", "earth", "nether", "end"],
+      "stations": ["lobby", "earth", "nether", "end", "verdania"],
       "items": [
         { "item": "lead", "price": 5 },
         { "item": "wheat", "amount": 16, "price": 6 },
@@ -97,7 +97,7 @@
     {
       "name": "Kampf",
       "icon": "laser_gun",
-      "stations": ["mars", "nether"],
+      "stations": ["mars", "nether", "verdania"],
       "items": [
         { "item": "energy_blade", "price": 120 },
         { "item": "energy_shield", "price": 150 },
@@ -146,6 +146,13 @@
           { "item": "mars_ore", "price": 6 },
           { "item": "diamond", "price": 8 },
           { "item": "emerald", "price": 2 }
+        ]
+      },
+      {
+        "name": "Funde von Verdania",
+        "stations": ["verdania"],
+        "items": [
+          { "item": "glow_resin", "price": 6 }
         ]
       },
       {

@@ -56,6 +56,9 @@ final class PlanetPortals implements Listener {
     /** Whoever stands in a portal that leads nowhere hears it once in this time. */
     private static final long WAIT_TICKS = 60L;
 
+    /** The planets whose portals lead somewhere. */
+    private static final Set<Planet> PORTALS = Set.of(Planet.EARTH, Planet.NETHER, Planet.END);
+
     private static final Set<String> OLD = Set.of("overworld", "the_nether", "the_end");
 
     private final TaskScheduler scheduler;
@@ -89,6 +92,8 @@ final class PlanetPortals implements Listener {
     /** Where a portal leads; empty while there is nothing on the other side. */
     Optional<Location> target(World from, PortalType portal) {
         Planet here = Planet.of(from).orElseThrow();
+        // Portals that players build on Verdania lead nowhere
+        if (!PORTALS.contains(here)) return Optional.empty();
         if (portal == PortalType.NETHER) {
             return portalOf(here == Planet.NETHER ? Planet.EARTH : Planet.NETHER);
         }
@@ -127,9 +132,12 @@ final class PlanetPortals implements Listener {
         }
     }
 
-    /** The station on the earth, without one that of the world itself. */
+    /** The station on the earth, without one that of the world itself; whoever dies on Verdania stays there. */
     private Optional<Location> home(World died) {
-        return arrival(Planet.EARTH)
+        return Planet.of(died)
+                .filter(planet -> !PORTALS.contains(planet))
+                .flatMap(this::arrival)
+                .or(() -> arrival(Planet.EARTH))
                 .or(() -> Planet.of(died).flatMap(this::arrival))
                 .or(() -> Optional.of(died.getSpawnLocation()));
     }

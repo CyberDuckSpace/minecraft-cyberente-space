@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationChunks;
 import de.datenente.cyberente.space.moon.station.StationSite;
 import de.datenente.cyberente.space.moon.station.Terrain;
+import de.datenente.cyberente.space.verdania.VerdaniaGenerator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import org.bukkit.Material;
@@ -38,7 +39,7 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 
 /**
- * Everything that makes a planet with a protected world and one station. Another one needs a constant in {@link Planet} with its
+ * Everything that makes a planet with a world of its own and one station. Another one needs a constant in {@link Planet} with its
  * switch, a blueprint and an entry in {@link #all}: warp, bases, shop, storage, guards and ships follow from that. A leader is one
  * more constant in {@code Leader}, goods are in {@code shop.json}.
  *
@@ -58,6 +59,9 @@ record PlanetPlan(
 
     /** South of the towers with the crystals, which stand in a ring of 47 blocks around the portal. */
     static final StationSite END_SITE = new StationSite(0, 68, true);
+
+    /** The calm place without trees, see {@link VerdaniaGenerator}. */
+    private static final StationSite VERDANIA_SITE = new StationSite(0, 0, true);
 
     private static final int EARTH_SLOPE = 8;
     private static final int END_SLOPE = 3;
@@ -84,7 +88,17 @@ record PlanetPlan(
                         Material.PURPUR_BLOCK,
                         EndBase.create(),
                         new OpenSiting(
-                                chunks, endGround(), world -> CompletableFuture.completedFuture(List.of(END_SITE)))));
+                                chunks, endGround(), world -> CompletableFuture.completedFuture(List.of(END_SITE)))),
+                new PlanetPlan(
+                        Planet.VERDANIA,
+                        Environment.NORMAL,
+                        new VerdaniaGenerator(Planet.VERDANIA.name()),
+                        Material.SHROOMLIGHT,
+                        VerdaniaBase.create(),
+                        new OpenSiting(
+                                chunks,
+                                verdaniaGround(),
+                                world -> CompletableFuture.completedFuture(List.of(VERDANIA_SITE)))));
     }
 
     private static PlanetPlan plan(
@@ -94,6 +108,10 @@ record PlanetPlan(
 
     static Terrain earthGround() {
         return new Terrain(EarthBase.GROUND, EARTH_SLOPE, PlanetGround::isWild, Material.DIRT, PlanetGround::isOpen);
+    }
+
+    static Terrain verdaniaGround() {
+        return new Terrain(VerdaniaBase.GROUND, EARTH_SLOPE, PlanetGround::isWild, Material.DIRT, PlanetGround::isOpen);
     }
 
     /** The slope is short: the towers of the dragon stand close by. */

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHOP = ROOT / "src/main/resources/storage/shop.json"
 OUTPUT = ROOT / "src/test/resources/shop-recipes.txt"
 DATA = "data/minecraft/"
-OWN_ITEMS = {"moon_crystal", "mars_ore"}
+OWN_ITEMS = {"moon_crystal", "mars_ore", "glow_resin"}
 SINGLE_INPUT = {"smelting", "blasting", "smoking", "campfire_cooking", "stonecutting"}
 # A cured villager: 20 * 5 for the cure, 25 for the gossip about it
 BEST_REPUTATION = 125
