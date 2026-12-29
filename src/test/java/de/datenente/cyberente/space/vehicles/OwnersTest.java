@@ -37,11 +37,16 @@ import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
+import de.datenente.cyberente.party.PartyMember;
+import de.datenente.cyberente.party.PartyRole;
+import de.datenente.cyberente.party.PartySetting;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -181,6 +186,30 @@ class OwnersTest {
         assertEquals(this.now - MINUTE, this.usedAt);
     }
 
+    private Party party(PartySetting... settings) {
+        List<PartyMember> members = Stream.of(this.owner, this.other)
+                .map(player -> new PartyMember(
+                        player.getUniqueId(), "Ada", player == this.owner ? PartyRole.LEADER : PartyRole.MEMBER, true))
+                .toList();
+        return new Party(new UUID(9, 9), members, Set.of(settings));
+    }
+
+    @Test
+    void withTheSettingThePartyOnlyRides() {
+        this.party = party(PartySetting.PASSENGERS);
+        assertTrue(this.owners.mayUse(this.owner, this.vehicle));
+        assertFalse(this.owners.mayUse(this.other, this.vehicle));
+        assertFalse(this.owners.mayRide(this.other, this.vehicle), "nobody drives it");
+        this.owners.refuse(this.other, this.vehicle);
+        verify(this.messages).send(this.other, "vehicle.owner.passenger");
+        when(this.vehicle.riders()).thenReturn(List.of(this.owner));
+        assertTrue(this.owners.mayRide(this.other, this.vehicle));
+        assertFalse(this.owners.mayUse(this.other, this.vehicle));
+        when(this.vehicle.riders()).thenReturn(List.of());
+        this.now += 30 * MINUTE;
+        assertTrue(this.owners.mayUse(this.other, this.vehicle), "it is free for everybody");
+    }
+
     @Test
     void thePartyMayDoAllTheOwnerMay() {
         assertFalse(this.owners.mayRide(this.other, this.vehicle));
@@ -188,8 +217,7 @@ class OwnersTest {
         when(this.vehicle.riders()).thenReturn(List.of(this.owner));
         assertTrue(this.owners.mayRide(this.other, this.vehicle), "the owner is a passenger");
         when(this.vehicle.riders()).thenReturn(List.of());
-        this.party = mock(Party.class);
-        when(this.party.contains(this.owner.getUniqueId())).thenReturn(true);
+        this.party = party();
         assertTrue(this.owners.mayRide(this.other, this.vehicle));
         assertTrue(this.owners.mayUse(this.other, this.vehicle));
         this.owners.claim(this.other, this.vehicle);

@@ -1629,6 +1629,7 @@
   "vehicle.off": "<red>Fahrzeuge sind gerade ausgeschaltet.</red>",
   "vehicle.lent": "<gray>Das Auto ist nur geliehen.</gray>",
   "vehicle.owner.aboard": "<gray>Gehört</gray> <white>{0}</white><gray>.</gray>",
+  "vehicle.owner.passenger": "<gray>In deiner Party fährst du nur mit.</gray>",
   "vehicle.owner.taken": "<gray>Gehört</gray> <white>{0}</white> <dark_gray>\u00B7</dark_gray> <gray>frei in</gray> <white>{1} Min.</white>",
   "vehicle.owner.unknown": "jemand anderem",
   "vehicle.owner.yours": "<green>Das Fahrzeug war frei und gehört jetzt dir.</green>",
