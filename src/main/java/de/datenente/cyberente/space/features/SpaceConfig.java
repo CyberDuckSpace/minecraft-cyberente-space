@@ -23,8 +23,8 @@
  */
 package de.datenente.cyberente.space.features;
 
-import de.datenente.cyberente.configuration.BoundedConfig;
 import com.google.gson.JsonObject;
+import de.datenente.cyberente.configuration.BoundedConfig;
 import de.datenente.cyberente.features.SwitchStore;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
