@@ -774,7 +774,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         context.messages(),
                         context.features(),
                         compass,
-                        context.ores()),
+                        context.ores(),
+                        rules),
                 new MissionModule.Planets(
                         moon.station(),
                         pads,

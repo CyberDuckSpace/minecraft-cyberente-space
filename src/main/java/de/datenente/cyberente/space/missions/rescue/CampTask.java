@@ -38,18 +38,45 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-/** Free prisoners from a guarded camp on Mars and lead them to the station; see {@link PrisonerRescue}. */
-public final class PrisonerTask implements MissionTask {
+/** Free somebody from a guarded camp and lead them to the station of the planet; see {@link CampRescue}. */
+public final class CampTask implements MissionTask {
 
-    /** In {@code missions.json}. */
-    public static final String TYPE = "rescue_people";
+    /** In {@code missions.json}: prisoners on Mars. */
+    public static final String PEOPLE = "rescue_people";
+
+    /** In {@code missions.json}: rare animals on Verdania. */
+    public static final String ANIMALS = "rescue_animals";
 
     private final Messages messages;
     private final MissionPlaces places;
+    private final Planet planet;
+    private final Leader leader;
+    private final Way.Room home;
+    private final String goalKey;
 
-    public PrisonerTask(Messages messages, MissionPlaces places) {
+    private CampTask(
+            Messages messages, MissionPlaces places, Planet planet, Leader leader, Way.Room home, String goalKey) {
         this.messages = messages;
         this.places = places;
+        this.planet = planet;
+        this.leader = leader;
+        this.home = home;
+        this.goalKey = goalKey;
+    }
+
+    public static CampTask people(Messages messages, MissionPlaces places) {
+        return new CampTask(
+                messages, places, Planet.MARS, Leader.ARES, Way.Room.MARS_STATION, "mission.goal.prisoners");
+    }
+
+    public static CampTask animals(Messages messages, MissionPlaces places) {
+        return new CampTask(
+                messages,
+                places,
+                Planet.VERDANIA,
+                Leader.SILVA,
+                Way.Room.VERDANIA_STATION,
+                "mission.goal.rare-animals");
     }
 
     @Override
@@ -59,31 +86,31 @@ public final class PrisonerTask implements MissionTask {
 
     @Override
     public Set<Leader> defaultLeaders() {
-        return Set.of(Leader.ARES);
+        return Set.of(this.leader);
     }
 
     @Override
     public Component goal(int amount) {
-        return this.messages.text("mission.goal.prisoners", amount);
+        return this.messages.text(this.goalKey, amount);
     }
 
-    /** All prisoners of a stage are in the same camp. */
+    /** All of a stage are in the same camp. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
         return this.places.find(
-                Planet.MARS, here, MissionArea.OUTSKIRTS, assignment.distance(), assignment.stageSeed());
+                this.planet, here, MissionArea.OUTSKIRTS, assignment.distance(), assignment.stageSeed());
     }
 
     @Override
     public Way delivery(Assignment assignment, World here) {
         return this.places
-                .station(Planet.MARS, here)
-                .map(station -> Way.to(station, Way.Room.MARS_STATION))
+                .station(this.planet, here)
+                .map(station -> Way.to(station, this.home))
                 .orElseGet(Way.OnSite::new);
     }
 
     @Override
     public boolean isOpen() {
-        return this.places.areKnown(Planet.MARS);
+        return this.places.areKnown(this.planet);
     }
 }

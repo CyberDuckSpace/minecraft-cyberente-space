@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.tools.HandTool;
 import java.util.EnumSet;
 import java.util.Objects;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -49,12 +50,12 @@ import org.jspecify.annotations.Nullable;
  * How raiders fight: they keep their distance, aim for a moment, which is seen and heard, and shoot a red beam. It hits only
  * players; vehicles and blocks stay as they are.
  */
-final class LaserAttack implements Goal<Mob> {
+public final class LaserAttack implements Goal<Mob> {
 
     static final GoalKey<Mob> KEY = GoalKey.of(Mob.class, SpaceKeys.of("laser_attack"));
 
     /** Before the goals of the game that move the mob. */
-    static final int PRIORITY = 1;
+    private static final int PRIORITY = 1;
 
     static final double RANGE = 24;
 
@@ -86,7 +87,12 @@ final class LaserAttack implements Goal<Mob> {
     /** Where it will shoot, once that is fixed. */
     private @Nullable Vector aim;
 
-    LaserAttack(Mob mob, double damage, HitRules rules, TaskScheduler scheduler) {
+    /** From now on this one shoots at its target. On its region, once it is in the world. */
+    public static void teach(Mob mob, double damage, HitRules rules, TaskScheduler scheduler) {
+        Bukkit.getMobGoals().addGoal(mob, PRIORITY, new LaserAttack(mob, damage, rules, scheduler));
+    }
+
+    private LaserAttack(Mob mob, double damage, HitRules rules, TaskScheduler scheduler) {
         this.mob = mob;
         this.damage = damage;
         this.rules = rules;

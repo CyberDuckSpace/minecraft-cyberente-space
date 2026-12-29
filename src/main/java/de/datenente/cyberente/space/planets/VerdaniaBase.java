@@ -45,6 +45,10 @@ final class VerdaniaBase {
     private static final int RADIUS = 27;
 
     private static final int PAD_Z = 35;
+
+    /** Reaches from the arrival over all of it. */
+    static final int STATION_RADIUS = 46;
+
     private static final List<Integer> PADS = List.of(0, -16, 16);
     private static final int DOME = 10;
     private static final int STAND_X = 6;

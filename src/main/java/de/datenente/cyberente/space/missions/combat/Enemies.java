@@ -25,6 +25,8 @@ package de.datenente.cyberente.space.missions.combat;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.life.LaserAttack;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.Map;
@@ -72,12 +74,15 @@ public final class Enemies implements Listener {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final MissionBoard board;
+    private final HitRules rules;
     private final Map<UUID, Enemy> enemies = new ConcurrentHashMap<>();
 
-    public Enemies(TaskScheduler scheduler, Messages messages, MissionBoard board) {
+    /** @param rules what the lasers of some of them may do */
+    public Enemies(TaskScheduler scheduler, Messages messages, MissionBoard board, HitRules rules) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.board = board;
+        this.rules = rules;
     }
 
     /** How many there are for a stage. From any thread. */
@@ -112,6 +117,7 @@ public final class Enemies implements Listener {
             Mob mob = spawn(squad, squad.member(found), ground);
             // Another plugin or a peaceful world does not want it
             if (!mob.isValid()) return found;
+            if (squad.laser() > 0) LaserAttack.teach(mob, squad.laser(), this.rules, this.scheduler);
             this.enemies.put(mob.getUniqueId(), new Enemy(mob, assignment.player(), assignment.stageId(), onDefeat));
             if (Bukkit.isOwnedByCurrentRegion(player)) mob.setTarget(player);
             this.scheduler.runOnTimer(mob, task -> check(mob), null, CHECK_TICKS, CHECK_TICKS);

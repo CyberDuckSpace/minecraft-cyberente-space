@@ -161,7 +161,7 @@ class EconomyTest {
                 checked++;
             }
         }
-        assertEquals(9, checked);
+        assertEquals(12, checked);
     }
 
     /** Material for repairs may come from the shop. */

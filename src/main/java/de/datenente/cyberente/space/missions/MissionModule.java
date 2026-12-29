@@ -30,6 +30,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
@@ -47,10 +48,12 @@ import de.datenente.cyberente.space.missions.haul.HaulTask;
 import de.datenente.cyberente.space.missions.haul.HaulWork;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
 import de.datenente.cyberente.space.missions.probe.ProbeTask;
+import de.datenente.cyberente.space.missions.rescue.AnimalRescue;
+import de.datenente.cyberente.space.missions.rescue.CampRescue;
+import de.datenente.cyberente.space.missions.rescue.CampTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
 import de.datenente.cyberente.space.missions.rescue.HerdGlow;
 import de.datenente.cyberente.space.missions.rescue.PrisonerRescue;
-import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
 import de.datenente.cyberente.space.missions.rescue.RescueTask;
 import de.datenente.cyberente.space.missions.site.RepairAction;
 import de.datenente.cyberente.space.missions.site.RepairTask;
@@ -98,7 +101,8 @@ public final class MissionModule {
             Messages messages,
             Features features,
             WayCompass compass,
-            Map<PlanetOre, OreItem> ores) {}
+            Map<PlanetOre, OreItem> ores,
+            HitRules rules) {}
 
     /**
      * What the missions need of the planets.
@@ -240,7 +244,7 @@ public final class MissionModule {
         listen(sites);
         this.board.onChange(sites::tidy);
         listen(new SiteField(messages, this.board));
-        Enemies enemies = new Enemies(tasks, messages, this.board);
+        Enemies enemies = new Enemies(tasks, messages, this.board, this.services.rules());
         listen(enemies);
         CyberEnteCore core = this.services.core();
         HerdGlow glow = new HerdGlow(
@@ -260,8 +264,12 @@ public final class MissionModule {
                 this.board,
                 counter);
         listen(cows);
-        PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
+        CampRescue.Services camps =
+                new CampRescue.Services(tasks, messages, places, sites, enemies, this.board, counter);
+        PrisonerRescue prisoners = new PrisonerRescue(camps);
         listen(prisoners);
+        AnimalRescue animals = new AnimalRescue(camps);
+        listen(animals);
         HaulWork haul =
                 new HaulWork(tasks, messages, this.heavy.objects(), this.heavy.freighters(), this.board, counter);
         listen(haul);
@@ -271,7 +279,8 @@ public final class MissionModule {
                 RescueTask.TYPE,
                 TaskSettings.Factory.always(new RescueTask(messages, places, features.when(Feature.COWS))),
                 cows);
-        kind(PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)), prisoners);
+        kind(CampTask.PEOPLE, TaskSettings.Factory.always(CampTask.people(messages, places)), prisoners);
+        kind(CampTask.ANIMALS, TaskSettings.Factory.always(CampTask.animals(messages, places)), animals);
         kind(ProbeTask.TYPE, ProbeTask.factory(messages, places), new SiteWork(sites, new ProbeAction(messages, gear)));
         kind(
                 RepairTask.TYPE,
@@ -291,7 +300,7 @@ public final class MissionModule {
                 HaulTask.factory(new HaulTask.Services(
                         messages, places, this.heavy.laser(), features.when(Feature.GRAVITY_LASER))),
                 haul);
-        return List.of(cows, prisoners);
+        return List.of(cows, prisoners, animals);
     }
 
     private void kind(String type, TaskSettings.Factory tasks, FieldWork work) {
