@@ -56,6 +56,18 @@ public enum Squad {
                         attribute(pirate, Attribute.ATTACK_DAMAGE, 1);
                     }),
                     new Member<>(Pillager.class, pirate -> hold(pirate, Material.CROSSBOW)))),
+    BANDITS(
+            Planet.EARTH,
+            Leader.GAIA,
+            Site.PIRATE_CAMP,
+            "mission.enemy.bandit",
+            "mission.goal.defeat-bandits",
+            List.of(
+                    new Member<>(Pillager.class, bandit -> hold(bandit, Material.CROSSBOW)),
+                    new Member<>(Vindicator.class, bandit -> {
+                        hold(bandit, Material.STONE_SWORD);
+                        attribute(bandit, Attribute.ATTACK_DAMAGE, 1);
+                    }))),
     GUARDS(
             Planet.MARS,
             Leader.ARES,

@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,6 +51,8 @@ public final class Leader implements Comparable<Leader> {
     public static final Leader LUNA = builtIn("luna", "mission.leader.luna", NamedTextColor.AQUA, Home.MOON_STATION);
     public static final Leader ARES = builtIn("ares", "mission.leader.ares", NamedTextColor.RED, Home.MARS_STATION);
 
+    public static final Leader GAIA = builtIn("gaia", "mission.leader.gaia", NamedTextColor.GREEN, Home.EARTH_STATION);
+
     /** For missions on several planets. */
     public static final Leader ORION =
             builtIn("orion", "mission.leader.orion", NamedTextColor.LIGHT_PURPLE, Home.LOBBY);
@@ -58,6 +61,7 @@ public final class Leader implements Comparable<Leader> {
     public enum Home {
         MOON_STATION("mission.leader.place.moon", Planet.MOON),
         MARS_STATION("mission.leader.place.mars", Planet.MARS),
+        EARTH_STATION("mission.leader.place.earth", Planet.EARTH),
         LOBBY("mission.leader.place.lobby", null);
 
         private final String nameKey;
@@ -128,6 +132,13 @@ public final class Leader implements Comparable<Leader> {
 
     int aside() {
         return this.aside;
+    }
+
+    /** The building of a planet for its leaders; empty if nobody hands out missions there. */
+    static Optional<Home> homeOn(Planet planet) {
+        return Arrays.stream(Home.values())
+                .filter(home -> home.planet == planet)
+                .findFirst();
     }
 
     /** Everybody who stands in a building. */

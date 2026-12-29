@@ -53,6 +53,7 @@ public final class RepairTask implements SiteTask {
     public enum Target {
         RADIO_MAST(Planet.MOON, Site.RADIO_MAST, "mission.goal.repair-mast", Leader.LUNA),
         ROVER(Planet.MARS, Site.ROVER, "mission.goal.repair-rover", Leader.ARES),
+        WEATHER_MAST(Planet.EARTH, Site.RADIO_MAST, "mission.goal.repair-weather", Leader.GAIA),
         /** What a side base needs is put into a box in front of it. */
         MOON_BASE(Planet.MOON, Site.SUPPLY_BOX, "mission.goal.supply-moon", Leader.LUNA),
         MARS_BASE(Planet.MARS, Site.SUPPLY_BOX, "mission.goal.supply-mars", Leader.ARES);

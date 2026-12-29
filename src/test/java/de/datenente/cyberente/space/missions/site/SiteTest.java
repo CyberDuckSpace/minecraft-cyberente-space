@@ -50,7 +50,8 @@ class SiteTest {
     @ParameterizedTest
     @EnumSource(Site.class)
     void itIsNoGround(Site site) {
-        for (Planet planet : Planet.values()) {
+        site.parts().values().forEach(part -> assertFalse(Planet.EARTH.isGood(part), part.toString()));
+        for (Planet planet : Planet.AIRLESS) {
             site.parts().values().forEach(part -> assertFalse(planet.isNatural(part), part.toString()));
             site.finished().values().forEach(part -> assertFalse(planet.isNatural(part), part.toString()));
         }

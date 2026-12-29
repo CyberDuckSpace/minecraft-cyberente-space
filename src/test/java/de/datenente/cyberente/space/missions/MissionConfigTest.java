@@ -97,7 +97,11 @@ class MissionConfigTest {
             "supply_mars_base",
             "haul_container",
             "haul_engine",
-            "haul_satellite");
+            "haul_satellite",
+            "earth_probe",
+            "earth_weather",
+            "earth_bandits",
+            "earth_container");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";

@@ -271,6 +271,71 @@
         { "amount": 2, "distance": [300, 600], "coins": 100, "experience": 330, "items": { "gold_ingot": 16, "diamond": 4 } },
         { "amount": 3, "distance": [600, 1000], "coins": 160, "experience": 520, "items": { "gold_ingot": 24, "diamond": 8 } }
       ]
+    },
+    {
+      "id": "earth_probe",
+      "name": "Wettersonde suchen",
+      "description": "Eine Wettersonde ist abgest\u00FCrzt, ihr Licht siehst du von weitem. Klick sie an und bring mir den Datenspeicher.",
+      "leader": "gaia",
+      "type": "salvage",
+      "task": { "type": "recover_probe", "target": "earth" },
+      "repeatLast": true,
+      "coinItem": 28,
+      "stages": [
+        { "amount": 1, "coins": 15, "experience": 70, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 2, "distance": [300, 500], "coins": 30, "experience": 170, "items": { "gold_ingot": 6, "diamond": 2 } },
+        { "amount": 3, "distance": [500, 800], "coins": 55, "experience": 300, "items": { "gold_ingot": 12, "diamond": 4 } }
+      ]
+    },
+    {
+      "id": "earth_weather",
+      "name": "Wettermasten reparieren",
+      "description": "Der Sturm hat unsere Masten erwischt. Bring das Material mit und klick den Mast am Ziel an.",
+      "leader": "gaia",
+      "type": "salvage",
+      "requires": { "level": 2 },
+      "task": { "type": "repair", "target": "weather_mast", "items": { "iron_ingot": 6, "redstone": 8, "copper_ingot": 4 } },
+      "repeatLast": true,
+      "coinItem": 43,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 100, "items": { "redstone": 16, "gold_ingot": 6 } },
+        { "amount": 2, "distance": [300, 500], "coins": 50, "experience": 200, "items": { "gold_ingot": 8, "diamond": 3 } },
+        { "amount": 3, "distance": [500, 800], "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "earth_bandits",
+      "name": "Banditen vertreiben",
+      "description": "Banditen lagern in der N\u00E4he. Nimm eine Waffe und eine R\u00FCstung mit, sie kommen zu mehreren.",
+      "leader": "gaia",
+      "type": "combat",
+      "requires": { "level": 2 },
+      "task": { "type": "defeat", "target": "bandits" },
+      "fail": { "on": ["player_died"] },
+      "repeatLast": true,
+      "coinItem": 45,
+      "stages": [
+        { "amount": 3, "coins": 30, "experience": 120, "items": { "cooked_beef": 8, "iron_ingot": 12 } },
+        { "amount": 5, "distance": [300, 450], "coins": 55, "experience": 220, "items": { "golden_carrot": 8, "diamond": 3 } },
+        { "amount": 7, "distance": [450, 700], "coins": 90, "experience": 380, "items": { "golden_carrot": 16, "diamond": 6 } }
+      ]
+    },
+    {
+      "id": "earth_container",
+      "name": "Hilfsg\u00FCter holen",
+      "description": "Ein Container mit Hilfsg\u00FCtern liegt weit drau\u00DFen. Nimm den Gravitationslaser und stell ihn in die Markierung.",
+      "leader": "gaia",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "haul", "target": "container", "from": "earth", "to": "earth" },
+      "fail": { "on": ["cargo_destroyed"] },
+      "repeatLast": true,
+      "coinItem": 48,
+      "stages": [
+        { "amount": 1, "coins": 30, "experience": 110, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 2, "distance": [300, 500], "coins": 55, "experience": 210, "items": { "gold_ingot": 8, "diamond": 3 } },
+        { "amount": 3, "distance": [500, 800], "coins": 95, "experience": 360, "items": { "gold_ingot": 16, "diamond": 6 } }
+      ]
     }
   ],
   "distances": true,
@@ -291,6 +356,10 @@
     "supply_mars_base",
     "haul_container",
     "haul_engine",
-    "haul_satellite"
+    "haul_satellite",
+    "earth_probe",
+    "earth_weather",
+    "earth_bandits",
+    "earth_container"
   ]
 }
