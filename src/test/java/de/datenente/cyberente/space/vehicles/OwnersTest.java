@@ -116,6 +116,19 @@ class OwnersTest {
         assertEquals(this.owner.getUniqueId(), this.saved);
     }
 
+    /** One of a race: nobody gets it, with or without an owner. */
+    @Test
+    void nobodyHasALentOne() {
+        when(this.data.has(any())).thenReturn(true);
+        when(this.other.hasPermission(Owners.ADMIN_PERMISSION)).thenReturn(true);
+        this.now += 60 * MINUTE;
+        for (Player player : List.of(this.owner, this.other)) {
+            assertFalse(this.owners.mayUse(player, this.vehicle));
+            assertFalse(this.owners.mayRide(player, this.vehicle));
+            assertFalse(this.owners.claim(player, this.vehicle));
+        }
+    }
+
     @Test
     void afterHalfAnHourItBelongsToTheNextDriver() {
         this.now += 29 * MINUTE;

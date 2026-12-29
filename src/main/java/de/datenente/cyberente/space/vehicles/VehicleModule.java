@@ -93,6 +93,7 @@ public final class VehicleModule {
     private final Command command;
     private final Menus menus;
     private VehicleMenus vehicleMenus;
+    private LentCars lentCars;
 
     private final ControlStorage controlStorage;
     private final DriverControls controls;
@@ -246,6 +247,8 @@ public final class VehicleModule {
                 new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
         open(fleet, CAR_KINDS.toArray(Feature[]::new));
         listen(new ArmorListener(fleet, car.armored()));
+        this.lentCars = new LentCars(this.services.scheduler(), fleet, car.tag());
+        listen(this.lentCars);
         CarGarage garage = new CarGarage(models, item, allowed);
         garage.addTo(this.services.core().getExtraItems());
         return garage;
@@ -395,6 +398,11 @@ public final class VehicleModule {
         return this.ships.freighters();
     }
     // endregion
+
+    /** Cars for the races. */
+    public LentCars lentCars() {
+        return this.lentCars;
+    }
 
     /** {@code /vehicle}. */
     public Command command() {
