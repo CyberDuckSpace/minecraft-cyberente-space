@@ -215,7 +215,12 @@ in der Hauptstation, bei `/return` und `/worlds tp`; es gehört zu CyberEnte.
 
 **Färben:** Rechtsklick mit Farbstoff, für alle, die es fahren dürfen. Verbraucht einen Farbstoff, nicht im Kreativmodus. Alle 16 Farben gehen.
 
-**Hupen:** je Fahrzeugart eigene ([Befehle](commands.md)). Hupe und Motor der Raumschiffe und Flugzeuge bewegen sich mit dem Fahrzeug mit. Wer schon eine gewählt hatte, behält sie überall, bis er eine andere nimmt.
+**Hupen:** je Fahrzeugart eigene ([Befehle](commands.md)). Sie bewegen sich mit dem Fahrzeug mit. Wer schon eine gewählt hatte, behält sie überall, bis er eine andere nimmt.
+
+**Motoren:** Autos, Boote, Flugzeuge und Raumschiffe brummen leise, solange jemand fährt, mit der Geschwindigkeit etwas lauter und höher. Nach
+fünf Sekunden im Stand ist Ruhe. Zu hören bis 16 Blöcke, immer nur die drei nächsten, viel leiser als jede Hupe. Jeder schaltet sie für sich ab:
+`/settings`, Fahrzeug-Steuerung, „Motorgeräusche“. Ohne Resource-Pack haben Raumschiffe und Flugzeuge leise Minecraft-Geräusche, Autos und
+Boote bleiben still. Mit einem Pack ohne diese Sounds bleibt es still; der Client schreibt je Sound einmal eine Warnung in sein Log.
 
 ## Besitzer der Fahrzeuge
 

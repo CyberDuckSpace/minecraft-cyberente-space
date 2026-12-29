@@ -92,7 +92,10 @@ final class Horns {
             boolean first = tick == 0;
             // Delays start at 1 tick (0 throws on Folia)
             this.scheduler.runOnLater(
-                    player, () -> this.speaker.playTo(player, player, tune, notes, first), null, tick + 1L);
+                    player,
+                    () -> this.speaker.playTo(player, VehicleSound.Voice.of(player, player), tune, notes, first),
+                    null,
+                    tick + 1L);
         }
     }
 }

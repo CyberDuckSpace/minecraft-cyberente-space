@@ -23,12 +23,9 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
-import org.bukkit.Location;
-import org.bukkit.entity.Entity;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 
 /**
@@ -58,37 +55,23 @@ public final class HornSpeaker {
     }
 
     /**
-     * One tick of a horn from an entity (the car's seat) to every player in hearing range: the players tracking it and
-     * its riders. No world lookup, so this is safe on the entity's region thread (Folia).
+     * One tick of a horn to every player in hearing range. On the region of the vehicle.
      *
      * @param first true on the first tick of the sequence (the pack sound starts there)
      */
-    public void play(Entity source, HornTune tune, List<HornTune.Note> notes, boolean first) {
-        Location location = source.getLocation();
-        double maxDistanceSquared = range(tune) * range(tune);
-        Set<Player> listeners = new HashSet<>(source.getTrackedBy());
-        for (Entity passenger : source.getPassengers()) {
-            if (passenger instanceof Player rider) listeners.add(rider);
-        }
-        for (Player listener : listeners) {
-            Location at = listener.getLocation();
-            if (at.getWorld() != location.getWorld() || at.distanceSquared(location) > maxDistanceSquared) continue;
-            playTo(listener, source, tune, notes, first);
-        }
+    void play(Vehicle vehicle, HornTune tune, List<HornTune.Note> notes, boolean first) {
+        VehicleSound sound = new VehicleSound(vehicle);
+        for (Player listener : sound.listeners(range(tune))) playTo(listener, sound.to(listener), tune, notes, first);
     }
 
-    /**
-     * One tick of a horn to one player.
-     *
-     * @param source the sound moves along with it, also a long one of a fast ship
-     */
-    public void playTo(Player player, Entity source, HornTune tune, List<HornTune.Note> notes, boolean first) {
+    /** One tick of a horn to one player. */
+    void playTo(Player player, VehicleSound.Voice voice, HornTune tune, List<HornTune.Note> notes, boolean first) {
         if (usesPackSound(tune, this.hasPack.test(player))) {
-            if (first) player.playSound(source, tune.packSound(), tune.volume(), 1f);
+            if (first) voice.play(tune.packSound(), SoundCategory.MASTER, tune.volume(), 1f);
             return;
         }
         for (HornTune.Note note : notes) {
-            player.playSound(source, tune.sound(), tune.volume(), note.pitch());
+            voice.play(tune.sound(), SoundCategory.MASTER, tune.volume(), note.pitch());
         }
     }
 }

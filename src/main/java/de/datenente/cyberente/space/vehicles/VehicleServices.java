@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.compass.WayCompass;
  *
  * @param viewers who plays Bedrock
  * @param words what {@code /vehicle} offers
+ * @param engines plays the engines, see {@link Engine}
  * @param controls who wants what on which key
  * @param bar shows drivers what is on their slots
  * @param compass where drivers go
@@ -41,6 +42,7 @@ record VehicleServices(
         Messages messages,
         VehicleWords words,
         Horns horns,
+        EngineSpeaker engines,
         ControlChoice controls,
         VehicleBar bar,
         WayCompass compass,

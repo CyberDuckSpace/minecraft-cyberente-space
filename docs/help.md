@@ -11,7 +11,7 @@ ausgeschaltet, fehlt ihr Thema.
 - **Besitzer:** Was du hinstellst, gehört dir. Nur du und deine Party fahren und färben es, packen es ein und öffnen den Laderaum. Mitfahren darf jeder, wenn du drin sitzt. Sitzt du 30 Minuten nicht mehr darin, ist es für alle frei. Ein Klick zeigt, wem es gehört.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
-- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`.
+- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`. **Motor:** Mit Resource-Pack hörst du ihn leise beim Fahren, abschalten in den `/settings`.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
 - Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.

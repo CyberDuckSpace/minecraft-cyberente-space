@@ -149,7 +149,7 @@ final class VehicleTools {
 
     /** Every tick with a driver. */
     void tick() {
-        this.horn.tick(this.vehicle.seat());
+        this.horn.tick(this.vehicle);
         int riding = this.vehicle.ticks() - this.since;
         if (riding % REFRESH_TICKS == 0) this.drawn = List.of();
         if (riding % LOOK_TICKS == 0) look();

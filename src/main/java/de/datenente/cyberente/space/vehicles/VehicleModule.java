@@ -159,6 +159,12 @@ public final class VehicleModule {
         for (ControlGroup group : ControlGroup.values()) {
             core.getMenuAreas().addSetting(this.style.area(), this.controlMenu.setting(group, this::isOn));
         }
+        core.getMenuAreas()
+                .addSetting(
+                        this.style.area(),
+                        EngineSpeaker.setting(core.getPlayerSettings(), services.messages())
+                                .onlyFor(player ->
+                                        Stream.of(ControlGroup.values()).anyMatch(this::isOn)));
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits));
@@ -243,6 +249,7 @@ public final class VehicleModule {
                                 config::getHorn,
                                 new HornSpeaker(core.getResourcePackPlayers()::hasPack),
                                 tag),
+                        EngineSpeaker.of(core.getSettingStore(), core.getResourcePackPlayers()::hasPack),
                         this.controls,
                         new PacketBar(this.services.plugin().getLogger()),
                         this.services.compass(),

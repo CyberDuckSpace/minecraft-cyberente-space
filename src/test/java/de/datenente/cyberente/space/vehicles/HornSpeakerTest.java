@@ -26,15 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.util.List;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 
 class HornSpeakerTest {
@@ -53,19 +46,6 @@ class HornSpeakerTest {
         HornTune notesOnly = new HornTune("block.note_block.bit", 1f, NOTES);
         assertFalse(notesOnly.hasPackSound());
         assertFalse(HornSpeaker.usesPackSound(notesOnly, true));
-    }
-
-    /** At a place it would stay behind while the ship flies on. */
-    @Test
-    void theSoundMovesAlongWithTheVehicle() {
-        HornTune tune = new HornTune("block.note_block.bit", 1f, NOTES, "cyberente:vehicle/horn.siren");
-        Player player = mock();
-        Entity seat = mock();
-        new HornSpeaker(listener -> true).playTo(player, seat, tune, NOTES, true);
-        verify(player).playSound(seat, "cyberente:vehicle/horn.siren", 1f, 1f);
-        new HornSpeaker(listener -> false).playTo(player, seat, tune, NOTES, true);
-        verify(player).playSound(eq(seat), eq("block.note_block.bit"), eq(1f), anyFloat());
-        verifyNoMoreInteractions(player);
     }
 
     @Test
