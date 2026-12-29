@@ -152,7 +152,7 @@ public class VehicleCommand extends Command implements TreeCommand {
             return true;
         }
 
-        this.messages.send(sender, "vehicle.help-actions", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.usage", String.join(", ", CarColors.NAMES));
         return true;
     }
 
@@ -172,7 +172,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         String colorWord = args[1];
         String colorName = colorWord.toLowerCase(Locale.ROOT);
         if (args.length > 2 || !CarColors.BLOCKS.containsKey(colorName)) {
-            this.messages.send(player, "vehicle.help-actions", String.join(", ", CarColors.NAMES));
+            this.messages.send(player, "vehicle.usage", String.join(", ", CarColors.NAMES));
             return;
         }
         String name = this.messages.raw(CarColors.NAME_PREFIX + colorName);
@@ -262,7 +262,7 @@ public class VehicleCommand extends Command implements TreeCommand {
         HornKind kind = parsed.get();
         this.garage.setHorn(player, kind);
         this.vehicles.drivenBy(player).ifPresent(vehicle -> vehicle.setHorn(kind));
-        this.messages.send(player, "vehicle.horn.set-for-all", this.messages.raw(kind.messageKey()));
+        this.messages.send(player, "vehicle.horn.chosen", this.messages.raw(kind.messageKey()));
         this.garage.previewHorn(player, kind);
     }
 

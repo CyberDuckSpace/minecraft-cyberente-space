@@ -47,6 +47,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.Location;
@@ -75,6 +76,8 @@ public final class VehicleModule {
     private final Vehicles vehicles = new Vehicles();
     private final VehicleWords words = new VehicleWords();
     private final Command command;
+    /** What plain {@code /vehicle} opens for drivers. The vehicles are there before their menus. */
+    private Consumer<Player> menu = player -> {};
 
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
@@ -131,8 +134,14 @@ public final class VehicleModule {
                 this.viewers,
                 this.services.messages(),
                 CarSettings.of(config),
-                this.words,
-                new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                new VehicleServices(
+                        this.viewers,
+                        this.services.messages(),
+                        this.words,
+                        new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                        ControlChoice.USUAL,
+                        new PacketBar(this.services.plugin().getLogger()),
+                        driver -> this.menu.accept(driver)),
                 tag,
                 new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -187,6 +196,9 @@ public final class VehicleModule {
                 garage::isEnabled,
                 Material.MINECART,
                 menu::carMenu));
+        this.menu = driver -> {
+            if (!this.vehicles.openMenu(driver)) menu.carMenu(driver);
+        };
         VehicleCatalog catalog = new VehicleCatalog(List.of(
                 new CarCategory("car", "vehicle.category.car", CarModel.Kind.CAR, garage, messages),
                 new CarCategory("boat", "vehicle.category.boat", CarModel.Kind.BOAT, garage, messages),
@@ -223,8 +235,7 @@ public final class VehicleModule {
                 car.parking(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
-                this.words,
-                car.hornSpeaker(),
+                car.vehicle(),
                 pilot -> car.settings().horn(hornOf(car.tag(), pilot)),
                 hits,
                 rockets(hits));

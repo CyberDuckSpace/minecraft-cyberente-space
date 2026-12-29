@@ -174,11 +174,6 @@ final class RescueBoxes implements ShipAbility {
     // endregion
 
     @Override
-    public String statusKey(Player pilot) {
-        return "ship.status.animals";
-    }
-
-    @Override
     public int load() {
         return this.boxes.load();
     }

@@ -58,7 +58,7 @@ interface Vehicle {
     int ticks();
 
     // region What it can do
-    /** Everything the driver can do, the horn included: keys, hotbar, menu and {@code /vehicle} come from here. */
+    /** Everything the driver can do, the horn included: keys, bar, menu and {@code /vehicle} come from here. */
     VehicleTools tools();
 
     /** Whether the driver can do this now; asked with every use. */

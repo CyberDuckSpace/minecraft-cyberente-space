@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.items.ExtraItems;
+import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.space.suit.SuitItems;
 import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -41,6 +43,13 @@ final class ShopItems {
     Optional<ItemStack> create(String id) {
         if (this.extraItems.ids().contains(id)) return this.extraItems.create(id);
         return material(id).map(ItemStack::of);
+    }
+
+    /** Its picture for a button; parts of the suit get their look only in the inventory of somebody with the pack. */
+    static MenuIcon icon(ItemStack item, boolean packLook) {
+        ItemStack shown = item.clone();
+        SuitItems.dress(shown, packLook);
+        return MenuIcon.of(shown);
     }
 
     boolean isKnown(String id) {

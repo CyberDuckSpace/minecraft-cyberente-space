@@ -138,6 +138,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             String log = Files.readString(Path.of("logs/latest.log"));
             isTrue(!log.contains("Skipping a mission"), "a bundled mission has a mistake");
         });
+        check("the hotbar of drivers can show pictures", () -> {
+            String log = Files.readString(Path.of("logs/latest.log"));
+            isTrue(!log.contains("No pictures in the hotbar"), "the packet for a slot is missing, see PacketBar");
+        });
         check("everything is off", () -> isTrue(!config().contains("true"), config()));
         check("the moon can be switched on", () -> {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));

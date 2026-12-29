@@ -87,7 +87,15 @@ public final class ShopModule {
 
         ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, core::getMoney);
         listen(till);
-        ShopMenu menu = new ShopMenu(scheduler, messages, core::getMoney, groups, items, till, enabled);
+        ShopMenu menu = new ShopMenu(
+                scheduler,
+                messages,
+                core::getMoney,
+                groups,
+                items,
+                till,
+                enabled,
+                core.getResourcePackPlayers()::hasPack);
         services.quickMenu()
                 .addButton(new MenuButton(
                         messages.text("menu.shop"), ShopCommand.PERMISSION, enabled, Material.EMERALD, menu::open));

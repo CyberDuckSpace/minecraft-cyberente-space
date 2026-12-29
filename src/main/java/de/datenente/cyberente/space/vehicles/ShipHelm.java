@@ -99,8 +99,6 @@ final class ShipHelm {
         }
         long kmh = Math.round(Math.abs(this.flight.speed()) * Car.BLOCKS_PER_TICK_TO_KMH);
         long height = Math.max(0, Math.round(this.ground.gap()));
-        ShipAbility ability = this.ship.ability();
-        pilot.sendActionBar(
-                this.ship.services().messages().text(ability.statusKey(pilot), kmh, height, ability.statusCount()));
+        pilot.sendActionBar(this.ship.services().messages().text("ufo.status", kmh, height));
     }
 }

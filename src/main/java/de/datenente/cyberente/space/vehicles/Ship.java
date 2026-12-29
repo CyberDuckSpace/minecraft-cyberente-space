@@ -25,9 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -110,16 +108,14 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
-        this.tools = new VehicleTools(this, services.vehicle(), services.horns(), this::controls);
+        this.tools = new VehicleTools(this, services.vehicle(), ControlGroup.SHIP, services.horns(), actions());
     }
 
-    /** The slots choose what a right click does; every ship can travel. */
-    private VehicleControls controls(VehicleTool horn) {
-        Map<VehicleKey, VehicleTool> keys = new EnumMap<>(VehicleKey.class);
-        VehicleTool trip = VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff);
-        keys.put(VehicleKey.SWAP_HANDS, trip.labelled("ship.menu.fly"));
-        this.ability.weapon().ifPresent(weapon -> keys.put(VehicleKey.LEFT_CLICK, weapon));
-        return VehicleControls.byHotbar(keys, this.ability.tools(), horn);
+    /** Every ship can travel. */
+    private List<VehicleTool> actions() {
+        List<VehicleTool> actions = new ArrayList<>(this.ability.tools());
+        actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
+        return actions;
     }
 
     /**
@@ -292,7 +288,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.tools.tick();
         Player pilot = driver();
         this.bedrockSignal.show(pilot == null ? BedrockSignal.NOBODY : BedrockSignal.DRIVEN);
-        this.body.grip(pilot, this.services.plugin());
+        this.body.grip.hold(this.tools.isOwnItemInHand() ? null : pilot, this.services.plugin());
         // Nobody in it and on the ground: only look now and then whether the ground is still there
         boolean parked = this.body.isClickable() && this.autopilot.isManual() && riders().isEmpty();
         if (parked && this.ticks % ShipRest.STANDING_INTERVAL_TICKS > 1) return;
@@ -398,12 +394,12 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     /** On a trip they can only call it off. */
     @Override
     public boolean canUse(VehicleAction action) {
-        return action == VehicleAction.FLY || this.autopilot.isInHand();
+        return action == VehicleAction.FLY || action == VehicleAction.MENU || this.autopilot.isInHand();
     }
 
     @Override
     public boolean isGrip(Entity entity) {
-        return this.body.isGrip(entity);
+        return this.body.grip.is(entity);
     }
 
     @Override

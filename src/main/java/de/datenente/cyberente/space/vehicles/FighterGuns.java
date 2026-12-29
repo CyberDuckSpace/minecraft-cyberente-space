@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
-import java.util.Optional;
 
 /** What the fighter shoots with: the laser needs nothing, every rocket is an item. */
 final class FighterGuns implements ShipAbility {
@@ -38,12 +37,7 @@ final class FighterGuns implements ShipAbility {
     }
 
     @Override
-    public Optional<VehicleTool> weapon() {
-        return Optional.of(this.laser);
-    }
-
-    @Override
     public List<VehicleTool> tools() {
-        return List.of(this.rockets);
+        return List.of(this.laser, this.rockets);
     }
 }

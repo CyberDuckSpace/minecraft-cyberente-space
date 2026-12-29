@@ -30,11 +30,11 @@ import java.util.function.Supplier;
 import org.bukkit.entity.Player;
 
 /**
- * An action of one vehicle. On Java it has a key, or the slot of the hotbar chooses it and a right click uses it, see
- * {@link VehicleControls}. A tap on its {@link VehicleSlot} on Bedrock, the menu and {@code /vehicle} use it at once.
+ * An action of one vehicle: what it does, but not how the driver asks for it, see {@link VehicleTools}. A key or a right
+ * click on Java can be held; a tap on its slot on Bedrock, the menu and {@code /vehicle} use it at once.
  *
  * @param isOn whether the vehicle has it at the moment
- * @param label the key of what it does next, for the menu; {0} is the count
+ * @param label the key of what it does next, for the bar and the menu; {0} is the count
  * @param count the number in its name
  * @param click its key or a right click; a held one does this again and again
  * @param once used without a button that can be held
@@ -57,7 +57,7 @@ record VehicleTool(
         return new VehicleTool(action, () -> true, action::nameKey, count, click, click, () -> {});
     }
 
-    /** The same one, but the menu says what it does. */
+    /** The same one, but the bar and the menu say what it does. */
     VehicleTool labelled(String key) {
         return new VehicleTool(this.action, this.isOn, () -> key, this.count, this.click, this.once, this.putAway);
     }

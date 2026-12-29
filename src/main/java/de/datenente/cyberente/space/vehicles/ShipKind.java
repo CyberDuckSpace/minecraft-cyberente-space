@@ -42,7 +42,7 @@ public enum ShipKind {
             0.9,
             "ship.name.rescue",
             "ship.description.rescue",
-            "ship.hint.rescue",
+            "ship.hint.boxes",
             RescueBoxes::new),
     /** Slow, with a hold as large as a double chest. */
     FREIGHTER(
@@ -51,7 +51,7 @@ public enum ShipKind {
             0.6,
             "ship.name.freighter",
             "ship.description.freighter",
-            "ship.hint.freighter",
+            "ship.hint.hold",
             CargoHold::new),
     /** Shoots, see {@link FighterGuns}. */
     FIGHTER(
@@ -60,7 +60,7 @@ public enum ShipKind {
             1.3,
             "ship.name.fighter",
             "ship.description.fighter-guns",
-            "ship.hint.fighter-laser",
+            "ship.hint.laser",
             FighterGuns::new);
 
     private final String id;

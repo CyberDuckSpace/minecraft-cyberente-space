@@ -36,37 +36,44 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.space.TestMessages;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 class VehicleToolsTest {
 
+    private static final int OWN = VehicleTools.OWN_SLOT;
+
     @Test
-    void theFirstSlotsAreTheTools() {
+    void theFirstSlotsAreTheToolsAndTheLastOneIsTheOwnItem() {
         for (int slot = 0; slot < 3; slot++) assertEquals(slot, VehicleTools.choose(1, slot, 3));
+        assertEquals(OWN, VehicleTools.choose(1, OWN, 3));
     }
 
     @Test
-    void theWheelGoesRoundWithinTheTools() {
-        assertEquals(0, VehicleTools.choose(2, 3, 3));
-        assertEquals(2, VehicleTools.choose(0, 8, 3));
+    void theWheelGoesRoundWithinTheToolsAndTheOwnItem() {
+        assertEquals(OWN, VehicleTools.choose(2, 3, 3));
+        assertEquals(2, VehicleTools.choose(OWN, 7, 3));
+        assertEquals(0, VehicleTools.choose(OWN, 0, 3));
+        assertEquals(OWN, VehicleTools.choose(0, OWN, 3));
     }
 
     @Test
-    void otherSlotsChangeNothing() {
+    void emptySlotsChangeNothing() {
         assertEquals(1, VehicleTools.choose(1, 7, 3));
         assertEquals(0, VehicleTools.choose(0, 4, 3));
-        assertEquals(2, VehicleTools.choose(2, 8, 3));
     }
 
     @Test
-    void aShipWithOnlyAHornKeepsIt() {
-        for (int slot = 0; slot < 9; slot++) assertEquals(0, VehicleTools.choose(0, slot, 1));
+    void theOwnItemIsAlwaysReachable() {
+        for (int count = 1; count <= VehicleBar.SLOTS; count++) {
+            int slot = 0;
+            for (int step = 0; step < count; step++) slot = VehicleTools.choose(slot, slot + 1, count);
+            assertEquals(OWN, slot, count + " tools");
+        }
     }
 
     // region Vehicles
@@ -80,21 +87,55 @@ class VehicleToolsTest {
     /** What was done, one after the other. */
     private final List<String> done = new ArrayList<>();
 
-    private VehicleTools tools(Function<VehicleTool, VehicleControls> controls) {
+    /** The names on the slots, "-" for an empty one. */
+    private List<String> shown = List.of();
+
+    private boolean hasBar = true;
+
+    private final VehicleBar bar = new VehicleBar() {
+        @Override
+        public boolean show(Player driver, List<@Nullable Picture> pictures, boolean bedrock) {
+            VehicleToolsTest.this.shown = pictures.stream()
+                    .map(picture -> picture == null ? "-" : TestMessages.plain(picture.name()))
+                    .toList();
+            return VehicleToolsTest.this.hasBar;
+        }
+
+        @Override
+        public void click(Player driver) {}
+
+        @Override
+        public void hide(Player driver) {
+            VehicleToolsTest.this.shown = List.of();
+        }
+    };
+
+    private ControlChoice choice = ControlChoice.USUAL;
+
+    private VehicleTools tools(ControlGroup group, VehicleTool... own) {
         when(this.vehicle.canUse(any())).thenReturn(true);
         when(this.vehicle.ticks()).thenReturn(0);
+        when(this.vehicle.driver()).thenReturn(this.driver);
         when(this.driver.getUniqueId()).thenReturn(new UUID(0, 1));
         when(this.driver.getInventory()).thenReturn(this.inventory);
-        VehicleServices services =
-                new VehicleServices(this.viewers, TestMessages.bundled(), this.words, new HornSpeaker(viewer -> false));
+        when(this.inventory.getHeldItemSlot()).thenReturn(5);
+        VehicleServices services = new VehicleServices(
+                this.viewers,
+                TestMessages.bundled(),
+                this.words,
+                new HornSpeaker(viewer -> false),
+                (driver, kind) -> this.choice.of(driver, kind),
+                this.bar,
+                driver -> this.done.add("menu"));
         VehicleTools tools = new VehicleTools(
                 this.vehicle,
                 services,
+                group,
                 player -> {
                     this.done.add("horn");
                     return TUNE;
                 },
-                controls);
+                List.of(own));
         tools.take(this.driver);
         when(this.vehicle.ticks()).thenReturn(VehicleTools.BOARDING_PAUSE);
         return tools;
@@ -105,72 +146,128 @@ class VehicleToolsTest {
     }
 
     private VehicleTools car() {
-        return tools(horn -> VehicleControls.byKeys(Map.of(), horn));
+        return tools(ControlGroup.CAR);
     }
 
     private VehicleTools battleCar() {
-        VehicleTool bite = tool(VehicleAction.BITE);
-        return tools(horn -> VehicleControls.byKeys(Map.of(VehicleKey.JUMP, bite), horn));
+        return tools(ControlGroup.CAR, tool(VehicleAction.BITE));
     }
 
     private VehicleTools ship() {
-        return tools(horn -> VehicleControls.byHotbar(
-                Map.of(VehicleKey.LEFT_CLICK, tool(VehicleAction.LASER)), List.of(tool(VehicleAction.BEAM)), horn));
+        return tools(ControlGroup.SHIP, tool(VehicleAction.LASER), tool(VehicleAction.BEAM), tool(VehicleAction.FLY));
     }
 
     @Test
-    void spaceHonksInEveryVehicleWithoutAnActionOnIt() {
-        VehicleTools car = car();
-        assertTrue(car.press(this.driver, VehicleKey.JUMP));
-        assertEquals(List.of("horn"), this.done);
-        for (VehicleKey key : List.of(VehicleKey.SWAP_HANDS, VehicleKey.LEFT_CLICK, VehicleKey.RIGHT_CLICK)) {
-            assertFalse(car.press(this.driver, key), key + " does what it always does");
-        }
-        assertEquals(1, this.done.size());
-    }
-
-    @Test
-    void bitingDoesNotHonk() {
-        VehicleTools car = battleCar();
-        car.press(this.driver, VehicleKey.JUMP);
-        assertEquals(List.of("bite"), this.done);
-        car.press(this.driver, VehicleKey.SWAP_HANDS);
-        assertEquals(List.of("bite", "horn"), this.done);
-    }
-
-    @Test
-    void driversOfCarsKeepTheirHotbar() {
-        VehicleTools car = battleCar();
-        assertEquals(4, car.turn(this.driver, 0, 4));
-        car.letGo(this.driver);
-        verify(this.inventory, never()).setHeldItemSlot(anyInt());
-    }
-
-    @Test
-    void onBedrockOnlyThePlaceOfTheHornIsTakenInTheBattleCar() {
-        when(this.viewers.isBedrock(this.driver)).thenReturn(true);
-        VehicleTools car = battleCar();
-        assertEquals(2, car.turn(this.driver, 1, 2), "biting is on the jump key");
-        assertEquals(1, car.turn(this.driver, 1, VehicleSlot.HORN.ordinal()), "a second tap honks again");
+    void spaceHonksInEveryCarWithoutAMouth() {
+        car().press(this.driver, VehicleInput.JUMP);
         assertEquals(List.of("horn"), this.done);
         this.done.clear();
-        assertEquals(4, car().turn(this.driver, 1, VehicleSlot.HORN.ordinal()), "a normal car honks with the jump key");
+        battleCar().press(this.driver, VehicleInput.JUMP);
+        assertEquals(List.of("bite"), this.done);
+    }
+
+    @Test
+    void theKeyForTheOtherHandOpensTheMenuInEveryVehicle() {
+        for (ControlGroup group : ControlGroup.values()) {
+            this.done.clear();
+            assertTrue(tools(group).press(this.driver, VehicleInput.SWAP_HANDS));
+            assertEquals(List.of("menu"), this.done, group.name());
+        }
+    }
+
+    @Test
+    void theBarShowsWhatTheVehicleCanDo() {
+        VehicleTools car = car();
+        assertEquals(List.of("Hupe", "Bordmenü"), this.shown);
+        car.letGo(this.driver);
+        assertEquals(List.of(), this.shown);
+        verify(this.inventory).setHeldItemSlot(5);
+        ship();
+        assertEquals(List.of("Strahl", "Hupe", "Reiseziel", "Bordmenü"), this.shown);
+    }
+
+    /** The pictures are only for the eyes of the driver. */
+    @Test
+    void theInventoryStaysAsItIs() {
+        VehicleTools ship = ship();
+        ship.turn(this.driver, 1);
+        ship.press(this.driver, VehicleInput.RIGHT_CLICK);
+        ship.letGo(this.driver);
+        verify(this.inventory, never()).setItem(anyInt(), any());
+        verify(this.inventory, never()).setContents(any());
+    }
+
+    @Test
+    void aRightClickUsesTheChosenSlot() {
+        VehicleTools ship = ship();
+        ship.press(this.driver, VehicleInput.RIGHT_CLICK);
+        ship.press(this.driver, VehicleInput.LEFT_CLICK);
+        assertEquals(1, ship.turn(this.driver, 1));
+        ship.press(this.driver, VehicleInput.RIGHT_CLICK);
+        assertEquals(List.of("beam", "laser", "horn"), this.done);
+    }
+
+    @Test
+    void theOwnItemWorksAsUsual() {
+        VehicleTools ship = ship();
+        ship.turn(this.driver, OWN);
+        assertTrue(ship.isOwnItemInHand());
+        assertFalse(ship.press(this.driver, VehicleInput.RIGHT_CLICK));
+        assertFalse(ship.press(this.driver, VehicleInput.LEFT_CLICK));
         assertEquals(List.of(), this.done);
     }
 
     @Test
-    void aRightClickUsesTheToolInTheHand() {
+    void aHeldButtonOpensAWindowOnlyOnce() {
         VehicleTools ship = ship();
-        ship.press(this.driver, VehicleKey.RIGHT_CLICK);
-        ship.press(this.driver, VehicleKey.LEFT_CLICK);
-        assertEquals(List.of("beam", "laser"), this.done);
+        ship.turn(this.driver, 2);
+        for (int tick = 20; tick < 40; tick += 4) {
+            when(this.vehicle.ticks()).thenReturn(tick);
+            ship.press(this.driver, VehicleInput.RIGHT_CLICK);
+        }
+        assertEquals(List.of("fly"), this.done);
+    }
+
+    @Test
+    void onBedrockATapUsesTheSlotAtOnce() {
+        when(this.viewers.isBedrock(this.driver)).thenReturn(true);
+        VehicleTools ship = ship();
+        assertEquals(List.of("-", "Strahl", "Laser", "Hupe", "Reiseziel", "Bordmenü"), this.shown);
+        for (int slot = 1; slot < 7; slot++) assertEquals(0, ship.turn(this.driver, slot), "a second tap works, too");
+        assertEquals(List.of("beam", "laser", "horn", "fly", "menu"), this.done);
+        assertEquals(OWN, ship.turn(this.driver, OWN));
+    }
+
+    @Test
+    void everyDriverCanHaveTheirOwnLayout() {
+        this.choice = (driver, group) -> group.usual()
+                .with(VehicleInput.SWAP_HANDS, VehicleAction.HORN)
+                .with(VehicleInput.SLOT_1, VehicleAction.MENU)
+                .with(VehicleInput.SLOT_2)
+                .with(VehicleInput.JUMP, VehicleAction.BEAM);
+        VehicleTools car = car();
+        assertEquals(List.of("Bordmenü"), this.shown);
+        car.press(this.driver, VehicleInput.SWAP_HANDS);
+        assertFalse(car.press(this.driver, VehicleInput.JUMP), "a car has no beam");
+        assertEquals(List.of("horn"), this.done);
+    }
+
+    @Test
+    void withoutABarTheNamesAreText() {
+        this.hasBar = false;
+        VehicleTools ship = ship();
+        assertTrue(ship.isShown());
+        assertEquals(
+                "[1] Strahl   [2] Hupe   [3] Reiseziel   [4] Bordmenü", TestMessages.plain(ship.line(this.driver)));
+        this.hasBar = true;
+        assertFalse(ship().isShown(), "only the speed is above the hotbar");
     }
 
     @Test
     void onATripTheKeysStillBelongToTheShip() {
         VehicleTools ship = ship();
         when(this.vehicle.canUse(any())).thenReturn(false);
-        assertTrue(ship.press(this.driver, VehicleKey.RIGHT_CLICK));
+        assertTrue(ship.press(this.driver, VehicleInput.RIGHT_CLICK));
         assertTrue(ship.usable().isEmpty());
         assertEquals(List.of(), this.done);
     }
@@ -182,6 +279,7 @@ class VehicleToolsTest {
         assertTrue(car.find("beam").isEmpty());
         assertTrue(this.words.offers(this.driver, "honk"));
         assertFalse(this.words.offers(this.driver, "beam"));
+        assertTrue(car.find("menu").isPresent());
         assertEquals(
                 Set.of("bite", "honk"),
                 Set.copyOf(
@@ -192,9 +290,9 @@ class VehicleToolsTest {
     void aToolThatIsSwitchedOffIsNotThere() {
         boolean[] on = {true};
         VehicleTool beam = tool(VehicleAction.BEAM).when(() -> on[0]);
-        VehicleTools ship = tools(horn -> VehicleControls.byHotbar(Map.of(), List.of(beam), horn));
+        VehicleTools ship = tools(ControlGroup.SHIP, beam);
         on[0] = false;
-        ship.press(this.driver, VehicleKey.RIGHT_CLICK);
+        ship.press(this.driver, VehicleInput.RIGHT_CLICK);
         assertEquals(List.of("horn"), this.done);
         assertTrue(ship.find("beam").isEmpty());
     }

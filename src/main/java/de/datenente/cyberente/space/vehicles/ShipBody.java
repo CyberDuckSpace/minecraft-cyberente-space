@@ -27,8 +27,6 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -56,9 +54,6 @@ import org.jspecify.annotations.Nullable;
  * touched on the region of the ship.
  */
 final class ShipBody {
-
-    private static final float GRIP_WIDTH = 2f;
-    private static final float GRIP_HEIGHT = 2.4f;
 
     /** The displays ride this high above the feet of the seat; the model is moved down by it. */
     static final double RIDE_HEIGHT = CarBody.PASSENGER_HEIGHT;
@@ -90,8 +85,7 @@ final class ShipBody {
     /** Where players click a ship that stands; empty while it moves. */
     private final List<Interaction> hitboxes = new ArrayList<>();
 
-    private @Nullable Interaction grip;
-    private @Nullable UUID gripOwner;
+    final DriverGrip grip;
 
     /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#turn}. */
     private final float spawnYaw;
@@ -108,6 +102,7 @@ final class ShipBody {
         this.spawnYaw = location.getYaw();
         this.shownYaw = this.spawnYaw;
         this.seat = spawnSeat(world, location);
+        this.grip = new DriverGrip(this.seat);
         for (Vector2f place : this.model.passengers()) {
             this.passengerSeats.add(
                     spawnSeat(world, location.clone().add(CarBody.offset(this.spawnYaw, place.x, place.y))));
@@ -198,32 +193,6 @@ final class ShipBody {
     // endregion
 
     // region Clicks of the pilot
-    /**
-     * Java players tell nobody about a right click into the air with an empty hand. So there is something around the
-     * pilot that only they can click.
-     */
-    void grip(@Nullable Player pilot, Plugin plugin) {
-        if (Objects.equals(pilot == null ? null : pilot.getUniqueId(), this.gripOwner)) return;
-        if (this.grip != null) this.grip.remove();
-        this.grip = null;
-        this.gripOwner = null;
-        if (pilot == null) return;
-        this.grip = this.seat.getWorld().spawn(this.seat.getLocation(), Interaction.class, interaction -> {
-            interaction.setInteractionWidth(GRIP_WIDTH);
-            interaction.setInteractionHeight(GRIP_HEIGHT);
-            // The arm must not swing: that would be a left click
-            interaction.setResponsive(false);
-            interaction.setPersistent(false);
-            interaction.setVisibleByDefault(false);
-        });
-        this.gripOwner = pilot.getUniqueId();
-        this.seat.addPassenger(this.grip);
-        pilot.showEntity(plugin, this.grip);
-    }
-
-    boolean isGrip(Entity entity) {
-        return entity.equals(this.grip);
-    }
     // endregion
 
     // region Standing
@@ -370,7 +339,7 @@ final class ShipBody {
         entities.addAll(this.hitboxes);
         entities.addAll(this.passengerSeats);
         entities.add(this.seat);
-        if (this.grip != null) entities.add(this.grip);
+        entities.addAll(this.grip.entities());
         return entities;
     }
 

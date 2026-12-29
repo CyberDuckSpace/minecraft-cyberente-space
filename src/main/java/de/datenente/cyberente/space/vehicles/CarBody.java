@@ -92,6 +92,7 @@ final class CarBody {
     private final CarFleet fleet;
 
     final Pig seat;
+    final DriverGrip grip;
     final CarModel model;
     final List<BlockDisplay> parts;
 
@@ -140,6 +141,7 @@ final class CarBody {
         this.passengerSeats = new Pig[this.model.passengers().size()];
         this.stepHeight = this.model.isBoat() ? BOAT_STEP_HEIGHT : STEP_HEIGHT;
         this.seat = spawnSeat(world, location, this.stepHeight);
+        this.grip = new DriverGrip(this.seat);
         this.bodyParts = new ArrayList<>();
         this.parts =
                 this.model.spawn(world, location, CarColors.BLOCKS.get(this.color), PASSENGER_HEIGHT, this.bodyParts);
@@ -395,6 +397,7 @@ final class CarBody {
         all.add(this.packBody);
         all.add(this.bedrockBody);
         all.addAll(this.hitboxes);
+        all.addAll(this.grip.entities());
         for (Pig passengerSeat : this.passengerSeats) {
             if (passengerSeat != null) all.add(passengerSeat);
         }

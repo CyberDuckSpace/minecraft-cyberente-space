@@ -180,11 +180,6 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     // endregion
 
     @Override
-    public String statusKey(Player pilot) {
-        return "ship.status.stacks";
-    }
-
-    @Override
     public int load() {
         return ShipTag.load(container());
     }

@@ -24,11 +24,23 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
+import java.util.function.Consumer;
+import org.bukkit.entity.Player;
 
 /**
  * What the actions of every {@link Vehicle} need from the plugin.
  *
  * @param viewers who plays Bedrock
  * @param words what {@code /vehicle} offers
+ * @param controls who wants what on which key
+ * @param bar shows drivers what is on their slots
+ * @param menu opens what {@code /vehicle} opens for a driver
  */
-record VehicleServices(CarViewers viewers, Messages messages, VehicleWords words, HornSpeaker hornSpeaker) {}
+record VehicleServices(
+        CarViewers viewers,
+        Messages messages,
+        VehicleWords words,
+        HornSpeaker hornSpeaker,
+        ControlChoice controls,
+        VehicleBar bar,
+        Consumer<Player> menu) {}

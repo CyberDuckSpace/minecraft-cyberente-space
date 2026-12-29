@@ -77,8 +77,14 @@ class CarGarageTest {
             this.viewers,
             TestMessages.bundled(),
             new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of("rover", 100 / Car.BLOCKS_PER_TICK_TO_KMH), Map.of(), 8),
-            new VehicleWords(),
-            new HornSpeaker(viewer -> this.pack),
+            new VehicleServices(
+                    this.viewers,
+                    TestMessages.bundled(),
+                    new VehicleWords(),
+                    new HornSpeaker(viewer -> this.pack),
+                    ControlChoice.USUAL,
+                    mock(VehicleBar.class),
+                    driver -> {}),
             new CarTag(this.models),
             new ParkingSpace(root -> Optional.empty()),
             this.spaceWorlds);
