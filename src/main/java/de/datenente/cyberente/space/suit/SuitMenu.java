@@ -34,9 +34,10 @@ import de.datenente.cyberente.space.suit.modules.SuitModule;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
-import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -70,9 +71,7 @@ final class SuitMenu {
     void open(Player player) {
         if (!isAllowed(player)) return;
         List<ActionButton> buttons = new ArrayList<>();
-        for (SuitPiece piece : SuitPiece.values()) {
-            worn(player, piece).modules().forEach((module, installed) -> buttons.add(button(module, installed)));
-        }
+        worn(player).forEach((module, installed) -> buttons.add(button(module, installed)));
         // A menu without buttons does not show its text
         if (buttons.isEmpty()) {
             this.messages.send(player, "suit.menu.empty");
@@ -125,30 +124,45 @@ final class SuitMenu {
         if (isAllowed(player)) this.effects.scan(player);
     }
 
-    /** Remembered in the suit. */
+    /** Remembered in the suit, in every part that has it. */
     void toggle(Player player, SuitModule module) {
         if (!isAllowed(player)) return;
-        ModuleSet present = worn(player, module.piece());
-        Installed installed = present.find(module).orElse(null);
+        Installed installed = worn(player).get(module);
         if (installed == null || !module.isSwitchable()) {
             this.messages.send(player, "suit.toggle.none");
             return;
         }
-        ItemStack suit = player.getInventory().getItem(module.piece().equipmentSlot());
         boolean isOn = !installed.isOn();
-        player.getInventory()
-                .setItem(module.piece().equipmentSlot(), this.items.withModules(suit, present.switched(module, isOn)));
+        for (SuitPiece piece : SuitPiece.values()) {
+            ModuleSet present = worn(player, piece);
+            if (present.find(module).isEmpty()) continue;
+            ItemStack suit = player.getInventory().getItem(piece.equipmentSlot());
+            player.getInventory()
+                    .setItem(piece.equipmentSlot(), this.items.withModules(suit, present.switched(module, isOn)));
+        }
         this.messages.send(player, isOn ? "suit.toggle.on" : "suit.toggle.off", this.messages.text(module.nameKey()));
     }
     // endregion
 
     /** The modules somebody could switch. */
     List<String> switchable(Player player) {
-        return Stream.of(SuitPiece.values())
-                .flatMap(piece -> worn(player, piece).modules().keySet().stream())
+        return worn(player).keySet().stream()
                 .filter(SuitModule::isSwitchable)
                 .map(SuitModule::id)
                 .toList();
+    }
+
+    /** Each module once: the higher level, and on if it is on in one of the parts. */
+    private static Map<SuitModule, Installed> worn(Player player) {
+        Map<SuitModule, Installed> worn = new LinkedHashMap<>();
+        for (SuitPiece piece : SuitPiece.values()) {
+            worn(player, piece).modules().forEach((module, installed) -> worn.merge(module, installed, SuitMenu::both));
+        }
+        return worn;
+    }
+
+    private static Installed both(Installed one, Installed other) {
+        return new Installed(Math.max(one.level(), other.level()), one.isOn() || other.isOn());
     }
 
     private static ModuleSet worn(Player player, SuitPiece piece) {

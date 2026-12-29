@@ -39,7 +39,12 @@ public enum SuitModule {
     BACKPACK(SuitPiece.CHESTPLATE, Material.BUNDLE, "suit.module.backpack.name", "suit.module.backpack.levels"),
     JETPACK(SuitPiece.CHESTPLATE, Material.FIREWORK_ROCKET, "suit.module.jetpack.name", "suit.module.jetpack.levels"),
     SHIELD(SuitPiece.CHESTPLATE, Material.SHIELD, "suit.module.shield.name", "suit.module.shield.levels"),
-    SPEED(SuitPiece.LEGGINGS, Material.SUGAR, "suit.module.speed.name", "suit.module.speed.levels"),
+    /** In both parts the higher level counts. */
+    SPEED(
+            List.of(SuitPiece.LEGGINGS, SuitPiece.BOOTS),
+            Material.SUGAR,
+            "suit.module.speed.name",
+            "suit.module.speed.levels"),
     MINING(SuitPiece.LEGGINGS, Material.DIAMOND_PICKAXE, "suit.module.mining.name", "suit.module.mining.levels"),
     JUMP_JETS(SuitPiece.BOOTS, Material.RABBIT_FOOT, "suit.module.jump-jets.name", "suit.module.jump-jets.levels"),
     SOFT_LANDING(SuitPiece.BOOTS, Material.FEATHER, "suit.module.soft-landing.name", "suit.module.soft-landing.levels"),
@@ -49,7 +54,8 @@ public enum SuitModule {
 
     private static final List<String> NUMERALS = List.of("I", "II", "III");
 
-    private final SuitPiece piece;
+    /** The parts it can be built into. */
+    private final List<SuitPiece> pieces;
 
     /** In menus. */
     private final Material icon;
@@ -60,7 +66,11 @@ public enum SuitModule {
     private final String levelsKey;
 
     SuitModule(SuitPiece piece, Material icon, String nameKey, String levelsKey) {
-        this.piece = piece;
+        this(List.of(piece), icon, nameKey, levelsKey);
+    }
+
+    SuitModule(List<SuitPiece> pieces, Material icon, String nameKey, String levelsKey) {
+        this.pieces = pieces;
         this.icon = icon;
         this.nameKey = nameKey;
         this.levelsKey = levelsKey;
@@ -78,11 +88,11 @@ public enum SuitModule {
     }
 
     public static List<SuitModule> of(SuitPiece piece) {
-        return Arrays.stream(values()).filter(module -> module.piece == piece).toList();
+        return Arrays.stream(values()).filter(module -> module.fits(piece)).toList();
     }
 
-    public SuitPiece piece() {
-        return this.piece;
+    public boolean fits(SuitPiece piece) {
+        return this.pieces.contains(piece);
     }
 
     public Material icon() {
