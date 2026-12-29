@@ -27,7 +27,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🔴 [Mars](features/worlds.md#mars) | Welt aus rotem Sandstein mit Station und eigenem Erz | `/worlds` | `mars` |
 | 👾 [Leben auf dem Mars](features/worlds.md#leben-auf-dem-mars) | Plünderer, Staubläufer, Felsbrocken, Rostschaf und Panzerling | – | `mars_monsters`, `mars_animals` |
 | 🌿 [Verdania](features/worlds.md#verdania) | Dschungel, der nachts leuchtet, mit Station, Tieren und Leuchtharz | `/warp` | `verdania`, `verdania_animals` |
-| 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei geschützte Welten mit je einer Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
+| 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
 | 🛰️ [Lobby](features/worlds.md#lobby) | Die Hauptstation: Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `lobby`, `lobby_home`, `world_warps` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte-Welt](features/worlds.md#zufallsrezepte-welt) | Jedes Rezept ergibt ein anderes Item | `/recipes` | `recipes` |

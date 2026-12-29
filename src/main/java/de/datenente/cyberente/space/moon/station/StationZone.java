@@ -37,7 +37,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.bukkit.Effect;
 import org.bukkit.GameMode;
@@ -145,8 +144,6 @@ public final class StationZone implements Listener {
     private final BuildMode buildMode;
 
     private final List<Function<World, Stream<Building>>> sources = new CopyOnWriteArrayList<>();
-    /** Worlds in which nothing at all may be changed. */
-    private volatile Predicate<World> whole = world -> false;
 
     private final Map<UUID, List<ProtectedZone>> zones = new ConcurrentHashMap<>();
 
@@ -159,23 +156,6 @@ public final class StationZone implements Listener {
     /** @param source asked on the global region */
     public void add(Function<World, Stream<Building>> source) {
         this.sources.add(source);
-    }
-
-    /**
-     * Nothing is placed or broken in these worlds, also far away from the stations. For everything else, like damage, guards and
-     * missions, only the {@link #isProtected surroundings} of the stations count.
-     */
-    public void protectAll(Predicate<World> worlds) {
-        this.whole = worlds;
-    }
-
-    boolean isWhole(World world) {
-        return this.whole.test(world);
-    }
-
-    /** Whether nobody may change this block: at a station, or anywhere in a protected world. From any thread. */
-    public boolean isFixed(Block block) {
-        return isWhole(block.getWorld()) || isProtected(block);
     }
 
     /** Looks for finished buildings. On the global region. */
@@ -244,6 +224,7 @@ public final class StationZone implements Listener {
     }
 
     // region Asking
+    /** Whether nobody may change this block. From any thread. */
     public boolean isProtected(Block block) {
         return BorderWall.contains(zonesOf(block.getWorld()), block.getX(), block.getY(), block.getZ());
     }
@@ -309,7 +290,7 @@ public final class StationZone implements Listener {
 
     /** Cancels what changes this block, unless a builder does it. */
     void protect(Cancellable event, Block block, @Nullable Entity cause) {
-        if (isFixed(block)) refuse(event, cause);
+        if (isProtected(block)) refuse(event, cause);
     }
 
     void refuse(Cancellable event, @Nullable Entity cause) {
@@ -382,7 +363,7 @@ public final class StationZone implements Listener {
     public void onDispense(BlockDispenseEvent event) {
         if (!(event.getBlock().getBlockData() instanceof Directional dispenser)) return;
         boolean bucket = event.getItem().getType().name().endsWith("_BUCKET");
-        if (bucket && isFixed(event.getBlock().getRelative(dispenser.getFacing()))) event.setCancelled(true);
+        if (bucket && isProtected(event.getBlock().getRelative(dispenser.getFacing()))) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -402,7 +383,7 @@ public final class StationZone implements Listener {
     public void onFertilize(BlockFertilizeEvent event) {
         boolean changes = event.getBlocks().stream()
                 .map(BlockState::getBlock)
-                .anyMatch(block -> isFixed(block) && !isField(block));
+                .anyMatch(block -> isProtected(block) && !isField(block));
         if (changes) refuse(event, event.getPlayer());
     }
 
@@ -424,12 +405,12 @@ public final class StationZone implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        event.blockList().removeIf(this::isFixed);
+        event.blockList().removeIf(this::isProtected);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        event.blockList().removeIf(this::isFixed);
+        event.blockList().removeIf(this::isProtected);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -444,7 +425,7 @@ public final class StationZone implements Listener {
 
     /** Out of the zone or into it. */
     private boolean movesProtected(List<Block> blocks, BlockFace direction) {
-        return blocks.stream().anyMatch(block -> isFixed(block) || isFixed(block.getRelative(direction)));
+        return blocks.stream().anyMatch(block -> isProtected(block) || isProtected(block.getRelative(direction)));
     }
     // endregion
 }

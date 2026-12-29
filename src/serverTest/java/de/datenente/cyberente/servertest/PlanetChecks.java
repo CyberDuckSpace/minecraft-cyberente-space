@@ -40,13 +40,10 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Cow;
 import org.bukkit.event.entity.EntityPortalEnterEvent;
 
-/** Earth, nether and End of space: made when they are switched on, with a station, and protected everywhere. */
+/** Earth, nether and End of space: made when they are switched on, with a station. Only that is protected. */
 final class PlanetChecks {
 
     private static final List<String> WORLDS = List.of("earth", "nether", "end", "verdania");
-
-    /** Verdania is open like moon and Mars. */
-    private static final List<String> PROTECTED = List.of("earth", "nether", "end");
 
     private final SpaceServerTest server;
     private final BaseChecks bases;
@@ -78,12 +75,10 @@ final class PlanetChecks {
             isTrue(type(station("nether", 0, 1, -8)) == Material.NETHER_PORTAL, "none in the nether");
             isTrue(type(station("end", 0, 1, -12)) == Material.IRON_DOOR, "no door");
         });
-        this.server.check("the new worlds are protected everywhere, the old one is not", () -> {
+        this.server.check("only the stations of the new worlds are protected", () -> {
             for (String world : WORLDS) {
                 isTrue(this.bases.isProtected(station(world, 0, 0, 0)), "the station in " + world);
-                isTrue(
-                        this.bases.isProtected(station(world, 400, 0, 400)) == PROTECTED.contains(world),
-                        "far away in " + world);
+                isTrue(!this.bases.isProtected(station(world, 400, 0, 400)), "far away in " + world);
             }
             World main = this.server.onServer(
                     () -> this.server.getServer().getWorlds().getFirst());

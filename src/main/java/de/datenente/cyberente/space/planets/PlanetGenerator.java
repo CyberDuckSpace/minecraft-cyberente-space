@@ -51,16 +51,6 @@ public class PlanetGenerator extends ChunkGenerator {
         return this.planet;
     }
 
-    /** Whether nobody builds anywhere in the world; otherwise only the station is protected. */
-    public boolean isProtected() {
-        return true;
-    }
-
-    /** Whether the whole world is protected. */
-    static boolean protects(World world) {
-        return world.getGenerator() instanceof PlanetGenerator generator && generator.isProtected();
-    }
-
     public static boolean isOf(World world, String planet) {
         return world.getGenerator() instanceof PlanetGenerator generator && generator.planet.equals(planet);
     }

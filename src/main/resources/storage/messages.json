@@ -1693,7 +1693,5 @@
   "worlds.welcome-mars": "Erfolgreich in <rainbow> mars </rainbow> teleportiert!",
   "worlds.welcome-moon": "Erfolgreich in <rainbow> moon </rainbow> teleportiert!",
   "zone.entered": "<aqua>Ab hier ist alles geschützt.</aqua> <gray>Abbauen und Bauen geht nicht.</gray>",
-  "zone.base-begins": "<aqua>Hier beginnt die Station.</aqua>",
-  "zone.base-ends": "<aqua>Hier endet die Station.</aqua> <gray>Bauen geht in dieser Welt nirgends.</gray>",
   "zone.left": "<aqua>Hier ist nichts mehr geschützt.</aqua>"
 }

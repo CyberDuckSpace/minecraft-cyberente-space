@@ -55,11 +55,6 @@ public final class VerdaniaGenerator extends PlanetGenerator {
     }
 
     @Override
-    public boolean isProtected() {
-        return false;
-    }
-
-    @Override
     public void generateSurface(
             @NotNull WorldInfo world, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunk) {
         VerdaniaTerrain terrain = new VerdaniaTerrain(world.getSeed());

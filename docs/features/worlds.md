@@ -103,8 +103,8 @@ mit ihrem Nether und End fasst es nie an.
 | `nether` | Schloss ohne Ausgang, auf Pfeilern | Nova, Vega, Lager, Portal | Portal auf der Erde, `/warp` |
 | `end` | Glaskuppel auf der Dracheninsel bei 0/68 | Nova, Vega, Lager, zwei Landeplätze | Raumschiff, `/warp` |
 
-- **Schutz:** In der ganzen Welt kann niemand bauen, abbauen, sprengen oder zünden, auch der Drache nicht. Was die Natur tut (Wachsen, Fließen), geht weiter. Nahe
-  den Stationen (30 Blöcke) gelten dazu `safe_zones` und `guards`; weiter draußen gibt es Schaden und Monster wie überall. Den Drachen lassen die Wachen in Ruhe.
+- **Schutz:** wie auf dem Mond nur die Stationen und 30 Blöcke darum, dort gelten auch `safe_zones` und `guards`. Überall sonst kann man abbauen und bauen (User, 2026-12-30),
+  und es gibt Schaden und Monster wie überall. Den Drachen lassen die Wachen in Ruhe.
 - **Portale:** Erde und Nether führen zueinander, Endportale auf der Erde ins neue End, das Portal der Dracheninsel zur Erde. Tiere und Items gehen nicht hindurch. Die alten Welten bleiben unter sich.
 - **Tod:** Zurück geht es ins Bett, wenn es nicht in einer alten Welt steht, sonst zur Erdstation. Ist die Lobby die Heimat, wie bisher dorthin.
 - **Reiseziel „Erde“:** Bis die neue Erde fertig ist, ist es die alte Hauptwelt, danach nur noch die neue.
