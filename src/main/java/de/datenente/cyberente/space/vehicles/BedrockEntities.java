@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import org.bukkit.plugin.Plugin;
@@ -58,12 +59,13 @@ interface BedrockEntities {
      * Looks for Geyser and its extension, not before the first tick. Never fails: without them there is just nothing to replace.
      *
      * @param enabled whether an admin wants it at the moment
+     * @param hasPack whether the game of this player has the pictures of the car; asked on any thread
      * @param onFailure everybody needs the old look again; on any thread
      */
-    static BedrockEntities find(Plugin plugin, BooleanSupplier enabled, Runnable onFailure) {
+    static BedrockEntities find(Plugin plugin, BooleanSupplier enabled, Predicate<UUID> hasPack, Runnable onFailure) {
         if (!plugin.getServer().getPluginManager().isPluginEnabled("Geyser-Spigot")) return NONE;
         try {
-            return GeyserEntities.start(plugin, enabled, onFailure);
+            return GeyserEntities.start(plugin, enabled, hasPack, onFailure);
         } catch (LinkageError | RuntimeException exception) {
             // Older than its interface for entities, or that has changed
             plugin.getLogger().log(Level.INFO, "This Geyser has no own entities for cars: {0}", exception.toString());

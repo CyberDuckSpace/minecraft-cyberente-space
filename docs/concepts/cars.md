@@ -50,31 +50,40 @@ Bedrock-Spieler kommen über Geyser. Was geht und was nicht:
 - **Resource Pack vom Server:** geht, Geyser liefert es aus. Darüber laufen die Modelle, auch Animationen und bewegte Knochen.
 - **Behavior Pack und Skripte des Bedrock-Addons:** gehen nicht. Sie laufen nur auf einem Bedrock-Server, und Geyser ist keiner.
 - **Addon beim Spieler erkennen:** geht nicht, der Client sagt es dem Server nicht.
-- **Eigene Bedrock-Entity statt Rüstungsständer:** geht mit einer Geyser-Erweiterung, siehe den Versuch unten.
+- **Eigene Bedrock-Entity statt Rüstungsständer:** geht mit einer Geyser-Erweiterung, siehe unten.
 
-Ohne den Versuch sehen alle Bedrock-Spieler dasselbe Modell; Räder und Maul bewegen sich dort nicht.
+Ohne sie sehen alle Bedrock-Spieler dasselbe Modell; Räder und Maul bewegen sich dort nicht.
 
-### Eigene Entity für Bedrock (Versuch)
+### Eigene Entity für Bedrock
 
-Das Kampfauto mit dem Aussehen des Addons: rollende Räder, Lenkrad, Maul, Licht und Auspuff. Fahren, Treffer und Besitz bleiben im Plugin. Aus, bis ein
-Admin alles davon tut:
+Das Kampfauto mit dem Aussehen des Addons: rollende Räder, Lenkrad, Maul, Licht und Auspuff. Fahren, Treffer und Besitz bleiben im Plugin. Anfangs aus.
+**Noch auf keinem echten Gerät gesehen.**
 
-1. Resource-Pack mit den Dateien `cyberente_server.*` (erzeugt das Bedrock-Addon mit `scripts/server_car.py`)
-2. `CyberEnte-Space-Geyser.jar` (entsteht beim Build neben dem Plugin, noch in keinem Release) nach `Geyser-Spigot/extensions/` und neu starten
-3. `/space features enable bedrock_cars`
+**Einschalten:**
 
-Geyser muss als Plugin auf diesem Server laufen, ab 2.11.0. Auf einem Proxy geht es nicht.
+1. Core ab 5.1.0 und Resource-Pack ab 4.2.0 müssen laufen (`/update list`). Das Pack bringt Core selbst zu Geyser.
+2. `CyberEnte-Space-Geyser.jar` aus demselben Release wie Space nach `plugins/Geyser-Spigot/extensions/` legen, **nicht** nach `plugins/`. Den Ordner legt Geyser an.
+3. Server neu starten. Im Log von Geyser steht die Erweiterung `CyberEnteSpace` ohne Fehler.
+4. `/space features enable bedrock_cars`. Braucht `cars` und wirkt sofort, auch für Autos, die schon stehen.
+
+**Ausschalten:** `/space features disable bedrock_cars`. Alle Bedrock-Spieler sehen sofort wieder das Modell am Rüstungsständer. Wer die Erweiterung ganz los sein will,
+löscht die Datei und startet neu; stört sie nicht, kann sie liegen bleiben.
+
+Der Updater kennt die Erweiterung nicht. Sie ändert sich selten; steht in den Release-Notizen von Space etwas dazu, die Datei von Hand ersetzen. Geyser muss als Plugin auf
+diesem Server laufen, ab 2.11.0. Auf einem Proxy geht es nicht.
 
 - **Erweiterung** (`src/geyser`): meldet nur Entity und Eigenschaften an. Geyser fragt danach, bevor ein Plugin läuft, deshalb ein eigenes Jar.
 - **Plugin** (`vehicles/GeyserEntities`): Auf dem Sitz reitet zusätzlich eine leere Textanzeige mit (`BedrockCarEntity`). Geyser macht daraus in
   `ServerSpawnEntityEvent` das Auto. Unersetzt sieht man sie nicht. Der Rüstungsständer taugt dafür nicht, er ist unsichtbar und das Auto wäre es dann auch.
 - **Rückfall:** Den Rüstungsständer blendet das Plugin je Spieler erst aus, wenn Geyser ersetzt hat. Fehlt Geyser, die Erweiterung oder der Schalter, passiert gar
-  nichts. Nach dem ersten Fehler bekommen alle den Rüstungsständer zurück, und im Log steht eine Warnung. Ob das Pack da ist, weiß der Server nicht: **ohne neues Pack ist
-  das Auto unsichtbar.**
+  nichts. Nach dem ersten Fehler bekommen alle den Rüstungsständer zurück, und im Log steht eine Warnung. Ohne das Pack wäre das Auto unsichtbar: Core weiß, was Geyser
+  dem Spieler beim Beitritt gegeben hat (`BedrockPacks`), wer es nicht hat, behält das alte Aussehen. Nur mit `force-resource-packs: false` in Geyser (Standard `true`)
+  könnte ein Spieler das Pack ablehnen, ohne dass es jemand merkt.
 - **Eigenschaften:** `color` (Platz in `CarColors.NAMES`), `speed` (halbe Blöcke je Sekunde, minus = rückwärts), `driven`, `dark`, `braking`, `bite`. Ein Paket gibt es
   nur beim Wechsel. Die Lenkung rechnet der Client aus der Drehung. Die Namen stehen in Erweiterung, `BedrockCar`, Pack und Addon gleich.
 
-Geysers Schnittstelle dafür ist [experimentell](https://geysermc.org/wiki/geyser/custom-entities) und darf sich ohne Vorwarnung ändern. Nach jedem Geyser-Update also nachsehen.
+Geysers Schnittstelle dafür ist [experimentell](https://geysermc.org/wiki/geyser/custom-entities) und darf sich ohne Vorwarnung ändern. Nach jedem Geyser-Update also nachsehen:
+Gelaufen ist es mit 2.12.2; mit 2.13.0 passen die Schnittstellen, gelaufen ist es dort noch nicht. Ab einem Geyser 3 lädt die Erweiterung nicht mehr (`api` in `extension.yml`), dann gilt das alte Aussehen.
 
 ### Lichter
 

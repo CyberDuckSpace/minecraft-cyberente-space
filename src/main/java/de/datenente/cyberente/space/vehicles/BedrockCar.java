@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.updater.Version;
+import java.util.Optional;
+
 /**
  * What the model of a car on Bedrock has to know. The names are also in the Geyser extension ({@code src/geyser}) and in
  * the resource pack ({@code scripts/server_car.py} of the Bedrock add-on).
@@ -37,6 +40,9 @@ record BedrockCar(int color, int signal, int speed, boolean bite) {
     static final String NAMESPACE = "cyberente_server";
     static final String ID = NAMESPACE + ":battle";
 
+    /** The first resource pack with this car; with an older one or none it would be invisible. */
+    static final Version FIRST_PACK = Version.of(4, 2, 0);
+
     static final String COLOR = NAMESPACE + ":color";
     static final String SPEED = NAMESPACE + ":speed";
     static final String DRIVEN = NAMESPACE + ":driven";
@@ -48,6 +54,11 @@ record BedrockCar(int color, int signal, int speed, boolean bite) {
 
     private static final int TICKS_PER_SECOND = 20;
     private static final int STEPS_PER_BLOCK = 2;
+
+    /** @param pack what the player has got from Geyser, empty for none */
+    static boolean isIn(Optional<Version> pack) {
+        return pack.filter(version -> !FIRST_PACK.isNewerThan(version)).isPresent();
+    }
 
     /** A new car, standing. */
     static BedrockCar of(String color) {

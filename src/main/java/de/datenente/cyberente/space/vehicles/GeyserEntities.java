@@ -29,6 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -58,23 +59,30 @@ final class GeyserEntities implements BedrockEntities {
     private final Logger logger;
     private final CustomEntityDefinition definition;
     private final BooleanSupplier enabled;
+    private final Predicate<UUID> hasPack;
     private final Runnable onFailure;
     private final Map<UUID, Replacement> replacements = new ConcurrentHashMap<>();
     private volatile boolean broken;
+    private volatile boolean packMissing;
 
     private GeyserEntities(
-            Logger logger, CustomEntityDefinition definition, BooleanSupplier enabled, Runnable onFailure) {
+            Logger logger,
+            CustomEntityDefinition definition,
+            BooleanSupplier enabled,
+            Predicate<UUID> hasPack,
+            Runnable onFailure) {
         this.logger = logger;
         this.definition = definition;
         this.enabled = enabled;
+        this.hasPack = hasPack;
         this.onFailure = onFailure;
     }
 
     /** Fails with a {@link LinkageError} without Geyser or with an old one, see {@link BedrockEntities#find}. */
-    static BedrockEntities start(Plugin plugin, BooleanSupplier enabled, Runnable onFailure) {
+    static BedrockEntities start(Plugin plugin, BooleanSupplier enabled, Predicate<UUID> hasPack, Runnable onFailure) {
         CustomEntityDefinition definition = CustomEntityDefinition.of(BedrockCar.ID);
         if (!definition.registered()) return NONE;
-        GeyserEntities entities = new GeyserEntities(plugin.getLogger(), definition, enabled, onFailure);
+        GeyserEntities entities = new GeyserEntities(plugin.getLogger(), definition, enabled, hasPack, onFailure);
         GeyserApi.api()
                 .eventBus()
                 .subscribe(EventRegistrar.of(plugin), ServerSpawnEntityEvent.class, entities::onSpawn);
@@ -101,6 +109,10 @@ final class GeyserEntities implements BedrockEntities {
         if (replacement == null || !isAvailable()) return;
         UUID viewer = event.connection().javaUuid();
         try {
+            if (!this.hasPack.test(viewer)) {
+                reportMissingPack();
+                return;
+            }
             event.definition(this.definition);
             event.preSpawnConsumer(entity -> prepare(entity, replacement, viewer));
         } catch (LinkageError | RuntimeException exception) {
@@ -137,9 +149,12 @@ final class GeyserEntities implements BedrockEntities {
     }
 
     private void write(GeyserEntity entity, BedrockCar look) {
-        entity.updatePropertiesBatched(properties -> {
-            for (GeyserEntityProperty<?> property : this.definition.properties()) set(properties, property, look);
-        });
+        entity.updatePropertiesBatched(
+                properties -> {
+                    for (GeyserEntityProperty<?> property : this.definition.properties())
+                        set(properties, property, look);
+                },
+                false);
     }
 
     @SuppressWarnings("unchecked")
@@ -155,6 +170,14 @@ final class GeyserEntities implements BedrockEntities {
             default -> null;
         };
         if (value != null) properties.update((GeyserEntityProperty<Object>) property, value);
+    }
+
+    private void reportMissingPack() {
+        if (this.packMissing) return;
+        this.packMissing = true;
+        this.logger.warning(
+                "A Bedrock player keeps the old look of the cars: Geyser has not given him the resource pack "
+                        + BedrockCar.FIRST_PACK + " or newer");
     }
 
     private void fail(Throwable cause) {
