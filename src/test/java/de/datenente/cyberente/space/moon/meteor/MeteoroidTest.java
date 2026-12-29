@@ -51,17 +51,45 @@ class MeteoroidTest {
     }
 
     @Test
-    void itHurtsOnlyALittleAndOnlyNearby() {
-        assertEquals(MeteoroidFall.MAX_DAMAGE, MeteoroidFall.damage(0), 1e-9);
-        assertTrue(MeteoroidFall.MAX_DAMAGE <= 4, "at most two hearts");
-        assertTrue(MeteoroidFall.damage(3) < MeteoroidFall.damage(1));
-        assertEquals(0, MeteoroidFall.damage(MeteoroidFall.DAMAGE_RADIUS), 1e-9);
-        assertEquals(0, MeteoroidFall.damage(50), 1e-9);
+    void aLightOneHurtsOnlyALittleAndOnlyNearby() {
+        MeteorPower light = MeteorPower.LIGHT;
+        assertEquals(4, light.damage(0), 1e-9);
+        assertTrue(light.damage(3) < light.damage(1));
+        assertEquals(0, light.damage(light.radius()), 1e-9);
+        assertEquals(0, light.damage(50), 1e-9);
+    }
+
+    @Test
+    void aHeavyOneHurtsMoreButAnimalsAreSpared() {
+        MeteorPower heavy = MeteorPower.heavy(12, 8);
+        assertEquals(12, heavy.damage(0), 1e-9);
+        assertTrue(heavy.damage(7) > 0);
+        assertTrue(heavy.size() > MeteorPower.LIGHT.size());
+        for (double distance = 0; distance < 10; distance++) {
+            assertTrue(heavy.damageToAnimals(distance) <= MeteorPower.LIGHT.damage(distance), "at " + distance);
+        }
+        assertEquals(0, heavy.harmless().damage(0), 1e-9);
+    }
+
+    @Test
+    void moreMeteoroidsDoNotBringMoreOre() {
+        assertEquals(1, MeteorWeather.CALM.craterOneIn());
+        assertEquals(3, new MeteorWeather(3, MeteorPower.LIGHT).craterOneIn());
+        assertEquals(1, new MeteorWeather(60, MeteorPower.LIGHT).craterOneIn());
+    }
+
+    @Test
+    void aShowerIsNotWorseWithManyPlayers() {
+        assertEquals(MeteorShowers.DURATION_TICKS / 14, MeteorShowers.period(14, 1));
+        assertTrue(MeteorShowers.period(14, 2) < MeteorShowers.period(14, 1));
+        assertTrue(MeteorShowers.period(200, MeteorShowers.MAX_TARGETS) >= 1);
     }
 
     @Test
     void theCraterIsDeepestInTheMiddleAndHasARim() {
-        for (int radius = ImpactCrater.MIN_RADIUS; radius <= ImpactCrater.MAX_RADIUS; radius++) {
+        for (int radius = ImpactCrater.MIN_RADIUS;
+                radius <= MeteorPower.heavy(12, 8).maxCrater();
+                radius++) {
             List<ImpactCrater.Column> columns = ImpactCrater.columns(radius);
             int depth = ImpactCrater.depth(radius);
             boolean rim = false;

@@ -212,6 +212,11 @@ public final class StationZone implements Listener {
                 .anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), block.getType()));
     }
 
+    /** Whether a zone can be this close to a place, seen from above. From any thread. */
+    public boolean isNear(Location place, int range) {
+        return zonesOf(place.getWorld()).stream().anyMatch(zone -> zone.isNear(place.getX(), place.getZ(), range));
+    }
+
     /** Whether something of the main station is finished in this world. From any thread. */
     public boolean hasMainStation(World world) {
         return zonesOf(world).stream().anyMatch(zone -> zone.building().isMain());

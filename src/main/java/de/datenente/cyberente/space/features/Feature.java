@@ -50,6 +50,10 @@ public enum Feature implements Switch<Feature> {
     BASES("feature.larger-bases", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
+    /** Meteoroids fall more often and hit harder, now and then as an announced shower. */
+    METEOR_SHOWERS("feature.meteor-showers", METEOROIDS),
+    /** Few weak monsters on the moon instead of the usual ones, and rarely a small squad of raiders far out. */
+    MOON_MONSTERS("feature.moon-monsters", MOON),
     LASERS("feature.lasers", MOON),
     /** The leader in the station and the missions; crystals can always be mined. */
     MISSIONS("feature.mission", MOON),
@@ -58,6 +62,10 @@ public enum Feature implements Switch<Feature> {
     /** The laser gun; and the gravity laser, if it is on, also takes monsters. */
     GUNS("feature.guns", null),
     MARS("feature.mars", null),
+    /** Raiders and other hostile mobs outside of the protected zones. */
+    MARS_MONSTERS("feature.mars-monsters", MARS),
+    /** The peaceful animals of Mars; those that are there stay. */
+    MARS_ANIMALS("feature.mars-animals", MARS),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
     /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
@@ -125,6 +133,7 @@ public enum Feature implements Switch<Feature> {
                     case VEHICLE, CARS, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
                     case MOON, MARS, STATION, ZONE_BORDER, AIR_GENERATOR, BASES, COWS, METEOROIDS, LASERS ->
                         "features.group.planets";
+                    case METEOR_SHOWERS, MOON_MONSTERS, MARS_MONSTERS, MARS_ANIMALS -> "features.group.planets";
                     case MISSIONS, GRAVITY_LASER, GUNS, PICKUP_ORDERS -> "features.group.missions";
                     case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
                         "features.group.items";
