@@ -35,9 +35,11 @@ import de.datenente.cyberente.space.gravity.HeavyObject;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.gravity.HeavyOwner;
 import de.datenente.cyberente.space.gravity.LaserHands;
+import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -105,7 +107,9 @@ final class GravityChecks {
                 scheduler,
                 messages,
                 new CarViewers(core.getBedrockPlayers(), player -> false),
-                new LaserHands(new GravityLaser(messages), Track.none()),
+                new LaserHands(
+                        new GravityLaser(messages),
+                        new Track<>(GravityPower.DEVICE, Map.of(), () -> false, GravityPower::of)),
                 enabled::get));
         HeavyOwner owner = new HeavyOwner() {
             @Override

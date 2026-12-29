@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.guns;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.tools.HandTool;
+import de.datenente.cyberente.space.upgrades.GunPower;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.UseCooldownComponent;
 
@@ -38,7 +39,7 @@ public final class LaserGun extends HandTool {
     private static final float TICKS_PER_SECOND = 20;
 
     public LaserGun(Messages messages) {
-        super(messages, ID, "guns.laser.name", "guns.laser.about");
+        super(messages, ID, "guns.laser.name", "guns.laser.about", GunPower.DEVICE);
     }
 
     /** Its own group: all laser guns cool down together, other items of the same material do not. */

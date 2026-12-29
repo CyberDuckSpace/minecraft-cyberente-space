@@ -44,7 +44,7 @@ in den Missionen.
 | **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
 | **Module** | 30 bis 400 je Stufe, alle zusammen 4370, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
 | **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz. Alle elf zusammen 17050. Standfestigkeit und Sprung brauchen für Stufe 3 noch 12 Leuchtharz |
-| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl** (je Item oder Schiff) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz, zusammen 1550 |
+| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Ab Stufe 3 dazu 12, 14, 16, 20, 24 Mondkristalle und 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Alles zusammen: Laser Gun 12380 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480 |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | Reihen 250, 500, 750 · zweite Seite 1500 |
 | **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |

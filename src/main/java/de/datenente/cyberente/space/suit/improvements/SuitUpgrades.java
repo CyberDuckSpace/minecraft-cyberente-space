@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.Upgrade;
+import de.datenente.cyberente.space.upgrades.UpgradeKits.Kit;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
@@ -76,23 +77,24 @@ public final class SuitUpgrades implements Upgradable {
         return new Upgrade(PREFIX + improvement.id(), improvement.nameKey(), improvement.icon(), prices);
     }
 
-    private static Improvement improvement(Upgrade upgrade) {
-        return Improvement.valueOf(upgrade.id().substring(PREFIX.length()).toUpperCase(Locale.ROOT));
+    private static Improvement improvement(String upgrade) {
+        return Improvement.valueOf(upgrade.substring(PREFIX.length()).toUpperCase(Locale.ROOT));
     }
 
     @Override
     public int level(ItemStack item, Upgrade upgrade) {
-        return SuitItems.improvementsOf(item).level(improvement(upgrade));
+        return SuitItems.improvementsOf(item).level(improvement(upgrade.id()));
     }
 
     @Override
-    public ItemStack with(ItemStack item, Upgrade upgrade, int level) {
-        return this.items.withImprovements(item, SuitItems.improvementsOf(item).with(improvement(upgrade), level));
+    public ItemStack with(ItemStack item, Kit kit) {
+        return this.items.withImprovements(
+                item, SuitItems.improvementsOf(item).with(improvement(kit.upgrade()), kit.level()));
     }
 
     @Override
     public Component effect(ItemStack item, Upgrade upgrade, int level) {
-        Improvement improvement = improvement(upgrade);
+        Improvement improvement = improvement(upgrade.id());
         double value = SuitItems.materialOf(item)
                 .map(material -> this.rules.value(improvement, material, level))
                 .orElse(0.0);

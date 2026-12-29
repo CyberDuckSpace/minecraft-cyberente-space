@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.upgrades;
 
+import de.datenente.cyberente.space.upgrades.UpgradeKits.Kit;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
@@ -31,14 +32,14 @@ import org.bukkit.inventory.ItemStack;
 /**
  * A kind of item the suit bench makes better in levels. The bench does the rest for all of them: the slot, the list for
  * Bedrock, the price, and that nothing is lost ({@link UpgradeKits}). Whoever has another kind, for example a weapon, writes
- * one of these and hands it to {@code SuitSetup}; if one level is for all of it, a {@link LevelUpgrade} is enough.
+ * one of these and hands it to {@code SuitSetup}; for a {@link Device} there are the {@link DeviceUpgrades} already.
  *
  * <p>The level is saved in the item. While the switch of the kind is off, {@link #kind} is empty.
  */
 public interface Upgradable {
 
     /** The most the window has room for. */
-    int MAX_UPGRADES = 3;
+    int MAX_UPGRADES = 4;
 
     /**
      * What sort of item it is, so a menu that is old notices when another one lies there.
@@ -53,9 +54,13 @@ public interface Upgradable {
     /** 0 if it is as it was made. */
     int level(ItemStack item, Upgrade upgrade);
 
-    /** The same item with another level; everything else about it stays. */
-    ItemStack with(ItemStack item, Upgrade upgrade, int level);
+    /** The same item with what the kit brings; everything else about it stays. */
+    ItemStack with(ItemStack item, Kit kit);
 
-    /** What this level does for this item, short. */
+    /**
+     * What this level does for this item, short.
+     *
+     * @param level from 1
+     */
     Component effect(ItemStack item, Upgrade upgrade, int level);
 }

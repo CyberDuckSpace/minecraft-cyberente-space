@@ -122,21 +122,29 @@ final class BenchCounter {
     }
 
     /**
-     * The item lies in the inventory when {@code answer} hears of a delivery.
+     * The item lies in the inventory or is in its destination when {@code answer} hears of a delivery.
      *
      * @param item a module or a kit
      */
-    void buy(Player player, ItemStack item, Price price, ShopTill.Answer answer) {
+    void buy(Player player, ItemStack item, Price price, ShopTill.Destination destination, ShopTill.Answer answer) {
         if (price.coins() > 0 && this.money.get().isPresent()) {
-            this.till.buy(player, item, 1, price.coins(), () -> handIn(player, price, answer), answer);
+            this.till.buy(player, item, 1, price.coins(), () -> handIn(player, price, answer), destination, answer);
             return;
         }
-        if (player.getInventory().firstEmpty() < 0) {
+        boolean needsRoom = destination == ShopTill.Destination.INVENTORY;
+        if (needsRoom && player.getInventory().firstEmpty() < 0) {
             answer.accept(player, this.messages.text("suit.bench.full"), false);
         } else if (handIn(player, price, answer).isPresent()) {
-            player.getInventory().addItem(item);
+            if (!destination.takes(player)) give(player, item);
             answer.accept(player, this.messages.text("suit.bench.traded", item.effectiveName()), true);
         }
+    }
+
+    private static void give(Player player, ItemStack item) {
+        player.getInventory()
+                .addItem(item)
+                .values()
+                .forEach(rest -> player.getWorld().dropItem(player.getLocation(), rest));
     }
 
     /** All or nothing: empty if something is missing. */

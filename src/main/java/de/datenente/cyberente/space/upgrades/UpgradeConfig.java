@@ -27,64 +27,46 @@ import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
-import java.util.function.Function;
+import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * {@code upgrades.json}: what the levels of weapons and tractor beams bring and cost. Read on start. Values and price of a
- * level stand together, so an entry with a mistake can be left out. The limits are what a server and a fair fight can take.
+ * {@code upgrades.json}: what the levels of all {@link Device}s bring and cost, a list for each value. Read on start. Figures
+ * and price of a level stand together, so an entry with a mistake can be left out.
  */
-public record UpgradeConfig(
-        List<Step<GunPower>> laserGun, List<Step<GravityPower>> gravityLaser, List<Step<BeamBoost>> tractorBeam) {
+public final class UpgradeConfig {
 
     public static final String FILE_NAME = "upgrades.json";
 
-    /** The most a file can have. */
-    private static final int MAX_LEVEL = 5;
+    private final JsonPart file;
 
-    /** A target that was just hit takes nothing for this long (ticks). */
-    private static final int MIN_PAUSE = 10;
+    private UpgradeConfig(JsonPart file) {
+        this.file = file;
+    }
 
-    /** Folia: the laser looks no further than one chunk around the player. */
-    private static final double MAX_GRAVITY_REACH = 15.5;
-
-    private static final double PERCENT = 100;
-    private static final double TICKS_PER_SECOND = 20;
-
-    /** Writes the file if there is none yet. */
+    /** Writes the file if there is none yet; one from before is converted, see {@link SingleLevels}. */
     public static UpgradeConfig load(Path dataDirectory, Logger logger) {
-        JsonPart file = new TemplateFile(UpgradeConfig.class, FILE_NAME, logger).load(dataDirectory);
+        SingleLevels before = new SingleLevels(dataDirectory, logger);
         return new UpgradeConfig(
-                steps(file.part("laser_gun"), UpgradeConfig::gun),
-                steps(file.part("gravity_laser"), UpgradeConfig::gravity),
-                steps(file.part("tractor_beam"), UpgradeConfig::beam));
+                new TemplateFile(UpgradeConfig.class, FILE_NAME, logger).load(dataDirectory, before::convert));
     }
 
-    private static <T> List<Step<T>> steps(JsonPart device, Function<JsonPart, T> read) {
-        List<Step<T>> steps = device.list("levels", level -> new Step<>(read.apply(level), Price.read(level)));
-        return steps.subList(0, Math.min(steps.size(), MAX_LEVEL));
+    /** What is missing in the file is as in the bundled one. */
+    public Map<DeviceValue, List<Step>> steps(Device device) {
+        JsonPart part = this.file.part(device.id());
+        Map<DeviceValue, List<Step>> steps = new HashMap<>();
+        for (DeviceValue value : device.values()) {
+            List<Step> levels = part.list(value.id(), level -> step(value, level));
+            steps.put(value, levels.subList(0, Math.min(levels.size(), value.maxLevel())));
+        }
+        return steps;
     }
 
-    private static GunPower gun(JsonPart level) {
-        return new GunPower(
-                level.decimal("damage", 6, 20),
-                level.decimal("range", 32, 64),
-                level.number("pauseTicks", MIN_PAUSE, 15));
-    }
-
-    private static GravityPower gravity(JsonPart level) {
-        return new GravityPower(
-                level.decimal("reach", 12, MAX_GRAVITY_REACH),
-                level.number("speedPercent", 100, 200) / PERCENT,
-                level.decimal("monsterWidth", 1.5, 3),
-                level.decimal("lasers", 1, 3));
-    }
-
-    private static BeamBoost beam(JsonPart level) {
-        return new BeamBoost(
-                level.decimal("reach", 32, 64),
-                level.decimal("blocksPerSecond", 5, 20) / TICKS_PER_SECOND,
-                level.number("moreTargets", 0, 24));
+    private static Step step(DeviceValue value, JsonPart level) {
+        Map<Figure, Double> figures = new HashMap<>();
+        value.figures().forEach(figure -> figures.put(figure, figure.read(level)));
+        return new Step(figures, Price.read(level));
     }
 }

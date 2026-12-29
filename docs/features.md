@@ -452,21 +452,30 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coin
 
 ### Waffen und Strahlen aufrüsten
 
-Mit eingeschaltetem `upgrades` an der Anzugbank, je Stufe 150, 400 und 1000 Coins mit Mondkristallen und Marserz ([Preise](economy.md)). Eine Stufe verbessert alles zusammen.
+Mit eingeschaltetem `upgrades` an der Anzugbank. Jeder Wert hat seine eigene Stufe und wird einzeln verbessert ([Preise](economy.md)).
 
-| | ohne | Stufe 1 | Stufe 2 | Stufe 3 |
-|---|---|---|---|---|
-| Laser Gun: Herzen, Blöcke, Pause | 3 · 32 · 0,75 s | 3,5 · 38 · 0,7 s | 4 · 44 · 0,65 s | 4,5 · 50 · 0,6 s |
-| Gravitationslaser: Blöcke, Tempo, Breite der Monster, zählt bei Fracht als | 12 · 100 % · 1,5 · 1 | 13 · 120 % · 1,7 · 1,5 | 14 · 140 % · 2 · 2 | 15 · 160 % · 2,5 · 3 |
-| Traktorstrahl: Blöcke, Blöcke/s, mehr auf einmal | 32 · 5 · 0 | 40 · 6,5 · 2 | 48 · 8 · 4 | 56 · 10 · 8 |
+| Gerät | Wert | ohne | Stufe 1 bis 7 |
+|---|---|---|---|
+| Laser Gun | Schaden (Herzen) | 3 | 3,5 · 4 · 4,5 · 5 · 5,5 · 6 · 6,5 |
+| | Reichweite (Blöcke) | 32 | 38 · 44 · 50 · 57 · 64 · 72 · 80 |
+| | Feuertempo (Pause) | 0,75 s | 0,7 · 0,65 · 0,6 · 0,55 · 0,5 s |
+| Gravitationslaser | Reichweite (Blöcke) | 12 | 14 · 16 · 19 · 22 · 25 · 28 · 32 |
+| | Tempo | 100 % | 120 · 140 · 160 · 170 · 180 · 190 · 200 % |
+| | Kraft (Breite der Monster, zählt bei Fracht als) | 1,5 · 1 | 1,7 · 1,5 – 2 · 2 – 2,5 · 3 |
+| Traktorstrahl | Reichweite (Blöcke) | 32 | 40 · 48 · 56 · 62 · 68 · 74 · 80 |
+| | Tempo (Blöcke/s) | 5 | 6,5 · 8 · 10 · 11 · 12 · 13 · 14 |
+| | Anzahl (mehr auf einmal) | 0 | 2 · 4 · 8 · 10 · 12 · 14 · 16 |
 
 - **Schiffe** (UFO, Rettungsschiff, Frachter, Frachtflugzeug) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Rettungsschiff und Frachter brauchen
   dafür `tractor_beam`. Wie viel hineinpasst, bleibt gleich.
-- **Die Stufe steht im Item oder im Schiff** und in der Beschreibung des Items, beim Schiff auch im Bordmenü. Sie bleibt beim Aufstellen, Einpacken, Färben, Absturz und
-  Serverwechsel. Fällt ein Schiff aus der Welt, kommt dasselbe Schiff mit seiner Stufe zurück.
-- **Schutz:** Geschützte Zonen, Party und Laserschutz gelten auf jeder Stufe gleich, Blöcke bleiben ganz. Bosse und Wärter packt auch Stufe 3 nicht.
-- **Geliehene Waffen** aus Missionen bekommen keine Stufe. Wer den Gravitationslaser wechselt, hat sofort die Werte des neuen.
-- **Beim Bezahlen** geht nichts verloren: Ist das Item weg, liegt die bezahlte Stufe als Item im Inventar und passt auf jedes gleiche Gerät.
+- **Die Stufen stehen im Item oder im Schiff** und in der Beschreibung des Items, beim Schiff auch im Bordmenü. Sie bleiben beim Aufstellen, Einpacken, Färben, Absturz und
+  Serverwechsel. Fällt ein Schiff aus der Welt, kommt dasselbe Schiff mit seinen Stufen zurück.
+- **Geräte von früher** mit einer Stufe für alles haben diese Stufe bei jedem Wert. Eine bezahlte, noch nicht eingebaute Stufe von früher verbessert alle Werte zusammen.
+- **Schutz:** Geschützte Zonen, Party und Laserschutz gelten auf jeder Stufe gleich, Blöcke bleiben ganz. Bosse und Wärter packt der Gravitationslaser nie.
+- **Folia:** Laser Gun und Gravitationslaser reichen nur bis zum Rand der eigenen Region.
+- **Geliehene Waffen** aus Missionen bekommen keine Stufen. Wer den Gravitationslaser wechselt, hat sofort die Werte des neuen.
+- **Bezahlen und Einbauen** ist ein Schritt und geht auch mit vollem Inventar. Ist das Item bis dahin weg, liegt die bezahlte Stufe als Item im Inventar und passt auf jedes gleiche
+  Gerät.
 
 ### Kampf-Sachen
 

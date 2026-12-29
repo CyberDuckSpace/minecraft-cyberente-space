@@ -30,21 +30,23 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import de.datenente.cyberente.space.suit.SuitConfig;
-import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.ToDoubleFunction;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class UpgradeConfigTest {
+
+    static final List<Device> DEVICES = List.of(GunPower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE);
 
     private final Logger logger = mock();
 
@@ -60,83 +62,143 @@ class UpgradeConfigTest {
                 .orElseThrow();
     }
 
-    private static JsonObject level(JsonObject json, String device, int level) {
-        return json.getAsJsonObject(device)
-                .getAsJsonArray("levels")
-                .get(level - 1)
-                .getAsJsonObject();
+    private static JsonArray levels(JsonObject json, String device, String value) {
+        return json.getAsJsonObject(device).getAsJsonArray(value);
     }
 
-    private static <T> List<Price> prices(List<Step<T>> steps) {
-        return steps.stream().map(Step::price).toList();
+    private static JsonObject level(JsonObject json, String device, String value, int level) {
+        return levels(json, device, value).get(level - 1).getAsJsonObject();
+    }
+
+    private void write(JsonObject json) throws Exception {
+        Files.writeString(this.folder.resolve(UpgradeConfig.FILE_NAME), json.toString());
     }
 
     @Test
-    void theTemplateHasThreeLevelsAtThePriceOfASuit() {
+    void theTemplateHasNoMistakes() {
         UpgradeConfig config = load();
-        verify(this.logger, never()).warning(anyString());
         assertTrue(Files.exists(this.folder.resolve(UpgradeConfig.FILE_NAME)));
-        List<Price> suit = SuitConfig.load(this.folder, this.logger)
-                .improvements()
-                .get(Improvement.PROTECTION)
-                .prices();
-        assertEquals(3, suit.size());
-        assertEquals(suit, prices(config.laserGun()));
-        assertEquals(suit, prices(config.gravityLaser()));
-        assertEquals(suit, prices(config.tractorBeam()));
+        for (Device device : DEVICES) {
+            Map<DeviceValue, List<Step>> steps = config.steps(device);
+            for (DeviceValue value : device.values()) {
+                int size = levels(template(), device.id(), value.id()).size();
+                assertEquals(size, steps.get(value).size(), device.id() + " " + value.id());
+            }
+        }
+        verify(this.logger, never()).warning(anyString());
+        assertEquals(
+                5,
+                config.steps(GunPower.DEVICE)
+                        .get(GunPower.DEVICE.values().get(2))
+                        .size());
+        assertEquals(
+                7,
+                config.steps(BeamBoost.DEVICE)
+                        .get(BeamBoost.DEVICE.values().get(2))
+                        .size());
     }
 
-    private static <T> void rises(double usual, List<Step<T>> steps, ToDoubleFunction<T> value) {
-        double before = usual;
-        for (Step<T> step : steps) {
-            double now = value.applyAsDouble(step.value());
-            assertTrue(now > before, before + " and then " + now);
-            before = now;
+    @Test
+    void everyLevelIsBetterThanTheOneBefore() {
+        for (Device device : DEVICES) {
+            load().steps(device).forEach((value, steps) -> {
+                for (Figure figure : value.figures()) {
+                    double before = figure.usual();
+                    for (Step step : steps) {
+                        double now = step.figures().get(figure);
+                        assertTrue(figure.limit() > figure.usual() ? now > before : now < before, device + ": " + now);
+                        before = now;
+                    }
+                }
+            });
         }
     }
 
     @Test
-    void everyLevelIsBetterInEverything() {
-        UpgradeConfig config = load();
-        rises(6, config.laserGun(), GunPower::damage);
-        rises(32, config.laserGun(), GunPower::range);
-        rises(-15, config.laserGun(), power -> -power.pause());
-        rises(GravityPower.USUAL.reach(), config.gravityLaser(), GravityPower::reach);
-        rises(GravityPower.USUAL.speed(), config.gravityLaser(), GravityPower::speed);
-        rises(GravityPower.USUAL.size(), config.gravityLaser(), GravityPower::size);
-        rises(GravityPower.USUAL.lasers(), config.gravityLaser(), GravityPower::lasers);
-        rises(32, config.tractorBeam(), BeamBoost::reach);
-        rises(0.25, config.tractorBeam(), BeamBoost::lift);
-        rises(0, config.tractorBeam(), BeamBoost::moreTargets);
+    void pricesRise() {
+        List<Long> coins = List.of(60L, 150L, 350L, 600L, 900L, 1300L, 1800L);
+        for (Device device : DEVICES) {
+            for (List<Step> steps : load().steps(device).values()) {
+                List<Price> prices = steps.stream().map(Step::price).toList();
+                assertEquals(
+                        coins.subList(0, prices.size()),
+                        prices.stream().map(Price::coins).toList());
+                for (int index = 0; index < prices.size(); index++) {
+                    Price price = prices.get(index);
+                    assertTrue(price.isValid());
+                    assertEquals(index >= 2, price.crystals() > 0 && price.ore() > 0);
+                    assertEquals(index >= 5, price.resin() > 0);
+                    if (index == 0) continue;
+                    Price before = prices.get(index - 1);
+                    assertTrue(price.crystals() >= before.crystals()
+                            && price.ore() >= before.ore()
+                            && price.resin() >= before.resin());
+                }
+            }
+        }
     }
 
-    /** Folia only lets the laser look into the chunks around the player. */
+    @Test
+    void theLastLevelIsAsPlanned() {
+        Levels best = Levels.single(DeviceValue.MAX_LEVEL);
+        assertEquals(new GunPower(13, 80, 10), strongest(GunPower.DEVICE, best, GunPower::of));
+        assertEquals(new GravityPower(32, 2, 2.5, 3), strongest(GravityPower.DEVICE, best, GravityPower::of));
+        assertEquals(new BeamBoost(80, 0.7, 16), strongest(BeamBoost.DEVICE, best, BeamBoost::of));
+    }
+
+    private <T> T strongest(Device device, Levels levels, Function<Strength, T> strength) {
+        return new Track<>(device, load().steps(device), () -> true, strength).at(levels);
+    }
+
     @Test
     void tooMuchForTheServerIsLeftOut() throws Exception {
         JsonObject json = template();
-        level(json, "gravity_laser", 3).addProperty("reach", 40);
-        level(json, "laser_gun", 2).addProperty("pauseTicks", 1);
-        level(json, "tractor_beam", 1).addProperty("moreTargets", 500);
-        Files.writeString(this.folder.resolve(UpgradeConfig.FILE_NAME), json.toString());
+        level(json, "gravity_laser", "range", 3).addProperty("reach", 40);
+        level(json, "laser_gun", "pause", 2).addProperty("pauseTicks", 1);
+        level(json, "tractor_beam", "targets", 1).addProperty("moreTargets", 500);
+        write(json);
         UpgradeConfig config = load();
-        assertEquals(2, config.gravityLaser().size());
-        assertEquals(9, config.laserGun().get(1).value().damage(), "values and price move up together");
-        assertEquals(1000, config.laserGun().get(1).price().coins());
-        assertEquals(2, config.tractorBeam().size());
+        DeviceValue pause = GunPower.DEVICE.values().get(2);
+        assertEquals(
+                6,
+                config.steps(GravityPower.DEVICE)
+                        .get(GravityPower.DEVICE.values().get(0))
+                        .size());
+        assertEquals(
+                6,
+                config.steps(BeamBoost.DEVICE)
+                        .get(BeamBoost.DEVICE.values().get(2))
+                        .size());
+        Step second = config.steps(GunPower.DEVICE).get(pause).get(1);
+        assertEquals(12, second.figures().get(pause.figures().getFirst()));
+        assertEquals(350, second.price().coins(), "figures and price move up together");
     }
 
     @Test
-    void aMissingDeviceIsAsUsual() throws Exception {
+    void whatIsMissingIsAsBundled() throws Exception {
         JsonObject json = template();
         json.remove("tractor_beam");
-        Files.writeString(this.folder.resolve(UpgradeConfig.FILE_NAME), json.toString());
-        assertEquals(3, load().tractorBeam().size());
+        json.getAsJsonObject("laser_gun").remove("range");
+        write(json);
+        assertEquals(
+                7,
+                load().steps(BeamBoost.DEVICE)
+                        .get(BeamBoost.DEVICE.values().get(0))
+                        .size());
+        assertEquals(
+                7,
+                load().steps(GunPower.DEVICE)
+                        .get(GunPower.DEVICE.values().get(1))
+                        .size());
     }
 
     @Test
-    void theUsualGravityLaserIsAsBefore() {
+    void withoutLevelsAllIsAsBefore() {
+        assertEquals(new GunPower(6, 32, 15), GunPower.USUAL);
+        assertEquals(new GravityPower(12, 1, 1.5, 1), GravityPower.USUAL);
         assertEquals(8, GravityPower.USUAL.hold(), 1e-9);
         assertEquals(14, GravityPower.USUAL.breaking());
+        assertEquals(new BeamBoost(32, 0.25, 0), BeamBoost.of(Strength.USUAL));
     }
 
     @Test

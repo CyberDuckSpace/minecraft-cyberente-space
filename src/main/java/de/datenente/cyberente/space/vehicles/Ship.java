@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.upgrades.Levels;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -251,13 +252,12 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
 
     /** How strong its tractor beam is, and how much it takes in. */
     public BeamPower beam() {
-        BeamPower usual = this.data.kind().beam();
-        return this.services.beamLevels().at(this.data.beam()).map(usual::with).orElse(usual);
+        return this.data.kind().beam().with(this.services.beamLevels().at(this.data.beam()));
     }
 
-    /** The level of its beam; 0 as well while levels do not count. */
-    int beamLevel() {
-        return this.services.beamLevels().isOn() ? this.data.beam() : 0;
+    /** The levels of its beam; none as well while they do not count. */
+    Levels beamLevels() {
+        return this.services.beamLevels().isOn() ? this.data.beam() : Levels.NONE;
     }
 
     /** The ground behind it, where it opens for cargo; the yaw points forward. Null if it only takes it from below. */

@@ -37,12 +37,16 @@ import de.datenente.cyberente.space.gravity.Held;
 import de.datenente.cyberente.space.gravity.HeldMobs;
 import de.datenente.cyberente.space.gravity.LaserHands;
 import de.datenente.cyberente.space.guns.LaserShot;
+import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.GunPower;
+import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Difficulty;
@@ -69,8 +73,17 @@ final class GunChecks {
     private static final NamespacedKey CALM = new NamespacedKey("cyberente", "gravity_held");
     private static final int HEIGHT = 220;
 
+    private static final DeviceValue STRENGTH = GravityPower.DEVICE.values().getLast();
+
     /** Takes ravagers. */
-    private static final GravityPower BETTER = new GravityPower(15, 1.6, 2.5, 3);
+    private static final Step BETTER = new Step(
+            Map.of(STRENGTH.figures().getFirst(), 2.5, STRENGTH.figures().getLast(), 3.0), new Price(0, 0, 0));
+
+    private static final DeviceValue RANGE = GravityPower.DEVICE.values().getFirst();
+    private static final Step FAR = new Step(Map.of(RANGE.figures().getFirst(), 32.0), new Price(0, 0, 0));
+
+    /** Through this many chunks something is shot at and held. */
+    private static final int FAR_CHUNKS = 5;
 
     /** The way from the husk to the wall, along x; all in one chunk. */
     private static final int LENGTH = 13;
@@ -109,8 +122,13 @@ final class GunChecks {
         CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
         Messages messages = this.server.texts();
         GravityLaser laser = new GravityLaser(messages);
-        LaserHands hands =
-                new LaserHands(laser, new Track<>(List.of(new Step<>(BETTER, new Price(0, 0, 0))), () -> true));
+        LaserHands hands = new LaserHands(
+                laser,
+                new Track<>(
+                        GravityPower.DEVICE,
+                        Map.of(STRENGTH, List.of(BETTER), RANGE, List.of(FAR)),
+                        () -> true,
+                        GravityPower::of));
         HeldMobs mobs = new HeldMobs(new HeldMobs.Services(
                 core.getPlatform().isFolia(),
                 scheduler,
@@ -123,6 +141,8 @@ final class GunChecks {
         this.server.check("a flung monster stops at a zone", () -> stopsAtZone(laser, hands, mobs));
         this.server.check("the laser lets go when it is put away or switched off", () -> letsGo(laser, mobs));
         this.server.check("a better laser takes a ravager", () -> takesRavager(laser, mobs));
+        this.server.check(
+                "a shot and a better laser reach far", () -> reachesFar(laser, hands, mobs, rules, scheduler));
         this.server.check("no monster stays without a mind", () -> wakes(mobs));
         this.server.check("the laser does not take everything", () -> refuses(laser, mobs));
         scheduler.shutdown();
@@ -304,7 +324,7 @@ final class GunChecks {
     private void takesRavager(GravityLaser laser, HeldMobs mobs) throws Exception {
         Pair pair = this.server.at(this.floor, () -> {
             Husk holder = holder();
-            holder.getEquipment().setItemInMainHand(laser.withLevel(laser.create(), 1));
+            holder.getEquipment().setItemInMainHand(laser.withLevels(laser.create(), Levels.single(1)));
             Ravager ravager = mob(Ravager.class, 6);
             Optional<String> problem = mobs.grab(holder, ravager);
             isTrue(problem.isEmpty(), "not taken: " + problem);
@@ -316,6 +336,63 @@ final class GunChecks {
         });
         eventually(() -> isItself(pair.monster()), "a usual laser holds it");
         remove(pair);
+    }
+
+    /** On Folia all of these chunks are one region. High above the ground, so nothing is in the way. */
+    private void reachesFar(
+            GravityLaser laser, LaserHands hands, HeldMobs mobs, HitRules rules, PaperFoliaTaskScheduler scheduler)
+            throws Exception {
+        World world = this.floor.getWorld();
+        for (int chunk = 0; chunk <= FAR_CHUNKS; chunk++) {
+            int x = (this.floor.getBlockX() >> 4) + chunk;
+            await(world.getChunkAtAsync(x, this.floor.getBlockZ() >> 4));
+            this.server.onServer(() -> {
+                world.setChunkForceLoaded(x, this.floor.getBlockZ() >> 4, true);
+                return true;
+            });
+        }
+        Location above = this.floor.clone().add(0, 12, 0);
+        LaserShot shot = new LaserShot(rules, scheduler);
+        // A chunk that was just loaded takes a moment until its monsters can be found
+        eventually(() -> this.server.at(above, () -> hitsFarAway(shot, above)), "nothing is hit 60 blocks away");
+        Pair pair = this.server.at(above, () -> {
+            Husk holder = floating(above, 0);
+            holder.getEquipment().setItemInMainHand(laser.withLevels(laser.create(), Levels.single(1)));
+            Husk monster = floating(above, 20);
+            Optional<String> problem = mobs.grab(holder, monster);
+            isTrue(problem.isEmpty(), "not taken: " + problem);
+            return new Pair(holder, monster);
+        });
+        Thread.sleep(1000);
+        this.server.at(above, () -> {
+            Held held = hands.heldBy(pair.holder().getUniqueId());
+            isTrue(held != null && held.isHere(), "it did not hold it");
+            held.fling(pair.holder().getUniqueId());
+            return true;
+        });
+        eventually(() -> isItself(pair.monster()), "it stays calm");
+        remove(pair);
+    }
+
+    private Husk floating(Location place, double distance) {
+        return place.getWorld().spawn(place.clone().add(distance, 0, 0), Husk.class, false, husk -> {
+            husk.setAdult();
+            husk.setSilent(true);
+            husk.setGravity(false);
+            husk.setRemoveWhenFarAway(false);
+            husk.setRotation(-90, 0);
+        });
+    }
+
+    private boolean hitsFarAway(LaserShot shot, Location above) {
+        Husk shooter = floating(above, 0);
+        Husk target = floating(above, 60);
+        try {
+            return shot.fire(shooter, shooter.getEyeLocation(), new GunPower(6, 80, 10));
+        } finally {
+            shooter.remove();
+            target.remove();
+        }
     }
 
     /** As it is saved when the server stops. */

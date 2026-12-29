@@ -106,7 +106,7 @@ public enum Feature implements Switch<Feature> {
      */
     COMBAT_SUIT("feature.combat-suit", SUIT_MODULES),
     /** Levels for laser gun, gravity laser and tractor beams at the suit bench; bought ones stay saved while it is off. */
-    UPGRADES("feature.upgrades", SUIT_MODULES),
+    UPGRADES("feature.value-upgrades", SUIT_MODULES),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),

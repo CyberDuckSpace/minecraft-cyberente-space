@@ -29,11 +29,12 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Device;
+import de.datenente.cyberente.space.upgrades.DeviceUpgrades;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
-import de.datenente.cyberente.space.upgrades.LevelUpgrade;
-import de.datenente.cyberente.space.upgrades.LevelUpgrade.Label;
-import de.datenente.cyberente.space.upgrades.Numbers;
+import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.upgrades.Strength;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.UpgradeConfig;
@@ -41,36 +42,30 @@ import de.datenente.cyberente.space.vehicles.ShipItems;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 
-/** The levels of laser gun, gravity laser and tractor beams: what they do, and what the suit bench offers for them. */
+/** The levels of all {@link Device}s: what they do, and what the suit bench offers for them. */
 public final class GearUpgrades {
-
-    private static final double DAMAGE_PER_HEART = 2;
-    private static final double TICKS_PER_SECOND = 20;
-    private static final double PERCENT = 100;
-
-    // The ids are saved in kits
-    private static final Label GUN = new Label("laser_gun", "upgrade.laser-gun.name", Material.BLAZE_POWDER);
-    private static final Label GRAVITY = new Label("gravity_laser", "upgrade.gravity-laser.name", Material.WIND_CHARGE);
-    private static final Label BEAM = new Label("tractor_beam", "upgrade.tractor-beam.name", Material.BEACON);
 
     private final Messages messages;
     private final Features features;
+    private final UpgradeConfig config;
     private final Track<GunPower> laserGun;
     private final Track<GravityPower> gravityLaser;
     private final Track<BeamBoost> tractorBeam;
 
     public GearUpgrades(Path dataDirectory, Logger logger, Messages messages, Features features) {
-        UpgradeConfig config = UpgradeConfig.load(dataDirectory, logger);
-        BooleanSupplier enabled = features.when(Feature.UPGRADES);
         this.messages = messages;
         this.features = features;
-        this.laserGun = new Track<>(config.laserGun(), enabled);
-        this.gravityLaser = new Track<>(config.gravityLaser(), enabled);
-        this.tractorBeam = new Track<>(config.tractorBeam(), enabled);
+        this.config = UpgradeConfig.load(dataDirectory, logger);
+        this.laserGun = track(GunPower.DEVICE, GunPower::of);
+        this.gravityLaser = track(GravityPower.DEVICE, GravityPower::of);
+        this.tractorBeam = track(BeamBoost.DEVICE, BeamBoost::of);
+    }
+
+    private <T> Track<T> track(Device device, Function<Strength, T> strength) {
+        return new Track<>(device, this.config.steps(device), this.features.when(Feature.UPGRADES), strength);
     }
 
     public Track<GunPower> laserGun() {
@@ -88,46 +83,12 @@ public final class GearUpgrades {
     /** For the bench. Ships look themselves which of them have a beam at the moment. */
     public List<Upgradable> upgradables() {
         return List.of(
-                new LevelUpgrade<>(
-                        GUN, new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS), this::text),
-                new LevelUpgrade<>(
-                        GRAVITY,
-                        new GravityLaser(this.messages),
-                        this.gravityLaser,
-                        this.features.when(Feature.GRAVITY_LASER),
-                        this::text),
-                new LevelUpgrade<>(
-                        BEAM,
-                        new ShipItems(this.messages, this.features::isOn),
-                        this.tractorBeam,
-                        () -> true,
-                        this::text));
+                upgrades(new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS)),
+                upgrades(new GravityLaser(this.messages), this.gravityLaser, this.features.when(Feature.GRAVITY_LASER)),
+                upgrades(new ShipItems(this.messages, this.features::isOn), this.tractorBeam, () -> true));
     }
 
-    // region Texts
-    private Component text(GunPower power) {
-        return this.messages.text(
-                "upgrade.laser-gun.effect",
-                Numbers.text(power.damage() / DAMAGE_PER_HEART),
-                Numbers.text(power.range()),
-                Numbers.text(power.pause() / TICKS_PER_SECOND));
+    private Upgradable upgrades(LeveledItem items, Track<?> track, BooleanSupplier usable) {
+        return new DeviceUpgrades(this.messages, items, track, usable);
     }
-
-    private Component text(GravityPower power) {
-        return this.messages.text(
-                "upgrade.gravity-laser.effect",
-                Numbers.text(power.reach()),
-                Numbers.text((power.speed() - 1) * PERCENT),
-                Numbers.text(power.size()),
-                Numbers.text(power.lasers()));
-    }
-
-    private Component text(BeamBoost boost) {
-        return this.messages.text(
-                "upgrade.tractor-beam.effect",
-                Numbers.text(boost.reach()),
-                Numbers.text(boost.lift() * TICKS_PER_SECOND),
-                boost.moreTargets());
-    }
-    // endregion
 }

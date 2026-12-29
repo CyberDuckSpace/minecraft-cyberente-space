@@ -122,7 +122,7 @@ final class GunListener implements Listener {
         // The same click can arrive several times, a held button goes on clicking
         ItemStack item = player.getInventory().getItemInMainHand();
         if (player.hasCooldown(item)) return;
-        GunPower power = this.levels.at(this.gun.level(item)).orElse(LaserShot.USUAL);
+        GunPower power = this.levels.at(this.gun.levels(item));
         player.setCooldown(item, power.pause());
         this.shot.fire(player, player.getEyeLocation(), power);
     }

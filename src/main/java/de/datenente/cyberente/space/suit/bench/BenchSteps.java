@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.upgrades.Upgrade;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
@@ -40,9 +41,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * What a click at the bench does, the same for the window and the list, with the answer for the player. What is bought comes
- * as an item and is built in in the same tick. If that is no longer possible it stays in the inventory and can be built in
- * later.
+ * What a click at the bench does, the same for the window and the list, with the answer for the player. What is bought is
+ * built in in the same tick. If that is no longer possible it stays in the inventory as an item and can be built in later.
  */
 final class BenchSteps {
 
@@ -88,7 +88,12 @@ final class BenchSteps {
             return;
         }
         Supplier<Component> build = () -> install(player, part, kind);
-        this.counter.buy(player, this.modules.create(kind), this.counter.price(kind), answer(player, build, done));
+        this.counter.buy(
+                player,
+                this.modules.create(kind),
+                this.counter.price(kind),
+                ShopTill.Destination.INVENTORY,
+                answer(player, build, done));
     }
 
     /** @param build what comes after the delivery */
@@ -130,7 +135,10 @@ final class BenchSteps {
     // endregion
 
     // region Upgrades
-    /** The next level. One that is paid and lies in the inventory is built in first. */
+    /**
+     * The next level. One that is paid and lies in the inventory is built in first; else it gets from the counter right into
+     * the item, and into the inventory only if that is gone by then.
+     */
     void improve(Player player, Part part, Upgrade upgrade, int level, Done done) {
         Component name = name(upgrade, level);
         Result check = this.workshop
@@ -146,8 +154,15 @@ final class BenchSteps {
             done.accept(build.get(), false);
             return;
         }
+        AtomicBoolean isBuilt = new AtomicBoolean();
+        ShopTill.Destination intoItem = buyer -> {
+            // Not for somebody who has left and come back
+            isBuilt.set(buyer == player && this.workshop.build(player, part, upgrade, level) == Result.DONE);
+            return isBuilt.get();
+        };
+        Supplier<Component> tell = () -> isBuilt.get() ? built(player, Result.DONE, name) : build.get();
         ItemStack kit = this.kits.create(upgrade, level);
-        this.counter.buy(player, kit, upgrade.price(level), answer(player, build, done));
+        this.counter.buy(player, kit, upgrade.price(level), intoItem, answer(player, tell, done));
     }
 
     Component name(Upgrade upgrade, int level) {

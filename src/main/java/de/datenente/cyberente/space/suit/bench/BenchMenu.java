@@ -105,7 +105,7 @@ final class BenchMenu {
         show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, null);
     }
 
-    /** Behind its name how many slots are used, or its level. */
+    /** Behind its name how many slots are used, or all levels of its values together. */
     private Component label(ItemStack item) {
         if (SuitItems.isSuit(item)) {
             return this.messages.text(
@@ -114,14 +114,12 @@ final class BenchMenu {
                     SuitItems.modulesOf(item).size(),
                     this.workshop.slotsOf(item));
         }
-        return this.workshop.upgrades(item).stream()
-                .findFirst()
-                .map(upgrade -> this.messages.text(
-                        "suit.bench.part",
-                        item.effectiveName(),
-                        this.workshop.level(item, upgrade),
-                        upgrade.maxLevel()))
-                .orElse(item.effectiveName());
+        List<Upgrade> upgrades = this.workshop.upgrades(item);
+        int levels = upgrades.stream()
+                .mapToInt(upgrade -> this.workshop.level(item, upgrade))
+                .sum();
+        int most = upgrades.stream().mapToInt(Upgrade::maxLevel).sum();
+        return this.messages.text("suit.bench.part", item.effectiveName(), levels, most);
     }
 
     private void showPart(Player player, Location bench, Part part, @Nullable Component result) {
@@ -236,7 +234,8 @@ final class BenchMenu {
             int level = this.workshop.level(item, upgrade);
             List<Component> lines = new ArrayList<>();
             lines.add(result);
-            for (int each = Math.max(1, level); each <= upgrade.maxLevel(); each++) {
+            // What there is and the next one: seven lines are too many
+            for (int each = Math.max(1, level); each <= Math.min(level + 1, upgrade.maxLevel()); each++) {
                 Component effect = this.workshop.effect(item, upgrade, each);
                 lines.add(
                         each == level

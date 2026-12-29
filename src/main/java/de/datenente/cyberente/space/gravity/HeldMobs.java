@@ -28,6 +28,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.Map;
 import java.util.Optional;
@@ -142,7 +143,7 @@ public final class HeldMobs implements Listener {
      */
     boolean moves(Mob mob, Vector way) {
         BoundingBox next = mob.getBoundingBox().shift(way);
-        boolean isOpen = Room.isHere(mob.getWorld(), next) && !this.room.isProtected(mob.getWorld(), next);
+        boolean isOpen = RegionRay.isHere(mob.getWorld(), next) && !this.room.isProtected(mob.getWorld(), next);
         mob.setVelocity(isOpen ? way : new Vector());
         // The laser breaks the fall; what it does on impact counts instead
         mob.setFallDistance(0);

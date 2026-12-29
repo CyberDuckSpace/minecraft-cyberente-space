@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * is, and sinks to the ground when nobody does. It goes through no walls, stays out of protected places and changes no
  * blocks. It is not saved: its {@link HeavyOwner} makes another one if it is still needed.
  *
- * <p>Runs on the scheduler of its box (Folia: the region that owns it; who holds it is close and in the same one).
+ * <p>Runs on the scheduler of its box (Folia: the region that owns it; who holds it is in the same one, or it lets go).
  */
 public final class HeavyObject implements Held {
 
@@ -171,6 +171,11 @@ public final class HeavyObject implements Held {
     // endregion
 
     // region Holding
+    @Override
+    public boolean isHere() {
+        return Bukkit.isOwnedByCurrentRegion(anchor());
+    }
+
     /** On its region, close to the player. */
     void grab(Player player) {
         if (this.removed || this.grips.containsKey(player.getUniqueId())) return;

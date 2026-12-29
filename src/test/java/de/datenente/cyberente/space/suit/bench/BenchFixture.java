@@ -31,14 +31,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-import de.datenente.cyberente.space.upgrades.LevelUpgrade;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.upgrades.Device;
+import de.datenente.cyberente.space.upgrades.DeviceUpgrades;
+import de.datenente.cyberente.space.upgrades.DeviceValue;
+import de.datenente.cyberente.space.upgrades.Figure;
 import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.Track;
+import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.Upgrade;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
 import de.datenente.cyberente.space.upgrades.UpgradeKits.Kit;
+import de.datenente.cyberente.space.upgrades.ValueKind;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -47,8 +54,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -59,8 +64,18 @@ import org.mockito.MockedStatic;
 final class BenchFixture implements AutoCloseable {
 
     static final int STORAGE = 36;
-    static final Upgrade POWER = new Upgrade(
-            "gun_power", "any", Material.STONE, List.of(new Price(1, 0, 0), new Price(2, 0, 0), new Price(3, 0, 0)));
+    private static final Figure FIGURE = Figure.whole("damage", 0, 9);
+    private static final DeviceValue DAMAGE = new DeviceValue(ValueKind.DAMAGE, 3, FIGURE);
+    private static final DeviceValue RANGE = new DeviceValue(ValueKind.RANGE, 3, FIGURE);
+    private static final Device DEVICE = new Device("gun", "any", DAMAGE, RANGE);
+    static final Upgrade POWER = upgrade(DAMAGE);
+    static final Upgrade REACH = upgrade(RANGE);
+
+    private static Upgrade upgrade(DeviceValue value) {
+        List<Price> prices = List.of(new Price(1, 0, 0), new Price(2, 0, 0), new Price(3, 0, 0));
+        return new Upgrade(
+                "gun_" + value.id(), value.kind().nameKey(), value.kind().icon(), prices, DEVICE);
+    }
 
     final Player player = mock();
     final BenchTray tray = mock();
@@ -113,18 +128,17 @@ final class BenchFixture implements AutoCloseable {
     /** Guns: their level is in the item. The bench gets them like the real ones. */
     static final class Guns implements LeveledItem {
 
-        private final Upgradable upgrades = new LevelUpgrade<>(
-                new LevelUpgrade.Label(POWER.id(), POWER.nameKey(), POWER.icon()),
-                this,
-                new Track<>(
-                        POWER.prices().stream()
-                                .map(price -> new Track.Step<>("better", price))
-                                .toList(),
-                        () -> this.isOn),
-                () -> this.isUsable,
-                Component::text);
+        private static final List<Step> STEPS = POWER.prices().stream()
+                .map(price -> new Step(Map.of(FIGURE, 1.0), price))
+                .toList();
 
-        private final Map<ItemStack, Integer> levels = new IdentityHashMap<>();
+        private final Upgradable upgrades = new DeviceUpgrades(
+                mock(Messages.class),
+                this,
+                new Track<>(DEVICE, Map.of(DAMAGE, STEPS, RANGE, STEPS), () -> this.isOn, strength -> strength),
+                () -> this.isUsable);
+
+        private final Map<ItemStack, Levels> levels = new IdentityHashMap<>();
         boolean isBroken;
         boolean isOn = true;
         boolean isUsable = true;
@@ -135,19 +149,32 @@ final class BenchFixture implements AutoCloseable {
         }
 
         @Override
-        public int level(ItemStack item) {
+        public Levels levels(ItemStack item) {
             return this.levels.get(item);
         }
 
         @Override
-        public ItemStack withLevel(ItemStack item, int level) {
+        public ItemStack withLevels(ItemStack item, Levels better) {
             if (this.isBroken) throw new IllegalStateException("broken");
-            return create(level);
+            return create(better);
         }
 
-        ItemStack create(int level) {
+        /** Of the damage. */
+        int level(ItemStack item) {
+            return levels(item).of(DAMAGE);
+        }
+
+        int range(ItemStack item) {
+            return levels(item).of(RANGE);
+        }
+
+        ItemStack create(int damage) {
+            return create(damage == 0 ? Levels.NONE : Levels.NONE.with(DAMAGE, damage));
+        }
+
+        ItemStack create(Levels levels) {
             ItemStack gun = item();
-            this.levels.put(gun, level);
+            this.levels.put(gun, levels);
             return gun;
         }
     }
@@ -160,8 +187,17 @@ final class BenchFixture implements AutoCloseable {
     }
 
     ItemStack kit(int level) {
+        return kit(POWER.id(), level);
+    }
+
+    /** From before each value had a level of its own. */
+    ItemStack oldKit(int level) {
+        return kit(DEVICE.id(), level);
+    }
+
+    private ItemStack kit(String upgrade, int level) {
         ItemStack kit = item();
-        this.kits.put(kit, new Kit(POWER.id(), level));
+        this.kits.put(kit, new Kit(upgrade, level));
         return kit;
     }
 
@@ -190,7 +226,9 @@ final class BenchFixture implements AutoCloseable {
     /** What was paid for: levels in guns and those that wait as a kit. */
     int paid() {
         return everything().stream()
-                .mapToInt(item -> this.guns.levels.getOrDefault(item, 0) + (this.kits.containsKey(item) ? 1 : 0))
+                .mapToInt(
+                        item -> this.guns.levels.getOrDefault(item, Levels.NONE).of(DAMAGE)
+                                + (this.kits.containsKey(item) ? 1 : 0))
                 .sum();
     }
     // endregion

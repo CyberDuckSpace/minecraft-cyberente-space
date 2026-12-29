@@ -99,12 +99,12 @@ Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben,
 
 ## Zu prüfen: Waffen und Strahlen aufrüsten
 
-Schalter `upgrades`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests (Werte, Preise, Stufe im Schiff beim Aufstellen, Färben und Einpacken, Kauf mit
+Schalter `upgrades`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests (Werte, Preise, alte Items und Dateien, Stufen im Schiff beim Aufstellen, Färben und Einpacken, Kauf mit
 verschwundenem Item, zweitem Klick und Ausschalten dazwischen, Bank bei Schließen, Verlassen, Tod und Stopp). Servertests (`UpgradeChecks`, `GunChecks`)
 laufen auf Paper 26.2, 26.3 und Folia.
 
-Offen, mit echten Clients (Java und Bedrock) und auf Folia: Kauf als Fenster und Liste, beladenes Schiff aufrüsten, Strahl mit 56 Blöcken, großes Monster halten und
-schleudern, Fracht mit Stufe 3 allein und zu zweit, Absturz und Datenbank-Ausfall beim Kauf, Serverwechsel. Alle Werte sind Vorschläge.
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Kauf als Fenster und Liste, beladenes Schiff aufrüsten, Strahl mit 80 Blöcken, großes Monster halten und
+schleudern (auch auf 32 Blöcke und über die Grenze einer Region), Fracht mit Kraft 3 allein und zu zweit, Absturz und Datenbank-Ausfall beim Kauf, Serverwechsel. Alle Werte sind Vorschläge.
 
 ## Zu prüfen: Flaggen aus CyberEnte
 

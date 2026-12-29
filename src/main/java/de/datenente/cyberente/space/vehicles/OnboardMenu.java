@@ -27,6 +27,8 @@ import de.datenente.cyberente.menu.Menu;
 import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Levels;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -126,8 +128,10 @@ final class OnboardMenu implements VehicleMenus {
                     if (vehicle.tools().usable().contains(tool)) vehicle.tools().useOnce(clicker, tool);
                     if (!tool.action().opensWindow()) aboard(clicker);
                 }));
-        int level = tool.action() == VehicleAction.BEAM && vehicle instanceof Ship ship ? ship.beamLevel() : 0;
-        return level > 0 ? entry.withHint(this.messages.text("upgrade.lore.tool", level)) : entry;
+        if (tool.action() != VehicleAction.BEAM || !(vehicle instanceof Ship ship)) return entry;
+        Levels levels = ship.beamLevels();
+        if (levels.isNone()) return entry;
+        return entry.withHint(BeamBoost.DEVICE.text(this.messages, levels));
     }
 
     private void showSetUp(Vehicle vehicle, Player driver) {

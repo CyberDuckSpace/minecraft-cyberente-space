@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.gravity;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.upgrades.Numbers;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
@@ -142,7 +143,7 @@ public final class HeavyObjects implements Listener {
     boolean isFree(World world, Vector foot, HeavyKind kind) {
         BoundingBox box = HeavyObject.box(foot, kind);
         if (box.getMinY() < world.getMinHeight() || box.getMaxY() > world.getMaxHeight()) return false;
-        return Room.isHere(world, box) && !world.hasCollisionsIn(box);
+        return RegionRay.isHere(world, box) && !world.hasCollisionsIn(box);
     }
 
     // endregion

@@ -23,61 +23,93 @@
  */
 package de.datenente.cyberente.space.combat;
 
+import java.util.Optional;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Looks along a line for the first block or creature.
+ * Looks along a line for the first block or creature. Folia only lets us look into our own region: there it ends.
  *
  * @param end where it stops
  * @param target null if it is a block or nothing
  */
 public record RegionRay(Location end, @Nullable LivingEntity target) {
 
-    /** The way is checked in pieces of this length. */
-    private static final int STEP = 4;
+    /** It looks in pieces of this length: one long box around a slanting line would reach into places far beside it. */
+    private static final double STEP = 4;
+
+    /** The world looks for entities a little beside the place it is asked about. */
+    private static final double MARGIN = 2;
+
+    private static final int CHUNK = 16;
 
     /**
-     * On the region of the start. Folia only lets us look into our own region: there it ends.
+     * On the region of the start.
      *
      * @param size creatures are found this far beside the line
      * @param isTarget all others are in nobody's way
      */
     public static RegionRay cast(Location from, Vector way, double range, double size, Predicate<Entity> isTarget) {
-        Vector direction = way.clone().normalize();
-        double reach = reach(from, direction, range);
-        RayTraceResult hit = reach <= 0
-                ? null
-                : from.getWorld()
-                        .rayTrace(
-                                from,
-                                direction,
-                                reach,
-                                FluidCollisionMode.NEVER,
-                                true,
-                                size,
-                                entity -> entity instanceof LivingEntity && isTarget.test(entity));
-        if (hit == null) return new RegionRay(from.clone().add(direction.multiply(reach)), null);
+        Hit hit = look(from, way, range, size, entity -> entity instanceof LivingEntity && isTarget.test(entity));
         return new RegionRay(
-                hit.getHitPosition().toLocation(from.getWorld()),
-                hit.getHitEntity() instanceof LivingEntity target ? target : null);
+                hit.end().toLocation(from.getWorld()), hit.entity() instanceof LivingEntity target ? target : null);
     }
 
-    private static double reach(Location from, Vector direction, double range) {
+    /** The same for entities of all kinds, also those that are only there to be clicked. */
+    public static Optional<Entity> find(
+            Location from, Vector way, double range, double size, Predicate<Entity> isTarget) {
+        return Optional.ofNullable(look(from, way, range, size, isTarget).entity());
+    }
+
+    private record Hit(Vector end, @Nullable Entity entity) {}
+
+    private static Hit look(Location from, Vector way, double range, double size, Predicate<Entity> isTarget) {
+        World world = from.getWorld();
+        Vector direction = way.clone().normalize();
         double reach = 0;
         while (reach < range) {
             double further = Math.min(reach + STEP, range);
-            Location next = from.clone().add(direction.clone().multiply(further));
-            if (!next.isChunkLoaded() || !Bukkit.isOwnedByCurrentRegion(next)) break;
+            Vector start = along(from, direction, reach);
+            BoundingBox piece = BoundingBox.of(start, along(from, direction, further));
+            if (!isHere(world, piece.expand(size + MARGIN))) break;
+            RayTraceResult hit = world.rayTrace(
+                    start.toLocation(world),
+                    direction,
+                    further - reach,
+                    FluidCollisionMode.NEVER,
+                    true,
+                    size,
+                    isTarget);
+            if (hit != null) return new Hit(hit.getHitPosition(), hit.getHitEntity());
             reach = further;
         }
-        return reach;
+        return new Hit(along(from, direction, reach), null);
+    }
+
+    private static Vector along(Location from, Vector direction, double distance) {
+        return from.toVector().add(direction.clone().multiply(distance));
+    }
+
+    /** Whether all of it is loaded and in the region of this thread. It must not be larger than a chunk. */
+    public static boolean isHere(World world, BoundingBox box) {
+        for (double x : new double[] {box.getMinX(), box.getMaxX()}) {
+            for (double z : new double[] {box.getMinZ(), box.getMaxZ()}) {
+                int chunkX = Math.floorDiv((int) Math.floor(x), CHUNK);
+                int chunkZ = Math.floorDiv((int) Math.floor(z), CHUNK);
+                if (!world.isChunkLoaded(chunkX, chunkZ) || !Bukkit.isOwnedByCurrentRegion(world, chunkX, chunkZ)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

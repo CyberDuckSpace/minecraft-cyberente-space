@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.Map;
 import java.util.UUID;
@@ -52,8 +53,7 @@ public final class LaserHands {
     /** Of the laser in the hand right now: who changes it for another one has the strength of that. */
     GravityPower power(LivingEntity holder) {
         EntityEquipment equipment = holder.getEquipment();
-        int level = equipment == null ? 0 : this.laser.level(equipment.getItemInMainHand());
-        return this.levels.at(level).orElse(GravityPower.USUAL);
+        return this.levels.at(equipment == null ? Levels.NONE : this.laser.levels(equipment.getItemInMainHand()));
     }
 
     GravityLaser laser() {

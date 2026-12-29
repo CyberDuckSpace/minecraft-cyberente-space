@@ -118,7 +118,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
 | `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features.md), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
 | `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features.md): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Anzugbank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
-| `upgrades` | Standard. Laser Gun, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommen sie an der Anzugbank [drei Stufen](features.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `upgrades` | Standard. Laser Gun, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Anzugbank [eigene Stufen](features.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -509,28 +509,35 @@ Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log
 ```json
 {
   "laser_gun": {
-    "levels": [
-      { "damage": 7, "range": 38, "pauseTicks": 14, "coins": 150, "crystals": 8, "ore": 2 }
+    "damage": [
+      { "damage": 7, "coins": 60 },
+      { "damage": 8, "coins": 150 },
+      { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 }
     ]
   }
 }
 ```
 
-| Gerät | Wert | Erlaubt | Ohne Stufe |
-|---|---|---|---|
-| `laser_gun` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 |
-| | `range`: Blöcke | 32 bis 64 | 32 |
-| | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 |
-| `gravity_laser` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 15,5 | 12 |
-| | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 |
-| | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 |
-| | `lasers`: zählt bei schwerer Fracht wie so viele Laser | 1 bis 3 | 1 |
-| `tractor_beam` | `reach`: Blöcke nach unten | 32 bis 64 | 32 |
-| | `blocksPerSecond`: Tempo beim Hochziehen | 5 bis 20 | 5 |
-| | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 |
+Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 
-Jede Stufe hat alle Werte ihres Geräts und den Preis wie bei der [Anzugbank](#anzugbank), höchstens fünf Stufen. Eine Stufe mit einem Fehler fällt weg (Hinweis im
-Log), die nächsten rücken auf. Eine leere Liste nimmt das Gerät aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
+| Gerät | Liste | Inhalt | Erlaubt | Ohne Stufe | Höchstens |
+|---|---|---|---|---|---|
+| `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 | 7 |
+| | `range` | `range`: Blöcke | 32 bis 80 | 32 | 7 |
+| | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
+| `gravity_laser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
+| | `speed` | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 | 7 |
+| | `strength` | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 | 5 |
+| | | `lasers`: zählt bei schwerer Fracht wie so viele Laser | 1 bis 3 | 1 | |
+| `tractor_beam` | `range` | `reach`: Blöcke nach unten | 32 bis 80 | 32 | 7 |
+| | `lift` | `blocksPerSecond`: Tempo beim Hochziehen | 5 bis 20 | 5 | 7 |
+| | `targets` | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 | 7 |
+
+Der Preis steht im selben Eintrag, wie bei der [Anzugbank](#anzugbank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
+mitgelieferte. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
+
+**Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
+wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
 
 ## Auktionshaus und Abholaufträge
 

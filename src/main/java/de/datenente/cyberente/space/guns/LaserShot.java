@@ -50,16 +50,10 @@ import org.bukkit.util.Vector;
  */
 public final class LaserShot {
 
-    /** Three hearts. */
-    public static final double DAMAGE = 6;
-
-    public static final int COOLDOWN_TICKS = 15;
+    public static final int COOLDOWN_TICKS = GunPower.USUAL.pause();
 
     /** Blocks from the eyes. */
-    public static final double RANGE = 32;
-
-    /** Of guards, and of a gun as it is sold. */
-    static final GunPower USUAL = new GunPower(DAMAGE, RANGE, COOLDOWN_TICKS);
+    public static final double RANGE = GunPower.USUAL.range();
 
     /** It hits this far beside the line. */
     private static final double SIZE = 0.15;
@@ -119,7 +113,7 @@ public final class LaserShot {
 
     /** The same with the usual strength. */
     public boolean fire(LivingEntity shooter, Location aim) {
-        return fire(shooter, aim, USUAL);
+        return fire(shooter, aim, GunPower.USUAL);
     }
 
     /**

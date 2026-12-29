@@ -30,4 +30,25 @@ package de.datenente.cyberente.space.upgrades;
  * @param range blocks from the eyes
  * @param pause between two shots (ticks)
  */
-public record GunPower(double damage, double range, int pause) {}
+public record GunPower(double damage, double range, int pause) {
+
+    private static final Figure DAMAGE = Figure.decimal("damage", 6, 20).shownTimes(1 / 2.0);
+    private static final Figure RANGE = Figure.decimal("range", 32, 80);
+
+    /** A target that was just hit takes nothing for ten ticks. */
+    private static final Figure PAUSE = Figure.whole("pauseTicks", 15, 10).shownTimes(1 / 20.0);
+
+    public static final Device DEVICE = new Device(
+            "laser_gun",
+            "guns.laser.name",
+            new DeviceValue(ValueKind.DAMAGE, DeviceValue.MAX_LEVEL, DAMAGE),
+            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, RANGE),
+            new DeviceValue(ValueKind.PAUSE, 5, PAUSE));
+
+    /** Of guards, and of a gun as it is sold. */
+    public static final GunPower USUAL = of(Strength.USUAL);
+
+    public static GunPower of(Strength strength) {
+        return new GunPower(strength.number(DAMAGE), strength.number(RANGE), strength.whole(PAUSE));
+    }
+}

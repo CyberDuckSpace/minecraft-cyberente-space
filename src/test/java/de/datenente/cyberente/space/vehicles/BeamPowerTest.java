@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Strength;
 import org.junit.jupiter.api.Test;
 
 /** How much the ships take with their beam. */
@@ -59,6 +60,8 @@ class BeamPowerTest {
         assertEquals(usual.creatures(), better.creatures());
         assertTrue(better.takesLarge());
         assertEquals(usual, usual.with(new BeamBoost(1, 0.01, 0)), "never worse than before");
+        assertEquals(usual, usual.with(BeamBoost.of(Strength.USUAL)), "without levels");
+        assertEquals(BeamPower.NONE, BeamPower.NONE.with(new BeamBoost(80, 1, 9)), "no beam stays none");
     }
 
     @Test

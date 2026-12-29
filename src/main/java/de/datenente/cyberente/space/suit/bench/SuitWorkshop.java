@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.Upgrade;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
+import de.datenente.cyberente.space.upgrades.UpgradeKits.Kit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -272,14 +273,25 @@ final class SuitWorkshop {
 
     /** Uses up the kit in the inventory. */
     Result improve(Player player, Part part, Upgrade upgrade, int level) {
+        int slot = findKit(player, upgrade, level);
+        if (slot < 0) return Result.GONE;
+        Kit kit = UpgradeKits.of(get(player, slot)).orElseThrow();
+        Result result = build(player, part, upgrade, kit);
+        if (result == Result.DONE) set(player, slot, null);
+        return result;
+    }
+
+    /** The level that was paid just now, without a kit in the inventory. */
+    Result build(Player player, Part part, Upgrade upgrade, int level) {
+        return build(player, part, upgrade, new Kit(upgrade.id(), level));
+    }
+
+    private Result build(Player player, Part part, Upgrade upgrade, Kit kit) {
         ItemStack item = item(player, part).orElse(null);
-        int kit = findKit(player, upgrade, level);
-        if (item == null || kit < 0) return Result.GONE;
-        Result check = check(item, upgrade, level);
+        if (item == null) return Result.GONE;
+        Result check = check(item, upgrade, kit.level());
         if (check != Result.DONE) return check;
-        ItemStack better = upgradable(item).orElseThrow().with(item, upgrade, level);
-        set(player, kit, null);
-        set(player, part.place(), better);
+        set(player, part.place(), upgradable(item).orElseThrow().with(item, kit));
         return Result.DONE;
     }
     // endregion

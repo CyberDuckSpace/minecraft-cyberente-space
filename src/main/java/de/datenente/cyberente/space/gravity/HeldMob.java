@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * A monster in the beam of a {@link GravityLaser}: it hangs in front of the holder and does nothing. After a while the laser
  * lets go by itself. Flung away it is on its {@link MobFlight}, and only after that it is itself again.
  *
- * <p>Runs on the scheduler of the monster (Folia: who holds it is close and in the same region).
+ * <p>Runs on the scheduler of the monster (Folia: who holds it is in the same region, or it lets go).
  */
 final class HeldMob implements Held {
 
@@ -107,6 +107,11 @@ final class HeldMob implements Held {
 
     // region Buttons
     @Override
+    public boolean isHere() {
+        return Bukkit.isOwnedByCurrentRegion(this.mob);
+    }
+
+    @Override
     public void release(UUID by) {
         if (this.over || this.flight != null) return;
         sound(Sound.BLOCK_BEACON_DEACTIVATE);
@@ -157,10 +162,10 @@ final class HeldMob implements Held {
 
     /** Not offline, dead, in another world, too far away or without a laser in the hand that is strong enough. */
     private boolean canHold() {
+        // In another region not even its equipment can be read
+        if (!this.mobs.isEnabled() || !Bukkit.isOwnedByCurrentRegion(this.holder)) return false;
         double breaking = power().breaking();
-        return this.mobs.isEnabled()
-                && Bukkit.isOwnedByCurrentRegion(this.holder)
-                && this.holder.isValid()
+        return this.holder.isValid()
                 && !this.holder.isDead()
                 && this.holder.getWorld().equals(this.mob.getWorld())
                 && !this.holder.isInsideVehicle()
