@@ -129,7 +129,20 @@ public final class GearKeeper {
         GearSweep.sweep(player.getOpenInventory().getTopInventory(), run -> Gear.isOf(run, player.getUniqueId()));
     }
 
-    /** What stays of an item that is thrown away; null if nothing. */
+    /** Whether an item cannot be thrown away, because a mission needs it: the drop key is easily hit. */
+    boolean keeps(Player player, ItemStack item) {
+        String run = Gear.run(item).filter(Gear::isMissionRun).orElse(null);
+        if (run == null) return false;
+        // Of somebody else, or the mission is over
+        if (!this.board
+                .runs(player.getUniqueId())
+                .map(runs -> runs.contains(run))
+                .orElse(true)) return false;
+        player.sendActionBar(this.messages.text("mission.gear.kept"));
+        return true;
+    }
+
+    /** What stays of another item that is thrown away, for example of a bundle with gear in it; null if nothing. */
     @Nullable ItemStack drop(Player player, ItemStack item) {
         ItemStack rest = GearSweep.without(item, run -> true);
         boolean isOutside =

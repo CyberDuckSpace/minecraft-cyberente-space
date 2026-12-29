@@ -82,6 +82,10 @@ public final class GearListener implements Listener {
     public void onDrop(PlayerDropItemEvent event) {
         Item dropped = event.getItemDrop();
         ItemStack before = dropped.getItemStack();
+        if (this.keeper.keeps(event.getPlayer(), before)) {
+            event.setCancelled(true);
+            return;
+        }
         ItemStack rest = this.keeper.drop(event.getPlayer(), before);
         if (rest == null) dropped.remove();
         else if (rest != before) dropped.setItemStack(rest);

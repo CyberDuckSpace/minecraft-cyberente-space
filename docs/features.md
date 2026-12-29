@@ -200,7 +200,7 @@ oder `/item cyberente:ship_rocket`), im Kreativmodus keine. Startet keine, bleib
 - **Ausgegebene Items:** Den Weizen für die Kühe, den Datenspeicher, die Fracht, die Laser Gun und den geliehenen Gravitationslaser gibt die Mission selbst aus. Sie sind
   markiert und verschwinden, sobald ihre Stufe oder Lieferung vorbei oder abgebrochen ist: aus Inventar, Händen, Cursor, Werkbank, Endertruhe
   und aus Bündeln und Shulker-Kisten darin; aus einer Kiste, wenn der Spieler sie öffnet; war er offline, beim nächsten
-  Betreten. Beim Wegwerfen, beim Tod und bei anderen Spielern verschwinden sie auch. Man kann sie weder verarbeiten noch
+  Betreten. Wegwerfen geht nicht, beim Tod und bei anderen Spielern verschwinden sie. Man kann sie weder verarbeiten noch
   verfüttern oder aufhängen. Wer sie verliert oder keinen Platz im Inventar hatte, bekommt sie dort neu, wo es sie gab. Eigene
   Items bleiben immer, auch gleiche.
 - **Sternpunkte** von früher werden beim nächsten Betreten 1:1 zu Space Coins; ist das Geld in Core aus, folgt die Auszahlung
