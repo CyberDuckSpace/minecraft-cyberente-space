@@ -159,6 +159,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         ufos();
         ships();
         new PlaceChecks(this, new BaseChecks(this)).parking();
+        new OwnerChecks(this).run();
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
