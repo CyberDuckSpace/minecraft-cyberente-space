@@ -9,7 +9,7 @@
 ## 📥 Installation
 
 [Core](https://github.com/keksgauner/minecraft-cyberente-core) lädt Space von selbst. Neu installiert ist alles aus:
-`/space` zeigt die Funktionen, `/space enable <funktion>` schaltet sie ein.
+`/space features` zeigt die Funktionen, `/space features enable <funktion>` schaltet sie ein.
 
 ## 📚 Mehr
 
