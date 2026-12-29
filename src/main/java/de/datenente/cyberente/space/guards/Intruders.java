@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.guards;
 
+import de.datenente.cyberente.space.life.PlanetMonsters;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.entity.EnderDragon;
@@ -67,9 +68,9 @@ final class Intruders {
                 && !(mob instanceof EnderDragon);
     }
 
-    /** Somebody wants it here. One in a gravity laser does not think for itself, like those that others make stand still. */
+    /** Somebody wants it here: they gave it a name, only the monsters of the planets come with one. One in a gravity laser does not think for itself, like those that others make stand still. */
     private static boolean isKept(Mob mob) {
-        return mob.customName() != null
+        return mob.customName() != null && !PlanetMonsters.isOne(mob)
                 || mob.isLeashed()
                 || mob instanceof Tameable pet && pet.isTamed()
                 || !mob.hasAI()

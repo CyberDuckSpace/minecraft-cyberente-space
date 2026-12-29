@@ -4,6 +4,14 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Leben auf Mond und Mars
+
+Geprüft mit Unit-Tests (Werte, Gruppen, Beute, Zielen, Meteoroiden). Servertests (`LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Aussehen
+mit und ohne Pack, Sitz des Anzugs auf der Kuh (auch auf Bedrock im Modell des Helms), Schauer, Zucht, Rostschaf und Panzerling im Rettungsschiff, Rettungsmission mit
+`meteor_showers` und `moon_monsters`.
+
 ## Zu prüfen: Neue Missionen, Level und Tagesmission
 
 Geprüft mit Unit-Tests (Level, Freischalten, Pause, Tagesmission, jeder Klick auf alte Knöpfe, Bauten am Ziel) und auf Paper

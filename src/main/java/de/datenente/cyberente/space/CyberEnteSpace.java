@@ -61,6 +61,8 @@ import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.gravity.GravityModule;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.guns.GunModule;
+import de.datenente.cyberente.space.life.LifeConfig;
+import de.datenente.cyberente.space.life.LifeModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -79,6 +81,7 @@ import de.datenente.cyberente.space.moon.laser.LaserConsole;
 import de.datenente.cyberente.space.moon.laser.LaserItem;
 import de.datenente.cyberente.space.moon.laser.LaserListener;
 import de.datenente.cyberente.space.moon.laser.MoonLasers;
+import de.datenente.cyberente.space.moon.meteor.MeteorWeather;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -190,6 +193,10 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.BASES,
             Feature.SAFE_ZONES,
             Feature.GUARDS,
+            Feature.METEOR_SHOWERS,
+            Feature.MOON_MONSTERS,
+            Feature.MARS_MONSTERS,
+            Feature.MARS_ANIMALS,
             Feature.GRAVITY_LASER,
             Feature.GUNS,
             Feature.SUIT_MODULES,
@@ -230,7 +237,13 @@ public final class CyberEnteSpace extends JavaPlugin {
             Map<PlanetOre, OreItem> ores) {}
 
     /** What the pads and the missions need of the moon. */
-    private record Moon(MoonStation station, StationZone zone, RoomAir air, MoonCows cows, Meteoroids meteoroids) {}
+    private record Moon(
+            MoonStation station,
+            StationZone zone,
+            RoomAir air,
+            MoonCows cows,
+            Meteoroids meteoroids,
+            LifeConfig life) {}
 
     // region Lifecycle
     @Override
@@ -292,6 +305,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone());
         Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
         registerChickens(context);
+        registerLife(context, moon, missionModule.board());
         Command recipesCommand = registerRecipes(context);
         FlagModule flagModule = registerFlags(context, moon);
         this.flags = flagModule;
@@ -413,7 +427,14 @@ public final class CyberEnteSpace extends JavaPlugin {
                 core.getBedrockPlayers(),
                 features.when(Feature.LASERS));
         listen(new LaserListener(lasers, laserItem, laserConsole, tasks, context.messages()));
-        Meteoroids meteoroids = new Meteoroids(tasks, lasers, features.when(Feature.METEOROIDS));
+        LifeConfig life = LifeConfig.load(getDataFolder().toPath(), getLogger());
+        BooleanSupplier isStormy = features.when(Feature.METEOR_SHOWERS);
+        Meteoroids meteoroids = new Meteoroids(
+                tasks,
+                lasers,
+                features.when(Feature.METEOROIDS),
+                () -> isStormy.getAsBoolean() ? life.weather() : MeteorWeather.CALM,
+                zone::isNear);
         meteoroids.start();
         core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);
         core.getSummonables().add("meteoroid", features.when(Feature.METEOROIDS), meteoroids::summon);
@@ -425,7 +446,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return new Moon(station, zone, air, cows, meteoroids);
+        return new Moon(station, zone, air, cows, meteoroids, life);
     }
 
     /** The floating lobby with everything around it. */
@@ -647,6 +668,20 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new MissionModule.Heavy(gravity.laser(), gravity.objects(), this.vehicles.freighters(), isProtected),
                 guns::lend,
                 tools);
+    }
+
+    /** Monsters and animals of Mars, weak monsters and showers of meteoroids on the moon. */
+    private void registerLife(Context context, Moon moon, MissionBoard board) {
+        LifeModule.Services services = new LifeModule.Services(
+                this,
+                context.core(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                moon.zone(),
+                hitRules(context.core(), moon),
+                board);
+        new LifeModule(services, moon.life(), moon.meteoroids());
     }
 
     private void registerChickens(Context context) {

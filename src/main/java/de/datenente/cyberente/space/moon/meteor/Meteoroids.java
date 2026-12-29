@@ -30,24 +30,25 @@ import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Now and then a meteoroid falls near a player on the moon. It never comes down near buildings, unless a laser protects
- * them: that one shoots it down.
+ * Now and then a meteoroid falls near a player on the moon. It never comes down near buildings and protected zones, unless a
+ * laser protects them: that one shoots it down.
  */
 public final class Meteoroids {
 
     static final long PERIOD_TICKS = 60 * 20L;
 
-    /** One of this many minutes brings a meteoroid to a player: about every ten minutes. */
-    static final int CHANCE = 10;
-
     static final double MIN_DISTANCE = 16;
     static final double MAX_DISTANCE = 48;
+
+    /** Those of a shower also come down right at the player. */
+    static final double RAIN_DISTANCE = 36;
 
     /** Meteoroids of a mission come down at most this far away. */
     static final double THREAT_DISTANCE = 20;
@@ -55,8 +56,25 @@ public final class Meteoroids {
     private final TaskScheduler scheduler;
     private final MoonLasers lasers;
     private final BooleanSupplier enabled;
+    private final Supplier<MeteorWeather> weather;
+    private final ZoneCheck zones;
 
-    public Meteoroids(TaskScheduler scheduler, MoonLasers lasers, BooleanSupplier enabled) {
+    /** The protected zones. */
+    @FunctionalInterface
+    public interface ZoneCheck {
+        /** Whether one can be this close (blocks), from any thread. */
+        boolean isNear(Location place, int range);
+    }
+
+    /** @param weather what it is like at the moment */
+    public Meteoroids(
+            TaskScheduler scheduler,
+            MoonLasers lasers,
+            BooleanSupplier enabled,
+            Supplier<MeteorWeather> weather,
+            ZoneCheck zones) {
+        this.weather = weather;
+        this.zones = zones;
         this.enabled = enabled;
         this.scheduler = scheduler;
         this.lasers = lasers;
@@ -75,13 +93,30 @@ public final class Meteoroids {
 
     private void tryNear(Player player) {
         if (!this.enabled.getAsBoolean() || !MoonRules.isMoon(player.getWorld())) return;
-        if (ThreadLocalRandom.current().nextInt(CHANCE) != 0) return;
-        fallAround(player.getLocation(), MIN_DISTANCE, MAX_DISTANCE, Impact.CRATER);
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        MeteorWeather now = this.weather.get();
+        if (random.nextInt(now.everyMinutes()) != 0) return;
+        Impact impact = random.nextInt(now.craterOneIn()) == 0 ? Impact.CRATER : Impact.BLAST;
+        fallAround(player.getLocation(), MIN_DISTANCE, MAX_DISTANCE, impact, now.power());
     }
 
-    /** A meteoroid of a mission comes down around this place. It leaves no crater and no ore. */
+    /** One of a shower: around the player, without a crater. On the player's region. */
+    void rain(Player player) {
+        if (!this.enabled.getAsBoolean() || !MoonRules.isMoon(player.getWorld())) return;
+        fallAround(
+                player.getLocation(),
+                0,
+                RAIN_DISTANCE,
+                Impact.BLAST,
+                this.weather.get().power());
+    }
+
+    /**
+     * A meteoroid of a mission comes down around this place. It leaves no crater and no ore, and is always a light
+     * one: the animals have to get home.
+     */
     public void threaten(Location around) {
-        if (this.enabled.getAsBoolean()) fallAround(around, 0, THREAT_DISTANCE, Impact.BLAST);
+        if (this.enabled.getAsBoolean()) fallAround(around, 0, THREAT_DISTANCE, Impact.BLAST, MeteorPower.LIGHT);
     }
 
     /**
@@ -92,44 +127,53 @@ public final class Meteoroids {
         ImpactSite site = new ImpactSite(place.getWorld(), place.getBlockX(), place.getBlockZ());
         if (!site.isLoaded()) return;
         Impact impact = site.isNatural() ? Impact.CRATER : Impact.BLAST;
+        MeteorPower power = this.weather.get().power();
         Optional<LaserPos> laser = this.lasers.near(place);
         if (laser.isEmpty()) {
-            launch(site, impact, null);
+            launch(site, impact, power, null);
             return;
         }
         this.lasers.whenChecked(
                 laser.get(),
-                ready -> this.scheduler.runAt(place, () -> launch(site, impact, ready ? laser.get() : null)));
+                ready -> this.scheduler.runAt(place, () -> launch(site, impact, power, ready ? laser.get() : null)));
     }
 
-    private void fallAround(Location middle, double min, double max, Impact impact) {
+    private void fallAround(Location middle, double min, double max, Impact impact, MeteorPower power) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double angle = random.nextDouble(2 * Math.PI);
         double distance = random.nextDouble(min, max);
         Location place = middle.clone().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
-        this.scheduler.runAt(place, () -> approach(place, impact));
+        this.scheduler.runAt(place, () -> approach(place, impact, power));
     }
 
     /** On the region of the impact. */
-    private void approach(Location place, Impact impact) {
+    private void approach(Location place, Impact impact, MeteorPower power) {
         ImpactSite site = new ImpactSite(place.getWorld(), place.getBlockX(), place.getBlockZ());
         if (!site.isLoaded()) return;
-        boolean natural = site.isNatural();
+        boolean isFree = !isNearZone(place, power) && site.isNatural();
         Optional<LaserPos> laser = this.lasers.near(place);
         if (laser.isEmpty()) {
-            if (natural) launch(site, impact, null);
+            if (isFree) launch(site, impact, power, null);
             return;
         }
         this.lasers.whenChecked(
                 laser.get(),
                 ready -> this.scheduler.runAt(place, () -> {
-                    if (!site.isLoaded() || !ready && !natural) return;
-                    launch(site, impact, ready ? laser.get() : null);
+                    if (!site.isLoaded() || !ready && !isFree) return;
+                    launch(site, impact, power, ready ? laser.get() : null);
                 }));
     }
 
-    private void launch(ImpactSite site, Impact impact, @Nullable LaserPos laser) {
+    private boolean isNearZone(Location place, MeteorPower power) {
+        return this.zones.isNear(place, (int) Math.ceil(power.radius()));
+    }
+
+    /** One that a laser misses does nothing in a protected zone. */
+    private void launch(ImpactSite site, Impact impact, MeteorPower power, @Nullable LaserPos laser) {
+        boolean isSafe = isNearZone(site.center(), power);
+        MeteorPower felt = isSafe ? power.harmless() : power;
+        Impact left = isSafe ? Impact.BLAST : impact;
         FallPath path = FallPath.random(ThreadLocalRandom.current());
-        new MeteoroidFall(site, impact, path, this.scheduler, this.lasers, laser).start();
+        new MeteoroidFall(site, left, felt, path, this.scheduler, this.lasers, laser).start();
     }
 }

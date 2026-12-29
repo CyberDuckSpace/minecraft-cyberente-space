@@ -28,11 +28,15 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "guards": false,
     "cows": true,
     "meteoroids": true,
+    "meteor_showers": false,
+    "moon_monsters": false,
     "lasers": true,
     "missions": true,
     "gravity_laser": false,
     "guns": false,
     "mars": true,
+    "mars_monsters": false,
+    "mars_animals": false,
     "lobby": true,
     "lobby_home": true,
     "suit": true,
@@ -72,6 +76,10 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features.md#wachen) die Zonen auf Mond und Mars frei. Beim Ausschalten verschwinden sie sofort |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
+| `meteor_showers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
+| `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur wenige, schwache Zombies und Spinnen, und weit draußen selten ein kleiner Trupp Plünderer |
+| `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
+| `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
@@ -422,6 +430,27 @@ Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log
   verschwindet. Für ein Angebot gelten Dauer und Gebühr vom Zeitpunkt, an dem es aufgegeben wurde.
 - `pickupOrders`: Verladekisten je Spieler (1 bis 100), wie lange jemand für einen angenommenen Auftrag Zeit hat (1 bis 8760 Stunden),
   kleinster und größter Lohn.
+
+## Leben auf Mond und Mars
+
+`life.json` legt fest, wie gefährlich Mond und Mars sind und was ihre Bewohner hinterlassen. Änderungen gelten nach einem Neustart. Für fehlende und
+falsche Werte gilt der Standard (Hinweis im Log).
+
+| Schlüssel | Standard (Mars / Mond) | Bedeutung |
+|---|---|---|
+| `monsters.lootPerHour` | `25` | So viele Monster und Marstiere zusammen hinterlassen einem Spieler je Stunde eigene Beute, danach nichts mehr |
+| `monsters.<planet>.chancePerMinute` | `25` / `3` | Chance in Prozent je Spieler und Minute auf eine Gruppe; auf dem Mars nachts und jeweils weit draußen je die Hälfte mehr |
+| `monsters.<planet>.zoneDistance` | `48` / `150` | Mindestabstand von Gruppe und Spieler zu geschützten Zonen (Blöcke) |
+| `monsters.<planet>.farDistance` | `400` / `800` | Ab hier von der Station aus gilt es als weit draußen: mehr und größere Gruppen |
+| `monsters.<planet>.maxNearPlayer`, `maxPerWorld` | `8`, `40` / `3`, `9` | Höchstens so viele im Umkreis von 56 Blöcken und in der Welt |
+| `monsters.<planet>.minSquad`, `maxSquad` | `3`, `5` / `2`, `3` | Größe eines Trupps Plünderer mit Anführer |
+| `monsters.<planet>.strengthPercent` | `100` / `60` | Leben und Schaden in Prozent der Werte unter `kinds` |
+| `kinds.<art>.health`, `damage`, `loot` | siehe Datei | Leben und Schaden in halben Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder`. Beute: `item`, `min`, `max`, `chance` (Prozent) |
+| `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | Dasselbe für die Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
+| `moon.maxMonstersNear`, `strengthPercent` | `3`, `50` | Die üblichen Monster auf dem Mond: höchstens so viele im Umkreis von 48 Blöcken, so stark |
+| `meteoroids.everyMinutes` | `3` | Im Schnitt fällt je Spieler einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
+| `meteoroids.damage`, `radius` | `12`, `8` | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |
+| `meteoroids.showerEveryMinutes`, `showerRocks` | `45`, `14` | Abstand der Schauer im Schnitt und Meteoroiden je Spieler (höchstens für vier) |
 
 ## Datenbank
 

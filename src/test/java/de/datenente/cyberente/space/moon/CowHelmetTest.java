@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.moon;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.bukkit.util.Transformation;
 import org.joml.Vector3f;
@@ -46,6 +47,18 @@ class CowHelmetTest {
         assertEquals(0f, center.x, DELTA);
         assertEquals(CowHelmet.HEAD_HEIGHT - CowHelmet.PASSENGER_HEIGHT, center.y, DELTA);
         assertEquals(CowHelmet.HEAD_FORWARD, center.z, DELTA);
+    }
+
+    @Test
+    void theCoatIsOnTheBodyAndEndsBehindTheHelmet() {
+        Transformation coat = CowHelmet.coatTransformation(0f);
+        Vector3f middle = coat.getTranslation();
+        assertEquals(CowHelmet.COAT_HEIGHT - CowHelmet.PASSENGER_HEIGHT, middle.y, DELTA);
+        assertEquals(-CowHelmet.COAT_BACK, middle.z, DELTA);
+        float front = middle.z + coat.getScale().z / 2;
+        // The head of a cow is half a block wide
+        assertTrue(front < CowHelmet.HEAD_FORWARD - 0.2f, "over the head: " + front);
+        assertEquals(CowHelmet.COAT_BACK, CowHelmet.coatTransformation(90f).getTranslation().x, DELTA);
     }
 
     @Test

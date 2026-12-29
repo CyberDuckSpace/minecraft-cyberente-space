@@ -30,7 +30,6 @@ import java.util.List;
 final class ImpactCrater {
 
     static final int MIN_RADIUS = 3;
-    static final int MAX_RADIUS = 5;
 
     private ImpactCrater() {}
 

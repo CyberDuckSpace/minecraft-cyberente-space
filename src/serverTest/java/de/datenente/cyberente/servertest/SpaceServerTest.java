@@ -358,6 +358,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("things of a mission go and own ones stay", () -> onServer(this::gear));
         for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
         check("a moon cow learns the moonwalk", this::moonwalk);
+        new LifeChecks(this).worlds("test_moon", "test_mars");
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));

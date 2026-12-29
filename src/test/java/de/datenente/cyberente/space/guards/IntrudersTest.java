@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.SpaceKeys;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -47,6 +48,8 @@ import org.bukkit.entity.Wither;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.Test;
 
 class IntrudersTest {
@@ -55,6 +58,8 @@ class IntrudersTest {
         T mob = mock(type);
         when(mob.hasAI()).thenReturn(true);
         when(mob.isAware()).thenReturn(true);
+        PersistentDataContainer data = mock();
+        when(mob.getPersistentDataContainer()).thenReturn(data);
         return mob;
     }
 
@@ -99,6 +104,17 @@ class IntrudersTest {
         assertFalse(isZombieShot(zombie -> when(zombie.hasAI()).thenReturn(false)));
         assertFalse(isZombieShot(zombie -> when(zombie.isInvulnerable()).thenReturn(true)));
         assertFalse(isZombieShot(zombie -> when(zombie.isDead()).thenReturn(true)));
+    }
+
+    /** Raiders and the like have a name from the start. */
+    @Test
+    void monstersOfThePlanetsAreShotInSpiteOfTheirName() {
+        assertTrue(isZombieShot(zombie -> {
+            when(zombie.customName()).thenReturn(Component.text("Raider"));
+            PersistentDataContainer data = zombie.getPersistentDataContainer();
+            when(data.get(SpaceKeys.of("planet_monster"), PersistentDataType.STRING))
+                    .thenReturn("raider");
+        }));
     }
 
     @Test

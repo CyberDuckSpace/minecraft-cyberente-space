@@ -1,0 +1,196 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.life.MarsAnimal;
+import de.datenente.cyberente.space.life.MonsterKind;
+import de.datenente.cyberente.space.life.PlanetMonsters;
+import io.papermc.paper.entity.EntitySerializationFlag;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.Animals;
+import org.bukkit.entity.Cow;
+import org.bukkit.entity.Creeper;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Monsters and animals of moon and Mars as far as they need no player. */
+final class LifeChecks {
+
+    private static final int FAR = 3000;
+
+    private final SpaceServerTest server;
+
+    LifeChecks(SpaceServerTest server) {
+        this.server = server;
+    }
+
+    void worlds(String moon, String mars) {
+        this.server.check(
+                "nothing of Mars can be called while it is off",
+                () -> isTrue(find("raider").isEmpty() && find("rust_sheep").isEmpty(), "it can"));
+        this.server.check("monsters of Mars appear, are marked and go without players", () -> monsters(mars));
+        this.server.check("animals of Mars stay what they are in a ship", () -> animals(mars));
+        this.server.check("a moon cow wears a suit", () -> suit(moon));
+        this.server.check("only weak monsters appear by themselves on the moon", () -> weak(moon));
+    }
+
+    private static Optional<Consumer<Location>> find(String id) {
+        return JavaPlugin.getPlugin(CyberEnteCore.class).getSummonables().find(id);
+    }
+
+    /** A place far away from everything built, in a chunk that ticks. */
+    private Location place(String name) throws Exception {
+        World world = Objects.requireNonNull(this.server.onServer(() -> Bukkit.getWorld(name)));
+        return this.server.onServer(() -> {
+            world.setChunkForceLoaded(FAR >> 4, FAR >> 4, true);
+            return world.getHighestBlockAt(FAR + 8, FAR + 8).getLocation().add(0.5, 1, 0.5);
+        });
+    }
+
+    private void leave(Location place) throws Exception {
+        this.server.onServer(() -> {
+            place.getWorld().setChunkForceLoaded(FAR >> 4, FAR >> 4, false);
+            return null;
+        });
+    }
+
+    private <T extends Entity> List<T> near(Location place, Class<T> type) throws Exception {
+        return this.server.onServer(() -> List.copyOf(place.getWorld().getNearbyEntitiesByType(type, place, 8)));
+    }
+
+    private void monsters(String mars) throws Exception {
+        this.server.space("enable mars_monsters");
+        eventually(() -> find("raider").isPresent(), "still off");
+        Location place = place(mars);
+        for (MonsterKind kind : MonsterKind.values()) {
+            List<Mob> found = this.server.onServer(() -> {
+                find(kind.id()).orElseThrow().accept(place);
+                return place.getWorld().getNearbyEntitiesByType(Mob.class, place, 4, PlanetMonsters::isOne).stream()
+                        .toList();
+            });
+            isTrue(found.size() == 1, kind + ": " + found);
+            Mob mob = found.getFirst();
+            this.server.onServer(() -> {
+                isTrue(!mob.isPersistent(), kind + " is saved");
+                isTrue(mob.customName() != null, kind + " has no name");
+                return null;
+            });
+            // Nobody is near
+            eventually(() -> this.server.onServer(() -> !mob.isValid()), kind + " stays");
+        }
+        this.server.space("disable mars_monsters");
+        leave(place);
+    }
+
+    private void animals(String mars) throws Exception {
+        this.server.space("enable mars_animals");
+        eventually(() -> find("rust_sheep").isPresent(), "still off");
+        Location place = place(mars);
+        NamespacedKey key = new NamespacedKey("cyberente", "mars_animal");
+        for (MarsAnimal kind : MarsAnimal.values()) {
+            this.server.onServer(() -> {
+                find(kind.id()).orElseThrow().accept(place);
+                Animals animal = place.getWorld().getNearbyEntitiesByType(Animals.class, place, 4).stream()
+                        .findFirst()
+                        .orElseThrow();
+                double scale = animal.getAttribute(Attribute.SCALE).getBaseValue();
+                // As AnimalItems does it
+                byte[] picture = Bukkit.getUnsafe().serializeEntity(animal, EntitySerializationFlag.FORCE);
+                animal.remove();
+                Entity again = Bukkit.getUnsafe().deserializeEntity(picture, place.getWorld(), false);
+                isTrue(again.spawnAt(place, SpawnReason.CUSTOM), kind + " does not come back");
+                isTrue(
+                        kind.id().equals(again.getPersistentDataContainer().get(key, PersistentDataType.STRING)),
+                        kind + " lost its mark");
+                isTrue(again.customName() != null, kind + " lost its name");
+                isTrue(
+                        ((Animals) again).getAttribute(Attribute.SCALE).getBaseValue() == scale,
+                        kind + " lost its size");
+                again.remove();
+                return null;
+            });
+        }
+        this.server.space("disable mars_animals");
+        leave(place);
+    }
+
+    private void suit(String moon) throws Exception {
+        this.server.space("enable cows");
+        eventually(() -> find("moon_cow").isPresent(), "still off");
+        Location place = place(moon);
+        Cow cow = this.server.onServer(() -> {
+            find("moon_cow").orElseThrow().accept(place);
+            return place.getWorld().getNearbyEntitiesByType(Cow.class, place, 4).stream()
+                    .findFirst()
+                    .orElseThrow();
+        });
+        isTrue(
+                this.server.onServer(() -> cow.getPassengers().stream()
+                        .anyMatch(rider -> rider instanceof ItemDisplay coat
+                                && coat.getItemStack().getType() == Material.WHITE_CONCRETE)),
+                "no coat");
+        this.server.onServer(() -> {
+            cow.remove();
+            return null;
+        });
+        eventually(() -> near(place, ItemDisplay.class).isEmpty(), "the coat stays behind");
+        leave(place);
+    }
+
+    private void weak(String moon) throws Exception {
+        this.server.space("enable moon_monsters");
+        Location place = place(moon);
+        this.server.onServer(() -> {
+            World world = place.getWorld();
+            isTrue(!world.spawn(place, Creeper.class, SpawnReason.NATURAL).isValid(), "a creeper");
+            Zombie zombie = world.spawn(place, Zombie.class, SpawnReason.NATURAL);
+            isTrue(zombie.isValid(), "no zombie");
+            isTrue(zombie.getHealth() <= 10, "as strong as usual: " + zombie.getHealth());
+            zombie.remove();
+            isTrue(world.spawn(place, Creeper.class).isValid(), "called ones are not touched");
+            world.getNearbyEntitiesByType(Creeper.class, place, 8).forEach(Entity::remove);
+            return null;
+        });
+        this.server.space("disable moon_monsters");
+        leave(place);
+    }
+}
