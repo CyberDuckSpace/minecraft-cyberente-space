@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -229,7 +230,7 @@ final class SaleDesk {
     void closed(Player player, SaleWindow window) {
         if (!this.open.remove(player.getUniqueId(), window)) return;
         PlayerSeller seller = this.sellers.of(player);
-        seller.keep(window.group(), window.takeAll(player, seller));
+        window.handOver(player, seller);
         window.takeLabelsOff(player.getInventory());
         handBack(player, seller);
     }
@@ -254,8 +255,14 @@ final class SaleDesk {
             Player player = Bukkit.getPlayer(uuid);
             // Else the items are saved on the player and wait for the next join
             if (player == null || !Bukkit.isOwnedByCurrentRegion(player)) return;
-            closed(player, window);
-            player.closeInventory();
+            try {
+                closed(player, window);
+                player.closeInventory();
+            } catch (RuntimeException ex) {
+                // It is saved on the player since the last tick. Left at the mouse it would come back twice
+                player.setItemOnCursor(null);
+                this.services.logger().log(Level.WARNING, "The items of " + uuid + " wait for the next join", ex);
+            }
         });
     }
     // endregion

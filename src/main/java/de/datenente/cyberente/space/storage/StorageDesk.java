@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -318,8 +319,14 @@ final class StorageDesk {
         Player player = Bukkit.getPlayer(uuid);
         // Else it stays locked and the next start saves what is on the player
         if (player == null || !Bukkit.isOwnedByCurrentRegion(player)) return;
-        leave(player, view, Reason.PLUGIN);
-        player.closeInventory();
+        try {
+            leave(player, view, Reason.PLUGIN);
+            player.closeInventory();
+        } catch (RuntimeException ex) {
+            // It is saved on the player since the last tick. Left at the mouse it would come back twice
+            player.setItemOnCursor(null);
+            this.logger.log(Level.WARNING, "The storage of " + uuid + " is saved at the next start", ex);
+        }
     }
     // endregion
 }

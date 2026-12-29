@@ -118,6 +118,7 @@ import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
+import de.datenente.cyberente.utils.Shutdown;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import de.datenente.cyberente.warps.Warps;
@@ -311,15 +312,17 @@ public final class CyberEnteSpace extends JavaPlugin {
     @Override
     public void onDisable() {
         // Tasks first, so none touches a vehicle that is being removed
-        if (this.scheduler != null) this.scheduler.shutdown();
-        if (this.sidebars != null) this.sidebars.stop();
-        if (this.vehicles != null) this.vehicles.close();
-        if (this.suits != null) this.suits.close();
-        if (this.shop != null) this.shop.close();
+        Shutdown end = new Shutdown(getLogger());
+        if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
+        // Then the items of players: what is still at the mouse later goes back into the inventory by itself
+        if (this.shop != null) end.now("shop", this.shop::close);
+        if (this.sidebars != null) end.now("sidebars", this.sidebars::stop);
+        if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
+        if (this.suits != null) end.now("suits", this.suits::close);
         // Lets queued work finish
-        if (this.missions != null) this.missions.close();
-        if (this.storage != null) this.storage.close();
-        if (this.flags != null) this.flags.close();
+        if (this.missions != null) end.now("missions", this.missions::close);
+        if (this.storage != null) end.now("storage", this.storage::close);
+        if (this.flags != null) end.now("flags", this.flags::close);
     }
 
     /** The missions for other plugins, see {@code docs/missions-api.md}. There once this plugin is enabled. */
