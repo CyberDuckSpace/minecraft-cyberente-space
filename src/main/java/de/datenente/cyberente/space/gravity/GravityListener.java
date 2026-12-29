@@ -116,7 +116,8 @@ final class GravityListener implements Listener {
         if (!isArmed) {
             if (object == null) return;
             event.setCancelled(true);
-            if (event.getHand() == EquipmentSlot.HAND && isNew(player)) this.messages.send(player, "gravity.too-heavy");
+            if (event.getHand() != EquipmentSlot.HAND || !isNew(player)) return;
+            if (!object.owner().click(player, object)) this.messages.send(player, "gravity.too-heavy");
             return;
         }
         boolean isBusy = this.hands.heldBy(player.getUniqueId()) != null;

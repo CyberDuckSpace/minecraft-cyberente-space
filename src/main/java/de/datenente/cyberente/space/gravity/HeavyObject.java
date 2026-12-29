@@ -98,6 +98,12 @@ public final class HeavyObject implements Held {
     private int ticks;
     private volatile boolean removed;
 
+    /** Where the beam of a ship wants it in this tick. */
+    private @Nullable Tow tow;
+
+    /** @param speed blocks per tick */
+    private record Tow(Vector target, double speed) {}
+
     HeavyObject(HeavyObjects objects, HeavyKind kind, HeavyOwner owner, Location place) {
         this.objects = objects;
         this.kind = kind;
@@ -242,6 +248,7 @@ public final class HeavyObject implements Held {
             if (!canHold(Bukkit.getPlayer(holder))) release(holder);
         }
         if (isHeld()) follow();
+        else if (this.tow != null) followTow();
         else if (!this.resting) sink();
         if (this.ticks % HeavyBody.MOVE_TICKS == 0) show();
         if (this.ticks % CHECK_TICKS != 0) return;
@@ -252,7 +259,7 @@ public final class HeavyObject implements Held {
         this.body.showToPlayers();
         // The ground can be dug away
         if (!isHeld() && this.resting) this.resting = !isFree(this.foot.clone().subtract(new Vector(0, 0.1, 0)));
-        if (this.objects.isEnabled()) this.owner.check(this);
+        if (this.objects.isEnabled() || this.owner.staysWithoutLaser()) this.owner.check(this);
         else leave();
     }
 
@@ -271,6 +278,27 @@ public final class HeavyObject implements Held {
         target.multiply(1.0 / this.grips.size()).subtract(new Vector(0, this.kind.height() / 2, 0));
         go(HeavyMotion.towards(this.foot, target, this.kind.speed(this.grips.size()), this::isFree));
         if (this.ticks % BAR_TICKS == 0) tellStatus();
+    }
+
+    private void followTow() {
+        Tow now = this.tow;
+        this.tow = null;
+        this.resting = false;
+        go(HeavyMotion.towards(this.foot, now.target(), now.speed(), this::isFree));
+    }
+
+    /**
+     * The beam of a ship pulls it for one tick; without the next call it sinks. Whoever holds it with a laser is stronger. On
+     * its region.
+     *
+     * @param target where the middle of its bottom should be
+     * @param speed blocks per tick
+     * @param pilot who will have put it down
+     */
+    public void tow(Location target, double speed, UUID pilot) {
+        if (this.removed || isHeld()) return;
+        this.lastHolder = pilot;
+        this.tow = new Tow(target.toVector(), speed);
     }
 
     private void turn(float newYaw) {
