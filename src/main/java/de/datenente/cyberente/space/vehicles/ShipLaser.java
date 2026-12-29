@@ -48,12 +48,15 @@ final class ShipLaser {
      */
     record Strength(double damage, int pause, double reach, Vector muzzle) {}
 
-    static final Strength FIGHTER = new Strength(8, 8, 40, new Vector(2.5, 0.8, 0.7));
+    static final Strength FIGHTER = new Strength(8, 8, 80, new Vector(2.5, 0.8, 0.7));
 
     /** Ships that are no warships can only defend themselves. */
-    static final Strength RESCUE = new Strength(3, 12, 30, new Vector(0.9, 0.7, 2.8));
+    static final Strength RESCUE = new Strength(3, 12, 50, new Vector(0.9, 0.7, 2.8));
 
-    static final Strength FREIGHTER = new Strength(3, 12, 30, new Vector(1.1, 0.6, 3.2));
+    static final Strength FREIGHTER = new Strength(3, 12, 50, new Vector(1.1, 0.6, 3.2));
+
+    /** Particles for each block of the way. */
+    private static final double DENSITY = 1.2;
 
     private static final Particle.DustOptions RED = new Particle.DustOptions(Color.fromRGB(0xFF2A1E), 1.1f);
 
@@ -89,7 +92,7 @@ final class ShipLaser {
                     .add(CarBody.offset(place.getYaw(), (float) (side * muzzle.getX()), (float) muzzle.getZ()))
                     .add(new Vector(0, muzzle.getY(), 0));
             Vector way = end.clone().subtract(from);
-            int points = Math.max(1, (int) (way.length() * 2));
+            int points = Math.max(1, (int) (way.length() * DENSITY));
             for (int point = 0; point <= points; point++) {
                 Location spot = from.clone()
                         .add(way.clone().multiply((double) point / points))

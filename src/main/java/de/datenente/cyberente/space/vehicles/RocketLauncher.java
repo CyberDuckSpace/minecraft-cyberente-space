@@ -36,14 +36,18 @@ final class RocketLauncher {
 
     /** Where the rockets hang: x to both sides, y, z. */
     private static final Vector RAIL = new Vector(1.5, 0.5, 0.6);
-    /** Nothing there: the rocket still flies on from here. */
-    private static final double REACH = 60;
+    /** After a shot that did not start. */
+    static final int REFUSED_TICKS = 10;
+
+    /** Not more often than this the pilot reads why. */
+    static final int TELL_PAUSE = 100;
 
     private final Ship ship;
     private final GunSight sight;
     private final Rockets rockets;
     private int ready;
     private int side = 1;
+    private int lastTold = -TELL_PAUSE;
 
     RocketLauncher(Ship ship, GunSight sight) {
         this.ship = ship;
@@ -60,11 +64,12 @@ final class RocketLauncher {
         return pilot == null ? 0 : RocketItem.count(pilot);
     }
 
-    /** A held key comes again and again: also a refusal waits. */
+    /** A held key comes again and again: also a refusal waits, but not as long. */
     private void fire(Player pilot) {
         if (this.ship.ticks() < this.ready) return;
         this.ready = this.ship.ticks() + RELOAD_TICKS;
-        switch (this.rockets.launch(pilot, rail(), this.sight.look(pilot, REACH).end(), this.ship.riders())) {
+        switch (this.rockets.launch(
+                pilot, rail(), this.sight.look(pilot, Rockets.RANGE).end(), this.ship.riders())) {
             case STARTED -> this.side = -this.side;
             case NO_AMMUNITION -> refuse(pilot, "rocket.no-ammunition");
             case PROTECTED -> refuse(pilot, "rocket.protected");
@@ -73,6 +78,11 @@ final class RocketLauncher {
     }
 
     private void refuse(Player pilot, String key) {
+        int tick = this.ship.ticks();
+        this.ready = tick + REFUSED_TICKS;
+        EmptyShot.show(pilot, this.ship.services().scheduler());
+        if (tick - this.lastTold < TELL_PAUSE) return;
+        this.lastTold = tick;
         this.ship.services().messages().send(pilot, key);
     }
 

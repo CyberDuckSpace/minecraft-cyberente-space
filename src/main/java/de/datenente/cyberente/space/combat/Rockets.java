@@ -51,6 +51,9 @@ public final class Rockets {
         BLOCKED
     }
 
+    /** How far a rocket flies (blocks). */
+    public static final double RANGE = Rocket.RANGE;
+
     private final Plugin plugin;
     private final TaskScheduler scheduler;
     private final CarViewers viewers;

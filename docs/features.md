@@ -116,9 +116,10 @@ etwa der Laderaum, sieht man seine echten Items. In der Actionbar steht nur das 
 
 Raketen gibt es mit eingeschaltetem `rockets`. Der Pilot wählt sie in der Leiste (überall auch `/vehicle rocket`) schießt eine dorthin,
 wohin er schaut, höchstens 60 Grad zur Seite, alle zwei Sekunden. Jede kostet eine Rakete aus seinem Inventar ([Rezept](recipes.md), Shop
-oder `/item cyberente:ship_rocket`), im Kreativmodus keine. Startet keine, bleibt sie im Inventar.
+oder `/item cyberente:ship_rocket`), im Kreativmodus keine. Startet keine, bleibt sie im Inventar: Es klickt, vor dem Piloten
+steht kurz ein rotes X, und nach einer halben Sekunde geht der nächste Versuch. Den Grund liest er höchstens alle 5 Sekunden.
 
-- **Flug:** 50 Blöcke pro Sekunde, 60 Blöcke weit, nicht durch Wände und nicht in ungeladene Chunks. Sie platzt am ersten Block oder Ziel;
+- **Flug:** 50 Blöcke pro Sekunde, 120 Blöcke weit, nicht durch Wände und nicht in ungeladene Chunks. Sie platzt am ersten Block oder Ziel;
   trifft sie nichts, ist sie am Ende weg. Gespeichert wird sie nie. Geht der Pilot offline, stirbt er oder wechselt er die Welt, verschwindet sie.
 - **Schaden:** acht Herzen für den Getroffenen, im Umkreis von 3,5 Blöcken nach außen weniger, bis zwei. Wer hinter einem Block steht,
   bekommt nichts. Blöcke und Fahrzeuge bleiben heil.
@@ -133,8 +134,8 @@ oder `/item cyberente:ship_rocket`), im Kreativmodus keine. Startet keine, bleib
 
 | | Schaden | Pause | Reichweite |
 |---|---|---|---|
-| Jäger | 4 Herzen | 0,4 s | 40 Blöcke |
-| Rettungsschiff, Frachter | 1,5 Herzen | 0,6 s | 30 Blöcke |
+| Jäger | 4 Herzen | 0,4 s | 80 Blöcke |
+| Rettungsschiff, Frachter | 1,5 Herzen | 0,6 s | 50 Blöcke |
 
 ## Missionen
 
