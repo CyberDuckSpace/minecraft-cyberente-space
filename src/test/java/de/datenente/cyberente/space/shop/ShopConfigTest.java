@@ -50,6 +50,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ShopConfigTest {
 
     private static final ShopStation MOON = new ShopStation("moon");
+    private static final ShopStation END = new ShopStation("end");
 
     @TempDir
     Path folder;
@@ -106,10 +107,11 @@ class ShopConfigTest {
         for (ShopGroup group : groups) {
             boolean hasShip = group.offers().stream()
                     .map(ShopOffer::item)
-                    .anyMatch(item -> item.equals("ufo")
-                            || item.startsWith("plane_")
-                            || item.startsWith("ship_") && !item.equals("ship_rocket"));
+                    .anyMatch(item -> item.equals("ufo") || item.startsWith("ship_") && !item.equals("ship_rocket"));
             if (hasShip) assertEquals(Set.of(MOON), group.stations(), group.name());
+            boolean hasPlane =
+                    group.offers().stream().anyMatch(offer -> offer.item().startsWith("plane_"));
+            if (hasPlane) assertEquals(Set.of(MOON, END), group.stations(), group.name());
         }
         assertTrue(prices.get("vehicle:armored") > prices.get("ufo")
                 && prices.get("vehicle:armored") < prices.get("ship_fighter"));
@@ -208,7 +210,9 @@ class ShopConfigTest {
                 this.config.load(this.folder).groups());
         assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
         assertEquals(List.of(), this.warnings);
-        assertEquals(own, Files.readString(file));
+        assertEquals(
+                JsonParser.parseString(own).getAsJsonObject().get("groups"),
+                JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("groups"));
     }
 
     /** With a broken file the shop sells what is bundled, the file stays as it is. */

@@ -29,44 +29,54 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Gives a {@code missions.json} from before there were distances those of the bundled missions, once: what an admin changes
- * or takes out afterwards stays. Only for missions that still have the same job and number of stages.
+ * Gives the missions of an older {@code missions.json} what the bundled ones have got since. Each thing once, a mark in the
+ * file says so: what an admin changes or takes out afterwards stays. Only for missions that still have the same job and
+ * number of stages.
  */
-final class FarStages {
+final class MissionExtras {
 
-    private static final String MARK = "distances";
+    private static final String DISTANCES = "distances";
+    private static final String COIN_ITEMS = "coinItems";
 
     private static final String STAGES = "stages";
     private static final String TASK = "task";
     private static final String DISTANCE = "distance";
+    private static final String COIN_ITEM = "coinItem";
 
-    private FarStages() {}
+    private MissionExtras() {}
 
     /** Whether something changed. */
     static boolean fill(JsonObject own, JsonObject bundled) {
-        if (own.has(MARK) || !(own.get(MissionConfig.MISSIONS) instanceof JsonArray missions)) return false;
-        own.addProperty(MARK, true);
+        boolean isNew = once(DISTANCES, own, bundled, MissionExtras::addDistances);
+        return once(COIN_ITEMS, own, bundled, MissionExtras::addCoinItem) || isNew;
+    }
+
+    /** @param add changes the own mission after the bundled one */
+    private static boolean once(
+            String mark, JsonObject own, JsonObject bundled, BiConsumer<JsonObject, JsonObject> add) {
+        if (own.has(mark) || !(own.get(MissionConfig.MISSIONS) instanceof JsonArray missions)) return false;
+        own.addProperty(mark, true);
         for (JsonElement mission : missions) {
             if (!(mission instanceof JsonObject entry)) continue;
             bundled.getAsJsonArray(MissionConfig.MISSIONS).asList().stream()
                     .map(JsonElement::getAsJsonObject)
                     .filter(model -> isSame(entry, model))
                     .findFirst()
-                    .ifPresent(model -> fill(stages(entry), stages(model)));
+                    .ifPresent(model -> add.accept(entry, model));
         }
         return true;
     }
 
     private static boolean isSame(JsonObject own, JsonObject model) {
-        List<JsonObject> stages = stages(own);
         return Objects.equals(own.get("id"), model.get("id"))
                 && Objects.equals(task(own, "type"), task(model, "type"))
                 && Objects.equals(task(own, "target"), task(model, "target"))
-                && stages.size() == stages(model).size()
-                && stages.stream().noneMatch(stage -> stage.has(DISTANCE));
+                && stages(own).size() == stages(model).size();
     }
 
     private static JsonElement task(JsonObject mission, String key) {
@@ -83,10 +93,27 @@ final class FarStages {
                 .toList();
     }
 
-    private static void fill(List<JsonObject> stages, List<JsonObject> models) {
+    private static void addDistances(JsonObject own, JsonObject model) {
+        List<JsonObject> stages = stages(own);
+        if (stages.stream().anyMatch(stage -> stage.has(DISTANCE))) return;
+        List<JsonObject> models = stages(model);
         for (int index = 0; index < stages.size(); index++) {
             JsonElement distance = models.get(index).get(DISTANCE);
             if (distance != null) stages.get(index).add(DISTANCE, distance.deepCopy());
         }
+    }
+
+    /** With other wages the usual half of the coins fits better. */
+    private static void addCoinItem(JsonObject own, JsonObject model) {
+        if (!own.has(COIN_ITEM) && model.has(COIN_ITEM) && isPaidTheSame(stages(own), stages(model))) {
+            own.add(COIN_ITEM, model.get(COIN_ITEM));
+        }
+    }
+
+    private static boolean isPaidTheSame(List<JsonObject> stages, List<JsonObject> models) {
+        return IntStream.range(0, stages.size())
+                .allMatch(index -> Stream.of("amount", "coins")
+                        .allMatch(key -> Objects.equals(
+                                stages.get(index).get(key), models.get(index).get(key))));
     }
 }

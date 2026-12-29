@@ -87,7 +87,7 @@
     {
       "name": "Flugzeuge",
       "icon": "plane_sport",
-      "stations": ["moon"],
+      "stations": ["moon", "end"],
       "items": [
         { "item": "plane_sport", "price": 1500 },
         { "item": "plane_travel", "price": 2500 },
@@ -178,5 +178,6 @@
         ]
       }
     ]
-  }
+  },
+  "news": ["Flugzeuge: end"]
 }

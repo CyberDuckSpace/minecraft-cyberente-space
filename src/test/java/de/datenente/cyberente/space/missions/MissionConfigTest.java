@@ -432,6 +432,7 @@ class MissionConfigTest {
         String old = Files.readString(file)
                 .replaceAll("\\s*\"distances\": true,", "")
                 .replaceAll("(?s)\\s*\"distance\": \\[[^]]*],", "")
+                .replaceAll("\\s*\"coinItems\": true,", "")
                 .replaceAll("\\s*\"coinItem\": \\d+,", "")
                 .replace("Funkmasten reparieren", "Meine Masten");
         assertFalse(old.contains("distance"));
@@ -447,6 +448,30 @@ class MissionConfigTest {
                 .stages()
                 .getLast()
                 .distance());
+    }
+
+    /** Half of the coins would be 50, 60 and 115. */
+    @Test
+    void anOldFileGetsTheItemsWithMoneyOnce() throws IOException {
+        this.config.load(this.folder);
+        Path file = this.folder.resolve("missions.json");
+        String old = Files.readString(file)
+                .replaceAll("\\s*\"coinItems\": true,", "")
+                .replaceAll("\\s*\"coinItem\": \\d+,", "")
+                .replace(
+                        "\"coins\": 120,\n          \"experience\": 350",
+                        "\"coins\": 200,\n          \"experience\": 350");
+        assertFalse(old.contains("coinItem"));
+        Files.writeString(file, old);
+        List<Mission> missions = this.config.load(this.folder);
+        assertEquals(30, byId(missions, "moon_crystal").stages().getLast().coinItem());
+        assertEquals(100, byId(missions, "mars_ore").stages().getLast().coinItem(), "the admin pays more");
+        assertEquals(55, byId(missions, "two_planets").stages().getLast().coinItem());
+
+        // An admin does not want them
+        Files.writeString(file, Files.readString(file).replaceAll("\\s*\"coinItem\": \\d+", " \"none\": 1"));
+        missions = this.config.load(this.folder);
+        assertEquals(50, byId(missions, "moon_crystal").stages().getLast().coinItem());
     }
 
     private static Mission byId(List<Mission> missions, String id) {

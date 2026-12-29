@@ -338,8 +338,8 @@ ihre `id` auch dort.
   liegt es nah. Es gilt nicht für `deliver`, `transport`, Nebenbasen und feste Plätze, bei `haul` nur für den Start. `fail.minutes` gilt für ein nahes Ziel, für
   weite kommen 2 Minuten je 100 Blöcke über 150 dazu.
 
-Eine Datei von früher bekommt die Entfernungen einmal beim Start: nur bei mitgelieferten Missionen, deren Aufgabe und Stufenzahl noch
-stimmen. Danach steht `"distances": true` darin, und was ein Admin löscht, bleibt weg.
+Eine Datei von früher bekommt Entfernungen und `coinItem` einmal beim Start: nur bei mitgelieferten Missionen, deren Aufgabe und Stufenzahl noch
+stimmen, `coinItem` nur bei unverändertem Lohn. Danach stehen `"distances": true` und `"coinItems": true` darin, und was ein Admin löscht, bleibt weg.
 - `items`: Belohnung, darf fehlen.
 
 Gemeinsame [Missionen in der Party](features.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
@@ -398,7 +398,8 @@ umbenennen und neu starten.
 - `without`: nur im Shop, solange es dieses andere Item nicht gibt, zum Beispiel weil sein Schalter aus ist:
   `{ "item": "iron_sword", "price": 12, "without": "energy_blade" }`.
 
-Neues Angebot gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man es ein, zum Beispiel
+Was `news` nennt (`Gruppe`, `Gruppe: Station` oder `Gruppe: Item`), trägt das Plugin in eine vorhandene Datei einmal nach. Eine Gruppe, die nicht mehr genau
+so ist, wie sie mitgeliefert wurde, bleibt unverändert, und was ein Admin löscht, kommt nicht wieder. Alles ältere trägt man selbst ein, zum Beispiel
 `{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 30 }`,
 bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "price": 120 }`, `{ "item": "energy_shield", "price": 150 }`,
 `{ "item": "space_ration", "amount": 8, "price": 20 }`, `{ "item": "med_kit", "price": 35 }`, `{ "item": "vehicle:armored", "price": 4000 }`, wobei Eisenschwert,
@@ -497,7 +498,8 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
 - Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
 - `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` ausgeschaltet, wird das Erz dieses
-  Planeten nicht verlangt. In eine Datei von früher trägt man `resin` selbst ein.
+  Planeten nicht verlangt. Eine Datei von früher bekommt `resin` bei den Modulen einmal, wo der Preis
+  sonst unverändert ist; danach steht `"resin": true` darin.
 
 Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
 `/give <spieler> cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.

@@ -42,8 +42,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * {@code shop.json}: what the shop sells and buys. Written once from the bundled file; mistakes in it are skipped and
- * logged. A file from before the shop bought anything has no {@code purchases}: then those of the bundled one count. An
+ * {@code shop.json}: what the shop sells and buys. Written once from the bundled file, an older one gets
+ * what is new ({@link ShopUpdate}); mistakes in it are skipped and logged. A file from before the shop bought anything has no {@code purchases}: then those of the bundled one count. An
  * item that does not exist is no mistake here: its feature may be off or come with an update.
  */
 final class ShopConfig {
@@ -74,7 +74,7 @@ final class ShopConfig {
     }
 
     ShopCatalog load(Path dataDirectory) {
-        return read(this.file.load(dataDirectory));
+        return read(this.file.load(dataDirectory, ShopUpdate::apply));
     }
 
     /**

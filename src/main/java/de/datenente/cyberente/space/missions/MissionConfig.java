@@ -116,9 +116,9 @@ public final class MissionConfig {
         }
         JsonObject own = JsonFiles.file(file, this.logger).orElse(null);
         if (own == null) return read(bundled);
-        // The new missions bring their distances
-        boolean hasDistances = FarStages.fill(own, bundled);
-        if (addNew(own, bundled) || hasDistances) JsonFiles.write(file, own, this.logger);
+        // The new missions bring everything
+        boolean hasExtras = MissionExtras.fill(own, bundled);
+        if (addNew(own, bundled) || hasExtras) JsonFiles.write(file, own, this.logger);
         return read(own);
     }
 
