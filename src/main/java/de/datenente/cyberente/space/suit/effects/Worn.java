@@ -45,14 +45,14 @@ public record Worn(Map<SuitModule, Integer> levels) {
             ItemStack item = player.getInventory().getItem(piece.equipmentSlot());
             if (SuitItems.pieceOf(item) != piece || SuitItems.isWornOut(item)) continue;
             SuitItems.modulesOf(item).modules().forEach((module, installed) -> {
-                if (counts(module, piece, installed)) levels.merge(module, installed.level(), Math::max);
+                if (counts(module, piece, installed)) levels.put(module, installed.level());
             });
         }
         return levels.isEmpty() ? NOTHING : new Worn(Collections.unmodifiableMap(levels));
     }
 
     private static boolean counts(SuitModule module, SuitPiece piece, Installed installed) {
-        return installed.isOn() && module.fits(piece);
+        return installed.isOn() && module.piece() == piece;
     }
 
     /** 0 if it does not work. */
