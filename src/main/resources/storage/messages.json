@@ -384,6 +384,7 @@
   "feature.boats": "Boote",
   "feature.larger-bases": "Größere Stationen mit Startbahn, Nebenbasen und kaputte Basen",
   "feature.gravity-laser": "Gravitationslaser und schwere Objekte (Missionen mit schwerer Fracht)",
+  "feature.guards": "Wachen: halten geschützte Zonen frei von Monstern, Schaden ist dort aus",
   "feature.guns": "Waffen: Laser Gun, und der Gravitationslaser packt auch Monster",
   "feature.rockets": "Raketen für den Jäger (treffen auch Spieler)",
   "feature.suit-modules": "Module für den Raumanzug und Anzugbank",
@@ -412,6 +413,7 @@
   "gravity.off": "<gray>Der Gravitationslaser ist gerade ausgeschaltet.</gray>",
   "gravity.status": "<aqua>{0}</aqua> <gray>\u00B7 {1} Blöcke entfernt \u00B7</gray> <aqua>{2} von {3}</aqua> <gray>Lasern</gray>",
   "gravity.too-heavy": "<gray>Das ist zu schwer für dich. Nimm den</gray> <aqua>Gravitationslaser</aqua> <gray>in die Hand und klick es an.</gray>",
+  "guards.name": "<aqua>Wache</aqua>",
   "guns.in-vehicle": "<gray>Steig erst aus, dann kannst du schießen.</gray>",
   "guns.laser.info": [
     "<gray>Trifft Monster, Tiere und Spieler, bis 32 Blöcke weit.</gray>",
