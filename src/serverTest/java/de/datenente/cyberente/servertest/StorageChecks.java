@@ -73,7 +73,8 @@ final class StorageChecks {
         this.server.check("the storage has its files and is switched on and off", () -> {
             Path folder =
                     JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
-            isTrue(Files.readString(folder.resolve("storage.json")).contains("prices"), "storage.json is not complete");
+            isTrue(SpaceServerTest.config().contains("\"pagePrices\""), "config.json has no prices for the storage");
+            isTrue(Files.notExists(folder.resolve("storage.json")), "storage.json is still there");
             UUID.fromString(
                     Files.readString(folder.resolve("storage-server.txt")).strip());
             this.server.space("enable storage");

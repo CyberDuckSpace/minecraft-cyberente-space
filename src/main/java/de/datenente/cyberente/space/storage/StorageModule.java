@@ -29,6 +29,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.menus.Windows;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -64,6 +66,7 @@ public final class StorageModule {
             Messages messages,
             Features features,
             StationBases bases,
+            StorageConfig config,
             List<Class<?>> others) {
         Logger logger = plugin.getLogger();
         Path folder = plugin.getDataFolder().toPath();
@@ -76,9 +79,9 @@ public final class StorageModule {
                                 .toArray(Class<?>[]::new));
         this.database = new StorageDatabase(this.connection, this.server);
         this.desk = new StorageDesk(logger, scheduler, messages, this.database, enabled);
-        StorageTill till = new StorageTill(
-                logger, scheduler, messages, this.database, StorageConfig.load(folder, logger), core::getMoney);
-        StorageMenu menu = new StorageMenu(scheduler, messages, this.database, bases, till, this.desk);
+        Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
+        StorageTill till = new StorageTill(logger, scheduler, messages, this.database, config.own(), core::getMoney);
+        StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
         listen(plugin, new StorageListener(messages, bases, menu, this.desk, enabled));
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);

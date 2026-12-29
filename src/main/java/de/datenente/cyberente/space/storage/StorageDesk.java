@@ -144,7 +144,7 @@ final class StorageDesk {
         } else if (opened.access() != Access.OPEN) {
             this.states.remove(uuid, opening);
             if (!opening.isGivenUp()) {
-                tell(uuid, opened.access() == Access.LOCKED ? "storage.locked" : "storage.missing");
+                tell(uuid, opened.access() == Access.LOCKED ? "storage.locked" : "storage.page-missing");
             }
         } else {
             TaskHandle next = this.scheduler.runOn(player, show, () -> release(uuid, opening));

@@ -59,7 +59,7 @@ final class StorageView implements InventoryHolder, StorageState {
         this.compartment = compartment;
         this.place = place;
         this.version = opened.version();
-        this.inventory = Bukkit.createInventory(this, Compartment.SLOTS, title);
+        this.inventory = Bukkit.createInventory(this, opened.items().length, title);
         this.inventory.setContents(opened.items());
         this.contents = copy(this.inventory);
     }

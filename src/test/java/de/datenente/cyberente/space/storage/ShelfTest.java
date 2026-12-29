@@ -26,23 +26,28 @@ package de.datenente.cyberente.space.storage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.storage.Shelf.Page;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ShelfTest {
 
     @Test
-    void theFirstCompartmentIsAlwaysThere() {
-        assertEquals(Map.of(1, 0), Shelf.EMPTY.stacks());
-        assertEquals(2, Shelf.EMPTY.next());
-        assertEquals(Map.of(1, 0), Shelf.EMPTY.withDelivery().stacks());
+    void theFirstPageIsAlwaysThere() {
+        assertEquals(Map.of(1, new Page(0, 27)), Shelf.EMPTY.pages());
+        assertEquals(Map.of(1, new Page(0, 27)), Shelf.EMPTY.withDelivery().pages());
     }
 
+    /** Each row of the table is one shelf. */
     @Test
     void theRowsOfABaseAreAddedUp() {
-        Shelf shelf = Shelf.EMPTY.with(2, 7).and(Shelf.EMPTY.with(1, 54)).and(Shelf.EMPTY.withDelivery());
-        assertEquals(Map.of(1, 54, 2, 7), shelf.stacks());
-        assertEquals(3, shelf.next());
+        Shelf shelf = Shelf.EMPTY
+                .with(2, new Page(7, 54))
+                .and(Shelf.EMPTY.with(1, new Page(50, 54)))
+                .and(Shelf.EMPTY.withDelivery());
+        assertEquals(Map.of(1, 54, 2, 54), shelf.sizes());
+        assertEquals(57, shelf.used());
+        assertEquals(108, shelf.slots());
         assertTrue(shelf.isDelivered());
     }
 }

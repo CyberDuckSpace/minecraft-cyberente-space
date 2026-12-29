@@ -70,6 +70,10 @@ public class SQLCompartment {
     @Column(nullable = false)
     private int stacks;
 
+    /** How large it is; null for all from before they could grow and for crates: {@link Compartment#SLOTS}. */
+    @Column
+    private @Nullable Integer slots;
+
     /** Grows with every change, see {@link StorageChange}; not the version field of Hibernate. */
     @Column(nullable = false)
     private long version;
@@ -89,5 +93,13 @@ public class SQLCompartment {
         this.playerUuid = compartment.player().toString();
         this.base = compartment.base();
         this.compartment = compartment.number();
+    }
+
+    int size() {
+        return size(this.slots);
+    }
+
+    static int size(@Nullable Integer slots) {
+        return slots == null ? Compartment.SLOTS : slots;
     }
 }

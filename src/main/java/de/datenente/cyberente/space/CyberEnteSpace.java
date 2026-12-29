@@ -108,6 +108,7 @@ import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.shop.SalesDatabase;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StationBases;
+import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.vehicles.Freighters;
@@ -250,7 +251,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.scheduler = taskScheduler;
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory, shared.getMessages());
         messages.load();
-        Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
+        SpaceConfig config = new SpaceConfig(getLogger(), dataDirectory);
+        Features features = new Features(config);
         Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
         listen(this.buildMode);
@@ -274,7 +276,13 @@ public final class CyberEnteSpace extends JavaPlugin {
         MissionModule missionModule = registerMissions(context, moon, pads, bases, compass, shopModule.guide());
         missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
-        Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
+        Command auctionCommand = registerStorage(
+                context,
+                moon,
+                pads,
+                bases,
+                this.vehicles.freighters(),
+                StorageConfig.load(config, dataDirectory, getLogger()));
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
         FlagModule flagModule = registerFlags(context, moon);
@@ -543,7 +551,12 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
     private Command registerStorage(
-            Context context, Moon moon, LandingPads pads, BaseModule smallBases, Freighters freighters) {
+            Context context,
+            Moon moon,
+            LandingPads pads,
+            BaseModule smallBases,
+            Freighters freighters,
+            StorageConfig limits) {
         Features features = context.features();
         StationStorage chests = new StationStorage(
                 getLogger(), context.scheduler(), moon.station(), pads, features.when(Feature.STORAGE));
@@ -559,7 +572,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 .flatMap(List::stream)
                 .toList();
         StorageModule module = new StorageModule(
-                this, context.core(), context.scheduler(), context.messages(), features, bases, tables);
+                this, context.core(), context.scheduler(), context.messages(), features, bases, limits, tables);
         this.storage = module;
         return registerTrade(context, module, bases, freighters);
     }

@@ -28,11 +28,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.SpaceConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.OptionalLong;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -44,38 +45,68 @@ class StorageConfigTest {
     @TempDir
     Path folder;
 
-    private static List<Long> prices(String json) {
-        return StorageConfig.read(JsonParser.parseString(json).getAsJsonObject(), LOGGER)
-                .prices();
+    private StorageConfig load() {
+        return StorageConfig.load(new SpaceConfig(LOGGER, this.folder), this.folder, LOGGER);
+    }
+
+    private static StorageConfig read(String json) {
+        return StorageConfig.read(JsonParser.parseString(json).getAsJsonObject(), LOGGER);
+    }
+
+    private static List<Long> pages(String prices) {
+        return read("{\"own\": {\"pagePrices\": " + prices + "}}").own().pagePrices();
     }
 
     @Test
-    void theFileIsWrittenOnceAndThenDecides() throws IOException {
-        StorageConfig bundled = StorageConfig.load(this.folder, LOGGER);
-        assertFalse(bundled.prices().isEmpty());
-        Path file = this.folder.resolve(StorageConfig.FILE_NAME);
-        assertTrue(Files.exists(file));
-        Files.writeString(file, "{\"prices\": [7]}");
-        assertEquals(List.of(7L), StorageConfig.load(this.folder, LOGGER).prices());
+    void aNewServerHasAPriceForEveryStep() throws IOException {
+        StorageConfig config = load();
+        for (Growth growth : List.of(config.own(), config.station())) {
+            assertEquals(2, growth.maxPages());
+            assertEquals(Growth.ROWS_TO_BUY, growth.rowPrices().size());
+            assertEquals(growth.maxPages() - 1, growth.pagePrices().size());
+        }
+        assertTrue(Files.readString(this.folder.resolve(SpaceConfig.FILE_NAME)).contains("\"maxPages\": 2"));
+        assertEquals(config, load());
     }
 
     @Test
-    void theFirstCompartmentHasNoPrice() {
-        StorageConfig config = new StorageConfig(List.of(10L, 20L));
-        assertEquals(OptionalLong.empty(), config.price(1));
-        assertEquals(OptionalLong.of(10), config.price(2));
-        assertEquals(OptionalLong.of(20), config.price(3));
-        assertEquals(OptionalLong.empty(), config.price(4));
+    void pricesFromBeforeAreTakenOverOnce() throws IOException {
+        Path old = this.folder.resolve(StorageConfig.OLD_FILE);
+        Files.writeString(old, "{\"prices\": [7, 8, 9]}");
+        assertEquals(List.of(7L, 8L, 9L), load().own().pagePrices());
+        assertFalse(Files.exists(old));
+        assertTrue(Files.exists(this.folder.resolve("storage.json.old")));
+        // A file that comes back does nothing: the config decides now
+        Files.writeString(old, "{\"prices\": [1]}");
+        assertEquals(List.of(7L, 8L, 9L), load().own().pagePrices());
     }
 
-    /** Skipping one would give the compartments behind it the wrong price. */
+    @Test
+    void theSwitchesStayWhenASectionIsWrong() throws IOException {
+        Files.writeString(
+                this.folder.resolve(SpaceConfig.FILE_NAME),
+                "{\"configVersion\": 3, \"features\": {\"storage\": true}, \"storage\": 5}");
+        SpaceConfig config = new SpaceConfig(LOGGER, this.folder);
+        assertTrue(config.isOn(Feature.STORAGE));
+        assertEquals(2, StorageConfig.load(config, this.folder, LOGGER).own().maxPages());
+    }
+
+    /** Skipping one would give those behind it the wrong price. */
     @Test
     void aMistakeEndsTheList() {
-        assertEquals(List.of(5L), prices("{\"prices\": [5, 0, 9]}"));
-        assertEquals(List.of(5L), prices("{\"prices\": [5, null, 9]}"));
-        assertEquals(List.of(), prices("{\"prices\": [\"many\"]}"));
-        assertEquals(List.of(), prices("{\"prices\": 5}"));
-        assertEquals(List.of(), prices("{}"));
-        assertEquals(List.of(), prices("{\"prices\": []}"));
+        assertEquals(List.of(5L), pages("[5, 0, 9]"));
+        assertEquals(List.of(5L), pages("[5, null, 9]"));
+        assertEquals(List.of(5L), pages("[5, 1.5]"));
+        assertEquals(List.of(), pages("[\"many\"]"));
+        assertEquals(List.of(), pages("5"));
+        assertEquals(List.of(), pages("[]"));
+    }
+
+    @Test
+    void whatIsMissingIsAsUsual() {
+        assertEquals(2, read("{}").own().maxPages());
+        assertEquals(2, read("{\"maxPages\": 0}").own().maxPages());
+        assertEquals(5, read("{\"maxPages\": 5}").station().maxPages());
+        assertEquals(1, read("{}").own().pagePrices().size());
     }
 }

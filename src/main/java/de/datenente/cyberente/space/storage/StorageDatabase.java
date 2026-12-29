@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.storage;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.space.storage.Growth.Step;
+import de.datenente.cyberente.space.storage.Shelf.Page;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
@@ -31,6 +33,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -102,14 +106,18 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
         return supplyAsync("read the storage of " + player, session -> {
             Map<String, Shelf> bases = new HashMap<>();
             session.createSelectionQuery(
-                            "SELECT row.base, row.compartment, row.stacks FROM SQLCompartment row"
+                            "SELECT row.base, row.compartment, row.stacks, row.slots"
+                                    + " FROM SQLCompartment row"
                                     + " WHERE row.playerUuid = :player AND row.base NOT LIKE :crates",
                             Object[].class)
                     .setParameter("player", player.toString())
                     .setParameter("crates", CRATES)
                     .list()
                     .forEach(row -> bases.merge(
-                            (String) row[0], Shelf.EMPTY.with((Integer) row[1], (Integer) row[2]), Shelf::and));
+                            (String) row[0],
+                            Shelf.EMPTY.with((Integer) row[1], new Page((Integer) row[2], SQLCompartment.size((Integer)
+                                    row[3]))),
+                            Shelf::and));
             session.createSelectionQuery(
                             "SELECT DISTINCT row.base FROM SQLDelivery row"
                                     + " WHERE row.playerUuid = :player AND row.items IS NOT NULL"
@@ -153,7 +161,7 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
                 return Opened.refused(Access.LOCKED);
             }
             row.setLockServer(this.server);
-            ItemStack[] items = StoredItems.read(row.getContents(), Compartment.SLOTS);
+            ItemStack[] items = StoredItems.read(row.getContents(), row.size());
             List<SQLDelivery> deliveries = deliveries(session, compartment);
             for (SQLDelivery delivery : deliveries) unpack(delivery, items);
             if (!deliveries.isEmpty()) {
@@ -245,48 +253,59 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
 
     // region Buying
     /**
-     * Begins to buy a compartment, or goes on with it: until it is finished the key stays the same, so it is never paid
-     * twice.
+     * Begins to buy more room, or goes on with it: until it is finished the key stays the same, so it is never paid twice.
      *
-     * @return the key for the payment; empty if this is not the next compartment (any more)
+     * @return the key for the payment; empty if this is not what comes next (any more)
      */
-    CompletableFuture<Optional<String>> startPurchase(Compartment next) {
-        return supplyAsync("sell a compartment to " + next.player(), session -> {
-            if (highest(session, next) + 1 != next.number()) return Optional.empty();
-            SQLCompartment first = first(session, next);
+    CompletableFuture<Optional<String>> startPurchase(UUID player, String base, Step step) {
+        return supplyAsync("sell more storage to " + player, session -> {
+            SQLCompartment first = first(session, player, base);
+            if (!isNext(sizes(session, player, base), step)) return Optional.empty();
             if (first.getPurchaseKey() == null) {
-                first.setPurchaseKey("space:storage:" + UUID.randomUUID() + ":" + next.player());
+                first.setPurchaseKey("space:storage:" + UUID.randomUUID() + ":" + player);
             }
             return Optional.of(first.getPurchaseKey());
         });
     }
 
-    /** The compartment is paid. */
-    CompletableFuture<Void> finishPurchase(Compartment bought, String key) {
-        return supplyAsync("add the bought compartment of " + bought.player(), session -> {
-            SQLCompartment first = first(session, bought);
+    /** It is paid. */
+    CompletableFuture<Void> finishPurchase(UUID player, String base, Step step, String key) {
+        return supplyAsync("add the bought storage of " + player, session -> {
+            SQLCompartment first = first(session, player, base);
             // Else it is finished already
-            if (key.equals(first.getPurchaseKey())) {
-                first.setPurchaseKey(null);
-                if (find(session, bought).isEmpty()) create(session, bought);
-            }
+            if (!key.equals(first.getPurchaseKey())) return null;
+            first.setPurchaseKey(null);
+            Compartment page = new Compartment(player, base, step.page());
+            SQLCompartment row = find(session, page).orElseGet(() -> create(session, page));
+            row.setSlots(Math.max(row.size(), step.slots()));
             return null;
         });
     }
 
-    private static int highest(Session session, Compartment compartment) {
-        Integer highest = session.createSelectionQuery(
-                        "SELECT MAX(row.compartment) FROM SQLCompartment row"
-                                + " WHERE row.playerUuid = :player AND row.base = :base",
-                        Integer.class)
-                .setParameter("player", compartment.player().toString())
-                .setParameter("base", compartment.base())
-                .uniqueResult();
-        return highest == null ? Compartment.FIRST : highest;
+    /** Whether it is exactly one row or one page more than there is. */
+    static boolean isNext(SortedMap<Integer, Integer> sizes, Step step) {
+        Integer now = sizes.get(step.page());
+        return step.isNewPage()
+                ? now == null && sizes.lastKey() + 1 == step.page()
+                : now != null && now < step.slots() && now + Growth.ROW >= step.slots();
     }
 
-    private static SQLCompartment first(Session session, Compartment compartment) {
-        Compartment first = new Compartment(compartment.player(), compartment.base(), Compartment.FIRST);
+    private static SortedMap<Integer, Integer> sizes(Session session, UUID player, String base) {
+        SortedMap<Integer, Integer> sizes = new TreeMap<>();
+        session.createSelectionQuery(
+                        "FROM SQLCompartment row WHERE row.playerUuid = :player AND row.base = :base",
+                        SQLCompartment.class)
+                .setParameter("player", player.toString())
+                .setParameter("base", base)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .list()
+                .forEach(row -> sizes.put(row.getCompartment(), row.size()));
+        return sizes;
+    }
+
+    /** Everything about buying waits for this row. */
+    private static SQLCompartment first(Session session, UUID player, String base) {
+        Compartment first = new Compartment(player, base, Compartment.FIRST);
         return find(session, first).orElseGet(() -> create(session, first));
     }
     // endregion
@@ -306,6 +325,7 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
 
     private static SQLCompartment create(Session session, Compartment compartment) {
         SQLCompartment row = new SQLCompartment(compartment);
+        if (!compartment.base().startsWith(CrateStorage.PREFIX)) row.setSlots(Growth.slotsOfNew(compartment.number()));
         session.persist(row);
         return row;
     }
