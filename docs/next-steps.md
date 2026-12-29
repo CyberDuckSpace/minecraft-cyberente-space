@@ -271,6 +271,11 @@ Tageslimit, volles Konto, Preise, Orte). Servertests sind geschrieben, aber noch
 Tod, Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der Maus, volles Inventar, zwei Server, Datenbank-Ausfall. Der Skin von Vega
 (`entity/npc/vega`) fehlt noch im Pack: Ohne ihn sehen Java-Spieler mit Pack dort eine fehlende Textur, also erst das Pack, dann `selling`.
 
+## Zu prüfen: Wachen
+
+Schalter `guards`, aus bis ein Admin ihn einschaltet. Geprüft nur mit Unit-Tests, `GuardChecks` ist geschrieben, aber noch nicht gelaufen. Offen: Aussehen beim
+Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
+
 ## Zu prüfen: UFO und Raumschiffe
 
 Geprüft auf Paper 26.3 mit simulierten Piloten: Fliegen, Aussteigen, Laderaum, Boxen, Laser, Strahl und Tiere, Hupe, Plätze auf Bedrock,

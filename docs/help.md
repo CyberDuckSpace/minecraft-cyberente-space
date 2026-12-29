@@ -53,6 +53,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
 - Eine blaue Wand aus Partikeln zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat. In den `/settings` blendest du sie für dich aus.
+- Wachen auf Mond und Mars, wenn ein Admin sie eingeschaltet hat: Im geschützten Bereich nehmen du, Tiere und Dorfbewohner keinen Schaden. Kommt ein Monster hinein, gräbt sich eine **Wache** aus dem Boden und schießt es ab. Es lässt nichts fallen. Monster mit Namensschild oder Leine verschont sie.
 - Weit draußen auf Mond und Mars stehen **Nebenbasen**, wenn ein Admin das eingeschaltet hat: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin.
 - Neben den Landeplätzen der Stationen liegt dann eine **Start- und Landebahn**, vor jeder Nebenbasis ein kleiner Landeplatz.
 - `/bases` zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. `/bases <base>` gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin.
