@@ -1,0 +1,188 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.await;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.lobby.RaceCorner;
+import de.datenente.cyberente.space.payments.Cashier.Outcome;
+import de.datenente.cyberente.space.race.money.StakeDatabase;
+import de.datenente.cyberente.space.race.money.Stakes;
+import de.datenente.cyberente.space.race.track.Course;
+import de.datenente.cyberente.space.race.track.Track;
+import de.datenente.cyberente.space.race.track.TrackBlueprint;
+import de.datenente.cyberente.space.race.track.TrackLength;
+import de.datenente.cyberente.space.race.track.TrackPlan;
+import de.datenente.cyberente.space.race.world.TrackSite;
+import de.datenente.cyberente.space.race.world.TrackYard;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.bukkit.Difficulty;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** The world of the races, their tracks, the corner in the lobby and the stakes. Nobody drives. */
+final class RaceChecks {
+
+    private static final String WORLD = "space_races";
+    private static final long STAKE = 100;
+
+    private final SpaceServerTest server;
+
+    RaceChecks(SpaceServerTest server) {
+        this.server = server;
+    }
+
+    /** Not on Folia: it cannot make worlds. */
+    void switched(String lobby) {
+        this.server.check("without the switch there are no races", () -> {
+            isTrue(!this.server.isUsable("race"), "/race is usable");
+            isTrue(world() == null, "there is a race world");
+        });
+        this.server.check("the races are switched on", () -> {
+            this.server.answer("space features enable races");
+            eventually(() -> world() != null, "no race world");
+            isTrue(this.server.isUsable("race"), "/race is not usable");
+            World world = world();
+            isTrue(world.getDifficulty() == Difficulty.PEACEFUL, "monsters");
+            isTrue(!this.server.answer("worlds list").contains(WORLD), "/worlds knows it");
+        });
+        this.server.check("every course is built and removed without anything left", this::builds);
+        this.server.check("the lobby gets its corner with a car and the best times", () -> corner(lobby));
+        this.server.check("the races are switched off", () -> {
+            this.server.answer("space features disable races");
+            eventually(() -> world() == null, "the race world stays");
+            isTrue(!this.server.isUsable("race"), "/race is usable");
+            Location car = RaceCorner.car(this.server.getServer().getWorld(lobby));
+            BaseChecks.patiently(() -> this.server.at(car, () -> things(car)) == 0, "the car or a board stays");
+        });
+    }
+
+    private World world() throws Exception {
+        return this.server.onServer(() -> this.server.getServer().getWorld(WORLD));
+    }
+
+    // region Tracks
+    private void builds() throws Exception {
+        World world = world();
+        TrackYard yard = new TrackYard(
+                this.server.getLogger(),
+                JavaPlugin.getPlugin(CyberEnteCore.class).getTaskScheduler(),
+                () -> Optional.of(world));
+        for (TrackLength length : TrackLength.values()) {
+            Track track = TrackBlueprint.create(TrackPlan.USUAL.with(length));
+            TrackSite site = yard.take().orElseThrow();
+            await(yard.build(site, track));
+            Location start = site.place(track.grid().getFirst());
+            isTrue(this.server.at(start, () -> isRoad(start)), "no road at the start of " + length);
+            await(yard.remove(site, track));
+            isTrue(
+                    this.server.at(
+                            start,
+                            () -> start.clone().subtract(0, 1, 0).getBlock().getType() == Material.AIR),
+                    "blocks of " + length + " stay");
+        }
+    }
+
+    private static boolean isRoad(Location start) {
+        return start.getBlock().isPassable()
+                && start.clone().subtract(0, 1, 0).getBlock().getType().isSolid();
+    }
+    // endregion
+
+    // region Lobby
+    private void corner(String lobby) throws Exception {
+        World world = this.server.getServer().getWorld(lobby);
+        Location car = RaceCorner.car(world);
+        this.server.onServer(() -> {
+            world.setChunkForceLoaded(car.getBlockX() >> 4, car.getBlockZ() >> 4, true);
+            return true;
+        });
+        BaseChecks.patiently(
+                () -> this.server.at(car, () -> things(car)) > Course.values().length, "no car or not all boards");
+    }
+
+    /** Boards, and what a click on the car hits. */
+    private static int things(Location car) {
+        return car.getWorld().getNearbyEntitiesByType(TextDisplay.class, car, 6).size()
+                + car.getWorld()
+                        .getNearbyEntitiesByType(Interaction.class, car, 3)
+                        .size();
+    }
+    // endregion
+
+    // region Money
+    void database(TradeWorld world) {
+        this.server.check("a pot is paid once, and to those who arrived", () -> settles(world));
+        this.server.check("stakes come back after a crash, once", () -> crashes(world));
+    }
+
+    private static Stakes stakes(TradeWorld world) {
+        return new Stakes(
+                new StakeDatabase(world.database, TradeWorld.SERVER_A, world.clock),
+                world.cashier(TradeWorld.SERVER_A));
+    }
+
+    private static UUID paid(Stakes stakes, List<UUID> players) throws Exception {
+        UUID race = UUID.randomUUID();
+        Map<UUID, Outcome> outcomes = await(stakes.collect(race, players, STAKE));
+        isTrue(outcomes.values().stream().allMatch(Outcome.PAID::equals), outcomes.toString());
+        return race;
+    }
+
+    private static void settles(TradeWorld world) throws Exception {
+        List<UUID> players = List.of(world.player(STAKE), world.player(STAKE));
+        Stakes stakes = stakes(world);
+        UUID race = paid(stakes, players);
+        await(stakes.settle(race, players, players.size(), 0, gains -> {}));
+        await(stakes.goOn());
+        await(stakes(world).goOn());
+        balances(world, players, 140, 60);
+    }
+
+    private static void crashes(TradeWorld world) throws Exception {
+        List<UUID> players = List.of(world.player(STAKE), world.player(STAKE));
+        paid(stakes(world), players);
+        balances(world, players, 0, 0);
+        // As after a restart: nobody knows the race any more
+        await(stakes(world).goOn());
+        await(stakes(world).goOn());
+        balances(world, players, STAKE, STAKE);
+    }
+
+    private static void balances(TradeWorld world, List<UUID> players, long first, long second) throws Exception {
+        List<Long> have = List.of(world.balance(players.getFirst()), world.balance(players.getLast()));
+        isTrue(have.equals(List.of(first, second)), have.toString());
+    }
+    // endregion
+}

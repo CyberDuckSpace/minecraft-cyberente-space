@@ -162,6 +162,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         ships();
         new PlaceChecks(this, new BaseChecks(this)).parking();
         new OwnerChecks(this).run();
+        RaceChecks races = new RaceChecks(this);
+        if (!FOLIA) races.switched(LOBBY);
         freighter();
         new ShopChecks(this).placed();
         new StorageChecks(this).switched();
@@ -171,6 +173,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             check("a trade world is made", () -> {
                 TradeWorld trade = new TradeWorld(this);
                 auction.database(trade);
+                races.database(trade);
                 new FreightChecks(this).database(trade);
                 new ShopChecks(this).database(trade);
                 new StationChestChecks(this).database(trade);
