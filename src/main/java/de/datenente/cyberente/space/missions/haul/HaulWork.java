@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.missions.FailReason;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
+import de.datenente.cyberente.space.missions.Trip;
 import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.Freighters.Freighter;
@@ -166,6 +167,12 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
                 .ifPresent(goal -> mark(player, task, assignment, goal));
     }
 
+    @Override
+    public Trip trip(Assignment assignment) {
+        HaulCargo cargo = this.cargos.get(assignment.stepId());
+        return cargo != null && cargo.moved && !cargo.isLost() ? Trip.BACK : Trip.OUT;
+    }
+
     /** On the region of the start. */
     private void appear(HaulTask task, Assignment assignment, Location start) {
         if (!start.isChunkLoaded() || !task.mayStart(assignment, start)) return;
@@ -214,6 +221,7 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
     /** Every second on the region of the object. */
     void check(HaulCargo cargo, HeavyObject object) {
         if (cargo.arriving.get()) return;
+        if (object.isHeld() || object.lastHolder().isPresent()) cargo.moved = true;
         Player worker = workers(cargo).stream().findFirst().orElse(null);
         Assignment assignment = worker == null
                 ? null

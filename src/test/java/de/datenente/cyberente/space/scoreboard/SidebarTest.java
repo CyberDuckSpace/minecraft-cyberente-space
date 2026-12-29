@@ -145,6 +145,14 @@ class SidebarTest {
                 linesAt(new MissionBoard.Active("x", 0, 1, luna, garage, null)));
     }
 
+    @Test
+    void onTheWayOutThereIsNoDelivery() {
+        Way field = new Way.At(210, -95, "moon", Planet.MOON, null);
+        assertEquals(
+                List.of("Mission: x 0/1", "Du: X 12, Z -7", "Ziel: X 210 (+198), Z -95 (-88)"),
+                linesAt(new MissionBoard.Active("x", 0, 1, field, null, null)));
+    }
+
     /** Then walking would only send lines for nothing. */
     @Test
     void withoutCoordinatesHereThereIsNoPosition() {

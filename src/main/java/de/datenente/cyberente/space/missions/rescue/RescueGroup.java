@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.FailReason;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
+import de.datenente.cyberente.space.missions.Trip;
 import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.util.List;
 import java.util.Map;
@@ -115,6 +116,9 @@ abstract class RescueGroup implements FieldWork, Listener, RescueShips.Guests {
     /** It is there and knows whose it is. On its region. */
     protected void welcomed(Mob mob, StrayMark mark) {}
 
+    /** Whether somebody is bringing it home. From any thread. */
+    protected abstract boolean isUnderway(Entity stray);
+
     /** Every time it is looked after and not home yet. On its region. */
     protected void accompany(Mob mob, Player owner) {}
 
@@ -143,11 +147,21 @@ abstract class RescueGroup implements FieldWork, Listener, RescueShips.Guests {
 
     /** Whether somebody who works on its mission is less than this far away (blocks). On its region. */
     protected final boolean isAnybodyNear(Mob mob, double reach) {
+        return !workersNear(mob, reach).isEmpty();
+    }
+
+    /** Everybody online who works on its mission, whom it follows first. */
+    private Stream<Player> workers(Stray stray) {
+        return this.board.workers(stray.mark().owner(), stray.mark().stage()).stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull);
+    }
+
+    /** Those of them who are less than this far away (blocks). On its region. */
+    protected final List<Player> workersNear(Mob mob, double reach) {
         Stray stray = this.strays.get(mob.getUniqueId());
-        return stray != null
-                && this.board.workers(stray.mark().owner(), stray.mark().stage()).stream()
-                        .map(Bukkit::getPlayer)
-                        .anyMatch(player -> player != null && isNear(player, mob, reach));
+        if (stray == null) return List.of();
+        return workers(stray).filter(player -> isNear(player, mob, reach)).toList();
     }
 
     /** On Folia a player in another region is far away. */
@@ -196,10 +210,20 @@ abstract class RescueGroup implements FieldWork, Listener, RescueShips.Guests {
     protected final int missing(Assignment assignment) {
         long latest = System.currentTimeMillis() - MAX_TRIP_MILLIS;
         this.aboard.values().removeIf(boarded -> boarded.since() < latest);
-        long riding = this.aboard.values().stream()
+        return Math.min(assignment.missing(), this.maxGroup) - group(assignment).size() - riding(assignment);
+    }
+
+    private int riding(Assignment assignment) {
+        return (int) this.aboard.values().stream()
                 .filter(boarded -> boarded.mark().belongsTo(assignment))
                 .count();
-        return Math.min(assignment.missing(), this.maxGroup) - group(assignment).size() - (int) riding;
+    }
+
+    @Override
+    public final Trip trip(Assignment assignment) {
+        int following =
+                (int) group(assignment).stream().filter(this::isUnderway).count();
+        return Trip.of(following + riding(assignment), assignment.missing());
     }
 
     protected final void welcome(Mob mob, Assignment assignment) {
@@ -215,11 +239,7 @@ abstract class RescueGroup implements FieldWork, Listener, RescueShips.Guests {
     private void check(Mob mob) {
         Stray stray = this.strays.get(mob.getUniqueId());
         if (stray == null || stray.arriving().get()) return;
-        Player owner = this.board.workers(stray.mark().owner(), stray.mark().stage()).stream()
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
+        Player owner = workers(stray).findFirst().orElse(null);
         Assignment assignment = owner == null ? null : assignmentOf(owner, mob).orElse(null);
         if (assignment == null) {
             leave(mob);

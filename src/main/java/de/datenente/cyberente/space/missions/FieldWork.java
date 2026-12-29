@@ -35,6 +35,11 @@ public interface FieldWork {
     /** Every {@link MissionField#PERIOD_TICKS} ticks for each player with such an assignment, on the player's thread. */
     void look(Player player, Assignment assignment);
 
+    /** Whether somebody is already bringing back what is at the target. From any thread, and often. */
+    default Trip trip(Assignment assignment) {
+        return Trip.BOTH;
+    }
+
     /** Whether the player is less than {@code reach} blocks away, whatever the height. */
     static boolean isNear(Player player, Location place, double reach) {
         if (!player.getWorld().equals(place.getWorld())) return false;

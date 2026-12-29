@@ -239,6 +239,11 @@ public abstract class CampRescue extends RescueGroup {
     }
 
     @Override
+    protected boolean isUnderway(Entity stray) {
+        return this.free.contains(stray.getUniqueId());
+    }
+
+    @Override
     protected boolean mayBoard(Entity stray) {
         return stray.getPersistentDataContainer().has(FREE_KEY);
     }

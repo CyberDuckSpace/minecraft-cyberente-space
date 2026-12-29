@@ -126,6 +126,14 @@ public record Assignment(
         return isCarriedBy(player) ? Optional.empty() : target(player.getWorld());
     }
 
+    /** Which of the two ways the player needs now. On the player's thread. */
+    Trip trip(Player player) {
+        MissionItem item = item().orElse(null);
+        if (item == null) return this.mission.work().trip(this);
+        if (isCarriedBy(player)) return Trip.BACK;
+        return item.count(player.getInventory()) > 0 ? Trip.BOTH : Trip.OUT;
+    }
+
     /** Whether the player has the thing this step hands out, such as freight. What they own themselves does not count. */
     boolean isCarriedBy(Player player) {
         MissionItem item = item().orElse(null);

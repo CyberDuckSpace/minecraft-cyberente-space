@@ -30,12 +30,14 @@ Beschwörung gleichzeitig, sonst kein Hähnchen verbraucht); optional mit Zufall
 
 ## Seitenleiste
 
-Rechts am Rand: Logo, Servername, Versionen von Space und Core, Welt, Space Coins und die aktive Mission mit Stand, Ziel (bis man die Fracht oder den
-Datenspeicher hat) und Abgabe (keine Zeile, wenn man am Ziel fertig wird), dazu die eigene Position und der Abstand in Klammern, wenn sie in dieser Welt
+Rechts am Rand: Logo, Servername, Versionen von Space und Core, Welt, Space Coins und die aktive Mission mit Stand und dem Weg, der gerade
+zählt, dazu die eigene Position und der Abstand in Klammern, wenn sie in dieser Welt
 Koordinaten hat (Geld und Mission höchstens 5 Sekunden alt).
 
 **Aufruf:** automatisch, `/sidebar` · **Einstellen:** `config.json` (`scoreboard`)
 
+- **Ziel oder Abgabe:** Unterwegs zum Ziel steht nur das Ziel da, auf dem Rückweg (Fracht oder Datenspeicher dabei, Kühe oder Befreite folgen, Objekt
+  bewegt oder an Bord) nur die Abgabe. Beides steht da, solange die einen zurückgebracht werden und andere noch draußen sind, auch in der Party.
 - **Name und Logo:** Der Servername ist `network.server` in der `config.json` von Core, ohne ihn steht dort „CyberEnte“. Das Logo sehen Java-Spieler mit
   Resource Pack.
 - **Andere Plugins:** Zeigt ein anderes Plugin oder `/scoreboard` dort schon etwas an, bleibt sie weg. Anzeigen in der Tabliste und unter den Namen (Tode,

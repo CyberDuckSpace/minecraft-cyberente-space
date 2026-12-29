@@ -36,10 +36,14 @@ import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Cow;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -47,6 +51,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 /** The stray moon cows of {@link RescueTask}; new ones appear if some die. Inside the station they are home. */
 public final class CowRescue extends RescueGroup {
@@ -67,12 +72,18 @@ public final class CowRescue extends RescueGroup {
 
     private static final long CHECK_TICKS = 20L;
 
+    /** Cows see wheat from this far away (blocks), like all cows. */
+    private static final double WHEAT_REACH = 10;
+
     private final Messages messages;
     private final MoonCows cows;
     private final Meteoroids meteoroids;
     private final StationRooms air;
     private final HerdGlow glow;
     private final MissionPlaces places;
+
+    /** Those who are led at the moment; readable from any thread. */
+    private final Set<UUID> led = ConcurrentHashMap.newKeySet();
 
     public CowRescue(
             TaskScheduler scheduler,
@@ -147,6 +158,29 @@ public final class CowRescue extends RescueGroup {
         return this.air.isInside(place);
     }
 
+    @Override
+    protected boolean isUnderway(Entity stray) {
+        return this.led.contains(stray.getUniqueId());
+    }
+
+    /** Runs every second for each cow. */
+    @Override
+    protected void accompany(Mob mob, Player owner) {
+        if (isLed(mob)) this.led.add(mob.getUniqueId());
+        else this.led.remove(mob.getUniqueId());
+    }
+
+    private boolean isLed(Mob mob) {
+        if (mob.isLeashed() && mob.getLeashHolder() instanceof Player) return true;
+        return workersNear(mob, WHEAT_REACH).stream().anyMatch(CowRescue::isHoldingWheat);
+    }
+
+    private static boolean isHoldingWheat(Player player) {
+        PlayerInventory inventory = player.getInventory();
+        return inventory.getItemInMainHand().getType() == Material.WHEAT
+                || inventory.getItemInOffHand().getType() == Material.WHEAT;
+    }
+
     /** The lead stays here. */
     @Override
     protected void beforeLeaving(Mob mob) {
@@ -160,6 +194,7 @@ public final class CowRescue extends RescueGroup {
     @EventHandler
     public void onRemove(EntityRemoveEvent event) {
         forget(event.getEntity());
+        this.led.remove(event.getEntity().getUniqueId());
         this.glow.end(event.getEntity());
     }
 

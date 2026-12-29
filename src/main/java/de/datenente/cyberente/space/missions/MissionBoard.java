@@ -57,8 +57,8 @@ public final class MissionBoard implements Listener {
      * The tracked mission for the sidebar.
      *
      * @param goal how much the stage needs
-     * @param target null if it can be done anywhere, or if the player has been there
-     * @param delivery where to bring it
+     * @param target null if it can be done anywhere, or if nothing is left there
+     * @param delivery where to bring it, null as long as there is nothing to bring, see {@link Trip}
      * @param timeLeft minutes and seconds, null without a limit
      */
     public record Active(
@@ -66,7 +66,7 @@ public final class MissionBoard implements Listener {
             int delivered,
             int goal,
             @Nullable Way target,
-            Way delivery,
+            @Nullable Way delivery,
             @Nullable String timeLeft) {}
 
     /**
@@ -151,13 +151,18 @@ public final class MissionBoard implements Listener {
     public List<Active> shown(Player player) {
         World here = player.getWorld();
         return tracked(player.getUniqueId()).stream()
-                .map(assignment -> new Active(
-                        assignment.mission().name(),
-                        assignment.progress().delivered(),
-                        assignment.progress().stage(assignment.mission()).goal(),
-                        assignment.openTarget(player).orElse(null),
-                        assignment.delivery(here),
-                        timeLeft(assignment)))
+                .map(assignment -> {
+                    Trip trip = assignment.trip(player);
+                    Way target = assignment.target(here).orElse(null);
+                    Way delivery = assignment.delivery(here);
+                    return new Active(
+                            assignment.mission().name(),
+                            assignment.progress().delivered(),
+                            assignment.progress().stage(assignment.mission()).goal(),
+                            trip.target(target, delivery),
+                            trip.delivery(target, delivery),
+                            timeLeft(assignment));
+                })
                 .toList();
     }
 
