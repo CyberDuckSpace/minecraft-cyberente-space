@@ -48,11 +48,15 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.CauldronLevelChangeEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.inventory.ItemStack;
@@ -226,6 +230,36 @@ class StationZoneTest {
         assertTrue(takesWater(block(beside(ZoneShape.MARGIN + 15), Material.AIR)));
         when(this.buildMode.isOn(any())).thenReturn(true);
         assertTrue(takesWater(block(StationBlueprint.SPAWN, Material.AIR)));
+    }
+
+    private boolean canChange(Entity cause, Material type) {
+        EntityChangeBlockEvent event = mock(EntityChangeBlockEvent.class);
+        Block block = block(StationBlueprint.SPAWN, type);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getEntity()).thenReturn(cause);
+        this.zone.onChange(event);
+        return Mockito.mockingDetails(event).getInvocations().stream()
+                .noneMatch(call -> call.getMethod().getName().equals("setCancelled"));
+    }
+
+    @Test
+    void playersUseTheComposterButChangeNothingElse() {
+        assertTrue(canChange(mock(Player.class), Material.COMPOSTER));
+        assertFalse(canChange(mock(Player.class), Material.OAK_LOG), "axe on wood");
+        assertFalse(canChange(mock(Zombie.class), Material.COMPOSTER));
+    }
+
+    @Test
+    void playersUseTheCauldron() {
+        CauldronLevelChangeEvent event = mock(CauldronLevelChangeEvent.class);
+        Block block = block(StationBlueprint.SPAWN, Material.WATER_CAULDRON);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getEntity()).thenReturn(mock(Player.class));
+        this.zone.onCauldron(event);
+        verify(event, never()).setCancelled(true);
+        when(event.getEntity()).thenReturn(mock(Zombie.class));
+        this.zone.onCauldron(event);
+        verify(event).setCancelled(true);
     }
 
     @Test

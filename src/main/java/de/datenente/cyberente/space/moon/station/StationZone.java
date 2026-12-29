@@ -74,8 +74,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Protects what the plugin has built, stations, landing pads and the tunnel between them, with everything around it
- * ({@link ZoneShape#MARGIN}): nobody places or breaks anything there. Doors, buttons, chests and the like can be used. The
- * fields of the greenhouse can be harvested when they are ripe and plant themselves again. Admins change everything with
+ * ({@link ZoneShape#MARGIN}): nobody places or breaks anything there. Doors, buttons, chests, composters, cauldrons and the like can be
+ * used. The fields of the greenhouse can be harvested when they are ripe and plant themselves again. Admins change everything with
  * {@link BuildMode}. See also {@link ZoneDecoration}.
  */
 public final class StationZone implements Listener {
@@ -314,9 +314,10 @@ public final class StationZone implements Listener {
         protect(event, event.getBlock(), event.getPlayer());
     }
 
-    /** Mobs that take blocks, trampled fields, and tools that change a block, like axes on wood. */
+    /** Mobs that take blocks, trampled fields, and tools that change a block, like axes on wood. A composter may be used. */
     @EventHandler(ignoreCancelled = true)
     public void onChange(EntityChangeBlockEvent event) {
+        if (event.getEntity() instanceof Player && event.getBlock().getType() == Material.COMPOSTER) return;
         protect(event, event.getBlock(), event.getEntity());
     }
 
@@ -331,6 +332,7 @@ public final class StationZone implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onCauldron(CauldronLevelChangeEvent event) {
+        if (event.getEntity() instanceof Player) return;
         protect(event, event.getBlock(), event.getEntity());
     }
 
