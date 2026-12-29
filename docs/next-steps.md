@@ -7,7 +7,7 @@ Entscheidungen (ADR).
 ## Zu prüfen: Flugzeuge
 
 Schalter `planes`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Start, Gleiten, Landen und Bremsen auf 61 Blöcken, 2000 zufällige Flüge mit Anlauf, 1000 an
-Weltgrenze und ungeladenen Chunks, Modelle, Preise. Servertests (`PlaneChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+Weltgrenze und ungeladenen Chunks, Modelle, Preise. Servertests (`PlaneChecks`) laufen auf Paper 26.2, 26.3 und Folia: Schalter, Farben, Rezept, kein Flug.
 
 Offen, mit echten Clients (Java und Bedrock), auf Paper und Folia: Gefühl beider Steuerungen, Rollen über Stufen und die Startbahn, Aufprall an Wänden, Weltgrenze, Tempo
 130 km/h in neuem Gelände, Aussteigen in der Luft, Aussehen und Sitze mit und ohne Pack, Motor, schwere Fracht und Boxen im Frachtflugzeug, Treffer in geschützten Gebieten.
@@ -15,7 +15,7 @@ Offen, mit echten Clients (Java und Bedrock), auf Paper und Folia: Gefühl beide
 ## Zu prüfen: Verdania
 
 Schalter `verdania` und `verdania_animals`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests (Gelände, Pflanzen, Harz, Station, Sitz der Teile, Preise, Missionen).
-Servertests (`PlanetChecks`, `LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen. Die Rettung selbst braucht echte Spieler und hat keinen Servertest.
+Servertests (`PlanetChecks`, `LifeChecks`) laufen auf Paper 26.2 und 26.3. Die Rettung selbst braucht echte Spieler und hat keinen Servertest.
 
 Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen bei Nacht, Dauer des Anlegens, Sitz der leuchtenden Teile (auf Bedrock vor allem beim
 Hirsch, in liegenden und sitzenden Tieren), Rufe, Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel.
@@ -24,8 +24,8 @@ Braucht das Pack mit `silva`, `glow_resin` und den Tieren; in Core `own-menu-ico
 ## Zu prüfen: Frachtboxen und Traktorstrahl
 
 Schalter `cargo_boxes` und `tractor_beam`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests: Aufstellen und Einpacken mit zufälligen Ausfällen, Abstürzen
-und Verlassen (2000 Durchläufe), Rechte, Reihenfolge der Antworten, Strahl. Servertests (`CargoChecks`, dazu `FreightChecks`) sind geschrieben und kompiliert,
-aber noch nicht gelaufen: Damit ist auch das SQL von `BoxDatabase` noch nie gelaufen.
+und Verlassen (2000 Durchläufe), Rechte, Reihenfolge der Antworten, Strahl. Servertests (`CargoChecks`, dazu `FreightChecks`)
+laufen auf Paper 26.2, 26.3 und Folia, auch das SQL von `BoxDatabase` mit MariaDB.
 
 Offen, im Spiel auf Paper und Folia, mit Java und Bedrock: Box tragen, hinten einladen, Strahl von UFO, Rettungsschiff und Frachter, Ausladen am Boden und in
 der Luft, Ziel wählen und landen, Auftrag vom Aufgeben bis zum Lohn und mit abgelaufener Zeit, alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer
@@ -33,14 +33,14 @@ Box, Schiff mit Boxen einpacken und auf dem anderen Server aufstellen, `kill -9`
 
 ## Zu prüfen: Erde, Nether und End
 
-Geprüft mit Unit-Tests (Baupläne: dicht, Wege frei, nichts schwebt; Portale, Tod, Schutz, Reiseziele). Servertests (`PlanetChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+Geprüft mit Unit-Tests (Baupläne: dicht, Wege frei, nichts schwebt; Portale, Tod, Schutz, Reiseziele). Servertests (`PlanetChecks`) laufen auf Paper 26.2 und 26.3.
 
 Offen: wie lange das Anlegen den Server anhält, Lage der Stationen in echten Welten, Drache an der Kuppel, Portale mit echten Clients (Java und Bedrock).
 Der Skin von Gaia ist im Pack auf `work/verdania`.
 
 ## Zu prüfen: Leben auf Mond und Mars
 
-Geprüft mit Unit-Tests (Werte, Gruppen, Beute, Zielen, Meteoroiden). Servertests (`LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+Geprüft mit Unit-Tests (Werte, Gruppen, Beute, Zielen, Meteoroiden). Servertests (`LifeChecks`) laufen auf Paper 26.2 und 26.3.
 
 Offen, mit echten Clients (Java und Bedrock) und auf Folia: Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Aussehen
 mit und ohne Pack, Sitz des Anzugs auf der Kuh (auch auf Bedrock im Modell des Helms), Schauer, Zucht, Rostschaf und Panzerling im Rettungsschiff, Rettungsmission mit
@@ -81,7 +81,8 @@ auf Bedrock, Folia mit Spielern. Alle Preise und Stärken sind Vorschläge.
 
 ## Zu prüfen: Autorennen
 
-Noch nichts davon lief auf einem Server.
+Servertests (`RaceChecks`) laufen auf Paper 26.2 und 26.3, ohne Fahrer: Rennwelt anlegen und löschen, alle vier Strecken bauen und abbauen, Rennecke, Einsätze mit MariaDB
+(diese auch auf Folia). Offen:
 
 - Einschalten, während der Server läuft, und nach einem Neustart: Rennwelt da, Rennecke in der Lobby mit Auto und vier Tafeln.
 - Allein auf Zeit und zu zweit, Java und Bedrock: Countdown, Tore, Rückwärtsfahren, Aussteigen und wieder einsteigen, `/race reset`, Ziel, Rückweg.
@@ -92,15 +93,15 @@ Noch nichts davon lief auf einem Server.
 ## Zu prüfen: Kampfanzug
 
 Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit
-verschwundenem Teil). Servertests (`SuitChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+verschwundenem Teil). Servertests (`SuitChecks`) laufen auf Paper 26.2, 26.3 und Folia.
 
 Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
 
 ## Zu prüfen: Waffen und Strahlen aufrüsten
 
 Schalter `upgrades`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests (Werte, Preise, Stufe im Schiff beim Aufstellen, Färben und Einpacken, Kauf mit
-verschwundenem Item, zweitem Klick und Ausschalten dazwischen, Bank bei Schließen, Verlassen, Tod und Stopp). Servertests (`UpgradeChecks`, `GunChecks`) sind geschrieben
-und kompiliert, aber noch nicht gelaufen.
+verschwundenem Item, zweitem Klick und Ausschalten dazwischen, Bank bei Schließen, Verlassen, Tod und Stopp). Servertests (`UpgradeChecks`, `GunChecks`)
+laufen auf Paper 26.2, 26.3 und Folia.
 
 Offen, mit echten Clients (Java und Bedrock) und auf Folia: Kauf als Fenster und Liste, beladenes Schiff aufrüsten, Strahl mit 56 Blöcken, großes Monster halten und
 schleudern, Fracht mit Stufe 3 allein und zu zweit, Absturz und Datenbank-Ausfall beim Kauf, Serverwechsel. Alle Werte sind Vorschläge.
@@ -218,7 +219,7 @@ aus wie bisher, zwei Spieler an einer Kiste, beide Stationen, Endertruhe, Kaufen
 andere Welten, Weltwechsel, Verlassen und Tod mit Items an der Maus, Ausschalten, Stopp und Absturz (`kill -9`) bei offenem Lager, Datenbank gestoppt und
 angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü als Kiste. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Stationen.
 
-Neu und nur mit Unit-Tests geprüft, Servertests sind geschrieben, aber nicht gelaufen: Lagerräume in neuen Stationen, Reihen und Seiten, Preise aus
+Neu, geprüft mit Unit-Tests und Servertests, nicht mit Spielern: Lagerräume in neuen Stationen, Reihen und Seiten, Preise aus
 `config.json`, alle Menüs über Core, die Stationskiste (Schalter `station_chest`: Klicks, zwei Server, Absturz, Verlauf, Einzahlen).
 
 Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Lagerräume), zwei echte Server mit derselben Datenbank (nur die Sperre ist
@@ -337,20 +338,21 @@ und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und d
 
 ## Zu prüfen: Angebot der NPCs und Preise
 
-Geprüft nur mit Unit-Tests (Wahl, weggefallene Basis, eigene Angebote, Preise gegen Rezepte, Sicherung der alten Datei). `ShopChecks` ist um `/shop reset` ergänzt, aber noch nicht
-gelaufen. Offen, mit Spielern: `/npc create` und `/npc set` mit Vorschlägen, Menü beim Schleichen (Java mit und ohne Pack, Bedrock), Nova und Vega dicht nebeneinander,
+Geprüft mit Unit-Tests (Wahl, weggefallene Basis, eigene Angebote, Preise gegen Rezepte, Sicherung der alten Datei). `ShopChecks` mit `/shop reset`
+laufen auf Paper 26.2, 26.3 und Folia. Offen, mit Spielern: `/npc create` und `/npc set` mit Vorschlägen, Menü beim Schleichen (Java mit und ohne Pack, Bedrock), Nova und Vega dicht nebeneinander,
 Nebenbasis mit eigenem Angebot, wie lange die Missionen wirklich dauern.
 
 ## Zu prüfen: Verkaufen, Shops der Stationen, eigenes Werkzeug
 
-Schalter `selling`, `station_shops`, `own_gear`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Bezahlen genau einmal, Ausfall,
-Tageslimit, volles Konto, Preise, Orte). Servertests sind geschrieben, aber noch nicht gelaufen. Offen: alles mit Spielern, Java und Bedrock, Paper und Folia: Fenster schließen,
+Schalter `selling`, `station_shops`, `own_gear`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests (Bezahlen genau einmal, Ausfall,
+Tageslimit, volles Konto, Preise, Orte). Servertests
+(`ShopChecks`) laufen auf Paper 26.2, 26.3 und Folia: Buchung und Tageslimit auf zwei Servern, Nova und Vega (nicht auf Folia); `station_shops` und `own_gear` haben keinen. Offen: alles mit Spielern, Java und Bedrock, Paper und Folia: Fenster schließen,
 Tod (mit und ohne `keepInventory`, Kopf), Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der Maus, volles Inventar, zwei Server, Datenbank-Ausfall. Der Skin von Vega
 (`entity/npc/vega`) fehlt noch im Pack: Ohne ihn sehen Java-Spieler mit Pack dort eine fehlende Textur, also erst das Pack, dann `selling`.
 
 ## Zu prüfen: Wachen
 
-Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests, `GuardChecks` ist geschrieben, aber noch nicht gelaufen. Offen: Aussehen beim
+Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests und Servertests (`GuardChecks`, auf Paper 26.2, 26.3 und Folia). Offen: Aussehen beim
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
 ## Zu prüfen: Kampfauto als eigene Entity auf Bedrock
 
@@ -361,8 +363,8 @@ Erweiterung und Pack ins Release kommen und die anderen Fahrzeuge folgen.
 
 ## Zu prüfen: Kampf-Sachen und Panzerwagen
 
-Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests sind
-geschrieben, aber noch nicht gelaufen: Craften mit Verzauberung, Laser gegen beide Schilde, Schalter, Modell aus dem Pack. Offen: alles mit Spielern auf Java und Bedrock, vor allem Schild und Med-Kit auf Bedrock, Ration
+Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests
+(`CombatChecks`) laufen auf Paper 26.2, 26.3 und Folia: Craften mit Verzauberung, Laser gegen beide Schilde, Schalter von `combat_gear`. Offen: alles mit Spielern auf Java und Bedrock, vor allem Schild und Med-Kit auf Bedrock, Ration
 essen auf Bedrock, Blick aus dem Panzerwagen, Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
 
 ## Zu prüfen: UFO und Raumschiffe
