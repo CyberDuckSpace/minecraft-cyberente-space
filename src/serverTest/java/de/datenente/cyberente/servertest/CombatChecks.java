@@ -26,6 +26,7 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.await;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
@@ -34,14 +35,22 @@ import de.datenente.cyberente.space.combat.gear.CombatItem;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.Crafter;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Husk;
+import org.bukkit.entity.Item;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -53,8 +62,11 @@ final class CombatChecks {
     private static final double DAMAGE = 6;
     private static final int HEIGHT = 200;
 
-    /** A shield only stops something a moment after it is raised. */
-    private static final long RAISED_MILLIS = 600;
+    /** A shield only stops something a moment after it is raised (ticks). */
+    private static final int RAISED_TICKS = 6;
+
+    /** Long enough for a crafter that is switched on. */
+    private static final long CRAFTER_MILLIS = 1000;
 
     private final SpaceServerTest server;
 
@@ -99,22 +111,60 @@ final class CombatChecks {
         });
     }
 
-    private ItemStack craft(ItemStack sword) throws Exception {
+    /** In a crafter: unlike a call of the server it asks our listeners, as the crafting of players does. */
+    private List<ItemStack> craft(ItemStack sword) throws Exception {
         ItemStack crystal = items().create("moon_crystal").orElseThrow();
         ItemStack[] grid = {null, crystal, null, null, sword, null, null, ItemStack.of(Material.REDSTONE), null};
-        return this.server.onServer(() -> this.server
-                .getServer()
-                .craftItem(grid, this.server.getServer().getWorlds().getFirst()));
+        Location place = place();
+        Block block = place.getBlock();
+        this.server.at(place, () -> {
+            // What it throws out stays near
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) block.getRelative(x, -1, z).setType(Material.STONE);
+            }
+            block.setType(Material.CRAFTER);
+            ((Crafter) block.getState(false)).getInventory().setContents(grid);
+            block.getRelative(BlockFace.UP).setType(Material.REDSTONE_BLOCK);
+            return true;
+        });
+        Thread.sleep(CRAFTER_MILLIS);
+        return this.server.at(place, () -> {
+            List<ItemStack> made = new ArrayList<>();
+            for (Item item : nearby(place, Item.class)) {
+                made.add(item.getItemStack());
+                item.remove();
+            }
+            ((Crafter) block.getState(false)).getInventory().clear();
+            block.getRelative(BlockFace.UP).setType(Material.AIR);
+            block.setType(Material.AIR);
+            return made;
+        });
     }
 
     private void isCrafted() throws Exception {
         ItemStack sword = ItemStack.of(Material.IRON_SWORD);
         sword.addEnchantment(Enchantment.SHARPNESS, 2);
-        ItemStack blade = craft(sword);
-        isTrue(CombatItem.BLADE.is(blade), "crafted " + blade);
+        sword.setData(DataComponentTypes.DAMAGE, 7);
+        List<ItemStack> made = craft(sword);
+        isTrue(made.size() == 1 && CombatItem.BLADE.is(made.getFirst()), "crafted " + made);
+        ItemStack blade = made.getFirst();
         isTrue(blade.getEnchantmentLevel(Enchantment.SHARPNESS) == 2, "the enchantment is lost");
-        ItemStack again = craft(blade);
-        isTrue(again == null || again.isEmpty(), "crafted again: " + again);
+        isTrue(blade.getData(DataComponentTypes.DAMAGE) == 7, "repaired for free");
+        List<ItemStack> again = craft(blade);
+        isTrue(again.isEmpty(), "crafted again: " + again);
+    }
+
+    /** In a chunk that ticks: only there somebody raises a shield and crafters work. */
+    private Location place() throws Exception {
+        World world =
+                this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
+        Location place = new Location(world, 104.5, HEIGHT, 88.5, 0, 0);
+        await(world.getChunkAtAsync(place));
+        this.server.onServer(() -> {
+            world.setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, true);
+            return true;
+        });
+        return place;
     }
 
     private void stopsLasers() throws Exception {
@@ -126,18 +176,20 @@ final class CombatChecks {
                 "the datapack has no laser");
         AtomicBoolean pierces = new AtomicBoolean(true);
         HitRules rules = new HitRules(place -> false, player -> Optional.empty(), pierces::get, target -> 1);
-        isTrue(isHurt(rules, ItemStack.of(Material.SHIELD)), "a normal shield stops a laser");
-        isTrue(!isHurt(rules, create(CombatItem.SHIELD).orElseThrow()), "the energy shield does not stop it");
+        isTrue(arrives(rules, ItemStack.of(Material.STICK)), "a stick stops a laser");
+        isTrue(arrives(rules, ItemStack.of(Material.SHIELD)), "a normal shield stops a laser");
+        isTrue(!arrives(rules, create(CombatItem.SHIELD).orElseThrow()), "the energy shield does not stop it");
         pierces.set(false);
-        isTrue(!isHurt(rules, ItemStack.of(Material.SHIELD)), "while it is off a normal shield is enough");
+        isTrue(!arrives(rules, ItemStack.of(Material.SHIELD)), "while it is off a normal shield is enough");
     }
 
-    /** A husk holds the shield towards another one that shoots at it. */
-    private boolean isHurt(HitRules rules, ItemStack shield) throws Exception {
-        World world =
-                this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
-        Location place = new Location(world, 104.5, HEIGHT, 88.5, 0, 0);
-        await(world.getChunkAtAsync(place));
+    /**
+     * A husk holds the shield towards another one that shoots at it. The server works out for everybody what a shield stops,
+     * but only spares players: the husk is hurt in any case. What the shield leaves is what its armor gets to do with.
+     */
+    @SuppressWarnings("deprecation") // the parts of the damage have no other way
+    private boolean arrives(HitRules rules, ItemStack shield) throws Exception {
+        Location place = place();
         Husk target = this.server.at(place, () -> husk(place));
         Husk shooter = this.server.at(place, () -> husk(place.clone().add(0, 0, 5)));
         try {
@@ -146,11 +198,18 @@ final class CombatChecks {
                 target.startUsingItem(EquipmentSlot.HAND);
                 return true;
             });
-            Thread.sleep(RAISED_MILLIS);
+            if (shield.hasData(DataComponentTypes.BLOCKS_ATTACKS)) {
+                eventually(
+                        () -> this.server.at(
+                                place,
+                                () -> target.hasActiveItem() && target.getActiveItemUsedTime() >= RAISED_TICKS),
+                        "the shield is not raised");
+            }
             return this.server.at(place, () -> {
-                double before = target.getHealth();
                 rules.hurtByLaser(shooter, target, DAMAGE);
-                return target.getHealth() < before;
+                EntityDamageEvent hit = target.getLastDamageCause();
+                isTrue(hit != null, "not hit");
+                return hit.getDamage(DamageModifier.ARMOR) < 0;
             });
         } finally {
             this.server.at(place, () -> {
