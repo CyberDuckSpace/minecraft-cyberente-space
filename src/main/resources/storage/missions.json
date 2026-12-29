@@ -8,6 +8,7 @@
       "type": "mining",
       "task": { "type": "deliver", "item": "cyberente:moon_crystal" },
       "repeatLast": true,
+      "coinItem": 30,
       "stages": [
         { "amount": 8, "coins": 10, "experience": 50, "items": { "iron_ingot": 8, "diamond": 2 } },
         { "amount": 16, "coins": 25, "experience": 120, "items": { "iron_ingot": 16, "diamond": 4 } },
@@ -22,6 +23,7 @@
       "type": "mining",
       "task": { "type": "deliver", "item": "cyberente:mars_ore" },
       "repeatLast": true,
+      "coinItem": 40,
       "stages": [
         { "amount": 8, "coins": 15, "experience": 60, "items": { "iron_ingot": 8, "gold_ingot": 4 } },
         { "amount": 16, "coins": 35, "experience": 140, "items": { "gold_ingot": 8, "diamond": 3 } },
@@ -37,10 +39,11 @@
       "task": { "type": "rescue_cows" },
       "fail": { "minutes": 20 },
       "repeatLast": true,
+      "coinItem": 30,
       "stages": [
         { "amount": 2, "coins": 20, "experience": 80, "items": { "bread": 8, "iron_ingot": 8 } },
         { "amount": 3, "coins": 35, "experience": 150, "items": { "golden_carrot": 8, "diamond": 2 } },
-        { "amount": 4, "coins": 60, "experience": 300, "items": { "golden_carrot": 16, "diamond": 4 } }
+        { "amount": 4, "distance": [300, 450], "coins": 60, "experience": 300, "items": { "golden_carrot": 16, "diamond": 4 } }
       ]
     },
     {
@@ -51,10 +54,11 @@
       "type": "salvage",
       "task": { "type": "recover_probe" },
       "repeatLast": true,
+      "coinItem": 30,
       "stages": [
         { "amount": 1, "coins": 15, "experience": 80, "items": { "redstone": 16, "iron_ingot": 8 } },
-        { "amount": 2, "coins": 35, "experience": 180, "items": { "gold_ingot": 8, "diamond": 2 } },
-        { "amount": 3, "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 4 } }
+        { "amount": 2, "distance": [300, 500], "coins": 35, "experience": 180, "items": { "gold_ingot": 8, "diamond": 2 } },
+        { "amount": 3, "distance": [500, 800], "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 4 } }
       ]
     },
     {
@@ -66,10 +70,11 @@
       "requires": { "level": 2 },
       "task": { "type": "repair", "target": "radio_mast", "items": { "iron_ingot": 6, "redstone": 8, "copper_ingot": 4 } },
       "repeatLast": true,
+      "coinItem": 43,
       "stages": [
         { "amount": 1, "coins": 25, "experience": 100, "items": { "redstone": 16, "gold_ingot": 6 } },
-        { "amount": 2, "coins": 50, "experience": 200, "items": { "gold_ingot": 10, "diamond": 3 } },
-        { "amount": 3, "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 6 } }
+        { "amount": 2, "distance": [300, 500], "coins": 50, "experience": 200, "items": { "gold_ingot": 10, "diamond": 3 } },
+        { "amount": 3, "distance": [500, 800], "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
     },
     {
@@ -82,10 +87,11 @@
       "task": { "type": "defeat", "target": "pirates" },
       "fail": { "on": ["player_died"] },
       "repeatLast": true,
+      "coinItem": 45,
       "stages": [
         { "amount": 3, "coins": 30, "experience": 120, "items": { "cooked_beef": 8, "iron_ingot": 12 } },
-        { "amount": 5, "coins": 55, "experience": 220, "items": { "golden_carrot": 8, "diamond": 3 } },
-        { "amount": 7, "coins": 90, "experience": 380, "items": { "golden_apple": 2, "diamond": 6 } }
+        { "amount": 5, "distance": [300, 450], "coins": 55, "experience": 220, "items": { "golden_carrot": 8, "diamond": 3 } },
+        { "amount": 7, "distance": [450, 700], "coins": 90, "experience": 380, "items": { "golden_apple": 2, "diamond": 6 } }
       ]
     },
     {
@@ -96,10 +102,11 @@
       "type": "salvage",
       "task": { "type": "repair", "target": "rover", "items": { "iron_ingot": 6, "redstone": 4, "coal": 8 } },
       "repeatLast": true,
+      "coinItem": 40,
       "stages": [
         { "amount": 1, "coins": 20, "experience": 90, "items": { "redstone": 16, "gold_ingot": 4 } },
-        { "amount": 2, "coins": 45, "experience": 190, "items": { "gold_ingot": 8, "diamond": 3 } },
-        { "amount": 3, "coins": 80, "experience": 330, "items": { "gold_ingot": 16, "diamond": 5 } }
+        { "amount": 2, "distance": [300, 500], "coins": 45, "experience": 190, "items": { "gold_ingot": 8, "diamond": 3 } },
+        { "amount": 3, "distance": [500, 800], "coins": 80, "experience": 330, "items": { "gold_ingot": 16, "diamond": 5 } }
       ]
     },
     {
@@ -112,10 +119,11 @@
       "task": { "type": "rescue_people" },
       "fail": { "minutes": 30, "on": ["rescue_died"] },
       "repeatLast": true,
+      "coinItem": 60,
       "stages": [
         { "amount": 1, "coins": 40, "experience": 150, "items": { "cooked_beef": 8, "gold_ingot": 8 } },
-        { "amount": 2, "coins": 75, "experience": 280, "items": { "golden_carrot": 12, "diamond": 4 } },
-        { "amount": 3, "coins": 120, "experience": 450, "items": { "golden_apple": 3, "diamond": 8 } }
+        { "amount": 2, "distance": [300, 450], "coins": 75, "experience": 280, "items": { "golden_carrot": 12, "diamond": 4 } },
+        { "amount": 3, "distance": [450, 650], "coins": 120, "experience": 450, "items": { "golden_apple": 3, "diamond": 8 } }
       ]
     },
     {
@@ -128,10 +136,11 @@
       "task": { "type": "defeat", "target": "guards" },
       "fail": { "on": ["player_died"] },
       "repeatLast": true,
+      "coinItem": 50,
       "stages": [
         { "amount": 4, "coins": 35, "experience": 140, "items": { "arrow": 16, "iron_ingot": 12 } },
-        { "amount": 6, "coins": 65, "experience": 260, "items": { "golden_carrot": 8, "diamond": 4 } },
-        { "amount": 8, "coins": 100, "experience": 420, "items": { "golden_apple": 2, "diamond": 7 } }
+        { "amount": 6, "distance": [300, 450], "coins": 65, "experience": 260, "items": { "golden_carrot": 8, "diamond": 4 } },
+        { "amount": 8, "distance": [450, 700], "coins": 100, "experience": 420, "items": { "golden_apple": 2, "diamond": 7 } }
       ]
     },
     {
@@ -142,6 +151,7 @@
       "type": "transport",
       "task": { "type": "transport" },
       "repeatLast": true,
+      "coinItem": 50,
       "stages": [
         { "amount": 1, "coins": 30, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
         { "amount": 2, "coins": 60, "experience": 200, "items": { "gold_ingot": 8, "ender_pearl": 2 } },
@@ -157,6 +167,7 @@
       "requires": { "level": 3 },
       "task": { "type": "deliver", "items": { "cyberente:moon_crystal": 1, "cyberente:mars_ore": 1 } },
       "repeatLast": true,
+      "coinItem": 55,
       "stages": [
         { "amount": 16, "coins": 30, "experience": 120, "items": { "gold_ingot": 8, "diamond": 2 } },
         { "amount": 32, "coins": 60, "experience": 240, "items": { "gold_ingot": 12, "diamond": 5 } },
@@ -172,10 +183,11 @@
       "requires": { "level": 2 },
       "task": { "type": "signal" },
       "repeatLast": true,
+      "coinItem": 55,
       "stages": [
         { "amount": 2, "coins": 35, "experience": 120, "items": { "redstone": 16, "gold_ingot": 6 } },
-        { "amount": 3, "coins": 65, "experience": 230, "items": { "gold_ingot": 10, "diamond": 3 } },
-        { "amount": 4, "coins": 110, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
+        { "amount": 3, "distance": [300, 600], "coins": 65, "experience": 230, "items": { "gold_ingot": 10, "diamond": 3 } },
+        { "amount": 4, "distance": [600, 1000], "coins": 110, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
     },
     {
@@ -187,6 +199,7 @@
       "requires": { "level": 2 },
       "task": { "type": "repair", "target": "moon_base", "items": { "bread": 8, "torch": 16, "iron_ingot": 6 } },
       "repeatLast": true,
+      "coinItem": 55,
       "stages": [
         { "amount": 1, "coins": 35, "experience": 120, "items": { "redstone": 16, "gold_ingot": 6 } },
         { "amount": 2, "coins": 70, "experience": 240, "items": { "gold_ingot": 12, "diamond": 3 } },
@@ -202,6 +215,7 @@
       "requires": { "level": 2 },
       "task": { "type": "repair", "target": "mars_base", "items": { "bread": 8, "torch": 16, "copper_ingot": 8 } },
       "repeatLast": true,
+      "coinItem": 55,
       "stages": [
         { "amount": 1, "coins": 35, "experience": 120, "items": { "redstone": 16, "gold_ingot": 6 } },
         { "amount": 2, "coins": 70, "experience": 240, "items": { "gold_ingot": 12, "diamond": 3 } },
@@ -217,10 +231,11 @@
       "task": { "type": "haul", "target": "container", "from": "moon", "to": "moon" },
       "fail": { "on": ["cargo_destroyed"] },
       "repeatLast": true,
+      "coinItem": 43,
       "stages": [
         { "amount": 1, "coins": 25, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
-        { "amount": 2, "coins": 50, "experience": 200, "items": { "gold_ingot": 8, "redstone": 16 } },
-        { "amount": 3, "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 4 } }
+        { "amount": 2, "distance": [300, 500], "coins": 50, "experience": 200, "items": { "gold_ingot": 8, "redstone": 16 } },
+        { "amount": 3, "distance": [500, 800], "coins": 85, "experience": 350, "items": { "gold_ingot": 16, "diamond": 4 } }
       ]
     },
     {
@@ -233,10 +248,11 @@
       "task": { "type": "haul", "target": "engine", "from": "mars", "to": "mars" },
       "fail": { "on": ["cargo_destroyed"] },
       "repeatLast": true,
+      "coinItem": 58,
       "stages": [
         { "amount": 1, "coins": 35, "experience": 120, "items": { "iron_ingot": 16, "redstone": 8 } },
-        { "amount": 2, "coins": 70, "experience": 230, "items": { "gold_ingot": 12, "diamond": 3 } },
-        { "amount": 3, "coins": 115, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
+        { "amount": 2, "distance": [300, 500], "coins": 70, "experience": 230, "items": { "gold_ingot": 12, "diamond": 3 } },
+        { "amount": 3, "distance": [500, 800], "coins": 115, "experience": 380, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
     },
     {
@@ -249,13 +265,15 @@
       "task": { "type": "haul", "target": "satellite", "from": "moon", "to": "mars" },
       "fail": { "on": ["cargo_destroyed"] },
       "repeatLast": true,
+      "coinItem": 80,
       "stages": [
         { "amount": 1, "coins": 50, "experience": 180, "items": { "gold_ingot": 8, "ender_pearl": 2 } },
-        { "amount": 2, "coins": 100, "experience": 330, "items": { "gold_ingot": 16, "diamond": 4 } },
-        { "amount": 3, "coins": 160, "experience": 520, "items": { "gold_ingot": 24, "diamond": 8 } }
+        { "amount": 2, "distance": [300, 600], "coins": 100, "experience": 330, "items": { "gold_ingot": 16, "diamond": 4 } },
+        { "amount": 3, "distance": [600, 1000], "coins": 160, "experience": 520, "items": { "gold_ingot": 24, "diamond": 8 } }
       ]
     }
   ],
+  "distances": true,
   "known": [
     "moon_crystal",
     "mars_ore",

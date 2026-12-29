@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -145,7 +146,7 @@ final class MissionTables {
         return Optional.ofNullable(session.find(SQLPoints.class, player.toString(), LockModeType.PESSIMISTIC_WRITE));
     }
 
-    static void addPoints(Session session, UUID player, int amount) {
+    private static void addPoints(Session session, UUID player, int amount) {
         points(session, player)
                 .orElseGet(() -> {
                     SQLPoints created = new SQLPoints(player.toString());
@@ -153,6 +154,42 @@ final class MissionTables {
                     return created;
                 })
                 .add(amount);
+    }
+
+    /** What a finished stage brings: the money at once, the item with money once the player comes to a leader. */
+    static void addEarnings(Session session, UUID player, Mission mission, int coins, int coinItem) {
+        addPoints(session, player, coins);
+        if (coinItem > 0) session.persist(new SQLCoinReward(player, mission.id(), coinItem));
+    }
+
+    /** The player gets the rewards of these missions now, so the items with money are due as well. */
+    static void fetchCoinItems(Session session, UUID player, Collection<String> missions) {
+        if (missions.isEmpty()) return;
+        session.createSelectionQuery(
+                        "FROM SQLCoinReward row WHERE row.playerUuid = :player AND row.mission IN :missions",
+                        SQLCoinReward.class)
+                .setParameter("player", player.toString())
+                .setParameter("missions", missions)
+                .list()
+                .forEach(SQLCoinReward::fetch);
+    }
+
+    static List<CoinReward> dueCoinItems(Session session, UUID player) {
+        return session
+                .createSelectionQuery(
+                        "FROM SQLCoinReward row WHERE row.playerUuid = :player AND row.fetched ORDER BY row.id",
+                        SQLCoinReward.class)
+                .setParameter("player", player.toString())
+                .list()
+                .stream()
+                .map(SQLCoinReward::reward)
+                .toList();
+    }
+
+    static void finishCoinItem(Session session, String key) {
+        session.createMutationQuery("DELETE FROM SQLCoinReward row WHERE row.rewardKey = :key")
+                .setParameter("key", key)
+                .executeUpdate();
     }
 
     /** What a player still gets for the missions of a party. Those of a mission that is not in the file at the moment stay. */

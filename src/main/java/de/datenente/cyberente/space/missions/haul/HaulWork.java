@@ -163,11 +163,12 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
         }
         task.goal(assignment, here)
                 .filter(goal -> FieldWork.isNear(player, goal, MARKING))
-                .ifPresent(goal -> mark(player, goal));
+                .ifPresent(goal -> mark(player, task, assignment, goal));
     }
 
     /** On the region of the start. */
     private void appear(HaulTask task, Assignment assignment, Location start) {
+        if (!start.isChunkLoaded() || !task.mayStart(assignment, start)) return;
         HaulCargo cargo = new HaulCargo(this, task, assignment);
         if (this.cargos.putIfAbsent(cargo.step(), cargo) != null) return;
         cargo.object = spawn(cargo, start).orElse(null);
@@ -199,12 +200,13 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
         }
     }
 
-    private void mark(Player player, Location goal) {
+    private void mark(Player player, HaulTask task, Assignment assignment, Location goal) {
+        boolean isMine = HaulGoal.isMine(goal.getWorld(), goal.getBlockX(), goal.getBlockZ());
+        if (isMine && !task.mayEnd(assignment, goal)) return;
         for (int time = 0; time < MARKS; time++) {
             this.scheduler.runOnLater(player, () -> HaulGoal.show(player, goal), null, 1 + time * MARK_TICKS);
         }
-        if (!HaulGoal.isMine(goal.getWorld(), goal.getBlockX(), goal.getBlockZ())) return;
-        SiteBlocks.signal(goal.getWorld().getHighestBlockAt(goal));
+        if (isMine) SiteBlocks.signal(goal.getWorld().getHighestBlockAt(goal));
     }
     // endregion
 

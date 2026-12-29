@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A stage of a {@link Mission}.
@@ -31,9 +32,23 @@ import java.util.List;
  * @param number from 1
  * @param goal how many items to deliver, animals to save and so on
  * @param coins paid out by the {@link MissionWallet}
+ * @param distance of its places from the station; null for near ones
+ * @param coinItem so much money the player gets as an item, besides the coins; 0 for none
  */
-public record MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {
+public record MissionStage(
+        int number,
+        int goal,
+        int coins,
+        int experience,
+        List<Reward> rewards,
+        @Nullable Distance distance,
+        int coinItem) {
 
     /** Some items. */
     public record Reward(MissionItem item, int amount) {}
+
+    /** Nearby and without an item with money. */
+    public MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {
+        this(number, goal, coins, experience, rewards, null, 0);
+    }
 }

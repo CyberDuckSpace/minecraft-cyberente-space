@@ -49,6 +49,13 @@ record PartyShare(int part, int parts) {
                 .map(kind -> new MissionStage.Reward(kind.item(), of(kind.amount())))
                 .filter(kind -> kind.amount() > 0)
                 .toList();
-        return new MissionStage(stage.number(), stage.goal(), of(stage.coins()), of(stage.experience()), items);
+        return new MissionStage(
+                stage.number(),
+                stage.goal(),
+                of(stage.coins()),
+                of(stage.experience()),
+                items,
+                stage.distance(),
+                of(stage.coinItem()));
     }
 }

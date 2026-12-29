@@ -91,6 +91,11 @@ public record Assignment(
         return new Assignment(this.player, this.mission, this.progress.withDelivered(delivered), this.seed, this.mode);
     }
 
+    /** How far away the places of this stage are; null for nearby. */
+    public @Nullable Distance distance() {
+        return this.progress.stage(this.mission).distance();
+    }
+
     public Optional<MissionItem> item() {
         return this.mission.task().item(this);
     }

@@ -26,7 +26,9 @@ package de.datenente.cyberente.space.missions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -47,6 +49,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -123,7 +126,7 @@ class MissionConfigTest {
             "rescue_people",
             TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
             "haul",
-            HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), block -> false, () -> true)),
+            HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true)),
             "transport",
             TaskSettings.Factory.always(new TransportTask(mock(), mock())),
             "signal",
@@ -364,4 +367,82 @@ class MissionConfigTest {
         assertSame(work, found.getFirst().work());
         assertTrue(late.retry().isEmpty(), "only once");
     }
+
+    // region Far stages and items with money
+    private Mission stages(String more, String stages) {
+        return this.config.mission(JsonParser.parseString(
+                "{\"id\": \"a\", \"name\": \"A\", " + more + TASK + ", \"stages\": [" + stages + "]}"));
+    }
+
+    @Test
+    void aStageSaysHowFarItIs() {
+        Mission mission = stages("", "{\"amount\": 1}, {\"amount\": 1, \"distance\": [300, 500]}");
+        assertNull(mission.stages().getFirst().distance());
+        assertEquals(new Distance(300, 500), mission.stages().getLast().distance());
+        for (String wrong : List.of("[300]", "[500, 300]", "[1, 300]", "[300, 90000]", "[300, null]", "[1, 2, 3]")) {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> stages("", "{\"amount\": 1, \"distance\": " + wrong + "}"),
+                    wrong);
+        }
+    }
+
+    @Test
+    void onlyTheLastStageHasAnItemWithMoney() {
+        String stages = "{\"amount\": 1, \"coins\": 10}, {\"amount\": 1, \"coins\": 25}";
+        assertEquals(
+                List.of(0, 13),
+                stages("", stages).stages().stream().map(MissionStage::coinItem).toList());
+        assertEquals(40, stages("\"coinItem\": 40, ", stages).stages().getLast().coinItem());
+        assertEquals(0, stages("\"coinItem\": 0, ", stages).stages().getLast().coinItem());
+        assertThrows(IllegalArgumentException.class, () -> stages("\"coinItem\": -1, ", stages));
+    }
+
+    @Test
+    void theFirstStageOfEveryBundledMissionIsNear() {
+        List<Mission> missions = this.config.load(this.folder);
+        assertTrue(missions.stream()
+                .allMatch(mission -> mission.stages().getFirst().distance() == null));
+        assertTrue(
+                missions.stream().allMatch(mission -> mission.stages().getLast().coinItem() > 0));
+        List<Distance> far = missions.stream()
+                .flatMap(mission -> mission.stages().stream())
+                .map(MissionStage::distance)
+                .filter(Objects::nonNull)
+                .toList();
+        assertTrue(far.size() > 15 && far.stream().allMatch(it -> it.from() >= 300 && it.to() <= 1000));
+    }
+
+    /** As it is on the servers: the missions are known, nothing says how far they are. */
+    @Test
+    void anOldFileGetsTheDistancesOnce() throws IOException {
+        this.config.load(this.folder);
+        Path file = this.folder.resolve("missions.json");
+        String old = Files.readString(file)
+                .replaceAll("\\s*\"distances\": true,", "")
+                .replaceAll("(?s)\\s*\"distance\": \\[[^]]*],", "")
+                .replaceAll("\\s*\"coinItem\": \\d+,", "")
+                .replace("Funkmasten reparieren", "Meine Masten");
+        assertFalse(old.contains("distance"));
+        Files.writeString(file, old);
+        Mission masts = byId(this.config.load(this.folder), "repair_masts");
+        assertEquals("Meine Masten", masts.name());
+        assertEquals(new Distance(500, 800), masts.stages().getLast().distance());
+        assertEquals(43, masts.stages().getLast().coinItem());
+
+        // An admin does not want them
+        Files.writeString(file, Files.readString(file).replaceAll("(?s)\\s*\"distance\": \\[[^]]*]", " \"near\": 1"));
+        assertNull(byId(this.config.load(this.folder), "repair_masts")
+                .stages()
+                .getLast()
+                .distance());
+    }
+
+    private static Mission byId(List<Mission> missions, String id) {
+        return missions.stream()
+                .filter(mission -> mission.id().equals(id))
+                .findFirst()
+                .orElseThrow();
+    }
+    // endregion
 }

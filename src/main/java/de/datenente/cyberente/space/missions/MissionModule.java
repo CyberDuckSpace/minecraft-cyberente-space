@@ -111,7 +111,7 @@ public final class MissionModule {
     /**
      * What the missions with something heavy need.
      *
-     * @param isProtected where nothing heavy gets in
+     * @param isProtected where no mission leads to
      */
     public record Heavy(
             GravityLaser laser, HeavyObjects objects, Freighters freighters, Predicate<Block> isProtected) {}
@@ -144,14 +144,16 @@ public final class MissionModule {
                         ? planets.bases().sideBases(world).stream()
                                 .map(OfficialBase::place)
                                 .toList()
-                        : List.of());
+                        : List.of(),
+                heavy.isProtected());
         listen(places);
         MissionRules rules = new MissionRules(List.of());
         MissionCatalog catalog = new MissionCatalog(logger, this::item, rules);
         MissionEvents events = new MissionEvents(tasks);
         Clock clock = Clock.systemDefaultZone();
         MissionDatabase database = new MissionDatabase(this.connection, rules, clock, events);
-        MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, services.core()::getMoney);
+        MissionWallet wallet = new MissionWallet(
+                logger, tasks, messages, database, services.core()::getMoney, services.core()::getCoins);
         listen(wallet);
         PartyRuns runs =
                 new PartyRuns(new PartyDatabase(this.connection, rules, clock), rules, services.core()::getParties);
@@ -176,7 +178,7 @@ public final class MissionModule {
         catalog.load(plugin.getDataFolder().toPath());
         // The other plugins are enabled by then
         tasks.runGlobal(catalog::tellWaiting);
-        new MissionField(tasks, this.board).start();
+        new MissionField(tasks, this.board, compass).start();
         this.failWatch = failing(desk.control(), database, runs);
         this.missions.addListener(this.failWatch);
         leaders(planets, places, posts);
@@ -228,7 +230,7 @@ public final class MissionModule {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
         Features features = this.services.features();
-        Sites sites = new Sites(tasks, this.board);
+        Sites sites = new Sites(tasks, this.board, places);
         listen(sites);
         this.board.onChange(sites::tidy);
         listen(new SiteField(messages, this.board));
@@ -242,7 +244,15 @@ public final class MissionModule {
                 core.getPlatform().isFolia(),
                 this.board);
         CowRescue cows = new CowRescue(
-                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), glow, this.board, counter);
+                tasks,
+                messages,
+                planets.cows(),
+                planets.meteoroids(),
+                planets.rooms(),
+                glow,
+                places,
+                this.board,
+                counter);
         listen(cows);
         PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
         listen(prisoners);
@@ -276,11 +286,7 @@ public final class MissionModule {
         kind(
                 HaulTask.TYPE,
                 HaulTask.factory(new HaulTask.Services(
-                        messages,
-                        places,
-                        this.heavy.laser(),
-                        this.heavy.isProtected(),
-                        features.when(Feature.GRAVITY_LASER))),
+                        messages, places, this.heavy.laser(), features.when(Feature.GRAVITY_LASER))),
                 haul);
         return List.of(cows, prisoners);
     }
