@@ -90,6 +90,9 @@
   "shop.reset.failed": "<red>Das hat nicht geklappt, eure Preise gelten weiter.</red> <gray>Der Grund steht im Log.</gray>",
   "shop.station.all": "überall",
   "shop.station.other": "anderswo",
+  "shop.suit.combat": "<gray>Modulplätze je Teil:</gray> {0} <gray>\u00B7 Wirkung:</gray> {1} % <gray>\u00B7 Verbessern bis Stufe</gray> {2}",
+  "shop.suit.slots": "<gray>Modulplätze je Teil:</gray> {0}",
+  "shop.suit.title": "{0}: {1}",
   "shop.too-far": "<red>Kaufen kannst du das nur bei Nova.</red> <gray>Du hast nichts bezahlt.</gray>",
   "shop.where.anywhere": "<aqua>/shop</aqua><gray>,</gray> <gold>{0}</gold>",
   "shop.where.station": "<gray>Shop in der</gray> <aqua>{0}</aqua><gray>,</gray> <gold>{1}</gold>",
@@ -1544,6 +1547,7 @@
     "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
   ],
   "vehicle.driver-only": "<red>Hier ist kein Platz für Mitfahrer.</red>",
+  "vehicle.laser.protected": "<red>In geschützten Gebieten sind die Waffen aus.</red>",
   "vehicle.usage-words": [
     "<yellow>/vehicle</yellow> <gray>Menü öffnen</gray>",
     "<yellow>/vehicle horn</yellow> <gray>Hupe wählen</gray>",
