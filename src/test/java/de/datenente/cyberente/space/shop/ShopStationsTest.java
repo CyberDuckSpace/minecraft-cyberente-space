@@ -81,7 +81,9 @@ class ShopStationsTest {
 
     @Test
     void theCommandSuggestsStationsAndTheNamesOfTheBases() {
-        assertEquals(List.of("all", "lobby", "moon", "mars", "Aurora", "Tycho 2"), this.stations.targets());
+        assertEquals(
+                List.of("all", "lobby", "moon", "mars", "earth", "nether", "end", "Aurora", "Tycho 2"),
+                this.stations.targets());
         for (String target : this.stations.targets()) {
             assertTrue(this.stations.findTarget(target).isPresent(), target);
         }

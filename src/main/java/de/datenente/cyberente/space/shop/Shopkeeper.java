@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.npc.NpcJob;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.StationNpc;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -127,6 +128,11 @@ final class Shopkeeper implements Listener, NpcJob {
     void moveIn(MoonStation station, LandingPads pads) {
         station.onReady(world -> this.places.moon().apply(world).ifPresent(this.npc::standAt));
         pads.onReady(world -> this.places.mars().apply(world).ifPresent(this.npc::standAt));
+    }
+
+    /** @param place empty until the station is finished */
+    void moveIn(PlanetStation station, Function<World, Optional<Location>> place) {
+        station.onReady(world -> place.apply(world).ifPresent(this.npc::standAt));
     }
 
     /** A lobby comes as a whole, so her place is there at once. */

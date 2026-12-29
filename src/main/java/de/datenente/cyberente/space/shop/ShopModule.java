@@ -41,7 +41,9 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import java.time.Clock;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
@@ -92,6 +94,7 @@ public final class ShopModule {
             Services services,
             MoonStation station,
             LandingPads pads,
+            List<PlanetStation> planets,
             BaseDirectory bases,
             Supplier<PluginDatabase> database) {
         this.services = services;
@@ -121,7 +124,9 @@ public final class ShopModule {
                 selling,
                 ownGoods);
         listen(new SaleListener(this.desk));
-        vega(stock.buyer().name(), station, pads, selling).moveIn(station, pads);
+        Shopkeeper vega = vega(stock.buyer().name(), station, pads, selling);
+        vega.moveIn(station, pads);
+        planets.forEach(planet -> vega.moveIn(planet, planet::buyerPlace));
 
         ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, core::getMoney);
         listen(till);
@@ -147,6 +152,7 @@ public final class ShopModule {
                         core.getResourcePackPlayers()::hasPack));
         window.set(menu);
         nova.moveIn(station, pads);
+        planets.forEach(planet -> nova.moveIn(planet, planet::shopPlace));
         this.guide = new ShopGuide(
                 messages,
                 core::getMoney,
