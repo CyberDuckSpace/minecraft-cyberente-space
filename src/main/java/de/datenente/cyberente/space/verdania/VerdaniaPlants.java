@@ -56,7 +56,7 @@ final class VerdaniaPlants extends BlockPopulator {
             "glow_lichen[down=true,east=false,north=false,south=false,up=false,waterlogged=false,west=false]";
 
     /** The first ones are more common; each glows or belongs between those that do. */
-    private static final List<String> SMALL = List.of(
+    static final List<String> SMALL = List.of(
             "short_grass",
             "fern",
             "short_grass",

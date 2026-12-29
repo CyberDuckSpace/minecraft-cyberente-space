@@ -23,11 +23,17 @@
  */
 package de.datenente.cyberente.space.verdania;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.planets.PlanetGround;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import org.bukkit.Material;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -37,6 +43,25 @@ class VerdaniaPlantsTest {
 
     /** A camp needs 7 by 7 blocks inside of its chunk. */
     private static final int CAMP = 7;
+
+    /** Else the station and the camps of missions find no place among them. */
+    @Test
+    void allPlantsCountAsWild() {
+        Set<String> blocks = new HashSet<>(VerdaniaPlants.SMALL);
+        Random random = new Random(3);
+        for (GlowPlant plant : GlowPlant.values()) {
+            for (int run = 0; run < 50; run++)
+                blocks.addAll(plant.blocks(random).values());
+        }
+        for (String block : blocks) {
+            Material type = Material.matchMaterial(block.replaceAll("\\[.*", ""));
+            assertNotNull(type, block);
+            assertTrue(PlanetGround.isLand(type), block);
+        }
+        for (Material built : List.of(Material.TORCH, Material.WALL_TORCH, Material.LANTERN)) {
+            assertFalse(PlanetGround.isLand(built), built.name());
+        }
+    }
 
     private record Column(int x, int z) {}
 

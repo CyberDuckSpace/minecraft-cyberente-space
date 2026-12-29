@@ -118,8 +118,8 @@ public final class PlanetGround {
             || type.name().endsWith("_ORE")
             || type.name().endsWith("_TERRACOTTA"));
 
-    private static final Set<Material> WILD =
-            all(type -> BUILT.stream().noneMatch(part -> type.name().contains(part)));
+    private static final Set<Material> WILD = all(type -> type == Material.TORCHFLOWER // a plant, no torch
+            || BUILT.stream().noneMatch(part -> type.name().contains(part)));
 
     private PlanetGround() {}
 
