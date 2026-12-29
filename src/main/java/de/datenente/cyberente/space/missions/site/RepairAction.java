@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.missions.MissionStage;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -76,7 +77,7 @@ public final class RepairAction implements SiteTask.Action {
             if (saved) {
                 this.sites.finish(site, place);
                 // It is counted, a crash must not bring the material back
-                this.scheduler.runOn(player, player::saveData, null);
+                this.scheduler.runOn(player, () -> WaitingItems.save(player), null);
             } else {
                 this.scheduler.runOn(player, giveBack, null);
             }

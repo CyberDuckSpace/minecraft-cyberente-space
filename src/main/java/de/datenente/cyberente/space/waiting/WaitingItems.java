@@ -47,6 +47,10 @@ public final class WaitingItems {
      */
     private static final NamespacedKey INVENTORY_GROUP = new NamespacedKey("cyberente", "inventory_group");
 
+    /** While they are there, the windows of storage and sale have saved what the player holds with the mouse. */
+    private static final List<NamespacedKey> WINDOWS =
+            List.of(SpaceKeys.of("storage_change"), SpaceKeys.of("sell_tray"));
+
     private final Player player;
     private final Runnable onWaiting;
 
@@ -54,6 +58,27 @@ public final class WaitingItems {
     WaitingItems(Player player, Runnable onWaiting) {
         this.player = player;
         this.onWaiting = onWaiting;
+    }
+
+    /**
+     * Writes the file of the player now. The game leaves out what he holds with the mouse, a crash would lose it: in the file
+     * it is waiting for him.
+     */
+    public static void save(Player player) {
+        ItemStack held = player.getItemOnCursor();
+        PersistentDataContainer data = player.getPersistentDataContainer();
+        if (held.isEmpty() || WINDOWS.stream().anyMatch(data::has)) {
+            player.saveData();
+            return;
+        }
+        WaitingItems items = new WaitingItems(player, () -> {});
+        List<GroupItems> before = items.kept();
+        items.keep(items.group(), List.of(held.clone()));
+        try {
+            player.saveData();
+        } finally {
+            items.setKept(before);
+        }
     }
 
     /** The worlds that share the inventory the player has now: items must not get into another one. */

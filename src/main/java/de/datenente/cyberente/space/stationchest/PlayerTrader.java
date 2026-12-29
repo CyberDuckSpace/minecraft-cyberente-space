@@ -124,7 +124,7 @@ final class PlayerTrader implements Trader {
 
     @Override
     public void save() {
-        this.player.saveData();
+        WaitingItems.save(this.player);
     }
 
     @Override
