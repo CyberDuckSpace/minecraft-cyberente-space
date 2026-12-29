@@ -76,7 +76,7 @@ ausgeschaltet, fehlt ihr Thema.
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 - Mit `meteor_showers`: Meteoroiden sind gefährlich und kommen auch als Schauer. Ein Schatten am Boden zeigt, wo einer einschlägt. Unter einem Dach und in geschützten Bereichen bist du sicher.
-- Mit `moon_monsters`: Monster gibt es auf dem Mond nur wenige und schwache. Weit draußen triffst du selten auf Plünderer.
+- Mit `moon_monsters`: Monster gibt es auf dem Mond nur auf der Nachtseite. Weit draußen triffst du selten auf Plünderer.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.

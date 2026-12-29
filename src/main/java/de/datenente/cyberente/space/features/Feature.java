@@ -66,8 +66,8 @@ public enum Feature implements Switch<Feature> {
     METEOROIDS("feature.meteoroids", MOON),
     /** Meteoroids fall more often and hit harder, now and then as an announced shower. */
     METEOR_SHOWERS("feature.meteor-showers", METEOROIDS),
-    /** Few weak monsters on the moon instead of the usual ones, and rarely a small squad of raiders far out. */
-    MOON_MONSTERS("feature.moon-monsters", MOON),
+    /** The usual monsters only on the night side of the moon, few at a time, and rarely a small squad of raiders far out. */
+    MOON_MONSTERS("feature.night-side-monsters", MOON),
     LASERS("feature.lasers", MOON),
     /** The leader in the station and the missions; crystals can always be mined. */
     MISSIONS("feature.mission", MOON),

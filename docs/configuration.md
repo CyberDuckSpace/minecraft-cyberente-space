@@ -101,7 +101,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `meteor_showers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
-| `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur wenige, schwache Zombies und Spinnen, und weit draußen selten ein kleiner Trupp Plünderer |
+| `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur auf der Nachtseite, höchstens drei auf einmal in der Nähe, und weit draußen selten ein kleiner Trupp Plünderer |
 | `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
 | `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
 | `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
@@ -578,7 +578,7 @@ falsche Werte gilt der Standard (Hinweis im Log).
 | `kinds.<art>.health`, `damage`, `loot` | siehe Datei | Leben und Schaden in halben Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder`. Beute: `item`, `min`, `max`, `chance` (Prozent) |
 | `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | Dasselbe für die Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
 | `verdania.chancePerMinute`, `maxNearPlayer` | `25`, `4` | Dasselbe für die Tiere auf Verdania: `glow_panda`, `crystal_deer`, `glow_parrot` und `fog_cat`, `loot` ist leer |
-| `moon.maxMonstersNear`, `strengthPercent` | `3`, `50` | Die üblichen Monster auf dem Mond: höchstens so viele im Umkreis von 48 Blöcken, so stark |
+| `moon.maxMonstersNear` | `3` | Die üblichen Monster auf der Nachtseite des Mondes: Sind so viele im Umkreis von 48 Blöcken, kommen keine neuen |
 | `meteoroids.everyMinutes` | `3` | Im Schnitt fällt je Spieler einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
 | `meteoroids.damage`, `radius` | `12`, `8` | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |
 | `meteoroids.showerEveryMinutes`, `showerRocks` | `45`, `14` | Abstand der Schauer im Schnitt und Meteoroiden je Spieler (höchstens für vier) |

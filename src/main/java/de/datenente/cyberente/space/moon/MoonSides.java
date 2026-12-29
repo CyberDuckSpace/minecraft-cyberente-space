@@ -67,7 +67,8 @@ public final class MoonSides {
         return isDaySide(location.getBlockX()) ? this.day : this.night;
     }
 
-    static boolean isDaySide(int x) {
+    /** Whether this X is on the day side; all others are on the night side. */
+    public static boolean isDaySide(int x) {
         return Math.floorMod(x + SIDE_WIDTH / 2, 2 * SIDE_WIDTH) < SIDE_WIDTH;
     }
 }
