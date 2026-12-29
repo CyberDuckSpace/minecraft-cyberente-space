@@ -583,7 +583,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Predicate<Block> isProtected = block -> isProtected(moon, block);
         HitRules rules = hitRules(context.core(), moon);
         GravityModule gravity = new GravityModule(
-                this, context.core(), context.scheduler(), context.messages(), context.features(), isProtected, rules);
+                this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
         GunModule guns =
                 new GunModule(this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
         return new MissionModule(

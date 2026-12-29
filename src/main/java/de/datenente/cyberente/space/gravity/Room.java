@@ -39,7 +39,7 @@ record Room(Predicate<Block> protectedBlocks) {
     private static final int CHUNK = 16;
 
     /** Whether all of it is loaded and in the region of this thread. */
-    boolean isHere(World world, BoundingBox box) {
+    static boolean isHere(World world, BoundingBox box) {
         for (double x : new double[] {box.getMinX(), box.getMaxX()}) {
             for (double z : new double[] {box.getMinZ(), box.getMaxZ()}) {
                 int chunkX = Math.floorDiv((int) Math.floor(x), CHUNK);

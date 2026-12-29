@@ -219,7 +219,7 @@ die Mission, einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber au
 | Anheben, loslassen | Rechtsklick, bis 12 Blöcke weit | Tippen oder Linksklick |
 | Näher, weiter weg (bis 8 Blöcke) | Schleichen und Mausrad | Schleichen und tippen: 2 Blöcke weiter, am Ende wieder nah; oder schleichen und den Platz wechseln |
 
-- **Bewegen:** Das Objekt folgt dem Blick, ein Strahl zeigt, wer es hält. Es geht nicht durch Wände und nicht in geschützte Zonen, ändert
+- **Bewegen:** Das Objekt folgt dem Blick, ein Strahl zeigt, wer es hält. Es geht nicht durch Wände, aber in geschützte Zonen, und ändert
   keine Blöcke, schwebt über Hindernisse, die nicht zu hoch sind, und lässt sich weder einstecken noch schieben. Ohne Laser sinkt es zu
   Boden.
 - **Gewicht:** Ein Laser reicht immer, mehrere sind schneller. Volles Tempo (10 Blöcke pro Sekunde) hat der Container mit einem, das
@@ -227,7 +227,7 @@ die Mission, einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber au
 - **Start und Ziel:** Das Objekt erscheint, sobald jemand mit der Mission näher als 64 Blöcke am Start ist. Es zählt, wenn es losgelassen in
   der Markierung (3 Blöcke um die Mitte) auf dem Boden liegt.
 - **Frachter:** Wer das Objekt eine Sekunde ruhig hinten an einen Frachter hält, lädt es ein; in jeden passt eins. Ein Klick auf den Frachter mit dem Laser in
-  der Hand holt es heraus, aber nicht auf Landeplätzen, sie sind geschützt. Nach 30 Minuten an Bord liegt es wieder am Start. Wird der Frachter eingepackt oder
+  der Hand holt es heraus, auch auf Landeplätzen. Nach 30 Minuten an Bord liegt es wieder am Start. Wird der Frachter eingepackt oder
   zerstört, scheitert die Mission; ohne `fail` in der `missions.json` liegt es dann auch wieder am Start.
 - **Nichts geht verloren, nichts verdoppelt sich:** Wer den Laser weglegt, stirbt, den Server verlässt, einsteigt oder die Welt wechselt,
   lässt das Objekt los. Sind alle weg, der Chunk entladen, die Mission nicht mehr aktiv oder der Server neu gestartet, liegt es beim

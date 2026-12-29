@@ -106,7 +106,7 @@ ausgeschaltet, fehlt ihr Thema.
   der Missionsleiter den Gravitationslaser. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt
   es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim
   Schleichen schiebt es ein Stück weiter.
-- Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände und in geschützte Gebiete kommt es nicht. In einer Party
+- Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände kommt es nicht, in geschützte Gebiete schon. In einer Party
   könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start.
 - Für lange Wege: Halt das Objekt kurz ruhig hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der
   Hand an. Packst du ihn vorher ein oder wird er zerstört, ist die Mission gescheitert.

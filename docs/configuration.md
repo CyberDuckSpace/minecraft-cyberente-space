@@ -257,7 +257,7 @@ ihre `id` auch dort.
   "task": { "type": "haul", "target": "engine", "from": "moon", "to": "mars 120 -340" }
   ```
 
-  Feste Plätze müssen außerhalb der geschützten Zonen liegen, dort hinein kommt kein schweres Objekt.
+  Feste Plätze dürfen auch in den geschützten Zonen liegen.
 - `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
 - `fail`: woran die Mission [scheitert](features.md#missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
   Datei; dort trägt man es selbst nach. `minutes` ist das Zeitlimit, in `on` stehen die Gründe:

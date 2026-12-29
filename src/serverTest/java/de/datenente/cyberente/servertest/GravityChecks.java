@@ -105,7 +105,6 @@ final class GravityChecks {
                 messages,
                 new CarViewers(core.getBedrockPlayers(), player -> false),
                 new LaserHands(new GravityLaser(messages)),
-                block -> block.getX() > 45,
                 enabled::get));
         HeavyOwner owner = new HeavyOwner() {
             @Override
@@ -123,10 +122,6 @@ final class GravityChecks {
         };
         HeavyObject object = this.server.at(floor, () -> {
             isTrue(objects.spawn(HeavyKind.CONTAINER, owner, floor).isEmpty(), "it is in the ground");
-            isTrue(
-                    objects.spawn(HeavyKind.CONTAINER, owner, floor.clone().add(5, 3, 0))
-                            .isEmpty(),
-                    "it is in a protected place");
             return objects.spawn(HeavyKind.CONTAINER, owner, floor.clone().add(0, 5, 0))
                     .orElseThrow();
         });

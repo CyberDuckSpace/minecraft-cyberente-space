@@ -142,7 +142,7 @@ public final class HeldMobs implements Listener {
      */
     boolean moves(Mob mob, Vector way) {
         BoundingBox next = mob.getBoundingBox().shift(way);
-        boolean isOpen = this.room.isHere(mob.getWorld(), next) && !this.room.isProtected(mob.getWorld(), next);
+        boolean isOpen = Room.isHere(mob.getWorld(), next) && !this.room.isProtected(mob.getWorld(), next);
         mob.setVelocity(isOpen ? way : new Vector());
         // The laser breaks the fall; what it does on impact counts instead
         mob.setFallDistance(0);

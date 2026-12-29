@@ -93,7 +93,6 @@ public final class HeavyObject implements Held {
     private float yaw;
     private boolean resting;
     private boolean moved;
-    private boolean refused;
     private @Nullable UUID lastHolder;
     private TaskHandle task = TaskHandle.NONE;
     private int ticks;
@@ -270,7 +269,6 @@ public final class HeavyObject implements Held {
             first = false;
         }
         target.multiply(1.0 / this.grips.size()).subtract(new Vector(0, this.kind.height() / 2, 0));
-        this.refused = false;
         go(HeavyMotion.towards(this.foot, target, this.kind.speed(this.grips.size()), this::isFree));
         if (this.ticks % BAR_TICKS == 0) tellStatus();
     }
@@ -298,11 +296,9 @@ public final class HeavyObject implements Held {
         this.moved = true;
     }
 
-    /** Whether it fits there: nothing solid, nothing protected and nothing another region has to say. */
+    /** Whether it fits there: nothing solid and nothing another region has to say. */
     private boolean isFree(Vector place) {
-        boolean free = this.objects.isFree(this.world, place, this.kind);
-        if (!free && this.objects.isProtected(this.world, place, this.kind)) this.refused = true;
-        return free;
+        return this.objects.isFree(this.world, place, this.kind);
     }
 
     static BoundingBox box(Vector foot, HeavyKind kind) {
@@ -334,7 +330,7 @@ public final class HeavyObject implements Held {
     private void tellStatus() {
         for (Player player : holders()) {
             double distance = this.grips.get(player.getUniqueId()).distance();
-            this.objects.tellStatus(player, this.kind, distance, this.grips.size(), this.refused);
+            this.objects.tellStatus(player, this.kind, distance, this.grips.size());
         }
     }
     // endregion

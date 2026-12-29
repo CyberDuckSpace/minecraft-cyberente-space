@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.gravity;
 
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.tools.HandTool;
 import java.util.List;
@@ -30,6 +32,8 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
@@ -42,6 +46,10 @@ final class GravityBeam {
     private static final float WIDTH = 0.09f;
     private static final double DUST_SPACING = 0.8;
     private static final Particle.DustOptions DUST = new Particle.DustOptions(Color.fromRGB(0x4FE3FF), 0.9f);
+    /** Of one that finds nothing to hold. */
+    private static final LaserBeam.Look MISS = new LaserBeam.Look(
+            Material.LIGHT_BLUE_CONCRETE, 0.04f, Material.LIGHT_BLUE_STAINED_GLASS, 0.11f, DUST, DUST_SPACING, 5L);
+
     private static final Display.Brightness BRIGHT = new Display.Brightness(15, 15);
 
     private final boolean folia;
@@ -59,6 +67,15 @@ final class GravityBeam {
             display.setPersistent(false);
             display.getPersistentDataContainer().set(HeavyObjects.KEY, PersistentDataType.BOOLEAN, true);
         });
+    }
+
+    /** A short beam to the first wall or as far as the laser reaches. On the region of the eyes. */
+    static void miss(Location eye, double reach, TaskScheduler scheduler) {
+        Location muzzle = HandTool.muzzle(eye).toLocation(eye.getWorld());
+        Location end = RegionRay.cast(eye, eye.getDirection(), reach, 0, entity -> false)
+                .end();
+        LaserBeam.show(muzzle, end, MISS, scheduler);
+        eye.getWorld().playSound(muzzle, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.4f, 2f);
     }
 
     /** The way is one in the world. A display that looks where the object or monster looks would turn it once more. */
