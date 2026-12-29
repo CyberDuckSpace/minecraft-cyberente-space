@@ -237,7 +237,8 @@ final class BaseChecks {
             BaseGrid.Spot spot = spot(BaseKind.BROKEN, 2 * MAX_SPOTS);
             load(new Location(world(NEW_WORLD), spot.x(), 100, spot.z()));
             Thread.sleep(3_000);
-            isTrue(chests(spot).isEmpty(), "a base");
+            // Other chests belong to natural structures of the moon
+            for (Block chest : chests(spot)) isTrue(!has(chest, "loot_coins"), "a base");
             isTrue(sides(world(NEW_WORLD)).size() == before, "a new side base");
             isTrue(isProtected(sides(world(NEW_WORLD)).getFirst().at(0, 0, 0)), "the old ones are not protected");
         });
