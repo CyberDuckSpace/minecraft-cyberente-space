@@ -23,21 +23,32 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-/** Counts the hits on a car: it takes two in a row to take it apart, so nobody does it by accident. */
+/** Counts the hits on a car: it takes several in a row to take it apart, so nobody does it by accident. */
 final class CarHits {
 
-    static final int NEEDED = 2;
+    /** For most vehicles. */
+    static final int USUAL = 2;
 
     /** A longer break starts again from the first hit. */
     static final int MAX_BREAK_TICKS = 40;
 
+    private final int needed;
     private int count;
     private int lastTick;
+
+    CarHits(int needed) {
+        this.needed = needed;
+    }
 
     /** @return whether this was the last hit needed */
     boolean hit(int tick) {
         if (this.count > 0 && tick - this.lastTick > MAX_BREAK_TICKS) this.count = 0;
         this.lastTick = tick;
-        return ++this.count >= NEEDED;
+        return ++this.count >= this.needed;
+    }
+
+    /** How many more it takes. */
+    int left() {
+        return this.needed - this.count;
     }
 }

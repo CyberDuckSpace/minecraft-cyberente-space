@@ -23,35 +23,17 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
+import org.bukkit.Location;
+import org.bukkit.util.Vector;
 
-import java.util.List;
-import org.junit.jupiter.api.Test;
+/** A vehicle that shoots: with a {@link VehicleLaser}, a {@link RocketLauncher} or both. */
+interface ArmedVehicle extends Vehicle {
 
-class ShipLaserTest {
+    /** The middle of the vehicle on its lowest level; the yaw is where its front points. */
+    Location place();
 
-    @Test
-    void onlyTheFighterIsStrong() {
-        for (ShipLaser.Strength weak : List.of(ShipLaser.RESCUE, ShipLaser.FREIGHTER)) {
-            assertTrue(weak.damage() < ShipLaser.FIGHTER.damage());
-            assertTrue(weak.pause() > ShipLaser.FIGHTER.pause());
-            assertTrue(weak.reach() < ShipLaser.FIGHTER.reach());
-        }
-    }
+    /** The direction of the front, length 1. */
+    Vector forward();
 
-    @Test
-    void theseShipsHaveALaser() {
-        for (ShipKind kind : List.of(ShipKind.RESCUE, ShipKind.FREIGHTER, ShipKind.FIGHTER)) {
-            assertTrue(hasLaser(kind), kind.id());
-        }
-        assertFalse(hasLaser(ShipKind.SCOUT));
-    }
-
-    private static boolean hasLaser(ShipKind kind) {
-        return kind.ability(mock(Ship.class, RETURNS_DEEP_STUBS)).tools().stream()
-                .anyMatch(tool -> tool.action() == VehicleAction.LASER);
-    }
+    GunServices guns();
 }

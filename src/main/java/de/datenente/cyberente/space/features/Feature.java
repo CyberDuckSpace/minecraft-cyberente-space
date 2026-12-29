@@ -33,12 +33,14 @@ public enum Feature implements Switch<Feature> {
     /** All vehicles; which kinds there are is up to the next ones. */
     VEHICLE("feature.vehicles", null),
     CARS("feature.cars", VEHICLE),
+    /** The car with weapons; it is bought and driven as long as this and the cars are on. */
+    ARMORED_CAR("feature.armored-car", CARS),
     BOATS("feature.boats", VEHICLE),
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
-    /** The second weapon of the fighter; everybody can be hit, see {@code HitRules}. */
-    ROCKETS("feature.rockets", SHIPS),
+    /** The second weapon of the fighter and the armoured car; everybody can be hit, see {@code HitRules}. */
+    ROCKETS("feature.armed-vehicles", VEHICLE),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),
@@ -124,7 +126,7 @@ public enum Feature implements Switch<Feature> {
     public Optional<String> groupKey() {
         return Optional.of(
                 switch (this) {
-                    case VEHICLE, CARS, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
+                    case VEHICLE, CARS, ARMORED_CAR, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
                     case MOON, MARS, STATION, ZONE_BORDER, AIR_GENERATOR, BASES, COWS, METEOROIDS, LASERS ->
                         "features.group.planets";
                     case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS -> "features.group.missions";

@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
 import de.datenente.cyberente.space.combat.RocketListener;
 import de.datenente.cyberente.space.combat.Rockets;
+import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.PlaceList;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
@@ -80,6 +81,9 @@ public final class VehicleModule {
             TravelFade fade,
             SpaceConfig config) {}
 
+    /** Everything in {@code vehicle-models.json}. */
+    private static final List<Feature> CAR_KINDS = List.of(Feature.CARS, Feature.ARMORED_CAR, Feature.BOATS);
+
     private final Services services;
     private final CarViewers viewers;
     private final Shipyard ships;
@@ -99,8 +103,10 @@ public final class VehicleModule {
      * @param station where the ships land on the moon as long as it has no landing pad
      * @param pads the landing pads on the moon and on Mars
      * @param hits who can be shot at
+     * @param armored how strong the armoured car is
      */
-    public VehicleModule(Services services, MoonStation station, LandingPads pads, HitRules hits) {
+    public VehicleModule(
+            Services services, MoonStation station, LandingPads pads, HitRules hits, CombatConfig.ArmoredCar armored) {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
@@ -131,9 +137,10 @@ public final class VehicleModule {
         }
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
-        CarServices car = carServices(config, shipModels);
+        GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits));
+        CarServices car = carServices(config, shipModels, guns, armored);
         ShipDestinations destinations = new ShipDestinations(destinations(station, pads));
-        this.ships = ships(car, shipModels, config, destinations, hits);
+        this.ships = ships(car, shipModels, config, destinations);
         this.command = command(cars(car, config), destinations, car.vehicle().horns());
     }
 
@@ -175,7 +182,8 @@ public final class VehicleModule {
         return new VehicleConfig(logger, dataDirectory);
     }
 
-    private CarServices carServices(VehicleConfig config, ShipModels ships) {
+    private CarServices carServices(
+            VehicleConfig config, ShipModels ships, GunServices guns, CombatConfig.ArmoredCar armored) {
         CyberEnteCore core = this.services.core();
         CarTag tag = new CarTag(CarModels.bundled(this.services.plugin().getLogger()));
         return new CarServices(
@@ -200,6 +208,8 @@ public final class VehicleModule {
                         this.services.compass(),
                         VehicleMenus.later(() -> this.vehicleMenus),
                         this.owners),
+                guns,
+                armored,
                 tag,
                 new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -210,9 +220,7 @@ public final class VehicleModule {
         Features features = this.services.features();
         if (tag.isCar(root)) {
             CarModel model = tag.read(root).model();
-            return features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS)
-                    ? Optional.of(model.shape())
-                    : Optional.empty();
+            return features.isOn(model.feature()) ? Optional.of(model.shape()) : Optional.empty();
         }
         return ShipTag.read(root)
                 .filter(ship -> features.isOn(ship.kind().feature()))
@@ -221,22 +229,23 @@ public final class VehicleModule {
 
     private CarGarage cars(CarServices car, VehicleConfig config) {
         Features features = this.services.features();
-        Predicate<CarModel> allowed = model -> features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS);
+        Predicate<CarModel> allowed = model -> features.isOn(model.feature());
         CarModels models = car.tag().models();
         CarItem item = new CarItem(this.services.messages(), car.tag());
         if (config.hasRecipes()) {
             item.registerRecipes(this.services.plugin(), models);
-            for (boolean boat : List.of(false, true)) {
+            for (Feature kind : CAR_KINDS) {
                 listen(new SwitchedRecipe(
                         recipe -> item.read(recipe.getResult())
-                                .filter(made -> made.model().isBoat() == boat)
+                                .filter(made -> made.model().feature() == kind)
                                 .isPresent(),
-                        features.when(boat ? Feature.BOATS : Feature.CARS)));
+                        features.when(kind)));
             }
         }
         CarFleet fleet =
                 new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
-        open(fleet, Feature.CARS, Feature.BOATS);
+        open(fleet, CAR_KINDS.toArray(Feature[]::new));
+        listen(new ArmorListener(fleet, car.armored()));
         CarGarage garage = new CarGarage(models, item, allowed);
         garage.addTo(this.services.core().getExtraItems());
         return garage;
@@ -301,8 +310,7 @@ public final class VehicleModule {
 
     // region Spaceships
     /** @param car knows the cars, and has what is the same for all vehicles */
-    private Shipyard ships(
-            CarServices car, ShipModels models, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
+    private Shipyard ships(CarServices car, ShipModels models, VehicleConfig config, ShipDestinations destinations) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
         LandingQueue queue = new LandingQueue();
@@ -320,8 +328,7 @@ public final class VehicleModule {
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
                 car.vehicle(),
-                hits,
-                rockets(hits),
+                car.guns(),
                 this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
@@ -341,7 +348,7 @@ public final class VehicleModule {
         return yard;
     }
 
-    /** The rockets of the fighter with their ammunition. */
+    /** The rockets of the fighter and the armoured car with their ammunition. */
     private Rockets rockets(HitRules hits) {
         CyberEnteCore core = this.services.core();
         BooleanSupplier enabled = this.services.features().when(Feature.ROCKETS);

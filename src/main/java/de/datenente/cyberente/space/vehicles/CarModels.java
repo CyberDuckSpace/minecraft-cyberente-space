@@ -51,6 +51,8 @@ import org.joml.Vector3f;
  *   "parts": [ {"note": "Heckflügel", "role": "body", "center": [0, 1.05, -1.6], "size": [1.6, 0.06, 0.3]}, … ]
  * }
  * </pre>
+ *
+ * <p>An armoured car also has a {@code "turret"}: x, y, z of its cannon.
  */
 public final class CarModels {
 
@@ -113,7 +115,8 @@ public final class CarModels {
                             place(model.getAsJsonArray("driver")),
                             passengers,
                             parts,
-                            ingredient(model.get("ingredient").getAsString())));
+                            ingredient(model.get("ingredient").getAsString()),
+                            model.has("turret") ? vector(model.getAsJsonArray("turret")) : null));
         }
         return models;
     }

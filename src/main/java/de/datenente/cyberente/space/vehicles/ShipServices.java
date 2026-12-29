@@ -26,8 +26,6 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.combat.HitRules;
-import de.datenente.cyberente.space.combat.Rockets;
 import de.datenente.cyberente.travel.TravelFade;
 import org.bukkit.plugin.Plugin;
 
@@ -42,8 +40,7 @@ import org.bukkit.plugin.Plugin;
  * @param traffic who is in the way of a landing
  * @param queue which ship lands where
  * @param vehicle for the {@link VehicleTools}
- * @param hits who can be shot at
- * @param rockets of the fighter
+ * @param guns for the ships with weapons
  * @param fade makes everybody blind before a trip
  */
 public record ShipServices(
@@ -60,6 +57,5 @@ public record ShipServices(
         ShipTraffic traffic,
         LandingQueue queue,
         VehicleServices vehicle,
-        HitRules hits,
-        Rockets rockets,
+        GunServices guns,
         TravelFade fade) {}

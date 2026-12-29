@@ -186,6 +186,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES = List.of(
             Feature.ROCKETS,
+            Feature.ARMORED_CAR,
             Feature.COMBAT_GEAR,
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
@@ -280,7 +281,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         config),
                 moon.station(),
                 pads,
-                hitRules(context, moon));
+                hitRules(context, moon),
+                combat.car());
         this.suits = registerSuit(context, moon, pads);
         registerOres(context);
         ShopModule shopModule = registerShop(context, moon, pads);

@@ -51,7 +51,7 @@ public final class CarFleet extends Fleet<Car> {
      * @param enabled whether there are any cars or boats at the moment
      * @param allowed whether there are such ones
      */
-    public CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
+    CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
         super(
                 services.platform(),
                 services.scheduler(),
@@ -114,6 +114,9 @@ public final class CarFleet extends Fleet<Car> {
         boolean bedrock = this.services.viewers().isBedrock(driver);
         if (car.data().model().hasMouth()) {
             return bedrock ? "vehicle.controls.bar-battle-bedrock" : "vehicle.controls.bar-battle-java";
+        }
+        if (car.data().model().isArmored()) {
+            return bedrock ? "vehicle.controls.bar-armored-bedrock" : "vehicle.controls.bar-armored-java";
         }
         return bedrock ? "vehicle.controls.bar-bedrock" : "vehicle.controls.bar-java";
     }

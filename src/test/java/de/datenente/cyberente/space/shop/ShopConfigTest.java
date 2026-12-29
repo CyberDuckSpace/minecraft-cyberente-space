@@ -103,14 +103,33 @@ class ShopConfigTest {
                     .anyMatch(item -> item.equals("ufo") || item.startsWith("ship_") && !item.equals("ship_rocket"));
             if (hasShip) assertEquals(Set.of(ShopStation.MOON), group.stations(), group.name());
         }
-        // Every car and boat, and each cheaper than the cheapest ship
+        assertTrue(prices.get("vehicle:armored") > 300 && prices.get("vehicle:armored") < prices.get("ship_fighter"));
+        // Every other car and boat, and each cheaper than the cheapest ship
         for (String model : CarModels.bundled(Logger.getAnonymousLogger()).ids()) {
+            if (model.equals("armored")) continue;
             assertTrue(prices.getOrDefault("vehicle:" + model, 1000) < 300, model);
         }
         List<String> items = offers(groups).stream().map(ShopOffer::item).toList();
         assertEquals(items.size(), items.stream().distinct().count(), "sold twice");
         // Missions pay for these: whoever could buy them would make money with it
         assertFalse(items.contains("moon_crystal") || items.contains("mars_ore") || items.contains("probe_data"));
+    }
+
+    /** With the switch off there is still something to fight with, and never both. */
+    @Test
+    void everythingForFightsHasSomethingNormalInstead() {
+        Map<String, String> replaced = offers(this.config.load(this.folder).groups()).stream()
+                .filter(offer -> offer.without() != null)
+                .collect(Collectors.toMap(ShopOffer::item, ShopOffer::without));
+        assertEquals(
+                Map.of(
+                        "iron_sword", "energy_blade",
+                        "shield", "energy_shield",
+                        "bow", "laser_gun",
+                        "arrow", "laser_gun",
+                        "golden_apple", "med_kit",
+                        "cooked_beef", "space_ration"),
+                replaced);
     }
 
     /** Recipes are missing here, the server checks them, too. */

@@ -80,7 +80,8 @@
         { "item": "arrow", "amount": 32, "price": 8, "without": "laser_gun" },
         { "item": "golden_apple", "price": 25, "without": "med_kit" },
         { "item": "ship_rocket", "amount": 8, "price": 20 },
-        { "item": "vehicle:battle", "price": 260 }
+        { "item": "vehicle:battle", "price": 260 },
+        { "item": "vehicle:armored", "price": 450 }
       ]
     }
   ],

@@ -108,6 +108,9 @@ interface Vehicle {
     /** A player hits the vehicle; true if it falls apart now. */
     boolean hit();
 
+    /** How many more hits it takes until then. */
+    int hitsLeft();
+
     /**
      * Moves the root to the vehicle.
      *
