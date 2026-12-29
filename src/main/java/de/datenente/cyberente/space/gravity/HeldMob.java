@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.upgrades.GravityPower;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -48,7 +49,7 @@ final class HeldMob implements Held {
     /** Ten seconds. */
     static final int MAX_TICKS = 200;
 
-    /** Blocks per tick towards the place in front of the holder. */
+    /** Blocks per tick towards the place in front of the holder, with a usual laser. */
     private static final double SPEED = 0.8;
 
     /** Part of the way in one tick, so it does not swing around the place. */
@@ -96,8 +97,12 @@ final class HeldMob implements Held {
         return this.mob.getLocation().add(0, this.mob.getHeight() / 2, 0);
     }
 
+    private GravityPower power() {
+        return this.mobs.services().hands().power(this.holder);
+    }
+
     private double limit(double wanted) {
-        return Math.clamp(wanted, this.mob.getWidth() / 2 + HeavyObject.MIN_SPACE, HeavyObject.MAX_DISTANCE);
+        return Math.clamp(wanted, this.mob.getWidth() / 2 + HeavyObject.MIN_SPACE, power().hold());
     }
 
     // region Buttons
@@ -150,26 +155,29 @@ final class HeldMob implements Held {
         }
     }
 
-    /** Not offline, dead, in another world, too far away or without the laser in the hand. */
+    /** Not offline, dead, in another world, too far away or without a laser in the hand that is strong enough. */
     private boolean canHold() {
+        double breaking = power().breaking();
         return this.mobs.isEnabled()
                 && Bukkit.isOwnedByCurrentRegion(this.holder)
                 && this.holder.isValid()
                 && !this.holder.isDead()
                 && this.holder.getWorld().equals(this.mob.getWorld())
                 && !this.holder.isInsideVehicle()
-                && this.holder.getEyeLocation().distanceSquared(middle()) <= HeavyObject.BREAKING * HeavyObject.BREAKING
-                && this.mobs.services().hands().isArmed(this.holder);
+                && this.holder.getEyeLocation().distanceSquared(middle()) <= breaking * breaking
+                && this.mobs.services().hands().isArmed(this.holder)
+                && !HeldMobs.isTooBig(this.mob.getWidth(), this.mob.getHeight(), power().size());
     }
 
     private void follow() {
         Location eye = this.holder.getEyeLocation();
+        double speed = SPEED * power().speed();
         Vector way = eye.getDirection()
-                .multiply(this.distance)
+                .multiply(limit(this.distance))
                 .add(eye.toVector())
                 .subtract(middle().toVector())
                 .multiply(PULL);
-        if (way.length() > SPEED) way.normalize().multiply(SPEED);
+        if (way.length() > speed) way.normalize().multiply(speed);
         this.refused = !this.mobs.moves(this.mob, way);
         if (this.mob instanceof Creeper creeper) creeper.setFuseTicks(0);
     }

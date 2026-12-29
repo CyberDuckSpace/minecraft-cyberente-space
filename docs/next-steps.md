@@ -62,7 +62,14 @@ verschwundenem Teil). Servertests (`SuitChecks`) sind geschrieben und kompiliert
 
 Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
 
-Nächste Stufe: Laser Gun, Gravity Gun und Traktorstrahl an derselben Bank. Dafür `upgrades/Upgradable` umsetzen und in `SuitSetup` in die Liste eintragen.
+## Zu prüfen: Waffen und Strahlen aufrüsten
+
+Schalter `upgrades`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests (Werte, Preise, Stufe im Schiff beim Aufstellen, Färben und Einpacken, Kauf mit
+verschwundenem Item, zweitem Klick und Ausschalten dazwischen, Bank bei Schließen, Verlassen, Tod und Stopp). Servertests (`UpgradeChecks`, `GunChecks`) sind geschrieben
+und kompiliert, aber noch nicht gelaufen.
+
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Kauf als Fenster und Liste, beladenes Schiff aufrüsten, Strahl mit 56 Blöcken, großes Monster halten und
+schleudern, Fracht mit Stufe 3 allein und zu zweit, Absturz und Datenbank-Ausfall beim Kauf, Serverwechsel. Alle Werte sind Vorschläge.
 
 ## Zu prüfen: Flaggen aus CyberEnte
 

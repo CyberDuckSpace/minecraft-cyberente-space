@@ -245,7 +245,13 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
 
     /** How strong its tractor beam is, and how much it takes in. */
     public BeamPower beam() {
-        return this.data.kind().beam();
+        BeamPower usual = this.data.kind().beam();
+        return this.services.beamLevels().at(this.data.beam()).map(usual::with).orElse(usual);
+    }
+
+    /** The level of its beam; 0 as well while levels do not count. */
+    int beamLevel() {
+        return this.services.beamLevels().isOn() ? this.data.beam() : 0;
     }
 
     /** The ground behind it, where it opens for cargo; the yaw points forward. Null if it only takes it from below. */

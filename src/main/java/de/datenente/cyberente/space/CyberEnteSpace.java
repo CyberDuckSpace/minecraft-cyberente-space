@@ -120,6 +120,7 @@ import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
+import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.warps.StationWarps;
@@ -212,6 +213,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.GUNS,
             Feature.SUIT_MODULES,
             Feature.COMBAT_SUIT,
+            Feature.UPGRADES,
             Feature.STORAGE,
             Feature.STATION_CHEST,
             Feature.PICKUP_ORDERS,
@@ -300,6 +302,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
         BaseModule bases = registerBases(context, moon, pads, compass);
+        GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features);
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(
                         this,
@@ -315,12 +318,14 @@ public final class CyberEnteSpace extends JavaPlugin {
                 moon.station(),
                 pads,
                 hitRules(context, moon),
-                combat.car());
-        this.suits = registerSuit(context, moon, pads);
+                combat.car(),
+                upgrades.tractorBeam());
+        this.suits = registerSuit(context, moon, pads, upgrades);
         registerOres(context);
         ShopModule shopModule = registerShop(context, moon, pads, bases);
         this.shop = shopModule;
-        MissionModule missionModule = registerMissions(context, moon, pads, bases, compass, shopModule.guide(), combat);
+        MissionModule missionModule =
+                registerMissions(context, moon, pads, bases, compass, shopModule.guide(), combat, upgrades);
         missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone(), hitRules(context, moon));
@@ -503,7 +508,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         types.offerWhile(type, context.features().when(feature));
     }
 
-    private SuitSetup registerSuit(Context context, Moon moon, LandingPads pads) {
+    private SuitSetup registerSuit(Context context, Moon moon, LandingPads pads, GearUpgrades upgrades) {
         BooleanSupplier hasModules = context.features().when(Feature.SUIT_MODULES);
         StationBench bench = new StationBench(
                 getLogger(),
@@ -524,7 +529,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.features(),
                 context.ores(),
                 context.cyberEnte().getVanish()::isVanished,
-                moon.zone()::isProtected));
+                moon.zone()::isProtected,
+                upgrades.upgradables()));
     }
 
     private LandingPads registerPads(Context context, Moon moon) {
@@ -717,14 +723,27 @@ public final class CyberEnteSpace extends JavaPlugin {
             BaseModule bases,
             WayCompass compass,
             ToolShop tools,
-            CombatConfig combat) {
+            CombatConfig combat,
+            GearUpgrades upgrades) {
         Predicate<Block> isProtected = block -> isProtected(moon, block);
         HitRules rules = hitRules(context, moon);
         GravityModule gravity = new GravityModule(
-                this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
+                this,
+                context.core(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                rules,
+                upgrades.gravityLaser());
         this.heavyObjects = gravity.objects();
-        GunModule guns =
-                new GunModule(this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
+        GunModule guns = new GunModule(
+                this,
+                context.core(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                rules,
+                upgrades.laserGun());
         CombatGear gear = new CombatGear(
                 this,
                 context.core(),

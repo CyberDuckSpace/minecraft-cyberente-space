@@ -31,7 +31,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.upgrades.LevelUpgrade;
+import de.datenente.cyberente.space.upgrades.LeveledItem;
 import de.datenente.cyberente.space.upgrades.Price;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.Upgrade;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
@@ -62,7 +65,8 @@ final class BenchFixture implements AutoCloseable {
     final Player player = mock();
     final BenchTray tray = mock();
     final Guns guns = new Guns();
-    final SuitWorkshop workshop = new SuitWorkshop(mock(), mock(), this.tray, List.of(this.guns), any -> false);
+    final SuitWorkshop workshop =
+            new SuitWorkshop(mock(), mock(), this.tray, List.of(this.guns.upgrades), any -> false);
 
     /** Slots of the inventory. */
     final @Nullable ItemStack[] slots = new ItemStack[STORAGE + 5];
@@ -106,36 +110,39 @@ final class BenchFixture implements AutoCloseable {
     }
 
     // region Items
-    /** Guns: their level is in the item. */
-    static final class Guns implements Upgradable {
+    /** Guns: their level is in the item. The bench gets them like the real ones. */
+    static final class Guns implements LeveledItem {
+
+        private final Upgradable upgrades = new LevelUpgrade<>(
+                new LevelUpgrade.Label(POWER.id(), POWER.nameKey(), POWER.icon()),
+                this,
+                new Track<>(
+                        POWER.prices().stream()
+                                .map(price -> new Track.Step<>("better", price))
+                                .toList(),
+                        () -> this.isOn),
+                () -> this.isUsable,
+                Component::text);
 
         private final Map<ItemStack, Integer> levels = new IdentityHashMap<>();
         boolean isBroken;
+        boolean isOn = true;
+        boolean isUsable = true;
 
         @Override
-        public Optional<String> kind(ItemStack item) {
-            return this.levels.containsKey(item) ? Optional.of("gun") : Optional.empty();
+        public boolean takesLevel(ItemStack item) {
+            return this.levels.containsKey(item);
         }
 
         @Override
-        public List<Upgrade> upgrades(ItemStack item) {
-            return List.of(POWER);
-        }
-
-        @Override
-        public int level(ItemStack item, Upgrade upgrade) {
+        public int level(ItemStack item) {
             return this.levels.get(item);
         }
 
         @Override
-        public ItemStack with(ItemStack item, Upgrade upgrade, int level) {
+        public ItemStack withLevel(ItemStack item, int level) {
             if (this.isBroken) throw new IllegalStateException("broken");
             return create(level);
-        }
-
-        @Override
-        public Component effect(ItemStack item, Upgrade upgrade, int level) {
-            return Component.empty();
         }
 
         ItemStack create(int level) {

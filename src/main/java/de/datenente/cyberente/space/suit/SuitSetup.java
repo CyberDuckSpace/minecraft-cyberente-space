@@ -48,6 +48,7 @@ import de.datenente.cyberente.space.suit.improvements.SuitUpgrades;
 import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +74,7 @@ public final class SuitSetup {
      *
      * @param hidden whether somebody is invisible for others
      * @param inStation where a suit bench works
+     * @param upgradables what gets better at the bench besides suits
      */
     public record Services(
             JavaPlugin plugin,
@@ -83,7 +85,8 @@ public final class SuitSetup {
             Features features,
             Map<PlanetOre, OreItem> ores,
             Predicate<Player> hidden,
-            Predicate<Block> inStation) {}
+            Predicate<Block> inStation,
+            List<Upgradable> upgradables) {}
 
     private final Services services;
     private final SuitItems items;
@@ -137,18 +140,24 @@ public final class SuitSetup {
                         core.getBedrockPlayers()::isBedrock,
                         core.getResourcePackPlayers()::hasPack,
                         services.inStation()),
-                // Whatever else gets better at the bench belongs into this list
                 new BenchModule.Goods(
                         config.modules(),
                         this.items,
                         this.modules,
-                        List.of(new SuitUpgrades(messages, this.items, rules))),
+                        Stream.concat(
+                                        Stream.of(new SuitUpgrades(messages, this.items, rules)),
+                                        services.upgradables().stream())
+                                .toList()),
                 enabled,
                 combat);
         this.bench.listeners().forEach(this::listen);
         services.features().onChange(Feature.COMBAT_SUIT, on -> {
             looks.dressEverybody();
             this.effects.refreshAll();
+            if (!on) this.bench.closeAll();
+        });
+        // What lies on the bench goes back
+        services.features().onChange(Feature.UPGRADES, on -> {
             if (!on) this.bench.closeAll();
         });
         this.command = command(enabled, menus);

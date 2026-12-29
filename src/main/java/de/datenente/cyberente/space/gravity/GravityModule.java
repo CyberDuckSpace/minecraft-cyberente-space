@@ -30,6 +30,8 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.tools.HandToolListener;
+import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.function.BooleanSupplier;
 import org.bukkit.plugin.PluginManager;
@@ -44,6 +46,7 @@ public final class GravityModule {
 
     /**
      * @param rules which monsters it may take
+     * @param levels what the levels of the laser bring
      */
     public GravityModule(
             JavaPlugin plugin,
@@ -51,11 +54,12 @@ public final class GravityModule {
             TaskScheduler scheduler,
             Messages messages,
             Features features,
-            HitRules rules) {
+            HitRules rules,
+            Track<GravityPower> levels) {
         BooleanSupplier enabled = features.when(Feature.GRAVITY_LASER);
         CarViewers viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         this.laser = new GravityLaser(messages);
-        LaserHands hands = new LaserHands(this.laser);
+        LaserHands hands = new LaserHands(this.laser, levels);
         this.objects = new HeavyObjects(new HeavyObjects.Services(
                 plugin, core.getPlatform().isFolia(), scheduler, messages, viewers, hands, enabled));
         BooleanSupplier guns = features.when(Feature.GUNS);

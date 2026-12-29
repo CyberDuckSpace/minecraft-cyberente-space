@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.upgrades.Numbers;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Location;
@@ -125,8 +126,9 @@ final class BeamAbility {
     }
 
     private boolean letDownBox(Player pilot) {
-        if (this.ship.gap() > this.ship.beam().reach()) {
-            this.ship.services().messages().send(pilot, "ship.animals.too-high");
+        double reach = this.ship.beam().reach();
+        if (this.ship.gap() > reach) {
+            this.ship.services().messages().send(pilot, "ship.animals.over-reach", Numbers.text(reach));
             return false;
         }
         Location place = this.ship.gap() >= BOX_GAP
@@ -184,7 +186,9 @@ final class BeamAbility {
         if (pulls && !pulled) this.ship.sound(Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.8f);
         if (pulls) this.beam.pull();
         else if (pulled) this.beam.hold();
-        if (tick < this.glowUntil) UfoBeam.glow(this.ship.place(), this.ship.gap(), tick);
+        if (tick < this.glowUntil) {
+            UfoBeam.glow(this.ship.place(), this.ship.gap(), this.ship.beam().reach(), tick);
+        }
         if (this.beam.state() != UfoBeam.State.OFF) {
             this.beam.setBoxes(cargo().beam(pilot, this.ship, this.beam.state() == UfoBeam.State.PULLING));
         }

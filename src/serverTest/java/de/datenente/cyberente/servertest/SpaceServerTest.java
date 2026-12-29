@@ -182,6 +182,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         new GuardChecks(this).run();
         new RocketChecks(this).run();
         new CombatChecks(this).run();
+        new UpgradeChecks(this).run();
         new OnboardChecks(this).run();
         new MissionChecks(this).run();
     }

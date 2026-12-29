@@ -167,6 +167,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Den **Kampfanzug** gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles. *(mit `combat_suit`)*
 - An der Anzugbank verbesserst du jedes Teil in drei Stufen: Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier. *(mit `combat_suit`)*
 - Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein. *(mit `combat_suit`)*
+- Laser Gun, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Anzugbank. Jede der drei Stufen macht alles daran besser: Laser Gun mehr Schaden, Reichweite und Tempo, Gravitationslaser mehr Reichweite und Tempo, schwerere Monster und Fracht, Traktorstrahl mehr Reichweite, Tempo und Anzahl. Die Stufe bleibt am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 

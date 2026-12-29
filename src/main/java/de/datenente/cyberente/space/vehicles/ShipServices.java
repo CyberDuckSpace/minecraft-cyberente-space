@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.function.BooleanSupplier;
 import org.bukkit.plugin.Plugin;
@@ -44,6 +46,7 @@ import org.bukkit.plugin.Plugin;
  * @param guns for the ships with weapons
  * @param cargo the cargo boxes in the ships
  * @param hasBeams whether all large ships have a tractor beam, not only the UFO
+ * @param beamLevels what the levels of the beams bring
  * @param fade makes everybody blind before a trip
  */
 public record ShipServices(
@@ -63,4 +66,5 @@ public record ShipServices(
         GunServices guns,
         ShipCargo cargo,
         BooleanSupplier hasBeams,
+        Track<BeamBoost> beamLevels,
         TravelFade fade) {}

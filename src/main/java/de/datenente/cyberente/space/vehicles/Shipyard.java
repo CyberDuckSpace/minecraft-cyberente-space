@@ -42,7 +42,7 @@ public final class Shipyard {
     /** @param isOn whether a feature is switched on at the moment */
     public Shipyard(ShipServices services, ShipDestinations destinations, Predicate<Feature> isOn) {
         this.services = services;
-        this.items = new ShipItems(services.messages());
+        this.items = new ShipItems(services.messages(), isOn);
         add(Feature.UFO, ShipTexts.UFO, destinations, isOn);
         add(Feature.SHIPS, ShipTexts.SHIPS, destinations, isOn);
         this.hangar = new ShipHangar(services.messages(), fleets(), destinations, isOn);

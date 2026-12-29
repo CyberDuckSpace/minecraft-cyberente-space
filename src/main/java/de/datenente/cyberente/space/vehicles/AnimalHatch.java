@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.upgrades.Numbers;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.FluidCollisionMode;
@@ -41,9 +42,6 @@ import org.jspecify.annotations.Nullable;
 
 /** Lets single animals out of a ship: down to the ground, or as an item. Tells the pilot what became of it. */
 final class AnimalHatch {
-
-    /** Higher than this, nobody is let down. */
-    static final double DEPTH = UfoBeam.REACH;
 
     /** Between the ship and the head of the animal. */
     private static final double MARGIN = 0.5;
@@ -86,6 +84,11 @@ final class AnimalHatch {
         World world = this.ship.seat().getWorld();
         Entity animal = this.boxes.look(picture);
         Location spot = animal == null ? null : spot(animal);
+        double reach = this.ship.beam().reach();
+        if (this.ship.gap() > reach) {
+            tell(pilot, "ship.animals.over-reach", Numbers.text(reach));
+            return false;
+        }
         String problem = LobbyGenerator.isLobby(world) ? "ship.animals.not-here" : problem(animal, spot);
         if (problem != null) {
             tell(pilot, problem);
@@ -109,7 +112,6 @@ final class AnimalHatch {
 
     /** @return the key of the message that says why not, null if nothing is in the way */
     private @Nullable String problem(@Nullable Entity animal, @Nullable Location spot) {
-        if (this.ship.gap() > DEPTH) return "ship.animals.too-high";
         if (animal == null || spot == null) return "ship.animals.no-room";
         double half = animal.getWidth() / 2;
         BoundingBox body = new BoundingBox(
@@ -120,13 +122,13 @@ final class AnimalHatch {
                 spot.getY() + animal.getHeight(),
                 spot.getZ() + half);
         if (spot.getWorld().hasCollisionsIn(body)) return "ship.animals.no-room";
-        return isSafeBelow(spot) ? null : "ship.animals.unsafe";
+        return isSafeBelow(spot, this.ship.beam().reach()) ? null : "ship.animals.unsafe";
     }
 
-    private static boolean isSafeBelow(Location spot) {
+    private static boolean isSafeBelow(Location spot, double reach) {
         Location start = spot.clone().add(0, 0.1, 0);
         RayTraceResult ground = spot.getWorld()
-                .rayTraceBlocks(start, new Vector(0, -1, 0), DEPTH + 1, FluidCollisionMode.ALWAYS, false);
+                .rayTraceBlocks(start, new Vector(0, -1, 0), reach + 1, FluidCollisionMode.ALWAYS, false);
         return ground != null
                 && ground.getHitBlock() != null
                 && !HAZARDS.contains(ground.getHitBlock().getType());

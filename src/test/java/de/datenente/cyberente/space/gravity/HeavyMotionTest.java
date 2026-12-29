@@ -100,6 +100,7 @@ class HeavyMotionTest {
             assertEquals(!isBox, HeavyKind.byId(kind.id()).isPresent(), "missions have no boxes of players");
         }
         assertTrue(HeavyKind.SATELLITE.speed(1) < HeavyKind.ENGINE.speed(1));
+        assertTrue(HeavyKind.SATELLITE.speed(1.5) > HeavyKind.SATELLITE.speed(1), "a better laser");
     }
 
     /** Whoever has no resource pack sees boxes: they must not reach into the walls. */

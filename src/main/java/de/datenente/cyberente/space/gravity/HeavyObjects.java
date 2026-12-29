@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.gravity;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.upgrades.Numbers;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
 import java.util.Map;
@@ -165,10 +166,14 @@ public final class HeavyObjects implements Listener {
         }
     }
 
-    void tellStatus(Player player, HeavyKind kind, double distance, int lasers) {
+    void tellStatus(Player player, HeavyKind kind, double distance, double lasers) {
         Messages messages = this.services.messages();
         player.sendActionBar(messages.text(
-                "gravity.status", messages.text(kind.nameKey()), Math.round(distance), lasers, kind.lasers()));
+                "gravity.status",
+                messages.text(kind.nameKey()),
+                Math.round(distance),
+                Numbers.text(lasers),
+                kind.lasers()));
     }
     // endregion
 

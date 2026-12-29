@@ -31,6 +31,8 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.gear.Tool;
 import de.datenente.cyberente.space.tools.HandToolListener;
+import de.datenente.cyberente.space.upgrades.GunPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.plugin.PluginManager;
@@ -42,20 +44,24 @@ public final class GunModule {
     private final LaserGun gun;
     private final BooleanSupplier enabled;
 
-    /** @param rules who may be hit where */
+    /**
+     * @param rules who may be hit where
+     * @param levels what the levels of the gun bring
+     */
     public GunModule(
             JavaPlugin plugin,
             CyberEnteCore core,
             TaskScheduler scheduler,
             Messages messages,
             Features features,
-            HitRules rules) {
+            HitRules rules,
+            Track<GunPower> levels) {
         this.gun = new LaserGun(messages);
         LaserShot shot = new LaserShot(rules, scheduler);
         this.enabled = features.when(Feature.GUNS);
         PluginManager events = plugin.getServer().getPluginManager();
         events.registerEvents(
-                new GunListener(this.gun, shot, messages, core.getBedrockPlayers(), this.enabled), plugin);
+                new GunListener(this.gun, shot, levels, messages, core.getBedrockPlayers(), this.enabled), plugin);
         events.registerEvents(new HandToolListener(this.gun), plugin);
         core.getExtraItems().add(LaserGun.ID, this.enabled, this.gun::create);
     }

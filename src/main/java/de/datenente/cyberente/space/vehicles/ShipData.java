@@ -26,18 +26,27 @@ package de.datenente.cyberente.space.vehicles;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What makes a spaceship look as it does; saved in its item and in its root ({@link ShipTag}).
+ * What a spaceship is, apart from what it carries; saved in its item and in its root ({@link ShipTag}).
  *
  * @param color one of {@link CarColors#NAMES}; null only for a UFO nobody has painted
+ * @param beam the level of its tractor beam, see {@link BeamPower}; 0 as it was built
  */
-record ShipData(ShipKind kind, @Nullable String color) {
+record ShipData(ShipKind kind, @Nullable String color, int beam) {
+
+    ShipData(ShipKind kind, @Nullable String color) {
+        this(kind, color, 0);
+    }
 
     static ShipData of(ShipKind kind) {
         return new ShipData(kind, kind.defaultColor());
     }
 
     ShipData withColor(String newColor) {
-        return new ShipData(this.kind, newColor);
+        return new ShipData(this.kind, newColor, this.beam);
+    }
+
+    ShipData withBeam(int level) {
+        return new ShipData(this.kind, this.color, level);
     }
 
     /** The name of the look in the resource pack: the item model in the world, the custom model data in the inventory. */

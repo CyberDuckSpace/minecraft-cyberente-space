@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.tools.HandTool;
+import de.datenente.cyberente.space.upgrades.GunPower;
 import java.util.function.BiPredicate;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -56,6 +57,9 @@ public final class LaserShot {
 
     /** Blocks from the eyes. */
     public static final double RANGE = 32;
+
+    /** Of guards, and of a gun as it is sold. */
+    static final GunPower USUAL = new GunPower(DAMAGE, RANGE, COOLDOWN_TICKS);
 
     /** It hits this far beside the line. */
     private static final double SIZE = 0.15;
@@ -107,27 +111,37 @@ public final class LaserShot {
     }
 
     /** Another plugin or the world can be against it. */
-    private boolean hurts(LivingEntity shooter, LivingEntity target) {
+    private boolean hurts(LivingEntity shooter, LivingEntity target, double damage) {
         double before = target.getHealth() + target.getAbsorptionAmount();
-        this.rules.hurtByLaser(shooter, target, DAMAGE);
+        this.rules.hurtByLaser(shooter, target, damage);
         return target.isDead() || target.getHealth() + target.getAbsorptionAmount() < before;
+    }
+
+    /** The same with the usual strength. */
+    public boolean fire(LivingEntity shooter, Location aim) {
+        return fire(shooter, aim, USUAL);
     }
 
     /**
      * On the region of the shooter.
      *
      * @param aim from the eyes to where they shoot
+     * @param power how strong it is; the pause is up to the caller
      * @return whether somebody was hurt
      */
-    public boolean fire(LivingEntity shooter, Location aim) {
+    public boolean fire(LivingEntity shooter, Location aim, GunPower power) {
         RegionRay ray = RegionRay.cast(
-                aim, aim.getDirection(), RANGE, SIZE, entity -> isTarget(entity) && this.canHit.test(shooter, entity));
+                aim,
+                aim.getDirection(),
+                power.range(),
+                SIZE,
+                entity -> isTarget(entity) && this.canHit.test(shooter, entity));
         Location muzzle = HandTool.muzzle(aim).toLocation(aim.getWorld());
         LaserBeam.show(muzzle, ray.end(), LOOK, this.scheduler);
         aim.getWorld().playSound(muzzle, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.6f, 2f);
         aim.getWorld().spawnParticle(Particle.CRIT, ray.end(), 6, 0.1, 0.1, 0.1, 0.15);
         LivingEntity target = ray.target();
-        if (target == null || !hurts(shooter, target)) return false;
+        if (target == null || !hurts(shooter, target, power.damage())) return false;
         if (shooter instanceof Player player) {
             player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }

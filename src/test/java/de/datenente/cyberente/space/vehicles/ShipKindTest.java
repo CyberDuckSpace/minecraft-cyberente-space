@@ -148,6 +148,23 @@ class ShipKindTest {
         }
     }
 
+    /** From the item to the root, painted there, and back into an item. */
+    @Test
+    void theLevelOfTheBeamStaysWithTheShip() {
+        PersistentDataContainer item = container();
+        ShipTag.write(item, ShipData.of(ShipKind.FREIGHTER));
+        assertEquals(0, ShipTag.read(item).orElseThrow().beam());
+        ShipTag.write(item, ShipTag.read(item).orElseThrow().withBeam(2));
+        PersistentDataContainer root = container();
+        ShipTag.write(root, ShipTag.read(item).orElseThrow());
+        ShipTag.write(root, ShipTag.read(root).orElseThrow().withColor("pink"));
+        PersistentDataContainer packed = container();
+        ShipTag.write(packed, ShipTag.read(root).orElseThrow());
+        assertEquals(
+                new ShipData(ShipKind.FREIGHTER, "pink", 2),
+                ShipTag.read(packed).orElseThrow());
+    }
+
     /** They stand in worlds and lie in chests with nothing but this mark. */
     @Test
     void aUfoFromBeforeIsStillOne() {
