@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.freight.FreightDatabase.Removal;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.bukkit.GameMode;
@@ -87,6 +88,8 @@ final class CrateYard {
         this.database.register(crate).whenComplete((result, error) -> {
             if (error != null) this.messages.send(player, "common.database-unavailable");
             else if (result == Registration.KNOWN) this.scheduler.runOn(player, next, null);
+            // The block is only left over, e.g. from a world that is older than the database
+            else if (result == Registration.BOX) takeAway(crate, false);
             else if (result == Registration.COPY) this.messages.send(player, "crate.copy");
             else {
                 this.messages.send(player, "crate.too-many");
@@ -106,17 +109,19 @@ final class CrateYard {
             return;
         }
         boolean drops = player.getGameMode() != GameMode.CREATIVE;
+        AtomicBoolean isBox = new AtomicBoolean();
         this.database
                 .register(crate)
+                .whenComplete((result, error) -> isBox.set(result == Registration.BOX))
                 .thenCompose(result -> switch (result) {
                     // Nothing is in one that is not in the list, and the goods of a copy are in the other one
-                    case TOO_MANY, COPY -> CompletableFuture.completedFuture(Removal.REMOVED);
+                    case TOO_MANY, COPY, BOX -> CompletableFuture.completedFuture(Removal.REMOVED);
                     case KNOWN ->
                         isOwner ? this.database.remove(crate.id()) : this.database.clear(crate.id(), crate.world());
                 })
                 .whenComplete((removal, error) -> {
                     if (error != null) this.messages.send(player, "common.database-unavailable");
-                    else if (removal == Removal.REMOVED) takeAway(crate, drops);
+                    else if (removal == Removal.REMOVED) takeAway(crate, drops && !isBox.get());
                     else this.messages.send(player, removal == Removal.IN_USE ? "crate.in-use" : "crate.not-empty");
                 });
     }

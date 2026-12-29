@@ -39,16 +39,22 @@ import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import java.time.Clock;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Puts the pickup orders together: loading crates, their orders and the trips of the carriers. */
 public final class FreightModule {
 
     /** Tables it needs in the database of the storage. */
-    public static final List<Class<?>> ENTITIES = List.of(SQLCrate.class, SQLOrder.class);
+    public static final List<Class<?>> ENTITIES = List.of(SQLCrate.class, SQLOrder.class, SQLCargoBox.class);
 
     /** What it needs of the plugins. */
     public record Services(
@@ -61,8 +67,18 @@ public final class FreightModule {
             Freighters freighters) {}
 
     private final OrderMenu orders;
+    private final CrateMenu crateMenu;
+    private final CrateYard yard;
+    private final FreightTrips running;
+    private final BoxLink boxes = new BoxLink();
 
-    public FreightModule(Services services, StorageModule storage, Cashier cashier, AuctionConfig.Orders limits) {
+    /** @param boxItem a cargo box as {@code StoredItems#write} makes it: the customer gets it back empty */
+    public FreightModule(
+            Services services,
+            StorageModule storage,
+            Cashier cashier,
+            AuctionConfig.Orders limits,
+            Function<BoxSize, byte[]> boxItem) {
         JavaPlugin plugin = services.plugin();
         Messages messages = services.messages();
         TaskScheduler scheduler = services.scheduler();
@@ -71,17 +87,28 @@ public final class FreightModule {
         Clock clock = Clock.systemUTC();
 
         FreightDatabase crates = new FreightDatabase(storage.connection(), storage.server(), limits, clock);
-        TripDatabase trips = new TripDatabase(storage.connection(), storage.server(), limits, clock);
-        FreightTrips running = new FreightTrips(
-                plugin.getLogger(), scheduler, messages, trips, cashier, bases, services.freighters(), enabled);
-        running.start();
-        FreightDesk desk = new FreightDesk(scheduler, messages, crates, trips, running::forget, cashier);
+        TripDatabase trips = new TripDatabase(storage.connection(), storage.server(), limits, clock, boxItem);
+        this.running = new FreightTrips(
+                plugin.getLogger(),
+                scheduler,
+                messages,
+                trips,
+                cashier,
+                bases,
+                services.freighters(),
+                this.boxes,
+                enabled);
+        this.running.start();
+        FreightDesk desk =
+                new FreightDesk(scheduler, messages, crates, trips, this.running::forget, this.boxes::changed, cashier);
         desk.start();
 
         CrateItem item = new CrateItem(messages);
         item.registerRecipe(plugin);
-        services.core().getExtraItems().add(CrateItem.ID, enabled, item::create);
-        CrateYard yard = new CrateYard(scheduler, messages, crates, bases, item, enabled);
+        // Once there are cargo boxes nobody needs new ones
+        BooleanSupplier hasCrates = () -> enabled.getAsBoolean() && !this.boxes.isOn();
+        services.core().getExtraItems().add(CrateItem.ID, hasCrates, item::create);
+        this.yard = new CrateYard(scheduler, messages, crates, bases, item, enabled);
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(services.core(), messages));
         OrderMenu.Parts parts = new OrderMenu.Parts(
                 messages,
@@ -89,18 +116,59 @@ public final class FreightModule {
                 new AuctionAccess(messages, windows, cashier::money, enabled),
                 crates,
                 trips,
-                running,
+                this.running,
                 desk,
-                yard,
+                this.yard,
                 bases,
-                new OrderTexts(messages, bases, clock));
+                new OrderTexts(messages, bases, clock),
+                this.boxes);
         this.orders = new OrderMenu(parts);
-        CrateMenu menu = new CrateMenu(
+        this.crateMenu = new CrateMenu(
                 parts, this.orders, storage, limits, services.features().when(Feature.STORAGE));
-        listen(plugin, running);
-        listen(plugin, new CrateListener(item, yard, menu));
-        listen(plugin, new SwitchedRecipe(recipe -> item.isCrate(recipe.getResult()), enabled));
+        listen(plugin, this.running);
+        listen(plugin, new CrateListener(item, this.yard, this.crateMenu));
+        listen(plugin, new SwitchedRecipe(recipe -> CrateItem.isCrate(recipe.getResult()), hasCrates));
     }
+
+    // region Cargo boxes
+    public void connect(BoxWorld world) {
+        this.boxes.connect(world);
+    }
+
+    /** Asks for wage and station and posts the order. On the player's thread. */
+    public void post(Player owner, CargoBox box) {
+        this.crateMenu.askForWage(owner, new FreightDatabase.Contents(crate(box), box.stacks(), null));
+    }
+
+    private static Crate crate(CargoBox box) {
+        BoxPlace place = box.place();
+        return new Crate(
+                box.id(), box.owner(), box.ownerName(), place.world(), place.blockX(), place.blockY(), place.blockZ());
+    }
+
+    /** The order of a box with what this player can do about it. On the player's thread. */
+    public void show(Player player, Order order) {
+        this.orders.order(player, order);
+    }
+
+    /** The carrier has loaded or moved the goods. From any thread. */
+    public void moved(UUID carrier) {
+        this.running.refresh(carrier);
+    }
+
+    /** Whether this is a loading crate from before there were boxes. */
+    public static boolean isCrate(ItemStack item) {
+        return CrateItem.isCrate(item);
+    }
+
+    /** Takes the block of a loading crate away that is a box now. On the region of the place. */
+    public static void clearBlock(Location place, UUID box) {
+        Block block = place.getBlock();
+        boolean isLeftOver =
+                CrateItem.read(block).filter(crate -> crate.id().equals(box)).isPresent();
+        if (isLeftOver) block.setType(Material.AIR);
+    }
+    // endregion
 
     private static void listen(JavaPlugin plugin, Listener listener) {
         plugin.getServer().getPluginManager().registerEvents(listener, plugin);

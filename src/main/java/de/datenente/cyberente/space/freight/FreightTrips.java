@@ -48,6 +48,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The orders that players here are carrying: loading at the crate, and delivering by itself as soon as the freighter has
@@ -70,6 +71,7 @@ final class FreightTrips implements Listener {
     private final Cashier cashier;
     private final StationBases bases;
     private final Freighters freighters;
+    private final BoxWorld boxes;
     private final BooleanSupplier enabled;
 
     private final Map<UUID, Order> orders = new ConcurrentHashMap<>();
@@ -85,6 +87,7 @@ final class FreightTrips implements Listener {
             Cashier cashier,
             StationBases bases,
             Freighters freighters,
+            BoxWorld boxes,
             BooleanSupplier enabled) {
         this.logger = logger;
         this.scheduler = scheduler;
@@ -93,6 +96,7 @@ final class FreightTrips implements Listener {
         this.cashier = cashier;
         this.bases = bases;
         this.freighters = freighters;
+        this.boxes = boxes;
         this.enabled = enabled;
     }
 
@@ -130,12 +134,18 @@ final class FreightTrips implements Listener {
         UUID carrier = player.getUniqueId();
         return this.database
                 .accept(order.id(), carrier, player.getName())
-                .thenCompose(result -> refresh(carrier).thenApply(ignored -> result));
+                .thenCompose(result -> refresh(carrier).thenApply(ignored -> {
+                    this.boxes.changed(order.crate().id());
+                    return result;
+                }));
     }
 
     CompletableFuture<Boolean> giveUp(Order order, UUID carrier) {
         return this.database.giveUp(order.id(), carrier).thenApply(isDone -> {
             forget(carrier);
+            this.boxes.changed(order.crate().id());
+            // The wage of a cargo box that was on the way
+            this.cashier.payOut();
             return isDone;
         });
     }
@@ -149,7 +159,7 @@ final class FreightTrips implements Listener {
         }
         UUID carrier = player.getUniqueId();
         this.database
-                .load(order.id(), carrier, ship.get().id())
+                .load(order.id(), carrier, ship.get().cargo())
                 .thenCompose(isLoaded -> refresh(carrier).thenApply(ignored -> isLoaded))
                 .whenComplete((isLoaded, error) -> {
                     if (error != null) this.messages.send(player, "common.database-unavailable");
@@ -168,12 +178,13 @@ final class FreightTrips implements Listener {
         if (!this.enabled.getAsBoolean()) return;
         this.orders.forEach((carrier, order) -> {
             Trip trip = order.trip();
-            Player player = trip == null || trip.ship() == null ? null : Bukkit.getPlayer(carrier);
+            Player player = trip == null ? null : Bukkit.getPlayer(carrier);
             if (player != null) this.scheduler.runOn(player, () -> check(player, order, trip.ship()), null);
         });
     }
 
-    private void check(Player player, Order order, UUID ship) {
+    /** @param ship null if the goods are in none */
+    private void check(Player player, Order order, @Nullable UUID ship) {
         Location here = player.getLocation();
         Block block = here.getBlock();
         boolean isInStation = this.bases.isInStation(block)
@@ -181,19 +192,14 @@ final class FreightTrips implements Listener {
                         .at(block)
                         .filter(base -> base.id().equals(order.base()))
                         .isPresent();
-        if (isInStation && !player.isDead() && isNear(here, ship)) deliver(player, order, ship);
+        if (!isInStation || player.isDead()) return;
+        boolean isHere = ship == null
+                ? this.boxes.stands(order.crate().id(), here, UNLOADING_DISTANCE)
+                : this.boxes.isShipNear(ship, here, UNLOADING_DISTANCE);
+        if (isHere) deliver(player, order, ship);
     }
 
-    private boolean isNear(Location place, UUID ship) {
-        return place
-                .getWorld()
-                .getNearbyEntities(place, UNLOADING_DISTANCE, UNLOADING_DISTANCE, UNLOADING_DISTANCE)
-                .stream()
-                .flatMap(entity -> this.freighters.of(entity).stream())
-                .anyMatch(freighter -> freighter.id().equals(ship));
-    }
-
-    private void deliver(Player player, Order order, UUID ship) {
+    private void deliver(Player player, Order order, @Nullable UUID ship) {
         UUID carrier = player.getUniqueId();
         if (!this.delivering.add(carrier)) return;
         this.database.deliver(order.id(), carrier, ship).whenComplete((isDone, error) -> {
@@ -207,6 +213,7 @@ final class FreightTrips implements Listener {
 
     private void delivered(Player player, Order order) {
         forget(player.getUniqueId());
+        this.boxes.changed(order.crate().id());
         this.cashier.payOut();
         this.logger.info(player.getName() + " delivered " + order.stacks() + " stacks of "
                 + order.crate().ownerName() + " for " + order.wage());

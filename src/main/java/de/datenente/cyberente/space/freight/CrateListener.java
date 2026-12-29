@@ -62,14 +62,14 @@ final class CrateListener implements Listener {
     // region Players
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        if (this.item.isCrate(event.getItemInHand()) && !this.yard.canPlace(event.getPlayer(), event.getBlock())) {
+        if (CrateItem.isCrate(event.getItemInHand()) && !this.yard.canPlace(event.getPlayer(), event.getBlock())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlaced(BlockPlaceEvent event) {
-        if (this.item.isCrate(event.getItemInHand())) this.yard.placed(event.getPlayer(), event.getBlock());
+        if (CrateItem.isCrate(event.getItemInHand())) this.yard.placed(event.getPlayer(), event.getBlock());
     }
 
     /** The crate stays until the database has let go of it. */

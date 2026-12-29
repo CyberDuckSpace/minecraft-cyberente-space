@@ -42,6 +42,8 @@ import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /**
@@ -153,7 +155,8 @@ final class CrateMenu {
         this.storage.openCrate(player, crate.id(), this.messages.text("crate.item.name"), place);
     }
 
-    private void askForWage(Player player, Contents contents) {
+    /** Also for a cargo box. */
+    void askForWage(Player player, Contents contents) {
         this.access.visit(
                 player,
                 visit -> this.windows.askForMoney(
@@ -177,6 +180,7 @@ final class CrateMenu {
                 return;
             }
             List<MenuEntry> buttons = this.bases.all().stream()
+                    .filter(base -> !stands(contents.crate(), base))
                     .map(base -> this.windows.button(
                             this.messages.text("freight.post.confirm", base.name()),
                             Material.EMERALD,
@@ -186,13 +190,22 @@ final class CrateMenu {
                     player,
                     this.messages.text("crate.menu.post"),
                     List.of(
-                            this.messages.text("crate.menu.stacks", contents.stacks()),
+                            this.messages.text("freight.post.stacks", contents.stacks()),
                             this.messages.text(
                                     "freight.order.wage", visit.service().format(wage)),
                             this.messages.text("auction.menu.balance", visit.money()),
                             this.messages.text("freight.post.where")),
                     buttons);
         });
+    }
+
+    /** Goods that are there already need nobody who brings them. */
+    private boolean stands(Crate crate, StationBase base) {
+        World world = crate.findWorld();
+        if (world == null) return false;
+        Block block = world.getBlockAt(crate.x(), crate.y(), crate.z());
+        return this.bases.isInStation(block)
+                && this.bases.at(block).filter(base::equals).isPresent();
     }
 
     private void post(Player player, Crate crate, long wage, StationBase base) {
@@ -206,8 +219,8 @@ final class CrateMenu {
     }
 
     private Component result(MoneyService service, long wage, Posted posted) {
-        if (posted.result() == PostResult.EMPTY) return this.messages.text("freight.post.empty");
-        if (posted.result() == PostResult.IN_USE) return this.messages.text("crate.in-use");
+        if (posted.result() == PostResult.EMPTY) return this.messages.text("freight.post.nothing");
+        if (posted.result() == PostResult.IN_USE) return this.messages.text("freight.post.in-use");
         return switch (posted.receipt().outcome()) {
             case PAID ->
                 this.messages.text(
