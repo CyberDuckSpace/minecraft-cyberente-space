@@ -80,6 +80,14 @@ class CarTurretTest {
         assertEquals(expected, this.turret.pose().pitch(), DELTA);
     }
 
+    @Test
+    void theBarrelStaysAboveTheRoofWhileTheShotGoesLower() {
+        TurretPose low = new TurretPose(0f, 45f);
+        assertEquals(20f, low.barrelPitch(), DELTA);
+        assertEquals(-Math.sin(Math.toRadians(45)), low.direction().y, DELTA);
+        assertEquals(-45f, new TurretPose(0f, -45f).barrelPitch(), DELTA);
+    }
+
     /** What the driver sees is where the shot goes, but only when the turret has got there. */
     @Test
     void pointsWhereTheDriverLooks() {

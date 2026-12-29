@@ -254,7 +254,7 @@ public record CarModel(
         /** Moves a point of this part and returns how it is turned. */
         Quaternionf move(Vector3f point, TurretPart part, TurretPose pose) {
             if (part == TurretPart.GUN) {
-                Quaternionf lifted = new Quaternionf().rotationX((float) Math.toRadians(pose.pitch()));
+                Quaternionf lifted = new Quaternionf().rotationX((float) Math.toRadians(pose.barrelPitch()));
                 lifted.transform(point.sub(this.hinge)).add(this.hinge);
             }
             Vector3f middle = new Vector3f(this.center.x, 0f, this.center.y);

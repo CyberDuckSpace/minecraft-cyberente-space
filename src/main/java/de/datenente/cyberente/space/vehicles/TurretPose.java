@@ -40,6 +40,9 @@ record TurretPose(float yaw, float pitch) {
     /** Up and down. */
     static final float MAX_PITCH = 45f;
 
+    /** The barrel is drawn no lower than this: further down it would go through the edge of the roof. */
+    private static final float LOWEST_BARREL = 20f;
+
     static final TurretPose REST = new TurretPose(0f, 0f);
 
     /** One tick further on the short way to where the driver looks; angles like in this pose. */
@@ -51,12 +54,20 @@ record TurretPose(float yaw, float pitch) {
 
     /** Where the cannon points if the front of the car is +Z and its left side +X. */
     Vector3f direction() {
-        return turned(CarModel.TurretPart.GUN).transform(new Vector3f(0f, 0f, 1f));
+        return turnedBase().rotateX((float) Math.toRadians(this.pitch)).transform(new Vector3f(0f, 0f, 1f));
     }
 
-    /** The whole turret turns, only the cannon also goes up and down. */
+    /** How a part is drawn: the whole turret turns, only the cannon also goes up and down. */
     Quaternionf turned(CarModel.TurretPart part) {
-        Quaternionf turned = new Quaternionf().rotationY((float) Math.toRadians(-this.yaw));
-        return part == CarModel.TurretPart.GUN ? turned.rotateX((float) Math.toRadians(this.pitch)) : turned;
+        Quaternionf turned = turnedBase();
+        return part == CarModel.TurretPart.GUN ? turned.rotateX((float) Math.toRadians(barrelPitch())) : turned;
+    }
+
+    float barrelPitch() {
+        return Math.min(this.pitch, LOWEST_BARREL);
+    }
+
+    private Quaternionf turnedBase() {
+        return new Quaternionf().rotationY((float) Math.toRadians(-this.yaw));
     }
 }
