@@ -56,7 +56,10 @@ public final class ZoneDecoration implements Listener {
     }
 
     private void protect(Cancellable event, Entity decoration, @Nullable Entity cause) {
-        this.zone.protect(event, decoration.getLocation().getBlock(), cause);
+        Block block = decoration.getLocation().getBlock();
+        // Far from the station of the End its crystals belong to the fight with the dragon
+        if (decoration instanceof EnderCrystal && !this.zone.isProtected(block)) return;
+        this.zone.protect(event, block, cause);
     }
 
     @EventHandler(ignoreCancelled = true)

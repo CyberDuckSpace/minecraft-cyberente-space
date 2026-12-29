@@ -28,16 +28,16 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.StationZone.Station;
-import de.datenente.cyberente.space.worlds.WorldRules;
 import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Guards keep the protected zones on moon and Mars free of monsters, and nobody else is hurt there. */
+/** Guards keep the protected zones on the planets free of monsters, and nobody else is hurt there. */
 public final class GuardModule {
 
     private final Guards guards;
@@ -70,11 +70,11 @@ public final class GuardModule {
 
     /** Only on the planets, whatever else is protected. */
     private static Optional<Station> stationAt(StationZone zone, Block block) {
-        return WorldRules.isSpaceWorld(block.getWorld()) ? zone.stationAt(block) : Optional.empty();
+        return Planet.of(block.getWorld()).isPresent() ? zone.stationAt(block) : Optional.empty();
     }
 
     private static boolean isNear(StationZone zone, Location place) {
-        return WorldRules.isSpaceWorld(place.getWorld()) && zone.isNear(place, (int) GuardPatrol.WIDE);
+        return Planet.of(place.getWorld()).isPresent() && zone.isNear(place, (int) GuardPatrol.WIDE);
     }
 
     public void close() {

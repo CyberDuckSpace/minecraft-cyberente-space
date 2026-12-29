@@ -176,6 +176,18 @@ class StationZoneTest {
     }
 
     @Test
+    void aWholeWorldCanBeProtected() {
+        Block far = block(beside(500), Material.OAK_PLANKS);
+        assertTrue(canPlace(far));
+        this.zone.protectAll(this.world::equals);
+        assertFalse(canPlace(far));
+        assertTrue(isKept(far));
+        assertTrue(this.zone.isFixed(far));
+        assertFalse(this.zone.isProtected(far), "guards and safety are only for the station");
+        assertEquals(Optional.empty(), this.zone.stationAt(far));
+    }
+
+    @Test
     void pistonsMoveNothingIn() {
         BlockPistonExtendEvent event = mock(BlockPistonExtendEvent.class);
         Block outside = block(beside(ZoneShape.MARGIN + 15), Material.STONE);
