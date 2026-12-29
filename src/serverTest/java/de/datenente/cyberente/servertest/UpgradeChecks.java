@@ -144,8 +144,9 @@ final class UpgradeChecks {
         changed.editPersistentDataContainer(data -> data.set(TOOL_LEVEL, PersistentDataType.INTEGER, 3));
         ItemStack old = saved(changed);
         for (DeviceValue value : device.values()) {
+            // Some values end before that
             isTrue(
-                    tool.levels(old).of(value) == 3,
+                    tool.levels(old).of(value) == Math.min(3, value.maxLevel()),
                     value.id() + " has level " + tool.levels(old).of(value));
         }
         ItemStack broken = plain.clone();
