@@ -27,6 +27,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -111,6 +112,11 @@ final class CarBody {
     /** Stand-in body for Bedrock players (wears the car model), hidden from everyone else. */
     final ArmorStand bedrockBody;
 
+    private final BedrockSignal bedrockSignal;
+
+    /** The own entity some Bedrock players see instead of the stand-in, only for the battle car. */
+    private final @Nullable BedrockCarEntity bedrockCar;
+
     /** The entity yaw of the displays (kept); they turn through their transformation, see {@link CarModel#move}. */
     final float spawnYaw;
 
@@ -148,6 +154,10 @@ final class CarBody {
         this.packBody = spawnPackBody(world, location, this.model, this.color);
         this.bedrockBody = BedrockStand.spawn(world, location, carItem(this.model, this.color, 0f));
         this.bedrockBody.setVisibleByDefault(false);
+        this.bedrockSignal = new BedrockSignal(this.bedrockBody);
+        this.bedrockCar = this.model.hasMouth()
+                ? new BedrockCarEntity(services.plugin(), services.bedrockEntities(), this.color, this::replaced)
+                : null;
         fleet.track(this.seat, car);
         fleet.track(this.bedrockBody, car);
         // Before any player gets in: the first passenger is never a player, so the client never takes control
@@ -344,8 +354,12 @@ final class CarBody {
         }
     }
 
-    /** Turns the displays to the yaw of the car and moves the mouth. */
-    void turn(float yaw, BitePose bite) {
+    /**
+     * Turns the displays to the yaw of the car and moves the mouth.
+     *
+     * @param speed blocks per tick, below 0 = backwards
+     */
+    void turn(float yaw, BitePose bite, double speed) {
         if (yaw != this.shownYaw || !bite.equals(this.shownBite)) {
             float turn = Car.wrap(yaw - this.spawnYaw);
             this.model.move(this.parts, PASSENGER_HEIGHT, turn, bite);
@@ -361,6 +375,13 @@ final class CarBody {
             this.shownBite = bite;
         }
         this.bedrockBody.setRotation(yaw, 0f);
+        if (this.bedrockCar != null) this.bedrockCar.move(yaw, speed, !bite.equals(BitePose.REST));
+    }
+
+    /** What only the look for Bedrock has to be told, see {@link BedrockSignal}. */
+    void signal(int state) {
+        this.bedrockSignal.show(state);
+        if (this.bedrockCar != null) this.bedrockCar.signal(state);
     }
     // endregion
 
@@ -370,7 +391,32 @@ final class CarBody {
         boolean blocks = view == CarView.BLOCKS;
         this.parts.forEach(part -> show(viewer, plugin, part, blocks));
         show(viewer, plugin, this.packBody, view == CarView.PACK || view == CarView.MOD);
-        show(viewer, plugin, this.bedrockBody, view == CarView.BEDROCK);
+        boolean bedrock = view == CarView.BEDROCK;
+        if (this.bedrockCar != null) {
+            if (bedrock) this.bedrockCar.showTo(viewer, this.seat, this.shownYaw);
+            else this.bedrockCar.hideFrom(viewer);
+        }
+        show(viewer, plugin, this.bedrockBody, bedrock && !hasBedrockCar(viewer.getUniqueId()));
+    }
+
+    private boolean hasBedrockCar(UUID viewer) {
+        return this.bedrockCar != null && this.bedrockCar.isSeenBy(viewer);
+    }
+
+    /** This Bedrock player sees the own entity: only now the stand-in may go. On any thread. */
+    private void replaced(UUID player) {
+        Plugin plugin = this.services.plugin();
+        this.services
+                .scheduler()
+                .runOn(
+                        this.seat,
+                        () -> {
+                            Player viewer = plugin.getServer().getPlayer(player);
+                            if (viewer == null || !hasBedrockCar(player)) return;
+                            viewer.hideEntity(plugin, this.bedrockBody);
+                            this.bedrockCar.refresh();
+                        },
+                        null);
     }
 
     private static void show(Player viewer, Plugin plugin, Entity part, boolean visible) {
@@ -388,6 +434,7 @@ final class CarBody {
         ItemStack item = carItem(this.model, newColor, 0f);
         if (this.packBody.isValid()) this.packBody.setItemStack(item);
         this.bedrockBody.getEquipment().setItem(EquipmentSlot.HEAD, item);
+        if (this.bedrockCar != null) this.bedrockCar.paint(newColor);
     }
     // endregion
 
@@ -396,6 +443,8 @@ final class CarBody {
         List<Entity> all = new ArrayList<>(this.parts);
         all.add(this.packBody);
         all.add(this.bedrockBody);
+        Entity carrier = this.bedrockCar == null ? null : this.bedrockCar.close();
+        if (carrier != null) all.add(carrier);
         all.addAll(this.hitboxes);
         all.addAll(this.grip.entities());
         for (Pig passengerSeat : this.passengerSeats) {

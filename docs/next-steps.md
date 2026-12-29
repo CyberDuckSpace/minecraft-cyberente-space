@@ -335,6 +335,13 @@ Tod (mit und ohne `keepInventory`, Kopf), Weltwechsel, Verlassen, Absturz und St
 
 Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests, `GuardChecks` ist geschrieben, aber noch nicht gelaufen. Offen: Aussehen beim
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
+## Zu prüfen: Kampfauto als eigene Entity auf Bedrock
+
+Schalter `bedrock_cars`, aus. Der Versuch steht in [concepts/cars.md](concepts/cars.md#eigene-entity-für-bedrock-versuch). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
+Protokoll-Client, der nichts zeichnet: Ersetzen, Farbe, Tempo, Maul, Licht, Bremse, Schalter aus und an, weggehen und wiederkommen, Entfernen, ohne Erweiterung. Offen, nur am Gerät:
+Aussehen und Höhe, Sitz des Fahrers, Drehrichtung und Lenkung, Räder, Material der Lichter, Auspuff, Treffer und Einsteigen durch Antippen, Ruckeln. Danach entscheiden, ob
+Erweiterung und Pack ins Release kommen und die anderen Fahrzeuge folgen.
+
 ## Zu prüfen: Kampf-Sachen und Panzerwagen
 
 Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests sind

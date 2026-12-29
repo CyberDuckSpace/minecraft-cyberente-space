@@ -22,6 +22,11 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
+    # Own entities for Bedrock players
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
 
 permissions:
   cyberente.space.features:

@@ -19,6 +19,7 @@ def coreVersion = "4.3.0"
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
 def localCore = providers.gradleProperty("coreJar").orNull
 def cyberEnte = localCyberEnte ? files(localCyberEnte) : "de.datenente:CyberEnte:${cyberEnteVersion}@jar"
+def geyserApi = "org.geysermc.geyser:api:2.12.2-SNAPSHOT"
 def core = localCore ? files(localCore) : "de.datenente:CyberEnte-Core:${coreVersion}@jar"
 
 repositories {
@@ -34,6 +35,14 @@ repositories {
     maven {
         name = "CodeMC"
         url = uri("https://repo.codemc.io/repository/maven-public/")
+    }
+    maven {
+        name = "opencollab"
+        url = uri("https://repo.opencollab.dev/main/")
+        content {
+            includeGroupByRegex("org\\.geysermc.*")
+            includeGroupByRegex("org\\.cloudburstmc.*")
+        }
     }
     // CyberEnte and the core have no Maven repository: their jars come from the GitHub releases
     exclusiveContent {
@@ -80,6 +89,32 @@ sourceSets {
     }
 }
 
+// Geyser asks for own entities before any plugin runs: a small extension of its own, CyberEnte-Space-Geyser.jar
+sourceSets {
+    geyser
+}
+
+def geyserJar = tasks.register("geyserJar", Jar) {
+    description = "Builds the extension for Geyser."
+    archiveFileName = "${project.name}-Geyser.jar"
+    from sourceSets.geyser.output
+}
+
+tasks.named("compileGeyserJava") {
+    // Geyser also runs on older versions of Java than this plugin
+    options.encoding = "UTF-8"
+    options.release = 21
+}
+
+tasks.named("processGeyserResources") {
+    def props = [version: version]
+    inputs.properties props
+    filteringCharset "UTF-8"
+    filesMatching("extension.yml") {
+        expand props
+    }
+}
+
 def moonTemplates = layout.buildDirectory.dir("generated/moon-templates")
 
 def generateMoonTemplates = tasks.register("generateMoonTemplates", JavaExec) {
@@ -106,6 +141,10 @@ dependencies {
     compileOnly(core)
     compileOnly(cyberEnte)
 
+    // Own entities for Bedrock players; optional, comes with Geyser
+    compileOnly(geyserApi)
+    geyserCompileOnly(geyserApi)
+
     // Tests (JUnit 6 + Mockito, no running server)
     testImplementation(core)
     testImplementation(cyberEnte)
@@ -113,6 +152,8 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testImplementation("org.mockito:mockito-core:5.25.0")
     testImplementation(sourceSets.generator.output)
+    testImplementation(sourceSets.geyser.output)
+    testImplementation(geyserApi)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
@@ -218,6 +259,7 @@ tasks {
     build {
         dependsOn(spotlessApply)
         dependsOn(shadowJar)
+        dependsOn(geyserJar)
     }
 }
 

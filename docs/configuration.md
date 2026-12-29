@@ -16,6 +16,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "vehicle": true,
     "cars": true,
     "armored_car": false,
+    "bedrock_cars": false,
     "boats": true,
     "races": false,
     "ufo": true,
@@ -82,6 +83,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `races` | Laufende Rennen fallen aus, Einsätze kommen zurück, alle sind wieder dort, wo sie vorher waren. Die Rennwelt wird gelöscht, `/race`, Menüknopf, Auto und Bestenlisten in der Lobby fehlen. Bestzeiten bleiben. Braucht `cars` und einen Server, der Welten erzeugen kann (nicht Folia) |
 | `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
 | `armored_car` | Standard. Den [Panzerwagen](features.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
+| `bedrock_cars` | Standard. Bedrock-Spieler sehen das Kampfauto als Modell am Rüstungsständer. **Eingeschaltet** (Versuch) ist es für sie eine eigene Entity mit rollenden Rädern, Maul und Licht. Braucht `cars`, Geyser auf diesem Server und dort die [Erweiterung](concepts/cars.md#eigene-entity-für-bedrock-versuch). Fehlt etwas, bleibt das alte Aussehen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Tiere bleiben gespeichert, sind aber zu. |
 | `rockets` | Standard. Jäger und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |

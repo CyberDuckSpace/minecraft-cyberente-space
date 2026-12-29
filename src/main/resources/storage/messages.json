@@ -481,6 +481,7 @@
   "feature.armored-car": "Panzerwagen mit Laser (trifft auch Spieler)",
   "feature.races": "Autorennen mit geliehenen Autos (/race), in eigener Welt",
   "feature.cars": "Autos",
+  "feature.bedrock-cars": "Kampfauto mit Rädern und Maul für Bedrock (Versuch)",
   "feature.boats": "Boote",
   "feature.cargo-boxes": "Frachtboxen statt Verladekisten, auch im Laderaum der Schiffe (braucht storage)",
   "feature.larger-bases": "Größere Stationen mit Startbahn, Nebenbasen und kaputte Basen",

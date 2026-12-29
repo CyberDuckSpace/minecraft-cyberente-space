@@ -46,6 +46,11 @@ final class Vehicles {
                 .findFirst();
     }
 
+    /** The player sees all vehicles anew. */
+    void showTo(Player player) {
+        this.fleets.forEach(fleet -> fleet.showTo(player));
+    }
+
     /** The server stops; after the scheduler. */
     void close() {
         this.fleets.forEach(Fleet::clean);

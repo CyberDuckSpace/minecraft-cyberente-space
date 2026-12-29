@@ -35,6 +35,8 @@ public enum Feature implements Switch<Feature> {
     CARS("feature.cars", VEHICLE),
     /** The car with weapons; it is bought and driven as long as this and the cars are on. */
     ARMORED_CAR("feature.armored-car", CARS),
+    /** The battle car as an own entity for Bedrock players; needs the Geyser extension, else nothing changes. */
+    BEDROCK_CARS("feature.bedrock-cars", CARS),
     BOATS("feature.boats", VEHICLE),
     /** Races against others and the clock, in a world of their own. */
     RACES("feature.races", CARS),
@@ -159,7 +161,7 @@ public enum Feature implements Switch<Feature> {
     public Optional<String> groupKey() {
         return Optional.of(
                 switch (this) {
-                    case VEHICLE, CARS, ARMORED_CAR, BOATS, RACES, UFO, SHIPS, TRACTOR_BEAM, ROCKETS ->
+                    case VEHICLE, CARS, ARMORED_CAR, BEDROCK_CARS, BOATS, RACES, UFO, SHIPS, TRACTOR_BEAM, ROCKETS ->
                         "features.group.vehicles";
                     case MOON,
                             MARS,
