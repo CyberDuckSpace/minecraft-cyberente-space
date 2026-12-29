@@ -150,7 +150,10 @@ aus wie bisher, zwei Spieler an einer Kiste, beide Stationen, Endertruhe, Kaufen
 andere Welten, Weltwechsel, Verlassen und Tod mit Items an der Maus, Ausschalten, Stopp und Absturz (`kill -9`) bei offenem Lager, Datenbank gestoppt und
 angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü als Kiste. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Stationen.
 
-Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Ecken), zwei echte Server mit derselben Datenbank (nur die Sperre ist
+Neu und nur mit Unit-Tests geprüft, Servertests sind geschrieben, aber nicht gelaufen: Lagerräume in neuen Stationen, Reihen und Seiten, Preise aus
+`config.json`, alle Menüs über Core, die Stationskiste (Schalter `station_chest`: Klicks, zwei Server, Absturz, Verlauf, Einzahlen).
+
+Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Lagerräume), zwei echte Server mit derselben Datenbank (nur die Sperre ist
 geprüft), Kicken, Folia mit Spielern.
 
 ## Zu prüfen: Auktionshaus und Abholaufträge
@@ -268,7 +271,7 @@ und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und d
 
 Schalter `selling`, `station_shops`, `own_gear`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Bezahlen genau einmal, Ausfall,
 Tageslimit, volles Konto, Preise, Orte). Servertests sind geschrieben, aber noch nicht gelaufen. Offen: alles mit Spielern, Java und Bedrock, Paper und Folia: Fenster schließen,
-Tod, Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der Maus, volles Inventar, zwei Server, Datenbank-Ausfall. Der Skin von Vega
+Tod (mit und ohne `keepInventory`, Kopf), Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der Maus, volles Inventar, zwei Server, Datenbank-Ausfall. Der Skin von Vega
 (`entity/npc/vega`) fehlt noch im Pack: Ohne ihn sehen Java-Spieler mit Pack dort eine fehlende Textur, also erst das Pack, dann `selling`.
 
 ## Zu prüfen: UFO und Raumschiffe
