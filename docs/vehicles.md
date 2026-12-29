@@ -9,13 +9,18 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `VehicleTool` | Eine Aktion eines bestimmten Fahrzeugs: was sie tut, wann es sie gibt (`when`), ihr Name gerade (`labelled`), die Zahl darin |
 | `ControlLayout` | Welche Taste und welcher Platz der Leiste was auslöst. Kennt kein Fahrzeug; was eins nicht kann, wird übersprungen |
 | `ControlGroup` | Auto, Boot, Schiff: je eine übliche Belegung |
-| `ControlChoice` | Die Belegung eines Spielers, beim Einsteigen gefragt; bisher für alle die übliche |
+| `ControlChoice` | Die Belegung eines Spielers, beim Fahren immer wieder gefragt |
 | `VehicleTools` | Führt alles aus, für jedes Fahrzeug gleich; bringt Hupe und Bordmenü mit |
 | `VehicleBar`, `PacketBar` | Bilder über der Leiste, nur beim Client |
 | `Vehicle`, `Vehicles` | Das Fahrzeug (`tools()`, `canUse(action)`, …) und alle Flotten |
-| `DriverListener`, `ActionCommands`, `VehicleToolMenu` | Tasten, `/vehicle <wort>` und Menü, ohne ein Fahrzeug zu kennen |
+| `DriverListener`, `ActionCommands` | Tasten und `/vehicle <wort>`, ohne ein Fahrzeug zu kennen |
+| `OnboardMenu`, `FootMenu`, `TravelMenu`, `AnimalMenu` | Die Menüs, einmal beschrieben mit `Menus` aus Core |
+| `ControlStyle`, `ControlMenu` | Leiste oder ein Bild (Bereich `vehicles` in `/settings`) und die Belegung |
+| `HornGroup`, `Horns`, `BuiltInHorns` | Welche Hupen eine Art hat und welche der Spieler gewählt hat |
+| `VehicleDye` | Umfärben mit Farbstoff |
 
-**Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, `/vehicle horn` und `/vehicle color` gehen über `Vehicles`.
+**Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, `/vehicle horn` und `/vehicle color` gehen über `Vehicles`. Hat ein einzelnes
+Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/item`), geht sie vor. `HornGroup.PLANE` ist vorbereitet; mit den Flugzeugen kommt sie in `HornGroup.IN_USE`.
 
 **Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:
 
@@ -35,8 +40,7 @@ einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener
 
 **`DriverGrip`:** Java meldet Rechtsklicks mit leerer Hand nicht, darum ist um den Fahrer etwas zum Klicken, außer mit dem eigenen Item in der Hand.
 
-**Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen, das Menü von `/vehicle` in Autos und Booten (Modell, Farbe,
-Hupe) und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Boxen und Reisen.
+**Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Boxen und Reisen.
 
 ## Waffen
 
