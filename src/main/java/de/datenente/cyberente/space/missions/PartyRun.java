@@ -39,6 +39,7 @@ import org.jspecify.annotations.Nullable;
  * @param active false once it is finished or given up
  * @param failed why it is over, null if it is not or was finished or given up
  * @param usedMillis of the time limit, see {@link Failing}
+ * @param origin where it comes from if a player has shared it, null if it was accepted for the party
  * @param version higher after each change of the party
  */
 record PartyRun(
@@ -53,6 +54,7 @@ record PartyRun(
         boolean active,
         @Nullable FailReason failed,
         long usedMillis,
+        @Nullable Origin origin,
         int version) {
 
     private static final String SEED = "party/";
@@ -62,6 +64,15 @@ record PartyRun(
 
         static final Worker NEW = new Worker(0, false);
     }
+
+    /**
+     * The mission of their own a player has shared with the party.
+     *
+     * @param seed all places stay where they were, see {@link Assignment#seed}
+     * @param owner whose things and objects stay as they were; null once they have left the party, because they can accept the
+     *     same stage again
+     */
+    record Origin(String seed, @Nullable UUID owner) {}
 
     PartyRun {
         workers = Map.copyOf(workers);
@@ -105,11 +116,26 @@ record PartyRun(
                 true,
                 this.usedMillis,
                 false);
-        return Optional.of(new Assignment(player, found, progress, SEED + this.id, this.mode));
+        String run = SEED + this.id;
+        String seed = this.origin == null ? run : this.origin.seed();
+        return Optional.of(new Assignment(player, found, progress, seed, run, stageId(player, run), this.mode));
+    }
+
+    /** What the player who has shared it already has keeps its marks. */
+    private String stageId(UUID player, String run) {
+        if (this.origin != null && this.origin.owner() != null) {
+            if (this.mode == PartyMode.TOGETHER || isSharedBy(player)) return this.origin.seed();
+        }
+        return this.mode == PartyMode.TOGETHER ? run : player + "/" + run;
+    }
+
+    /** Whether it was the own mission of this player. */
+    boolean isSharedBy(UUID player) {
+        return this.origin != null && player.equals(this.origin.owner());
     }
 
     /** Whether the mission is this run. */
     boolean isRunOf(Assignment assignment) {
-        return assignment.isParty() && assignment.seed().equals(SEED + this.id);
+        return assignment.isParty() && assignment.run().equals(SEED + this.id);
     }
 }

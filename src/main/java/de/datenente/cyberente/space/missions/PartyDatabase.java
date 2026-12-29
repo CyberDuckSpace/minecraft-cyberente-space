@@ -74,6 +74,15 @@ public final class PartyDatabase implements HibernateDatabase {
     }
 
     /**
+     * The answer to sharing an own mission.
+     *
+     * @param run as it is now, null if there is none
+     * @param progress the own missions of the player
+     * @param isDone false if the mission or that of the party was another one than the player was shown
+     */
+    record Sharing(@Nullable PartyRun run, Map<String, MissionProgress> progress, boolean isDone) {}
+
+    /**
      * The answer to counting something.
      *
      * @param run as it is now, null if there is none
@@ -142,10 +151,7 @@ public final class PartyDatabase implements HibernateDatabase {
             if (!offer.isAcceptable()) {
                 return new Acceptance(present == null ? null : run(session, present), offer);
             }
-            if (present != null) {
-                giveUp(session, present);
-                workers(session, present).forEach(session::remove);
-            }
+            if (present != null) clear(session, present);
             boolean isDaily = offer.state() == Offer.State.DAILY;
             if (isDaily) daily.store(daily.daily().asTaken());
             int stage = offer.assignment().progress().stage(mission).number();
@@ -153,6 +159,49 @@ public final class PartyDatabase implements HibernateDatabase {
             row.start(mission.id(), stage, mode, isDaily ? player : null);
             if (present == null) session.persist(row);
             return new Acceptance(run(session, row), offer);
+        });
+    }
+
+    private void clear(Session session, SQLPartyRun row) {
+        giveUp(session, row);
+        workers(session, row).forEach(session::remove);
+    }
+
+    /**
+     * Makes an accepted mission of a player that of the party. What they have done stays, and it is not their own any more.
+     *
+     * @param used of the time limit, the database can know less
+     * @param expected see {@link #accept}
+     */
+    CompletableFuture<Sharing> share(
+            Party party, Assignment shown, PartyMode mode, long used, @Nullable String expected) {
+        UUID player = shown.player();
+        Mission mission = shown.mission();
+        return supplyAsync("share a mission with the party " + party.id(), session -> {
+            SQLPartyRun present = lock(session, party.id());
+            Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
+            SQLMission row = rows.get(mission.id());
+            Assignment own = row == null ? null : Assignment.of(player, mission, row.progress());
+            String running = present != null && present.isActive() ? present.getRunUuid() : null;
+            boolean isOld = own == null
+                    || !own.progress().active()
+                    || !own.stageId().equals(shown.stageId())
+                    || running != null && !running.equals(expected);
+            if (isOld) {
+                PartyRun now = present == null ? null : run(session, present);
+                return new Sharing(now, MissionTables.progress(rows), false);
+            }
+            if (present != null) clear(session, present);
+            MissionProgress progress = own.progress();
+            SQLPartyRun started = present != null ? present : new SQLPartyRun(party.id());
+            started.start(mission.id(), progress.stage(mission).number(), mode, progress.isDaily() ? player : null);
+            started.takeOver(own, used);
+            if (present == null) session.persist(started);
+            if (mode == PartyMode.ALONE) {
+                worker(session, started, player).store(new PartyRun.Worker(progress.delivered(), false));
+            }
+            row.store(progress.cancel());
+            return new Sharing(run(session, started), MissionTables.progress(rows), true);
         });
     }
 
@@ -288,6 +337,7 @@ public final class PartyDatabase implements HibernateDatabase {
             reopenDaily(session, before);
             row.loseDaily();
         }
+        if (hasLostOwner(before, rest)) row.loseOwner();
         for (SQLPartyWorker worker : workers(session, row)) {
             if (rest.contains(worker.player()) || worker.worker().done()) continue;
             session.remove(worker);
@@ -299,9 +349,15 @@ public final class PartyDatabase implements HibernateDatabase {
     /** Whether something is left of players who are not in the party any more, or of a run that is over. */
     static boolean isUnsettled(PartyRun run, Party party) {
         return run.daily() != null && !party.contains(run.daily())
+                || hasLostOwner(run, party)
                 || run.workers().entrySet().stream()
                         .anyMatch(worker -> !worker.getValue().done() && !party.contains(worker.getKey()))
                 || run.mode() == PartyMode.ALONE && isOver(run, party);
+    }
+
+    private static boolean hasLostOwner(PartyRun run, Party party) {
+        PartyRun.Origin origin = run.origin();
+        return origin != null && origin.owner() != null && !party.contains(origin.owner());
     }
 
     /** Together it is over with the last item, otherwise when nobody has anything left to do. */
@@ -315,8 +371,7 @@ public final class PartyDatabase implements HibernateDatabase {
         return supplyAsync("end the mission of the party " + party, session -> {
             SQLPartyRun row = lock(session, party);
             if (row == null) return null;
-            giveUp(session, row);
-            workers(session, row).forEach(session::remove);
+            clear(session, row);
             session.remove(row);
             return null;
         });

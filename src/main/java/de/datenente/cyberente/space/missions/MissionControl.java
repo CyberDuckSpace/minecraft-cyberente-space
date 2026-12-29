@@ -52,7 +52,7 @@ final class MissionControl {
     private final MissionRewards rewards;
     private final MissionOverview overview;
 
-    /** The seeds of what fails right now: it can have several reasons at once. */
+    /** The runs that fail right now: it can have several reasons at once. */
     private final Set<String> failing = ConcurrentHashMap.newKeySet();
 
     MissionControl(
@@ -131,14 +131,14 @@ final class MissionControl {
 
     /** Only if this stage is still going on. */
     CompletableFuture<MissionResult> fail(Assignment shown, FailReason reason) {
-        if (!this.failing.add(shown.seed())) return CompletableFuture.completedFuture(MissionResult.NOT_ACCEPTED);
+        if (!this.failing.add(shown.run())) return CompletableFuture.completedFuture(MissionResult.NOT_ACCEPTED);
         CompletableFuture<MissionResult> answer = shown.isParty()
                 ? ifOn(() -> this.runs.fail(shown, reason).thenApply(MissionControl::result))
                 : end(
                         shown,
                         () -> this.database.fail(shown.player(), shown, reason),
                         online -> this.overview.failed(online, shown.mission(), reason));
-        return answer.whenComplete((result, error) -> this.failing.remove(shown.seed()));
+        return answer.whenComplete((result, error) -> this.failing.remove(shown.run()));
     }
 
     private Optional<Assignment> ofParty(UUID player, Mission mission) {

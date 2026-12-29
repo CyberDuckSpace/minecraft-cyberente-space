@@ -87,12 +87,12 @@ public final class FailWatch implements MissionListener, Listener {
             Assignment assignment = this.board.tracked(player.getUniqueId()).orElse(null);
             if (assignment == null || this.timers.left(assignment).isEmpty()) continue;
             // Once for the whole party
-            if (counted.add(assignment.seed())) count(assignment, passed);
+            if (counted.add(assignment.run())) count(assignment, passed);
         }
         if (++this.periods % SAVE_PERIODS != 0) return;
         save();
         // The database knows the time of the parties, they can go on at another server
-        this.timers.forget(assignment -> assignment.isParty() && !counted.contains(assignment.seed()));
+        this.timers.forget(assignment -> assignment.isParty() && !counted.contains(assignment.run()));
     }
 
     private void count(Assignment assignment, long millis) {

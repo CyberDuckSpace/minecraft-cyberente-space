@@ -261,6 +261,12 @@ final class MissionMenu {
                     Material.COMPASS,
                     clicker -> this.desk.overview().track(clicker, shown, talk)));
         }
+        if (!shown.isParty() && this.party.mayShare(player)) {
+            buttons.add(button(
+                    "mission.party.share",
+                    Material.PLAYER_HEAD,
+                    clicker -> this.party.share(clicker, shown, back -> goBack(back, talk))));
+        }
         if (!shown.isParty() || this.party.mayDecide(player)) {
             buttons.add(button("mission.menu.cancel", Material.RED_DYE, clicker -> confirm(clicker, talk, shown)));
         }

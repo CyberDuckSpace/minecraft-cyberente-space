@@ -109,6 +109,53 @@ final class PartyDesk implements Listener {
                 });
     }
 
+    /** Whether the player can share missions at the moment. */
+    boolean mayShare(Player player) {
+        return this.runs.acceptingFor(player.getUniqueId()).isPresent() && mayDecide(player);
+    }
+
+    /** Tells the player why they cannot share any mission. The answer is false if they can. */
+    boolean refuseSharing(Player player) {
+        if (mayShare(player)) return false;
+        String why = "mission.party.not-allowed";
+        if (!this.runs.areOn()) why = "mission.party.share-off";
+        else if (this.runs.acceptingFor(player.getUniqueId()).isEmpty()) why = "mission.party.share-nobody";
+        this.messages.send(player, why);
+        return true;
+    }
+
+    /**
+     * Makes an accepted mission of the player that of the party. The news tell the others.
+     *
+     * @param expected the run the menu showed, it ends now; null for none
+     * @param then gets the mission as it goes on
+     */
+    void share(Player player, Assignment own, PartyMode mode, @Nullable String expected, Consumer<Assignment> then) {
+        if (!this.board.isEnabled()) {
+            this.messages.send(player, "mission.disabled");
+            return;
+        }
+        if (refuseSharing(player)) return;
+        if (!own.mission().task().isOpen()) {
+            this.messages.send(
+                    player, "mission.party.share-closed", own.mission().name());
+            return;
+        }
+        UUID uuid = player.getUniqueId();
+        Party party = this.runs.acceptingFor(uuid).orElseThrow();
+        long used = this.board.timers().used(own);
+        this.steps.step(player, () -> this.runs.share(party, own, mode, used, expected), () -> {}, answer -> {
+            this.board.learn(uuid, answer.progress());
+            if (!answer.isDone()) {
+                this.messages.send(player, "mission.refused.old");
+                return;
+            }
+            this.messages.send(player, "mission.party.share-done", own.mission().name());
+            answer.run().assignment(uuid, own.mission()).ifPresent(then);
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1f, 1f);
+        });
+    }
+
     /**
      * Counts what the player has just handed in.
      *

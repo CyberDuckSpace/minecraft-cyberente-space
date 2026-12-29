@@ -37,6 +37,9 @@ import org.jspecify.annotations.Nullable;
  * A mission a player works on, and how far that is.
  *
  * @param seed all places of the stage follow from it: who has the same seed has the same target
+ * @param run the same for everybody who has the mission together, and for nobody else
+ * @param stageId the same for the whole stage. Whoever has the same count has the same one: what one of them does or finds
+ *     counts for all of them. It begins with the player if nobody else has it.
  * @param mode how the party of the player does it, null for a mission of their own
  */
 public record Assignment(
@@ -44,12 +47,14 @@ public record Assignment(
         Mission mission,
         MissionProgress progress,
         String seed,
+        String run,
+        String stageId,
         @Nullable PartyMode mode) {
 
     /** A mission of their own: another seed for each player and stage. */
     public static Assignment of(UUID player, Mission mission, MissionProgress progress) {
-        return new Assignment(
-                player, mission, progress, player + "/" + mission.id() + "/" + progress.completed(), null);
+        String stage = player + "/" + mission.id() + "/" + progress.completed();
+        return new Assignment(player, mission, progress, stage, stage, stage, null);
     }
 
     public int missing() {
@@ -62,17 +67,9 @@ public record Assignment(
     }
 
     // region Ids
-    /**
-     * The same for the whole stage. Whoever has the same count has the same one: what one of them does or finds counts for
-     * all of them. It begins with the player if nobody else has it.
-     */
-    public String stageId() {
-        return this.mode == PartyMode.ALONE ? this.player + "/" + this.seed : this.seed;
-    }
-
-    /** Another one for each step of the stage as well. */
+    /** Like {@link #stageId}, but another one for each step of the stage. */
     public String stepId() {
-        return stageId() + "/" + this.progress.delivered();
+        return this.stageId + "/" + this.progress.delivered();
     }
 
     /** For places that are the same for the whole stage. */
@@ -88,7 +85,14 @@ public record Assignment(
 
     /** The same stage with this many done, to look ahead. */
     Assignment at(int delivered) {
-        return new Assignment(this.player, this.mission, this.progress.withDelivered(delivered), this.seed, this.mode);
+        return new Assignment(
+                this.player,
+                this.mission,
+                this.progress.withDelivered(delivered),
+                this.seed,
+                this.run,
+                this.stageId,
+                this.mode);
     }
 
     /** How far away the places of this stage are; null for nearby. */

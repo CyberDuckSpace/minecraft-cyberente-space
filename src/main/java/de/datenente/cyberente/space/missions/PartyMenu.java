@@ -29,6 +29,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -76,6 +77,69 @@ final class PartyMenu {
         buttons.add(accept("mission.party.accept-alone", Material.ORANGE_DYE, talk, offer, PartyMode.ALONE, running));
     }
 
+    boolean mayShare(Player player) {
+        return this.party.mayShare(player);
+    }
+
+    /**
+     * Asks how to share an own mission with the party.
+     *
+     * @param back to where the player was
+     */
+    void share(Player player, Assignment own, Consumer<Player> back) {
+        if (this.party.refuseSharing(player)) return;
+        PartyRun running = this.runs.runOf(player.getUniqueId()).orElse(null);
+        int goal = own.progress().stage(own.mission()).goal();
+        this.menus.show(
+                player,
+                Menu.list(shareTitle(own))
+                        .text(this.messages.text(
+                                "mission.party.share-kept", own.progress().delivered(), goal))
+                        .text(line("mission.party.about-together"))
+                        .text(line("mission.party.about-alone"))
+                        .buttons(List.of(
+                                share(
+                                        "mission.party.share-together",
+                                        Material.LIME_DYE,
+                                        own,
+                                        PartyMode.TOGETHER,
+                                        running,
+                                        back),
+                                share(
+                                        "mission.party.share-alone",
+                                        Material.ORANGE_DYE,
+                                        own,
+                                        PartyMode.ALONE,
+                                        running,
+                                        back)))
+                        .oneColumn()
+                        .back(back)
+                        .build());
+    }
+
+    private Component shareTitle(Assignment own) {
+        return this.messages.text("mission.party.share-title", own.mission().name());
+    }
+
+    private MenuEntry share(
+            String key,
+            Material icon,
+            Assignment own,
+            PartyMode mode,
+            @Nullable PartyRun running,
+            Consumer<Player> back) {
+        return MenuEntry.of(this.messages.text(key), icon, clicker -> {
+            if (running == null) this.desk.overview().share(clicker, own, mode, null);
+            else
+                replace(
+                        clicker,
+                        shareTitle(own),
+                        running,
+                        sure -> this.desk.overview().share(sure, own, mode, running.id()),
+                        back);
+        });
+    }
+
     private MenuEntry accept(
             String key, Material icon, Talk talk, Offer offer, PartyMode mode, @Nullable PartyRun running) {
         return MenuEntry.of(this.messages.text(key), icon, clicker -> {
@@ -86,20 +150,21 @@ final class PartyMenu {
 
     /** A new mission ends the one before for everybody. */
     private void confirm(Player player, Talk talk, Mission mission, PartyMode mode, PartyRun running) {
-        String before = this.rules.byId(running.mission()).map(Mission::name).orElse(running.mission());
-        MenuEntry yes = MenuEntry.of(
-                this.messages.text("mission.party.replace-now"),
-                Material.RED_DYE,
-                clicker -> this.desk.acceptForParty(clicker, mission, talk, mode, running.id()));
-        MenuEntry no = MenuEntry.of(
-                this.messages.text("mission.menu.keep"), Material.ARROW, clicker -> this.desk.visit(clicker, talk));
-        this.menus.show(
+        replace(
                 player,
-                Menu.question(
-                        this.messages.text("mission.party.replace-title", mission.name()),
-                        List.of(this.messages.text("mission.party.replace", before)),
-                        yes,
-                        no));
+                this.messages.text("mission.party.replace-title", mission.name()),
+                running,
+                clicker -> this.desk.acceptForParty(clicker, mission, talk, mode, running.id()),
+                clicker -> this.desk.visit(clicker, talk));
+    }
+
+    private void replace(
+            Player player, Component title, PartyRun running, Consumer<Player> onYes, Consumer<Player> onNo) {
+        String before = this.rules.byId(running.mission()).map(Mission::name).orElse(running.mission());
+        MenuEntry yes = MenuEntry.of(this.messages.text("mission.party.replace-now"), Material.RED_DYE, onYes);
+        MenuEntry no = MenuEntry.of(this.messages.text("mission.menu.keep"), Material.ARROW, onNo);
+        this.menus.show(
+                player, Menu.question(title, List.of(this.messages.text("mission.party.replace", before)), yes, no));
     }
 
     /** What a menu says about an accepted mission besides the rest. */
