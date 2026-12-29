@@ -234,6 +234,11 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
     public boolean hasRecipes() {
         return this.getStorage().isRecipes();
     }
+
+    /** Of the UFO, ships and planes. */
+    public boolean hasShipRecipes() {
+        return this.getStorage().isShipRecipes();
+    }
     // endregion
 
     // region Horns

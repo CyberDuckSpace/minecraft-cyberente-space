@@ -388,7 +388,7 @@ public final class VehicleModule {
                 planes(),
                 this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
-        yard.registerRecipes();
+        if (config.hasShipRecipes()) yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
             core.getExtraItems()
                     .addVariants(

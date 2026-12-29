@@ -65,6 +65,7 @@ class VehicleConfigTest {
         assertEquals(8, config.getMaxCarsPerChunk());
         assertEquals(6, config.getMaxAnimalsInUfo());
         assertFalse(config.hasRecipes());
+        assertTrue(config.hasShipRecipes());
     }
 
     @Test

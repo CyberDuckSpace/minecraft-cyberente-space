@@ -58,6 +58,8 @@ public class VehicleObject {
     int maxAnimalsInUfo = 6;
     // Whether cars can be crafted (recipes in docs/recipes.md)
     boolean recipes = false;
+    // The same for the UFO, ships and planes
+    boolean shipRecipes = true;
     // The horns (space bar); the driver chooses with /vehicle horn
     Horns horns = new Horns();
 
