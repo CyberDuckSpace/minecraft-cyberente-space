@@ -60,6 +60,9 @@ permissions:
   cyberente.return:
     description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
     default: true
+  cyberente.race:
+    description: Erlaubt /race - Autorennen erstellen und mitfahren.
+    default: true
   cyberente.auction:
     description: Erlaubt /auction - im Auktionshaus kaufen und verkaufen, Abholaufträge aufgeben und annehmen.
     default: true
