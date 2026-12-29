@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.auction;
+package de.datenente.cyberente.space.menus;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -21,17 +21,15 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.auction;
+package de.datenente.cyberente.space.menus;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.MenuInput;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
-import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.util.List;
 import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
@@ -40,10 +38,11 @@ import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 /**
- * What the windows of the auction house and of the pickup orders have in common. Everything on the player's thread. A window
- * can stay open for long, so every click has to ask again what is allowed and still there.
+ * What the menus of storage, auction house and pickup orders have in common. Everything on the player's thread. A menu can
+ * stay open for long, so every click has to ask again what is allowed and still there.
  */
 public final class Windows {
 
@@ -55,54 +54,69 @@ public final class Windows {
 
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final MenuDialogs dialogs;
+    private final Menus menus;
 
-    public Windows(TaskScheduler scheduler, Messages messages) {
+    /** @param menus see {@link SpaceMenus#trade} */
+    public Windows(TaskScheduler scheduler, Messages messages, Menus menus) {
         this.scheduler = scheduler;
         this.messages = messages;
-        this.dialogs = new MenuDialogs(scheduler, messages);
+        this.menus = menus;
     }
 
-    public ActionButton button(Component label, Material icon, Consumer<Player> onClick) {
-        return button(label, MenuIcon.of(icon), onClick);
+    public MenuEntry button(Component label, Material icon, Consumer<Player> onClick) {
+        return MenuEntry.of(label, icon, onClick);
     }
 
-    public ActionButton button(Component label, MenuIcon icon, Consumer<Player> onClick) {
-        return this.dialogs.button(label, icon, (clicker, view) -> onClick.accept(clicker));
+    public MenuEntry button(Component label, MenuIcon icon, Consumer<Player> onClick) {
+        return MenuEntry.of(label, icon, onClick);
     }
 
-    public ActionButton back(Consumer<Player> to) {
-        return button(this.messages.text("menu.back"), Material.ARROW, to);
+    /** Short buttons, two next to each other. There is no menu before it. */
+    public void show(Player player, Component title, List<Component> text, List<MenuEntry> buttons) {
+        show(player, title, text, buttons, null);
     }
 
-    public ActionButton close() {
-        return button(this.messages.text("menu.close"), Material.BARRIER, clicker -> {});
-    }
-
-    /** Short buttons, two next to each other. */
+    /** @param back shows the menu before; null if there is none */
     public void show(
-            Player player, Component title, List<Component> text, List<ActionButton> buttons, ActionButton exit) {
-        show(player, title, text, buttons, MenuDialogs.COLUMNS, exit);
+            Player player,
+            Component title,
+            List<Component> text,
+            List<MenuEntry> buttons,
+            @Nullable Consumer<Player> back) {
+        show(player, Menu.list(title), title, text, buttons, back);
     }
 
-    /** Wide buttons, one below the other. Without any only the text and the way out. */
+    /** Wide buttons, one below the other. There is no menu before it. */
+    public void list(Player player, Component title, List<Component> text, List<MenuEntry> buttons) {
+        list(player, title, text, buttons, null);
+    }
+
+    /** Without any buttons only the text and the way out. */
     public void list(
-            Player player, Component title, List<Component> text, List<ActionButton> buttons, ActionButton exit) {
-        show(player, title, text, buttons, 1, exit);
+            Player player,
+            Component title,
+            List<Component> text,
+            List<MenuEntry> buttons,
+            @Nullable Consumer<Player> back) {
+        show(player, Menu.list(title).oneColumn(), title, text, buttons, back);
     }
 
     private void show(
             Player player,
+            Menu.Builder menu,
             Component title,
             List<Component> text,
-            List<ActionButton> buttons,
-            int columns,
-            ActionButton exit) {
-        List<DialogBody> body =
-                text.stream().<DialogBody>map(DialogBody::plainMessage).toList();
-        // A menu needs a button
-        if (buttons.isEmpty()) this.dialogs.show(player, title, body, List.of(), List.of(exit), columns, close());
-        else this.dialogs.show(player, title, body, List.of(), buttons, columns, exit);
+            List<MenuEntry> buttons,
+            @Nullable Consumer<Player> back) {
+        if (buttons.isEmpty() && back == null) {
+            this.menus.show(player, Menu.page(title, text, List.of(), this.menus.close()));
+            return;
+        }
+        text.forEach(menu::text);
+        // A list needs a button. The way back is not the exit of a page: closing that would be a click on it
+        if (buttons.isEmpty()) menu.button(this.menus.back(back));
+        else if (back != null) menu.back(back);
+        this.menus.show(player, menu.buttons(buttons).build());
     }
 
     /**
@@ -111,19 +125,15 @@ public final class Windows {
      */
     public void ask(
             Player player, Component title, List<Component> text, Component label, int length, Consumer<String> typed) {
-        DialogInput input = DialogInput.text(INPUT, label)
-                .width(MenuDialogs.INPUT_WIDTH)
-                .maxLength(length)
-                .build();
-        ActionButton next = this.dialogs.button(this.messages.text("auction.menu.next"), (clicker, view) -> {
-            String answer = view == null ? null : view.getText(INPUT);
-            if (answer != null && !answer.isBlank()) typed.accept(answer.strip());
-        });
-        DialogBase base = DialogBase.builder(title)
-                .body(text.stream().<DialogBody>map(DialogBody::plainMessage).toList())
-                .inputs(List.of(input))
-                .build();
-        this.dialogs.showDialog(player, base, DialogType.notice(next));
+        MenuInput input = new MenuInput.Text(INPUT, label, length);
+        MenuEntry next = MenuEntry.withAnswers(
+                this.messages.text("auction.menu.next"),
+                Material.PAPER,
+                (clicker, answers) -> answers.text(INPUT)
+                        .map(String::strip)
+                        .filter(answer -> !answer.isEmpty())
+                        .ifPresent(typed));
+        this.menus.show(player, Menu.page(title, text, List.of(input), next));
     }
 
     /** Like {@link #ask} for a whole number of Space Coins; tells the player if it is none. */
@@ -137,7 +147,7 @@ public final class Windows {
     }
 
     /** What a player typed, also with dots as prices are shown; empty if it is no whole number above 0. */
-    static OptionalLong amount(String text) {
+    public static OptionalLong amount(String text) {
         if (!AMOUNT.matcher(text).matches()) return OptionalLong.empty();
         long amount = Long.parseLong(text.replace(".", ""));
         return amount > 0 ? OptionalLong.of(amount) : OptionalLong.empty();

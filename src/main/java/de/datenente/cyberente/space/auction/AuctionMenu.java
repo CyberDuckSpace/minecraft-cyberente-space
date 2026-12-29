@@ -23,15 +23,16 @@
  */
 package de.datenente.cyberente.space.auction;
 
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.auction.AuctionDatabase.Kind;
 import de.datenente.cyberente.space.auction.AuctionDatabase.Page;
+import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.payments.Cashier.Receipt;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -96,7 +97,7 @@ final class AuctionMenu {
             return;
         }
         this.access.visit(player, visit -> {
-            List<ActionButton> buttons = new ArrayList<>();
+            List<MenuEntry> buttons = new ArrayList<>();
             add(buttons, "auction.menu.all", Material.CHEST, clicker -> browse(clicker, OfferQuery.ALL));
             add(buttons, "auction.menu.kinds", Material.BOOKSHELF, this::showKinds);
             add(buttons, "auction.menu.search", Material.SPYGLASS, this::askForText);
@@ -109,12 +110,11 @@ final class AuctionMenu {
                     player,
                     this.messages.text("auction.menu.title"),
                     List.of(this.messages.text("auction.menu.balance", visit.money())),
-                    buttons,
-                    this.windows.close());
+                    buttons);
         });
     }
 
-    private void add(List<ActionButton> buttons, String label, Material icon, Consumer<Player> onClick) {
+    private void add(List<MenuEntry> buttons, String label, Material icon, Consumer<Player> onClick) {
         buttons.add(this.windows.button(this.messages.text(label), icon, onClick));
     }
 
@@ -132,7 +132,7 @@ final class AuctionMenu {
         this.access.visit(
                 player,
                 visit -> this.windows.load(player, this.database.kinds(), kinds -> {
-                    List<ActionButton> buttons = kinds.stream()
+                    List<MenuEntry> buttons = kinds.stream()
                             .map(kind -> kindButton(visit.service(), kind))
                             .toList();
                     this.windows.show(
@@ -140,11 +140,11 @@ final class AuctionMenu {
                             this.messages.text("auction.menu.kinds"),
                             List.of(this.messages.text(kinds.isEmpty() ? "auction.list.empty" : "auction.kinds.hint")),
                             buttons,
-                            this.windows.back(this::open));
+                            this::open);
                 }));
     }
 
-    private ActionButton kindButton(MoneyService service, Kind kind) {
+    private MenuEntry kindButton(MoneyService service, Kind kind) {
         Material type = Objects.requireNonNullElse(Material.matchMaterial(kind.id()), Material.PAPER);
         return this.windows.button(
                 this.messages.text(
@@ -169,7 +169,7 @@ final class AuctionMenu {
     }
 
     private void showPage(Player player, OfferQuery query, Page page, AuctionAccess.Visit visit) {
-        List<ActionButton> buttons = new ArrayList<>();
+        List<MenuEntry> buttons = new ArrayList<>();
         for (Offer offer : page.offers()) {
             buttons.add(this.windows.button(
                     this.messages.text(
@@ -206,7 +206,7 @@ final class AuctionMenu {
                                 : this.messages.text("auction.list.page", query.page() + 1),
                         this.messages.text("auction.menu.balance", visit.money())),
                 buttons,
-                this.windows.back(this::open));
+                this::open);
     }
     // endregion
 
@@ -216,7 +216,7 @@ final class AuctionMenu {
             List<Component> text = new ArrayList<>(this.facts.describe(offer.item()));
             text.add(this.messages.text(
                     "auction.offer.price", visit.service().format(offer.price()), offer.sellerName()));
-            List<ActionButton> buttons = new ArrayList<>();
+            List<MenuEntry> buttons = new ArrayList<>();
             if (offer.seller().equals(player.getUniqueId())) {
                 add(
                         buttons,
@@ -233,12 +233,7 @@ final class AuctionMenu {
                             clicker -> this.seller.remove(clicker, offer, next -> browse(next, query)));
                 }
             }
-            this.windows.show(
-                    player,
-                    this.facts.name(offer.item()),
-                    text,
-                    buttons,
-                    this.windows.back(clicker -> browse(clicker, query)));
+            this.windows.show(player, this.facts.name(offer.item()), text, buttons, clicker -> browse(clicker, query));
         });
     }
 
@@ -246,7 +241,7 @@ final class AuctionMenu {
     private void confirm(Player player, Offer offer, OfferQuery query) {
         this.access.visit(player, visit -> {
             String world = player.getWorld().getKey().asString();
-            List<ActionButton> buttons = this.bases.all().stream()
+            List<MenuEntry> buttons = this.bases.all().stream()
                     .sorted(Comparator.comparing(
                             (StationBase base) -> !base.id().equals(world)))
                     .map(base -> this.windows.button(
@@ -265,7 +260,7 @@ final class AuctionMenu {
                             this.messages.text(
                                     buttons.isEmpty() ? "auction.confirm.no-station" : "auction.confirm.where")),
                     buttons,
-                    this.windows.back(clicker -> show(clicker, offer, query)));
+                    clicker -> show(clicker, offer, query));
         });
     }
 
