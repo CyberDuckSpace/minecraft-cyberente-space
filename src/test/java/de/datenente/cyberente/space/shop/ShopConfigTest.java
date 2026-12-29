@@ -251,14 +251,23 @@ class ShopConfigTest {
         String own =
                 "{\"groups\": [{\"name\": \"Obst\", \"icon\": \"apple\", \"items\": [{\"item\": \"apple\", \"price\": 2}]}]}";
         Files.writeString(file, own);
+        List<ShopGroup> groups = this.config.load(this.folder).groups();
         assertEquals(
-                List.of(new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE)),
-                this.config.load(this.folder).groups());
+                new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE),
+                groups.getFirst());
+        assertEquals(
+                List.of("Obst", "Mining"), groups.stream().map(ShopGroup::name).toList(), "only what is new");
         assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
         assertEquals(List.of(), this.warnings);
         assertEquals(
-                JsonParser.parseString(own).getAsJsonObject().get("groups"),
-                JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("groups"));
+                JsonParser.parseString(own)
+                        .getAsJsonObject()
+                        .getAsJsonArray("groups")
+                        .get(0),
+                JsonParser.parseString(Files.readString(file))
+                        .getAsJsonObject()
+                        .getAsJsonArray("groups")
+                        .get(0));
     }
 
     /** With a broken file the shop sells what is bundled, the file stays as it is. */

@@ -47,9 +47,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 class UpgradeConfigTest {
 
-    static final List<Device> DEVICES =
-            List.of(
-                    GunPower.DEVICE, RiflePower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE, MiningPower.DRILL, MiningPower.LASER);
+    static final List<Device> DEVICES = List.of(
+            GunPower.DEVICE,
+            RiflePower.DEVICE,
+            GravityPower.DEVICE,
+            BeamBoost.DEVICE,
+            MiningPower.DRILL,
+            MiningPower.LASER);
 
     private final Logger logger = mock();
 
@@ -119,19 +123,23 @@ class UpgradeConfigTest {
 
     @Test
     void pricesRise() {
-        List<Long> coins = List.of(60L, 150L, 350L, 600L, 900L, 1300L, 1800L);
+        List<Long> usual = List.of(60L, 150L, 350L, 600L, 900L, 1300L, 1800L);
+        // Few levels that bring much more
+        Map<ValueKind, List<Long>> dear =
+                Map.of(ValueKind.AREA, List.of(600L, 1800L), ValueKind.LUCK, List.of(350L, 900L, 1800L));
         for (Device device : DEVICES) {
-            for (List<Step> steps : load().steps(device).values()) {
-                List<Price> prices = steps.stream().map(Step::price).toList();
+            for (Map.Entry<DeviceValue, List<Step>> value : load().steps(device).entrySet()) {
+                List<Price> prices = value.getValue().stream().map(Step::price).toList();
+                ValueKind kind = value.getKey().kind();
                 assertEquals(
-                        coins.subList(0, prices.size()),
+                        dear.getOrDefault(kind, usual.subList(0, prices.size())),
                         prices.stream().map(Price::coins).toList());
                 for (int index = 0; index < prices.size(); index++) {
                     Price price = prices.get(index);
                     assertTrue(price.isValid());
                     assertTrue(price.crystals() > 0, "free without money");
-                    assertEquals(index >= 2, price.ore() > 0);
-                    assertEquals(index >= 5, price.resin() > 0);
+                    assertEquals(price.coins() >= 350, price.ore() > 0);
+                    assertEquals(price.coins() >= 1300, price.resin() > 0);
                     if (index == 0) continue;
                     Price before = prices.get(index - 1);
                     assertTrue(price.crystals() >= before.crystals()

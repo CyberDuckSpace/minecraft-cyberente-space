@@ -67,14 +67,33 @@ public final class SuitUpgrades implements Upgradable {
         SuitPiece piece = SuitItems.pieceOf(item);
         if (piece == null) return List.of();
         return Improvement.of(piece).stream()
-                .map(this::upgrade)
+                .map(improvement -> upgrade(item, improvement))
                 .filter(upgrade -> upgrade.maxLevel() > 0)
                 .toList();
     }
 
-    private Upgrade upgrade(Improvement improvement) {
-        List<Price> prices = this.rules.improvements().get(improvement).prices();
+    /** As far as its material goes, or as it has come already. */
+    private Upgrade upgrade(ItemStack item, Improvement improvement) {
+        List<Price> prices = prices(improvement);
+        int most = Math.max(
+                SuitItems.materialOf(item).map(this.rules::maxLevel).orElse(0),
+                SuitItems.improvementsOf(item).level(improvement));
+        prices = prices.subList(0, Math.min(prices.size(), most));
         return new Upgrade(PREFIX + improvement.id(), improvement.nameKey(), improvement.icon(), prices);
+    }
+
+    private List<Price> prices(Improvement improvement) {
+        return this.rules.improvements().get(improvement).prices();
+    }
+
+    @Override
+    public Optional<Component> limit(ItemStack item, Upgrade upgrade) {
+        int next = upgrade.maxLevel() + 1;
+        if (next > prices(improvement(upgrade.id())).size()) return Optional.empty();
+        return SuitItems.materialOf(item)
+                .flatMap(material -> this.rules.betterFor(material, next))
+                .map(better ->
+                        this.messages.text("suit.bench.better-material", next, this.messages.text(better.nameKey())));
     }
 
     private static Improvement improvement(String upgrade) {

@@ -88,7 +88,13 @@ public final class BenchModule {
                 new ShopTill(BenchCounter.COUNTER, services.logger(), services.scheduler(), messages, services.money());
         this.counter = new BenchCounter(messages, goods.prices(), services.ores(), services.money(), till);
         BenchTray tray = new BenchTray(new WaitingRoom(services.scheduler()));
-        SuitWorkshop workshop = new SuitWorkshop(goods.suits(), modules, tray, goods.upgradables(), services.hasPack());
+        SuitWorkshop workshop = new SuitWorkshop(
+                goods.suits(),
+                modules,
+                new ModuleUpgrades(goods.suits(), modules, goods.prices()),
+                tray,
+                goods.upgradables(),
+                services.hasPack());
         BenchSteps steps =
                 new BenchSteps(messages, workshop, this.counter, modules, new UpgradeKits(messages), BenchModule::ring);
         BenchAccess access = new BenchAccess(messages, enabled);

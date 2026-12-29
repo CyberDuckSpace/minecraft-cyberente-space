@@ -100,10 +100,10 @@ Servertests (`RaceChecks`) laufen auf Paper 26.2 und 26.3, ohne Fahrer: Rennwelt
 
 ## Zu prüfen: Kampfanzug
 
-Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit
+Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Stufen je Material, alte `suit.json`, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit
 verschwundenem Teil). Servertests (`SuitChecks`) laufen auf Paper 26.2, 26.3 und Folia.
 
-Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, eingebaute Module verbessern (volles Inventar, voller Rucksack, Doppelklick), Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
 
 ## Zu prüfen: Waffen und Strahlen aufrüsten
 

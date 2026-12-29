@@ -60,7 +60,7 @@ public enum SuitMaterial {
         return this.slots;
     }
 
-    String nameKey() {
+    public String nameKey() {
         return this.nameKey;
     }
 

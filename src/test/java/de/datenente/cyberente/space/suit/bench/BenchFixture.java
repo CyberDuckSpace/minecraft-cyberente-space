@@ -32,6 +32,8 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.suit.SuitItems;
+import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.upgrades.Device;
 import de.datenente.cyberente.space.upgrades.DeviceUpgrades;
 import de.datenente.cyberente.space.upgrades.DeviceValue;
@@ -53,6 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -71,6 +74,13 @@ final class BenchFixture implements AutoCloseable {
     static final Upgrade POWER = upgrade(DAMAGE);
     static final Upgrade REACH = upgrade(RANGE);
 
+    /** Level 1 to 3 of each module for 10, 20 and 30. */
+    private static SuitPrices prices() {
+        List<Price> levels = List.of(new Price(10, 0, 0), new Price(20, 0, 0), new Price(30, 0, 0));
+        return new SuitPrices(
+                Stream.of(SuitModule.values()).collect(Collectors.toMap(module -> module, module -> levels)));
+    }
+
     private static Upgrade upgrade(DeviceValue value) {
         List<Price> prices = List.of(new Price(1, 0, 0), new Price(2, 0, 0), new Price(3, 0, 0));
         return new Upgrade(
@@ -80,8 +90,10 @@ final class BenchFixture implements AutoCloseable {
     final Player player = mock();
     final BenchTray tray = mock();
     final Guns guns = new Guns();
-    final SuitWorkshop workshop =
-            new SuitWorkshop(mock(), mock(), this.tray, List.of(this.guns.upgrades), any -> false);
+    final SuitItems suits = mock();
+    private final ModuleUpgrades moduleUpgrades = new ModuleUpgrades(this.suits, mock(), prices());
+    final SuitWorkshop workshop = new SuitWorkshop(
+            this.suits, mock(), this.moduleUpgrades, this.tray, List.of(this.guns.upgrades), any -> false);
 
     /** Slots of the inventory. */
     final @Nullable ItemStack[] slots = new ItemStack[STORAGE + 5];

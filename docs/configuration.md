@@ -476,11 +476,11 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
     ]
   },
   "materials": {
-    "iron": { "effectPercent": 60, "slots": 2 }
+    "iron": { "effectPercent": 60, "slots": 2, "maxLevel": 4 }
   },
   "improvements": {
     "speed": {
-      "perLevel": 4,
+      "values": [4, 8, 12],
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
@@ -494,10 +494,14 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
 - Module: `night_vision`, `scanner`, `air`, `backpack`, `jetpack`, `shield`, `speed`, `mining`, `jump_jets`, `soft_landing`,
   `magnet`. Jedes braucht genau drei Einträge, einen je Stufe. Fehlt eins oder hat es einen Fehler, gilt der mitgelieferte Preis (Hinweis im Log).
 - `materials` (nur mit `combat_suit`): `leather`, `chain`, `copper`, `iron`, `diamond`, `netherite`. `effectPercent` (1 bis 100): wie stark Module und
-  Verbesserungen darin wirken. `slots` (1 bis 3): Plätze für Module; eingebaute bleiben auch, wenn es weniger werden.
-- `improvements` (nur mit `combat_suit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `perLevel`: was jede Stufe in
-  Netherit bringt, 0 bis 100. `levels`: Preis je Stufe, höchstens 5; eine leere Liste nimmt die Verbesserung aus der Bank. Laserschutz aller Teile zusammen
-  höchstens 80 %.
+  Verbesserungen darin wirken. `slots` (1 bis 3): Plätze für Module; eingebaute bleiben auch, wenn es weniger werden. `maxLevel` (1 bis 7): so weit gehen
+  Verbesserungen in diesem Material. Wer schon mehr hat, behält es.
+- `improvements` (nur mit `combat_suit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `values`: was Stufe 1, 2, 3 …
+  in Netherit insgesamt bringt, 1 bis 7 Zahlen von 0 bis 100; bei einem Fehler gelten alle mitgelieferten (Hinweis im Log). `levels`: Preis je Stufe, höchstens so viele wie
+  `values`; eine leere Liste nimmt die Verbesserung aus der Bank, gekaufte Stufen wirken weiter. Laserschutz aller Teile zusammen höchstens 80 %, egal was hier steht.
+- **Datei aus Space 2.0** (`perLevel`): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `suit-old.json`. Vorhandene Stufen wirken wie vorher. Drei Preise
+  bekommen die Stufen 4 bis 7 dazu, nie billiger als die eigenen davor; wer mehr oder weniger eingetragen hat, behält seine Zahl. Bei einem eigenen `perLevel` wachsen die
+  neuen Stufen im gleichen Verhältnis.
 - Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
 - `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` ausgeschaltet, wird das Erz dieses

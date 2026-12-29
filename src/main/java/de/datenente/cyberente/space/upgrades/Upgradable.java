@@ -51,6 +51,11 @@ public interface Upgradable {
     /** What can get better about it, at most {@link #MAX_UPGRADES}. */
     List<Upgrade> upgrades(ItemStack item);
 
+    /** What the item lacks for the level after the last one of the upgrade; empty if there is none. */
+    default Optional<Component> limit(ItemStack item, Upgrade upgrade) {
+        return Optional.empty();
+    }
+
     /** 0 if it is as it was made. */
     int level(ItemStack item, Upgrade upgrade);
 

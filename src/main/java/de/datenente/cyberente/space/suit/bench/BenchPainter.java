@@ -195,7 +195,9 @@ final class BenchPainter {
                     BenchWindow.MODULES + index,
                     level > 0 ? installed(player, part, new Kind(module, level)) : wanted(player, item, module));
             if (level < SuitModule.MAX_LEVEL && hasPlace) {
-                cells.put(BenchWindow.NEXT_LEVELS + index, nextLevel(part, new Kind(module, level + 1)));
+                cells.put(
+                        BenchWindow.NEXT_LEVELS + index,
+                        level == 0 ? buy(part, new Kind(module, 1)) : improve(player, part, item, module));
             }
         }
     }
@@ -221,13 +223,27 @@ final class BenchPainter {
         return new Cell(named(picture, this.messages.text(module.nameKey()), List.of(text)), null);
     }
 
-    private Cell nextLevel(Part part, Kind kind) {
-        Component text = this.messages.text(
-                kind.level() == 1 ? "suit.bench.buy" : "suit.bench.upgrade", SuitModule.numeral(kind.level()));
+    private Cell buy(Part part, Kind kind) {
+        Component text = this.messages.text("suit.bench.buy", SuitModule.numeral(kind.level()));
         List<Component> lines = List.of(
                 this.modules.effect(kind),
                 this.messages.text("suit.window.price", this.counter.text(this.counter.price(kind))));
         return new Cell(named(ItemStack.of(Material.EMERALD), text, lines), new BenchClick.Buy(part, kind));
+    }
+    /** Of what is built in: it stays there. */
+    private Cell improve(Player player, Part part, ItemStack item, SuitModule module) {
+        Upgrade upgrade = this.workshop.upgrade(module);
+        int next = this.workshop.level(item, upgrade) + 1;
+        Component text = this.messages.text("suit.bench.improve", SuitModule.numeral(next));
+        List<Component> lines = List.of(this.workshop.effect(item, upgrade, next), price(player, upgrade, next));
+        return new Cell(
+                named(ItemStack.of(Material.EMERALD), text, lines), new BenchClick.Improve(part, upgrade, next));
+    }
+
+    private Component price(Player player, Upgrade upgrade, int level) {
+        return this.workshop.hasKit(player, upgrade, level)
+                ? this.messages.text("suit.window.kit")
+                : this.messages.text("suit.window.price", this.counter.text(upgrade.price(level)));
     }
     // endregion
 
@@ -248,13 +264,10 @@ final class BenchPainter {
         if (level > 0) lines.add(this.messages.text("suit.window.now", this.workshop.effect(item, upgrade, level)));
         boolean isMax = next > upgrade.maxLevel();
         if (isMax) {
-            lines.add(this.messages.text("suit.bench.max"));
+            lines.add(this.workshop.limit(item, upgrade).orElseGet(() -> this.messages.text("suit.bench.max")));
         } else {
             lines.add(this.messages.text("suit.window.next", next, this.workshop.effect(item, upgrade, next)));
-            lines.add(
-                    this.workshop.hasKit(player, upgrade, next)
-                            ? this.messages.text("suit.window.kit")
-                            : this.messages.text("suit.window.price", this.counter.text(upgrade.price(next))));
+            lines.add(price(player, upgrade, next));
         }
         ItemStack picture = named(ItemStack.of(upgrade.icon()), text, lines);
         return new Cell(picture, isMax ? null : new BenchClick.Improve(part, upgrade, next));
