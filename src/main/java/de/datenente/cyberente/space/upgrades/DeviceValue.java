@@ -28,12 +28,15 @@ import java.util.List;
 /**
  * Something about a {@link Device} that has a level of its own.
  *
- * @param maxLevel the most a file can have; fewer than {@link #MAX_LEVEL} where more would bring nothing
+ * @param maxLevel the most a file can have; see {@link #USUAL_LEVELS}
  * @param figures all of them get better with the level
  */
 public record DeviceValue(ValueKind kind, int maxLevel, List<Figure> figures) {
 
-    public static final int MAX_LEVEL = 7;
+    /** What most values have; fewer where more would bring nothing. */
+    public static final int USUAL_LEVELS = 7;
+
+    public static final int MAX_LEVEL = 10;
 
     public DeviceValue {
         figures = List.copyOf(figures);

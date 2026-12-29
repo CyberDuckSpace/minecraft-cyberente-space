@@ -1507,6 +1507,8 @@
   "upgrade.area.name": "Fläche",
   "upgrade.damage.effect": "{0} Herzen je Schuss",
   "upgrade.damage.name": "Schaden",
+  "upgrade.hit.effect": "{0} Herzen mehr je Schlag",
+  "upgrade.hit.name": "Schaden",
   "upgrade.kit.lore": "<gray>Bezahlte Verbesserung. Bau sie an der Upgrade-Bank ein.</gray>",
   "upgrade.kit.name": "<aqua>{0}: Stufe {1}</aqua>",
   "upgrade.kit.value": "{0}, {1}",

@@ -1,13 +1,16 @@
 {
   "laser_gun": {
     "damage": [
-      { "damage": 7, "coins": 60, "crystals": 2 },
-      { "damage": 8, "coins": 150, "crystals": 4 },
-      { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 },
-      { "damage": 10, "coins": 600, "crystals": 14, "ore": 14 },
-      { "damage": 11, "coins": 900, "crystals": 16, "ore": 18 },
-      { "damage": 12, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
-      { "damage": 13, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+      { "damage": 7.3, "coins": 60, "crystals": 2 },
+      { "damage": 8.6, "coins": 150, "crystals": 4 },
+      { "damage": 9.9, "coins": 350, "crystals": 12, "ore": 10 },
+      { "damage": 11.2, "coins": 600, "crystals": 14, "ore": 14 },
+      { "damage": 12.5, "coins": 900, "crystals": 16, "ore": 18 },
+      { "damage": 13.8, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "damage": 15.1, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 },
+      { "damage": 16.4, "coins": 2400, "crystals": 28, "ore": 34, "resin": 18 },
+      { "damage": 17.7, "coins": 3100, "crystals": 32, "ore": 40, "resin": 24 },
+      { "damage": 19, "coins": 4000, "crystals": 36, "ore": 46, "resin": 30 }
     ],
     "range": [
       { "range": 38, "coins": 60, "crystals": 2 },
@@ -28,13 +31,16 @@
   },
   "laser_rifle": {
     "damage": [
-      { "damage": 15, "coins": 60, "crystals": 2 },
-      { "damage": 17, "coins": 150, "crystals": 4 },
-      { "damage": 18, "coins": 350, "crystals": 12, "ore": 10 },
-      { "damage": 20, "coins": 600, "crystals": 14, "ore": 14 },
-      { "damage": 21, "coins": 900, "crystals": 16, "ore": 18 },
-      { "damage": 23, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
-      { "damage": 24, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+      { "damage": 15.6, "coins": 60, "crystals": 2 },
+      { "damage": 17.2, "coins": 150, "crystals": 4 },
+      { "damage": 18.8, "coins": 350, "crystals": 12, "ore": 10 },
+      { "damage": 20.4, "coins": 600, "crystals": 14, "ore": 14 },
+      { "damage": 22, "coins": 900, "crystals": 16, "ore": 18 },
+      { "damage": 23.6, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "damage": 25.2, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 },
+      { "damage": 26.8, "coins": 2400, "crystals": 28, "ore": 34, "resin": 18 },
+      { "damage": 28.4, "coins": 3100, "crystals": 32, "ore": 40, "resin": 24 },
+      { "damage": 30, "coins": 4000, "crystals": 36, "ore": 46, "resin": 30 }
     ],
     "range": [
       { "range": 72, "coins": 60, "crystals": 2 },
@@ -160,6 +166,20 @@
       { "luck": 1, "coins": 350, "crystals": 12, "ore": 10 },
       { "luck": 2, "coins": 900, "crystals": 16, "ore": 18 },
       { "luck": 3, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+    ]
+  },
+  "energy_blade": {
+    "hit": [
+      { "moreDamage": 1, "coins": 60, "crystals": 2 },
+      { "moreDamage": 2, "coins": 150, "crystals": 4 },
+      { "moreDamage": 3, "coins": 350, "crystals": 12, "ore": 10 },
+      { "moreDamage": 4, "coins": 600, "crystals": 14, "ore": 14 },
+      { "moreDamage": 5, "coins": 900, "crystals": 16, "ore": 18 },
+      { "moreDamage": 6, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "moreDamage": 7, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 },
+      { "moreDamage": 8, "coins": 2400, "crystals": 28, "ore": 34, "resin": 18 },
+      { "moreDamage": 9, "coins": 3100, "crystals": 32, "ore": 40, "resin": 24 },
+      { "moreDamage": 10, "coins": 4000, "crystals": 36, "ore": 46, "resin": 30 }
     ]
   }
 }

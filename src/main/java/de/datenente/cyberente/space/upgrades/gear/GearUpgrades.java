@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.upgrades.gear;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.combat.gear.CombatConfig;
+import de.datenente.cyberente.space.combat.gear.EnergyBlade;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
@@ -32,6 +34,7 @@ import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.BladePower;
 import de.datenente.cyberente.space.upgrades.Device;
 import de.datenente.cyberente.space.upgrades.DeviceUpgrades;
 import de.datenente.cyberente.space.upgrades.GravityPower;
@@ -62,8 +65,11 @@ public final class GearUpgrades {
     private final Track<BeamBoost> tractorBeam;
     private final Track<MiningPower> miningDrill;
     private final Track<MiningPower> miningLaser;
+    private final Track<BladePower> energyBlade;
+    private final CombatConfig combat;
 
-    public GearUpgrades(Path dataDirectory, Logger logger, Messages messages, Features features) {
+    /** @param combat how strong the energy blade is without levels */
+    public GearUpgrades(Path dataDirectory, Logger logger, Messages messages, Features features, CombatConfig combat) {
         this.messages = messages;
         this.features = features;
         this.config = UpgradeConfig.load(dataDirectory, logger);
@@ -73,6 +79,8 @@ public final class GearUpgrades {
         this.tractorBeam = track(BeamBoost.DEVICE, BeamBoost::of);
         this.miningDrill = track(MiningPower.DRILL, MiningPower::of);
         this.miningLaser = track(MiningPower.LASER, MiningPower::of);
+        this.energyBlade = track(BladePower.DEVICE, BladePower::of);
+        this.combat = combat;
     }
 
     private <T> Track<T> track(Device device, Function<Strength, T> strength) {
@@ -108,6 +116,10 @@ public final class GearUpgrades {
         return List.of(
                 upgrades(new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS)),
                 upgrades(new LaserRifle(this.messages), this.laserRifle, this.features.when(Feature.GUNS)),
+                upgrades(
+                        new EnergyBlade(this.messages, this.combat, this.energyBlade),
+                        this.energyBlade,
+                        this.features.when(Feature.COMBAT_GEAR)),
                 upgrades(new GravityLaser(this.messages), this.gravityLaser, this.features.when(Feature.GRAVITY_LASER)),
                 upgrades(new ShipItems(this.messages, this.features::isOn), this.tractorBeam, () -> true),
                 upgrades(new MiningDrill(this.messages), this.miningDrill, this.features.when(Feature.MINING_TOOLS)),
