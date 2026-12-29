@@ -251,6 +251,20 @@ class StakesTest {
         assertTrue(this.told.isEmpty());
     }
 
+    /** As when the races are switched off. */
+    @Test
+    void whoPaysForACancelledRaceGetsItBack() {
+        UUID race = UUID.randomUUID();
+        int[] questions = {0};
+        this.fate = () -> {
+            if (++questions[0] == 5) this.stakes.giveBackAll(race);
+            return Fate.OK;
+        };
+        this.stakes.collect(race, PLAYERS, STAKE).join();
+        assertEquals(4 * STAKE, this.book.sum(StakeState.RETURNED));
+        assertEquals(4 * STAKE, payouts());
+    }
+
     @Test
     void aCrashGivesEverythingBack() {
         this.stakes.collect(UUID.randomUUID(), PLAYERS, STAKE).join();

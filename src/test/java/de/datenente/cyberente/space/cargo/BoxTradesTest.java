@@ -152,6 +152,10 @@ class BoxTradesTest {
         private final List<TestTrader> traders = List.of(new TestTrader(), new TestTrader());
         private final List<Later> later = new ArrayList<>();
         private final List<Runnable> slow = new ArrayList<>();
+        /** What the players hear with the next tick, if there are any. */
+        private final List<Later> nextTick = new ArrayList<>();
+
+        private boolean hasTicks;
         private Fate fate = Fate.OK;
         private BoxTrades trades = trades();
 
@@ -183,6 +187,7 @@ class BoxTradesTest {
         public void visit(UUID player, long ticks, Consumer<BoxTrader> work) {
             TestTrader trader = trader(player);
             if (ticks > 0) this.later.add(new Later(player, work));
+            else if (this.hasTicks) this.nextTick.add(new Later(player, work));
             else if (trader.isHere) work.accept(trader);
         }
 
@@ -213,6 +218,15 @@ class BoxTradesTest {
             answers.forEach(Runnable::run);
         }
 
+        private void tick() {
+            List<Later> waiting = List.copyOf(this.nextTick);
+            this.nextTick.clear();
+            for (Later work : waiting) {
+                TestTrader trader = trader(work.player());
+                if (trader.isHere) work.work().accept(trader);
+            }
+        }
+
         private void runLater() {
             List<Later> waiting = List.copyOf(this.later);
             this.later.clear();
@@ -223,6 +237,7 @@ class BoxTradesTest {
         private void crash() {
             this.slow.clear();
             this.later.clear();
+            this.nextTick.clear();
             this.trades = trades();
             for (TestTrader trader : this.traders) {
                 trader.now = trader.onDisk;
@@ -234,11 +249,14 @@ class BoxTradesTest {
         private void settle() {
             this.fate = Fate.OK;
             answerSlow();
+            tick();
             for (TestTrader trader : this.traders) {
                 trader.isHere = true;
                 this.trades.goOn(trader);
             }
+            tick();
             runLater();
+            tick();
         }
 
         private int all() {
@@ -288,6 +306,24 @@ class BoxTradesTest {
         assertNull(steve.trade());
     }
 
+    /** Refused, but asked again before he has heard of it, and now there is room for the box. */
+    @Test
+    void onlyTheNewestAnswerCounts() {
+        World world = new World();
+        TestTrader steve = world.steve();
+        steve.now = new State(1, null);
+        List<UUID> others = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        others.forEach(box -> world.database.boxes.put(box, null));
+        world.hasTicks = true;
+        world.placeOne(steve);
+        world.database.boxes.remove(others.getFirst());
+        assertTrue(world.trades.goOn(steve));
+        world.tick();
+        assertNull(steve.trade());
+        assertEquals(0, steve.now.items());
+        assertEquals(MAX_BOXES, world.database.standing().size());
+    }
+
     @Test
     void ofTwoPlayersOnePacksIt() {
         World world = new World();
@@ -325,6 +361,7 @@ class BoxTradesTest {
         for (int seed = 0; seed < 2000; seed++) {
             Random random = new Random(seed);
             World world = new World();
+            world.hasTicks = seed % 2 == 0;
             world.traders.forEach(trader -> {
                 trader.now = new State(2, null);
                 trader.save();
@@ -340,6 +377,7 @@ class BoxTradesTest {
         TestTrader trader = world.traders.get(random.nextInt(2));
         world.fate = Fate.values()[random.nextInt(Fate.values().length)];
         List<UUID> standing = world.database.standing();
+        if (random.nextBoolean()) world.tick();
         switch (random.nextInt(8)) {
             case 0, 1 -> {
                 if (trader.isHere) world.placeOne(trader);

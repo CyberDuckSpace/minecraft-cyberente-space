@@ -211,14 +211,32 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
                             change.cursorKey());
                 }
             }
-            session.createMutationQuery("UPDATE SQLCompartment row SET row.lockServer = NULL, row.lockPlayer = NULL"
-                            + " WHERE row.lockServer = :server AND (row.lockPlayer = :player"
-                            + " OR row.lockPlayer IS NULL AND row.playerUuid = :player)")
-                    .setParameter("player", player.toString())
-                    .setParameter("server", this.server)
-                    .executeUpdate();
+            unlockAll(session, player);
             return null;
         });
+    }
+
+    /**
+     * Looks without a lock and takes only these rows: an update by the server would lock what others have open, too, and
+     * several players who close at once would wait for each other.
+     */
+    private void unlockAll(Session session, UUID holder) {
+        session.createSelectionQuery(
+                        "SELECT row.id FROM SQLCompartment row"
+                                + " WHERE row.lockServer = :server AND (row.lockPlayer = :player"
+                                + " OR row.lockPlayer IS NULL AND row.playerUuid = :player) ORDER BY row.id",
+                        Long.class)
+                .setParameter("player", holder.toString())
+                .setParameter("server", this.server)
+                .list()
+                .forEach(id -> {
+                    SQLCompartment row = session.find(SQLCompartment.class, id, LockModeType.PESSIMISTIC_WRITE);
+                    // It may have changed since the look
+                    boolean isTheirs = row != null
+                            && this.server.equals(row.getLockServer())
+                            && holder.toString().equals(row.holder());
+                    if (isTheirs) row.unlock();
+                });
     }
 
     /** @return false if the database has a newer one */

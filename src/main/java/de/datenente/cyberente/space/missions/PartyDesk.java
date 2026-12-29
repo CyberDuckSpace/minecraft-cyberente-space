@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -130,6 +131,8 @@ final class PartyDesk implements Listener {
                 this.messages.send(player, "mission.refused.old");
                 return;
             }
+            // It is counted, a crash must not bring the items back
+            WaitingItems.save(player);
             if (answer.finished().contains(uuid)) handOutDue(player, finished);
             else answer.run().assignment(uuid, shown.mission()).ifPresent(more);
         });

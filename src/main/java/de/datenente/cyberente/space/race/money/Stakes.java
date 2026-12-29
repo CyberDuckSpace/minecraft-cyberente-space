@@ -88,8 +88,14 @@ public final class Stakes {
         // Before anybody can find it in the book
         this.inUse.add(stake.id());
         return charge(stake, () -> this.book.reserve(stake)).thenApply(receipt -> {
-            if (receipt.outcome() == Outcome.PAID) pot.put(stake.player(), stake);
-            else this.inUse.remove(stake.id());
+            if (receipt.outcome() == Outcome.PAID) {
+                pot.put(stake.player(), stake);
+                // Cancelled while they paid
+                boolean isOver = this.pots.get(stake.race()) != pot;
+                if (isOver && pot.remove(stake.player(), stake)) giveBack(stake);
+            } else {
+                this.inUse.remove(stake.id());
+            }
             return receipt.outcome();
         });
     }

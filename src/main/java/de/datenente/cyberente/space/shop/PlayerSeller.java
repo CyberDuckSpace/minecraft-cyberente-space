@@ -125,7 +125,7 @@ final class PlayerSeller implements Seller {
 
     @Override
     public void save() {
-        this.player.saveData();
+        WaitingItems.save(this.player);
     }
 
     @Override

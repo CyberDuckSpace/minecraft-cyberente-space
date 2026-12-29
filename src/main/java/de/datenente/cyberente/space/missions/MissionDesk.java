@@ -28,6 +28,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -316,6 +317,8 @@ public final class MissionDesk {
             return;
         }
         this.steps.step(player, () -> this.database.deliver(uuid, shown, amount), giveBack, progress -> {
+            // It is counted, a crash must not bring the items back
+            WaitingItems.save(player);
             this.board.update(uuid, mission, progress);
             if (progress.reward(mission).isPresent()) {
                 this.rewards.handOut(player, mission, progress, () -> this.overview.tellNext(player));
