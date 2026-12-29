@@ -32,6 +32,7 @@ import static org.mockito.Mockito.verify;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.nio.file.Files;
@@ -47,7 +48,8 @@ import org.junit.jupiter.api.io.TempDir;
 class UpgradeConfigTest {
 
     static final List<Device> DEVICES =
-            List.of(GunPower.DEVICE, RiflePower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE);
+            List.of(
+                    GunPower.DEVICE, RiflePower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE, MiningPower.DRILL, MiningPower.LASER);
 
     private final Logger logger = mock();
 
@@ -127,7 +129,8 @@ class UpgradeConfigTest {
                 for (int index = 0; index < prices.size(); index++) {
                     Price price = prices.get(index);
                     assertTrue(price.isValid());
-                    assertEquals(index >= 2, price.crystals() > 0 && price.ore() > 0);
+                    assertTrue(price.crystals() > 0, "free without money");
+                    assertEquals(index >= 2, price.ore() > 0);
                     assertEquals(index >= 5, price.resin() > 0);
                     if (index == 0) continue;
                     Price before = prices.get(index - 1);
@@ -146,6 +149,8 @@ class UpgradeConfigTest {
         assertEquals(new GunPower(24, 128, 30, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
         assertEquals(new GravityPower(32, 2, 2.5, 3), strongest(GravityPower.DEVICE, best, GravityPower::of));
         assertEquals(new BeamBoost(80, 0.7, 16), strongest(BeamBoost.DEVICE, best, BeamBoost::of));
+        assertEquals(new MiningPower(3, 8, 9, 3), strongest(MiningPower.DRILL, best, MiningPower::of));
+        assertEquals(new MiningPower(3, 24, 9, 3), strongest(MiningPower.LASER, best, MiningPower::of));
     }
 
     private <T> T strongest(Device device, Levels levels, Function<Strength, T> strength) {
@@ -236,6 +241,31 @@ class UpgradeConfigTest {
         assertEquals(8, GravityPower.USUAL.hold(), 1e-9);
         assertEquals(14, GravityPower.USUAL.breaking());
         assertEquals(new BeamBoost(32, 0.25, 0), BeamBoost.of(Strength.USUAL));
+        assertEquals(new MiningPower(1, 8, 1, 0), MiningPower.USUAL);
+    }
+
+    /** A file from before there were drill and mining laser. */
+    @Test
+    void newDevicesComeIntoAnOwnFile() throws Exception {
+        JsonObject json = template();
+        json.remove("mining_drill");
+        json.remove("mining_laser");
+        level(json, "laser_gun", "damage", 1).addProperty("coins", 77);
+        json.addProperty("note", "mine");
+        write(json);
+        UpgradeConfig config = load();
+        assertEquals(
+                7,
+                config.steps(MiningPower.LASER)
+                        .get(MiningPower.LASER.values().getFirst())
+                        .size());
+        JsonObject bundled = template();
+        for (String device : List.of("mining_drill", "mining_laser")) json.add(device, bundled.get(device));
+        String now = Files.readString(this.folder.resolve(UpgradeConfig.FILE_NAME));
+        assertEquals(json, JsonParser.parseString(now), "all that was there stays");
+        load();
+        assertEquals(now, Files.readString(this.folder.resolve(UpgradeConfig.FILE_NAME)));
+        verify(this.logger, never()).warning(anyString());
     }
 
     @Test

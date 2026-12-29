@@ -475,6 +475,8 @@ Mit eingeschaltetem `upgrades` an der Anzugbank. Jeder Wert hat seine eigene Stu
 | | Tempo (Blöcke/s) | 5 | 6,5 · 8 · 10 · 11 · 12 · 13 · 14 |
 | | Anzahl (mehr auf einmal) | 0 | 2 · 4 · 8 · 10 · 12 · 14 · 16 |
 
+Bohrer und Mining-Laser: [eigene Tabelle](#bohrer-und-mining-laser), sonst gilt dasselbe.
+
 - **Schiffe** (UFO, Rettungsschiff, Frachter, Frachtflugzeug) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Rettungsschiff und Frachter brauchen
   dafür `tractor_beam`. Wie viel hineinpasst, bleibt gleich.
 - **Die Stufen stehen im Item oder im Schiff** und in der Beschreibung des Items, beim Schiff auch im Bordmenü. Sie bleiben beim Aufstellen, Einpacken, Färben, Absturz und
@@ -499,6 +501,36 @@ Mit eingeschaltetem `combat_gear`, aus dem Shop auf dem Mars oder von der [Werkb
 
 Laser (Laser Gun, Fahrzeuge, Monster) gehen dann durch normale Schilde. Für Kampfmissionen leiht der Leiter Klinge und Schild zur Laser Gun dazu, mit
 `own_gear` kauft man sie. Werte: [`combat.json`](configuration.md#kampf-sachen).
+
+### Bohrer und Mining-Laser
+
+Mit eingeschaltetem `mining_tools`, aus dem Shop auf der Erde (300 und 2500 Coins) oder von der [Werkbank](recipes.md). Beide gehen nie kaputt.
+
+| | Java | Bedrock |
+|---|---|---|
+| Bohrer | Linksklick halten, wie eine Spitzhacke | wie eine Spitzhacke |
+| Mining-Laser | Rechtsklick halten | Tippen oder Klicken schaltet ihn an, noch einmal aus. Findet er 2 Sekunden nichts, geht er von selbst aus |
+| Nur ein Block | Schleichen | Schleichen |
+
+| Gerät | Wert | ohne | Stufe 1 bis 7 |
+|---|---|---|---|
+| beide | Tempo | 100 % | 120 · 140 · 170 · 200 · 230 · 260 · 300 % |
+| | Fläche (Blöcke) | 1 | 5 (Kreuz) · 9 (3×3) |
+| | Glück | 0 | 1 · 2 · 3 |
+| Mining-Laser | Reichweite (Blöcke) | 8 | 10 · 12 · 14 · 16 · 18 · 21 · 24 |
+
+- **Wie eine Spitzhacke:** Der Bohrer gräbt so schnell und so hartes Gestein wie eine aus Eisen, der Laser wie eine aus Diamant. Erde, Sand und Schnee gehen genauso schnell. Holz und anderes
+  dauert so lange wie mit der Hand.
+- **Laser:** Der Block bekommt Risse, die Beute fällt beim Block. Zwischen zwei Blöcken macht er eine Viertelsekunde Pause. Tiere und Monster sind ihm nicht im Weg und nehmen keinen Schaden. Auf Java gräbt
+  er mit Linksklick auch wie eine Spitzhacke.
+- **Fläche:** liegt in der Ebene der getroffenen Seite. Mit weg kommen nur Gestein und Erde, die nicht härter sind als der getroffene Block und etwas fallen lassen; Erze der Planeten zählen
+  als so hart wie Eisenerz in Tiefenschiefer.
+- **Glück** wirkt auch bei Mondkristall, Marserz und Leuchtharz, dort hilft die Verzauberung auf Spitzhacken weiter nicht.
+- **Schutz:** Jeder einzelne Block läuft durch ein eigenes `BlockBreakEvent` des Spielers, auch in der Fläche. Geschützte Zonen, Lobby, Rennwelt, Ziele von Missionen und Schutz-Plugins gelten wie von
+  Hand, dazu Spawn-Schutz und Weltgrenze.
+- **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Anzugbank, Verladekisten, Frachtboxen, Fahrzeuge.
+- **Folia:** Der Laser reicht nur bis zum Rand der eigenen Region.
+- **Ohne Resource-Pack** sieht der Bohrer aus wie eine Eisenspitzhacke, der Laser wie eine Böenrute.
 
 ### Missionen aus anderen Plugins
 

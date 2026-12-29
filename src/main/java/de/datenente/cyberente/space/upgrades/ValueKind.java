@@ -44,7 +44,11 @@ public enum ValueKind {
     /** How fast something is pulled up. */
     LIFT(Material.FEATHER, "upgrade.lift.name", "upgrade.lift.effect"),
     /** How many more at the same time. */
-    TARGETS(Material.LEAD, "upgrade.targets.name", "upgrade.targets.effect");
+    TARGETS(Material.LEAD, "upgrade.targets.name", "upgrade.targets.effect"),
+    /** How many blocks break at once. */
+    AREA(Material.STONE, "upgrade.area.name", "upgrade.area.effect"),
+    /** Like the enchantment. */
+    LUCK(Material.RABBIT_FOOT, "upgrade.luck.name", "upgrade.luck.effect");
 
     private final Material icon;
     private final String nameKey;

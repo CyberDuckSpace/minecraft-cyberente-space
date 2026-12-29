@@ -1,8 +1,8 @@
 {
   "laser_gun": {
     "damage": [
-      { "damage": 7, "coins": 60 },
-      { "damage": 8, "coins": 150 },
+      { "damage": 7, "coins": 60, "crystals": 2 },
+      { "damage": 8, "coins": 150, "crystals": 4 },
       { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 },
       { "damage": 10, "coins": 600, "crystals": 14, "ore": 14 },
       { "damage": 11, "coins": 900, "crystals": 16, "ore": 18 },
@@ -10,8 +10,8 @@
       { "damage": 13, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
     ],
     "range": [
-      { "range": 38, "coins": 60 },
-      { "range": 44, "coins": 150 },
+      { "range": 38, "coins": 60, "crystals": 2 },
+      { "range": 44, "coins": 150, "crystals": 4 },
       { "range": 50, "coins": 350, "crystals": 12, "ore": 10 },
       { "range": 57, "coins": 600, "crystals": 14, "ore": 14 },
       { "range": 64, "coins": 900, "crystals": 16, "ore": 18 },
@@ -19,8 +19,8 @@
       { "range": 80, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
     ],
     "pause": [
-      { "pauseTicks": 14, "coins": 60 },
-      { "pauseTicks": 13, "coins": 150 },
+      { "pauseTicks": 14, "coins": 60, "crystals": 2 },
+      { "pauseTicks": 13, "coins": 150, "crystals": 4 },
       { "pauseTicks": 12, "coins": 350, "crystals": 12, "ore": 10 },
       { "pauseTicks": 11, "coins": 600, "crystals": 14, "ore": 14 },
       { "pauseTicks": 10, "coins": 900, "crystals": 16, "ore": 18 }
@@ -61,8 +61,8 @@
   },
   "gravity_laser": {
     "range": [
-      { "reach": 14, "coins": 60 },
-      { "reach": 16, "coins": 150 },
+      { "reach": 14, "coins": 60, "crystals": 2 },
+      { "reach": 16, "coins": 150, "crystals": 4 },
       { "reach": 19, "coins": 350, "crystals": 12, "ore": 10 },
       { "reach": 22, "coins": 600, "crystals": 14, "ore": 14 },
       { "reach": 25, "coins": 900, "crystals": 16, "ore": 18 },
@@ -70,8 +70,8 @@
       { "reach": 32, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
     ],
     "speed": [
-      { "speedPercent": 120, "coins": 60 },
-      { "speedPercent": 140, "coins": 150 },
+      { "speedPercent": 120, "coins": 60, "crystals": 2 },
+      { "speedPercent": 140, "coins": 150, "crystals": 4 },
       { "speedPercent": 160, "coins": 350, "crystals": 12, "ore": 10 },
       { "speedPercent": 170, "coins": 600, "crystals": 14, "ore": 14 },
       { "speedPercent": 180, "coins": 900, "crystals": 16, "ore": 18 },
@@ -79,15 +79,15 @@
       { "speedPercent": 200, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
     ],
     "strength": [
-      { "monsterWidth": 1.7, "lasers": 1.5, "coins": 60 },
-      { "monsterWidth": 2, "lasers": 2, "coins": 150 },
+      { "monsterWidth": 1.7, "lasers": 1.5, "coins": 60, "crystals": 2 },
+      { "monsterWidth": 2, "lasers": 2, "coins": 150, "crystals": 4 },
       { "monsterWidth": 2.5, "lasers": 3, "coins": 350, "crystals": 12, "ore": 10 }
     ]
   },
   "tractor_beam": {
     "range": [
-      { "reach": 40, "coins": 60 },
-      { "reach": 48, "coins": 150 },
+      { "reach": 40, "coins": 60, "crystals": 2 },
+      { "reach": 48, "coins": 150, "crystals": 4 },
       { "reach": 56, "coins": 350, "crystals": 12, "ore": 10 },
       { "reach": 62, "coins": 600, "crystals": 14, "ore": 14 },
       { "reach": 68, "coins": 900, "crystals": 16, "ore": 18 },
@@ -95,8 +95,8 @@
       { "reach": 80, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
     ],
     "lift": [
-      { "blocksPerSecond": 6.5, "coins": 60 },
-      { "blocksPerSecond": 8, "coins": 150 },
+      { "blocksPerSecond": 6.5, "coins": 60, "crystals": 2 },
+      { "blocksPerSecond": 8, "coins": 150, "crystals": 4 },
       { "blocksPerSecond": 10, "coins": 350, "crystals": 12, "ore": 10 },
       { "blocksPerSecond": 11, "coins": 600, "crystals": 14, "ore": 14 },
       { "blocksPerSecond": 12, "coins": 900, "crystals": 16, "ore": 18 },
@@ -104,13 +104,62 @@
       { "blocksPerSecond": 14, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
     ],
     "targets": [
-      { "moreTargets": 2, "coins": 60 },
-      { "moreTargets": 4, "coins": 150 },
+      { "moreTargets": 2, "coins": 60, "crystals": 2 },
+      { "moreTargets": 4, "coins": 150, "crystals": 4 },
       { "moreTargets": 8, "coins": 350, "crystals": 12, "ore": 10 },
       { "moreTargets": 10, "coins": 600, "crystals": 14, "ore": 14 },
       { "moreTargets": 12, "coins": 900, "crystals": 16, "ore": 18 },
       { "moreTargets": 14, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
       { "moreTargets": 16, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+    ]
+  },
+  "mining_drill": {
+    "speed": [
+      { "speedPercent": 120, "coins": 60, "crystals": 2 },
+      { "speedPercent": 140, "coins": 150, "crystals": 4 },
+      { "speedPercent": 170, "coins": 350, "crystals": 12, "ore": 10 },
+      { "speedPercent": 200, "coins": 600, "crystals": 14, "ore": 14 },
+      { "speedPercent": 230, "coins": 900, "crystals": 16, "ore": 18 },
+      { "speedPercent": 260, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "speedPercent": 300, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+    ],
+    "area": [
+      { "blocks": 5, "coins": 60, "crystals": 2 },
+      { "blocks": 9, "coins": 150, "crystals": 4 }
+    ],
+    "luck": [
+      { "luck": 1, "coins": 60, "crystals": 2 },
+      { "luck": 2, "coins": 150, "crystals": 4 },
+      { "luck": 3, "coins": 350, "crystals": 12, "ore": 10 }
+    ]
+  },
+  "mining_laser": {
+    "speed": [
+      { "speedPercent": 120, "coins": 60, "crystals": 2 },
+      { "speedPercent": 140, "coins": 150, "crystals": 4 },
+      { "speedPercent": 170, "coins": 350, "crystals": 12, "ore": 10 },
+      { "speedPercent": 200, "coins": 600, "crystals": 14, "ore": 14 },
+      { "speedPercent": 230, "coins": 900, "crystals": 16, "ore": 18 },
+      { "speedPercent": 260, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "speedPercent": 300, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+    ],
+    "range": [
+      { "reach": 10, "coins": 60, "crystals": 2 },
+      { "reach": 12, "coins": 150, "crystals": 4 },
+      { "reach": 14, "coins": 350, "crystals": 12, "ore": 10 },
+      { "reach": 16, "coins": 600, "crystals": 14, "ore": 14 },
+      { "reach": 18, "coins": 900, "crystals": 16, "ore": 18 },
+      { "reach": 21, "coins": 1300, "crystals": 20, "ore": 22, "resin": 6 },
+      { "reach": 24, "coins": 1800, "crystals": 24, "ore": 28, "resin": 12 }
+    ],
+    "area": [
+      { "blocks": 5, "coins": 60, "crystals": 2 },
+      { "blocks": 9, "coins": 150, "crystals": 4 }
+    ],
+    "luck": [
+      { "luck": 1, "coins": 60, "crystals": 2 },
+      { "luck": 2, "coins": 150, "crystals": 4 },
+      { "luck": 3, "coins": 350, "crystals": 12, "ore": 10 }
     ]
   }
 }

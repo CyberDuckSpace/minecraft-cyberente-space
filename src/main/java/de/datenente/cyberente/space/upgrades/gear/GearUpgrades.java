@@ -29,12 +29,15 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.mining.MiningDrill;
+import de.datenente.cyberente.space.mining.MiningLaser;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Device;
 import de.datenente.cyberente.space.upgrades.DeviceUpgrades;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.upgrades.MiningPower;
 import de.datenente.cyberente.space.upgrades.RiflePower;
 import de.datenente.cyberente.space.upgrades.Strength;
 import de.datenente.cyberente.space.upgrades.Track;
@@ -57,6 +60,8 @@ public final class GearUpgrades {
     private final Track<GunPower> laserRifle;
     private final Track<GravityPower> gravityLaser;
     private final Track<BeamBoost> tractorBeam;
+    private final Track<MiningPower> miningDrill;
+    private final Track<MiningPower> miningLaser;
 
     public GearUpgrades(Path dataDirectory, Logger logger, Messages messages, Features features) {
         this.messages = messages;
@@ -66,6 +71,8 @@ public final class GearUpgrades {
         this.laserRifle = track(RiflePower.DEVICE, RiflePower::of);
         this.gravityLaser = track(GravityPower.DEVICE, GravityPower::of);
         this.tractorBeam = track(BeamBoost.DEVICE, BeamBoost::of);
+        this.miningDrill = track(MiningPower.DRILL, MiningPower::of);
+        this.miningLaser = track(MiningPower.LASER, MiningPower::of);
     }
 
     private <T> Track<T> track(Device device, Function<Strength, T> strength) {
@@ -88,13 +95,23 @@ public final class GearUpgrades {
         return this.tractorBeam;
     }
 
+    public Track<MiningPower> miningDrill() {
+        return this.miningDrill;
+    }
+
+    public Track<MiningPower> miningLaser() {
+        return this.miningLaser;
+    }
+
     /** For the bench. Ships look themselves which of them have a beam at the moment. */
     public List<Upgradable> upgradables() {
         return List.of(
                 upgrades(new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS)),
                 upgrades(new LaserRifle(this.messages), this.laserRifle, this.features.when(Feature.GUNS)),
                 upgrades(new GravityLaser(this.messages), this.gravityLaser, this.features.when(Feature.GRAVITY_LASER)),
-                upgrades(new ShipItems(this.messages, this.features::isOn), this.tractorBeam, () -> true));
+                upgrades(new ShipItems(this.messages, this.features::isOn), this.tractorBeam, () -> true),
+                upgrades(new MiningDrill(this.messages), this.miningDrill, this.features.when(Feature.MINING_TOOLS)),
+                upgrades(new MiningLaser(this.messages), this.miningLaser, this.features.when(Feature.MINING_TOOLS)));
     }
 
     private Upgradable upgrades(LeveledItem items, Track<?> track, BooleanSupplier usable) {

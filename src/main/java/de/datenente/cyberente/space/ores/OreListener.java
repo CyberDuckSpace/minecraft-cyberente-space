@@ -26,8 +26,9 @@ package de.datenente.cyberente.space.ores;
 import de.datenente.cyberente.space.SpaceKeys;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.ToIntFunction;
+import java.util.random.RandomGenerator;
 import org.bukkit.GameMode;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -35,7 +36,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -54,13 +54,14 @@ public final class OreListener implements Listener {
     private final Map<PlanetOre, OreItem> items;
     private final NamespacedKey speedKey;
 
-    /** Decides about tools and speed. */
-    private final BlockData likeOre;
+    /** How much more a tool finds, like the enchantment. */
+    private final ToIntFunction<ItemStack> luck;
 
-    public OreListener(Map<PlanetOre, OreItem> items) {
+    /** @param luck of the tool; the enchantment itself does not count for these ores */
+    public OreListener(Map<PlanetOre, OreItem> items, ToIntFunction<ItemStack> luck) {
         this.items = items;
+        this.luck = luck;
         this.speedKey = SpaceKeys.of("ore_speed");
-        this.likeOre = Material.DEEPSLATE_IRON_ORE.createBlockData();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -73,9 +74,12 @@ public final class OreListener implements Listener {
         event.setDropItems(false);
         event.setExpToDrop(0);
         if (player.getGameMode() == GameMode.CREATIVE) return;
-        if (!this.likeOre.isPreferredTool(player.getInventory().getItemInMainHand())) return;
-        event.setExpToDrop(ThreadLocalRandom.current().nextInt(MIN_EXPERIENCE, MAX_EXPERIENCE + 1));
-        block.getWorld().dropItemNaturally(block.getLocation(), item.create(1));
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!PlanetOre.mined(block).isPreferredTool(tool)) return;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        event.setExpToDrop(random.nextInt(MIN_EXPERIENCE, MAX_EXPERIENCE + 1));
+        block.getWorld()
+                .dropItemNaturally(block.getLocation(), item.create(amount(this.luck.applyAsInt(tool), random)));
         block.getWorld()
                 .playSound(
                         block.getLocation().toCenterLocation(),
@@ -83,6 +87,11 @@ public final class OreListener implements Listener {
                         SoundCategory.BLOCKS,
                         1f,
                         1f);
+    }
+
+    /** As the game does it for its own ores: at least one, with luck now and then more. */
+    static int amount(int luck, RandomGenerator random) {
+        return Math.max(1, random.nextInt(luck + 2));
     }
 
     // region Speed
@@ -94,7 +103,8 @@ public final class OreListener implements Listener {
         AttributeInstance speed = player.getAttribute(Attribute.BLOCK_BREAK_SPEED);
         if (speed == null) return;
         ItemStack tool = event.getItemInHand();
-        double factor = progress(this.likeOre, tool) / progress(event.getBlock().getBlockData(), tool);
+        double factor = DigSpeed.of(PlanetOre.mined(event.getBlock()), tool)
+                / DigSpeed.of(event.getBlock().getBlockData(), tool);
         speed.addTransientModifier(
                 new AttributeModifier(this.speedKey, factor - 1, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
     }
@@ -107,16 +117,6 @@ public final class OreListener implements Listener {
     private void normalSpeed(Player player) {
         AttributeInstance speed = player.getAttribute(Attribute.BLOCK_BREAK_SPEED);
         if (speed != null) speed.removeModifier(this.speedKey);
-    }
-
-    private static double progress(BlockData block, ItemStack tool) {
-        boolean harvests = !block.requiresCorrectToolForDrops() || block.isPreferredTool(tool);
-        return progress(block.getDestroySpeed(tool, true), block.getMaterial().getHardness(), harvests);
-    }
-
-    /** How much of a block breaks per tick, as the game calculates it. */
-    static double progress(double toolSpeed, double hardness, boolean harvests) {
-        return toolSpeed / hardness / (harvests ? 30 : 100);
     }
     // endregion
 }

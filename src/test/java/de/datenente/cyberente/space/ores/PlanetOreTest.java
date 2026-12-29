@@ -29,7 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.IntSummaryStatistics;
+import java.util.Random;
 import java.util.Set;
+import java.util.stream.IntStream;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.MultipleFacing;
@@ -73,8 +76,21 @@ class PlanetOreTest {
     /** Iron ore in deepslate (hardness 4.5) with an iron pickaxe takes 1.15 s in the game. */
     @Test
     void progressIsLikeInTheGame() {
-        double ticks = Math.ceil(1 / OreListener.progress(6, 4.5, true));
+        double ticks = Math.ceil(1 / DigSpeed.of(6, 4.5, true));
         assertEquals(23, ticks);
-        assertEquals(450, Math.ceil(1 / OreListener.progress(1, 4.5, false)));
+        assertEquals(450, Math.ceil(1 / DigSpeed.of(1, 4.5, false)));
+    }
+
+    /** At least one, and with luck 3 up to four, 2.2 on average like diamonds. */
+    @Test
+    void luckFindsMore() {
+        Random random = new Random(7);
+        assertTrue(IntStream.range(0, 100).allMatch(roll -> OreListener.amount(0, random) == 1));
+        IntSummaryStatistics found = IntStream.range(0, 20_000)
+                .map(roll -> OreListener.amount(3, random))
+                .summaryStatistics();
+        assertEquals(1, found.getMin());
+        assertEquals(4, found.getMax());
+        assertEquals(2.2, found.getAverage(), 0.05);
     }
 }

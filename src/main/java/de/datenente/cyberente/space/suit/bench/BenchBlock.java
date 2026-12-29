@@ -56,7 +56,7 @@ public final class BenchBlock {
         return isBench(block) || block.getType() == Material.OAK_SIGN && isBench(block.getRelative(BlockFace.DOWN));
     }
 
-    private static boolean isBench(Block block) {
+    public static boolean isBench(Block block) {
         return block.getType() == MATERIAL
                 && block.getBlockData() instanceof MultipleFacing faces
                 && faces.getFaces().isEmpty();

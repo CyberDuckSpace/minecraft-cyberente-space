@@ -106,6 +106,15 @@
       ]
     },
     {
+      "name": "Mining",
+      "icon": "mining_drill",
+      "stations": ["earth"],
+      "items": [
+        { "item": "mining_drill", "price": 300 },
+        { "item": "mining_laser", "price": 2500 }
+      ]
+    },
+    {
       "name": "Kampf",
       "icon": "laser_gun",
       "stations": ["mars", "nether", "verdania"],
@@ -180,5 +189,5 @@
       }
     ]
   },
-  "news": ["Flugzeuge: end", "Kampf: laser_rifle"]
+  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining"]
 }

@@ -4,6 +4,14 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Bohrer und Mining-Laser
+
+Schalter `mining_tools`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Fläche, keine Kette durch die eigenen Events, abgebrochene Events, Glück, Werte, Preise, vorhandene `upgrades.json`.
+Die Servertests (`MiningChecks`: Schalter, Item als Werkzeug, Regeln, Ziel des Strahls) sind geschrieben, aber noch nicht gelaufen.
+
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Abbauen in und am Rand geschützter Zonen, Tempo beider Geräte (auf Bedrock rechnet Geyser), Risse und Strahl, Halten und Tippen,
+Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück, Verbessern an der Bank. Braucht das Pack mit `mining_drill` und `mining_laser`; in Core `own-menu-icons.txt` erneuern.
+
 ## Zu prüfen: Flugzeuge
 
 Schalter `planes`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Start, Gleiten, Landen und Bremsen auf 61 Blöcken, 2000 zufällige Flüge mit Anlauf, 1000 an

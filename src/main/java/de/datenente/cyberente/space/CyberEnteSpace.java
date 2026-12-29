@@ -70,6 +70,7 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.mining.MiningModule;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
@@ -223,6 +224,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.VERDANIA_ANIMALS,
             Feature.GRAVITY_LASER,
             Feature.GUNS,
+            Feature.MINING_TOOLS,
             Feature.SUIT_MODULES,
             Feature.COMBAT_SUIT,
             Feature.UPGRADES,
@@ -338,7 +340,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car(),
                 upgrades.tractorBeam());
         this.suits = registerSuit(context, moon, pads, upgrades);
-        registerOres(context);
+        registerOres(context, registerMining(context, upgrades));
         ShopModule shopModule = registerShop(context, moon, pads, planets.stations(), bases);
         this.shop = shopModule;
         MissionModule missionModule = registerMissions(
@@ -620,8 +622,20 @@ public final class CyberEnteSpace extends JavaPlugin {
         return Collections.unmodifiableMap(ores);
     }
 
-    private void registerOres(Context context) {
-        listen(new OreListener(context.ores()));
+    private MiningModule registerMining(Context context, GearUpgrades upgrades) {
+        return new MiningModule(
+                this,
+                context.core(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                context.ores().get(PlanetOre.MOON_CRYSTAL).create(1),
+                upgrades.miningDrill(),
+                upgrades.miningLaser());
+    }
+
+    private void registerOres(Context context, MiningModule mining) {
+        listen(new OreListener(context.ores(), mining::luck));
         context.ores()
                 .forEach((ore, item) -> context.core()
                         .getExtraItems()
