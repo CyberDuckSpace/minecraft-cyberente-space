@@ -96,7 +96,8 @@ public final class ShipFleet extends Fleet<Ship> {
                 services.messages(),
                 services.parking(),
                 enabled,
-                texts.fleet());
+                texts.fleet(),
+                services.vehicle().controlMenu());
         this.services = services;
         this.feature = feature;
         this.shipTexts = texts;

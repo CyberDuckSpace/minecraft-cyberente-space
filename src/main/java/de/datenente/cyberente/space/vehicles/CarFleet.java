@@ -52,7 +52,14 @@ public final class CarFleet extends Fleet<Car> {
      * @param allowed whether there are such ones
      */
     public CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
-        super(services.platform(), services.scheduler(), services.messages(), services.parking(), enabled, TEXTS);
+        super(
+                services.platform(),
+                services.scheduler(),
+                services.messages(),
+                services.parking(),
+                enabled,
+                TEXTS,
+                services.vehicle().controlMenu());
         this.allowed = allowed;
         this.services = services;
         this.item = item;

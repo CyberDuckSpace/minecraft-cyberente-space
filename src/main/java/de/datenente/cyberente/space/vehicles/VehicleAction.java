@@ -29,33 +29,41 @@ import org.bukkit.Material;
 
 /** Everything a driver can do besides steering: its word for {@code /vehicle} and its looks. */
 enum VehicleAction {
-    BEAM("beam", "ship.tool.beam", Material.BEACON, false),
-    ROCKET("rocket", "ship.tool.rocket", Material.FIREWORK_ROCKET, false),
-    FLASH("flash", "ship.tool.flash", Material.LIGHTNING_ROD, false),
-    LASER("laser", "ship.tool.laser", Material.BLAZE_ROD, false),
-    BOXES("animals", "ship.tool.animal-boxes", Material.LEAD, false),
-    BITE("bite", "vehicle.tool.bite", Material.IRON_SWORD, false),
-    HOLD("cargo", "ship.tool.hold", Material.CHEST, true),
-    LET_DOWN("animals", "ship.tool.animals", Material.LEAD, false),
-    HORN("honk", "ship.tool.horn", Material.GOAT_HORN, false),
-    FLY("fly", "vehicle.tool.trip", Material.COMPASS, true),
-    MENU("menu", "vehicle.tool.menu", Material.WRITABLE_BOOK, true);
+    BEAM("beam", "ship.tool.beam", "controls.action.beam", Material.BEACON, false),
+    ROCKET("rocket", "ship.tool.rocket", "controls.action.rocket", Material.FIREWORK_ROCKET, false),
+    FLASH("flash", "ship.tool.flash", "controls.action.flash", Material.LIGHTNING_ROD, false),
+    LASER("laser", "ship.tool.laser", "controls.action.laser", Material.BLAZE_ROD, false),
+    BOXES("animals", "ship.tool.animal-boxes", "controls.action.boxes", Material.LEAD, false),
+    BITE("bite", "vehicle.tool.bite", "controls.action.bite", Material.IRON_SWORD, false),
+    HOLD("cargo", "ship.tool.hold", "controls.action.hold", Material.CHEST, true),
+    LET_DOWN("animals", "ship.tool.animals", "controls.action.animals", Material.LEAD, false),
+    HORN("honk", "ship.tool.horn", "controls.action.horn", Material.GOAT_HORN, false),
+    FLY("fly", "vehicle.tool.trip", "controls.action.fly", Material.COMPASS, true),
+    MENU("menu", "vehicle.tool.menu", "controls.action.menu", Material.WRITABLE_BOOK, true),
+    /** The next tool in the bar, for a key instead of the mouse wheel. Only Java has a tool in the hand. */
+    NEXT("next", "controls.action.next", "controls.action.next", Material.REPEATER, false);
 
     private final String word;
     private final String nameKey;
+    private final String shortKey;
     private final Material icon;
     private final boolean opensWindow;
 
-    VehicleAction(String word, String nameKey, Material icon, boolean opensWindow) {
+    VehicleAction(String word, String nameKey, String shortKey, Material icon, boolean opensWindow) {
         this.word = word;
         this.nameKey = nameKey;
+        this.shortKey = shortKey;
         this.icon = icon;
         this.opensWindow = opensWindow;
     }
 
     /** The words for {@code /vehicle}. */
     static List<String> words() {
-        return Stream.of(values()).map(VehicleAction::word).distinct().toList();
+        return Stream.of(values())
+                .filter(action -> action != NEXT)
+                .map(VehicleAction::word)
+                .distinct()
+                .toList();
     }
 
     /** One word can mean different actions, but not in the same vehicle. */
@@ -66,6 +74,16 @@ enum VehicleAction {
     /** The key of its usual name; {0} is a count. */
     String nameKey() {
         return this.nameKey;
+    }
+
+    /** The key of its name without a count, for choosing it. */
+    String shortKey() {
+        return this.shortKey;
+    }
+
+    /** A key that is held does it only once. */
+    boolean isOncePerPress() {
+        return this.opensWindow || this == NEXT;
     }
 
     Material icon() {

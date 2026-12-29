@@ -28,6 +28,7 @@ import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -43,11 +44,13 @@ final class VehicleToolMenu<V extends Vehicle> {
     private final Fleet<V> fleet;
     private final MenuDialogs dialogs;
     private final Messages messages;
+    private final Consumer<Player> controlMenu;
 
-    VehicleToolMenu(Fleet<V> fleet, MenuDialogs dialogs) {
+    VehicleToolMenu(Fleet<V> fleet, MenuDialogs dialogs, Consumer<Player> controlMenu) {
         this.fleet = fleet;
         this.dialogs = dialogs;
         this.messages = fleet.messages;
+        this.controlMenu = controlMenu;
     }
 
     void show(V vehicle, Player driver) {
@@ -55,6 +58,10 @@ final class VehicleToolMenu<V extends Vehicle> {
         List<ActionButton> buttons = new ArrayList<>();
         for (VehicleTool tool : vehicle.tools().usable()) buttons.add(button(vehicle, tool));
         buttons.addAll(this.fleet.extraButtons(vehicle));
+        buttons.add(this.dialogs.button(
+                this.messages.text("controls.button"),
+                Material.COMPARATOR,
+                (clicker, view) -> this.controlMenu.accept(clicker)));
         buttons.add(
                 this.dialogs.button(this.messages.text("ship.menu.close"), Material.BARRIER, (clicker, view) -> {}));
         this.dialogs.show(

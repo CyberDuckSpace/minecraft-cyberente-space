@@ -37,6 +37,8 @@ import java.util.function.Predicate;
  */
 record ControlLayout(Map<VehicleInput, List<VehicleAction>> actions) {
 
+    static final ControlLayout EMPTY = new ControlLayout(Map.of());
+
     ControlLayout {
         actions = Map.copyOf(actions);
     }
