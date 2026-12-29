@@ -28,6 +28,7 @@ import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.Rockets;
+import de.datenente.cyberente.travel.TravelFade;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -43,6 +44,7 @@ import org.bukkit.plugin.Plugin;
  * @param vehicle for the {@link VehicleTools}
  * @param hits who can be shot at
  * @param rockets of the fighter
+ * @param fade makes everybody blind before a trip
  */
 public record ShipServices(
         Plugin plugin,
@@ -59,4 +61,5 @@ public record ShipServices(
         LandingQueue queue,
         VehicleServices vehicle,
         HitRules hits,
-        Rockets rockets) {}
+        Rockets rockets,
+        TravelFade fade) {}

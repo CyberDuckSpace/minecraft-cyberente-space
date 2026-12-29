@@ -46,6 +46,7 @@ import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
+import de.datenente.cyberente.travel.TravelFade;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -76,6 +77,7 @@ public final class VehicleModule {
             Features features,
             WayCompass compass,
             PlaceList bases,
+            TravelFade fade,
             SpaceConfig config) {}
 
     private final Services services;
@@ -319,7 +321,8 @@ public final class VehicleModule {
                 queue,
                 car.vehicle(),
                 hits,
-                rockets(hits));
+                rockets(hits),
+                this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {

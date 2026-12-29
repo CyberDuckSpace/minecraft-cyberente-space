@@ -124,6 +124,10 @@ außen mit Schleichen und Rechtsklick: Laderaum und Einpacken. Zweimal schlagen 
 **Reiseziel:** Die Nadel zeigt zum Ziel, wenn es in dieser Welt liegt, sonst in Fahrtrichtung. Autos und Boote haben sie nur mit einem Ziel. Darunter stehen die Welten
 (nur Raumschiffe), die Basen und das Ziel in Worten, etwa „230 m nach Nordosten“.
 
+**Kurz blind beim Reisen:** Über dem Himmel wird es erst eine halbe Sekunde dunkel, für alle an Bord, die das in `/settings` nicht ausgeschaltet haben. Solange fliegt das
+Schiff weiter und wechselt dann mit allen zusammen die Welt. Bricht der Pilot vorher ab oder steigt aus, bleibt es mit den anderen hier. Dasselbe Dunkel kommt vor der Ankunft
+in der Hauptstation, bei `/return` und `/worlds tp`; es gehört zu CyberEnte.
+
 **Färben:** Rechtsklick mit Farbstoff, für alle, die es fahren dürfen. Verbraucht einen Farbstoff, nicht im Kreativmodus. Alle 16 Farben gehen.
 
 **Hupen:** je Fahrzeugart eigene ([Befehle](commands.md)). Wer schon eine gewählt hatte, behält sie überall, bis er eine andere nimmt.

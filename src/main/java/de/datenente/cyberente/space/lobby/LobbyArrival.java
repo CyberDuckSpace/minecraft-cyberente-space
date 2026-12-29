@@ -26,9 +26,11 @@ package de.datenente.cyberente.space.lobby;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -64,12 +66,15 @@ public final class LobbyArrival implements Listener {
     private final BooleanSupplier enabled;
     private final Messages messages;
     private final LobbyHome home;
+    private final TravelFade fade;
 
-    public LobbyArrival(TaskScheduler scheduler, BooleanSupplier enabled, Messages messages, LobbyHome home) {
+    public LobbyArrival(
+            TaskScheduler scheduler, BooleanSupplier enabled, Messages messages, LobbyHome home, TravelFade fade) {
         this.scheduler = scheduler;
         this.enabled = enabled;
         this.messages = messages;
         this.home = home;
+        this.fade = fade;
     }
 
     // region Arrive
@@ -84,7 +89,7 @@ public final class LobbyArrival implements Listener {
                 Location spawn = LobbyHome.spawn(lobby);
                 this.scheduler.runOn(
                         player,
-                        () -> player.teleportAsync(spawn, TeleportCause.PLUGIN).thenAccept(moved -> {
+                        () -> travel(player, spawn).thenAccept(moved -> {
                             if (moved) this.scheduler.runOn(player, () -> arrived(player, last), null);
                         }),
                         null);
@@ -98,6 +103,10 @@ public final class LobbyArrival implements Listener {
         this.messages.send(player, hasPlace(player) ? "lobby.arrived-back" : "lobby.arrived");
     }
     // endregion
+
+    private CompletableFuture<Boolean> travel(Player player, Location target) {
+        return this.fade.depart(player, target, () -> player.teleportAsync(target, TeleportCause.PLUGIN));
+    }
 
     // region Go back
     /** For {@code /return}, on the player's thread. */
@@ -125,7 +134,7 @@ public final class LobbyArrival implements Listener {
             return;
         }
         player.leaveVehicle();
-        player.teleportAsync(ground.get(), TeleportCause.PLUGIN).thenAccept(moved -> {
+        travel(player, ground.get()).thenAccept(moved -> {
             if (moved) this.scheduler.runOn(player, () -> this.messages.send(player, "lobby.return.done"), null);
         });
     }

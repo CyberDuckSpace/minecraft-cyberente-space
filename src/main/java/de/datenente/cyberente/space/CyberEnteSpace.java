@@ -272,6 +272,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         features,
                         compass,
                         bases,
+                        services.getTravelFade(),
                         config),
                 moon.station(),
                 pads,
@@ -425,7 +426,13 @@ public final class CyberEnteSpace extends JavaPlugin {
         addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
         BooleanSupplier warps = context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
         LobbySetup lobby = new LobbySetup(
-                this, context.scheduler(), context.messages(), context.features(), this.buildMode, warps);
+                this,
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                this.buildMode,
+                warps,
+                context.cyberEnte().getTravelFade());
         lobby.listeners().forEach(this::listen);
         lobby.connect(context.cyberEnte().getMainSpawn(), context.core().getNetwork());
         return lobby;
@@ -694,6 +701,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         core.getWorldTypes(),
                         core.getPlatform(),
                         context.scheduler(),
+                        context.cyberEnte().getTravelFade(),
                         onDeleted,
                         core.getCriticalWork(),
                         messages),

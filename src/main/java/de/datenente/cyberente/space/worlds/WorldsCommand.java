@@ -31,6 +31,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.restart.CriticalWork;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.travel.TravelFade;
 import de.datenente.cyberente.utils.Message;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -75,6 +76,7 @@ public class WorldsCommand extends Command implements TreeCommand {
             WorldTypes worldTypes,
             ServerPlatform platform,
             TaskScheduler scheduler,
+            TravelFade fade,
             Consumer<String> onDeleted,
             CriticalWork critical,
             Messages messages) {
@@ -83,7 +85,7 @@ public class WorldsCommand extends Command implements TreeCommand {
         this.worldsConfig = worldsConfig;
         this.worldTypes = worldTypes;
         this.management = new WorldManagement(
-                logger, worldsConfig, worldTypes, platform, scheduler, onDeleted, critical, messages);
+                logger, worldsConfig, worldTypes, platform, scheduler, fade, onDeleted, critical, messages);
         this.groups = new WorldGroups(worldsConfig, messages);
         this.messages = messages;
     }

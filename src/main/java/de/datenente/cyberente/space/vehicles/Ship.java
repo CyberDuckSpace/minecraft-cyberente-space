@@ -78,6 +78,9 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private TaskHandle task = TaskHandle.NONE;
     private int ticks;
 
+    /** Only while the ship is above the sky and everybody in it goes dark. */
+    private @Nullable ShipDeparture leaving;
+
     /** The angle of the underside. */
     private float spin;
 
@@ -332,6 +335,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
      * @return whether the ship left this world
      */
     private boolean steer(@Nullable Player pilot) {
+        if (pilot == null || this.autopilot.departure() == null) stayHere();
         if (pilot == null && this.autopilot.phase() != ShipTrip.Phase.DESCENT) {
             this.autopilot.rest();
             return false;
@@ -343,14 +347,37 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         }
         this.helm.letGo();
         Location destination = this.autopilot.departure();
-        if (destination == null) {
-            this.autopilot.fly(pilot, this.body.seat.getLocation().getY());
-            return false;
+        if (pilot != null && destination != null && isReadyToLeave(destination)) return leave(pilot, destination);
+        this.autopilot.fly(pilot, this.body.seat.getLocation().getY());
+        return false;
+    }
+
+    private boolean isReadyToLeave(Location destination) {
+        if (this.leaving == null) {
+            this.leaving = new ShipDeparture(this.services.fade(), riders(), destination);
         }
         // Folia: the root must have arrived here before it can go on
-        if (this.root.isMoving()) return false;
-        this.fleet.depart(this, destination);
+        return this.leaving.isReady() && !this.root.isMoving();
+    }
+
+    private boolean leave(Player pilot, Location destination) {
+        ShipDeparture crew = this.leaving;
+        if (crew.isStaying(pilot)) {
+            stayHere();
+            this.autopilot.callOff(pilot, "ufo.trip.aborted");
+            return false;
+        }
+        this.leaving = null;
+        crew.leaveWith(riders());
+        this.fleet.depart(this, pilot, destination, crew);
         return true;
+    }
+
+    /** It does not leave this world, or not yet. */
+    private void stayHere() {
+        if (this.leaving == null) return;
+        this.leaving.cancel();
+        this.leaving = null;
     }
 
     private void move() {
@@ -442,6 +469,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.removed = true;
         this.ability.close();
         this.autopilot.close();
+        stayHere();
         this.task.cancel();
         this.body.remove();
     }
@@ -451,6 +479,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.removed = true;
         this.ability.close();
         this.autopilot.close();
+        stayHere();
         this.task.cancel();
         this.body.removeLater(this.services.scheduler());
     }
