@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.worlds.SafeFall;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntSupplier;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -48,23 +49,23 @@ final class AnimalBoxes {
     private final Ship ship;
 
     /** How many can be on board. */
-    private final int places;
+    private final IntSupplier places;
 
-    AnimalBoxes(Ship ship, int places) {
+    AnimalBoxes(Ship ship, IntSupplier places) {
         this.ship = ship;
         this.places = places;
     }
 
     int load() {
-        return ShipTag.load(container());
+        return pictures().size();
     }
 
     int places() {
-        return this.places;
+        return this.places.getAsInt();
     }
 
     boolean hasRoom() {
-        return load() < this.places;
+        return load() < places();
     }
 
     /** Nobody takes the tame animals of others away. */

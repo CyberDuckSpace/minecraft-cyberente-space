@@ -153,6 +153,11 @@ public final class ShipFleet extends Fleet<Ship> {
     ItemStack createItem(Ship ship) {
         // Everything it holds is in the root then, and nobody can reach into it any more
         ship.ability().close();
+        // The boxes stay in the database, the item only knows under which name
+        ShipTag.writeCargo(
+                ship.root().getPersistentDataContainer(),
+                ship.cargoId(),
+                this.services.cargo().count(ship));
         return this.items.create(ship.data(), ship.root().getPersistentDataContainer());
     }
 
@@ -354,9 +359,9 @@ public final class ShipFleet extends Fleet<Ship> {
     boolean pullAboard(Player player, Ship ship) {
         Pig seat = ship.freeSeat();
         if (seat == null || !this.boarding.seat(player, seat)) return false;
-        this.messages.send(player, "ufo.beamed-up");
+        this.messages.send(player, "ship.beamed-up");
         Player pilot = ship.driver();
-        if (pilot != null) this.messages.send(pilot, "ufo.beamed-up-pilot", player.getName());
+        if (pilot != null) this.messages.send(pilot, "ship.beamed-up-pilot", player.getName());
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.6f);
         return true;
     }

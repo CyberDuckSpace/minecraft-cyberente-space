@@ -78,6 +78,11 @@ public final class Shipyard {
         return new Freighters(this.fleets.values(), this.services.vehicle().owners());
     }
 
+    /** What the cargo boxes need to know about the ships. */
+    public CargoShips cargoShips() {
+        return new CargoShips(this.fleets.values(), this.services.vehicle().owners());
+    }
+
     public void registerRecipes() {
         new ShipRecipes(this.items).register(this.services.plugin());
     }

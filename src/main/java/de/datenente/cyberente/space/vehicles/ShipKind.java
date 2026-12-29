@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The kinds of spaceships. Their shape, seats included, is in {@link ShipModels}. */
 public enum ShipKind {
-    UFO("ufo", null, 1.0, "ship.name.ufo", "ufo.item.description", null, BeamAbility::new),
+    UFO("ufo", null, 1.0, "ship.name.ufo", "ufo.item.description", null, UfoAbility::new),
     /** Alone and fast. */
     SCOUT("ship_scout", "cyan", 1.8, "ship.name.scout", "ship.description.scout-menu", null, ship -> ShipAbility.NONE),
     /** Takes animals and rescued people along in boxes. */
@@ -41,8 +41,8 @@ public enum ShipKind {
             "white",
             0.9,
             "ship.name.rescue",
-            "ship.description.rescue-menu",
-            "ship.hint.boxes",
+            "ship.description.rescue-beam",
+            "ship.hint.animals",
             RescueBoxes::new),
     /** Slow, with a hold as large as a double chest. */
     FREIGHTER(
@@ -62,6 +62,11 @@ public enum ShipKind {
             "ship.description.fighter-menu",
             "ship.hint.laser",
             FighterGuns::new);
+
+    private static final BeamPower UFO_BEAM = BeamPower.usual(8, 4, 1, false);
+    private static final BeamPower RESCUE_BEAM = BeamPower.usual(8, 8, 2, false);
+    private static final BeamPower FREIGHTER_BEAM = BeamPower.usual(12, 12, 4, true);
+    private static final float RESCUE_STERN = -4.2f;
 
     private final String id;
     private final @Nullable String defaultColor;
@@ -144,6 +149,25 @@ public enum ShipKind {
     /** What the pilot reads about its ability; null if there is nothing to say. */
     @Nullable String hintKey() {
         return this.hintKey;
+    }
+
+    /** How strong its tractor beam is, and how much it takes in. */
+    BeamPower beam() {
+        return switch (this) {
+            case UFO -> UFO_BEAM;
+            case RESCUE -> RESCUE_BEAM;
+            case FREIGHTER -> FREIGHTER_BEAM;
+            default -> BeamPower.NONE;
+        };
+    }
+
+    /** Behind its middle: there it opens for cargo (blocks). Null if it only takes it from below. */
+    @Nullable Float stern() {
+        return switch (this) {
+            case RESCUE -> RESCUE_STERN;
+            case FREIGHTER -> Freighters.STERN;
+            default -> null;
+        };
     }
 
     ShipAbility ability(Ship ship) {

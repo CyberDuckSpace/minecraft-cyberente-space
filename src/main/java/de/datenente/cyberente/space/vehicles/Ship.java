@@ -229,13 +229,45 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         return CarBody.offset(this.flight.yaw(), 0f, 1f);
     }
 
+    /** What its cargo boxes are saved with in the database: stays the same when it is packed with boxes in it. */
+    public UUID cargoId() {
+        return ShipTag.cargo(root().getPersistentDataContainer()).orElseGet(() -> root().getUniqueId());
+    }
+
+    /** How many cargo boxes were in it when somebody last knew, see {@link ShipCargo#count}. */
+    public int savedCargo() {
+        return ShipTag.cargoCount(root().getPersistentDataContainer());
+    }
+
+    public void saveCargo(int count) {
+        if (count != savedCargo()) ShipTag.writeCargo(root().getPersistentDataContainer(), cargoId(), count);
+    }
+
+    /** How strong its tractor beam is, and how much it takes in. */
+    public BeamPower beam() {
+        return this.data.kind().beam();
+    }
+
+    /** The ground behind it, where it opens for cargo; the yaw points forward. Null if it only takes it from below. */
+    public @Nullable Location stern() {
+        Float behind = this.data.kind().stern();
+        Location place = place();
+        return behind == null ? null : place.add(CarBody.offset(place.getYaw(), 0f, behind));
+    }
+
+    /** How many animals and passengers are in it. */
+    int creatures() {
+        return ShipTag.boxes(root().getPersistentDataContainer()).size()
+                + passengers().size();
+    }
+
     /** Whether it has landed and does not move. */
-    boolean isStanding() {
+    public boolean isStanding() {
         return !this.removed && this.body.isClickable();
     }
 
     /** Blocks between the ship and the ground below it. */
-    double gap() {
+    public double gap() {
         return this.ground.gap();
     }
 
@@ -321,6 +353,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         this.services.vehicle().owners().tick(this);
         this.autopilot.count();
         this.ability.watch();
+        this.services.cargo().tick(this);
         this.tools.tick();
         Player pilot = driver();
         this.bedrockSignal.show(pilot == null ? BedrockSignal.NOBODY : BedrockSignal.DRIVEN);
@@ -478,6 +511,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
     public void removeBody() {
         this.removed = true;
         this.ability.close();
+        this.services.cargo().gone(this);
         this.autopilot.close();
         stayHere();
         this.task.cancel();
@@ -488,6 +522,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
     public void removeBodyLater() {
         this.removed = true;
         this.ability.close();
+        this.services.cargo().gone(this);
         this.autopilot.close();
         stayHere();
         this.task.cancel();

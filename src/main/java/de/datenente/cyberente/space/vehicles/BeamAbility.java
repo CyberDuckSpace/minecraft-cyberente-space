@@ -25,7 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.List;
-import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
@@ -34,16 +34,20 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the UFO can do: flashes and the tractor beam below it, see {@link UfoBeam}. The beam pulls as long as the pilot holds
- * the right button; a tap drops whom it holds. Players get a seat, creatures come into the {@link AnimalBoxes store}.
+ * The tractor beam below a ship as its pilot uses it, see {@link UfoBeam}. It pulls as long as the pilot holds the right
+ * button; a tap drops whom it holds. Players get a seat, creatures come into the {@link AnimalBoxes store} and cargo boxes
+ * into the hold ({@link ShipCargo}).
  */
-final class BeamAbility implements ShipAbility {
+final class BeamAbility {
 
     /** The beam shines this long for an animal on its way down (ticks). */
     private static final int GLOW_TICKS = 40;
 
     /** Not more often than this the pilot hears that somebody cannot come in (ticks). */
     private static final int TELL_PAUSE = 100;
+
+    /** Below the ship, so far down a box comes out (blocks). */
+    private static final double BOX_GAP = 2.5;
 
     /** What a short click or a switch does. */
     enum Tap {
@@ -84,34 +88,27 @@ final class BeamAbility implements ShipAbility {
     private int glowUntil;
     private int lastTold = -TELL_PAUSE;
 
-    BeamAbility(Ship ship) {
+    BeamAbility(Ship ship, AnimalBoxes boxes, UfoBeam.Catches catches) {
         this.ship = ship;
-        this.beam = new UfoBeam(ship.fleet()::fallSafely);
-        this.boxes = new AnimalBoxes(ship, ship.services().ufoAnimals());
+        this.beam = new UfoBeam(ship::beam, catches, ship.fleet()::fallSafely);
+        this.boxes = boxes;
         this.hatch = new AnimalHatch(ship, this.boxes);
     }
 
     // region Clicks
-    private void strike(Player pilot) {
-        if (!this.beam.strike(this.ship.ticks())) return;
-        Location place = this.ship.place();
-        UfoBeam.flash(place, this.ship.gap());
-        UfoBeam.hurt(pilot, place);
-    }
-
-    @Override
-    public List<VehicleTool> tools() {
+    /** @param isOn whether the ship has the beam at the moment */
+    List<VehicleTool> tools(BooleanSupplier isOn) {
         return List.of(
-                VehicleTool.of(VehicleAction.FLASH, this::strike),
                 new VehicleTool(
                         VehicleAction.BEAM,
-                        () -> true,
+                        isOn,
                         this::nextKey,
                         this.beam::size,
                         pilot -> this.button.press(this.ship.ticks()),
                         pilot -> act(situation().next()),
                         this::letGoOfButton),
-                VehicleTool.of(VehicleAction.LET_DOWN, this::load, this::letDown));
+                VehicleTool.of(VehicleAction.LET_DOWN, this::aboard, this::letDown)
+                        .when(isOn));
     }
 
     /** Whom the beam has caught hangs on, also with another tool. */
@@ -122,7 +119,29 @@ final class BeamAbility implements ShipAbility {
 
     private void letDown(Player pilot) {
         int tick = this.ship.ticks();
-        if (this.hatchButton.press(tick) && this.hatch.letDownLast(pilot)) this.glowUntil = tick + GLOW_TICKS;
+        if (!this.hatchButton.press(tick)) return;
+        boolean isBox = this.boxes.load() == 0 && cargo().count(this.ship) > 0;
+        if (isBox ? letDownBox(pilot) : this.hatch.letDownLast(pilot)) this.glowUntil = tick + GLOW_TICKS;
+    }
+
+    private boolean letDownBox(Player pilot) {
+        if (this.ship.gap() > this.ship.beam().reach()) {
+            this.ship.services().messages().send(pilot, "ship.animals.too-high");
+            return false;
+        }
+        Location place = this.ship.gap() >= BOX_GAP
+                ? this.ship.place().subtract(0, BOX_GAP, 0)
+                : this.ship.exit(this.ship.seat());
+        return place != null && cargo().letDownLast(pilot, this.ship, place);
+    }
+
+    private ShipCargo cargo() {
+        return this.ship.services().cargo();
+    }
+
+    /** Animals and boxes that can be let down. */
+    private int aboard() {
+        return this.boxes.load() + Math.max(0, cargo().count(this.ship));
     }
 
     private Situation situation() {
@@ -142,6 +161,7 @@ final class BeamAbility implements ShipAbility {
         switch (tap) {
             case DROP -> {
                 this.beam.stop();
+                cargo().dropBeam(this.ship);
                 off();
             }
             case START_PULLING -> this.pullingBySwitch = true;
@@ -156,8 +176,7 @@ final class BeamAbility implements ShipAbility {
     // endregion
 
     // region Beam
-    @Override
-    public void tick(Player pilot) {
+    void tick(Player pilot) {
         int tick = this.ship.ticks();
         if (this.button.wasTapped(tick)) act(situation().tap());
         boolean pulls = this.pullingBySwitch || this.button.isHeld(tick);
@@ -166,11 +185,15 @@ final class BeamAbility implements ShipAbility {
         if (pulls) this.beam.pull();
         else if (pulled) this.beam.hold();
         if (tick < this.glowUntil) UfoBeam.glow(this.ship.place(), this.ship.gap(), tick);
+        if (this.beam.state() != UfoBeam.State.OFF) {
+            this.beam.setBoxes(cargo().beam(pilot, this.ship, this.beam.state() == UfoBeam.State.PULLING));
+        }
         this.beam.tick(pilot, this.ship.place(), this.ship.gap(), tick, target -> takeIn(target, pilot));
     }
 
     private boolean takeIn(LivingEntity target, Player pilot) {
-        if (target instanceof Player player) return this.ship.fleet().pullAboard(player, this.ship);
+        if (target instanceof Player player)
+            return hasRoomForPlayer() && this.ship.fleet().pullAboard(player, this.ship);
         if (!(target instanceof Mob)) return false;
         String problem = problem(target, pilot);
         if (problem != null) {
@@ -178,8 +201,14 @@ final class BeamAbility implements ShipAbility {
             return false;
         }
         if (!this.boxes.take(target, pilot)) return false;
-        this.ship.services().messages().send(pilot, "ship.animals.stored", load(), this.boxes.places());
+        this.ship.services().messages().send(pilot, "ship.animals.stored", this.boxes.load(), this.boxes.places());
         return true;
+    }
+
+    /** Animals and passengers share the places, once all ships have the beam. */
+    private boolean hasRoomForPlayer() {
+        return !this.ship.services().hasBeams().getAsBoolean()
+                || this.ship.creatures() < this.ship.beam().creatures();
     }
 
     /** @return the key of the message that says why an animal stays below the UFO, null if it may come in */
@@ -197,22 +226,15 @@ final class BeamAbility implements ShipAbility {
         this.ship.services().messages().send(pilot, key);
     }
 
-    @Override
-    public void stop() {
+    void stop() {
         this.beam.stop();
+        cargo().dropBeam(this.ship);
         letGoOfButton();
     }
     // endregion
 
-    // region On board
-    @Override
-    public Optional<AnimalBoxes> animals() {
-        return Optional.of(this.boxes);
+    /** See {@link UfoBeam#strike}. */
+    boolean strike(int tick) {
+        return this.beam.strike(tick);
     }
-
-    @Override
-    public int load() {
-        return this.boxes.load();
-    }
-    // endregion
 }

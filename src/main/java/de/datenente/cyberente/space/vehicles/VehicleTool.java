@@ -59,7 +59,11 @@ record VehicleTool(
 
     /** The same one, but the bar and the menu say what it does. */
     VehicleTool labelled(String key) {
-        return new VehicleTool(this.action, this.isOn, () -> key, this.count, this.click, this.once, this.putAway);
+        return labelled(() -> key);
+    }
+
+    VehicleTool labelled(Supplier<String> key) {
+        return new VehicleTool(this.action, this.isOn, key, this.count, this.click, this.once, this.putAway);
     }
 
     /** The same one, but only at times. */

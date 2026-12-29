@@ -39,6 +39,8 @@ public enum Feature implements Switch<Feature> {
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
+    /** Rescue ship and freighter pull in players and animals from below like the UFO. */
+    TRACTOR_BEAM("feature.tractor-beam", VEHICLE),
     /** The second weapon of the fighter and the armoured car; everybody can be hit, see {@code HitRules}. */
     ROCKETS("feature.armed-vehicles", VEHICLE),
     MOON("feature.moon", null),
@@ -111,6 +113,8 @@ public enum Feature implements Switch<Feature> {
     AUCTION("feature.auction", STORAGE),
     /** Loading crates that others bring to a station with a freighter, for money. */
     PICKUP_ORDERS("feature.pickup-orders", STORAGE),
+    /** Boxes with a content of their own that ships carry, instead of loading crates and loose items in the hold. */
+    CARGO_BOXES("feature.cargo-boxes", STORAGE),
     /** A warp to every world, by its name. */
     WORLD_WARPS("feature.world-warps", null);
 
@@ -140,7 +144,8 @@ public enum Feature implements Switch<Feature> {
     public Optional<String> groupKey() {
         return Optional.of(
                 switch (this) {
-                    case VEHICLE, CARS, ARMORED_CAR, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
+                    case VEHICLE, CARS, ARMORED_CAR, BOATS, UFO, SHIPS, TRACTOR_BEAM, ROCKETS ->
+                        "features.group.vehicles";
                     case MOON,
                             MARS,
                             STATION,
@@ -156,7 +161,8 @@ public enum Feature implements Switch<Feature> {
                             MARS_MONSTERS,
                             MARS_ANIMALS,
                             LASERS -> "features.group.planets";
-                    case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS -> "features.group.missions";
+                    case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS, CARGO_BOXES ->
+                        "features.group.missions";
                     case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
                         "features.group.items";
                     case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
