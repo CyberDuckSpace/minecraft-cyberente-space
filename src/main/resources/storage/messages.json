@@ -179,7 +179,7 @@
   "command.suit.description": "Dein Raumanzug: Rucksack öffnen, Erze suchen, Module schalten",
   "command.suit.usage": "/suit [backpack|scan|toggle <modul>]",
   "command.vehicle.menu": "Menü für dein Fahrzeug, Hupe und Farbe",
-  "command.vehicle.usage-menu": "/vehicle | /vehicle horn [kind] | /vehicle color <color> | /vehicle honk|bite|beam|flash|laser|animals|cargo | /vehicle fly [destination]",
+  "command.vehicle.usage-words": "/vehicle | /vehicle horn [kind] | /vehicle honk|bite|beam|flash|laser|animals|cargo | /vehicle fly [destination]",
   "command.worlds.description": "Welten verwalten",
   "command.worlds.usage": "/worlds",
   "compass.arrived": "<green>Du bist da:</green> <aqua>{0}</aqua>",
@@ -459,10 +459,14 @@
   "lobby.revived-warp": "<green>Du wurdest wiederbelebt.</green> <gray>Weiter geht es in der Halle oder mit</gray> <click:run_command:'/warp'><hover:show_text:'<gray>Klick: /warp</gray>'><yellow>/warp</yellow></hover></click><gray>.</gray>",
   "menu.color.black": "Schwarz",
   "menu.color.blue": "Blau",
+  "menu.color.brown": "Braun",
   "menu.color.cyan": "Türkis",
   "menu.color.gray": "Grau",
   "menu.color.green": "Grün",
   "menu.color.light_blue": "Hellblau",
+  "menu.color.light_gray": "Hellgrau",
+  "menu.color.lime": "Hellgrün",
+  "menu.color.magenta": "Magenta",
   "menu.color.orange": "Orange",
   "menu.color.pink": "Pink",
   "menu.color.purple": "Lila",
@@ -1088,8 +1092,6 @@
   "vehicle.break-hint": "<yellow>Noch ein Schlag</yellow> <gray>baut das Fahrzeug ab</gray>",
   "vehicle.cargo.no-freighter": "<red>Einen Laderaum hat nur der Frachter.</red> <gray>Setz dich hinein, dann öffnet ihn /vehicle cargo.</gray>",
   "vehicle.color.painted": "<green>Dein Fahrzeug ist jetzt <yellow>{0}</yellow>.</green>",
-  "vehicle.color.none": "<red>Fahr ein Fahrzeug oder nimm eins in die Hand, dann bekommt es die Farbe.</red>",
-  "vehicle.dye.no-such-color": "<red>In dieser Farbe gibt es keine Fahrzeuge.</red>",
   "vehicle.controls.bar-battle-bedrock": [
     "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>zubeißen</gray>",
     "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
@@ -1107,12 +1109,11 @@
     "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
   ],
   "vehicle.driver-only": "<red>Hier ist kein Platz für Mitfahrer.</red>",
-  "vehicle.usage-colors": [
+  "vehicle.usage-words": [
     "<yellow>/vehicle</yellow> <gray>Menü öffnen</gray>",
-    "<yellow>/vehicle horn | color</yellow> <gray>Hupe und Farbe</gray>",
+    "<yellow>/vehicle horn</yellow> <gray>Hupe wählen</gray>",
     "<yellow>/vehicle honk | bite</yellow> <gray>im Auto und Boot</gray>",
-    "<yellow>/vehicle beam | flash | laser | animals | cargo | fly</yellow> <gray>im Raumschiff</gray>",
-    "<gray>Farben: {0}</gray>"
+    "<yellow>/vehicle beam | flash | laser | animals | cargo | fly</yellow> <gray>im Raumschiff</gray>"
   ],
   "vehicle.horn.bell": "Fahrradklingel",
   "vehicle.horn.boat": "Bootshupe",

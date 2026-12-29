@@ -33,7 +33,6 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,19 +41,13 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ShipHangar {
 
-    private final ShipItems items;
     private final Messages messages;
     private final Map<Feature, ShipFleet> fleets;
     private final ShipDestinations destinations;
     private final Predicate<Feature> isOn;
 
     ShipHangar(
-            ShipItems items,
-            Messages messages,
-            Map<Feature, ShipFleet> fleets,
-            ShipDestinations destinations,
-            Predicate<Feature> isOn) {
-        this.items = items;
+            Messages messages, Map<Feature, ShipFleet> fleets, ShipDestinations destinations, Predicate<Feature> isOn) {
         this.messages = messages;
         this.fleets = fleets;
         this.destinations = destinations;
@@ -64,19 +57,6 @@ public final class ShipHangar {
     /** Whether any kind is switched on. */
     boolean isEnabled() {
         return Arrays.stream(ShipKind.values()).map(ShipKind::feature).anyMatch(this.isOn);
-    }
-
-    /**
-     * Paints the ship in the hand of the player.
-     *
-     * @return false if there is none
-     */
-    boolean paintHeld(Player player, String color) {
-        ItemStack held = player.getInventory().getItemInMainHand();
-        if (!ShipItems.isShip(held)) return false;
-        this.items.paint(held, color);
-        player.getInventory().setItemInMainHand(held);
-        return true;
     }
 
     /** On the thread of the player. */

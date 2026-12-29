@@ -66,10 +66,6 @@ final class VehicleDye {
                 || color.equals(vehicle.color())) {
             return false;
         }
-        if (!CarColors.BLOCKS.containsKey(color)) {
-            this.messages.send(player, "vehicle.dye.no-such-color");
-            return true;
-        }
         vehicle.setColor(color);
         if (player.getGameMode() != GameMode.CREATIVE) dye.subtract();
         player.getWorld().playSound(vehicle.seat().getLocation(), SOUND, 1f, 1f);

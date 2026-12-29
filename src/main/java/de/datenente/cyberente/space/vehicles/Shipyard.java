@@ -45,7 +45,7 @@ public final class Shipyard {
         this.items = new ShipItems(services.messages());
         add(Feature.UFO, ShipTexts.UFO, destinations, isOn);
         add(Feature.SHIPS, ShipTexts.SHIPS, destinations, isOn);
-        this.hangar = new ShipHangar(this.items, services.messages(), fleets(), destinations, isOn);
+        this.hangar = new ShipHangar(services.messages(), fleets(), destinations, isOn);
     }
 
     private void add(Feature feature, ShipTexts texts, ShipDestinations destinations, Predicate<Feature> isOn) {

@@ -33,7 +33,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
+import java.util.Locale;
 import java.util.Optional;
+import org.bukkit.DyeColor;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -43,6 +45,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class VehicleDyeTest {
 
@@ -91,10 +95,19 @@ class VehicleDyeTest {
     void nothingIsWasted() {
         when(this.vehicle.color()).thenReturn("blue");
         assertFalse(this.dye.use(this.player, this.vehicle), "it is blue already");
-        when(this.held.getType()).thenReturn(Material.BROWN_DYE);
-        assertTrue(this.dye.use(this.player, this.vehicle), "the player hears that there is no such colour");
         verify(this.vehicle, never()).setColor(any());
         verify(this.held, never()).subtract();
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void everyDyeHasItsColour(DyeColor color) {
+        when(this.vehicle.color()).thenReturn(null);
+        when(this.held.getType()).thenReturn(Material.valueOf(color.name() + "_DYE"));
+        assertTrue(this.dye.use(this.player, this.vehicle));
+        String name = color.name().toLowerCase(Locale.ROOT);
+        verify(this.vehicle).setColor(name);
+        assertEquals(Material.valueOf(color.name() + "_CONCRETE"), CarColors.BLOCKS.get(name));
     }
 
     @Test

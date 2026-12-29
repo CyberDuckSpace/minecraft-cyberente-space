@@ -108,7 +108,7 @@ Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.js
 
 Autos und Boote: Höchstgeschwindigkeiten und Hupen (seit 3.9.1, vorher Abschnitt `vehicle` in `config.json`). Wie bei
 `config.json` werden fehlende Schlüssel beim Start ergänzt, Werte außerhalb ihres Bereichs begrenzt (Warnung im Log),
-Änderungen brauchen einen Neustart. Die zwölf Farben sind fest im Plugin (sie müssen zu den Modellen im Resource
+Änderungen brauchen einen Neustart. Die 16 Farben sind fest im Plugin (sie müssen zu den Modellen im Resource
 Pack passen).
 
 ```json

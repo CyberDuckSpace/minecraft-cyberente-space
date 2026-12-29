@@ -28,9 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.Nullable;
 
 /** The cars and boats there are at the moment, as items. Call on the player's thread. */
@@ -87,17 +85,5 @@ public final class CarGarage {
                 Optional.ofNullable(words.get("horn")).flatMap(HornKind::parse).orElse(CarData.USUAL_HORN);
         int maxKmh = Integer.parseInt(words.getOrDefault("kmh", String.valueOf(CarData.USUAL_SPEED)));
         return this.item.create(new CarData(model.get(), words.getOrDefault("color", CarColors.DEFAULT), horn, maxKmh));
-    }
-
-    /**
-     * Paints the car in the hand of the player.
-     *
-     * @return false if there is none
-     */
-    boolean paintHeld(Player player, String color) {
-        PlayerInventory inventory = player.getInventory();
-        Optional<CarData> held = this.item.read(inventory.getItemInMainHand());
-        held.ifPresent(car -> inventory.setItemInMainHand(this.item.create(car.withColor(color))));
-        return held.isPresent();
     }
 }

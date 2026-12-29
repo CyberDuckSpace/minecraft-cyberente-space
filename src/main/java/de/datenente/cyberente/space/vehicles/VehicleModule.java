@@ -278,7 +278,6 @@ public final class VehicleModule {
                 player -> openMenu(player, foot),
                 foot,
                 hornMenu,
-                this.vehicles,
                 new ActionCommands(this.vehicles, this.ships.hangar(), travel, this.words, messages),
                 messages);
     }
