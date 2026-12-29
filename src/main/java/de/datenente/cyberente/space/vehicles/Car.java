@@ -176,7 +176,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
                 isBoat() ? ControlGroup.BOAT : ControlGroup.CAR,
                 HornGroup.of(model),
                 actions());
-        this.lights = new CarLights(this::brightness, new BedrockSignal(this.body.bedrockBody)::show);
+        this.lights = new CarLights(this::brightness, this.body::signal);
     }
 
     private List<VehicleTool> actions() {
@@ -339,7 +339,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
             this.standing = true;
             this.lastSpeed = 0;
             this.lastLocation = null;
-            this.body.turn(this.yaw, BitePose.REST);
+            this.body.turn(this.yaw, BitePose.REST, 0);
             this.body.stand();
             save();
         }
@@ -518,7 +518,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(this.yaw, 0f);
         this.body.moveSeats(velocity, this.yaw);
-        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks));
+        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks), this.speed);
     }
 
     /**

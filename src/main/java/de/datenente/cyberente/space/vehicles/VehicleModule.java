@@ -91,6 +91,7 @@ public final class VehicleModule {
     private final Owners owners;
     private final VehicleWords words = new VehicleWords();
     private final Command command;
+    private volatile BedrockEntities bedrockEntities = BedrockEntities.NONE;
     private final Menus menus;
     private VehicleMenus vehicleMenus;
 
@@ -174,6 +175,16 @@ public final class VehicleModule {
     }
     // endregion
 
+    private void findBedrockEntities() {
+        this.bedrockEntities = BedrockEntities.find(
+                this.services.plugin(), () -> this.services.features().isOn(Feature.BEDROCK_CARS), this::showAgain);
+    }
+
+    /** Everybody sees the vehicles anew. On any thread. */
+    private void showAgain() {
+        this.services.plugin().getServer().getOnlinePlayers().forEach(this.vehicles::showTo);
+    }
+
     // region Cars and boats
     private VehicleConfig config() {
         Logger logger = this.services.plugin().getLogger();
@@ -191,6 +202,7 @@ public final class VehicleModule {
                 core.getPlatform(),
                 this.services.scheduler(),
                 this.viewers,
+                () -> this.bedrockEntities,
                 this.services.messages(),
                 CarSettings.of(config),
                 new VehicleServices(
@@ -245,6 +257,9 @@ public final class VehicleModule {
         CarFleet fleet =
                 new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
         open(fleet, CAR_KINDS.toArray(Feature[]::new));
+        features.onChange(Feature.BEDROCK_CARS, on -> showAgain());
+        // Geyser knows its entities only when it has started, and that is after the worlds
+        this.services.scheduler().runGlobalLater(this::findBedrockEntities, 1L);
         listen(new ArmorListener(fleet, car.armored()));
         CarGarage garage = new CarGarage(models, item, allowed);
         garage.addTo(this.services.core().getExtraItems());

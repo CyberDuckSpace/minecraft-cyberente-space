@@ -1,0 +1,6 @@
+id: cyberente_space
+name: CyberEnteSpace
+main: de.datenente.cyberente.space.geyser.SpaceExtension
+api: 2.11.0
+version: '${version}'
+authors: [CyberEnte, KeksGauner]
