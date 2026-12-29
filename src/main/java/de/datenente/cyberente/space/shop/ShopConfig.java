@@ -106,6 +106,7 @@ final class ShopConfig {
         return new ShopOffer(
                 offer.text("item", ITEM, NO_ITEM),
                 offer.has("amount") ? offer.number("amount", 1, MAX_AMOUNT) : 1,
-                offer.number("price", 1, MAX_PRICE));
+                offer.number("price", 1, MAX_PRICE),
+                offer.has("without") ? offer.text("without", ITEM, NO_ITEM) : null);
     }
 }

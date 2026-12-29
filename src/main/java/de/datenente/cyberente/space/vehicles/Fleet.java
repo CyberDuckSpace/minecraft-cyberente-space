@@ -423,7 +423,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /**
-     * A player hits a vehicle: after two hits in a row it lies there as an item, like a block. On the region of the
+     * A player hits a vehicle: after some hits in a row it lies there as an item, like a block. On the region of the
      * vehicle.
      */
     void hit(Player player, V vehicle) {
@@ -435,7 +435,11 @@ public abstract class Fleet<V extends Vehicle> {
             remove(player, vehicle).ifPresent(item -> location.getWorld().dropItemNaturally(location, item));
         } else {
             // Holding the button counts only once, unlike with blocks
-            player.sendActionBar(this.messages.text("vehicle.break-hint"));
+            int left = vehicle.hitsLeft();
+            player.sendActionBar(
+                    left == 1
+                            ? this.messages.text("vehicle.break-hint")
+                            : this.messages.text("vehicle.break-hint-more", left));
         }
     }
 

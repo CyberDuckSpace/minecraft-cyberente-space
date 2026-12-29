@@ -21,37 +21,37 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.vehicles;
+package de.datenente.cyberente.space.combat.gear;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.List;
+import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
 
-class ShipLaserTest {
+class BladeListenerTest {
+
+    private static final double SPEED = 1.2;
 
     @Test
-    void onlyTheFighterIsStrong() {
-        for (ShipLaser.Strength weak : List.of(ShipLaser.RESCUE, ShipLaser.FREIGHTER)) {
-            assertTrue(weak.damage() < ShipLaser.FIGHTER.damage());
-            assertTrue(weak.pause() > ShipLaser.FIGHTER.pause());
-            assertTrue(weak.reach() < ShipLaser.FIGHTER.reach());
-        }
+    void theTargetFliesAwayInTheSameDirectionButFaster() {
+        Vector velocity = new Vector(0.1, 0, 0);
+        Vector after = velocity.clone().add(BladeListener.stronger(velocity, new Vector(0.2, 0.4, 0.4), SPEED));
+        assertEquals(0.4, after.getY(), 1e-9);
+        assertEquals(0.3 / 0.4, after.getX() / after.getZ(), 1e-9);
+        assertEquals(SPEED, after.setY(0).length(), 1e-9);
+    }
+
+    /** A sprint pushes a second time. */
+    @Test
+    void pushingTwiceIsNotTwiceAsFar() {
+        Vector fast = new Vector(0, 0, SPEED);
+        Vector more = new Vector(0, 0, 0.1);
+        assertEquals(more, BladeListener.stronger(fast, more, SPEED));
     }
 
     @Test
-    void theseShipsHaveALaser() {
-        for (ShipKind kind : List.of(ShipKind.RESCUE, ShipKind.FREIGHTER, ShipKind.FIGHTER)) {
-            assertTrue(hasLaser(kind), kind.id());
-        }
-        assertFalse(hasLaser(ShipKind.SCOUT));
-    }
-
-    private static boolean hasLaser(ShipKind kind) {
-        return kind.ability(mock(Ship.class, RETURNS_DEEP_STUBS)).tools().stream()
-                .anyMatch(tool -> tool.action() == VehicleAction.LASER);
+    void withoutADirectionNothingChanges() {
+        Vector up = new Vector(0, 0.4, 0);
+        assertEquals(up, BladeListener.stronger(new Vector(), up, SPEED));
     }
 }

@@ -210,6 +210,19 @@ steht kurz ein rotes X, und nach einer halben Sekunde geht der nächste Versuch.
 | Jäger | 4 Herzen | 0,4 s | 80 Blöcke |
 | Rettungsschiff, Frachter | 1,5 Herzen | 0,6 s | 50 Blöcke |
 
+## Panzerwagen
+
+Mit eingeschaltetem `armored_car`: ein Auto mit zwei Plätzen, langsamer als alle anderen (29 km/h), aus dem Shop auf dem Mars oder von der [Werkbank](recipes.md). Farben, Hupe, Bordmenü und Besitzer wie
+bei jedem Auto.
+
+- **Linksklick** schießt einen Laser aus dem Turm: 60 Blöcke weit, zweieinhalb Herzen, alle 0,7 Sekunden, also schwächer als beim Jäger. **Rechtsklick** schießt eine Rakete aus dem
+  Inventar, nur mit `rockets`. Gehupt wird mit der Leertaste. Auf Bedrock tippt man in der Leiste.
+- Gezielt und getroffen wird nach denselben Regeln wie beim [Jäger](#raketen-und-laser-des-jägers), höchstens 60 Grad zur Seite, nie in geschützten Gebieten.
+- **Schutz:** Bei allen, die drin sitzen, kommt nur die Hälfte des Schadens an. Hunger, Ertrinken, Gift und der Sturz ins Leere wirken ganz.
+- **Abbauen** braucht fünf Schläge hintereinander statt zwei.
+
+Werte in der [`combat.json`](configuration.md#kampf-sachen), das Tempo in der [`vehicle.json`](configuration.md#vehiclejson).
+
 ## Missionen
 
 | Mission | Bei | Typ | Stufen | Coins | Ab |
@@ -337,6 +350,20 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coin
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 12 (6 Herzen), und zählt für den Spieler. In oder aus geschützten Zonen kommt kein
   Monster. Schwere Fracht schiebt ein Linksklick nur einen Block weiter weg.
 - **Niemand bleibt hängen:** Nach Tod, Verlassen, Weltwechsel, entladenem Chunk oder Neustart verhält sich das Monster wieder normal.
+
+### Kampf-Sachen
+
+Mit eingeschaltetem `combat_gear`, aus dem Shop auf dem Mars oder von der [Werkbank](recipes.md). Ohne Resource-Pack sehen sie aus wie das Item, aus dem sie sind.
+
+| Item | Aus | Fähigkeit |
+|---|---|---|
+| Energieklinge | Eisenschwert | 7 Schaden statt 6 und stößt weit weg, wen sie trifft |
+| Energieschild | Schild | hält auch Laser auf und hält fast doppelt so lange |
+| Weltraum-Ration | Steak | 10 Hunger statt 8 und mehr Sättigung |
+| Med-Kit | goldener Apfel | Rechtsklick heilt sofort 5 Herzen, dann 30 Sekunden Pause; wer nicht verletzt ist, verbraucht keins |
+
+Laser (Laser Gun, Fahrzeuge, Monster) gehen dann durch normale Schilde. Für Kampfmissionen leiht der Leiter Klinge und Schild zur Laser Gun dazu, mit
+`own_gear` kauft man sie. Werte: [`combat.json`](configuration.md#kampf-sachen).
 
 ### Missionen aus anderen Plugins
 

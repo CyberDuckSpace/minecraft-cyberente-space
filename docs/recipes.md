@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -16,7 +16,14 @@ Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöc
 
 <img src="images/recipes/ship_rocket.svg" alt="Rezept: Rakete" width="420">
 
-Raketen für den Jäger gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
+Raketen für Jäger und Panzerwagen gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
+
+**Kampf-Sachen:** Craften geht nur mit dem Schalter `combat_gear`. Verzauberungen und Schaden von Schwert und Schild bleiben.
+
+<img src="images/recipes/energy_blade.svg" alt="Rezept: Energieklinge" width="420">
+<img src="images/recipes/energy_shield.svg" alt="Rezept: Energieschild" width="420">
+<img src="images/recipes/space_ration.svg" alt="Rezept: Weltraum-Ration" width="420">
+<img src="images/recipes/med_kit.svg" alt="Rezept: Med-Kit" width="420">
 
 <img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
 <img src="images/recipes/air_generator.svg" alt="Rezept: Lufterzeuger" width="420">
@@ -46,6 +53,7 @@ Anzugbank in den Stationen ([Preise](configuration.md#anzugbank)).
 <img src="images/recipes/vehicle_van.svg" alt="Rezept: Bus" width="400">
 <img src="images/recipes/vehicle_rover.svg" alt="Rezept: Raumauto" width="400">
 <img src="images/recipes/vehicle_battle.svg" alt="Rezept: Kampfauto" width="400">
+<img src="images/recipes/vehicle_armored.svg" alt="Rezept: Panzerwagen" width="400">
 <img src="images/recipes/vehicle_speedboat.svg" alt="Rezept: Rennboot" width="400">
 <img src="images/recipes/vehicle_motorboat.svg" alt="Rezept: Motorboot" width="400">
 <img src="images/recipes/vehicle_fishingboat.svg" alt="Rezept: Fischerboot" width="400">

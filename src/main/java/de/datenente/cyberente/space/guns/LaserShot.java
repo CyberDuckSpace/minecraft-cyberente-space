@@ -72,14 +72,17 @@ public final class LaserShot {
     /** Who may be hit by whom; asked on the region of the shooter. */
     private final BiPredicate<LivingEntity, Entity> canHit;
 
+    private final HitRules rules;
+
     private final TaskScheduler scheduler;
 
     public LaserShot(HitRules rules, TaskScheduler scheduler) {
-        this(rules::canHit, scheduler);
+        this(rules, rules::canHit, scheduler);
     }
 
-    /** @param canHit instead of the rules for players; everybody else is in nobody's way */
-    public LaserShot(BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler) {
+    /** @param canHit instead of what the rules say about it; everybody else is in nobody's way */
+    public LaserShot(HitRules rules, BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler) {
+        this.rules = rules;
         this.canHit = canHit;
         this.scheduler = scheduler;
     }
@@ -104,9 +107,9 @@ public final class LaserShot {
     }
 
     /** Another plugin or the world can be against it. */
-    private static boolean hurts(LivingEntity shooter, LivingEntity target) {
+    private boolean hurts(LivingEntity shooter, LivingEntity target) {
         double before = target.getHealth() + target.getAbsorptionAmount();
-        HitRules.hurt(shooter, target, DAMAGE);
+        this.rules.hurtByLaser(shooter, target, DAMAGE);
         return target.isDead() || target.getHealth() + target.getAbsorptionAmount() < before;
     }
 

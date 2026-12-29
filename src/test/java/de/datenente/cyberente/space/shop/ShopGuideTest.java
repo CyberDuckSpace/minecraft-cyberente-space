@@ -115,6 +115,12 @@ class ShopGuideTest {
     }
 
     @Test
+    void whatIsReplacedIsNotSold() {
+        when(this.items.isReplaced(any())).thenReturn(true);
+        assertEquals("lent", where(TOOL));
+    }
+
+    @Test
     void switchedOffOrWithoutPermissionItIsLent() {
         this.isOn = false;
         assertEquals("lent", where(TOOL));

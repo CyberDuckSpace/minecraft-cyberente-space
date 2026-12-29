@@ -77,7 +77,7 @@ final class RescueBoxes implements ShipAbility {
     RescueBoxes(Ship ship) {
         this.ship = ship;
         this.boxes = new AnimalBoxes(ship, BOXES);
-        this.laser = new ShipLaser(ship, new GunSight(ship), ShipLaser.RESCUE).tool();
+        this.laser = new VehicleLaser(ship, new GunSight(ship), VehicleLaser.RESCUE).tool();
     }
 
     // region Clicks

@@ -91,7 +91,8 @@ class VehicleConfigTest {
         assertEquals(72, config.getModelMaxSpeedsKmh().get("sports"));
         assertEquals(32.4, config.getModelMaxSpeedsKmh().get("van"));
         JsonObject speeds = written(folder, VehicleConfig.FILE_NAME).getAsJsonObject("modelMaxSpeedKmh");
-        assertEquals(10, speeds.size());
+        assertEquals(11, speeds.size());
+        assertEquals(28.8, config.getModelMaxSpeedsKmh().get("armored"));
         assertEquals(
                 5, written(folder, VehicleConfig.FILE_NAME).get("configVersion").getAsInt());
     }

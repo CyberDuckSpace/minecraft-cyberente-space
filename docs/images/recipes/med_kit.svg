@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 578 238" width="578" height="238" font-family="sans-serif" role="img" aria-label="Rezept: Med-Kit">
+<rect width="578" height="238" rx="12" fill="#2b2f36"/>
+<text x="16" y="28" font-size="16" font-weight="bold" fill="#fff">Med-Kit</text>
+<rect x="16" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="78" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 46)"><path d="M8 12 34 6 41 36 15 43Z" fill="#f4f1e6"/><path d="M14 18 32 14M16 25 34 21M17 32 30 29" stroke="#c9c3ae" stroke-width="2"/></g>
+<rect x="140" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="16" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(20 108)"><path d="M8 12 34 6 41 36 15 43Z" fill="#f4f1e6"/><path d="M14 18 32 14M16 25 34 21M17 32 30 29" stroke="#c9c3ae" stroke-width="2"/></g>
+<rect x="78" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 108)"><path d="M24 15C34 8 43 16 40 28 37 40 29 43 24 40 19 43 11 40 8 28 5 16 14 8 24 15Z" fill="#f2c21a"/><path d="M23 15 26 5" stroke="#6b3f1f" stroke-width="3"/><ellipse cx="16" cy="22" rx="3" ry="5" fill="#fff2a8"/></g>
+<rect x="140" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(144 108)"><path d="M8 12 34 6 41 36 15 43Z" fill="#f4f1e6"/><path d="M14 18 32 14M16 25 34 21M17 32 30 29" stroke="#c9c3ae" stroke-width="2"/></g>
+<rect x="16" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="78" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 170)"><path d="M24 4 34 16 30 42H18L14 16Z" fill="#7fd8ff"/><path d="M24 4 24 42H18L14 16Z" fill="#c9f1ff"/></g>
+<rect x="140" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<path d="M208 127.0h20v-9l16 14-16 14v-9h-20Z" fill="#c9d1da"/>
+<rect x="256" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(260 108)"><rect x="17" y="6" width="14" height="8" rx="2" fill="#3a4152"/><rect x="5" y="11" width="38" height="29" rx="3" fill="#f4f6f8"/><path d="M21 16H27V22H33V28H27V34H21V28H15V22H21Z" fill="#e0363c"/></g>
+<g transform="translate(332 42) scale(.55)"><path d="M8 12 34 6 41 36 15 43Z" fill="#f4f1e6"/><path d="M14 18 32 14M16 25 34 21M17 32 30 29" stroke="#c9c3ae" stroke-width="2"/></g>
+<text x="368" y="61" font-size="15" fill="#e6ebf0">3× Papier</text>
+<g transform="translate(332 76) scale(.55)"><path d="M24 15C34 8 43 16 40 28 37 40 29 43 24 40 19 43 11 40 8 28 5 16 14 8 24 15Z" fill="#f2c21a"/><path d="M23 15 26 5" stroke="#6b3f1f" stroke-width="3"/><ellipse cx="16" cy="22" rx="3" ry="5" fill="#fff2a8"/></g>
+<text x="368" y="95" font-size="15" fill="#e6ebf0">1× Goldener Apfel</text>
+<g transform="translate(332 110) scale(.55)"><path d="M24 4 34 16 30 42H18L14 16Z" fill="#7fd8ff"/><path d="M24 4 24 42H18L14 16Z" fill="#c9f1ff"/></g>
+<text x="368" y="129" font-size="15" fill="#e6ebf0">1× Mondkristall</text>
+</svg>

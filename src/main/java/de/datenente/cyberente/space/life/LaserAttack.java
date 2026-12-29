@@ -149,7 +149,7 @@ final class LaserAttack implements Goal<Mob> {
                 eye, way, RANGE, SIZE, entity -> entity instanceof Player && this.rules.canHit(this.mob, entity));
         LaserBeam.show(HandTool.muzzle(eye).toLocation(eye.getWorld()), ray.end(), LOOK, this.scheduler);
         sound(Sound.ENTITY_BLAZE_SHOOT, 1.6f);
-        if (ray.target() != null) HitRules.hurt(this.mob, ray.target(), this.damage);
+        if (ray.target() != null) this.rules.hurtByLaser(this.mob, ray.target(), this.damage);
     }
 
     private void sound(Sound sound, float pitch) {

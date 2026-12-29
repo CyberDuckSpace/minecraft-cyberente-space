@@ -32,8 +32,18 @@ enum ControlGroup {
             "controls.group.car",
             Material.MINECART,
             VehicleInput.KEYS,
-            List.of(VehicleAction.HORN, VehicleAction.BITE, VehicleAction.WAY, VehicleAction.MENU, VehicleAction.NEXT),
-            groundLayout()),
+            List.of(
+                    VehicleAction.HORN,
+                    VehicleAction.BITE,
+                    VehicleAction.LASER,
+                    VehicleAction.ROCKET,
+                    VehicleAction.WAY,
+                    VehicleAction.MENU,
+                    VehicleAction.NEXT),
+            // As in the fighter: laser on the left, rockets on the right button
+            groundLayout()
+                    .with(VehicleInput.LEFT_CLICK, VehicleAction.LASER)
+                    .with(VehicleInput.SLOT_1, VehicleAction.ROCKET, VehicleAction.HORN)),
     BOAT(
             "controls.group.boat",
             Material.OAK_BOAT,

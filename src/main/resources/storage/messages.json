@@ -158,6 +158,27 @@
     "<gray>geschmiedet vom Huhn der Tiefe.</gray>"
   ],
   "chicken.sword.name": "<aqua>Cyber-Klinge</aqua>",
+  "combat.energy-blade.info": [
+    "<gray>Stößt weg, wen sie trifft</gray>"
+  ],
+  "combat.energy-blade.name": "<aqua>Energieklinge</aqua>",
+  "combat.energy-shield.info": [
+    "<gray>Hält auch Laser auf</gray>",
+    "<gray>Rechtsklick hält ihn hoch</gray>"
+  ],
+  "combat.energy-shield.name": "<aqua>Energieschild</aqua>",
+  "combat.med-kit.info": [
+    "<gray>Rechtsklick heilt sofort {0} Herzen</gray>",
+    "<gray>Danach {1} Sekunden Pause</gray>"
+  ],
+  "combat.med-kit.name": "<red>Med-Kit</red>",
+  "combat.space-ration.info": [
+    "<gray>Macht länger satt als ein Steak</gray>"
+  ],
+  "combat.space-ration.name": "<gold>Weltraum-Ration</gold>",
+  "combat.med-kit.healthy": "<gray>Du bist nicht verletzt.</gray>",
+  "combat.med-kit.wait": "<yellow>Noch {0} s</yellow> <gray>bis zum nächsten Med-Kit</gray>",
+  "combat.off": "<gray>Die Kampf-Sachen sind gerade ausgeschaltet.</gray>",
   "command.auction.description": "Auktionshaus: Items kaufen und verkaufen, dazu die Abholaufträge",
   "command.auction.usage": "/auction [sell [Preis] | search [Name] | own | orders]",
   "command.bases.description": "Offizielle Basen auf Mond und Mars, mit Kompass dorthin",
@@ -385,14 +406,16 @@
   "feature.suit": "Raumanzug",
   "feature.ufo": "UFO",
   "feature.vehicles": "Fahrzeuge: alle Arten (/vehicle)",
+  "feature.armed-vehicles": "Raketen für Jäger und Panzerwagen (treffen auch Spieler)",
+  "feature.armored-car": "Panzerwagen mit Laser (trifft auch Spieler)",
   "feature.cars": "Autos",
   "feature.boats": "Boote",
   "feature.larger-bases": "Größere Stationen mit Startbahn, Nebenbasen und kaputte Basen",
   "feature.gravity-laser": "Gravitationslaser und schwere Objekte (Missionen mit schwerer Fracht)",
   "feature.guards": "Wachen: halten geschützte Zonen frei von Monstern",
   "feature.safe-zones": "Kein Schaden in geschützten Zonen auf Mond und Mars, außer für Monster",
+  "feature.combat-gear": "Kampf-Sachen: Energieklinge, Energieschild, Ration, Med-Kit",
   "feature.guns": "Waffen: Laser Gun, und der Gravitationslaser packt auch Monster",
-  "feature.rockets": "Raketen für den Jäger (treffen auch Spieler)",
   "feature.suit-modules": "Module für den Raumanzug und Anzugbank",
   "feature.world-warps": "Ein Warp zu jeder Welt (/warp)",
   "feature.worlds": "Welten verwalten (/worlds)",
@@ -741,9 +764,9 @@
   "recipes.switched-off": "<red>Zufallsrezepte sind gerade ausgeschaltet.</red>",
   "recipes.unknown-world": "<red>Die Welt {0} steht nicht in worlds.json.</red> <gray>Lege sie mit /worlds generate an.</gray>",
   "rocket.blocked": "<red>Hier kann gerade keine Rakete starten.</red>",
-  "rocket.item.description": [
-    "<gray>Munition für den Jäger</gray>",
-    "<gray>Beim Fliegen in der Leiste wählen und abschießen</gray>",
+  "rocket.item.info": [
+    "<gray>Munition für Jäger und Panzerwagen</gray>",
+    "<gray>In der Leiste wählen und mit Rechtsklick abschießen</gray>",
     "<gray>Trifft auch Spieler, aber nicht in geschützten Gebieten</gray>"
   ],
   "rocket.item.name": "<red>Rakete</red>",
@@ -1135,8 +1158,17 @@
   "vehicle.back-at-spawn": "<gray>Dein Fahrzeug war im Leeren und steht jetzt wieder am</gray> <aqua>Spawn</aqua><gray>.</gray>",
   "vehicle.boarded": "<green>Du fährst mit.</green> <gray>Schleichen (Shift) steigt aus.</gray>",
   "vehicle.break-hint": "<yellow>Noch ein Schlag</yellow> <gray>baut das Fahrzeug ab</gray>",
+  "vehicle.break-hint-more": "<yellow>Noch {0} Schläge</yellow> <gray>bauen das Fahrzeug ab</gray>",
   "vehicle.cargo.no-freighter": "<red>Einen Laderaum hat nur der Frachter.</red> <gray>Setz dich hinein, dann öffnet ihn /vehicle cargo.</gray>",
   "vehicle.color.painted": "<green>Dein Fahrzeug ist jetzt <yellow>{0}</yellow>.</green>",
+  "vehicle.controls.bar-armored-bedrock": [
+    "<white>Blick</white> <gray>lenken und zielen</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>hupen</gray>",
+    "<white>Bild antippen</white> <gray>schießen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
+  ],
+  "vehicle.controls.bar-armored-java": [
+    "<white>WASD</white> <gray>fahren</gray> <dark_gray>\u00B7</dark_gray> <white>Linksklick</white> <gray>Laser</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray>",
+    "<white>Leertaste</white> <gray>hupen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray> <dark_gray>\u00B7</dark_gray> <white>Shift</white> <gray>aussteigen</gray>"
+  ],
   "vehicle.controls.bar-battle-bedrock": [
     "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>zubeißen</gray>",
     "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
@@ -1201,6 +1233,7 @@
   "vehicle.menu.passengers-title": "Mitfahrer",
   "vehicle.menu.set-up": "Einstellen",
   "vehicle.menu.too-far": "<red>Du bist zu weit weg vom Fahrzeug.</red>",
+  "vehicle.model.name.armored": "Panzerwagen",
   "vehicle.model.name.battle": "Kampfauto",
   "vehicle.model.name.classic": "Klassisch",
   "vehicle.model.name.compact": "Kleinwagen",

@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the ship), like a car.
  */
-public final class Ship implements Vehicle, Consumer<TaskHandle> {
+public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
 
     /** A flying ship saves its place this often. */
     static final int SAVE_INTERVAL_TICKS = 10;
@@ -71,7 +71,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private final ShipHelm helm;
     private final VehicleTools tools;
     private final BedrockSignal bedrockSignal;
-    private final CarHits hits = new CarHits();
+    private final CarHits hits = new CarHits(CarHits.USUAL);
 
     private ShipData data;
 
@@ -198,6 +198,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return this.services;
     }
 
+    @Override
+    public GunServices guns() {
+        return this.services.guns();
+    }
+
     ShipFleet fleet() {
         return this.fleet;
     }
@@ -211,16 +216,16 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return this.ticks;
     }
 
-    /** The middle of the ship on its lowest level; the yaw is where its front points. */
-    Location place() {
+    @Override
+    public Location place() {
         Location place = this.body.seat.getLocation();
         place.setYaw(this.flight.yaw());
         place.setPitch(0f);
         return place;
     }
 
-    /** The direction of the front, length 1. */
-    Vector forward() {
+    @Override
+    public Vector forward() {
         return CarBody.offset(this.flight.yaw(), 0f, 1f);
     }
 
@@ -269,6 +274,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     @Override
     public boolean hit() {
         return this.hits.hit(this.ticks);
+    }
+
+    @Override
+    public int hitsLeft() {
+        return this.hits.left();
     }
 
     @Override

@@ -286,6 +286,11 @@ Tod (mit und ohne `keepInventory`, Kopf), Weltwechsel, Verlassen, Absturz und St
 
 Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests, `GuardChecks` ist geschrieben, aber noch nicht gelaufen. Offen: Aussehen beim
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
+## Zu prüfen: Kampf-Sachen und Panzerwagen
+
+Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests sind
+geschrieben, aber noch nicht gelaufen: Craften mit Verzauberung, Laser gegen beide Schilde, Schalter, Modell aus dem Pack. Offen: alles mit Spielern auf Java und Bedrock, vor allem Schild und Med-Kit auf Bedrock, Ration
+essen auf Bedrock, Blick aus dem Panzerwagen, Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
 
 ## Zu prüfen: UFO und Raumschiffe
 

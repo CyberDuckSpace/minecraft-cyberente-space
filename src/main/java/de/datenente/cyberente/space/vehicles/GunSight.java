@@ -31,15 +31,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
-/** What the pilot of an armed ship aims at: where they look, but only forwards. */
+/** What the driver of an armed vehicle aims at: where they look, but only forwards. */
 final class GunSight {
-    /** The pilot can aim this far away from the front of the ship (degrees). */
+    /** The pilot can aim this far away from the front of the vehicle (degrees). */
     static final double MAX_ANGLE = 60;
 
     /** Targets are found this far beside the middle of the ray, the pilot sits in a moving ship. */
     private static final double RAY_SIZE = 0.7;
 
-    private final Ship ship;
+    private final ArmedVehicle vehicle;
 
     /**
      * @param end where the ray stops
@@ -47,14 +47,14 @@ final class GunSight {
      */
     record Aim(Vector end, @Nullable LivingEntity target) {}
 
-    GunSight(Ship ship) {
-        this.ship = ship;
+    GunSight(ArmedVehicle vehicle) {
+        this.vehicle = vehicle;
     }
 
     /** @param reach how far the weapon shoots */
     Aim look(Player pilot, double reach) {
         Location eye = pilot.getEyeLocation();
-        Vector direction = direction(eye.getDirection(), this.ship.forward());
+        Vector direction = direction(eye.getDirection(), this.vehicle.forward());
         RegionRay ray = RegionRay.cast(eye, direction, reach, RAY_SIZE, target -> isTarget(pilot, target));
         return new Aim(ray.end().toVector(), ray.target());
     }
@@ -64,9 +64,9 @@ final class GunSight {
         return Math.toDegrees(view.angle(forward)) <= MAX_ANGLE ? view.clone() : forward.clone();
     }
 
-    /** Nobody shoots at who sits in the same ship. */
+    /** Nobody shoots at who sits in the same vehicle. */
     private boolean isTarget(Player pilot, Entity entity) {
-        return this.ship.services().hits().canHit(pilot, entity)
-                && !this.ship.riders().contains(entity);
+        return this.vehicle.guns().hits().canHit(pilot, entity)
+                && !this.vehicle.riders().contains(entity);
     }
 }

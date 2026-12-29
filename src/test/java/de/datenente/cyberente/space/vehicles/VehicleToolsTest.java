@@ -181,6 +181,20 @@ class VehicleToolsTest {
         return tools(ControlGroup.CAR, tool(VehicleAction.BITE));
     }
 
+    private VehicleTools armoredCar() {
+        return tools(ControlGroup.CAR, tool(VehicleAction.LASER), tool(VehicleAction.ROCKET));
+    }
+
+    /** Like the fighter; the horn stays on the jump key. */
+    @Test
+    void theArmoredCarShootsWithTheMouseButtons() {
+        VehicleTools car = armoredCar();
+        car.press(this.driver, VehicleInput.LEFT_CLICK);
+        car.press(this.driver, VehicleInput.RIGHT_CLICK);
+        car.press(this.driver, VehicleInput.JUMP);
+        assertEquals(List.of("laser", "rocket", "horn"), this.done);
+    }
+
     private VehicleTools ship() {
         return tools(ControlGroup.SHIP, tool(VehicleAction.LASER), tool(VehicleAction.BEAM), tool(VehicleAction.FLY));
     }

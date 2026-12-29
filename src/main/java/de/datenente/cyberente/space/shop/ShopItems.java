@@ -76,8 +76,14 @@ final class ShopItems {
     /** What of a group exists now; things whose feature is off or that this version does not have are left out. */
     List<Goods> goods(ShopGroup group) {
         return group.offers().stream()
+                .filter(offer -> !isReplaced(offer))
                 .flatMap(offer -> create(offer.item()).map(item -> new Goods(offer, item)).stream())
                 .toList();
+    }
+
+    /** Whether something better is there instead of it, see {@link ShopOffer#without}. */
+    boolean isReplaced(ShopOffer offer) {
+        return offer.without() != null && create(offer.without()).isPresent();
     }
 
     /** Those that are not of the game, one of each. */

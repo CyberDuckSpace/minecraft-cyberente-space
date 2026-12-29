@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.guards;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.guards.GuardRoster.Duty;
 import de.datenente.cyberente.space.guns.LaserShot;
 import de.datenente.cyberente.space.moon.station.StationZone.Station;
@@ -57,6 +58,7 @@ public final class Guards {
     public record Services(
             TaskScheduler scheduler,
             Messages messages,
+            HitRules rules,
             Function<Block, Optional<Station>> stations,
             Predicate<Location> isWatched,
             BooleanSupplier enabled) {}
@@ -74,7 +76,7 @@ public final class Guards {
         this.services = services;
         this.look = new GuardFigure(services.messages());
         this.posts = new GuardPosts(this::isProtected);
-        this.shot = new LaserShot((guard, entity) -> isThreat(entity), services.scheduler());
+        this.shot = new LaserShot(services.rules(), (guard, entity) -> isThreat(entity), services.scheduler());
     }
 
     boolean isEnabled() {

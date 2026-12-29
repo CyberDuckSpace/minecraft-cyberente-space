@@ -39,6 +39,7 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Vector2f;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -73,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the car; driver and displays
  * are passengers, so they are in the same region).
  */
-public final class Car implements Vehicle, Consumer<TaskHandle> {
+public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
 
     // Physics, per tick (20 ticks = 1 second)
     // Top speeds come from vehicle.json (CarSettings), default 0.6 = 12 blocks/s ≈ 43 km/h
@@ -115,13 +116,16 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     /** This far below the world the car is lost. */
     static final int VOID_DEPTH = 10;
 
+    /** The rockets of an armoured car hang this far beside its cannon. */
+    private static final double ROCKET_SIDE = 0.6;
+
     private final VehicleRoot root;
     private final CarBody body;
     private final CarServices services;
     private final CarFleet fleet;
     private final Messages messages;
     private final CarSettings settings;
-    private final CarHits hits = new CarHits();
+    private final CarHits hits;
     private final CarLights lights;
 
     /** Only for models with a mouth. */
@@ -160,6 +164,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         Location place = this.root.place();
         this.yaw = place.getYaw();
         CarModel model = this.data.model();
+        this.hits = new CarHits(model.isArmored() ? services.armored().hits() : CarHits.USUAL);
         this.weapon = model.hasMouth() ? new CarWeapon() : null;
         this.topSpeed = this.data.hasOwnSpeed()
                 ? CarSettings.toBlocksPerTick(this.data.maxKmh())
@@ -176,7 +181,19 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
 
     private List<VehicleTool> actions() {
         CarWeapon mouth = this.weapon;
-        return mouth == null ? List.of() : List.of(VehicleTool.of(VehicleAction.BITE, driver -> bite(mouth)));
+        if (mouth != null) return List.of(VehicleTool.of(VehicleAction.BITE, driver -> bite(mouth)));
+        Vector3f turret = this.data.model().turret();
+        if (turret == null) return List.of();
+        GunSight sight = new GunSight(this);
+        Vector muzzle = Vector.fromJOML(turret);
+        return List.of(
+                new VehicleLaser(
+                                this,
+                                sight,
+                                VehicleLaser.Strength.ofTurret(
+                                        this.services.armored().laserDamage(), muzzle))
+                        .tool(),
+                new RocketLauncher(this, sight, muzzle.clone().setX(ROCKET_SIDE)).tool());
     }
 
     /**
@@ -256,6 +273,29 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     @Override
     public boolean hit() {
         return this.hits.hit(this.ticks);
+    }
+
+    @Override
+    public int hitsLeft() {
+        return this.hits.left();
+    }
+
+    @Override
+    public Location place() {
+        Location place = this.body.center();
+        place.setYaw(this.yaw);
+        place.setPitch(0f);
+        return place;
+    }
+
+    @Override
+    public Vector forward() {
+        return CarBody.offset(this.yaw, 0f, 1f);
+    }
+
+    @Override
+    public GunServices guns() {
+        return this.services.guns();
     }
 
     /** Where somebody who sits here gets out, if there is a free place next to the car. */

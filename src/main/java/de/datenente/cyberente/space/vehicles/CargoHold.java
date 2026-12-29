@@ -64,7 +64,7 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     CargoHold(Ship ship) {
         this.ship = ship;
-        this.laser = new ShipLaser(ship, new GunSight(ship), ShipLaser.FREIGHTER).tool();
+        this.laser = new VehicleLaser(ship, new GunSight(ship), VehicleLaser.FREIGHTER).tool();
     }
 
     // region Opening

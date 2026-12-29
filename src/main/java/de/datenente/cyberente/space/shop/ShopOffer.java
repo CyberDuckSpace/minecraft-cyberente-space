@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.shop;
 
 import java.util.List;
 import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Something the shop sells or buys.
@@ -32,8 +33,10 @@ import java.util.stream.IntStream;
  * @param item id as in {@code /cyberente give}, or the name of an item of Minecraft
  * @param amount how many of it one pack has
  * @param price of one pack in space coins
+ * @param without only sold as long as this other item does not exist, because its feature is off; null for always
  */
-record ShopOffer(String item, int amount, int price) {
+record ShopOffer(
+        String item, int amount, int price, @Nullable String without) {
 
     private static final String GAME = "minecraft:";
 
@@ -42,6 +45,10 @@ record ShopOffer(String item, int amount, int price) {
 
     /** Slots of an inventory without armor and off hand. */
     static final int SLOTS = 36;
+
+    ShopOffer(String item, int amount, int price) {
+        this(item, amount, price, null);
+    }
 
     /** The numbers of packs to choose from; only one of things that do not stack. */
     List<Integer> packs(int stackSize) {

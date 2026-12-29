@@ -16,6 +16,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: **Mausrad** wählt, **Rechtsklick** benutzt, Bedrock tippt darauf. Platz **9** bleibt dein eigenes Item, **F** öffnet das Bordmenü. Lieber nur ein Bild oder andere Tasten? Das stellst du in den `/settings` ein.
+- Nur mit eingeschaltetem `armored_car`: **Panzerwagen**: zwei Plätze, langsam, vom Mars. **Linksklick** schießt mit einem Laser, **Rechtsklick** mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
@@ -98,6 +99,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du
   gehst.
 - Laser Gun (nur mit eingeschaltetem `guns`): Für Kampfmissionen brauchst du eine: Der Missionsleiter leiht sie dir oder sagt, wo du sie kaufst. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock
+- Nur mit eingeschaltetem `combat_gear`: **Energieklinge**, **Energieschild**, **Weltraum-Ration** und **Med-Kit** gibt es im Shop oder an der Werkbank aus Eisenschwert, Schild, Steak und goldenem Apfel, immer mit einem Mondkristall. Die Klinge stößt Gegner weg, nur dieser Schild hält Laser auf, die Ration macht lange satt. Das Med-Kit heilt per Rechtsklick sofort fünf Herzen, danach braucht es 30 Sekunden Pause. Klinge und Schild leiht dir der Leiter für Kampfmissionen.
   tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
   solange ihr das dort nicht einschaltet. Blöcke bleiben ganz.
 - Der Gravitationslaser packt auch Monster (mit `guns` und `gravity_laser`): Rechtsklick hebt es an, Linksklick

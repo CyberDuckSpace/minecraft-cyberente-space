@@ -29,30 +29,34 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-/** The second tool of the fighter: rockets from below its wings, to where the pilot looks. */
+/** Shoots rockets to where the driver looks, in turns from both sides of the vehicle. */
 final class RocketLauncher {
     /** Two seconds. */
     static final int RELOAD_TICKS = 40;
 
-    /** Where the rockets hang: x to both sides, y, z. */
-    private static final Vector RAIL = new Vector(1.5, 0.5, 0.6);
+    /** Below the wings of the fighter. */
+    static final Vector WINGS = new Vector(1.5, 0.5, 0.6);
+
     /** After a shot that did not start. */
     static final int REFUSED_TICKS = 10;
 
     /** Not more often than this the pilot reads why. */
     static final int TELL_PAUSE = 100;
 
-    private final Ship ship;
+    private final ArmedVehicle vehicle;
     private final GunSight sight;
     private final Rockets rockets;
+    private final Vector rail;
     private int ready;
     private int side = 1;
     private int lastTold = -TELL_PAUSE;
 
-    RocketLauncher(Ship ship, GunSight sight) {
-        this.ship = ship;
+    /** @param rail where the rockets hang: x to both sides, y, z */
+    RocketLauncher(ArmedVehicle vehicle, GunSight sight, Vector rail) {
+        this.vehicle = vehicle;
+        this.rail = rail;
         this.sight = sight;
-        this.rockets = ship.services().rockets();
+        this.rockets = vehicle.guns().rockets();
     }
 
     VehicleTool tool() {
@@ -60,16 +64,16 @@ final class RocketLauncher {
     }
 
     private int count() {
-        Player pilot = this.ship.driver();
+        Player pilot = this.vehicle.driver();
         return pilot == null ? 0 : RocketItem.count(pilot);
     }
 
     /** A held key comes again and again: also a refusal waits, but not as long. */
     private void fire(Player pilot) {
-        if (this.ship.ticks() < this.ready) return;
-        this.ready = this.ship.ticks() + RELOAD_TICKS;
+        if (this.vehicle.ticks() < this.ready) return;
+        this.ready = this.vehicle.ticks() + RELOAD_TICKS;
         switch (this.rockets.launch(
-                pilot, rail(), this.sight.look(pilot, Rockets.RANGE).end(), this.ship.riders())) {
+                pilot, rail(), this.sight.look(pilot, Rockets.RANGE).end(), this.vehicle.riders())) {
             case STARTED -> this.side = -this.side;
             case NO_AMMUNITION -> refuse(pilot, "rocket.no-ammunition");
             case PROTECTED -> refuse(pilot, "rocket.protected");
@@ -78,17 +82,18 @@ final class RocketLauncher {
     }
 
     private void refuse(Player pilot, String key) {
-        int tick = this.ship.ticks();
+        int tick = this.vehicle.ticks();
         this.ready = tick + REFUSED_TICKS;
-        EmptyShot.show(pilot, this.ship.services().scheduler());
+        EmptyShot.show(pilot, this.vehicle.guns().scheduler());
         if (tick - this.lastTold < TELL_PAUSE) return;
         this.lastTold = tick;
-        this.ship.services().messages().send(pilot, key);
+        this.vehicle.guns().messages().send(pilot, key);
     }
 
     private Location rail() {
-        Location place = this.ship.place();
-        return place.add(CarBody.offset(place.getYaw(), (float) (this.side * RAIL.getX()), (float) RAIL.getZ()))
-                .add(0, RAIL.getY(), 0);
+        Location place = this.vehicle.place();
+        return place.add(CarBody.offset(
+                        place.getYaw(), (float) (this.side * this.rail.getX()), (float) this.rail.getZ()))
+                .add(0, this.rail.getY(), 0);
     }
 }

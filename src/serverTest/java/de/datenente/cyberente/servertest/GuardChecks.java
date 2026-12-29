@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.guards.GuardListener;
 import de.datenente.cyberente.space.guards.Guards;
 import de.datenente.cyberente.space.guards.ZonePeace;
@@ -82,6 +83,7 @@ final class GuardChecks {
         Guards guards = new Guards(new Guards.Services(
                 scheduler,
                 this.server.texts(),
+                new HitRules(place -> false, player -> Optional.empty()),
                 block -> isPlatform(block)
                         ? Optional.of(new Station(block.getWorld().getUID(), null))
                         : Optional.empty(),

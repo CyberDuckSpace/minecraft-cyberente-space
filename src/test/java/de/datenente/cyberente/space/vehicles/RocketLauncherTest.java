@@ -54,10 +54,10 @@ class RocketLauncherTest {
         GunSight sight = mock();
         when(sight.look(any(), anyDouble())).thenReturn(new GunSight.Aim(new Vector(), null));
         when(this.ship.place()).thenAnswer(call -> new Location(null, 0, 0, 0));
-        when(this.ship.services().rockets()).thenReturn(this.rockets);
-        when(this.ship.services().messages()).thenReturn(this.messages);
+        when(this.ship.guns().rockets()).thenReturn(this.rockets);
+        when(this.ship.guns().messages()).thenReturn(this.messages);
         when(this.rockets.launch(any(), any(), any(), any())).thenReturn(Rockets.Launch.PROTECTED);
-        VehicleTool tool = new RocketLauncher(this.ship, sight).tool();
+        VehicleTool tool = new RocketLauncher(this.ship, sight, RocketLauncher.WINGS).tool();
         try (MockedStatic<EmptyShot> shots = mockStatic(EmptyShot.class)) {
             for (int tick : new int[] {0, 1, RocketLauncher.REFUSED_TICKS, RocketLauncher.TELL_PAUSE}) {
                 when(this.ship.ticks()).thenReturn(tick);

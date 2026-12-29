@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.features.Feature;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -52,9 +53,16 @@ import org.jspecify.annotations.Nullable;
  * @param passengers the places of the passengers (x, z); others get in with a right click
  * @param parts the boxes of the model
  * @param ingredient what the recipe of this car needs
+ * @param turret where the laser of an armoured car comes out; null for all others
  */
 public record CarModel(
-        String id, Kind kind, Vector2f driver, List<Vector2f> passengers, List<Part> parts, Material ingredient) {
+        String id,
+        Kind kind,
+        Vector2f driver,
+        List<Vector2f> passengers,
+        List<Part> parts,
+        Material ingredient,
+        @Nullable Vector3f turret) {
 
     /** The model of the cars up to 3.9.3 and of players who never chose one. */
     public static final String DEFAULT_ID = "classic";
@@ -93,6 +101,17 @@ public record CarModel(
     /** Whether the car can ram and bite, like the battle car. */
     public boolean hasMouth() {
         return this.parts.stream().anyMatch(part -> part.mouth() != null);
+    }
+
+    /** Whether it shoots and protects who sits in it. */
+    public boolean isArmored() {
+        return this.turret != null;
+    }
+
+    /** What has to be on for it. */
+    Feature feature() {
+        if (isBoat()) return Feature.BOATS;
+        return isArmored() ? Feature.ARMORED_CAR : Feature.CARS;
     }
 
     /** From the front to the rear bumper (blocks). */

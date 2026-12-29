@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.guards;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -42,10 +43,16 @@ public final class GuardModule {
     private final Guards guards;
 
     public GuardModule(
-            JavaPlugin plugin, TaskScheduler scheduler, Messages messages, Features features, StationZone zone) {
+            JavaPlugin plugin,
+            TaskScheduler scheduler,
+            Messages messages,
+            Features features,
+            StationZone zone,
+            HitRules rules) {
         this.guards = new Guards(new Guards.Services(
                 scheduler,
                 messages,
+                rules,
                 block -> stationAt(zone, block),
                 GuardPatrol::isWatched,
                 features.when(Feature.GUARDS)));
