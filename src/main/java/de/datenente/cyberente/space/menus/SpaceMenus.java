@@ -21,29 +21,33 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.vehicles;
+package de.datenente.cyberente.space.menus;
 
-import java.util.List;
-import org.bukkit.entity.Player;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.menu.MenuArea;
+import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.Menus;
+import de.datenente.cyberente.menu.PluginTab;
+import de.datenente.cyberente.messages.Messages;
+import org.bukkit.Material;
 
-/** A group of vehicles in {@code /vehicle model}. A new one is one more entry in the {@link VehicleCatalog}. */
-interface VehicleCategory {
+/** What the menus of this plugin have in common in {@code /settings}. */
+public final class SpaceMenus {
 
-    /** The word in the commands. */
-    String id();
+    private static final String ID = "space";
 
-    /** Whether these vehicles are switched on. */
-    boolean isOn();
+    /** All plugins put their destinations there. */
+    private static final String TRAVEL = "travel";
 
-    /** The words of the models that are switched on. */
-    List<String> models();
+    private SpaceMenus() {}
 
-    /** The words of all models: the suggestions stay the same while the server runs. */
-    List<String> words();
+    public static PluginTab tab(Messages messages) {
+        return new PluginTab(ID, messages.text("settings.plugin.space"), MenuIcon.of(Material.ENDER_EYE));
+    }
 
-    /** The models in the chat. */
-    void list(Player player);
-
-    /** {@code /vehicle model}. On the thread of the player. */
-    void choose(Player player, String model);
+    /** For menus that ask where to go. */
+    public static Menus travel(CyberEnteCore core, Messages messages) {
+        MenuArea area = new MenuArea(TRAVEL, messages.text("settings.area.travel"), MenuIcon.of(Material.COMPASS));
+        return core.getMenus().in(core.getMenuAreas().share(tab(messages), area));
+    }
 }

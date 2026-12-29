@@ -27,10 +27,12 @@ import de.datenente.cyberente.space.SpaceKeys;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.ListPersistentDataType;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Reads and writes what is saved of a spaceship: {@link ShipData} and what it carries, in the PersistentDataContainer of
@@ -45,6 +47,9 @@ final class ShipTag {
     private static final NamespacedKey KIND = SpaceKeys.of("ship");
 
     private static final NamespacedKey COLOR = SpaceKeys.of("ship_color");
+
+    /** Who placed the ship; only roots have it. */
+    private static final NamespacedKey OWNER = SpaceKeys.of("ship_owner");
 
     /** How much is in it: stacks or animals. */
     private static final NamespacedKey LOAD = SpaceKeys.of("ship_load");
@@ -75,6 +80,15 @@ final class ShipTag {
         if (ship.kind() == ShipKind.UFO) container.set(UFO, PersistentDataType.BOOLEAN, true);
         else container.set(KIND, PersistentDataType.STRING, ship.kind().id());
         if (ship.color() != null) container.set(COLOR, PersistentDataType.STRING, ship.color());
+    }
+
+    /** Null for ships from before it was saved. */
+    static @Nullable UUID owner(PersistentDataContainerView container) {
+        return Owners.read(container, OWNER);
+    }
+
+    static void writeOwner(PersistentDataContainer container, UUID owner) {
+        Owners.write(container, OWNER, owner);
     }
     // endregion
 

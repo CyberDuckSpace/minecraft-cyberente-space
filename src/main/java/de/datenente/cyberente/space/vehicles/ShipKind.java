@@ -34,14 +34,14 @@ import org.jspecify.annotations.Nullable;
 public enum ShipKind {
     UFO("ufo", null, 1.0, "ship.name.ufo", "ufo.item.description", null, BeamAbility::new),
     /** Alone and fast. */
-    SCOUT("ship_scout", "cyan", 1.8, "ship.name.scout", "ship.description.scout", null, ship -> ShipAbility.NONE),
+    SCOUT("ship_scout", "cyan", 1.8, "ship.name.scout", "ship.description.scout-menu", null, ship -> ShipAbility.NONE),
     /** Takes animals and rescued people along in boxes. */
     RESCUE(
             "ship_rescue",
             "white",
             0.9,
             "ship.name.rescue",
-            "ship.description.rescue",
+            "ship.description.rescue-menu",
             "ship.hint.boxes",
             RescueBoxes::new),
     /** Slow, with a hold as large as a double chest. */
@@ -50,7 +50,7 @@ public enum ShipKind {
             "orange",
             0.6,
             "ship.name.freighter",
-            "ship.description.freighter",
+            "ship.description.freighter-menu",
             "ship.hint.hold",
             CargoHold::new),
     /** Shoots, see {@link FighterGuns}. */
@@ -59,7 +59,7 @@ public enum ShipKind {
             "red",
             1.3,
             "ship.name.fighter",
-            "ship.description.fighter-guns",
+            "ship.description.fighter-menu",
             "ship.hint.laser",
             FighterGuns::new);
 

@@ -35,10 +35,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * How one player wants to use vehicles. What is not in it is as usual.
  *
- * @param isOneItem the bar has a single picture that opens the menu, instead of one for each action
+ * @param hadOneItem they wanted a single picture in the bar before {@link ControlStyle} knew it
  * @param own only what they changed; an input without actions does nothing
  */
-record OwnControls(boolean isOneItem, Map<ControlGroup, ControlLayout> own) {
+record OwnControls(boolean hadOneItem, Map<ControlGroup, ControlLayout> own) {
 
     static final OwnControls USUAL = new OwnControls(false, Map.of());
 
@@ -49,15 +49,19 @@ record OwnControls(boolean isOneItem, Map<ControlGroup, ControlLayout> own) {
         own = Map.copyOf(own);
     }
 
-    /** What is on which input of these vehicles. */
-    ControlLayout of(ControlGroup group) {
+    /**
+     * What is on which input of these vehicles.
+     *
+     * @param isOneItem the bar has a single picture that opens the menu, instead of one for each action
+     */
+    ControlLayout of(ControlGroup group, boolean isOneItem) {
         ControlLayout layout = chosen(group);
-        if (!this.isOneItem) return layout;
+        if (!isOneItem) return layout;
         for (VehicleInput slot : VehicleInput.SLOTS) layout = layout.with(slot);
         return layout.with(VehicleInput.SLOT_1, VehicleAction.MENU);
     }
 
-    /** The same without a look at {@link #isOneItem}. */
+    /** With everything they put into the bar. */
     ControlLayout chosen(ControlGroup group) {
         ControlLayout layout = group.usual();
         ControlLayout changes = this.own.get(group);
@@ -84,7 +88,7 @@ record OwnControls(boolean isOneItem, Map<ControlGroup, ControlLayout> own) {
         all.putAll(this.own);
         if (changes == null) all.remove(group);
         else all.put(group, changes);
-        return new OwnControls(this.isOneItem, all);
+        return new OwnControls(this.hadOneItem, all);
     }
 
     /** Everything as usual for these vehicles. */
@@ -92,15 +96,16 @@ record OwnControls(boolean isOneItem, Map<ControlGroup, ControlLayout> own) {
         return with(group, (ControlLayout) null);
     }
 
-    OwnControls withOneItem(boolean oneItem) {
-        return new OwnControls(oneItem, this.own);
+    /** {@link ControlStyle} knows it now. */
+    OwnControls withoutOneItem() {
+        return new OwnControls(false, this.own);
     }
 
     // region Saving
     /** For the database, for example {@code CAR.JUMP=HORN;SHIP.SLOT_2=}. */
     String write() {
         StringJoiner text = new StringJoiner(BETWEEN);
-        if (this.isOneItem) text.add(ONE_ITEM);
+        if (this.hadOneItem) text.add(ONE_ITEM);
         for (ControlGroup group : ControlGroup.values()) {
             ControlLayout changes = this.own.get(group);
             if (changes == null) continue;
@@ -118,7 +123,7 @@ record OwnControls(boolean isOneItem, Map<ControlGroup, ControlLayout> own) {
     static OwnControls read(String text) {
         OwnControls controls = USUAL;
         for (String part : text.split(BETWEEN)) {
-            if (part.equals(ONE_ITEM)) controls = controls.withOneItem(true);
+            if (part.equals(ONE_ITEM)) controls = new OwnControls(true, controls.own);
             String[] words = part.split("[.=]", -1);
             if (words.length != 3) continue;
             Optional<ControlGroup> group = find(ControlGroup.values(), ControlGroup::name, words[0]);

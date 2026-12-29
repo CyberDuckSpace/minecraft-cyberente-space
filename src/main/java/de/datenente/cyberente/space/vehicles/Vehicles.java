@@ -46,15 +46,6 @@ final class Vehicles {
                 .findFirst();
     }
 
-    /**
-     * Shows the driver what their vehicle can do.
-     *
-     * @return false if they drive nothing with such a menu
-     */
-    boolean openMenu(Player player) {
-        return this.fleets.stream().anyMatch(fleet -> fleet.openMenu(player));
-    }
-
     /** The server stops; after the scheduler. */
     void close() {
         this.fleets.forEach(Fleet::clean);

@@ -28,12 +28,12 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 
 /**
- * Where a {@link WayCompass} leads to.
+ * Where a {@link WayCompass} and the needle on board lead to, the same for bases, missions and everything else.
  *
  * @param name for the player
  * @param place with its world; the height does not matter
  * @param arrival blocks from the place where the player is there
  * @param command where the player gets another compass
- * @param isWanted whether the player still has to go there, asked on the thread of the player
+ * @param isWanted whether the player still has to go there, asked on the thread of the player and only in that world
  */
 public record Destination(Component name, Location place, double arrival, String command, BooleanSupplier isWanted) {}

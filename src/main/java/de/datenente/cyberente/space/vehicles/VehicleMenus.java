@@ -23,25 +23,38 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.function.Supplier;
+import org.bukkit.entity.Player;
 
-/** All groups of vehicles, in the order of the menus. */
-record VehicleCatalog(List<VehicleCategory> all) {
+/** The menus a vehicle opens, see {@link OnboardMenu} and {@link TravelMenu}. On the thread of the player. */
+interface VehicleMenus {
 
-    /** Those that are switched on. */
-    List<VehicleCategory> offered() {
-        return all().stream().filter(VehicleCategory::isOn).toList();
+    /** The vehicles are there before their menus. */
+    static VehicleMenus later(Supplier<VehicleMenus> menus) {
+        return new VehicleMenus() {
+            @Override
+            public void aboard(Player driver) {
+                menus.get().aboard(driver);
+            }
+
+            @Override
+            public void outside(Player player, Vehicle vehicle) {
+                menus.get().outside(player, vehicle);
+            }
+
+            @Override
+            public void travel(Player driver) {
+                menus.get().travel(driver);
+            }
+        };
     }
 
-    Optional<VehicleCategory> find(String id) {
-        return offered().stream().filter(category -> category.id().equals(id)).findFirst();
-    }
+    /** What the vehicle can do, for whoever drives it. */
+    void aboard(Player driver);
 
-    /** The group with this model. */
-    Optional<VehicleCategory> withModel(String model) {
-        return offered().stream()
-                .filter(category -> category.models().contains(model))
-                .findFirst();
-    }
+    /** For somebody who stands next to the vehicle. */
+    void outside(Player player, Vehicle vehicle);
+
+    /** Where to go. */
+    void travel(Player driver);
 }

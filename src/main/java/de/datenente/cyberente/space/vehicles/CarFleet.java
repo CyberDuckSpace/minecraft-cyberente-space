@@ -59,7 +59,7 @@ public final class CarFleet extends Fleet<Car> {
                 services.parking(),
                 enabled,
                 TEXTS,
-                services.vehicle().controlMenu());
+                services.vehicle().menus());
         this.allowed = allowed;
         this.services = services;
         this.item = item;
@@ -119,12 +119,6 @@ public final class CarFleet extends Fleet<Car> {
             return bedrock ? "vehicle.controls.bar-battle-bedrock" : "vehicle.controls.bar-battle-java";
         }
         return bedrock ? "vehicle.controls.bar-bedrock" : "vehicle.controls.bar-java";
-    }
-
-    /** Drivers of cars get the menu for all their cars: model, colour and horn. */
-    @Override
-    boolean openMenu(Player driver) {
-        return false;
     }
 
     @Override

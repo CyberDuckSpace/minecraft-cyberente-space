@@ -36,7 +36,6 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -58,7 +57,7 @@ class DriverListenerTest {
                             mock(ParkingSpace.class),
                             (BooleanSupplier) () -> true,
                             null,
-                            (Consumer<Player>) player -> {}));
+                            mock(VehicleMenus.class)));
 
     private PlayerInteractEvent rightClick(boolean belongsToVehicle) {
         Vehicle vehicle = mock(Vehicle.class);

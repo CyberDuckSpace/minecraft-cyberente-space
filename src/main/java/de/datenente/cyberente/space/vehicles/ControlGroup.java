@@ -32,13 +32,13 @@ enum ControlGroup {
             "controls.group.car",
             Material.MINECART,
             VehicleInput.KEYS,
-            List.of(VehicleAction.HORN, VehicleAction.BITE, VehicleAction.MENU, VehicleAction.NEXT),
+            List.of(VehicleAction.HORN, VehicleAction.BITE, VehicleAction.WAY, VehicleAction.MENU, VehicleAction.NEXT),
             groundLayout()),
     BOAT(
             "controls.group.boat",
             Material.OAK_BOAT,
             VehicleInput.KEYS,
-            List.of(VehicleAction.HORN, VehicleAction.MENU, VehicleAction.NEXT),
+            List.of(VehicleAction.HORN, VehicleAction.WAY, VehicleAction.MENU, VehicleAction.NEXT),
             groundLayout()),
     /** The jump key flies up. */
     SHIP(
@@ -95,7 +95,8 @@ enum ControlGroup {
                 .with(VehicleInput.JUMP, VehicleAction.BITE, VehicleAction.HORN)
                 .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
                 .with(VehicleInput.SLOT_1, VehicleAction.HORN)
-                .with(VehicleInput.SLOT_2, VehicleAction.MENU);
+                .with(VehicleInput.SLOT_2, VehicleAction.MENU)
+                .with(VehicleInput.SLOT_3, VehicleAction.WAY);
     }
 
     String nameKey() {

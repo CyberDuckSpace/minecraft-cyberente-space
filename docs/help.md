@@ -5,41 +5,41 @@ ausgeschaltet, fehlt ihr Thema.
 
 ## 🚗 Fahrzeuge: Autos und Boote – `/cyberente help vehicle` (oder `fahrzeug`, `boot`)
 
-- `/vehicle` öffnet das Menü für dein Fahrzeug: Modell, Farbe und Hupe wählen, Admins holen es dort auch. Es gibt Autos und Boote.
+- Autos und Boote gibt es an der Werkbank oder im Shop. Im Fahrzeug öffnet `/vehicle` oder **F** das Bordmenü, zu Fuß stellst du mit `/vehicle` Hupen und Steuerung ein.
 - Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
-- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
+- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
-- `/vehicle model [category] [model]` wählt das Modell, `/vehicle color [color]` die Farbe, `/vehicle horn [kind]` die Hupe – das bleibt gespeichert und gilt auch für das Fahrzeug in deiner Hand. Ohne Wert kommt die Auswahl, auch im `/menu` unter Fahrzeuge.
+- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um, auch das, das du zuletzt gefahren hast. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
-- Das Raumauto (`/vehicle model rover`) ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
-- Das Kampfauto (`/vehicle model battle`) rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
-- Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: **Mausrad** wählt, **Rechtsklick** benutzt, Bedrock tippt darauf. Platz **9** bleibt dein eigenes Item, **F** öffnet das Menü. Beim Aussteigen sind deine Items wieder da.
+- Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
+- Das Kampfauto rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
+- Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: **Mausrad** wählt, **Rechtsklick** benutzt, Bedrock tippt darauf. Platz **9** bleibt dein eigenes Item, **F** öffnet das Bordmenü. Lieber nur ein Bild oder andere Tasten? Das stellst du in den `/settings` ein.
 
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
 - Das UFO craftest du ([Bild](recipes.md)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
-- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
+- Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
 - **Springen** steigt, **Sprinten** sinkt: So kommst du wieder herunter. **Schleichen** steigt aus. Hoch oben fällst du dann schnell und wirst kurz vor dem Boden abgefangen, das leere UFO auch. Über dem Leeren kommt das leere UFO nach kurzer Zeit an den Spawn zurück.
-- Mit **Reiseziel** in der Leiste wählst du, wohin es geht: Erde, Hauptstation, Mond oder Mars. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **Reiseziel** bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung.
+- Mit **Reiseziel** in der Leiste wählst du, wohin es geht: Erde, Hauptstation, Mond oder Mars. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal **Reiseziel** bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung. Die Nadel von **Reiseziel** zeigt zu deinem Ziel, zum Beispiel einer Basis oder Mission, sonst dorthin, wohin du fliegst.
 - **Linksklick** schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.
 - Beim Fahren zeigt deine Leiste Bilder von allem, was dein Fahrzeug kann. **Mausrad** oder Zahlentaste wählt, **Rechtsklick** benutzt es. Auf Platz **9** bleibt dein eigenes Item, zum Beispiel Essen. **F** öffnet das Bordmenü. Deine Items sind nur verdeckt und beim Aussteigen wieder da.
 - **Strahl:** Rechtsklick halten zieht alle unter dem UFO hoch, bis 32 Blöcke tief. Lange genug gehalten, sitzen Spieler auf einem freien Platz und Tiere sind an Bord (sechs passen hinein, zahme nur deine eigenen). Ist kein Platz mehr, bleiben sie unter dem UFO hängen.
 - Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. **Kurz rechtsklicken** lässt alle los, dann sinken sie sanft zu Boden. In der Hauptstation tut der Blitz niemandem etwas.
 - **Bedrock:** Tippe in der Leiste auf ein Bild, das wirkt sofort. Der Strahl zieht erst hoch, dann hält er fest, dann lässt er los.
-- **Tiere absetzen:** Jeder Rechtsklick lässt ein Tier sanft hinunter, das letzte zuerst. Mit **Reiseziel** siehst du auch alle Tiere an Bord und kannst jedes einzeln absetzen oder als Item ins Inventar nehmen. Rechtsklick mit dem Item auf den Boden setzt es wieder ab.
-- **Hupe:** Welche es ist, wählst du mit `/vehicle horn`.
+- **Tiere absetzen:** Jeder Rechtsklick lässt ein Tier sanft hinunter, das letzte zuerst. Im Bordmenü siehst du alle Tiere an Bord und kannst jedes einzeln absetzen oder als Item ins Inventar nehmen. Rechtsklick mit dem Item auf den Boden setzt es wieder ab.
+- **Hupe:** Welche es ist, wählst du im Bordmenü unter Einstellen oder mit `/vehicle horn`.
 
 ## 🚀 Raumschiffe – `/cyberente help ships` (oder `raumschiffe`)
 
 - Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **Mausrad** oder Zahlentaste wählt in der Leiste, **Rechtsklick** benutzt es, **F** öffnet das Bordmenü. Bedrock: Tippe auf das Bild in der Leiste.
 - **Späher**: ein Platz, mit 117 km/h das schnellste.
-- **Rettungsschiff**: sechs Plätze und vier Boxen für Tiere, Fracht nimmt nur der Frachter mit. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, mit **Reiseziel** auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst. **Linksklick** schießt mit einem schwachen Laser.
-- **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Zum Einpacken schlag es zweimal, dann liegt es als Item da, die Ladung bleibt drin. **Linksklick** schießt mit einem schwachen Laser.
+- **Rettungsschiff**: sechs Plätze und vier Boxen für Tiere, Fracht nimmt nur der Frachter mit. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst. **Linksklick** schießt mit einem schwachen Laser.
+- **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. **Linksklick** schießt mit einem schwachen Laser.
 - **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.
 - Raketen (nur mit eingeschaltetem `rockets`): **Rechtsklick** (Bedrock: Tippen in der Leiste, auch `/vehicle rocket`) schießt eine ab, alle zwei Sekunden. Sie fliegt 120 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine.
-- Im Raumschiff öffnet `/vehicle` ein Menü mit allem, was dein Schiff kann. Das geht auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
-- `/vehicle color [color]` färbt das Raumschiff, das du fliegst oder in der Hand hältst, auch das UFO.
+- Im Raumschiff öffnet `/vehicle` das Bordmenü. Die Aktionen gehen auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
+- Rechtsklick mit Farbstoff färbt dein Raumschiff um, auch das UFO.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
@@ -55,7 +55,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Eine blaue Wand aus Partikeln zeigt auf Mond und Mars, wo der geschützte Bereich aufhört, wenn ein Admin das eingeschaltet hat. In den `/settings` blendest du sie für dich aus.
 - Weit draußen auf Mond und Mars stehen **Nebenbasen**, wenn ein Admin das eingeschaltet hat: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin.
 - Neben den Landeplätzen der Stationen liegt dann eine **Start- und Landebahn**, vor jeder Nebenbasis ein kleiner Landeplatz.
-- `/bases` zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. `/bases <base>` gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet.
+- `/bases` zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. `/bases <base>` gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin.
 - **Kaputte Basen** gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst.
 - Wenn ein Admin die Lufterzeuger eingeschaltet hat: Ein Raum auf Mond und Mars braucht für seine Luft auch einen **Lufterzeuger**. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3×3 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen.
 - Ebenso: Eine **Luftleitung** bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas.

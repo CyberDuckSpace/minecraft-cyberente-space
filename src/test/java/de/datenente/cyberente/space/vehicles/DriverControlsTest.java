@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -42,14 +44,14 @@ import org.junit.jupiter.api.Test;
 
 class DriverControlsTest {
 
-    private static final OwnControls OWN = OwnControls.USUAL.withOneItem(true);
+    private static final OwnControls OWN = OwnControls.USUAL.with(ControlGroup.CAR, VehicleInput.JUMP, null);
 
     private final TaskScheduler scheduler = mock(TaskScheduler.class);
     private final Player player = mock(Player.class);
     private final CompletableFuture<OwnControls> loaded = new CompletableFuture<>();
     private final List<CompletableFuture<Void>> saves = new ArrayList<>();
     private final List<OwnControls> saved = new ArrayList<>();
-    private int changes;
+    private final ControlStyle style = mock(ControlStyle.class);
 
     private final DriverControls controls = new DriverControls(
             this.scheduler,
@@ -60,7 +62,7 @@ class DriverControlsTest {
                 this.saves.add(new CompletableFuture<>());
                 return this.saves.getLast();
             },
-            driver -> this.changes++);
+            this.style);
 
     @BeforeEach
     void join() {
@@ -83,7 +85,16 @@ class DriverControlsTest {
     void whatIsLoadedCountsAtOnce() {
         this.loaded.complete(OWN);
         assertEquals(OWN, this.controls.of(this.player));
-        assertEquals(1, this.changes);
+        verify(this.style, never()).takeOverOneItem(any());
+    }
+
+    /** From before the style was a setting of its own. */
+    @Test
+    void theSinglePictureIsTakenOverOnce() {
+        this.loaded.complete(OwnControls.read("one-item;CAR.JUMP="));
+        verify(this.style).takeOverOneItem(this.player);
+        assertEquals(List.of(OWN), this.saved);
+        assertEquals(OWN, this.controls.of(this.player));
     }
 
     @Test

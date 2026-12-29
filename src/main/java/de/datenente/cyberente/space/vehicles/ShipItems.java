@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.ArrayList;
@@ -103,13 +102,6 @@ public final class ShipItems {
         CustomModelDataComponent model = meta.getCustomModelDataComponent();
         model.setStrings(List.of(ship.itemModel()));
         meta.setCustomModelDataComponent(model);
-    }
-
-    /** For a button of a menu. */
-    static MenuIcon icon(ShipKind kind) {
-        ItemStack item = ItemStack.of(MATERIAL);
-        item.editMeta(meta -> model(meta, ShipData.of(kind)));
-        return MenuIcon.of(item);
     }
 
     private static Component plain(Component line) {

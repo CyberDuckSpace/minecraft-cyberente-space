@@ -28,11 +28,8 @@ permissions:
     description: Erlaubt /space und /space features - Funktionen des Plugins an- und ausschalten.
     default: op
   cyberente.vehicle:
-    description: Erlaubt /vehicle - Modell, Farbe und Hupe der Autos und Boote wählen, Raumschiffe färben und ihren Laderaum öffnen.
+    description: Erlaubt /vehicle - das Menü der Fahrzeuge, ihre Hupen, Farben und Steuerung.
     default: true
-  cyberente.vehicle.get:
-    description: Erlaubt, im Menü von /vehicle ein Fahrzeug zu holen. Ohne dieses Recht muss man es craften oder tauschen.
-    default: op
   cyberente.build:
     description: Erlaubt /build - in geschützten Zonen (Lobby, Stationen, Landeplätze) bauen und abbauen.
     default: op
