@@ -33,10 +33,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.GameRules;
@@ -177,16 +180,18 @@ public final class RaceWorld {
     /** Players have the same items there as on the moon. */
     private void joinGroup() {
         WorldsConfig config = this.services.worldsConfig();
-        String group = Bukkit.getWorlds().stream()
-                .filter(MoonRules::isMoon)
-                .map(moon -> config.getWorldGroupKey(moon.getName()))
-                .findFirst()
-                .orElse(null);
+        String group = firstGroup(
+                Bukkit.getWorlds().stream().filter(MoonRules::isMoon).map(World::getName), config::getWorldGroupKey);
         String present = config.getWorldGroupKey(NAME);
         if (group == null || group.equals(present)) return;
         if (present != null) config.removeWorldGroup(present, NAME);
         config.addWorldGroup(group, NAME);
     }
+    /** The group of the first moon that has one; null if there is none. */
+    static @Nullable String firstGroup(Stream<String> moons, UnaryOperator<@Nullable String> groupOf) {
+        return moons.map(groupOf).filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
     // endregion
 
     // region Delete
