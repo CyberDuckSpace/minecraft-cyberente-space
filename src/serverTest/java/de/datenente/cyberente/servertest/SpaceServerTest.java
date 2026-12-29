@@ -170,6 +170,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 TradeWorld trade = new TradeWorld(this);
                 auction.database(trade);
                 new FreightChecks(this).database(trade);
+                new CargoChecks(this).database(trade);
                 new ShopChecks(this).database(trade);
                 new StationChestChecks(this).database(trade);
             });
