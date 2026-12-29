@@ -124,6 +124,7 @@ import de.datenente.cyberente.space.stationchest.StationChestModule;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
+import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.Freighters;
@@ -341,7 +342,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 upgrades.tractorBeam());
         this.suits = registerSuit(context, moon, pads, upgrades);
         registerOres(context, registerMining(context, upgrades));
-        ShopModule shopModule = registerShop(context, moon, pads, planets.stations(), bases);
+        ShopModule shopModule = registerShop(context, moon, pads, planets.stations(), bases, this.suits.rules());
         this.shop = shopModule;
         MissionModule missionModule = registerMissions(
                 context, moon, pads, planets.stations(), bases, compass, shopModule.guide(), combat, upgrades);
@@ -643,7 +644,12 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     private ShopModule registerShop(
-            Context context, Moon moon, LandingPads pads, List<PlanetStation> planets, BaseModule bases) {
+            Context context,
+            Moon moon,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            BaseModule bases,
+            SuitRules suits) {
         StationNpcs npcs = new StationNpcs(
                 this,
                 context.scheduler(),
@@ -656,7 +662,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.scheduler(),
                 context.messages(),
                 context.features(),
-                npcs);
+                npcs,
+                suits);
         return new ShopModule(
                 services,
                 moon.station(),

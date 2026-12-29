@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.suit.SuitRules;
 import java.time.Clock;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -77,7 +78,8 @@ public final class ShopModule {
             TaskScheduler scheduler,
             Messages messages,
             Features features,
-            StationNpcs npcs) {}
+            StationNpcs npcs,
+            SuitRules suits) {}
 
     private final Services services;
     private final Command command;
@@ -149,7 +151,8 @@ public final class ShopModule {
                         selling,
                         nova::isNear,
                         this.stations,
-                        core.getResourcePackPlayers()::hasPack));
+                        core.getResourcePackPlayers()::hasPack,
+                        services.suits()));
         window.set(menu);
         nova.moveIn(station, pads);
         planets.forEach(planet -> nova.moveIn(planet, planet::shopPlace));

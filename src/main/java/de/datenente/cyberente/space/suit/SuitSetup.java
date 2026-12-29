@@ -92,6 +92,7 @@ public final class SuitSetup {
     private final SuitItems items;
     private final ModuleItems modules;
     private final Backpacks backpacks;
+    private final SuitRules rules;
     private final SuitEffects effects;
     private final BenchModule bench;
     private final Command command;
@@ -106,6 +107,7 @@ public final class SuitSetup {
         BooleanSupplier combat = services.features().when(Feature.COMBAT_SUIT);
         SuitConfig config = SuitConfig.load(services.plugin().getDataFolder().toPath(), logger);
         SuitRules rules = config.rules(combat);
+        this.rules = rules;
         this.items = new SuitItems(messages, rules);
         this.modules = new ModuleItems(messages);
         addItems(enabled, combat);
@@ -263,5 +265,10 @@ public final class SuitSetup {
     public void close() {
         this.backpacks.shutdown();
         this.effects.shutdown();
+    }
+
+    /** What the materials are worth, for the shop. */
+    public SuitRules rules() {
+        return this.rules;
     }
 }

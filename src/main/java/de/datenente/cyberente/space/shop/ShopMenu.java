@@ -30,6 +30,8 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.suit.SuitMaterial;
+import de.datenente.cyberente.space.suit.SuitRules;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -52,6 +54,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class ShopMenu {
 
+    private static final int PERCENT = 100;
+
     /**
      * What decides about the windows, asked again on each click.
      *
@@ -61,6 +65,7 @@ final class ShopMenu {
      * @param isAtShop whether the player is with the shopkeeper of a station
      * @param stations tells where he is
      * @param hasPack whether he sees our own pictures
+     * @param suits what the materials of the suits are worth
      */
     record Rules(
             BooleanSupplier enabled,
@@ -68,7 +73,8 @@ final class ShopMenu {
             BooleanSupplier buys,
             Predicate<Player> isAtShop,
             ShopStations stations,
-            Predicate<Player> hasPack) {}
+            Predicate<Player> hasPack,
+            SuitRules suits) {}
 
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -165,7 +171,7 @@ final class ShopMenu {
             MenuEntry button = MenuEntry.of(
                     Component.text(group.name()),
                     icon(player, group),
-                    clicker -> visit(clicker, counter, now -> showGroup(clicker, group, now)));
+                    clicker -> visit(clicker, counter, now -> showGroup(clicker, Shelf.of(group), now)));
             menu.button(counter.sells() ? button : button.withHint(places(group.stations())));
         }
         if (this.rules.buys().getAsBoolean() && !this.buyList.groups().isEmpty()) {
@@ -196,27 +202,61 @@ final class ShopMenu {
     // endregion
 
     // region Group
-    private void showGroup(Player player, ShopGroup group, Visit visit) {
+    private void showGroup(Player player, Shelf shelf, Visit visit) {
         Counter counter = visit.counter();
-        Menu.Builder menu = Menu.list(Component.text(group.name()))
+        ShopGroup group = shelf.group();
+        SuitMaterial material = shelf.material();
+        Component title = material == null
+                ? Component.text(group.name())
+                : this.messages.text("shop.suit.title", group.name(), this.messages.text(material.nameKey()));
+        Menu.Builder menu = Menu.list(title)
                 .text(this.messages.text("shop.menu.balance", visit.money()))
                 .text(this.messages.text(
                         "shop.menu.prices", visit.service().getSettings().currency()))
-                .back(clicker -> visit(clicker, counter, now -> showGroups(clicker, now)));
+                .back(clicker -> visit(clicker, counter, now -> {
+                    if (material == null) showGroups(clicker, now);
+                    else showGroup(clicker, Shelf.of(group), now);
+                }));
         if (!counter.sells()) menu.text(this.messages.text("shop.menu.where", places(group.stations())));
-        for (Goods goods : this.items.goods(group)) {
+        if (material != null) menu.text(worth(material));
+        List<Goods> all = this.items.goods(group);
+        for (SuitMaterial one : shelf.materials(all)) menu.button(suits(player, shelf.of(one), one, all, counter));
+        for (Goods goods : shelf.goods(all)) {
             menu.button(MenuEntry.of(
                     label(goods),
                     icon(player, goods.item()),
-                    clicker -> visit(clicker, counter, now -> choose(clicker, group, goods.offer(), now))));
+                    clicker -> visit(clicker, counter, now -> choose(clicker, shelf, goods.offer(), now))));
         }
         this.menus.show(player, menu.build());
     }
 
+    /** Leads to the parts of one material. */
+    private MenuEntry suits(Player player, Shelf shelf, SuitMaterial material, List<Goods> all, Counter counter) {
+        List<Goods> parts = Shelf.only(all, material);
+        int price = parts.stream().mapToInt(part -> part.offer().price()).sum();
+        return MenuEntry.of(
+                        this.messages.text("shop.menu.one", this.messages.text(material.nameKey()), price),
+                        icon(player, parts.getFirst().item()),
+                        clicker -> visit(clicker, counter, now -> showGroup(clicker, shelf, now)))
+                .withHint(worth(material));
+    }
+
+    /** What the material is good for. Without combat suits only the room for modules is different. */
+    private Component worth(SuitMaterial material) {
+        SuitRules suits = this.rules.suits();
+        return suits.isCombat()
+                ? this.messages.text(
+                        "shop.suit.combat",
+                        suits.slots(material),
+                        Math.round(suits.effect(material) * PERCENT),
+                        suits.maxLevel(material))
+                : this.messages.text("shop.suit.slots", suits.slots(material));
+    }
+
     /** Who cannot buy here sees where it is instead. */
-    private void choose(Player player, ShopGroup group, ShopOffer offer, Visit visit) {
-        if (visit.counter().sells()) showGoods(player, group, offer, visit, null);
-        else showGroup(player, group, visit);
+    private void choose(Player player, Shelf shelf, ShopOffer offer, Visit visit) {
+        if (visit.counter().sells()) showGoods(player, shelf, offer, visit, null);
+        else showGroup(player, shelf, visit);
     }
 
     private Component label(Goods goods) {
@@ -248,7 +288,7 @@ final class ShopMenu {
 
     // region One thing
     /** @param result of the last purchase, on top */
-    private void showGoods(Player player, ShopGroup group, ShopOffer offer, Visit visit, @Nullable Component result) {
+    private void showGoods(Player player, Shelf shelf, ShopOffer offer, Visit visit, @Nullable Component result) {
         Optional<ItemStack> item = this.items.create(offer.item());
         if (item.isEmpty()) {
             this.messages.send(player, "shop.gone");
@@ -256,7 +296,7 @@ final class ShopMenu {
         }
         Counter counter = visit.counter();
         Menu.Builder menu = Menu.list(item.get().effectiveName())
-                .back(clicker -> visit(clicker, counter, now -> showGroup(clicker, group, now)));
+                .back(clicker -> visit(clicker, counter, now -> showGroup(clicker, shelf, now)));
         if (result != null) menu.text(result);
         menu.text(this.messages.text("shop.menu.balance", visit.money()));
         for (int packs : offer.packs(item.get().getMaxStackSize())) {
@@ -266,25 +306,25 @@ final class ShopMenu {
                     ? this.messages.text("shop.menu.buy-one", price)
                     : this.messages.text("shop.menu.buy", amount, price);
             menu.button(MenuEntry.of(
-                    label, icon(player, item.get()), clicker -> buy(clicker, group, offer, packs, counter)));
+                    label, icon(player, item.get()), clicker -> buy(clicker, shelf, offer, packs, counter)));
         }
         this.menus.show(player, menu.build());
     }
 
     /** The money is counted by the till. Clicked twice it is bought and paid twice. */
-    private void buy(Player player, ShopGroup group, ShopOffer offer, int packs, Counter counter) {
+    private void buy(Player player, Shelf shelf, ShopOffer offer, int packs, Counter counter) {
         if (!isAllowed(player)) return;
         // Money is worth nothing to somebody who has everything
         if (player.getGameMode() == GameMode.CREATIVE) {
             this.messages.send(player, "shop.creative");
             return;
         }
-        if (!canBuy(player, group, counter)) {
+        if (!canBuy(player, shelf.group(), counter)) {
             this.messages.send(player, "shop.too-far");
             return;
         }
         // The window can be from before the prices were changed
-        boolean isOffered = this.groups.get().contains(group);
+        boolean isOffered = this.groups.get().contains(shelf.group());
         Optional<ItemStack> item = isOffered ? this.items.create(offer.item()) : Optional.empty();
         if (item.isEmpty()) {
             this.messages.send(player, "shop.gone");
@@ -294,7 +334,7 @@ final class ShopMenu {
             // Also in the chat, where it stays
             buyer.sendMessage(result);
             // Not for somebody who has left and come back
-            if (buyer == player) visit(player, counter, now -> showGoods(player, group, offer, now, result));
+            if (buyer == player) visit(player, counter, now -> showGoods(player, shelf, offer, now, result));
         });
     }
 
