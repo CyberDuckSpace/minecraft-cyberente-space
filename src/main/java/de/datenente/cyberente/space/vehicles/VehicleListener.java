@@ -146,7 +146,7 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
     private void place(PlayerInteractEvent event, Player player, Block spot) {
         EquipmentSlot hand = event.getHand();
         if (hand == null) return;
-        this.fleet.readItem(event.getItem(), player).ifPresent(placement -> {
+        this.fleet.readItem(event.getItem()).ifPresent(placement -> {
             event.setCancelled(true);
             boolean isUsedUp = player.getGameMode() != GameMode.CREATIVE || this.fleet.isLoaded(event.getItem());
             if (!this.fleet.place(player, spot, placement)) return;
@@ -190,7 +190,9 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
     public void onDismount(EntityDismountEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
         V vehicle = this.fleet.of(event.getDismounted());
-        if (vehicle != null) this.fleet.left(player, vehicle, event.getDismounted());
+        if (vehicle == null) return;
+        this.fleet.owners.left(player, vehicle);
+        this.fleet.left(player, vehicle, event.getDismounted());
     }
 
     /** The dead stay on their seat until they respawn, and a dead driver would drive on. */

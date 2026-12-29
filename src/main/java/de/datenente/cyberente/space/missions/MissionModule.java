@@ -29,6 +29,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -160,7 +161,8 @@ public final class MissionModule {
 
         AdminDatabase admin = new AdminDatabase(this.connection, rules, clock, events);
         LeaderPlaces leaderPlaces = new LeaderPlaces();
-        MissionCompass compass = new MissionCompass(services.compass(), messages, this.board, leaderPlaces);
+        MissionCompass compass = new MissionCompass(
+                services.compass(), messages, ShipHint.of(messages, services.features()), this.board, leaderPlaces);
         MissionDesk desk = new MissionDesk(
                 logger, tasks, messages, database, rules, wallet, this.board, gear, runs, admin, compass);
         listen(desk.party());

@@ -54,4 +54,14 @@ final class LeaderPlaces {
                 .filter(place -> place != null)
                 .min(Comparator.comparingDouble(from::distanceSquared));
     }
+
+    /** One of these leaders in another world, always the same one. */
+    Optional<Location> elsewhere(Collection<Leader> leaders) {
+        return this.places.entrySet().stream()
+                .filter(place -> leaders.contains(place.getKey().leader()))
+                .min(Comparator.comparing((Map.Entry<Spot, Location> place) ->
+                                place.getKey().leader())
+                        .thenComparing(place -> place.getKey().world()))
+                .map(Map.Entry::getValue);
+    }
 }

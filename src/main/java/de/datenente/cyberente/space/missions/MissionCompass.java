@@ -25,15 +25,19 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 
-/** The compass to the places of the tracked mission, for those who do not want to look at the sidebar. */
+/**
+ * The compass to the places of the tracked mission, for those who do not want to look at the sidebar. If the place is on another
+ * planet, a spaceship offers the trip.
+ */
 final class MissionCompass {
 
     /** Blocks. Closer than at a base: a target can be small. */
@@ -65,17 +69,19 @@ final class MissionCompass {
 
     private final WayCompass compass;
     private final Messages messages;
+    private final ShipHint byShip;
     private final MissionBoard board;
     private final LeaderPlaces leaders;
 
-    MissionCompass(WayCompass compass, Messages messages, MissionBoard board, LeaderPlaces leaders) {
+    MissionCompass(WayCompass compass, Messages messages, ShipHint byShip, MissionBoard board, LeaderPlaces leaders) {
         this.compass = compass;
         this.messages = messages;
+        this.byShip = byShip;
         this.board = board;
         this.leaders = leaders;
     }
 
-    /** Where a compass can lead to from here: only in the world of the player. */
+    /** Where a compass can lead to, on this planet or another one. */
     List<End> ends(Player player, Assignment assignment) {
         return Arrays.stream(End.values())
                 .filter(end -> end.way(assignment, player)
@@ -92,14 +98,16 @@ final class MissionCompass {
             this.messages.send(player, "mission.refused.old");
             return;
         }
-        this.compass.give(
-                player,
-                new Destination(
-                        this.messages.text(end.nameKey, shown.mission().name()),
-                        place,
-                        ARRIVAL_DISTANCE,
-                        COMMAND,
-                        () -> way(player, shown, end).filter(way::equals).isPresent()));
+        Component name = this.messages.text(end.nameKey, shown.mission().name());
+        Destination destination = new Destination(
+                name,
+                place,
+                ARRIVAL_DISTANCE,
+                COMMAND,
+                () -> way(player, shown, end).filter(way::equals).isPresent());
+        if (this.compass.give(player, destination)) return;
+        this.messages.send(player, "mission.compass.away", name);
+        this.byShip.tell(player, place.getWorld());
     }
 
     /** Empty as soon as the player works on something else or has been there. */
@@ -111,12 +119,12 @@ final class MissionCompass {
     }
 
     private Optional<Location> place(Way way, Player player) {
-        World here = player.getWorld();
         return switch (way) {
-            case Way.At at
-            when at.world().equals(here.getName()) -> Optional.of(new Location(here, at.x() + 0.5, 0, at.z() + 0.5));
-            case Way.At elsewhere -> Optional.empty();
-            case Way.By by -> this.leaders.nearest(by.leaders(), player.getLocation());
+            case Way.At at ->
+                Optional.ofNullable(player.getServer().getWorld(at.world()))
+                        .map(world -> new Location(world, at.x() + 0.5, 0, at.z() + 0.5));
+            case Way.By by ->
+                this.leaders.nearest(by.leaders(), player.getLocation()).or(() -> this.leaders.elsewhere(by.leaders()));
             case Way.OnSite onSite -> Optional.empty();
         };
     }

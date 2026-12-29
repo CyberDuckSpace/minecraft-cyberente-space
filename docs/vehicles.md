@@ -18,8 +18,9 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `ControlStyle`, `ControlMenu` | Leiste oder ein Bild (Bereich `vehicles` in `/settings`) und die Belegung |
 | `HornGroup`, `Horns`, `BuiltInHorns` | Welche Hupen eine Art hat und welche der Spieler gewählt hat |
 | `VehicleDye` | Umfärben mit Farbstoff |
+| `Owners`, `OwnerRules`, `OwnerTag` | Wem es gehört und wann es frei wird; `Fleet`, `VehicleDye`, `CargoHold` und `Freighters` fragen dort |
 
-**Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, `/vehicle horn` und `/vehicle color` gehen über `Vehicles`. Hat ein einzelnes
+**Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, gefärbt wird mit Farbstoff (`VehicleDye`). Farben stehen in `CarColors`, für jede braucht das Resource-Pack seine Modelle. Hat ein einzelnes
 Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor. `HornGroup.PLANE` ist vorbereitet; mit den Flugzeugen kommt sie in `HornGroup.IN_USE`.
 
 **Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:

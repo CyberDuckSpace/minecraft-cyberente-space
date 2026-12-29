@@ -35,6 +35,20 @@ public class SpaceObject {
 
     int configVersion;
 
+    VehicleOwner vehicleOwner = new VehicleOwner();
+
     /** Whether a feature ({@link Feature#id}) is on. */
     Map<String, Boolean> features = new LinkedHashMap<>();
+
+    /** When a vehicle is free for everybody. */
+    @Getter
+    @Setter
+    public static class VehicleOwner {
+
+        /** After its owner has not sat in it for so long. */
+        int unusedMinutes = 30;
+
+        /** After its owner has left the server for so long. */
+        int awayMinutes = 5;
+    }
 }

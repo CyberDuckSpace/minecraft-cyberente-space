@@ -28,8 +28,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 
 /**
  * The freighters for the rest of the plugin: where one stands and which one it is. What is too heavy for the hold belongs to
@@ -49,28 +52,44 @@ public final class Freighters {
     public record Freighter(UUID id, Location stern) {}
 
     private final List<ShipFleet> fleets;
+    private final Owners owners;
 
-    Freighters(Collection<ShipFleet> fleets) {
+    Freighters(Collection<ShipFleet> fleets, Owners owners) {
         this.fleets = List.copyOf(fleets);
+        this.owners = owners;
     }
 
-    /** One whose hold is this close. On the region of the place. */
+    /** One whose hold is this close, no matter whose. On the region of the place. */
     public Optional<Freighter> near(Location place, double distance) {
+        return near(place, distance, ship -> true);
+    }
+
+    /** The same, but one of these players or their party may load it. */
+    public Optional<Freighter> near(Location place, double distance, Collection<Player> loaders) {
+        return near(place, distance, ship -> loaders.stream().anyMatch(loader -> this.owners.mayLoad(loader, ship)));
+    }
+
+    private Optional<Freighter> near(Location place, double distance, Predicate<Ship> wanted) {
         double around = distance - STERN;
         return place.getWorld().getNearbyEntities(place, around, around, around).stream()
-                .flatMap(entity -> of(entity).stream())
-                .filter(freighter -> freighter.stern().distanceSquared(place) <= distance * distance)
+                .flatMap(this::standing)
+                .distinct()
+                .filter(ship -> freighter(ship).stern().distanceSquared(place) <= distance * distance)
+                .filter(wanted)
+                .map(Freighters::freighter)
                 .findFirst();
     }
 
     /** The one this entity belongs to. On its region. */
     public Optional<Freighter> of(Entity entity) {
+        return standing(entity).map(Freighters::freighter).findFirst();
+    }
+
+    private Stream<Ship> standing(Entity entity) {
         return this.fleets.stream()
                 .map(fleet -> fleet.of(entity))
                 .filter(Objects::nonNull)
-                .filter(ship -> ship.data().kind() == ShipKind.FREIGHTER && ship.isStanding())
-                .map(Freighters::freighter)
-                .findFirst();
+                .filter(ship -> ship.data().kind() == ShipKind.FREIGHTER && ship.isStanding());
     }
 
     private static Freighter freighter(Ship ship) {

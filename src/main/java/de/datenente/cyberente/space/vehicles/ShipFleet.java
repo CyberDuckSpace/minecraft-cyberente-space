@@ -94,7 +94,7 @@ public final class ShipFleet extends Fleet<Ship> {
                 services.parking(),
                 enabled,
                 texts.fleet(),
-                services.vehicle().menus());
+                services.vehicle());
         this.services = services;
         this.feature = feature;
         this.shipTexts = texts;
@@ -135,7 +135,7 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     @Override
-    Optional<Placement> readItem(@Nullable ItemStack used, Player player) {
+    Optional<Placement> readItem(@Nullable ItemStack used) {
         return ShipItems.read(used).filter(this::isMine).map(ship -> {
             // The item in the hand may be gone when the root is there
             ItemStack item = used.clone();
@@ -143,7 +143,6 @@ public final class ShipFleet extends Fleet<Ship> {
             return new Placement(
                     root -> {
                         ShipTag.write(root, ship);
-                        ShipTag.writeOwner(root, player.getUniqueId());
                         ShipTag.copyLoad(item.getPersistentDataContainer(), root);
                     },
                     shape);
@@ -168,6 +167,12 @@ public final class ShipFleet extends Fleet<Ship> {
         if (ShipTag.size(ship.root().getPersistentDataContainer()) <= MAX_PACKED_LOAD) return true;
         this.messages.send(player, "ship.too-full-to-pack");
         return false;
+    }
+
+    /** Whoever still looks into the hold has no business there any more. */
+    @Override
+    void claimed(Ship ship) {
+        ship.ability().close();
     }
 
     @Override
@@ -270,11 +275,13 @@ public final class ShipFleet extends Fleet<Ship> {
      * The ship is above the sky. Entities with riders cannot change the world: the body disappears, the pilot goes to
      * the other world (which loads the chunks there), the root follows and gets a new body, and everybody gets in
      * again. If the pilot does not arrive, the root stays here. On the region of the ship.
+     *
+     * @param crew everybody in the ship, in the dark
      */
-    void depart(Ship ship, Location destination) {
-        Player pilot = ship.driver();
-        if (pilot == null) return;
-        List<Player> passengers = ship.passengers();
+    void depart(Ship ship, Player pilot, Location destination, ShipDeparture crew) {
+        List<Player> passengers = ship.passengers().stream()
+                .filter(passenger -> !crew.isStaying(passenger))
+                .toList();
         Marker root = ship.root();
         Location from = ship.seat().getLocation();
         World world = from.getWorld();
@@ -299,13 +306,15 @@ public final class ShipFleet extends Fleet<Ship> {
         };
         Runnable arrive = () -> {
             release.run();
-            arrive(root, pilot, passengers, berth);
+            arrive(root, pilot, passengers, crew, berth);
         };
         Runnable lost = () -> {
             release.run();
+            crew.cancel();
             if (berth != null) berth.release();
         };
         pilot.teleportAsync(target).whenComplete((arrived, problem) -> {
+            crew.finish(pilot, Boolean.TRUE.equals(arrived));
             Runnable follow =
                     () -> root.teleportAsync(target).whenComplete((moved, trouble) -> runOn(root, arrive, lost));
             runOn(root, Boolean.TRUE.equals(arrived) ? follow : arrive, lost);
@@ -317,19 +326,23 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     /** The root is where it stays, in the other world if everything went well. On its region. */
-    private void arrive(Marker root, Player pilot, List<Player> passengers, @Nullable Berth berth) {
+    private void arrive(Marker root, Player pilot, List<Player> passengers, ShipDeparture crew, @Nullable Berth berth) {
         Ship ship = load(root);
         Location place = root.getLocation();
         boolean isThere =
                 ship != null && berth != null && berth.place().getWorld().equals(place.getWorld());
         if (berth != null && !isThere) berth.release();
-        // Switched off on the way: the riders sink on their own
-        if (ship == null) return;
-        ship.autopilot().land(isThere ? berth : null);
-        place.getWorld().playSound(place, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 2f, 0.9f);
-        boardPilot(pilot, ship, place);
+        if (ship != null) {
+            ship.autopilot().land(isThere ? berth : null);
+            place.getWorld().playSound(place, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 2f, 0.9f);
+            boardPilot(pilot, ship, place);
+        }
         for (Player passenger : passengers) {
-            passenger.teleportAsync(place).whenComplete((followed, problem) -> boardPassenger(passenger, ship, place));
+            passenger.teleportAsync(place).whenComplete((followed, problem) -> {
+                crew.finish(passenger, Boolean.TRUE.equals(followed));
+                // Switched off on the way: they sink on their own, but where the pilot is
+                if (ship != null) boardPassenger(passenger, ship, place);
+            });
         }
     }
 

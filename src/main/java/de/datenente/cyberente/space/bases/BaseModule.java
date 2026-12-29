@@ -28,6 +28,7 @@ import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.compass.PlaceList;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -120,8 +121,7 @@ public final class BaseModule implements PlaceList {
                 this.directory,
                 services.compass(),
                 enabled,
-                new BaseGuide.Travel(
-                        () -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS), services.canWarp()));
+                new BaseGuide.Travel(ShipHint.of(services.messages(), features), services.canWarp()));
     }
 
     /** The main stations get wings, and a runway after that. */

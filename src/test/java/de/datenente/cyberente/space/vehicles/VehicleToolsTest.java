@@ -161,7 +161,8 @@ class VehicleToolsTest {
                 (driver, kind) -> this.choice.of(driver, kind),
                 this.bar,
                 this.compass,
-                this.menus);
+                this.menus,
+                mock(Owners.class));
         VehicleTools tools = new VehicleTools(this.vehicle, services, group, HornGroup.CAR, List.of(own));
         tools.take(this.driver);
         when(this.vehicle.ticks()).thenReturn(VehicleTools.BOARDING_PAUSE);

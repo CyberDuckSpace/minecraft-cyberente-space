@@ -28,6 +28,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.restart.CriticalWork;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.travel.TravelFade;
 import de.datenente.cyberente.utils.worlds.CustomWorldCreator;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
@@ -39,6 +40,7 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
@@ -59,6 +61,8 @@ final class WorldManagement {
     final ServerPlatform platform;
     final TaskScheduler scheduler;
 
+    private final TravelFade fade;
+
     /** Gets the name of a deleted world: what is kept outside of its files has to go as well. */
     private final Consumer<String> onDeleted;
 
@@ -73,6 +77,7 @@ final class WorldManagement {
             WorldTypes worldTypes,
             ServerPlatform platform,
             TaskScheduler scheduler,
+            TravelFade fade,
             Consumer<String> onDeleted,
             CriticalWork critical,
             Messages messages) {
@@ -82,6 +87,7 @@ final class WorldManagement {
         this.worldTypes = worldTypes;
         this.platform = platform;
         this.scheduler = scheduler;
+        this.fade = fade;
         this.onDeleted = onDeleted;
         this.messages = messages;
     }
@@ -96,7 +102,8 @@ final class WorldManagement {
             this.messages.send(sender, "worlds.unknown", world);
             return;
         }
-        player.teleportAsync(target.getSpawnLocation()).whenComplete((success, error) -> {
+        Location spawn = target.getSpawnLocation();
+        this.fade.depart(player, spawn, () -> player.teleportAsync(spawn)).whenComplete((success, error) -> {
             if (error == null && Boolean.TRUE.equals(success)) return;
             if (error != null) this.logger.log(Level.WARNING, "Teleport to world " + world + " failed", error);
             this.reply(player, () -> this.messages.send(player, "worlds.teleport-failed"));

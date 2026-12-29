@@ -179,7 +179,7 @@
   "command.suit.description": "Dein Raumanzug: Rucksack öffnen, Erze suchen, Module schalten",
   "command.suit.usage": "/suit [backpack|scan|toggle <modul>]",
   "command.vehicle.menu": "Menü für dein Fahrzeug, Hupe und Farbe",
-  "command.vehicle.usage-menu": "/vehicle | /vehicle horn [kind] | /vehicle color <color> | /vehicle honk|bite|beam|flash|laser|animals|cargo | /vehicle fly [destination]",
+  "command.vehicle.usage-words": "/vehicle | /vehicle horn [kind] | /vehicle honk|bite|beam|flash|laser|animals|cargo | /vehicle fly [destination]",
   "command.worlds.description": "Welten verwalten",
   "command.worlds.usage": "/worlds",
   "compass.arrived": "<green>Du bist da:</green> <aqua>{0}</aqua>",
@@ -423,6 +423,7 @@
   "haul.full": "<gray>In diesem Frachter ist schon ein schweres Objekt.</gray>",
   "haul.loaded": "<aqua>{0}</aqua> <gray>ist im Frachter. Klick den Frachter am Ziel mit dem Gravitationslaser an, dann kommt es wieder heraus.</gray>",
   "haul.no-room": "<gray>Hinter dem Frachter ist kein Platz, oder das Gebiet ist geschützt. Lande woanders, am besten neben der Markierung.</gray>",
+  "haul.not-yours": "<gray>Dieser Frachter gehört jemand anderem. Nimm deinen oder einen aus deiner Party.</gray>",
   "haul.returned": "<gray>Der Frachter ist weg.</gray> <aqua>{0}</aqua> <gray>liegt wieder am Start.</gray>",
   "laser.disabled": "<gray>Die Abwehr-Laser sind gerade ausgeschaltet.</gray>",
   "laser.item.lore": [
@@ -458,10 +459,14 @@
   "lobby.revived-warp": "<green>Du wurdest wiederbelebt.</green> <gray>Weiter geht es in der Halle oder mit</gray> <click:run_command:'/warp'><hover:show_text:'<gray>Klick: /warp</gray>'><yellow>/warp</yellow></hover></click><gray>.</gray>",
   "menu.color.black": "Schwarz",
   "menu.color.blue": "Blau",
+  "menu.color.brown": "Braun",
   "menu.color.cyan": "Türkis",
   "menu.color.gray": "Grau",
   "menu.color.green": "Grün",
   "menu.color.light_blue": "Hellblau",
+  "menu.color.light_gray": "Hellgrau",
+  "menu.color.lime": "Hellgrün",
+  "menu.color.magenta": "Magenta",
   "menu.color.orange": "Orange",
   "menu.color.pink": "Pink",
   "menu.color.purple": "Lila",
@@ -515,6 +520,7 @@
   "mission.cancel.lost": "<red>Weg sind nur dein Stand in dieser Stufe und die Items, die du für diese Mission bekommen hast.</red> <gray>Abgegebenes gibt es nicht zurück.</gray>",
   "mission.cancel.title": "{0} abbrechen?",
   "mission.cancelled": "<yellow>{0}</yellow> <gray>ist abgebrochen. Du kannst sie jederzeit neu annehmen.</gray>",
+  "mission.compass.away": "<aqua>{0}</aqua> <gray>liegt auf einem anderen Planeten.</gray>",
   "mission.compass.delivery": "{0} (Abgabe)",
   "mission.compass.target": "{0} (Ziel)",
   "mission.daily.about": "<gold>Tagesmission:</gold> <gray>heute doppelte Coins, ohne Pause.</gray>",
@@ -1087,8 +1093,6 @@
   "vehicle.break-hint": "<yellow>Noch ein Schlag</yellow> <gray>baut das Fahrzeug ab</gray>",
   "vehicle.cargo.no-freighter": "<red>Einen Laderaum hat nur der Frachter.</red> <gray>Setz dich hinein, dann öffnet ihn /vehicle cargo.</gray>",
   "vehicle.color.painted": "<green>Dein Fahrzeug ist jetzt <yellow>{0}</yellow>.</green>",
-  "vehicle.color.none": "<red>Fahr ein Fahrzeug oder nimm eins in die Hand, dann bekommt es die Farbe.</red>",
-  "vehicle.dye.no-such-color": "<red>In dieser Farbe gibt es keine Fahrzeuge.</red>",
   "vehicle.controls.bar-battle-bedrock": [
     "<white>Blick</white> <gray>lenken</gray> <dark_gray>\u00B7</dark_gray> <white>Springen</white> <gray>zubeißen</gray>",
     "<white>Bild antippen</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>Schleichen</white> <gray>aussteigen</gray>"
@@ -1106,12 +1110,11 @@
     "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
   ],
   "vehicle.driver-only": "<red>Hier ist kein Platz für Mitfahrer.</red>",
-  "vehicle.usage-colors": [
+  "vehicle.usage-words": [
     "<yellow>/vehicle</yellow> <gray>Menü öffnen</gray>",
-    "<yellow>/vehicle horn | color</yellow> <gray>Hupe und Farbe</gray>",
+    "<yellow>/vehicle horn</yellow> <gray>Hupe wählen</gray>",
     "<yellow>/vehicle honk | bite</yellow> <gray>im Auto und Boot</gray>",
-    "<yellow>/vehicle beam | flash | laser | animals | cargo | fly</yellow> <gray>im Raumschiff</gray>",
-    "<gray>Farben: {0}</gray>"
+    "<yellow>/vehicle beam | flash | laser | animals | cargo | fly</yellow> <gray>im Raumschiff</gray>"
   ],
   "vehicle.horn.bell": "Fahrradklingel",
   "vehicle.horn.boat": "Bootshupe",
@@ -1166,6 +1169,10 @@
   "vehicle.model.name.van": "Bus",
   "vehicle.no-free-seat": "<red>Hier ist kein Platz mehr frei.</red>",
   "vehicle.off": "<red>Fahrzeuge sind gerade ausgeschaltet.</red>",
+  "vehicle.owner.aboard": "<gray>Gehört</gray> <white>{0}</white><gray>.</gray>",
+  "vehicle.owner.taken": "<gray>Gehört</gray> <white>{0}</white> <dark_gray>\u00B7</dark_gray> <gray>frei in</gray> <white>{1} Min.</white>",
+  "vehicle.owner.unknown": "jemand anderem",
+  "vehicle.owner.yours": "<green>Das Fahrzeug war frei und gehört jetzt dir.</green>",
   "vehicle.place.beside": "<gray>Dort steht schon ein Fahrzeug, deins steht jetzt daneben.</gray>",
   "vehicle.place.blocked": "<red>Hier ist kein Platz für ein Fahrzeug.</red>",
   "vehicle.place.too-many": "<red>Hier stehen schon {0} Fahrzeuge.</red> <gray>Such dir einen Platz ein Stück weiter.</gray>",

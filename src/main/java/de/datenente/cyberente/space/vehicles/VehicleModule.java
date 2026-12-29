@@ -39,14 +39,17 @@ import de.datenente.cyberente.space.compass.PlaceList;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
+import de.datenente.cyberente.travel.TravelFade;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -73,12 +76,15 @@ public final class VehicleModule {
             Messages messages,
             Features features,
             WayCompass compass,
-            PlaceList bases) {}
+            PlaceList bases,
+            TravelFade fade,
+            SpaceConfig config) {}
 
     private final Services services;
     private final CarViewers viewers;
     private final Shipyard ships;
     private final Vehicles vehicles = new Vehicles();
+    private final Owners owners;
     private final VehicleWords words = new VehicleWords();
     private final Command command;
     private final Menus menus;
@@ -98,6 +104,15 @@ public final class VehicleModule {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
+        this.owners = new Owners(
+                new OwnerRules(
+                        Duration.ofMinutes(services.config().getVehicleUnusedMinutes()),
+                        Duration.ofMinutes(services.config().getVehicleAwayMinutes()),
+                        System.currentTimeMillis()),
+                Owners.SERVER,
+                player -> core.getParties().flatMap(parties -> parties.of(player)),
+                System::currentTimeMillis,
+                services.messages());
         this.controlStorage = new ControlStorage(core.getDatabases()
                 .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class));
         this.style = new ControlStyle(core.getSettingStore(), services.messages());
@@ -139,7 +154,7 @@ public final class VehicleModule {
     /** The vehicles of a fleet are there as long as their feature is on. */
     private void open(Fleet<?> fleet, Feature... kinds) {
         this.vehicles.add(fleet);
-        listen(new VehicleListener<>(fleet, new VehicleDye(this.services.messages())));
+        listen(new VehicleListener<>(fleet, new VehicleDye(this.services.messages(), this.owners)));
         listen(new DriverListener(fleet));
         // The worlds are loaded by then
         this.services.scheduler().runGlobalLater(fleet::loadAll, 1L);
@@ -183,7 +198,8 @@ public final class VehicleModule {
                         this.controls,
                         new PacketBar(this.services.plugin().getLogger()),
                         this.services.compass(),
-                        VehicleMenus.later(() -> this.vehicleMenus)),
+                        VehicleMenus.later(() -> this.vehicleMenus),
+                        this.owners),
                 tag,
                 new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -264,7 +280,6 @@ public final class VehicleModule {
                 player -> openMenu(player, foot),
                 foot,
                 hornMenu,
-                this.vehicles,
                 new ActionCommands(this.vehicles, this.ships.hangar(), travel, this.words, messages),
                 messages);
     }
@@ -306,7 +321,8 @@ public final class VehicleModule {
                 queue,
                 car.vehicle(),
                 hits,
-                rockets(hits));
+                rockets(hits),
+                this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {

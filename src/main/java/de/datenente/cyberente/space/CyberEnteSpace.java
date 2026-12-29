@@ -250,7 +250,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.scheduler = taskScheduler;
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory, shared.getMessages());
         messages.load();
-        Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
+        SpaceConfig config = new SpaceConfig(getLogger(), dataDirectory);
+        Features features = new Features(config);
         Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
         listen(this.buildMode);
@@ -263,7 +264,16 @@ public final class CyberEnteSpace extends JavaPlugin {
         BaseModule bases = registerBases(context, moon, pads, compass);
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(
-                        this, shared, services.getQuickMenu(), taskScheduler, messages, features, compass, bases),
+                        this,
+                        shared,
+                        services.getQuickMenu(),
+                        taskScheduler,
+                        messages,
+                        features,
+                        compass,
+                        bases,
+                        services.getTravelFade(),
+                        config),
                 moon.station(),
                 pads,
                 hitRules(shared, moon));
@@ -416,7 +426,13 @@ public final class CyberEnteSpace extends JavaPlugin {
         addWorldType(context, new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
         BooleanSupplier warps = context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
         LobbySetup lobby = new LobbySetup(
-                this, context.scheduler(), context.messages(), context.features(), this.buildMode, warps);
+                this,
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                this.buildMode,
+                warps,
+                context.cyberEnte().getTravelFade());
         lobby.listeners().forEach(this::listen);
         lobby.connect(context.cyberEnte().getMainSpawn(), context.core().getNetwork());
         return lobby;
@@ -685,6 +701,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         core.getWorldTypes(),
                         core.getPlatform(),
                         context.scheduler(),
+                        context.cyberEnte().getTravelFade(),
                         onDeleted,
                         core.getCriticalWork(),
                         messages),

@@ -40,6 +40,7 @@ import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Planet;
@@ -75,7 +76,7 @@ class BaseGuideTest {
             this.directory,
             this.compass,
             planet -> planet != Planet.MARS || this.isMarsOn,
-            new BaseGuide.Travel(() -> true, () -> true));
+            new BaseGuide.Travel(new ShipHint(TestMessages.bundled(), () -> true), () -> true));
 
     final OfficialBase station = base("moon_station", this.moon, OfficialBase.Kind.MAIN, true);
     final OfficialBase secondStation = base("moon_station", this.secondMoon, OfficialBase.Kind.MAIN, true);

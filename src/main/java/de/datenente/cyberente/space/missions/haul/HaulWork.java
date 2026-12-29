@@ -259,12 +259,20 @@ public final class HaulWork implements FieldWork, HeavyHatch, Listener {
     private void load(HaulCargo cargo, HeavyObject object) {
         Location before = cargo.seen;
         cargo.seen = object.location();
-        Freighter freighter = this.freighters
+        boolean isNear = this.freighters
                 .near(object.location(), cargo.fresh ? LEAVING : LOADING)
-                .orElse(null);
-        if (freighter == null) cargo.fresh = false;
-        if (freighter == null || cargo.fresh) return;
+                .isPresent();
+        if (!isNear) cargo.fresh = false;
+        if (!isNear || cargo.fresh) return;
         if (before == null || before.distance(cargo.seen) > STILL) return;
+        Freighter freighter = this.freighters
+                .near(object.location(), LOADING, object.holders())
+                .orElse(null);
+        if (freighter == null) {
+            object.holders().forEach(holder -> this.messages.send(holder, "haul.not-yours"));
+            cargo.fresh = true;
+            return;
+        }
         for (HaulCargo other : List.copyOf(this.cargos.values())) {
             if (!other.isIn(freighter.id())) continue;
             if (!workers(other).isEmpty() && !other.isLost()) {

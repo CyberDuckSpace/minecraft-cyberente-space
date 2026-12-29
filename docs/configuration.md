@@ -11,6 +11,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 ```json
 {
   "configVersion": 3,
+  "vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 5 },
   "features": {
     "vehicle": true,
     "cars": true,
@@ -90,6 +91,15 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
+### Besitzer der Fahrzeuge
+
+```json
+"vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 5 }
+```
+
+Nach so vielen Minuten ist ein Fahrzeug [frei für alle](features.md#besitzer-der-fahrzeuge): `unusedMinutes` ohne den Besitzer darin (1 bis 43200), `awayMinutes` seit er den
+Server verlassen hat (0 bis 43200, 0 = sofort). Gilt ab dem nächsten Start.
+
 **Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
 Geänderte Texte von `/worlds` und der Flaggen kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
 Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
@@ -98,7 +108,7 @@ Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.js
 
 Autos und Boote: Höchstgeschwindigkeiten und Hupen (seit 3.9.1, vorher Abschnitt `vehicle` in `config.json`). Wie bei
 `config.json` werden fehlende Schlüssel beim Start ergänzt, Werte außerhalb ihres Bereichs begrenzt (Warnung im Log),
-Änderungen brauchen einen Neustart. Die zwölf Farben sind fest im Plugin (sie müssen zu den Modellen im Resource
+Änderungen brauchen einen Neustart. Die 16 Farben sind fest im Plugin (sie müssen zu den Modellen im Resource
 Pack passen).
 
 ```json

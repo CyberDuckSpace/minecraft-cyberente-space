@@ -83,6 +83,7 @@ public abstract class Fleet<V extends Vehicle> {
     private final HomeGround homeGround;
     final Messages messages;
     private final VehicleMenus menus;
+    final Owners owners;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
     private final Map<UUID, V> vehicles = new ConcurrentHashMap<>();
@@ -94,7 +95,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /**
      * @param enabled whether there are such vehicles at the moment
-     * @param menus what a vehicle opens
+     * @param vehicle what is the same for all vehicles
      */
     Fleet(
             ServerPlatform platform,
@@ -103,7 +104,7 @@ public abstract class Fleet<V extends Vehicle> {
             ParkingSpace parking,
             BooleanSupplier enabled,
             Texts texts,
-            VehicleMenus menus) {
+            VehicleServices vehicle) {
         this.platform = platform;
         this.scheduler = scheduler;
         this.boarding = new Boarding(scheduler);
@@ -112,7 +113,8 @@ public abstract class Fleet<V extends Vehicle> {
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
-        this.menus = menus;
+        this.menus = vehicle.menus();
+        this.owners = vehicle.owners();
     }
 
     // region Kind of vehicle
@@ -123,7 +125,7 @@ public abstract class Fleet<V extends Vehicle> {
     abstract @Nullable V build(Marker root);
 
     /** Empty if this item is no such vehicle. */
-    abstract Optional<Placement> readItem(@Nullable ItemStack item, Player player);
+    abstract Optional<Placement> readItem(@Nullable ItemStack item);
 
     /** Whether this item is a vehicle that belongs on water. */
     boolean floats(@Nullable ItemStack item) {
@@ -149,8 +151,18 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** A player next to the vehicle clicks it while sneaking. On the region of the vehicle. */
     void clickSneaking(Player player, V vehicle) {
-        if (!vehicle.isRemoved()) this.menus.outside(player, vehicle);
+        if (!vehicle.isRemoved() && !isRefused(player, vehicle)) this.menus.outside(player, vehicle);
     }
+
+    /** Whether it belongs to somebody else; the player knows then. */
+    private boolean isRefused(Player player, V vehicle) {
+        if (this.owners.mayUse(player, vehicle)) return false;
+        this.owners.refuse(player, vehicle);
+        return true;
+    }
+
+    /** It was free and has a new owner. */
+    void claimed(V vehicle) {}
 
     /** Free places at the spawn, the best first: there a vehicle lands that fell out of the world. On the global region. */
     List<Location> home(World world) {
@@ -220,6 +232,7 @@ public abstract class Fleet<V extends Vehicle> {
         V vehicle = build(root);
         if (vehicle == null) return null;
         this.vehicles.put(root.getUniqueId(), vehicle);
+        this.owners.loaded(vehicle);
         // Folia: switched off on another thread in the meantime
         if (!isOn(root)) hideDisabled();
         return vehicle;
@@ -382,11 +395,13 @@ public abstract class Fleet<V extends Vehicle> {
             this.messages.send(player, this.texts.disabled());
             return false;
         }
-        if (load(root) == null) {
+        V vehicle = load(root);
+        if (vehicle == null) {
             root.remove();
             this.messages.send(player, this.texts.noSpace());
             return false;
         }
+        this.owners.give(player, vehicle);
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_PLACE, 1f, 1f);
         if (!spot.equals(wanted)) this.messages.send(player, "vehicle.place.beside");
         return true;
@@ -413,7 +428,7 @@ public abstract class Fleet<V extends Vehicle> {
      */
     void hit(Player player, V vehicle) {
         // Riders reach the hitbox of their own vehicle
-        if (vehicle.riders().contains(player) || isInUse(player, vehicle)) return;
+        if (vehicle.riders().contains(player) || isRefused(player, vehicle) || isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_HIT, 1f, 1f);
         if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) {
@@ -431,6 +446,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** From the menu: the driver gets out first. On the region of the vehicle. */
     void pack(Player player, V vehicle) {
+        if (isRefused(player, vehicle)) return;
         List<Player> riders = vehicle.riders();
         if (riders.contains(player) && riders.size() == 1) {
             if (!isLow(vehicle)) {
@@ -481,20 +497,34 @@ public abstract class Fleet<V extends Vehicle> {
     // endregion
 
     // region Getting in and out
-    /** The first one in a vehicle drives, others get a free seat. On the region of the vehicle. */
+    /** The first one who may drive does, others get a free seat. On the region of the vehicle. */
     void enter(Player player, V vehicle) {
         if (player.isInsideVehicle() || vehicle.isRemoved()) return;
-        if (vehicle.driver() == null) {
-            if (!this.boarding.seat(player, vehicle.seat())) return;
-            started(player, vehicle);
+        boolean isDriven = vehicle.driver() != null;
+        if (!isDriven && this.owners.mayUse(player, vehicle)) {
+            drive(player, vehicle);
             return;
         }
         Pig free = vehicle.freeSeat();
+        // Without a driver it is the owner who is missing, not the seat
+        if (!this.owners.mayRide(player, vehicle) || !isDriven && free == null) {
+            this.owners.refuse(player, vehicle);
+            return;
+        }
         if (free == null) {
             this.messages.send(player, fullKey(vehicle));
             return;
         }
         if (this.boarding.seat(player, free)) this.messages.send(player, this.texts.boarded());
+    }
+
+    private void drive(Player player, V vehicle) {
+        if (!this.boarding.seat(player, vehicle.seat())) return;
+        if (this.owners.claim(player, vehicle)) {
+            claimed(vehicle);
+            this.messages.send(player, "vehicle.owner.yours");
+        }
+        started(player, vehicle);
     }
 
     /** Somebody got out: they stand next to the vehicle, not in the middle of it. On the region of the vehicle. */

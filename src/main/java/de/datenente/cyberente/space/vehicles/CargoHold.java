@@ -82,9 +82,14 @@ final class CargoHold implements ShipAbility, InventoryHolder {
         return Optional.of(this::show);
     }
 
-    /** On the region of the ship. */
+    /** Only for whoever may use the ship. On the region of the ship. */
     void show(Player player) {
         if (!canReach(player)) return;
+        Owners owners = this.ship.services().vehicle().owners();
+        if (!owners.mayUse(player, this.ship)) {
+            owners.refuse(player, this.ship);
+            return;
+        }
         if (this.inventory == null) this.inventory = read();
         if (this.inventory == null) {
             this.ship.services().messages().send(player, "ship.hold.broken");

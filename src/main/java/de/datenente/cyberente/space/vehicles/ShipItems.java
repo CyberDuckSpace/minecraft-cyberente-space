@@ -108,16 +108,6 @@ public final class ShipItems {
         return line.decoration(TextDecoration.ITALIC, false);
     }
 
-    /** Paints the item; everything else about it stays. */
-    void paint(ItemStack item, String color) {
-        read(item)
-                .ifPresent(ship -> item.editMeta(meta -> {
-                    ShipData painted = ship.withColor(color);
-                    ShipTag.write(meta.getPersistentDataContainer(), painted);
-                    look(meta, painted);
-                }));
-    }
-
     /** UFOs from before 0.2.4 have no picture in the inventory. */
     void renew(Inventory inventory) {
         for (ItemStack item : inventory.getContents()) {

@@ -30,7 +30,6 @@ import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.bukkit.command.Command;
@@ -46,9 +45,6 @@ public class VehicleCommand extends Command implements TreeCommand {
     /** {@code /vehicle horn}: English only, no German twin in the suggestions (User, 2026-12-19). */
     static final List<String> HORN_WORDS = List.of("horn");
 
-    /** {@code /vehicle color}: English only, like {@link #HORN_WORDS}. */
-    static final List<String> COLOR_WORDS = List.of("color");
-
     /** Messages key prefix of the model names: {@code vehicle.model.name.<id>}. */
     public static final String MODEL_NAME_PREFIX = "vehicle.model.name.";
 
@@ -63,7 +59,6 @@ public class VehicleCommand extends Command implements TreeCommand {
 
     private final HornMenu horns;
 
-    private final Vehicles vehicles;
     private final ActionCommands actions;
 
     private final Messages messages;
@@ -74,13 +69,12 @@ public class VehicleCommand extends Command implements TreeCommand {
             Consumer<Player> menu,
             FootMenu footMenu,
             HornMenu horns,
-            Vehicles vehicles,
             ActionCommands actions,
             Messages messages) {
         super(
                 "vehicle",
                 messages.raw("command.vehicle.menu"),
-                messages.raw("command.vehicle.usage-menu"),
+                messages.raw("command.vehicle.usage-words"),
                 List.of("vh"));
         this.setPermission(PERMISSION);
         this.garage = garage;
@@ -88,7 +82,6 @@ public class VehicleCommand extends Command implements TreeCommand {
         this.menu = menu;
         this.footMenu = footMenu;
         this.horns = horns;
-        this.vehicles = vehicles;
         this.actions = actions;
         this.messages = messages;
     }
@@ -126,29 +119,8 @@ public class VehicleCommand extends Command implements TreeCommand {
             horn(player, args);
             return true;
         }
-        if (COLOR_WORDS.contains(first)) {
-            color(player, args);
-            return true;
-        }
-
-        this.messages.send(sender, "vehicle.usage-colors", String.join(", ", CarColors.NAMES));
+        this.messages.send(sender, "vehicle.usage-words");
         return true;
-    }
-
-    /** {@code /vehicle color <color>}: paints the vehicle the player drives, or the one in their hand. */
-    void color(Player player, String[] args) {
-        String color = args.length == 2 ? args[1].toLowerCase(Locale.ROOT) : "";
-        if (!CarColors.BLOCKS.containsKey(color)) {
-            this.messages.send(player, "vehicle.usage-colors", String.join(", ", CarColors.NAMES));
-            return;
-        }
-        Optional<Vehicle> driven = this.vehicles.drivenBy(player);
-        driven.ifPresent(vehicle -> vehicle.setColor(color));
-        if (driven.isPresent() || this.hangar.paintHeld(player, color) || this.garage.paintHeld(player, color)) {
-            this.messages.send(player, "vehicle.color.painted", this.messages.raw(CarColors.NAME_PREFIX + color));
-        } else {
-            this.messages.send(player, "vehicle.color.none");
-        }
     }
 
     /** {@code /vehicle horn [kind]}: takes this horn for the vehicles it belongs to and plays it; without a kind the menu opens. */
@@ -171,9 +143,6 @@ public class VehicleCommand extends Command implements TreeCommand {
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
         for (String word : HORN_WORDS) {
             root.then(nodes.choices(nodes.literal(word), HornKind.inputs(), null));
-        }
-        for (String word : COLOR_WORDS) {
-            root.then(nodes.choices(nodes.literal(word), CarColors.NAMES, null));
         }
         this.actions.arguments(root, nodes);
     }

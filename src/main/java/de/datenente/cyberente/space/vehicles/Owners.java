@@ -23,28 +23,181 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import io.papermc.paper.persistence.PersistentDataContainerView;
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.party.Party;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.UUID;
-import org.bukkit.NamespacedKey;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
-/** Reads and writes who placed a vehicle. */
+/**
+ * Who may do what with a vehicle, the same for all kinds: it belongs to whoever placed it, and only they drive, dye, pack and open
+ * it, until it is free ({@link OwnerRules}). Then it belongs to the next one who drives it. Admins always may. On the region of the
+ * vehicle.
+ */
 final class Owners {
 
-    private Owners() {}
+    /** Whoever has it may use the vehicles of others. */
+    static final String ADMIN_PERMISSION = "cyberente.vehicle.admin";
 
-    static @Nullable UUID read(PersistentDataContainerView container, NamespacedKey key) {
-        String id = container.get(key, PersistentDataType.STRING);
-        try {
-            return id == null ? null : UUID.fromString(id);
-        } catch (IllegalArgumentException notAnId) {
-            return null;
+    /** So often it is saved that the owner still sits in it (ticks): a crash costs them no more than that. */
+    static final int SAVE_INTERVAL_TICKS = 20 * 60;
+
+    /** What the server knows about the owners. */
+    interface People {
+
+        /** When they left (ms), empty as long as they are here. */
+        OptionalLong leftAt(UUID player);
+
+        @Nullable String name(UUID player);
+    }
+
+    /** Reads the saved data of players who are not here: only ask when somebody clicks. */
+    static final People SERVER = new People() {
+        @Override
+        public OptionalLong leftAt(UUID player) {
+            OfflinePlayer owner = Bukkit.getOfflinePlayer(player);
+            return owner.isConnected() ? OptionalLong.empty() : OptionalLong.of(owner.getLastSeen());
         }
+
+        @Override
+        public @Nullable String name(UUID player) {
+            return Bukkit.getOfflinePlayer(player).getName();
+        }
+    };
+
+    private final OwnerRules rules;
+    private final People people;
+    private final Function<UUID, Optional<Party>> partyOf;
+    private final LongSupplier clock;
+    private final Messages messages;
+
+    /**
+     * @param partyOf the party of a player
+     * @param clock the time (ms)
+     */
+    Owners(
+            OwnerRules rules,
+            People people,
+            Function<UUID, Optional<Party>> partyOf,
+            LongSupplier clock,
+            Messages messages) {
+        this.rules = rules;
+        this.people = people;
+        this.partyOf = partyOf;
+        this.clock = clock;
+        this.messages = messages;
     }
 
-    static void write(PersistentDataContainer container, NamespacedKey key, UUID owner) {
-        container.set(key, PersistentDataType.STRING, owner.toString());
+    // region Who may
+    /** Whether they may drive, dye and pack it and reach into its hold. */
+    boolean mayUse(Player player, Vehicle vehicle) {
+        return isOwner(player, vehicle) || player.hasPermission(ADMIN_PERMISSION) || isFree(vehicle);
     }
+
+    /** Whether somebody who may not {@link #mayUse use} it may take a passenger seat: with somebody who drives it or with its owner, and always with their party. */
+    boolean mayRide(Player player, Vehicle vehicle) {
+        return vehicle.driver() != null || isOwnerAboard(vehicle) || isInParty(player, vehicle);
+    }
+
+    /** Whether they may load what a mission is about: a party flies together. */
+    boolean mayLoad(Player player, Vehicle vehicle) {
+        return isInParty(player, vehicle) || mayUse(player, vehicle);
+    }
+
+    /** Vehicles from before the owner was saved have none and are free. */
+    boolean isFree(Vehicle vehicle) {
+        UUID owner = vehicle.owner();
+        return owner == null || !isOwnerAboard(vehicle) && freeAt(owner, vehicle) <= this.clock.getAsLong();
+    }
+
+    private long freeAt(UUID owner, Vehicle vehicle) {
+        long usedAt = OwnerTag.usedAt(data(vehicle)).orElseGet(this.clock);
+        return this.rules.freeAt(usedAt, this.people.leftAt(owner));
+    }
+
+    private static boolean isOwner(Player player, Vehicle vehicle) {
+        return player.getUniqueId().equals(vehicle.owner());
+    }
+
+    private static boolean isOwnerAboard(Vehicle vehicle) {
+        return vehicle.riders().stream().anyMatch(rider -> isOwner(rider, vehicle));
+    }
+
+    private boolean isInParty(Player player, Vehicle vehicle) {
+        UUID owner = vehicle.owner();
+        return owner != null
+                && this.partyOf
+                        .apply(player.getUniqueId())
+                        .filter(party -> party.contains(owner))
+                        .isPresent();
+    }
+
+    /** Tells whose it is and when it will be free. */
+    void refuse(Player player, Vehicle vehicle) {
+        UUID owner = vehicle.owner();
+        if (owner == null) return;
+        String name = this.people.name(owner);
+        String shown = name == null ? this.messages.raw("vehicle.owner.unknown") : name;
+        if (isOwnerAboard(vehicle)) {
+            this.messages.send(player, "vehicle.owner.aboard", shown);
+            return;
+        }
+        Duration left = Duration.ofMillis(freeAt(owner, vehicle) - this.clock.getAsLong());
+        this.messages.send(
+                player,
+                "vehicle.owner.taken",
+                shown,
+                Math.max(1, left.plusSeconds(59).toMinutes()));
+    }
+    // endregion
+
+    // region Whose it is
+    /** From now on it is theirs. */
+    void give(Player player, Vehicle vehicle) {
+        vehicle.setOwner(player.getUniqueId());
+        save(vehicle);
+    }
+
+    /**
+     * Somebody who may use it sits down to drive.
+     *
+     * @return whether it was free and is theirs now
+     */
+    boolean claim(Player driver, Vehicle vehicle) {
+        if (isOwner(driver, vehicle) || !isFree(vehicle)) return false;
+        give(driver, vehicle);
+        return true;
+    }
+
+    /** The vehicle has just been built. If nobody knows when it was last used, the time starts now. */
+    void loaded(Vehicle vehicle) {
+        if (vehicle.owner() != null && OwnerTag.usedAt(data(vehicle)).isEmpty()) save(vehicle);
+    }
+
+    /** Every tick. */
+    void tick(Vehicle vehicle) {
+        if (vehicle.ticks() % SAVE_INTERVAL_TICKS == 0 && isOwnerAboard(vehicle)) save(vehicle);
+    }
+
+    /** Somebody got out, no matter from which seat. */
+    void left(Player player, Vehicle vehicle) {
+        if (isOwner(player, vehicle)) save(vehicle);
+    }
+
+    private void save(Vehicle vehicle) {
+        OwnerTag.writeUsedAt(data(vehicle), this.clock.getAsLong());
+    }
+
+    private static PersistentDataContainer data(Vehicle vehicle) {
+        return vehicle.root().getPersistentDataContainer();
+    }
+    // endregion
 }

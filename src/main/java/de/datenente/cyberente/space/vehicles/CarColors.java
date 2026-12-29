@@ -27,7 +27,10 @@ import java.util.List;
 import java.util.Map;
 import org.bukkit.Material;
 
-/** The body colours of the cars (English names, shown in German) and their blocks. The resource pack has the same. */
+/**
+ * The colours of all vehicles, one for each dye (English names, shown in German), and their blocks. The resource pack has the
+ * same.
+ */
 public final class CarColors {
 
     static final Map<String, Material> BLOCKS = Map.ofEntries(
@@ -42,7 +45,11 @@ public final class CarColors {
             Map.entry("black", Material.BLACK_CONCRETE),
             Map.entry("white", Material.WHITE_CONCRETE),
             Map.entry("gray", Material.GRAY_CONCRETE),
-            Map.entry("cyan", Material.CYAN_CONCRETE));
+            Map.entry("cyan", Material.CYAN_CONCRETE),
+            Map.entry("brown", Material.BROWN_CONCRETE),
+            Map.entry("light_gray", Material.LIGHT_GRAY_CONCRETE),
+            Map.entry("lime", Material.LIME_CONCRETE),
+            Map.entry("magenta", Material.MAGENTA_CONCRETE));
 
     public static final String DEFAULT = "red";
 
