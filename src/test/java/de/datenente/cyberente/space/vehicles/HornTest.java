@@ -117,8 +117,7 @@ class HornTest {
                     .count();
             assertEquals(1, groups, horn.name());
         }
-        // Players do not see what there are no vehicles for
-        assertFalse(HornKind.inputs().contains(HornKind.AIR_HORN.id()));
+        assertTrue(HornKind.inputs().contains(HornKind.AIR_HORN.id()));
         assertTrue(HornKind.inputs().contains(HornKind.FOGHORN.id()));
     }
 

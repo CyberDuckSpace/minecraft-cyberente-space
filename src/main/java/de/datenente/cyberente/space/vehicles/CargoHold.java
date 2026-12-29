@@ -43,7 +43,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The hold of the freighter. Its items are saved in the root of the ship ({@link ShipTag}) and nowhere else; packing the
+ * The hold of the freighter and the cargo plane. Its items are saved in the root of the ship ({@link ShipTag}) and nowhere else; packing the
  * ship moves them to its item. The inventory players see is made of them when somebody opens it, and every change goes
  * back into the root in the same tick: nothing is lost if the chunk unloads or the server stops. When the ship goes,
  * the inventory is closed first.
@@ -59,7 +59,8 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     private final HeldButton button = new HeldButton();
     private final AnimalBoxes animals;
     private final RescueBeam beam;
-    private final VehicleTool laser;
+    /** To defend itself; planes for freight have none. */
+    private final List<VehicleTool> weapons;
 
     /** Only while somebody looks into it, and until the next one does. */
     private @Nullable Inventory inventory;
@@ -68,11 +69,20 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     private @Nullable ItemStack[] saved = new ItemStack[SLOTS];
 
     CargoHold(Ship ship) {
+        this(ship, List.of());
+    }
+
+    private CargoHold(Ship ship, List<VehicleTool> weapons) {
         this.ship = ship;
         this.animals = new AnimalBoxes(
                 ship, () -> ship.beam().animals(ship.passengers().size()));
         this.beam = new RescueBeam(ship, this.animals);
-        this.laser = new VehicleLaser(ship, new GunSight(ship), VehicleLaser.FREIGHTER).tool();
+        this.weapons = weapons;
+    }
+
+    /** With the laser of the freighter. */
+    static CargoHold armed(Ship ship) {
+        return new CargoHold(ship, List.of(new VehicleLaser(ship, new GunSight(ship), VehicleLaser.FREIGHTER).tool()));
     }
 
     // region Opening
@@ -81,7 +91,7 @@ final class CargoHold implements ShipAbility, InventoryHolder {
         List<VehicleTool> tools = new ArrayList<>(this.beam.tools());
         tools.add(VehicleTool.of(VehicleAction.HOLD, this::load, this::use)
                 .labelled(() -> isTakeOnly() ? CargoDoor.LABEL : VehicleAction.HOLD.nameKey()));
-        tools.add(this.laser);
+        tools.addAll(this.weapons);
         return tools;
     }
 

@@ -37,6 +37,9 @@ final class RocketLauncher {
     /** Below the wings of the fighter. */
     static final Vector WINGS = new Vector(1.5, 0.5, 0.6);
 
+    /** The same for the combat plane. */
+    static final Vector PLANE_WINGS = new Vector(1.7, 0.5, 0);
+
     /** After a shot that did not start. */
     static final int REFUSED_TICKS = 10;
 

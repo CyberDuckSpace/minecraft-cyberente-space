@@ -79,7 +79,31 @@ enum ControlGroup {
                     .with(VehicleInput.SLOT_2, VehicleAction.LET_DOWN)
                     .with(VehicleInput.SLOT_3, VehicleAction.HORN)
                     .with(VehicleInput.SLOT_4, VehicleAction.FLY)
-                    .with(VehicleInput.SLOT_5, VehicleAction.MENU));
+                    .with(VehicleInput.SLOT_5, VehicleAction.MENU)),
+    /** Like the ships, but they stay in their world. */
+    PLANE(
+            "controls.group.plane",
+            Material.ELYTRA,
+            List.of(VehicleInput.SWAP_HANDS, VehicleInput.LEFT_CLICK, VehicleInput.RIGHT_CLICK),
+            List.of(
+                    VehicleAction.BEAM,
+                    VehicleAction.LASER,
+                    VehicleAction.ROCKET,
+                    VehicleAction.LET_DOWN,
+                    VehicleAction.HOLD,
+                    VehicleAction.HORN,
+                    VehicleAction.WAY,
+                    VehicleAction.MENU,
+                    VehicleAction.NEXT),
+            ControlLayout.EMPTY
+                    .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
+                    .with(VehicleInput.LEFT_CLICK, VehicleAction.LASER)
+                    .with(VehicleInput.SLOT_1, VehicleAction.ROCKET, VehicleAction.HOLD)
+                    .with(VehicleInput.SLOT_2, VehicleAction.BEAM)
+                    .with(VehicleInput.SLOT_3, VehicleAction.LET_DOWN)
+                    .with(VehicleInput.SLOT_4, VehicleAction.HORN)
+                    .with(VehicleInput.SLOT_5, VehicleAction.WAY)
+                    .with(VehicleInput.SLOT_6, VehicleAction.MENU));
 
     private final String nameKey;
     private final Material icon;

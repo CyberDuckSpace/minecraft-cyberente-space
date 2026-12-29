@@ -58,4 +58,18 @@ record ShipTexts(Fleet.Texts fleet, String controlsJava, String controlsBedrock,
             "ship.controls.bar-bedrock",
             "ship.trip.blocked",
             "ship.trip.failed");
+
+    /** Planes make no trips; they are steered like the ships. */
+    static final ShipTexts PLANES = new ShipTexts(
+            new Fleet.Texts(
+                    "plane.disabled",
+                    "plane.occupied",
+                    "plane.full",
+                    "plane.boarded",
+                    "plane.place.no-space",
+                    "plane.place.chunk-full"),
+            "ship.controls.bar-java",
+            "ship.controls.bar-bedrock",
+            "ship.trip.blocked",
+            "ship.trip.failed");
 }

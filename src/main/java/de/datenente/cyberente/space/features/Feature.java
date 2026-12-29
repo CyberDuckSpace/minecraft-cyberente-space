@@ -39,6 +39,8 @@ public enum Feature implements Switch<Feature> {
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
+    /** They fly in every world, but not from one to another. */
+    PLANES("feature.planes", VEHICLE),
     /** Rescue ship and freighter pull in players and animals from below like the UFO. */
     TRACTOR_BEAM("feature.tractor-beam", VEHICLE),
     /** The second weapon of the fighter and the armoured car; everybody can be hit, see {@code HitRules}. */
@@ -151,7 +153,7 @@ public enum Feature implements Switch<Feature> {
     public Optional<String> groupKey() {
         return Optional.of(
                 switch (this) {
-                    case VEHICLE, CARS, ARMORED_CAR, BOATS, UFO, SHIPS, TRACTOR_BEAM, ROCKETS ->
+                    case VEHICLE, CARS, ARMORED_CAR, BOATS, UFO, SHIPS, PLANES, TRACTOR_BEAM, ROCKETS ->
                         "features.group.vehicles";
                     case MOON,
                             MARS,

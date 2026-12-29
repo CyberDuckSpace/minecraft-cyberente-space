@@ -46,6 +46,7 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runway;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
@@ -56,6 +57,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -67,10 +69,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Puts the vehicles together: cars, boats, the UFO and the other spaceships, with their items and {@code /vehicle}. */
+/** Puts the vehicles together: cars, boats, the UFO, the other spaceships and the planes, with their items and {@code /vehicle}. */
 public final class VehicleModule {
 
-    /** What every part of the plugin needs. */
+    /**
+     * What every part of the plugin needs.
+     *
+     * @param runways where the runway of a world is
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
@@ -80,6 +86,7 @@ public final class VehicleModule {
             Features features,
             WayCompass compass,
             PlaceList bases,
+            Function<World, Optional<Runway>> runways,
             TravelFade fade,
             SpaceConfig config) {}
 
@@ -159,7 +166,8 @@ public final class VehicleModule {
         return switch (group) {
             case CAR -> features.isOn(Feature.CARS);
             case BOAT -> features.isOn(Feature.BOATS);
-            case SHIP -> Stream.of(ShipKind.values()).map(ShipKind::feature).anyMatch(features::isOn);
+            case SHIP -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS);
+            case PLANE -> features.isOn(Feature.PLANES);
         };
     }
 
@@ -313,7 +321,8 @@ public final class VehicleModule {
                 switch (group) {
                     case CAR, BUS -> ControlGroup.CAR;
                     case BOAT -> ControlGroup.BOAT;
-                    case SHIP, PLANE -> ControlGroup.SHIP;
+                    case SHIP -> ControlGroup.SHIP;
+                    case PLANE -> ControlGroup.PLANE;
                 });
     }
     // endregion
@@ -342,6 +351,7 @@ public final class VehicleModule {
                 this.cargo,
                 features.when(Feature.TRACTOR_BEAM),
                 this.beamLevels,
+                planes(),
                 this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
@@ -359,6 +369,18 @@ public final class VehicleModule {
             open(fleet, feature);
         });
         return yard;
+    }
+
+    private PlaneServices planes() {
+        CyberEnteCore core = this.services.core();
+        PlaneServices planes = PlaneServices.of(core.getSettingStore(), this.services.runways());
+        core.getMenuAreas()
+                .addSetting(
+                        this.style.area(),
+                        planes.setting(core.getPlayerSettings(), this.services.messages())
+                                .onlyFor(player ->
+                                        player.hasPermission(VehicleCommand.PERMISSION) && isOn(ControlGroup.PLANE)));
+        return planes;
     }
 
     /** The rockets of the fighter and the armoured car with their ammunition. */

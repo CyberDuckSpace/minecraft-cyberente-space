@@ -73,7 +73,7 @@ class OwnControlsTest {
 
     @Test
     void whatThisVersionDoesNotKnowIsLeftOut() {
-        String text = "PLANE.JUMP=HORN;CAR.SLOT_9=HORN;CAR.JUMP=WINGS;x;CAR.LEFT_CLICK=HORN";
+        String text = "TRAIN.JUMP=HORN;CAR.SLOT_9=HORN;CAR.JUMP=WINGS;x;CAR.LEFT_CLICK=HORN";
         assertEquals("CAR.LEFT_CLICK=HORN", OwnControls.read(text).write());
     }
 

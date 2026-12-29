@@ -40,7 +40,7 @@ import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A spaceship of any {@link ShipKind}: its shape comes from {@link ShipModels}, what only this kind can do is its
+ * A spaceship or plane of any {@link ShipKind}: its shape comes from {@link ShipModels}, what only this kind can do is its
  * {@link ShipAbility}. It stands in the world like a {@link Car}: only its root is saved. The pilot flies it with W/S and
  * A/D, with the jump key up and the sprint key down; it hovers without keys. Without a pilot it sinks to the ground.
  *
@@ -95,6 +95,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
     private Ship(Marker root, ShipData data, ShipServices services, ShipFleet fleet) {
         this.root = new VehicleRoot(root, services.platform().isFolia());
         this.data = data;
+        boolean isPlane = data.kind().isPlane();
         this.model = services.models().of(data.kind());
         this.services = services;
         this.fleet = fleet;
@@ -105,17 +106,22 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         this.body = new ShipBody(place, this, fleet);
         this.bedrockSignal = new BedrockSignal(this.body.bedrockBody);
         this.ground = new ShipGround(this.body.seat, this.model.height());
-        this.effects = new ShipEffects(this.body.seat, this.model.engines());
+        this.effects = new ShipEffects(this.body.seat, this.model.engines(), isPlane);
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
-        this.tools = new VehicleTools(this, services.vehicle(), ControlGroup.SHIP, HornGroup.SHIP, actions());
+        this.tools = new VehicleTools(
+                this,
+                services.vehicle(),
+                isPlane ? ControlGroup.PLANE : ControlGroup.SHIP,
+                isPlane ? HornGroup.PLANE : HornGroup.SHIP,
+                actions());
     }
 
-    /** Every ship can travel. */
+    /** Every ship can travel, planes stay in their world. */
     private List<VehicleTool> actions() {
         List<VehicleTool> actions = new ArrayList<>(this.ability.tools());
-        actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
+        if (!this.data.kind().isPlane()) actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
         return actions;
     }
 
@@ -340,7 +346,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         if (this.autopilot.isManual()) this.autopilot.takeOver();
         this.ability.stop();
         this.tools.take(pilot);
-        sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
+        this.effects.start();
     }
     // endregion
 
@@ -431,12 +437,14 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
 
     private void move() {
         // Not into the void
-        if (this.flight.climb() < 0 && this.ground.isAtBottom()) this.flight.stop();
+        if (this.flight.climb() < 0 && this.ground.isAtBottom())
+            this.flight.bottom(this.data.kind().isPlane());
         // Only the small seat collides: without this the riders would be pushed into the ceiling
         if (this.flight.climb() > 0 && !this.ground.freeAbove(this.flight.climb())) this.flight.ceiling();
         float yaw = this.flight.yaw();
         Vector velocity =
                 forward().multiply(this.flight.speed()).add(this.flight.drift()).setY(this.flight.climb());
+        if (this.data.kind().isPlane()) this.helm.keepInside(velocity);
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(yaw, 0f);
         this.body.moveSeats(velocity, yaw);

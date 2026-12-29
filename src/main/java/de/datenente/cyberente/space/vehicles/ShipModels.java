@@ -67,10 +67,11 @@ public final class ShipModels {
         return this.models.get(kind);
     }
 
-    /** The height of the tallest ship. */
+    /** The height of the tallest ship; planes do not wait above landing places. */
     double tallest() {
-        return this.models.values().stream()
-                .mapToDouble(ShipModel::height)
+        return this.models.entrySet().stream()
+                .filter(model -> !model.getKey().isPlane())
+                .mapToDouble(model -> model.getValue().height())
                 .max()
                 .orElseThrow();
     }

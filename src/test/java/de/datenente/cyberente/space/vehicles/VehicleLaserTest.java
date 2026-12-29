@@ -52,10 +52,12 @@ class VehicleLaserTest {
 
     @Test
     void theseShipsHaveALaser() {
-        for (ShipKind kind : List.of(ShipKind.RESCUE, ShipKind.FREIGHTER, ShipKind.FIGHTER)) {
+        for (ShipKind kind : List.of(ShipKind.RESCUE, ShipKind.FREIGHTER, ShipKind.FIGHTER, ShipKind.COMBAT_PLANE)) {
             assertTrue(hasLaser(kind), kind.id());
         }
-        assertFalse(hasLaser(ShipKind.SCOUT));
+        for (ShipKind kind : List.of(ShipKind.SCOUT, ShipKind.TRAVEL_PLANE, ShipKind.CARGO_PLANE)) {
+            assertFalse(hasLaser(kind), kind.id());
+        }
     }
 
     private static boolean hasLaser(ShipKind kind) {
