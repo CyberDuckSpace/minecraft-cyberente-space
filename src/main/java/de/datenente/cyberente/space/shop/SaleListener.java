@@ -28,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -67,8 +68,19 @@ final class SaleListener implements Listener {
     public void onClose(InventoryCloseEvent event) {
         if (event.getPlayer() instanceof Player player
                 && event.getInventory().getHolder(false) instanceof SaleWindow window) {
-            this.desk.closed(player, window);
+            this.desk.closed(player, window, event.getReason());
         }
+    }
+
+    /** Before others look at the drops, for example for the head of the dead. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        this.desk.died(event.getPlayer(), event.getKeepInventory(), event.getDrops());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void afterDeath(PlayerDeathEvent event) {
+        this.desk.survived(event.getPlayer(), event.isCancelled());
     }
 
     @EventHandler
@@ -76,7 +88,7 @@ final class SaleListener implements Listener {
         this.desk.welcome(event.getPlayer());
     }
 
-    /** What the dead had in the window comes back now. */
+    /** What still waits for the dead comes back now. */
     @EventHandler
     public void onRespawn(PlayerPostRespawnEvent event) {
         this.desk.welcome(event.getPlayer());

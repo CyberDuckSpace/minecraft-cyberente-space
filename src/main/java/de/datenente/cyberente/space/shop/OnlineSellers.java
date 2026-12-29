@@ -24,54 +24,26 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import java.util.Set;
+import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-/** The {@link Seller}s on this server. Whoever has no room for his items gets them as soon as there is some. */
+/** The {@link Seller}s on this server. */
 final class OnlineSellers implements SaleTill.Sellers {
 
-    private static final long LOOK_AGAIN_TICKS = 5 * 20;
-
-    private final TaskScheduler scheduler;
-
-    /** Those somebody already looks after. */
-    private final Set<UUID> waiting = ConcurrentHashMap.newKeySet();
+    private final WaitingRoom room;
 
     OnlineSellers(TaskScheduler scheduler) {
-        this.scheduler = scheduler;
+        this.room = new WaitingRoom(scheduler);
     }
 
     PlayerSeller of(Player player) {
-        return new PlayerSeller(player, () -> lookAgain(player));
-    }
-
-    private void lookAgain(Player player) {
-        UUID uuid = player.getUniqueId();
-        if (!this.waiting.add(uuid)) return;
-        Object next = this.scheduler.runOnLater(
-                player,
-                () -> {
-                    this.waiting.remove(uuid);
-                    of(player).handBack();
-                },
-                () -> this.waiting.remove(uuid),
-                LOOK_AGAIN_TICKS);
-        // He is leaving
-        if (next == null) this.waiting.remove(uuid);
+        return new PlayerSeller(player, this.room.of(player));
     }
 
     @Override
     public void visit(UUID player, long ticks, Consumer<Seller> work) {
-        // He may be back with a new body
-        Runnable find = () -> {
-            Player here = Bukkit.getPlayer(player);
-            if (here != null) this.scheduler.runOn(here, () -> work.accept(of(here)), null);
-        };
-        if (ticks <= 0) this.scheduler.runGlobal(find);
-        else this.scheduler.runGlobalLater(find, ticks);
+        this.room.visit(player, ticks, here -> work.accept(of(here)));
     }
 }

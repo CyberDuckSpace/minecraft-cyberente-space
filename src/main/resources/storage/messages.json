@@ -745,6 +745,7 @@
   "scoreboard.world": "<gray>Welt:</gray> <white>{0}</white>",
   "setting.zone-border": "Grenze geschützter Zonen",
   "shop.bought": "<green>Gekauft:</green> <white>{0}\u00D7 {1}</white> <gray>für</gray> <gold>{2}</gold><gray>. Du hast noch {3}.</gray>",
+  "shop.creative": "<red>Im Kreativmodus kannst du hier nichts kaufen.</red>",
   "shop.disabled": "<red>Der Shop hat gerade geschlossen.</red>",
   "shop.full": "<red>Dafür ist kein Platz in deinem Inventar.</red> <gray>Du hast nichts bezahlt.</gray>",
   "shop.gone": "<red>Das gibt es gerade nicht.</red>",

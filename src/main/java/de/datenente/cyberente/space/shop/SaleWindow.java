@@ -197,10 +197,22 @@ final class SaleWindow implements InventoryHolder {
      */
     void handOver(Player player, PlayerSeller seller) {
         save(player, seller);
+        empty(player);
+        seller.keepTray();
+    }
+
+    /** The same for a player who is here: nothing waits, the items are only in the answer. */
+    List<ItemStack> takeAll(Player player, PlayerSeller seller) {
+        List<ItemStack> items = items(player);
+        empty(player);
+        seller.setTray(this.group, List.of());
+        return items;
+    }
+
+    private void empty(Player player) {
         player.setItemOnCursor(null);
         for (int slot = 0; slot < SIZE; slot++) this.inventory.setItem(slot, null);
         this.saved = List.of();
-        seller.keepTray();
     }
     // endregion
 

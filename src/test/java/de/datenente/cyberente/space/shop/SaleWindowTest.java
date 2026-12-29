@@ -124,6 +124,14 @@ class SaleWindowTest {
         assertEquals(1, copies());
     }
 
+    /** The window is closed or the player dies: the items are in his inventory, on the ground or in the drops. */
+    @Test
+    void whoIsHereGetsEverythingAtOnce() {
+        this.window.save(this.player, this.seller);
+        assertEquals(List.of(this.held), this.window.takeAll(this.player, this.seller));
+        assertEquals(0, copies());
+    }
+
     @Test
     void alsoIfItCannotBeMovedAnyMore() {
         doThrow(new IllegalStateException()).when(this.seller).keepTray();
