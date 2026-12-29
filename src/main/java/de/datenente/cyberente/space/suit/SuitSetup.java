@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.suit;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.items.ExtraItems.Choice;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
@@ -45,8 +47,6 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.worlds.WorldRules;
-import de.datenente.cyberente.switches.SwitchedCommand;
-import de.datenente.cyberente.switches.SwitchedRecipe;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;

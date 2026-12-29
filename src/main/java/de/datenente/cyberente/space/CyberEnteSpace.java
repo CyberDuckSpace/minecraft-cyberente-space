@@ -26,12 +26,20 @@ package de.datenente.cyberente.space;
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.commands.brigadier.BrigadierCommands;
+import de.datenente.cyberente.commands.help.HelpPlugin;
 import de.datenente.cyberente.commands.help.HelpTopics;
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.PluginTab;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
+import de.datenente.cyberente.root.FeaturesSubcommand;
+import de.datenente.cyberente.root.RootCommand;
+import de.datenente.cyberente.root.VersionSubcommand;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.auction.AuctionConfig;
@@ -47,7 +55,6 @@ import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.space.features.SpaceCommand;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.freight.FreightModule;
@@ -108,8 +115,6 @@ import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
-import de.datenente.cyberente.switches.SwitchedCommand;
-import de.datenente.cyberente.switches.SwitchedRecipe;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import de.datenente.cyberente.warps.Warps;
@@ -138,6 +143,8 @@ import org.jspecify.annotations.Nullable;
  * Everything is always set up; the {@link Features} decide while the server runs what of it works.
  */
 public final class CyberEnteSpace extends JavaPlugin {
+
+    static final String FEATURES_PERMISSION = "cyberente.space.features";
 
     private final StationRooms stationRooms = new StationRooms();
 
@@ -279,8 +286,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         worldsCommand,
                         sidebarCommand,
                         lobby.returnCommand(),
-                        new BuildCommand(this.buildMode, messages),
-                        new SpaceCommand(features, taskScheduler, messages, getLogger(), services.getSwitchLinks())));
+                        new BuildCommand(this.buildMode, messages)));
+        registerRoot(services, root(shared, features, messages));
         registerHelp(services.getHelpTopics(), features, core);
     }
 
@@ -699,6 +706,30 @@ public final class CyberEnteSpace extends JavaPlugin {
         }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
         topics.feature("party_missions", () -> core.getParties().isPresent());
+    }
+
+    /** {@code /space}. */
+    private static RootCommand root(CyberEnteCore core, Features features, Messages messages) {
+        PluginTab tab = new PluginTab("space", messages.text("plugin.space"), MenuIcon.of(Material.ENDER_EYE));
+        return new RootCommand(
+                        "space",
+                        List.of(),
+                        FEATURES_PERMISSION,
+                        messages.raw("command.space.about"),
+                        tab.name(),
+                        messages)
+                .add(new FeaturesSubcommand(
+                        core.getSwitchBoard().add(tab, FEATURES_PERMISSION, "/space features", features, messages),
+                        messages))
+                .add(new VersionSubcommand("space", FEATURES_PERMISSION, messages));
+    }
+
+    private void registerRoot(CyberEnteServices cyberEnte, RootCommand root) {
+        cyberEnte.getHelp().addRoot(HelpPlugin.SPACE, root);
+        getLifecycleManager()
+                .registerEventHandler(
+                        LifecycleEvents.COMMANDS,
+                        event -> BrigadierCommands.register(event.registrar(), List.of(root)));
     }
 
     private void registerCommands(CyberEnteServices cyberEnte, List<Command> commands) {

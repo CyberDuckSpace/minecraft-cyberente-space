@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
@@ -33,7 +34,6 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.npc.StationNpcs;
-import de.datenente.cyberente.switches.SwitchedCommand;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;

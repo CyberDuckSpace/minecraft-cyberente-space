@@ -141,7 +141,7 @@ public final class StationBench {
         if (place == null) {
             this.logger.warning("No place for the suit bench in the station in world " + world.getName()
                     + ": players have built there. An admin can put one there with /build and"
-                    + " /item cyberente:suit_bench");
+                    + " /give @s cyberente:suit_bench");
             return CompletableFuture.completedFuture(null);
         }
         this.logger.info("Adding a suit bench to the station in world " + world.getName());

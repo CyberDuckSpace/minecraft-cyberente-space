@@ -144,7 +144,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         check("everything is off", () -> isTrue(!config().contains("true"), config()));
         check("the moon can be switched on", () -> {
-            onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space enable moon"));
+            onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
         checkZoneBorder();
@@ -308,7 +308,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private void checkWorlds() {
         check("/worlds is off", () -> isTrue(!isUsable("worlds list"), "usable"));
         check("/worlds is switched on", () -> {
-            answer("space enable worlds");
+            answer("space features enable worlds");
             eventually(() -> isUsable("worlds list"), "still off");
         });
         check("/worlds makes, groups and deletes a world", this::managesWorlds);
@@ -348,7 +348,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         check("the old frame on a dock is gone, other blocks stay", this::frameIsGone);
         check("/worlds is switched off", () -> {
-            answer("space disable worlds");
+            answer("space features disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
         });
         check("things of a mission go and own ones stay", () -> onServer(this::gear));
@@ -427,7 +427,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(config().contains("\"lobby\": false"), "the lobby is on");
         answer("worlds generate " + LOBBY + " normal lobby");
         isTrue(onServer(() -> getServer().getWorld(LOBBY)) == null, "made while lobbies are off");
-        answer("space enable lobby");
+        answer("space features enable lobby");
         eventually(() -> config().contains("\"lobby\": true"), "the lobby is still off");
         answer("worlds generate " + LOBBY + " normal lobby");
         eventually(() -> onServer(() -> getServer().getWorld(LOBBY)) != null, "the world is missing");
@@ -900,7 +900,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(count("test_mars", ore) > 0, "no ore on Mars");
         isTrue(count("test_moon", ore) == 0, "ore of Mars on the moon");
         isTrue(count("test_moon", PlanetOre.MOON_CRYSTAL) > 0, "no crystals on the moon");
-        isTrue(extraItems().ids().contains(ore.id()), "no item for /item");
+        isTrue(extraItems().ids().contains(ore.id()), "no item for /give");
     }
 
     /** In some chunks away from the stations. */
@@ -1114,7 +1114,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     void space(String arguments) throws Exception {
-        onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space " + arguments));
+        onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features " + arguments));
     }
 
     private int seats(Location place) throws Exception {

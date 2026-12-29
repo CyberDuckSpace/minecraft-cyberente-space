@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.MenuDialogs;
@@ -42,7 +43,6 @@ import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
-import de.datenente.cyberente.switches.SwitchedRecipe;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
 import java.util.List;

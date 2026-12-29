@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.bases;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.compass.WayCompass;
@@ -35,7 +36,6 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
-import de.datenente.cyberente.switches.SwitchedCommand;
 import de.datenente.cyberente.warps.Warps;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;

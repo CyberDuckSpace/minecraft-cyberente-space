@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.flags;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
@@ -33,7 +34,6 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.switches.SwitchedCommand;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -140,7 +140,7 @@ public final class FlagModule {
                         this::createItem);
     }
 
-    /** For {@code /item cyberente:flag [design] [size]}: own lengths are in {@code /flag item}. */
+    /** For {@code /give cyberente:flag [design] [size]}: own lengths are in {@code /flag item}. */
     private ItemStack createItem(Map<String, String> words) {
         FlagDesign design = Optional.ofNullable(words.get("design"))
                 .flatMap(this.designs::get)

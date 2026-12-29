@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.features;
 
-import de.datenente.cyberente.switches.Switches;
+import de.datenente.cyberente.features.Switches;
 
 /** The switches of all features of this plugin. */
 public final class Features extends Switches<Feature> {
