@@ -220,7 +220,8 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }, serverTestJar.flatMap {
         it.archiveFile
     })
-    timeout = Duration.ofMinutes(9)
+    // The complete test takes 7 to 10 minutes
+    timeout = Duration.ofMinutes(12)
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()

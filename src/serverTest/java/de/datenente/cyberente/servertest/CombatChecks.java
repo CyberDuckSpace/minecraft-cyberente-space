@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -112,7 +113,7 @@ final class CombatChecks {
     }
 
     /** In a crafter: unlike a call of the server it asks our listeners, as the crafting of players does. */
-    private List<ItemStack> craft(ItemStack sword) throws Exception {
+    private List<ItemStack> craft(ItemStack sword, boolean works) throws Exception {
         ItemStack crystal = items().create("moon_crystal").orElseThrow();
         ItemStack[] grid = {null, crystal, null, null, sword, null, null, ItemStack.of(Material.REDSTONE), null};
         Location place = place();
@@ -127,7 +128,13 @@ final class CombatChecks {
             block.getRelative(BlockFace.UP).setType(Material.REDSTONE_BLOCK);
             return true;
         });
-        Thread.sleep(CRAFTER_MILLIS);
+        if (works) {
+            eventually(
+                    () -> this.server.at(place, () -> !nearby(place, Item.class).isEmpty()),
+                    "the crafter throws nothing out of " + List.of(sword, crystal));
+        } else {
+            Thread.sleep(CRAFTER_MILLIS);
+        }
         return this.server.at(place, () -> {
             List<ItemStack> made = new ArrayList<>();
             for (Item item : nearby(place, Item.class)) {
@@ -145,12 +152,12 @@ final class CombatChecks {
         ItemStack sword = ItemStack.of(Material.IRON_SWORD);
         sword.addEnchantment(Enchantment.SHARPNESS, 2);
         sword.setData(DataComponentTypes.DAMAGE, 7);
-        List<ItemStack> made = craft(sword);
+        List<ItemStack> made = craft(sword, true);
         isTrue(made.size() == 1 && CombatItem.BLADE.is(made.getFirst()), "crafted " + made);
         ItemStack blade = made.getFirst();
         isTrue(blade.getEnchantmentLevel(Enchantment.SHARPNESS) == 2, "the enchantment is lost");
         isTrue(blade.getData(DataComponentTypes.DAMAGE) == 7, "repaired for free");
-        List<ItemStack> again = craft(blade);
+        List<ItemStack> again = craft(blade, false);
         isTrue(again.isEmpty(), "crafted again: " + again);
     }
 
@@ -164,6 +171,10 @@ final class CombatChecks {
             world.setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, true);
             return true;
         });
+        // Before that neither a crafter works nor does anybody raise a shield
+        eventually(
+                () -> this.server.at(place, () -> place.getChunk().getLoadLevel() == Chunk.LoadLevel.ENTITY_TICKING),
+                "the chunk does not tick");
         return place;
     }
 
@@ -201,8 +212,7 @@ final class CombatChecks {
             if (shield.hasData(DataComponentTypes.BLOCKS_ATTACKS)) {
                 eventually(
                         () -> this.server.at(
-                                place,
-                                () -> target.hasActiveItem() && target.getActiveItemUsedTime() >= RAISED_TICKS),
+                                place, () -> target.hasActiveItem() && target.getActiveItemUsedTime() >= RAISED_TICKS),
                         "the shield is not raised");
             }
             return this.server.at(place, () -> {

@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -65,6 +66,9 @@ final class RaceChecks {
     private static final String MARK = "cyberente-races";
 
     private static final long STAKE = 100;
+
+    /** For all four tracks together: 15 seconds, on a busy machine more than 30. */
+    private static final long BUILD_SECONDS = 120;
 
     private final SpaceServerTest server;
 
@@ -144,14 +148,14 @@ final class RaceChecks {
             all.add(new Built(length, site, track, yard.build(site, track)));
         }
         for (Built built : all) {
-            await(built.done());
+            built.done().get(BUILD_SECONDS, TimeUnit.SECONDS);
             Location start = built.start();
             isTrue(this.server.at(start, () -> isRoad(start)), "no road at the start of " + built.length());
         }
         List<CompletableFuture<Void>> removed = all.stream()
                 .map(built -> yard.remove(built.site(), built.track()))
                 .toList();
-        for (CompletableFuture<Void> done : removed) await(done);
+        for (CompletableFuture<Void> done : removed) done.get(BUILD_SECONDS, TimeUnit.SECONDS);
         for (Built built : all) {
             Location start = built.start();
             isTrue(
