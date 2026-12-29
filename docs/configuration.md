@@ -2,6 +2,25 @@
 
 Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 
+| Abschnitt | Datei | Inhalt |
+|---|---|---|
+| [Funktionen](#funktionen) | `config.json` | an und aus, was jeder Schalter bewirkt |
+| [Besitzer der Fahrzeuge](#besitzer-der-fahrzeuge) | `config.json` | wann ein Fahrzeug frei wird |
+| [`vehicle.json`](#vehiclejson) | `vehicle.json` | Tempo und Hupen |
+| [Eigene Welten in der `bukkit.yml`](#eigene-welten-in-der-bukkityml) | `bukkit.yml` | Generatoren |
+| [Welt-Gruppen](#welt-gruppen) | `/worlds group` | gemeinsames Inventar |
+| [Leben auf Mond und Mars](#leben-auf-mond-und-mars) | `life.json` | Meteoroiden, Monster, Tiere |
+| [Missionen](#missionen) | `missions.json` | Missionen, Belohnung, Scheitern |
+| [Kampf-Sachen](#kampf-sachen) | `combat.json` | Klinge, Schild, Ration, Med-Kit, Panzerwagen |
+| [Waffen und Strahlen](#waffen-und-strahlen) | `upgrades.json` | Stufen und Preise |
+| [Anzugbank](#anzugbank) | `suit.json` | Module, Verbesserungen, Kampfanzug |
+| [Shop](#shop) | `shop.json` | Angebot, NPCs, Ankauf |
+| [Lager](#lager) | `config.json` | Reihen und Seiten |
+| [Auktionshaus und Abholaufträge](#auktionshaus-und-abholaufträge) | `auction.json` | Grenzen, Gebühr, Lohn |
+| [Flaggen](#flaggen) | `flag-settings.json`, `flags.json` | Grenzen, eigene Flaggen |
+| [Datenbank](#datenbank) | Core | Tabellen |
+| [Umzug aus CyberEnte](#umzug-aus-cyberente) | – | was übernommen wird |
+
 ## Funktionen
 
 `config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space features` oder `/space features enable|disable <funktion>` (sofort,
@@ -80,75 +99,103 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 }
 ```
 
+**Fahrzeuge**
+
 | Funktion | Ausgeschaltet heißt |
 |---|---|
 | `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo`, `ships`, `planes` und `rockets` ruhen |
-| `races` | Laufende Rennen fallen aus, Einsätze kommen zurück, alle sind wieder dort, wo sie vorher waren. Die Rennwelt wird gelöscht, `/race`, Menüknopf, Auto und Bestenlisten in der Lobby fehlen. Bestzeiten bleiben. Braucht `cars` und einen Server, der Welten erzeugen kann (nicht Folia) |
 | `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo`, `ships` und `planes` auch `/vehicle` |
-| `armored_car` | Standard. Den [Panzerwagen](features.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
+| `armored_car` | Standard. Den [Panzerwagen](features/vehicles.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
 | `bedrock_cars` | Standard. Bedrock-Spieler sehen das Kampfauto als Modell am Rüstungsständer. **Eingeschaltet** ist es für sie eine eigene Entity mit rollenden Rädern, Maul und Licht. Braucht `cars`, Geyser auf diesem Server und dort die [Erweiterung](concepts/cars.md#eigene-entity-für-bedrock). Fehlt etwas, bleibt das alte Aussehen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Tiere bleiben gespeichert, sind aber zu. |
-| `planes` | Standard. [Flugzeuge](features.md#flugzeuge) gibt es weder im Shop noch an der Werkbank oder mit `/give`; stehende verschwinden wie die Schiffe und kommen beim Einschalten mit Ladung wieder. Eine `shop.json` von früher bekommt die Gruppe „Flugzeuge“ nicht von selbst |
-| `rockets` | Standard. Jäger, Kampfflugzeug und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
+| `planes` | Standard. [Flugzeuge](features/vehicles.md#flugzeuge) gibt es weder im Shop noch an der Werkbank oder mit `/give`; stehende verschwinden wie die Schiffe und kommen beim Einschalten mit Ladung wieder. Eine `shop.json` von früher bekommt die Gruppe „Flugzeuge“ nicht von selbst |
+| `rockets` | Standard. Jäger, Kampfflugzeug und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features/vehicles.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
+| `cargo_boxes` | Standard. Es gibt Verladekisten und den losen Laderaum wie bisher. Boxen, die schon da sind, kann man noch öffnen, bewegen, ausladen und einpacken, aber nicht kaufen, aufstellen oder einladen. Braucht `storage` |
+| `tractor_beam` | Standard. Das Rettungsschiff nimmt Tiere per Klick mit, der Frachter keine. Das UFO hat seinen Strahl immer |
+| `races` | Laufende Rennen fallen aus, Einsätze kommen zurück, alle sind wieder dort, wo sie vorher waren. Die Rennwelt wird gelöscht, `/race`, Menüknopf, Auto und Bestenlisten in der Lobby fehlen. Bestzeiten bleiben. Braucht `cars` und einen Server, der Welten erzeugen kann (nicht Folia) |
+
+**Welten**
+
+| Funktion | Ausgeschaltet heißt |
+|---|---|
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
-| `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
-| `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
-| `air_generator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
-| `bases` | Standard. Die Stationen bleiben, wie sie sind, draußen entsteht nichts. Fertige Flügel, Bahnen und Basen bleiben stehen, Nebenbasen mit Schutz und Lager, aber ohne Warp und Missionen. **Eingeschaltet** bekommen die Stationen auf Mond und Mars zwei Flügel und eine Start- und Landebahn, auch vorhandene, und in neuen Chunks entstehen [Nebenbasen und kaputte Basen](features.md#basen). Land, das bei ausgeschaltetem Schalter erkundet wurde, bekommt keine mehr |
-| `safe_zones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf allen Planeten nur noch [Monster Schaden](features.md#wachen) |
-| `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features.md#wachen) die Zonen auf allen Planeten frei. Beim Ausschalten verschwinden sie sofort |
+| `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
+| `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
+| `verdania` | Standard. Die Welt wird nicht angelegt; gibt es sie schon, bleibt sie, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin [Verdania](features/worlds.md#verdania) einmal an und baut die Station. Für eine vorhandene andere Welt und Folia gilt dasselbe wie bei `earth` |
+| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
+| `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `meteor_showers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
+| `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur auf der Nachtseite, höchstens drei auf einmal in der Nähe, und weit draußen selten ein kleiner Trupp Plünderer |
 | `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
 | `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
-| `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
-| `verdania` | Standard. Die Welt wird nicht angelegt; gibt es sie schon, bleibt sie, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin [Verdania](features.md#verdania) einmal an und baut die Station. Für eine vorhandene andere Welt und Folia gilt dasselbe wie bei `earth` |
 | `verdania_animals` | Standard. Es kommen keine neuen Tiere auf Verdania, vorhandene bleiben. Braucht `verdania` |
-| `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
-| `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
-| `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
-| `guns` | Standard. [Laser Gun und Lasergewehr](features.md#waffen) fehlen in Shop und Kampfmissionen und schießen nicht, das Rezept geht nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** treffen sie auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
-| `combat_gear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
-| `mining_tools` | Standard. [Bohrer und Mining-Laser](features.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
-| `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
-| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
-| `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
-| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
-| `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features.md), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
-| `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features.md): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Anzugbank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
-| `upgrades` | Standard. Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Anzugbank [eigene Stufen](features.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
-| `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
-| `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
-| `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
-| `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
+| `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
+| `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
+
+**Stationen**
+
+| Funktion | Ausgeschaltet heißt |
+|---|---|
+| `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
+| `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
+| `air_generator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features/stations.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
+| `bases` | Standard. Die Stationen bleiben, wie sie sind, draußen entsteht nichts. Fertige Flügel, Bahnen und Basen bleiben stehen, Nebenbasen mit Schutz und Lager, aber ohne Warp und Missionen. **Eingeschaltet** bekommen die Stationen auf Mond und Mars zwei Flügel und eine Start- und Landebahn, auch vorhandene, und in neuen Chunks entstehen [Nebenbasen und kaputte Basen](features/stations.md#basen). Land, das bei ausgeschaltetem Schalter erkundet wurde, bekommt keine mehr |
+| `safe_zones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf allen Planeten nur noch [Monster Schaden](features/stations.md#wachen) |
+| `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features/stations.md#wachen) die Zonen auf allen Planeten frei. Beim Ausschalten verschwinden sie sofort |
+| `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features/stations.md#lager) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
+| `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was früher eingezahlt wurde und der Verlauf bleiben gespeichert, offene schließen sich, der Text darüber verschwindet. **Eingeschaltet** öffnen sie die [Stationskiste](features/stations.md#stationskiste). Braucht `storage` |
+
+**Missionen und Kampf**
+
+| Funktion | Ausgeschaltet heißt |
+|---|---|
+| `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
+| `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features/missions.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
+| `guns` | Standard. [Laser Gun und Lasergewehr](features/combat.md#waffen) fehlen in Shop und Kampfmissionen und schießen nicht, das Rezept geht nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** treffen sie auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
+| `combat_gear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features/combat.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
+
+**Raumanzug und Werkzeug**
+
+| Funktion | Ausgeschaltet heißt |
+|---|---|
+| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
+| `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
+| `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Anzugbank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
+| `upgrades` | Standard. Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Anzugbank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `mining_tools` | Standard. [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
+
+**Handel**
+
+| Funktion | Ausgeschaltet heißt |
+|---|---|
 | `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Auch `selling`, `station_shops` und `own_gear` ruhen. Ein schon bezahlter Kauf wird trotzdem geliefert |
 | `selling` | Standard. Niemand kauft etwas an, Vega fehlt. **Eingeschaltet** steht sie in den Stationen neben Nova, siehe [Ankauf](#ankauf). Beim Ausschalten schließen sich offene Fenster, die Sachen gehen zurück (was nicht ins Inventar passt, fällt vor den Spieler), ein laufender Verkauf wird noch bezahlt |
 | `station_shops` | Standard. Jede Nova und `/shop` überall verkaufen alles. **Eingeschaltet** hat jede Station die Gruppen, die in `shop.json` bei `stations` stehen, gekauft wird nur bei Nova, `/shop` zeigt sonst nur, was es wo gibt. Dasselbe gilt für den Ankauf |
 | `own_gear` | Standard. Missionsleiter leihen Laser Gun, Gravitationslaser und Weizen. **Eingeschaltet** steht bei der Mission und in `/mission`, was fehlt und wo man es kauft. Was auf diesem Server nicht zu kaufen ist, leihen sie weiter. Fracht und Datenspeicher gibt immer die Mission |
-| `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
-| `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was früher eingezahlt wurde und der Verlauf bleiben gespeichert, offene schließen sich, der Text darüber verschwindet. **Eingeschaltet** öffnen sie die [Stationskiste](features.md#stationskiste). Braucht `storage` |
 | `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
 | `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
-| `cargo_boxes` | Standard. Es gibt Verladekisten und den losen Laderaum wie bisher. Boxen, die schon da sind, kann man noch öffnen, bewegen, ausladen und einpacken, aber nicht kaufen, aufstellen oder einladen. Braucht `storage` |
-| `tractor_beam` | Standard. Das Rettungsschiff nimmt Tiere per Klick mit, der Frachter keine. Das UFO hat seinen Strahl immer |
-| `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
-### Besitzer der Fahrzeuge
+**Sonstiges**
+
+| Funktion | Ausgeschaltet heißt |
+|---|---|
+| `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
+| `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
+| `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
+
+## Besitzer der Fahrzeuge
 
 ```json
 "vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 30 }
 ```
 
-Nach so vielen Minuten ist ein Fahrzeug [frei für alle](features.md#besitzer-der-fahrzeuge): `unusedMinutes` ohne den Besitzer darin (1 bis 43200), `awayMinutes` seit er den
+Nach so vielen Minuten ist ein Fahrzeug [frei für alle](features/vehicles.md#besitzer-der-fahrzeuge): `unusedMinutes` ohne den Besitzer darin (1 bis 43200), `awayMinutes` seit er den
 Server verlassen hat (0 bis 43200, 0 = sofort). Gilt ab dem nächsten Start.
-
-**Umzug:** `features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
-Geänderte Texte von `/worlds` und der Flaggen kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
-Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
 
 ## `vehicle.json`
 
@@ -205,55 +252,6 @@ Pack passen).
 alte Datei bleibt liegen, CyberEnte liest sie nicht mehr. Wer von CyberEnte 3.9.0 oder älter kommt, startet vorher einmal 3.10.7,
 sonst gelten Standardwerte.
 
-## Flaggen
-
-Bis CyberEnte 3.11.6 waren die Flaggen dort. Beim ersten Start mit einem neueren CyberEnte übernimmt Space einmal Schalter, Grenzen und `flags.json` aus
-`plugins/CyberEnte/` und schreibt die `flag-settings.json`; danach zählen nur noch die Dateien hier. Neu installiert sind sie aus. Solange CyberEnte die
-Flaggen noch selbst hat, bleiben sie dort und der Schalter `flags` hier tut nichts.
-
-### `flag-settings.json`
-
-Grenzen, gelesen beim Start. Werte außerhalb ihres Bereichs werden auf die Grenze gesetzt (einmal eine Warnung im Log), in der Datei bleiben sie stehen.
-
-```json
-{ "maxPerChunk": 8, "maxDisplays": 128, "updatePeriod": 4, "maxDesignSize": 64, "maxLength": 8.0, "maxHeight": 6.0 }
-```
-
-| Schlüssel | Standard | Bereich | Bedeutung |
-|---|---|---|---|
-| `maxPerChunk` | `8` | 1–256 | Höchstens so viele Flaggen pro Chunk; ein Limit pro Spieler gibt es nicht |
-| `maxDisplays` | `128` | 1–1024 | Entwürfe, die mehr Block-Displays brauchen, werden beim Laden übersprungen |
-| `updatePeriod` | `4` | 1–20 | Alle wie viele Ticks die Flaggen-Welle neu berechnet wird; der Client interpoliert dazwischen |
-| `maxDesignSize` | `64` | 8–256 | Größte Breite und Höhe eines Entwurfs in `flags.json` (Pixel) |
-| `maxLength` | `8.0` | 1–32 | Größte Länge eines Flaggen-Items in Blöcken (`/flag item <design> <länge>` bzw. `<länge>x<höhe>`) |
-| `maxHeight` | `6.0` | 0,5–32 | Größte Höhe einer gestreckten Flagge in Blöcken (`<länge>x<höhe>`) |
-
-### `flags.json`
-
-Eigene Flaggen-Entwürfe. Mitgeliefert sind die 27 EU-Staaten (`be`, `bg`, `cy`, `cz`, `de`, `dk`, `ee`, `es`, `fi`, `fr`, `gr`, `hr`, `hu`, `ie`, `it`, `lt`, `lu`, `lv`, `mt`, `nl`, `at`, `pl`, `pt`, `ro`, `se`, `si`, `sk`), dazu `ch` und `regenbogen` (Liste im Spiel: `/flag designs`); Einträge in `plugins/CyberEnte-Space/flags.json` ergänzen sie bzw. ersetzen einen mitgelieferten Entwurf mit derselben ID. Zwei Formen:
-
-```json
-{
-  "fr": {
-    "name": "Frankreich",
-    "stripes": { "direction": "vertical", "colors": ["blue_concrete", "white_concrete", "red_concrete"] },
-    "width": 15, "height": 10,
-    "banner": { "base": "white", "patterns": [["stripe_left", "blue"], ["stripe_right", "red"]] }
-  },
-  "ch": {
-    "name": "Schweiz",
-    "palette": { "R": "red_concrete", "W": "white_concrete" },
-    "rows": ["RRRRRRRRRR", "RRRRWWRRRR", "…"],
-    "banner": { "base": "red", "patterns": [["straight_cross", "white"], ["border", "red"]] }
-  }
-}
-```
-
-- `stripes` (Richtung `horizontal` oder `vertical`) für Streifenflaggen, `palette` + `rows` (eine Zeile pro Pixelreihe, oben zuerst) für alles andere.
-- Farben sind Block-Materialien (Beton, Wolle, Terrakotta …).
-- `banner` ist Pflicht: so sieht das Flaggen-Item aus, und Bedrock-Spieler sehen dieses Banner statt der Flagge. Muster als `[muster, farbe]`, unterste Ebene zuerst.
-- Fehlerhafte Entwürfe werden mit einer Warnung im Log übersprungen. Wird ein Entwurf entfernt, bleiben gesetzte Flaggen in der Datenbank, werden aber nicht mehr angezeigt.
-
 ## Eigene Welten in der `bukkit.yml`
 
 Mond, Mars und Lobby gehen auch als Welt aus der `bukkit.yml`: `generator: CyberEnte-Space:MOON`, `:MARS` oder
@@ -266,6 +264,28 @@ und Lobby in derselben Gruppe sein: Sonst fehlen Fracht und Erze nach dem Weltwe
 braucht zum Fliegen kein Item.
 
 Erde, Nether und End kommen beim Anlegen in die Gruppe von Mond oder Mars, wenn diese eine haben, sonst in keine. Ändern wie bei allen mit `/worlds group`.
+
+## Leben auf Mond und Mars
+
+`life.json` legt fest, wie gefährlich Mond und Mars sind und was ihre Bewohner hinterlassen. Änderungen gelten nach einem Neustart. Für fehlende und
+falsche Werte gilt der Standard (Hinweis im Log).
+
+| Schlüssel | Standard (Mars / Mond) | Bedeutung |
+|---|---|---|
+| `monsters.lootPerHour` | `25` | So viele Monster und Marstiere zusammen hinterlassen einem Spieler je Stunde eigene Beute, danach nichts mehr |
+| `monsters.<planet>.chancePerMinute` | `25` / `3` | Chance in Prozent je Spieler und Minute auf eine Gruppe; auf dem Mars nachts und jeweils weit draußen je die Hälfte mehr |
+| `monsters.<planet>.zoneDistance` | `48` / `150` | Mindestabstand von Gruppe und Spieler zu geschützten Zonen (Blöcke) |
+| `monsters.<planet>.farDistance` | `400` / `800` | Ab hier von der Station aus gilt es als weit draußen: mehr und größere Gruppen |
+| `monsters.<planet>.maxNearPlayer`, `maxPerWorld` | `8`, `40` / `3`, `9` | Höchstens so viele im Umkreis von 56 Blöcken und in der Welt |
+| `monsters.<planet>.minSquad`, `maxSquad` | `3`, `5` / `2`, `3` | Größe eines Trupps Plünderer mit Anführer |
+| `monsters.<planet>.strengthPercent` | `100` / `60` | Leben und Schaden in Prozent der Werte unter `kinds` |
+| `kinds.<art>.health`, `damage`, `loot` | siehe Datei | Leben und Schaden in halben Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder`. Beute: `item`, `min`, `max`, `chance` (Prozent) |
+| `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | Dasselbe für die Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
+| `verdania.chancePerMinute`, `maxNearPlayer` | `25`, `4` | Dasselbe für die Tiere auf Verdania: `glow_panda`, `crystal_deer`, `glow_parrot` und `fog_cat`, `loot` ist leer |
+| `moon.maxMonstersNear` | `3` | Die üblichen Monster auf der Nachtseite des Mondes: Sind so viele im Umkreis von 48 Blöcken, kommen keine neuen |
+| `meteoroids.everyMinutes` | `3` | Im Schnitt fällt je Spieler einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
+| `meteoroids.damage`, `radius` | `12`, `8` | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |
+| `meteoroids.showerEveryMinutes`, `showerRocks` | `45`, `14` | Abstand der Schauer im Schnitt und Meteoroiden je Spieler (höchstens für vier) |
 
 ## Missionen
 
@@ -312,7 +332,7 @@ ihre `id` auch dort.
   | `rescue_animals` | Seltene Tiere auf Verdania von Wilderern befreien und in die Station bringen; höchstens 4 gleichzeitig |
   | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
-  | `haul` | [Schwere Fracht](features.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravity_laser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
+  | `haul` | [Schwere Fracht](features/missions.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravity_laser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
 
   Weitere Arten bringen Plugins über die [API](missions-api.md) mit. Fehlt das Plugin, wird die Mission übersprungen.
 
@@ -326,7 +346,7 @@ ihre `id` auch dort.
 
   Feste Plätze dürfen auch in den geschützten Zonen liegen.
 - `item`: ein Minecraft-Item, `cyberente:moon_crystal`, `cyberente:mars_ore` oder `cyberente:glow_resin`. Umbenannte oder verzauberte Items nimmt er nicht an.
-- `fail`: woran die Mission [scheitert](features.md#missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
+- `fail`: woran die Mission [scheitert](features/missions.md#alle-missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
   Datei; dort trägt man es selbst nach. `minutes` ist das Zeitlimit, in `on` stehen die Gründe:
 
   | Grund | Wann | Bei |
@@ -345,8 +365,122 @@ Eine Datei von früher bekommt Entfernungen und `coinItem` einmal beim Start: nu
 stimmen, `coinItem` nur bei unverändertem Lohn. Danach stehen `"distances": true` und `"coinItems": true` darin, und was ein Admin löscht, bleibt weg.
 - `items`: Belohnung, darf fehlen.
 
-Gemeinsame [Missionen in der Party](features.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
+Gemeinsame [Missionen in der Party](features/missions.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
 eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, stellt ihr Leiter mit `/party settings` ein.
+
+## Kampf-Sachen
+
+`combat.json`, gelesen beim Start. Ein falscher Wert steht im Log, dann gilt der mitgelieferte. Schon vorhandene Klingen, Schilde und Rationen behalten ihre Werte. Preise stehen in der [`shop.json`](#shop).
+
+```json
+{
+  "energyBlade": { "damage": 7, "push": 1.2 },
+  "energyShield": { "durability": 600 },
+  "spaceRation": { "food": 10, "saturation": 18 },
+  "medKit": { "heal": 10, "cooldownSeconds": 30 },
+  "armoredCar": { "protectionPercent": 50, "hits": 5, "laserDamage": 5 }
+}
+```
+
+- `damage`, `heal`, `laserDamage`: zwei sind ein Herz. `push`: ein normaler Schlag hat 0,4.
+- `durability`: ein normaler Schild hat 336. `food`, `saturation`: ein Steak hat 8 und 12,8.
+- `protectionPercent`: so viel Schaden hält der Panzerwagen von den Insassen ab. `hits`: so viele Schläge bauen ihn ab.
+
+## Waffen und Strahlen
+
+`upgrades.json` legt fest, was die Stufen (`upgrades`) bringen und kosten. Änderungen gelten nach einem Neustart, auch für schon gekaufte Stufen.
+
+```json
+{
+  "laser_gun": {
+    "damage": [
+      { "damage": 7, "coins": 60, "crystals": 2 },
+      { "damage": 8, "coins": 150, "crystals": 4 },
+      { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 }
+    ]
+  }
+}
+```
+
+Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
+
+| Gerät | Liste | Inhalt | Erlaubt | Ohne Stufe | Höchstens |
+|---|---|---|---|---|---|
+| `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 | 7 |
+| | `range` | `range`: Blöcke | 32 bis 80 | 32 | 7 |
+| | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
+| `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 7 |
+| | `range` | `range`: Blöcke | 64 bis 128 | 64 | 7 |
+| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
+| | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
+| `gravity_laser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
+| | `speed` | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 | 7 |
+| | `strength` | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 | 5 |
+| | | `lasers`: zählt bei schwerer Fracht wie so viele Laser | 1 bis 3 | 1 | |
+| `tractor_beam` | `range` | `reach`: Blöcke nach unten | 32 bis 80 | 32 | 7 |
+| | `lift` | `blocksPerSecond`: Tempo beim Hochziehen | 5 bis 20 | 5 | 7 |
+| | `targets` | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 | 7 |
+
+| `mining_drill` | `speed` | `speedPercent`: Tempo, 100 ist eine Eisenspitzhacke | 100 bis 400 | 100 | 7 |
+| | `area` | `blocks`: ab 5 ein Kreuz, ab 9 3×3 | 1 bis 9 | 1 | 2 |
+| | `luck` | `luck`: wie die Verzauberung Glück | 0 bis 3 | 0 | 3 |
+| `mining_laser` | `speed`, `area`, `luck` | wie beim Bohrer, 100 ist eine Diamantspitzhacke | | | |
+| | `range` | `reach`: Blöcke | 8 bis 32 | 8 | 7 |
+
+Der Preis steht im selben Eintrag, wie bei der [Anzugbank](#anzugbank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
+mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
+
+**Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
+wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
+
+## Anzugbank
+
+`suit.json` legt fest, was Module und Verbesserungen kosten und wie stark der Kampfanzug ist. Änderungen gelten nach einem Neustart.
+
+```json
+{
+  "modules": {
+    "night_vision": [
+      { "coins": 40, "crystals": 4, "ore": 0 },
+      { "coins": 80, "crystals": 6, "ore": 4 },
+      { "coins": 150, "crystals": 8, "ore": 8 }
+    ]
+  },
+  "materials": {
+    "iron": { "effectPercent": 60, "slots": 2, "maxLevel": 4 }
+  },
+  "improvements": {
+    "speed": {
+      "values": [4, 8, 12],
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    }
+  }
+}
+```
+
+- Module: `night_vision`, `scanner`, `air`, `backpack`, `jetpack`, `shield`, `speed`, `mining`, `jump_jets`, `soft_landing`,
+  `magnet`. Jedes braucht genau drei Einträge, einen je Stufe. Fehlt eins oder hat es einen Fehler, gilt der mitgelieferte Preis (Hinweis im Log).
+- `materials` (nur mit `combat_suit`): `leather`, `chain`, `copper`, `iron`, `diamond`, `netherite`. `effectPercent` (1 bis 100): wie stark Module und
+  Verbesserungen darin wirken. `slots` (1 bis 3): Plätze für Module; eingebaute bleiben auch, wenn es weniger werden. `maxLevel` (1 bis 7): so weit gehen
+  Verbesserungen in diesem Material. Wer schon mehr hat, behält es.
+- `improvements` (nur mit `combat_suit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `values`: was Stufe 1, 2, 3 …
+  in Netherit insgesamt bringt, 1 bis 7 Zahlen von 0 bis 100; bei einem Fehler gelten alle mitgelieferten (Hinweis im Log). `levels`: Preis je Stufe, höchstens so viele wie
+  `values`; eine leere Liste nimmt die Verbesserung aus der Bank, gekaufte Stufen wirken weiter. Laserschutz aller Teile zusammen höchstens 80 %, egal was hier steht.
+- **Datei aus Space 2.0** (`perLevel`): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `suit-old.json`. Vorhandene Stufen wirken wie vorher. Drei Preise
+  bekommen die Stufen 4 bis 7 dazu, nie billiger als die eigenen davor; wer mehr oder weniger eingetragen hat, behält seine Zahl. Bei einem eigenen `perLevel` wachsen die
+  neuen Stufen im gleichen Verhältnis.
+- Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
+- `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
+- `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` ausgeschaltet, wird das Erz dieses
+  Planeten nicht verlangt. Eine Datei von früher bekommt `resin` bei den Modulen einmal, wo der Preis
+  sonst unverändert ist; danach steht `"resin": true` darin.
+
+Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
+`/give <spieler> cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.
 
 ## Shop
 
@@ -404,7 +538,7 @@ umbenennen und neu starten.
 Was `news` nennt (`Gruppe`, `Gruppe: Station` oder `Gruppe: Item`), trägt das Plugin in eine vorhandene Datei einmal nach. Eine Gruppe, die nicht mehr genau
 so ist, wie sie mitgeliefert wurde, bleibt unverändert, und was ein Admin löscht, kommt nicht wieder. Alles ältere trägt man selbst ein, zum Beispiel
 `{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 30 }`,
-bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "price": 120 }`, `{ "item": "energy_shield", "price": 150 }`,
+bei den [Kampf-Sachen](features/combat.md#kampf-sachen) `{ "item": "energy_blade", "price": 120 }`, `{ "item": "energy_shield", "price": 150 }`,
 `{ "item": "space_ration", "amount": 8, "price": 20 }`, `{ "item": "med_kit", "price": 35 }`, `{ "item": "vehicle:armored", "price": 4000 }`, wobei Eisenschwert,
 Schild, Steak und goldener Apfel ein `without` bekommen, Bogen und Pfeile eins mit `laser_gun`,
 und die Fahrzeuge (`vehicle:compact`, `vehicle:classic` …, Modelle wie bei [`/vehicle model`](commands.md)).
@@ -430,24 +564,6 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 - Der Preis muss unter dem liegen, was das Item oder alle Zutaten dafür im Shop kosten. Sonst kauft sie es nicht, und das Log nennt es
   beim Start.
 
-## Kampf-Sachen
-
-`combat.json`, gelesen beim Start. Ein falscher Wert steht im Log, dann gilt der mitgelieferte. Schon vorhandene Klingen, Schilde und Rationen behalten ihre Werte. Preise stehen in der [`shop.json`](#shop).
-
-```json
-{
-  "energyBlade": { "damage": 7, "push": 1.2 },
-  "energyShield": { "durability": 600 },
-  "spaceRation": { "food": 10, "saturation": 18 },
-  "medKit": { "heal": 10, "cooldownSeconds": 30 },
-  "armoredCar": { "protectionPercent": 50, "hits": 5, "laserDamage": 5 }
-}
-```
-
-- `damage`, `heal`, `laserDamage`: zwei sind ein Herz. `push`: ein normaler Schlag hat 0,4.
-- `durability`: ein normaler Schild hat 336. `food`, `saturation`: ein Steak hat 8 und 12,8.
-- `protectionPercent`: so viel Schaden hält der Panzerwagen von den Insassen ab. `hits`: so viele Schläge bauen ihn ab.
-
 ## Lager
 
 `storage` in `config.json` legt fest, was mehr Platz kostet. Änderungen gelten nach einem Neustart.
@@ -462,102 +578,6 @@ Gibt es noch eine `storage.json`, kommen ihre Preise beim ersten Start zu `own.p
 
 `storage-server.txt` enthält den Namen dieses Servers für die Sperren in der Datenbank. Nicht ändern oder löschen: Sonst bleiben Lager zu,
 die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe Datenbank benutzen, löscht sie in der Kopie.
-
-## Anzugbank
-
-`suit.json` legt fest, was Module und Verbesserungen kosten und wie stark der Kampfanzug ist. Änderungen gelten nach einem Neustart.
-
-```json
-{
-  "modules": {
-    "night_vision": [
-      { "coins": 40, "crystals": 4, "ore": 0 },
-      { "coins": 80, "crystals": 6, "ore": 4 },
-      { "coins": 150, "crystals": 8, "ore": 8 }
-    ]
-  },
-  "materials": {
-    "iron": { "effectPercent": 60, "slots": 2, "maxLevel": 4 }
-  },
-  "improvements": {
-    "speed": {
-      "values": [4, 8, 12],
-      "levels": [
-        { "coins": 150, "crystals": 8, "ore": 2 },
-        { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20 }
-      ]
-    }
-  }
-}
-```
-
-- Module: `night_vision`, `scanner`, `air`, `backpack`, `jetpack`, `shield`, `speed`, `mining`, `jump_jets`, `soft_landing`,
-  `magnet`. Jedes braucht genau drei Einträge, einen je Stufe. Fehlt eins oder hat es einen Fehler, gilt der mitgelieferte Preis (Hinweis im Log).
-- `materials` (nur mit `combat_suit`): `leather`, `chain`, `copper`, `iron`, `diamond`, `netherite`. `effectPercent` (1 bis 100): wie stark Module und
-  Verbesserungen darin wirken. `slots` (1 bis 3): Plätze für Module; eingebaute bleiben auch, wenn es weniger werden. `maxLevel` (1 bis 7): so weit gehen
-  Verbesserungen in diesem Material. Wer schon mehr hat, behält es.
-- `improvements` (nur mit `combat_suit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `values`: was Stufe 1, 2, 3 …
-  in Netherit insgesamt bringt, 1 bis 7 Zahlen von 0 bis 100; bei einem Fehler gelten alle mitgelieferten (Hinweis im Log). `levels`: Preis je Stufe, höchstens so viele wie
-  `values`; eine leere Liste nimmt die Verbesserung aus der Bank, gekaufte Stufen wirken weiter. Laserschutz aller Teile zusammen höchstens 80 %, egal was hier steht.
-- **Datei aus Space 2.0** (`perLevel`): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `suit-old.json`. Vorhandene Stufen wirken wie vorher. Drei Preise
-  bekommen die Stufen 4 bis 7 dazu, nie billiger als die eigenen davor; wer mehr oder weniger eingetragen hat, behält seine Zahl. Bei einem eigenen `perLevel` wachsen die
-  neuen Stufen im gleichen Verhältnis.
-- Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
-- `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
-- `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` ausgeschaltet, wird das Erz dieses
-  Planeten nicht verlangt. Eine Datei von früher bekommt `resin` bei den Modulen einmal, wo der Preis
-  sonst unverändert ist; danach steht `"resin": true` darin.
-
-Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
-`/give <spieler> cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.
-
-## Waffen und Strahlen
-
-`upgrades.json` legt fest, was die Stufen (`upgrades`) bringen und kosten. Änderungen gelten nach einem Neustart, auch für schon gekaufte Stufen.
-
-```json
-{
-  "laser_gun": {
-    "damage": [
-      { "damage": 7, "coins": 60, "crystals": 2 },
-      { "damage": 8, "coins": 150, "crystals": 4 },
-      { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 }
-    ]
-  }
-}
-```
-
-Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
-
-| Gerät | Liste | Inhalt | Erlaubt | Ohne Stufe | Höchstens |
-|---|---|---|---|---|---|
-| `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 | 7 |
-| | `range` | `range`: Blöcke | 32 bis 80 | 32 | 7 |
-| | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
-| `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 7 |
-| | `range` | `range`: Blöcke | 64 bis 128 | 64 | 7 |
-| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
-| | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
-| `gravity_laser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
-| | `speed` | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 | 7 |
-| | `strength` | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 | 5 |
-| | | `lasers`: zählt bei schwerer Fracht wie so viele Laser | 1 bis 3 | 1 | |
-| `tractor_beam` | `range` | `reach`: Blöcke nach unten | 32 bis 80 | 32 | 7 |
-| | `lift` | `blocksPerSecond`: Tempo beim Hochziehen | 5 bis 20 | 5 | 7 |
-| | `targets` | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 | 7 |
-
-| `mining_drill` | `speed` | `speedPercent`: Tempo, 100 ist eine Eisenspitzhacke | 100 bis 400 | 100 | 7 |
-| | `area` | `blocks`: ab 5 ein Kreuz, ab 9 3×3 | 1 bis 9 | 1 | 2 |
-| | `luck` | `luck`: wie die Verzauberung Glück | 0 bis 3 | 0 | 3 |
-| `mining_laser` | `speed`, `area`, `luck` | wie beim Bohrer, 100 ist eine Diamantspitzhacke | | | |
-| | `range` | `reach`: Blöcke | 8 bis 32 | 8 | 7 |
-
-Der Preis steht im selben Eintrag, wie bei der [Anzugbank](#anzugbank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
-mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
-
-**Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
-wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
 
 ## Auktionshaus und Abholaufträge
 
@@ -594,27 +614,54 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
   - `hours`: die Zeit für Aufträge von früher ohne eigene, und die einzige, wenn `times` leer ist.
 - `cargoBoxes.maxPerPlayer`: Frachtboxen je Spieler, 1 bis 100, zusammen mit alten Verladekisten.
 
-## Leben auf Mond und Mars
+## Flaggen
 
-`life.json` legt fest, wie gefährlich Mond und Mars sind und was ihre Bewohner hinterlassen. Änderungen gelten nach einem Neustart. Für fehlende und
-falsche Werte gilt der Standard (Hinweis im Log).
+Bis CyberEnte 3.11.6 waren die Flaggen dort. Beim ersten Start mit einem neueren CyberEnte übernimmt Space einmal Schalter, Grenzen und `flags.json` aus
+`plugins/CyberEnte/` und schreibt die `flag-settings.json`; danach zählen nur noch die Dateien hier. Neu installiert sind sie aus. Solange CyberEnte die
+Flaggen noch selbst hat, bleiben sie dort und der Schalter `flags` hier tut nichts.
 
-| Schlüssel | Standard (Mars / Mond) | Bedeutung |
-|---|---|---|
-| `monsters.lootPerHour` | `25` | So viele Monster und Marstiere zusammen hinterlassen einem Spieler je Stunde eigene Beute, danach nichts mehr |
-| `monsters.<planet>.chancePerMinute` | `25` / `3` | Chance in Prozent je Spieler und Minute auf eine Gruppe; auf dem Mars nachts und jeweils weit draußen je die Hälfte mehr |
-| `monsters.<planet>.zoneDistance` | `48` / `150` | Mindestabstand von Gruppe und Spieler zu geschützten Zonen (Blöcke) |
-| `monsters.<planet>.farDistance` | `400` / `800` | Ab hier von der Station aus gilt es als weit draußen: mehr und größere Gruppen |
-| `monsters.<planet>.maxNearPlayer`, `maxPerWorld` | `8`, `40` / `3`, `9` | Höchstens so viele im Umkreis von 56 Blöcken und in der Welt |
-| `monsters.<planet>.minSquad`, `maxSquad` | `3`, `5` / `2`, `3` | Größe eines Trupps Plünderer mit Anführer |
-| `monsters.<planet>.strengthPercent` | `100` / `60` | Leben und Schaden in Prozent der Werte unter `kinds` |
-| `kinds.<art>.health`, `damage`, `loot` | siehe Datei | Leben und Schaden in halben Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder`. Beute: `item`, `min`, `max`, `chance` (Prozent) |
-| `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | Dasselbe für die Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
-| `verdania.chancePerMinute`, `maxNearPlayer` | `25`, `4` | Dasselbe für die Tiere auf Verdania: `glow_panda`, `crystal_deer`, `glow_parrot` und `fog_cat`, `loot` ist leer |
-| `moon.maxMonstersNear` | `3` | Die üblichen Monster auf der Nachtseite des Mondes: Sind so viele im Umkreis von 48 Blöcken, kommen keine neuen |
-| `meteoroids.everyMinutes` | `3` | Im Schnitt fällt je Spieler einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
-| `meteoroids.damage`, `radius` | `12`, `8` | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |
-| `meteoroids.showerEveryMinutes`, `showerRocks` | `45`, `14` | Abstand der Schauer im Schnitt und Meteoroiden je Spieler (höchstens für vier) |
+### `flag-settings.json`
+
+Grenzen, gelesen beim Start. Werte außerhalb ihres Bereichs werden auf die Grenze gesetzt (einmal eine Warnung im Log), in der Datei bleiben sie stehen.
+
+```json
+{ "maxPerChunk": 8, "maxDisplays": 128, "updatePeriod": 4, "maxDesignSize": 64, "maxLength": 8.0, "maxHeight": 6.0 }
+```
+
+| Schlüssel | Standard | Bereich | Bedeutung |
+|---|---|---|---|
+| `maxPerChunk` | `8` | 1–256 | Höchstens so viele Flaggen pro Chunk; ein Limit pro Spieler gibt es nicht |
+| `maxDisplays` | `128` | 1–1024 | Entwürfe, die mehr Block-Displays brauchen, werden beim Laden übersprungen |
+| `updatePeriod` | `4` | 1–20 | Alle wie viele Ticks die Flaggen-Welle neu berechnet wird; der Client interpoliert dazwischen |
+| `maxDesignSize` | `64` | 8–256 | Größte Breite und Höhe eines Entwurfs in `flags.json` (Pixel) |
+| `maxLength` | `8.0` | 1–32 | Größte Länge eines Flaggen-Items in Blöcken (`/flag item <design> <länge>` bzw. `<länge>x<höhe>`) |
+| `maxHeight` | `6.0` | 0,5–32 | Größte Höhe einer gestreckten Flagge in Blöcken (`<länge>x<höhe>`) |
+
+### `flags.json`
+
+Eigene Flaggen-Entwürfe. Mitgeliefert sind die 27 EU-Staaten (`be`, `bg`, `cy`, `cz`, `de`, `dk`, `ee`, `es`, `fi`, `fr`, `gr`, `hr`, `hu`, `ie`, `it`, `lt`, `lu`, `lv`, `mt`, `nl`, `at`, `pl`, `pt`, `ro`, `se`, `si`, `sk`), dazu `ch` und `regenbogen` (Liste im Spiel: `/flag designs`); Einträge in `plugins/CyberEnte-Space/flags.json` ergänzen sie bzw. ersetzen einen mitgelieferten Entwurf mit derselben ID. Zwei Formen:
+
+```json
+{
+  "fr": {
+    "name": "Frankreich",
+    "stripes": { "direction": "vertical", "colors": ["blue_concrete", "white_concrete", "red_concrete"] },
+    "width": 15, "height": 10,
+    "banner": { "base": "white", "patterns": [["stripe_left", "blue"], ["stripe_right", "red"]] }
+  },
+  "ch": {
+    "name": "Schweiz",
+    "palette": { "R": "red_concrete", "W": "white_concrete" },
+    "rows": ["RRRRRRRRRR", "RRRRWWRRRR", "…"],
+    "banner": { "base": "red", "patterns": [["straight_cross", "white"], ["border", "red"]] }
+  }
+}
+```
+
+- `stripes` (Richtung `horizontal` oder `vertical`) für Streifenflaggen, `palette` + `rows` (eine Zeile pro Pixelreihe, oben zuerst) für alles andere.
+- Farben sind Block-Materialien (Beton, Wolle, Terrakotta …).
+- `banner` ist Pflicht: so sieht das Flaggen-Item aus, und Bedrock-Spieler sehen dieses Banner statt der Flagge. Muster als `[muster, farbe]`, unterste Ebene zuerst.
+- Fehlerhafte Entwürfe werden mit einer Warnung im Log übersprungen. Wird ein Entwurf entfernt, bleiben gesetzte Flaggen in der Datenbank, werden aber nicht mehr angezeigt.
 
 ## Datenbank
 
@@ -638,3 +685,9 @@ Abholaufträge in `space_orders` und Geld, das Spieler noch bekommen, in `space_
 `space_storage` mit der Basis `crate:<id>`; `sealed!` als Sperre heißt, dass sie einen Auftrag hat, `removed!`, dass sie abgebaut ist. Ein hinterlegter Lohn steht auf keinem
 Konto, sondern nur im Auftrag. Bei mehreren Servern mit derselben Datenbank sehen alle dieselben Angebote; Aufträge gelten nur auf dem
 Server, auf dem die Kiste steht.
+
+## Umzug aus CyberEnte
+
+`features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
+Geänderte Texte von `/worlds` und der Flaggen kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
+Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.
