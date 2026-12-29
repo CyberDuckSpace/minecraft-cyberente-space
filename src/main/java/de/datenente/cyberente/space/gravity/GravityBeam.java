@@ -50,7 +50,7 @@ final class GravityBeam {
     /** On the region of both. */
     GravityBeam(Location middle, Location eye, boolean folia) {
         this.folia = folia;
-        this.beam = middle.getWorld().spawn(middle, BlockDisplay.class, display -> {
+        this.beam = middle.getWorld().spawn(unturned(middle), BlockDisplay.class, display -> {
             display.setBlock(Material.LIGHT_BLUE_STAINED_GLASS.createBlockData());
             display.setTransformation(LaserBeam.along(way(middle, eye), WIDTH));
             display.setInterpolationDuration(HeavyBody.MOVE_TICKS);
@@ -61,13 +61,21 @@ final class GravityBeam {
         });
     }
 
+    /** The way is one in the world. A display that looks where the object or monster looks would turn it once more. */
+    static Location unturned(Location middle) {
+        Location place = middle.clone();
+        place.setYaw(0);
+        place.setPitch(0);
+        return place;
+    }
+
     private static Vector way(Location middle, Location eye) {
         return HandTool.muzzle(eye).subtract(middle.toVector());
     }
 
     /** Every {@link HeavyBody#MOVE_TICKS}. */
     void show(Location middle, Location eye) {
-        HeavyBody.move(this.beam, middle, this.folia);
+        HeavyBody.move(this.beam, unturned(middle), this.folia);
         this.beam.setInterpolationDelay(0);
         this.beam.setTransformation(LaserBeam.along(way(middle, eye), WIDTH));
     }
