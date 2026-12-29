@@ -318,7 +318,7 @@
         "Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
         "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
         { "feature": "station_shops", "text": "Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. <yellow>/shop</yellow> zeigt dir unterwegs, was es wo gibt." },
-        { "feature": "selling", "text": "Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück." },
+        { "feature": "selling", "text": "Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Unten links steht, was sie alles kauft und was sie zahlt. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück." },
         { "feature": "own_gear", "text": "Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter." }
       ]
     },

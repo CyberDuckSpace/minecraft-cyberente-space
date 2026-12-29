@@ -52,7 +52,9 @@ final class SaleListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (slot == SaleWindow.BUTTON && event.getWhoClicked() instanceof Player player) this.desk.sell(player, window);
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (slot == SaleWindow.BUTTON) this.desk.sell(player, window);
+        if (slot == SaleWindow.LIST) this.desk.showList(player, window);
     }
 
     @EventHandler(priority = EventPriority.LOW)

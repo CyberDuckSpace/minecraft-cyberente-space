@@ -73,6 +73,7 @@ final class SaleDesk {
     private final Services services;
     private final SalesBook book;
     private final BuyList buyList;
+    private final PurchaseList list;
     private final LongSupplier limit;
     private final BooleanSupplier enabled;
     private final BooleanSupplier ownGoods;
@@ -91,12 +92,14 @@ final class SaleDesk {
             Services services,
             SalesBook book,
             BuyList buyList,
+            PurchaseList list,
             LongSupplier limit,
             BooleanSupplier enabled,
             BooleanSupplier ownGoods) {
         this.services = services;
         this.book = book;
         this.buyList = buyList;
+        this.list = list;
         this.limit = limit;
         this.enabled = enabled;
         this.ownGoods = ownGoods;
@@ -120,6 +123,10 @@ final class SaleDesk {
      * @param station whose goods she buys while every station has its own
      */
     void open(Player player, ShopStation station) {
+        open(player, Counter.at(player, this.ownGoods.getAsBoolean() ? station : null));
+    }
+
+    private void open(Player player, Counter counter) {
         PlayerSeller seller = this.sellers.of(player);
         boolean isPaying = this.till.goOn(seller);
         int waiting = seller.handBack();
@@ -133,7 +140,6 @@ final class SaleDesk {
             tell(player, "sell.waiting", waiting);
             return;
         }
-        Counter counter = Counter.at(player, this.ownGoods.getAsBoolean() ? station : null);
         List<Goods> goods = this.buyList.at(counter);
         if (goods.isEmpty()) {
             tell(player, "sell.nothing");
@@ -208,6 +214,28 @@ final class SaleDesk {
             LocalDate today = today();
             window.label(today, price(window.quote(today).total()));
         }
+    }
+
+    /** A click on the button for it. The window closes first, so the player has his things back. On the player's thread. */
+    void showList(Player player, SaleWindow window) {
+        if (this.open.get(player.getUniqueId()) != window) return;
+        // Not while the click is still being worked on
+        this.services
+                .scheduler()
+                .runOn(
+                        player,
+                        () -> {
+                            if (this.open.get(player.getUniqueId()) != window) return;
+                            player.closeInventory();
+                            this.list.show(player, clicker -> openAgain(clicker, window.counter()));
+                        },
+                        null);
+    }
+
+    /** From the list, which he can have carried away. */
+    private void openAgain(Player player, Counter counter) {
+        if (counter.isNear(player)) open(player, counter);
+        else player.closeInventory();
     }
 
     private String price(long total) {

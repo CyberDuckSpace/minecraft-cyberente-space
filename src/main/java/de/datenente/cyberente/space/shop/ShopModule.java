@@ -122,6 +122,14 @@ public final class ShopModule {
                 new SaleDesk.Services(logger, scheduler, messages, core::getMoney, core.getSlotPictures(), clock),
                 new SalesDatabase(database),
                 stock.buyList(),
+                new PurchaseList(
+                        messages,
+                        SpaceMenus.trade(core, messages),
+                        stock.buyList(),
+                        items,
+                        this.stations,
+                        ownGoods,
+                        core.getResourcePackPlayers()::hasPack),
                 stock::dailyLimit,
                 selling,
                 ownGoods);
@@ -142,13 +150,11 @@ public final class ShopModule {
                 SpaceMenus.trade(core, messages),
                 core::getMoney,
                 stock::groups,
-                stock.buyList(),
                 items,
                 till,
                 new ShopMenu.Rules(
                         enabled,
                         ownGoods,
-                        selling,
                         nova::isNear,
                         this.stations,
                         core.getResourcePackPlayers()::hasPack,

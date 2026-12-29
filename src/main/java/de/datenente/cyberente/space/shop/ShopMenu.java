@@ -61,7 +61,6 @@ final class ShopMenu {
      *
      * @param enabled whether the shop is open
      * @param ownGoods whether every station sells something else, and only there
-     * @param buys whether the shop buys from players
      * @param isAtShop whether the player is with the shopkeeper of a station
      * @param stations tells where he is
      * @param hasPack whether he sees our own pictures
@@ -70,7 +69,6 @@ final class ShopMenu {
     record Rules(
             BooleanSupplier enabled,
             BooleanSupplier ownGoods,
-            BooleanSupplier buys,
             Predicate<Player> isAtShop,
             ShopStations stations,
             Predicate<Player> hasPack,
@@ -81,7 +79,6 @@ final class ShopMenu {
     private final Menus menus;
     private final Supplier<Optional<MoneyService>> money;
     private final Supplier<List<ShopGroup>> groups;
-    private final BuyList buyList;
     private final ShopItems items;
     private final ShopTill till;
     private final Rules rules;
@@ -92,7 +89,6 @@ final class ShopMenu {
             Menus menus,
             Supplier<Optional<MoneyService>> money,
             Supplier<List<ShopGroup>> groups,
-            BuyList buyList,
             ShopItems items,
             ShopTill till,
             Rules rules) {
@@ -101,7 +97,6 @@ final class ShopMenu {
         this.menus = menus;
         this.money = money;
         this.groups = groups;
-        this.buyList = buyList;
         this.items = items;
         this.till = till;
         this.rules = rules;
@@ -173,12 +168,6 @@ final class ShopMenu {
                     icon(player, group),
                     clicker -> visit(clicker, counter, now -> showGroup(clicker, Shelf.of(group), now)));
             menu.button(counter.sells() ? button : button.withHint(places(group.stations())));
-        }
-        if (this.rules.buys().getAsBoolean() && !this.buyList.groups().isEmpty()) {
-            menu.button(MenuEntry.of(
-                    this.messages.text("sell.list.title"),
-                    Material.GOLD_INGOT,
-                    clicker -> visit(clicker, counter, now -> showPurchases(clicker, now))));
         }
         this.menus.show(player, menu.build());
     }
@@ -265,24 +254,6 @@ final class ShopMenu {
         return offer.amount() == 1
                 ? this.messages.text("shop.menu.one", name, offer.price())
                 : this.messages.text("shop.menu.pack", offer.amount(), name, offer.price());
-    }
-
-    /** What the shop buys and where, only to look at. */
-    private void showPurchases(Player player, Visit visit) {
-        Counter counter = visit.counter();
-        Menu.Builder menu = Menu.list(this.messages.text("sell.list.title"))
-                .text(this.messages.text("sell.list.text"))
-                .back(clicker -> visit(clicker, counter, now -> showGroups(clicker, now)));
-        for (ShopGroup group : this.buyList.groups()) {
-            for (Goods goods : this.items.goods(group)) {
-                MenuEntry button = MenuEntry.of(
-                        label(goods),
-                        icon(player, goods.item()),
-                        clicker -> visit(clicker, counter, now -> showPurchases(clicker, now)));
-                menu.button(this.rules.ownGoods().getAsBoolean() ? button.withHint(places(group.stations())) : button);
-            }
-        }
-        this.menus.show(player, menu.build());
     }
     // endregion
 
