@@ -110,7 +110,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
-| `guns` | Standard. Die [Laser Gun](features.md#waffen) fehlt in Shop und Kampfmissionen und schießt nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** trifft die Laser Gun auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
+| `guns` | Standard. [Laser Gun und Lasergewehr](features.md#waffen) fehlen in Shop und Kampfmissionen und schießen nicht, das Rezept geht nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** treffen sie auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
 | `combat_gear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
@@ -118,7 +118,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
 | `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features.md), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
 | `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features.md): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Anzugbank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
-| `upgrades` | Standard. Laser Gun, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Anzugbank [eigene Stufen](features.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `upgrades` | Standard. Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Anzugbank [eigene Stufen](features.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -528,6 +528,10 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 | 7 |
 | | `range` | `range`: Blöcke | 32 bis 80 | 32 | 7 |
 | | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
+| `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 7 |
+| | `range` | `range`: Blöcke | 64 bis 128 | 64 | 7 |
+| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
+| | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
 | `gravity_laser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
 | | `speed` | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 | 7 |
 | | `strength` | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 | 5 |
@@ -537,7 +541,7 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | | `targets` | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 | 7 |
 
 Der Preis steht im selben Eintrag, wie bei der [Anzugbank](#anzugbank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
-mitgelieferte. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
+mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
 
 **Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
 wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.

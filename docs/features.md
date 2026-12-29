@@ -431,11 +431,11 @@ die Mission (nicht mit `own_gear`), einen eigenen gibt es im Shop (150 Coins); e
 
 ### Waffen
 
-Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coins (Gravitationslaser).
+Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun), 1200 (Lasergewehr, dazu ein [Rezept](recipes.md)) und 150 Coins (Gravitationslaser).
 
 | | Java | Bedrock |
 |---|---|---|
-| Laser Gun: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
+| Laser Gun, Lasergewehr: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
 | Gravitationslaser: Monster packen | Rechtsklick, bis 12 Blöcke weit | Tippen oder Linksklick |
 | Monster wegschleudern | Linksklick | Tippen oder Linksklick |
 | Monster loslassen | Rechtsklick | Schleichen und tippen |
@@ -443,7 +443,9 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coin
 
 - **Laser Gun:** 6 Schaden (3 Herzen), 32 Blöcke weit, alle 0,75 Sekunden ein Schuss, ohne Munition. Der Missionsleiter leiht sie für
   Kampfmissionen (`defeat`). Blöcke bleiben ganz.
-- **Wen sie trifft:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Lobby, und niemanden aus der eigenen Party, solange dort
+- **Lasergewehr:** 14 Schaden (7 Herzen), 64 Blöcke weit, alle 2,5 Sekunden ein Schuss. Zählt in Kampfmissionen wie eine Laser Gun. Mit Durchschuss trifft es auch Ziele dahinter, bis zum ersten
+  Block oder Ziel, das keinen Schaden nimmt, zum Beispiel hinter einem Energieschild.
+- **Wen beide treffen:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Lobby, und niemanden aus der eigenen Party, solange dort
   „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer
   geschützten Zone steht, trifft keine Spieler. Der Schaden ist ein normaler Angriff des Schützen: PvP der Welt und
   Schutz-Plugins gelten.
@@ -462,6 +464,10 @@ Mit eingeschaltetem `upgrades` an der Anzugbank. Jeder Wert hat seine eigene Stu
 | Laser Gun | Schaden (Herzen) | 3 | 3,5 · 4 · 4,5 · 5 · 5,5 · 6 · 6,5 |
 | | Reichweite (Blöcke) | 32 | 38 · 44 · 50 · 57 · 64 · 72 · 80 |
 | | Feuertempo (Pause) | 0,75 s | 0,7 · 0,65 · 0,6 · 0,55 · 0,5 s |
+| Lasergewehr | Schaden (Herzen) | 7 | 7,5 · 8,5 · 9 · 10 · 10,5 · 11,5 · 12 |
+| | Reichweite (Blöcke) | 64 | 72 · 80 · 90 · 100 · 110 · 120 · 128 |
+| | Feuertempo (Pause) | 2,5 s | 2,35 · 2,2 · 2,05 · 1,9 · 1,75 · 1,6 · 1,5 s |
+| | Durchschuss (Ziele dahinter) | 0 | 1 · 2 |
 | Gravitationslaser | Reichweite (Blöcke) | 12 | 14 · 16 · 19 · 22 · 25 · 28 · 32 |
 | | Tempo | 100 % | 120 · 140 · 160 · 170 · 180 · 190 · 200 % |
 | | Kraft (Breite der Monster, zählt bei Fracht als) | 1,5 · 1 | 1,7 · 1,5 – 2 · 2 – 2,5 · 3 |
@@ -475,7 +481,7 @@ Mit eingeschaltetem `upgrades` an der Anzugbank. Jeder Wert hat seine eigene Stu
   Serverwechsel. Fällt ein Schiff aus der Welt, kommt dasselbe Schiff mit seinen Stufen zurück.
 - **Geräte von früher** mit einer Stufe für alles haben diese Stufe bei jedem Wert. Eine bezahlte, noch nicht eingebaute Stufe von früher verbessert alle Werte zusammen.
 - **Schutz:** Geschützte Zonen, Party und Laserschutz gelten auf jeder Stufe gleich, Blöcke bleiben ganz. Bosse und Wärter packt der Gravitationslaser nie.
-- **Folia:** Laser Gun und Gravitationslaser reichen nur bis zum Rand der eigenen Region.
+- **Folia:** Laser Gun, Lasergewehr und Gravitationslaser reichen nur bis zum Rand der eigenen Region.
 - **Geliehene Waffen** aus Missionen bekommen keine Stufen. Wer den Gravitationslaser wechselt, hat sofort die Werte des neuen.
 - **Bezahlen und Einbauen** ist ein Schritt und geht auch mit vollem Inventar. Ist das Item bis dahin weg, liegt die bezahlte Stufe als Item im Inventar und passt auf jedes gleiche
   Gerät.

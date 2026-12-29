@@ -127,6 +127,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Nur mit eingeschaltetem `combat_gear`: **Energieklinge**, **Energieschild**, **Weltraum-Ration** und **Med-Kit** gibt es im Shop oder an der Werkbank aus Eisenschwert, Schild, Steak und goldenem Apfel, immer mit einem Mondkristall. Die Klinge stößt Gegner weg, nur dieser Schild hält Laser auf, die Ration macht lange satt. Das Med-Kit heilt per Rechtsklick sofort fünf Herzen, danach braucht es 30 Sekunden Pause. Klinge und Schild leiht dir der Leiter für Kampfmissionen.
   tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
   solange ihr das dort nicht einschaltet. Blöcke bleiben ganz.
+- Das Lasergewehr ist stärker und schießt bis 64 Blöcke weit, braucht nach jedem Schuss aber 2,5 Sekunden. Bedient wird es wie die Laser Gun, auch in Kampfmissionen. Es gibt es im Shop oder an der Werkbank. *(mit `guns`)*
 - Der Gravitationslaser packt auch Monster (mit `guns` und `gravity_laser`): Rechtsklick hebt es an, Linksklick
   schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg,
   Schleichen und Tippen lässt es los. Es tut sich weh, wo es aufprallt. Nach 10 Sekunden lässt der Laser los. Bosse
@@ -210,7 +211,7 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 - Den **Kampfanzug** gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles. *(mit `combat_suit`)*
 - An der Anzugbank verbesserst du jedes Teil in drei Stufen: Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier. *(mit `combat_suit`)*
 - Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein. *(mit `combat_suit`)*
-- Laser Gun, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Anzugbank. Dort wählst du das Gerät und dann einen Wert: Schaden, Reichweite oder Feuertempo, beim Gravitationslaser Reichweite, Tempo oder Kraft, beim Traktorstrahl Reichweite, Tempo oder Anzahl. Jeder Wert hat eigene Stufen, die meisten sieben. Sie bleiben am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
+- Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Anzugbank. Dort wählst du das Gerät und dann einen Wert: Schaden, Reichweite oder Feuertempo, beim Lasergewehr auch Durchschuss (trifft Ziele dahinter), beim Gravitationslaser Reichweite, Tempo oder Kraft, beim Traktorstrahl Reichweite, Tempo oder Anzahl. Jeder Wert hat eigene Stufen, die meisten sieben. Sie bleiben am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 

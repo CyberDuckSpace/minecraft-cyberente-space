@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.upgrades;
 
+import com.google.gson.JsonObject;
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
@@ -46,11 +47,28 @@ public final class UpgradeConfig {
         this.file = file;
     }
 
-    /** Writes the file if there is none yet; one from before is converted, see {@link SingleLevels}. */
+    /**
+     * Writes the file if there is none yet; one from before is converted, see {@link SingleLevels}. An own file gets the
+     * devices it does not have yet, all that is in it stays.
+     */
     public static UpgradeConfig load(Path dataDirectory, Logger logger) {
         SingleLevels before = new SingleLevels(dataDirectory, logger);
-        return new UpgradeConfig(
-                new TemplateFile(UpgradeConfig.class, FILE_NAME, logger).load(dataDirectory, before::convert));
+        return new UpgradeConfig(new TemplateFile(UpgradeConfig.class, FILE_NAME, logger)
+                .load(dataDirectory, (own, template) -> update(before, own, template)));
+    }
+
+    private static boolean update(SingleLevels before, JsonObject own, JsonObject template) {
+        boolean isOld = SingleLevels.isOld(own);
+        // Without a copy of the old file nothing is written
+        if (isOld && !before.convert(own, template)) return false;
+        return addNew(own, template) || isOld;
+    }
+
+    private static boolean addNew(JsonObject own, JsonObject template) {
+        List<String> missing =
+                template.keySet().stream().filter(id -> !own.has(id)).toList();
+        missing.forEach(id -> own.add(id, template.get(id).deepCopy()));
+        return !missing.isEmpty();
     }
 
     /** What is missing in the file is as in the bundled one. */

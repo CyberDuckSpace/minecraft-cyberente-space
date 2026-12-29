@@ -35,6 +35,8 @@ public enum ValueKind {
     RANGE(Material.SPYGLASS, "upgrade.range.name", "upgrade.range.effect"),
     /** Between two shots. */
     PAUSE(Material.CLOCK, "upgrade.pause.name", "upgrade.pause.effect"),
+    /** Through how many targets a shot goes. */
+    PIERCE(Material.ARROW, "upgrade.pierce.name", "upgrade.pierce.effect"),
     /** In percent. */
     SPEED(Material.SUGAR, "upgrade.speed.name", "upgrade.speed.effect"),
     /** How heavy things can be. */

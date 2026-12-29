@@ -36,6 +36,8 @@ import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.Held;
 import de.datenente.cyberente.space.gravity.HeldMobs;
 import de.datenente.cyberente.space.gravity.LaserHands;
+import de.datenente.cyberente.space.guns.GunStyle;
+import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.guns.LaserShot;
 import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.GravityPower;
@@ -101,7 +103,11 @@ final class GunChecks {
     }
 
     private static Optional<ItemStack> gun() {
-        return JavaPlugin.getPlugin(CyberEnteCore.class).getExtraItems().create(GUN);
+        return item(GUN);
+    }
+
+    private static Optional<ItemStack> item(String id) {
+        return JavaPlugin.getPlugin(CyberEnteCore.class).getExtraItems().create(id);
     }
 
     void run() {
@@ -109,15 +115,23 @@ final class GunChecks {
             isTrue(gun().isEmpty(), "it can be given while it is off");
             this.server.space("enable guns");
             eventually(() -> gun().isPresent(), "still off");
+            isTrue(item(LaserRifle.ID).isPresent(), "no rifle");
+            isTrue(
+                    this.server.getServer().getRecipe(new NamespacedKey("cyberente-space", LaserRifle.ID)) != null,
+                    "no recipe");
             this.server.space("disable guns");
-            eventually(() -> gun().isEmpty(), "still on");
+            eventually(() -> gun().isEmpty() && item(LaserRifle.ID).isEmpty(), "still on");
         });
         this.server.check("there is a place to shoot", this::prepare);
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         HitRules rules = new HitRules(place -> place.getX() >= this.border, player -> Optional.empty());
         this.server.check("a shot hurts monsters and cows, and stops at walls and zones", () -> {
-            LaserShot shot = new LaserShot(rules, scheduler);
+            LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
             this.server.at(this.floor, () -> shoots(shot));
+        });
+        this.server.check("a rifle shoots through targets, but not through walls and into zones", () -> {
+            LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_RIFLE);
+            this.server.at(this.floor, () -> pierces(shot));
         });
         CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
         Messages messages = this.server.texts();
@@ -211,6 +225,43 @@ final class GunChecks {
             for (Entity entity : new Entity[] {shooter, target}) entity.remove();
         }
         return true;
+    }
+
+    /** Four in a row, the rifle goes through two. */
+    private boolean pierces(LaserShot shot) {
+        Husk shooter = holder();
+        List<Husk> row = List.of(mob(Husk.class, 3), mob(Husk.class, 5), mob(Husk.class, 8), mob(Husk.class, 10));
+        try {
+            Location aim = shooter.getEyeLocation();
+            hitsOnly(shot, shooter, aim, 0, row, 1);
+            hitsOnly(shot, shooter, aim, 2, row, 3);
+            block(6, 1, 0).setType(Material.STONE);
+            hitsOnly(shot, shooter, aim, 2, row, 2);
+            block(6, 1, 0).setType(Material.AIR);
+            this.border = this.floor.getX() + 6;
+            hitsOnly(shot, shooter, aim, 2, row, 2);
+        } finally {
+            this.border = Double.MAX_VALUE;
+            block(6, 1, 0).setType(Material.AIR);
+            shooter.remove();
+            row.forEach(Entity::remove);
+        }
+        return true;
+    }
+
+    /** The first ones of the row are hurt, the others are not. */
+    private static void hitsOnly(LaserShot shot, Husk shooter, Location aim, int pierce, List<Husk> row, int hit) {
+        for (Husk husk : row) {
+            husk.setHealth(husk.getAttribute(Attribute.MAX_HEALTH).getValue());
+            husk.setNoDamageTicks(0);
+        }
+        isTrue(shot.fire(shooter, aim, new GunPower(4, 64, 50, pierce)), "nobody is hit");
+        for (int place = 0; place < row.size(); place++) {
+            Husk husk = row.get(place);
+            boolean isHurt =
+                    husk.getHealth() < husk.getAttribute(Attribute.MAX_HEALTH).getValue();
+            isTrue(isHurt == place < hit, "number " + place + " with " + pierce + ": hurt " + isHurt);
+        }
     }
 
     /** It stands in front of the monster. */
@@ -352,7 +403,7 @@ final class GunChecks {
             });
         }
         Location above = this.floor.clone().add(0, 12, 0);
-        LaserShot shot = new LaserShot(rules, scheduler);
+        LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
         // A chunk that was just loaded takes a moment until its monsters can be found
         eventually(() -> this.server.at(above, () -> hitsFarAway(shot, above)), "nothing is hit 60 blocks away");
         Pair pair = this.server.at(above, () -> {

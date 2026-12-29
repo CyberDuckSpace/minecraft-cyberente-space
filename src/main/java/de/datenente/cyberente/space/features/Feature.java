@@ -74,7 +74,7 @@ public enum Feature implements Switch<Feature> {
     /** Heavy objects and the laser that moves them; for now only missions have something to carry. */
     GRAVITY_LASER("feature.gravity-laser", MISSIONS),
     /** The laser gun; and the gravity laser, if it is on, also takes monsters. */
-    GUNS("feature.guns", null),
+    GUNS("feature.weapons", null),
     /** Energy blade, energy shield, space ration and med kit; while it is off shop and missions have the normal things. */
     COMBAT_GEAR("feature.combat-gear", null),
     MARS("feature.mars", null),

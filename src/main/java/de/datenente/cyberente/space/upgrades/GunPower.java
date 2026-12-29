@@ -24,13 +24,14 @@
 package de.datenente.cyberente.space.upgrades;
 
 /**
- * How strong a laser gun is.
+ * How strong a laser gun is. The heavy rifle has the same numbers with other values, see {@link RiflePower}.
  *
  * @param damage of a shot; two are one heart
  * @param range blocks from the eyes
  * @param pause between two shots (ticks)
+ * @param pierce through how many targets a shot goes
  */
-public record GunPower(double damage, double range, int pause) {
+public record GunPower(double damage, double range, int pause, int pierce) {
 
     private static final Figure DAMAGE = Figure.decimal("damage", 6, 20).shownTimes(1 / 2.0);
     private static final Figure RANGE = Figure.decimal("range", 32, 80);
@@ -47,6 +48,11 @@ public record GunPower(double damage, double range, int pause) {
 
     /** Of guards, and of a gun as it is sold. */
     public static final GunPower USUAL = of(Strength.USUAL);
+
+    /** One that ends at the first target. */
+    public GunPower(double damage, double range, int pause) {
+        this(damage, range, pause, 0);
+    }
 
     public static GunPower of(Strength strength) {
         return new GunPower(strength.number(DAMAGE), strength.number(RANGE), strength.whole(PAUSE));
