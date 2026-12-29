@@ -100,6 +100,8 @@ final class MissionRewards {
                 .flatMap(kind -> kind.item().stacks(kind.amount()).stream())
                 .toList());
         player.giveExp(stage.experience());
+        // The database has given it away, a crash must not take it back
+        player.saveData();
         this.wallet.payOut(player.getUniqueId());
         this.wallet.handOutItems(player, amount -> {});
         this.messages.send(

@@ -73,8 +73,13 @@ public final class RepairAction implements SiteTask.Action {
         Runnable giveBack =
                 () -> material.forEach(kind -> player.give(kind.item().stacks(kind.amount())));
         boolean counting = this.counter.countStep(player, assignment, saved -> {
-            if (saved) this.sites.finish(site, place);
-            else this.scheduler.runOn(player, giveBack, null);
+            if (saved) {
+                this.sites.finish(site, place);
+                // It is counted, a crash must not bring the material back
+                this.scheduler.runOn(player, player::saveData, null);
+            } else {
+                this.scheduler.runOn(player, giveBack, null);
+            }
         });
         if (!counting) giveBack.run();
     }

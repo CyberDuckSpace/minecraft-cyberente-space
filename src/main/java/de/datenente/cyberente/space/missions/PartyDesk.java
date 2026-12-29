@@ -130,6 +130,8 @@ final class PartyDesk implements Listener {
                 this.messages.send(player, "mission.refused.old");
                 return;
             }
+            // It is counted, a crash must not bring the items back
+            player.saveData();
             if (answer.finished().contains(uuid)) handOutDue(player, finished);
             else answer.run().assignment(uuid, shown.mission()).ifPresent(more);
         });

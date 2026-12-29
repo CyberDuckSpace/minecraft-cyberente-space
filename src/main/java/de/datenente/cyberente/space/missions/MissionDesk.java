@@ -316,6 +316,8 @@ public final class MissionDesk {
             return;
         }
         this.steps.step(player, () -> this.database.deliver(uuid, shown, amount), giveBack, progress -> {
+            // It is counted, a crash must not bring the items back
+            player.saveData();
             this.board.update(uuid, mission, progress);
             if (progress.reward(mission).isPresent()) {
                 this.rewards.handOut(player, mission, progress, () -> this.overview.tellNext(player));
