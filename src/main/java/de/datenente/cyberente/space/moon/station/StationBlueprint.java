@@ -71,6 +71,11 @@ final class StationBlueprint {
 
     static final float SHOP_YAW = -135f;
 
+    /** Who buys from players stands next to her, beside the way to the garage. */
+    static final BlockPos BUYER = new BlockPos(-4, 1, 8);
+
+    static final float BUYER_YAW = -153f;
+
     static final BlockPos STARTER_CHEST = new BlockPos(-31, 1, -7);
 
     static final String STONECUTTER = "stonecutter[facing=west]";

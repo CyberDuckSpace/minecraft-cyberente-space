@@ -41,6 +41,8 @@ import org.junit.jupiter.api.Test;
 
 class StationBlueprintTest {
 
+    private static final List<String> FLOOR = List.of("smooth_quartz", "sea_lantern");
+
     static final Map<BlockPos, String> STATION = StationBlueprint.create();
 
     static final String DOOR = "iron_door";
@@ -167,13 +169,16 @@ class StationBlueprintTest {
 
     @Test
     void theShopkeeperStandsFreeInTheHubAwayFromTheLeader() {
-        BlockPos shop = StationBlueprint.SHOP;
         BlockPos leader = StationBlueprint.LEADER;
-        assertEquals(StationCanvas.AIR, STATION.get(shop));
-        assertEquals(StationCanvas.AIR, STATION.get(new BlockPos(shop.x(), shop.y() + 1, shop.z())));
-        assertEquals("smooth_quartz", name(STATION.get(new BlockPos(shop.x(), 0, shop.z()))));
-        assertTrue(StationRooms.inMoonStation(shop));
-        assertTrue(Math.hypot(shop.x() - leader.x(), shop.z() - leader.z()) > 6);
+        for (BlockPos shop : List.of(StationBlueprint.SHOP, StationBlueprint.BUYER)) {
+            assertEquals(StationCanvas.AIR, STATION.get(shop));
+            assertEquals(StationCanvas.AIR, STATION.get(new BlockPos(shop.x(), shop.y() + 1, shop.z())));
+            assertTrue(FLOOR.contains(name(STATION.get(new BlockPos(shop.x(), 0, shop.z())))));
+            assertTrue(StationRooms.inMoonStation(shop));
+            assertTrue(Math.hypot(shop.x() - leader.x(), shop.z() - leader.z()) > 6);
+            // The ways to the other rooms
+            assertTrue(Math.min(Math.abs(shop.x()), Math.abs(shop.z())) > 2);
+        }
     }
 
     static long count(String property) {
