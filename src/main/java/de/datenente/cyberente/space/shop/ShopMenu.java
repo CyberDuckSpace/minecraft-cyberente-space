@@ -30,7 +30,6 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -40,7 +39,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -61,6 +59,7 @@ final class ShopMenu {
      * @param ownGoods whether every station sells something else, and only there
      * @param buys whether the shop buys from players
      * @param isAtShop whether the player is with the shopkeeper of a station
+     * @param stations tells where he is
      * @param hasPack whether he sees our own pictures
      */
     record Rules(
@@ -68,13 +67,14 @@ final class ShopMenu {
             BooleanSupplier ownGoods,
             BooleanSupplier buys,
             Predicate<Player> isAtShop,
+            ShopStations stations,
             Predicate<Player> hasPack) {}
 
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Menus menus;
     private final Supplier<Optional<MoneyService>> money;
-    private final List<ShopGroup> groups;
+    private final Supplier<List<ShopGroup>> groups;
     private final BuyList buyList;
     private final ShopItems items;
     private final ShopTill till;
@@ -85,7 +85,7 @@ final class ShopMenu {
             Messages messages,
             Menus menus,
             Supplier<Optional<MoneyService>> money,
-            List<ShopGroup> groups,
+            Supplier<List<ShopGroup>> groups,
             BuyList buyList,
             ShopItems items,
             ShopTill till,
@@ -113,14 +113,15 @@ final class ShopMenu {
     /** From anywhere. */
     void open(Player player) {
         if (!this.rules.ownGoods().getAsBoolean()) open(player, Counter.ANYWHERE);
-        else if (this.rules.isAtShop().test(player)) openAt(player);
+        else if (this.rules.isAtShop().test(player))
+            openAt(player, this.rules.stations().at(player.getLocation()));
         else open(player, Counter.NOWHERE);
     }
 
-    /** At a shopkeeper. */
-    void openAt(Player player) {
+    /** At a shopkeeper with the goods of this station. */
+    void openAt(Player player, ShopStation station) {
         boolean ownGoods = this.rules.ownGoods().getAsBoolean();
-        open(player, ownGoods ? Counter.at(player, true) : Counter.ANYWHERE);
+        open(player, ownGoods ? Counter.at(player, station) : Counter.ANYWHERE);
     }
 
     private void open(Player player, Counter counter) {
@@ -159,8 +160,8 @@ final class ShopMenu {
         Menu.Builder menu = Menu.list(this.messages.text("shop.menu.title"))
                 .text(this.messages.text("shop.menu.balance", visit.money()));
         if (!counter.sells()) menu.text(this.messages.text("shop.menu.only-at-nova"));
-        for (ShopGroup group : this.groups) {
-            if (!counter.has(group) || this.items.goods(group).isEmpty()) continue;
+        for (ShopGroup group : counter.of(this.groups.get())) {
+            if (this.items.goods(group).isEmpty()) continue;
             MenuEntry button = MenuEntry.of(
                     Component.text(group.name()),
                     icon(player, group),
@@ -189,14 +190,8 @@ final class ShopMenu {
         return ShopItems.icon(item, this.rules.hasPack().test(player));
     }
 
-    /** Names of the stations, in their order. */
     private Component places(Set<ShopStation> stations) {
-        if (stations.containsAll(ShopStation.ALL)) return this.messages.text("shop.station.all");
-        List<Component> names = stations.stream()
-                .sorted(Comparator.naturalOrder())
-                .map(station -> this.messages.text(station.nameKey()))
-                .toList();
-        return Component.join(JoinConfiguration.commas(true), names);
+        return this.rules.stations().names(stations);
     }
     // endregion
 
@@ -288,7 +283,9 @@ final class ShopMenu {
             this.messages.send(player, "shop.too-far");
             return;
         }
-        Optional<ItemStack> item = this.items.create(offer.item());
+        // The window can be from before the prices were changed
+        boolean isOffered = this.groups.get().contains(group);
+        Optional<ItemStack> item = isOffered ? this.items.create(offer.item()) : Optional.empty();
         if (item.isEmpty()) {
             this.messages.send(player, "shop.gone");
             return;
@@ -301,10 +298,16 @@ final class ShopMenu {
         });
     }
 
+    /** What is not in the shop at all any more is not in the wrong place. */
+    private boolean isHere(ShopGroup group, Counter counter) {
+        List<ShopGroup> all = this.groups.get();
+        return !all.contains(group) || counter.of(all).contains(group);
+    }
+
     /** The window can be from before the stations had their own goods. */
     private boolean canBuy(Player player, ShopGroup group, Counter counter) {
         boolean isKnown = counter.station() != null || !this.rules.ownGoods().getAsBoolean();
-        return counter.sells() && isKnown && counter.has(group) && counter.isNear(player);
+        return counter.sells() && isKnown && isHere(group, counter) && counter.isNear(player);
     }
     // endregion
 }

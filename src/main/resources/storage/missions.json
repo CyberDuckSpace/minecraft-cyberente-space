@@ -10,9 +10,9 @@
       "repeatLast": true,
       "coinItem": 30,
       "stages": [
-        { "amount": 8, "coins": 10, "experience": 50, "items": { "iron_ingot": 8, "diamond": 2 } },
-        { "amount": 16, "coins": 25, "experience": 120, "items": { "iron_ingot": 16, "diamond": 4 } },
-        { "amount": 32, "coins": 60, "experience": 300, "items": { "gold_ingot": 16, "diamond": 8 } }
+        { "amount": 8, "coins": 25, "experience": 50, "items": { "iron_ingot": 8, "diamond": 2 } },
+        { "amount": 16, "coins": 50, "experience": 120, "items": { "iron_ingot": 16, "diamond": 4 } },
+        { "amount": 32, "coins": 100, "experience": 300, "items": { "gold_ingot": 16, "diamond": 8 } }
       ]
     },
     {
@@ -25,9 +25,9 @@
       "repeatLast": true,
       "coinItem": 40,
       "stages": [
-        { "amount": 8, "coins": 15, "experience": 60, "items": { "iron_ingot": 8, "gold_ingot": 4 } },
-        { "amount": 16, "coins": 35, "experience": 140, "items": { "gold_ingot": 8, "diamond": 3 } },
-        { "amount": 32, "coins": 80, "experience": 350, "items": { "gold_ingot": 16, "diamond": 8 } }
+        { "amount": 8, "coins": 35, "experience": 60, "items": { "iron_ingot": 8, "gold_ingot": 4 } },
+        { "amount": 16, "coins": 65, "experience": 140, "items": { "gold_ingot": 8, "diamond": 3 } },
+        { "amount": 32, "coins": 120, "experience": 350, "items": { "gold_ingot": 16, "diamond": 8 } }
       ]
     },
     {
@@ -169,9 +169,9 @@
       "repeatLast": true,
       "coinItem": 55,
       "stages": [
-        { "amount": 16, "coins": 30, "experience": 120, "items": { "gold_ingot": 8, "diamond": 2 } },
-        { "amount": 32, "coins": 60, "experience": 240, "items": { "gold_ingot": 12, "diamond": 5 } },
-        { "amount": 64, "coins": 110, "experience": 450, "items": { "gold_ingot": 24, "diamond": 10 } }
+        { "amount": 16, "coins": 60, "experience": 120, "items": { "gold_ingot": 8, "diamond": 2 } },
+        { "amount": 32, "coins": 120, "experience": 240, "items": { "gold_ingot": 12, "diamond": 5 } },
+        { "amount": 64, "coins": 230, "experience": 450, "items": { "gold_ingot": 24, "diamond": 10 } }
       ]
     },
     {

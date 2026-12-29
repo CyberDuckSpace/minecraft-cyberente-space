@@ -30,6 +30,7 @@ import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -42,12 +43,10 @@ import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import java.time.Clock;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
@@ -82,9 +81,19 @@ public final class ShopModule {
     private final Command command;
     private final SaleDesk desk;
     private final ShopGuide guide;
+    private final ShopStations stations;
+    private final OfferMenu offers;
 
-    /** @param database with {@link SalesDatabase#ENTITIES}; asked when it is needed */
-    public ShopModule(Services services, MoonStation station, LandingPads pads, Supplier<PluginDatabase> database) {
+    /**
+     * @param bases can have goods of their own
+     * @param database with {@link SalesDatabase#ENTITIES}; asked when it is needed
+     */
+    public ShopModule(
+            Services services,
+            MoonStation station,
+            LandingPads pads,
+            BaseDirectory bases,
+            Supplier<PluginDatabase> database) {
         this.services = services;
         CyberEnteCore core = services.core();
         TaskScheduler scheduler = services.scheduler();
@@ -96,49 +105,52 @@ public final class ShopModule {
         BooleanSupplier ownGoods = features.when(Feature.STATION_SHOPS);
 
         ShopItems items = new ShopItems(core.getExtraItems());
-        ShopCatalog catalog =
-                new ShopConfig(logger).load(services.plugin().getDataFolder().toPath());
-        BuyList buyList = new BuyList(items);
+        Clock clock = Clock.systemDefaultZone();
+        ShopStock stock = new ShopStock(
+                logger, scheduler, messages, services.plugin().getDataFolder().toPath(), items, clock);
         // All plugins have added their items and recipes by then
-        scheduler.runGlobalLater(
-                () -> {
-                    logUnknown(logger, catalog, items);
-                    buyList.check(catalog, logger);
-                },
-                1L);
+        scheduler.runGlobalLater(stock::check, 1L);
+        this.stations = new ShopStations(messages, bases);
+        this.offers = new OfferMenu(messages, SpaceMenus.trade(core, messages), this.stations, ownGoods);
 
         this.desk = new SaleDesk(
-                new SaleDesk.Services(
-                        logger, scheduler, messages, core::getMoney, core.getSlotPictures(), Clock.systemDefaultZone()),
+                new SaleDesk.Services(logger, scheduler, messages, core::getMoney, core.getSlotPictures(), clock),
                 new SalesDatabase(database),
-                buyList,
-                catalog.buyer().dailyLimit(),
+                stock.buyList(),
+                () -> stock.buyer().dailyLimit(),
                 selling,
                 ownGoods);
         listen(new SaleListener(this.desk));
-        vega(catalog.buyer().name(), station, pads, selling).moveIn(station, pads);
+        vega(stock.buyer().name(), station, pads, selling).moveIn(station, pads);
 
         ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, core::getMoney);
         listen(till);
         // The menu asks whether somebody is at the shopkeeper, and she opens the menu
         AtomicReference<ShopMenu> window = new AtomicReference<>();
-        Shopkeeper nova = nova(station, pads, enabled, player -> window.get().openAt(player));
+        Shopkeeper nova =
+                nova(station, pads, enabled, (player, at) -> window.get().openAt(player, at));
         ShopMenu menu = new ShopMenu(
                 scheduler,
                 messages,
                 SpaceMenus.trade(core, messages),
                 core::getMoney,
-                catalog.groups(),
-                buyList,
+                stock::groups,
+                stock.buyList(),
                 items,
                 till,
-                new ShopMenu.Rules(enabled, ownGoods, selling, nova::isNear, core.getResourcePackPlayers()::hasPack));
+                new ShopMenu.Rules(
+                        enabled,
+                        ownGoods,
+                        selling,
+                        nova::isNear,
+                        this.stations,
+                        core.getResourcePackPlayers()::hasPack));
         window.set(menu);
         nova.moveIn(station, pads);
         this.guide = new ShopGuide(
                 messages,
                 core::getMoney,
-                catalog.groups(),
+                stock::groups,
                 items,
                 features.when(Feature.OWN_GEAR),
                 ownGoods,
@@ -147,10 +159,11 @@ public final class ShopModule {
         services.quickMenu()
                 .addButton(new MenuButton(
                         messages.text("menu.shop"), ShopCommand.PERMISSION, enabled, Material.EMERALD, menu::open));
-        this.command = new SwitchedCommand(new ShopCommand(menu, messages), enabled);
+        this.command = new SwitchedCommand(new ShopCommand(menu, stock::reset, messages), enabled);
     }
 
-    private Shopkeeper nova(MoonStation station, LandingPads pads, BooleanSupplier enabled, Consumer<Player> onClick) {
+    private Shopkeeper nova(
+            MoonStation station, LandingPads pads, BooleanSupplier enabled, BiConsumer<Player, ShopStation> onClick) {
         Messages messages = this.services.messages();
         NpcPerson person = new NpcPerson(
                 NpcSkin.NOVA,
@@ -185,26 +198,23 @@ public final class ShopModule {
             NpcPerson person,
             Shopkeeper.Places places,
             BooleanSupplier enabled,
-            Consumer<Player> onClick) {
+            BiConsumer<Player, ShopStation> onClick) {
         Shopkeeper keeper = new Shopkeeper(
-                this.services.npcs(), this.services.core().getNpcs(), kind, person, places, enabled, onClick);
+                this.services.npcs(),
+                this.services.core().getNpcs(),
+                kind,
+                person,
+                places,
+                enabled,
+                this.stations,
+                this.offers,
+                onClick);
         listen(keeper);
         return keeper;
     }
 
     private void listen(Listener listener) {
         this.services.plugin().getServer().getPluginManager().registerEvents(listener, this.services.plugin());
-    }
-
-    private static void logUnknown(Logger logger, ShopCatalog catalog, ShopItems items) {
-        String unknown = Stream.concat(catalog.groups().stream(), catalog.buyer().groups().stream())
-                .flatMap(group -> Stream.concat(
-                        Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item)))
-                .distinct()
-                .filter(item -> !items.isKnown(item))
-                .collect(Collectors.joining(", "));
-        if (unknown.isEmpty()) return;
-        logger.info("Items in " + ShopConfig.FILE_NAME + " that do not exist here and are not shown: " + unknown);
     }
 
     /** For the missions. */

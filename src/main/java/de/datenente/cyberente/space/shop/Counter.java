@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -42,17 +43,17 @@ record Counter(@Nullable ShopStation station, @Nullable Location place, boolean 
     /** Every station has its own goods, and he is at none. */
     static final Counter NOWHERE = new Counter(null, null, false);
 
-    /** In front of somebody of the shop. */
-    static Counter at(Player player, boolean hasOwnGoods) {
-        Location place = player.getLocation();
-        return new Counter(hasOwnGoods ? ShopStation.of(place.getWorld()) : null, place, true);
+    /** In front of somebody of the shop. On the player's thread. */
+    static Counter at(Player player, @Nullable ShopStation station) {
+        return new Counter(station, player.getLocation(), true);
     }
 
     /** From there, in blocks. */
     private static final double REACH = 8;
 
-    boolean has(ShopGroup group) {
-        return this.station == null || group.stations().contains(this.station);
+    /** What of all groups there is here. */
+    List<ShopGroup> of(List<ShopGroup> groups) {
+        return this.station == null ? groups : ShopGroup.at(groups, this.station);
     }
 
     /** On the player's thread. */

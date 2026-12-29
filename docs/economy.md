@@ -1,0 +1,58 @@
+# Preise und Verdienst
+
+Wie Verdienen und Kaufen zusammenpassen. Alle Preise in Space Coins. Ändern: [`shop.json`](configuration.md#shop), Lager in `config.json`, Module in
+`suit.json`, Lohn in `missions.json`. `EconomyTest` prüft die mitgelieferten Dateien.
+
+## Was man verdient
+
+Die Zeiten sind geschätzt, nicht gemessen.
+
+| Wer | Rechnung | Ergebnis |
+|---|---|---|
+| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der sieben Missionen ohne Bedingung (510) | rund 600 |
+| Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
+| Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 500 |
+| Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
+
+Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 17 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
+in den Missionen.
+
+## Regeln
+
+- **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 65 letzte Stufen, fünf Abende nur dafür.
+- **Tagesgrenze 500:** eine gute halbe Stunde Missionen. Wer nur eine Farm laufen lässt, braucht für den Jäger 20 Tage.
+- **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
+  der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
+- **Abgeben lohnt mehr als verkaufen:** Kristalle und Marserz bringen beim Leiter mehr als bei Vega, dafür ist der Lohn dieser drei Missionen gestiegen.
+- **Werkzeug bleibt billig,** es ist zum Verdienen da. Schiffe und Fahrzeuge gehen auch an der Werkbank, der Shop ist der Weg ohne Diamanten und Netherit.
+
+## Alle Preise
+
+| Was | Preis |
+|---|---|
+| **Grundausstattung** | Leine 5 · 16 Weizen 6 · 32 Fackeln 4 · 16 Brot 8 · 16 Steaks 12 · 8 Weltraum-Rationen 20 · 8 Eisen 20 · 16 Redstone 8 · Steinspitzhacke 3 |
+| **Werkzeug** | Eisenspitzhacke 15 · Gravity Gun 150 · Abwehr-Laser 250 |
+| **Autos** | Kleinwagen 350 · Klassisch 450 · Limousine 550 · Bus 600 · Sportwagen 900 · Raumauto 1000 · Kampfauto 1100 · Panzerwagen 4000 |
+| **Boote** | Fischerboot 300 · Motorboot 450 · Rennboot 700 |
+| **Schiffe** | UFO 1200 · Späher 2500 · Rettungsschiff 3500 · Frachter 5000 · Jäger 10000 |
+| **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Med-Kit 35 · 8 Raketen 30 |
+| **Kampf ohne `combat_gear` und `guns`** | Eisenschwert 12 · Schild 10 · Bogen 10 · 32 Pfeile 8 · goldener Apfel 25 |
+| **Raumanzug** (Helm, Oberteil, Hose, Stiefel) | Eisen 170, 260, 230, 140 = 800 · Netherit 850, 1300, 1150, 700 = 4000 |
+| **Module** | 30 bis 400 je Stufe, alle zusammen 4370, dazu 278 Mondkristalle und 190 Marserz |
+| **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
+| **Stationskiste** (alle zusammen) | Reihen 250, 500, 750 · zweite Seite 1500 |
+| **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
+| **Vega zahlt, Mond** | Mondkristall 5 · Eisen 1 · Gold 2 |
+| **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 · Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |
+
+## Was noch kommt
+
+Vorschläge, damit es zu den Preisen oben passt:
+
+| Was | Preis |
+|---|---|
+| Frachtbox | klein 100, groß 250 |
+| Kampfanzug, ganz | Leder 150, Kette 250, Kupfer 400, Eisen 800, Diamant 2000, Netherit 4000 |
+| Verbesserungen an Anzug, Waffen und Strahlen | Stufe 1 bis 3: 150, 400, 1000, dazu Mondkristalle und Marserz |
+| Flugzeuge | 1500 bis 4000, Kampfflugzeug 7000 |
+| Rennen | Preisgeld je Rennen höchstens 100, damit Missionen der beste Verdienst bleiben |

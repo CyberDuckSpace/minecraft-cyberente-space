@@ -46,6 +46,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -100,6 +101,7 @@ final class ShopChecks {
             this.server.space("enable shop");
             eventually(() -> this.server.isUsable("shop"), "still off");
         });
+        this.server.check("the bundled prices are taken over, and the old file is kept", this::reset);
         this.server.check("all of our items with an own look have a picture for the menus", this::pictures);
         this.server.check("a Nova of /shop npc becomes an NPC of Core with a figure for each kind of player", () -> {
             this.server.onServer(() -> {
@@ -174,6 +176,32 @@ final class ShopChecks {
             TradeWorld.is(0, a.earned(player, day).get(), "earned");
             isTrue(!b.reserve(player, day, 50, key, 200).get().isAccepted(), "accepted again");
         });
+    }
+
+    /** From the console. The own price has to be gone at once and to stay in the copy. */
+    private void reset() throws Exception {
+        Path folder = JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
+        Path file = folder.resolve("shop.json");
+        String own = Files.readString(file).replace("\"price\": 10000", "\"price\": 9999");
+        Files.writeString(file, own);
+        console("shop reset");
+        isTrue(Files.readString(file).equals(own), "changed without a confirmation");
+        console("shop reset confirm");
+        eventually(() -> Files.readString(file).contains("\"price\": 10000"), "the own file is still there");
+        try (Stream<Path> files = Files.list(folder)) {
+            List<Path> copies = files.filter(
+                            copy -> copy.getFileName().toString().startsWith("shop-"))
+                    .toList();
+            isTrue(copies.size() == 1, copies.size() + " copies");
+            isTrue(Files.readString(copies.getFirst()).equals(own), "the copy is different");
+        }
+        // Prices are checked against the recipes of the server
+        isTrue(!Files.readString(Path.of("logs/latest.log")).contains("is not bought"), "a bundled price is too high");
+    }
+
+    private void console(String command) throws Exception {
+        this.server.onServer(() ->
+                this.server.getServer().dispatchCommand(this.server.getServer().getConsoleSender(), command));
     }
 
     private void pictures() throws Exception {

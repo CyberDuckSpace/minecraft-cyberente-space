@@ -30,6 +30,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.npc.Npcs;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
+import java.util.function.Consumer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -40,17 +41,25 @@ public final class ShopCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.shop";
 
+    /** For the prices. */
+    private static final String ADMIN_PERMISSION = "cyberente.shop.admin";
+
+    private static final String RESET = "reset";
+    private static final String CONFIRM = "confirm";
     private static final String NPC = "npc";
     private static final String CREATE = "create";
     private static final String REMOVE = "remove";
 
     private final ShopMenu menu;
+    private final Consumer<CommandSender> reset;
     private final Messages messages;
 
-    ShopCommand(ShopMenu menu, Messages messages) {
+    /** @param reset takes over the bundled {@code shop.json} and tells how it went */
+    ShopCommand(ShopMenu menu, Consumer<CommandSender> reset, Messages messages) {
         super("shop", messages.raw("command.shop.description"), messages.raw("command.shop.usage"), List.of());
         this.setPermission(PERMISSION);
         this.menu = menu;
+        this.reset = reset;
         this.messages = messages;
     }
 
@@ -58,7 +67,9 @@ public final class ShopCommand extends Command implements TreeCommand {
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
         if (!this.testPermission(sender)) return true;
-        if (!(sender instanceof Player player)) {
+        if (args.length > 0 && args[0].equalsIgnoreCase(RESET) && sender.hasPermission(ADMIN_PERMISSION)) {
+            reset(sender, args);
+        } else if (!(sender instanceof Player player)) {
             this.messages.send(sender, "common.player-only");
         } else if (args.length == 0) {
             this.menu.open(player);
@@ -70,9 +81,18 @@ public final class ShopCommand extends Command implements TreeCommand {
         return true;
     }
 
+    /** Own prices are gone from the shop then, so it takes a second word. */
+    private void reset(CommandSender sender, String[] args) {
+        boolean isSure = args.length == 2 && args[1].equalsIgnoreCase(CONFIRM);
+        if (isSure) this.reset.accept(sender);
+        else this.messages.send(sender, "shop.reset.confirm");
+    }
+
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(
-                nodes.literal(NPC, Npcs.PERMISSION).then(nodes.literal(CREATE)).then(nodes.literal(REMOVE)));
+        root.then(nodes.literal(NPC, Npcs.PERMISSION)
+                        .then(nodes.literal(CREATE))
+                        .then(nodes.literal(REMOVE)))
+                .then(nodes.literal(RESET, ADMIN_PERMISSION).then(nodes.literal(CONFIRM)));
     }
 }

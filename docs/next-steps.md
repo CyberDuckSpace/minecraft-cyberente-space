@@ -275,6 +275,12 @@ Geprüft auf Paper 26.3 mit MariaDB und simulierten Spielern: Nova in den Statio
 Inventar vor und während der Zahlung, alte Fenster, Verlassen beim Kauf, Datenbank-Ausfall, Schalter, Rechte, Server ohne Geld. Servertests auch auf 26.2
 und Folia. Offen, mit echten Clients: Aussehen von Nova (Java und Bedrock) und des Menüs.
 
+## Zu prüfen: Angebot der NPCs und Preise
+
+Geprüft nur mit Unit-Tests (Wahl, weggefallene Basis, eigene Angebote, Preise gegen Rezepte, Sicherung der alten Datei). `ShopChecks` ist um `/shop reset` ergänzt, aber noch nicht
+gelaufen. Offen, mit Spielern: `/npc create` und `/npc set` mit Vorschlägen, Menü beim Schleichen (Java mit und ohne Pack, Bedrock), Nova und Vega dicht nebeneinander,
+Nebenbasis mit eigenem Angebot, wie lange die Missionen wirklich dauern.
+
 ## Zu prüfen: Verkaufen, Shops der Stationen, eigenes Werkzeug
 
 Schalter `selling`, `station_shops`, `own_gear`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Bezahlen genau einmal, Ausfall,
