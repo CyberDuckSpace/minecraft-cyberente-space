@@ -42,6 +42,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "earth": false,
     "nether": false,
     "end": false,
+    "verdania": false,
+    "verdania_animals": false,
     "lobby": true,
     "lobby_home": true,
     "suit": true,
@@ -97,6 +99,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
 | `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
 | `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
+| `verdania` | Standard. Die Welt wird nicht angelegt; gibt es sie schon, bleibt sie, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin [Verdania](features.md#verdania) einmal an und baut die Station. Für eine vorhandene andere Welt und Folia gilt dasselbe wie bei `earth` |
+| `verdania_animals` | Standard. Es kommen keine neuen Tiere auf Verdania, vorhandene bleiben. Braucht `verdania` |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
@@ -280,7 +284,7 @@ ihre `id` auch dort.
 ```
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
-- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars), `gaia` (Erde) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
+- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars), `gaia` (Erde), `silva` (Verdania) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
   Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Weitere Missionsleiter bringt ein
   Plugin über die [API](missions-api.md) mit, hier steht dann seine `id`.
 - `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
@@ -294,8 +298,9 @@ ihre `id` auch dort.
   | `rescue_cows` | Mondkühe in die Raumstation führen; höchstens 6 stehen gleichzeitig bereit |
   | `recover_probe` | Datenspeicher aus Sonden holen, eine Sonde nach der anderen; `target` ist `moon` (Standard) oder `earth` |
   | `repair` | `target` ist `radio_mast` (Mond), `rover` (Mars) oder `weather_mast` (Erde), `items` das Material für jedes Stück |
-  | `defeat` | Gegner besiegen, `target` ist `pirates` (Mond), `guards` (Mars) oder `bandits` (Erde) |
+  | `defeat` | Gegner besiegen, `target` ist `pirates` (Mond), `guards` (Mars), `bandits` (Erde) oder `poachers` (Verdania) |
   | `rescue_people` | Gefangene auf dem Mars befreien und in die Station bringen; höchstens 4 gleichzeitig |
+  | `rescue_animals` | Seltene Tiere auf Verdania von Wilderern befreien und in die Station bringen; höchstens 4 gleichzeitig |
   | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
   | `haul` | [Schwere Fracht](features.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravity_laser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
@@ -311,14 +316,14 @@ ihre `id` auch dort.
   ```
 
   Feste Plätze dürfen auch in den geschützten Zonen liegen.
-- `item`: ein Minecraft-Item, `cyberente:moon_crystal` oder `cyberente:mars_ore`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `item`: ein Minecraft-Item, `cyberente:moon_crystal`, `cyberente:mars_ore` oder `cyberente:glow_resin`. Umbenannte oder verzauberte Items nimmt er nicht an.
 - `fail`: woran die Mission [scheitert](features.md#missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
   Datei; dort trägt man es selbst nach. `minutes` ist das Zeitlimit, in `on` stehen die Gründe:
 
   | Grund | Wann | Bei |
   |---|---|---|
   | `player_died` | Der Spieler stirbt im Umkreis von 64 Blöcken um das Ziel, ohne Ziel überall | allen |
-  | `rescue_died` | Eine Kuh oder ein befreiter Gefangener stirbt | `rescue_cows`, `rescue_people` |
+  | `rescue_died` | Eine Kuh, ein befreiter Gefangener oder ein seltenes Tier stirbt | `rescue_cows`, `rescue_people`, `rescue_animals` |
   | `cargo_destroyed` | Der Frachter mit dem Objekt wird zerstört oder eingepackt | `haul` |
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
 - `coinItem`: wie viele Space Coins die letzte Stufe zusätzlich als Item gibt, bei jeder Wiederholung. Fehlt es, ist es die Hälfte ihrer
@@ -375,7 +380,7 @@ umbenennen und neu starten.
 
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
   Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
-- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, spätere Planeten
+- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, spätere Planeten
   genauso, dazu einzelne Nebenbasen mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall. Nennt eine Gruppe eine Nebenbasis, hat diese nur
   noch solche Gruppen und die ohne Angabe, sonst hat sie das Angebot ihres Planeten; Angebot und Ankauf zählen getrennt. `other` aus alten Dateien gibt es
   nur bei NPCs, die alles haben.
@@ -394,11 +399,11 @@ bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "pri
 Schild, Steak und goldener Apfel ein `without` bekommen, Bogen und Pfeile eins mit `laser_gun`,
 und die Fahrzeuge (`vehicle:compact`, `vehicle:classic` …, Modelle wie bei [`/vehicle model`](commands.md)).
 
-Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
+Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`, `glow_resin`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
 
 ### Angebot eines NPCs
 
-`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars`, `earth`, `nether`, `end` oder der Name einer Nebenbasis. Ohne Angabe gilt
+`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania` oder der Name einer Nebenbasis. Ohne Angabe gilt
 die Station oder Nebenbasis, in der sie stehen, woanders alles; so auch bei allen, die schon stehen. Ändern: NPC ansehen und `/npc set shop <angebot>`, oder
 schleichen und ihn anklicken. Es steht in der `npcs.json` von Core und wirkt nur mit `station_shops`. Gibt es die Nebenbasis nicht mehr, bleibt ihr Angebot; einen
 Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
@@ -485,7 +490,8 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
   höchstens 80 %.
 - Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
-- `crystals`, `ore`: Mondkristalle und Marserz, 0 bis 2304. Ist `moon` oder `mars` ausgeschaltet, wird das Erz dieses Planeten nicht verlangt.
+- `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` ausgeschaltet, wird das Erz dieses
+  Planeten nicht verlangt. In eine Datei von früher trägt man `resin` selbst ein.
 
 Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
 `/give <spieler> cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.
@@ -565,6 +571,7 @@ falsche Werte gilt der Standard (Hinweis im Log).
 | `monsters.<planet>.strengthPercent` | `100` / `60` | Leben und Schaden in Prozent der Werte unter `kinds` |
 | `kinds.<art>.health`, `damage`, `loot` | siehe Datei | Leben und Schaden in halben Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder`. Beute: `item`, `min`, `max`, `chance` (Prozent) |
 | `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | Dasselbe für die Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
+| `verdania.chancePerMinute`, `maxNearPlayer` | `25`, `4` | Dasselbe für die Tiere auf Verdania: `glow_panda`, `crystal_deer`, `glow_parrot` und `fog_cat`, `loot` ist leer |
 | `moon.maxMonstersNear`, `strengthPercent` | `3`, `50` | Die üblichen Monster auf dem Mond: höchstens so viele im Umkreis von 48 Blöcken, so stark |
 | `meteoroids.everyMinutes` | `3` | Im Schnitt fällt je Spieler einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
 | `meteoroids.damage`, `radius` | `12`, `8` | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |

@@ -148,6 +148,16 @@ Nur wenn ein Admin `earth` eingeschaltet hat.
 - Mit `safe_zones`: In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon.
 - Mit `guards`: **Wachen** halten die Stationen frei von Monstern. Draußen gibt es sie wie überall.
 
+## 🌿 Verdania – `/cyberente help verdania`
+
+Nur wenn ein Admin `verdania` eingeschaltet hat.
+
+- Verdania ist ein Dschungel, der nachts leuchtet, mit Luft zum Atmen. In der Station stehen Landeplätze, Shop, Betten, Lager und **Silva** mit ihren Missionen. Bauen kannst du überall außer an der Station.
+- Im Boden steckt **Leuchtharz**, das gibt es nur hier. Du brauchst mindestens eine Steinspitzhacke. Vega kauft es, und die Werkbank für Anzüge braucht es für manche Stufen.
+- Wilderer fangen die letzten Tiere mancher Arten. Besieg sie, befreie die Tiere und bring sie zu Fuß oder mit dem Rettungsschiff in die Station.
+- Mit `verdania_animals`: Hier leben **Leuchtpanda**, **Kristallhirsch**, **Glühpapagei** und **Nebelkatze**. Zähmen: den Papagei mit Samen, die Katze mit Fisch. Pandas mögen Bambus.
+- Mit `safe_zones`: In der Station und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon.
+
 ## 🛰️ Hauptstation – `/cyberente help lobby`
 
 - Die Hauptstation ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring

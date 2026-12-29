@@ -4,6 +4,15 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Verdania
+
+Schalter `verdania` und `verdania_animals`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests (Gelände, Pflanzen, Harz, Station, Sitz der Teile, Preise, Missionen).
+Servertests (`PlanetChecks`, `LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen. Die Rettung selbst braucht echte Spieler und hat keinen Servertest.
+
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen bei Nacht, Dauer des Anlegens, Sitz der leuchtenden Teile (auf Bedrock vor allem beim
+Hirsch, in liegenden und sitzenden Tieren), Rufe, Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel.
+Braucht das Pack mit `silva`, `glow_resin` und den Tieren; in Core `own-menu-icons.txt` erneuern.
+
 ## Zu prüfen: Frachtboxen und Traktorstrahl
 
 Schalter `cargo_boxes` und `tractor_beam`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests: Aufstellen und Einpacken mit zufälligen Ausfällen, Abstürzen
@@ -19,7 +28,7 @@ Box, Schiff mit Boxen einpacken und auf dem anderen Server aufstellen, `kill -9`
 Geprüft mit Unit-Tests (Baupläne: dicht, Wege frei, nichts schwebt; Portale, Tod, Schutz, Reiseziele). Servertests (`PlanetChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
 
 Offen: wie lange das Anlegen den Server anhält, Lage der Stationen in echten Welten, Drache an der Kuppel, Portale mit echten Clients (Java und Bedrock).
-Im Pack fehlt `textures/entity/npc/gaia.png`.
+Der Skin von Gaia ist im Pack auf `work/verdania`.
 
 ## Zu prüfen: Leben auf Mond und Mars
 
