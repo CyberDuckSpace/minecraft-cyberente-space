@@ -38,8 +38,8 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who may do what with a vehicle, the same for all kinds: it belongs to whoever placed it, and only they drive, dye, pack and open
- * it, until it is free ({@link OwnerRules}). Then it belongs to the next one who drives it. Admins always may. On the region of the
+ * Who may do what with a vehicle, the same for all kinds: it belongs to whoever placed it, and only they and their party drive, dye,
+ * pack and open it, until it is free ({@link OwnerRules}). Then it belongs to the next one who drives it. Admins always may. On the region of the
  * vehicle.
  */
 final class Owners {
@@ -99,17 +99,15 @@ final class Owners {
     // region Who may
     /** Whether they may drive, dye and pack it and reach into its hold. */
     boolean mayUse(Player player, Vehicle vehicle) {
-        return isOwner(player, vehicle) || player.hasPermission(ADMIN_PERMISSION) || isFree(vehicle);
+        return isOwner(player, vehicle)
+                || isInParty(player, vehicle)
+                || player.hasPermission(ADMIN_PERMISSION)
+                || isFree(vehicle);
     }
 
-    /** Whether somebody who may not {@link #mayUse use} it may take a passenger seat: with somebody who drives it or with its owner, and always with their party. */
+    /** Whether somebody who may not {@link #mayUse use} it may take a passenger seat: with somebody who drives it or with its owner. */
     boolean mayRide(Player player, Vehicle vehicle) {
-        return vehicle.driver() != null || isOwnerAboard(vehicle) || isInParty(player, vehicle);
-    }
-
-    /** Whether they may load what a mission is about: a party flies together. */
-    boolean mayLoad(Player player, Vehicle vehicle) {
-        return isInParty(player, vehicle) || mayUse(player, vehicle);
+        return vehicle.driver() != null || isOwnerAboard(vehicle) || mayUse(player, vehicle);
     }
 
     /** Vehicles from before the owner was saved have none and are free. */

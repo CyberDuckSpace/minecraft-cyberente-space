@@ -155,14 +155,14 @@ in der Hauptstation, bei `/return` und `/worlds tp`; es gehört zu CyberEnte.
 
 ## Besitzer der Fahrzeuge
 
-Gilt für Autos, Boote, UFO und Raumschiffe. Ein Fahrzeug gehört dem, der es hinstellt. Nur er fährt und färbt es, packt es ein und öffnet den Laderaum. Übergeben heißt
+Gilt für Autos, Boote, UFO und Raumschiffe. Ein Fahrzeug gehört dem, der es hinstellt. Nur er und seine Party fahren und färben es, packen es ein und öffnen den Laderaum. Übergeben heißt
 einpacken und das Item weitergeben.
 
-- **Frei für alle** ist es, wenn der Besitzer 30 Minuten nicht darin saß (egal auf welchem Platz) oder seit 5 Minuten nicht mehr auf dem Server ist, einstellbar in der
+- **Frei für alle** ist es, wenn der Besitzer 30 Minuten nicht darin saß (egal auf welchem Platz) oder seit 30 Minuten nicht mehr auf dem Server ist, einstellbar in der
   [`config.json`](configuration.md#besitzer-der-fahrzeuge). Es gehört dann dem Nächsten, der es fährt. Bis dahin bleibt es das des alten Besitzers, sobald er wieder da ist und die
   30 Minuten noch nicht um sind.
-- Die Zeit läuft nach der Uhr weiter, auch in nicht geladenen Chunks und bei gestopptem Server. Wen ein Neustart vom Server wirft, der hat danach noch einmal 5 Minuten.
-- **Mitfahren** darf jeder, wenn jemand fährt oder der Besitzer drin sitzt, seine Party auch ohne ihn. Fahren darf sie nicht.
+- Die Zeit läuft nach der Uhr weiter, auch in nicht geladenen Chunks und bei gestopptem Server.
+- **Mitfahren** darf jeder, wenn jemand fährt oder der Besitzer drin sitzt. Fährt jemand aus der Party, bleibt es das Fahrzeug des Besitzers.
 - **Fremde** lesen beim Klick, wem es gehört und wann es frei wird.
 - **Missionen:** Schwere Fracht nimmt der Frachter des Besitzers für ihn und seine Party mit.
 - Mit `cyberente.vehicle.admin` darf man immer alles, das Fahrzeug behält dabei seinen Besitzer.

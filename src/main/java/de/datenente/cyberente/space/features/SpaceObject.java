@@ -49,6 +49,6 @@ public class SpaceObject {
         int unusedMinutes = 30;
 
         /** After its owner has left the server for so long. */
-        int awayMinutes = 5;
+        int awayMinutes = 30;
     }
 }

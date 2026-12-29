@@ -66,7 +66,7 @@ public final class Freighters {
 
     /** The same, but one of these players or their party may load it. */
     public Optional<Freighter> near(Location place, double distance, Collection<Player> loaders) {
-        return near(place, distance, ship -> loaders.stream().anyMatch(loader -> this.owners.mayLoad(loader, ship)));
+        return near(place, distance, ship -> loaders.stream().anyMatch(loader -> this.owners.mayUse(loader, ship)));
     }
 
     private Optional<Freighter> near(Location place, double distance, Predicate<Ship> wanted) {

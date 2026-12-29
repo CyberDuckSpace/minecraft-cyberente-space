@@ -8,7 +8,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Autos und Boote gibt es an der Werkbank oder im Shop. Im Fahrzeug öffnet `/vehicle` oder **F** das Bordmenü, zu Fuß stellst du mit `/vehicle` Hupen und Steuerung ein.
 - Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
 - **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
-- **Besitzer:** Was du hinstellst, gehört dir. Nur du fährst und färbst es und packst es ein. Mitfahren darf jeder, wenn du drin sitzt, deine Party immer. Sitzt du 30 Minuten nicht mehr darin oder bist 5 Minuten nicht auf dem Server, ist es für alle frei. Ein Klick zeigt, wem es gehört.
+- **Besitzer:** Was du hinstellst, gehört dir. Nur du und deine Party fahren und färben es, packen es ein und öffnen den Laderaum. Mitfahren darf jeder, wenn du drin sitzt. Sitzt du 30 Minuten nicht mehr darin, ist es für alle frei. Ein Klick zeigt, wem es gehört.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
 - **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`.

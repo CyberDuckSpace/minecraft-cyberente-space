@@ -169,17 +169,18 @@ class OwnersTest {
     }
 
     @Test
-    void ridingAlongNeedsTheOwnerADriverOrTheParty() {
+    void thePartyMayDoAllTheOwnerMay() {
         assertFalse(this.owners.mayRide(this.other, this.vehicle));
-        assertFalse(this.owners.mayLoad(this.other, this.vehicle));
+        assertFalse(this.owners.mayUse(this.other, this.vehicle));
         when(this.vehicle.riders()).thenReturn(List.of(this.owner));
         assertTrue(this.owners.mayRide(this.other, this.vehicle), "the owner is a passenger");
         when(this.vehicle.riders()).thenReturn(List.of());
         this.party = mock(Party.class);
         when(this.party.contains(this.owner.getUniqueId())).thenReturn(true);
         assertTrue(this.owners.mayRide(this.other, this.vehicle));
-        assertTrue(this.owners.mayLoad(this.other, this.vehicle));
-        assertFalse(this.owners.mayUse(this.other, this.vehicle), "the party does not fly it");
+        assertTrue(this.owners.mayUse(this.other, this.vehicle));
+        this.owners.claim(this.other, this.vehicle);
+        assertEquals(this.owner.getUniqueId(), this.saved, "the party uses it, but it stays theirs");
     }
 
     @Test

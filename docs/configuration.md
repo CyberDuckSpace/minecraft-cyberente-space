@@ -11,7 +11,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 ```json
 {
   "configVersion": 3,
-  "vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 5 },
+  "vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 30 },
   "features": {
     "vehicle": true,
     "cars": true,
@@ -96,7 +96,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 ### Besitzer der Fahrzeuge
 
 ```json
-"vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 5 }
+"vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 30 }
 ```
 
 Nach so vielen Minuten ist ein Fahrzeug [frei für alle](features.md#besitzer-der-fahrzeuge): `unusedMinutes` ohne den Besitzer darin (1 bis 43200), `awayMinutes` seit er den
