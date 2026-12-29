@@ -34,7 +34,7 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun), 1200 (Laser
 
 ## Waffen und Strahlen aufrüsten
 
-Mit eingeschaltetem `upgrades` an der Anzugbank. Jeder Wert hat seine eigene Stufe und wird einzeln verbessert ([Preise](../economy.md)).
+Mit eingeschaltetem `upgrades` an der Upgrade-Bank. Jeder Wert hat seine eigene Stufe und wird einzeln verbessert ([Preise](../economy.md)).
 
 | Gerät | Wert | ohne | Stufe 1 bis 7 |
 |---|---|---|---|

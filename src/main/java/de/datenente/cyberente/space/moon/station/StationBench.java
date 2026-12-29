@@ -72,6 +72,8 @@ public final class StationBench {
     private final BooleanSupplier enabled;
     private final Supplier<List<Component>> text;
     private final StationMarker marker = new StationMarker("station_bench");
+    /** Whether the sign has the present name of the bench. */
+    private final StationMarker signMarker = new StationMarker("station_bench_sign");
 
     /** Worlds in which it is being built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
@@ -105,7 +107,9 @@ public final class StationBench {
 
     /** On the global region. */
     private void start(World world) {
-        if (!this.enabled.getAsBoolean() || this.marker.read(world).isPresent()) return;
+        if (!this.enabled.getAsBoolean()) return;
+        boolean isBuilt = this.marker.read(world).isPresent();
+        if (isBuilt && this.signMarker.read(world).isPresent()) return;
         boolean isMars = LandingPads.isMars(world);
         Entry building = (isMars ? this.pads.entry(world) : this.station.entry(world))
                 .filter(Entry::done)
@@ -119,11 +123,16 @@ public final class StationBench {
         List<ChunkPos> around = places.stream().map(ChunkPos::of).distinct().toList();
         this.chunks
                 .snapshots(world, around)
-                .thenCompose(snapshots -> build(world, places, snapshots))
+                .thenCompose(
+                        snapshots -> isBuilt ? renameSigns(world, places, around) : build(world, places, snapshots))
                 .whenComplete((ignored, error) -> {
                     this.working.remove(world.getUID());
-                    if (error == null) this.scheduler.runGlobal(() -> this.marker.write(world, building));
-                    else {
+                    if (error == null) {
+                        this.scheduler.runGlobal(() -> {
+                            this.marker.write(world, building);
+                            this.signMarker.write(world, building);
+                        });
+                    } else {
                         this.logger.log(
                                 Level.WARNING,
                                 "The suit bench in world " + world.getName()
@@ -150,6 +159,17 @@ public final class StationBench {
                 List.of(ChunkPos.of(place)),
                 chunk -> BenchBlock.place(
                         chunk.getBlock(place.x() & 15, place.y(), place.z() & 15), FRONT, this.text.get()));
+    }
+
+    /** Benches from before Space 2.4.0 have their old name on the sign. */
+    private CompletableFuture<Void> renameSigns(World world, List<BlockPos> places, List<ChunkPos> around) {
+        return this.chunks.visit(
+                world,
+                around,
+                chunk -> places.stream()
+                        .filter(pos -> ChunkPos.of(pos).equals(new ChunkPos(chunk.getX(), chunk.getZ())))
+                        .map(pos -> chunk.getBlock(pos.x() & 15, pos.y(), pos.z() & 15))
+                        .forEach(bench -> BenchBlock.renameSign(bench, this.text.get())));
     }
 
     private static Material type(Map<ChunkPos, ChunkSnapshot> snapshots, BlockPos pos, int above) {

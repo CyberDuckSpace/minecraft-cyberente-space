@@ -106,26 +106,17 @@ final class BenchDesk {
     }
 
     // region Opening
-    /** The others get lists: on Bedrock, for who chose a form or the chat, and in creative mode. */
+    /** Only for who chose chests for his menus, whatever his game mode; the others and Bedrock get lists. */
     boolean isFor(Player player) {
         return this.hasWindow.getAsBoolean()
                 && canMoveItems(player)
                 && !this.services.bedrock().test(player)
-                && isChestOrNothing(player);
+                && this.services.area().styleOf(player) == MenuStyle.CHEST;
     }
 
-    private boolean isChestOrNothing(Player player) {
-        return this.services
-                .area()
-                .chosen(player)
-                .or(() -> MenuStyle.setting().chosen(player))
-                .map(MenuStyle.CHEST::equals)
-                .orElse(true);
-    }
-
-    /** In creative mode the client makes the items. */
+    /** Spectators cannot click on items. */
     private static boolean canMoveItems(Player player) {
-        return player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE;
+        return player.getGameMode() != GameMode.SPECTATOR;
     }
 
     void open(Player player, Location bench) {

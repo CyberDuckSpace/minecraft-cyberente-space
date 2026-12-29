@@ -42,7 +42,6 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
@@ -193,18 +192,20 @@ class BenchDeskTest {
         assertTrue(isOnTray());
     }
 
-    /** Who chose a form or the chat gets the lists. */
+    /** Only the setting counts: all but chests get the lists. */
     @Test
     void theWindowIsForThoseWhoLikeChests() {
-        when(this.area.chosen(this.player)).thenReturn(Optional.of(MenuStyle.CHEST));
+        when(this.area.styleOf(this.player)).thenReturn(MenuStyle.CHEST);
         assertTrue(this.desk.isFor(this.player));
         this.isBedrock = true;
         assertFalse(this.desk.isFor(this.player));
         this.isBedrock = false;
-        when(this.area.chosen(this.player)).thenReturn(Optional.of(MenuStyle.CHAT));
+        when(this.area.styleOf(this.player)).thenReturn(MenuStyle.CHAT);
         assertFalse(this.desk.isFor(this.player));
-        when(this.area.chosen(this.player)).thenReturn(Optional.of(MenuStyle.CHEST));
+        when(this.area.styleOf(this.player)).thenReturn(MenuStyle.CHEST);
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        assertTrue(this.desk.isFor(this.player), "the game mode makes no difference");
+        when(this.area.styleOf(this.player)).thenReturn(MenuStyle.DIALOG);
         assertFalse(this.desk.isFor(this.player));
     }
 }

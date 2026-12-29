@@ -58,7 +58,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 🔫 [Waffen](features/combat.md#waffen) | Laser Gun, Lasergewehr, Monster mit dem Gravitationslaser | – | `guns` |
-| ⬆️ [Waffen und Strahlen aufrüsten](features/combat.md#waffen-und-strahlen-aufrüsten) | Jeder Wert mit eigenen Stufen | Anzugbank | `upgrades` |
+| ⬆️ [Waffen und Strahlen aufrüsten](features/combat.md#waffen-und-strahlen-aufrüsten) | Jeder Wert mit eigenen Stufen | Upgrade-Bank | `upgrades` |
 | ⚔️ [Kampf-Sachen](features/combat.md#kampf-sachen) | Energieklinge, Energieschild, Ration und Med-Kit | – | `combat_gear` |
 
 ## [Raumanzug und Werkzeug](features/suit-and-tools.md)
@@ -67,7 +67,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 |---|---|---|---|
 | 🧑‍🚀 [Raumanzug](features/suit-and-tools.md#raumanzug) | Anzug wie Netherit, baut schneller ab | – | `suit` |
 | 🧰 [Module für den Raumanzug](features/suit-and-tools.md#module-für-den-raumanzug) | Jetpack, Rucksack, Scanner und mehr in drei Stufen | `/suit` | `suit_modules` |
-| 🛡️ [Kampfanzug](features/suit-and-tools.md#kampfanzug) | Sechs Materialien, Farbe, Verbesserungen | Anzugbank | `combat_suit` |
+| 🛡️ [Kampfanzug](features/suit-and-tools.md#kampfanzug) | Sechs Materialien, Farbe, Verbesserungen | Upgrade-Bank | `combat_suit` |
 | ⛏️ [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) | Flächen abbauen, mit Stufen | – | `mining_tools` |
 
 ## [Handel](features/trade.md)
