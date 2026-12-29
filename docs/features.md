@@ -186,6 +186,22 @@ einpacken und das Item weitergeben.
 - Mit `cyberente.vehicle.admin` darf man immer alles, das Fahrzeug behält dabei seinen Besitzer.
 - Fahrzeuge aus der Zeit davor haben keinen Besitzer und sind frei. Hatte eins schon einen, beginnen seine 30 Minuten, wenn es das erste Mal wieder geladen wird.
 
+## Autorennen
+
+Schalter `races` (gehört zu `cars`), aus bis ein Admin ihn einschaltet. Paket `race/`:
+
+- **Strecken** (`race/track`): Baupläne ohne Welt, vier fertige Kurse und eigene aus einer Zufallszahl. Jede Kurve hat mindestens 16 Blöcke Radius, damit auch 100 km/h passen.
+  Fertige Kurse ändern sich nie. Wer einen ändert, gibt ihm in `Course` eine neue Kennung, dann beginnen seine Bestzeiten von vorn.
+- **Rennwelt** (`space_races`): legt das Plugin selbst an, sie steht nicht in `worlds.json` und ist nach jedem Start neu. So bleibt auch nach einem Absturz keine Strecke stehen. Gelöscht
+  wird nur ein Ordner mit der Datei `cyberente-races`. Hat der Mond eine Inventar-Gruppe, gehört sie dazu. Bis zu 8 Strecken stehen gleichzeitig.
+- **Autos:** geliehene Sportwagen mit festen 80 km/h, damit Zeiten vergleichbar sind. Niemand kann sie färben, einpacken oder mitnehmen, auch kein Admin.
+- **Rennen:** Nur das nächste Tor zählt, und nur vorwärts. Zeiten zählen in Ticks, ein langsamer Server ändert sie nicht. 60 Sekunden ohne Tor heißt raus, nach dem ersten im Ziel
+  bleiben 60 Sekunden.
+- **Rückweg:** Der alte Platz steht am Spieler, bevor er zur Strecke kommt. Nach Absturz, Abbruch oder Tod geht es dorthin zurück.
+- **Geld:** Tabelle `space_race_stakes` in der Datenbank des Lagers. Jeder Einsatz landet genau einmal im Topf oder beim Spieler, offene Einsätze eines Absturzes gehen beim nächsten Start zurück.
+- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs, Tabelle `space_race_times` in der gemeinsamen Datenbank, also für alle Server gleich. In der Lobby hängen sie in der Rennecke im
+  Südosten, die nur entsteht, wo niemand etwas gebaut hat.
+
 ## Raketen und Laser des Jägers
 
 Raketen gibt es mit eingeschaltetem `rockets`. Der Pilot wählt sie in der Leiste (überall auch `/vehicle rocket`) schießt eine dorthin,

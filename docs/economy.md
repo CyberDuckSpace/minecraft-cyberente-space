@@ -24,6 +24,8 @@ in den Missionen.
 - **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
   der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
 - **Abgeben lohnt mehr als verkaufen:** Kristalle und Marserz bringen beim Leiter mehr als bei Vega, dafür ist der Lohn dieser drei Missionen gestiegen.
+- **Rennen sind Spaß, kein Verdienst:** Einsätze wandern nur zwischen den Spielern. Vom Server kommt ein Coin je 50 Blöcke Rennen, zusammen höchstens 100
+  (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
 - **Werkzeug bleibt billig,** es ist zum Verdienen da. Schiffe und Fahrzeuge gehen auch an der Werkbank, der Shop ist der Weg ohne Diamanten und Netherit.
 
 ## Alle Preise
@@ -55,4 +57,3 @@ Vorschläge, damit es zu den Preisen oben passt:
 | Frachtbox | klein 100, groß 250 |
 | Verbesserungen an Waffen und Strahlen | Stufe 1 bis 3: 150, 400, 1000, dazu Mondkristalle und Marserz |
 | Flugzeuge | 1500 bis 4000, Kampfflugzeug 7000 |
-| Rennen | Preisgeld je Rennen höchstens 100, damit Missionen der beste Verdienst bleiben |

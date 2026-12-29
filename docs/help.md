@@ -18,6 +18,16 @@ ausgeschaltet, fehlt ihr Thema.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: **Mausrad** wählt, **Rechtsklick** benutzt, Bedrock tippt darauf. Platz **9** bleibt dein eigenes Item, **F** öffnet das Bordmenü. Lieber nur ein Bild oder andere Tasten? Das stellst du in den `/settings` ein.
 - Nur mit eingeschaltetem `armored_car`: **Panzerwagen**: zwei Plätze, langsam, vom Mars. **Linksklick** schießt mit einem Laser, **Rechtsklick** mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge.
 
+## 🏁 Autorennen – `/cyberente help races` (oder `rennen`)
+
+- `/race` öffnet die Rennen, ein Klick auf das Auto in der Rennecke der Hauptstation auch. Dort siehst du, welche Rennen auf Fahrer warten.
+- **Allein auf Zeit** fährst du sofort los. Für ein **Rennen gegen andere** erstellst du eins, lädst ein und startest es. Bis zu 8 fahren mit, deine Party kommt mit, wenn du sie leitest.
+- Länge, Aussehen und Runden wählst du aus. Fertige Strecken sind immer gleich, nur dort zählt die beste Runde für die Bestenliste. Zufällige haben jedes Mal andere Kurven.
+- Das Auto ist geliehen, für alle gleich schnell und danach wieder weg. Du brauchst also kein eigenes. Steig vor dem Start aus deinem Fahrzeug aus.
+- Die Lampen am Rand sind Tore: Alle zählen, der Reihe nach. Hängst du fest, bringt dich `/race reset` zum letzten Tor. Mit `/race leave` steigst du aus.
+- **Einsatz:** Wer das Rennen erstellt, legt ihn fest, auch keiner ist möglich. Den Topf teilen sich die ersten drei: 60, 30 und 10 %, bei zwei Fahrern 70 und 30 %. Fällt das Rennen aus, bekommst du ihn zurück. Wer unterwegs aussteigt, verliert ihn.
+- Kommen mindestens zwei ins Ziel, gibt es etwas Preisgeld dazu. Nach dem Rennen bist du wieder dort, wo du vorher warst, auch nach einem Verbindungsabbruch. Deine Items bleiben bei dir.
+
 ## 🛸 UFO fliegen – `/cyberente help ufo` (oder `raumschiff`)
 
 - Das UFO craftest du ([Bild](recipes.md)): oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke).
