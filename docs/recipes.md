@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -14,9 +14,16 @@ Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöc
 <img src="images/recipes/ship_freighter.svg" alt="Rezept: Frachter" width="420">
 <img src="images/recipes/ship_fighter.svg" alt="Rezept: Jäger" width="420">
 
+**Flugzeuge:** Craften geht nur mit dem Schalter `planes`.
+
+<img src="images/recipes/plane_sport.svg" alt="Rezept: Sportflugzeug" width="420">
+<img src="images/recipes/plane_travel.svg" alt="Rezept: Reiseflugzeug" width="420">
+<img src="images/recipes/plane_cargo.svg" alt="Rezept: Frachtflugzeug" width="420">
+<img src="images/recipes/plane_combat.svg" alt="Rezept: Kampfflugzeug" width="420">
+
 <img src="images/recipes/ship_rocket.svg" alt="Rezept: Rakete" width="420">
 
-Raketen für Jäger und Panzerwagen gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
+Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
 
 **Kampf-Sachen:** Craften geht nur mit dem Schalter `combat_gear`. Verzauberungen und Schaden von Schwert und Schild bleiben.
 

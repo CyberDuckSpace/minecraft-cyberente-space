@@ -33,11 +33,10 @@ enum HornGroup {
     BUS("bus", "horns.group.bus", Material.CHEST_MINECART, HornKind.TRUCK, HornKind.BUS, HornKind.DOOR_CHIME),
     BOAT("boat", "horns.group.boat", Material.OAK_BOAT, HornKind.BOAT, HornKind.FOGHORN, HornKind.SHIP_BELL),
     SHIP("ship", "horns.group.ship", Material.FIREWORK_ROCKET, HornKind.UFO, HornKind.PULSE, HornKind.RED_ALERT),
-    /** There are none yet. */
     PLANE("plane", "horns.group.plane", Material.ELYTRA, HornKind.AIR_HORN, HornKind.CABIN_CHIME, HornKind.PROPELLER);
 
     /** Those with vehicles in the game. */
-    static final List<HornGroup> IN_USE = List.of(CAR, BUS, BOAT, SHIP);
+    static final List<HornGroup> IN_USE = List.of(CAR, BUS, BOAT, SHIP, PLANE);
 
     private static final String BUS_MODEL = "van";
 

@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
-/** The kinds of spaceships. Their shape, seats included, is in {@link ShipModels}. */
+/** The kinds of spaceships and planes. Their shape, seats included, is in {@link ShipModels}. */
 public enum ShipKind {
     UFO("ufo", null, 1.0, "ship.name.ufo", "ufo.item.description", null, UfoAbility::new),
     /** Alone and fast. */
@@ -52,7 +52,7 @@ public enum ShipKind {
             "ship.name.freighter",
             "ship.description.freighter-menu",
             "ship.hint.hold",
-            CargoHold::new),
+            CargoHold::armed),
     /** Shoots, see {@link FighterGuns}. */
     FIGHTER(
             "ship_fighter",
@@ -61,11 +61,34 @@ public enum ShipKind {
             "ship.name.fighter",
             "ship.description.fighter-menu",
             "ship.hint.laser",
-            FighterGuns::new);
+            FighterGuns::ofShip),
+    /** Alone and faster than every ship, but only in its world, like all planes. */
+    SPORT_PLANE(
+            "plane_sport",
+            "yellow",
+            2.0,
+            "plane.name.sport",
+            "plane.description.sport",
+            null,
+            ship -> ShipAbility.NONE),
+    /** For a whole party. */
+    TRAVEL_PLANE(
+            "plane_travel",
+            "light_blue",
+            1.3,
+            "plane.name.travel",
+            "plane.description.travel",
+            null,
+            ship -> ShipAbility.NONE),
+    /** With the hold of the freighter, faster than that. */
+    CARGO_PLANE("plane_cargo", "green", 1.0, "plane.name.cargo", "plane.description.cargo", null, CargoHold::new),
+    COMBAT_PLANE(
+            "plane_combat", "gray", 1.6, "plane.name.combat", "plane.description.combat", null, FighterGuns::ofPlane);
 
     private static final BeamPower UFO_BEAM = BeamPower.usual(8, 4, 1, false);
     private static final BeamPower RESCUE_BEAM = BeamPower.usual(8, 8, 2, false);
     private static final BeamPower FREIGHTER_BEAM = BeamPower.usual(12, 12, 4, true);
+    private static final BeamPower CARGO_PLANE_BEAM = BeamPower.usual(8, 8, 4, true);
     private static final float RESCUE_STERN = -4.2f;
 
     private final String id;
@@ -114,7 +137,21 @@ public enum ShipKind {
 
     /** The UFO was there first and has its own switch. */
     public Feature feature() {
-        return this == UFO ? Feature.UFO : Feature.SHIPS;
+        return switch (this) {
+            case UFO -> Feature.UFO;
+            case SCOUT, RESCUE, FREIGHTER, FIGHTER -> Feature.SHIPS;
+            case SPORT_PLANE, TRAVEL_PLANE, CARGO_PLANE, COMBAT_PLANE -> Feature.PLANES;
+        };
+    }
+
+    /** Planes stay in their world and can need a run-up, see {@link PlaneStart}. */
+    boolean isPlane() {
+        return feature() == Feature.PLANES;
+    }
+
+    /** Whether missions can put something into it that is too heavy for players. */
+    boolean takesHeavyFreight() {
+        return beam().takesLarge();
     }
 
     /** The name of its item in {@code /give} as {@code cyberente:<id>}, of its recipe and, with the colour, of its item model. */
@@ -146,7 +183,7 @@ public enum ShipKind {
         return this.descriptionKey;
     }
 
-    /** What the pilot reads about its ability; null if there is nothing to say. */
+    /** What the pilot reads about its ability; null if there is nothing to say. Planes say how they start. */
     @Nullable String hintKey() {
         return this.hintKey;
     }
@@ -157,6 +194,7 @@ public enum ShipKind {
             case UFO -> UFO_BEAM;
             case RESCUE -> RESCUE_BEAM;
             case FREIGHTER -> FREIGHTER_BEAM;
+            case CARGO_PLANE -> CARGO_PLANE_BEAM;
             default -> BeamPower.NONE;
         };
     }
@@ -165,7 +203,7 @@ public enum ShipKind {
     @Nullable Float stern() {
         return switch (this) {
             case RESCUE -> RESCUE_STERN;
-            case FREIGHTER -> Freighters.STERN;
+            case FREIGHTER, CARGO_PLANE -> Freighters.STERN;
             default -> null;
         };
     }

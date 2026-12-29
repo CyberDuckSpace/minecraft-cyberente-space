@@ -35,7 +35,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 /**
- * The freighters for the rest of the plugin: where one stands and which one it is. What is too heavy for the hold belongs to
+ * The freighters and cargo planes for the rest of the plugin: where one stands and which one it is. What is too heavy for the hold belongs to
  * whoever put it there, by the {@link Freighter#id}.
  */
 public final class Freighters {
@@ -90,7 +90,7 @@ public final class Freighters {
         return this.fleets.stream()
                 .map(fleet -> fleet.of(entity))
                 .filter(Objects::nonNull)
-                .filter(ship -> ship.data().kind() == ShipKind.FREIGHTER && ship.isStanding());
+                .filter(ship -> ship.data().kind().takesHeavyFreight() && ship.isStanding());
     }
 
     private static Freighter freighter(Ship ship) {

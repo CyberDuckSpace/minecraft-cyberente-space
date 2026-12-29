@@ -9,6 +9,7 @@ Was CyberEnte-Space kann. Jede Funktion lässt sich einzeln abschalten, siehe [K
 | 🚗 Fahrzeuge | Autos und Boote als Item: hinstellen, einsteigen, fahren, stehen lassen, wieder einpacken. Steht dort schon ein Fahrzeug (egal welcher Art), kommt es auf den nächsten freien Platz daneben, höchstens zehn Blöcke weiter und nie hinter eine Wand; sonst bleibt es im Inventar. Ein Fahrzeug bleibt in der Welt, auch nach einem Neustart. Fällt es ins Leere, steht es danach am Spawn der Welt, ein leeres UFO nach fünf Sekunden über dem Leeren auch. Admins geben es mit `/give`. **Bedienung:** Rechtsklick mit dem Item auf einen Block stellt es hin, Boote auch direkt aufs Wasser (höchstens `maxCarsPerChunk` je Chunk), Rechtsklick auf das Fahrzeug steigt ein (der Erste fährt), Schleichen und Rechtsklick öffnet das Menü mit „Einpacken“, zwei Schläge bauen es ab, dann liegt es als Item da. Wer es hingestellt hat, dem gehört es, siehe [Besitzer](#besitzer-der-fahrzeuge). **Modelle:** Klassisch und Limousine (4 Plätze), Sportwagen, Kleinwagen, Raumauto und Kampfauto (2), Bus (6), dazu die Boote Rennboot (2), Motorboot (4) und Fischerboot (6), je 16 Farben und eine eigene Höchstgeschwindigkeit; das Raumauto fährt auf Mond und Mars 50 km/h. Das **Kampfauto** rammt ab 14 km/h Mobs, mit der Leertaste beißt es zu, die Hupe liegt dort nur in der Leiste: 5 Herzen Schaden bis etwa 2 Blöcke vor dem Auto, einmal pro Sekunde; gezähmte Tiere, Dorfbewohner und Spieler sind sicher. **Fahren:** W Gas, S Bremse und rückwärts, A/D lenken (Bedrock: Blickrichtung), Leertaste hupt (nicht im Kampfauto; eigene Hupen für Autos, Bus und Boote, sechs davon mit Pack als eigene Sounds), Shift steigt aus. Fährt Stufen von einem Block hoch, Tacho in der Actionbar, bremst an Wänden. **Leiste und Bordmenü:** wie bei allen Fahrzeugen, siehe [Bedienung](#bedienung-der-fahrzeuge). **Boote** schwimmen an der Oberfläche, fahren auf Wasser schnell und kriechen an Land; am Ufer bleiben sie stehen. **Aussehen:** ohne Pack aus Blöcken (Maße in `vehicle-models.json`), mit dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) als genaues Modell, auch auf Bedrock (die [Lichter](concepts/cars.md#lichter) sind dort seit Pack 4.1.1 aus); für Mods siehe [Autos und Mods](concepts/cars.md) | `/vehicle` (kurz `/vh`), `/vehicle horn [kind]`; `/menu` unter Fahrzeuge | `vehicle.json` |
 | 🛸 UFO | Craftbare fliegende Untertasse für vier Spieler ([Rezept](recipes.md)), die wie ein Auto in der Welt bleibt, auch nach einem Neustart. Rechtsklick mit dem Item auf einen Block stellt sie hin, Rechtsklick auf das UFO steigt ein (der Erste fliegt), Schleichen und Rechtsklick öffnet das Menü mit „Einpacken“, nach zwei Schlägen liegt es als Item da. **Fliegen:** W/S, A/D, Leertaste hoch, Sprinten runter; Bedrock lenkt mit dem Blick. Shift steigt aus; in der Luft fallen Spieler und leeres UFO schnell und werden kurz vor dem Boden abgefangen, von Hand sinkt das UFO genauso. Über dem Leeren steht ein leeres UFO nach fünf Sekunden wieder am Spawn. **Reisen:** „Reiseziel“ in der Leiste oder ein Flug an den Rand des Himmels öffnet die Auswahl: Erde (Hauptwelt), Hauptstation (Lobby), Mond, Mars, je nach eingeschalteten Funktionen und vorhandenen Welten. Das UFO schießt mit allen Mitfliegern in den Himmel, wechselt die Welt und landet von selbst auf einem freien Landeplatz, auf der Erde am Spawn oder daneben; dort wird nichts gebaut. Noch einmal „Reiseziel“ bricht den Start ab. **Belegter Landeplatz:** Stehen dort ein Fahrzeug oder Spieler oder ist ein anderes Schiff dorthin unterwegs, nimmt das UFO einen freien Platz daneben. Ist keiner frei, bleibt es 5 Blöcke über dem, was dort steht, mehrere mit Abstand übereinander, und landet von selbst, sobald frei ist; jede Flugtaste gibt dem Piloten die Steuerung. Ein leeres Schiff sinkt nie auf Fahrzeuge oder Spieler, sondern fliegt auf freien Boden daneben. **Blitz und Traktorstrahl:** Linksklick des Piloten schießt höchstens zweimal pro Sekunde einen Blitz nach unten, der allen direkt darunter (bis 32 Blöcke tief, Radius 3,5) drei Herzen nimmt; Spielern nur, wenn PvP erlaubt ist. Alles andere liegt in der [Leiste](#bedienung-der-fahrzeuge). **Strahl halten** zieht alle unter dem UFO hoch (32 Blöcke tief, 3,5 Blöcke um die Mitte, 5 Blöcke pro Sekunde; der Name in der Leiste zeigt, wie viele erfasst sind), bis sie ganz drin sind: Spieler auf einen freien Platz, bis zu sechs Tiere und andere Mobs (`maxAnimalsInUfo`) in den Platz für Tiere, zahme nur vom Besitzer und nicht in der Lobby. Ohne freien Platz hängen sie direkt darunter. **Tiere absetzen:** in der Leiste das letzte, im Bordmenü jedes einzeln, dort auch ins Inventar; nicht aus mehr als 32 Blöcken Höhe, in Wände, Lava, Feuer oder die Leere und nicht in der Lobby. Ein Tier ist an Bord oder als Item ein vollständiges Abbild (Name, Farbe, Alter, Besitzer, Leben); das Item setzt es mit Rechtsklick auf den Boden genau einmal wieder ab. **Loslassen** hält alle auf ihrer Höhe fest, sie fliegen mit. **Kurz klicken** lässt sie los. **Bedrock**: der Strahl zieht mit jedem Tippen hoch, hält fest, lässt los. Alles geht auch mit `/vehicle` (Menü des Schiffs) und einzelnen [Befehlen](commands.md). Tiere im UFO sind im `Marker` gespeichert und überstehen Neustart, Reise, Ausschalten und Einpacken. **Hupe:** eine der Raumschiffe, gewählt im Bordmenü oder mit `/vehicle horn`. Losgelassene sinken ohne Schaden, der langsame Fall endet bei Spielern höchstens drei Sekunden nach der Landung. Nicht getroffen und gezogen werden Mitflieger, Zuschauer, Unsichtbare (`/vanish`), fliegende Spieler, Unverwundbare, Missionsleiter und Bosse. In der Lobby zieht der Strahl, der Blitz trifft dort niemanden. Ein leuchtender blauer Streifen zeigt dem Piloten, wo vorne ist. Mit Resource Pack eigenes Modell, sonst Block-Displays, auf Bedrock über Geyser; im Inventar ohne Pack ein Netherstern | Item craften, `/give <spieler> cyberente:ufo` | `config.json` (`ufo`) |
 | 🚀 Raumschiffe | Vier weitere Schiffe neben dem UFO, aus dem Shop oder von der Werkbank ([Rezepte](recipes.md)); OPs geben sie mit `/give`. [Leiste und Bordmenü](#bedienung-der-fahrzeuge) wie beim UFO, je nach Schiff mit Plätzen für Tiere, Laderaum oder Raketen. Hinstellen, Einsteigen, Steuerung, Reiseauswahl, Landen, Aussteigen und Sinken wie beim UFO. **Späher:** 1 Platz, 117 km/h. **Rettungsschiff:** 6 Plätze, 58 km/h, vier Plätze für Tiere: Rechtsklick des Piloten nimmt Tiere unter dem Schiff mit (aus der Luft 3,5 Blöcke um die Mitte und bis 10 Blöcke tief, am Boden 6 Blöcke rundum), zahme nur vom Besitzer, dazu Gerettete aus Missionen. Ist das Schiff mehr als 16 Blöcke weiter gelandet, lässt der nächste Rechtsklick alle heraus, das Bordmenü auch einzeln oder als Item (Gerettete nicht). In der Lobby steigen keine Tiere ein. **Frachter:** 2 Plätze, 39 km/h, Laderaum mit 54 Plätzen: Rechtsklick des Piloten, `/vehicle cargo` auf jedem Platz, von außen im Menü (Schleichen und Rechtsklick). Eingepackt behält er seine Ladung; über 32 KB Daten (viele volle Shulkerkisten) muss erst etwas heraus, und Schiffe mit Ladung passen nicht in den Laderaum. **Jäger:** 2 Plätze, 84 km/h, Linksklick schießt bis 40 Blöcke weit nach vorne (vier Herzen, 2,5 Schüsse pro Sekunde), dorthin, wohin der Pilot schaut, höchstens 60 Grad zur Seite. Mit `rockets` schießt er dazu Raketen. Beides trifft auch Spieler, wen und wo: [Raketen und Laser](#raketen-und-laser-des-jägers). **Ladung:** Tiere und Items stehen im Schiff in der Welt oder im eingepackten Item, nie in beiden; sie überstehen Neustart, Reise und Einpacken. Ein Schiff mit Ladung, das als Item herumliegt, verschwindet, verbrennt und explodiert nicht. Farbstoff färbt jedes Raumschiff, auch das UFO. Mit Resource Pack eigene Modelle, sonst Block-Displays gleicher Form, auf Bedrock über Geyser | Item craften, `/give <spieler> cyberente:ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter` | `config.json` (`ships`) |
+| ✈️ Flugzeuge | Sport-, Reise-, Fracht- und Kampfflugzeug für jede Welt, aber nicht zwischen den Planeten. Jeder wählt in `/settings`, ob er mit Anlauf startet oder einfach wie das UFO. Mit dem Schalter `planes`, Einzelheiten: [Flugzeuge](#flugzeuge) |
 | 🔴 Mars | Welt (`MARS`) aus rotem Sandstein mit Kratern, höhere Sprünge (nicht in dichten Räumen, siehe Mond), Survival-Modus, eigenes Erz. Eine kleine Station mit Landeplatz entsteht einmal pro Welt am Spawn oder auf dem nächsten freien Platz; steht sie am Spawn, liegt der Welt-Spawn danach in ihrer Kuppel | `/worlds` | `config.json` |
 | 👾 Leben auf dem Mars | **Monster** (`mars_monsters`): Trupps aus 3–5 **Plünderern** mit Anführer und Laserwaffen (sie zielen hör- und sichtbar, wer ausweicht, wird nicht getroffen), schnelle **Staubläufer** im Rudel und langsame, starke **Felsbrocken**. Sie erscheinen 28–40 Blöcke entfernt, nie nahe an geschützten Zonen oder am Ziel der gemerkten Mission, nachts und weit draußen öfter. Sie jagen nur Spieler, lassen Blöcke und Fahrzeuge ganz und verschwinden, wenn 80 Blöcke weit niemand ist. Beute nur für Spieler und nur für 25 je Stunde. **Tiere** (`mars_animals`): **Rostschaf** (rostfarbene Wolle, Eisenklümpchen) und **Panzerling** (großes Gürteltier, Hornschilde), beide züchtbar wie ihre Verwandten. Werte: [Konfiguration](configuration.md#leben-auf-mond-und-mars) |
 | ☄️ Gefährlicher Mond | Mit `meteor_showers` fallen Meteoroiden öfter, größer und stärker, etwa alle 45 Minuten ein Schauer von einer Minute mit 15 Sekunden Vorwarnung. Ein Schatten am Boden zeigt den Einschlag. Unter einem Dach und in geschützten Zonen passiert nichts, Bauten und Fahrzeuge bleiben ganz, Tiere spüren nur den leichten Schaden. Die Rettungsmission hat immer leichte. Mit `moon_monsters` nur wenige, schwache Monster und weit draußen selten 2–3 schwächere Plünderer |
@@ -163,7 +164,7 @@ Mit `station_chest`: Die Redstone-Truhe im Lagerraum neuer Stationen und Nebenba
 
 ## Bedienung der Fahrzeuge
 
-Für Autos, Boote, UFO und Raumschiffe gleich. Wer fährt, sieht in der Leiste Bilder von dem, was das Fahrzeug kann:
+Für Autos, Boote, UFO, Raumschiffe und Flugzeuge gleich. Wer fährt, sieht in der Leiste Bilder von dem, was das Fahrzeug kann:
 
 | | Java | Bedrock |
 |---|---|---|
@@ -181,7 +182,7 @@ Chat öffnet, dazu die Belegung je Fahrzeugart. Dasselbe steht im Bordmenü unte
 **Bordmenü:** nur, was das Fahrzeug kann und was auf keiner Taste liegt: Reiseziel, Laderaum, Tiere, Mitfahrer (ein Klick lässt sie aussteigen), Einpacken. Von
 außen mit Schleichen und Rechtsklick: Laderaum und Einpacken. Zweimal schlagen packt weiter ein.
 
-**Reiseziel:** Die Nadel zeigt zum Ziel, wenn es in dieser Welt liegt, sonst in Fahrtrichtung. Autos und Boote haben sie nur mit einem Ziel. Darunter stehen die Welten
+**Reiseziel:** Die Nadel zeigt zum Ziel, wenn es in dieser Welt liegt, sonst in Fahrtrichtung. Autos, Boote und Flugzeuge haben sie nur mit einem Ziel. Darunter stehen die Welten
 (nur Raumschiffe), die Basen und das Ziel in Worten, etwa „230 m nach Nordosten“.
 
 **Kurz blind beim Reisen:** Über dem Himmel wird es erst eine halbe Sekunde dunkel, für alle an Bord, die das in `/settings` nicht ausgeschaltet haben. Solange fliegt das
@@ -194,7 +195,7 @@ in der Hauptstation, bei `/return` und `/worlds tp`; es gehört zu CyberEnte.
 
 ## Besitzer der Fahrzeuge
 
-Gilt für Autos, Boote, UFO und Raumschiffe. Ein Fahrzeug gehört dem, der es hinstellt. Nur er und seine Party fahren und färben es, packen es ein und öffnen den Laderaum. Übergeben heißt
+Gilt für Autos, Boote, UFO, Raumschiffe und Flugzeuge. Ein Fahrzeug gehört dem, der es hinstellt. Nur er und seine Party fahren und färben es, packen es ein und öffnen den Laderaum. Übergeben heißt
 einpacken und das Item weitergeben.
 
 - **Frei für alle** ist es, wenn der Besitzer 30 Minuten nicht darin saß (egal auf welchem Platz) oder seit 30 Minuten nicht mehr auf dem Server ist, einstellbar in der
@@ -245,8 +246,28 @@ steht kurz ein rotes X, und nach einer halben Sekunde geht der nächste Versuch.
 
 | | Schaden | Pause | Reichweite |
 |---|---|---|---|
-| Jäger | 4 Herzen | 0,4 s | 80 Blöcke |
+| Jäger, Kampfflugzeug | 4 Herzen | 0,4 s | 80 Blöcke |
 | Rettungsschiff, Frachter | 1,5 Herzen | 0,6 s | 50 Blöcke |
+
+## Flugzeuge
+
+Mit dem Schalter `planes`. Vier Modelle in 16 Farben, vom Shop auf dem Mond oder der [Werkbank](recipes.md). Alles, was hier nicht steht, ist wie bei den Raumschiffen:
+Hinstellen, Einpacken, Besitzer, Färben, Bordmenü.
+
+| | Plätze | Tempo | Dazu |
+|---|---|---|---|
+| Sportflugzeug | 1 | 130 km/h | – |
+| Reiseflugzeug | 7 | 84 km/h | – |
+| Frachtflugzeug | 3 | 65 km/h | Laderaum, Boxen, schwere Fracht und Traktorstrahl wie der Frachter, mit 8 statt 12 Plätzen für Tiere und Spieler, ohne Laser |
+| Kampfflugzeug | 2 | 104 km/h | Laser und Raketen wie der [Jäger](#raketen-und-laser-des-jägers) |
+
+- **Wo:** in jeder Welt, auch auf Mond und Mars, nie von einer Welt in die andere. Ganz oben steigen sie nicht weiter.
+- **Einfach wie das UFO** (Standard): senkrecht hoch und runter, ohne Taste schweben.
+- **Mit Anlauf** (`/settings`, Fahrzeug-Steuerung, „Flugzeug starten“, gilt auf allen Servern): Vorwärts beschleunigt, ab 43 km/h hebt Springen ab; dafür reichen 9 bis 18 Blöcke.
+  Ohne Gas gleitet es, unter 43 km/h sinkt es, höchstens 7 Blöcke je Sekunde. Sprinten sinkt, Rückwärts bremst, am Boden rollt es damit zurück. Die Actionbar sagt, was gerade geht.
+- **Startbahn:** Mit Anlauf zeigt die Actionbar ab 300 Blöcken Pfeil und Entfernung zum nächsten Ende der Startbahn der Hauptstation. Zu allen Basen führt `/bases`.
+- **Sicher:** An einer Wand bleibt es stehen und sinkt. Vor der Weltgrenze hält es an, vor ungeladenen Chunks wartet es und fliegt dann weiter. Es geht nie kaputt, und niemand
+  wird verletzt. Steigt der Pilot aus oder verlässt er den Server, landet es von selbst, über dem Leeren kommt es an den Spawn.
 
 ## Panzerwagen
 
@@ -368,7 +389,7 @@ die Mission (nicht mit `own_gear`), einen eigenen gibt es im Shop (150 Coins); e
   Triebwerk mit zwei und der Satellit mit drei Lasern.
 - **Start und Ziel:** Das Objekt erscheint, sobald jemand mit der Mission näher als 64 Blöcke am Start ist. Es zählt, wenn es losgelassen in
   der Markierung (3 Blöcke um die Mitte) auf dem Boden liegt.
-- **Frachter:** Wer das Objekt eine Sekunde ruhig hinten an einen Frachter hält, lädt es ein; in jeden passt eins. Ein Klick auf den Frachter mit dem Laser in
+- **Frachter und Frachtflugzeug:** Wer das Objekt eine Sekunde ruhig hinten an einen Frachter hält, lädt es ein; in jeden passt eins. Ein Klick auf den Frachter mit dem Laser in
   der Hand holt es heraus, auch auf Landeplätzen. Nach 30 Minuten an Bord liegt es wieder am Start. Wird der Frachter eingepackt oder
   zerstört, scheitert die Mission; ohne `fail` in der `missions.json` liegt es dann auch wieder am Start.
 - **Nichts geht verloren, nichts verdoppelt sich:** Wer den Laser weglegt, stirbt, den Server verlässt, einsteigt oder die Welt wechselt,
@@ -409,7 +430,7 @@ Mit eingeschaltetem `upgrades` an der Anzugbank, je Stufe 150, 400 und 1000 Coin
 | Gravitationslaser: Blöcke, Tempo, Breite der Monster, zählt bei Fracht als | 12 · 100 % · 1,5 · 1 | 13 · 120 % · 1,7 · 1,5 | 14 · 140 % · 2 · 2 | 15 · 160 % · 2,5 · 3 |
 | Traktorstrahl: Blöcke, Blöcke/s, mehr auf einmal | 32 · 5 · 0 | 40 · 6,5 · 2 | 48 · 8 · 4 | 56 · 10 · 8 |
 
-- **Schiffe** (UFO, Rettungsschiff, Frachter) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Rettungsschiff und Frachter brauchen
+- **Schiffe** (UFO, Rettungsschiff, Frachter, Frachtflugzeug) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Rettungsschiff und Frachter brauchen
   dafür `tractor_beam`. Wie viel hineinpasst, bleibt gleich.
 - **Die Stufe steht im Item oder im Schiff** und in der Beschreibung des Items, beim Schiff auch im Bordmenü. Sie bleibt beim Aufstellen, Einpacken, Färben, Absturz und
   Serverwechsel. Fällt ein Schiff aus der Welt, kommt dasselbe Schiff mit seiner Stufe zurück.
@@ -470,7 +491,7 @@ Zwei Schalter, die man einzeln einschaltet: `cargo_boxes` (braucht `storage`) un
 
 | | UFO | Rettungsschiff | Frachter |
 |---|---|---|---|
-| Boxen | 1 kleine | 2 kleine | 4, auch große |
+| Boxen | 1 kleine | 2 kleine | 4, auch große (ebenso das Frachtflugzeug) |
 | Tiere und Spieler zusammen | 4 Plätze und 6 Tiere wie bisher, mit `tractor_beam` zusammen begrenzt | 8 | 12 |
 | Beladen | Strahl | hinten oder Strahl | hinten oder Strahl |
 

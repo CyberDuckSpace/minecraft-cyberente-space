@@ -47,6 +47,7 @@ import org.bukkit.plugin.Plugin;
  * @param cargo the cargo boxes in the ships
  * @param hasBeams whether all large ships have a tractor beam, not only the UFO
  * @param beamLevels what the levels of the beams bring
+ * @param planes what only planes need
  * @param fade makes everybody blind before a trip
  */
 public record ShipServices(
@@ -67,4 +68,5 @@ public record ShipServices(
         ShipCargo cargo,
         BooleanSupplier hasBeams,
         Track<BeamBoost> beamLevels,
+        PlaneServices planes,
         TravelFade fade) {}

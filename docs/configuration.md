@@ -21,6 +21,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "races": false,
     "ufo": true,
     "ships": true,
+    "planes": false,
     "rockets": false,
     "moon": true,
     "station": true,
@@ -79,14 +80,15 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo`, `ships` und `rockets` ruhen |
+| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo`, `ships`, `planes` und `rockets` ruhen |
 | `races` | Laufende Rennen fallen aus, Einsätze kommen zurück, alle sind wieder dort, wo sie vorher waren. Die Rennwelt wird gelöscht, `/race`, Menüknopf, Auto und Bestenlisten in der Lobby fehlen. Bestzeiten bleiben. Braucht `cars` und einen Server, der Welten erzeugen kann (nicht Folia) |
-| `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
+| `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo`, `ships` und `planes` auch `/vehicle` |
 | `armored_car` | Standard. Den [Panzerwagen](features.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
 | `bedrock_cars` | Standard. Bedrock-Spieler sehen das Kampfauto als Modell am Rüstungsständer. **Eingeschaltet** (Versuch) ist es für sie eine eigene Entity mit rollenden Rädern, Maul und Licht. Braucht `cars`, Geyser auf diesem Server und dort die [Erweiterung](concepts/cars.md#eigene-entity-für-bedrock-versuch). Fehlt etwas, bleibt das alte Aussehen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Tiere bleiben gespeichert, sind aber zu. |
-| `rockets` | Standard. Jäger und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
+| `planes` | Standard. [Flugzeuge](features.md#flugzeuge) gibt es weder im Shop noch an der Werkbank oder mit `/give`; stehende verschwinden wie die Schiffe und kommen beim Einschalten mit Ladung wieder. Eine `shop.json` von früher bekommt die Gruppe „Flugzeuge“ nicht von selbst |
+| `rockets` | Standard. Jäger, Kampfflugzeug und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |

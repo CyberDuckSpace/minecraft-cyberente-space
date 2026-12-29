@@ -55,6 +55,9 @@ final class VehicleLaser {
 
     static final Strength FIGHTER = new Strength(8, 8, 80, new Vector(2.5, 0.8, 0.7));
 
+    /** As strong as the fighter, the cannons are at the tips of the wings. */
+    static final Strength COMBAT_PLANE = new Strength(8, 8, 80, new Vector(2.95, 0.8, 0));
+
     /** Ships that are no warships can only defend themselves. */
     static final Strength RESCUE = new Strength(3, 12, 50, new Vector(0.9, 0.7, 2.8));
 

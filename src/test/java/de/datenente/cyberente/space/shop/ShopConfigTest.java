@@ -96,6 +96,7 @@ class ShopConfigTest {
                         "Autos und Boote",
                         "Frachtboxen",
                         "Raumschiffe und Raumauto",
+                        "Flugzeuge",
                         "Werkzeug",
                         "Kampf"),
                 groups.stream().map(ShopGroup::name).toList());
@@ -105,7 +106,9 @@ class ShopConfigTest {
         for (ShopGroup group : groups) {
             boolean hasShip = group.offers().stream()
                     .map(ShopOffer::item)
-                    .anyMatch(item -> item.equals("ufo") || item.startsWith("ship_") && !item.equals("ship_rocket"));
+                    .anyMatch(item -> item.equals("ufo")
+                            || item.startsWith("plane_")
+                            || item.startsWith("ship_") && !item.equals("ship_rocket"));
             if (hasShip) assertEquals(Set.of(MOON), group.stations(), group.name());
         }
         assertTrue(prices.get("vehicle:armored") > prices.get("ufo")
@@ -164,7 +167,7 @@ class ShopConfigTest {
         Files.writeString(file, own);
         assertEquals(Optional.of("shop-2026-12-29_14-03-05.json"), this.config.renew(this.folder, now));
         assertEquals(own, Files.readString(this.folder.resolve("shop-2026-12-29_14-03-05.json")));
-        assertEquals(7, this.config.load(this.folder).groups().size());
+        assertEquals(8, this.config.load(this.folder).groups().size());
         assertEquals(List.of(), this.warnings);
         String renewed = Files.readString(file);
         assertThrows(IOException.class, () -> this.config.renew(this.folder, now), "would lose the copy");
@@ -210,7 +213,7 @@ class ShopConfigTest {
     void aBrokenFileIsNotOverwritten() throws IOException {
         Path file = this.folder.resolve(ShopConfig.FILE_NAME);
         Files.writeString(file, "{\"groups\": [");
-        assertEquals(7, this.config.load(this.folder).groups().size());
+        assertEquals(8, this.config.load(this.folder).groups().size());
         assertEquals("{\"groups\": [", Files.readString(file));
         assertEquals(1, this.warnings.size());
     }

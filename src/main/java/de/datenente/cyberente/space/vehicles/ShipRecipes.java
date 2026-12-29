@@ -28,7 +28,7 @@ import org.bukkit.Material;
 import org.bukkit.plugin.Plugin;
 
 /**
- * The crafting recipes of the spaceships. Everything for them can be found on the earth: the first flight starts there.
+ * The crafting recipes of the spaceships and planes. Everything for them can be found on the earth: the first flight starts there.
  * The UFO is the cheapest one.
  */
 final class ShipRecipes {
@@ -45,6 +45,10 @@ final class ShipRecipes {
         rescue(plugin);
         freighter(plugin);
         fighter(plugin);
+        sportPlane(plugin);
+        travelPlane(plugin);
+        cargoPlane(plugin);
+        combatPlane(plugin);
     }
 
     private void ufo(Plugin plugin) {
@@ -109,6 +113,58 @@ final class ShipRecipes {
                 .ingredient('D', Material.DIAMOND_BLOCK)
                 .ingredient('N', Material.NETHERITE_INGOT)
                 .result(this.items.create(ShipKind.FIGHTER))
+                .register(plugin);
+    }
+
+    private void sportPlane(Plugin plugin) {
+        CustomShapedRecipe.of()
+                .key("plane_sport")
+                .shape(" G ", "PIP", " F ")
+                .ingredient('G', Material.GLASS)
+                .ingredient('P', Material.PHANTOM_MEMBRANE)
+                .ingredient('I', Material.IRON_BLOCK)
+                .ingredient('F', Material.BLAST_FURNACE)
+                .result(this.items.create(ShipKind.SPORT_PLANE))
+                .register(plugin);
+    }
+
+    private void travelPlane(Plugin plugin) {
+        CustomShapedRecipe.of()
+                .key("plane_travel")
+                .shape("GGG", "PIP", "FMF")
+                .ingredient('G', Material.GLASS)
+                .ingredient('P', Material.PHANTOM_MEMBRANE)
+                .ingredient('I', Material.IRON_BLOCK)
+                .ingredient('F', Material.BLAST_FURNACE)
+                .ingredient('M', Material.MINECART)
+                .result(this.items.create(ShipKind.TRAVEL_PLANE))
+                .register(plugin);
+    }
+
+    private void cargoPlane(Plugin plugin) {
+        CustomShapedRecipe.of()
+                .key("plane_cargo")
+                .shape("IGI", "PCP", "FCF")
+                .ingredient('I', Material.IRON_BLOCK)
+                .ingredient('G', Material.GLASS)
+                .ingredient('P', Material.PHANTOM_MEMBRANE)
+                .ingredient('C', Material.CHEST)
+                .ingredient('F', Material.BLAST_FURNACE)
+                .result(this.items.create(ShipKind.CARGO_PLANE))
+                .register(plugin);
+    }
+
+    private void combatPlane(Plugin plugin) {
+        CustomShapedRecipe.of()
+                .key("plane_combat")
+                .shape("RGR", "PDP", "FNF")
+                .ingredient('R', Material.REDSTONE_BLOCK)
+                .ingredient('G', Material.GLASS)
+                .ingredient('P', Material.PHANTOM_MEMBRANE)
+                .ingredient('D', Material.DIAMOND_BLOCK)
+                .ingredient('F', Material.BLAST_FURNACE)
+                .ingredient('N', Material.NETHERITE_INGOT)
+                .result(this.items.create(ShipKind.COMBAT_PLANE))
                 .register(plugin);
     }
 }

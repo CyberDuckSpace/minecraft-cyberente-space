@@ -200,7 +200,8 @@ public final class ShipFleet extends Fleet<Ship> {
         ship.start(pilot);
         boolean bedrock = this.services.viewers().isBedrock(pilot);
         this.messages.send(pilot, bedrock ? this.shipTexts.controlsBedrock() : this.shipTexts.controlsJava());
-        String hint = ship.data().kind().hintKey();
+        ShipKind kind = ship.data().kind();
+        String hint = kind.isPlane() ? this.services.planes().start().of(pilot).hintKey() : kind.hintKey();
         if (hint != null) this.messages.send(pilot, hint);
     }
     // endregion

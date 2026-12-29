@@ -34,15 +34,18 @@ import org.junit.jupiter.api.Test;
 class BeamPowerTest {
 
     @Test
-    void onlyTheFreighterTakesLargeBoxes() {
+    void onlyFreightersTakeLargeBoxes() {
         for (ShipKind kind : ShipKind.values()) {
             BeamPower power = kind.beam();
-            assertEquals(kind == ShipKind.FREIGHTER, power.takesLarge(), kind.name());
+            assertEquals(kind == ShipKind.FREIGHTER || kind == ShipKind.CARGO_PLANE, power.takesLarge(), kind.name());
+            // Heavy freight goes in through the back
+            if (kind.takesHeavyFreight()) assertEquals(Freighters.STERN, kind.stern(), kind.name());
             // Whatever goes in through the back must have a place there
             if (kind.stern() != null) assertTrue(power.boxes() > 0, kind.name());
         }
         assertEquals(0, ShipKind.SCOUT.beam().boxes());
         assertEquals(0, ShipKind.FIGHTER.beam().boxes());
+        assertEquals(0, ShipKind.COMBAT_PLANE.beam().boxes());
     }
 
     @Test

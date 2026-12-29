@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runway;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.warps.StationWarps;
@@ -109,6 +110,11 @@ public final class BaseDirectory {
                 .filter(SmallBase::isDone)
                 .map(base -> official(world, planet, base))
                 .toList();
+    }
+
+    /** The one at the main station of this world. From any thread. */
+    public Optional<Runway> runway(World world) {
+        return this.runways.runway(world);
     }
 
     /** The landing pads and the runway of a base. */

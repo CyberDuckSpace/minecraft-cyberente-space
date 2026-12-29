@@ -77,6 +77,23 @@
       ]
     },
     {
+      "name": "planes",
+      "aliases": ["flugzeug", "flugzeuge"],
+      "permission": null,
+      "title": "Flugzeuge",
+      "lines": [
+        "Vier Flugzeuge gibt es im Shop oder an der Werkbank. Sie fliegen in jeder Welt, auch auf Mond und Mars, aber nicht von einem Planeten zum anderen. Einsteigen, Leiste, Bordmenü, Farbe, Hupe und Einpacken gehen wie bei den Raumschiffen.",
+        "<aqua>Sportflugzeug</aqua>: ein Platz, mit 130 km/h das schnellste. <aqua>Reiseflugzeug</aqua>: sieben Plätze, 84 km/h.",
+        "<aqua>Frachtflugzeug</aqua>: drei Plätze, 65 km/h. Laderaum, Frachtboxen und schwere Fracht wie beim Frachter, hinten ist die Rampe.",
+        "<aqua>Kampfflugzeug</aqua>: zwei Plätze, 104 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, nach denselben Regeln wie der Jäger: Er trifft alle, nur nicht in geschützten Gebieten.",
+        { "feature": "rockets", "text": "Raketen am Kampfflugzeug: <white>Rechtsklick</white>, Bedrock tippt in der Leiste. Jede braucht eine Rakete im Inventar." },
+        "<white>Einfach wie das UFO</white> ist voreingestellt: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, ohne Taste schwebt es.",
+        "<white>Mit Anlauf</white> stellst du in den <yellow>/settings</yellow> bei den Fahrzeugen ein: vorwärts Gas geben, ab 43 km/h mit <white>Springen</white> abheben. Wirst du in der Luft zu langsam, sinkt es sanft. Zum Landen sinken lassen, dann mit <white>Rückwärts</white> bremsen. Kaputt geht es nie.",
+        "Mit Anlauf zeigt die Anzeige in der Nähe einer Hauptstation, wo die Startbahn liegt. Zu den Basen führt dich <yellow>/bases</yellow>.",
+        "Steigst du oben aus, wirst du vor dem Boden abgefangen, und das Flugzeug landet von selbst."
+      ]
+    },
+    {
       "name": "moon",
       "aliases": ["mond"],
       "permission": null,

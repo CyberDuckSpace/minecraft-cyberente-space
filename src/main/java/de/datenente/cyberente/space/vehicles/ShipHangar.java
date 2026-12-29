@@ -59,11 +59,12 @@ public final class ShipHangar {
         return Arrays.stream(ShipKind.values()).map(ShipKind::feature).anyMatch(this.isOn);
     }
 
-    /** On the thread of the player. */
+    /** The ship this player can fly to other worlds with; planes stay in theirs. On the thread of the player. */
     Optional<Ship> flownBy(Player player) {
         return this.fleets.values().stream()
                 .map(fleet -> fleet.drivenBy(player))
                 .filter(Objects::nonNull)
+                .filter(ship -> !ship.data().kind().isPlane())
                 .findFirst();
     }
 
