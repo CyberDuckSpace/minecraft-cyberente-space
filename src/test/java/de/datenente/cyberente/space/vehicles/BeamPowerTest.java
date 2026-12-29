@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.upgrades.BeamBoost;
 import org.junit.jupiter.api.Test;
 
 /** How much the ships take with their beam. */
@@ -42,6 +43,19 @@ class BeamPowerTest {
         }
         assertEquals(0, ShipKind.SCOUT.beam().boxes());
         assertEquals(0, ShipKind.FIGHTER.beam().boxes());
+    }
+
+    @Test
+    void aLevelMakesItStrongerButNotLarger() {
+        BeamPower usual = ShipKind.FREIGHTER.beam();
+        BeamPower better = usual.with(new BeamBoost(48, 0.4, 4));
+        assertEquals(48, better.reach());
+        assertEquals(0.4, better.lift());
+        assertEquals(usual.targets() + 4, better.targets());
+        assertEquals(usual.boxes(), better.boxes());
+        assertEquals(usual.creatures(), better.creatures());
+        assertTrue(better.takesLarge());
+        assertEquals(usual, usual.with(new BeamBoost(1, 0.01, 0)), "never worse than before");
     }
 
     @Test

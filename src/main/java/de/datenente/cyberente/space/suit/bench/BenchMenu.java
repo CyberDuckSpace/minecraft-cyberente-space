@@ -93,23 +93,35 @@ final class BenchMenu {
         List<Part> parts = this.workshop.parts(player);
         // A menu without buttons does not show its text
         if (parts.isEmpty()) {
-            this.messages.send(player, "suit.bench.no-suit");
+            this.messages.send(player, "suit.bench.nothing-here");
             return;
         }
         List<MenuEntry> buttons = new ArrayList<>();
         for (Part part : parts) {
             ItemStack item = this.workshop.item(player, part).orElseThrow();
-            Component label = SuitItems.isSuit(item)
-                    ? this.messages.text(
-                            "suit.bench.part",
-                            item.effectiveName(),
-                            SuitItems.modulesOf(item).size(),
-                            this.workshop.slotsOf(item))
-                    : item.effectiveName();
-            buttons.add(MenuEntry.of(label, MenuIcon.of(item), clicker -> showPart(clicker, bench, part, null)));
+            buttons.add(MenuEntry.of(label(item), MenuIcon.of(item), clicker -> showPart(clicker, bench, part, null)));
         }
-        Component hint = this.messages.text("suit.bench.choose");
+        Component hint = this.messages.text("suit.bench.choose-item");
         show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, null);
+    }
+
+    /** Behind its name how many slots are used, or its level. */
+    private Component label(ItemStack item) {
+        if (SuitItems.isSuit(item)) {
+            return this.messages.text(
+                    "suit.bench.part",
+                    item.effectiveName(),
+                    SuitItems.modulesOf(item).size(),
+                    this.workshop.slotsOf(item));
+        }
+        return this.workshop.upgrades(item).stream()
+                .findFirst()
+                .map(upgrade -> this.messages.text(
+                        "suit.bench.part",
+                        item.effectiveName(),
+                        this.workshop.level(item, upgrade),
+                        upgrade.maxLevel()))
+                .orElse(item.effectiveName());
     }
 
     private void showPart(Player player, Location bench, Part part, @Nullable Component result) {

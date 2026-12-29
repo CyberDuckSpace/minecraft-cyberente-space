@@ -81,7 +81,7 @@ final class UfoBeam {
     /** Ticks between two flashes. */
     static final int FLASH_PAUSE = 10;
 
-    /** The beam reaches this far down and this far to the sides (blocks). */
+    /** The flash and a beam without a level reach this far down, and this far to the sides (blocks). */
     static final double REACH = 32;
 
     static final double RADIUS = 3.5;
@@ -218,12 +218,13 @@ final class UfoBeam {
                 ufo.getZ() + radius);
     }
 
-    static void glow(Location ufo, double gap, int tick) {
+    /** @param reach how far down it shines */
+    static void glow(Location ufo, double gap, double reach, int tick) {
         World world = ufo.getWorld();
-        double length = Math.min(gap, REACH);
+        double length = Math.min(gap, reach);
         for (double down = 0.5; down < length; down += 1) {
             double angle = tick * 0.35 + down;
-            double radius = 0.6 + (RADIUS - 0.6) * down / REACH;
+            double radius = 0.6 + (RADIUS - 0.6) * down / reach;
             Location spot = ufo.clone().add(Math.cos(angle) * radius, -down, Math.sin(angle) * radius);
             world.spawnParticle(Particle.END_ROD, spot, 1, 0, 0, 0, 0);
         }
@@ -235,7 +236,7 @@ final class UfoBeam {
     /** One tick; switched off it does nothing. */
     void tick(Player pilot, Location ufo, double gap, int tick, Cabin cabin) {
         if (this.state == State.OFF) return;
-        glow(ufo, gap, tick);
+        glow(ufo, gap, this.power.get().reach(), tick);
         Set<UUID> present = new HashSet<>();
         for (Entity entity : ufo.getWorld()
                 .getNearbyEntities(below(ufo, HOLD_RADIUS, this.power.get().reach() + HOLD_RADIUS))) {

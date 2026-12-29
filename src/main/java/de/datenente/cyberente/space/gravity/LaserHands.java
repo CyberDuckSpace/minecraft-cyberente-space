@@ -23,24 +23,37 @@
  */
 package de.datenente.cyberente.space.gravity;
 
+import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EntityEquipment;
 import org.jspecify.annotations.Nullable;
 
 /** Who has the {@link GravityLaser} in the hand and what it holds: one thing at a time. */
 public final class LaserHands {
 
     private final GravityLaser laser;
+    private final Track<GravityPower> levels;
     private final Map<UUID, Held> held = new ConcurrentHashMap<>();
 
-    public LaserHands(GravityLaser laser) {
+    /** @param levels what the levels of the laser bring */
+    public LaserHands(GravityLaser laser, Track<GravityPower> levels) {
         this.laser = laser;
+        this.levels = levels;
     }
 
     boolean isArmed(LivingEntity holder) {
         return this.laser.isHeldBy(holder);
+    }
+
+    /** Of the laser in the hand right now: who changes it for another one has the strength of that. */
+    GravityPower power(LivingEntity holder) {
+        EntityEquipment equipment = holder.getEquipment();
+        int level = equipment == null ? 0 : this.laser.level(equipment.getItemInMainHand());
+        return this.levels.at(level).orElse(GravityPower.USUAL);
     }
 
     GravityLaser laser() {

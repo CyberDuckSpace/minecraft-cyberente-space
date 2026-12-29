@@ -89,6 +89,8 @@ public enum Feature implements Switch<Feature> {
      * the suits while it is off.
      */
     COMBAT_SUIT("feature.combat-suit", SUIT_MODULES),
+    /** Levels for laser gun, gravity laser and tractor beams at the suit bench; bought ones stay saved while it is off. */
+    UPGRADES("feature.upgrades", SUIT_MODULES),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
@@ -168,8 +170,15 @@ public enum Feature implements Switch<Feature> {
                             LASERS -> "features.group.planets";
                     case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS, CARGO_BOXES ->
                         "features.group.missions";
-                    case SUIT, SUIT_MODULES, COMBAT_SUIT, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
-                        "features.group.items";
+                    case SUIT,
+                            SUIT_MODULES,
+                            COMBAT_SUIT,
+                            UPGRADES,
+                            CHICKEN,
+                            CHICKEN_REWARD,
+                            RECIPES,
+                            FLAGS,
+                            FLAG_WIND -> "features.group.items";
                     case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
                         "features.group.economy";
                     case LOBBY, LOBBY_HOME, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";

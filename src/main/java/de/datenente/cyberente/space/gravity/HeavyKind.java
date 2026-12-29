@@ -150,8 +150,8 @@ public enum HeavyKind {
         return this.lasers;
     }
 
-    /** Blocks per tick with this many lasers. */
-    double speed(int count) {
+    /** Blocks per tick with this many lasers; better ones count for more. */
+    double speed(double count) {
         return FULL_SPEED * Math.min(count, this.lasers) / this.lasers;
     }
 

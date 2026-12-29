@@ -48,6 +48,9 @@ final class ShipTag {
 
     private static final NamespacedKey COLOR = SpaceKeys.of("ship_color");
 
+    /** The level of its tractor beam; missing for 0, so that UFOs from before stack with new ones. */
+    private static final NamespacedKey BEAM = SpaceKeys.of("ship_beam_level");
+
     /** Who placed the ship; only roots have it. */
     private static final NamespacedKey OWNER = SpaceKeys.of("ship_owner");
 
@@ -66,13 +69,14 @@ final class ShipTag {
 
     private ShipTag() {}
 
-    // region Kind and colour
+    // region Kind, colour and level
     /** Empty if it is no spaceship, or a kind this version does not know. */
     static Optional<ShipData> read(PersistentDataContainerView container) {
         return kind(container).map(kind -> {
             String color = container.get(COLOR, PersistentDataType.STRING);
             boolean known = color != null && CarColors.BLOCKS.containsKey(color);
-            return new ShipData(kind, known ? color : kind.defaultColor());
+            int beam = container.getOrDefault(BEAM, PersistentDataType.INTEGER, 0);
+            return new ShipData(kind, known ? color : kind.defaultColor(), beam);
         });
     }
 
@@ -86,6 +90,7 @@ final class ShipTag {
         if (ship.kind() == ShipKind.UFO) container.set(UFO, PersistentDataType.BOOLEAN, true);
         else container.set(KIND, PersistentDataType.STRING, ship.kind().id());
         if (ship.color() != null) container.set(COLOR, PersistentDataType.STRING, ship.color());
+        if (ship.beam() > 0) container.set(BEAM, PersistentDataType.INTEGER, ship.beam());
     }
 
     /** Null for ships from before it was saved. */

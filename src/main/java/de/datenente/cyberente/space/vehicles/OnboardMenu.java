@@ -118,7 +118,7 @@ final class OnboardMenu implements VehicleMenus {
     }
 
     private MenuEntry tool(Vehicle vehicle, VehicleTool tool) {
-        return MenuEntry.of(
+        MenuEntry entry = MenuEntry.of(
                 this.messages.text(tool.label().get(), tool.count().getAsInt()),
                 tool.action().icon(),
                 driving(vehicle, clicker -> {
@@ -126,6 +126,8 @@ final class OnboardMenu implements VehicleMenus {
                     if (vehicle.tools().usable().contains(tool)) vehicle.tools().useOnce(clicker, tool);
                     if (!tool.action().opensWindow()) aboard(clicker);
                 }));
+        int level = tool.action() == VehicleAction.BEAM && vehicle instanceof Ship ship ? ship.beamLevel() : 0;
+        return level > 0 ? entry.withHint(this.messages.text("upgrade.lore.tool", level)) : entry;
     }
 
     private void showSetUp(Vehicle vehicle, Player driver) {

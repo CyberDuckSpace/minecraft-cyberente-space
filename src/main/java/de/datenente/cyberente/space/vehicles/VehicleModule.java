@@ -46,6 +46,8 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
 import de.datenente.cyberente.travel.TravelFade;
 import io.papermc.paper.persistence.PersistentDataContainerView;
@@ -87,6 +89,7 @@ public final class VehicleModule {
     private final Services services;
     private final CarViewers viewers;
     private final Shipyard ships;
+    private final Track<BeamBoost> beamLevels;
     private final CargoLink cargo = new CargoLink();
     private final Vehicles vehicles = new Vehicles();
     private final Owners owners;
@@ -107,8 +110,14 @@ public final class VehicleModule {
      * @param armored how strong the armoured car is
      */
     public VehicleModule(
-            Services services, MoonStation station, LandingPads pads, HitRules hits, CombatConfig.ArmoredCar armored) {
+            Services services,
+            MoonStation station,
+            LandingPads pads,
+            HitRules hits,
+            CombatConfig.ArmoredCar armored,
+            Track<BeamBoost> beamLevels) {
         this.services = services;
+        this.beamLevels = beamLevels;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         this.owners = new Owners(
@@ -332,6 +341,7 @@ public final class VehicleModule {
                 car.guns(),
                 this.cargo,
                 features.when(Feature.TRACTOR_BEAM),
+                this.beamLevels,
                 this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
