@@ -151,7 +151,7 @@ public final class AirListener implements Listener {
     private String statusOf(Block generator) {
         if (!this.enabled.getAsBoolean()) return "air.generator.disabled";
         if (!this.airless.test(generator.getWorld())) return "air.generator.not-needed";
-        return this.complete.test(generator) ? "air.generator.ready" : "air.generator.no-base";
+        return this.complete.test(generator) ? "air.generator.running" : "air.generator.no-base";
     }
     // endregion
 

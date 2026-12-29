@@ -105,6 +105,11 @@ class BayBlueprintTest {
         }
     }
 
+    @Test
+    void nothingInTheRoomIsRed() {
+        assertTrue(BAY.values().stream().noneMatch(block -> block.startsWith("red_")));
+    }
+
     /** Air spreads from a capsule in all directions and gets out only through the door. */
     @Test
     void theRoomIsClosedExceptForTheDoor() {
@@ -124,9 +129,9 @@ class BayBlueprintTest {
 
     @Test
     void theDoorHasNoGapBetweenRoomAndDome() {
-        for (int y = 1; y <= BayBlueprint.DOOR_HEIGHT + 1; y++) {
+        for (int y = 1; y <= BayBlueprint.DOOR_HEIGHT; y++) {
             for (int x : new int[] {BayBlueprint.DOOR_FROM_X - 1, BayBlueprint.DOOR_TO_X + 1}) {
-                assertEquals(StationCanvas.WALL, LOBBY.get(new BlockPos(x, y, BayBlueprint.SHELL_Z)), x + "/" + y);
+                assertEquals(BayBlueprint.PILLAR, LOBBY.get(new BlockPos(x, y, BayBlueprint.SHELL_Z)), x + "/" + y);
             }
         }
         for (int x = BayBlueprint.DOOR_FROM_X; x <= BayBlueprint.DOOR_TO_X; x++) {

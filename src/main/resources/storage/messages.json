@@ -5,7 +5,7 @@
   "ufo.beam.next-hold-nobody": "Strahl: niemand darunter",
   "air.generator.no-base": "<red>Der Lufterzeuger braucht unter sich 3\u00D73 Metallblöcke</red> <gray>(Eisen, Gold, Diamant, Smaragd oder Netherit).</gray>",
   "air.generator.not-needed": "<gray>Hier gibt es überall Luft, der Lufterzeuger ist nur Deko.</gray>",
-  "air.generator.ready": "<green>Der Lufterzeuger läuft.</green> <gray>Luft bekommt der dichte Raum, in dem er steht, und jeder, zu dem eine Luftleitung führt.</gray>",
+  "air.generator.running": "<green>Der Lufterzeuger läuft.</green>",
   "air.inside": "<green>Hier gibt es Luft.</green>",
   "air.item.duct.lore": [
     "<gray>Bringt Luft von einem dichten Raum zum nächsten,</gray>",
@@ -392,7 +392,7 @@
   "lobby.arrived-back": "<gray>Willkommen in der Hauptstation!</gray> <click:run_command:'/return'><hover:show_text:'<gray>Klick: /return</gray>'><yellow>[Zurück zu deiner letzten Position]</yellow></hover></click>",
   "lobby.bay.exit": "<dark_blue><bold>Zur Halle</bold></dark_blue>",
   "lobby.bay.exit-spawn": "<dark_blue>und zum Spawn</dark_blue>",
-  "lobby.bay.name": "<dark_red><bold>Krankenstation</bold></dark_red>",
+  "lobby.bay.title": "<dark_aqua><bold>Krankenstation</bold></dark_aqua>",
   "lobby.return.done": "<green>Du bist wieder an deiner letzten Position.</green>",
   "lobby.return.nothing": "<gray>Es gibt keine letzte Position, zu der du zurück kannst.</gray>",
   "lobby.return.only-in-station": "<gray>Das geht nur in der Hauptstation, nachdem du den Server gewechselt hast.</gray>",

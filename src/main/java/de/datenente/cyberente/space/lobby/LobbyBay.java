@@ -199,7 +199,7 @@ public final class LobbyBay implements Listener {
 
     // region Signs
     private void label(Chunk chunk) {
-        write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("lobby.bay.name")));
+        write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("lobby.bay.title")));
         write(
                 chunk,
                 BayBlueprint.EXIT_SIGN,

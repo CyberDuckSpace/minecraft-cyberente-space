@@ -30,8 +30,8 @@ import java.util.Map;
 
 /**
  * The medical bay of the lobby as block data strings, relative to the center of the lobby like {@link LobbyBlueprint}: a
- * room in the free corner between the hub and the northern walkway. A door leads into the hub, a red line from there to
- * the spawn. Healing capsules stand along the northern wall.
+ * room in the free corner between the hub and the northern walkway. A door between two pillars leads into the hub.
+ * Healing capsules stand along the northern wall, with a light blue stripe in the floor before them.
  *
  * <pre>
  *   |walk| +-capsules-+
@@ -60,15 +60,13 @@ final class BayBlueprint {
     static final int DOOR_Z = CENTER_Z + HALF;
     static final int SHELL_Z = DOOR_Z + 1;
 
-    /** Where the red line meets the ring around the spawn. */
-    private static final int LINE_END_Z = -6;
-
     private static final int CAPSULE_Z = CENTER_Z - HALF + 1;
     private static final int CAPSULE_HEIGHT = 2;
     private static final List<Integer> CAPSULES = List.of(4, 6, 8, 10);
 
     private static final String FLOOR = "smooth_quartz";
-    private static final String RED = "red_concrete";
+    private static final String STRIPE = "light_blue_concrete";
+    static final String PILLAR = "quartz_pillar[axis=y]";
     private static final String KEEL = "gray_concrete";
     private static final String CAPSULE_GLASS = "light_blue_stained_glass";
     private static final String CAPSULE_SEAT = "smooth_quartz_stairs[facing=north]";
@@ -92,7 +90,7 @@ final class BayBlueprint {
         bay.canvas.room(CENTER_X, CENTER_Z, HALF, ROOF, FLOOR);
         bay.keel();
         bay.capsules();
-        bay.cross();
+        bay.stripe();
         bay.door();
         return bay.canvas.blocks();
     }
@@ -117,12 +115,12 @@ final class BayBlueprint {
         }
     }
 
-    /** On the floor in the middle of the room. */
-    private void cross() {
-        for (int offset = -1; offset <= 1; offset++) {
-            this.canvas.set(CENTER_X + offset, 0, CENTER_Z + 1, RED);
-            this.canvas.set(CENTER_X, 0, CENTER_Z + 1 + offset, RED);
-        }
+    /** In the floor along the capsules. */
+    private void stripe() {
+        this.canvas.fill(
+                new BlockPos(CENTER_X - HALF + 1, 0, CAPSULE_Z + 1),
+                new BlockPos(CENTER_X + HALF - 1, 0, CAPSULE_Z + 1),
+                STRIPE);
     }
 
     private void door() {
@@ -133,8 +131,8 @@ final class BayBlueprint {
                 StationCanvas.WALL);
         this.canvas.fill(
                 new BlockPos(DOOR_FROM_X, 1, DOOR_Z), new BlockPos(DOOR_TO_X, DOOR_HEIGHT, SHELL_Z), StationCanvas.AIR);
-        for (int z = DOOR_Z - 1; z <= LINE_END_Z; z++) {
-            this.canvas.set(DOOR_FROM_X, 0, z, StationCanvas.withLamps(DOOR_FROM_X, z, RED));
+        for (int x : new int[] {DOOR_FROM_X - 1, DOOR_TO_X + 1}) {
+            this.canvas.fill(new BlockPos(x, 1, SHELL_Z), new BlockPos(x, DOOR_HEIGHT, SHELL_Z), PILLAR);
         }
         sign(NAME_SIGN, "south");
         sign(EXIT_SIGN, "north");
