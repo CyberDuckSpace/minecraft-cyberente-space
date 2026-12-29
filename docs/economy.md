@@ -11,7 +11,7 @@ Die Zeiten sind geschätzt, nicht gemessen.
 |---|---|---|
 | Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der neun Missionen ohne Bedingung (680) | rund 700 |
 | Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
-| Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 500 |
+| Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 3000 |
 | Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
 
 Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 25 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
@@ -20,7 +20,10 @@ in den Missionen.
 ## Regeln
 
 - **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 64 letzte Stufen, fünf Abende nur dafür.
-- **Tagesgrenze 500:** eine gute halbe Stunde Missionen. Wer nur eine Farm laufen lässt, braucht für den Jäger 20 Tage.
+- **Tagesgrenze:** 30 % vom teuersten Angebot, das es gerade gibt, mit dem Jäger 3000. Das sind knapp vier Stunden Missionen. Wer nur verkauft, hat den Jäger am vierten Tag. Sind
+  Schiffe aus, sinkt sie mit: 2100 mit dem Kampfflugzeug, 1200 mit Panzerwagen oder Netherit-Anzug als Teuerstem.
+- **Was die Grenze füllt:** 1500 Smaragde oder Goldbarren, 3000 Eisen, 24000 Weizen oder 12000 Kohle. Eine Halle mit etwa zehn Dorfbewohnern (Stöcke, Boote, Feldfrüchte), eine Goldfarm
+  oder eine große Eisenfarm schaffen das nach unserer Schätzung jeden Tag, ganz ohne Missionen. Gewinn aus Kaufen und Verkaufen gibt es weiter keinen.
 - **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
   der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
 - **Abgeben lohnt mehr als verkaufen:** Kristalle, Marserz und Leuchtharz bringen beim Leiter mehr als bei Vega. 16 Leuchtharz: 130 und ein Coin-Item zu 40 statt 96.

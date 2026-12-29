@@ -70,6 +70,16 @@ final class ShopStock {
         return this.catalog.buyer();
     }
 
+    /** What a player can earn on one day. It follows the prices and what is switched on. */
+    long dailyLimit() {
+        long dearest = groups().stream()
+                .flatMap(group -> this.items.goods(group).stream())
+                .mapToLong(goods -> goods.offer().price())
+                .max()
+                .orElse(0);
+        return buyer().dailyLimit().of(dearest);
+    }
+
     BuyList buyList() {
         return this.buyList;
     }

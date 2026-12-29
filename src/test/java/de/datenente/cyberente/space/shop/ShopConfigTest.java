@@ -159,7 +159,40 @@ class ShopConfigTest {
     void theBundledBuyerHasANameAndALimit() {
         ShopCatalog.Buyer buyer = this.config.load(this.folder).buyer();
         assertEquals("Vega", buyer.name());
-        assertEquals(500, buyer.dailyLimit());
+        assertEquals(DailyLimit.share(30), buyer.dailyLimit());
+    }
+
+    private DailyLimit limit(String purchases) throws IOException {
+        Files.writeString(
+                this.folder.resolve(ShopConfig.FILE_NAME), "{\"groups\": [], \"purchases\": {" + purchases + "}}");
+        return this.config.load(this.folder).buyer().dailyLimit();
+    }
+
+    /** Only the number from before is replaced, and only once. */
+    @Test
+    void theOldLimitBecomesAShare() throws IOException {
+        assertEquals(DailyLimit.share(30), limit("\"dailyLimit\": 500"));
+        String written = Files.readString(this.folder.resolve(ShopConfig.FILE_NAME));
+        assertTrue(written.contains("dailyLimitPercent") && !written.contains("\"dailyLimit\""), written);
+        assertEquals(DailyLimit.fixed(800), limit("\"dailyLimit\": 800"));
+        assertEquals(DailyLimit.share(50), limit("\"dailyLimitPercent\": 50"));
+
+        Path file = this.folder.resolve(ShopConfig.FILE_NAME);
+        Files.writeString(file, written.replace("\"dailyLimitPercent\": 30", "\"dailyLimit\": 500"));
+        assertEquals(
+                DailyLimit.fixed(500), this.config.load(this.folder).buyer().dailyLimit(), "wanted by the admin");
+        assertEquals(List.of(), this.warnings);
+        assertEquals(DailyLimit.share(30), limit("\"dailyLimit\": -1"));
+        assertEquals(1, this.warnings.size());
+    }
+
+    @Test
+    void theLimitFollowsTheDearestThing() {
+        assertEquals(3000, DailyLimit.share(30).of(10_000));
+        assertEquals(1200, DailyLimit.share(30).of(4000));
+        assertEquals(1, DailyLimit.share(30).of(1));
+        assertEquals(500, DailyLimit.share(30).of(0), "nothing is for sale");
+        assertEquals(800, DailyLimit.fixed(800).of(10_000));
     }
 
     /** For the prices of an update: nothing of the own file is lost. */

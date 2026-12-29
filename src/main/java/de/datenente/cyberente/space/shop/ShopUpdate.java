@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.shop;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -43,6 +44,9 @@ final class ShopUpdate {
     private static final String STATIONS = "stations";
     private static final String ITEMS = "items";
 
+    /** The bundled one up to 2.0. */
+    private static final JsonPrimitive OLD_LIMIT = new JsonPrimitive(500);
+
     private ShopUpdate() {}
 
     /** Whether something changed. */
@@ -51,9 +55,20 @@ final class ShopUpdate {
         Set<String> news = texts(bundled.get(NEWS));
         news.removeAll(texts(own.get(NEWS)));
         if (news.isEmpty()) return false;
+        if (!own.has(NEWS)) shareLimit(own, bundled);
         for (JsonElement group : bundled.getAsJsonArray(GROUPS)) bring(group.getAsJsonObject(), groups, news);
         own.add(NEWS, bundled.get(NEWS).deepCopy());
         return true;
+    }
+
+    /** The limit was a fixed number in files without news. One that the admin has chosen stays. */
+    private static void shareLimit(JsonObject own, JsonObject bundled) {
+        if (!(own.get(ShopConfig.PURCHASES) instanceof JsonObject purchases)
+                || !OLD_LIMIT.equals(purchases.get(ShopConfig.FIXED_LIMIT))) return;
+        purchases.remove(ShopConfig.FIXED_LIMIT);
+        purchases.add(
+                ShopConfig.LIMIT_PERCENT,
+                bundled.getAsJsonObject(ShopConfig.PURCHASES).get(ShopConfig.LIMIT_PERCENT));
     }
 
     private static Set<String> texts(JsonElement list) {

@@ -128,7 +128,7 @@
   ],
   "purchases": {
     "name": "Vega",
-    "dailyLimit": 500,
+    "dailyLimitPercent": 30,
     "groups": [
       {
         "name": "Ernte und Brennstoff",

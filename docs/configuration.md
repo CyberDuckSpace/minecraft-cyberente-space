@@ -370,7 +370,7 @@ umbenennen und neu starten.
   ],
   "purchases": {
     "name": "Vega",
-    "dailyLimit": 500,
+    "dailyLimitPercent": 30,
     "groups": [
       {
         "name": "Ernte und Brennstoff",
@@ -419,8 +419,9 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 `purchases` ist, was Vega kauft (Schalter `selling`). Fehlt es in einer Datei von früher, gilt das mitgelieferte.
 
-- `name`: wie sie heißt. `dailyLimit`: so viele Space Coins kann jeder Spieler am Tag damit verdienen, auf allen Servern mit derselben
-  Datenbank zusammen. Der Tag wechselt um Mitternacht der Serverzeit.
+- `name`: wie sie heißt. `dailyLimitPercent`: so viel kann jeder Spieler am Tag damit verdienen, in Prozent vom teuersten Angebot, das es gerade zu kaufen
+  gibt (1 bis 1000, mitgeliefert sind es 3000 Coins), auf allen Servern mit derselben Datenbank zusammen. Mit `dailyLimit` statt dessen gilt eine feste Zahl; das alte `500` stellt
+  das Plugin einmal um. Der Tag wechselt um Mitternacht der Serverzeit.
 - `groups`: wie oben, ohne `icon`. `price` bekommt der Spieler für `amount` Stück, gekauft werden nur ganze Packen.
 - Sie kauft nur, was genau so aussieht wie neu: nichts Verzaubertes, Benanntes, Beschädigtes, Gefülltes und nichts Geliehenes.
 - Der Preis muss unter dem liegen, was das Item oder alle Zutaten dafür im Shop kosten. Sonst kauft sie es nicht, und das Log nennt es
