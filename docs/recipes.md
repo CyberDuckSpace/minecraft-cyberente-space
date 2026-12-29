@@ -1,6 +1,6 @@
 # 🔨 Rezepte
 
-An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/item cyberente:<item>`
+An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
 (`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">

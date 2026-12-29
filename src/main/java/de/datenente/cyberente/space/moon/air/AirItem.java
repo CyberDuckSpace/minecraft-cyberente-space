@@ -50,7 +50,7 @@ public final class AirItem {
         this.key = SpaceKeys.of(id);
     }
 
-    /** The name in {@code /item}. */
+    /** The name in {@code /give}. */
     public String id() {
         return this.id;
     }

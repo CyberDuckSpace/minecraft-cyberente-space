@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.auction.AuctionAccess;
@@ -35,7 +36,6 @@ import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.vehicles.Freighters;
-import de.datenente.cyberente.switches.SwitchedRecipe;
 import java.time.Clock;
 import java.util.List;
 import java.util.function.BooleanSupplier;

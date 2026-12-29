@@ -23,12 +23,12 @@
  */
 package de.datenente.cyberente.space.features;
 
-import de.datenente.cyberente.switches.Switch;
+import de.datenente.cyberente.features.Switch;
 import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/** What a server admin can switch on and off, in {@code config.json} or with {@code /space}. */
+/** What a server admin can switch on and off, in {@code config.json} or with {@code /space features}. */
 public enum Feature implements Switch<Feature> {
     /** All vehicles; which kinds there are is up to the next ones. */
     VEHICLE("feature.vehicles", null),
@@ -109,6 +109,22 @@ public enum Feature implements Switch<Feature> {
     @Override
     public String messageKey() {
         return this.messageKey;
+    }
+
+    /** In the window of the switches; the name of the economy is in the core. */
+    @Override
+    public Optional<String> groupKey() {
+        return Optional.of(
+                switch (this) {
+                    case VEHICLE, CARS, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
+                    case MOON, MARS, STATION, ZONE_BORDER, AIR_GENERATOR, BASES, COWS, METEOROIDS, LASERS ->
+                        "features.group.planets";
+                    case MISSIONS, GRAVITY_LASER, GUNS, PICKUP_ORDERS -> "features.group.missions";
+                    case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
+                        "features.group.items";
+                    case SHOP, STORAGE, AUCTION -> "features.group.economy";
+                    case LOBBY, LOBBY_HOME, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
+                });
     }
 
     @Override

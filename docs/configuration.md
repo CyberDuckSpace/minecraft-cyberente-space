@@ -4,7 +4,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 
 ## Funktionen
 
-`config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space enable|disable <funktion>` (sofort,
+`config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space features` oder `/space features enable|disable <funktion>` (sofort,
 ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein Eintrag, wird er ergänzt
 und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 

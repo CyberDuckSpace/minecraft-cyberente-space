@@ -53,7 +53,7 @@ public enum SuitMaterial {
         return this == NETHERITE ? piece.armor() : Material.valueOf(name() + "_" + piece.name());
     }
 
-    /** The word for {@code /item cyberente:<id>}, also the name of the recipe and, without a backpack, of the model. */
+    /** The word for {@code /give cyberente:<id>}, also the name of the recipe and, without a backpack, of the model. */
     public String id(SuitPiece piece) {
         String part = piece.name().toLowerCase(Locale.ROOT);
         return this == NETHERITE ? piece.id() : "suit_" + name().toLowerCase(Locale.ROOT) + "_" + part;

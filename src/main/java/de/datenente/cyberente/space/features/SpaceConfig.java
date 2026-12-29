@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.features;
 
-import de.datenente.cyberente.switches.SwitchStore;
+import de.datenente.cyberente.features.SwitchStore;
 import de.datenente.cyberente.utils.configuration.JsonDocument;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -32,7 +32,7 @@ import java.util.Objects;
 import java.util.logging.Logger;
 
 /**
- * {@code plugins/CyberEnte-Space/config.json}: which features are on. Read on start, {@code /space} changes it while the
+ * {@code plugins/CyberEnte-Space/config.json}: which features are on. Read on start, {@code /space features} changes it while the
  * server runs. In a new file everything is off: CyberEnte installs this plugin on its own (User, 2026-12-27). A feature
  * missing in an existing file is on and gets added.
  */

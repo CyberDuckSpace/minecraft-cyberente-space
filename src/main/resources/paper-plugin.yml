@@ -25,7 +25,7 @@ dependencies:
 
 permissions:
   cyberente.space.features:
-    description: Erlaubt /space - Funktionen des Plugins an- und ausschalten.
+    description: Erlaubt /space und /space features - Funktionen des Plugins an- und ausschalten.
     default: op
   cyberente.vehicle:
     description: Erlaubt /vehicle - Modell, Farbe und Hupe der Autos und Boote wählen, Raumschiffe färben und ihren Laderaum öffnen.
