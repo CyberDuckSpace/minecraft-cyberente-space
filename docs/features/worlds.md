@@ -128,7 +128,7 @@ Erzeugen der Chunks.
   im Bogen dorthin zurückgeschleudert, wo er zuletzt sicher stand, und beim dritten Mal in Folge zum Spawn gebracht (nach 30 s auf der Station zählt es neu).
   Ist der Weg versperrt, wird er dorthin teleportiert. Wer über die Grenze fliegt oder gleitet (64 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso
   zurückgestoßen, auch in Kreativ; frei sind nur Bauende (`/build`) und Zuschauer mit diesem Recht.
-- **Serverwechsel:** Wer von einem anderen Server kommt, landet in der Lobby; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
+- **Serverwechsel:** Wer von einem anderen Server kommt, landet in der Lobby; `/return` bringt zurück an die letzte Position, auch nach einem Neustart. Die Begrüßung nennt den Befehl und das Ziel (Welt, X und Z).
 - **Heimat:** Mit `lobby_home` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die
   Lobby; ein mitgenommenes Reittier bleibt in der Hauptwelt.
 - **Krankenstation:** Wer stirbt, wacht aus jeder Welt hier auf, auch mit Bett: ein eigener Raum neben der Kuppel mit vier Heilkapseln, die Tür zwischen zwei
