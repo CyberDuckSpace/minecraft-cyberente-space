@@ -82,7 +82,7 @@ public final class StorageModule {
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
         StorageTill till = new StorageTill(logger, scheduler, messages, this.database, config.own(), core::getMoney);
         StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
-        listen(plugin, new StorageListener(messages, bases, menu, this.desk, enabled));
+        listen(plugin, new StorageListener(new ChestClicks(messages, bases), menu, this.desk, enabled));
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);
         listen(plugin, recovery);

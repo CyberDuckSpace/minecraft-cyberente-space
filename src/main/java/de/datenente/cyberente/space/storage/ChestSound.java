@@ -29,7 +29,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /** Our windows are no real chests, so the game is silent: the sounds of the block that was clicked. */
-enum ChestSound {
+public enum ChestSound {
     CHEST("chest"),
     ENDER_CHEST("ender_chest"),
     BARREL("barrel");
@@ -51,15 +51,15 @@ enum ChestSound {
     }
 
     /** Folia: after a teleport the block can belong to another region. */
-    static ChestSound at(Location place) {
+    public static ChestSound at(Location place) {
         return Bukkit.isOwnedByCurrentRegion(place) ? of(place.getBlock().getType()) : CHEST;
     }
 
-    void open(Player player) {
+    public void open(Player player) {
         player.playSound(player, this.name + ".open", VOLUME, 1);
     }
 
-    void close(Player player) {
+    public void close(Player player) {
         player.playSound(player, this.name + ".close", VOLUME, 1);
     }
 }

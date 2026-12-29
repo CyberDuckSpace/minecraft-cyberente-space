@@ -37,16 +37,19 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /** Items without a server: a kind and an amount. */
-final class TestItems {
+public final class TestItems {
+
+    private static final int MAX_STACK = 64;
 
     private static final Map<ItemStack, String> KINDS = new WeakHashMap<>();
 
     private TestItems() {}
 
-    static ItemStack item(String kind, int amount) {
+    public static ItemStack item(String kind, int amount) {
         ItemStack item = mock();
         KINDS.put(item, kind);
         when(item.getAmount()).thenReturn(amount);
+        when(item.getMaxStackSize()).thenReturn(MAX_STACK);
         when(item.isSimilar(any())).thenAnswer(call -> kind.equals(KINDS.get(call.<ItemStack>getArgument(0))));
         when(item.asQuantity(anyInt())).thenAnswer(call -> item(kind, call.getArgument(0)));
         return item;
@@ -56,7 +59,7 @@ final class TestItems {
         return new Goods(new ShopOffer(kind, amount, price), item(kind, 1));
     }
 
-    static int count(String kind, Collection<? extends @Nullable ItemStack> items) {
+    public static int count(String kind, Collection<? extends @Nullable ItemStack> items) {
         return items.stream()
                 .filter(Objects::nonNull)
                 .filter(item -> kind.equals(KINDS.get(item)))
@@ -64,7 +67,7 @@ final class TestItems {
                 .sum();
     }
 
-    static int count(String kind, @Nullable ItemStack[] slots) {
+    public static int count(String kind, @Nullable ItemStack[] slots) {
         return count(kind, Arrays.asList(slots));
     }
 }

@@ -1,0 +1,269 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.stationchest;
+
+import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.space.stationchest.ChestResult.Answer;
+import de.datenente.cyberente.space.stationchest.PageContents.Change;
+import de.datenente.cyberente.space.stationchest.StationChest.Page;
+import de.datenente.cyberente.space.storage.Growth;
+import de.datenente.cyberente.space.storage.StoredItems;
+import de.datenente.cyberente.utils.hibernate.HibernateConnection;
+import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
+import jakarta.persistence.LockModeType;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.hibernate.Session;
+import org.hibernate.query.SelectionQuery;
+import org.jspecify.annotations.Nullable;
+
+/** The {@link ChestBook} in the database. Each order locks its page first, so all servers wait for each other. */
+final class ChestDatabase implements HibernateDatabase, ChestBook {
+
+    static final int FIRST_PAGE = 1;
+    static final int MAX_NAME = 1000;
+
+    private static final int MAX_HISTORY = 200;
+
+    private final PluginDatabase database;
+    private final String server;
+    private final Clock clock;
+
+    /** @param server the name of this server in the database */
+    ChestDatabase(PluginDatabase database, String server, Clock clock) {
+        this.database = database;
+        this.server = server;
+        this.clock = clock;
+    }
+
+    @Override
+    public HibernateConnection getHibernateConnection() {
+        return this.database.getHibernateConnection();
+    }
+
+    @Override
+    public Executor getExecutor() {
+        return this.database.getExecutor();
+    }
+
+    /** Whether the database was there at the last look. */
+    boolean isAvailable() {
+        return getHibernateConnection().isConnected();
+    }
+
+    // region Looking
+    CompletableFuture<StationChest> look(String base) {
+        return supplyAsync("look into the chest of " + base, session -> {
+            SortedMap<Integer, Page> pages = new TreeMap<>();
+            pages.put(FIRST_PAGE, new Page(0, Growth.slotsOfNew(FIRST_PAGE)));
+            long paid = 0;
+            List<Object[]> rows = session.createSelectionQuery(
+                            "SELECT row.pageNumber, row.stacks, row.slots, row.paid FROM SQLStationChest row"
+                                    + " WHERE row.base = :base",
+                            Object[].class)
+                    .setParameter("base", base)
+                    .list();
+            for (Object[] row : rows) {
+                pages.put((Integer) row[0], new Page((Integer) row[1], (Integer) row[2]));
+                paid += (Long) row[3];
+            }
+            return new StationChest(pages, paid);
+        });
+    }
+
+    /** @return empty if the page is not there */
+    CompletableFuture<Optional<ChestView>> view(PageKey key) {
+        return supplyAsync("open the chest of " + key.base(), session -> {
+            create(session, key);
+            return query(session, key).uniqueResultOptional().map(ChestDatabase::view);
+        });
+    }
+
+    /** @return empty if it is still the same */
+    CompletableFuture<Optional<ChestView>> newer(PageKey key, long version) {
+        return supplyAsync(
+                "look for changes in the chest of " + key.base(),
+                session -> session.createSelectionQuery(
+                                "FROM SQLStationChest row WHERE row.base = :base AND row.pageNumber = :number"
+                                        + " AND row.version > :version",
+                                SQLStationChest.class)
+                        .setParameter("base", key.base())
+                        .setParameter("number", key.number())
+                        .setParameter("version", version)
+                        .uniqueResultOptional()
+                        .map(ChestDatabase::view));
+    }
+
+    private static ChestView view(SQLStationChest row) {
+        return new ChestView(row.getVersion(), items(row));
+    }
+
+    /** The newest first. */
+    CompletableFuture<List<HistoryEntry>> history(String base) {
+        return supplyAsync(
+                "read the history of the chest of " + base,
+                session -> session
+                        .createSelectionQuery(
+                                "SELECT row.tradeTime, row.playerName, row.isTaken, row.amount, row.itemType, row.itemName"
+                                        + " FROM SQLChestTrade row WHERE row.base = :base ORDER BY row.id DESC",
+                                Object[].class)
+                        .setParameter("base", base)
+                        .setMaxResults(MAX_HISTORY)
+                        .list()
+                        .stream()
+                        .map(ChestDatabase::entry)
+                        .toList());
+    }
+
+    private static HistoryEntry entry(Object[] row) {
+        Material type = Objects.requireNonNullElse(Material.matchMaterial((String) row[4]), Material.PAPER);
+        Component name = row[5] == null
+                ? Component.translatable(type.getItemTranslationKey())
+                : GsonComponentSerializer.gson().deserialize((String) row[5]);
+        Instant time = Instant.ofEpochMilli((Long) row[0]);
+        return new HistoryEntry(time, (String) row[1], (Boolean) row[2], (Integer) row[3], type, name);
+    }
+    // endregion
+
+    // region Trading
+    @Override
+    public CompletableFuture<ChestResult> trade(UUID player, String name, ChestOrder order) {
+        return supplyAsync("trade with the chest of " + order.page().base(), session -> {
+            create(session, order.page());
+            SQLStationChest row = lock(session, order.page()).orElseThrow();
+            // Only now: another try with this order may have waited for the page as well
+            Optional<SQLChestTrade> known = known(session, order.id());
+            if (known.isPresent()) {
+                return new ChestResult(Answer.DONE, StoredItems.list(known.get().getItems()), null);
+            }
+            PageContents contents;
+            try {
+                contents = new PageContents(items(row));
+            } catch (StoredItems.UnreadableException ex) {
+                return new ChestResult(Answer.UNREADABLE, unchanged(order), null);
+            }
+            Change change = contents.apply(order);
+            if (change.moved() > 0) {
+                row.setContents(StoredItems.write(contents.slots()));
+                row.setStacks(StoredItems.stacks(contents.slots()));
+                row.setVersion(row.getVersion() + 1);
+                forgetAnswers(session, player);
+                session.persist(logged(player, name, order, change));
+            }
+            return new ChestResult(change.answer(), change.items(), new ChestView(row.getVersion(), contents.slots()));
+        });
+    }
+
+    /** What the player gets if nothing happens: what he wanted to put in. */
+    private static List<ItemStack> unchanged(ChestOrder order) {
+        return order.kind() == ChestOrder.Kind.PUT ? List.of(order.item()) : List.of();
+    }
+
+    /** With his next order in the file of the player the ones before are no longer there, so nobody asks for them. */
+    private void forgetAnswers(Session session, UUID player) {
+        session.createMutationQuery("UPDATE SQLChestTrade row SET row.items = NULL"
+                        + " WHERE row.playerUuid = :player AND row.server = :server AND row.items IS NOT NULL")
+                .setParameter("player", player.toString())
+                .setParameter("server", this.server)
+                .executeUpdate();
+    }
+
+    private SQLChestTrade logged(UUID player, String name, ChestOrder order, Change change) {
+        SQLChestTrade trade = new SQLChestTrade();
+        trade.setTradeId(order.id().toString());
+        trade.setServer(this.server);
+        trade.setBase(order.page().base());
+        trade.setPageNumber(order.page().number());
+        trade.setPlayerUuid(player.toString());
+        trade.setPlayerName(name);
+        trade.setTradeTime(this.clock.millis());
+        trade.setTaken(order.kind() == ChestOrder.Kind.TAKE);
+        trade.setItemType(order.item().getType().getKey().asString());
+        trade.setItemName(name(order.item()));
+        trade.setAmount(change.moved());
+        if (!change.items().isEmpty()) {
+            trade.setItems(StoredItems.write(change.items().toArray(ItemStack[]::new)));
+        }
+        return trade;
+    }
+
+    private static @Nullable String name(ItemStack item) {
+        if (!item.hasItemMeta()) return null;
+        String name = GsonComponentSerializer.gson().serialize(item.effectiveName());
+        return name.length() > MAX_NAME ? null : name;
+    }
+
+    private static Optional<SQLChestTrade> known(Session session, UUID id) {
+        return session.createSelectionQuery("FROM SQLChestTrade row WHERE row.tradeId = :id", SQLChestTrade.class)
+                .setParameter("id", id.toString())
+                .uniqueResultOptional();
+    }
+    // endregion
+
+    // region Rows
+    /** The first page of a station is there as soon as somebody needs it, others only once they are paid. */
+    static void create(Session session, PageKey key) {
+        if (key.number() == FIRST_PAGE) insert(session, key);
+    }
+
+    static void insert(Session session, PageKey key) {
+        session.createNativeMutationQuery("INSERT INTO " + SQLStationChest.TABLE
+                        + " (base, pageNumber, slots, stacks, version, paid) VALUES (:base, :number, :slots, 0, 0, 0)"
+                        + " ON DUPLICATE KEY UPDATE base = base")
+                .setParameter("base", key.base())
+                .setParameter("number", key.number())
+                .setParameter("slots", Growth.slotsOfNew(key.number()))
+                .executeUpdate();
+    }
+
+    private static SelectionQuery<SQLStationChest> query(Session session, PageKey key) {
+        return session.createSelectionQuery(
+                        "FROM SQLStationChest row WHERE row.base = :base AND row.pageNumber = :number",
+                        SQLStationChest.class)
+                .setParameter("base", key.base())
+                .setParameter("number", key.number());
+    }
+
+    /** Until the end of the transaction. */
+    static Optional<SQLStationChest> lock(Session session, PageKey key) {
+        return query(session, key).setLockMode(LockModeType.PESSIMISTIC_WRITE).uniqueResultOptional();
+    }
+
+    private static @Nullable ItemStack[] items(SQLStationChest row) {
+        return StoredItems.read(row.getContents(), row.getSlots());
+    }
+    // endregion
+}

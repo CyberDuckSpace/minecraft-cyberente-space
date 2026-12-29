@@ -60,9 +60,6 @@ import org.jspecify.annotations.Nullable;
  */
 final class StorageDesk {
 
-    /** Whoever is further away from the chest cannot reach into it. */
-    private static final double REACH = 8;
-
     private static final int WRITE_TICKS = 20;
 
     /** A database that is gone answers only after half a minute; players are told earlier. */
@@ -93,11 +90,7 @@ final class StorageDesk {
 
     /** Whether the player can still use this chest. On the player's thread. */
     boolean canReach(Player player, Location place) {
-        Location here = player.getLocation();
-        return this.enabled.getAsBoolean()
-                && !player.isDead()
-                && here.getWorld().equals(place.getWorld())
-                && here.distanceSquared(place) <= REACH * REACH;
+        return this.enabled.getAsBoolean() && ChestClicks.canReach(player, place);
     }
 
     // region Opening

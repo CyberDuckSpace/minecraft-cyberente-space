@@ -107,6 +107,7 @@ import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.shop.SalesDatabase;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.stationchest.StationChestModule;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
@@ -193,6 +194,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.GUNS,
             Feature.SUIT_MODULES,
             Feature.STORAGE,
+            Feature.STATION_CHEST,
             Feature.WORLD_WARPS,
             Feature.SELLING,
             Feature.STATION_SHOPS,
@@ -212,6 +214,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable MissionModule missions;
 
     private @Nullable StorageModule storage;
+    private @Nullable StationChestModule stationChest;
     private @Nullable ShopModule shop;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
@@ -316,6 +319,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
+        if (this.stationChest != null) end.now("station chest", this.stationChest::close);
         if (this.sidebars != null) end.now("sidebars", this.sidebars::stop);
         if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
         if (this.suits != null) end.now("suits", this.suits::close);
@@ -570,6 +574,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         List<Class<?>> tables = Stream.of(
                         List.<Class<?>>of(SQLPayout.class),
                         AuctionModule.ENTITIES,
+                        StationChestModule.ENTITIES,
                         FreightModule.ENTITIES,
                         SalesDatabase.ENTITIES)
                 .flatMap(List::stream)
@@ -577,7 +582,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         StorageModule module = new StorageModule(
                 this, context.core(), context.scheduler(), context.messages(), features, bases, limits, tables);
         this.storage = module;
-        return registerTrade(context, module, bases, freighters);
+        return registerTrade(context, module, bases, freighters, limits);
     }
 
     /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
@@ -592,10 +597,17 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The auction house and the pickup orders. */
-    private Command registerTrade(Context context, StorageModule storage, StationBases bases, Freighters freighters) {
+    private Command registerTrade(
+            Context context, StorageModule storage, StationBases bases, Freighters freighters, StorageConfig limits) {
         CyberEnteCore core = context.core();
         AuctionConfig config = AuctionConfig.load(getDataFolder().toPath(), getLogger());
         Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
+        this.stationChest = new StationChestModule(
+                new StationChestModule.Services(this, core, context.scheduler(), context.messages(), bases),
+                storage,
+                cashier,
+                limits.station(),
+                context.features().when(Feature.STATION_CHEST));
         FreightModule freight = new FreightModule(
                 new FreightModule.Services(
                         this, core, context.scheduler(), context.messages(), context.features(), bases, freighters),
