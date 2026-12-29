@@ -23,23 +23,35 @@
  */
 package de.datenente.cyberente.space.stationchest;
 
+import de.datenente.cyberente.space.storage.Growth;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
- * The chest of a station, for the menu.
+ * The chest of a station, for the menu. Its room is free: {@link #PAGES} pages with {@link #SLOTS} slots each.
  *
- * @param pages by their number; the first one is always there
- * @param paid for the next step
+ * @param pages by their number; those are always there, a station from before can have more
  */
-public record StationChest(SortedMap<Integer, Page> pages, long paid) {
+public record StationChest(SortedMap<Integer, Page> pages) {
+
+    static final int FIRST_PAGE = 1;
+    public static final int PAGES = 6;
+    public static final int SLOTS = Growth.FULL;
 
     /** @param used how many of its slots have something in them */
     public record Page(int used, int slots) {}
 
-    Funding funding() {
-        SortedMap<Integer, Integer> sizes = new TreeMap<>();
-        this.pages.forEach((number, page) -> sizes.put(number, page.slots()));
-        return new Funding(sizes, this.paid);
+    /** @param saved the pages somebody has needed so far; older ones can still be smaller, they grow when they are opened */
+    static StationChest of(Map<Integer, Page> saved) {
+        SortedMap<Integer, Page> pages = new TreeMap<>();
+        for (int number = FIRST_PAGE; number <= PAGES; number++) pages.put(number, new Page(0, SLOTS));
+        saved.forEach((number, page) -> pages.put(number, new Page(page.used(), Math.max(page.slots(), SLOTS))));
+        return new StationChest(pages);
+    }
+
+    /** Whether every station has this page. */
+    static boolean isFree(int page) {
+        return page >= FIRST_PAGE && page <= PAGES;
     }
 }

@@ -116,6 +116,15 @@ public final class StationZone implements Listener {
             // Older side bases have the same kinds of chests at other places
             return built == type || STORAGE.contains(type) && built != null && STORAGE.contains(built);
         }
+
+        /** Where a chest of any kind belongs, in the world. */
+        List<BlockPos> chests() {
+            BlockPos middle = new BlockPos(this.site.x(), this.floor, this.site.z());
+            return this.blocks.entrySet().stream()
+                    .filter(block -> STORAGE.contains(block.getValue()))
+                    .map(block -> block.getKey().plus(middle))
+                    .toList();
+        }
     }
 
     /** What opens a storage. */
@@ -243,6 +252,17 @@ public final class StationZone implements Listener {
     public boolean isBuiltOf(Block block) {
         return zonesOf(block.getWorld()).stream()
                 .anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), block.getType()));
+    }
+
+    /**
+     * Where the buildings of a world were made with a chest of any kind, see {@link #isBuiltOf}. What is there now is not
+     * asked. From any thread.
+     */
+    public List<Block> chestPlaces(World world) {
+        return zonesOf(world).stream()
+                .flatMap(zone -> zone.chests().stream())
+                .map(pos -> world.getBlockAt(pos.x(), pos.y(), pos.z()))
+                .toList();
     }
 
     /** Whose zone the block is in. From any thread. */

@@ -700,7 +700,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         StorageModule module = new StorageModule(
                 this, context.core(), context.scheduler(), context.messages(), features, bases, limits, tables);
         this.storage = module;
-        return registerTrade(context, module, bases, freighters, limits);
+        return registerTrade(context, module, bases, freighters);
     }
 
     /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
@@ -719,8 +719,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The auction house and the pickup orders. */
-    private Command registerTrade(
-            Context context, StorageModule storage, StationBases bases, Freighters freighters, StorageConfig limits) {
+    private Command registerTrade(Context context, StorageModule storage, StationBases bases, Freighters freighters) {
         CyberEnteCore core = context.core();
         AuctionConfig config = AuctionConfig.load(getDataFolder().toPath(), getLogger());
         Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
@@ -728,7 +727,6 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new StationChestModule.Services(this, core, context.scheduler(), context.messages(), bases),
                 storage,
                 cashier,
-                limits.station(),
                 context.features().when(Feature.STATION_CHEST));
         FreightModule freight = new FreightModule(
                 new FreightModule.Services(

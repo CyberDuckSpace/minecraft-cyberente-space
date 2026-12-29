@@ -228,7 +228,7 @@ andere Welten, Weltwechsel, Verlassen und Tod mit Items an der Maus, Ausschalten
 angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü als Kiste. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Stationen.
 
 Neu, geprüft mit Unit-Tests und Servertests, nicht mit Spielern: Lagerräume in neuen Stationen, Reihen und Seiten, Preise aus
-`config.json`, alle Menüs über Core, die Stationskiste (Schalter `station_chest`: Klicks, zwei Server, Absturz, Verlauf, Einzahlen).
+`config.json`, alle Menüs über Core, die Stationskiste (Schalter `station_chest`: Klicks, zwei Server, Absturz, Verlauf, Text darüber).
 
 Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Lagerräume), zwei echte Server mit derselben Datenbank (nur die Sperre ist
 geprüft), Kicken, Folia mit Spielern.

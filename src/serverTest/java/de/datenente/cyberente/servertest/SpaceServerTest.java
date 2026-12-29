@@ -367,7 +367,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
         worldGroup("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
         worldGroup("station-missions", this::checkMissionPlaces);
         worldGroup("station-shops", () -> new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars"));
-        worldGroup("station-storage", () -> new StorageChecks(this).stations("test_moon", "test_mars"));
+        worldGroup("station-storage", () -> {
+            new StorageChecks(this).stations("test_moon", "test_mars");
+            new StationChestChecks(this).stations("test_moon");
+        });
         BaseChecks bases = new BaseChecks(this);
         worldGroup("bases", () -> {
             PlaceChecks places = new PlaceChecks(this, bases);

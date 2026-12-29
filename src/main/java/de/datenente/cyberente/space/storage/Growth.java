@@ -30,7 +30,7 @@ import java.util.SortedMap;
 
 /**
  * How a storage grows: the first page begins with {@link #FIRST_SLOTS} slots and gets one row after the other, then there are
- * more pages, each at once with {@link #FULL}. The same for the storage of a player and for the chest of a station.
+ * more pages, each at once with {@link #FULL}.
  *
  * @param rowPrices of the rows of the first page, by their order; without a price a row cannot be bought
  * @param pagePrices of the pages after the first one, by their order
@@ -39,9 +39,9 @@ import java.util.SortedMap;
 public record Growth(List<Long> rowPrices, List<Long> pagePrices, int maxPages) {
 
     /** What the first page begins with. */
-    public static final int FIRST_SLOTS = 27;
+    static final int FIRST_SLOTS = 27;
 
-    public static final int ROW = 9;
+    static final int ROW = 9;
 
     /** A page has at most this many: a large chest. */
     public static final int FULL = Compartment.SLOTS;
@@ -63,7 +63,7 @@ public record Growth(List<Long> rowPrices, List<Long> pagePrices, int maxPages) 
     public record Step(int page, int slots, boolean isNewPage, long price) {}
 
     /** What a page has that is there for the first time. */
-    public static int slotsOfNew(int page) {
+    static int slotsOfNew(int page) {
         return page == Compartment.FIRST ? FIRST_SLOTS : FULL;
     }
 

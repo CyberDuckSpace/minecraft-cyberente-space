@@ -60,11 +60,10 @@ class StorageConfigTest {
     @Test
     void aNewServerHasAPriceForEveryStep() throws IOException {
         StorageConfig config = load();
-        for (Growth growth : List.of(config.own(), config.station())) {
-            assertEquals(2, growth.maxPages());
-            assertEquals(Growth.ROWS_TO_BUY, growth.rowPrices().size());
-            assertEquals(growth.maxPages() - 1, growth.pagePrices().size());
-        }
+        Growth growth = config.own();
+        assertEquals(2, growth.maxPages());
+        assertEquals(Growth.ROWS_TO_BUY, growth.rowPrices().size());
+        assertEquals(growth.maxPages() - 1, growth.pagePrices().size());
         assertTrue(Files.readString(this.folder.resolve(SpaceConfig.FILE_NAME)).contains("\"maxPages\": 2"));
         assertEquals(config, load());
     }
@@ -79,6 +78,23 @@ class StorageConfigTest {
         // A file that comes back does nothing: the config decides now
         Files.writeString(old, "{\"prices\": [1]}");
         assertEquals(List.of(7L, 8L, 9L), load().own().pagePrices());
+    }
+
+    /** The chest of a station had prices, now its room is free. */
+    @Test
+    void pricesNobodyNeedsAnyMoreStayInTheFile() throws IOException {
+        Path file = this.folder.resolve(SpaceConfig.FILE_NAME);
+        Files.writeString(
+                file,
+                "{\"configVersion\": 3, \"features\": {}, \"storage\": {\"maxPages\": 3,"
+                        + " \"own\": {\"rowPrices\": [7], \"pagePrices\": [8]},"
+                        + " \"station\": {\"rowPrices\": [4321], \"pagePrices\": \"broken\"}}}");
+        SpaceConfig config = new SpaceConfig(LOGGER, this.folder);
+        assertEquals(
+                new StorageConfig(new Growth(List.of(7L), List.of(8L), 3)),
+                StorageConfig.load(config, this.folder, LOGGER));
+        config.set(Feature.STORAGE, true);
+        assertTrue(Files.readString(file).contains("4321"));
     }
 
     @Test
@@ -106,7 +122,7 @@ class StorageConfigTest {
     void whatIsMissingIsAsUsual() {
         assertEquals(2, read("{}").own().maxPages());
         assertEquals(2, read("{\"maxPages\": 0}").own().maxPages());
-        assertEquals(5, read("{\"maxPages\": 5}").station().maxPages());
+        assertEquals(5, read("{\"maxPages\": 5}").own().maxPages());
         assertEquals(1, read("{}").own().pagePrices().size());
     }
 }

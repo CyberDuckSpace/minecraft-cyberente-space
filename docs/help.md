@@ -271,7 +271,7 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 - Rechtsklick bzw. Benutzen auf eine Kiste der Station auf Mond oder Mars öffnet dein Lager dort. Was darin liegt, siehst nur du.
 - Jede Station hat ein eigenes Lager. Die Endertruhe in einer Station öffnet die Lager aller Stationen.
 - Ein Lager beginnt mit 27 Plätzen. An der Kiste kaufst du mit Space Coins Reihen dazu, bis die Seite voll ist, danach eine zweite Seite. Was du schon hast, behältst du.
-- Nur mit eingeschaltetem `station_chest`: Die **Redstone-Truhe** im Lagerraum ist die Stationskiste: Sie gehört allen. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Für mehr Platz zahlt ihr zusammen, und der Verlauf zeigt, wer was genommen hat.
+- Nur mit eingeschaltetem `station_chest`: Die **Redstone-Truhe** im Lagerraum ist die Stationskiste: Sie gehört allen und hat 324 Plätze auf 6 Seiten. Wähl im Menü eine Seite. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Der Verlauf zeigt, wer was genommen hat.
 - Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler
   aufgestellt haben, bleiben normale Kisten.
 

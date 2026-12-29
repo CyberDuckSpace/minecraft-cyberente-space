@@ -75,8 +75,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
   },
   "storage": {
     "maxPages": 2,
-    "own": { "rowPrices": [50, 100, 150], "pagePrices": [500] },
-    "station": { "rowPrices": [250, 500, 750], "pagePrices": [1500] }
+    "own": { "rowPrices": [50, 100, 150], "pagePrices": [500] }
   }
 }
 ```
@@ -131,7 +130,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `station_shops` | Standard. Jede Nova und `/shop` überall verkaufen alles. **Eingeschaltet** hat jede Station die Gruppen, die in `shop.json` bei `stations` stehen, gekauft wird nur bei Nova, `/shop` zeigt sonst nur, was es wo gibt. Dasselbe gilt für den Ankauf |
 | `own_gear` | Standard. Missionsleiter leihen Laser Gun, Gravitationslaser und Weizen. **Eingeschaltet** steht bei der Mission und in `/mission`, was fehlt und wo man es kauft. Was auf diesem Server nicht zu kaufen ist, leihen sie weiter. Fracht und Datenspeicher gibt immer die Mission |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
-| `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was eingezahlt ist und der Verlauf bleiben gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie die [Stationskiste](features.md#stationskiste). Braucht `storage` |
+| `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was früher eingezahlt wurde und der Verlauf bleiben gespeichert, offene schließen sich, der Text darüber verschwindet. **Eingeschaltet** öffnen sie die [Stationskiste](features.md#stationskiste). Braucht `storage` |
 | `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
 | `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
 | `cargo_boxes` | Standard. Es gibt Verladekisten und den losen Laderaum wie bisher. Boxen, die schon da sind, kann man noch öffnen, bewegen, ausladen und einpacken, aber nicht kaufen, aufstellen oder einladen. Braucht `storage` |
@@ -451,8 +450,8 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 `storage` in `config.json` legt fest, was mehr Platz kostet. Änderungen gelten nach einem Neustart.
 
-- `maxPages`: so viele Seiten je Lager und Stationskiste (1 bis 36). Wer mehr hat, behält sie.
-- `own`: für das eigene Lager. `station`: für die Stationskiste, alle zahlen zusammen.
+- `maxPages`: so viele Seiten je Lager (1 bis 36). Wer mehr hat, behält sie.
+- `own`: für das eigene Lager. Die Stationskiste hat fest 324 Plätze; ein `station` von früher darf stehen bleiben, es wirkt nicht mehr.
 - `rowPrices`: die Reihen der ersten Seite nach den ersten drei, je 9 Plätze. `pagePrices`: Seite 2, 3, 4 …, gleich mit 54 Plätzen.
   Preise in Space Coins, 1 bis 1.000.000. Fehlt einer, gibt es ab da nichts mehr zu kaufen; nach einem Fehler in der Liste zählen nur
   die Preise davor (Hinweis im Log).
@@ -628,8 +627,8 @@ Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Na
 Datenbank aus, während ein Lager offen ist, schließt es sich; die Änderung bleibt am Spieler und wird alle 30 Sekunden und beim nächsten
 Start nachgetragen. Bis dahin bleibt es gesperrt, auch auf anderen Servern mit derselben Datenbank.
 
-Die Stationskisten stehen in `space_station_chest` (eine Zeile je Seite, das Eingezahlte an Seite 1), der Verlauf in
-`space_station_chest_log`, Einzahlungen in `space_station_chest_payments`. Alle Server mit derselben Datenbank teilen sie. Der Verlauf wird
+Die Stationskisten stehen in `space_station_chest` (eine Zeile je Seite, sobald sie jemand öffnet; früher Eingezahltes in `paid` an Seite 1, nur noch als Vermerk), der Verlauf in
+`space_station_chest_log`, Einzahlungen von früher in `space_station_chest_payments`: Was dort noch `OPEN` ist, gibt der Server beim Start zurück und setzt es auf `REFUSED`. Alle Server mit derselben Datenbank teilen sie. Der Verlauf wird
 nicht gelöscht, im Spiel stehen die letzten 200 Einträge.
 
 Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten und Frachtboxen in `space_crates`, wo eine Box ist, in `space_cargo_boxes`,
