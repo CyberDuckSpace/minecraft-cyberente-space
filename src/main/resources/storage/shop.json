@@ -50,7 +50,8 @@
         { "item": "ufo", "price": 300 },
         { "item": "ship_scout", "price": 400 },
         { "item": "ship_rescue", "price": 500 },
-        { "item": "ship_freighter", "price": 600 }
+        { "item": "ship_freighter", "price": 600 },
+        { "item": "ship_fighter", "price": 800 }
       ]
     },
     {
@@ -75,8 +76,7 @@
         { "item": "shield", "price": 10 },
         { "item": "golden_apple", "price": 25 },
         { "item": "ship_rocket", "amount": 8, "price": 20 },
-        { "item": "vehicle:battle", "price": 260 },
-        { "item": "ship_fighter", "price": 800 }
+        { "item": "vehicle:battle", "price": 260 }
       ]
     }
   ],

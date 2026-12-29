@@ -97,6 +97,12 @@ class ShopConfigTest {
                 offers(groups).stream().collect(Collectors.toMap(ShopOffer::item, ShopOffer::price));
         assertEquals(300, prices.get("ufo"));
         assertEquals(800, prices.get("ship_fighter"));
+        for (ShopGroup group : groups) {
+            boolean hasShip = group.offers().stream()
+                    .map(ShopOffer::item)
+                    .anyMatch(item -> item.equals("ufo") || item.startsWith("ship_") && !item.equals("ship_rocket"));
+            if (hasShip) assertEquals(Set.of(ShopStation.MOON), group.stations(), group.name());
+        }
         // Every car and boat, and each cheaper than the cheapest ship
         for (String model : CarModels.bundled(Logger.getAnonymousLogger()).ids()) {
             assertTrue(prices.getOrDefault("vehicle:" + model, 1000) < 300, model);
