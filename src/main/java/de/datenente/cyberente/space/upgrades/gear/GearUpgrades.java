@@ -28,12 +28,14 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
+import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Device;
 import de.datenente.cyberente.space.upgrades.DeviceUpgrades;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.upgrades.RiflePower;
 import de.datenente.cyberente.space.upgrades.Strength;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Upgradable;
@@ -52,6 +54,7 @@ public final class GearUpgrades {
     private final Features features;
     private final UpgradeConfig config;
     private final Track<GunPower> laserGun;
+    private final Track<GunPower> laserRifle;
     private final Track<GravityPower> gravityLaser;
     private final Track<BeamBoost> tractorBeam;
 
@@ -60,6 +63,7 @@ public final class GearUpgrades {
         this.features = features;
         this.config = UpgradeConfig.load(dataDirectory, logger);
         this.laserGun = track(GunPower.DEVICE, GunPower::of);
+        this.laserRifle = track(RiflePower.DEVICE, RiflePower::of);
         this.gravityLaser = track(GravityPower.DEVICE, GravityPower::of);
         this.tractorBeam = track(BeamBoost.DEVICE, BeamBoost::of);
     }
@@ -70,6 +74,10 @@ public final class GearUpgrades {
 
     public Track<GunPower> laserGun() {
         return this.laserGun;
+    }
+
+    public Track<GunPower> laserRifle() {
+        return this.laserRifle;
     }
 
     public Track<GravityPower> gravityLaser() {
@@ -84,6 +92,7 @@ public final class GearUpgrades {
     public List<Upgradable> upgradables() {
         return List.of(
                 upgrades(new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS)),
+                upgrades(new LaserRifle(this.messages), this.laserRifle, this.features.when(Feature.GUNS)),
                 upgrades(new GravityLaser(this.messages), this.gravityLaser, this.features.when(Feature.GRAVITY_LASER)),
                 upgrades(new ShipItems(this.messages, this.features::isOn), this.tractorBeam, () -> true));
     }

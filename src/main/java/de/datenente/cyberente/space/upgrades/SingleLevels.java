@@ -68,15 +68,22 @@ final class SingleLevels {
         this.logger = logger;
     }
 
+    /** Whether one of the devices still has one level for everything. */
+    static boolean isOld(JsonObject own) {
+        return DEVICES.stream().anyMatch(device -> isOld(device, own));
+    }
+
+    private static boolean isOld(Device device, JsonObject own) {
+        return own.get(device.id()) instanceof JsonObject part && part.has(LEVELS);
+    }
+
     /**
      * @param own gets the new form
      * @return whether it can be written; if the old file could not be copied it stays, and the new form only counts until the
      *     server stops
      */
     boolean convert(JsonObject own, JsonObject template) {
-        List<Device> old = DEVICES.stream()
-                .filter(device -> own.get(device.id()) instanceof JsonObject part && part.has(LEVELS))
-                .toList();
+        List<Device> old = DEVICES.stream().filter(device -> isOld(device, own)).toList();
         if (old.isEmpty()) return false;
         JsonObject bundled = JsonFiles.resource(SingleLevels.class, BUNDLED, this.logger)
                 .orElseThrow(() -> new IllegalStateException(BUNDLED + " is missing in the jar"));

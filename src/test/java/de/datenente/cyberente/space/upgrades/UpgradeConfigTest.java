@@ -46,7 +46,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 class UpgradeConfigTest {
 
-    static final List<Device> DEVICES = List.of(GunPower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE);
+    static final List<Device> DEVICES =
+            List.of(GunPower.DEVICE, RiflePower.DEVICE, GravityPower.DEVICE, BeamBoost.DEVICE);
 
     private final Logger logger = mock();
 
@@ -142,6 +143,7 @@ class UpgradeConfigTest {
     void theLastLevelIsAsPlanned() {
         Levels best = Levels.single(DeviceValue.MAX_LEVEL);
         assertEquals(new GunPower(13, 80, 10), strongest(GunPower.DEVICE, best, GunPower::of));
+        assertEquals(new GunPower(24, 128, 30, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
         assertEquals(new GravityPower(32, 2, 2.5, 3), strongest(GravityPower.DEVICE, best, GravityPower::of));
         assertEquals(new BeamBoost(80, 0.7, 16), strongest(BeamBoost.DEVICE, best, BeamBoost::of));
     }
@@ -192,9 +194,44 @@ class UpgradeConfigTest {
                         .size());
     }
 
+    /** A file from before the rifle: it is there with its levels, and the own values of the others stay. */
+    @Test
+    void theRifleComesIntoAnExistingFile() throws Exception {
+        JsonObject json = template();
+        json.remove("laser_rifle");
+        level(json, "laser_gun", "damage", 1).addProperty("damage", 7.5);
+        write(json);
+        UpgradeConfig config = load();
+        assertEquals(new GunPower(24, 128, 30, 2), strongest(RiflePower.DEVICE, Levels.single(7), RiflePower::of));
+        DeviceValue damage = GunPower.DEVICE.values().getFirst();
+        assertEquals(
+                7.5,
+                config.steps(GunPower.DEVICE)
+                        .get(damage)
+                        .getFirst()
+                        .figures()
+                        .get(damage.figures().getFirst()));
+        verify(this.logger, never()).warning(anyString());
+        json.add("laser_rifle", template().get("laser_rifle"));
+        assertEquals(
+                json,
+                JsonFiles.file(this.folder.resolve(UpgradeConfig.FILE_NAME), this.logger)
+                        .orElseThrow(),
+                "the file has it for the admin to change");
+    }
+
+    /** Shorter, and a target that was just hit would take nothing: every level has to bring something. */
+    @Test
+    void everyPauseOfTheRifleIsLongerThanATargetIsSafe() {
+        DeviceValue pause = RiflePower.DEVICE.values().get(2);
+        assertEquals(ValueKind.PAUSE, pause.kind());
+        assertTrue(pause.figures().getFirst().limit() > 10);
+    }
+
     @Test
     void withoutLevelsAllIsAsBefore() {
         assertEquals(new GunPower(6, 32, 15), GunPower.USUAL);
+        assertEquals(new GunPower(14, 64, 50, 0), RiflePower.USUAL);
         assertEquals(new GravityPower(12, 1, 1.5, 1), GravityPower.USUAL);
         assertEquals(8, GravityPower.USUAL.hold(), 1e-9);
         assertEquals(14, GravityPower.USUAL.breaking());

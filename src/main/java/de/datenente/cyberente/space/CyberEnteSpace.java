@@ -152,6 +152,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
@@ -787,6 +788,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 rules,
                 upgrades.gravityLaser());
         this.heavyObjects = gravity.objects();
+        ItemStack crystal = context.ores().get(PlanetOre.MOON_CRYSTAL).create(1);
         GunModule guns = new GunModule(
                 this,
                 context.core(),
@@ -794,14 +796,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.messages(),
                 context.features(),
                 rules,
-                upgrades.laserGun());
-        CombatGear gear = new CombatGear(
-                this,
-                context.core(),
-                context.messages(),
-                context.features(),
-                combat,
-                context.ores().get(PlanetOre.MOON_CRYSTAL).create(1));
+                new GunModule.Tracks(upgrades.laserGun(), upgrades.laserRifle()),
+                crystal);
+        CombatGear gear = new CombatGear(this, context.core(), context.messages(), context.features(), combat, crystal);
         return new MissionModule(
                 new MissionModule.Services(
                         this,

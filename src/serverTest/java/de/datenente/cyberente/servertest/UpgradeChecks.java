@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
+import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Device;
@@ -39,12 +40,14 @@ import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Levels;
+import de.datenente.cyberente.space.upgrades.RiflePower;
 import de.datenente.cyberente.space.upgrades.ValueKind;
 import de.datenente.cyberente.space.vehicles.ShipItems;
 import de.datenente.cyberente.space.vehicles.ShipKind;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -106,8 +109,11 @@ final class UpgradeChecks {
     private boolean tools() {
         LaserGun gun = new LaserGun(this.server.texts());
         GravityLaser laser = new GravityLaser(this.server.texts());
-        for (HandTool tool : List.of(gun, laser)) {
-            Device device = tool == gun ? GunPower.DEVICE : GravityPower.DEVICE;
+        LaserRifle rifle = new LaserRifle(this.server.texts());
+        Map<HandTool, Device> tools =
+                Map.of(gun, GunPower.DEVICE, rifle, RiflePower.DEVICE, laser, GravityPower.DEVICE);
+        for (HandTool tool : tools.keySet()) {
+            Device device = tools.get(tool);
             ItemStack plain = tool.create();
             plain.addUnsafeEnchantment(Enchantment.LOOTING, 1);
             DeviceValue range = value(device, ValueKind.RANGE);
@@ -121,7 +127,7 @@ final class UpgradeChecks {
             fromBefore(tool, device, plain);
         }
         isTrue(!gun.takesLevel(gun.lend("somebody:1")), "a lent gun gets better");
-        isTrue(!gun.takesLevel(laser.create()), "it takes other tools");
+        isTrue(!gun.takesLevel(laser.create()) && !gun.takesLevel(rifle.create()), "it takes other tools");
         return true;
     }
 

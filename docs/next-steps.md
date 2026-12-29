@@ -162,7 +162,7 @@ Kauf im Shop, zwei Server mit derselben Datenbank.
 Geprüft mit Unit-Tests, Servertests (mit Monstern als Schützen) und auf Paper 26.3 mit drei simulierten Spielern, einer davon als
 Bedrock-Spieler: Schießen, PvP, Party, Greifen, Schleudern, Verlassen, Tod, Weltwechsel und die geliehene Laser Gun.
 
-Offen: echte Clients (Java und Bedrock), vor allem Haltung der Laser Gun, Strahl und wie flüssig das Monster folgt; Folia mit Spielern,
+Offen: echte Clients (Java und Bedrock), vor allem Haltung von Laser Gun und Lasergewehr, Strahl und wie flüssig das Monster folgt; Folia mit Spielern,
 Schutz-Plugins, der Kauf im Shop.
 
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl

@@ -113,6 +113,7 @@
         { "item": "energy_blade", "price": 120 },
         { "item": "energy_shield", "price": 150 },
         { "item": "laser_gun", "price": 200 },
+        { "item": "laser_rifle", "price": 1200 },
         { "item": "space_ration", "amount": 8, "price": 20 },
         { "item": "med_kit", "price": 35 },
         { "item": "iron_sword", "price": 12, "without": "energy_blade" },
