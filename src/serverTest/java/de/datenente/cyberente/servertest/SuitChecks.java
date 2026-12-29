@@ -51,6 +51,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.DyeColor;
 import org.bukkit.Location;
@@ -74,6 +75,7 @@ final class SuitChecks {
 
     private static final NamespacedKey MODULES = new NamespacedKey("cyberente", "suit_modules");
     private static final NamespacedKey BENCH = new NamespacedKey("cyberente", "station_bench");
+    private static final NamespacedKey BENCH_SIGN = new NamespacedKey("cyberente", "station_bench_sign");
 
     private final SpaceServerTest server;
 
@@ -88,12 +90,12 @@ final class SuitChecks {
             isTrue(items().create("suit_iron_helmet").isEmpty(), "suits of iron can be given");
             isTrue(items().create("suit_module").isEmpty(), "modules can be given");
             isTrue(!this.server.isUsable("suit"), "/suit is usable");
-            isTrue(!this.server.answer("cyberente help suit").contains("Anzugbank"), "the help is there");
+            isTrue(!this.server.answer("cyberente help suit").contains("Upgrade-Bank"), "the help is there");
         });
         this.server.check("the modules are switched on", () -> {
             this.server.space("enable suit_modules");
             eventually(() -> this.server.isUsable("suit"), "/suit is still off");
-            isTrue(this.server.answer("cyberente help suit").contains("Anzugbank"), "no help");
+            isTrue(this.server.answer("cyberente help suit").contains("Upgrade-Bank"), "no help");
         });
         this.server.check("the prices are written and have no mistakes", () -> {
             Path folder =
@@ -423,6 +425,26 @@ final class SuitChecks {
             bench(moon, "moon_station", 31, 7);
             bench(mars, "landing_pad", -3, 27);
         });
+        this.server.check("the sign of an old suit bench gets the new name", () -> {
+            World world = world(moon);
+            Block above = place(world, "moon_station", 31, 7).getRelative(0, 1, 0);
+            this.server.at(above.getLocation(), () -> {
+                Sign sign = (Sign) above.getState();
+                sign.getSide(Side.FRONT).line(1, Component.text("Anzugbank"));
+                return sign.update(true, false);
+            });
+            this.server.onServer(() -> {
+                world.getPersistentDataContainer().remove(BENCH_SIGN);
+                return true;
+            });
+            this.server.space("disable suit_modules");
+            this.server.space("enable suit_modules");
+            eventually(
+                    () -> this.server.onServer(
+                            () -> world.getPersistentDataContainer().has(BENCH_SIGN)),
+                    "the sign was not looked at");
+            bench(moon, "moon_station", 31, 7);
+        });
         this.server.check("a suit bench is built only once", () -> {
             World world = world(mars);
             Block bench = place(world, "landing_pad", -3, 27);
@@ -462,7 +484,7 @@ final class SuitChecks {
             Sign sign = (Sign) bench.getRelative(0, 1, 0).getState();
             String text = PlainTextComponentSerializer.plainText()
                     .serialize(sign.getSide(Side.FRONT).line(1));
-            isTrue(text.equals("Anzugbank") && sign.isWaxed(), "the sign says " + text);
+            isTrue(text.equals("Upgrade-Bank") && sign.isWaxed(), "the sign says " + text);
             return true;
         });
     }

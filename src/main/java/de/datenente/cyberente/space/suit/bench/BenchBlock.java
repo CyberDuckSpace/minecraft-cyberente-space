@@ -30,6 +30,7 @@ import io.papermc.paper.datacomponent.item.CustomModelData;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -48,6 +49,9 @@ import org.bukkit.inventory.meta.BlockDataMeta;
 public final class BenchBlock {
 
     private static final Material MATERIAL = Material.BROWN_MUSHROOM_BLOCK;
+
+    /** On the signs from before Space 2.4.0. */
+    private static final String OLD_NAME = "Anzugbank";
 
     private BenchBlock() {}
 
@@ -101,6 +105,19 @@ public final class BenchBlock {
         Block above = block.getRelative(BlockFace.UP);
         above.setBlockData(rotation, false);
         if (!(above.getState(false) instanceof Sign sign)) return;
+        write(sign, text);
+    }
+
+    /** Gives the sign of a bench its new text if it still has the old name. On the thread of the block's region. */
+    public static void renameSign(Block bench, List<Component> text) {
+        if (!isBench(bench) || !(bench.getRelative(BlockFace.UP).getState(false) instanceof Sign sign)) return;
+        boolean hasOldName = sign.getSide(Side.FRONT).lines().stream()
+                .map(PlainTextComponentSerializer.plainText()::serialize)
+                .anyMatch(OLD_NAME::equals);
+        if (hasOldName) write(sign, text);
+    }
+
+    private static void write(Sign sign, List<Component> text) {
         for (int line = 0; line < Math.min(4, text.size()); line++) {
             sign.getSide(Side.FRONT).line(line, text.get(line));
         }

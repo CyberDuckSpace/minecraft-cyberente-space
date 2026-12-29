@@ -21,7 +21,7 @@ Verzauberungen, Schaden, Rüstungsbesatz und Amboss-Name bleiben beim Craften er
 Anzüge gibt es auch aus Leder, Eisen und Diamant (Schutz und Verzauberungen der Rüstung bleiben). Plätze für Module: Leder und Eisen 1, Diamant 2, Netherit 3;
 Anzüge von früher zählen als Netherit. Jedes Modul hat drei Stufen.
 
-**Aufruf:** Anzugbank in der Station anklicken, `/suit`, `/give <spieler> cyberente:suit_module <modul> <stufe>` · **Einstellen:** `config.json`
+**Aufruf:** Upgrade-Bank in der Station anklicken, `/suit`, `/give <spieler> cyberente:suit_module <modul> <stufe>` · **Einstellen:** `config.json`
 (`suit_modules`), `suit.json`
 
 - **Helm:** Nachtsicht (Mond und Mars / überall / auch gegen Dunkelheit), Scanner (Erze in 8/12/16 Blöcken leuchten 6/9/12 s nur für dich, auf Bedrock führen
@@ -30,7 +30,7 @@ Anzüge von früher zählen als Netherit. Jedes Modul hat drei Stufen.
   Herzen, lädt nach 15/12/10 s ohne Treffer).
 - **Hose:** schneller laufen (10/20/30 %), schneller abbauen (15/30/50 %).
 - **Stiefel:** Sprungdüsen (2/2,7/3,5 Blöcke), weiche Landung (−50/−80/−100 % Fallschaden), Magnet (4/7/10 Blöcke, nicht beim Schleichen).
-- **Anzugbank** in jeder Mond- und Marsstation: kauft und baut ein in einem Schritt, baut Module als Item wieder aus.
+- **Upgrade-Bank** in jeder Mond- und Marsstation: kauft und baut ein in einem Schritt, baut Module als Item wieder aus.
 - **Verbessern:** Ein eingebautes Modul wird im Anzug besser, für den Preis der nächsten Stufe und auch mit vollem Inventar. Der Inhalt des Rucksacks bleibt
   drin, Ausgeschaltetes bleibt aus. Ist das Teil beim Bezahlen weg, liegt die bezahlte Stufe als Item im Inventar.
 - **Rucksack:** Der Inhalt steckt im Anzug und geht überall mit ihm mit; keine Shulkerkisten, gefüllten Bündel und Rucksäcke darin, höchstens 32 KB. Am Boden
@@ -41,10 +41,10 @@ Anzüge von früher zählen als Netherit. Jedes Modul hat drei Stufen.
 
 Aus Raumanzügen werden Kampfanzüge mit wuchtigen Platten und schmalem Visier.
 
-**Aufruf:** Anzugbank in der Station anklicken, `/give <spieler> cyberente:suit_chain_helmet` (auch `copper`, `leather`, `iron`, `diamond`) · **Einstellen:**
+**Aufruf:** Upgrade-Bank in der Station anklicken, `/give <spieler> cyberente:suit_chain_helmet` (auch `copper`, `leather`, `iron`, `diamond`) · **Einstellen:**
 `config.json` (`combat_suit`), `suit.json`
 
-- **Farbe** für Akzente und Visier: 16 Farbstoffe, kostenlos an der Anzugbank; ohne Resource Pack gefärbtes Leder oder ein passender Rüstungsbesatz, ein
+- **Farbe** für Akzente und Visier: 16 Farbstoffe, kostenlos an der Upgrade-Bank; ohne Resource Pack gefärbtes Leder oder ein passender Rüstungsbesatz, ein
   eigener Besatz bleibt.
 - **Materialien** (Wirkung von Modulen und Verbesserungen, Plätze): Leder 15 %, 1 · Kette 30 %, 1 · Kupfer 45 %, 1 · Eisen 60 %, 2 · Diamant 80 %, 2 ·
   Netherit 100 %, 3. Rucksack und Nachtsicht wirken überall voll. Alte Anzüge behalten alles, auch mehr Module als Plätze.
@@ -56,7 +56,8 @@ Aus Raumanzügen werden Kampfanzüge mit wuchtigen Platten und schmalem Visier.
 - **Schmieden:** Verbesserungen gehören zum Teil; beim Schmieden von Diamant zu Netherit gehen sie mit, danach geht es weiter bis 7. Verzauberungen wirken
   zusätzlich.
 - **Fenster auf Java:** getragene Teile, ein Platz für ein weiteres Teil, blasse Bilder für leere Modulplätze; Klick baut aus, Umschalt-Klick auf ein Modul im
-  Inventar baut ein. Bedrock, Kreativ und wer Formulare oder Chat gewählt hat, bekommt Listen.
+  Inventar baut ein. Das Fenster kommt, wenn in `/settings` „Inventar“ gewählt ist, in jedem Spielmodus gleich. Alle anderen und Bedrock
+  bekommen eine einfache Liste.
 
 ## Bohrer und Mining-Laser
 
@@ -84,6 +85,6 @@ Mit eingeschaltetem `mining_tools`, aus dem Shop auf der Erde (300 und 2500 Coin
 - **Glück** wirkt auch bei Mondkristall, Marserz und Leuchtharz, dort hilft die Verzauberung auf Spitzhacken weiter nicht.
 - **Schutz:** Jeder einzelne Block läuft durch ein eigenes `BlockBreakEvent` des Spielers, auch in der Fläche. Geschützte Zonen, Lobby, Rennwelt, Ziele von Missionen und Schutz-Plugins gelten wie von
   Hand, dazu Spawn-Schutz und Weltgrenze.
-- **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Anzugbank, Verladekisten, Frachtboxen, Fahrzeuge.
+- **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Upgrade-Bank, Verladekisten, Frachtboxen, Fahrzeuge.
 - **Folia:** Der Laser reicht nur bis zum Rand der eigenen Region.
 - **Ohne Resource-Pack** sieht der Bohrer aus wie eine Eisenspitzhacke, der Laser wie eine Böenrute.

@@ -13,7 +13,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 | [Missionen](#missionen) | `missions.json` | Missionen, Belohnung, Scheitern |
 | [Kampf-Sachen](#kampf-sachen) | `combat.json` | Klinge, Schild, Ration, Med-Kit, Panzerwagen |
 | [Waffen und Strahlen](#waffen-und-strahlen) | `upgrades.json` | Stufen und Preise |
-| [Anzugbank](#anzugbank) | `suit.json` | Module, Verbesserungen, Kampfanzug |
+| [Upgrade-Bank](#upgrade-bank) | `suit.json` | Module, Verbesserungen, Kampfanzug |
 | [Shop](#shop) | `shop.json` | Angebot, NPCs, Ankauf |
 | [Lager](#lager) | `config.json` | Reihen und Seiten |
 | [Auktionshaus und Abholaufträge](#auktionshaus-und-abholaufträge) | `auction.json` | Grenzen, Gebühr, Lohn |
@@ -165,9 +165,9 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | Funktion | Ausgeschaltet heißt |
 |---|---|
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
-| `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
-| `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Anzugbank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
-| `upgrades` | Standard. Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Anzugbank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Upgrade-Bank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Upgrade-Bank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
+| `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Upgrade-Bank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
+| `upgrades` | Standard. Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Upgrade-Bank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
 | `mining_tools` | Standard. [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
 
 **Handel**
@@ -429,13 +429,13 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | `mining_laser` | `speed`, `area`, `luck` | wie beim Bohrer, 100 ist eine Diamantspitzhacke | | | |
 | | `range` | `reach`: Blöcke | 8 bis 32 | 8 | 7 |
 
-Der Preis steht im selben Eintrag, wie bei der [Anzugbank](#anzugbank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
+Der Preis steht im selben Eintrag, wie bei der [Upgrade-Bank](#upgrade-bank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
 mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
 
 **Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
 wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
 
-## Anzugbank
+## Upgrade-Bank
 
 `suit.json` legt fest, was Module und Verbesserungen kosten und wie stark der Kampfanzug ist. Änderungen gelten nach einem Neustart.
 

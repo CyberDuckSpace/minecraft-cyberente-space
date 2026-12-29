@@ -76,7 +76,7 @@ Mit dem Schalter `verdania`. Das Plugin legt die Welt `verdania` einmal an und b
 - **Station:** Kuppel mit Silva, Nova und Vega, Schlafraum, Lager mit Stationskiste, drei Landeplätze und ein Gehege für gerettete Tiere. Nur sie ist geschützt, draußen kann jeder
   bauen. Die Schalter `safe_zones`, `guards`, `station_shops` und `station_chest` gelten auch hier.
 - **Portale** auf Verdania führen nirgendwohin. Nach dem Tod geht es ohne Bett zur Station von Verdania; ist die Lobby die Heimat, dorthin.
-- **Leuchtharz** (`glow_resin`): in Klumpen im Boden, selten schaut einer heraus. Ab der Steinspitzhacke ein Stück. Vega kauft es, die Anzugbank
+- **Leuchtharz** (`glow_resin`): in Klumpen im Boden, selten schaut einer heraus. Ab der Steinspitzhacke ein Stück. Vega kauft es, die Upgrade-Bank
   braucht es für die dritte Stufe von Nachtsicht, Scanner, Luft, Rucksack, sanfter Landung, Standfestigkeit und Sprung, solange `verdania` an ist.
 - **Tiere** (`verdania_animals`): friedlich, wenige, mit eigenen Rufen. Körper und Zucht sind die der Verwandten.
 
