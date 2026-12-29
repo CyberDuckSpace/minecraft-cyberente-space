@@ -88,6 +88,10 @@ public class SQLOrder {
     @Column(nullable = false)
     private int stacks;
 
+    /** How long the carrier has; null in orders from before customers chose it. */
+    @Column
+    private @Nullable Integer hours;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16, columnDefinition = "varchar(16)")
     private OrderState state;

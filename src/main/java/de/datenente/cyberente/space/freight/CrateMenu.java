@@ -25,25 +25,16 @@ package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.auction.AuctionAccess;
-import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.freight.FreightDatabase.Contents;
-import de.datenente.cyberente.space.freight.FreightDatabase.PostResult;
-import de.datenente.cyberente.space.freight.FreightDesk.Posted;
 import de.datenente.cyberente.space.menus.Windows;
-import de.datenente.cyberente.space.storage.StationBase;
-import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /**
@@ -60,13 +51,11 @@ final class CrateMenu {
     private final AuctionAccess access;
     private final FreightDatabase database;
     private final FreightTrips trips;
-    private final FreightDesk desk;
     private final CrateYard yard;
-    private final StationBases bases;
     private final OrderTexts texts;
     private final OrderMenu orders;
     private final StorageModule storage;
-    private final AuctionConfig.Orders limits;
+    private final PostMenu posting;
     private final BooleanSupplier hasStorage;
 
     /** @param hasStorage whether the storage is switched on: without it crates cannot be opened */
@@ -74,20 +63,18 @@ final class CrateMenu {
             OrderMenu.Parts parts,
             OrderMenu orders,
             StorageModule storage,
-            AuctionConfig.Orders limits,
+            PostMenu posting,
             BooleanSupplier hasStorage) {
         this.messages = parts.messages();
         this.windows = parts.windows();
         this.access = parts.access();
         this.database = parts.crates();
         this.trips = parts.trips();
-        this.desk = parts.desk();
         this.yard = parts.yard();
-        this.bases = parts.bases();
         this.texts = parts.texts();
         this.orders = orders;
         this.storage = storage;
-        this.limits = limits;
+        this.posting = posting;
         this.hasStorage = hasStorage;
     }
 
@@ -124,7 +111,7 @@ final class CrateMenu {
                 buttons.add(this.windows.button(
                         this.messages.text("crate.menu.post"),
                         Material.EMERALD,
-                        clicker -> askForWage(clicker, contents)));
+                        clicker -> this.posting.open(clicker, contents)));
             }
         } else {
             text.add(this.texts.state(order).orElseGet(() -> this.messages.text("freight.state.open")));
@@ -153,88 +140,6 @@ final class CrateMenu {
             return;
         }
         this.storage.openCrate(player, crate.id(), this.messages.text("crate.item.name"), place);
-    }
-
-    /** Also for a cargo box. */
-    void askForWage(Player player, Contents contents) {
-        this.access.visit(
-                player,
-                visit -> this.windows.askForMoney(
-                        player,
-                        this.messages.text("crate.menu.post"),
-                        List.of(this.messages.text("freight.post.hint"), range(visit.service())),
-                        this.messages.text("freight.post.wage"),
-                        wage -> confirm(player, contents, wage)));
-    }
-
-    private Component range(MoneyService service) {
-        return this.messages.text(
-                "auction.sell.range", service.format(this.limits.minWage()), service.format(this.limits.maxWage()));
-    }
-
-    /** One button for each station the goods can go to. */
-    private void confirm(Player player, Contents contents, long wage) {
-        this.access.visit(player, visit -> {
-            if (!this.limits.isWage(wage)) {
-                player.sendMessage(range(visit.service()));
-                return;
-            }
-            List<MenuEntry> buttons = this.bases.all().stream()
-                    .filter(base -> !stands(contents.crate(), base))
-                    .map(base -> this.windows.button(
-                            this.messages.text("freight.post.confirm", base.name()),
-                            Material.EMERALD,
-                            clicker -> post(clicker, contents.crate(), wage, base)))
-                    .toList();
-            this.windows.show(
-                    player,
-                    this.messages.text("crate.menu.post"),
-                    List.of(
-                            this.messages.text("freight.post.stacks", contents.stacks()),
-                            this.messages.text(
-                                    "freight.order.wage", visit.service().format(wage)),
-                            this.messages.text("auction.menu.balance", visit.money()),
-                            this.messages.text("freight.post.where")),
-                    buttons);
-        });
-    }
-
-    /** Goods that are there already need nobody who brings them. */
-    private boolean stands(Crate crate, StationBase base) {
-        World world = crate.findWorld();
-        if (world == null) return false;
-        Block block = world.getBlockAt(crate.x(), crate.y(), crate.z());
-        return this.bases.isInStation(block)
-                && this.bases.at(block).filter(base::equals).isPresent();
-    }
-
-    private void post(Player player, Crate crate, long wage, StationBase base) {
-        this.access.visit(player, visit -> {
-            Posting posting = new Posting(UUID.randomUUID(), crate.id(), player.getUniqueId(), base.id(), wage);
-            this.windows.load(
-                    player,
-                    this.desk.post(posting),
-                    posted -> player.sendMessage(result(visit.service(), wage, posted)));
-        });
-    }
-
-    private Component result(MoneyService service, long wage, Posted posted) {
-        if (posted.result() == PostResult.EMPTY) return this.messages.text("freight.post.nothing");
-        if (posted.result() == PostResult.IN_USE) return this.messages.text("freight.post.in-use");
-        return switch (posted.receipt().outcome()) {
-            case PAID ->
-                this.messages.text(
-                        "freight.posted",
-                        service.format(wage),
-                        service.formatShort(posted.receipt().balance()));
-            case NOT_ENOUGH ->
-                this.messages.text(
-                        "auction.not-enough",
-                        service.format(wage),
-                        service.formatBoth(posted.receipt().balance()));
-            case GONE -> this.messages.text("freight.gone");
-            case LATER -> this.messages.text("auction.later");
-        };
     }
     // endregion
 

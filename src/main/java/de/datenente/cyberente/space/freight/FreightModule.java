@@ -67,7 +67,7 @@ public final class FreightModule {
             Freighters freighters) {}
 
     private final OrderMenu orders;
-    private final CrateMenu crateMenu;
+    private final PostMenu posting;
     private final CrateYard yard;
     private final FreightTrips running;
     private final BoxLink boxes = new BoxLink();
@@ -120,13 +120,14 @@ public final class FreightModule {
                 desk,
                 this.yard,
                 bases,
-                new OrderTexts(messages, bases, clock),
+                new OrderTexts(messages, bases, limits, clock),
                 this.boxes);
         this.orders = new OrderMenu(parts);
-        this.crateMenu = new CrateMenu(
-                parts, this.orders, storage, limits, services.features().when(Feature.STORAGE));
+        this.posting = new PostMenu(parts, limits);
+        CrateMenu crateMenu = new CrateMenu(
+                parts, this.orders, storage, this.posting, services.features().when(Feature.STORAGE));
         listen(plugin, this.running);
-        listen(plugin, new CrateListener(item, this.yard, this.crateMenu));
+        listen(plugin, new CrateListener(item, this.yard, crateMenu));
         listen(plugin, new SwitchedRecipe(recipe -> CrateItem.isCrate(recipe.getResult()), hasCrates));
     }
 
@@ -135,9 +136,9 @@ public final class FreightModule {
         this.boxes.connect(world);
     }
 
-    /** Asks for wage and station and posts the order. On the player's thread. */
+    /** Asks for station, time and wage and posts the order. On the player's thread. */
     public void post(Player owner, CargoBox box) {
-        this.crateMenu.askForWage(owner, new FreightDatabase.Contents(crate(box), box.stacks(), null));
+        this.posting.open(owner, new FreightDatabase.Contents(crate(box), box.stacks(), null));
     }
 
     private static Crate crate(CargoBox box) {

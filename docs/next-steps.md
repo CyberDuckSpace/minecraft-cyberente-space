@@ -237,7 +237,7 @@ zur Lieferung in Station und Nebenbasis, Auktionator, sechs Abstürze (`kill -9`
 Summe aller Items und des Geldes immer gleich. Eine offene Auszahlung und eine halbe Lieferung traf kein Absturz, das prüfen nur die Servertests. Servertests auf Paper
 26.2, 26.3 und Folia.
 
-Der Frachter stand dabei nur da, geflogen ist ihn niemand. Offen: echte Clients (Java und Bedrock: Fenster mit vielen Knöpfen, Eingabe des Preises, Figur des
+Der Frachter stand dabei nur da, geflogen ist ihn niemand. Offen: echte Clients (Java und Bedrock: Fenster mit vielen Knöpfen, Zeit und Lohn beim Aufgeben wählen, Eingabe des Preises, Figur des
 Auktionators), Fliegen mit Fracht, Folia mit Spielern, zwei echte Server mit derselben Datenbank.
 
 ## Zu prüfen: Lobby

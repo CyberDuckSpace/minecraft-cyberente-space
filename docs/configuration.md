@@ -551,6 +551,10 @@ Log), die nächsten rücken auf. Eine leere Liste nimmt das Gerät aus der Bank.
   "pickupOrders": {
     "maxCrates": 3,
     "hours": 2,
+    "times": [
+      { "hours": 1, "factor": 3 },
+      { "hours": 24, "factor": 1 }
+    ],
     "minWage": 1,
     "maxWage": 1000000
   }
@@ -560,8 +564,10 @@ Log), die nächsten rücken auf. Eine leere Liste nimmt das Gerät aus der Bank.
 - `offers`: Angebote je Spieler (1 bis 100), wie lange sie stehen (1 bis 8760 Stunden), kleinster und größter Preis für den ganzen
   Stapel (1 bis 1.000.000.000) und die Gebühr in Prozent (0 bis 50, abgerundet). Sie geht vom Preis ab, den der Verkäufer bekommt, und
   verschwindet. Für ein Angebot gelten Dauer und Gebühr vom Zeitpunkt, an dem es aufgegeben wurde.
-- `pickupOrders`: Verladekisten je Spieler (1 bis 100), wie lange jemand für einen angenommenen Auftrag Zeit hat (1 bis 8760 Stunden),
-  kleinster und größter Lohn.
+- `pickupOrders`: Verladekisten je Spieler (1 bis 100), kleinster und größter Lohn.
+  - `times`: Zeiten zur Auswahl für den, der zahlt (1 bis 8760 Stunden, mitgeliefert 1, 2, 6, 12 und 24), und ihr Faktor (0 bis 100). Mindestlohn: `minWage` plus ein Coin je
+    100 Blöcke, mal Faktor, aufgerundet, nie über `maxWage`. In eine andere Welt zählen immer 2000 Blöcke. Die Zeit läuft ab dem Annehmen.
+  - `hours`: die Zeit für Aufträge von früher ohne eigene, und die einzige, wenn `times` leer ist.
 - `cargoBoxes.maxPerPlayer`: Frachtboxen je Spieler, 1 bis 100, zusammen mit alten Verladekisten.
 
 ## Leben auf Mond und Mars

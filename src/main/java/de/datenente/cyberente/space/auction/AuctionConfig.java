@@ -23,13 +23,14 @@
  */
 package de.datenente.cyberente.space.auction;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import de.datenente.cyberente.utils.configuration.JsonFiles;
-import java.nio.file.Files;
+import de.datenente.cyberente.utils.configuration.JsonPart;
+import de.datenente.cyberente.utils.configuration.TemplateFile;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.logging.Logger;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@code auction.json}: the limits of the auction house, of the pickup orders and of the cargo boxes.
@@ -43,6 +44,7 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
     private static final int MAX_COUNT = 100;
     private static final int MAX_HOURS = 24 * 365;
     private static final int MAX_FEE = 50;
+    private static final int MAX_FACTOR = 100;
 
     /** The most one booking should move. */
     private static final int MAX_PRICE = 1_000_000_000;
@@ -68,32 +70,67 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
 
     /**
      * @param maxCrates how many crates a player can have at the same time
-     * @param duration how long whoever has accepted an order has for it
+     * @param duration how long whoever has accepted an order without a time of its own has for it
+     * @param times to choose from; without any there is only {@code duration}
      */
-    public record Orders(int maxCrates, Duration duration, long minWage, long maxWage) {
+    public record Orders(int maxCrates, Duration duration, List<TimeLimit> times, long minWage, long maxWage) {
 
-        public boolean isWage(long wage) {
-            return wage >= this.minWage && wage <= this.maxWage;
+        /** For each of these the lowest wage is one coin higher. */
+        private static final double BLOCKS_PER_COIN = 100;
+
+        /** Factors are fractions. */
+        private static final double ROUNDING_ERROR = 1e-6;
+
+        public Orders {
+            times = times.isEmpty() ? List.of(new TimeLimit((int) duration.toHours(), 1)) : List.copyOf(times);
+        }
+
+        /** The lowest wage for bringing something so far in this time. Rounded up. */
+        public long lowestWage(TimeLimit time, long blocks) {
+            double wage = (this.minWage + blocks / BLOCKS_PER_COIN) * time.factor();
+            return Math.clamp((long) Math.ceil(wage - ROUNDING_ERROR), this.minWage, this.maxWage);
+        }
+
+        /** @param hours null for an order from before customers chose the time */
+        public Duration duration(@Nullable Integer hours) {
+            return hours == null ? this.duration : Duration.ofHours(hours);
+        }
+    }
+
+    /**
+     * How long a carrier has for an order.
+     *
+     * @param factor of the lowest wage: less time costs more
+     */
+    public record TimeLimit(int hours, double factor) {
+
+        public Duration duration() {
+            return Duration.ofHours(this.hours);
+        }
+
+        private static TimeLimit read(JsonPart json) {
+            return new TimeLimit(json.number("hours", 1, MAX_HOURS), json.decimal("factor", 0, MAX_FACTOR));
         }
     }
 
     /** Writes the file if there is none. */
     public static AuctionConfig load(Path dataDirectory, Logger logger) {
-        JsonObject bundled = JsonFiles.resource(AuctionConfig.class, FILE_NAME, logger)
-                .orElseThrow(() -> new IllegalStateException(FILE_NAME + " is missing in the jar"));
-        Path file = dataDirectory.resolve(FILE_NAME);
-        if (Files.notExists(file)) {
-            JsonFiles.write(file, bundled, logger);
-            return read(bundled, bundled, logger);
-        }
-        return read(JsonFiles.file(file, logger).orElse(bundled), bundled, logger);
+        return read(file(logger).load(dataDirectory));
     }
 
-    /** What is missing or wrong is as in the jar. */
-    static AuctionConfig read(JsonObject json, JsonObject bundled, Logger logger) {
-        Section offers = Section.of(json, bundled, "offers", logger);
+    /** Without a file, for tests. */
+    static AuctionConfig read(JsonObject json, Logger logger) {
+        return read(file(logger).read(json));
+    }
+
+    private static TemplateFile file(Logger logger) {
+        return new TemplateFile(AuctionConfig.class, FILE_NAME, logger);
+    }
+
+    private static AuctionConfig read(JsonPart json) {
+        JsonPart offers = json.part("offers");
         int minPrice = offers.number("minPrice", 1, MAX_PRICE);
-        Section orders = Section.of(json, bundled, "pickupOrders", logger);
+        JsonPart orders = json.part("pickupOrders");
         int minWage = orders.number("minWage", 1, MAX_PRICE);
         return new AuctionConfig(
                 new Offers(
@@ -105,35 +142,9 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
                 new Orders(
                         orders.number("maxCrates", 1, MAX_COUNT),
                         Duration.ofHours(orders.number("hours", 1, MAX_HOURS)),
+                        orders.list("times", TimeLimit::read),
                         minWage,
                         Math.max(minWage, orders.number("maxWage", 1, MAX_PRICE))),
-                Section.of(json, bundled, "cargoBoxes", logger).number("maxPerPlayer", 1, MAX_COUNT));
-    }
-
-    /** One part of the file. */
-    private record Section(String name, JsonObject json, JsonObject bundled, Logger logger) {
-
-        static Section of(JsonObject json, JsonObject bundled, String name, Logger logger) {
-            JsonObject own = json.get(name) instanceof JsonObject section ? section : new JsonObject();
-            return new Section(name, own, bundled.getAsJsonObject(name), logger);
-        }
-
-        int number(String key, int min, int max) {
-            int usual = this.bundled.get(key).getAsInt();
-            JsonElement written = this.json.get(key);
-            if (written == null) return usual;
-            try {
-                int number = written.getAsBigDecimal().intValueExact();
-                if (number >= min && number <= max) return number;
-            } catch (NumberFormatException
-                    | ArithmeticException
-                    | IllegalStateException
-                    | UnsupportedOperationException problem) {
-                // The same message as for a number out of range
-            }
-            this.logger.warning("Mistake in \"" + this.name + "." + key + "\" in " + FILE_NAME
-                    + ": it has to be between " + min + " and " + max + ", " + usual + " is used");
-            return usual;
-        }
+                json.part("cargoBoxes").number("maxPerPlayer", 1, MAX_COUNT));
     }
 }

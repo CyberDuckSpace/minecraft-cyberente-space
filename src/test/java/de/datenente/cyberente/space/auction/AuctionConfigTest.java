@@ -27,13 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import de.datenente.cyberente.utils.configuration.JsonFiles;
+import de.datenente.cyberente.space.auction.AuctionConfig.TimeLimit;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,9 +46,7 @@ class AuctionConfigTest {
     Path folder;
 
     private static AuctionConfig read(String json) {
-        JsonObject bundled = JsonFiles.resource(AuctionConfig.class, AuctionConfig.FILE_NAME, LOGGER)
-                .orElseThrow();
-        return AuctionConfig.read(JsonParser.parseString(json).getAsJsonObject(), bundled, LOGGER);
+        return AuctionConfig.read(JsonParser.parseString(json).getAsJsonObject(), LOGGER);
     }
 
     @Test
@@ -80,6 +78,42 @@ class AuctionConfigTest {
         assertTrue(offers.isPrice(50));
         assertFalse(offers.isPrice(49));
         assertFalse(offers.isPrice(51));
+    }
+
+    @Test
+    void moreTimeCostsLess() {
+        AuctionConfig.Orders orders = read("{}").orders();
+        assertEquals(
+                List.of(1, 2, 6, 12, 24),
+                orders.times().stream().map(TimeLimit::hours).toList());
+        assertEquals(List.of(33L, 22L, 17L, 14L, 11L), wages(orders, 1000));
+        assertEquals(List.of(63L, 42L, 32L, 26L, 21L), wages(orders, 2000));
+        assertEquals(List.of(3L, 2L, 2L, 2L, 1L), wages(orders, 0));
+    }
+
+    private static List<Long> wages(AuctionConfig.Orders orders, long blocks) {
+        return orders.times().stream()
+                .map(time -> orders.lowestWage(time, blocks))
+                .toList();
+    }
+
+    @Test
+    void theLowestWageStaysBetweenTheLimits() {
+        AuctionConfig.Orders orders = read("""
+                {"pickupOrders": {"minWage": 10, "maxWage": 40, "times": [
+                  {"hours": 1, "factor": 3}, {"hours": 5, "factor": 0.1}, {"hours": 0, "factor": 1}, {"hours": 3}]}}""").orders();
+        assertEquals(
+                List.of(1, 5), orders.times().stream().map(TimeLimit::hours).toList(), "the others are wrong");
+        assertEquals(List.of(40L, 10L), wages(orders, 1000));
+    }
+
+    @Test
+    void withoutTimesToChooseThereIsTheOneFromBefore() {
+        AuctionConfig.Orders orders =
+                read("{\"pickupOrders\": {\"hours\": 5, \"times\": []}}").orders();
+        assertEquals(List.of(new TimeLimit(5, 1)), orders.times());
+        assertEquals(Duration.ofHours(5), orders.duration(null), "an order from before");
+        assertEquals(Duration.ofHours(12), orders.duration(12));
     }
 
     @Test

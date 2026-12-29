@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param base the station where the goods go
  * @param stacks how many slots of the crate are used
+ * @param hours how long the carrier has; {@code null} for an order from before customers chose it
  * @param trip {@code null} as long as nobody has accepted it
  */
 public record Order(
@@ -40,6 +41,7 @@ public record Order(
         String base,
         long wage,
         int stacks,
+        @Nullable Integer hours,
         OrderState state,
         @Nullable Trip trip) {
 
@@ -57,6 +59,7 @@ public record Order(
                 row.getBase(),
                 row.getWage(),
                 row.getStacks(),
+                row.getHours(),
                 row.getState(),
                 trip(row));
     }
