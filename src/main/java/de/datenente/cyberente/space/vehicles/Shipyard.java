@@ -75,7 +75,7 @@ public final class Shipyard {
 
     /** What missions can load heavy things into. */
     public Freighters freighters() {
-        return new Freighters(this.fleets.values());
+        return new Freighters(this.fleets.values(), this.services.vehicle().owners());
     }
 
     public void registerRecipes() {

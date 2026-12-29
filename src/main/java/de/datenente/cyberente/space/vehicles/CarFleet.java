@@ -59,7 +59,7 @@ public final class CarFleet extends Fleet<Car> {
                 services.parking(),
                 enabled,
                 TEXTS,
-                services.vehicle().menus());
+                services.vehicle());
         this.allowed = allowed;
         this.services = services;
         this.item = item;
@@ -76,14 +76,11 @@ public final class CarFleet extends Fleet<Car> {
     }
 
     @Override
-    Optional<Placement> readItem(@Nullable ItemStack used, Player player) {
+    Optional<Placement> readItem(@Nullable ItemStack used) {
         return this.item
                 .read(used)
                 .map(car -> new Placement(
-                        root -> {
-                            this.services.tag().write(root, car);
-                            this.services.tag().writeOwner(root, player.getUniqueId());
-                        },
+                        root -> this.services.tag().write(root, car),
                         car.model().shape()));
     }
 

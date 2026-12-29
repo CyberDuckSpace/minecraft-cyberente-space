@@ -342,6 +342,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
             return;
         }
         this.ticks++;
+        this.services.vehicle().owners().tick(this);
         if (this.body.seat.getY() < this.root.marker().getWorld().getMinHeight() - VOID_DEPTH) {
             this.fleet.fellOut(this);
             return;
@@ -535,6 +536,11 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     @Override
     public @Nullable UUID owner() {
         return this.services.tag().owner(this.root.marker().getPersistentDataContainer());
+    }
+
+    @Override
+    public void setOwner(UUID owner) {
+        this.services.tag().writeOwner(this.root.marker().getPersistentDataContainer(), owner);
     }
 
     @Override

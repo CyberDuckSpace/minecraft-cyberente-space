@@ -34,7 +34,6 @@ import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
 import java.util.Optional;
-import java.util.UUID;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -47,32 +46,27 @@ import org.junit.jupiter.api.Test;
 
 class VehicleDyeTest {
 
-    private static final UUID ME = new UUID(0, 1);
-    private static final UUID OTHER = new UUID(0, 2);
-
     private final Player player = mock(Player.class);
     private final PlayerInventory inventory = mock(PlayerInventory.class);
     private final ItemStack held = mock(ItemStack.class);
     private final Vehicle vehicle = mock(Vehicle.class);
-    private final VehicleTools tools = mock(VehicleTools.class);
-    private final VehicleDye dye = new VehicleDye(TestMessages.bundled());
+    private final Owners owners = mock(Owners.class);
+    private final VehicleDye dye = new VehicleDye(TestMessages.bundled(), this.owners);
 
     @BeforeEach
     void redCarOfThePlayer() {
-        when(this.player.getUniqueId()).thenReturn(ME);
         when(this.player.getInventory()).thenReturn(this.inventory);
         when(this.player.getGameMode()).thenReturn(GameMode.SURVIVAL);
         when(this.player.getWorld()).thenReturn(mock(World.class));
         when(this.inventory.getItemInMainHand()).thenReturn(this.held);
         when(this.held.getType()).thenReturn(Material.BLUE_DYE);
-        when(this.vehicle.tools()).thenReturn(this.tools);
         when(this.vehicle.seat()).thenReturn(mock(Pig.class));
         when(this.vehicle.color()).thenReturn("red");
-        when(this.vehicle.owner()).thenReturn(ME);
+        when(this.owners.mayUse(this.player, this.vehicle)).thenReturn(true);
     }
 
     @Test
-    void theOwnerUsesUpOneDye() {
+    void whoeverMayUseItUsesUpOneDye() {
         assertTrue(this.dye.use(this.player, this.vehicle));
         verify(this.vehicle).setColor("blue");
         verify(this.held).subtract();
@@ -86,12 +80,11 @@ class VehicleDyeTest {
     }
 
     @Test
-    void othersOnlyPaintWhatTheyDroveLast() {
-        when(this.vehicle.owner()).thenReturn(OTHER);
+    void othersPaintNothing() {
+        when(this.owners.mayUse(this.player, this.vehicle)).thenReturn(false);
         assertFalse(this.dye.use(this.player, this.vehicle));
         verify(this.vehicle, never()).setColor(any());
-        when(this.tools.lastDriver()).thenReturn(ME);
-        assertTrue(this.dye.use(this.player, this.vehicle));
+        verify(this.held, never()).subtract();
     }
 
     @Test

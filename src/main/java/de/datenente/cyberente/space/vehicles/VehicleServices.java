@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.compass.WayCompass;
  * @param controls who wants what on which key
  * @param bar shows drivers what is on their slots
  * @param compass where drivers go
+ * @param owners who may use whose vehicle
  */
 record VehicleServices(
         CarViewers viewers,
@@ -43,4 +44,5 @@ record VehicleServices(
         ControlChoice controls,
         VehicleBar bar,
         WayCompass compass,
-        VehicleMenus menus) {}
+        VehicleMenus menus,
+        Owners owners) {}

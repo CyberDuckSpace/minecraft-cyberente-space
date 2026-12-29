@@ -94,7 +94,7 @@ public final class ShipFleet extends Fleet<Ship> {
                 services.parking(),
                 enabled,
                 texts.fleet(),
-                services.vehicle().menus());
+                services.vehicle());
         this.services = services;
         this.feature = feature;
         this.shipTexts = texts;
@@ -135,7 +135,7 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     @Override
-    Optional<Placement> readItem(@Nullable ItemStack used, Player player) {
+    Optional<Placement> readItem(@Nullable ItemStack used) {
         return ShipItems.read(used).filter(this::isMine).map(ship -> {
             // The item in the hand may be gone when the root is there
             ItemStack item = used.clone();
@@ -143,7 +143,6 @@ public final class ShipFleet extends Fleet<Ship> {
             return new Placement(
                     root -> {
                         ShipTag.write(root, ship);
-                        ShipTag.writeOwner(root, player.getUniqueId());
                         ShipTag.copyLoad(item.getPersistentDataContainer(), root);
                     },
                     shape);
@@ -168,6 +167,12 @@ public final class ShipFleet extends Fleet<Ship> {
         if (ShipTag.size(ship.root().getPersistentDataContainer()) <= MAX_PACKED_LOAD) return true;
         this.messages.send(player, "ship.too-full-to-pack");
         return false;
+    }
+
+    /** Whoever still looks into the hold has no business there any more. */
+    @Override
+    void claimed(Ship ship) {
+        ship.ability().close();
     }
 
     @Override

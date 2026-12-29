@@ -93,8 +93,10 @@ interface Vehicle {
         return Optional.empty();
     }
 
-    /** Who placed it, null if that was before it was saved. */
+    /** Whose it is, see {@link Owners}; null if it was placed before that was saved. */
     @Nullable UUID owner();
+
+    void setOwner(UUID owner);
 
     /** Turns it into an item for a player next to it, or for its driver if they are alone in it. */
     void pack(Player player);

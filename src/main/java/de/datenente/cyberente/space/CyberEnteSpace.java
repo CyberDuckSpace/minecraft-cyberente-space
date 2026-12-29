@@ -250,7 +250,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.scheduler = taskScheduler;
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory, shared.getMessages());
         messages.load();
-        Features features = new Features(new SpaceConfig(getLogger(), dataDirectory));
+        SpaceConfig config = new SpaceConfig(getLogger(), dataDirectory);
+        Features features = new Features(config);
         Context context = new Context(shared, services, taskScheduler, messages, features, ores(messages, features));
 
         listen(this.buildMode);
@@ -263,7 +264,15 @@ public final class CyberEnteSpace extends JavaPlugin {
         BaseModule bases = registerBases(context, moon, pads, compass);
         this.vehicles = new VehicleModule(
                 new VehicleModule.Services(
-                        this, shared, services.getQuickMenu(), taskScheduler, messages, features, compass, bases),
+                        this,
+                        shared,
+                        services.getQuickMenu(),
+                        taskScheduler,
+                        messages,
+                        features,
+                        compass,
+                        bases,
+                        config),
                 moon.station(),
                 pads,
                 hitRules(shared, moon));

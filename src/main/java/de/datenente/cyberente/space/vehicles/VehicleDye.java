@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.UUID;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -38,9 +37,11 @@ final class VehicleDye {
     private static final String SOUND = "minecraft:item.dye.use";
 
     private final Messages messages;
+    private final Owners owners;
 
-    VehicleDye(Messages messages) {
+    VehicleDye(Messages messages, Owners owners) {
         this.messages = messages;
+        this.owners = owners;
     }
 
     /** Empty if this is no dye. */
@@ -59,7 +60,10 @@ final class VehicleDye {
     boolean use(Player player, Vehicle vehicle) {
         ItemStack dye = player.getInventory().getItemInMainHand();
         String color = color(dye).orElse(null);
-        if (color == null || vehicle.isRemoved() || !mayPaint(player, vehicle) || color.equals(vehicle.color())) {
+        if (color == null
+                || vehicle.isRemoved()
+                || !this.owners.mayUse(player, vehicle)
+                || color.equals(vehicle.color())) {
             return false;
         }
         if (!CarColors.BLOCKS.containsKey(color)) {
@@ -71,12 +75,5 @@ final class VehicleDye {
         player.getWorld().playSound(vehicle.seat().getLocation(), SOUND, 1f, 1f);
         this.messages.send(player, "vehicle.color.painted", this.messages.raw(CarColors.NAME_PREFIX + color));
         return true;
-    }
-
-    /** Vehicles from before their owner was saved belong to everybody. */
-    private static boolean mayPaint(Player player, Vehicle vehicle) {
-        UUID id = player.getUniqueId();
-        UUID owner = vehicle.owner();
-        return owner == null || owner.equals(id) || id.equals(vehicle.tools().lastDriver());
     }
 }

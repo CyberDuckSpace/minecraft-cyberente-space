@@ -57,7 +57,7 @@ class DriverListenerTest {
                             mock(ParkingSpace.class),
                             (BooleanSupplier) () -> true,
                             null,
-                            mock(VehicleMenus.class)));
+                            mock(VehicleServices.class)));
 
     private PlayerInteractEvent rightClick(boolean belongsToVehicle) {
         Vehicle vehicle = mock(Vehicle.class);

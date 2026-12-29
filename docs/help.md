@@ -7,10 +7,11 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Autos und Boote gibt es an der Werkbank oder im Shop. Im Fahrzeug öffnet `/vehicle` oder **F** das Bordmenü, zu Fuß stellst du mit `/vehicle` Hupen und Steuerung ein.
 - Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
-- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da. Das kann jeder, wenn niemand drin sitzt.
+- **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
+- **Besitzer:** Was du hinstellst, gehört dir. Nur du fährst und färbst es und packst es ein. Mitfahren darf jeder, wenn du drin sitzt, deine Party immer. Sitzt du 30 Minuten nicht mehr darin oder bist 5 Minuten nicht auf dem Server, ist es für alle frei. Ein Klick zeigt, wem es gehört.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
-- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um, auch das, das du zuletzt gefahren hast. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`.
+- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
 - Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
@@ -35,11 +36,12 @@ ausgeschaltet, fehlt ihr Thema.
 - Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **Mausrad** oder Zahlentaste wählt in der Leiste, **Rechtsklick** benutzt es, **F** öffnet das Bordmenü. Bedrock: Tippe auf das Bild in der Leiste.
 - **Späher**: ein Platz, mit 117 km/h das schnellste.
 - **Rettungsschiff**: sechs Plätze und vier Boxen für Tiere, Fracht nimmt nur der Frachter mit. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst. **Linksklick** schießt mit einem schwachen Laser.
-- **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, wer im Schiff sitzt mit `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. **Linksklick** schießt mit einem schwachen Laser.
+- **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, auf jedem Platz geht `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. **Linksklick** schießt mit einem schwachen Laser.
 - **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.
 - Raketen (nur mit eingeschaltetem `rockets`): **Rechtsklick** (Bedrock: Tippen in der Leiste, auch `/vehicle rocket`) schießt eine ab, alle zwei Sekunden. Sie fliegt 120 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine.
 - Im Raumschiff öffnet `/vehicle` das Bordmenü. Die Aktionen gehen auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
 - Rechtsklick mit Farbstoff färbt dein Raumschiff um, auch das UFO.
+- Ein Schiff gehört dem, der es hinstellt: Nur er fliegt es, packt es ein und öffnet den Laderaum. Mehr dazu unter Fahrzeuge.
 
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 

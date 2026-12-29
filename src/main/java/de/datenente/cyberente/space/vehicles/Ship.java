@@ -157,6 +157,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     }
 
     @Override
+    public void setOwner(UUID owner) {
+        ShipTag.writeOwner(root().getPersistentDataContainer(), owner);
+    }
+
+    @Override
     public void pack(Player player) {
         this.fleet.pack(player, this);
     }
@@ -300,6 +305,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
             return;
         }
         this.ticks++;
+        this.services.vehicle().owners().tick(this);
         this.autopilot.count();
         this.ability.watch();
         this.tools.tick();

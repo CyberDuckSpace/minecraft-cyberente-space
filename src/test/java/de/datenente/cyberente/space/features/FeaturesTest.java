@@ -187,4 +187,16 @@ class FeaturesTest {
         assertEquals(Feature.UFO, this.features.find("Ufo").orElseThrow());
         assertTrue(this.features.find("titan").isEmpty());
     }
+
+    @Test
+    void theOwnersOfVehiclesHaveTheirTimes() throws IOException {
+        assertTrue(written().contains("\"unusedMinutes\": 30"), written());
+        assertTrue(written().contains("\"awayMinutes\": 5"), written());
+        write("{\"vehicleOwner\": {\"unusedMinutes\": 0, \"awayMinutes\": 90}}");
+        SpaceConfig config = new SpaceConfig(LOGGER, this.folder);
+        assertEquals(1, config.getVehicleUnusedMinutes(), "at least a minute");
+        assertEquals(90, config.getVehicleAwayMinutes());
+        write("{\"vehicleOwner\": null}");
+        assertEquals(30, new SpaceConfig(LOGGER, this.folder).getVehicleUnusedMinutes());
+    }
 }
