@@ -359,6 +359,24 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coin
   Monster. Schwere Fracht schiebt ein Linksklick nur einen Block weiter weg.
 - **Niemand bleibt hängen:** Nach Tod, Verlassen, Weltwechsel, entladenem Chunk oder Neustart verhält sich das Monster wieder normal.
 
+### Waffen und Strahlen aufrüsten
+
+Mit eingeschaltetem `upgrades` an der Anzugbank, je Stufe 150, 400 und 1000 Coins mit Mondkristallen und Marserz ([Preise](economy.md)). Eine Stufe verbessert alles zusammen.
+
+| | ohne | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|---|
+| Laser Gun: Herzen, Blöcke, Pause | 3 · 32 · 0,75 s | 3,5 · 38 · 0,7 s | 4 · 44 · 0,65 s | 4,5 · 50 · 0,6 s |
+| Gravitationslaser: Blöcke, Tempo, Breite der Monster, zählt bei Fracht als | 12 · 100 % · 1,5 · 1 | 13 · 120 % · 1,7 · 1,5 | 14 · 140 % · 2 · 2 | 15 · 160 % · 2,5 · 3 |
+| Traktorstrahl: Blöcke, Blöcke/s, mehr auf einmal | 32 · 5 · 0 | 40 · 6,5 · 2 | 48 · 8 · 4 | 56 · 10 · 8 |
+
+- **Schiffe** (UFO, Rettungsschiff, Frachter) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Rettungsschiff und Frachter brauchen
+  dafür `tractor_beam`. Wie viel hineinpasst, bleibt gleich.
+- **Die Stufe steht im Item oder im Schiff** und in der Beschreibung des Items, beim Schiff auch im Bordmenü. Sie bleibt beim Aufstellen, Einpacken, Färben, Absturz und
+  Serverwechsel. Fällt ein Schiff aus der Welt, kommt dasselbe Schiff mit seiner Stufe zurück.
+- **Schutz:** Geschützte Zonen, Party und Laserschutz gelten auf jeder Stufe gleich, Blöcke bleiben ganz. Bosse und Wärter packt auch Stufe 3 nicht.
+- **Geliehene Waffen** aus Missionen bekommen keine Stufe. Wer den Gravitationslaser wechselt, hat sofort die Werte des neuen.
+- **Beim Bezahlen** geht nichts verloren: Ist das Item weg, liegt die bezahlte Stufe als Item im Inventar und passt auf jedes gleiche Gerät.
+
 ### Kampf-Sachen
 
 Mit eingeschaltetem `combat_gear`, aus dem Shop auf dem Mars oder von der [Werkbank](recipes.md). Ohne Resource-Pack sehen sie aus wie das Item, aus dem sie sind.
@@ -426,4 +444,4 @@ Zwei Schalter, die man einzeln einschaltet: `cargo_boxes` (braucht `storage`) un
 - **Wieder aus:** Boxen, die es gibt, kann man noch öffnen, bewegen, ausladen und einpacken. Neue gibt es nicht.
 - **Verloren:** Ist die Welt weg oder die Box 24 Stunden in einem Schiff, holt der Besitzer Box und Inhalt in ein Lager (`/auction orders`, Meine Frachtboxen).
 - **Strahl:** wie beim UFO. Spieler bekommen freie Sitze und dürfen jederzeit aussteigen, Monster und fremde zahme Tiere bleiben unten. Reichweite, Tempo und Anzahl
-  sind Werte des Schiffs (`BeamPower`), damit man sie später verbessern kann.
+  sind Werte des Schiffs (`BeamPower`) und [steigen mit seiner Stufe](#waffen-und-strahlen-aufrüsten).

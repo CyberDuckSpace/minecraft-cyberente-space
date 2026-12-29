@@ -1,7 +1,7 @@
 # Preise und Verdienst
 
 Wie Verdienen und Kaufen zusammenpassen. Alle Preise in Space Coins. Ändern: [`shop.json`](configuration.md#shop), Lager in `config.json`, Module in
-`suit.json`, Lohn in `missions.json`. `EconomyTest` prüft die mitgelieferten Dateien.
+`suit.json`, Waffen und Strahlen in `upgrades.json`, Lohn in `missions.json`. `EconomyTest` prüft die mitgelieferten Dateien.
 
 ## Was man verdient
 
@@ -41,6 +41,7 @@ in den Missionen.
 | **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
 | **Module** | 30 bis 400 je Stufe, alle zusammen 4370, dazu 278 Mondkristalle und 190 Marserz |
 | **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz. Alle elf zusammen 17050 |
+| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl** (je Item oder Schiff) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz, zusammen 1550 |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | Reihen 250, 500, 750 · zweite Seite 1500 |
 | **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
@@ -53,6 +54,5 @@ Vorschläge, damit es zu den Preisen oben passt:
 
 | Was | Preis |
 |---|---|
-| Verbesserungen an Waffen und Strahlen | Stufe 1 bis 3: 150, 400, 1000, dazu Mondkristalle und Marserz |
 | Flugzeuge | 1500 bis 4000, Kampfflugzeug 7000 |
 | Rennen | Preisgeld je Rennen höchstens 100, damit Missionen der beste Verdienst bleiben |
