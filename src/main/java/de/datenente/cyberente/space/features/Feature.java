@@ -57,6 +57,8 @@ public enum Feature implements Switch<Feature> {
     GRAVITY_LASER("feature.gravity-laser", MISSIONS),
     /** The laser gun; and the gravity laser, if it is on, also takes monsters. */
     GUNS("feature.guns", null),
+    /** Energy blade, energy shield, space ration and med kit; while it is off shop and missions have the normal things. */
+    COMBAT_GEAR("feature.combat-gear", null),
     MARS("feature.mars", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
@@ -125,7 +127,7 @@ public enum Feature implements Switch<Feature> {
                     case VEHICLE, CARS, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
                     case MOON, MARS, STATION, ZONE_BORDER, AIR_GENERATOR, BASES, COWS, METEOROIDS, LASERS ->
                         "features.group.planets";
-                    case MISSIONS, GRAVITY_LASER, GUNS, PICKUP_ORDERS -> "features.group.missions";
+                    case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS -> "features.group.missions";
                     case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
                         "features.group.items";
                     case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, AUCTION -> "features.group.economy";

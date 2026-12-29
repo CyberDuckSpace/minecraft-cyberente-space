@@ -82,9 +82,9 @@ public final class LaserShot {
     }
 
     /** Another plugin or the world can be against it. */
-    private static boolean hurts(LivingEntity shooter, LivingEntity target) {
+    private boolean hurts(LivingEntity shooter, LivingEntity target) {
         double before = target.getHealth() + target.getAbsorptionAmount();
-        HitRules.hurt(shooter, target, DAMAGE);
+        this.rules.hurtByLaser(shooter, target, DAMAGE);
         return target.isDead() || target.getHealth() + target.getAbsorptionAmount() < before;
     }
 

@@ -9,7 +9,7 @@
         { "item": "wheat", "amount": 16, "price": 4 },
         { "item": "torch", "amount": 32, "price": 4 },
         { "item": "bread", "amount": 16, "price": 8 },
-        { "item": "cooked_beef", "amount": 16, "price": 12 },
+        { "item": "cooked_beef", "amount": 16, "price": 12, "without": "space_ration" },
         { "item": "iron_ingot", "amount": 8, "price": 15 },
         { "item": "redstone", "amount": 16, "price": 8 },
         { "item": "stone_pickaxe", "price": 3 }
@@ -69,12 +69,16 @@
       "icon": "laser_gun",
       "stations": ["mars"],
       "items": [
-        { "item": "iron_sword", "price": 12 },
+        { "item": "energy_blade", "price": 60 },
+        { "item": "energy_shield", "price": 80 },
         { "item": "laser_gun", "price": 200 },
-        { "item": "bow", "price": 10 },
-        { "item": "arrow", "amount": 32, "price": 8 },
-        { "item": "shield", "price": 10 },
-        { "item": "golden_apple", "price": 25 },
+        { "item": "space_ration", "amount": 8, "price": 20 },
+        { "item": "med_kit", "price": 35 },
+        { "item": "iron_sword", "price": 12, "without": "energy_blade" },
+        { "item": "shield", "price": 10, "without": "energy_shield" },
+        { "item": "bow", "price": 10, "without": "laser_gun" },
+        { "item": "arrow", "amount": 32, "price": 8, "without": "laser_gun" },
+        { "item": "golden_apple", "price": 25, "without": "med_kit" },
         { "item": "ship_rocket", "amount": 8, "price": 20 },
         { "item": "vehicle:battle", "price": 260 }
       ]

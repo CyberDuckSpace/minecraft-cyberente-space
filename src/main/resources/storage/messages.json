@@ -158,6 +158,27 @@
     "<gray>geschmiedet vom Huhn der Tiefe.</gray>"
   ],
   "chicken.sword.name": "<aqua>Cyber-Klinge</aqua>",
+  "combat.energy-blade.info": [
+    "<gray>Stößt weg, wen sie trifft</gray>"
+  ],
+  "combat.energy-blade.name": "<aqua>Energieklinge</aqua>",
+  "combat.energy-shield.info": [
+    "<gray>Hält auch Laser auf</gray>",
+    "<gray>Rechtsklick hält ihn hoch</gray>"
+  ],
+  "combat.energy-shield.name": "<aqua>Energieschild</aqua>",
+  "combat.med-kit.info": [
+    "<gray>Rechtsklick heilt sofort {0} Herzen</gray>",
+    "<gray>Danach {1} Sekunden Pause</gray>"
+  ],
+  "combat.med-kit.name": "<red>Med-Kit</red>",
+  "combat.space-ration.info": [
+    "<gray>Macht länger satt als ein Steak</gray>"
+  ],
+  "combat.space-ration.name": "<gold>Weltraum-Ration</gold>",
+  "combat.med-kit.healthy": "<gray>Du bist nicht verletzt.</gray>",
+  "combat.med-kit.wait": "<yellow>Noch {0} s</yellow> <gray>bis zum nächsten Med-Kit</gray>",
+  "combat.off": "<gray>Die Kampf-Sachen sind gerade ausgeschaltet.</gray>",
   "command.auction.description": "Auktionshaus: Items kaufen und verkaufen, dazu die Abholaufträge",
   "command.auction.usage": "/auction [sell [Preis] | search [Name] | own | orders]",
   "command.bases.description": "Offizielle Basen auf Mond und Mars, mit Kompass dorthin",
@@ -384,6 +405,7 @@
   "feature.boats": "Boote",
   "feature.larger-bases": "Größere Stationen mit Startbahn, Nebenbasen und kaputte Basen",
   "feature.gravity-laser": "Gravitationslaser und schwere Objekte (Missionen mit schwerer Fracht)",
+  "feature.combat-gear": "Kampf-Sachen: Energieklinge, Energieschild, Ration, Med-Kit",
   "feature.guns": "Waffen: Laser Gun, und der Gravitationslaser packt auch Monster",
   "feature.rockets": "Raketen für den Jäger (treffen auch Spieler)",
   "feature.suit-modules": "Module für den Raumanzug und Anzugbank",

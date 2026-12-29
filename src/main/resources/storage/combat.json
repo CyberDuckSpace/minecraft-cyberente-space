@@ -1,0 +1,7 @@
+{
+  "energyBlade": { "damage": 7, "push": 1.2 },
+  "energyShield": { "durability": 600 },
+  "spaceRation": { "food": 10, "saturation": 18 },
+  "medKit": { "heal": 10, "cooldownSeconds": 30 },
+  "armoredCar": { "protectionPercent": 50, "hits": 5, "laserDamage": 5 }
+}
