@@ -129,6 +129,13 @@ oder `/item cyberente:ship_rocket`), im Kreativmodus keine. Startet keine, bleib
   (`server.properties`) um den Spawn der Hauptwelt. Von dort starten auch keine Raketen, und der Laser trifft von dort aus keine Spieler.
 - **PvP und Plugins:** Der Treffer zählt als Angriff des Piloten. Ist PvP in der Welt aus oder bricht ein Plugin den Schaden ab, passiert nichts.
 
+- **Rettungsschiff und Frachter** haben einen schwachen Laser zur Verteidigung, auch mit Linksklick und nach denselben Regeln:
+
+| | Schaden | Pause | Reichweite |
+|---|---|---|---|
+| Jäger | 4 Herzen | 0,4 s | 40 Blöcke |
+| Rettungsschiff, Frachter | 1,5 Herzen | 0,6 s | 30 Blöcke |
+
 ## Missionen
 
 | Mission | Bei | Typ | Stufen | Coins | Ab |

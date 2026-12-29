@@ -52,6 +52,7 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     private final Ship ship;
     private final HeldButton button = new HeldButton();
+    private final VehicleTool laser;
 
     /** Only while somebody looks into it, and until the next one does. */
     private @Nullable Inventory inventory;
@@ -61,12 +62,13 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     CargoHold(Ship ship) {
         this.ship = ship;
+        this.laser = new ShipLaser(ship, new GunSight(ship), ShipLaser.FREIGHTER).tool();
     }
 
     // region Opening
     @Override
     public List<VehicleTool> tools() {
-        return List.of(VehicleTool.of(VehicleAction.HOLD, this::load, this::use));
+        return List.of(VehicleTool.of(VehicleAction.HOLD, this::load, this::use), this.laser);
     }
 
     private void use(Player pilot) {

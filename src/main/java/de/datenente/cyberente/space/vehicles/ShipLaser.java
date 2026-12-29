@@ -33,30 +33,40 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /**
- * The two cannons of the fighter: a left click of the pilot shoots to where they look, but only forwards. The
+ * The two cannons of a ship: a left click of the pilot shoots to where they look, but only forwards. The
  * {@link HitRules} say who is hurt, blocks are safe. Where nobody can be hit it only glows.
  */
 final class ShipLaser {
 
-    /** Four hearts. */
-    static final double DAMAGE = 8;
+    /**
+     * How strong it is.
+     *
+     * @param damage two are one heart
+     * @param pause between two shots (ticks)
+     * @param reach in blocks
+     * @param muzzle of the cannons, see ship-models.json: x to both sides, y, z
+     */
+    record Strength(double damage, int pause, double reach, Vector muzzle) {}
 
-    static final int COOLDOWN_TICKS = 8;
+    static final Strength FIGHTER = new Strength(8, 8, 40, new Vector(2.5, 0.8, 0.7));
 
-    static final double REACH = 40;
+    /** Ships that are no warships can only defend themselves. */
+    static final Strength RESCUE = new Strength(3, 12, 30, new Vector(0.9, 0.7, 2.8));
 
-    /** The muzzles of the cannons, see ship-models.json: x to both sides, y, z. */
-    private static final Vector MUZZLE = new Vector(2.5, 0.8, 0.7);
+    static final Strength FREIGHTER = new Strength(3, 12, 30, new Vector(1.1, 0.6, 3.2));
 
     private static final Particle.DustOptions RED = new Particle.DustOptions(Color.fromRGB(0xFF2A1E), 1.1f);
 
     private final Ship ship;
     private final GunSight sight;
-    private int lastShot = -COOLDOWN_TICKS;
+    private final Strength strength;
+    private int lastShot;
 
-    ShipLaser(Ship ship, GunSight sight) {
+    ShipLaser(Ship ship, GunSight sight, Strength strength) {
         this.ship = ship;
         this.sight = sight;
+        this.strength = strength;
+        this.lastShot = -strength.pause();
     }
 
     VehicleTool tool() {
@@ -64,19 +74,20 @@ final class ShipLaser {
     }
 
     private void strike(Player pilot) {
-        if (this.ship.ticks() - this.lastShot < COOLDOWN_TICKS) return;
+        if (this.ship.ticks() - this.lastShot < this.strength.pause()) return;
         this.lastShot = this.ship.ticks();
-        GunSight.Aim aim = this.sight.look(pilot, REACH);
+        GunSight.Aim aim = this.sight.look(pilot, this.strength.reach());
         shoot(pilot.getWorld(), aim.end());
-        if (aim.target() != null) HitRules.hurt(pilot, aim.target(), DAMAGE);
+        if (aim.target() != null) HitRules.hurt(pilot, aim.target(), this.strength.damage());
     }
 
     private void shoot(World world, Vector end) {
         Location place = this.ship.place();
+        Vector muzzle = this.strength.muzzle();
         for (int side = -1; side <= 1; side += 2) {
             Vector from = place.toVector()
-                    .add(CarBody.offset(place.getYaw(), (float) (side * MUZZLE.getX()), (float) MUZZLE.getZ()))
-                    .add(new Vector(0, MUZZLE.getY(), 0));
+                    .add(CarBody.offset(place.getYaw(), (float) (side * muzzle.getX()), (float) muzzle.getZ()))
+                    .add(new Vector(0, muzzle.getY(), 0));
             Vector way = end.clone().subtract(from);
             int points = Math.max(1, (int) (way.length() * 2));
             for (int point = 0; point <= points; point++) {

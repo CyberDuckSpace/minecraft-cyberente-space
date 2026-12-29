@@ -68,6 +68,7 @@ final class RescueBoxes implements ShipAbility {
 
     private final Ship ship;
     private final AnimalBoxes boxes;
+    private final VehicleTool laser;
     private final HeldButton button = new HeldButton();
 
     /** Where somebody got in last; null after a restart or when the ship was packed: then it is somewhere else. */
@@ -76,6 +77,7 @@ final class RescueBoxes implements ShipAbility {
     RescueBoxes(Ship ship) {
         this.ship = ship;
         this.boxes = new AnimalBoxes(ship, BOXES);
+        this.laser = new ShipLaser(ship, new GunSight(ship), ShipLaser.RESCUE).tool();
     }
 
     // region Clicks
@@ -89,7 +91,7 @@ final class RescueBoxes implements ShipAbility {
 
     @Override
     public List<VehicleTool> tools() {
-        return List.of(VehicleTool.of(VehicleAction.BOXES, this::load, this::use));
+        return List.of(VehicleTool.of(VehicleAction.BOXES, this::load, this::use), this.laser);
     }
 
     @Override

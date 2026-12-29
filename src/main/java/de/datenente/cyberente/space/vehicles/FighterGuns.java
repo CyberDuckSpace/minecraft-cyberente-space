@@ -32,7 +32,7 @@ final class FighterGuns implements ShipAbility {
 
     FighterGuns(Ship ship) {
         GunSight sight = new GunSight(ship);
-        this.laser = new ShipLaser(ship, sight).tool();
+        this.laser = new ShipLaser(ship, sight, ShipLaser.FIGHTER).tool();
         this.rockets = new RocketLauncher(ship, sight).tool();
     }
 
