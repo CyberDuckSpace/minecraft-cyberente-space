@@ -7,10 +7,10 @@ Entscheidungen (ADR).
 ## Zu prüfen: Bohrer und Mining-Laser
 
 Schalter `mining_tools`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Fläche, keine Kette durch die eigenen Events, abgebrochene Events, Glück, Werte, Preise, vorhandene `upgrades.json`.
-Die Servertests (`MiningChecks`: Schalter, Item als Werkzeug, Regeln, Ziel des Strahls) sind geschrieben, aber noch nicht gelaufen.
+Die Servertests (`MiningChecks`: Schalter, Item als Werkzeug, Regeln, Ziel des Strahls) laufen auf Paper 26.3.
 
 Offen, mit echten Clients (Java und Bedrock) und auf Folia: Abbauen in und am Rand geschützter Zonen, Tempo beider Geräte (auf Bedrock rechnet Geyser), Risse und Strahl, Halten und Tippen,
-Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück, Verbessern an der Bank. Braucht das Pack mit `mining_drill` und `mining_laser`; in Core `own-menu-icons.txt` erneuern.
+Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück, Verbessern an der Bank. Braucht das Pack ab 4.3.0.
 
 ## Zu prüfen: Flugzeuge
 
