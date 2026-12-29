@@ -185,12 +185,17 @@ class ChestTradesTest {
         private final TestTrader trader = new TestTrader();
         private final Deque<Runnable> slow = new ArrayDeque<>();
         private final List<Consumer<Trader>> later = new ArrayList<>();
+        /** What the player hears with the next tick, if there are any. */
+        private final Deque<Consumer<Trader>> nextTick = new ArrayDeque<>();
+
+        private boolean hasTicks;
         private Fate fate = Fate.OK;
         private ChestTrades trades = new ChestTrades(this, this, ChestTradesTest.this::hear);
 
         @Override
         public void visit(UUID player, long ticks, Consumer<Trader> work) {
             if (ticks > 0) this.later.add(work);
+            else if (this.hasTicks) this.nextTick.add(work);
             else if (this.trader.isHere) work.accept(this.trader);
         }
 
@@ -226,6 +231,13 @@ class ChestTradesTest {
             this.trades.trade(this.trader, new ChestOrder(UUID.randomUUID(), "space", PAGE, kind, slot, item));
         }
 
+        private void tick() {
+            for (int left = this.nextTick.size(); left > 0; left--) {
+                Consumer<Trader> work = this.nextTick.poll();
+                if (this.trader.isHere) work.accept(this.trader);
+            }
+        }
+
         /** What was asked may still happen; nobody hears of it. */
         private void crash(boolean isAsked) {
             this.trader.isHere = false;
@@ -234,6 +246,7 @@ class ChestTradesTest {
                 if (isAsked) work.run();
             }
             this.later.clear();
+            this.nextTick.clear();
             this.trader.now = this.trader.onDisk;
             this.trades = new ChestTrades(this, this, ChestTradesTest.this::hear);
         }
@@ -349,6 +362,31 @@ class ChestTradesTest {
         assertEquals(1, this.one.slow.size());
     }
 
+    /** He clicks again before he has heard that the stack was gone, and now there is one again. */
+    @Test
+    void onlyTheNewestAnswerCountsWhenTaking() {
+        this.one.hasTicks = true;
+        this.one.take(0, 10);
+        this.chest.slots[0] = item(DIAMOND, 10);
+        assertTrue(this.one.trades.goOn(this.one.trader));
+        this.one.tick();
+        assertNull(this.one.trader.order());
+        assertEquals(10, all());
+    }
+
+    @Test
+    void onlyTheNewestAnswerCountsWhenPutting() {
+        for (int slot = 0; slot < SLOTS; slot++) this.chest.slots[slot] = item("dirt", 1);
+        this.one.trader.has(10);
+        this.one.hasTicks = true;
+        this.one.put(10);
+        this.chest.slots[0] = null;
+        assertTrue(this.one.trades.goOn(this.one.trader));
+        this.one.tick();
+        assertNull(this.one.trader.order());
+        assertEquals(10, all());
+    }
+
     @Test
     void withoutRoomTheItemsWait() {
         this.chest.slots[0] = item(DIAMOND, 5);
@@ -366,6 +404,8 @@ class ChestTradesTest {
             this.chest.slots = new ItemStack[SLOTS];
             this.one.trader.has(90);
             this.two.trader.has(90);
+            this.one.hasTicks = seed % 2 == 0;
+            this.two.hasTicks = this.one.hasTicks;
             for (int step = 0; step < 40; step++) {
                 step(random.nextBoolean() ? this.one : this.two, random);
             }
@@ -373,7 +413,9 @@ class ChestTradesTest {
                 server.fate = Fate.OK;
                 server.trader.isFull = false;
                 while (!server.slow.isEmpty()) server.slow.poll().run();
+                server.tick();
                 server.join();
+                server.tick();
                 assertNull(server.trader.order(), "seed " + seed);
             }
             assertEquals(180, all(), "seed " + seed);
@@ -383,6 +425,7 @@ class ChestTradesTest {
     private static void step(Server server, Random random) {
         TestTrader trader = server.trader;
         trader.isFull = random.nextInt(4) == 0;
+        if (random.nextBoolean()) server.tick();
         switch (random.nextInt(8)) {
             case 0 -> server.crash(random.nextBoolean());
             case 1 -> {

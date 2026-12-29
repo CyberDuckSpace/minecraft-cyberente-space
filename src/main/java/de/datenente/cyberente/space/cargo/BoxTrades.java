@@ -27,7 +27,7 @@ import de.datenente.cyberente.space.freight.BoxDatabase.Placing;
 import de.datenente.cyberente.space.freight.BoxDatabase.Result;
 import de.datenente.cyberente.space.freight.BoxDatabase.Step;
 import de.datenente.cyberente.space.freight.CargoBox;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -69,8 +69,8 @@ final class BoxTrades {
     private final Traders traders;
     private final Consumer<CargoBox> news;
 
-    /** Trades the database is asked about. */
-    private final Set<UUID> running = ConcurrentHashMap.newKeySet();
+    /** The newest question to the database for each trade: another one can end differently, only its answer counts. */
+    private final Map<UUID, CompletableFuture<Step>> asked = new ConcurrentHashMap<>();
 
     /** @param news hears how a box is after a trade, on any thread */
     BoxTrades(Book book, Traders traders, Consumer<CargoBox> news) {
@@ -98,12 +98,15 @@ final class BoxTrades {
 
     /** @param isNew whether the player has just clicked */
     private void ask(BoxTrader trader, BoxTrade trade, boolean isNew) {
-        if (!this.running.add(trade.id())) return;
+        CompletableFuture<Step> before = this.asked.get(trade.id());
+        if (before != null && !before.isDone()) return;
         UUID player = trader.id();
-        answer(player, trader.name(), trade).whenComplete((step, error) -> {
-            this.running.remove(trade.id());
+        CompletableFuture<Step> answer = answer(player, trader.name(), trade);
+        this.asked.put(trade.id(), answer);
+        answer.whenComplete((step, error) -> {
             if (step != null && step.box() != null) this.news.accept(step.box());
-            this.traders.visit(player, 0, here -> settle(here, trade.id(), step == null ? null : step.result(), isNew));
+            this.traders.visit(
+                    player, 0, here -> settle(here, trade.id(), answer, step == null ? null : step.result(), isNew));
         });
     }
 
@@ -119,9 +122,11 @@ final class BoxTrades {
     }
 
     /** @param result null if nobody knows whether it has happened */
-    private void settle(BoxTrader trader, UUID id, @Nullable Result result, boolean isNew) {
+    private void settle(
+            BoxTrader trader, UUID id, CompletableFuture<Step> answer, @Nullable Result result, boolean isNew) {
+        if (!this.asked.remove(id, answer)) return;
         BoxTrade trade = trader.trade();
-        if (trade == null || !trade.id().equals(id) || this.running.contains(id)) return;
+        if (trade == null || !trade.id().equals(id)) return;
         if (result == null) {
             if (isNew) trader.tell("cargo.later");
             this.traders.visit(trader.id(), TRY_AGAIN_TICKS, this::goOn);

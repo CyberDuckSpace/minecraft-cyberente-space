@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.stationchest;
 
 import de.datenente.cyberente.space.stationchest.ChestResult.Answer;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -62,8 +62,11 @@ final class ChestTrades {
     private final Traders traders;
     private final BiConsumer<PageKey, ChestView> news;
 
-    /** Orders the database is asked about. */
-    private final Set<UUID> running = ConcurrentHashMap.newKeySet();
+    /**
+     * The newest question to the database for each order. Another one can end differently as long as nothing has moved, so
+     * the answers before it do not count any more.
+     */
+    private final Map<UUID, CompletableFuture<ChestResult>> asked = new ConcurrentHashMap<>();
 
     /** @param news hears what is in a page after an order, on any thread */
     ChestTrades(ChestBook book, Traders traders, BiConsumer<PageKey, ChestView> news) {
@@ -91,12 +94,14 @@ final class ChestTrades {
 
     /** @param isNew whether the player has just clicked */
     private void ask(Trader trader, ChestOrder order, boolean isNew) {
-        if (!this.running.add(order.id())) return;
+        CompletableFuture<ChestResult> before = this.asked.get(order.id());
+        if (before != null && !before.isDone()) return;
         UUID player = trader.id();
-        answer(player, trader.name(), order).whenComplete((result, error) -> {
-            this.running.remove(order.id());
+        CompletableFuture<ChestResult> answer = answer(player, trader.name(), order);
+        this.asked.put(order.id(), answer);
+        answer.whenComplete((result, error) -> {
             if (result != null && result.view() != null) this.news.accept(order.page(), result.view());
-            this.traders.visit(player, 0, here -> settle(here, order.id(), result, isNew));
+            this.traders.visit(player, 0, here -> settle(here, order.id(), answer, result, isNew));
         });
     }
 
@@ -110,9 +115,15 @@ final class ChestTrades {
     }
 
     /** @param result null if nobody knows whether it has happened */
-    private void settle(Trader trader, UUID id, @Nullable ChestResult result, boolean isNew) {
+    private void settle(
+            Trader trader,
+            UUID id,
+            CompletableFuture<ChestResult> answer,
+            @Nullable ChestResult result,
+            boolean isNew) {
+        if (!this.asked.remove(id, answer)) return;
         ChestOrder order = trader.order();
-        if (order == null || !order.id().equals(id) || this.running.contains(id)) return;
+        if (order == null || !order.id().equals(id)) return;
         if (result == null) {
             if (isNew) trader.tell("station-chest.kept");
             this.traders.visit(trader.id(), TRY_AGAIN_TICKS, this::goOn);
