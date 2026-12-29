@@ -166,12 +166,13 @@ final class GunChecks {
         World world =
                 this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
         this.floor = new Location(world, 97.5, HEIGHT, 104.5, -90, 0);
-        await(world.getChunkAtAsync(this.floor));
         this.server.onServer(() -> {
             world.setDifficulty(Difficulty.NORMAL);
             world.setChunkForceLoaded(this.floor.getBlockX() >> 4, this.floor.getBlockZ() >> 4, true);
             return true;
         });
+        // A shot also looks a little behind the shooter: there the next chunk begins
+        for (int x = -1; x <= 1; x++) await(world.getChunkAtAsync(this.floor.clone().add(x * 16, 0, 0)));
         this.server.at(this.floor, () -> {
             for (int x = 0; x <= LENGTH; x++) {
                 for (int z = -3; z <= 3; z++) {
