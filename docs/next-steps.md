@@ -4,6 +4,14 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Flugzeuge
+
+Schalter `planes`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Start, Gleiten, Landen und Bremsen auf 61 Blöcken, 2000 zufällige Flüge mit Anlauf, 1000 an
+Weltgrenze und ungeladenen Chunks, Modelle, Preise. Servertests (`PlaneChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+
+Offen, mit echten Clients (Java und Bedrock), auf Paper und Folia: Gefühl beider Steuerungen, Rollen über Stufen und die Startbahn, Aufprall an Wänden, Weltgrenze, Tempo
+130 km/h in neuem Gelände, Aussteigen in der Luft, Aussehen und Sitze mit und ohne Pack, Motor, schwere Fracht und Boxen im Frachtflugzeug, Treffer in geschützten Gebieten.
+
 ## Zu prüfen: Frachtboxen und Traktorstrahl
 
 Schalter `cargo_boxes` und `tractor_beam`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests: Aufstellen und Einpacken mit zufälligen Ausfällen, Abstürzen

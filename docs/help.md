@@ -45,6 +45,18 @@ ausgeschaltet, fehlt ihr Thema.
 - Rechtsklick mit Farbstoff färbt dein Raumschiff um, auch das UFO.
 - Ein Schiff gehört dem, der es hinstellt: Nur er fliegt es, packt es ein und öffnet den Laderaum. Mehr dazu unter Fahrzeuge.
 
+## ✈️ Flugzeuge – `/cyberente help planes` (oder `flugzeug`, `flugzeuge`)
+
+- Vier Flugzeuge gibt es im Shop oder an der Werkbank. Sie fliegen in jeder Welt, auch auf Mond und Mars, aber nicht von einem Planeten zum anderen. Einsteigen, Leiste, Bordmenü, Farbe, Hupe und Einpacken gehen wie bei den Raumschiffen.
+- **Sportflugzeug**: ein Platz, mit 130 km/h das schnellste. **Reiseflugzeug**: sieben Plätze, 84 km/h.
+- **Frachtflugzeug**: drei Plätze, 65 km/h. Laderaum, Frachtboxen und schwere Fracht wie beim Frachter, hinten ist die Rampe.
+- **Kampfflugzeug**: zwei Plätze, 104 km/h. **Linksklick** schießt mit Lasern nach vorne, nach denselben Regeln wie der Jäger: Er trifft alle, nur nicht in geschützten Gebieten.
+- Mit `rockets`: Raketen am Kampfflugzeug: **Rechtsklick**, Bedrock tippt in der Leiste. Jede braucht eine Rakete im Inventar.
+- **Einfach wie das UFO** ist voreingestellt: **Springen** steigt, **Sprinten** sinkt, ohne Taste schwebt es.
+- **Mit Anlauf** stellst du in den `/settings` bei den Fahrzeugen ein: vorwärts Gas geben, ab 43 km/h mit **Springen** abheben. Wirst du in der Luft zu langsam, sinkt es sanft. Zum Landen sinken lassen, dann mit **Rückwärts** bremsen. Kaputt geht es nie.
+- Mit Anlauf zeigt die Anzeige in der Nähe einer Hauptstation, wo die Startbahn liegt. Zu den Basen führt dich `/bases`.
+- Steigst du oben aus, wirst du vor dem Boden abgefangen, und das Flugzeug landet von selbst.
+
 ## 🌙 Mond – `/cyberente help moon` (oder `mond`)
 
 - Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen,

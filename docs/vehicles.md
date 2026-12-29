@@ -1,6 +1,6 @@
 # Fahrzeuge für Entwickler
 
-Alle Fahrzeuge (Autos, Boote, UFO, Raumschiffe) sagen auf dieselbe Weise, was sie können. Leiste, Menü, Plätze auf Bedrock und die Wörter
+Alle Fahrzeuge (Autos, Boote, UFO, Raumschiffe, Flugzeuge) sagen auf dieselbe Weise, was sie können. Leiste, Menü, Plätze auf Bedrock und die Wörter
 von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 
 | Klasse | Aufgabe |
@@ -8,7 +8,7 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `VehicleAction` | Was es überhaupt gibt: Wort für `/vehicle`, Name und Bild |
 | `VehicleTool` | Eine Aktion eines bestimmten Fahrzeugs: was sie tut, wann es sie gibt (`when`), ihr Name gerade (`labelled`), die Zahl darin |
 | `ControlLayout` | Welche Taste und welcher Platz der Leiste was auslöst. Kennt kein Fahrzeug; was eins nicht kann, wird übersprungen |
-| `ControlGroup` | Auto, Boot, Schiff: je eine übliche Belegung |
+| `ControlGroup` | Auto, Boot, Schiff, Flugzeug: je eine übliche Belegung |
 | `ControlChoice` | Die Belegung eines Spielers, beim Fahren immer wieder gefragt |
 | `VehicleTools` | Führt alles aus, für jedes Fahrzeug gleich; bringt Hupe und Bordmenü mit |
 | `VehicleBar`, `PacketBar` | Bilder über der Leiste, nur beim Client |
@@ -21,7 +21,7 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `Owners`, `OwnerRules`, `OwnerTag` | Wem es gehört und wann es frei wird; `Fleet`, `VehicleDye`, `CargoHold` und `Freighters` fragen dort |
 
 **Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, gefärbt wird mit Farbstoff (`VehicleDye`). Farben stehen in `CarColors`, für jede braucht das Resource-Pack seine Modelle. Hat ein einzelnes
-Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor. `HornGroup.PLANE` ist vorbereitet; mit den Flugzeugen kommt sie in `HornGroup.IN_USE`.
+Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor.
 
 **Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:
 
@@ -42,6 +42,18 @@ einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener
 **`DriverGrip`:** Java meldet Rechtsklicks mit leerer Hand nicht, darum ist um den Fahrer etwas zum Klicken, außer mit dem eigenen Item in der Hand.
 
 **Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Tiere und Reisen.
+
+## Flugzeuge
+
+Ein Flugzeug ist ein `ShipKind` mit `isPlane()`: `Ship`, `ShipFleet`, Laderaum, Items und Modelle sind dieselben wie bei den Raumschiffen, die Form ohne Pack steht in
+`ship-models.json`. Anders ist nur:
+
+- Es hat kein `VehicleAction.FLY`, und `ShipHangar.flownBy` kennt es nicht. Darum gibt es nirgends eine Reise.
+- `ShipHelm` fragt den Piloten nach `PlaneStart` (Einstellung `plane-start` in `PlaneServices`). `HOVER` ist `ShipFlight.steer` wie beim UFO, `RUN_UP` rechnet `RunUp`.
+  Ein weiteres Fahrzeug, das beides kann, braucht nur `ShipHelm.needsRunUp`.
+- `Airspace` hält es vor der Weltgrenze und vor ungeladenen Chunks an. `RunwayView` ist der Pfeil zur Startbahn.
+
+`RunUp`, `Airspace` und `RunwayView` sind reine Rechnung und mit zufälligen Läufen getestet (`RunUpTest`, `AirspaceTest`).
 
 ## Waffen
 
