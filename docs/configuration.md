@@ -296,6 +296,14 @@ ihre `id` auch dort.
   | `rescue_died` | Eine Kuh oder ein befreiter Gefangener stirbt | `rescue_cows`, `rescue_people` |
   | `cargo_destroyed` | Der Frachter mit dem Objekt wird zerstört oder eingepackt | `haul` |
 - `repeatLast`: ob sich die letzte Stufe wiederholen lässt.
+- `coinItem`: wie viele Space Coins die letzte Stufe zusätzlich als Item gibt, bei jeder Wiederholung. Fehlt es, ist es die Hälfte ihrer
+  `coins`; `0` heißt keins.
+- `distance` in einer Stufe: wie weit das Ziel von der Station weg ist, `[300, 500]` sind 300 bis 500 Blöcke (erlaubt 80 bis 5000). Fehlt es,
+  liegt es nah. Es gilt nicht für `deliver`, `transport`, Nebenbasen und feste Plätze, bei `haul` nur für den Start. `fail.minutes` gilt für ein nahes Ziel, für
+  weite kommen 2 Minuten je 100 Blöcke über 150 dazu.
+
+Eine Datei von früher bekommt die Entfernungen einmal beim Start: nur bei mitgelieferten Missionen, deren Aufgabe und Stufenzahl noch
+stimmen. Danach steht `"distances": true` darin, und was ein Admin löscht, bleibt weg.
 - `items`: Belohnung, darf fehlen.
 
 Gemeinsame [Missionen in der Party](features.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
@@ -456,6 +464,7 @@ falsche Werte gilt der Standard (Hinweis im Log).
 
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
 `space_daily_missions` (Tagesmissionen), `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist),
+`space_coin_rewards` (Coin-Items, die noch ausstehen),
 `space_party_missions` und `space_party_workers` (Mission jeder Party) und `space_party_rewards` (noch nicht abgeholte Anteile)
 legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
 

@@ -243,19 +243,25 @@ steht kurz ein rotes X, und nach einer halben Sekunde geht der nächste Versuch.
 - **Tagesmission:** Jeder Missionsleiter hat für jeden Spieler eine am Tag, ausgewählt beim ersten Besuch aus dem, was
   freigeschaltet ist. Eine Stufe davon bringt doppelte Coins und braucht keine Pause. Um Mitternacht (Zeit des Servers) kommt
   die nächste.
+- **Weiter weg:** Die erste Stufe liegt immer nah an der Station, spätere bei vielen Missionen 300 bis 1000 Blöcke weit draußen. Das
+  steht im Menü, ein Raumschiff lohnt sich dann. Ein Zeitlimit wächst mit: 2 Minuten je 100 Blöcke über 150. Abgegeben wird weiter an der Station.
+- **Freier Platz:** Ein Ziel liegt nie in einer geschützten Zone oder hinter der Weltgrenze. Hat dort jemand gebaut, merkt das Plugin es erst,
+  wenn der Spieler näher kommt: Dann zieht das Ziel etwa 50 bis 100 Blöcke weiter, der Spieler liest es und sein Kompass zeigt dorthin.
+- **Item mit Space Coins:** Die letzte Stufe gibt zusätzlich ein Coin-Item, im Menü steht wie viel. Jedes gibt es genau einmal, auch nach
+  einem Absturz; geht es gerade nicht, kommt es beim nächsten Betreten. Sind die Coin-Items in Core aus, geht das Geld aufs Konto.
 - **Ziele:** Sie hängen an Spieler und Stufe, jeder hat also ein eigenes. Ziel und Abgabe stehen im Menü, bei `/mission` und in
   der Seitenleiste. Bauten am Ziel ersetzen nur Luft, lassen sich nicht abbauen und verschwinden wieder. Das funktioniert auch
   in längst erkundeten Welten.
-- **Mondkühe retten:** Etwa 100 Blöcke vor der Station steht eine Herde, sobald der Spieler näher als 40 Blöcke ist. Sie folgt
+- **Mondkühe retten:** Etwa 100 Blöcke vor der Station (Stufe 3: 300 bis 450) steht eine Herde, sobald der Spieler näher als 40 Blöcke ist. Sie folgt
   Weizen (einen gibt Luna mit) oder einer eigenen Leine, unterwegs fallen alle 10 s Meteoroiden ohne Krater und Erz. Jede Kuh,
   die in der Station ankommt, wird gezählt und abgeholt; für tote kommen neue nach. Spieler können sie nicht schlagen, und sie
   hinterlassen nichts. Nur wer die Mission verfolgt, sieht die Kühe leuchten, in der Party alle; auf Bedrock sind es Funken über der Kuh.
-- **Sonde bergen:** 180 bis 320 Blöcke vor der Station steht eine Sonde mit Lichtstrahl. Ein Klick gibt den Datenspeicher, dann
+- **Sonde bergen:** In Stufe 1 180 bis 320 Blöcke vor der Station steht eine Sonde mit Lichtstrahl. Ein Klick gibt den Datenspeicher, dann
   verschwindet sie. Er gilt nur für den Spieler und diese Sonde; geht er verloren, steht sie wieder da.
 - **Reparieren:** Am Ziel (ebenso weit weg) steht ein Funkmast oder Rover mit dunkler Lampe. Ein Klick mit dem Material im
   Inventar repariert ihn: für einen Mast 6 Eisenbarren, 8 Redstone und 4 Kupferbarren, für einen Rover 6 Eisenbarren, 4 Redstone
   und 8 Kohle.
-- **Kampf:** 100 bis 150 Blöcke vor der Station steht ein Lager. Ab 40 Blöcken erscheinen die Gegner, höchstens 4
+- **Kampf:** In Stufe 1 100 bis 150 Blöcke vor der Station steht ein Lager. Ab 40 Blöcken erscheinen die Gegner, höchstens 4
   gleichzeitig. Sie greifen nur Spieler an, verändern keine Blöcke, brennen nicht und hinterlassen nur Erfahrung. Geht der
   Spieler weg, verschwinden sie. In einer friedlichen Welt gibt es diese Missionen nicht.
 - **Gefangene befreien:** Drei Wächter bewachen das Lager. Sind sie besiegt, macht ein Rechtsklick auf einen Gefangenen alle

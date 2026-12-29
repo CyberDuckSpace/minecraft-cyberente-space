@@ -73,11 +73,13 @@ ausgeschaltet, fehlt ihr Thema.
   Spawn. Rechtsklick bzw. Benutzen öffnet die Missionen. Jeder hat andere, bei Orion geht es über mehrere Planeten.
 - Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space
   Coins. Danach macht diese Mission 5 Minuten Pause, die anderen kannst du gleich annehmen.
+- Die erste Stufe ist nah an der Station. Spätere sind oft 300 bis 1000 Blöcke weit weg, nimm dafür ein Raumschiff. Ein Zeitlimit ist
+  dann länger. Die letzte Stufe gibt extra ein Item mit Space Coins. Ist am Ziel gebaut, bekommst du ein neues daneben.
 - Du kannst bis zu 5 Missionen annehmen, aber nur bei einer geht es voran. Mit `/mission` oder bei jedem Missionsleiter
   wechselst du: Die anderen ruhen und behalten ihren Stand. Abbrechen kostet nichts, nur der Stand in dieser Stufe und die
   Items der Mission sind weg.
 - Es gibt fünf Typen: Abbau, Rettung, Bergung, Transport und Kampf. Jede geschaffte Stufe bringt dich im Level ihres
-  Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, darunter steht, was dir fehlt. `/mission
+  Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, am Knopf steht, was dir fehlt. `/mission
   level` zeigt deine Level.
 - Manche Missionen können scheitern, im Menü steht, woran: Die Zeit ist um, du stirbst im Kampf, ein Gefangener stirbt oder die Fracht wird
   zerstört. Dann gibt es keine Belohnung, und nach 5 Minuten Pause fängst du neu an. Deine Level behältst du. Läuft eine Zeit, steht sie in
