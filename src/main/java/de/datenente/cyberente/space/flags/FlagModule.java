@@ -39,24 +39,32 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Puts the flags together: designs, item, placed flags, {@code /flag} and the button in the quick menu. */
 public final class FlagModule {
 
-    /** What the flags need of the plugins. */
+    /**
+     * What the flags need of the plugins.
+     *
+     * @param mayChange whether a player may hang up and take down flags at a block; tells them if not
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
             QuickMenu quickMenu,
             TaskScheduler scheduler,
             Messages messages,
-            Features features) {}
+            Features features,
+            BiPredicate<Player, Block> mayChange) {}
 
     private final CyberEnteCore core;
     private final PluginDatabase connection;
@@ -96,11 +104,20 @@ public final class FlagModule {
         features.onChange(Feature.FLAGS, this.registry::setShown);
         plugin.getServer()
                 .getPluginManager()
-                .registerEvents(new FlagListener(this.registry, this.designs, this.item, messages, enabled), plugin);
+                .registerEvents(
+                        new FlagListener(
+                                this.registry, this.designs, this.item, messages, enabled, services.mayChange()),
+                        plugin);
 
         this.command = new SwitchedCommand(
                 new FlagCommand(
-                        this.registry, this.designs, this.item, services.scheduler(), messages, settings.itemLimits()),
+                        this.registry,
+                        this.designs,
+                        this.item,
+                        services.scheduler(),
+                        messages,
+                        settings.itemLimits(),
+                        services.mayChange()),
                 enabled);
         addMenu(services, enabled);
         addItem(enabled);

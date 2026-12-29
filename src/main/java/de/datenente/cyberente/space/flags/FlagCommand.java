@@ -34,6 +34,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -69,6 +70,7 @@ public final class FlagCommand extends Command implements TreeCommand {
     private final FlagItem.Limits limits;
 
     private final Messages messages;
+    private final BiPredicate<Player, Block> mayChange;
 
     public FlagCommand(
             FlagRegistry registry,
@@ -76,10 +78,12 @@ public final class FlagCommand extends Command implements TreeCommand {
             FlagItem flagItem,
             TaskScheduler scheduler,
             Messages messages,
-            FlagItem.Limits limits) {
+            FlagItem.Limits limits,
+            BiPredicate<Player, Block> mayChange) {
         super("flag", messages.raw("command.flag.description"), messages.raw("command.flag.usage"), List.of("flags"));
         this.setPermission(FlagListener.PERMISSION);
         this.registry = registry;
+        this.mayChange = mayChange;
         this.designs = designs;
         this.flagItem = flagItem;
         this.scheduler = scheduler;
@@ -220,7 +224,9 @@ public final class FlagCommand extends Command implements TreeCommand {
             this.messages.send(player, "flag.look-at");
             return;
         }
-        if (this.registry.remove(flag.get().id(), FlagRegistry.Removal.DROP)) {
+        FlagData found = flag.get();
+        if (!this.mayChange.test(player, player.getWorld().getBlockAt(found.x(), found.y(), found.z()))) return;
+        if (this.registry.remove(found.id(), FlagRegistry.Removal.DROP)) {
             this.messages.send(player, "flag.removed");
         }
     }

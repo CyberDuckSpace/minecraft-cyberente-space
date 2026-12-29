@@ -288,4 +288,14 @@ class StationZoneTest {
         this.zone.onEntityExplode(event);
         assertEquals(List.of(outside), blown);
     }
+
+    /** Flags and the like ask this. */
+    @Test
+    void onlyBuildersChangeWhatIsNoBlock() {
+        Player player = mock(Player.class);
+        assertFalse(this.zone.mayBuild(player));
+        verify(player).sendActionBar(Mockito.<net.kyori.adventure.text.Component>any());
+        when(this.buildMode.isOn(player)).thenReturn(true);
+        assertTrue(this.zone.mayBuild(player));
+    }
 }

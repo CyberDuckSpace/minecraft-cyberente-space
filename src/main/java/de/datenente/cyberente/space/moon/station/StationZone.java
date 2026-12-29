@@ -248,10 +248,19 @@ public final class StationZone implements Listener {
     void refuse(Cancellable event, @Nullable Entity cause) {
         if (this.buildMode.isOn(cause)) return;
         event.setCancelled(true);
-        if (cause instanceof Player player) {
-            boolean admin = player.hasPermission(BuildMode.PERMISSION);
-            player.sendActionBar(this.messages.text(admin ? "build.protected-admin" : "build.protected"));
-        }
+        if (cause instanceof Player player) tell(player);
+    }
+
+    /** For what is no block, in a protected place. Whoever does not build hears why not. */
+    public boolean mayBuild(Player player) {
+        if (this.buildMode.isOn(player)) return true;
+        tell(player);
+        return false;
+    }
+
+    private void tell(Player player) {
+        boolean admin = player.hasPermission(BuildMode.PERMISSION);
+        player.sendActionBar(this.messages.text(admin ? "build.protected-admin" : "build.protected"));
     }
     // endregion
 

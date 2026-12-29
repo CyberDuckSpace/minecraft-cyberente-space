@@ -261,7 +261,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
-        FlagModule flagModule = registerFlags(context);
+        FlagModule flagModule = registerFlags(context, moon);
         this.flags = flagModule;
         Command worldsCommand = registerWorldManagement(
                 context, flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
@@ -627,7 +627,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** Null if CyberEnte is not updated yet and still has the flags. */
-    private @Nullable FlagModule registerFlags(Context context) {
+    private @Nullable FlagModule registerFlags(Context context, Moon moon) {
         if (FlagModule.isInCyberEnte()) {
             getLogger().info("CyberEnte still has the flags, they move here with its next update");
             return null;
@@ -638,7 +638,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.cyberEnte().getQuickMenu(),
                 context.scheduler(),
                 context.messages(),
-                context.features()));
+                context.features(),
+                (player, block) -> !isProtected(moon, block) || moon.zone().mayBuild(player)));
         registerCommands(context.cyberEnte(), List.of(module.command()));
         return module;
     }
