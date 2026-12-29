@@ -23,10 +23,10 @@
  */
 package de.datenente.cyberente.space.suit.backpack;
 
+import de.datenente.cyberente.menu.OwnWindow;
 import de.datenente.cyberente.space.storage.StoredItems;
 import java.util.Arrays;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -47,7 +47,7 @@ final class BackpackView implements InventoryHolder {
     private byte @Nullable [] saved;
 
     BackpackView(@Nullable ItemStack[] items, byte @Nullable [] saved, int slots, Component title) {
-        this.inventory = Bukkit.createInventory(this, slots, title);
+        this.inventory = OwnWindow.create(this, slots, title);
         this.inventory.setContents(items);
         this.contents = copy();
         this.saved = saved;

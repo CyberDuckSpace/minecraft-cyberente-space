@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.OwnWindow;
 import de.datenente.cyberente.menu.SlotPicture;
 import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.messages.Messages;
@@ -36,7 +37,6 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -105,7 +105,7 @@ final class SaleWindow implements InventoryHolder {
         this.limit = limit;
         this.day = day;
         this.earned = earned;
-        this.inventory = Bukkit.createInventory(this, SIZE, messages.text("sell.window.title"));
+        this.inventory = OwnWindow.create(this, SIZE, messages.text("sell.window.title"));
         for (int slot = TRAY; slot < INFO; slot++) this.inventory.setItem(slot, filler());
     }
 

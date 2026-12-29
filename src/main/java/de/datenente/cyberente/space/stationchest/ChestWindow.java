@@ -23,9 +23,9 @@
  */
 package de.datenente.cyberente.space.stationchest;
 
+import de.datenente.cyberente.menu.OwnWindow;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -51,7 +51,7 @@ final class ChestWindow implements InventoryHolder {
         this.view = view;
         this.title = title;
         this.place = place;
-        this.inventory = Bukkit.createInventory(this, view.items().length, title);
+        this.inventory = OwnWindow.create(this, view.items().length, title);
         draw();
     }
 

@@ -23,12 +23,12 @@
  */
 package de.datenente.cyberente.space.storage;
 
+import de.datenente.cyberente.menu.OwnWindow;
 import de.datenente.cyberente.messages.Messages;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -65,7 +65,7 @@ final class StorageView implements InventoryHolder, StorageState {
         this.version = opened.version();
         this.layout = new StorageLayout(opened.items().length, !visit.buttons().isEmpty());
         this.bar = new StorageBar(this.layout, visit.buttons(), messages);
-        this.inventory = Bukkit.createInventory(this, this.layout.size(), visit.title());
+        this.inventory = OwnWindow.create(this, this.layout.size(), visit.title());
         this.pages = opened.items().clone();
         fill();
         this.contents = current();
