@@ -160,7 +160,10 @@
         { "feature": "suit_modules", "text": "Helm: Nachtsicht, Scanner, mehr Luft unter Wasser. Oberteil: Rucksack mit 9, 18 oder 27 Plätzen, Jetpack, Schutzschild. Hose: schneller laufen, schneller abbauen. Stiefel: Sprungdüsen, weiche Landung, Magnet." },
         { "feature": "suit_modules", "text": "<yellow>/suit</yellow> öffnet den Rucksack, startet den Scanner und schaltet Module an und aus. Schneller geht es mit <yellow>/suit backpack</yellow> und <yellow>/suit scan</yellow>. Auf Java öffnet auch Schleichen und die Taste zum Handwechsel (F) den Rucksack." },
         { "feature": "suit_modules", "text": "Jetpack: Spring ab, drück in der Luft noch einmal Springen und halte es. Am Boden füllt er sich wieder. Der Magnet macht Pause, solange du schleichst." },
-        { "feature": "suit_modules", "text": "Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst." }
+        { "feature": "suit_modules", "text": "Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst." },
+        { "feature": "combat_suit", "text": "Den <white>Kampfanzug</white> gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles." },
+        { "feature": "combat_suit", "text": "An der Anzugbank verbesserst du jedes Teil in drei Stufen: Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier." },
+        { "feature": "combat_suit", "text": "Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein." }
       ]
     },
     {

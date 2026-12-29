@@ -48,6 +48,12 @@ final class Shield {
     /** When the shield last had to rest. */
     private final Map<UUID, Long> hits = new ConcurrentHashMap<>();
 
+    /** Half hearts of this shield; in weak armor at least one. */
+    static double points(Worn worn) {
+        int level = worn.level(SuitModule.SHIELD);
+        return level == 0 ? 0 : Math.max(1, worn.scaled(SuitModule.SHIELD, POINTS.get(level - 1)));
+    }
+
     /** The player was hurt or has just put it on: changing clothes does not fill it. */
     void rest(Player player) {
         this.hits.put(player.getUniqueId(), System.currentTimeMillis());
@@ -62,7 +68,7 @@ final class Shield {
         if (level == 0) return;
         long hit = this.hits.computeIfAbsent(player.getUniqueId(), unknown -> System.currentTimeMillis());
         if (System.currentTimeMillis() - hit < PAUSE_MILLIS.get(level - 1)) return;
-        double points = POINTS.get(level - 1);
+        double points = points(worn);
         // Golden apples can give more
         double present = player.getAbsorptionAmount();
         if (present < points) player.setAbsorptionAmount(Math.min(points, present + STEP));

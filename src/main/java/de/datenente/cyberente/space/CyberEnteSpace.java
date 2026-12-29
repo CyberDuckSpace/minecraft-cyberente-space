@@ -207,6 +207,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.GRAVITY_LASER,
             Feature.GUNS,
             Feature.SUIT_MODULES,
+            Feature.COMBAT_SUIT,
             Feature.STORAGE,
             Feature.STATION_CHEST,
             Feature.WORLD_WARPS,
@@ -354,6 +355,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
+        if (this.suits != null) end.now("suit bench", this.suits::closeBench);
         if (this.stationChest != null) end.now("station chest", this.stationChest::close);
         if (this.sidebars != null) end.now("sidebars", this.sidebars::stop);
         if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
@@ -636,12 +638,14 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
-    private static HitRules hitRules(Context context, Moon moon) {
+    private HitRules hitRules(Context context, Moon moon) {
         CyberEnteCore core = context.core();
         return new HitRules(
                 place -> isProtected(moon, place.getBlock()) || SpawnProtection.covers(place),
                 player -> core.getParties().flatMap(parties -> parties.of(player)),
-                context.features().when(Feature.COMBAT_GEAR));
+                context.features().when(Feature.COMBAT_GEAR),
+                // Some are asked for before there are suits
+                target -> this.suits == null ? 1 : this.suits.laserShare(target));
     }
 
     private static boolean isProtected(Moon moon, Block block) {

@@ -33,6 +33,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -59,21 +60,29 @@ public final class HitRules {
     private final Predicate<Location> isProtected;
     private final Function<UUID, Optional<Party>> partyOf;
     private final BooleanSupplier piercesShields;
+    private final ToDoubleFunction<LivingEntity> laserShare;
 
     /**
      * @param isProtected the zones where nobody is hit; from any thread
      * @param partyOf the party of a player
      */
     public HitRules(Predicate<Location> isProtected, Function<UUID, Optional<Party>> partyOf) {
-        this(isProtected, partyOf, () -> false);
+        this(isProtected, partyOf, () -> false, target -> 1);
     }
 
-    /** @param piercesShields whether lasers go through normal shields; those made for it stop them in any case */
+    /**
+     * @param piercesShields whether lasers go through normal shields; those made for it stop them in any case
+     * @param laserShare what armor against lasers leaves of their damage, from 0 to 1
+     */
     public HitRules(
-            Predicate<Location> isProtected, Function<UUID, Optional<Party>> partyOf, BooleanSupplier piercesShields) {
+            Predicate<Location> isProtected,
+            Function<UUID, Optional<Party>> partyOf,
+            BooleanSupplier piercesShields,
+            ToDoubleFunction<LivingEntity> laserShare) {
         this.isProtected = isProtected;
         this.partyOf = partyOf;
         this.piercesShields = piercesShields;
+        this.laserShare = laserShare;
     }
 
     /** Whether nobody is hit here. From any thread. */
@@ -132,7 +141,12 @@ public final class HitRules {
      */
     public void hurtByLaser(LivingEntity attacker, LivingEntity target, double damage) {
         DamageType laser = this.piercesShields.getAsBoolean() ? laser() : null;
-        hurt(attacker, target, damage, laser == null ? usual(attacker) : laser);
+        hurt(attacker, target, laserDamage(target, damage), laser == null ? usual(attacker) : laser);
+    }
+
+    /** What armor against lasers leaves of it. */
+    double laserDamage(LivingEntity target, double damage) {
+        return damage * this.laserShare.applyAsDouble(target);
     }
 
     private static DamageType usual(LivingEntity attacker) {

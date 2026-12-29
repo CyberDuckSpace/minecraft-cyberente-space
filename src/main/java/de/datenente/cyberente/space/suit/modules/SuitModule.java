@@ -47,6 +47,9 @@ public enum SuitModule {
 
     public static final int MAX_LEVEL = 3;
 
+    /** There are not more for any part. */
+    public static final int MAX_SLOTS = 3;
+
     private static final List<String> NUMERALS = List.of("I", "II", "III");
 
     private final SuitPiece piece;

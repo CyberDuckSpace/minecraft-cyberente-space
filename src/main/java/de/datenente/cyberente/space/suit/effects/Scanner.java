@@ -60,6 +60,9 @@ public final class Scanner {
 
     private static final List<Range> RANGES = List.of(new Range(8, 6, 30), new Range(12, 9, 20), new Range(16, 12, 12));
 
+    /** Also in weak armor. */
+    private static final int MIN_BLOCKS = 4;
+
     /** What glows at once, the nearest first. */
     private static final int MAX_ORES = 80;
 
@@ -104,9 +107,10 @@ public final class Scanner {
         Range range = RANGES.get(level - 1);
         this.ready.put(player.getUniqueId(), now + range.pauseSeconds() * 1000L);
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.8f);
-        List<Block> ores = find(player.getEyeLocation(), range.blocks());
+        int blocks = Math.max(MIN_BLOCKS, (int) Math.round(worn.scaled(SuitModule.SCANNER, range.blocks())));
+        List<Block> ores = find(player.getEyeLocation(), blocks);
         if (ores.isEmpty()) {
-            this.messages.send(player, "suit.scanner.nothing", range.blocks());
+            this.messages.send(player, "suit.scanner.nothing", blocks);
             return;
         }
         tell(player, ores);

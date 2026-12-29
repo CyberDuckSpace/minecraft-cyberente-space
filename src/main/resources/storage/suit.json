@@ -55,5 +55,55 @@
       { "coins": 100, "crystals": 8, "ore": 4 },
       { "coins": 180, "crystals": 10, "ore": 10 }
     ]
+  },
+  "materials": {
+    "leather": { "effectPercent": 15, "slots": 1 },
+    "chain": { "effectPercent": 30, "slots": 1 },
+    "copper": { "effectPercent": 45, "slots": 1 },
+    "iron": { "effectPercent": 60, "slots": 2 },
+    "diamond": { "effectPercent": 80, "slots": 2 },
+    "netherite": { "effectPercent": 100, "slots": 3 }
+  },
+  "improvements": {
+    "protection": {
+      "perLevel": 0.7,
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    },
+    "laser_protection": {
+      "perLevel": 4,
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    },
+    "steadiness": {
+      "perLevel": 8,
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    },
+    "speed": {
+      "perLevel": 4,
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    },
+    "jump": {
+      "perLevel": 4,
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    }
   }
 }
