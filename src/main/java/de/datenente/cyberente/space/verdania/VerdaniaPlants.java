@@ -43,7 +43,11 @@ final class VerdaniaPlants extends BlockPopulator {
 
     private static final int CHUNK = 16;
     private static final int SMALL_PLANTS = 56;
-    private static final int LARGE_PLANTS = 5;
+
+    /** In a chunk. More of them, and the camp of a mission finds no free ground, see {@link #count}. */
+    private static final int TREES = 4;
+
+    private static final int MUSHROOMS = 2;
 
     /** One of so many large plants is of the other kind. */
     private static final int STRANGER = 6;
@@ -72,12 +76,18 @@ final class VerdaniaPlants extends BlockPopulator {
     public void populate(
             @NotNull WorldInfo world, @NotNull Random random, int chunkX, int chunkZ, @NotNull LimitedRegion region) {
         VerdaniaTerrain terrain = new VerdaniaTerrain(world.getSeed());
-        for (int plant = 0; plant < LARGE_PLANTS; plant++) {
+        int large = count(terrain.biome((chunkX << 4) + CHUNK / 2, (chunkZ << 4) + CHUNK / 2));
+        for (int plant = 0; plant < large; plant++) {
             large(region, random, terrain, place(chunkX, random), place(chunkZ, random));
         }
         for (int plant = 0; plant < SMALL_PLANTS; plant++) {
             small(region, random, terrain, place(chunkX, random), place(chunkZ, random));
         }
+    }
+
+    /** Large plants in a chunk of this biome. */
+    static int count(VerdaniaBiome biome) {
+        return biome == VerdaniaBiome.GROVE ? MUSHROOMS : TREES;
     }
 
     private static int place(int chunk, Random random) {
