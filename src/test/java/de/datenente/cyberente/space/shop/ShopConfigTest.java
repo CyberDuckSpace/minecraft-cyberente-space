@@ -94,6 +94,7 @@ class ShopConfigTest {
                         "Grundausstattung",
                         "Raumanzug",
                         "Autos und Boote",
+                        "Frachtboxen",
                         "Raumschiffe und Raumauto",
                         "Werkzeug",
                         "Kampf"),
@@ -163,7 +164,7 @@ class ShopConfigTest {
         Files.writeString(file, own);
         assertEquals(Optional.of("shop-2026-12-29_14-03-05.json"), this.config.renew(this.folder, now));
         assertEquals(own, Files.readString(this.folder.resolve("shop-2026-12-29_14-03-05.json")));
-        assertEquals(6, this.config.load(this.folder).groups().size());
+        assertEquals(7, this.config.load(this.folder).groups().size());
         assertEquals(List.of(), this.warnings);
         String renewed = Files.readString(file);
         assertThrows(IOException.class, () -> this.config.renew(this.folder, now), "would lose the copy");
@@ -209,7 +210,7 @@ class ShopConfigTest {
     void aBrokenFileIsNotOverwritten() throws IOException {
         Path file = this.folder.resolve(ShopConfig.FILE_NAME);
         Files.writeString(file, "{\"groups\": [");
-        assertEquals(6, this.config.load(this.folder).groups().size());
+        assertEquals(7, this.config.load(this.folder).groups().size());
         assertEquals("{\"groups\": [", Files.readString(file));
         assertEquals(1, this.warnings.size());
     }

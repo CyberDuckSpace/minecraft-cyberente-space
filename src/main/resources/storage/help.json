@@ -47,11 +47,15 @@
       "lines": [
         "Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: <white>Springen</white> steigt, <white>Sprinten</white> sinkt, <white>Mausrad</white> oder Zahlentaste wählt in der Leiste, <white>Rechtsklick</white> benutzt es, <white>F</white> öffnet das Bordmenü. Bedrock: Tippe auf das Bild in der Leiste.",
         "<aqua>Späher</aqua>: ein Platz, mit 117 km/h das schnellste.",
-        "<aqua>Rettungsschiff</aqua>: sechs Plätze und vier Boxen für Tiere, Fracht nimmt nur der Frachter mit. <white>Rechtsklick</white> nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst. <white>Linksklick</white> schießt mit einem schwachen Laser.",
+        "<aqua>Rettungsschiff</aqua>: sechs Plätze, dazu vier für Tiere. <white>Rechtsklick</white> nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben an Bord, auch wenn du das Schiff einpackst. <white>Linksklick</white> schießt mit einem schwachen Laser.",
         "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, auf jedem Platz geht <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. <white>Linksklick</white> schießt mit einem schwachen Laser.",
         "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.",
+        {
+          "feature": "tractor_beam",
+          "text": "<white>Traktorstrahl:</white> Auch Rettungsschiff und Frachter ziehen Tiere und Spieler hoch, wie das UFO: Rechtsklick halten zieht, Loslassen hält fest, kurz klicken lässt los. Ins Rettungsschiff passen acht, in den Frachter zwölf, Sitze eingerechnet. Spieler dürfen jederzeit aussteigen, zahme Tiere von anderen bleiben unten."
+        },
         { "feature": "rockets", "text": "Raketen: <white>Rechtsklick</white> (Bedrock: Tippen in der Leiste, auch <yellow>/vehicle rocket</yellow>) schießt eine ab, alle zwei Sekunden. Sie fliegt 120 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine." },
-        "Im Raumschiff öffnet <yellow>/vehicle</yellow> das Bordmenü. Die Aktionen gehen auch einzeln: <yellow>/vehicle beam</yellow> (hochziehen, festhalten, loslassen), <yellow>/vehicle flash</yellow> oder <yellow>/vehicle laser</yellow>, <yellow>/vehicle animals</yellow> (Tier absetzen oder Boxen), <yellow>/vehicle cargo</yellow>, <yellow>/vehicle honk</yellow> und <yellow>/vehicle fly [destination]</yellow>, zum Beispiel <yellow>/vehicle fly moon</yellow>.",
+        "Im Raumschiff öffnet <yellow>/vehicle</yellow> das Bordmenü. Die Aktionen gehen auch einzeln: <yellow>/vehicle beam</yellow> (hochziehen, festhalten, loslassen), <yellow>/vehicle flash</yellow> oder <yellow>/vehicle laser</yellow>, <yellow>/vehicle animals</yellow> (Tiere aufnehmen oder absetzen), <yellow>/vehicle cargo</yellow>, <yellow>/vehicle honk</yellow> und <yellow>/vehicle fly [destination]</yellow>, zum Beispiel <yellow>/vehicle fly moon</yellow>.",
         "Rechtsklick mit Farbstoff färbt dein Raumschiff um, auch das UFO.",
         "Ein Schiff gehört dem, der es hinstellt: Nur er fliegt es, packt es ein und öffnet den Laderaum. Mehr dazu unter Fahrzeuge."
       ]
@@ -273,7 +277,32 @@
         "Bis die Fracht da ist, bleibt die Kiste zu. Solange niemand den Auftrag angenommen hat, kannst du ihn zurückziehen.",
         "Aufträge zeigt <yellow>/auction orders</yellow>. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.",
         "Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.",
-        "Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste."
+        "Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.",
+        {
+          "feature": "cargo_boxes",
+          "text": "Mit <white>Frachtboxen</white>: Den Auftrag gibst du in der Box auf. Wer ihn annimmt, holt die ganze Box mit Gravitationslaser oder Traktorstrahl. Schafft er es nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück."
+        }
+      ]
+    },
+    {
+      "name": "cargo_boxes",
+      "aliases": [
+        "frachtbox",
+        "frachtboxen"
+      ],
+      "permission": null,
+      "title": "Frachtboxen",
+      "lines": [
+        "Frachtboxen gibt es bei Nova in der Hauptstation: klein mit 27 Plätzen, groß mit 54. Rechtsklick auf den Boden stellt sie hin, ein Klick öffnet sie. Das geht auf Welten mit einer Station.",
+        "Nur du und deine Party könnt sie öffnen und bewegen. Zum Tragen brauchst du den <white>Gravitationslaser</white>. Explosionen machen ihr nichts.",
+        "<white>In ein Schiff:</white> Halt die Box kurz ruhig hinten an Frachter oder Rettungsschiff, oder zieh sie mit dem Traktorstrahl hoch. In den Frachter passen vier, ins Rettungsschiff zwei kleine, ins UFO eine kleine.",
+        "Im Laderaum siehst du alle Boxen, öffnest sie, lädst sie aus oder wählst ein Ziel. Landest du an der Station, kommt der Inhalt in das Lager des Besitzers.",
+        "In einer Station leert <white>Alles ins Lager</white> die Box. Ist sie leer, packst du sie wieder ein.",
+        "Alte Verladekisten werden zu großen Boxen. Lose Sachen im Laderaum kannst du nur noch herausnehmen.",
+        {
+          "feature": "pickup_orders",
+          "text": "Alle deine Boxen zeigt <yellow>/auction orders</yellow>. Ist eine 24 Stunden in einem Schiff, das du nicht mehr hast, holst du sie dort zurück."
+        }
       ]
     }
   ]

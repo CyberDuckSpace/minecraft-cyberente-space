@@ -100,7 +100,7 @@ public final class BackpackContents {
 
     // region What may go in
     /** Nothing that has a content of its own: backpacks in backpacks would grow without end. */
-    static boolean isAllowed(ItemStack item) {
+    public static boolean isAllowed(ItemStack item) {
         if (Tag.SHULKER_BOXES.isTagged(item.getType())) return false;
         ItemContainerContents container = item.getData(DataComponentTypes.CONTAINER);
         if (container != null && !container.contents().isEmpty()) return false;
