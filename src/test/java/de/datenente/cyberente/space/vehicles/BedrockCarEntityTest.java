@@ -34,9 +34,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.geyser.SpaceExtension;
+import de.datenente.cyberente.updater.Version;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -181,6 +183,14 @@ class BedrockCarEntityTest {
                         new BedrockCar(red, driving, -4, true),
                         new BedrockCar(CarColors.NAMES.indexOf("blue"), driving, -4, true)),
                 this.geyser.sent);
+    }
+
+    @Test
+    void withoutItsPackTheCarWouldBeInvisible() {
+        assertFalse(BedrockCar.isIn(Optional.empty()));
+        assertFalse(BedrockCar.isIn(Optional.of(Version.of(4, 1, 2))));
+        assertTrue(BedrockCar.isIn(Optional.of(BedrockCar.FIRST_PACK)));
+        assertTrue(BedrockCar.isIn(Optional.of(Version.of(4, 3, 0))));
     }
 
     @Test

@@ -33,10 +33,12 @@ import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.Upgrade;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
+import de.datenente.cyberente.space.upgrades.UpgradeKits.Kit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.DyeColor;
 import org.bukkit.entity.Player;
@@ -56,6 +58,7 @@ final class SuitWorkshop {
 
     private final SuitItems suits;
     private final ModuleItems modules;
+    private final ModuleUpgrades moduleUpgrades;
     private final BenchTray tray;
     private final List<Upgradable> upgradables;
     private final Predicate<Player> hasPack;
@@ -64,11 +67,13 @@ final class SuitWorkshop {
     SuitWorkshop(
             SuitItems suits,
             ModuleItems modules,
+            ModuleUpgrades moduleUpgrades,
             BenchTray tray,
             List<Upgradable> upgradables,
             Predicate<Player> hasPack) {
         this.suits = suits;
         this.modules = modules;
+        this.moduleUpgrades = moduleUpgrades;
         this.tray = tray;
         this.upgradables = List.copyOf(upgradables);
         this.hasPack = hasPack;
@@ -235,18 +240,44 @@ final class SuitWorkshop {
     // endregion
 
     // region Upgrades
+    /** What gets better about the item itself; its modules have {@link #upgrade} each. */
     List<Upgrade> upgrades(ItemStack item) {
         return upgradable(item).map(upgradable -> upgradable.upgrades(item)).orElse(List.of());
     }
 
+    /** Of a module that is built in. */
+    Upgrade upgrade(SuitModule module) {
+        return this.moduleUpgrades.upgrade(module);
+    }
+
+    /** Who looks after this upgrade of the item; empty if the item does not have it. */
+    private Optional<Upgradable> upgradable(ItemStack item, Upgrade upgrade) {
+        return Stream.concat(Stream.of(this.moduleUpgrades), this.upgradables.stream())
+                .filter(upgradable -> upgradable.kind(item).isPresent())
+                .filter(upgradable -> present(upgradable, item, upgrade).isPresent())
+                .findFirst();
+    }
+
+    /** As it is for the item now: another material can go further. */
+    private static Optional<Upgrade> present(Upgradable upgradable, ItemStack item, Upgrade upgrade) {
+        return upgradable.upgrades(item).stream()
+                .filter(present -> present.id().equals(upgrade.id()))
+                .findFirst();
+    }
+
+    /** What to say when there is no next level: what the item lacks, if anything. */
+    Optional<Component> limit(ItemStack item, Upgrade upgrade) {
+        return upgradable(item, upgrade).flatMap(upgradable -> upgradable.limit(item, upgrade));
+    }
+
     int level(ItemStack item, Upgrade upgrade) {
-        return upgradable(item)
+        return upgradable(item, upgrade)
                 .map(upgradable -> upgradable.level(item, upgrade))
                 .orElse(0);
     }
 
     Component effect(ItemStack item, Upgrade upgrade, int level) {
-        return upgradable(item).orElseThrow().effect(item, upgrade, level);
+        return upgradable(item, upgrade).orElseThrow().effect(item, upgrade, level);
     }
 
     /** Whether the player carries what is needed for this level: it is paid already. */
@@ -264,22 +295,35 @@ final class SuitWorkshop {
 
     /** Whether the item could get this level next. */
     Result check(ItemStack item, Upgrade upgrade, int level) {
-        if (!upgrades(item).contains(upgrade)) return Result.GONE;
-        int present = level(item, upgrade);
+        Upgradable upgradable = upgradable(item, upgrade).orElse(null);
+        if (upgradable == null) return Result.GONE;
+        int present = upgradable.level(item, upgrade);
         if (present >= level) return Result.ALREADY_THERE;
-        return present + 1 == level ? Result.DONE : Result.GONE;
+        int most = present(upgradable, item, upgrade).map(Upgrade::maxLevel).orElse(0);
+        return present + 1 == level && level <= most ? Result.DONE : Result.GONE;
     }
 
     /** Uses up the kit in the inventory. */
     Result improve(Player player, Part part, Upgrade upgrade, int level) {
+        int slot = findKit(player, upgrade, level);
+        if (slot < 0) return Result.GONE;
+        Kit kit = UpgradeKits.of(get(player, slot)).orElseThrow();
+        Result result = build(player, part, upgrade, kit);
+        if (result == Result.DONE) set(player, slot, null);
+        return result;
+    }
+
+    /** The level that was paid just now, without a kit in the inventory. */
+    Result build(Player player, Part part, Upgrade upgrade, int level) {
+        return build(player, part, upgrade, new Kit(upgrade.id(), level));
+    }
+
+    private Result build(Player player, Part part, Upgrade upgrade, Kit kit) {
         ItemStack item = item(player, part).orElse(null);
-        int kit = findKit(player, upgrade, level);
-        if (item == null || kit < 0) return Result.GONE;
-        Result check = check(item, upgrade, level);
+        if (item == null) return Result.GONE;
+        Result check = check(item, upgrade, kit.level());
         if (check != Result.DONE) return check;
-        ItemStack better = upgradable(item).orElseThrow().with(item, upgrade, level);
-        set(player, kit, null);
-        set(player, part.place(), better);
+        set(player, part.place(), upgradable(item, upgrade).orElseThrow().with(item, kit));
         return Result.DONE;
     }
     // endregion

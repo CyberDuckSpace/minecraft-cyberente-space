@@ -28,11 +28,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.EntityEquipment;
@@ -42,12 +45,15 @@ import org.junit.jupiter.api.Test;
 /** Who changes the laser or loses the switch has the other strength at once. */
 class LaserHandsTest {
 
-    private static final GravityPower BETTER = new GravityPower(15, 1.5, 2.5, 3);
+    private static final DeviceValue RANGE = GravityPower.DEVICE.values().getFirst();
+    private static final Step STEP = new Step(Map.of(RANGE.figures().getFirst(), 30.0), new Price(1, 0, 0));
+    private static final GravityPower BETTER = new GravityPower(30, 1, 1.5, 1);
 
     private final AtomicBoolean enabled = new AtomicBoolean(true);
     private final GravityLaser laser = mock();
-    private final LaserHands hands =
-            new LaserHands(this.laser, new Track<>(List.of(new Step<>(BETTER, new Price(1, 0, 0))), this.enabled::get));
+    private final LaserHands hands = new LaserHands(
+            this.laser,
+            new Track<>(GravityPower.DEVICE, Map.of(RANGE, List.of(STEP)), this.enabled::get, GravityPower::of));
 
     @Test
     void theLaserInTheHandCounts() {
@@ -55,7 +61,8 @@ class LaserHandsTest {
         EntityEquipment equipment = mock();
         LivingEntity holder = mock();
         when(holder.getEquipment()).thenReturn(equipment);
-        when(this.laser.level(any())).thenAnswer(call -> call.getArgument(0) == better ? 1 : 0);
+        when(this.laser.levels(any()))
+                .thenAnswer(call -> call.getArgument(0) == better ? Levels.single(1) : Levels.NONE);
 
         when(equipment.getItemInMainHand()).thenReturn(better);
         assertEquals(BETTER, this.hands.power(holder));

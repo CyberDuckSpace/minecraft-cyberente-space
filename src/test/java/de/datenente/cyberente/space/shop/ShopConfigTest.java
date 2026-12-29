@@ -50,6 +50,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ShopConfigTest {
 
     private static final ShopStation MOON = new ShopStation("moon");
+    private static final ShopStation END = new ShopStation("end");
 
     @TempDir
     Path folder;
@@ -98,6 +99,7 @@ class ShopConfigTest {
                         "Raumschiffe und Raumauto",
                         "Flugzeuge",
                         "Werkzeug",
+                        "Mining",
                         "Kampf"),
                 groups.stream().map(ShopGroup::name).toList());
         Map<String, Integer> prices = offers(groups).stream()
@@ -106,10 +108,11 @@ class ShopConfigTest {
         for (ShopGroup group : groups) {
             boolean hasShip = group.offers().stream()
                     .map(ShopOffer::item)
-                    .anyMatch(item -> item.equals("ufo")
-                            || item.startsWith("plane_")
-                            || item.startsWith("ship_") && !item.equals("ship_rocket"));
+                    .anyMatch(item -> item.equals("ufo") || item.startsWith("ship_") && !item.equals("ship_rocket"));
             if (hasShip) assertEquals(Set.of(MOON), group.stations(), group.name());
+            boolean hasPlane =
+                    group.offers().stream().anyMatch(offer -> offer.item().startsWith("plane_"));
+            if (hasPlane) assertEquals(Set.of(MOON, END), group.stations(), group.name());
         }
         assertTrue(prices.get("vehicle:armored") > prices.get("ufo")
                 && prices.get("vehicle:armored") < prices.get("ship_fighter"));
@@ -128,6 +131,18 @@ class ShopConfigTest {
                 || items.contains("mars_ore")
                 || items.contains("glow_resin")
                 || items.contains("probe_data"));
+    }
+
+    @Test
+    void miningToolsAreSoldOnEarth() {
+        ShopGroup mining = this.config.load(this.folder).groups().stream()
+                .filter(group -> group.name().equals("Mining"))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(Set.of(new ShopStation("earth")), mining.stations());
+        assertEquals(
+                List.of(new ShopOffer("mining_drill", 1, 300), new ShopOffer("mining_laser", 1, 2500)),
+                mining.offers());
     }
 
     /** Something may be in the shops of two stations. */
@@ -157,7 +172,40 @@ class ShopConfigTest {
     void theBundledBuyerHasANameAndALimit() {
         ShopCatalog.Buyer buyer = this.config.load(this.folder).buyer();
         assertEquals("Vega", buyer.name());
-        assertEquals(500, buyer.dailyLimit());
+        assertEquals(DailyLimit.share(30), buyer.dailyLimit());
+    }
+
+    private DailyLimit limit(String purchases) throws IOException {
+        Files.writeString(
+                this.folder.resolve(ShopConfig.FILE_NAME), "{\"groups\": [], \"purchases\": {" + purchases + "}}");
+        return this.config.load(this.folder).buyer().dailyLimit();
+    }
+
+    /** Only the number from before is replaced, and only once. */
+    @Test
+    void theOldLimitBecomesAShare() throws IOException {
+        assertEquals(DailyLimit.share(30), limit("\"dailyLimit\": 500"));
+        String written = Files.readString(this.folder.resolve(ShopConfig.FILE_NAME));
+        assertTrue(written.contains("dailyLimitPercent") && !written.contains("\"dailyLimit\""), written);
+        assertEquals(DailyLimit.fixed(800), limit("\"dailyLimit\": 800"));
+        assertEquals(DailyLimit.share(50), limit("\"dailyLimitPercent\": 50"));
+
+        Path file = this.folder.resolve(ShopConfig.FILE_NAME);
+        Files.writeString(file, written.replace("\"dailyLimitPercent\": 30", "\"dailyLimit\": 500"));
+        assertEquals(
+                DailyLimit.fixed(500), this.config.load(this.folder).buyer().dailyLimit(), "wanted by the admin");
+        assertEquals(List.of(), this.warnings);
+        assertEquals(DailyLimit.share(30), limit("\"dailyLimit\": -1"));
+        assertEquals(1, this.warnings.size());
+    }
+
+    @Test
+    void theLimitFollowsTheDearestThing() {
+        assertEquals(3000, DailyLimit.share(30).of(10_000));
+        assertEquals(1200, DailyLimit.share(30).of(4000));
+        assertEquals(1, DailyLimit.share(30).of(1));
+        assertEquals(500, DailyLimit.share(30).of(0), "nothing is for sale");
+        assertEquals(800, DailyLimit.fixed(800).of(10_000));
     }
 
     /** For the prices of an update: nothing of the own file is lost. */
@@ -170,7 +218,7 @@ class ShopConfigTest {
         Files.writeString(file, own);
         assertEquals(Optional.of("shop-2026-12-29_14-03-05.json"), this.config.renew(this.folder, now));
         assertEquals(own, Files.readString(this.folder.resolve("shop-2026-12-29_14-03-05.json")));
-        assertEquals(8, this.config.load(this.folder).groups().size());
+        assertEquals(9, this.config.load(this.folder).groups().size());
         assertEquals(List.of(), this.warnings);
         String renewed = Files.readString(file);
         assertThrows(IOException.class, () -> this.config.renew(this.folder, now), "would lose the copy");
@@ -203,12 +251,23 @@ class ShopConfigTest {
         String own =
                 "{\"groups\": [{\"name\": \"Obst\", \"icon\": \"apple\", \"items\": [{\"item\": \"apple\", \"price\": 2}]}]}";
         Files.writeString(file, own);
+        List<ShopGroup> groups = this.config.load(this.folder).groups();
         assertEquals(
-                List.of(new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE)),
-                this.config.load(this.folder).groups());
+                new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE),
+                groups.getFirst());
+        assertEquals(
+                List.of("Obst", "Mining"), groups.stream().map(ShopGroup::name).toList(), "only what is new");
         assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
         assertEquals(List.of(), this.warnings);
-        assertEquals(own, Files.readString(file));
+        assertEquals(
+                JsonParser.parseString(own)
+                        .getAsJsonObject()
+                        .getAsJsonArray("groups")
+                        .get(0),
+                JsonParser.parseString(Files.readString(file))
+                        .getAsJsonObject()
+                        .getAsJsonArray("groups")
+                        .get(0));
     }
 
     /** With a broken file the shop sells what is bundled, the file stays as it is. */
@@ -216,7 +275,7 @@ class ShopConfigTest {
     void aBrokenFileIsNotOverwritten() throws IOException {
         Path file = this.folder.resolve(ShopConfig.FILE_NAME);
         Files.writeString(file, "{\"groups\": [");
-        assertEquals(8, this.config.load(this.folder).groups().size());
+        assertEquals(9, this.config.load(this.folder).groups().size());
         assertEquals("{\"groups\": [", Files.readString(file));
         assertEquals(1, this.warnings.size());
     }

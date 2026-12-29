@@ -17,11 +17,19 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `OnboardMenu`, `FootMenu`, `TravelMenu`, `AnimalMenu` | Die Menüs, einmal beschrieben mit `Menus` aus Core |
 | `ControlStyle`, `ControlMenu` | Leiste oder ein Bild (Bereich `vehicles` in `/settings`) und die Belegung |
 | `HornGroup`, `Horns`, `BuiltInHorns` | Welche Hupen eine Art hat und welche der Spieler gewählt hat |
+| `Engine`, `EngineKind`, `EngineSpeaker` | Der Motor: wann er zu hören ist, wie er klingt, wer ihn hört |
+| `VehicleSound` | Töne, die mitfahren (Hupe, Motor) |
 | `VehicleDye` | Umfärben mit Farbstoff |
 | `Owners`, `OwnerRules`, `OwnerTag` | Wem es gehört und wann es frei wird; `Fleet`, `VehicleDye`, `CargoHold` und `Freighters` fragen dort |
 
 **Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, gefärbt wird mit Farbstoff (`VehicleDye`). Farben stehen in `CarColors`, für jede braucht das Resource-Pack seine Modelle. Hat ein einzelnes
 Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor.
+
+**Töne, die mitfahren,** hängen über `VehicleSound` am Fahrer, nie am Sitz: Der ist stumm (`setSilent`), und Java-Clients spielen nichts ab, was an einer
+stummen Entity hängt. Der Server merkt davon nichts, `VehicleSoundTest` prüft es. Wer den Fahrer nicht sieht (`/vanish`), hört den Ton am Ort des
+Fahrzeugs. Einmalige Töne (Einsteigen, Landen, Laderaum) bleiben am Ort. Der Motor ist kein Dauerton: Etwa jede Sekunde startet ein kurzer Ton,
+der den letzten überblendet, und klingt nach dem Aussteigen von selbst aus. Neue Art: Eintrag in `EngineKind`, dazu der Sound im Resource-Pack.
+Auf Bedrock hängt Geyser den Ton ab dem Stand vom 30.11.2026 an den Fahrer, ältere Versionen spielen ihn dort ab, wo das Fahrzeug gerade war.
 
 **Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:
 
@@ -65,7 +73,12 @@ Einen Strahl bis zum ersten Block oder Ziel liefert `combat/RegionRay`, er endet
 Wer von dort verletzt, ob Laser Gun, Fahrzeug, Wache oder Räuber, wird vom Energieschild aufgehalten. Schutz gegen Laser in einem Anzug gehört auch dorthin.
 
 **Bewaffnete Fahrzeuge** setzen `ArmedVehicle` um (`place()`, `forward()`, `guns()`) und nennen ein `VehicleLaser`, einen `RocketLauncher` oder beides als `VehicleTool`; ein `GunSight` zielt für
-beide. Ein Auto mit `"turret": [x, y, z]` in `vehicle-models.json` ist ein Panzerwagen: Dort kommt der Laser heraus, `ArmorListener` hält Schaden ab.
+beide. Wohin die Waffen zeigen, sagt das Fahrzeug mit `aim(blick)`: ohne eigene Regel nach vorne, bis 60 Grad zur Seite. `mount(punkt)` ist der Ort der Mündung.
+
+**Panzerwagen** ist jedes Auto mit `"turret"` in `vehicle-models.json`: `muzzle` (dort kommt der Laser heraus), `center` (x, z, darum dreht sich der Turm) und `hinge` (darum geht die
+Kanone hoch und runter). Bei den Teilen steht `"turret": "base"` oder `"gun"`. `CarTurret` folgt dem Blick, `TurretPose` rechnet die Winkel, `ArmorListener` hält Schaden ab.
+Mit Pack zeichnet `PackTurret` den Turm als zwei eigene Item-Displays. Sie sind „Luft“ mit dem Namen des Teils in `custom_model_data`: Ein altes Pack zeigt dort nichts und am Auto
+weiter den festen Turm. Die Zahl 1 am Auto sagt dem neuen Pack, dass es den festen weglässt; ein altes Plugin schickt sie nicht.
 
 ## Strahl und Frachtboxen
 

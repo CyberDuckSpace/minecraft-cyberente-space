@@ -9,6 +9,13 @@
   "pickupOrders": {
     "maxCrates": 3,
     "hours": 2,
+    "times": [
+      { "hours": 1, "factor": 3 },
+      { "hours": 2, "factor": 2 },
+      { "hours": 6, "factor": 1.5 },
+      { "hours": 12, "factor": 1.2 },
+      { "hours": 24, "factor": 1 }
+    ],
     "minWage": 1,
     "maxWage": 1000000
   },

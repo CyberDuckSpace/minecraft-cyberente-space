@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.upgrades;
 
 import java.util.List;
 import org.bukkit.Material;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Something about an item that gets better level by level, see {@link Upgradable}.
@@ -33,11 +34,21 @@ import org.bukkit.Material;
  * @param nameKey of the message with its name
  * @param icon on buttons
  * @param prices of each level, the first one for level 1; without any it cannot get better
+ * @param device what it is a value of; null if its name says enough
  */
-public record Upgrade(String id, String nameKey, Material icon, List<Price> prices) {
+public record Upgrade(
+        String id,
+        String nameKey,
+        Material icon,
+        List<Price> prices,
+        @Nullable Device device) {
 
     public Upgrade {
         prices = List.copyOf(prices);
+    }
+
+    public Upgrade(String id, String nameKey, Material icon, List<Price> prices) {
+        this(id, nameKey, icon, prices, null);
     }
 
     public int maxLevel() {

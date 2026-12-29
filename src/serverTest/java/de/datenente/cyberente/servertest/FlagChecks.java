@@ -50,6 +50,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
@@ -174,8 +175,17 @@ final class FlagChecks {
                     case "hasPermission", "isOnline" -> true;
                     case "getWorld" -> place.getWorld();
                     case "getLocation" -> place.clone();
+                    case "getInventory" -> emptyHands();
                     default -> nothing(method);
                 });
+    }
+
+    private static PlayerInventory emptyHands() {
+        return (PlayerInventory) Proxy.newProxyInstance(
+                FlagChecks.class.getClassLoader(),
+                new Class<?>[] {PlayerInventory.class},
+                (proxy, method, args) ->
+                        method.getReturnType() == ItemStack.class ? ItemStack.empty() : nothing(method));
     }
 
     private static @Nullable Object nothing(Method method) {

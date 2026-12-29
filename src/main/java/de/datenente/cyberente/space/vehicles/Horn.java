@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
-import org.bukkit.entity.Entity;
 
 /** The horn in one vehicle, see {@link VehicleTools}. On its region. */
 final class Horn {
@@ -42,10 +41,10 @@ final class Horn {
     }
 
     /** Every tick of the vehicle: plays the notes that are due. */
-    void tick(Entity source) {
+    void tick(Vehicle vehicle) {
         HornTune tune = this.player.playing;
         boolean first = this.player.tick == 0;
         List<HornTune.Note> notes = this.player.next();
-        if (tune != null && !notes.isEmpty()) this.speaker.play(source, tune, notes, first);
+        if (tune != null && !notes.isEmpty()) this.speaker.play(vehicle, tune, notes, first);
     }
 }

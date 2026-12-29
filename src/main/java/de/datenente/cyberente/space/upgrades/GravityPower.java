@@ -33,13 +33,36 @@ package de.datenente.cyberente.space.upgrades;
  */
 public record GravityPower(double reach, double speed, double size, double lasers) {
 
-    public static final GravityPower USUAL = new GravityPower(12, 1, 1.5, 1);
+    private static final double PERCENT = 100;
+
+    private static final Figure REACH = Figure.decimal("reach", 12, 32);
+    private static final Figure SPEED = Figure.whole("speedPercent", 100, 200);
+    private static final Figure SIZE = Figure.decimal("monsterWidth", 1.5, 3);
+    private static final Figure LASERS = Figure.decimal("lasers", 1, 3);
+
+    /** Bundled are three levels of strength: with them it takes all monsters that are not too high, and moves the heaviest freight as fast as it goes. */
+    public static final Device DEVICE = new Device(
+            "gravity_laser",
+            "gravity.item.name",
+            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, REACH),
+            new DeviceValue(ValueKind.SPEED, DeviceValue.MAX_LEVEL, SPEED),
+            new DeviceValue(ValueKind.STRENGTH, 5, SIZE, LASERS));
+
+    public static final GravityPower USUAL = of(Strength.USUAL);
 
     /** Things can be pushed away up to this part of the reach. */
     private static final double HOLD_SHARE = 2 / 3.0;
 
     /** Between the reach and where the beam breaks (blocks). */
     private static final double SLACK = 2;
+
+    public static GravityPower of(Strength strength) {
+        return new GravityPower(
+                strength.number(REACH),
+                strength.number(SPEED) / PERCENT,
+                strength.number(SIZE),
+                strength.number(LASERS));
+    }
 
     /** It can hold something this far away (blocks). */
     public double hold() {

@@ -24,14 +24,13 @@
 package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import de.datenente.cyberente.space.vehicles.HeldButton;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import org.bukkit.Bukkit;
-import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -46,7 +45,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.util.RayTraceResult;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -151,6 +149,7 @@ final class GravityListener implements Listener {
         Held held = this.hands.heldBy(player.getUniqueId());
         if (held == null && !isBedrock || !isNew(player)) return;
         if (held == null) toggle(player);
+        else if (!held.isHere()) return;
         else if (isBedrock) held.tap(player.getUniqueId(), player.isSneaking());
         else held.fling(player.getUniqueId());
     }
@@ -181,8 +180,9 @@ final class GravityListener implements Listener {
             return;
         }
         Held held = this.hands.heldBy(player.getUniqueId());
-        if (held != null) held.release(player.getUniqueId());
-        else if (aimed == null)
+        if (held != null) {
+            if (held.isHere()) held.release(player.getUniqueId());
+        } else if (aimed == null)
             GravityBeam.miss(
                     player.getEyeLocation(),
                     this.hands.power(player).reach(),
@@ -209,18 +209,13 @@ final class GravityListener implements Listener {
     /** What the laser could take where the player looks, if no wall is in between. */
     private @Nullable Entity aim(Player player) {
         Location eye = player.getEyeLocation();
-        // Folia: the reach is shorter than a chunk
-        if (!Bukkit.isOwnedByCurrentRegion(eye, 1)) return null;
-        RayTraceResult hit = eye.getWorld()
-                .rayTrace(
+        return RegionRay.find(
                         eye,
                         eye.getDirection(),
                         this.hands.power(player).reach(),
-                        FluidCollisionMode.NEVER,
-                        true,
                         AIM_SIZE,
-                        entity -> this.objects.of(entity).isPresent() || this.mobs.isMonster(entity));
-        return hit == null ? null : hit.getHitEntity();
+                        entity -> this.objects.of(entity).isPresent() || this.mobs.isMonster(entity))
+                .orElse(null);
     }
 
     /** The mouse wheel, and on Bedrock the other places of the hotbar. Without sneaking the laser is put away. */
@@ -230,6 +225,7 @@ final class GravityListener implements Listener {
         Held held = this.hands.heldBy(player.getUniqueId());
         if (held == null || !player.isSneaking()) return;
         event.setCancelled(true);
+        if (!held.isHere()) return;
         held.push(player.getUniqueId(), isDown(event.getPreviousSlot(), event.getNewSlot()) ? -PUSH : PUSH);
     }
 

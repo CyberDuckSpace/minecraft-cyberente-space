@@ -25,15 +25,15 @@ package de.datenente.cyberente.space.upgrades;
 
 import org.bukkit.inventory.ItemStack;
 
-/** A kind of item with one level that is saved in it and shown in its lore. */
+/** A kind of item with levels that are saved in it and shown in its lore. */
 public interface LeveledItem {
 
     /** Whether it is such an item and can get better. */
     boolean takesLevel(ItemStack item);
 
-    /** 0 if it is as it was made. */
-    int level(ItemStack item);
+    /** {@link Levels#NONE} if it is as it was made. */
+    Levels levels(ItemStack item);
 
-    /** The same item with another level; everything else about it stays. */
-    ItemStack withLevel(ItemStack item, int level);
+    /** The same item with other levels; everything else about it stays. */
+    ItemStack withLevels(ItemStack item, Levels levels);
 }

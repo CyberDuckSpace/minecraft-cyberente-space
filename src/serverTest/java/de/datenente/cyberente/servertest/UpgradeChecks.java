@@ -32,23 +32,36 @@ import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
-import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.tools.HandTool;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Device;
+import de.datenente.cyberente.space.upgrades.DeviceValue;
+import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.GunPower;
+import de.datenente.cyberente.space.upgrades.Levels;
+import de.datenente.cyberente.space.upgrades.RiflePower;
+import de.datenente.cyberente.space.upgrades.ValueKind;
 import de.datenente.cyberente.space.vehicles.ShipItems;
 import de.datenente.cyberente.space.vehicles.ShipKind;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** The levels of weapons and ships as they are saved in the items. Nobody is there to buy them. */
 final class UpgradeChecks {
 
     private static final String HELP = "Traktorstrahl aufrüsten";
+    private static final NamespacedKey TOOL_LEVEL = new NamespacedKey("cyberente", "tool_level");
 
     private final SpaceServerTest server;
 
@@ -61,7 +74,7 @@ final class UpgradeChecks {
         this.server.check("the levels are written and have no mistakes", () -> {
             Path folder =
                     JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
-            isTrue(Files.readString(folder.resolve("upgrades.json")).contains("tractor_beam"), "not complete");
+            isTrue(Files.readString(folder.resolve("upgrades.json")).contains("\"lift\""), "not complete");
             isTrue(!Files.readString(Path.of("logs/latest.log")).contains("upgrades.json:"), "a bundled mistake");
         });
         this.server.check("tools keep their level", () -> this.server.onServer(this::tools));
@@ -96,20 +109,49 @@ final class UpgradeChecks {
     private boolean tools() {
         LaserGun gun = new LaserGun(this.server.texts());
         GravityLaser laser = new GravityLaser(this.server.texts());
-        for (LeveledItem tool : List.of(gun, laser)) {
-            ItemStack plain = tool == gun ? gun.create() : laser.create();
+        LaserRifle rifle = new LaserRifle(this.server.texts());
+        Map<HandTool, Device> tools =
+                Map.of(gun, GunPower.DEVICE, rifle, RiflePower.DEVICE, laser, GravityPower.DEVICE);
+        for (HandTool tool : tools.keySet()) {
+            Device device = tools.get(tool);
+            ItemStack plain = tool.create();
             plain.addUnsafeEnchantment(Enchantment.LOOTING, 1);
-            ItemStack better = saved(tool.withLevel(plain, 2));
-            isTrue(tool.takesLevel(better) && tool.level(better) == 2, "level " + tool.level(better));
-            isTrue(tool.level(plain) == 0, "the old one has changed");
-            isTrue(shows(better, "Stufe 2") && !shows(plain, "Stufe"), "lore " + better.lore());
+            DeviceValue range = value(device, ValueKind.RANGE);
+            ItemStack better = saved(tool.withLevels(plain, Levels.NONE.with(range, 2)));
+            isTrue(tool.takesLevel(better) && tool.levels(better).of(range) == 2, "levels " + tool.levels(better));
+            isTrue(tool.levels(plain).isNone(), "the old one has changed");
+            isTrue(shows(better, "Reichweite 2") && !shows(plain, "Reichweite"), "lore " + better.lore());
             isTrue(better.containsEnchantment(Enchantment.LOOTING), "the enchantment is lost");
-            ItemStack best = tool.withLevel(better, 3);
-            isTrue(shows(best, "Stufe 3") && !shows(best, "Stufe 2"), "lore " + best.lore());
+            ItemStack best = tool.withLevels(better, tool.levels(better).with(range, 7));
+            isTrue(shows(best, "Reichweite 7") && !shows(best, "Reichweite 2"), "lore " + best.lore());
+            fromBefore(tool, device, plain);
         }
         isTrue(!gun.takesLevel(gun.lend("somebody:1")), "a lent gun gets better");
-        isTrue(!gun.takesLevel(laser.create()), "it takes other tools");
+        isTrue(!gun.takesLevel(laser.create()) && !gun.takesLevel(rifle.create()), "it takes other tools");
         return true;
+    }
+
+    private static DeviceValue value(Device device, ValueKind kind) {
+        return device.values().stream()
+                .filter(value -> value.kind() == kind)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /** As Space 2.0 saved it: one number for everything. */
+    private static void fromBefore(HandTool tool, Device device, ItemStack plain) {
+        ItemStack changed = plain.clone();
+        changed.editPersistentDataContainer(data -> data.set(TOOL_LEVEL, PersistentDataType.INTEGER, 3));
+        ItemStack old = saved(changed);
+        for (DeviceValue value : device.values()) {
+            // Some values end before that
+            isTrue(
+                    tool.levels(old).of(value) == Math.min(3, value.maxLevel()),
+                    value.id() + " has level " + tool.levels(old).of(value));
+        }
+        ItemStack broken = plain.clone();
+        broken.editPersistentDataContainer(data -> data.set(TOOL_LEVEL, PersistentDataType.STRING, "3"));
+        isTrue(tool.levels(broken).isNone() && !tool.takesLevel(broken), "what cannot be read would be overwritten");
     }
 
     private boolean ships() {
@@ -119,9 +161,12 @@ final class UpgradeChecks {
             ItemStack plain = all.create(kind, "pink");
             isTrue(all.takesLevel(plain), kind + " has no beam");
             isTrue(withoutBeams.takesLevel(plain) == (kind == ShipKind.UFO), kind + " while the beams are off");
-            ItemStack better = saved(all.withLevel(plain, 1));
-            isTrue(all.level(better) == 1 && all.level(plain) == 0, kind + " has level " + all.level(better));
-            isTrue(shows(better, "Traktorstrahl: Stufe 1"), "lore " + better.lore());
+            ItemStack better =
+                    saved(all.withLevels(plain, Levels.NONE.with(value(BeamBoost.DEVICE, ValueKind.LIFT), 1)));
+            isTrue(
+                    !all.levels(better).isNone() && all.levels(plain).isNone(),
+                    kind + " has levels " + all.levels(better));
+            isTrue(shows(better, "Traktorstrahl: Tempo 1"), "lore " + better.lore());
             isTrue(shows(better, "Farbe"), "the colour is lost: " + better.lore());
             isTrue(better.getMaxStackSize() == 1, "can be stacked");
         }

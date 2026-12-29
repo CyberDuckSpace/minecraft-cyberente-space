@@ -25,8 +25,14 @@ package de.datenente.cyberente.space.gravity;
 
 import java.util.UUID;
 
-/** What a {@link GravityLaser} holds. Everything on the region of both. */
+/** What a {@link GravityLaser} holds. Everything but {@link #isHere} on the region of both. */
 public interface Held {
+
+    /**
+     * Whether this thread may touch it. If not (Folia: it hangs far away from the holder, and the region has split in between),
+     * the laser lets go by itself with its next tick.
+     */
+    boolean isHere();
 
     /** The laser lets go. */
     void release(UUID holder);

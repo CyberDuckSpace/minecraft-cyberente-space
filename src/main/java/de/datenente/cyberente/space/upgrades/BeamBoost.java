@@ -24,10 +24,29 @@
 package de.datenente.cyberente.space.upgrades;
 
 /**
- * What a level adds to the tractor beam of a ship.
+ * What the levels bring the tractor beam of a ship.
  *
  * @param reach how far down it reaches (blocks)
  * @param lift how fast it pulls (blocks per tick)
  * @param moreTargets how many more it holds at the same time
  */
-public record BeamBoost(double reach, double lift, int moreTargets) {}
+public record BeamBoost(double reach, double lift, int moreTargets) {
+
+    private static final double TICKS_PER_SECOND = 20;
+
+    private static final Figure REACH = Figure.decimal("reach", 32, 80);
+    private static final Figure LIFT = Figure.decimal("blocksPerSecond", 5, 20);
+    private static final Figure MORE_TARGETS = Figure.whole("moreTargets", 0, 24);
+
+    public static final Device DEVICE = new Device(
+            "tractor_beam",
+            "upgrade.tractor-beam.name",
+            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, REACH),
+            new DeviceValue(ValueKind.LIFT, DeviceValue.MAX_LEVEL, LIFT),
+            new DeviceValue(ValueKind.TARGETS, DeviceValue.MAX_LEVEL, MORE_TARGETS));
+
+    public static BeamBoost of(Strength strength) {
+        return new BeamBoost(
+                strength.number(REACH), strength.number(LIFT) / TICKS_PER_SECOND, strength.whole(MORE_TARGETS));
+    }
+}

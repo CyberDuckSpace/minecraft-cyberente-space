@@ -238,6 +238,7 @@ public final class FreightDatabase implements HibernateDatabase {
             row.setServer(this.server);
             row.setBase(posting.base());
             row.setWage(posting.wage());
+            row.setHours(posting.hours());
             row.setStacks(CrateStorage.stacks(session, posting.owner(), posting.crate()));
             row.setState(OrderState.POSTING);
             row.setCreated(this.clock.instant());
@@ -291,7 +292,8 @@ public final class FreightDatabase implements HibernateDatabase {
                                 UUID.fromString(row.getCrate()),
                                 UUID.fromString(row.getOwner()),
                                 row.getBase(),
-                                row.getWage()))
+                                row.getWage(),
+                                row.getHours()))
                         .toList());
     }
 

@@ -55,6 +55,9 @@ public enum PlanetOre {
             "ore.verdania.name",
             "ore.verdania.found");
 
+    /** Decides about tools and speed. */
+    private static final Material LIKE = Material.DEEPSLATE_IRON_ORE;
+
     private final Material material;
     private final Set<BlockFace> bark;
     private final Feature planet;
@@ -121,6 +124,11 @@ public enum PlanetOre {
                         && ore.isOre(block.getBlockData())
                         && ore.home.test(block.getWorld()))
                 .findFirst();
+    }
+
+    /** As what a block is mined: the ores of the planets like iron ore in deepslate, all others as they are. */
+    public static BlockData mined(Block block) {
+        return at(block).isPresent() ? LIKE.createBlockData() : block.getBlockData();
     }
 
     boolean isOre(BlockData data) {

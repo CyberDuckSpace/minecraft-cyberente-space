@@ -21,26 +21,30 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.stationchest;
+package de.datenente.cyberente.space.upgrades;
 
-import de.datenente.cyberente.space.payments.Cashier.Charge;
-import java.util.UUID;
+import java.util.List;
 
 /**
- * What a player pays for more room in the chest of a station.
+ * Something about a {@link Device} that has a level of its own.
  *
- * @param key of the booking
- * @param base see {@code StationBase#id}
+ * @param maxLevel the most a file can have; fewer than {@link #MAX_LEVEL} where more would bring nothing
+ * @param figures all of them get better with the level
  */
-public record ChestPayment(String key, String base, UUID player, long amount) {
+public record DeviceValue(ValueKind kind, int maxLevel, List<Figure> figures) {
 
-    static final String REASON = "space station chest";
+    public static final int MAX_LEVEL = 7;
 
-    public static ChestPayment of(String base, UUID player, long amount) {
-        return new ChestPayment("space:station-chest:" + UUID.randomUUID() + ":" + player, base, player, amount);
+    public DeviceValue {
+        figures = List.copyOf(figures);
+        if (maxLevel < 1 || maxLevel > MAX_LEVEL) throw new IllegalArgumentException("Level " + maxLevel);
     }
 
-    Charge charge() {
-        return new Charge(this.player, this.amount, REASON, this.key);
+    public DeviceValue(ValueKind kind, int maxLevel, Figure... figures) {
+        this(kind, maxLevel, List.of(figures));
+    }
+
+    public String id() {
+        return this.kind.id();
     }
 }

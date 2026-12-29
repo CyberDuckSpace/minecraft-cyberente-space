@@ -23,16 +23,22 @@
  */
 package de.datenente.cyberente.space.suit;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import de.datenente.cyberente.space.suit.SuitRules.Grade;
 import de.datenente.cyberente.space.suit.SuitRules.Track;
 import de.datenente.cyberente.space.suit.bench.SuitPrices;
 import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.OldFile;
 import de.datenente.cyberente.space.upgrades.Price;
+import de.datenente.cyberente.utils.configuration.JsonFiles;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -52,11 +58,24 @@ public record SuitConfig(SuitPrices modules, Map<SuitMaterial, Grade> materials,
     private static final String MATERIALS = "materials";
     private static final String IMPROVEMENTS = "improvements";
 
-    private static final int MAX_PER_LEVEL = 100;
+    private static final String VALUES = "values";
 
-    /** Writes the file if there is none yet; one from before the combat suits gets the new parts. */
+    private static final int MAX_VALUE = 100;
+
+    /** Writes the file if there is none yet; an older one gets what is new. */
     public static SuitConfig load(Path dataDirectory, Logger logger) {
-        return read(file(logger).load(dataDirectory, SuitConfig::addMissing), logger);
+        return read(
+                file(logger).load(dataDirectory, (own, template) -> update(own, template, dataDirectory, logger)),
+                logger);
+    }
+
+    /** Whether the file can be written. */
+    private static boolean update(JsonObject own, JsonObject template, Path folder, Logger logger) {
+        boolean isChanged = addMissing(own, template);
+        if (!SameSteps.isIn(own)) return isChanged;
+        SameSteps.convert(own, template);
+        // Without a copy the new form only counts until the server stops
+        return OldFile.keepCopy(folder, FILE_NAME, "has a value for each level now", logger);
     }
 
     private static boolean addMissing(JsonObject own, JsonObject template) {
@@ -66,7 +85,7 @@ public record SuitConfig(SuitPrices modules, Map<SuitMaterial, Grade> materials,
             own.add(part, template.get(part).deepCopy());
             isChanged = true;
         }
-        return isChanged;
+        return ModuleResin.add(own, template) || isChanged;
     }
 
     private static TemplateFile file(Logger logger) {
@@ -79,17 +98,47 @@ public record SuitConfig(SuitPrices modules, Map<SuitMaterial, Grade> materials,
         for (SuitMaterial material : SuitMaterial.values()) {
             JsonPart grade = materials.part(material.id());
             int slots = grade.number("slots", 1, SuitModule.MAX_SLOTS);
-            grades.put(material, new Grade(grade.number("effectPercent", 1, 100), slots));
+            int maxLevel = grade.number("maxLevel", 1, Improvement.MAX_LEVEL);
+            grades.put(material, new Grade(grade.number("effectPercent", 1, 100), slots, maxLevel));
         }
         Map<Improvement, Track> tracks = new EnumMap<>(Improvement.class);
         JsonPart improvements = json.part(IMPROVEMENTS);
+        JsonObject usual = JsonFiles.resource(SuitConfig.class, FILE_NAME, logger)
+                .orElseThrow(() -> new IllegalStateException(FILE_NAME + " is missing in the jar"))
+                .getAsJsonObject(IMPROVEMENTS);
         for (Improvement improvement : Improvement.values()) {
             JsonPart track = improvements.part(improvement.id());
             List<Price> prices = track.list("levels", Price::read);
-            prices = prices.subList(0, Math.min(prices.size(), Improvement.MAX_LEVEL));
-            tracks.put(improvement, new Track(track.decimal("perLevel", 0, MAX_PER_LEVEL), prices));
+            tracks.put(
+                    improvement,
+                    new Track(values(improvement, track, usual.getAsJsonObject(improvement.id()), logger), prices));
         }
         return new SuitConfig(SuitPrices.read(json.json(), logger), grades, tracks);
+    }
+
+    /** One mistake and all are the usual ones: each stands for the level of its place. */
+    private static List<Double> values(Improvement improvement, JsonPart track, JsonObject usual, Logger logger) {
+        if (track.has(VALUES)) {
+            List<Double> values = values(track.json().get(VALUES));
+            if (!values.isEmpty()) return values;
+            logger.warning(FILE_NAME + ": " + IMPROVEMENTS + ": " + improvement.id() + ": \"" + VALUES
+                    + "\" has to be a list of 1 to " + Improvement.MAX_LEVEL + " numbers from 0 to " + MAX_VALUE
+                    + ", the usual ones are used");
+        }
+        return values(usual.get(VALUES));
+    }
+
+    /** Empty if there is a mistake in it. */
+    private static List<Double> values(JsonElement list) {
+        if (!(list instanceof JsonArray array) || array.size() > Improvement.MAX_LEVEL) return List.of();
+        List<Double> values = new ArrayList<>();
+        for (JsonElement element : array) {
+            if (!(element instanceof JsonPrimitive primitive) || !primitive.isNumber()) return List.of();
+            double value = primitive.getAsDouble();
+            if (!(value >= 0 && value <= MAX_VALUE)) return List.of();
+            values.add(value);
+        }
+        return values;
     }
 
     /** @param combat whether the combat suits are on */

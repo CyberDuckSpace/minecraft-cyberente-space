@@ -29,35 +29,60 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
 class TrackTest {
 
+    private static final Figure POWER = Figure.whole("power", 0, 9);
+    private static final Figure WIDTH = Figure.whole("width", 5, 0);
+    private static final DeviceValue DAMAGE = new DeviceValue(ValueKind.DAMAGE, 3, POWER);
+    private static final DeviceValue RANGE = new DeviceValue(ValueKind.RANGE, 3, WIDTH);
+    private static final Device DEVICE = new Device("any", "any", DAMAGE, RANGE);
+
     private final AtomicBoolean enabled = new AtomicBoolean(true);
-    private final Track<String> track = new Track<>(
-            List.of(new Step<>("one", new Price(1, 0, 0)), new Step<>("two", new Price(2, 0, 0))), this.enabled::get);
+    private final Track<List<Integer>> track = track(Map.of(DAMAGE, List.of(step(POWER, 1), step(POWER, 2))));
+
+    private Track<List<Integer>> track(Map<DeviceValue, List<Step>> steps) {
+        return new Track<>(
+                DEVICE, steps, this.enabled::get, strength -> List.of(strength.whole(POWER), strength.whole(WIDTH)));
+    }
+
+    private static Step step(Figure figure, double number) {
+        return new Step(Map.of(figure, number), new Price(1, 0, 0));
+    }
 
     @Test
-    void everyLevelHasItsValues() {
-        assertTrue(this.track.at(0).isEmpty(), "as it was made");
-        assertEquals("one", this.track.at(1).orElseThrow());
-        assertEquals("two", this.track.at(2).orElseThrow());
-        assertEquals("two", this.track.at(3).orElseThrow(), "the file has fewer levels now");
+    void everyLevelHasItsFigures() {
+        assertEquals(List.of(0, 5), this.track.at(Levels.NONE), "as it was made");
+        assertEquals(List.of(1, 5), this.track.at(Levels.NONE.with(DAMAGE, 1)));
+        assertEquals(List.of(2, 5), this.track.at(Levels.NONE.with(DAMAGE, 2)));
+        assertEquals(List.of(2, 5), this.track.at(Levels.NONE.with(DAMAGE, 3)), "the file has fewer levels now");
+        assertEquals(List.of(2, 5), this.track.at(Levels.single(2)), "the other one has no levels at all");
+    }
+
+    @Test
+    void theValuesAreIndependent() {
+        Track<List<Integer>> both =
+                track(Map.of(DAMAGE, List.of(step(POWER, 1)), RANGE, List.of(step(WIDTH, 4), step(WIDTH, 3))));
+        assertEquals(List.of(0, 3), both.at(Levels.NONE.with(RANGE, 2)));
+        assertEquals(List.of(1, 3), both.at(Levels.NONE.with(RANGE, 2).with(DAMAGE, 1)));
     }
 
     @Test
     void switchedOffNoLevelCounts() {
         this.enabled.set(false);
-        assertTrue(this.track.at(2).isEmpty());
+        assertEquals(List.of(0, 5), this.track.at(Levels.single(2)));
         assertFalse(this.track.isOn());
         this.enabled.set(true);
-        assertEquals("two", this.track.at(2).orElseThrow(), "nothing is forgotten");
+        assertEquals(List.of(2, 5), this.track.at(Levels.single(2)), "nothing is forgotten");
     }
 
     @Test
     void withoutLevelsItIsNeverOn() {
-        assertFalse(new Track<String>(List.of(), () -> true).isOn());
-        assertTrue(Track.none().at(1).isEmpty());
+        assertTrue(this.track.isOn());
+        assertFalse(track(Map.of()).isOn());
+        assertFalse(track(Map.of(DAMAGE, List.of())).isOn());
     }
 }

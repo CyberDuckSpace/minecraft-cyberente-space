@@ -23,13 +23,16 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -45,6 +48,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -53,6 +58,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
 class ShopTillTest {
@@ -165,6 +171,44 @@ class ShopTillTest {
             verify(this.inventory, times(1)).addItem(bought);
             orders.verify(() -> ShopOrder.clear(any(), any()), times(1));
         }
+    }
+
+    /** It gets into something else, also with a full inventory; the inventory gets nothing then. */
+    @Test
+    void whatHasAnotherPlaceNeedsNoRoom() {
+        AtomicReference<ShopOrder> order = new AtomicReference<>();
+        ItemStack nothing = mock();
+        when(nothing.isEmpty()).thenReturn(true);
+        when(this.player.getItemOnCursor()).thenReturn(nothing);
+        ItemStack bought = stack(1, 1);
+        when(bought.asOne()).thenReturn(bought);
+        when(bought.getType()).thenReturn(Material.ECHO_SHARD);
+        when(this.money.withdraw(any(), anyLong(), any(), any()))
+                .thenReturn(
+                        CompletableFuture.completedFuture(new Booking(Booking.Status.BOOKED, new Balance(5, 1), null)));
+        fill();
+        AtomicInteger built = new AtomicInteger();
+        ShopTill.Destination place = player -> built.incrementAndGet() == 1;
+        try (MockedConstruction<ShopOrder> orders = mockConstruction(ShopOrder.class, (made, context) -> {
+                    when(made.id()).thenReturn(BUYER);
+                    when(made.item()).thenReturn(bought);
+                    when(made.amount()).thenReturn(1);
+                    order.set(made);
+                });
+                MockedStatic<ShopOrder> saved = mockStatic(ShopOrder.class);
+                MockedStatic<Bukkit> server = mockStatic(Bukkit.class)) {
+            saved.when(() -> ShopOrder.of(any(), any())).thenAnswer(call -> order.get());
+            saved.when(() -> ShopOrder.clear(any(), any())).thenAnswer(call -> {
+                order.set(null);
+                return null;
+            });
+            server.when(() -> Bukkit.getPlayer(BUYER)).thenReturn(this.player);
+            this.till.buy(this.player, bought, 1, 10, () -> Optional.of(List.of()), place, this.answer);
+        }
+        assertEquals(1, built.get());
+        assertNull(order.get(), "the order is over");
+        verify(this.answer).accept(eq(this.player), any(), eq(true));
+        nothingIsReplaced();
     }
 
     private void nothingIsReplaced() {

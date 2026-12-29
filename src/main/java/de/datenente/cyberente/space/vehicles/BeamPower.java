@@ -26,8 +26,8 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 
 /**
- * How strong the tractor beam of a ship is and how much it takes in. Each kind has its own ({@link ShipKind#beam}), the level of
- * a ship makes it stronger ({@link Ship#beam}).
+ * How strong the tractor beam of a ship is and how much it takes in. Each kind has its own ({@link ShipKind#beam}), the levels of
+ * a ship make it stronger ({@link Ship#beam}).
  *
  * @param reach how far down it reaches (blocks)
  * @param lift how fast it pulls (blocks per tick)
@@ -47,8 +47,9 @@ public record BeamPower(double reach, double lift, int targets, int creatures, i
         return new BeamPower(UfoBeam.REACH, USUAL_LIFT, targets, creatures, boxes, takesLarge);
     }
 
-    /** With a level; how much fits into the ship stays the same. */
+    /** With its levels; how much fits into the ship stays the same. */
     BeamPower with(BeamBoost boost) {
+        if (equals(NONE)) return this;
         return new BeamPower(
                 Math.max(this.reach, boost.reach()),
                 Math.max(this.lift, boost.lift()),

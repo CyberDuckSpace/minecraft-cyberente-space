@@ -44,7 +44,7 @@ import org.bukkit.util.Vector;
 public final class SafeFall {
 
     static final int EFFECT_TICKS = 3 * 20;
-    private static final int ANIMAL_TICKS = 10 * 20;
+    private static final int ANIMAL_TICKS = 15 * 20;
     private static final long RENEW_TICKS = 20;
 
     /** Higher above the ground than this the fall is fast (blocks). */

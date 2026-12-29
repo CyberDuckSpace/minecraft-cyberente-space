@@ -29,6 +29,7 @@ import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
@@ -158,6 +159,12 @@ public final class VehicleModule {
         for (ControlGroup group : ControlGroup.values()) {
             core.getMenuAreas().addSetting(this.style.area(), this.controlMenu.setting(group, this::isOn));
         }
+        core.getMenuAreas()
+                .addSetting(
+                        this.style.area(),
+                        EngineSpeaker.setting(core.getPlayerSettings(), services.messages())
+                                .onlyFor(player ->
+                                        Stream.of(ControlGroup.values()).anyMatch(this::isOn)));
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits));
@@ -200,7 +207,11 @@ public final class VehicleModule {
 
     private void findBedrockEntities() {
         this.bedrockEntities = BedrockEntities.find(
-                this.services.plugin(), () -> this.services.features().isOn(Feature.BEDROCK_CARS), this::showAgain);
+                this.services.plugin(),
+                () -> this.services.features().isOn(Feature.BEDROCK_CARS),
+                player ->
+                        BedrockCar.isIn(this.services.core().getBedrockPacks().version(player, BedrockPacks.CYBERENTE)),
+                this::showAgain);
     }
 
     /** Everybody sees the vehicles anew. On any thread. */
@@ -238,6 +249,7 @@ public final class VehicleModule {
                                 config::getHorn,
                                 new HornSpeaker(core.getResourcePackPlayers()::hasPack),
                                 tag),
+                        EngineSpeaker.of(core.getSettingStore(), core.getResourcePackPlayers()::hasPack),
                         this.controls,
                         new PacketBar(this.services.plugin().getLogger()),
                         this.services.compass(),
@@ -376,7 +388,7 @@ public final class VehicleModule {
                 planes(),
                 this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
-        yard.registerRecipes();
+        if (config.hasShipRecipes()) yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
             core.getExtraItems()
                     .addVariants(

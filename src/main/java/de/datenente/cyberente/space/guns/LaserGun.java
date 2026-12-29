@@ -24,29 +24,15 @@
 package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.SpaceKeys;
-import de.datenente.cyberente.space.tools.HandTool;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.components.UseCooldownComponent;
+import de.datenente.cyberente.space.upgrades.GunPower;
 
-/** The laser gun as item; what it does is a {@link LaserShot}. */
-public final class LaserGun extends HandTool {
+/** The laser gun as item. */
+public final class LaserGun extends Gun {
 
     /** Of the extra item and of the look in the resource pack. */
     public static final String ID = "laser_gun";
 
-    private static final float TICKS_PER_SECOND = 20;
-
     public LaserGun(Messages messages) {
-        super(messages, ID, "guns.laser.name", "guns.laser.about");
-    }
-
-    /** Its own group: all laser guns cool down together, other items of the same material do not. */
-    @Override
-    protected void equip(ItemMeta meta) {
-        UseCooldownComponent cooldown = meta.getUseCooldown();
-        cooldown.setCooldownSeconds(LaserShot.COOLDOWN_TICKS / TICKS_PER_SECOND);
-        cooldown.setCooldownGroup(SpaceKeys.of(ID));
-        meta.setUseCooldown(cooldown);
+        super(messages, ID, "guns.laser.name", "guns.laser.about", GunPower.DEVICE, LaserShot.COOLDOWN_TICKS);
     }
 }

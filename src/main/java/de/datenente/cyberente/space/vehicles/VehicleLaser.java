@@ -33,8 +33,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /**
- * The cannons of an {@link ArmedVehicle}: a left click of the driver shoots to where they look, but only forwards. The
- * {@link HitRules} say who is hurt, blocks are safe. Where nobody can be hit it only glows.
+ * The cannons of an {@link ArmedVehicle}: a left click of the driver shoots to where they point ({@link ArmedVehicle#aim}). The
+ * {@link HitRules} say who is hurt, blocks are safe. In protected zones it does not shoot, like the rockets.
  */
 final class VehicleLaser {
 
@@ -71,13 +71,14 @@ final class VehicleLaser {
     private final ArmedVehicle vehicle;
     private final GunSight sight;
     private final Strength strength;
-    private int lastShot;
+    private final ShotRefusal refusal;
+    private int ready;
 
     VehicleLaser(ArmedVehicle vehicle, GunSight sight, Strength strength) {
         this.vehicle = vehicle;
         this.sight = sight;
         this.strength = strength;
-        this.lastShot = -strength.pause();
+        this.refusal = new ShotRefusal(vehicle);
     }
 
     VehicleTool tool() {
@@ -85,8 +86,14 @@ final class VehicleLaser {
     }
 
     private void strike(Player pilot) {
-        if (this.vehicle.ticks() - this.lastShot < this.strength.pause()) return;
-        this.lastShot = this.vehicle.ticks();
+        int tick = this.vehicle.ticks();
+        if (tick < this.ready) return;
+        if (this.vehicle.guns().hits().isProtected(pilot.getEyeLocation())) {
+            this.ready = tick + ShotRefusal.PAUSE;
+            this.refusal.show(pilot, "vehicle.laser.protected");
+            return;
+        }
+        this.ready = tick + this.strength.pause();
         GunSight.Aim aim = this.sight.look(pilot, this.strength.reach());
         shoot(pilot.getWorld(), aim.end());
         if (aim.target() != null) this.vehicle.guns().hits().hurtByLaser(pilot, aim.target(), this.strength.damage());
@@ -97,9 +104,9 @@ final class VehicleLaser {
         Vector muzzle = this.strength.muzzle();
         boolean isSingle = muzzle.getX() == 0;
         for (int side = isSingle ? 1 : -1; side <= 1; side += 2) {
-            Vector from = place.toVector()
-                    .add(CarBody.offset(place.getYaw(), (float) (side * muzzle.getX()), (float) muzzle.getZ()))
-                    .add(new Vector(0, muzzle.getY(), 0));
+            Vector from = this.vehicle
+                    .mount(muzzle.clone().setX(side * muzzle.getX()))
+                    .toVector();
             Vector way = end.clone().subtract(from);
             int points = Math.max(1, (int) (way.length() * DENSITY));
             for (int point = 0; point <= points; point++) {

@@ -27,18 +27,17 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.space.stationchest.ChestResult.Answer;
 import de.datenente.cyberente.space.stationchest.PageContents.Change;
 import de.datenente.cyberente.space.stationchest.StationChest.Page;
-import de.datenente.cyberente.space.storage.Growth;
 import de.datenente.cyberente.space.storage.StoredItems;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -53,7 +52,6 @@ import org.jspecify.annotations.Nullable;
 /** The {@link ChestBook} in the database. Each order locks its page first, so all servers wait for each other. */
 public final class ChestDatabase implements HibernateDatabase, ChestBook {
 
-    static final int FIRST_PAGE = 1;
     static final int MAX_NAME = 1000;
 
     private static final int MAX_HISTORY = 200;
@@ -87,20 +85,17 @@ public final class ChestDatabase implements HibernateDatabase, ChestBook {
     // region Looking
     public CompletableFuture<StationChest> look(String base) {
         return supplyAsync("look into the chest of " + base, session -> {
-            SortedMap<Integer, Page> pages = new TreeMap<>();
-            pages.put(FIRST_PAGE, new Page(0, Growth.slotsOfNew(FIRST_PAGE)));
-            long paid = 0;
+            Map<Integer, Page> pages = new HashMap<>();
             List<Object[]> rows = session.createSelectionQuery(
-                            "SELECT row.pageNumber, row.stacks, row.slots, row.paid FROM SQLStationChest row"
+                            "SELECT row.pageNumber, row.stacks, row.slots FROM SQLStationChest row"
                                     + " WHERE row.base = :base",
                             Object[].class)
                     .setParameter("base", base)
                     .list();
             for (Object[] row : rows) {
                 pages.put((Integer) row[0], new Page((Integer) row[1], (Integer) row[2]));
-                paid += (Long) row[3];
             }
-            return new StationChest(pages, paid);
+            return StationChest.of(pages);
         });
     }
 
@@ -234,18 +229,21 @@ public final class ChestDatabase implements HibernateDatabase, ChestBook {
     // endregion
 
     // region Rows
-    /** The first page of a station is there as soon as somebody needs it, others only once they are paid. */
-    static void create(Session session, PageKey key) {
-        if (key.number() == FIRST_PAGE) insert(session, key);
-    }
-
-    static void insert(Session session, PageKey key) {
+    /**
+     * The free pages are there as soon as somebody needs them. One from before, which had fewer slots, gets the others and
+     * counts as changed, so whoever looks into it on another server sees them. What lies in it is not touched. Can be done
+     * again and by several servers at once: it is one step of the database.
+     */
+    private static void create(Session session, PageKey key) {
+        if (!StationChest.isFree(key.number())) return;
+        // From the left to the right: the version still sees the slots from before
         session.createNativeMutationQuery("INSERT INTO " + SQLStationChest.TABLE
                         + " (base, pageNumber, slots, stacks, version, paid) VALUES (:base, :number, :slots, 0, 0, 0)"
-                        + " ON DUPLICATE KEY UPDATE base = base")
+                        + " ON DUPLICATE KEY UPDATE version = version + IF(slots < :slots, 1, 0),"
+                        + " slots = GREATEST(slots, :slots)")
                 .setParameter("base", key.base())
                 .setParameter("number", key.number())
-                .setParameter("slots", Growth.slotsOfNew(key.number()))
+                .setParameter("slots", StationChest.SLOTS)
                 .executeUpdate();
     }
 
@@ -258,7 +256,7 @@ public final class ChestDatabase implements HibernateDatabase, ChestBook {
     }
 
     /** Until the end of the transaction. */
-    static Optional<SQLStationChest> lock(Session session, PageKey key) {
+    private static Optional<SQLStationChest> lock(Session session, PageKey key) {
         return query(session, key).setLockMode(LockModeType.PESSIMISTIC_WRITE).uniqueResultOptional();
     }
 

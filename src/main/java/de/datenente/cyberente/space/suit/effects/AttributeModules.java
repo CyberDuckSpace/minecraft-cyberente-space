@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import java.util.List;
+import java.util.function.DoubleUnaryOperator;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -56,11 +57,16 @@ final class AttributeModules {
         }
     }
 
-    /** @param share of the value, which is in percent for most of them */
-    record Gain(Improvement improvement, Attribute attribute, Operation operation, double share) {
+    /** @param amount out of the value of all parts, which is in percent for most of them */
+    record Gain(Improvement improvement, Attribute attribute, Operation operation, DoubleUnaryOperator amount) {
+
+        /** @param share of the value */
+        Gain(Improvement improvement, Attribute attribute, Operation operation, double share) {
+            this(improvement, attribute, operation, value -> value * share);
+        }
 
         double amount(Worn worn) {
-            return worn.value(this.improvement) * this.share;
+            return this.amount.applyAsDouble(worn.value(this.improvement));
         }
     }
 
@@ -84,7 +90,8 @@ final class AttributeModules {
 
     /** Protection against lasers is no attribute, see {@link SuitEffects#laserShare}. */
     static final List<Gain> GAINS = List.of(
-            new Gain(Improvement.PROTECTION, Attribute.ARMOR, Operation.ADD_NUMBER, 1),
+            new Gain(Improvement.PROTECTION, Attribute.ARMOR, Operation.ADD_NUMBER, ArmorPoints::armor),
+            new Gain(Improvement.PROTECTION, Attribute.ARMOR_TOUGHNESS, Operation.ADD_NUMBER, ArmorPoints::toughness),
             new Gain(Improvement.STEADINESS, Attribute.KNOCKBACK_RESISTANCE, Operation.ADD_NUMBER, 0.01),
             new Gain(Improvement.SPEED, Attribute.MOVEMENT_SPEED, Operation.ADD_SCALAR, 0.01),
             new Gain(Improvement.JUMP, Attribute.JUMP_STRENGTH, Operation.ADD_SCALAR, 0.01));

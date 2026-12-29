@@ -59,7 +59,7 @@ public enum Improvement {
     JUMP(Set.of(SuitPiece.BOOTS), Material.RABBIT_FOOT, "suit.improvement.jump.name", "suit.improvement.jump.effect");
 
     /** The most a file can have. */
-    public static final int MAX_LEVEL = 5;
+    public static final int MAX_LEVEL = 7;
 
     private final Set<SuitPiece> pieces;
     private final Material icon;

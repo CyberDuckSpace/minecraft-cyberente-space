@@ -4,6 +4,14 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Bohrer und Mining-Laser
+
+Schalter `mining_tools`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Fläche, keine Kette durch die eigenen Events, abgebrochene Events, Glück, Werte, Preise, vorhandene `upgrades.json`.
+Die Servertests (`MiningChecks`: Schalter, Item als Werkzeug, Regeln, Ziel des Strahls) laufen auf Paper 26.3.
+
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Abbauen in und am Rand geschützter Zonen, Tempo beider Geräte (auf Bedrock rechnet Geyser), Risse und Strahl, Halten und Tippen,
+Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück, Verbessern an der Bank. Braucht das Pack ab 4.3.0.
+
 ## Zu prüfen: Flugzeuge
 
 Schalter `planes`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests: Start, Gleiten, Landen und Bremsen auf 61 Blöcken, 2000 zufällige Flüge mit Anlauf, 1000 an
@@ -92,19 +100,19 @@ Servertests (`RaceChecks`) laufen auf Paper 26.2 und 26.3, ohne Fahrer: Rennwelt
 
 ## Zu prüfen: Kampfanzug
 
-Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit
+Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Stufen je Material, alte `suit.json`, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit
 verschwundenem Teil). Servertests (`SuitChecks`) laufen auf Paper 26.2, 26.3 und Folia.
 
-Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, eingebaute Module verbessern (volles Inventar, voller Rucksack, Doppelklick), Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
 
 ## Zu prüfen: Waffen und Strahlen aufrüsten
 
-Schalter `upgrades`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests (Werte, Preise, Stufe im Schiff beim Aufstellen, Färben und Einpacken, Kauf mit
+Schalter `upgrades`, aus bis ein Admin ihn einschaltet. Geprüft mit Unit-Tests (Werte, Preise, alte Items und Dateien, Stufen im Schiff beim Aufstellen, Färben und Einpacken, Kauf mit
 verschwundenem Item, zweitem Klick und Ausschalten dazwischen, Bank bei Schließen, Verlassen, Tod und Stopp). Servertests (`UpgradeChecks`, `GunChecks`)
 laufen auf Paper 26.2, 26.3 und Folia.
 
-Offen, mit echten Clients (Java und Bedrock) und auf Folia: Kauf als Fenster und Liste, beladenes Schiff aufrüsten, Strahl mit 56 Blöcken, großes Monster halten und
-schleudern, Fracht mit Stufe 3 allein und zu zweit, Absturz und Datenbank-Ausfall beim Kauf, Serverwechsel. Alle Werte sind Vorschläge.
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Kauf als Fenster und Liste, beladenes Schiff aufrüsten, Strahl mit 80 Blöcken, großes Monster halten und
+schleudern (auch auf 32 Blöcke und über die Grenze einer Region), Fracht mit Kraft 3 allein und zu zweit, Absturz und Datenbank-Ausfall beim Kauf, Serverwechsel. Alle Werte sind Vorschläge.
 
 ## Zu prüfen: Flaggen aus CyberEnte
 
@@ -162,7 +170,7 @@ Kauf im Shop, zwei Server mit derselben Datenbank.
 Geprüft mit Unit-Tests, Servertests (mit Monstern als Schützen) und auf Paper 26.3 mit drei simulierten Spielern, einer davon als
 Bedrock-Spieler: Schießen, PvP, Party, Greifen, Schleudern, Verlassen, Tod, Weltwechsel und die geliehene Laser Gun.
 
-Offen: echte Clients (Java und Bedrock), vor allem Haltung der Laser Gun, Strahl und wie flüssig das Monster folgt; Folia mit Spielern,
+Offen: echte Clients (Java und Bedrock), vor allem Haltung von Laser Gun und Lasergewehr, Strahl und wie flüssig das Monster folgt; Folia mit Spielern,
 Schutz-Plugins, der Kauf im Shop.
 
 ## Zu prüfen: Luft, Gang, Schutz und UFO-Strahl
@@ -220,7 +228,7 @@ andere Welten, Weltwechsel, Verlassen und Tod mit Items an der Maus, Ausschalten
 angehalten, unlesbarer Inhalt, Lieferungen an Spieler, die offline sind, Menü als Kiste. Servertests auf Paper 26.2, 26.3 und Folia, dort ohne Stationen.
 
 Neu, geprüft mit Unit-Tests und Servertests, nicht mit Spielern: Lagerräume in neuen Stationen, Reihen und Seiten, Preise aus
-`config.json`, alle Menüs über Core, die Stationskiste (Schalter `station_chest`: Klicks, zwei Server, Absturz, Verlauf, Einzahlen).
+`config.json`, alle Menüs über Core, die Stationskiste (Schalter `station_chest`: Klicks, zwei Server, Absturz, Verlauf, Text darüber).
 
 Offen: echte Clients (Java und Bedrock: Fenster, Ziehen und Doppelklick, Aussehen der Lagerräume), zwei echte Server mit derselben Datenbank (nur die Sperre ist
 geprüft), Kicken, Folia mit Spielern.
@@ -237,7 +245,7 @@ zur Lieferung in Station und Nebenbasis, Auktionator, sechs Abstürze (`kill -9`
 Summe aller Items und des Geldes immer gleich. Eine offene Auszahlung und eine halbe Lieferung traf kein Absturz, das prüfen nur die Servertests. Servertests auf Paper
 26.2, 26.3 und Folia.
 
-Der Frachter stand dabei nur da, geflogen ist ihn niemand. Offen: echte Clients (Java und Bedrock: Fenster mit vielen Knöpfen, Eingabe des Preises, Figur des
+Der Frachter stand dabei nur da, geflogen ist ihn niemand. Offen: echte Clients (Java und Bedrock: Fenster mit vielen Knöpfen, Zeit und Lohn beim Aufgeben wählen, Eingabe des Preises, Figur des
 Auktionators), Fliegen mit Fracht, Folia mit Spielern, zwei echte Server mit derselben Datenbank.
 
 ## Zu prüfen: Lobby
@@ -356,16 +364,16 @@ Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft 
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
 ## Zu prüfen: Kampfauto als eigene Entity auf Bedrock
 
-Schalter `bedrock_cars`, aus. Der Versuch steht in [concepts/cars.md](concepts/cars.md#eigene-entity-für-bedrock-versuch). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
+Schalter `bedrock_cars`, aus. Ein- und Ausschalten: [concepts/cars.md](concepts/cars.md#eigene-entity-für-bedrock). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
 Protokoll-Client, der nichts zeichnet: Ersetzen, Farbe, Tempo, Maul, Licht, Bremse, Schalter aus und an, weggehen und wiederkommen, Entfernen, ohne Erweiterung. Offen, nur am Gerät:
-Aussehen und Höhe, Sitz des Fahrers, Drehrichtung und Lenkung, Räder, Material der Lichter, Auspuff, Treffer und Einsteigen durch Antippen, Ruckeln. Danach entscheiden, ob
-Erweiterung und Pack ins Release kommen und die anderen Fahrzeuge folgen.
+Aussehen und Höhe, Sitz des Fahrers, Drehrichtung und Lenkung, Räder, Material der Lichter, Auspuff, Treffer und Einsteigen durch Antippen, Ruckeln. Die Prüfung, ob ein Spieler das
+Pack hat, lief nur in Unit-Tests. Danach entscheiden, ob die anderen Fahrzeuge folgen.
 
 ## Zu prüfen: Kampf-Sachen und Panzerwagen
 
 Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests
 (`CombatChecks`) laufen auf Paper 26.2, 26.3 und Folia: Craften mit Verzauberung, Laser gegen beide Schilde, Schalter von `combat_gear`. Offen: alles mit Spielern auf Java und Bedrock, vor allem Schild und Med-Kit auf Bedrock, Ration
-essen auf Bedrock, Blick aus dem Panzerwagen, Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
+essen auf Bedrock, Blick aus dem Panzerwagen, Drehen des Turms (mit Pack, ohne Pack, mit Mod), Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
 
 ## Zu prüfen: UFO und Raumschiffe
 

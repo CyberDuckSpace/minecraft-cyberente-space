@@ -27,7 +27,10 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.gear.Tool;
+import de.datenente.cyberente.space.upgrades.Device;
+import de.datenente.cyberente.space.upgrades.LevelTag;
 import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.upgrades.Levels;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -46,7 +49,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A device players hold in the hand and that does something when they click. The own one stays, the one of a mission is
- * {@link Gear}. The resource pack knows it by its id. The suit bench can give the own one a level.
+ * {@link Gear}. The resource pack knows it by its id. The suit bench can give the own one levels.
  */
 public class HandTool implements LeveledItem {
 
@@ -60,23 +63,26 @@ public class HandTool implements LeveledItem {
     private static final double DOWN = 0.35;
 
     /** Of all tools, see {@link LeveledItem}. */
-    private static final NamespacedKey LEVEL = SpaceKeys.of("tool_level");
+    private static final LevelTag LEVELS = new LevelTag(SpaceKeys.of("tool_level"), SpaceKeys.of("tool_levels"));
 
     private final Messages messages;
     private final String id;
     private final NamespacedKey key;
     private final String nameKey;
     private final String loreKey;
+    private final Device device;
 
     /**
      * @param id of the extra item and of the look in the resource pack
+     * @param device what can get better about it
      */
-    protected HandTool(Messages messages, String id, String nameKey, String loreKey) {
+    protected HandTool(Messages messages, String id, String nameKey, String loreKey, Device device) {
         this.messages = messages;
         this.id = id;
         this.key = SpaceKeys.of(id);
         this.nameKey = nameKey;
         this.loreKey = loreKey;
+        this.device = device;
     }
 
     /** One to keep. */
@@ -110,25 +116,25 @@ public class HandTool implements LeveledItem {
         return new Tool(this.id, name(), this::is, () -> lend(run));
     }
 
-    // region Level
+    // region Levels
     /** What is lent goes back: nobody pays for that. */
     @Override
     public final boolean takesLevel(ItemStack item) {
-        return is(item) && !Gear.isGear(item);
+        return is(item) && !Gear.isGear(item) && LEVELS.isReadable(item.getPersistentDataContainer());
     }
 
     @Override
-    public final int level(ItemStack item) {
-        return is(item) ? item.getPersistentDataContainer().getOrDefault(LEVEL, PersistentDataType.INTEGER, 0) : 0;
+    public final Levels levels(ItemStack item) {
+        return is(item) ? LEVELS.read(item.getPersistentDataContainer()) : Levels.NONE;
     }
 
     @Override
-    public final ItemStack withLevel(ItemStack item, int level) {
+    public final ItemStack withLevels(ItemStack item, Levels levels) {
         ItemStack better = item.clone();
         better.editMeta(meta -> {
-            meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, level);
+            LEVELS.write(meta.getPersistentDataContainer(), levels);
             List<Component> lines = new ArrayList<>(lore());
-            lines.add(this.messages.text("upgrade.lore.tool", level));
+            lines.add(this.device.text(this.messages, levels));
             meta.lore(upright(lines));
         });
         return better;

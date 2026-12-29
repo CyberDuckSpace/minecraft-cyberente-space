@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.gravity;
 
 import java.util.function.Predicate;
-import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.util.BoundingBox;
@@ -35,22 +34,6 @@ import org.bukkit.util.BoundingBox;
  * @param protectedBlocks places it stays out of
  */
 record Room(Predicate<Block> protectedBlocks) {
-
-    private static final int CHUNK = 16;
-
-    /** Whether all of it is loaded and in the region of this thread. */
-    static boolean isHere(World world, BoundingBox box) {
-        for (double x : new double[] {box.getMinX(), box.getMaxX()}) {
-            for (double z : new double[] {box.getMinZ(), box.getMaxZ()}) {
-                int chunkX = Math.floorDiv((int) Math.floor(x), CHUNK);
-                int chunkZ = Math.floorDiv((int) Math.floor(z), CHUNK);
-                if (!world.isChunkLoaded(chunkX, chunkZ) || !Bukkit.isOwnedByCurrentRegion(world, chunkX, chunkZ)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
 
     /** A zone is never as thin as what is moved: its corners are enough. */
     boolean isProtected(World world, BoundingBox box) {

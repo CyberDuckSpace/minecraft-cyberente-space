@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
@@ -35,18 +36,23 @@ import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Puts the laser gun together. */
+/** Puts the laser gun and the heavy laser rifle together. */
 public final class GunModule {
 
+    /** What the levels of the guns bring. */
+    public record Tracks(Track<GunPower> laserGun, Track<GunPower> laserRifle) {}
+
     private final LaserGun gun;
+    private final LaserRifle rifle;
     private final BooleanSupplier enabled;
 
     /**
      * @param rules who may be hit where
-     * @param levels what the levels of the gun bring
+     * @param crystal a moon crystal, for the recipe
      */
     public GunModule(
             JavaPlugin plugin,
@@ -55,19 +61,36 @@ public final class GunModule {
             Messages messages,
             Features features,
             HitRules rules,
-            Track<GunPower> levels) {
+            Tracks levels,
+            ItemStack crystal) {
         this.gun = new LaserGun(messages);
-        LaserShot shot = new LaserShot(rules, scheduler);
+        this.rifle = new LaserRifle(messages);
         this.enabled = features.when(Feature.GUNS);
         PluginManager events = plugin.getServer().getPluginManager();
-        events.registerEvents(
-                new GunListener(this.gun, shot, levels, messages, core.getBedrockPlayers(), this.enabled), plugin);
-        events.registerEvents(new HandToolListener(this.gun), plugin);
+        LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
+        LaserShot heavyShot = new LaserShot(rules, scheduler, GunStyle.LASER_RIFLE);
+        for (GunListener listener : List.of(
+                new GunListener(this.gun, shot, levels.laserGun(), messages, core.getBedrockPlayers(), this.enabled),
+                new GunListener(
+                        this.rifle,
+                        heavyShot,
+                        levels.laserRifle(),
+                        messages,
+                        core.getBedrockPlayers(),
+                        this.enabled))) {
+            events.registerEvents(listener, plugin);
+        }
+        for (Gun kind : List.of(this.gun, this.rifle)) events.registerEvents(new HandToolListener(kind), plugin);
         core.getExtraItems().add(LaserGun.ID, this.enabled, this.gun::create);
+        core.getExtraItems().add(LaserRifle.ID, this.enabled, this.rifle::create);
+        this.rifle.registerRecipe(plugin, crystal);
+        events.registerEvents(new SwitchedRecipe(recipe -> this.rifle.is(recipe.getResult()), this.enabled), plugin);
     }
 
-    /** What it takes for a fight; nothing while the guns are off. */
+    /** What it takes for a fight; nothing while the guns are off. Whoever has a rifle needs no laser gun. */
     public List<Tool> lend(String run) {
-        return this.enabled.getAsBoolean() ? List.of(this.gun.asTool(run)) : List.of();
+        if (!this.enabled.getAsBoolean()) return List.of();
+        Tool tool = this.gun.asTool(run);
+        return List.of(new Tool(tool.item(), tool.name(), tool.isIt().or(this.rifle::is), tool.lent()));
     }
 }

@@ -39,7 +39,6 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Vector2f;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -116,9 +115,6 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
     /** This far below the world the car is lost. */
     static final int VOID_DEPTH = 10;
 
-    /** The rockets of an armoured car hang this far beside its cannon. */
-    private static final double ROCKET_SIDE = 0.6;
-
     private final VehicleRoot root;
     private final CarBody body;
     private final CarServices services;
@@ -130,6 +126,9 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
 
     /** Only for models with a mouth. */
     private final @Nullable CarWeapon weapon;
+
+    /** Only for armoured cars. */
+    private final @Nullable CarTurret turret;
 
     /** Top speed forward on land in blocks per tick: of the model, in this world. */
     private final double topSpeed;
@@ -146,6 +145,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
     private float yaw;
     private int ticks;
     private final VehicleTools tools;
+    private final Engine engine;
 
     private @Nullable Location lastLocation;
 
@@ -169,6 +169,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         CarModel model = this.data.model();
         this.hits = new CarHits(model.isArmored() ? services.armored().hits() : CarHits.USUAL);
         this.weapon = model.hasMouth() ? new CarWeapon() : null;
+        this.turret = model.turret() == null ? null : new CarTurret(model.turret());
         this.topSpeed = this.data.hasOwnSpeed()
                 ? CarSettings.toBlocksPerTick(this.data.maxKmh())
                 : this.settings.maxSpeed(model.id(), services.spaceWorld().test(root.getWorld()));
@@ -179,24 +180,25 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
                 isBoat() ? ControlGroup.BOAT : ControlGroup.CAR,
                 HornGroup.of(model),
                 actions());
+        this.engine = new Engine(
+                isBoat() ? EngineKind.BOAT : EngineKind.CAR, services.vehicle().engines());
         this.lights = new CarLights(this::brightness, this.body::signal);
     }
 
     private List<VehicleTool> actions() {
         CarWeapon mouth = this.weapon;
         if (mouth != null) return List.of(VehicleTool.of(VehicleAction.BITE, driver -> bite(mouth)));
-        Vector3f turret = this.data.model().turret();
-        if (turret == null) return List.of();
+        CarTurret guns = this.turret;
+        if (guns == null) return List.of();
         GunSight sight = new GunSight(this);
-        Vector muzzle = Vector.fromJOML(turret);
         return List.of(
                 new VehicleLaser(
                                 this,
                                 sight,
                                 VehicleLaser.Strength.ofTurret(
-                                        this.services.armored().laserDamage(), muzzle))
+                                        this.services.armored().laserDamage(), guns.muzzle()))
                         .tool(),
-                new RocketLauncher(this, sight, muzzle.clone().setX(ROCKET_SIDE)).tool());
+                new RocketLauncher(this, sight, guns.rockets()).tool());
     }
 
     /**
@@ -296,6 +298,21 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         return CarBody.offset(this.yaw, 0f, 1f);
     }
 
+    /** The turret of an armoured car aims all around, but it needs its time to turn. */
+    @Override
+    public Vector aim(Vector view) {
+        return this.turret == null ? ArmedVehicle.super.aim(view) : this.turret.direction(this.yaw);
+    }
+
+    @Override
+    public Location mount(Vector point) {
+        return this.turret == null ? ArmedVehicle.super.mount(point) : this.turret.mount(place(), point);
+    }
+
+    private TurretPose turretPose() {
+        return this.turret == null ? TurretPose.REST : this.turret.pose();
+    }
+
     @Override
     public GunServices guns() {
         return this.services.guns();
@@ -346,7 +363,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
             this.standing = true;
             this.lastSpeed = 0;
             this.lastLocation = null;
-            this.body.turn(this.yaw, BitePose.REST, 0);
+            this.body.turn(this.yaw, BitePose.REST, turretPose(), 0);
             this.body.stand();
             save();
         }
@@ -396,6 +413,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         }
         Player driver = driver();
         this.body.grip.hold(this.tools.isOwnItemInHand() ? null : driver, this.services.plugin());
+        this.engine.tick(this, driver, this.speed / this.topSpeed);
         if (driver == null) this.lights.off();
         if (driver == null && this.speed == 0) {
             stand();
@@ -422,6 +440,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         } else {
             steer(left, right);
         }
+        if (this.turret != null && driver != null) this.turret.follow(driver, this.yaw);
         move();
 
         if (jumping) this.tools.press(driver, VehicleInput.JUMP);
@@ -526,7 +545,8 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(this.yaw, 0f);
         this.body.moveSeats(velocity, this.yaw);
-        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks), this.speed);
+        BitePose bite = this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks);
+        this.body.turn(this.yaw, bite, turretPose(), this.speed);
     }
 
     /**

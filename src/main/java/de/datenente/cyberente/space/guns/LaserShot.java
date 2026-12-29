@@ -26,13 +26,10 @@ package de.datenente.cyberente.space.guns;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
-import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import java.util.function.BiPredicate;
-import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -45,33 +42,18 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.util.Vector;
 
 /**
- * One shot of a {@link LaserGun}: a beam to the first block or target. Anybody can shoot, with or without the item; whoever
- * lets them has to wait {@link #COOLDOWN_TICKS} in between. Blocks stay as they are.
+ * One shot of a {@link Gun}: a beam to the first block or target, or through some of them. Anybody can shoot, with or without
+ * the item; whoever lets them has to wait in between, usually {@link #COOLDOWN_TICKS}. Blocks stay as they are.
  */
 public final class LaserShot {
 
-    /** Three hearts. */
-    public static final double DAMAGE = 6;
-
-    public static final int COOLDOWN_TICKS = 15;
+    public static final int COOLDOWN_TICKS = GunPower.USUAL.pause();
 
     /** Blocks from the eyes. */
-    public static final double RANGE = 32;
-
-    /** Of guards, and of a gun as it is sold. */
-    static final GunPower USUAL = new GunPower(DAMAGE, RANGE, COOLDOWN_TICKS);
+    public static final double RANGE = GunPower.USUAL.range();
 
     /** It hits this far beside the line. */
     private static final double SIZE = 0.15;
-
-    private static final LaserBeam.Look LOOK = new LaserBeam.Look(
-            Material.LIME_CONCRETE,
-            0.05f,
-            Material.LIME_STAINED_GLASS,
-            0.13f,
-            new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.7f),
-            0.7,
-            4L);
 
     /** Who may be hit by whom; asked on the region of the shooter. */
     private final BiPredicate<LivingEntity, Entity> canHit;
@@ -80,15 +62,19 @@ public final class LaserShot {
 
     private final TaskScheduler scheduler;
 
-    public LaserShot(HitRules rules, TaskScheduler scheduler) {
-        this(rules, rules::canHit, scheduler);
+    private final GunStyle style;
+
+    public LaserShot(HitRules rules, TaskScheduler scheduler, GunStyle style) {
+        this(rules, rules::canHit, scheduler, style);
     }
 
     /** @param canHit instead of what the rules say about it; everybody else is in nobody's way */
-    public LaserShot(HitRules rules, BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler) {
+    public LaserShot(
+            HitRules rules, BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler, GunStyle style) {
         this.rules = rules;
         this.canHit = canHit;
         this.scheduler = scheduler;
+        this.style = style;
     }
 
     /** From the eyes to the middle of somebody. */
@@ -119,7 +105,7 @@ public final class LaserShot {
 
     /** The same with the usual strength. */
     public boolean fire(LivingEntity shooter, Location aim) {
-        return fire(shooter, aim, USUAL);
+        return fire(shooter, aim, GunPower.USUAL);
     }
 
     /**
@@ -130,18 +116,18 @@ public final class LaserShot {
      * @return whether somebody was hurt
      */
     public boolean fire(LivingEntity shooter, Location aim, GunPower power) {
-        RegionRay ray = RegionRay.cast(
-                aim,
-                aim.getDirection(),
-                power.range(),
-                SIZE,
-                entity -> isTarget(entity) && this.canHit.test(shooter, entity));
-        Location muzzle = HandTool.muzzle(aim).toLocation(aim.getWorld());
-        LaserBeam.show(muzzle, ray.end(), LOOK, this.scheduler);
-        aim.getWorld().playSound(muzzle, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.6f, 2f);
-        aim.getWorld().spawnParticle(Particle.CRIT, ray.end(), 6, 0.1, 0.1, 0.1, 0.15);
-        LivingEntity target = ray.target();
-        if (target == null || !hurts(shooter, target, power.damage())) return false;
+        Piercing way = Piercing.shoot(
+                power.pierce(),
+                passed -> RegionRay.cast(
+                        aim,
+                        aim.getDirection(),
+                        power.range(),
+                        SIZE,
+                        entity -> isTarget(entity) && !passed.contains(entity) && this.canHit.test(shooter, entity)),
+                target -> hurts(shooter, target, power.damage()));
+        this.style.show(HandTool.muzzle(aim).toLocation(aim.getWorld()), way.end(), this.scheduler);
+        aim.getWorld().spawnParticle(Particle.CRIT, way.end(), 6, 0.1, 0.1, 0.1, 0.15);
+        if (way.hits() == 0) return false;
         if (shooter instanceof Player player) {
             player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }

@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
@@ -70,14 +71,26 @@ public final class StationBases {
 
     /** Their storage belongs to the world and the name. */
     private static StationBase sideBase(OfficialBase base) {
+        return new StationBase(idOf(base), base.name());
+    }
+
+    private static String idOf(OfficialBase base) {
         String world = base.place().getWorld().getKey().asString();
-        return new StationBase(world + SIDE_BASE + base.id(), base.name());
+        return base.kind() == OfficialBase.Kind.MAIN ? world : world + SIDE_BASE + base.id();
     }
 
     /** The main station of a world. Other worlds have none. */
     public Optional<StationBase> of(World world) {
         if (!this.zone.hasMainStation(world)) return Optional.empty();
         return Optional.of(new StationBase(world.getKey().asString(), name(world)));
+    }
+
+    /** Where somebody arrives at it; empty if it is not on this server. */
+    public Optional<Location> place(StationBase base) {
+        return this.directory.all().stream()
+                .filter(official -> idOf(official).equals(base.id()))
+                .map(OfficialBase::place)
+                .findFirst();
     }
 
     /** By its id, also if it is not on this server. */
@@ -103,8 +116,13 @@ public final class StationBases {
     }
 
     /** A chest the station was built with; one that a player has put there is just a chest. */
-    boolean isStorageChest(Block block) {
+    public boolean isStorageChest(Block block) {
         return this.zone.isBuiltOf(block);
+    }
+
+    /** Where {@link #isStorageChest} can be true in a world, whatever stands there now. */
+    public List<Block> chestPlaces(World world) {
+        return this.zone.chestPlaces(world);
     }
 
     public boolean isInStation(Block block) {

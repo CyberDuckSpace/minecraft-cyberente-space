@@ -45,7 +45,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
-/** What lives on the planets: monsters and animals of Mars, animals of Verdania, few monsters and showers of meteoroids on the moon. */
+/** What lives on the planets: monsters and animals of Mars, animals of Verdania, monsters and showers of meteoroids on the moon. */
 public final class LifeModule {
 
     /** Around the place of a mission are only its own opponents (blocks). */
@@ -120,7 +120,7 @@ public final class LifeModule {
         MeteorShowers showers = new MeteorShowers(scheduler, messages, meteoroids, config.showers(), isStormy);
         showers.start();
 
-        MoonMonsters moon = new MoonMonsters(config.moon(), onMoon);
+        MoonMonsters moon = new MoonMonsters(config.moonMonstersNear(), onMoon);
         for (Listener listener : List.of(monsters, marsAnimals, verdaniaAnimals, looks, moon)) {
             services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
         }

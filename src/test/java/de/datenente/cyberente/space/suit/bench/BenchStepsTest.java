@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.suit.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -54,6 +55,7 @@ class BenchStepsTest {
     private final BenchSteps.Done done = mock();
     private final BenchSteps steps = new BenchSteps(
             this.messages, this.bench.workshop, this.counter, mock(), mock(UpgradeKits.class), player -> {});
+    private final ArgumentCaptor<ShopTill.Destination> destination = ArgumentCaptor.captor();
     private Part gun;
 
     @BeforeEach
@@ -75,12 +77,38 @@ class BenchStepsTest {
 
     private ShopTill.Answer paying() {
         ArgumentCaptor<ShopTill.Answer> answer = ArgumentCaptor.captor();
-        verify(this.counter).buy(eq(this.bench.player), any(), any(), answer.capture());
+        verify(this.counter).buy(eq(this.bench.player), any(), any(), this.destination.capture(), answer.capture());
         return answer.getValue();
     }
 
+    /** Paying and building in is one step: no kit, no free slot. */
     @Test
-    void whatIsBoughtIsBuiltInAtOnce() {
+    void itGetsIntoTheItemWithAFullInventory() {
+        this.bench.fill();
+        click(1);
+        ShopTill.Answer answer = paying();
+        assertEquals(0, this.bench.paid(), "nothing before it is paid");
+        assertTrue(this.destination.getValue().takes(this.bench.player));
+        answer.accept(this.bench.player, Component.empty(), true);
+        assertEquals(1, this.bench.guns.level(this.bench.slots[3]));
+        assertEquals(1, this.bench.paid());
+        assertFalse(this.destination.getValue().takes(this.bench.player), "twice");
+        assertEquals(1, this.bench.paid());
+        verify(this.messages).text(eq("suit.bench.installed"), any(Object[].class));
+    }
+
+    @Test
+    void itGetsIntoNothingElse() {
+        click(1);
+        paying();
+        assertFalse(this.destination.getValue().takes(mock(Player.class)), "back with a new body");
+        this.bench.slots[3] = null;
+        assertFalse(this.destination.getValue().takes(this.bench.player));
+        assertEquals(0, this.bench.paid());
+    }
+
+    @Test
+    void whatCameIntoTheInventoryIsBuiltIn() {
         click(1);
         ShopTill.Answer answer = paying();
         assertEquals(0, this.bench.paid(), "nothing before it is paid");
@@ -100,7 +128,7 @@ class BenchStepsTest {
         // Later, with another gun, without paying again
         this.bench.slots[3] = this.bench.guns.create(0);
         click(1);
-        verify(this.counter, times(1)).buy(any(), any(), any(), any());
+        verify(this.counter, times(1)).buy(any(), any(), any(), any(), any());
         assertEquals(1, this.bench.paid());
         assertEquals(1, this.bench.guns.level(this.bench.slots[3]));
     }
@@ -133,7 +161,7 @@ class BenchStepsTest {
     void nobodyPaysForWhatIsSwitchedOff() {
         this.bench.guns.isUsable = false;
         click(1);
-        verify(this.counter, never()).buy(any(), any(), any(), any());
+        verify(this.counter, never()).buy(any(), any(), any(), any(), any());
     }
 
     @Test
@@ -141,6 +169,6 @@ class BenchStepsTest {
         click(2);
         this.bench.slots[3] = this.bench.guns.create(1);
         click(1);
-        verify(this.counter, never()).buy(any(), any(), any(), any());
+        verify(this.counter, never()).buy(any(), any(), any(), any(), any());
     }
 }

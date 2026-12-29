@@ -44,7 +44,11 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import org.bukkit.Material;
 
-/** {@code life.json}: how dangerous moon and Mars are and what their creatures leave. */
+/**
+ * {@code life.json}: how dangerous moon and Mars are and what their creatures leave.
+ *
+ * @param moonMonstersNear on the night side of the moon no usual monsters appear with this many around
+ */
 public record LifeConfig(
         Map<Planet, Monsters> monsters,
         int lootPerHour,
@@ -53,7 +57,7 @@ public record LifeConfig(
         Map<MarsAnimal, List<Loot>> animalLoot,
         Animals verdania,
         Map<VerdaniaAnimal, List<Loot>> verdaniaLoot,
-        Moon moon,
+        int moonMonstersNear,
         MeteorWeather weather,
         MeteorShowers.Plan showers) {
 
@@ -107,9 +111,6 @@ public record LifeConfig(
      */
     public record Animals(int chance, int maxNearPlayer, int minHerd, int maxHerd) {}
 
-    /** @param strength of the weak monsters in percent of the usual ones */
-    public record Moon(int maxMonstersNear, int strength) {}
-
     /** Writes the file if there is none. */
     public static LifeConfig load(Path dataDirectory, Logger logger) {
         JsonObject bundled = JsonFiles.resource(LifeConfig.class, FILE_NAME, logger)
@@ -140,7 +141,6 @@ public record LifeConfig(
         }
         Section animals = root.section("animals");
         Section verdania = root.section("verdania");
-        Section moon = root.section("moon");
         Section meteoroids = root.section("meteoroids");
         return new LifeConfig(
                 Map.copyOf(planets),
@@ -150,7 +150,7 @@ public record LifeConfig(
                 loot(animals, MarsAnimal.values()),
                 animals(verdania, 1, 2),
                 loot(verdania, VerdaniaAnimal.values()),
-                new Moon(moon.number("maxMonstersNear", 0, MAX_COUNT), moon.number("strengthPercent", 10, 100)),
+                root.section("moon").number("maxMonstersNear", 0, MAX_COUNT),
                 new MeteorWeather(
                         meteoroids.number("everyMinutes", 1, MAX_MINUTES),
                         MeteorPower.heavy(

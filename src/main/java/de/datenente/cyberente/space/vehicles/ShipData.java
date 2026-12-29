@@ -23,18 +23,19 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.upgrades.Levels;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What a spaceship is, apart from what it carries; saved in its item and in its root ({@link ShipTag}).
  *
  * @param color one of {@link CarColors#NAMES}; null only for a UFO nobody has painted
- * @param beam the level of its tractor beam, see {@link BeamPower}; 0 as it was built
+ * @param beam the levels of its tractor beam, see {@link BeamPower}
  */
-record ShipData(ShipKind kind, @Nullable String color, int beam) {
+record ShipData(ShipKind kind, @Nullable String color, Levels beam) {
 
     ShipData(ShipKind kind, @Nullable String color) {
-        this(kind, color, 0);
+        this(kind, color, Levels.NONE);
     }
 
     static ShipData of(ShipKind kind) {
@@ -45,8 +46,8 @@ record ShipData(ShipKind kind, @Nullable String color, int beam) {
         return new ShipData(this.kind, newColor, this.beam);
     }
 
-    ShipData withBeam(int level) {
-        return new ShipData(this.kind, this.color, level);
+    ShipData withBeam(Levels levels) {
+        return new ShipData(this.kind, this.color, levels);
     }
 
     /** The name of the look in the resource pack: the item model in the world, the custom model data in the inventory. */

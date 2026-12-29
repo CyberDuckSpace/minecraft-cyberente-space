@@ -25,7 +25,9 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.LeveledItem;
+import de.datenente.cyberente.space.upgrades.Levels;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +80,7 @@ public final class ShipItems implements LeveledItem {
             look(meta, ship);
             // What is in it belongs to one ship only. Empty UFOs stack, as they did before there were other ships
             boolean isEmpty = load == null || ShipTag.isEmpty(load);
-            if (ship.kind() != ShipKind.UFO || !isEmpty || ship.beam() > 0) meta.setMaxStackSize(1);
+            if (ship.kind() != ShipKind.UFO || !isEmpty || !ship.beam().isNone()) meta.setMaxStackSize(1);
         });
         return item;
     }
@@ -99,7 +101,9 @@ public final class ShipItems implements LeveledItem {
         if (ship.color() != null) {
             lore.add(this.messages.text("ship.item.color", this.messages.raw(CarColors.NAME_PREFIX + ship.color())));
         }
-        if (ship.beam() > 0) lore.add(this.messages.text("upgrade.lore.beam", ship.beam()));
+        if (!ship.beam().isNone()) {
+            lore.add(this.messages.text("upgrade.lore.beam-values", BeamBoost.DEVICE.text(this.messages, ship.beam())));
+        }
         int animals = ShipTag.boxes(data).size();
         if (ShipTag.stacks(data) > 0) lore.add(this.messages.text("ship.item.stacks", ShipTag.stacks(data)));
         if (animals > 0) lore.add(this.messages.text("ship.item.animals", animals));
@@ -135,7 +139,7 @@ public final class ShipItems implements LeveledItem {
     }
     // endregion
 
-    // region Level of the beam
+    // region Levels of the beam
     /** Ships whose beam is on; the one of the UFO always is. */
     @Override
     public boolean takesLevel(ItemStack item) {
@@ -143,18 +147,19 @@ public final class ShipItems implements LeveledItem {
                 .map(ShipData::kind)
                 .filter(kind -> kind.beam() != BeamPower.NONE && this.isOn.test(kind.feature()))
                 .filter(kind -> kind == ShipKind.UFO || this.isOn.test(Feature.TRACTOR_BEAM))
+                .filter(kind -> ShipTag.hasReadableBeam(item.getPersistentDataContainer()))
                 .isPresent();
     }
 
     @Override
-    public int level(ItemStack item) {
-        return read(item).map(ShipData::beam).orElse(0);
+    public Levels levels(ItemStack item) {
+        return read(item).map(ShipData::beam).orElse(Levels.NONE);
     }
 
     /** Its load and its name stay. */
     @Override
-    public ItemStack withLevel(ItemStack item, int level) {
-        ShipData ship = read(item).orElseThrow().withBeam(level);
+    public ItemStack withLevels(ItemStack item, Levels levels) {
+        ShipData ship = read(item).orElseThrow().withBeam(levels);
         ItemStack better = item.clone();
         better.editMeta(meta -> {
             ShipTag.write(meta.getPersistentDataContainer(), ship);

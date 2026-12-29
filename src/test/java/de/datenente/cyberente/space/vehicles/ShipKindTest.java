@@ -34,6 +34,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.vehicles.RescueBoxes.Action;
 import java.util.HashMap;
 import java.util.List;
@@ -142,6 +144,11 @@ class ShipKindTest {
                 .set(any(), any(PersistentDataType.class), any());
         when(container.has(any(NamespacedKey.class)))
                 .thenAnswer(call -> values.containsKey(call.<NamespacedKey>getArgument(0)));
+        when(container.has(any(NamespacedKey.class), any(PersistentDataType.class)))
+                .thenAnswer(call -> values.get(call.<NamespacedKey>getArgument(0)) != null
+                        && call.<PersistentDataType<?, ?>>getArgument(1)
+                                .getComplexType()
+                                .isInstance(values.get(call.<NamespacedKey>getArgument(0))));
         when(container.get(any(), any(PersistentDataType.class))).thenAnswer(call -> values.get(call.getArgument(0)));
         when(container.getOrDefault(any(), any(PersistentDataType.class), any()))
                 .thenAnswer(call -> values.getOrDefault(call.getArgument(0), call.getArgument(2)));
@@ -162,19 +169,30 @@ class ShipKindTest {
 
     /** From the item to the root, painted there, and back into an item. */
     @Test
-    void theLevelOfTheBeamStaysWithTheShip() {
+    void theLevelsOfTheBeamStayWithTheShip() {
         PersistentDataContainer item = container();
         ShipTag.write(item, ShipData.of(ShipKind.FREIGHTER));
-        assertEquals(0, ShipTag.read(item).orElseThrow().beam());
-        ShipTag.write(item, ShipTag.read(item).orElseThrow().withBeam(2));
+        assertTrue(ShipTag.read(item).orElseThrow().beam().isNone());
+        Levels levels = Levels.single(2).with(BeamBoost.DEVICE.values().getFirst(), 4);
+        ShipTag.write(item, ShipTag.read(item).orElseThrow().withBeam(levels));
         PersistentDataContainer root = container();
         ShipTag.write(root, ShipTag.read(item).orElseThrow());
         ShipTag.write(root, ShipTag.read(root).orElseThrow().withColor("pink"));
         PersistentDataContainer packed = container();
         ShipTag.write(packed, ShipTag.read(root).orElseThrow());
         assertEquals(
-                new ShipData(ShipKind.FREIGHTER, "pink", 2),
+                new ShipData(ShipKind.FREIGHTER, "pink", levels),
                 ShipTag.read(packed).orElseThrow());
+    }
+
+    /** As Space 2.0 saved it: one number. */
+    @Test
+    void aBeamFromBeforeHasItsLevelInEverything() {
+        PersistentDataContainer item = container();
+        ShipTag.write(item, ShipData.of(ShipKind.UFO));
+        item.set(new NamespacedKey("cyberente", "ship_beam_level"), PersistentDataType.INTEGER, 2);
+        Levels levels = ShipTag.read(item).orElseThrow().beam();
+        BeamBoost.DEVICE.values().forEach(value -> assertEquals(2, levels.of(value), value.id()));
     }
 
     /** They stand in worlds and lie in chests with nothing but this mark. */

@@ -29,7 +29,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-/** Shoots rockets to where the driver looks, in turns from both sides of the vehicle. */
+/** Shoots rockets to where the weapons point ({@link ArmedVehicle#aim}), in turns from both sides of the vehicle. */
 final class RocketLauncher {
     /** Two seconds. */
     static final int RELOAD_TICKS = 40;
@@ -40,19 +40,13 @@ final class RocketLauncher {
     /** The same for the combat plane. */
     static final Vector PLANE_WINGS = new Vector(1.7, 0.5, 0);
 
-    /** After a shot that did not start. */
-    static final int REFUSED_TICKS = 10;
-
-    /** Not more often than this the pilot reads why. */
-    static final int TELL_PAUSE = 100;
-
     private final ArmedVehicle vehicle;
     private final GunSight sight;
     private final Rockets rockets;
     private final Vector rail;
+    private final ShotRefusal refusal;
     private int ready;
     private int side = 1;
-    private int lastTold = -TELL_PAUSE;
 
     /** @param rail where the rockets hang: x to both sides, y, z */
     RocketLauncher(ArmedVehicle vehicle, GunSight sight, Vector rail) {
@@ -60,6 +54,7 @@ final class RocketLauncher {
         this.rail = rail;
         this.sight = sight;
         this.rockets = vehicle.guns().rockets();
+        this.refusal = new ShotRefusal(vehicle);
     }
 
     VehicleTool tool() {
@@ -85,18 +80,11 @@ final class RocketLauncher {
     }
 
     private void refuse(Player pilot, String key) {
-        int tick = this.vehicle.ticks();
-        this.ready = tick + REFUSED_TICKS;
-        EmptyShot.show(pilot, this.vehicle.guns().scheduler());
-        if (tick - this.lastTold < TELL_PAUSE) return;
-        this.lastTold = tick;
-        this.vehicle.guns().messages().send(pilot, key);
+        this.ready = this.vehicle.ticks() + ShotRefusal.PAUSE;
+        this.refusal.show(pilot, key);
     }
 
     private Location rail() {
-        Location place = this.vehicle.place();
-        return place.add(CarBody.offset(
-                        place.getYaw(), (float) (this.side * this.rail.getX()), (float) this.rail.getZ()))
-                .add(0, this.rail.getY(), 0);
+        return this.vehicle.mount(this.rail.clone().setX(this.side * this.rail.getX()));
     }
 }

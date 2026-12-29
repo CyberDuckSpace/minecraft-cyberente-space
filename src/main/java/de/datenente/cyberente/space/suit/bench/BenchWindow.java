@@ -23,11 +23,11 @@
  */
 package de.datenente.cyberente.space.suit.bench;
 
+import de.datenente.cyberente.menu.OwnWindow;
 import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.space.suit.bench.SuitWorkshop.Part;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -77,7 +77,7 @@ final class BenchWindow implements InventoryHolder {
     BenchWindow(Location bench, String group, Component title) {
         this.bench = bench;
         this.group = group;
-        this.inventory = Bukkit.createInventory(this, SIZE, title);
+        this.inventory = OwnWindow.create(this, SIZE, title);
     }
 
     /** A picture and what a click on it does; null for nothing. */

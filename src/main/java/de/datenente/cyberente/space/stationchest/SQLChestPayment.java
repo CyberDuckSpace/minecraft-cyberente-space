@@ -33,12 +33,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** What a player pays for more room in the chest of a station. */
+/** What a player was paying for more room in the chest of a station, before it was free. See {@link ChestRefunds}. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -56,7 +55,7 @@ public class SQLChestPayment {
         /** Nobody knows yet whether the money was taken. */
         OPEN,
         PAID,
-        /** The player had too little. */
+        /** The station did not get it: the player had too little, or has it back. */
         REFUSED
     }
 
@@ -77,24 +76,11 @@ public class SQLChestPayment {
     @Column(nullable = false)
     private long amount;
 
-    /** Where it was paid: that one finishes it. */
+    /** Where it was paid: that one gives it back. */
     @Column(nullable = false, length = 36)
     private String server;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private State state;
-
-    SQLChestPayment(ChestPayment payment, String server) {
-        this.payKey = payment.key();
-        this.base = payment.base();
-        this.playerUuid = payment.player().toString();
-        this.amount = payment.amount();
-        this.server = server;
-        this.state = State.OPEN;
-    }
-
-    ChestPayment payment() {
-        return new ChestPayment(this.payKey, this.base, UUID.fromString(this.playerUuid), this.amount);
-    }
 }

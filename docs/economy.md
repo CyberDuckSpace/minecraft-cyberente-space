@@ -11,7 +11,7 @@ Die Zeiten sind geschätzt, nicht gemessen.
 |---|---|---|
 | Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der neun Missionen ohne Bedingung (680) | rund 700 |
 | Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
-| Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 500 |
+| Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 3000 |
 | Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
 
 Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 25 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
@@ -20,12 +20,17 @@ in den Missionen.
 ## Regeln
 
 - **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 64 letzte Stufen, fünf Abende nur dafür.
-- **Tagesgrenze 500:** eine gute halbe Stunde Missionen. Wer nur eine Farm laufen lässt, braucht für den Jäger 20 Tage.
+- **Tagesgrenze:** 30 % vom teuersten Angebot, das es gerade gibt, mit dem Jäger 3000. Das sind knapp vier Stunden Missionen. Wer nur verkauft, hat den Jäger am vierten Tag. Sind
+  Schiffe aus, sinkt sie mit: 2100 mit dem Kampfflugzeug, 1200 mit Panzerwagen oder Netherit-Anzug als Teuerstem.
+- **Was die Grenze füllt:** 1500 Smaragde oder Goldbarren, 3000 Eisen, 24000 Weizen oder 12000 Kohle. Eine Halle mit etwa zehn Dorfbewohnern (Stöcke, Boote, Feldfrüchte), eine Goldfarm
+  oder eine große Eisenfarm schaffen das nach unserer Schätzung jeden Tag, ganz ohne Missionen. Gewinn aus Kaufen und Verkaufen gibt es weiter keinen.
 - **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
   der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
 - **Abgeben lohnt mehr als verkaufen:** Kristalle, Marserz und Leuchtharz bringen beim Leiter mehr als bei Vega. 16 Leuchtharz: 130 und ein Coin-Item zu 40 statt 96.
 - **Rennen sind Spaß, kein Verdienst:** Einsätze wandern nur zwischen den Spielern. Vom Server kommt ein Coin je 50 Blöcke Rennen, zusammen höchstens 100
   (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
+- **Mining bringt Tempo, kein eigenes Geld:** Bohrer und Mining-Laser finden mit Glück 3 im Schnitt 2,2-mal so viel Erz, auch Mondkristall, Marserz und Leuchtharz. Verkaufen geht trotzdem nur bis zur
+  Tagesgrenze. Aus einem Erz wird beim Abbauen immer ein Item, niemand kann es wieder hinstellen.
 - **Werkzeug bleibt billig,** es ist zum Verdienen da. Schiffe und Fahrzeuge gehen auch an der Werkbank, der Shop ist der Weg ohne Diamanten und Netherit.
 
 ## Alle Preise
@@ -33,20 +38,22 @@ in den Missionen.
 | Was | Preis |
 |---|---|
 | **Grundausstattung** | Leine 5 · 16 Weizen 6 · 32 Fackeln 4 · 16 Brot 8 · 16 Steaks 12 · 8 Weltraum-Rationen 20 · 8 Eisen 20 · 16 Redstone 8 · Steinspitzhacke 3 |
+| **Mining** (Erde) | Bohrer 300 · Mining-Laser 2500 |
 | **Werkzeug** | Eisenspitzhacke 15 · Gravity Gun 150 · Abwehr-Laser 250 |
 | **Autos** | Kleinwagen 350 · Klassisch 450 · Limousine 550 · Bus 600 · Sportwagen 900 · Raumauto 1000 · Kampfauto 1100 · Panzerwagen 4000 |
 | **Boote** | Fischerboot 300 · Motorboot 450 · Rennboot 700 |
 | **Schiffe** | UFO 1200 · Späher 2500 · Rettungsschiff 3500 · Frachter 5000 · Jäger 10000 |
 | **Flugzeuge** | Sportflugzeug 1500 · Reiseflugzeug 2500 · Frachtflugzeug 4000 · Kampfflugzeug 7000 |
 | **Frachtboxen** | klein 100 · groß 250 |
-| **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Med-Kit 35 · 8 Raketen 30 |
+| **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Lasergewehr 1200 · Med-Kit 35 · 8 Raketen 30 |
 | **Kampf ohne `combat_gear` und `guns`** | Eisenschwert 12 · Schild 10 · Bogen 10 · 32 Pfeile 8 · goldener Apfel 25 |
 | **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
-| **Module** | 30 bis 400 je Stufe, alle zusammen 4370, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
-| **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz. Alle elf zusammen 17050. Standfestigkeit und Sprung brauchen für Stufe 3 noch 12 Leuchtharz |
-| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl** (je Item oder Schiff) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz, zusammen 1550 |
+| **Module** | 30 bis 400 je Stufe, alle zusammen 4370; wer ein eingebautes verbessert, zahlt nur die nächste Stufe, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
+| **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 7: 150, 400, 1000, 1600, 2300, 3200, 4500, zusammen 13150. Dazu 8, 12, 16, 20, 24, 28, 32 Mondkristalle und 2, 10, 20, 26, 32, 38, 44 Marserz, ab Stufe 6 noch 16, 24 Leuchtharz. Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz. Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650 |
+| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl, Bohrer, Mining-Laser** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Dazu 2, 4, 12, 14, 16, 20, 24 Mondkristalle, damit auch ohne Geld keine Stufe umsonst ist, ab Stufe 3 auch 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Alles zusammen: Laser Gun 12380 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770. Bei ihnen kosten zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800, weil sie viel mehr bringen |
+| **Stufen für das Lasergewehr** (je Item) | wie oben. Alles zusammen 15690 (Durchschuss hat 2 Stufen) |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
-| **Stationskiste** (alle zusammen) | Reihen 250, 500, 750 · zweite Seite 1500 |
+| **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
 | **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
 | **Vega zahlt, Mond** | Mondkristall 5 · Eisen 1 · Gold 2 |
 | **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 · Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |

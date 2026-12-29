@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.tools.HandTool;
+import de.datenente.cyberente.space.upgrades.GravityPower;
 
 /** The gravity laser as item: it carries {@link HeavyObject}s, and as a weapon monsters, see {@link HeldMob}. */
 public final class GravityLaser extends HandTool {
@@ -33,6 +34,6 @@ public final class GravityLaser extends HandTool {
     public static final String ID = "gravity_laser";
 
     public GravityLaser(Messages messages) {
-        super(messages, ID, "gravity.item.name", "gravity.item.lore");
+        super(messages, ID, "gravity.item.name", "gravity.item.lore", GravityPower.DEVICE);
     }
 }

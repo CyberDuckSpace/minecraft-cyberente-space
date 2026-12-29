@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.improvements.ImprovementSet;
+import de.datenente.cyberente.space.suit.improvements.SuitUpgrades;
 import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
@@ -47,6 +48,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -102,6 +104,8 @@ final class SuitChecks {
         this.server.check("suits of all armor protect like it", () -> this.server.onServer(this::materials));
         this.server.check("a module item is what was asked for", () -> this.server.onServer(this::moduleItems));
         this.server.check("modules are saved in the suit", () -> this.server.onServer(this::roundTrip));
+        this.server.check(
+                "a better module leaves the content of the backpack", () -> this.server.onServer(this::betterModule));
         this.server.check("a suit gets better on the smithing table", () -> this.server.onServer(this::smithing));
         this.server.check("a backpack has another look", () -> this.server.onServer(this::look));
         this.server.check(
@@ -179,7 +183,26 @@ final class SuitChecks {
                 .toList();
         isTrue(lore.stream().anyMatch(line -> line.contains("Laserschutz 3")), "lore " + lore);
         isTrue(suits.withImprovements(suit, ImprovementSet.NONE).equals(plain), "something is left");
+        return furtherInNetherite(suits);
+    }
+
+    /** Diamond ends at level 5; what is smithed keeps that and goes on to 7. */
+    private boolean furtherInNetherite(SuitItems suits) {
+        SuitUpgrades upgrades = new SuitUpgrades(texts(), suits, rules(true));
+        ItemStack diamond = suits.withImprovements(
+                suits.create(SuitPiece.BOOTS, SuitMaterial.DIAMOND), ImprovementSet.NONE.with(Improvement.JUMP, 5));
+        isTrue(most(upgrades, diamond) == 5, "diamond goes to " + most(upgrades, diamond));
+        ItemStack netherite = suits.afterSmithing(diamond.withType(Material.NETHERITE_BOOTS));
+        isTrue(SuitItems.improvementsOf(netherite).level(Improvement.JUMP) == 5, "the levels are lost");
+        isTrue(most(upgrades, netherite) == 7, "netherite goes to " + most(upgrades, netherite));
         return true;
+    }
+
+    private static int most(SuitUpgrades upgrades, ItemStack boots) {
+        return upgrades.upgrades(boots).stream()
+                .filter(upgrade -> upgrade.id().equals("suit_jump"))
+                .mapToInt(Upgrade::maxLevel)
+                .sum();
     }
 
     private boolean colors() {
@@ -302,6 +325,26 @@ final class SuitChecks {
         ItemStack empty = suits().withModules(suit, ModuleSet.NONE);
         isTrue(empty.getPersistentDataContainer().has(MODULES), "the module of a later version is lost");
         isTrue(empty.lore().equals(plain.lore()), "lore of the empty suit " + empty.lore());
+        return true;
+    }
+
+    private boolean betterModule() {
+        NamespacedKey content = new NamespacedKey("cyberente", "suit_backpack");
+        ModuleSet modules = ModuleSet.NONE.with(SuitModule.BACKPACK, 1).switched(SuitModule.BACKPACK, false);
+        ItemStack suit = suits().withModules(items().create("suit_chestplate").orElseThrow(), modules);
+        byte[] saved = {1, 2, 3};
+        suit.editPersistentDataContainer(data -> data.set(content, PersistentDataType.BYTE_ARRAY, saved));
+        ItemStack better = suits().withModules(suit, SuitItems.modulesOf(suit).raised(SuitModule.BACKPACK, 2));
+        better = ItemStack.deserializeBytes(better.serializeAsBytes());
+        isTrue(SuitItems.modulesOf(better).level(SuitModule.BACKPACK) == 2, "not better");
+        isTrue(
+                !SuitItems.modulesOf(better)
+                        .find(SuitModule.BACKPACK)
+                        .orElseThrow()
+                        .isOn(),
+                "it is on now");
+        byte[] now = better.getPersistentDataContainer().get(content, PersistentDataType.BYTE_ARRAY);
+        isTrue(Arrays.equals(saved, now), "the content is lost");
         return true;
     }
 

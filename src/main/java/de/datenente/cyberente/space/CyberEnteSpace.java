@@ -70,6 +70,7 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.mining.MiningModule;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
@@ -123,6 +124,7 @@ import de.datenente.cyberente.space.stationchest.StationChestModule;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
+import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.Freighters;
@@ -152,6 +154,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
@@ -222,6 +225,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.VERDANIA_ANIMALS,
             Feature.GRAVITY_LASER,
             Feature.GUNS,
+            Feature.MINING_TOOLS,
             Feature.SUIT_MODULES,
             Feature.COMBAT_SUIT,
             Feature.UPGRADES,
@@ -337,8 +341,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car(),
                 upgrades.tractorBeam());
         this.suits = registerSuit(context, moon, pads, upgrades);
-        registerOres(context);
-        ShopModule shopModule = registerShop(context, moon, pads, planets.stations(), bases);
+        registerOres(context, registerMining(context, upgrades));
+        ShopModule shopModule = registerShop(context, moon, pads, planets.stations(), bases, this.suits.rules());
         this.shop = shopModule;
         MissionModule missionModule = registerMissions(
                 context, moon, pads, planets.stations(), bases, compass, shopModule.guide(), combat, upgrades);
@@ -619,8 +623,20 @@ public final class CyberEnteSpace extends JavaPlugin {
         return Collections.unmodifiableMap(ores);
     }
 
-    private void registerOres(Context context) {
-        listen(new OreListener(context.ores()));
+    private MiningModule registerMining(Context context, GearUpgrades upgrades) {
+        return new MiningModule(
+                this,
+                context.core(),
+                context.scheduler(),
+                context.messages(),
+                context.features(),
+                context.ores().get(PlanetOre.MOON_CRYSTAL).create(1),
+                upgrades.miningDrill(),
+                upgrades.miningLaser());
+    }
+
+    private void registerOres(Context context, MiningModule mining) {
+        listen(new OreListener(context.ores(), mining::luck));
         context.ores()
                 .forEach((ore, item) -> context.core()
                         .getExtraItems()
@@ -628,7 +644,12 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     private ShopModule registerShop(
-            Context context, Moon moon, LandingPads pads, List<PlanetStation> planets, BaseModule bases) {
+            Context context,
+            Moon moon,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            BaseModule bases,
+            SuitRules suits) {
         StationNpcs npcs = new StationNpcs(
                 this,
                 context.scheduler(),
@@ -641,7 +662,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.scheduler(),
                 context.messages(),
                 context.features(),
-                npcs);
+                npcs,
+                suits);
         return new ShopModule(
                 services,
                 moon.station(),
@@ -678,7 +700,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         StorageModule module = new StorageModule(
                 this, context.core(), context.scheduler(), context.messages(), features, bases, limits, tables);
         this.storage = module;
-        return registerTrade(context, module, bases, freighters, limits);
+        return registerTrade(context, module, bases, freighters);
     }
 
     /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
@@ -697,8 +719,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The auction house and the pickup orders. */
-    private Command registerTrade(
-            Context context, StorageModule storage, StationBases bases, Freighters freighters, StorageConfig limits) {
+    private Command registerTrade(Context context, StorageModule storage, StationBases bases, Freighters freighters) {
         CyberEnteCore core = context.core();
         AuctionConfig config = AuctionConfig.load(getDataFolder().toPath(), getLogger());
         Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
@@ -706,7 +727,6 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new StationChestModule.Services(this, core, context.scheduler(), context.messages(), bases),
                 storage,
                 cashier,
-                limits.station(),
                 context.features().when(Feature.STATION_CHEST));
         FreightModule freight = new FreightModule(
                 new FreightModule.Services(
@@ -787,6 +807,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 rules,
                 upgrades.gravityLaser());
         this.heavyObjects = gravity.objects();
+        ItemStack crystal = context.ores().get(PlanetOre.MOON_CRYSTAL).create(1);
         GunModule guns = new GunModule(
                 this,
                 context.core(),
@@ -794,14 +815,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.messages(),
                 context.features(),
                 rules,
-                upgrades.laserGun());
-        CombatGear gear = new CombatGear(
-                this,
-                context.core(),
-                context.messages(),
-                context.features(),
-                combat,
-                context.ores().get(PlanetOre.MOON_CRYSTAL).create(1));
+                new GunModule.Tracks(upgrades.laserGun(), upgrades.laserRifle()),
+                crystal);
+        CombatGear gear = new CombatGear(this, context.core(), context.messages(), context.features(), combat, crystal);
         return new MissionModule(
                 new MissionModule.Services(
                         this,
@@ -827,7 +843,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 tools);
     }
 
-    /** Monsters and animals of Mars, weak monsters and showers of meteoroids on the moon. */
+    /** Monsters and animals of Mars, monsters and showers of meteoroids on the moon. */
     private void registerLife(Context context, Moon moon, MissionBoard board) {
         LifeModule.Services services = new LifeModule.Services(
                 this,

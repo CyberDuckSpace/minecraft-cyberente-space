@@ -11,12 +11,12 @@ ausgeschaltet, fehlt ihr Thema.
 - **Besitzer:** Was du hinstellst, gehört dir. Nur du und deine Party fahren und färben es, packen es ein und öffnen den Laderaum. Mitfahren darf jeder, wenn du drin sitzt. Sitzt du 30 Minuten nicht mehr darin, ist es für alle frei. Ein Klick zeigt, wem es gehört.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
-- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`.
+- **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`. **Motor:** Mit Resource-Pack hörst du ihn leise beim Fahren, abschalten in den `/settings`.
 - **Boote** (`speedboat`, `motorboat`, `fishingboat`) sind auf dem Wasser schnell und kriechen an Land, bei Autos ist es umgekehrt. Am schnellsten sind Rennboot und Sportwagen.
 - Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.
 - Das Kampfauto rammt Mobs, mit **Springen** beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.
 - Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: **Mausrad** wählt, **Rechtsklick** benutzt, Bedrock tippt darauf. Platz **9** bleibt dein eigenes Item, **F** öffnet das Bordmenü. Lieber nur ein Bild oder andere Tasten? Das stellst du in den `/settings` ein.
-- Nur mit eingeschaltetem `armored_car`: **Panzerwagen**: zwei Plätze, langsam, vom Mars. **Linksklick** schießt mit einem Laser, **Rechtsklick** mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge.
+- Nur mit eingeschaltetem `armored_car`: **Panzerwagen**: zwei Plätze, langsam, vom Mars. **Linksklick** schießt mit einem Laser, **Rechtsklick** mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Der Turm folgt deinem Blick rundum. Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge.
 
 ## 🏁 Autorennen – `/cyberente help races` (oder `rennen`)
 
@@ -76,7 +76,7 @@ ausgeschaltet, fehlt ihr Thema.
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 - Mit `meteor_showers`: Meteoroiden sind gefährlich und kommen auch als Schauer. Ein Schatten am Boden zeigt, wo einer einschlägt. Unter einem Dach und in geschützten Bereichen bist du sicher.
-- Mit `moon_monsters`: Monster gibt es auf dem Mond nur wenige und schwache. Weit draußen triffst du selten auf Plünderer.
+- Mit `moon_monsters`: Monster gibt es auf dem Mond nur auf der Nachtseite. Weit draußen triffst du selten auf Plünderer.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
@@ -115,6 +115,7 @@ ausgeschaltet, fehlt ihr Thema.
   Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange.
 - Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine
   Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.
+- Bohrer und Mining-Laser gibt es im Shop auf der Erde oder an der Werkbank, sie gehen nie kaputt. Der **Bohrer** baut ab wie eine Eisenspitzhacke. Der **Mining-Laser** baut aus der Ferne ab, solange du Rechtsklick hältst; auf Bedrock schaltet Tippen ihn an und wieder aus. Kisten, alles mit Inhalt und Geräte lassen beide stehen. *(mit `mining_tools`)*
 - Mondkühe retten: Geh zum Ziel, dort steht die Herde und leuchtet, das siehst nur du. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an
   einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh,
   wartet am Ziel eine neue.
@@ -127,6 +128,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Nur mit eingeschaltetem `combat_gear`: **Energieklinge**, **Energieschild**, **Weltraum-Ration** und **Med-Kit** gibt es im Shop oder an der Werkbank aus Eisenschwert, Schild, Steak und goldenem Apfel, immer mit einem Mondkristall. Die Klinge stößt Gegner weg, nur dieser Schild hält Laser auf, die Ration macht lange satt. Das Med-Kit heilt per Rechtsklick sofort fünf Herzen, danach braucht es 30 Sekunden Pause. Klinge und Schild leiht dir der Leiter für Kampfmissionen.
   tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
   solange ihr das dort nicht einschaltet. Blöcke bleiben ganz.
+- Das Lasergewehr ist stärker und schießt bis 64 Blöcke weit, braucht nach jedem Schuss aber 2,5 Sekunden. Bedient wird es wie die Laser Gun, auch in Kampfmissionen. Es gibt es im Shop oder an der Werkbank. *(mit `guns`)*
 - Der Gravitationslaser packt auch Monster (mit `guns` und `gravity_laser`): Rechtsklick hebt es an, Linksklick
   schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg,
   Schleichen und Tippen lässt es los. Es tut sich weh, wo es aufprallt. Nach 10 Sekunden lässt der Laser los. Bosse
@@ -202,15 +204,16 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 - Rezept: in die Mitte das Netherit-Teil, links und rechts davon je ein Mondkristall, in alle vier Ecken weiße Wolle. Oben in die Mitte kommt beim Helm ein Glas, beim Oberteil ein Redstoneblock, bei der Hose ein Eisenbarren und bei den Stiefeln ein Schleimball. Unten in der Mitte bleibt frei.
 - Verzauberungen, Haltbarkeit, Rüstungsbesatz und ein Name vom Amboss bleiben dabei erhalten. Zurück zu normalem Netherit geht es nicht.
 - Statt des Netherit-Teils geht im selben Rezept auch eins aus **Leder, Eisen oder Diamant**. Der Anzug schützt dann wie diese Rüstung. In jedes Teil passen Module: bei Leder und Eisen eins, bei Diamant zwei, bei Netherit drei. *(mit `suit_modules`)*
-- Module gibt es an der **Anzugbank** in der Mondstation und der Marsstation, jedes in drei Stufen. Rechtsklick bzw. Benutzen öffnet sie. Du bezahlst mit Mondkristallen, Marserz und Space Coins. Module kannst du wieder ausbauen und in ein anderes Teil setzen. *(mit `suit_modules`)*
+- Module gibt es an der **Anzugbank** in der Mondstation und der Marsstation, jedes in drei Stufen. Rechtsklick bzw. Benutzen öffnet sie. Du bezahlst mit Mondkristallen, Marserz und Space Coins. Ein eingebautes Modul verbesserst du dort direkt im Anzug und zahlst nur die nächste Stufe. Du kannst es auch ausbauen und in ein anderes Teil setzen. *(mit `suit_modules`)*
 - Helm: Nachtsicht, Scanner, mehr Luft unter Wasser. Oberteil: Rucksack mit 9, 18 oder 27 Plätzen, Jetpack, Schutzschild. Hose: schneller laufen, schneller abbauen. Stiefel: Sprungdüsen, weiche Landung, Magnet. *(mit `suit_modules`)*
 - `/suit` öffnet den Rucksack, startet den Scanner und schaltet Module an und aus. Schneller geht es mit `/suit backpack` und `/suit scan`. Auf Java öffnet auch Schleichen und die Taste zum Handwechsel (F) den Rucksack. *(mit `suit_modules`)*
 - Jetpack: Spring ab, drück in der Luft noch einmal Springen und halte es. Am Boden füllt er sich wieder. Der Magnet macht Pause, solange du schleichst. *(mit `suit_modules`)*
 - Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst. *(mit `suit_modules`)*
 - Den **Kampfanzug** gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles. *(mit `combat_suit`)*
-- An der Anzugbank verbesserst du jedes Teil in drei Stufen: Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier. *(mit `combat_suit`)*
+- An der Anzugbank verbesserst du jedes Teil: Leder, Kette und Kupfer bis Stufe 3, Eisen bis 4, Diamant bis 5, Netherit bis 7. Es gibt Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier. *(mit `combat_suit`)*
 - Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein. *(mit `combat_suit`)*
-- Laser Gun, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Anzugbank. Jede der drei Stufen macht alles daran besser: Laser Gun mehr Schaden, Reichweite und Tempo, Gravitationslaser mehr Reichweite und Tempo, schwerere Monster und Fracht, Traktorstrahl mehr Reichweite, Tempo und Anzahl. Die Stufe bleibt am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
+- Bohrer und Mining-Laser verbesserst du einzeln an der Anzugbank: Tempo, Fläche (bis 3x3 Blöcke) und Glück, beim Laser auch die Reichweite. Mit **Schleichen** bauen sie trotzdem nur einen Block ab. *(mit `mining_tools`, die Stufen mit `upgrades`)*
+- Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Anzugbank. Dort wählst du das Gerät und dann einen Wert: Schaden, Reichweite oder Feuertempo, beim Lasergewehr auch Durchschuss (trifft Ziele dahinter), beim Gravitationslaser Reichweite, Tempo oder Kraft, beim Traktorstrahl Reichweite, Tempo oder Anzahl. Jeder Wert hat eigene Stufen, die meisten sieben. Sie bleiben am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 
@@ -268,7 +271,7 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 - Rechtsklick bzw. Benutzen auf eine Kiste der Station auf Mond oder Mars öffnet dein Lager dort. Was darin liegt, siehst nur du.
 - Jede Station hat ein eigenes Lager. Die Endertruhe in einer Station öffnet die Lager aller Stationen.
 - Ein Lager beginnt mit 27 Plätzen. An der Kiste kaufst du mit Space Coins Reihen dazu, bis die Seite voll ist, danach eine zweite Seite. Was du schon hast, behältst du.
-- Nur mit eingeschaltetem `station_chest`: Die **Redstone-Truhe** im Lagerraum ist die Stationskiste: Sie gehört allen. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Für mehr Platz zahlt ihr zusammen, und der Verlauf zeigt, wer was genommen hat.
+- Nur mit eingeschaltetem `station_chest`: Die **Redstone-Truhe** im Lagerraum ist die Stationskiste: Sie gehört allen und hat 324 Plätze auf 6 Seiten. Wähl im Menü eine Seite. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Der Verlauf zeigt, wer was genommen hat.
 - Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler
   aufgestellt haben, bleiben normale Kisten.
 
@@ -282,9 +285,10 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 
 ## 🚚 Abholaufträge – `/cyberente help pickup_orders` (oder `abholauftrag`, `verladekiste`)
 
-- Stell eine Verladekiste dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf. Den Lohn hinterlegst du dabei.
+- Stell eine Verladekiste dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf.
+- Du wählst Station und Zeit und hinterlegst den Lohn. Mehr Zeit kostet weniger, mehr bieten geht immer.
 - Bis die Fracht da ist, bleibt die Kiste zu. Solange niemand den Auftrag angenommen hat, kannst du ihn zurückziehen.
-- Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.
+- Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen. Die Zeit dafür steht dabei.
 - Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.
 - Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.
 - Mit `cargo_boxes`: Mit **Frachtboxen**: Den Auftrag gibst du in der Box auf. Wer ihn annimmt, holt die ganze Box mit Gravitationslaser oder Traktorstrahl. Schafft er es nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück.

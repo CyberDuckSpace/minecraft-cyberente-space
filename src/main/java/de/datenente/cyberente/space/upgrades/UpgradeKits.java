@@ -55,11 +55,18 @@ public final class UpgradeKits {
         this.messages = messages;
     }
 
-    /** What a kit is for. */
+    /**
+     * What a kit is for.
+     *
+     * @param upgrade its id. One from before each value of a device had a level of its own has the id of the device, and makes
+     *     all of them better
+     */
     public record Kit(String upgrade, int level) {
 
         public boolean isFor(Upgrade other, int nextLevel) {
-            return this.upgrade.equals(other.id()) && this.level == nextLevel;
+            boolean isForAll =
+                    other.device() != null && this.upgrade.equals(other.device().id());
+            return (isForAll || this.upgrade.equals(other.id())) && this.level == nextLevel;
         }
     }
 
@@ -67,13 +74,22 @@ public final class UpgradeKits {
         ItemStack item = ItemStack.of(MATERIAL);
         item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         item.editMeta(meta -> {
-            meta.itemName(this.messages.text("upgrade.kit.name", this.messages.text(upgrade.nameKey()), level));
+            meta.itemName(this.messages.text("upgrade.kit.name", name(upgrade), level));
             Component lore = this.messages.text("upgrade.kit.lore");
             meta.lore(List.of(lore.decoration(TextDecoration.ITALIC, false)));
             meta.getPersistentDataContainer().set(UPGRADE, PersistentDataType.STRING, upgrade.id());
             meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, level);
         });
         return item;
+    }
+
+    /** With the device it is for. */
+    private Component name(Upgrade upgrade) {
+        Component name = this.messages.text(upgrade.nameKey());
+        return upgrade.device() == null
+                ? name
+                : this.messages.text(
+                        "upgrade.kit.value", this.messages.text(upgrade.device().nameKey()), name);
     }
 
     /** Empty for all other items. */

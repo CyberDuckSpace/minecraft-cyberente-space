@@ -34,7 +34,6 @@ import de.datenente.cyberente.utils.hibernate.DatabaseUnavailableException;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -149,19 +148,22 @@ public final class TripDatabase implements HibernateDatabase {
      */
     public CompletableFuture<Acceptance> accept(UUID order, UUID carrier, String name) {
         return supplyRepeatedly("accept an order for " + carrier, session -> {
-            session.createNativeMutationQuery("UPDATE IGNORE " + SQLOrder.TABLE
+            int accepted = session.createNativeMutationQuery("UPDATE IGNORE " + SQLOrder.TABLE
                             + " SET state = 'ACCEPTED', carrier = :carrier, activeCarrier = :carrier,"
-                            + " carrierName = :name, deadline = :deadline, ship = NULL"
+                            + " carrierName = :name, ship = NULL"
                             + " WHERE id = :id AND state = 'OPEN' AND owner <> :carrier AND server = :server")
                     .setParameter("carrier", carrier.toString())
                     .setParameter("name", name)
-                    .setParameter("deadline", this.clock.instant().plus(this.limits.duration()), Instant.class)
                     .setParameter("id", order.toString())
                     .setParameter("server", this.server)
                     .executeUpdate();
             SQLOrder row = Orders.lock(session, order).orElse(null);
             if (row == null) return Acceptance.GONE;
-            if (carrier.toString().equals(row.getActiveCarrier())) return Acceptance.ACCEPTED;
+            if (carrier.toString().equals(row.getActiveCarrier())) {
+                // Asked again there is not more time
+                if (accepted > 0) row.setDeadline(this.clock.instant().plus(this.limits.duration(row.getHours())));
+                return Acceptance.ACCEPTED;
+            }
             boolean isStillOpen =
                     row.getState() == OrderState.OPEN && !row.getOwner().equals(carrier.toString());
             return isStillOpen ? Acceptance.BUSY : Acceptance.GONE;

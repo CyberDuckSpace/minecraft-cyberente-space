@@ -59,7 +59,7 @@ class RocketLauncherTest {
         when(this.rockets.launch(any(), any(), any(), any())).thenReturn(Rockets.Launch.PROTECTED);
         VehicleTool tool = new RocketLauncher(this.ship, sight, RocketLauncher.WINGS).tool();
         try (MockedStatic<EmptyShot> shots = mockStatic(EmptyShot.class)) {
-            for (int tick : new int[] {0, 1, RocketLauncher.REFUSED_TICKS, RocketLauncher.TELL_PAUSE}) {
+            for (int tick : new int[] {0, 1, ShotRefusal.PAUSE, ShotRefusal.TELL_PAUSE}) {
                 when(this.ship.ticks()).thenReturn(tick);
                 tool.click().accept(this.pilot);
             }

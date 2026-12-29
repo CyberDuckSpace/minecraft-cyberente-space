@@ -52,7 +52,8 @@ import org.joml.Vector3f;
  * }
  * </pre>
  *
- * <p>An armoured car also has a {@code "turret"}: x, y, z of its cannon.
+ * <p>An armoured car also has a {@code "turret"} ({@link CarModel.Turret}), and its parts say with {@code "turret"} how
+ * they move.
  */
 public final class CarModels {
 
@@ -103,6 +104,9 @@ public final class CarModels {
                         vector(part.getAsJsonArray("size")),
                         part.has("mouth")
                                 ? CarModel.Mouth.parse(part.get("mouth").getAsString())
+                                : null,
+                        part.has("turret")
+                                ? CarModel.TurretPart.parse(part.get("turret").getAsString())
                                 : null));
             }
             models.put(
@@ -116,9 +120,16 @@ public final class CarModels {
                             passengers,
                             parts,
                             ingredient(model.get("ingredient").getAsString()),
-                            model.has("turret") ? vector(model.getAsJsonArray("turret")) : null));
+                            model.has("turret") ? turret(model.getAsJsonObject("turret")) : null));
         }
         return models;
+    }
+
+    private static CarModel.Turret turret(JsonObject turret) {
+        return new CarModel.Turret(
+                vector(turret.getAsJsonArray("muzzle")),
+                place(turret.getAsJsonArray("center")),
+                vector(turret.getAsJsonArray("hinge")));
     }
 
     static Material ingredient(String name) {

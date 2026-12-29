@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -139,8 +140,8 @@ class CarModelsTest {
     @Test
     void turningThroughTheTransformationMatchesTheMovingDirection() {
         // A box one block in front of the driver, no driver offset
-        CarModel.Part part =
-                new CarModel.Part(CarModel.Role.BODY, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), null);
+        CarModel.Part part = new CarModel.Part(
+                CarModel.Role.BODY, new Vector3f(0, 0.5f, 1), new Vector3f(0.2f, 0.2f, 0.2f), null, null);
         Vector2f driver = new Vector2f();
         Vector3f straight =
                 CarModel.transformation(part, 0, driver, 0f, BitePose.REST).getTranslation();
@@ -180,11 +181,81 @@ class CarModelsTest {
                         .toList());
         CarModel model = MODELS.orDefault("armored");
         assertEquals(Feature.ARMORED_CAR, model.feature());
+        Vector3f muzzle = model.turret().muzzle();
         for (CarModel.Part part : model.parts()) {
-            boolean isInTheWay =
-                    part.maxZ() > model.turret().z && Math.abs(part.center().y - model.turret().y) < part.size().y / 2;
+            boolean isInTheWay = part.maxZ() > muzzle.z && Math.abs(part.center().y - muzzle.y) < part.size().y / 2;
             assertFalse(isInTheWay, part.toString());
         }
+    }
+
+    @Test
+    void theTurretTurnsAboveTheCarWithoutTouchingIt() {
+        CarModel model = MODELS.orDefault("armored");
+        float lowest = Float.MAX_VALUE;
+        float highest = 0f;
+        for (CarModel.Part part : model.parts()) {
+            float half = part.size().y / 2f;
+            if (part.turret() == null) highest = Math.max(highest, part.center().y + half);
+            else lowest = Math.min(lowest, part.center().y - half);
+        }
+        assertEquals(highest, lowest, 1e-4, "it sits on the roof");
+        CarModel.Part ring = model.parts().stream()
+                .filter(part -> part.turret() == CarModel.TurretPart.BASE)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(model.turret().center(), new Vector2f(ring.center().x, ring.center().z));
+        assertEquals(
+                1,
+                model.parts().stream()
+                        .filter(part -> part.turret() == CarModel.TurretPart.GUN)
+                        .count());
+    }
+
+    @Test
+    void theTurretModelOfThePackTurnsAroundTheMiddleOfTheTurret() {
+        CarModel model = MODELS.orDefault("armored");
+        // The middle of the turret, seen from the middle of the item model
+        Vector3f middle = new Vector3f(0f, 1.27f, -0.15f);
+        for (float carTurn : new float[] {0f, 90f, -135f}) {
+            Vector3f expected = shown(CarModel.packTransformation(0.5, model.driver(), carTurn), middle);
+            for (float yaw : new float[] {0f, 45f, 180f, -90f}) {
+                for (CarModel.TurretPart part : CarModel.TurretPart.values()) {
+                    Transformation turned = model.packTurretTransformation(part, 0.5, carTurn, new TurretPose(yaw, 0f));
+                    assertNear(expected, shown(turned, middle));
+                }
+            }
+        }
+        assertEquals("cyberente:car_armored_turret_lime", model.turretModel(CarModel.TurretPart.BASE, "lime"));
+        assertEquals("cyberente:car_armored_gun", model.turretModel(CarModel.TurretPart.GUN, "lime"));
+    }
+
+    /** Players without the pack see the cannon end where the laser comes out. */
+    @Test
+    void theBlocksOfTheTurretMoveLikeTheLaser() {
+        CarModel model = MODELS.orDefault("armored");
+        CarModel.Part cannon = model.parts().stream()
+                .filter(part -> part.turret() == CarModel.TurretPart.GUN)
+                .findFirst()
+                .orElseThrow();
+        for (float carTurn : new float[] {0f, 90f}) {
+            for (TurretPose pose : List.of(TurretPose.REST, new TurretPose(130f, 45f), new TurretPose(-90f, -20f))) {
+                Vector3f end = new Vector3f(cannon.center()).add(0f, 0f, cannon.size().z / 2f);
+                model.turret().move(end, CarModel.TurretPart.GUN, pose);
+                Vector expected = CarBody.offset(carTurn, end.x - model.driver().x, end.z - model.driver().y)
+                        .setY(end.y);
+                Transformation blocks = model.transformation(cannon, 0, carTurn, BitePose.REST, pose);
+                Vector3f shown = shown(blocks, new Vector3f(0.5f, 0.5f, 1f).mul(blocks.getScale()));
+                assertNear(expected.toVector3f(), shown);
+            }
+        }
+    }
+
+    private static Vector3f shown(Transformation transformation, Vector3f point) {
+        return transformation.getLeftRotation().transform(new Vector3f(point)).add(transformation.getTranslation());
+    }
+
+    private static void assertNear(Vector3f expected, Vector3f actual) {
+        assertEquals(0f, expected.distance(actual), 1e-4f, expected + " " + actual);
     }
 
     @Test
@@ -212,7 +283,7 @@ class CarModelsTest {
     /** A box as long as a jaw, from its hinge to the front. */
     private static CarModel.Part mouthPart(CarModel.Mouth mouth) {
         return new CarModel.Part(
-                CarModel.Role.TRIM, new Vector3f(0, 0.45f, 1.98f), new Vector3f(1f, 0.1f, 0.6f), mouth);
+                CarModel.Role.TRIM, new Vector3f(0, 0.45f, 1.98f), new Vector3f(1f, 0.1f, 0.6f), mouth, null);
     }
 
     private static Vector3f frontOf(CarModel.Part part, float turn, BitePose bite) {

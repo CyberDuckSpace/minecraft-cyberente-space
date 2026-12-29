@@ -41,12 +41,12 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * The buttons of the {@link LaserGun}: a right click shoots, a held one again and again. On Bedrock a right click into the
+ * The buttons of a {@link Gun}: a right click shoots, a held one again and again. On Bedrock a right click into the
  * air does not arrive: there a tap or left click shoots too.
  */
 final class GunListener implements Listener {
 
-    private final LaserGun gun;
+    private final Gun gun;
     private final LaserShot shot;
     private final Track<GunPower> levels;
     private final Messages messages;
@@ -54,7 +54,7 @@ final class GunListener implements Listener {
     private final BooleanSupplier enabled;
 
     GunListener(
-            LaserGun gun,
+            Gun gun,
             LaserShot shot,
             Track<GunPower> levels,
             Messages messages,
@@ -122,7 +122,7 @@ final class GunListener implements Listener {
         // The same click can arrive several times, a held button goes on clicking
         ItemStack item = player.getInventory().getItemInMainHand();
         if (player.hasCooldown(item)) return;
-        GunPower power = this.levels.at(this.gun.level(item)).orElse(LaserShot.USUAL);
+        GunPower power = this.levels.at(this.gun.levels(item));
         player.setCooldown(item, power.pause());
         this.shot.fire(player, player.getEyeLocation(), power);
     }

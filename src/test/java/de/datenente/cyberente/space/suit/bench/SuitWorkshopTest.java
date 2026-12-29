@@ -69,6 +69,31 @@ class SuitWorkshopTest {
     }
 
     @Test
+    void eachValueHasItsOwnLevel() {
+        Part gun = gun(3, 2);
+        assertEquals(Result.DONE, this.workshop.build(this.bench.player, gun, BenchFixture.REACH, 1));
+        assertEquals(2, this.bench.guns.level(this.bench.slots[3]));
+        assertEquals(1, this.bench.guns.range(this.bench.slots[3]));
+        this.bench.slots[5] = this.bench.kit(2);
+        assertFalse(this.workshop.hasKit(this.bench.player, BenchFixture.REACH, 2), "that is for the damage");
+    }
+
+    /** It was paid for the whole device. */
+    @Test
+    void aKitFromBeforeMakesEverythingBetter() {
+        Part gun = gun(3, 1);
+        this.bench.slots[5] = this.bench.oldKit(1);
+        assertTrue(this.workshop.hasKit(this.bench.player, BenchFixture.REACH, 1));
+        assertFalse(this.workshop.hasKit(this.bench.player, BenchFixture.POWER, 2));
+        assertEquals(Result.DONE, this.workshop.improve(this.bench.player, gun, BenchFixture.REACH, 1));
+        this.bench.slots[6] = this.bench.oldKit(2);
+        assertEquals(Result.DONE, improve(gun, 2));
+        assertEquals(2, this.bench.guns.level(this.bench.slots[3]));
+        assertEquals(2, this.bench.guns.range(this.bench.slots[3]));
+        assertEquals(2, this.bench.paid(), "both are used up");
+    }
+
+    @Test
     void ifThePartIsGoneTheKitStays() {
         Part gun = gun(3, 0);
         this.bench.slots[3] = null;

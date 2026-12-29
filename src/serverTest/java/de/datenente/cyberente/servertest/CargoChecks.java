@@ -66,7 +66,8 @@ final class CargoChecks {
     private static final int GOODS = 100;
     private static final long WAGE = 50;
     private static final Duration DURATION = Duration.ofHours(2);
-    private static final AuctionConfig.Orders LIMITS = new AuctionConfig.Orders(MAX_BOXES, DURATION, 1, 10_000);
+    private static final AuctionConfig.Orders LIMITS =
+            new AuctionConfig.Orders(MAX_BOXES, DURATION, List.of(), 1, 10_000);
 
     /** One item, so that a box in the storage can be counted. */
     private static final Function<BoxSize, byte[]> BOX_ITEM =
@@ -100,7 +101,7 @@ final class CargoChecks {
 
         /** Posts an order that is paid. */
         UUID post(UUID box, UUID owner) throws Exception {
-            Posting posting = new Posting(UUID.randomUUID(), box, owner, TradeWorld.BASE, WAGE);
+            Posting posting = new Posting(UUID.randomUUID(), box, owner, TradeWorld.BASE, WAGE, null);
             is(PostResult.POSTED, await(this.crates.post(posting)));
             await(this.crates.finish(posting));
             return posting.id();
