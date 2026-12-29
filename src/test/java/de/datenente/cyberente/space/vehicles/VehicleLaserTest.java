@@ -25,12 +25,23 @@ package de.datenente.cyberente.space.vehicles;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.combat.HitRules;
 import java.util.List;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 class VehicleLaserTest {
 
@@ -58,6 +69,29 @@ class VehicleLaserTest {
         for (ShipKind kind : List.of(ShipKind.SCOUT, ShipKind.TRAVEL_PLANE, ShipKind.CARGO_PLANE)) {
             assertFalse(hasLaser(kind), kind.id());
         }
+    }
+
+    /** Like the rockets: a cross each time, the text only now and then, and nothing comes out. */
+    @Test
+    void itDoesNotShootInProtectedZones() {
+        Ship ship = mock(Ship.class, RETURNS_DEEP_STUBS);
+        GunSight sight = mock();
+        HitRules hits = mock();
+        Messages messages = mock();
+        Player pilot = mock();
+        when(ship.guns().hits()).thenReturn(hits);
+        when(ship.guns().messages()).thenReturn(messages);
+        when(hits.isProtected(any())).thenReturn(true);
+        VehicleTool tool = new VehicleLaser(ship, sight, VehicleLaser.FIGHTER).tool();
+        try (MockedStatic<EmptyShot> shots = mockStatic(EmptyShot.class)) {
+            for (int tick : new int[] {0, 1, ShotRefusal.PAUSE, ShotRefusal.TELL_PAUSE}) {
+                when(ship.ticks()).thenReturn(tick);
+                tool.click().accept(pilot);
+            }
+            shots.verify(() -> EmptyShot.show(eq(pilot), any()), times(3));
+        }
+        verify(messages, times(2)).send(pilot, "vehicle.laser.protected");
+        verifyNoInteractions(sight);
     }
 
     private static boolean hasLaser(ShipKind kind) {

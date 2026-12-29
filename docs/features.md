@@ -263,7 +263,7 @@ steht kurz ein rotes X, und nach einer halben Sekunde geht der nächste Versuch.
   seine Mitflieger, seine eigenen Tiere, die Party und ihre Tiere, solange die Party Schaden nicht erlaubt, Spieler im Kreativ- und
   Zuschauermodus, Unsichtbare (`/vanish`) und Unverwundbare wie Missionsleiter.
 - **Wo niemand getroffen wird:** in der Lobby, in den geschützten Gebieten der Stationen und Landeplätze und im Umkreis `spawn-protection`
-  (`server.properties`) um den Spawn der Hauptwelt. Von dort starten auch keine Raketen, und der Laser trifft von dort aus keine Spieler.
+  (`server.properties`) um den Spawn der Hauptwelt. Von dort aus sind Raketen und Laser aller Fahrzeuge aus: ein rotes X vor dem Piloten, es klickt, und er liest ab und zu warum.
 - **PvP und Plugins:** Der Treffer zählt als Angriff des Piloten. Ist PvP in der Welt aus oder bricht ein Plugin den Schaden ab, passiert nichts.
 
 - **Rettungsschiff und Frachter** haben einen schwachen Laser zur Verteidigung, auch mit Linksklick und nach denselben Regeln:
