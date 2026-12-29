@@ -83,10 +83,11 @@ zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
   liegt im Umkreis von 16 Blöcken, nur der kleine Landeplatz der Nebenbasen (Radius 6) vor der Tür nicht.
 
 **Ein Ziel für alles** (`compass/WayCompass`): Es gilt immer das zuletzt gewählte. Wer fährt, sieht es an der Nadel in Leiste und Menü, zu Fuß am Kompass im
-Inventar; beim Ein- und Aussteigen wechselt das von selbst. In einer anderen Welt ruht das Ziel, bis man dort ist.
+Inventar; beim Ein- und Aussteigen wechselt das von selbst. In einer anderen Welt ruht das Ziel, bis man dort ist: Wer ein Raumschiff fliegt, wird gefragt, ob er
+hinfliegen will, alle anderen lesen, wie sie hinkommen. Das gilt für Basen und Missionen.
 
 **Kompass:** `/bases <base>` gibt einen Kompass zur Basis, `/mission` einen zum Ziel oder zur Abgabe der verfolgten Mission (auch zum Missionsleiter,
-nur in derselben Welt). Die Meter stehen in der Actionbar, solange man ihn hält und nicht in einem Fahrzeug sitzt. Er bleibt im eigenen
+am liebsten in derselben Welt). Die Meter stehen in der Actionbar, solange man ihn hält und nicht in einem Fahrzeug sitzt. Er bleibt im eigenen
 Inventar und lässt sich nirgends ablegen. Weg ist er 30 Blöcke vor der Mitte der Basis, 10 Blöcke vor dem Ort der
 Mission, sobald die Mission dort nichts mehr will, beim Wegwerfen, beim Tod, beim Verlassen
 und mit einem neuen Kompass. Bedrock-Spieler sehen einen Leitstein-Kompass, den Geyser übersetzt.

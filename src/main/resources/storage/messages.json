@@ -520,6 +520,7 @@
   "mission.cancel.lost": "<red>Weg sind nur dein Stand in dieser Stufe und die Items, die du für diese Mission bekommen hast.</red> <gray>Abgegebenes gibt es nicht zurück.</gray>",
   "mission.cancel.title": "{0} abbrechen?",
   "mission.cancelled": "<yellow>{0}</yellow> <gray>ist abgebrochen. Du kannst sie jederzeit neu annehmen.</gray>",
+  "mission.compass.away": "<aqua>{0}</aqua> <gray>liegt auf einem anderen Planeten.</gray>",
   "mission.compass.delivery": "{0} (Abgabe)",
   "mission.compass.target": "{0} (Ziel)",
   "mission.daily.about": "<gold>Tagesmission:</gold> <gray>heute doppelte Coins, ohne Pause.</gray>",

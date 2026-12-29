@@ -29,6 +29,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.Collection;
@@ -59,7 +60,6 @@ final class BaseGuide {
     static final double ARRIVAL_DISTANCE = 30;
 
     private static final String COMMAND = "/" + BasesCommand.NAME + " ";
-    private static final String SHIP_COMMAND = "/vehicle fly ";
     private static final String WARP_COMMAND = "/warp ";
 
     private final Messages messages;
@@ -70,7 +70,7 @@ final class BaseGuide {
     private final Travel travel;
 
     /** How players get to other planets at the moment. */
-    record Travel(BooleanSupplier byShip, BooleanSupplier byWarp) {}
+    record Travel(ShipHint byShip, BooleanSupplier byWarp) {}
 
     /** @param enabled whether the bases of a planet are shown */
     BaseGuide(
@@ -191,11 +191,7 @@ final class BaseGuide {
 
     private void tellWay(Player player, OfficialBase base) {
         player.sendMessage(describe("base.away", base));
-        if (this.travel.byShip().getAsBoolean()) {
-            String planet =
-                    Planet.of(base.place().getWorld()).orElseThrow().name().toLowerCase(Locale.ROOT);
-            this.messages.send(player, "base.way-by-ship", SHIP_COMMAND + planet);
-        }
+        this.travel.byShip().tell(player, base.place().getWorld());
         if (this.travel.byWarp().getAsBoolean()) {
             String command = WARP_COMMAND + base.id();
             this.messages.send(

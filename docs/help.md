@@ -115,7 +115,7 @@ ausgeschaltet, fehlt ihr Thema.
   behältst du.
 - `/mission` zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du
   dort geholt hast. `/coins` zeigt dein Geld.
-- Kompass: Klick bei `/mission` deine aktive Mission an, dann bekommst du einen zum Ziel oder zur Abgabe, wenn der Ort in deiner Welt liegt. Halt ihn in der Hand, dann steht unten, wie viele Meter es noch sind. Am Ort verschwindet er.
+- Kompass: Klick bei `/mission` deine aktive Mission an, dann bekommst du einen zum Ziel oder zur Abgabe. Liegt der Ort auf einem anderen Planeten, fragt dich dein Raumschiff, ob du hinfliegen willst, und dort zeigt er den Weg. Halt ihn in der Hand, dann steht unten, wie viele Meter es noch sind. Am Ort verschwindet er.
 - OPs geben und beenden Missionen mit `/mission admin` und ändern dort Level und Pausen, auch für andere.
 
 ## 🔴 Mars – `/cyberente help mars`

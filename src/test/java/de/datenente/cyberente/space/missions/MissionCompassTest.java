@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,15 +37,21 @@ import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.mars.MarsGenerator;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
+import org.bukkit.Server;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
@@ -55,26 +63,34 @@ class MissionCompassTest {
 
     private static final UUID PLAYER = new UUID(1, 2);
 
+    private final Server server = mock();
     private final World moon = world("moon");
+    private final World mars = world("mars");
     private final Player player = mock();
     private final WayCompass compass = mock();
     private final MissionBoard board = mock();
     private final LeaderPlaces leaders = new LeaderPlaces();
-    private final MissionCompass missions =
-            new MissionCompass(this.compass, TestMessages.bundled(), this.board, this.leaders);
+    private final MissionCompass missions = new MissionCompass(
+            this.compass,
+            TestMessages.bundled(),
+            new ShipHint(TestMessages.bundled(), () -> true),
+            this.board,
+            this.leaders);
     private final Mission mission = TestMissions.mission("cows", MissionType.values()[0], Requirement.NONE);
     private final Assignment assignment = Assignment.of(PLAYER, this.mission, new MissionProgress(0, true, 0, 0));
 
-    private static World world(String name) {
+    private World world(String name) {
         World world = mock();
         when(world.getName()).thenReturn(name);
         when(world.getUID()).thenReturn(UUID.nameUUIDFromBytes(name.getBytes()));
+        when(this.server.getWorld(name)).thenReturn(world);
         return world;
     }
 
     @BeforeEach
     void onTheMoon() {
         when(this.player.getUniqueId()).thenReturn(PLAYER);
+        when(this.player.getServer()).thenReturn(this.server);
         when(this.player.getWorld()).thenReturn(this.moon);
         when(this.player.getLocation()).thenReturn(new Location(this.moon, 0, 80, 0));
         PlayerInventory inventory = mock();
@@ -86,6 +102,10 @@ class MissionCompassTest {
 
     private void targetAt(Location place) {
         when(this.mission.task().place(any(), any())).thenReturn(Optional.of(place));
+    }
+
+    private Location givenPlace(MissionCompass.End end) {
+        return given(end).place();
     }
 
     private Destination given(MissionCompass.End end) {
@@ -130,17 +150,41 @@ class MissionCompassTest {
     }
 
     @Test
-    void theDeliveryIsTheNearestLeaderInThisWorld() {
+    void theDeliveryIsTheNearestLeaderOrOneOnAnotherPlanet() {
         when(this.mission.task().delivery(any(), any())).thenReturn(new Way.By(Set.of(Leader.LUNA, Leader.ARES)));
-        this.leaders.put(Leader.ARES, new Location(world("mars"), 1, 70, 1));
         assertEquals(List.of(MissionCompass.End.TARGET), this.missions.ends(this.player, this.assignment));
+        this.leaders.put(Leader.ARES, new Location(this.mars, 1, 70, 1));
+        assertEquals(List.of(MissionCompass.End.values()), this.missions.ends(this.player, this.assignment));
+        assertEquals(this.mars, givenPlace(MissionCompass.End.DELIVERY).getWorld());
+        clearInvocations(this.compass);
         this.leaders.put(Leader.LUNA, new Location(this.moon, 40, 70, 8));
         assertEquals(40, given(MissionCompass.End.DELIVERY).place().getBlockX());
     }
 
     @Test
-    void thereIsNoneToAnotherWorldOrFromAnOldButton() {
-        targetAt(new Location(world("mars"), 210, 70, -95));
+    void onAnotherPlanetItWaits() {
+        ChunkGenerator terrain = mock(MarsGenerator.class);
+        when(this.mars.getGenerator()).thenReturn(terrain);
+        targetAt(new Location(this.mars, 210, 70, -95));
+        assertEquals(List.of(MissionCompass.End.TARGET), this.missions.ends(this.player, this.assignment));
+        List<String> told = new ArrayList<>();
+        doAnswer(call -> told.add(TestMessages.plain(call.getArgument(0))))
+                .when(this.player)
+                .sendMessage(any(Component.class));
+        assertEquals(this.mars, given(MissionCompass.End.TARGET).place().getWorld());
+        assertTrue(told.getFirst().contains("anderen Planeten"), told.toString());
+        assertTrue(told.getLast().contains("/vehicle fly mars"), told.toString());
+        // A spaceship asks the pilot, so nothing else has to be said
+        told.clear();
+        when(this.compass.give(any(), any())).thenReturn(true);
+        this.missions.give(this.player, this.assignment, MissionCompass.End.TARGET);
+        assertEquals(List.of(), told);
+    }
+
+    @Test
+    void thereIsNoneToAMissingWorldOrFromAnOldButton() {
+        targetAt(new Location(this.mars, 210, 70, -95));
+        when(this.server.getWorld("mars")).thenReturn(null);
         assertEquals(List.of(), this.missions.ends(this.player, this.assignment));
         this.missions.give(this.player, this.assignment, MissionCompass.End.TARGET);
         targetAt(new Location(this.moon, 210, 70, -95));
