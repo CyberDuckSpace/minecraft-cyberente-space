@@ -118,6 +118,7 @@ import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
+import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.SalesDatabase;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.stationchest.StationChestModule;
@@ -233,6 +234,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.STATION_CHEST,
             Feature.PICKUP_ORDERS,
             Feature.WORLD_WARPS,
+            Feature.FLAG_SHOP,
             Feature.SELLING,
             Feature.STATION_SHOPS,
             Feature.OWN_GEAR);
@@ -342,7 +344,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 upgrades.tractorBeam());
         this.suits = registerSuit(context, moon, pads, upgrades);
         registerOres(context, registerMining(context, upgrades));
-        ShopModule shopModule = registerShop(context, moon, pads, planets.stations(), bases, this.suits.rules());
+        StationNpcs npcs = new StationNpcs(this, taskScheduler, NpcViewers.of(shared, services.getVanish()));
+        npcs.start();
+        ShopModule shopModule = registerShop(context, npcs, moon, pads, planets.stations(), bases, this.suits.rules());
         this.shop = shopModule;
         MissionModule missionModule = registerMissions(
                 context, moon, pads, planets.stations(), bases, compass, shopModule.guide(), combat, upgrades);
@@ -363,6 +367,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command recipesCommand = registerRecipes(context);
         FlagModule flagModule = registerFlags(context, moon);
         this.flags = flagModule;
+        if (flagModule != null) FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
         Command worldsCommand = registerWorldManagement(
                 context, flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
         Command sidebarCommand = registerScoreboard(context, missionModule.board());
@@ -645,16 +650,12 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private ShopModule registerShop(
             Context context,
+            StationNpcs npcs,
             Moon moon,
             LandingPads pads,
             List<PlanetStation> planets,
             BaseModule bases,
             SuitRules suits) {
-        StationNpcs npcs = new StationNpcs(
-                this,
-                context.scheduler(),
-                NpcViewers.of(context.core(), context.cyberEnte().getVanish()));
-        npcs.start();
         ShopModule.Services services = new ShopModule.Services(
                 this,
                 context.core(),

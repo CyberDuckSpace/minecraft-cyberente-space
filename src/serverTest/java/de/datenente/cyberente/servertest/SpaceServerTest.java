@@ -155,7 +155,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             checkSuit();
             new SuitChecks(this).switched();
         });
-        group("flags", () -> new FlagChecks(this).run());
+        group("flags", () -> {
+            new FlagChecks(this).run();
+            new FlagShopChecks(this).switched();
+        });
         group("air", () -> new AirChecks(this).devices());
         checkWorlds();
         group("cars", this::cars);
@@ -366,7 +369,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
         worldGroup("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
         worldGroup("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
         worldGroup("station-missions", this::checkMissionPlaces);
-        worldGroup("station-shops", () -> new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars"));
+        worldGroup("station-shops", () -> {
+            new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
+            new FlagShopChecks(this).keeper(LOBBY);
+        });
         worldGroup("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new StationChestChecks(this).stations("test_moon");

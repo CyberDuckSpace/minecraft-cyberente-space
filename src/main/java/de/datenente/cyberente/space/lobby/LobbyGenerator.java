@@ -103,6 +103,15 @@ public class LobbyGenerator extends ChunkGenerator {
         return standing(world, LobbyBlueprint.BUYER, LobbyBlueprint.BUYER_YAW);
     }
 
+    /** Where the one who sells flags can stand in a lobby, the best place first, looking at the spawn. */
+    public static List<Location> flagShopPlaces(World world) {
+        Location spawn = standing(world, LobbyBlueprint.SPAWN);
+        return LobbyBlueprint.FLAG_SHOP.stream()
+                .map(feet -> standing(world, feet))
+                .map(place -> place.setDirection(spawn.toVector().subtract(place.toVector())))
+                .toList();
+    }
+
     /** Where the mission leader of a lobby stands. */
     public static Location leaderPlace(World world) {
         return standing(world, LobbyBlueprint.LEADER, LobbyBlueprint.LEADER_YAW);

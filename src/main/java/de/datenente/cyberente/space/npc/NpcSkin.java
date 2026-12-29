@@ -43,15 +43,25 @@ public enum NpcSkin {
     NOVA(0x3FA648),
     /** Buys from players: violet. */
     VEGA(0x8A4FD0),
+    /** Sells flags: light blue. She has the skin of Gaia until the pack has one for her. */
+    IRIS(0x3F9BD8, "gaia"),
     /** Torn orange clothes. */
     PRISONER(0xEB7B1B);
 
     private static final String FOLDER = "entity/npc/";
 
     private final Color clothes;
+    private final String file;
 
     NpcSkin(int clothes) {
         this.clothes = Color.fromRGB(clothes);
+        this.file = id();
+    }
+
+    /** @param file the picture of somebody else */
+    NpcSkin(int clothes, String file) {
+        this.clothes = Color.fromRGB(clothes);
+        this.file = file;
     }
 
     public String id() {
@@ -60,7 +70,7 @@ public enum NpcSkin {
 
     /** The client looks for it in {@code assets/cyberente/textures/<path>.png}. */
     Key texture() {
-        return Key.key("cyberente", FOLDER + id());
+        return Key.key("cyberente", FOLDER + this.file);
     }
 
     /** The color of the figure of the game. */

@@ -43,6 +43,7 @@ final class FlagSettings extends BoundedConfig<FlagSettingsObject> {
     static final int MAX_DESIGN_SIZE = 256;
     static final double MAX_LENGTH = 32.0;
     static final double MAX_HEIGHT = 32.0;
+    static final int MAX_PRICE = 1_000_000;
     // endregion
 
     FlagSettings(Logger logger, Path dataDirectory) {
@@ -69,6 +70,13 @@ final class FlagSettings extends BoundedConfig<FlagSettingsObject> {
 
     int maxDesignSize() {
         return bounded("maxDesignSize", this.getStorage().getMaxDesignSize(), MIN_DESIGN_SIZE, MAX_DESIGN_SIZE);
+    }
+
+    FlagPrices prices() {
+        return new FlagPrices(
+                bounded("priceSmall", this.getStorage().getPriceSmall(), 1, MAX_PRICE),
+                bounded("priceMedium", this.getStorage().getPriceMedium(), 1, MAX_PRICE),
+                bounded("priceLarge", this.getStorage().getPriceLarge(), 1, MAX_PRICE));
     }
 
     FlagItem.Limits itemLimits() {

@@ -69,6 +69,7 @@ public final class FlagModule {
     private final PluginDatabase connection;
     private final FlagDesigns designs;
     private final FlagItem item;
+    private final FlagPrices prices;
     private final FlagRegistry registry;
     private final Command command;
 
@@ -87,6 +88,7 @@ public final class FlagModule {
         this.designs = new FlagDesigns(logger, dataDirectory, settings.maxDisplays(), settings.maxDesignSize());
         this.designs.load();
         this.item = new FlagItem(messages);
+        this.prices = settings.prices();
         this.connection = this.core.getDatabases().openFor(plugin, SQLFlag.class);
         this.registry = new FlagRegistry(
                 logger,
@@ -163,6 +165,19 @@ public final class FlagModule {
                 .orElse(FlagItem.Size.DEFAULT)
                 .scale();
         return this.item.create(design, scale, scale, 1);
+    }
+
+    /** For the flag shop, as the next two. */
+    public FlagDesigns designs() {
+        return this.designs;
+    }
+
+    public FlagItem item() {
+        return this.item;
+    }
+
+    public FlagPrices prices() {
+        return this.prices;
     }
 
     /** {@code /flag}. */
