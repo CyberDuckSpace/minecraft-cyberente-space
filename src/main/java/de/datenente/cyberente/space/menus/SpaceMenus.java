@@ -39,6 +39,9 @@ public final class SpaceMenus {
     /** All plugins put their destinations there. */
     private static final String TRAVEL = "travel";
 
+    /** Shops, storage and everything else that deals with items and money. */
+    private static final String TRADE = "trade";
+
     private SpaceMenus() {}
 
     public static PluginTab tab(Messages messages) {
@@ -48,6 +51,12 @@ public final class SpaceMenus {
     /** For menus that ask where to go. */
     public static Menus travel(CyberEnteCore core, Messages messages) {
         MenuArea area = new MenuArea(TRAVEL, messages.text("settings.area.travel"), MenuIcon.of(Material.COMPASS));
+        return core.getMenus().in(core.getMenuAreas().share(tab(messages), area));
+    }
+
+    /** For shops, storage, auction house and orders. */
+    public static Menus trade(CyberEnteCore core, Messages messages) {
+        MenuArea area = new MenuArea(TRADE, messages.text("settings.area.trade"), MenuIcon.of(Material.EMERALD));
         return core.getMenus().in(core.getMenuAreas().share(tab(messages), area));
     }
 }

@@ -53,9 +53,15 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "station_shops": false,
     "own_gear": false,
     "storage": false,
+    "station_chest": false,
     "auction": false,
     "pickup_orders": false,
     "world_warps": false
+  },
+  "storage": {
+    "maxPages": 2,
+    "own": { "rowPrices": [25, 50, 75], "pagePrices": [100] },
+    "station": { "rowPrices": [250, 500, 750], "pagePrices": [1000] }
   }
 }
 ```
@@ -95,10 +101,11 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
 | `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Auch `selling`, `station_shops` und `own_gear` ruhen. Ein schon bezahlter Kauf wird trotzdem geliefert |
-| `selling` | Standard. Niemand kauft etwas an, Vega fehlt. **Eingeschaltet** steht sie in den Stationen neben Nova, siehe [Ankauf](#ankauf). Beim Ausschalten schließen sich offene Fenster, die Sachen gehen zurück, ein laufender Verkauf wird noch bezahlt |
+| `selling` | Standard. Niemand kauft etwas an, Vega fehlt. **Eingeschaltet** steht sie in den Stationen neben Nova, siehe [Ankauf](#ankauf). Beim Ausschalten schließen sich offene Fenster, die Sachen gehen zurück (was nicht ins Inventar passt, fällt vor den Spieler), ein laufender Verkauf wird noch bezahlt |
 | `station_shops` | Standard. Jede Nova und `/shop` überall verkaufen alles. **Eingeschaltet** hat jede Station die Gruppen, die in `shop.json` bei `stations` stehen, gekauft wird nur bei Nova, `/shop` zeigt sonst nur, was es wo gibt. Dasselbe gilt für den Ankauf |
 | `own_gear` | Standard. Missionsleiter leihen Laser Gun, Gravitationslaser und Weizen. **Eingeschaltet** steht bei der Mission und in `/mission`, was fehlt und wo man es kauft. Was auf diesem Server nicht zu kaufen ist, leihen sie weiter. Fracht und Datenspeicher gibt immer die Mission |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features.md) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
+| `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was eingezahlt ist und der Verlauf bleiben gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie die [Stationskiste](features.md#stationskiste). Braucht `storage` |
 | `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
 | `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
@@ -364,17 +371,15 @@ Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst 
 
 ## Lager
 
-`storage.json` legt fest, was die Fächer nach dem ersten kosten. Änderungen gelten nach einem Neustart.
+`storage` in `config.json` legt fest, was mehr Platz kostet. Änderungen gelten nach einem Neustart.
 
-```json
-{
-  "prices": [100, 200, 400, 800, 1600]
-}
-```
+- `maxPages`: so viele Seiten je Lager und Stationskiste (1 bis 36). Wer mehr hat, behält sie.
+- `own`: für das eigene Lager. `station`: für die Stationskiste, alle zahlen zusammen.
+- `rowPrices`: die Reihen der ersten Seite nach den ersten drei, je 9 Plätze. `pagePrices`: Seite 2, 3, 4 …, gleich mit 54 Plätzen.
+  Preise in Space Coins, 1 bis 1.000.000. Fehlt einer, gibt es ab da nichts mehr zu kaufen; nach einem Fehler in der Liste zählen nur
+  die Preise davor (Hinweis im Log).
 
-- `prices`: Preise für Fach 2, 3, 4 … in Space Coins, 1 bis 1.000.000, höchstens 35. So viele Einträge, so viele Fächer kann man je
-  Station dazukaufen; `[]` heißt keine. Nach einem Fehler in der Liste zählen nur die Preise davor (Hinweis im Log). Gekaufte Fächer
-  bleiben, auch wenn die Liste kürzer wird.
+Gibt es noch eine `storage.json`, kommen ihre Preise beim ersten Start zu `own.pagePrices`, die Datei heißt danach `storage.json.old`.
 
 `storage-server.txt` enthält den Namen dieses Servers für die Sperren in der Datenbank. Nicht ändern oder löschen: Sonst bleiben Lager zu,
 die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe Datenbank benutzen, löscht sie in der Kopie.
@@ -459,10 +464,14 @@ Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen
 `space_party_missions` und `space_party_workers` (Mission jeder Party) und `space_party_rewards` (noch nicht abgeholte Anteile)
 legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
 
-Die Lager stehen in `space_storage` (eine Zeile je Fach mit Inhalt und Sperre) und `space_storage_deliveries` (Items, die auf Platz im
+Die Lager stehen in `space_storage` (eine Zeile je Seite mit Inhalt, Plätzen und Sperre) und `space_storage_deliveries` (Items, die auf Platz im
 Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Namen neu erstellt, sind die Sachen noch da. Fällt die
 Datenbank aus, während ein Lager offen ist, schließt es sich; die Änderung bleibt am Spieler und wird alle 30 Sekunden und beim nächsten
 Start nachgetragen. Bis dahin bleibt es gesperrt, auch auf anderen Servern mit derselben Datenbank.
+
+Die Stationskisten stehen in `space_station_chest` (eine Zeile je Seite, das Eingezahlte an Seite 1), der Verlauf in
+`space_station_chest_log`, Einzahlungen in `space_station_chest_payments`. Alle Server mit derselben Datenbank teilen sie. Der Verlauf wird
+nicht gelöscht, im Spiel stehen die letzten 200 Einträge.
 
 Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten in `space_crates`,
 Abholaufträge in `space_orders` und Geld, das Spieler noch bekommen, in `space_payouts`. Der Inhalt einer Verladekiste ist ein Fach in

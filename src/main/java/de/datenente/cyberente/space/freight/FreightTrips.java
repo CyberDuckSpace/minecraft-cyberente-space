@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.Freighters.Freighter;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -141,7 +142,7 @@ final class FreightTrips implements Listener {
 
     /** Into the freighter next to the crate. On the player's thread, at the crate. */
     void load(Player player, Order order, Location crate) {
-        Optional<Freighter> ship = this.freighters.near(crate, LOADING_DISTANCE);
+        Optional<Freighter> ship = this.freighters.near(crate, LOADING_DISTANCE, List.of(player));
         if (ship.isEmpty()) {
             this.messages.send(player, "freight.no-ship", (int) LOADING_DISTANCE);
             return;

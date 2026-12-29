@@ -23,38 +23,54 @@
  */
 package de.datenente.cyberente.space.storage;
 
-import java.util.Collections;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
  * What a player has in one base, for the menu.
  *
- * @param stacks how many slots are used, by the number of the compartment; the first one is always there
+ * @param pages by their number; the first one is always there
  * @param isDelivered whether something new waits to be put in
  */
-record Shelf(SortedMap<Integer, Integer> stacks, boolean isDelivered) {
+record Shelf(SortedMap<Integer, Page> pages, boolean isDelivered) {
 
-    static final Shelf EMPTY = new Shelf(new TreeMap<>(Collections.singletonMap(Compartment.FIRST, 0)), false);
+    /** @param used how many of its slots have something in them */
+    record Page(int used, int slots) {}
 
-    Shelf with(int number, int used) {
-        SortedMap<Integer, Integer> more = new TreeMap<>(this.stacks);
-        more.put(number, used);
+    static final Shelf EMPTY =
+            new Shelf(new TreeMap<>(), false).with(Compartment.FIRST, new Page(0, Growth.FIRST_SLOTS));
+
+    Shelf with(int number, Page page) {
+        SortedMap<Integer, Page> more = new TreeMap<>(this.pages);
+        more.put(number, page);
         return new Shelf(more, this.isDelivered);
     }
 
     Shelf withDelivery() {
-        return new Shelf(this.stacks, true);
+        return new Shelf(this.pages, true);
     }
 
     Shelf and(Shelf other) {
-        SortedMap<Integer, Integer> all = new TreeMap<>(this.stacks);
-        other.stacks.forEach((number, used) -> all.merge(number, used, Math::max));
+        SortedMap<Integer, Page> all = new TreeMap<>(this.pages);
+        other.pages.forEach((number, page) -> all.merge(
+                number,
+                page,
+                (one, two) -> new Page(Math.max(one.used(), two.used()), Math.max(one.slots(), two.slots()))));
         return new Shelf(all, this.isDelivered || other.isDelivered);
     }
 
-    /** The number of the one that can be bought. */
-    int next() {
-        return this.stacks.lastKey() + 1;
+    int used() {
+        return this.pages.values().stream().mapToInt(Page::used).sum();
+    }
+
+    int slots() {
+        return this.pages.values().stream().mapToInt(Page::slots).sum();
+    }
+
+    /** For {@link Growth#next}. */
+    SortedMap<Integer, Integer> sizes() {
+        SortedMap<Integer, Integer> sizes = new TreeMap<>();
+        this.pages.forEach((number, page) -> sizes.put(number, page.slots()));
+        return sizes;
     }
 }

@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -58,9 +59,6 @@ import org.jspecify.annotations.Nullable;
  * locked until it is saved. A player has one compartment open at a time.
  */
 final class StorageDesk {
-
-    /** Whoever is further away from the chest cannot reach into it. */
-    private static final double REACH = 8;
 
     private static final int WRITE_TICKS = 20;
 
@@ -92,11 +90,7 @@ final class StorageDesk {
 
     /** Whether the player can still use this chest. On the player's thread. */
     boolean canReach(Player player, Location place) {
-        Location here = player.getLocation();
-        return this.enabled.getAsBoolean()
-                && !player.isDead()
-                && here.getWorld().equals(place.getWorld())
-                && here.distanceSquared(place) <= REACH * REACH;
+        return this.enabled.getAsBoolean() && ChestClicks.canReach(player, place);
     }
 
     // region Opening
@@ -144,7 +138,7 @@ final class StorageDesk {
         } else if (opened.access() != Access.OPEN) {
             this.states.remove(uuid, opening);
             if (!opening.isGivenUp()) {
-                tell(uuid, opened.access() == Access.LOCKED ? "storage.locked" : "storage.missing");
+                tell(uuid, opened.access() == Access.LOCKED ? "storage.locked" : "storage.page-missing");
             }
         } else {
             TaskHandle next = this.scheduler.runOn(player, show, () -> release(uuid, opening));
@@ -318,8 +312,14 @@ final class StorageDesk {
         Player player = Bukkit.getPlayer(uuid);
         // Else it stays locked and the next start saves what is on the player
         if (player == null || !Bukkit.isOwnedByCurrentRegion(player)) return;
-        leave(player, view, Reason.PLUGIN);
-        player.closeInventory();
+        try {
+            leave(player, view, Reason.PLUGIN);
+            player.closeInventory();
+        } catch (RuntimeException ex) {
+            // It is saved on the player since the last tick. Left at the mouse it would come back twice
+            player.setItemOnCursor(null);
+            this.logger.log(Level.WARNING, "The storage of " + uuid + " is saved at the next start", ex);
+        }
     }
     // endregion
 }

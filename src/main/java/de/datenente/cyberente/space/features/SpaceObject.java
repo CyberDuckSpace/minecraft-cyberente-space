@@ -23,10 +23,12 @@
  */
 package de.datenente.cyberente.space.features;
 
+import com.google.gson.JsonElement;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /** The content of {@code config.json}, see {@link SpaceConfig}. */
 @Getter
@@ -39,6 +41,9 @@ public class SpaceObject {
 
     /** Whether a feature ({@link Feature#id}) is on. */
     Map<String, Boolean> features = new LinkedHashMap<>();
+
+    /** Room and prices of the storages, see {@code StorageConfig}; as it is written, so a mistake there spoils nothing else. */
+    @Nullable JsonElement storage;
 
     /** When a vehicle is free for everybody. */
     @Getter

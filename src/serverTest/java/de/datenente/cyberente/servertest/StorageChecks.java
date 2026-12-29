@@ -52,6 +52,17 @@ final class StorageChecks {
 
     private static final int CHESTS = 2;
 
+    /** See StorageRoom: the own chests, the one for all and the ender chest. */
+    private static final int[][] MOON_ROOM = {{5, 15}, {7, 15}, {9, 18}, {-3, -39}};
+
+    private static final int[][] MARS_ROOM = {{13, 14}, {15, 14}, {17, 17}, {2, 27}};
+
+    private static final Material[] ROOM = {Material.CHEST, Material.CHEST, Material.TRAPPED_CHEST, Material.ENDER_CHEST
+    };
+
+    /** How a finished station from before there was a room is remembered, in the last field. */
+    private static final int WITHOUT_ROOM = 1;
+
     private final SpaceServerTest server;
 
     StorageChecks(SpaceServerTest server) {
@@ -62,7 +73,8 @@ final class StorageChecks {
         this.server.check("the storage has its files and is switched on and off", () -> {
             Path folder =
                     JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
-            isTrue(Files.readString(folder.resolve("storage.json")).contains("prices"), "storage.json is not complete");
+            isTrue(SpaceServerTest.config().contains("\"pagePrices\""), "config.json has no prices for the storage");
+            isTrue(Files.notExists(folder.resolve("storage.json")), "storage.json is still there");
             UUID.fromString(
                     Files.readString(folder.resolve("storage-server.txt")).strip());
             this.server.space("enable storage");
@@ -73,25 +85,62 @@ final class StorageChecks {
     }
 
     void stations(String moon, String mars) {
+        this.server.check("a new moon station has its storage room", () -> room(moon, "moon_station", MOON_ROOM));
+        this.server.check("a new Mars station has its storage room", () -> room(mars, "landing_pad", MARS_ROOM));
         this.server.check("a finished moon station gets its storage chests", () -> old(moon, "moon_station", MOON));
         this.server.check("a finished Mars station gets its storage chests", () -> old(mars, "landing_pad", MARS));
     }
 
-    /** As a station from before, with a block of a player where the ender chest should stand. */
-    private void old(String name, String station, int[][] places) throws Exception {
-        World world = Objects.requireNonNull(
+    private void room(String name, String station, int[][] places) throws Exception {
+        World world = world(name);
+        Location[] blocks = blocks(world, mark(world, station), places);
+        for (int i = 0; i < places.length; i++) {
+            isTrue(type(blocks[i]) == ROOM[i], "a new station has " + type(blocks[i]) + " for " + ROOM[i]);
+        }
+    }
+
+    private World world(String name) throws Exception {
+        return Objects.requireNonNull(
                 this.server.onServer(() -> this.server.getServer().getWorld(name)));
-        int[] middle = this.server.onServer(() -> world.getPersistentDataContainer()
+    }
+
+    private int[] mark(World world, String station) throws Exception {
+        return this.server.onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", station), PersistentDataType.INTEGER_ARRAY));
+    }
+
+    private static Location[] blocks(World world, int[] middle, int[][] places) throws Exception {
         Location[] blocks = new Location[places.length];
         for (int i = 0; i < places.length; i++) {
             blocks[i] = new Location(world, middle[0] + places[i][0], middle[1] + 1, middle[2] + places[i][1]);
             world.getChunkAtAsync(blocks[i]).get(30, TimeUnit.SECONDS);
         }
-        for (int i = 0; i <= CHESTS; i++) {
-            Material expected = i < CHESTS ? Material.CHEST : Material.ENDER_CHEST;
-            isTrue(type(blocks[i]) == expected, "a new station has " + type(blocks[i]) + " for " + expected);
+        return blocks;
+    }
+
+    /** As a station from before, with a block of a player where the ender chest should stand. */
+    private void old(String name, String station, int[][] places) throws Exception {
+        World world = world(name);
+        int[] mark = mark(world, station);
+        int[] before = mark.clone();
+        before[before.length - 1] = WITHOUT_ROOM;
+        remember(world, station, before);
+        try {
+            retrofit(world, station, blocks(world, mark, places));
+        } finally {
+            remember(world, station, mark);
         }
+    }
+
+    private void remember(World world, String station, int[] mark) throws Exception {
+        this.server.onServer(() -> {
+            world.getPersistentDataContainer()
+                    .set(new NamespacedKey("cyberente", station), PersistentDataType.INTEGER_ARRAY, mark);
+            return true;
+        });
+    }
+
+    private void retrofit(World world, String station, Location[] blocks) throws Exception {
         // Set for every station that was there when the storage was switched on
         this.server.onServer(() -> {
             world.getPersistentDataContainer().remove(BUILT);

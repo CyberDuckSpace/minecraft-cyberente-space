@@ -23,12 +23,13 @@
  */
 package de.datenente.cyberente.space.auction;
 
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -129,13 +130,13 @@ final class SellerMenu {
         }
         text.add(this.messages.text(
                 "auction.sell.duration", this.limits.duration().toHours()));
-        List<ActionButton> buttons = this.desk.basesFor(player).stream()
+        List<MenuEntry> buttons = this.desk.basesFor(player).stream()
                 .map(base -> this.windows.button(
                         this.messages.text("auction.sell.confirm", base.name()),
                         Material.EMERALD,
                         clicker -> put(clicker, item, price, base)))
                 .toList();
-        this.windows.show(player, this.messages.text("auction.sell.title"), text, buttons, this.windows.back(back));
+        this.windows.show(player, this.messages.text("auction.sell.title"), text, buttons, back);
     }
 
     private void put(Player player, ItemStack item, long price, StationBase base) {
@@ -148,7 +149,7 @@ final class SellerMenu {
         this.access.visit(
                 player,
                 visit -> this.windows.load(player, this.database.of(player.getUniqueId()), offers -> {
-                    List<ActionButton> buttons = offers.stream()
+                    List<MenuEntry> buttons = offers.stream()
                             .map(offer -> this.windows.button(
                                     this.messages.text(
                                             "auction.own.entry",
@@ -163,12 +164,12 @@ final class SellerMenu {
                             this.messages.text("auction.menu.own"),
                             List.of(this.messages.text("auction.own.count", offers.size(), this.limits.maxPerPlayer())),
                             buttons,
-                            this.windows.back(back));
+                            back);
                 }));
     }
 
     private void showOwn(Player player, Offer offer, Consumer<Player> back) {
-        List<ActionButton> buttons = List.of(this.windows.button(
+        List<MenuEntry> buttons = List.of(this.windows.button(
                 this.messages.text("auction.offer.take-back"),
                 Material.CHEST,
                 clicker -> takeBack(clicker, offer, next -> own(next, back))));
@@ -177,7 +178,7 @@ final class SellerMenu {
                 this.facts.name(offer.item()),
                 this.facts.describe(offer.item()),
                 buttons,
-                this.windows.back(clicker -> own(clicker, back)));
+                clicker -> own(clicker, back));
     }
 
     /** At least 1. */

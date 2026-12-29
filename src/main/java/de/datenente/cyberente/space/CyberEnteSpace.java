@@ -111,7 +111,9 @@ import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.shop.SalesDatabase;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.stationchest.StationChestModule;
 import de.datenente.cyberente.space.storage.StationBases;
+import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.vehicles.Freighters;
@@ -121,6 +123,7 @@ import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
+import de.datenente.cyberente.utils.Shutdown;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import de.datenente.cyberente.warps.Warps;
@@ -201,6 +204,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.GUNS,
             Feature.SUIT_MODULES,
             Feature.STORAGE,
+            Feature.STATION_CHEST,
             Feature.WORLD_WARPS,
             Feature.SELLING,
             Feature.STATION_SHOPS,
@@ -222,6 +226,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable GuardModule guards;
 
     private @Nullable StorageModule storage;
+    private @Nullable StationChestModule stationChest;
     private @Nullable ShopModule shop;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
@@ -303,7 +308,13 @@ public final class CyberEnteSpace extends JavaPlugin {
         missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone());
-        Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
+        Command auctionCommand = registerStorage(
+                context,
+                moon,
+                pads,
+                bases,
+                this.vehicles.freighters(),
+                StorageConfig.load(config, dataDirectory, getLogger()));
         registerChickens(context);
         registerLife(context, moon, missionModule.board());
         Command recipesCommand = registerRecipes(context);
@@ -333,16 +344,19 @@ public final class CyberEnteSpace extends JavaPlugin {
     @Override
     public void onDisable() {
         // Tasks first, so none touches a vehicle that is being removed
-        if (this.scheduler != null) this.scheduler.shutdown();
-        if (this.sidebars != null) this.sidebars.stop();
-        if (this.vehicles != null) this.vehicles.close();
-        if (this.suits != null) this.suits.close();
-        if (this.guards != null) this.guards.close();
-        if (this.shop != null) this.shop.close();
+        Shutdown end = new Shutdown(getLogger());
+        if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
+        // Then the items of players: what is still at the mouse later goes back into the inventory by itself
+        if (this.shop != null) end.now("shop", this.shop::close);
+        if (this.stationChest != null) end.now("station chest", this.stationChest::close);
+        if (this.sidebars != null) end.now("sidebars", this.sidebars::stop);
+        if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
+        if (this.suits != null) end.now("suits", this.suits::close);
+        if (this.guards != null) end.now("guards", this.guards::close);
         // Lets queued work finish
-        if (this.missions != null) this.missions.close();
-        if (this.storage != null) this.storage.close();
-        if (this.flags != null) this.flags.close();
+        if (this.missions != null) end.now("missions", this.missions::close);
+        if (this.storage != null) end.now("storage", this.storage::close);
+        if (this.flags != null) end.now("flags", this.flags::close);
     }
 
     /** The missions for other plugins, see {@code docs/missions-api.md}. There once this plugin is enabled. */
@@ -587,7 +601,12 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
     private Command registerStorage(
-            Context context, Moon moon, LandingPads pads, BaseModule smallBases, Freighters freighters) {
+            Context context,
+            Moon moon,
+            LandingPads pads,
+            BaseModule smallBases,
+            Freighters freighters,
+            StorageConfig limits) {
         Features features = context.features();
         StationStorage chests = new StationStorage(
                 getLogger(), context.scheduler(), moon.station(), pads, features.when(Feature.STORAGE));
@@ -598,14 +617,15 @@ public final class CyberEnteSpace extends JavaPlugin {
         List<Class<?>> tables = Stream.of(
                         List.<Class<?>>of(SQLPayout.class),
                         AuctionModule.ENTITIES,
+                        StationChestModule.ENTITIES,
                         FreightModule.ENTITIES,
                         SalesDatabase.ENTITIES)
                 .flatMap(List::stream)
                 .toList();
         StorageModule module = new StorageModule(
-                this, context.core(), context.scheduler(), context.messages(), features, bases, tables);
+                this, context.core(), context.scheduler(), context.messages(), features, bases, limits, tables);
         this.storage = module;
-        return registerTrade(context, module, bases, freighters);
+        return registerTrade(context, module, bases, freighters, limits);
     }
 
     /** Nobody is hit in the lobby, at the stations and within the spawn protection of the server. */
@@ -620,10 +640,17 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     /** The auction house and the pickup orders. */
-    private Command registerTrade(Context context, StorageModule storage, StationBases bases, Freighters freighters) {
+    private Command registerTrade(
+            Context context, StorageModule storage, StationBases bases, Freighters freighters, StorageConfig limits) {
         CyberEnteCore core = context.core();
         AuctionConfig config = AuctionConfig.load(getDataFolder().toPath(), getLogger());
         Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
+        this.stationChest = new StationChestModule(
+                new StationChestModule.Services(this, core, context.scheduler(), context.messages(), bases),
+                storage,
+                cashier,
+                limits.station(),
+                context.features().when(Feature.STATION_CHEST));
         FreightModule freight = new FreightModule(
                 new FreightModule.Services(
                         this, core, context.scheduler(), context.messages(), context.features(), bases, freighters),

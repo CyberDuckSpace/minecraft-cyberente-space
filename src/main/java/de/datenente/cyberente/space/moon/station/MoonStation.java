@@ -116,16 +116,18 @@ public final class MoonStation implements Listener {
         rooms.add(world -> this.marker
                 .read(world)
                 .filter(Entry::done)
-                .map(entry -> new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms::inMoonStation)));
+                .map(entry -> new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms.moonStation(entry))));
     }
 
     /** Players must not take finished stations apart. */
     public void protect(StationZone zone) {
         Map<BlockPos, String> station = StationBlueprint.create();
         Map<BlockPos, Material> blocks = StationZone.solid(station);
+        Map<BlockPos, Material> before = StationZone.solid(StationBlueprint.create(false));
         Map<BlockPos, Material> crops = StationZone.crops(station);
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(entry.site(), entry.floor(), blocks, crops)));
+                .map(entry -> new StationZone.Building(
+                        entry.site(), entry.floor(), entry.hasStorageRoom() ? blocks : before, crops)));
     }
 
     /** On the global region. */

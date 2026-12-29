@@ -101,6 +101,8 @@ public enum Feature implements Switch<Feature> {
     OWN_GEAR("feature.own-gear", SHOP),
     /** The chests of the stations open a storage of their own for every player. */
     STORAGE("feature.storage", null),
+    /** The trapped chests of the stations are one for all players; more room is paid together. */
+    STATION_CHEST("feature.station-chest", STORAGE),
     /** Players sell items to each other; what is sold or comes back lands in the storage of a station. */
     AUCTION("feature.auction", STORAGE),
     /** Loading crates that others bring to a station with a freighter, for money. */
@@ -153,7 +155,8 @@ public enum Feature implements Switch<Feature> {
                     case MISSIONS, GRAVITY_LASER, GUNS, PICKUP_ORDERS -> "features.group.missions";
                     case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
                         "features.group.items";
-                    case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, AUCTION -> "features.group.economy";
+                    case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
+                        "features.group.economy";
                     case LOBBY, LOBBY_HOME, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
                 });
     }

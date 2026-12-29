@@ -27,6 +27,7 @@ import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -36,16 +37,21 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent.Reason;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * Opens the {@link SaleWindow} and looks after the items in it. They are saved on the player each tick, next to the
- * inventory they came from. When the window closes, for whatever reason, they go back; what has no room and what belongs
- * to somebody who has died waits for the player. {@link SaleTill} pays.
+ * inventory they came from. When the window closes they go back, and what has no room falls to the ground. Whoever dies loses
+ * them with the rest ({@link #died}). Only when the player leaves or the server stops they wait for him.
+ * {@link SaleTill} pays.
  */
 final class SaleDesk {
 
@@ -58,6 +64,11 @@ final class SaleDesk {
             SlotPictures pictures,
             Clock clock) {}
 
+    /** As fast as something that a player throws away. */
+    private static final double THROW = 0.3;
+
+    private static final int PICKUP_DELAY_TICKS = 40;
+
     private final Services services;
     private final SalesBook book;
     private final BuyList buyList;
@@ -67,6 +78,9 @@ final class SaleDesk {
     private final OnlineSellers sellers;
     private final SaleTill till;
     private final Map<UUID, SaleWindow> open = new ConcurrentHashMap<>();
+
+    /** What those lose from the window whose death is being decided. */
+    private final Map<UUID, List<ItemStack>> dying = new ConcurrentHashMap<>();
 
     /**
      * @param limit of a player for each day
@@ -181,7 +195,7 @@ final class SaleDesk {
     private void watch(Player player, SaleWindow window) {
         PlayerSeller seller = this.sellers.of(player);
         if (!window.isShownTo(player)) {
-            closed(player, window);
+            closed(player, window, Reason.UNKNOWN);
         } else if (!canStay(player, window.counter()) || !seller.group().equals(window.group())) {
             player.closeInventory();
         } else {
@@ -226,12 +240,53 @@ final class SaleDesk {
 
     // region Closing
     /** The window closes, for whatever reason. On the player's thread. */
-    void closed(Player player, SaleWindow window) {
+    void closed(Player player, SaleWindow window, Reason reason) {
         if (!this.open.remove(player.getUniqueId(), window)) return;
         PlayerSeller seller = this.sellers.of(player);
-        seller.keep(window.group(), window.takeAll(player, seller));
         window.takeLabelsOff(player.getInventory());
-        handBack(player, seller);
+        // While changing the world, isDead() is true for the living as well
+        boolean isHere = reason != Reason.DISCONNECT && player.getHealth() > 0;
+        // Items must not get into the inventory of other worlds
+        if (isHere && seller.group().equals(window.group())) {
+            giveBack(player, window.takeAll(player, seller));
+        } else {
+            window.handOver(player, seller);
+            handBack(player, seller);
+        }
+    }
+
+    /** What has no room falls to the ground in front of the player. */
+    private static void giveBack(Player player, List<ItemStack> items) {
+        for (ItemStack rest : WaitingItems.addTo(player, items)) {
+            Location eyes = player.getEyeLocation();
+            player.getWorld().dropItem(eyes, rest, item -> {
+                item.setVelocity(eyes.getDirection().multiply(THROW));
+                item.setPickupDelay(PICKUP_DELAY_TICKS);
+                item.setThrower(player.getUniqueId());
+            });
+        }
+    }
+
+    /**
+     * The player dies with the window open: what is in it is lost like his inventory, or stays like it.
+     *
+     * @param drops of the death, before others look at them
+     */
+    void died(Player player, boolean keepsInventory, List<ItemStack> drops) {
+        SaleWindow window = this.open.remove(player.getUniqueId());
+        if (window == null) return;
+        List<ItemStack> items = window.takeAll(player, this.sellers.of(player));
+        List<ItemStack> lost = keepsInventory ? WaitingItems.addTo(player, items) : items;
+        this.dying.put(player.getUniqueId(), lost);
+        lost.stream()
+                .filter(item -> !item.containsEnchantment(Enchantment.VANISHING_CURSE))
+                .forEach(drops::add);
+    }
+
+    /** All others have seen the death. Somebody may have saved the player: then his items come back. */
+    void survived(Player player, boolean isAlive) {
+        List<ItemStack> items = this.dying.remove(player.getUniqueId());
+        if (items != null && isAlive) giveBack(player, items);
     }
 
     private void handBack(Player player, PlayerSeller seller) {
@@ -254,8 +309,14 @@ final class SaleDesk {
             Player player = Bukkit.getPlayer(uuid);
             // Else the items are saved on the player and wait for the next join
             if (player == null || !Bukkit.isOwnedByCurrentRegion(player)) return;
-            closed(player, window);
-            player.closeInventory();
+            try {
+                closed(player, window, Reason.DISCONNECT);
+                player.closeInventory();
+            } catch (RuntimeException ex) {
+                // It is saved on the player since the last tick. Left at the mouse it would come back twice
+                player.setItemOnCursor(null);
+                this.services.logger().log(Level.WARNING, "The items of " + uuid + " wait for the next join", ex);
+            }
         });
     }
     // endregion

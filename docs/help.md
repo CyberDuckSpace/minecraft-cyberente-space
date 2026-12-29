@@ -208,14 +208,15 @@ ausgeschaltet, fehlt ihr Thema.
   bekommst du für Missionen.
 - Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.
 - Nur mit eingeschaltetem `station_shops`: Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. `/shop` zeigt dir unterwegs, was es wo gibt.
-- Nur mit eingeschaltetem `selling`: Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht.
+- Nur mit eingeschaltetem `selling`: Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück.
 - Nur mit eingeschaltetem `own_gear`: Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter.
 
 ## 📦 Lager in den Stationen – `/cyberente help storage` (oder `lager`)
 
 - Rechtsklick bzw. Benutzen auf eine Kiste der Station auf Mond oder Mars öffnet dein Lager dort. Was darin liegt, siehst nur du.
 - Jede Station hat ein eigenes Lager. Die Endertruhe in einer Station öffnet die Lager aller Stationen.
-- Ein Lager hat Fächer mit je 54 Plätzen. Das erste gehört dir, weitere kaufst du an der Kiste einmal mit Space Coins.
+- Ein Lager beginnt mit 27 Plätzen. An der Kiste kaufst du mit Space Coins Reihen dazu, bis die Seite voll ist, danach eine zweite Seite. Was du schon hast, behältst du.
+- Nur mit eingeschaltetem `station_chest`: Die **Redstone-Truhe** im Lagerraum ist die Stationskiste: Sie gehört allen. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Für mehr Platz zahlt ihr zusammen, und der Verlauf zeigt, wer was genommen hat.
 - Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler
   aufgestellt haben, bleiben normale Kisten.
 

@@ -23,15 +23,14 @@
  */
 package de.datenente.cyberente.space.storage;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.storage.Growth.Step;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -42,32 +41,33 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Lets the player choose a station and a compartment. All on the player's thread. Windows can stay open for long, so every
- * click asks again whether the player still stands at the chest and what they have.
+ * Lets the player choose a station and a page. All on the player's thread. Menus can stay open for long, so every click asks
+ * again whether the player still stands at the chest and what they have.
  */
 final class StorageMenu {
 
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final MenuDialogs dialogs;
+    private final Windows windows;
     private final StorageDatabase database;
     private final StationBases bases;
     private final StorageTill till;
     private final StorageDesk desk;
 
-    /** Players for whom a window is being loaded. */
+    /** Players for whom a menu is being loaded. */
     private final Map<UUID, Object> loading = new ConcurrentHashMap<>();
 
     StorageMenu(
             TaskScheduler scheduler,
             Messages messages,
+            Windows windows,
             StorageDatabase database,
             StationBases bases,
             StorageTill till,
             StorageDesk desk) {
         this.scheduler = scheduler;
         this.messages = messages;
-        this.dialogs = new MenuDialogs(scheduler, messages);
+        this.windows = windows;
         this.database = database;
         this.bases = bases;
         this.till = till;
@@ -85,11 +85,11 @@ final class StorageMenu {
     void open(Player player, StationBase base, Location place) {
         Visit visit = new Visit(player, place, false);
         load(visit, shelves -> {
-            Shelf shelf = shelves.getOrDefault(base.id(), Shelf.EMPTY);
+            Shelf shelf = shelf(shelves, base);
             boolean isOnlyOne =
-                    shelf.stacks().size() == 1 && this.till.price(shelf.next()).isEmpty();
+                    shelf.pages().size() == 1 && this.till.next(shelf).isEmpty();
             if (isOnlyOne) enter(visit, base, Compartment.FIRST);
-            else showCompartments(visit, base, shelf, null);
+            else showPages(visit, base, shelf, null);
         });
     }
 
@@ -99,14 +99,21 @@ final class StorageMenu {
         load(visit, shelves -> showStations(visit, shelves));
     }
 
+    private static Shelf shelf(Map<String, Shelf> shelves, StationBase base) {
+        return shelves.getOrDefault(base.id(), Shelf.EMPTY);
+    }
+
+    private boolean isAtChest(Visit visit) {
+        if (this.desk.canReach(visit.player(), visit.place())) return true;
+        this.messages.send(visit.player(), "storage.too-far");
+        return false;
+    }
+
     /** Only at the chest; {@code next} gets what the player has now. */
     private void load(Visit visit, Consumer<Map<String, Shelf>> next) {
         Player player = visit.player();
         UUID uuid = player.getUniqueId();
-        if (!this.desk.canReach(player, visit.place())) {
-            this.messages.send(player, "storage.too-far");
-            return;
-        }
+        if (!isAtChest(visit)) return;
         if (!this.database.isAvailable()) {
             this.messages.send(player, "common.database-unavailable");
             return;
@@ -133,28 +140,20 @@ final class StorageMenu {
 
     // region Stations
     private void showStations(Visit visit, Map<String, Shelf> shelves) {
-        List<ActionButton> buttons = new ArrayList<>();
-        for (StationBase base : stations(shelves)) {
-            Shelf shelf = shelves.getOrDefault(base.id(), Shelf.EMPTY);
-            int used =
-                    shelf.stacks().values().stream().mapToInt(Integer::intValue).sum();
-            int slots = shelf.stacks().size() * Compartment.SLOTS;
-            Component label = this.messages.text("storage.menu.station", base.name(), used, slots);
-            buttons.add(this.dialogs.button(
-                    label,
-                    Material.ENDER_CHEST,
-                    (clicker, view) -> load(
-                            visit,
-                            now -> showCompartments(visit, base, now.getOrDefault(base.id(), Shelf.EMPTY), null))));
-        }
-        this.dialogs.show(
+        List<MenuEntry> buttons = stations(shelves).stream()
+                .map(base -> {
+                    Shelf shelf = shelf(shelves, base);
+                    return MenuEntry.of(
+                            this.messages.text("storage.menu.station", base.name(), shelf.used(), shelf.slots()),
+                            Material.ENDER_CHEST,
+                            clicker -> show(visit, base, null));
+                })
+                .toList();
+        this.windows.show(
                 visit.player(),
                 this.messages.text("storage.menu.stations"),
-                List.of(text(this.messages.text("storage.menu.which-station"))),
-                List.of(),
-                buttons,
-                MenuDialogs.COLUMNS,
-                close());
+                List.of(this.messages.text("storage.menu.which-station")),
+                buttons);
     }
 
     /** Those of this server, and others in which the player has something. */
@@ -170,71 +169,58 @@ final class StorageMenu {
     }
     // endregion
 
-    // region Compartments
-    /** @param result of buying one, on top */
-    private void showCompartments(Visit visit, StationBase base, Shelf shelf, @Nullable Component result) {
-        List<ActionButton> buttons = new ArrayList<>();
-        shelf.stacks()
-                .forEach((number, used) -> buttons.add(this.dialogs.button(
-                        this.messages.text("storage.menu.compartment", number, used, Compartment.SLOTS),
+    // region Pages
+    /** @param result of buying more, on top */
+    private void showPages(Visit visit, StationBase base, Shelf shelf, @Nullable Component result) {
+        List<MenuEntry> buttons = new ArrayList<>();
+        shelf.pages()
+                .forEach((number, page) -> buttons.add(MenuEntry.of(
+                        this.messages.text("storage.menu.page", number, page.used(), page.slots()),
                         Material.CHEST,
-                        (clicker, view) -> enter(visit, base, number))));
-        Optional<String> price = this.till.price(shelf.next());
-        price.ifPresent(cost -> buttons.add(this.dialogs.button(
-                this.messages.text("storage.menu.buy", shelf.next(), cost),
-                Material.GOLD_INGOT,
-                (clicker, view) -> confirm(visit, base, shelf.next(), cost))));
-        List<DialogBody> body = new ArrayList<>();
-        if (result != null) body.add(text(result));
-        body.add(text(this.messages.text("storage.menu.own")));
-        if (shelf.isDelivered()) body.add(text(this.messages.text("storage.menu.delivered")));
-        ActionButton exit =
-                visit.isForAll() ? back(() -> load(visit, shelves -> showStations(visit, shelves))) : close();
-        this.dialogs.show(
-                visit.player(),
-                this.messages.text("storage.menu.title", base.name()),
-                body,
-                List.of(),
-                buttons,
-                MenuDialogs.COLUMNS,
-                exit);
+                        clicker -> enter(visit, base, number))));
+        this.till
+                .next(shelf)
+                .ifPresent(step -> this.till.price(step).ifPresent(price -> {
+                    Component label = step.isNewPage()
+                            ? this.messages.text("storage.grow.page", step.page(), price)
+                            : this.messages.text("storage.grow.row", Growth.ROW, price);
+                    buttons.add(MenuEntry.of(label, Material.GOLD_INGOT, clicker -> confirm(visit, base, step, price)));
+                }));
+        List<Component> text = new ArrayList<>();
+        if (result != null) text.add(result);
+        text.add(this.messages.text("storage.menu.own"));
+        if (shelf.isDelivered()) text.add(this.messages.text("storage.menu.arrived"));
+        Consumer<Player> back =
+                visit.isForAll() ? clicker -> load(visit, shelves -> showStations(visit, shelves)) : null;
+        this.windows.show(visit.player(), this.messages.text("storage.menu.title", base.name()), text, buttons, back);
     }
 
     private void enter(Visit visit, StationBase base, int number) {
+        if (!isAtChest(visit)) return;
         Player player = visit.player();
-        if (!this.desk.canReach(player, visit.place())) {
-            this.messages.send(player, "storage.too-far");
-            return;
-        }
         this.desk.open(
                 player,
                 new Compartment(player.getUniqueId(), base.id(), number),
-                this.messages.text("storage.menu.compartment-title", base.name(), number),
+                this.messages.text("storage.menu.page-title", base.name(), number),
                 visit.place());
     }
 
-    private void confirm(Visit visit, StationBase base, int number, String price) {
-        List<ActionButton> buttons = List.of(this.dialogs.button(
-                this.messages.text("storage.menu.buy-now", price), Material.GOLD_INGOT, (clicker, view) -> {
-                    buy(visit, base, number);
-                }));
-        this.dialogs.show(
+    private void confirm(Visit visit, StationBase base, Step step, String price) {
+        this.windows.show(
                 visit.player(),
                 this.messages.text("storage.menu.title", base.name()),
-                List.of(text(this.messages.text("storage.menu.buy-question", number, Compartment.SLOTS, price))),
-                List.of(),
-                buttons,
-                MenuDialogs.COLUMNS,
-                back(() -> show(visit, base, null)));
+                List.of(this.messages.text("storage.grow.question", step.page(), step.slots(), price)),
+                List.of(MenuEntry.of(
+                        this.messages.text("storage.menu.buy-now", price),
+                        Material.GOLD_INGOT,
+                        clicker -> buy(visit, base, step))),
+                clicker -> show(visit, base, null));
     }
 
-    private void buy(Visit visit, StationBase base, int number) {
+    private void buy(Visit visit, StationBase base, Step step) {
+        if (!isAtChest(visit)) return;
         Player player = visit.player();
-        if (!this.desk.canReach(player, visit.place())) {
-            this.messages.send(player, "storage.too-far");
-            return;
-        }
-        this.till.buy(player, new Compartment(player.getUniqueId(), base.id(), number), result -> {
+        this.till.buy(player, base.id(), step, result -> {
             // Also in the chat, where it stays
             player.sendMessage(result);
             if (this.desk.canReach(player, visit.place())) show(visit, base, result);
@@ -242,19 +228,7 @@ final class StorageMenu {
     }
 
     private void show(Visit visit, StationBase base, @Nullable Component result) {
-        load(visit, shelves -> showCompartments(visit, base, shelves.getOrDefault(base.id(), Shelf.EMPTY), result));
+        load(visit, shelves -> showPages(visit, base, shelf(shelves, base), result));
     }
     // endregion
-
-    private ActionButton back(Runnable to) {
-        return this.dialogs.button(this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> to.run());
-    }
-
-    private ActionButton close() {
-        return this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
-    }
-
-    private static DialogBody text(Component text) {
-        return DialogBody.plainMessage(text);
-    }
 }

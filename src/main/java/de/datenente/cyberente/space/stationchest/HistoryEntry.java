@@ -21,29 +21,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.auction;
+package de.datenente.cyberente.space.stationchest;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.time.Instant;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
 
-import java.util.OptionalLong;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-
-class WindowsTest {
-
-    @Test
-    void readsWholeNumbers() {
-        assertEquals(OptionalLong.of(1), Windows.amount("1"));
-        assertEquals(OptionalLong.of(100_000), Windows.amount("100000"));
-        // As prices are shown
-        assertEquals(OptionalLong.of(1_500), Windows.amount("1.500"));
-    }
-
-    /** 1.5 must not become 15. */
-    @ParameterizedTest
-    @ValueSource(strings = {"0", "-5", "1,5", "1.5", "1.50", "abc", "", "9999999999999999999", "1..500", ".500", "5k"})
-    void refusesEverythingElse(String typed) {
-        assertEquals(OptionalLong.empty(), Windows.amount(typed));
-    }
-}
+/** Who has put in or taken something. */
+public record HistoryEntry(Instant time, String player, boolean isTaken, int amount, Material type, Component item) {}

@@ -24,15 +24,17 @@
 package de.datenente.cyberente.space.features;
 
 import de.datenente.cyberente.configuration.BoundedConfig;
+import com.google.gson.JsonObject;
 import de.datenente.cyberente.features.SwitchStore;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
- * {@code plugins/CyberEnte-Space/config.json}: which features are on. Read on start, {@code /space features} changes it while the
+ * {@code plugins/CyberEnte-Space/config.json}: which features are on, and the limits of the storages. Read on start, {@code /space features} changes it while the
  * server runs. In a new file everything is off: CyberEnte installs this plugin on its own (User, 2026-12-27). A feature
  * missing in an existing file is on and gets added.
  */
@@ -110,6 +112,19 @@ public final class SpaceConfig extends BoundedConfig<SpaceObject> implements Swi
         return bounded("vehicleOwner.awayMinutes", written, 0, MAX_OWNER_MINUTES);
     }
     // endregion
+
+    /**
+     * The section for the storages; other parts read it themselves.
+     *
+     * @param first its content if there is none yet, written into the file
+     */
+    public JsonObject storage(Supplier<JsonObject> first) {
+        if (this.getStorage().getStorage() instanceof JsonObject section) return section;
+        JsonObject section = first.get();
+        this.getStorage().setStorage(section);
+        this.save();
+        return section;
+    }
 
     @Override
     public boolean isOn(Feature feature) {

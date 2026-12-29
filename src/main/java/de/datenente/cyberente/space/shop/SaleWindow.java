@@ -191,14 +191,28 @@ final class SaleWindow implements InventoryHolder {
         this.isLabelled = false;
     }
 
-    /** Empties the window for good. */
+    /**
+     * Empties the window for good; what was in it and at the mouse waits for the player. First it is saved and then taken
+     * away: whatever fails, Minecraft finds nothing at the mouse that it would put into the inventory as well.
+     */
+    void handOver(Player player, PlayerSeller seller) {
+        save(player, seller);
+        empty(player);
+        seller.keepTray();
+    }
+
+    /** The same for a player who is here: nothing waits, the items are only in the answer. */
     List<ItemStack> takeAll(Player player, PlayerSeller seller) {
         List<ItemStack> items = items(player);
-        for (int slot = 0; slot < SIZE; slot++) this.inventory.setItem(slot, null);
-        player.setItemOnCursor(null);
+        empty(player);
         seller.setTray(this.group, List.of());
-        this.saved = List.of();
         return items;
+    }
+
+    private void empty(Player player) {
+        player.setItemOnCursor(null);
+        for (int slot = 0; slot < SIZE; slot++) this.inventory.setItem(slot, null);
+        this.saved = List.of();
     }
     // endregion
 

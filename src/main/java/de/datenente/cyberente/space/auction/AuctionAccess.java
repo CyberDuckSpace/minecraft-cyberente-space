@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.auction;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.space.menus.Windows;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;

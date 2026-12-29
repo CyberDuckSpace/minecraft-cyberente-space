@@ -41,6 +41,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -278,6 +279,11 @@ final class ShopMenu {
     /** The money is counted by the till. Clicked twice it is bought and paid twice. */
     private void buy(Player player, ShopGroup group, ShopOffer offer, int packs, Counter counter) {
         if (!isAllowed(player)) return;
+        // Money is worth nothing to somebody who has everything
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            this.messages.send(player, "shop.creative");
+            return;
+        }
         if (!canBuy(player, group, counter)) {
             this.messages.send(player, "shop.too-far");
             return;

@@ -26,17 +26,14 @@ package de.datenente.cyberente.space.shop;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.hibernate.PluginDatabase;
-import de.datenente.cyberente.menu.MenuArea;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuIcon;
-import de.datenente.cyberente.menu.Menus;
-import de.datenente.cyberente.menu.PluginTab;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -129,7 +126,7 @@ public final class ShopModule {
         ShopMenu menu = new ShopMenu(
                 scheduler,
                 messages,
-                trade(core, messages),
+                SpaceMenus.trade(core, messages),
                 core::getMoney,
                 catalog.groups(),
                 buyList,
@@ -151,13 +148,6 @@ public final class ShopModule {
                 .addButton(new MenuButton(
                         messages.text("menu.shop"), ShopCommand.PERMISSION, enabled, Material.EMERALD, menu::open));
         this.command = new SwitchedCommand(new ShopCommand(menu, messages), enabled);
-    }
-
-    /** All plugins put their shops there. */
-    private static Menus trade(CyberEnteCore core, Messages messages) {
-        PluginTab tab = new PluginTab("space", messages.text("settings.plugin.space"), MenuIcon.of(Material.ENDER_EYE));
-        MenuArea area = new MenuArea("trade", messages.text("settings.area.trade"), MenuIcon.of(Material.EMERALD));
-        return core.getMenus().in(core.getMenuAreas().share(tab, area));
     }
 
     private Shopkeeper nova(MoonStation station, LandingPads pads, BooleanSupplier enabled, Consumer<Player> onClick) {

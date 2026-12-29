@@ -256,14 +256,15 @@ record Ruin(Map<BlockPos, String> blocks, List<BlockPos> chests, BlockPos coins)
 
         /** At the places of the storage chests and the barrel; at least one is left, whatever has hit the base. */
         private List<BlockPos> loot() {
-            List<BlockPos> chests = new ArrayList<>(all("chest").toList());
+            List<BlockPos> chests = new ArrayList<>(
+                    Stream.concat(all("chest"), all("trapped_chest")).toList());
             List<BlockPos> barrels = all(name(BaseLayout.LOOT)).toList();
             int missing = this.random.nextInt(chests.size());
             this.blocks.put(chests.remove(missing), AIR);
             barrels.forEach(barrel -> this.blocks.put(barrel, AIR));
             if (this.random.nextBoolean()) chests.addAll(barrels);
             for (BlockPos chest : chests) {
-                String block = this.before.get(chest);
+                String block = this.before.get(chest).replace("trapped_chest", "chest");
                 this.blocks.put(chest, name(block).equals("chest") ? block : "chest[facing=west,type=single]");
             }
             return List.copyOf(chests);

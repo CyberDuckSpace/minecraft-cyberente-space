@@ -23,18 +23,18 @@
  */
 package de.datenente.cyberente.space.freight;
 
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.auction.AuctionAccess;
 import de.datenente.cyberente.space.auction.AuctionConfig;
-import de.datenente.cyberente.space.auction.Windows;
 import de.datenente.cyberente.space.freight.FreightDatabase.Contents;
 import de.datenente.cyberente.space.freight.FreightDatabase.PostResult;
 import de.datenente.cyberente.space.freight.FreightDesk.Posted;
+import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -112,7 +112,7 @@ final class CrateMenu {
         Order order = contents.order();
         List<Component> text = new ArrayList<>();
         text.add(this.messages.text("crate.menu.stacks", contents.stacks()));
-        List<ActionButton> buttons = new ArrayList<>();
+        List<MenuEntry> buttons = new ArrayList<>();
         if (order == null) {
             buttons.add(this.windows.button(
                     this.messages.text("crate.menu.open"),
@@ -133,7 +133,7 @@ final class CrateMenu {
                         clicker -> this.orders.cancel(clicker, order)));
             }
         }
-        this.windows.show(player, this.messages.text("crate.item.name"), text, buttons, this.windows.close());
+        this.windows.show(player, this.messages.text("crate.item.name"), text, buttons);
     }
 
     private void openStorage(Player player, Crate crate) {
@@ -176,7 +176,7 @@ final class CrateMenu {
                 player.sendMessage(range(visit.service()));
                 return;
             }
-            List<ActionButton> buttons = this.bases.all().stream()
+            List<MenuEntry> buttons = this.bases.all().stream()
                     .map(base -> this.windows.button(
                             this.messages.text("freight.post.confirm", base.name()),
                             Material.EMERALD,
@@ -191,8 +191,7 @@ final class CrateMenu {
                                     "freight.order.wage", visit.service().format(wage)),
                             this.messages.text("auction.menu.balance", visit.money()),
                             this.messages.text("freight.post.where")),
-                    buttons,
-                    this.windows.close());
+                    buttons);
         });
     }
 
@@ -231,7 +230,7 @@ final class CrateMenu {
         this.access.visit(
                 player,
                 visit -> this.windows.load(player, this.database.goods(order.crate()), goods -> {
-                    List<ActionButton> buttons = List.of(
+                    List<MenuEntry> buttons = List.of(
                             this.windows.button(
                                     this.messages.text("freight.order.load"),
                                     Material.CHEST_MINECART,
@@ -244,8 +243,7 @@ final class CrateMenu {
                             player,
                             this.messages.text("freight.order.title"),
                             this.texts.describe(order, goods, visit.service()),
-                            buttons,
-                            this.windows.close());
+                            buttons);
                 }));
     }
 
