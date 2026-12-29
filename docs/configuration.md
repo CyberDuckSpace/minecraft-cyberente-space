@@ -15,6 +15,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
   "features": {
     "vehicle": true,
     "cars": true,
+    "armored_car": false,
     "boats": true,
     "ufo": true,
     "ships": true,
@@ -30,6 +31,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "missions": true,
     "gravity_laser": false,
     "guns": false,
+    "combat_gear": false,
     "mars": true,
     "lobby": true,
     "lobby_home": true,
@@ -56,11 +58,12 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo` und `ships` ruhen |
+| `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo`, `ships` und `rockets` ruhen |
 | `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
+| `armored_car` | Standard. Den [Panzerwagen](features.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
-| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu. Auch `rockets` ruht |
-| `rockets` | Standard. Der Jäger hat nur seinen Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießt er [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
+| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu. |
+| `rockets` | Standard. Jäger und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
 | `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
@@ -72,6 +75,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
 | `guns` | Standard. Die [Laser Gun](features.md#waffen) fehlt in Shop und Kampfmissionen und schießt nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** trifft die Laser Gun auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
+| `combat_gear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
@@ -115,7 +119,7 @@ Pack passen).
 {
   "configVersion": 4,
   "maxSpeedKmh": 43.2, "maxReverseSpeedKmh": 10.8, "maxWaterSpeedKmh": 5.76,
-  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 36.0, "battle": 54.0, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
+  "modelMaxSpeedKmh": { "classic": 43.2, "sports": 72.0, "sedan": 54.0, "compact": 36.0, "van": 32.4, "rover": 36.0, "battle": 54.0, "armored": 28.8, "speedboat": 72.0, "motorboat": 54.0, "fishingboat": 32.4 },
   "modelSpaceSpeedKmh": { "rover": 50.0 },
   "maxCarsPerChunk": 8,
   "maxAnimalsInUfo": 6,
@@ -332,9 +336,14 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 - `amount`: wie viele man auf einmal bekommt, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items kann man auch die doppelte,
   vierfache und achtfache Menge nehmen.
 - `price`: Preis dafür in Space Coins, 1 bis 1.000.000.
+- `without`: nur im Shop, solange es dieses andere Item nicht gibt, zum Beispiel weil sein Schalter aus ist:
+  `{ "item": "iron_sword", "price": 12, "without": "energy_blade" }`.
 
 Neues Angebot gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man es ein, zum Beispiel
-`{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 20 }`
+`{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 20 }`,
+bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "price": 60 }`, `{ "item": "energy_shield", "price": 80 }`,
+`{ "item": "space_ration", "amount": 8, "price": 20 }`, `{ "item": "med_kit", "price": 35 }`, `{ "item": "vehicle:armored", "price": 450 }`, wobei Eisenschwert,
+Schild, Steak und goldener Apfel ein `without` bekommen, Bogen und Pfeile eins mit `laser_gun`,
 und die Fahrzeuge (`vehicle:compact`, `vehicle:classic` …, Modelle wie bei [`/vehicle model`](commands.md)).
 
 Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
@@ -349,6 +358,24 @@ Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst 
 - Sie kauft nur, was genau so aussieht wie neu: nichts Verzaubertes, Benanntes, Beschädigtes, Gefülltes und nichts Geliehenes.
 - Der Preis muss unter dem liegen, was das Item oder alle Zutaten dafür im Shop kosten. Sonst kauft sie es nicht, und das Log nennt es
   beim Start.
+
+## Kampf-Sachen
+
+`combat.json`, gelesen beim Start. Ein falscher Wert steht im Log, dann gilt der mitgelieferte. Schon vorhandene Klingen, Schilde und Rationen behalten ihre Werte. Preise stehen in der [`shop.json`](#shop).
+
+```json
+{
+  "energyBlade": { "damage": 7, "push": 1.2 },
+  "energyShield": { "durability": 600 },
+  "spaceRation": { "food": 10, "saturation": 18 },
+  "medKit": { "heal": 10, "cooldownSeconds": 30 },
+  "armoredCar": { "protectionPercent": 50, "hits": 5, "laserDamage": 5 }
+}
+```
+
+- `damage`, `heal`, `laserDamage`: zwei sind ein Herz. `push`: ein normaler Schlag hat 0,4.
+- `durability`: ein normaler Schild hat 336. `food`, `saturation`: ein Steak hat 8 und 12,8.
+- `protectionPercent`: so viel Schaden hält der Panzerwagen von den Insassen ab. `hits`: so viele Schläge bauen ihn ab.
 
 ## Lager
 

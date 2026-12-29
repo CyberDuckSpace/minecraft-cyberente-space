@@ -271,6 +271,12 @@ Tageslimit, volles Konto, Preise, Orte). Servertests sind geschrieben, aber noch
 Tod, Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der Maus, volles Inventar, zwei Server, Datenbank-Ausfall. Der Skin von Vega
 (`entity/npc/vega`) fehlt noch im Pack: Ohne ihn sehen Java-Spieler mit Pack dort eine fehlende Textur, also erst das Pack, dann `selling`.
 
+## Zu prüfen: Kampf-Sachen und Panzerwagen
+
+Schalter `combat_gear` und `armored_car`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests (Werte, Preise und Ersatz im Shop, Wegstoßen, Tasten, Schutz, Modell). Servertests sind
+geschrieben, aber noch nicht gelaufen: Craften mit Verzauberung, Laser gegen beide Schilde, Schalter, Modell aus dem Pack. Offen: alles mit Spielern auf Java und Bedrock, vor allem Schild und Med-Kit auf Bedrock, Ration
+essen auf Bedrock, Blick aus dem Panzerwagen, Zielen und Raketen während der Fahrt, Folia. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
+
 ## Zu prüfen: UFO und Raumschiffe
 
 Geprüft auf Paper 26.3 mit simulierten Piloten: Fliegen, Aussteigen, Laderaum, Boxen, Laser, Strahl und Tiere, Hupe, Plätze auf Bedrock,

@@ -45,6 +45,12 @@ einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener
 
 ## Waffen
 
-Wer wo getroffen werden darf, steht nur in `combat/HitRules`. Jede Waffe fragt `canHit(angreifer, ziel)` und verletzt mit `HitRules.hurt`, dann
+Wer wo getroffen werden darf, steht nur in `combat/HitRules`. Jede Waffe fragt `canHit(angreifer, ziel)` und verletzt mit `HitRules.hurt`, jeder Laser mit `hurtByLaser`, dann
 gelten PvP der Welt, andere Plugins und die Party von selbst. Angreifen kann jedes Lebewesen, auch eine Wache.
 Einen Strahl bis zum ersten Block oder Ziel liefert `combat/RegionRay`, er endet an der Region. Die Regeln für Spieler: [Raketen und Laser](features.md#raketen-und-laser-des-jägers).
+
+**Laser** haben mit `combat_gear` eine eigene Schadensart (`cyberente:laser` im Datapack der Jar), die durch normale Schilde geht. Nur `hurtByLaser` benutzt sie:
+Wer von dort verletzt, ob Laser Gun, Fahrzeug, Wache oder Räuber, wird vom Energieschild aufgehalten. Schutz gegen Laser in einem Anzug gehört auch dorthin.
+
+**Bewaffnete Fahrzeuge** setzen `ArmedVehicle` um (`place()`, `forward()`, `guns()`) und nennen ein `VehicleLaser`, einen `RocketLauncher` oder beides als `VehicleTool`; ein `GunSight` zielt für
+beide. Ein Auto mit `"turret": [x, y, z]` in `vehicle-models.json` ist ein Panzerwagen: Dort kommt der Laser heraus, `ArmorListener` hält Schaden ab.
