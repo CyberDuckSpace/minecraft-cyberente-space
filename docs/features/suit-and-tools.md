@@ -30,7 +30,8 @@ Anzüge von früher zählen als Netherit. Jedes Modul hat drei Stufen.
   Herzen, lädt nach 15/12/10 s ohne Treffer).
 - **Hose:** schneller laufen (10/20/30 %), schneller abbauen (15/30/50 %).
 - **Stiefel:** Sprungdüsen (2/2,7/3,5 Blöcke), weiche Landung (−50/−80/−100 % Fallschaden), Magnet (4/7/10 Blöcke, nicht beim Schleichen).
-- **Upgrade-Bank** in jeder Mond- und Marsstation: kauft und baut ein in einem Schritt, baut Module als Item wieder aus.
+- **Upgrade-Bank** in jeder Mond- und Marsstation: kauft und baut ein in einem Schritt, baut Module als Item wieder aus. Im Kreativmodus kostet
+  nichts etwas, der Preis steht trotzdem da.
 - **Verbessern:** Ein eingebautes Modul wird im Anzug besser, für den Preis der nächsten Stufe und auch mit vollem Inventar. Der Inhalt des Rucksacks bleibt
   drin, Ausgeschaltetes bleibt aus. Ist das Teil beim Bezahlen weg, liegt die bezahlte Stufe als Item im Inventar.
 - **Rucksack:** Der Inhalt steckt im Anzug und geht überall mit ihm mit; keine Shulkerkisten, gefüllten Bündel und Rucksäcke darin, höchstens 32 KB. Am Boden
