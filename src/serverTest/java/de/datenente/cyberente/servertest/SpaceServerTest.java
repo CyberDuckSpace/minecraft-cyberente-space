@@ -176,6 +176,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         new GravityChecks(this).run();
         new GunChecks(this).run();
         new RocketChecks(this).run();
+        new CombatChecks(this).run();
         new OnboardChecks(this).run();
         new MissionChecks(this).run();
     }
@@ -620,6 +621,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> packModels(place).equals(List.of("cyberente:car_battle_red")), "wrong or no model");
             removeCar(place);
         });
+        check("the armoured car is only there while its switch is on", () -> {
+            space("disable vehicle");
+            at(place, () -> spawnRoot(place, "armored"));
+            space("enable vehicle");
+            eventually(() -> seats(place) == 0 && roots(place) == 1, "it is there while it is off");
+            space("enable armored_car");
+            eventually(() -> packModels(place).equals(List.of("cyberente:car_armored_red")), "wrong or no model");
+            removeCar(place);
+        });
         check("a boat comes up and stays at the surface", () -> {
             space("disable vehicle");
             at(place, () -> {
@@ -738,6 +748,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                             "van",
                             "rover",
                             "battle",
+                            "armored",
                             "speedboat",
                             "motorboat",
                             "fishingboat");
