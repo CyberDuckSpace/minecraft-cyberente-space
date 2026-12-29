@@ -41,7 +41,7 @@ einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener
 
 **`DriverGrip`:** Java meldet Rechtsklicks mit leerer Hand nicht, darum ist um den Fahrer etwas zum Klicken, außer mit dem eigenen Item in der Hand.
 
-**Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Boxen und Reisen.
+**Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Tiere und Reisen.
 
 ## Waffen
 
@@ -54,3 +54,9 @@ Wer von dort verletzt, ob Laser Gun, Fahrzeug, Wache oder Räuber, wird vom Ener
 
 **Bewaffnete Fahrzeuge** setzen `ArmedVehicle` um (`place()`, `forward()`, `guns()`) und nennen ein `VehicleLaser`, einen `RocketLauncher` oder beides als `VehicleTool`; ein `GunSight` zielt für
 beide. Ein Auto mit `"turret": [x, y, z]` in `vehicle-models.json` ist ein Panzerwagen: Dort kommt der Laser heraus, `ArmorListener` hält Schaden ab.
+
+## Strahl und Frachtboxen
+
+- `ShipKind.beam()` gibt die Stärke (`BeamPower`: Reichweite, Tempo, Anzahl, Plätze, Boxen). Alles fragt `Ship.beam()`, dort kommen später Verbesserungen dazu.
+- `ShipCargo` ist, was Schiffe über Boxen wissen müssen, `CargoShips`, was Boxen über Schiffe wissen müssen. Ein Schiff hat eine feste Nummer für seine Ladung
+  (`Ship.cargoId`), sie geht mit ins Item. Die Boxen selbst stehen nie im Schiff, nur in der Datenbank.

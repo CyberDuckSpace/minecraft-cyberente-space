@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -33,7 +33,7 @@ Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `air_ge
 
 <img src="images/recipes/loading_crate.svg" alt="Rezept: Verladekiste" width="420">
 
-Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders`.
+Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders` und nicht, solange `cargo_boxes` an ist: Frachtboxen gibt es bei Nova.
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
 `suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant. Module gibt es nicht an der Werkbank, sondern an der

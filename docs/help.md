@@ -36,11 +36,12 @@ ausgeschaltet, fehlt ihr Thema.
 
 - Neben dem UFO gibt es vier weitere Raumschiffe, aus dem Shop oder von der Werkbank. Die Rezepte stehen im Rezeptbuch. Sie fliegen, landen und reisen wie das UFO: **Springen** steigt, **Sprinten** sinkt, **Mausrad** oder Zahlentaste wählt in der Leiste, **Rechtsklick** benutzt es, **F** öffnet das Bordmenü. Bedrock: Tippe auf das Bild in der Leiste.
 - **Späher**: ein Platz, mit 117 km/h das schnellste.
-- **Rettungsschiff**: sechs Plätze und vier Boxen für Tiere, Fracht nimmt nur der Frachter mit. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben in den Boxen, auch wenn du das Schiff einpackst. **Linksklick** schießt mit einem schwachen Laser.
+- **Rettungsschiff**: sechs Plätze, dazu vier für Tiere. **Rechtsklick** nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben an Bord, auch wenn du das Schiff einpackst. **Linksklick** schießt mit einem schwachen Laser.
 - **Frachter**: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit **Rechtsklick**, auf jedem Platz geht `/vehicle cargo`, von außen **Schleichen** und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. **Linksklick** schießt mit einem schwachen Laser.
 - **Jäger**: zwei Plätze, 84 km/h. **Linksklick** schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.
+- Mit `tractor_beam`: **Traktorstrahl:** Auch Rettungsschiff und Frachter ziehen Tiere und Spieler hoch, wie das UFO: Rechtsklick halten zieht, Loslassen hält fest, kurz klicken lässt los. Ins Rettungsschiff passen acht, in den Frachter zwölf, Sitze eingerechnet. Spieler dürfen jederzeit aussteigen, zahme Tiere von anderen bleiben unten.
 - Raketen (nur mit eingeschaltetem `rockets`): **Rechtsklick** (Bedrock: Tippen in der Leiste, auch `/vehicle rocket`) schießt eine ab, alle zwei Sekunden. Sie fliegt 120 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine.
-- Im Raumschiff öffnet `/vehicle` das Bordmenü. Die Aktionen gehen auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tier absetzen oder Boxen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
+- Im Raumschiff öffnet `/vehicle` das Bordmenü. Die Aktionen gehen auch einzeln: `/vehicle beam` (hochziehen, festhalten, loslassen), `/vehicle flash` oder `/vehicle laser`, `/vehicle animals` (Tiere aufnehmen oder absetzen), `/vehicle cargo`, `/vehicle honk` und `/vehicle fly [destination]`, zum Beispiel `/vehicle fly moon`.
 - Rechtsklick mit Farbstoff färbt dein Raumschiff um, auch das UFO.
 - Ein Schiff gehört dem, der es hinstellt: Nur er fliegt es, packt es ein und öffnet den Laderaum. Mehr dazu unter Fahrzeuge.
 
@@ -239,3 +240,14 @@ ausgeschaltet, fehlt ihr Thema.
 - Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.
 - Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.
 - Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.
+- Mit `cargo_boxes`: Mit **Frachtboxen**: Den Auftrag gibst du in der Box auf. Wer ihn annimmt, holt die ganze Box mit Gravitationslaser oder Traktorstrahl. Schafft er es nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück.
+
+## 📦 Frachtboxen – `/cyberente help cargo_boxes` (oder `frachtbox`, `frachtboxen`)
+
+- Frachtboxen gibt es bei Nova in der Hauptstation: klein mit 27 Plätzen, groß mit 54. Rechtsklick auf den Boden stellt sie hin, ein Klick öffnet sie. Das geht auf Welten mit einer Station.
+- Nur du und deine Party könnt sie öffnen und bewegen. Zum Tragen brauchst du den **Gravitationslaser**. Explosionen machen ihr nichts.
+- **In ein Schiff:** Halt die Box kurz ruhig hinten an Frachter oder Rettungsschiff, oder zieh sie mit dem Traktorstrahl hoch. In den Frachter passen vier, ins Rettungsschiff zwei kleine, ins UFO eine kleine.
+- Im Laderaum siehst du alle Boxen, öffnest sie, lädst sie aus oder wählst ein Ziel. Landest du an der Station, kommt der Inhalt in das Lager des Besitzers.
+- In einer Station leert **Alles ins Lager** die Box. Ist sie leer, packst du sie wieder ein.
+- Alte Verladekisten werden zu großen Boxen. Lose Sachen im Laderaum kannst du nur noch herausnehmen.
+- Mit `pickup_orders`: Alle deine Boxen zeigt `/auction orders`. Ist eine 24 Stunden in einem Schiff, das du nicht mehr hast, holst du sie dort zurück.
