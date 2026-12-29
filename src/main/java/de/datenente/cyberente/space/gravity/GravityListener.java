@@ -56,9 +56,6 @@ import org.jspecify.annotations.Nullable;
  */
 final class GravityListener implements Listener {
 
-    /** How far away the laser finds something (blocks). */
-    static final double REACH = 12;
-
     /** The aim can be this far off. */
     private static final double AIM_SIZE = 0.3;
 
@@ -116,7 +113,8 @@ final class GravityListener implements Listener {
         if (!isArmed) {
             if (object == null) return;
             event.setCancelled(true);
-            if (event.getHand() == EquipmentSlot.HAND && isNew(player)) this.messages.send(player, "gravity.too-heavy");
+            if (event.getHand() != EquipmentSlot.HAND || !isNew(player)) return;
+            if (!object.owner().click(player, object)) this.messages.send(player, "gravity.too-heavy");
             return;
         }
         boolean isBusy = this.hands.heldBy(player.getUniqueId()) != null;
@@ -184,7 +182,11 @@ final class GravityListener implements Listener {
         }
         Held held = this.hands.heldBy(player.getUniqueId());
         if (held != null) held.release(player.getUniqueId());
-        else if (aimed == null) player.sendActionBar(this.messages.text("gravity.nothing-found"));
+        else if (aimed == null)
+            GravityBeam.miss(
+                    player.getEyeLocation(),
+                    this.hands.power(player).reach(),
+                    this.objects.services().scheduler());
         else take(player, aimed);
     }
 
@@ -213,7 +215,7 @@ final class GravityListener implements Listener {
                 .rayTrace(
                         eye,
                         eye.getDirection(),
-                        REACH,
+                        this.hands.power(player).reach(),
                         FluidCollisionMode.NEVER,
                         true,
                         AIM_SIZE,

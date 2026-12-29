@@ -13,12 +13,13 @@ version = project.property("version")
 // Versions shared by compileOnly and the test server (runServer/runFolia)
 def serverVersion = "26.2"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
-def cyberEnteVersion = "4.0.0"
-def coreVersion = "4.3.0"
+def cyberEnteVersion = "5.0.0"
+def coreVersion = "5.0.0"
 // -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
 def localCore = providers.gradleProperty("coreJar").orNull
 def cyberEnte = localCyberEnte ? files(localCyberEnte) : "de.datenente:CyberEnte:${cyberEnteVersion}@jar"
+def geyserApi = "org.geysermc.geyser:api:2.12.2-SNAPSHOT"
 def core = localCore ? files(localCore) : "de.datenente:CyberEnte-Core:${coreVersion}@jar"
 
 repositories {
@@ -34,6 +35,14 @@ repositories {
     maven {
         name = "CodeMC"
         url = uri("https://repo.codemc.io/repository/maven-public/")
+    }
+    maven {
+        name = "opencollab"
+        url = uri("https://repo.opencollab.dev/main/")
+        content {
+            includeGroupByRegex("org\\.geysermc.*")
+            includeGroupByRegex("org\\.cloudburstmc.*")
+        }
     }
     // CyberEnte and the core have no Maven repository: their jars come from the GitHub releases
     exclusiveContent {
@@ -80,6 +89,32 @@ sourceSets {
     }
 }
 
+// Geyser asks for own entities before any plugin runs: a small extension of its own, CyberEnte-Space-Geyser.jar
+sourceSets {
+    geyser
+}
+
+def geyserJar = tasks.register("geyserJar", Jar) {
+    description = "Builds the extension for Geyser."
+    archiveFileName = "${project.name}-Geyser.jar"
+    from sourceSets.geyser.output
+}
+
+tasks.named("compileGeyserJava") {
+    // Geyser also runs on older versions of Java than this plugin
+    options.encoding = "UTF-8"
+    options.release = 21
+}
+
+tasks.named("processGeyserResources") {
+    def props = [version: version]
+    inputs.properties props
+    filteringCharset "UTF-8"
+    filesMatching("extension.yml") {
+        expand props
+    }
+}
+
 def moonTemplates = layout.buildDirectory.dir("generated/moon-templates")
 
 def generateMoonTemplates = tasks.register("generateMoonTemplates", JavaExec) {
@@ -106,6 +141,10 @@ dependencies {
     compileOnly(core)
     compileOnly(cyberEnte)
 
+    // Own entities for Bedrock players; optional, comes with Geyser
+    compileOnly(geyserApi)
+    geyserCompileOnly(geyserApi)
+
     // Tests (JUnit 6 + Mockito, no running server)
     testImplementation(core)
     testImplementation(cyberEnte)
@@ -113,6 +152,8 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testImplementation("org.mockito:mockito-core:5.25.0")
     testImplementation(sourceSets.generator.output)
+    testImplementation(sourceSets.geyser.output)
+    testImplementation(geyserApi)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
@@ -152,6 +193,7 @@ tasks.named("runFolia") {
 // ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
 // -PtestFolia takes Folia instead of Paper.
 // -PtestServer=26.3 takes another version of Minecraft.
+// -PtestOnly=guards,races runs only these groups and those they need, while working on them; all are in SpaceServerTest.
 // -PtestDatabase=127.0.0.1:3306 also checks the database; it has to be an empty one, user root, password "servertest".
 sourceSets {
     serverTest {
@@ -178,7 +220,8 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }, serverTestJar.flatMap {
         it.archiveFile
     })
-    timeout = Duration.ofMinutes(9)
+    // The complete test takes 7 to 10 minutes
+    timeout = Duration.ofMinutes(12)
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()
@@ -202,6 +245,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         }
     }
     systemProperty("servertest.database", database != null)
+    systemProperty("servertest.only", providers.gradleProperty("testOnly").getOrElse(""))
     doLast {
         def result = new File(folder, "server-test.txt")
         if (!result.exists()) throw new GradleException("The server stopped before the checks were done")
@@ -218,6 +262,7 @@ tasks {
     build {
         dependsOn(spotlessApply)
         dependsOn(shadowJar)
+        dependsOn(geyserJar)
     }
 }
 

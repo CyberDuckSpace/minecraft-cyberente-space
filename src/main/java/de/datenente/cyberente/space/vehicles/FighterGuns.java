@@ -24,16 +24,26 @@
 package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
+import org.bukkit.util.Vector;
 
-/** What the fighter shoots with: the laser needs nothing, every rocket is an item. */
+/** What the fighter and the combat plane shoot with: the laser needs nothing, every rocket is an item. */
 final class FighterGuns implements ShipAbility {
     private final VehicleTool laser;
     private final VehicleTool rockets;
 
-    FighterGuns(Ship ship) {
+    /** @param rail where the rockets hang */
+    private FighterGuns(Ship ship, VehicleLaser.Strength strength, Vector rail) {
         GunSight sight = new GunSight(ship);
-        this.laser = new ShipLaser(ship, sight).tool();
-        this.rockets = new RocketLauncher(ship, sight).tool();
+        this.laser = new VehicleLaser(ship, sight, strength).tool();
+        this.rockets = new RocketLauncher(ship, sight, rail).tool();
+    }
+
+    static FighterGuns ofShip(Ship ship) {
+        return new FighterGuns(ship, VehicleLaser.FIGHTER, RocketLauncher.WINGS);
+    }
+
+    static FighterGuns ofPlane(Ship ship) {
+        return new FighterGuns(ship, VehicleLaser.COMBAT_PLANE, RocketLauncher.PLANE_WINGS);
     }
 
     @Override

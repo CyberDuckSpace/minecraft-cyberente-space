@@ -70,6 +70,11 @@ public final class Furniture {
         set(x, 1, z, "chest[facing=" + facing + ",type=single,waterlogged=false]");
     }
 
+    /** The one all players share. */
+    public void stationChest(int x, int z, String facing) {
+        set(x, 1, z, "trapped_chest[facing=" + facing + ",type=single,waterlogged=false]");
+    }
+
     public void enderChest(int x, int z, String facing) {
         set(x, 1, z, "ender_chest[facing=" + facing + ",waterlogged=false]");
     }

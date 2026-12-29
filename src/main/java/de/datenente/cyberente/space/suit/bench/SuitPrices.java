@@ -26,52 +26,28 @@ package de.datenente.cyberente.space.suit.bench;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import de.datenente.cyberente.space.suit.SuitConfig;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
-/** {@code suit.json}: what the modules cost at the suit bench, for each level. */
+/** What the modules cost at the suit bench, for each level. */
 public record SuitPrices(Map<SuitModule, List<Price>> modules) {
-
-    static final String FILE_NAME = "suit.json";
-
-    private static final long MAX_COINS = 1_000_000;
-
-    /** As many as fit into an inventory. */
-    private static final int MAX_ITEMS = 36 * 64;
-
-    /** @param coins not asked for while the server has no money */
-    public record Price(long coins, int crystals, int ore) {
-
-        private boolean isValid() {
-            return this.coins >= 0
-                    && this.coins <= MAX_COINS
-                    && this.crystals >= 0
-                    && this.crystals <= MAX_ITEMS
-                    && this.ore >= 0
-                    && this.ore <= MAX_ITEMS;
-        }
-    }
 
     private static final class Content {
         @Nullable Map<String, @Nullable List<@Nullable Price>> modules;
     }
 
-    public static SuitPrices load(Path dataDirectory, Logger logger) {
-        JsonObject bundled = JsonFiles.resource(SuitPrices.class, FILE_NAME, logger)
-                .orElseThrow(() -> new IllegalStateException(FILE_NAME + " is missing in the jar"));
-        Path file = dataDirectory.resolve(FILE_NAME);
-        if (Files.notExists(file)) {
-            JsonFiles.write(file, bundled, logger);
-            return read(bundled, bundled, logger);
-        }
-        return read(JsonFiles.file(file, logger).orElse(bundled), bundled, logger);
+    /** Those of the template for what is missing or wrong. */
+    public static SuitPrices read(JsonObject json, Logger logger) {
+        JsonObject bundled = JsonFiles.resource(SuitPrices.class, SuitConfig.FILE_NAME, logger)
+                .orElseThrow(() -> new IllegalStateException(SuitConfig.FILE_NAME + " is missing in the jar"));
+        return read(json, bundled, logger);
     }
 
     /** Modules that are missing or have a mistake cost what they cost in {@code bundled}. */
@@ -82,7 +58,8 @@ public record SuitPrices(Map<SuitModule, List<Price>> modules) {
             Content content = new Gson().fromJson(json, Content.class);
             if (content.modules != null) own = content.modules;
         } catch (JsonParseException problem) {
-            logger.warning("Mistake in " + FILE_NAME + ", the default prices are used: " + problem.getMessage());
+            logger.warning(
+                    "Mistake in " + SuitConfig.FILE_NAME + ", the default prices are used: " + problem.getMessage());
         }
         Map<SuitModule, List<Price>> prices = new EnumMap<>(SuitModule.class);
         for (SuitModule module : SuitModule.values()) {
@@ -92,8 +69,8 @@ public record SuitPrices(Map<SuitModule, List<Price>> modules) {
                 continue;
             }
             if (levels != null) {
-                logger.warning("\"" + module.id() + "\" in " + FILE_NAME + " needs " + SuitModule.MAX_LEVEL
-                        + " levels with coins, crystals and ore, the default prices are used");
+                logger.warning("\"" + module.id() + "\" in " + SuitConfig.FILE_NAME + " needs " + SuitModule.MAX_LEVEL
+                        + " levels with coins, crystals, ore and resin, the default prices are used");
             }
             prices.put(module, List.copyOf(defaults.get(module.id())));
         }

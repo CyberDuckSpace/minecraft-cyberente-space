@@ -30,6 +30,7 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import org.bukkit.GameMode;
 import org.bukkit.Sound;
@@ -75,8 +76,16 @@ final class FlagListener implements Listener {
     /** While the feature is off flags are neither placed nor removed; flag items stay protected. */
     private final BooleanSupplier enabled;
 
+    private final BiPredicate<Player, Block> mayChange;
+
     FlagListener(
-            FlagRegistry registry, FlagDesigns designs, FlagItem flagItem, Messages messages, BooleanSupplier enabled) {
+            FlagRegistry registry,
+            FlagDesigns designs,
+            FlagItem flagItem,
+            Messages messages,
+            BooleanSupplier enabled,
+            BiPredicate<Player, Block> mayChange) {
+        this.mayChange = mayChange;
         this.enabled = enabled;
         this.registry = registry;
         this.designs = designs;
@@ -112,6 +121,7 @@ final class FlagListener implements Listener {
             this.messages.send(player, "flag.not-allowed");
             return;
         }
+        if (!this.mayChange.test(player, block)) return;
         Optional<FlagMount> mount = FlagMasts.mountFor(block, event.getBlockFace());
         if (mount.isEmpty()) {
             this.messages.send(player, "flag.needs-mast", FlagMasts.MIN_HEIGHT);
@@ -179,6 +189,7 @@ final class FlagListener implements Listener {
     }
 
     void breakByHand(Player player, FlagData flag) {
+        if (!this.mayChange.test(player, player.getWorld().getBlockAt(flag.x(), flag.y(), flag.z()))) return;
         // Only the first of several hits (or players) gets the item: remove() is atomic
         this.registry.remove(flag.id(), removalBy(player));
     }

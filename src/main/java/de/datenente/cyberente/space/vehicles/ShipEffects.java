@@ -44,10 +44,15 @@ final class ShipEffects {
     /** Slower than this part of its top speed the engines have no fire. */
     static final double FIRE_SPEED = 0.25;
 
+    /** The roar of a plane is this long. */
+    static final int ENGINE_INTERVAL_TICKS = 20;
+
     private final Pig seat;
     private final List<Vector3f> engines;
+    private final boolean isPlane;
 
-    ShipEffects(Pig seat, List<Vector3f> engines) {
+    ShipEffects(Pig seat, List<Vector3f> engines, boolean isPlane) {
+        this.isPlane = isPlane;
         this.seat = seat;
         this.engines = engines;
     }
@@ -63,7 +68,8 @@ final class ShipEffects {
         switch (phase) {
             case MANUAL, WAITING -> {
                 if (!isFlown) return;
-                if (ticks % HUM_INTERVAL_TICKS == 0) sound(Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.6f);
+                if (this.isPlane) roar(ticks, flight);
+                else if (ticks % HUM_INTERVAL_TICKS == 0) sound(Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.6f);
                 if (ticks % 2 == 0 && flight.speed() > flight.maxSpeed() * FIRE_SPEED) fire(flight.yaw());
             }
             case WARMUP -> {
@@ -79,6 +85,19 @@ final class ShipEffects {
             }
             case DESCENT -> world.spawnParticle(Particle.END_ROD, below, 3, 0.9, 0.1, 0.9, 0.01);
         }
+    }
+
+    /** Louder and higher the faster it flies. */
+    private void roar(int ticks, ShipFlight flight) {
+        if (ticks % ENGINE_INTERVAL_TICKS != 0) return;
+        float speed = (float) (Math.abs(flight.speed()) / flight.maxSpeed());
+        sound(Sound.ENTITY_MINECART_RIDING, 0.25f + 0.35f * speed, 0.6f + 1.1f * speed);
+    }
+
+    /** The engines are switched on. */
+    void start() {
+        if (this.isPlane) sound(Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, 1f, 0.6f);
+        else sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
     }
 
     private void fire(float yaw) {

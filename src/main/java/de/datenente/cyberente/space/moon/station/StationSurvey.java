@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.stream.IntStream;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
@@ -47,6 +48,9 @@ public final class StationSurvey {
 
     /** A pillar under the station goes down at most this far. */
     private static final int MAX_FILL = 64;
+
+    /** Over the void the ground is only this thick. */
+    private static final int ISLAND_DEPTH = 6;
 
     private final StationSite site;
     private final Terrain terrain;
@@ -104,6 +108,27 @@ public final class StationSurvey {
         return isNatural(floor) ? OptionalInt.of(floor) : OptionalInt.empty();
     }
 
+    /**
+     * Like {@link #freeFloor}, but as high as most of the ground is: a hole or the end of an island pulls nothing down. Empty as
+     * well if there is no ground at all.
+     */
+    public OptionalInt commonFloor() {
+        int[] heights = flatHeights().filter(height -> height > this.minHeight).toArray();
+        if (heights.length == 0) return OptionalInt.empty();
+        int floor = heights[heights.length / 2];
+        return isNatural(floor) ? OptionalInt.of(floor) : OptionalInt.empty();
+    }
+
+    /** Of the ground in the flat area, the lowest first. */
+    private IntStream flatHeights() {
+        int radius = this.terrain.area().reach();
+        return IntStream.rangeClosed(-radius, radius)
+                .flatMap(dx -> IntStream.rangeClosed(-radius, radius)
+                        .filter(dz -> this.terrain.isFlat(dx, dz))
+                        .map(dz -> ground(dx, dz)))
+                .sorted();
+    }
+
     /** Whether players have built nothing on the way to this height of the floor. */
     boolean isNatural(int floor) {
         return firstBuilt(floor).isEmpty();
@@ -152,7 +177,7 @@ public final class StationSurvey {
         for (int y = highest(dx, dz); y > height; y--) {
             changes.put(world(dx, y, dz), Material.AIR);
         }
-        int lowest = Math.max(this.minHeight, height - MAX_FILL);
+        int lowest = Math.max(this.minHeight, height - (isBottomless(dx, dz) ? ISLAND_DEPTH : MAX_FILL));
         for (int y = height; y > lowest && isOpen(type(dx, y, dz)); y--) {
             changes.put(world(dx, y, dz), this.terrain.fill());
         }
@@ -164,11 +189,16 @@ public final class StationSurvey {
      * @param building relative to the middle of the site and its floor
      */
     public Map<ChunkPos, List<Placement>> placements(int floor, Map<BlockPos, BlockData> building) {
+        return placements(floor, levelling(floor), building);
+    }
+
+    /** @param prepared what is placed before the building, in the world */
+    public Map<ChunkPos, List<Placement>> placements(
+            int floor, Map<BlockPos, Material> prepared, Map<BlockPos, BlockData> building) {
         Map<Material, BlockData> ground = new EnumMap<>(Material.class);
         Map<BlockPos, BlockData> blocks = new HashMap<>();
-        levelling(floor)
-                .forEach((pos, material) ->
-                        blocks.put(pos, ground.computeIfAbsent(material, Material::createBlockData)));
+        prepared.forEach(
+                (pos, material) -> blocks.put(pos, ground.computeIfAbsent(material, Material::createBlockData)));
         building.forEach((pos, data) -> blocks.put(world(pos.x(), floor + pos.y(), pos.z()), data));
 
         Map<ChunkPos, List<Placement>> placements = new HashMap<>();
@@ -205,7 +235,7 @@ public final class StationSurvey {
         return type.getKey().getKey() + " at " + world.x() + " " + world.y() + " " + world.z();
     }
 
-    BlockPos world(int dx, int y, int dz) {
+    public BlockPos world(int dx, int y, int dz) {
         return new BlockPos(this.site.x() + dx, y, this.site.z() + dz);
     }
 
@@ -213,7 +243,7 @@ public final class StationSurvey {
     /** The highest block that is no air. */
     private int highest(int dx, int dz) {
         int y = this.maxHeight - 1;
-        while (y > this.minHeight && type(dx, y, dz).isAir()) y--;
+        while (y > this.minHeight && Terrain.isAir(type(dx, y, dz))) y--;
         return y;
     }
 
@@ -224,11 +254,17 @@ public final class StationSurvey {
         return y;
     }
 
-    private static boolean isOpen(Material type) {
-        return type.isAir() || type == Material.SNOW;
+    private boolean isOpen(Material type) {
+        return this.terrain.open().test(type);
     }
 
-    private Material type(int dx, int y, int dz) {
+    /** At the edge of an island in the void there is nothing to stand on. */
+    private boolean isBottomless(int dx, int dz) {
+        return ground(dx, dz) <= this.minHeight && isOpen(type(dx, this.minHeight, dz));
+    }
+
+    /** What stands in a column of the site, at a height of the world. */
+    public Material type(int dx, int y, int dz) {
         int x = this.site.x() + dx;
         int z = this.site.z() + dz;
         return this.chunks.get(new ChunkPos(x >> 4, z >> 4)).getBlockType(x & 15, y, z & 15);

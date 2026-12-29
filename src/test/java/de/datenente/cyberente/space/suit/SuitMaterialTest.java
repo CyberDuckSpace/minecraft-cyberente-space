@@ -36,7 +36,7 @@ class SuitMaterialTest {
     @Test
     void betterArmorHasRoomForMoreModules() {
         assertEquals(
-                List.of(1, 1, 2, 3),
+                List.of(1, 1, 1, 1, 2, 3),
                 Arrays.stream(SuitMaterial.values()).map(SuitMaterial::slots).toList());
     }
 
@@ -56,6 +56,10 @@ class SuitMaterialTest {
     void onlyNetheriteIsNotNamed() {
         assertEquals("suit_helmet", SuitMaterial.NETHERITE.id(SuitPiece.HELMET));
         assertEquals("suit_iron_boots", SuitMaterial.IRON.id(SuitPiece.BOOTS));
+        assertEquals("suit_chain_boots", SuitMaterial.CHAIN.id(SuitPiece.BOOTS));
+        assertEquals(
+                "cyberente:combat_netherite_chestplate_backpack",
+                SuitMaterial.NETHERITE.combatModel(SuitPiece.CHESTPLATE, true).toString());
         assertEquals("cyberente:suit", SuitMaterial.NETHERITE.worn(false).toString());
         assertEquals(
                 "cyberente:suit_leather_backpack",

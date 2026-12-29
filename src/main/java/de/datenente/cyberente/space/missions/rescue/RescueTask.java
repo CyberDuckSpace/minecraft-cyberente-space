@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.Way;
 import de.datenente.cyberente.space.missions.gear.Gear;
+import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -41,13 +42,15 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.inventory.ItemStack;
 
 /** Lead moon cows into the station while meteoroids fall; see {@link CowRescue}. */
 public final class RescueTask implements MissionTask {
 
     /** In {@code missions.json}. */
     public static final String TYPE = "rescue_cows";
+
+    /** In the shop. */
+    private static final String WHEAT = "wheat";
 
     private final Messages messages;
     private final MissionPlaces places;
@@ -78,7 +81,8 @@ public final class RescueTask implements MissionTask {
     /** All cows of a stage stand at the same place. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(Planet.MOON, here, MissionArea.GARAGE_SIDE, assignment.stageSeed());
+        return this.places.find(
+                Planet.MOON, here, MissionArea.GARAGE_SIDE, assignment.distance(), assignment.stageSeed());
     }
 
     /** The gate of the garage is open; every other room will do as well. */
@@ -92,9 +96,17 @@ public final class RescueTask implements MissionTask {
 
     /** Cows follow wheat. */
     @Override
-    public List<ItemStack> supplies(Assignment assignment) {
-        return List.of(Gear.create(
-                Material.WHEAT, assignment.stageId(), null, this.messages.lines("mission.gear.wheat.lore"), null));
+    public List<Tool> tools(Assignment assignment) {
+        return List.of(new Tool(
+                WHEAT,
+                Component.translatable(Material.WHEAT.translationKey()),
+                item -> item.getType() == Material.WHEAT,
+                () -> Gear.create(
+                        Material.WHEAT,
+                        assignment.stageId(),
+                        null,
+                        this.messages.lines("mission.gear.wheat.lore"),
+                        null)));
     }
 
     @Override

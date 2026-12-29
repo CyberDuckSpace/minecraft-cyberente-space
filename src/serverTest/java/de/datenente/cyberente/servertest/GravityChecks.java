@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.gravity.HeavyObject;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.gravity.HeavyOwner;
 import de.datenente.cyberente.space.gravity.LaserHands;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -104,8 +105,7 @@ final class GravityChecks {
                 scheduler,
                 messages,
                 new CarViewers(core.getBedrockPlayers(), player -> false),
-                new LaserHands(new GravityLaser(messages)),
-                block -> block.getX() > 45,
+                new LaserHands(new GravityLaser(messages), Track.none()),
                 enabled::get));
         HeavyOwner owner = new HeavyOwner() {
             @Override
@@ -123,10 +123,6 @@ final class GravityChecks {
         };
         HeavyObject object = this.server.at(floor, () -> {
             isTrue(objects.spawn(HeavyKind.CONTAINER, owner, floor).isEmpty(), "it is in the ground");
-            isTrue(
-                    objects.spawn(HeavyKind.CONTAINER, owner, floor.clone().add(5, 3, 0))
-                            .isEmpty(),
-                    "it is in a protected place");
             return objects.spawn(HeavyKind.CONTAINER, owner, floor.clone().add(0, 5, 0))
                     .orElseThrow();
         });

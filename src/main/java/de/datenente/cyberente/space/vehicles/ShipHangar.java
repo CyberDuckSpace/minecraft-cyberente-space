@@ -33,89 +33,38 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What {@code /vehicle} can do with spaceships: show and paint them and open their hold. Players do not get one there, they
- * come from the workbench or the shop. Call on the player's thread.
+ * What {@code /vehicle} can do with spaceships. Players do not get one there, they come from the workbench or the shop. Call on the
+ * player's thread.
  */
 public final class ShipHangar {
 
-    private final ShipItems items;
-    private final ShipModels models;
     private final Messages messages;
     private final Map<Feature, ShipFleet> fleets;
     private final ShipDestinations destinations;
     private final Predicate<Feature> isOn;
 
     ShipHangar(
-            ShipItems items,
-            ShipModels models,
-            Messages messages,
-            Map<Feature, ShipFleet> fleets,
-            ShipDestinations destinations,
-            Predicate<Feature> isOn) {
-        this.items = items;
-        this.models = models;
+            Messages messages, Map<Feature, ShipFleet> fleets, ShipDestinations destinations, Predicate<Feature> isOn) {
         this.messages = messages;
         this.fleets = fleets;
         this.destinations = destinations;
         this.isOn = isOn;
     }
 
-    /** The kinds that are switched on. */
-    List<ShipKind> kinds() {
-        return Arrays.stream(ShipKind.values())
-                .filter(kind -> this.isOn.test(kind.feature()))
-                .toList();
-    }
-
+    /** Whether any kind is switched on. */
     boolean isEnabled() {
-        return !kinds().isEmpty();
+        return Arrays.stream(ShipKind.values()).map(ShipKind::feature).anyMatch(this.isOn);
     }
 
-    // region Kinds
-    /** The answer to somebody who wants to have one. */
-    void refer(Player player, ShipKind kind) {
-        this.messages.send(player, "vehicle.ships.not-free", name(kind));
-    }
-
-    ItemStack create(ShipKind kind) {
-        return this.items.create(kind);
-    }
-
-    String name(ShipKind kind) {
-        return this.messages.raw(kind.nameKey());
-    }
-
-    long maxSpeedKmh(ShipKind kind) {
-        return Math.round(ShipFlight.MAX_SPEED * kind.pace() * Car.BLOCKS_PER_TICK_TO_KMH);
-    }
-
-    int places(ShipKind kind) {
-        return this.models.of(kind).passengers().size() + 1;
-    }
-    // endregion
-
-    /**
-     * Paints the ship in the hand of the player.
-     *
-     * @return false if there is none
-     */
-    boolean paintHeld(Player player, String color) {
-        ItemStack held = player.getInventory().getItemInMainHand();
-        if (!ShipItems.isShip(held)) return false;
-        this.items.paint(held, color);
-        player.getInventory().setItemInMainHand(held);
-        return true;
-    }
-
-    /** On the thread of the player. */
+    /** The ship this player can fly to other worlds with; planes stay in theirs. On the thread of the player. */
     Optional<Ship> flownBy(Player player) {
         return this.fleets.values().stream()
                 .map(fleet -> fleet.drivenBy(player))
                 .filter(Objects::nonNull)
+                .filter(ship -> !ship.data().kind().isPlane())
                 .findFirst();
     }
 

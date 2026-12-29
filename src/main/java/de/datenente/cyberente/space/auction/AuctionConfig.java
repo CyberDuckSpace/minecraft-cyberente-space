@@ -31,8 +31,12 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.logging.Logger;
 
-/** {@code auction.json}: the limits of the auction house and of the pickup orders. */
-public record AuctionConfig(Offers offers, Orders orders) {
+/**
+ * {@code auction.json}: the limits of the auction house, of the pickup orders and of the cargo boxes.
+ *
+ * @param maxBoxes how many cargo boxes a player can have at the same time
+ */
+public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
 
     static final String FILE_NAME = "auction.json";
 
@@ -102,7 +106,8 @@ public record AuctionConfig(Offers offers, Orders orders) {
                         orders.number("maxCrates", 1, MAX_COUNT),
                         Duration.ofHours(orders.number("hours", 1, MAX_HOURS)),
                         minWage,
-                        Math.max(minWage, orders.number("maxWage", 1, MAX_PRICE))));
+                        Math.max(minWage, orders.number("maxWage", 1, MAX_PRICE))),
+                Section.of(json, bundled, "cargoBoxes", logger).number("maxPerPlayer", 1, MAX_COUNT));
     }
 
     /** One part of the file. */

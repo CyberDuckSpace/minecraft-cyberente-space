@@ -51,7 +51,7 @@ public final class CarFleet extends Fleet<Car> {
      * @param enabled whether there are any cars or boats at the moment
      * @param allowed whether there are such ones
      */
-    public CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
+    CarFleet(CarServices services, CarItem item, BooleanSupplier enabled, Predicate<CarModel> allowed) {
         super(
                 services.platform(),
                 services.scheduler(),
@@ -59,7 +59,7 @@ public final class CarFleet extends Fleet<Car> {
                 services.parking(),
                 enabled,
                 TEXTS,
-                services.vehicle().controlMenu());
+                services.vehicle());
         this.allowed = allowed;
         this.services = services;
         this.item = item;
@@ -76,14 +76,11 @@ public final class CarFleet extends Fleet<Car> {
     }
 
     @Override
-    Optional<Placement> readItem(@Nullable ItemStack used, Player player) {
+    Optional<Placement> readItem(@Nullable ItemStack used) {
         return this.item
                 .read(used)
                 .map(car -> new Placement(
-                        root -> {
-                            this.services.tag().write(root, car);
-                            this.services.tag().writeOwner(root, player.getUniqueId());
-                        },
+                        root -> this.services.tag().write(root, car),
                         car.model().shape()));
     }
 
@@ -118,13 +115,10 @@ public final class CarFleet extends Fleet<Car> {
         if (car.data().model().hasMouth()) {
             return bedrock ? "vehicle.controls.bar-battle-bedrock" : "vehicle.controls.bar-battle-java";
         }
+        if (car.data().model().isArmored()) {
+            return bedrock ? "vehicle.controls.bar-armored-bedrock" : "vehicle.controls.bar-armored-java";
+        }
         return bedrock ? "vehicle.controls.bar-bedrock" : "vehicle.controls.bar-java";
-    }
-
-    /** Drivers of cars get the menu for all their cars: model, colour and horn. */
-    @Override
-    boolean openMenu(Player driver) {
-        return false;
     }
 
     @Override

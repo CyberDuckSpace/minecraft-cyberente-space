@@ -25,11 +25,35 @@ package de.datenente.cyberente.space.shop;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.money.Balance;
+import de.datenente.cyberente.money.Booking;
+import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.logging.Logger;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 class ShopTillTest {
 
@@ -68,4 +92,84 @@ class ShopTillTest {
         assertTrue(ShopTill.hasRoom(new ItemStack[] {bread(99), null}, BREAD, 64));
         assertFalse(ShopTill.hasRoom(new ItemStack[] {bread(99)}, BREAD, 1));
     }
+
+    // region Full inventory
+    private static final UUID BUYER = UUID.randomUUID();
+
+    private final TaskScheduler scheduler = mock();
+    private final MoneyService money = mock();
+    private final Player player = mock();
+    private final PlayerInventory inventory = mock();
+    private final ShopTill.Answer answer = mock();
+    private final ShopTill till = new ShopTill(
+            new ShopTill.Counter("shop", new ShopTill.Texts("off", "open", "full", "kept", "poor", "paid", "bought")),
+            mock(Logger.class),
+            this.scheduler,
+            mock(Messages.class),
+            () -> Optional.of(this.money));
+
+    /** Every slot is taken by something else. */
+    private void fill() {
+        ItemStack[] slots = {stack(1, 64), stack(1, 1)};
+        when(this.inventory.getStorageContents()).thenReturn(slots);
+    }
+
+    @BeforeEach
+    void prepare() {
+        when(this.player.getInventory()).thenReturn(this.inventory);
+        when(this.player.getUniqueId()).thenReturn(BUYER);
+        when(this.money.isAvailable()).thenReturn(true);
+        when(this.scheduler.runGlobal(any())).thenAnswer(call -> {
+            call.<Runnable>getArgument(0).run();
+            return null;
+        });
+        when(this.scheduler.runOn(any(), any(), any())).thenAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return null;
+        });
+    }
+
+    @Test
+    void withoutRoomNothingIsPaid() {
+        fill();
+        try (MockedStatic<ShopOrder> orders = mockStatic(ShopOrder.class)) {
+            this.till.buy(this.player, BREAD, 1, 10, this.answer);
+        }
+        verify(this.answer).accept(eq(this.player), any(), eq(false));
+        verify(this.money, never()).withdraw(any(), anyLong(), any(), any());
+        nothingIsReplaced();
+    }
+
+    /** Something was picked up while the database worked: the item waits until there is room, and comes once. */
+    @Test
+    void whatIsPaidWaitsForRoom() {
+        ItemStack bought = stack(1, 64);
+        when(bought.getType()).thenReturn(Material.BREAD);
+        when(bought.asQuantity(anyInt())).thenReturn(bought);
+        ShopOrder order = new ShopOrder(UUID.randomUUID(), bought, 1, 10, List.of());
+        when(this.money.withdraw(any(), anyLong(), any(), any()))
+                .thenReturn(
+                        CompletableFuture.completedFuture(new Booking(Booking.Status.BOOKED, new Balance(5, 1), null)));
+        fill();
+        try (MockedStatic<ShopOrder> orders = mockStatic(ShopOrder.class);
+                MockedStatic<Bukkit> server = mockStatic(Bukkit.class)) {
+            orders.when(() -> ShopOrder.of(any(), any())).thenReturn(order);
+            server.when(() -> Bukkit.getPlayer(BUYER)).thenReturn(this.player);
+
+            this.till.deliver(this.player);
+            nothingIsReplaced();
+            orders.verify(() -> ShopOrder.clear(any(), any()), never());
+
+            when(this.inventory.getStorageContents()).thenReturn(new ItemStack[] {null});
+            this.till.deliver(this.player);
+            verify(this.inventory, times(1)).addItem(bought);
+            orders.verify(() -> ShopOrder.clear(any(), any()), times(1));
+        }
+    }
+
+    private void nothingIsReplaced() {
+        verify(this.inventory, never()).addItem(any(ItemStack[].class));
+        verify(this.inventory, never()).setItem(anyInt(), any());
+    }
+    // endregion
 }

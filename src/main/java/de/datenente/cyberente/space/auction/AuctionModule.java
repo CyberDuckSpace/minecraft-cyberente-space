@@ -24,16 +24,18 @@
 package de.datenente.cyberente.space.auction;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
-import de.datenente.cyberente.switches.SwitchedCommand;
 import java.time.Clock;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -80,7 +82,7 @@ public final class AuctionModule {
         BooleanSupplier hasOrders = services.features().when(Feature.PICKUP_ORDERS);
         BooleanSupplier hasOffers = services.features().when(Feature.AUCTION);
         BooleanSupplier enabled = () -> hasOffers.getAsBoolean() || hasOrders.getAsBoolean();
-        Windows windows = new Windows(scheduler, messages);
+        Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(services.core(), messages));
         AuctionAccess access = new AuctionAccess(messages, windows, cashier::money, hasOffers);
         SellerMenu seller = new SellerMenu(messages, windows, database, desk, services.bases(), limits, access, clock);
         AuctionMenu menu = new AuctionMenu(

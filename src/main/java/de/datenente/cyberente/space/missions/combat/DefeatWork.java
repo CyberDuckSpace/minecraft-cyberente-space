@@ -86,6 +86,8 @@ public final class DefeatWork implements FieldWork {
 
     /** On the region of the place. */
     private void gather(Player player, Assignment assignment, Squad squad, Location place) {
+        // Somebody has built there: they wait at the next place
+        if (assignment.place(place.getWorld()).filter(place::equals).isEmpty()) return;
         boolean isFirst = this.enemies.present(assignment) == 0;
         int found = this.enemies.spawn(
                 player, assignment, squad, place, missing(assignment), counted -> count(assignment, counted));

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -38,6 +39,7 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Vector2f;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -72,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the car; driver and displays
  * are passengers, so they are in the same region).
  */
-public final class Car implements Vehicle, Consumer<TaskHandle> {
+public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
 
     // Physics, per tick (20 ticks = 1 second)
     // Top speeds come from vehicle.json (CarSettings), default 0.6 = 12 blocks/s ≈ 43 km/h
@@ -114,13 +116,16 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
     /** This far below the world the car is lost. */
     static final int VOID_DEPTH = 10;
 
+    /** The rockets of an armoured car hang this far beside its cannon. */
+    private static final double ROCKET_SIDE = 0.6;
+
     private final VehicleRoot root;
     private final CarBody body;
     private final CarServices services;
     private final CarFleet fleet;
     private final Messages messages;
     private final CarSettings settings;
-    private final CarHits hits = new CarHits();
+    private final CarHits hits;
     private final CarLights lights;
 
     /** Only for models with a mouth. */
@@ -148,6 +153,9 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
 
     private volatile boolean removed;
 
+    /** Stands still whatever its driver does, see {@link LentCar#hold}. */
+    private volatile boolean isHeld;
+
     // region Building
     private Car(Marker root, CarServices services, CarFleet fleet) {
         this.root = new VehicleRoot(root, services.platform().isFolia());
@@ -159,6 +167,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         Location place = this.root.place();
         this.yaw = place.getYaw();
         CarModel model = this.data.model();
+        this.hits = new CarHits(model.isArmored() ? services.armored().hits() : CarHits.USUAL);
         this.weapon = model.hasMouth() ? new CarWeapon() : null;
         this.topSpeed = this.data.hasOwnSpeed()
                 ? CarSettings.toBlocksPerTick(this.data.maxKmh())
@@ -168,14 +177,26 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 this,
                 services.vehicle(),
                 isBoat() ? ControlGroup.BOAT : ControlGroup.CAR,
-                driver -> this.settings.horn(this.data.horn()),
+                HornGroup.of(model),
                 actions());
-        this.lights = new CarLights(this::brightness, new BedrockSignal(this.body.bedrockBody)::show);
+        this.lights = new CarLights(this::brightness, this.body::signal);
     }
 
     private List<VehicleTool> actions() {
         CarWeapon mouth = this.weapon;
-        return mouth == null ? List.of() : List.of(VehicleTool.of(VehicleAction.BITE, driver -> bite(mouth)));
+        if (mouth != null) return List.of(VehicleTool.of(VehicleAction.BITE, driver -> bite(mouth)));
+        Vector3f turret = this.data.model().turret();
+        if (turret == null) return List.of();
+        GunSight sight = new GunSight(this);
+        Vector muzzle = Vector.fromJOML(turret);
+        return List.of(
+                new VehicleLaser(
+                                this,
+                                sight,
+                                VehicleLaser.Strength.ofTurret(
+                                        this.services.armored().laserDamage(), muzzle))
+                        .tool(),
+                new RocketLauncher(this, sight, muzzle.clone().setX(ROCKET_SIDE)).tool());
     }
 
     /**
@@ -257,6 +278,29 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         return this.hits.hit(this.ticks);
     }
 
+    @Override
+    public int hitsLeft() {
+        return this.hits.left();
+    }
+
+    @Override
+    public Location place() {
+        Location place = this.body.center();
+        place.setYaw(this.yaw);
+        place.setPitch(0f);
+        return place;
+    }
+
+    @Override
+    public Vector forward() {
+        return CarBody.offset(this.yaw, 0f, 1f);
+    }
+
+    @Override
+    public GunServices guns() {
+        return this.services.guns();
+    }
+
     /** Where somebody who sits here gets out, if there is a free place next to the car. */
     @Override
     public @Nullable Location exit(Entity seat) {
@@ -279,6 +323,10 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         return this.tools;
     }
 
+    void hold(boolean isHeld) {
+        this.isHeld = isHeld;
+    }
+
     /** The driver has just got in. */
     void start(Player driver) {
         this.tools.take(driver);
@@ -298,7 +346,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
             this.standing = true;
             this.lastSpeed = 0;
             this.lastLocation = null;
-            this.body.turn(this.yaw, BitePose.REST);
+            this.body.turn(this.yaw, BitePose.REST, 0);
             this.body.stand();
             save();
         }
@@ -341,6 +389,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
             return;
         }
         this.ticks++;
+        this.services.vehicle().owners().tick(this);
         if (this.body.seat.getY() < this.root.marker().getWorld().getMinHeight() - VOID_DEPTH) {
             this.fleet.fellOut(this);
             return;
@@ -365,7 +414,8 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
 
         Vector movement = detectCrash();
         if (driver != null) this.lights.drive(isBraking(this.speed, forward, backward));
-        if (driver == null) this.speed = roll(this.speed, PARKING_BRAKE);
+        if (this.isHeld) this.speed = 0;
+        else if (driver == null) this.speed = roll(this.speed, PARKING_BRAKE);
         else accelerate(forward, backward);
         if (this.steerByView && driver != null) {
             this.yaw = steerTowards(this.yaw, driver.getYaw(), this.speed);
@@ -476,7 +526,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(this.yaw, 0f);
         this.body.moveSeats(velocity, this.yaw);
-        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks));
+        this.body.turn(this.yaw, this.weapon == null ? BitePose.REST : this.weapon.pose(this.ticks), this.speed);
     }
 
     /**
@@ -514,16 +564,36 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         this.body.setColor(color);
     }
 
-    /** All cars of a driver have the colour they chose. */
     @Override
-    public boolean hasOwnColor() {
-        return false;
+    public String color() {
+        return this.data.color();
     }
 
     @Override
-    public void setHorn(HornKind kind) {
-        this.data = this.data.withHorn(kind);
-        this.services.tag().writeHorn(this.root.marker().getPersistentDataContainer(), kind);
+    public @Nullable HornKind ownHorn() {
+        return this.data.hasOwnHorn() ? this.data.horn() : null;
+    }
+
+    @Override
+    public void dropOwnHorn() {
+        if (!this.data.hasOwnHorn()) return;
+        this.data = this.data.withHorn(CarData.USUAL_HORN);
+        this.services.tag().writeHorn(this.root.marker().getPersistentDataContainer(), CarData.USUAL_HORN);
+    }
+
+    @Override
+    public @Nullable UUID owner() {
+        return this.services.tag().owner(this.root.marker().getPersistentDataContainer());
+    }
+
+    @Override
+    public void setOwner(UUID owner) {
+        this.services.tag().writeOwner(this.root.marker().getPersistentDataContainer(), owner);
+    }
+
+    @Override
+    public void pack(Player player) {
+        this.fleet.pack(player, this);
     }
 
     void exhaust() {

@@ -28,8 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import de.datenente.cyberente.space.suit.bench.SuitPrices.Price;
+import de.datenente.cyberente.space.suit.SuitConfig;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class SuitPricesTest {
 
     private static final Logger LOGGER = Logger.getLogger(SuitPricesTest.class.getName());
     private static final JsonObject BUNDLED =
-            JsonFiles.resource(SuitPrices.class, SuitPrices.FILE_NAME, LOGGER).orElseThrow();
+            JsonFiles.resource(SuitPrices.class, SuitConfig.FILE_NAME, LOGGER).orElseThrow();
 
     private static SuitPrices read(String json) {
         return SuitPrices.read(JsonParser.parseString(json).getAsJsonObject(), BUNDLED, LOGGER);

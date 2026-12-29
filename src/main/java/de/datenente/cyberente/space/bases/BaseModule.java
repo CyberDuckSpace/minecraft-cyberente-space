@@ -24,23 +24,30 @@
 package de.datenente.cyberente.space.bases;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.compass.PlaceList;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
-import de.datenente.cyberente.switches.SwitchedCommand;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.warps.Warps;
+import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -48,9 +55,11 @@ import org.bukkit.plugin.java.JavaPlugin;
  * What the bases feature adds to moon and Mars: larger main stations with a runway, side bases and broken bases. While it is switched off nothing
  * new is built and the warps are hidden; what stands there stays, except for broken bases with its protection.
  */
-public final class BaseModule {
+public final class BaseModule implements PlaceList {
 
     private final BaseDirectory directory;
+    private final BaseGuide guide;
+    private final BooleanSupplier isOn;
     private final Command command;
 
     /**
@@ -70,7 +79,8 @@ public final class BaseModule {
             BooleanSupplier canWarp,
             Runnable airChanged) {}
 
-    public BaseModule(Services services, MoonStation station, LandingPads pads, StationZone zone) {
+    public BaseModule(
+            Services services, MoonStation station, LandingPads pads, List<PlanetStation> planets, StationZone zone) {
         Logger logger = services.plugin().getLogger();
         TaskScheduler scheduler = services.scheduler();
         Features features = services.features();
@@ -83,7 +93,7 @@ public final class BaseModule {
                 .flatMap(planet ->
                         registry.load(world).stream().filter(SmallBase::isSide).map(base -> base.building(planet))));
         Runways runways = growStations(services, station, pads, zone);
-        this.directory = new BaseDirectory(services.messages(), registry, station, pads, runways);
+        this.directory = new BaseDirectory(services.messages(), registry, station, pads, planets, runways);
 
         BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
         listen(services, loot);
@@ -100,24 +110,21 @@ public final class BaseModule {
         sites.start();
 
         BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
-        this.command = command(services, enabled);
+        this.isOn = features.when(Feature.BASES);
+        this.guide = guide(services, enabled);
+        this.command = new SwitchedCommand(new BasesCommand(this.guide, services.messages()), this.isOn);
         new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
     }
 
-    private Command command(Services services, Predicate<Planet> enabled) {
-        CyberEnteCore core = services.core();
+    private BaseGuide guide(Services services, Predicate<Planet> enabled) {
         Features features = services.features();
-        BooleanSupplier isOn = features.when(Feature.BASES);
-        BaseGuide guide = new BaseGuide(
+        return new BaseGuide(
                 services.messages(),
-                core.getMenuDialogs(),
-                core.getBedrockPlayers(),
+                SpaceMenus.travel(services.core(), services.messages()),
                 this.directory,
                 services.compass(),
                 enabled,
-                new BaseGuide.Travel(
-                        () -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS), services.canWarp()));
-        return new SwitchedCommand(new BasesCommand(guide, services.messages()), isOn);
+                new BaseGuide.Travel(ShipHint.of(services.messages(), features), services.canWarp()));
     }
 
     /** The main stations get wings, and a runway after that. */
@@ -137,6 +144,16 @@ public final class BaseModule {
 
     private static void listen(Services services, Listener listener) {
         services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
+    }
+
+    @Override
+    public boolean isOn() {
+        return this.isOn.getAsBoolean();
+    }
+
+    @Override
+    public void open(Player player, Consumer<Player> back) {
+        this.guide.open(player, back);
     }
 
     /** {@code /bases}. */

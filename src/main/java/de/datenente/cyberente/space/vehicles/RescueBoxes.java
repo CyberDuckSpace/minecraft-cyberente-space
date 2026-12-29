@@ -24,8 +24,10 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Animals;
@@ -35,7 +37,7 @@ import org.bukkit.util.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The four boxes of the rescue ship: a right click of the pilot takes animals and guests of the missions
+ * The places for animals in the rescue ship. With the {@link RescueBeam} it pulls them in; without it a right click of the pilot takes animals and guests of the missions
  * ({@link RescueShips}) below the ship on board, or lets them out on the ground. Whoever is in a box is saved in the root
  * of the ship ({@link ShipTag}) and is no entity until then.
  */
@@ -68,6 +70,9 @@ final class RescueBoxes implements ShipAbility {
 
     private final Ship ship;
     private final AnimalBoxes boxes;
+    private final RescueBeam beam;
+    private final CargoDoor cargo;
+    private final VehicleTool laser;
     private final HeldButton button = new HeldButton();
 
     /** Where somebody got in last; null after a restart or when the ship was packed: then it is somewhere else. */
@@ -75,7 +80,10 @@ final class RescueBoxes implements ShipAbility {
 
     RescueBoxes(Ship ship) {
         this.ship = ship;
-        this.boxes = new AnimalBoxes(ship, BOXES);
+        this.boxes = new AnimalBoxes(ship, this::places);
+        this.beam = new RescueBeam(ship, this.boxes);
+        this.cargo = new CargoDoor(ship);
+        this.laser = new VehicleLaser(ship, new GunSight(ship), VehicleLaser.RESCUE).tool();
     }
 
     // region Clicks
@@ -89,7 +97,32 @@ final class RescueBoxes implements ShipAbility {
 
     @Override
     public List<VehicleTool> tools() {
-        return List.of(VehicleTool.of(VehicleAction.BOXES, this::load, this::use));
+        List<VehicleTool> tools = new ArrayList<>(this.beam.tools());
+        tools.add(VehicleTool.of(VehicleAction.BOXES, this::load, this::use).when(() -> !this.beam.isOn()));
+        tools.add(this.cargo.tool());
+        tools.add(this.laser);
+        return tools;
+    }
+
+    private int places() {
+        return this.beam.isOn()
+                ? this.ship.beam().animals(this.ship.passengers().size())
+                : BOXES;
+    }
+
+    @Override
+    public void tick(Player pilot) {
+        this.beam.tick(pilot);
+    }
+
+    @Override
+    public void stop() {
+        this.beam.stop();
+    }
+
+    @Override
+    public Optional<Consumer<Player>> hold() {
+        return this.cargo.hold();
     }
 
     @Override
@@ -105,15 +138,15 @@ final class RescueBoxes implements ShipAbility {
             case LOAD -> {
                 int before = load();
                 for (LivingEntity animal : near) take(animal, pilot);
-                tell(pilot, "ship.boxes.loaded", load() - before, load());
+                tell(pilot, "ship.places.loaded", load() - before, load());
             }
             case UNLOAD -> {
                 int out = this.boxes.letOut(pilot);
-                tell(pilot, load() == 0 ? "ship.boxes.unloaded" : "ship.boxes.stuck", out, load());
+                tell(pilot, load() == 0 ? "ship.places.unloaded" : "ship.places.stuck", out, load());
             }
-            case FULL -> tell(pilot, "ship.boxes.full");
-            case LAND_FIRST -> tell(pilot, "ship.boxes.land-first");
-            case NOBODY -> tell(pilot, "ship.boxes.no-animal");
+            case FULL -> tell(pilot, "ship.places.full");
+            case LAND_FIRST -> tell(pilot, "ship.places.land-first");
+            case NOBODY -> tell(pilot, "ship.places.no-animal");
         }
     }
 

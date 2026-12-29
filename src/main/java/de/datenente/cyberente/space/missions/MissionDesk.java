@@ -24,10 +24,11 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.hibernate.database.PlayerDatabase;
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +71,7 @@ public final class MissionDesk {
             Logger logger,
             TaskScheduler scheduler,
             Messages messages,
+            Menus menus,
             MissionDatabase database,
             MissionRules rules,
             MissionWallet wallet,
@@ -85,12 +87,11 @@ public final class MissionDesk {
         this.board = board;
         this.gear = gear;
         this.runs = runs;
-        this.texts = new MissionTexts(messages, wallet, board.timers());
+        this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
         this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
-        MenuDialogs dialogs = new MenuDialogs(scheduler, messages);
-        PartyMenu partyMenu = new PartyMenu(dialogs, messages, rules, runs, this.party, this);
-        this.menu = new MissionMenu(dialogs, messages, this.texts, rules, this, partyMenu, compass);
+        PartyMenu partyMenu = new PartyMenu(menus, messages, rules, runs, this.party, this);
+        this.menu = new MissionMenu(menus, messages, this.texts, rules, this, partyMenu, compass);
         this.overview = new MissionOverview(
                 this.steps, messages, database, rules, board, this.texts, this.menu, gear, this.party, partyMenu);
         this.control =
@@ -316,6 +317,8 @@ public final class MissionDesk {
             return;
         }
         this.steps.step(player, () -> this.database.deliver(uuid, shown, amount), giveBack, progress -> {
+            // It is counted, a crash must not bring the items back
+            WaitingItems.save(player);
             this.board.update(uuid, mission, progress);
             if (progress.reward(mission).isPresent()) {
                 this.rewards.handOut(player, mission, progress, () -> this.overview.tellNext(player));

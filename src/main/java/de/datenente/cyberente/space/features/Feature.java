@@ -23,22 +23,32 @@
  */
 package de.datenente.cyberente.space.features;
 
-import de.datenente.cyberente.switches.Switch;
+import de.datenente.cyberente.features.Switch;
 import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/** What a server admin can switch on and off, in {@code config.json} or with {@code /space}. */
+/** What a server admin can switch on and off, in {@code config.json} or with {@code /space features}. */
 public enum Feature implements Switch<Feature> {
     /** All vehicles; which kinds there are is up to the next ones. */
     VEHICLE("feature.vehicles", null),
     CARS("feature.cars", VEHICLE),
+    /** The car with weapons; it is bought and driven as long as this and the cars are on. */
+    ARMORED_CAR("feature.armored-car", CARS),
+    /** The battle car as an own entity for Bedrock players; needs the Geyser extension, else nothing changes. */
+    BEDROCK_CARS("feature.bedrock-cars", CARS),
     BOATS("feature.boats", VEHICLE),
+    /** Races against others and the clock, in a world of their own. */
+    RACES("feature.races", CARS),
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
-    /** The second weapon of the fighter; everybody can be hit, see {@code HitRules}. */
-    ROCKETS("feature.rockets", SHIPS),
+    /** They fly in every world, but not from one to another. */
+    PLANES("feature.planes", VEHICLE),
+    /** Rescue ship and freighter pull in players and animals from below like the UFO. */
+    TRACTOR_BEAM("feature.tractor-beam", VEHICLE),
+    /** The second weapon of the fighter and the armoured car; everybody can be hit, see {@code HitRules}. */
+    ROCKETS("feature.armed-vehicles", VEHICLE),
     MOON("feature.moon", null),
     /** New stations; a finished one stays in the world. */
     STATION("feature.station", MOON),
@@ -48,8 +58,16 @@ public enum Feature implements Switch<Feature> {
     AIR_GENERATOR("feature.air-generator", null),
     /** Wings for the main stations, side bases and broken bases on moon and Mars; what is built stays. */
     BASES("feature.larger-bases", null),
+    /** Nobody but monsters is hurt in the protected zones on moon and Mars. */
+    SAFE_ZONES("feature.safe-zones", null),
+    /** Protected zones on moon and Mars: guards shoot the monsters, and no new ones appear. */
+    GUARDS("feature.guards", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
+    /** Meteoroids fall more often and hit harder, now and then as an announced shower. */
+    METEOR_SHOWERS("feature.meteor-showers", METEOROIDS),
+    /** Few weak monsters on the moon instead of the usual ones, and rarely a small squad of raiders far out. */
+    MOON_MONSTERS("feature.moon-monsters", MOON),
     LASERS("feature.lasers", MOON),
     /** The leader in the station and the missions; crystals can always be mined. */
     MISSIONS("feature.mission", MOON),
@@ -57,7 +75,23 @@ public enum Feature implements Switch<Feature> {
     GRAVITY_LASER("feature.gravity-laser", MISSIONS),
     /** The laser gun; and the gravity laser, if it is on, also takes monsters. */
     GUNS("feature.guns", null),
+    /** Energy blade, energy shield, space ration and med kit; while it is off shop and missions have the normal things. */
+    COMBAT_GEAR("feature.combat-gear", null),
     MARS("feature.mars", null),
+    /** Raiders and other hostile mobs outside of the protected zones. */
+    MARS_MONSTERS("feature.mars-monsters", MARS),
+    /** The peaceful animals of Mars; those that are there stay. */
+    MARS_ANIMALS("feature.mars-animals", MARS),
+    /** The world {@code earth} with its station; it is made once and stays. The old main world has nothing to do with it. */
+    EARTH("feature.earth", null),
+    /** The world {@code nether}; only a portal on the new earth leads there. */
+    NETHER("feature.nether", EARTH),
+    /** The world {@code end}. */
+    END("feature.end", null),
+    /** The world {@code verdania} with its station, its leader and its own raw material; it is made once and stays. */
+    VERDANIA("feature.verdania", null),
+    /** The peaceful animals of Verdania; those that are there stay. Missions bring their own. */
+    VERDANIA_ANIMALS("feature.verdania-animals", VERDANIA),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
     /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
@@ -66,6 +100,13 @@ public enum Feature implements Switch<Feature> {
     SUIT("feature.suit", null),
     /** Suits of other armor, modules for them and the suit bench. What is built in stays in the suits while it is off. */
     SUIT_MODULES("feature.suit-modules", SUIT),
+    /**
+     * Suits of six materials with another look and a color, which get better at the bench. What is built in or paid stays in
+     * the suits while it is off.
+     */
+    COMBAT_SUIT("feature.combat-suit", SUIT_MODULES),
+    /** Levels for laser gun, gravity laser and tractor beams at the suit bench; bought ones stay saved while it is off. */
+    UPGRADES("feature.upgrades", SUIT_MODULES),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
@@ -81,12 +122,22 @@ public enum Feature implements Switch<Feature> {
     SCOREBOARD("feature.scoreboard", null),
     /** {@code /shop} and the shopkeeper in the stations. */
     SHOP("feature.shop", null),
+    /** Vega buys what players bring her, up to a limit a day. */
+    SELLING("feature.selling", SHOP),
+    /** Every station has its own goods, and they are only sold there. */
+    STATION_SHOPS("feature.station-shops", SHOP),
+    /** The leaders tell where to buy the tools for a mission instead of lending them. */
+    OWN_GEAR("feature.own-gear", SHOP),
     /** The chests of the stations open a storage of their own for every player. */
     STORAGE("feature.storage", null),
+    /** The trapped chests of the stations are one for all players; more room is paid together. */
+    STATION_CHEST("feature.station-chest", STORAGE),
     /** Players sell items to each other; what is sold or comes back lands in the storage of a station. */
     AUCTION("feature.auction", STORAGE),
     /** Loading crates that others bring to a station with a freighter, for money. */
     PICKUP_ORDERS("feature.pickup-orders", STORAGE),
+    /** Boxes with a content of their own that ships carry, instead of loading crates and loose items in the hold. */
+    CARGO_BOXES("feature.cargo-boxes", STORAGE),
     /** A warp to every world, by its name. */
     WORLD_WARPS("feature.world-warps", null);
 
@@ -109,6 +160,59 @@ public enum Feature implements Switch<Feature> {
     @Override
     public String messageKey() {
         return this.messageKey;
+    }
+
+    /** In the window of the switches; the name of the economy is in the core. */
+    @Override
+    public Optional<String> groupKey() {
+        return Optional.of(
+                switch (this) {
+                    case VEHICLE,
+                            CARS,
+                            ARMORED_CAR,
+                            BEDROCK_CARS,
+                            BOATS,
+                            RACES,
+                            UFO,
+                            SHIPS,
+                            PLANES,
+                            TRACTOR_BEAM,
+                            ROCKETS -> "features.group.vehicles";
+                    case MOON,
+                            MARS,
+                            EARTH,
+                            NETHER,
+                            END,
+                            VERDANIA,
+                            VERDANIA_ANIMALS,
+                            STATION,
+                            ZONE_BORDER,
+                            AIR_GENERATOR,
+                            BASES,
+                            SAFE_ZONES,
+                            GUARDS,
+                            COWS,
+                            METEOROIDS,
+                            METEOR_SHOWERS,
+                            MOON_MONSTERS,
+                            MARS_MONSTERS,
+                            MARS_ANIMALS,
+                            LASERS -> "features.group.planets";
+                    case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS, CARGO_BOXES ->
+                        "features.group.missions";
+                    case SUIT,
+                            SUIT_MODULES,
+                            COMBAT_SUIT,
+                            UPGRADES,
+                            CHICKEN,
+                            CHICKEN_REWARD,
+                            RECIPES,
+                            FLAGS,
+                            FLAG_WIND -> "features.group.items";
+                    case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
+                        "features.group.economy";
+                    case LOBBY, LOBBY_HOME, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
+                });
     }
 
     @Override

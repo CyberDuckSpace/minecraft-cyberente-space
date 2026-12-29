@@ -24,36 +24,33 @@
 package de.datenente.cyberente.space.storage;
 
 import de.datenente.cyberente.messages.Messages;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.PlayerInventory;
 
 /** The chests and ender chests of the stations open the storage. While it is off, they are what they look like. */
 final class StorageListener implements Listener {
 
+    private static final String OLD_CONTENT = "storage.old-content";
+
     private final Messages messages;
-    private final StationBases bases;
+    private final ChestClicks clicks;
     private final StorageMenu menu;
     private final StorageDesk desk;
     private final BooleanSupplier enabled;
 
     StorageListener(
-            Messages messages, StationBases bases, StorageMenu menu, StorageDesk desk, BooleanSupplier enabled) {
+            Messages messages, ChestClicks clicks, StorageMenu menu, StorageDesk desk, BooleanSupplier enabled) {
         this.messages = messages;
-        this.bases = bases;
+        this.clicks = clicks;
         this.menu = menu;
         this.desk = desk;
         this.enabled = enabled;
@@ -61,40 +58,43 @@ final class StorageListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onUse(PlayerInteractEvent event) {
-        Block block = event.getClickedBlock();
-        if (block == null || event.getAction() != Action.RIGHT_CLICK_BLOCK || !this.enabled.getAsBoolean()) return;
-        boolean isEnderChest = block.getType() == Material.ENDER_CHEST;
-        if (!isEnderChest && block.getType() != Material.CHEST) return;
-        Player player = event.getPlayer();
-        if (player.getGameMode() == GameMode.SPECTATOR || wantsToPlace(player)) return;
-        Optional<StationBase> base = this.bases.at(block);
-        if (base.isEmpty()) return;
-        boolean isStorage = isEnderChest ? this.bases.isInStation(block) : this.bases.isStorageChest(block);
-        if (!isStorage) return;
-        boolean isMainHand = event.getHand() == EquipmentSlot.HAND;
-        if (!isEnderChest && hasContent(block)) {
-            if (isMainHand) player.sendActionBar(this.messages.text("storage.old-content"));
-            return;
+        if (!this.enabled.getAsBoolean()) return;
+        this.clicks
+                .on(event, Material.CHEST, OLD_CONTENT)
+                .ifPresent(click -> this.menu.open(click.player(), click.base(), click.place()));
+        this.clicks
+                .on(event, Material.ENDER_CHEST, OLD_CONTENT)
+                .ifPresent(click -> this.menu.openAll(click.player(), click.place()));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || !(event.getInventory().getHolder(false) instanceof StorageView view)) return;
+        if (event.getRawSlot() >= 0 && view.isFixed(event.getRawSlot())) {
+            event.setCancelled(true);
+            this.desk.click(player, view, event.getRawSlot());
+        } else if (!IncomingItems.of(event).stream().allMatch(view::accepts)) {
+            refuse(player, event);
         }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDrag(InventoryDragEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || !(event.getInventory().getHolder(false) instanceof StorageView view)) return;
+        if (event.getRawSlots().stream().anyMatch(view::isFixed)) {
+            event.setCancelled(true);
+        } else if (event.getRawSlots().stream()
+                        .anyMatch(slot -> slot < view.getInventory().getSize())
+                && !view.accepts(event.getOldCursor())) {
+            refuse(player, event);
+        }
+    }
+
+    private void refuse(Player player, Cancellable event) {
         event.setCancelled(true);
-        if (!isMainHand) return;
-        Location place = block.getLocation().toCenterLocation();
-        if (isEnderChest) this.menu.openAll(player, place);
-        else this.menu.open(player, base.get(), place);
-    }
-
-    /** Sneaking with something in a hand uses that and not the block. */
-    private static boolean wantsToPlace(Player player) {
-        PlayerInventory items = player.getInventory();
-        return player.isSneaking()
-                && !(items.getItemInMainHand().isEmpty()
-                        && items.getItemInOffHand().isEmpty());
-    }
-
-    /** Items from before the storage, or loot nobody has seen yet: until they are taken it is a chest. */
-    private static boolean hasContent(Block block) {
-        return block.getState(false) instanceof Chest chest
-                && (chest.hasLootTable() || !chest.getInventory().isEmpty());
+        this.messages.send(player, "storage.not-inside");
     }
 
     @EventHandler
@@ -102,6 +102,7 @@ final class StorageListener implements Listener {
         if (event.getPlayer() instanceof Player player
                 && event.getInventory().getHolder(false) instanceof StorageView view) {
             this.desk.closed(player, view, event.getReason());
+            ChestSound.at(view.place()).close(player);
         }
     }
 }

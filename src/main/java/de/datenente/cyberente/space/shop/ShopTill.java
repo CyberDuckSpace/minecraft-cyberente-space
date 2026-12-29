@@ -30,6 +30,7 @@ import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -165,7 +166,7 @@ public final class ShopTill implements Listener {
             ShopOrder order = new ShopOrder(UUID.randomUUID(), item.asOne(), amount, price, handedIn.get());
             order.save(player, this.counter.order());
             // Must be on the disk before the money is gone
-            player.saveData();
+            WaitingItems.save(player);
             pay(player, service.get(), order, answer);
         }
     }
@@ -238,7 +239,7 @@ public final class ShopTill implements Listener {
             player.getInventory().addItem(stack);
         }
         // Now, or a crash would bring the order back although the items may be somewhere in the world already
-        player.saveData();
+        WaitingItems.save(player);
         this.logger.info(player.getName() + " bought " + order.amount() + " "
                 + order.item().getType().getKey().getKey() + " for " + order.price());
         answer.accept(
@@ -263,7 +264,7 @@ public final class ShopTill implements Listener {
                         .values());
         rest.forEach(item -> player.getWorld().dropItem(player.getLocation(), item));
         // As when it is handed out: the order is gone, so the items must be in the file
-        player.saveData();
+        WaitingItems.save(player);
     }
     // endregion
 

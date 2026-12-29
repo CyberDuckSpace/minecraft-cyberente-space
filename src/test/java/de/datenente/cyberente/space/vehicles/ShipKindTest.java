@@ -61,7 +61,15 @@ class ShipKindTest {
     @Test
     void everyKindHasItsSeats() {
         Map<ShipKind, Integer> seats = Map.of(
-                ShipKind.UFO, 4, ShipKind.SCOUT, 1, ShipKind.RESCUE, 6, ShipKind.FREIGHTER, 2, ShipKind.FIGHTER, 2);
+                ShipKind.UFO, 4,
+                ShipKind.SCOUT, 1,
+                ShipKind.RESCUE, 6,
+                ShipKind.FREIGHTER, 2,
+                ShipKind.FIGHTER, 2,
+                ShipKind.SPORT_PLANE, 1,
+                ShipKind.TRAVEL_PLANE, 7,
+                ShipKind.CARGO_PLANE, 3,
+                ShipKind.COMBAT_PLANE, 2);
         for (ShipKind kind : ShipKind.values()) {
             ShipModel model = MODELS.of(kind);
             assertEquals(seats.get(kind), model.passengers().size() + 1, kind.id());
@@ -109,6 +117,10 @@ class ShipKindTest {
         assertEquals(0.9 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.RESCUE), 1e-9);
         assertEquals(0.6 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.FREIGHTER), 1e-9);
         assertEquals(1.3 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.FIGHTER), 1e-9);
+        assertEquals(2.0 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.SPORT_PLANE), 1e-9);
+        assertEquals(1.3 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.TRAVEL_PLANE), 1e-9);
+        assertEquals(1.0 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.CARGO_PLANE), 1e-9);
+        assertEquals(1.6 * ShipFlight.MAX_SPEED, topSpeed(ShipKind.COMBAT_PLANE), 1e-9);
     }
 
     static double topSpeed(ShipKind kind) {
@@ -146,6 +158,23 @@ class ShipKindTest {
             ShipTag.write(container, ShipData.of(kind).withColor("pink"));
             assertEquals(new ShipData(kind, "pink"), ShipTag.read(container).orElseThrow());
         }
+    }
+
+    /** From the item to the root, painted there, and back into an item. */
+    @Test
+    void theLevelOfTheBeamStaysWithTheShip() {
+        PersistentDataContainer item = container();
+        ShipTag.write(item, ShipData.of(ShipKind.FREIGHTER));
+        assertEquals(0, ShipTag.read(item).orElseThrow().beam());
+        ShipTag.write(item, ShipTag.read(item).orElseThrow().withBeam(2));
+        PersistentDataContainer root = container();
+        ShipTag.write(root, ShipTag.read(item).orElseThrow());
+        ShipTag.write(root, ShipTag.read(root).orElseThrow().withColor("pink"));
+        PersistentDataContainer packed = container();
+        ShipTag.write(packed, ShipTag.read(root).orElseThrow());
+        assertEquals(
+                new ShipData(ShipKind.FREIGHTER, "pink", 2),
+                ShipTag.read(packed).orElseThrow());
     }
 
     /** They stand in worlds and lie in chests with nothing but this mark. */
@@ -197,6 +226,10 @@ class ShipKindTest {
         assertEquals("cyberente:ship_scout_cyan", ShipData.of(ShipKind.SCOUT).itemModel());
         assertEquals(4, ShipKind.of(Feature.SHIPS).size());
         assertEquals(List.of(ShipKind.UFO), ShipKind.of(Feature.UFO));
+        assertEquals(4, ShipKind.of(Feature.PLANES).size());
+        assertEquals(
+                "cyberente:plane_sport_yellow",
+                ShipData.of(ShipKind.SPORT_PLANE).itemModel());
     }
     // endregion
 

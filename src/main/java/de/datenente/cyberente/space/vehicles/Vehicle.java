@@ -24,6 +24,9 @@
 package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Marker;
@@ -74,13 +77,29 @@ interface Vehicle {
     /** Paints it, also while it moves. */
     void setColor(String color);
 
-    /** Whether the colour is only that of this vehicle, and not the one its driver chose for all of theirs. */
-    default boolean hasOwnColor() {
-        return true;
+    /** A key of {@link CarColors#BLOCKS}, or null for the usual look. */
+    @Nullable String color();
+
+    /** The horn only this vehicle has, or null: then its driver chooses, see {@link Horns}. */
+    default @Nullable HornKind ownHorn() {
+        return null;
     }
 
-    /** The driver chose another horn. Only for vehicles that keep one; the others ask for the choice of the driver. */
-    default void setHorn(HornKind kind) {}
+    /** From now on it has the one of its driver. */
+    default void dropOwnHorn() {}
+
+    /** Opens what it carries, for somebody next to it; empty if it has no hold. */
+    default Optional<Consumer<Player>> hold() {
+        return Optional.empty();
+    }
+
+    /** Whose it is, see {@link Owners}; null if it was placed before that was saved. */
+    @Nullable UUID owner();
+
+    void setOwner(UUID owner);
+
+    /** Turns it into an item for a player next to it, or for its driver if they are alone in it. */
+    void pack(Player player);
     // endregion
 
     /** Shows a player the look their client can draw. */
@@ -88,6 +107,9 @@ interface Vehicle {
 
     /** A player hits the vehicle; true if it falls apart now. */
     boolean hit();
+
+    /** How many more hits it takes until then. */
+    int hitsLeft();
 
     /**
      * Moves the root to the vehicle.

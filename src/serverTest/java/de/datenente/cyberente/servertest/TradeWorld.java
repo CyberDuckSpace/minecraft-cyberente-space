@@ -32,11 +32,18 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.auction.SQLOffer;
+import de.datenente.cyberente.space.freight.SQLCargoBox;
 import de.datenente.cyberente.space.freight.SQLCrate;
 import de.datenente.cyberente.space.freight.SQLOrder;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.payments.SQLPayout;
+import de.datenente.cyberente.space.race.money.SQLRaceStake;
+import de.datenente.cyberente.space.shop.SQLSale;
+import de.datenente.cyberente.space.shop.SQLSaleDay;
+import de.datenente.cyberente.space.stationchest.SQLChestPayment;
+import de.datenente.cyberente.space.stationchest.SQLChestTrade;
+import de.datenente.cyberente.space.stationchest.SQLStationChest;
 import de.datenente.cyberente.space.storage.SQLCompartment;
 import de.datenente.cyberente.space.storage.SQLDelivery;
 import de.datenente.cyberente.space.storage.StoredItems;
@@ -77,9 +84,16 @@ final class TradeWorld {
                         SQLOffer.class,
                         SQLPayout.class,
                         SQLCrate.class,
+                        SQLCargoBox.class,
                         SQLOrder.class,
                         SQLCompartment.class,
-                        SQLDelivery.class);
+                        SQLDelivery.class,
+                        SQLSale.class,
+                        SQLSaleDay.class,
+                        SQLStationChest.class,
+                        SQLChestTrade.class,
+                        SQLChestPayment.class,
+                        SQLRaceStake.class);
         this.money = core.getMoney().orElseThrow();
         this.messages = new Messages(CyberEnteSpace.class, server.getLogger(), null, core.getMessages());
         this.messages.load();

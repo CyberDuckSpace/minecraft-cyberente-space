@@ -27,7 +27,9 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runway;
 import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.warps.StationWarps;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +62,13 @@ public final class BaseDirectory {
 
     private final Runways runways;
 
-    BaseDirectory(Messages messages, BaseRegistry registry, MoonStation station, LandingPads pads, Runways runways) {
+    BaseDirectory(
+            Messages messages,
+            BaseRegistry registry,
+            MoonStation station,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            Runways runways) {
         this.messages = messages;
         this.registry = registry;
         this.runways = runways;
@@ -69,6 +77,12 @@ public final class BaseDirectory {
         pads.onReady(world ->
                 pads.center(world).ifPresent(place -> remember(StationWarps.MARS_STATION, "warp.mars-station", place)));
         pads.onReady(world -> this.pads.put(world.getUID(), pads.landing(world)));
+        planets.forEach(planet -> planet.onReady(world -> {
+            String id = planet.planet().id() + "_station";
+            planet.arrival(world)
+                    .ifPresent(place -> remember(id, planet.planet().stationKey(), place));
+            this.pads.put(world.getUID(), planet.landing(world));
+        }));
     }
 
     private void remember(String id, String nameKey, Location place) {
@@ -96,6 +110,11 @@ public final class BaseDirectory {
                 .filter(SmallBase::isDone)
                 .map(base -> official(world, planet, base))
                 .toList();
+    }
+
+    /** The one at the main station of this world. From any thread. */
+    public Optional<Runway> runway(World world) {
+        return this.runways.runway(world);
     }
 
     /** The landing pads and the runway of a base. */
@@ -128,8 +147,35 @@ public final class BaseDirectory {
     }
 
     static String warpId(SmallBase base) {
-        return WARP_PREFIX + base.id();
+        return warpId(base.id());
     }
+
+    // region Short ids
+    /** Of a side base without the part all have in common: {@code aurora}. It is made of the name and stays the same in a new world. */
+    public static String baseId(OfficialBase sideBase) {
+        return sideBase.id().substring(WARP_PREFIX.length());
+    }
+
+    /** The {@link OfficialBase#id} for {@link #baseId}. */
+    public static String warpId(String baseId) {
+        return WARP_PREFIX + baseId;
+    }
+
+    /** The {@link #baseId} for a name somebody has typed. */
+    public static String idOf(String name) {
+        return BaseNames.id(name);
+    }
+
+    /** The name alone for a {@link #baseId}. */
+    public static String shortName(String baseId) {
+        return BaseNames.name(baseId);
+    }
+
+    /** The planet of a {@link #baseId}, also if there is no such base at the moment; empty if none can be called like that. */
+    public static Optional<Planet> planetOf(String baseId) {
+        return BaseNames.planetOf(baseId);
+    }
+    // endregion
 
     /** What players call the side base with this {@link OfficialBase#id}, also if it is not there any more. */
     public Component nameOf(String id) {

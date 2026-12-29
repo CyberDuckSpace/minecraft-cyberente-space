@@ -25,17 +25,18 @@ package de.datenente.cyberente.space.suit;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.suit.improvements.ImprovementSet;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import net.kyori.adventure.key.Key;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -57,8 +58,11 @@ public final class SuitItems {
 
     private final Messages messages;
 
-    public SuitItems(Messages messages) {
+    private final SuitRules rules;
+
+    public SuitItems(Messages messages, SuitRules rules) {
         this.messages = messages;
+        this.rules = rules;
     }
 
     /** @param crystal a moon crystal: the suit needs a trip to the moon first */
@@ -87,11 +91,7 @@ public final class SuitItems {
     private ItemStack upgrade(SuitPiece piece, ItemStack armor) {
         ItemStack item = armor.asOne();
         addMiningBonus(piece, item);
-        // Not the display name, that is the one from the anvil
-        item.editMeta(meta -> {
-            meta.itemName(this.messages.text("suit.item." + piece.id()));
-            meta.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, piece.name());
-        });
+        item.editPersistentDataContainer(data -> data.set(MARK, PersistentDataType.STRING, piece.name()));
         describe(piece, item);
         return item;
     }
@@ -120,7 +120,7 @@ public final class SuitItems {
         addMiningBonus(piece, item);
         describe(piece, item);
         // The next slot event dresses it for its owner
-        undress(item);
+        SuitLook.undress(item);
         return item;
     }
 
@@ -130,13 +130,8 @@ public final class SuitItems {
     }
 
     /** How many modules this item can have; 0 if it is no suit. */
-    public static int slotsOf(@Nullable ItemStack item) {
-        SuitPiece piece = pieceOf(item);
-        return piece == null
-                ? 0
-                : SuitMaterial.of(piece, item.getType())
-                        .map(SuitMaterial::slots)
-                        .orElse(0);
+    public int slotsOf(@Nullable ItemStack item) {
+        return materialOf(item).map(this.rules::slots).orElse(0);
     }
 
     /** The same suit with these modules. */
@@ -147,19 +142,63 @@ public final class SuitItems {
         return item;
     }
 
+    public static ImprovementSet improvementsOf(@Nullable ItemStack item) {
+        return isSuit(item) ? ImprovementSet.read(item.getPersistentDataContainer()) : ImprovementSet.NONE;
+    }
+
+    /** The same suit with these improvements. */
+    public ItemStack withImprovements(ItemStack suit, ImprovementSet improvements) {
+        ItemStack item = suit.clone();
+        item.editPersistentDataContainer(improvements::write);
+        describe(pieceOf(item), item);
+        return item;
+    }
+
+    /** Whether somebody has paid for more than the bare suit: such a part must never be lost. */
+    public static boolean isUpgraded(@Nullable ItemStack item) {
+        return !modulesOf(item).isEmpty() || !improvementsOf(item).isEmpty();
+    }
+    // endregion
+
+    // region Texts
+    /** Name and texts, as the switch of the combat suits is now. */
     private void describe(@Nullable SuitPiece piece, ItemStack item) {
-        if (piece == null) return;
-        boolean isNetherite = item.getType() == piece.armor();
+        SuitMaterial material = materialOf(item).orElse(null);
+        if (piece == null || material == null) return;
+        boolean isCombat = this.rules.isCombat();
+        SuitLook.setCombat(item, isCombat);
         List<Component> lines = new ArrayList<>(this.messages.lines(
-                isNetherite ? "suit.item.lore" : "suit.item.lore-armor", Math.round(SuitPiece.MINING_BONUS * 100)));
+                material == SuitMaterial.NETHERITE ? "suit.item.lore" : "suit.item.lore-armor",
+                Math.round(SuitPiece.MINING_BONUS * 100)));
+        if (isCombat) lines.add(this.messages.text("suit.combat.effect", percent(material)));
         ModuleSet modules = modulesOf(item);
         if (!modules.isEmpty()) {
             lines.add(this.messages.text("suit.item.modules", modules.size(), slotsOf(item)));
             modules.modules().forEach((module, installed) -> lines.add(line(module, installed)));
         }
-        item.editMeta(meta -> meta.lore(lines.stream()
-                .map(line -> line.decoration(TextDecoration.ITALIC, false))
-                .toList()));
+        ImprovementSet improvements = improvementsOf(item);
+        if (isCombat && !improvements.isEmpty()) {
+            lines.add(this.messages.text("suit.combat.improvements"));
+            improvements
+                    .levels()
+                    .forEach((improvement, level) -> lines.add(this.messages.text(
+                            "suit.combat.improvement", this.messages.text(improvement.nameKey()), level)));
+        }
+        Component name = isCombat
+                ? this.messages.text(
+                        "suit.combat.name", this.messages.text(piece.nameKey()), this.messages.text(material.nameKey()))
+                : this.messages.text("suit.item." + piece.id());
+        item.editMeta(meta -> {
+            // Not the display name, that is the one from the anvil
+            meta.itemName(name);
+            meta.lore(lines.stream()
+                    .map(line -> line.decoration(TextDecoration.ITALIC, false))
+                    .toList());
+        });
+    }
+
+    private long percent(SuitMaterial material) {
+        return Math.round(this.rules.effect(material) * 100);
     }
 
     private Component line(SuitModule module, ModuleSet.Installed installed) {
@@ -169,7 +208,10 @@ public final class SuitItems {
                 SuitModule.numeral(installed.level()));
     }
 
-    /** Suits with modules never break: at the last point the modules rest until the suit is repaired. */
+    // endregion
+
+    // region Durability
+    /** Upgraded suits never break: at the last point the modules rest until the suit is repaired. */
     public static boolean isWornOut(ItemStack item) {
         return spareDurability(item) <= 0;
     }
@@ -211,6 +253,12 @@ public final class SuitItems {
         return pieceOf(item) != null;
     }
 
+    /** What this part of a suit is made from; empty for all other items. */
+    public static Optional<SuitMaterial> materialOf(@Nullable ItemStack item) {
+        SuitPiece piece = pieceOf(item);
+        return piece == null ? Optional.empty() : SuitMaterial.of(piece, item.getType());
+    }
+
     /** Whether it is a suit that is not made of netherite. */
     public static boolean isOtherArmor(@Nullable ItemStack item) {
         SuitPiece piece = pieceOf(item);
@@ -225,28 +273,41 @@ public final class SuitItems {
      */
     public static boolean dress(@Nullable ItemStack item, boolean packLook) {
         SuitPiece piece = pieceOf(item);
-        SuitMaterial material =
-                piece == null ? null : SuitMaterial.of(piece, item.getType()).orElse(null);
-        if (material == null) return false;
-        boolean hasBackpack = modulesOf(item).level(SuitModule.BACKPACK) > 0;
-        Key model = SuitPiece.key(material.id(piece), hasBackpack);
-        Key present = item.getData(DataComponentTypes.ITEM_MODEL);
-        if (!packLook) return isOurs(present) && undress(item);
-        if (model.equals(present)) return false;
-        Equippable armor = item.getType().getDefaultData(DataComponentTypes.EQUIPPABLE);
-        item.setData(DataComponentTypes.ITEM_MODEL, model);
-        item.setData(DataComponentTypes.EQUIPPABLE, armor.toBuilder().assetId(material.worn(hasBackpack)));
-        return true;
+        return piece != null
+                && materialOf(item)
+                        .filter(material -> SuitLook.dress(item, piece, material, packLook))
+                        .isPresent();
     }
 
-    private static boolean isOurs(@Nullable Key model) {
-        return model != null && model.namespace().equals(MARK.namespace());
+    /** Whether suits are combat suits now. */
+    public boolean isCombat() {
+        return this.rules.isCombat();
     }
 
-    private static boolean undress(ItemStack item) {
-        item.resetData(DataComponentTypes.ITEM_MODEL);
-        item.resetData(DataComponentTypes.EQUIPPABLE);
-        return true;
+    /** The color of accents and visor; empty for the usual one. */
+    public static Optional<DyeColor> colorOf(ItemStack suit) {
+        return SuitLook.color(suit);
+    }
+
+    /** The same suit in another color, see {@link #dress}. */
+    public ItemStack withColor(ItemStack suit, @Nullable DyeColor color) {
+        ItemStack item = suit.clone();
+        SuitLook.setColor(item, color);
+        return item;
+    }
+
+    /**
+     * Whether name, texts and look are from before the combat suits were switched on or off; then {@link #upToDate} has
+     * the new ones.
+     */
+    boolean isOutdated(ItemStack suit) {
+        return SuitLook.isCombat(suit) != this.rules.isCombat();
+    }
+
+    ItemStack upToDate(ItemStack suit) {
+        ItemStack item = suit.clone();
+        describe(pieceOf(item), item);
+        return item;
     }
     // endregion
 }

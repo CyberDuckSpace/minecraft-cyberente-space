@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.combat;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -120,6 +121,17 @@ class HitRulesTest {
         assertFalse(hits(at(ArmorStand.class, OUTSIDE)));
         assertFalse(hits(mock(ItemDisplay.class)));
         assertFalse(hits(this.attacker));
+    }
+
+    @Test
+    void armorAgainstLasersTakesItsShare() {
+        Zombie plain = at(Zombie.class, OUTSIDE);
+        Player armored = visible(OUTSIDE);
+        HitRules armor = new HitRules(
+                place -> false, player -> Optional.empty(), () -> true, target -> target == armored ? 0.25 : 1);
+        assertEquals(8, armor.laserDamage(plain, 8));
+        assertEquals(2, armor.laserDamage(armored, 8));
+        assertEquals(8, this.rules.laserDamage(armored, 8), "without any armor known");
     }
 
     @Test

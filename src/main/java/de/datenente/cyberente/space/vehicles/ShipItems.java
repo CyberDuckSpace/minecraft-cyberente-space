@@ -23,12 +23,14 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.upgrades.LeveledItem;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -42,14 +44,18 @@ import org.jspecify.annotations.Nullable;
  * Spaceships as items: a nether star with {@link ShipData} and the load in its PersistentDataContainer. Using it turns
  * it into a {@link Ship}, packing the ship gives it back.
  */
-public final class ShipItems {
+public final class ShipItems implements LeveledItem {
 
     static final Material MATERIAL = Material.NETHER_STAR;
 
     private final Messages messages;
 
-    public ShipItems(Messages messages) {
+    private final Predicate<Feature> isOn;
+
+    /** @param isOn whether a feature is switched on at the moment */
+    public ShipItems(Messages messages, Predicate<Feature> isOn) {
         this.messages = messages;
+        this.isOn = isOn;
     }
 
     // region Creating
@@ -71,8 +77,8 @@ public final class ShipItems {
             if (load != null) ShipTag.copyLoad(load, meta.getPersistentDataContainer());
             look(meta, ship);
             // What is in it belongs to one ship only. Empty UFOs stack, as they did before there were other ships
-            boolean isEmpty = load == null || ShipTag.load(load) == 0;
-            if (ship.kind() != ShipKind.UFO || !isEmpty) meta.setMaxStackSize(1);
+            boolean isEmpty = load == null || ShipTag.isEmpty(load);
+            if (ship.kind() != ShipKind.UFO || !isEmpty || ship.beam() > 0) meta.setMaxStackSize(1);
         });
         return item;
     }
@@ -84,17 +90,23 @@ public final class ShipItems {
                         ? this.messages.text("ufo.item.name")
                         : this.messages.text(
                                 "ship.item.name", this.messages.raw(ship.kind().nameKey()))));
+        meta.lore(lore(meta.getPersistentDataContainer(), ship));
+        model(meta, ship);
+    }
+
+    private List<Component> lore(PersistentDataContainerView data, ShipData ship) {
         List<Component> lore = new ArrayList<>(this.messages.lines(ship.kind().descriptionKey()));
         if (ship.color() != null) {
             lore.add(this.messages.text("ship.item.color", this.messages.raw(CarColors.NAME_PREFIX + ship.color())));
         }
-        int load = ShipTag.load(meta.getPersistentDataContainer());
-        if (load > 0) {
-            boolean stacks = ship.kind() == ShipKind.FREIGHTER;
-            lore.add(this.messages.text(stacks ? "ship.item.stacks" : "ship.item.animals", load));
-        }
-        meta.lore(lore.stream().map(ShipItems::plain).toList());
-        model(meta, ship);
+        if (ship.beam() > 0) lore.add(this.messages.text("upgrade.lore.beam", ship.beam()));
+        int animals = ShipTag.boxes(data).size();
+        if (ShipTag.stacks(data) > 0) lore.add(this.messages.text("ship.item.stacks", ShipTag.stacks(data)));
+        if (animals > 0) lore.add(this.messages.text("ship.item.animals", animals));
+        int boxes = ShipTag.cargoCount(data);
+        if (boxes > 0) lore.add(this.messages.text("ship.item.cargo-boxes", boxes));
+        else if (boxes == ShipCargo.UNKNOWN) lore.add(this.messages.text("ship.item.cargo-boxes-maybe"));
+        return lore.stream().map(ShipItems::plain).toList();
     }
 
     private static void model(ItemMeta meta, ShipData ship) {
@@ -105,25 +117,8 @@ public final class ShipItems {
         meta.setCustomModelDataComponent(model);
     }
 
-    /** For a button of a menu. */
-    static MenuIcon icon(ShipKind kind) {
-        ItemStack item = ItemStack.of(MATERIAL);
-        item.editMeta(meta -> model(meta, ShipData.of(kind)));
-        return MenuIcon.of(item);
-    }
-
     private static Component plain(Component line) {
         return line.decoration(TextDecoration.ITALIC, false);
-    }
-
-    /** Paints the item; everything else about it stays. */
-    void paint(ItemStack item, String color) {
-        read(item)
-                .ifPresent(ship -> item.editMeta(meta -> {
-                    ShipData painted = ship.withColor(color);
-                    ShipTag.write(meta.getPersistentDataContainer(), painted);
-                    look(meta, painted);
-                }));
     }
 
     /** UFOs from before 0.2.4 have no picture in the inventory. */
@@ -137,6 +132,36 @@ public final class ShipItems {
 
     private static boolean hasLook(ItemStack item) {
         return !item.getItemMeta().getCustomModelDataComponent().getStrings().isEmpty();
+    }
+    // endregion
+
+    // region Level of the beam
+    /** Ships whose beam is on; the one of the UFO always is. */
+    @Override
+    public boolean takesLevel(ItemStack item) {
+        return read(item)
+                .map(ShipData::kind)
+                .filter(kind -> kind.beam() != BeamPower.NONE && this.isOn.test(kind.feature()))
+                .filter(kind -> kind == ShipKind.UFO || this.isOn.test(Feature.TRACTOR_BEAM))
+                .isPresent();
+    }
+
+    @Override
+    public int level(ItemStack item) {
+        return read(item).map(ShipData::beam).orElse(0);
+    }
+
+    /** Its load and its name stay. */
+    @Override
+    public ItemStack withLevel(ItemStack item, int level) {
+        ShipData ship = read(item).orElseThrow().withBeam(level);
+        ItemStack better = item.clone();
+        better.editMeta(meta -> {
+            ShipTag.write(meta.getPersistentDataContainer(), ship);
+            meta.lore(lore(meta.getPersistentDataContainer(), ship));
+            meta.setMaxStackSize(1);
+        });
+        return better;
     }
     // endregion
 
@@ -157,7 +182,7 @@ public final class ShipItems {
 
     /** Whether something is in it that must not get lost or doubled. */
     static boolean isLoaded(@Nullable ItemStack item) {
-        return isShip(item) && ShipTag.load(item.getPersistentDataContainer()) > 0;
+        return isShip(item) && !ShipTag.isEmpty(item.getPersistentDataContainer());
     }
     // endregion
 }

@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.upgrades.GravityPower;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
 
@@ -54,9 +55,11 @@ class ImpactTest {
 
     @Test
     void hoglinsAndEndermenFitRavagersDoNot() {
-        assertFalse(HeldMobs.isTooBig(1.3964844, 1.4));
-        assertFalse(HeldMobs.isTooBig(0.6, 2.9));
-        assertTrue(HeldMobs.isTooBig(1.95, 2.2));
-        assertTrue(HeldMobs.isTooBig(4, 4));
+        double usual = GravityPower.USUAL.size();
+        assertFalse(HeldMobs.isTooBig(1.3964844, 1.4, usual));
+        assertFalse(HeldMobs.isTooBig(0.6, 2.9, usual));
+        assertTrue(HeldMobs.isTooBig(1.95, 2.2, usual));
+        assertFalse(HeldMobs.isTooBig(1.95, 2.2, 2), "with a better laser");
+        assertTrue(HeldMobs.isTooBig(4, 4, 5));
     }
 }

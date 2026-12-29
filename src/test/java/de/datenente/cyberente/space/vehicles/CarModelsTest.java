@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.datenente.cyberente.space.features.Feature;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -72,6 +73,7 @@ class CarModelsTest {
                         "van",
                         "rover",
                         "battle",
+                        "armored",
                         "speedboat",
                         "motorboat",
                         "fishingboat"),
@@ -118,7 +120,7 @@ class CarModelsTest {
     @Test
     void placesDoNotOverlapAndTheDriverSitsLeft() {
         assertEquals(
-                List.of(4, 2, 4, 2, 6, 2, 2, 2, 4, 6),
+                List.of(4, 2, 4, 2, 6, 2, 2, 2, 2, 4, 6),
                 MODELS.ids().stream().map(id -> MODELS.orDefault(id).places()).toList());
         for (String id : MODELS.ids()) {
             CarModel model = MODELS.get(id).orElseThrow();
@@ -167,6 +169,22 @@ class CarModelsTest {
         float in = frontOf(frame, 90f, BitePose.REST).x;
         float out = frontOf(frame, 90f, new BitePose(1f, 0f, 1f)).x;
         assertEquals(-CarModel.MOUTH_REACH, out - in, 1e-5);
+    }
+
+    @Test
+    void onlyTheArmoredCarShootsAndNothingIsInFrontOfItsCannon() {
+        assertEquals(
+                List.of("armored"),
+                MODELS.ids().stream()
+                        .filter(id -> MODELS.orDefault(id).isArmored())
+                        .toList());
+        CarModel model = MODELS.orDefault("armored");
+        assertEquals(Feature.ARMORED_CAR, model.feature());
+        for (CarModel.Part part : model.parts()) {
+            boolean isInTheWay =
+                    part.maxZ() > model.turret().z && Math.abs(part.center().y - model.turret().y) < part.size().y / 2;
+            assertFalse(isInTheWay, part.toString());
+        }
     }
 
     @Test

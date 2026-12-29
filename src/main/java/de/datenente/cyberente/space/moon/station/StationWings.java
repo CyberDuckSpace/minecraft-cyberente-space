@@ -195,8 +195,8 @@ public final class StationWings {
         List<StationWing> wings = wingsOf(world);
         if (entry == null || wings.isEmpty()) return Optional.empty();
         if (LandingPads.isMars(world)) {
-            Map<BlockPos, Material> blocks =
-                    StationZone.solid(PadBlueprint.station().blocks());
+            Map<BlockPos, Material> blocks = StationZone.solid(
+                    PadBlueprint.station(entry.hasStorageRoom()).blocks());
             return Optional.of(new Base(world, entry, Optional.empty(), wings, LandingPads.MARS_TERRAIN, blocks));
         }
         Optional<BlockFace> pad = this.pads
@@ -204,7 +204,7 @@ public final class StationWings {
                 .map(place -> TunnelBlueprint.direction(
                         place.site().x() - entry.site().x(),
                         place.site().z() - entry.site().z()));
-        Map<BlockPos, Material> blocks = StationZone.solid(StationBlueprint.create());
+        Map<BlockPos, Material> blocks = StationZone.solid(StationBlueprint.create(entry.hasStorageRoom()));
         return Optional.of(new Base(world, entry, pad, wings, MoonStation.TERRAIN, blocks));
     }
     // endregion

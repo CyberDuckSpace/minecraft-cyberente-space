@@ -52,21 +52,27 @@ public final class FreightDesk {
     private final FreightDatabase database;
     private final TripDatabase trips;
     private final Consumer<UUID> forget;
+    private final Consumer<UUID> news;
     private final Cashier cashier;
 
-    /** @param forget what is kept about the order of a carrier who has none any more */
+    /**
+     * @param forget what is kept about the order of a carrier who has none any more
+     * @param news hears of every crate whose order has changed
+     */
     public FreightDesk(
             TaskScheduler scheduler,
             Messages messages,
             FreightDatabase database,
             TripDatabase trips,
             Consumer<UUID> forget,
+            Consumer<UUID> news,
             Cashier cashier) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.database = database;
         this.trips = trips;
         this.forget = forget;
+        this.news = news;
         this.cashier = cashier;
     }
 
@@ -86,9 +92,10 @@ public final class FreightDesk {
                         CompletableFuture.allOf(open.stream().map(this::resume).toArray(CompletableFuture<?>[]::new)));
         CompletableFuture<Void> late = this.trips
                 .freeLate()
-                .thenAccept(carriers -> carriers.forEach(carrier -> {
-                    this.forget.accept(carrier);
-                    tell(carrier, "freight.too-late");
+                .thenAccept(carriers -> carriers.forEach(lost -> {
+                    this.forget.accept(lost.carrier());
+                    tell(lost.carrier(), lost.box() == null ? "freight.too-late" : "freight.box-too-late");
+                    if (lost.box() != null) this.news.accept(lost.box());
                 }));
         return CompletableFuture.allOf(postings, late, this.cashier.payOut());
     }
@@ -103,11 +110,15 @@ public final class FreightDesk {
                             result.set(posted);
                             return posted == PostResult.POSTED;
                         }))
-                .thenApply(receipt -> new Posted(result.get(), receipt));
+                .thenApply(receipt -> {
+                    this.news.accept(posting.crate());
+                    return new Posted(result.get(), receipt);
+                });
     }
 
     private CompletableFuture<Void> resume(Posting posting) {
         return pay(posting, () -> this.database.isPosting(posting)).thenAccept(receipt -> {
+            this.news.accept(posting.crate());
             if (receipt.outcome() == Outcome.PAID) tell(posting.owner(), "freight.posted-late");
         });
     }
@@ -135,18 +146,19 @@ public final class FreightDesk {
     // region Ending
     /** The wage goes back at once. */
     public CompletableFuture<Boolean> cancel(Order order) {
-        return this.database.cancel(order.id(), order.crate().owner()).thenApply(this::payIf);
+        return this.database.cancel(order.id(), order.crate().owner()).thenApply(isDone -> payIf(order, isDone));
     }
 
     /** By an admin. */
     public CompletableFuture<Boolean> remove(Order order) {
         return this.database.remove(order).thenApply(isDone -> {
             if (isDone && order.trip() != null) this.forget.accept(order.trip().carrier());
-            return payIf(isDone);
+            return payIf(order, isDone);
         });
     }
 
-    private boolean payIf(boolean isDone) {
+    private boolean payIf(Order order, boolean isDone) {
+        this.news.accept(order.crate().id());
         if (isDone) this.cashier.payOut();
         return isDone;
     }

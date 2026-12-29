@@ -55,6 +55,9 @@ final class Jetpack {
 
     private static final long STEP_TICKS = 2;
 
+    /** Also in weak armor. */
+    private static final int MIN_TICKS = 10;
+
     /** So long the lift stays if nobody renews it, e.g. after a crash. */
     private static final int LIFT_TICKS = 10;
 
@@ -86,7 +89,9 @@ final class Jetpack {
     void press(Player player, Worn worn) {
         int level = worn.level(SuitModule.JETPACK);
         if (level == 0 || !canFly(player) || this.flying.containsKey(player.getUniqueId())) return;
-        Engine engine = ENGINES.get(level - 1);
+        Engine full = ENGINES.get(level - 1);
+        int ticks = Math.max(MIN_TICKS, (int) Math.round(worn.scaled(SuitModule.JETPACK, full.ticks())));
+        Engine engine = new Engine(ticks, full.amplifier());
         if (used(player) >= engine.ticks()) {
             player.sendActionBar(this.messages.text("suit.jetpack.empty"));
             return;

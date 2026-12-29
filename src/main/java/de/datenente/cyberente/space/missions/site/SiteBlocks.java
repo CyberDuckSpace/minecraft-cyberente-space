@@ -77,7 +77,7 @@ public final class SiteBlocks {
         });
         site.parts().forEach((offset, material) -> {
             Block block = relative(middle, offset);
-            if (block.isEmpty() || block.getType() == site.finished().get(offset)) block.setType(material, false);
+            if (isFree(block) || block.getType() == site.finished().get(offset)) block.setType(material, false);
         });
         return middle;
     }
@@ -148,6 +148,11 @@ public final class SiteBlocks {
     }
     // endregion
 
+    /** Grass and flowers make room. */
+    private static boolean isFree(Block block) {
+        return block.isEmpty() || block.isReplaceable() && !block.isLiquid();
+    }
+
     private static Block relative(Block middle, BlockPos offset) {
         return middle.getRelative(offset.x(), offset.y(), offset.z());
     }
@@ -178,10 +183,10 @@ public final class SiteBlocks {
         boolean natural = true;
         for (int dx = -site.halfLength(); dx <= site.halfLength(); dx++) {
             for (int dz = -site.halfWidth(); dz <= site.halfWidth(); dz++) {
-                Block ground = world.getHighestBlockAt(x + dx, z + dz);
+                Block ground = planet.top(world, x + dx, z + dz);
                 lowest = Math.min(lowest, ground.getY());
                 highest = Math.max(highest, ground.getY());
-                natural &= planet.isNatural(ground.getType());
+                natural &= planet.isGood(ground.getType());
             }
         }
         double distance = Math.hypot(x - place.getBlockX(), z - place.getBlockZ());

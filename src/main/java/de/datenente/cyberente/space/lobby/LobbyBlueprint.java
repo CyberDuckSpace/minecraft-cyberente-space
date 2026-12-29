@@ -80,6 +80,11 @@ final class LobbyBlueprint {
 
     static final float SHOP_YAW = -125f;
 
+    /** Who buys from players, on the other side of the pillar. */
+    static final BlockPos BUYER = new BlockPos(-5, 1, 7);
+
+    static final float BUYER_YAW = -145f;
+
     /** The mission leader stands on the ring around the spawn, beside the walkways, and looks at the spawn. */
     static final BlockPos LEADER = new BlockPos(5, 1, 5);
 

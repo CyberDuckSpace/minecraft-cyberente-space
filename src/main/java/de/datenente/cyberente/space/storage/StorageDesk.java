@@ -35,11 +35,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.logging.Level;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent.Reason;
 import org.jspecify.annotations.Nullable;
@@ -59,9 +59,6 @@ import org.jspecify.annotations.Nullable;
  * locked until it is saved. A player has one compartment open at a time.
  */
 final class StorageDesk {
-
-    /** Whoever is further away from the chest cannot reach into it. */
-    private static final double REACH = 8;
 
     private static final int WRITE_TICKS = 20;
 
@@ -93,16 +90,16 @@ final class StorageDesk {
 
     /** Whether the player can still use this chest. On the player's thread. */
     boolean canReach(Player player, Location place) {
-        Location here = player.getLocation();
-        return this.enabled.getAsBoolean()
-                && !player.isDead()
-                && here.getWorld().equals(place.getWorld())
-                && here.distanceSquared(place) <= REACH * REACH;
+        return this.enabled.getAsBoolean() && ChestClicks.canReach(player, place);
+    }
+
+    private boolean canReach(Player player, StorageView view) {
+        return this.enabled.getAsBoolean() && view.canReach(player);
     }
 
     // region Opening
-    /** @param place of the chest. On the player's thread */
-    void open(Player player, Compartment compartment, Component title, Location place) {
+    /** On the player's thread. */
+    void open(Player player, StorageVisit visit) {
         UUID uuid = player.getUniqueId();
         if (!this.database.isAvailable()) {
             this.messages.send(player, "common.database-unavailable");
@@ -118,9 +115,9 @@ final class StorageDesk {
         if (before != null) return;
         this.scheduler.runOnLater(player, () -> giveUp(player, opening), null, PATIENCE_TICKS);
         this.queue
-                .submit(uuid, () -> this.database.open(compartment))
+                .submit(uuid, () -> this.database.open(visit.compartment(), uuid))
                 .whenComplete((opened, error) -> answer(player, opening, opened, error, () -> {
-                    show(player, opening, new StorageView(compartment, opened, title, place), opened.isMoreWaiting());
+                    show(player, opening, new StorageView(visit, opened, this.messages), opened.isMoreWaiting());
                 }));
     }
 
@@ -145,7 +142,7 @@ final class StorageDesk {
         } else if (opened.access() != Access.OPEN) {
             this.states.remove(uuid, opening);
             if (!opening.isGivenUp()) {
-                tell(uuid, opened.access() == Access.LOCKED ? "storage.locked" : "storage.missing");
+                tell(uuid, refusal(opened.access()));
             }
         } else {
             TaskHandle next = this.scheduler.runOn(player, show, () -> release(uuid, opening));
@@ -154,9 +151,17 @@ final class StorageDesk {
         }
     }
 
+    private static String refusal(Access access) {
+        return switch (access) {
+            case IN_USE -> "storage.in-use";
+            case MISSING -> "storage.page-missing";
+            default -> "storage.locked";
+        };
+    }
+
     private void show(Player player, Opening opening, StorageView view, boolean isMoreWaiting) {
         UUID uuid = player.getUniqueId();
-        if (opening.isGivenUp() || !player.isConnected() || !canReach(player, view.place())) {
+        if (opening.isGivenUp() || !player.isConnected() || !canReach(player, view)) {
             release(uuid, opening);
             return;
         }
@@ -167,7 +172,7 @@ final class StorageDesk {
             leave(player, view, Reason.PLUGIN);
             return;
         }
-        player.playSound(player, Sound.BLOCK_CHEST_OPEN, 0.6f, 1);
+        ChestSound.at(view.place()).open(player);
         if (isMoreWaiting) this.messages.send(player, "storage.more-waiting");
         int[] ticks = {0};
         this.scheduler.runOnTimer(
@@ -192,7 +197,7 @@ final class StorageDesk {
     private void watch(Player player, StorageView view, int ticks) {
         if (!view.isShownTo(player)) {
             leave(player, view, Reason.UNKNOWN);
-        } else if (!canReach(player, view.place())) {
+        } else if (!canReach(player, view)) {
             player.closeInventory();
         } else {
             view.capture(player);
@@ -228,6 +233,33 @@ final class StorageDesk {
         } else {
             view.endSaving();
         }
+    }
+
+    /** A click on something that is no place for items. */
+    void click(Player player, StorageView view, int slot) {
+        view.click(player, slot).ifPresent(button -> {
+            // A click must not change what is open
+            this.scheduler.runOn(player, () -> closeFor(player, button.onClick()), null);
+        });
+    }
+
+    /** What the button does may need the compartment, so it waits until that is saved and unlocked. */
+    private void closeFor(Player player, Consumer<Player> next) {
+        player.closeInventory();
+        long[] ticks = {0};
+        this.scheduler.runOnTimer(
+                player,
+                task -> {
+                    if (this.states.get(player.getUniqueId()) == null) {
+                        task.cancel();
+                        next.accept(player);
+                    } else if (++ticks[0] > PATIENCE_TICKS) {
+                        task.cancel();
+                    }
+                },
+                null,
+                1,
+                1);
     }
 
     /** The inventory closes, for whatever reason. On the player's thread. */
@@ -319,8 +351,14 @@ final class StorageDesk {
         Player player = Bukkit.getPlayer(uuid);
         // Else it stays locked and the next start saves what is on the player
         if (player == null || !Bukkit.isOwnedByCurrentRegion(player)) return;
-        leave(player, view, Reason.PLUGIN);
-        player.closeInventory();
+        try {
+            leave(player, view, Reason.PLUGIN);
+            player.closeInventory();
+        } catch (RuntimeException ex) {
+            // It is saved on the player since the last tick. Left at the mouse it would come back twice
+            player.setItemOnCursor(null);
+            this.logger.log(Level.WARNING, "The storage of " + uuid + " is saved at the next start", ex);
+        }
     }
     // endregion
 }

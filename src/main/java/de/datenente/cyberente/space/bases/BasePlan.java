@@ -73,6 +73,7 @@ record BasePlan(
         return switch (planet) {
             case MOON -> Palette.MOON;
             case MARS -> Palette.MARS;
+            default -> throw new IllegalArgumentException("no side bases on " + planet);
         };
     }
 
@@ -85,6 +86,7 @@ record BasePlan(
         return switch (planet) {
             case MOON -> Terrain.moon(ground, TRANSITION);
             case MARS -> Terrain.mars(ground, TRANSITION);
+            default -> throw new IllegalArgumentException("no side bases on " + planet);
         };
     }
 }

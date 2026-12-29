@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
@@ -100,7 +101,10 @@ final class MissionRewards {
                 .flatMap(kind -> kind.item().stacks(kind.amount()).stream())
                 .toList());
         player.giveExp(stage.experience());
+        // The database has given it away, a crash must not take it back
+        WaitingItems.save(player);
         this.wallet.payOut(player.getUniqueId());
+        this.wallet.handOutItems(player, amount -> {});
         this.messages.send(
                 player, "mission.task.done", mission.name(), stage.number(), this.texts.reward(stage, coins));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.NEUTRAL, 0.7f, 1f);

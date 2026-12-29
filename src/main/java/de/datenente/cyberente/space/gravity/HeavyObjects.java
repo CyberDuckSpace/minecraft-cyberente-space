@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.gravity;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.upgrades.Numbers;
 import de.datenente.cyberente.space.vehicles.CarViewers;
 import java.util.List;
 import java.util.Map;
@@ -34,11 +35,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -59,7 +58,6 @@ public final class HeavyObjects implements Listener {
      * What they need.
      *
      * @param hands who holds which one
-     * @param isProtected places they stay out of
      * @param enabled while it is off all of them disappear
      */
     public record Services(
@@ -69,11 +67,9 @@ public final class HeavyObjects implements Listener {
             Messages messages,
             CarViewers viewers,
             LaserHands hands,
-            Predicate<Block> isProtected,
             BooleanSupplier enabled) {}
 
     private final Services services;
-    private final Room room;
 
     /** By the id of their box. */
     private final Map<UUID, HeavyObject> objects = new ConcurrentHashMap<>();
@@ -82,7 +78,6 @@ public final class HeavyObjects implements Listener {
 
     public HeavyObjects(Services services) {
         this.services = services;
-        this.room = new Room(services.isProtected());
     }
 
     Services services() {
@@ -138,16 +133,18 @@ public final class HeavyObjects implements Listener {
     // endregion
 
     // region Room
-    /** On the region of the place. */
+    /** Whether one of this kind fits there. On the region of the place. */
+    public boolean hasRoom(Location place, HeavyKind kind) {
+        return isFree(place.getWorld(), place.toVector(), kind);
+    }
+
+    /** On the region of the place. Protected zones are open to them: they change no block. */
     boolean isFree(World world, Vector foot, HeavyKind kind) {
         BoundingBox box = HeavyObject.box(foot, kind);
         if (box.getMinY() < world.getMinHeight() || box.getMaxY() > world.getMaxHeight()) return false;
-        return this.room.isHere(world, box) && !world.hasCollisionsIn(box) && !this.room.isProtected(world, box);
+        return Room.isHere(world, box) && !world.hasCollisionsIn(box);
     }
 
-    boolean isProtected(World world, Vector foot, HeavyKind kind) {
-        return this.room.isProtected(world, HeavyObject.box(foot, kind));
-    }
     // endregion
 
     // region Holding
@@ -161,7 +158,7 @@ public final class HeavyObjects implements Listener {
         if (player.isInsideVehicle()) {
             this.services.messages().send(player, "gravity.in-vehicle");
         } else if (!object.owner().mayMove(player)) {
-            this.services.messages().send(player, "mission.site.foreign");
+            object.owner().refuse(player, this.services.messages());
         } else {
             object.grab(player);
             boolean bedrock = this.services.viewers().isBedrock(player);
@@ -169,17 +166,14 @@ public final class HeavyObjects implements Listener {
         }
     }
 
-    void tellStatus(Player player, HeavyKind kind, double distance, int lasers, boolean isRefused) {
+    void tellStatus(Player player, HeavyKind kind, double distance, double lasers) {
         Messages messages = this.services.messages();
-        player.sendActionBar(
-                isRefused
-                        ? messages.text("gravity.protected")
-                        : messages.text(
-                                "gravity.status",
-                                messages.text(kind.nameKey()),
-                                Math.round(distance),
-                                lasers,
-                                kind.lasers()));
+        player.sendActionBar(messages.text(
+                "gravity.status",
+                messages.text(kind.nameKey()),
+                Math.round(distance),
+                Numbers.text(lasers),
+                kind.lasers()));
     }
     // endregion
 

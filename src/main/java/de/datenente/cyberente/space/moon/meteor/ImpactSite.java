@@ -31,6 +31,10 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Vehicle;
 
 /** The ground where a meteoroid comes down. Everything on the region of the site. */
 final class ImpactSite {
@@ -100,9 +104,21 @@ final class ImpactSite {
         return true;
     }
 
+    /** Whether something stands here that is no block: a parked vehicle, a cart or a figure must not fall into the crater. */
+    boolean isOccupied() {
+        return !this.world
+                .getNearbyEntities(center(), CLEARANCE, CLEARANCE, CLEARANCE, ImpactSite::isPutThere)
+                .isEmpty();
+    }
+
+    /** Vehicles of the plugin have a hitbox. */
+    private static boolean isPutThere(Entity entity) {
+        return entity instanceof Interaction || entity instanceof Vehicle && !(entity instanceof LivingEntity);
+    }
+
     /** Digs the crater and leaves the meteorite with a little ore at its bottom. */
-    void impact(RandomGenerator random) {
-        int radius = random.nextInt(ImpactCrater.MIN_RADIUS, ImpactCrater.MAX_RADIUS + 1);
+    void impact(RandomGenerator random, int maxRadius) {
+        int radius = random.nextInt(ImpactCrater.MIN_RADIUS, maxRadius + 1);
         for (ImpactCrater.Column column : ImpactCrater.columns(radius)) {
             Block ground = this.world.getHighestBlockAt(this.x + column.dx(), this.z + column.dz());
             if (column.change() > 0) {

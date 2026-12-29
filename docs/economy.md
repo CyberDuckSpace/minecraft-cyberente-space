@@ -1,0 +1,53 @@
+# Preise und Verdienst
+
+Wie Verdienen und Kaufen zusammenpassen. Alle Preise in Space Coins. Ändern: [`shop.json`](configuration.md#shop), Lager in `config.json`, Module in
+`suit.json`, Waffen und Strahlen in `upgrades.json`, Lohn in `missions.json`. `EconomyTest` prüft die mitgelieferten Dateien.
+
+## Was man verdient
+
+Die Zeiten sind geschätzt, nicht gemessen.
+
+| Wer | Rechnung | Ergebnis |
+|---|---|---|
+| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der neun Missionen ohne Bedingung (680) | rund 700 |
+| Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
+| Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 500 |
+| Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
+
+Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 25 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
+in den Missionen.
+
+## Regeln
+
+- **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 64 letzte Stufen, fünf Abende nur dafür.
+- **Tagesgrenze 500:** eine gute halbe Stunde Missionen. Wer nur eine Farm laufen lässt, braucht für den Jäger 20 Tage.
+- **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
+  der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
+- **Abgeben lohnt mehr als verkaufen:** Kristalle, Marserz und Leuchtharz bringen beim Leiter mehr als bei Vega. 16 Leuchtharz: 130 und ein Coin-Item zu 40 statt 96.
+- **Rennen sind Spaß, kein Verdienst:** Einsätze wandern nur zwischen den Spielern. Vom Server kommt ein Coin je 50 Blöcke Rennen, zusammen höchstens 100
+  (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
+- **Werkzeug bleibt billig,** es ist zum Verdienen da. Schiffe und Fahrzeuge gehen auch an der Werkbank, der Shop ist der Weg ohne Diamanten und Netherit.
+
+## Alle Preise
+
+| Was | Preis |
+|---|---|
+| **Grundausstattung** | Leine 5 · 16 Weizen 6 · 32 Fackeln 4 · 16 Brot 8 · 16 Steaks 12 · 8 Weltraum-Rationen 20 · 8 Eisen 20 · 16 Redstone 8 · Steinspitzhacke 3 |
+| **Werkzeug** | Eisenspitzhacke 15 · Gravity Gun 150 · Abwehr-Laser 250 |
+| **Autos** | Kleinwagen 350 · Klassisch 450 · Limousine 550 · Bus 600 · Sportwagen 900 · Raumauto 1000 · Kampfauto 1100 · Panzerwagen 4000 |
+| **Boote** | Fischerboot 300 · Motorboot 450 · Rennboot 700 |
+| **Schiffe** | UFO 1200 · Späher 2500 · Rettungsschiff 3500 · Frachter 5000 · Jäger 10000 |
+| **Flugzeuge** | Sportflugzeug 1500 · Reiseflugzeug 2500 · Frachtflugzeug 4000 · Kampfflugzeug 7000 |
+| **Frachtboxen** | klein 100 · groß 250 |
+| **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Med-Kit 35 · 8 Raketen 30 |
+| **Kampf ohne `combat_gear` und `guns`** | Eisenschwert 12 · Schild 10 · Bogen 10 · 32 Pfeile 8 · goldener Apfel 25 |
+| **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
+| **Module** | 30 bis 400 je Stufe, alle zusammen 4370, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
+| **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz. Alle elf zusammen 17050. Standfestigkeit und Sprung brauchen für Stufe 3 noch 12 Leuchtharz |
+| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl** (je Item oder Schiff) | Stufe 1 bis 3: 150, 400, 1000, dazu 8, 12, 16 Mondkristalle und 2, 10, 20 Marserz, zusammen 1550 |
+| **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
+| **Stationskiste** (alle zusammen) | Reihen 250, 500, 750 · zweite Seite 1500 |
+| **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
+| **Vega zahlt, Mond** | Mondkristall 5 · Eisen 1 · Gold 2 |
+| **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 · Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |
+| **Vega zahlt, Verdania** | Leuchtharz 6 |

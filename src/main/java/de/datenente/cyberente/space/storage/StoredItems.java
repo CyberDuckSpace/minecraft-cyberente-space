@@ -74,7 +74,7 @@ public final class StoredItems {
      *
      * @return what does not fit
      */
-    static List<ItemStack> fill(@Nullable ItemStack[] slots, List<ItemStack> items) {
+    public static List<ItemStack> fill(@Nullable ItemStack[] slots, List<ItemStack> items) {
         List<ItemStack> rest = new ArrayList<>();
         for (ItemStack item : items) {
             int left = topUp(slots, item, item.getAmount());

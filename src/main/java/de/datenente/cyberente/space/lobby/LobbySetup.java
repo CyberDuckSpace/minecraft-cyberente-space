@@ -30,6 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
@@ -49,14 +50,18 @@ public final class LobbySetup {
     private final LobbyRevival revival;
     private final Command returnCommand;
 
-    /** @param warps whether there is a {@code /warp} at the moment */
+    /**
+     * @param warps whether there is a {@code /warp} at the moment
+     * @param fade makes players blind before a journey
+     */
     public LobbySetup(
             Plugin plugin,
             TaskScheduler scheduler,
             Messages messages,
             Features features,
             BuildMode buildMode,
-            BooleanSupplier warps) {
+            BooleanSupplier warps,
+            TravelFade fade) {
         Logger logger = plugin.getLogger();
         BooleanSupplier enabled = features.when(Feature.LOBBY);
         this.rules = new LobbyRules(scheduler, buildMode, enabled);
@@ -66,7 +71,7 @@ public final class LobbySetup {
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, warps);
-        this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home);
+        this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
         for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME)) {
             features.onChange(feature, on -> renovate());
         }
@@ -74,7 +79,7 @@ public final class LobbySetup {
     }
 
     public List<Listener> listeners() {
-        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay, this.revival);
+        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay.listener(), this.revival);
     }
 
     /** From now on {@code /spawn} and switches from other servers lead to the lobby, which gets what it is missing. */

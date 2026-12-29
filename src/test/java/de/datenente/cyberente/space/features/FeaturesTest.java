@@ -171,14 +171,33 @@ class FeaturesTest {
         assertTrue(this.features.isSwitchedOn(Feature.LASERS));
         assertTrue(this.features.isOn(Feature.UFO));
         // The cows were off before
-        assertEquals(List.of("moon-", "station-", "meteoroids-", "lasers-", "missions-", "gravity_laser-"), changes);
+        assertEquals(
+                List.of(
+                        "moon-",
+                        "station-",
+                        "meteoroids-",
+                        "meteor_showers-",
+                        "moon_monsters-",
+                        "lasers-",
+                        "missions-",
+                        "gravity_laser-"),
+                changes);
 
         changes.clear();
         this.features.set(Feature.COWS, true);
         assertEquals(List.of(), changes, "the moon is still off");
         this.features.set(Feature.MOON, true);
         assertEquals(
-                List.of("moon+", "station+", "cows+", "meteoroids+", "lasers+", "missions+", "gravity_laser+"),
+                List.of(
+                        "moon+",
+                        "station+",
+                        "cows+",
+                        "meteoroids+",
+                        "meteor_showers+",
+                        "moon_monsters+",
+                        "lasers+",
+                        "missions+",
+                        "gravity_laser+"),
                 changes);
     }
 
@@ -186,5 +205,17 @@ class FeaturesTest {
     void namesAreFoundIgnoringCase() {
         assertEquals(Feature.UFO, this.features.find("Ufo").orElseThrow());
         assertTrue(this.features.find("titan").isEmpty());
+    }
+
+    @Test
+    void theOwnersOfVehiclesHaveTheirTimes() throws IOException {
+        assertTrue(written().contains("\"unusedMinutes\": 30"), written());
+        assertTrue(written().contains("\"awayMinutes\": 30"), written());
+        write("{\"vehicleOwner\": {\"unusedMinutes\": 0, \"awayMinutes\": 90}}");
+        SpaceConfig config = new SpaceConfig(LOGGER, this.folder);
+        assertEquals(1, config.getVehicleUnusedMinutes(), "at least a minute");
+        assertEquals(90, config.getVehicleAwayMinutes());
+        write("{\"vehicleOwner\": null}");
+        assertEquals(30, new SpaceConfig(LOGGER, this.folder).getVehicleUnusedMinutes());
     }
 }

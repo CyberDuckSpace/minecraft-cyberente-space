@@ -28,16 +28,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.Needle;
+import de.datenente.cyberente.space.compass.WayCompass;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.Nullable;
@@ -82,6 +92,11 @@ class VehicleToolsTest {
     private final CarViewers viewers = mock(CarViewers.class);
     private final VehicleWords words = new VehicleWords();
     private final Vehicle vehicle = mock(Vehicle.class);
+    private final Pig seat = mock(Pig.class);
+    private final World world = mock(World.class);
+    private final Horns horns = mock(Horns.class);
+    private final WayCompass compass = mock(WayCompass.class);
+    private final VehicleMenus menus = mock(VehicleMenus.class);
     private final Player driver = mock(Player.class);
     private final PlayerInventory inventory = mock(PlayerInventory.class);
     /** What was done, one after the other. */
@@ -89,6 +104,9 @@ class VehicleToolsTest {
 
     /** The names on the slots, "-" for an empty one. */
     private List<String> shown = List.of();
+
+    /** Where the needle points, if there is one. */
+    private @Nullable Location needle;
 
     private boolean hasBar = true;
 
@@ -98,6 +116,12 @@ class VehicleToolsTest {
             VehicleToolsTest.this.shown = pictures.stream()
                     .map(picture -> picture == null ? "-" : TestMessages.plain(picture.name()))
                     .toList();
+            VehicleToolsTest.this.needle = pictures.stream()
+                    .filter(Objects::nonNull)
+                    .map(Picture::needle)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .orElse(null);
             return VehicleToolsTest.this.hasBar;
         }
 
@@ -119,24 +143,27 @@ class VehicleToolsTest {
         when(this.driver.getUniqueId()).thenReturn(new UUID(0, 1));
         when(this.driver.getInventory()).thenReturn(this.inventory);
         when(this.inventory.getHeldItemSlot()).thenReturn(5);
+        when(this.vehicle.seat()).thenReturn(this.seat);
+        when(this.seat.getLocation()).thenReturn(new Location(this.world, 0, 64, 0));
+        when(this.horns.speaker()).thenReturn(new HornSpeaker(viewer -> false));
+        doAnswer(call -> {
+                    this.done.add("horn");
+                    return TUNE;
+                })
+                .when(this.horns)
+                .tune(any(), any(), any());
+        doAnswer(call -> this.done.add("menu")).when(this.menus).aboard(this.driver);
         VehicleServices services = new VehicleServices(
                 this.viewers,
                 TestMessages.bundled(),
                 this.words,
-                new HornSpeaker(viewer -> false),
+                this.horns,
                 (driver, kind) -> this.choice.of(driver, kind),
                 this.bar,
-                driver -> this.done.add("menu"),
-                driver -> {});
-        VehicleTools tools = new VehicleTools(
-                this.vehicle,
-                services,
-                group,
-                player -> {
-                    this.done.add("horn");
-                    return TUNE;
-                },
-                List.of(own));
+                this.compass,
+                this.menus,
+                mock(Owners.class));
+        VehicleTools tools = new VehicleTools(this.vehicle, services, group, HornGroup.CAR, List.of(own));
         tools.take(this.driver);
         when(this.vehicle.ticks()).thenReturn(VehicleTools.BOARDING_PAUSE);
         return tools;
@@ -152,6 +179,20 @@ class VehicleToolsTest {
 
     private VehicleTools battleCar() {
         return tools(ControlGroup.CAR, tool(VehicleAction.BITE));
+    }
+
+    private VehicleTools armoredCar() {
+        return tools(ControlGroup.CAR, tool(VehicleAction.LASER), tool(VehicleAction.ROCKET));
+    }
+
+    /** Like the fighter; the horn stays on the jump key. */
+    @Test
+    void theArmoredCarShootsWithTheMouseButtons() {
+        VehicleTools car = armoredCar();
+        car.press(this.driver, VehicleInput.LEFT_CLICK);
+        car.press(this.driver, VehicleInput.RIGHT_CLICK);
+        car.press(this.driver, VehicleInput.JUMP);
+        assertEquals(List.of("laser", "rocket", "horn"), this.done);
     }
 
     private VehicleTools ship() {
@@ -268,9 +309,62 @@ class VehicleToolsTest {
     void newControlsCountWhileDriving() {
         VehicleTools tools = tools(ControlGroup.CAR);
         assertEquals(List.of("Hupe", "Bordmenü"), this.shown);
-        this.choice = (driver, group) -> OwnControls.USUAL.withOneItem(true).of(group);
-        tools.adopt(this.driver);
+        this.choice = (driver, group) -> OwnControls.USUAL.of(group, true);
+        tools.refresh();
         assertEquals(List.of("Bordmenü"), this.shown);
+    }
+
+    @Test
+    void aCarOnlyHasACompassWithADestination() {
+        Location base = new Location(this.world, 500, 0, 0);
+        when(this.compass.destinationHere(this.driver))
+                .thenReturn(Optional.of(new Destination(Component.text("Base"), base, 30, "/bases x", () -> true)));
+        VehicleTools car = car();
+        assertEquals(List.of("Hupe", "Bordmenü", "Reiseziel"), this.shown);
+        assertEquals(base, this.needle);
+        when(this.compass.destinationHere(this.driver)).thenReturn(Optional.empty());
+        car.refresh();
+        assertEquals(List.of("Hupe", "Bordmenü"), this.shown);
+    }
+
+    @Test
+    void theNeedleOfAShipPointsAheadWithoutADestination() {
+        ship();
+        assertEquals(
+                new Location(
+                        this.world,
+                        0,
+                        0,
+                        Needle.target(this.seat.getLocation(), null).getZ()),
+                this.needle);
+        assertTrue(this.needle.getZ() > 10_000);
+    }
+
+    @Test
+    void theCompassKnowsWhoIsOnBoard() {
+        VehicleTools car = car();
+        verify(this.compass).board(this.driver);
+        verify(this.compass, never()).leaveBoard(any());
+        car.letGo(this.driver);
+        verify(this.compass).leaveBoard(this.driver);
+        assertEquals(this.driver.getUniqueId(), car.lastDriver());
+    }
+
+    @Test
+    void theMenuOnlyListsWhatIsOnNoKey() {
+        VehicleTools ship =
+                tools(ControlGroup.SHIP, tool(VehicleAction.HOLD), tool(VehicleAction.LASER), tool(VehicleAction.FLY));
+        assertEquals(List.of(VehicleAction.HOLD), actions(ship.listed(false)));
+        assertEquals(
+                Set.of(VehicleAction.HOLD, VehicleAction.LASER, VehicleAction.HORN),
+                Set.copyOf(actions(ship.listed(true))));
+        this.choice = (driver, group) -> group.usual().with(VehicleInput.SLOT_3);
+        ship.refresh();
+        assertEquals(Set.of(VehicleAction.HOLD, VehicleAction.HORN), Set.copyOf(actions(ship.listed(false))));
+    }
+
+    private static List<VehicleAction> actions(List<VehicleTool> tools) {
+        return tools.stream().map(VehicleTool::action).toList();
     }
 
     @Test

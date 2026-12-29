@@ -35,23 +35,29 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import de.datenente.cyberente.menu.MenuDialogs;
-import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.ChunkGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class BaseGuideTest {
 
@@ -61,16 +67,16 @@ class BaseGuideTest {
     final BaseDirectory directory = mock();
     final WayCompass compass = mock();
     final Player player = mock();
+    final Menus menus = mock();
     final List<String> told = new ArrayList<>();
     boolean isMarsOn = true;
     final BaseGuide guide = new BaseGuide(
             TestMessages.bundled(),
-            mock(MenuDialogs.class),
-            mock(BedrockPlayers.class),
+            this.menus,
             this.directory,
             this.compass,
             planet -> planet != Planet.MARS || this.isMarsOn,
-            new BaseGuide.Travel(() -> true, () -> true));
+            new BaseGuide.Travel(new ShipHint(TestMessages.bundled(), () -> true), () -> true));
 
     final OfficialBase station = base("moon_station", this.moon, OfficialBase.Kind.MAIN, true);
     final OfficialBase secondStation = base("moon_station", this.secondMoon, OfficialBase.Kind.MAIN, true);
@@ -108,12 +114,32 @@ class BaseGuideTest {
 
     @Test
     void theListGivesNothingAwayAboutHiddenBases() {
-        this.guide.list(this.player);
+        CommandSender console = mock();
+        doAnswer(call -> this.told.add(PlainTextComponentSerializer.plainText().serialize(call.getArgument(0))))
+                .when(console)
+                .sendMessage(any(Component.class));
+        this.guide.list(console);
         assertFalse(everything().contains("selene"), everything());
         assertTrue(everything().endsWith("Nebenbasen: 1"), everything());
         assertEquals(
                 List.of("moon_station", "base_aurora", "mars_station"),
                 this.guide.known(this.player).stream().map(OfficialBase::id).toList());
+    }
+
+    @Test
+    void playersGetOneMenuWithTheirDestinationMarked() {
+        when(this.compass.destination(this.player))
+                .thenReturn(Optional.of(new Destination(
+                        Component.text("x"), this.found.place(), 30, "/bases base_aurora", () -> true)));
+        ArgumentCaptor<Menu> shown = ArgumentCaptor.forClass(Menu.class);
+        this.guide.list(this.player);
+        verify(this.menus).show(eq(this.player), shown.capture());
+        List<MenuEntry> buttons = shown.getValue().buttons();
+        assertEquals(
+                List.of(false, true, false),
+                buttons.stream().map(MenuEntry::chosen).toList());
+        buttons.getFirst().onClick().accept(this.player, null);
+        verify(this.compass).give(eq(this.player), argThat(goal -> goal.place().equals(this.station.place())));
     }
 
     @Test
@@ -137,9 +163,17 @@ class BaseGuideTest {
     @Test
     void theWayToAnotherWorldIsTold() {
         this.guide.show(this.player, "mars_station");
-        verify(this.compass, never()).give(any(), any());
+        verify(this.compass).give(eq(this.player), argThat(goal -> goal.place().equals(this.onMars.place())));
         assertTrue(everything().contains("/vehicle fly mars"), everything());
         assertTrue(everything().contains("/warp mars_station"), everything());
+    }
+
+    /** The menu of the ship asks instead. */
+    @Test
+    void aPilotNeedsNoWords() {
+        when(this.compass.give(any(), any())).thenReturn(true);
+        this.guide.show(this.player, "mars_station");
+        assertEquals("", everything());
     }
 
     @Test

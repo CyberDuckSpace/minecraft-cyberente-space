@@ -27,8 +27,11 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import de.datenente.cyberente.npc.NpcKind;
 import de.datenente.cyberente.npc.NpcLook;
 import de.datenente.cyberente.npc.Npcs;
+import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -36,6 +39,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.RayTraceResult;
 
 /**
  * A {@link StationNpc} for {@code /npc create}: admins place as many as they like, and those from before there was
@@ -43,16 +47,23 @@ import org.bukkit.persistence.PersistentDataType;
  */
 final class PlacedPerson implements NpcKind, Listener {
 
+    /** As far as {@code /npc set} looks. */
+    private static final int LOOK_DISTANCE = 8;
+
+    private static final double SAME_PLACE = 0.1;
+
     private final StationNpcs people;
     private final Npcs npcs;
     private final String id;
     private final StationNpc npc;
+    private final NpcJob job;
 
-    PlacedPerson(StationNpcs people, Npcs npcs, String id, StationNpc npc) {
+    PlacedPerson(StationNpcs people, Npcs npcs, String id, StationNpc npc, NpcJob job) {
         this.people = people;
         this.npcs = npcs;
         this.id = id;
         this.npc = npc;
+        this.job = job;
     }
 
     @Override
@@ -70,10 +81,52 @@ final class PlacedPerson implements NpcKind, Listener {
         return Optional.of(this.npc.person().greeting().apply(player));
     }
 
+    // region Target
+    /** Then Core asks {@link #findTarget}, which also accepts nothing. */
+    @Override
+    public boolean needsTarget() {
+        return true;
+    }
+
+    @Override
+    public List<String> targets() {
+        return this.job.targets();
+    }
+
+    @Override
+    public Optional<String> findTarget(String typed) {
+        return this.job.findTarget(typed);
+    }
+
+    /** An admin who sneaks changes the target. */
     @Override
     public void click(Player player, String target) {
-        this.npc.click(player);
+        boolean canChange = player.hasPermission(Npcs.PERMISSION)
+                && !this.npcs.getCommands().isEmpty();
+        if (player.isSneaking() && canChange) this.job.choose(player, target, this::change);
+        else this.job.click(player, target);
     }
+
+    /** The command of Core saves it and answers. It takes the NPC the player looks at, so that has to be one of these. */
+    private boolean change(Player player, String target) {
+        return looksAtOne(player) && player.performCommand(("npc set " + this.id + " " + target).trim());
+    }
+
+    private boolean looksAtOne(Player player) {
+        Location eyes = player.getEyeLocation();
+        RayTraceResult hit = eyes.getWorld()
+                .rayTraceEntities(eyes, eyes.getDirection(), LOOK_DISTANCE, 0, Mannequin.class::isInstance);
+        if (hit == null || hit.getHitEntity() == null) return false;
+        // The figure of the pack stands in the same place
+        return hit.getHitEntity().getNearbyEntities(SAME_PLACE, SAME_PLACE, SAME_PLACE).stream()
+                        .anyMatch(this::isOne)
+                || isOne(hit.getHitEntity());
+    }
+
+    private boolean isOne(Entity entity) {
+        return this.npcs.lookOf(entity, this).isPresent();
+    }
+    // endregion
 
     /** Before anybody else asks whose NPC it is. What an NPC does can change later, so all of them are looked after. */
     @EventHandler(priority = EventPriority.LOWEST)

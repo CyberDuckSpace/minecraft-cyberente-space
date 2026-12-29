@@ -56,7 +56,7 @@ public final class MissionConfig {
 
     static final String FILE_NAME = "missions.json";
 
-    private static final String MISSIONS = "missions";
+    static final String MISSIONS = "missions";
     private static final String KNOWN = "known";
 
     /** In the files from before {@link #KNOWN}. */
@@ -116,7 +116,9 @@ public final class MissionConfig {
         }
         JsonObject own = JsonFiles.file(file, this.logger).orElse(null);
         if (own == null) return read(bundled);
-        if (addNew(own, bundled)) JsonFiles.write(file, own, this.logger);
+        // The new missions bring their distances
+        boolean hasDistances = FarStages.fill(own, bundled);
+        if (addNew(own, bundled) || hasDistances) JsonFiles.write(file, own, this.logger);
         return read(own);
     }
 
@@ -218,7 +220,8 @@ public final class MissionConfig {
         List<MissionStage> stages = new ArrayList<>();
         for (Stage stage : entry.stages) {
             check(stage != null, "a stage is empty");
-            stages.add(stage(stages.size() + 1, stage));
+            boolean isLast = stages.size() == entry.stages.size() - 1;
+            stages.add(stage(stages.size() + 1, stage, isLast ? coinItem(entry.coinItem, stage) : 0));
         }
         check(entry.task != null && entry.task.type != null, "\"task\" has no \"type\"");
         MissionKind kind = kind(entry.task.type);
@@ -288,12 +291,32 @@ public final class MissionConfig {
                 .toList();
     }
 
-    private MissionStage stage(int number, Stage stage) {
+    /** For the last stage; without an entry half of its coins. */
+    private static int coinItem(@Nullable Integer amount, Stage last) {
+        if (amount == null) return Math.ceilDiv(last.coins, 2);
+        check(amount >= 0 && amount <= MAX_VALUE, "\"coinItem\" is not between 0 and " + MAX_VALUE);
+        return amount;
+    }
+
+    private static @Nullable Distance distance(@Nullable List<@Nullable Integer> numbers) {
+        if (numbers == null) return null;
+        check(numbers.size() == 2 && !numbers.contains(null), "\"distance\" needs two numbers");
+        return new Distance(numbers.getFirst(), numbers.getLast());
+    }
+
+    private MissionStage stage(int number, Stage stage, int coinItem) {
         check(stage.coins >= 0 && stage.coins <= MAX_VALUE, "\"coins\" is not between 0 and " + MAX_VALUE);
         check(
                 stage.experience >= 0 && stage.experience <= MAX_VALUE,
                 "\"experience\" is not between 0 and " + MAX_VALUE);
-        return new MissionStage(number, amount(stage.amount), stage.coins, stage.experience, items(stage.items));
+        return new MissionStage(
+                number,
+                amount(stage.amount),
+                stage.coins,
+                stage.experience,
+                items(stage.items),
+                distance(stage.distance),
+                coinItem);
     }
 
     private MissionItem item(@Nullable String key) {
@@ -334,6 +357,9 @@ public final class MissionConfig {
 
         // Missing = never fails
         @Nullable Fail fail;
+
+        // Missing = half of the coins of the last stage
+        @Nullable Integer coinItem;
     }
 
     private static final class Fail {
@@ -369,6 +395,9 @@ public final class MissionConfig {
 
         int coins;
         int experience;
+
+        // Missing = near
+        @Nullable List<@Nullable Integer> distance;
 
         @Nullable Map<String, Integer> items;
     }

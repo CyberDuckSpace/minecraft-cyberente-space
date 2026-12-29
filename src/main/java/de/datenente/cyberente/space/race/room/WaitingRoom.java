@@ -1,0 +1,255 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.race.room;
+
+import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.party.Party;
+import de.datenente.cyberente.party.PartyMember;
+import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.payments.Cashier;
+import de.datenente.cyberente.space.race.room.RaceRoom.Member;
+import de.datenente.cyberente.space.race.room.RaceRooms.Joining;
+import de.datenente.cyberente.space.race.run.Races;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+/** What players do before a race: open one, come along, invite, throw out and start. Tells everybody it concerns. */
+public final class WaitingRoom implements Listener {
+
+    /** Nobody waits longer for a host who does not start. */
+    private static final Duration MAX_WAIT = Duration.ofMinutes(10);
+
+    private static final Duration PERIOD = Duration.ofSeconds(30);
+
+    private final TaskScheduler scheduler;
+    private final Messages messages;
+    private final RaceRooms rooms = new RaceRooms();
+    private final Races races;
+    private final Function<UUID, Optional<Party>> partyOf;
+    private final Cashier cashier;
+    private final Clock clock;
+
+    public WaitingRoom(
+            TaskScheduler scheduler,
+            Messages messages,
+            Races races,
+            Function<UUID, Optional<Party>> partyOf,
+            Cashier cashier,
+            Clock clock) {
+        this.scheduler = scheduler;
+        this.messages = messages;
+        this.races = races;
+        this.partyOf = partyOf;
+        this.cashier = cashier;
+        this.clock = clock;
+    }
+
+    public void start() {
+        this.scheduler.runAsyncTimer(
+                timer -> this.rooms.expire(this.clock.instant(), MAX_WAIT).forEach(room -> tell(room, "race.room.old")),
+                PERIOD,
+                PERIOD);
+    }
+
+    /** For the menu. */
+    public RaceRooms rooms() {
+        return this.rooms;
+    }
+
+    private static Member member(Player player) {
+        return new Member(player.getUniqueId(), player.getName());
+    }
+
+    /** Whether somebody drives already; they get to know it. */
+    private boolean isBusy(Player player) {
+        if (!this.races.isRacing(player.getUniqueId())) return false;
+        this.messages.send(player, "race.busy");
+        return true;
+    }
+
+    // region Open
+    /** On the player's thread, like everything players ask for. The party of a leader comes along. */
+    public void open(Player host, RaceSettings wanted) {
+        if (isBusy(host)) return;
+        RaceSettings settings = this.cashier.money().isPresent() ? wanted : wanted.withoutStake();
+        if (this.rooms.open(member(host), settings, this.clock.instant()).isEmpty()) {
+            this.messages.send(host, "race.room.elsewhere");
+            return;
+        }
+        this.partyOf
+                .apply(host.getUniqueId())
+                .filter(party -> party.isLeader(host.getUniqueId()))
+                .ifPresent(party -> this.scheduler.runGlobal(() -> bringParty(host, party, settings.stake() == 0)));
+    }
+
+    /** Nobody pays without being asked: with a stake they only get an invitation. */
+    private void bringParty(Player host, Party party, boolean isFree) {
+        for (PartyMember other : party.members()) {
+            Player player = Bukkit.getPlayer(other.id());
+            if (player == null || player.equals(host) || this.races.isRacing(other.id())) continue;
+            Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), other.id());
+            if (room.isEmpty()) continue;
+            if (isFree && this.rooms.join(room.get().id(), member(player)) == Joining.JOINED) {
+                this.messages.send(player, "race.room.party", host.getName());
+            } else {
+                sendInvitation(player, room.get());
+            }
+        }
+    }
+
+    /** Against the clock, at once. */
+    public void driveAlone(Player player, RaceSettings settings) {
+        if (isBusy(player)) return;
+        leaveSilently(player);
+        if (!this.races.start(List.of(member(player)), settings.withoutStake())) {
+            this.messages.send(player, "race.full");
+        }
+    }
+    // endregion
+
+    // region Come and go
+    /** @return whether they wait there now */
+    public boolean join(Player player, UUID id) {
+        if (isBusy(player)) return false;
+        Joining joining = this.rooms.join(id, member(player));
+        switch (joining) {
+            case JOINED ->
+                this.rooms
+                        .find(id)
+                        .ifPresent(room -> tell(
+                                room,
+                                "race.room.joined",
+                                player.getName(),
+                                room.members().size()));
+            case GONE -> this.messages.send(player, "race.room.gone");
+            case FULL -> this.messages.send(player, "race.room.full");
+            case NOT_INVITED -> this.messages.send(player, "race.room.not-invited");
+            case ELSEWHERE -> this.messages.send(player, "race.room.elsewhere");
+        }
+        return joining == Joining.JOINED;
+    }
+
+    /** @return false if they do not wait */
+    public boolean leave(Player player) {
+        boolean waited = leaveSilently(player);
+        if (waited) this.messages.send(player, "race.room.left");
+        return waited;
+    }
+
+    private boolean leaveSilently(Player player) {
+        Optional<RaceRooms.Leaving> leaving = this.rooms.leave(player.getUniqueId());
+        leaving.ifPresent(left -> {
+            RaceRoom rest = left.after();
+            if (rest == null) return;
+            if (left.hasNewHost())
+                tell(rest, "race.room.new-host", player.getName(), rest.host().name());
+            else tell(rest, "race.room.someone-left", player.getName());
+        });
+        return leaving.isPresent();
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        leaveSilently(event.getPlayer());
+    }
+    // endregion
+
+    // region Host
+    public void invite(Player host, Player guest) {
+        Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), guest.getUniqueId());
+        if (room.isEmpty()) {
+            this.messages.send(host, "race.room.gone");
+            return;
+        }
+        sendInvitation(guest, room.get());
+        this.messages.send(host, "race.room.invited", guest.getName());
+    }
+
+    /** Bedrock players cannot click it, so it names the command as well. */
+    private void sendInvitation(Player guest, RaceRoom room) {
+        String host = room.host().name();
+        long stake = room.settings().stake();
+        Component text = this.cashier
+                .money()
+                .filter(money -> stake > 0)
+                .map(money -> this.messages.text("race.room.invitation-stake", host, money.format(stake)))
+                .orElseGet(() -> this.messages.text("race.room.invitation", host));
+        guest.sendMessage(text.clickEvent(ClickEvent.runCommand("/race join " + host)));
+    }
+
+    public void kick(Player host, Member guest) {
+        if (this.rooms.kick(host.getUniqueId(), guest.id()).isEmpty()) return;
+        tell(guest.id(), "race.room.kicked");
+        this.messages.send(host, "race.room.kicked-other", guest.name());
+    }
+
+    /** Everybody who waits drives. */
+    public void start(Player host) {
+        RaceRoom waiting = this.rooms
+                .of(host.getUniqueId())
+                .filter(room -> room.isHost(host.getUniqueId()))
+                .orElse(null);
+        if (waiting == null) {
+            this.messages.send(host, "race.room.gone");
+            return;
+        }
+        if (waiting.members().size() < 2) {
+            this.messages.send(host, "race.room.alone");
+            return;
+        }
+        Optional<RaceRoom> started = this.rooms.start(host.getUniqueId());
+        started.ifPresent(room -> {
+            if (this.races.start(room.members(), room.settings())) return;
+            tell(room, "race.full");
+        });
+    }
+    // endregion
+
+    /** The races are switched off. */
+    public void closeAll() {
+        this.rooms.closeAll().forEach(room -> tell(room, "race.cancelled.off"));
+    }
+
+    private void tell(RaceRoom room, String key, Object... values) {
+        room.members().forEach(member -> tell(member.id(), key, values));
+    }
+
+    private void tell(UUID id, String key, Object... values) {
+        this.scheduler.runGlobal(() -> {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) this.messages.send(player, key, values);
+        });
+    }
+}

@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.gravity;
 
+import de.datenente.cyberente.messages.Messages;
 import org.bukkit.entity.Player;
 
 /** Whom a {@link HeavyObject} belongs to, for example a mission. Everything on the region of the object. */
@@ -33,6 +34,25 @@ public interface HeavyOwner {
 
     /** Every {@link HeavyObject#CHECK_TICKS}: the owner may look where it is, or take it away. */
     void check(HeavyObject object);
+
+    /**
+     * Somebody clicks it without a laser in the hand.
+     *
+     * @return false if nothing happens: then the player reads that it is too heavy
+     */
+    default boolean click(Player player, HeavyObject object) {
+        return false;
+    }
+
+    /** What a player reads who may not move it. */
+    default void refuse(Player player, Messages messages) {
+        messages.send(player, "mission.site.foreign");
+    }
+
+    /** Whether it also stays in the world while the gravity laser is switched off. */
+    default boolean staysWithoutLaser() {
+        return false;
+    }
 
     /** It is not in the world any more, whatever the reason. */
     void gone(HeavyObject object);

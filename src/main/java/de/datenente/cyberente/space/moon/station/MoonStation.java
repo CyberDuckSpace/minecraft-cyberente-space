@@ -116,16 +116,18 @@ public final class MoonStation implements Listener {
         rooms.add(world -> this.marker
                 .read(world)
                 .filter(Entry::done)
-                .map(entry -> new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms::inMoonStation)));
+                .map(entry -> new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms.moonStation(entry))));
     }
 
     /** Players must not take finished stations apart. */
     public void protect(StationZone zone) {
         Map<BlockPos, String> station = StationBlueprint.create();
         Map<BlockPos, Material> blocks = StationZone.solid(station);
+        Map<BlockPos, Material> before = StationZone.solid(StationBlueprint.create(false));
         Map<BlockPos, Material> crops = StationZone.crops(station);
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(entry.site(), entry.floor(), blocks, crops)));
+                .map(entry -> new StationZone.Building(
+                        entry.site(), entry.floor(), entry.hasStorageRoom() ? blocks : before, crops)));
     }
 
     /** On the global region. */
@@ -145,18 +147,23 @@ public final class MoonStation implements Listener {
 
     /** Where the mission leader stands; empty until the station is finished. On the global region. */
     public Optional<Location> leaderPlace(World world) {
-        return this.marker.read(world).filter(Entry::done).map(entry -> {
-            Location place = location(world, entry, StationBlueprint.LEADER);
-            place.setYaw(StationBlueprint.LEADER_YAW);
-            return place;
-        });
+        return personPlace(world, StationBlueprint.LEADER, StationBlueprint.LEADER_YAW);
     }
 
     /** Where the shopkeeper stands; empty until the station is finished. On the global region. */
     public Optional<Location> shopPlace(World world) {
+        return personPlace(world, StationBlueprint.SHOP, StationBlueprint.SHOP_YAW);
+    }
+
+    /** Where the one who buys from players stands; empty until the station is finished. On the global region. */
+    public Optional<Location> buyerPlace(World world) {
+        return personPlace(world, StationBlueprint.BUYER, StationBlueprint.BUYER_YAW);
+    }
+
+    private Optional<Location> personPlace(World world, BlockPos feet, float yaw) {
         return this.marker.read(world).filter(Entry::done).map(entry -> {
-            Location place = location(world, entry, StationBlueprint.SHOP);
-            place.setYaw(StationBlueprint.SHOP_YAW);
+            Location place = location(world, entry, feet);
+            place.setYaw(yaw);
             return place;
         });
     }

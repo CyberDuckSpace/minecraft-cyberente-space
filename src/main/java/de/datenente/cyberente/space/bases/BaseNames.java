@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -88,7 +89,7 @@ final class BaseNames {
 
     /** The next free one; when all are used they start again with a number. */
     static String next(Planet planet, Set<String> used) {
-        List<String> names = planet == Planet.MOON ? MOON : MARS;
+        List<String> names = of(planet);
         return IntStream.iterate(1, round -> round + 1)
                 .boxed()
                 .flatMap(round -> names.stream().map(name -> round == 1 ? name : name + " " + round))
@@ -108,6 +109,22 @@ final class BaseNames {
                 .filter(word -> !word.isEmpty())
                 .map(word -> word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1))
                 .collect(Collectors.joining(" "));
+    }
+
+    /** The planet that gives this id to a side base; empty if no base is called like that. */
+    static Optional<Planet> planetOf(String id) {
+        String first = id.replaceFirst("_[1-9][0-9]*$", "");
+        return Arrays.stream(Planet.values())
+                .filter(planet -> of(planet).stream().map(BaseNames::id).anyMatch(first::equals))
+                .findFirst();
+    }
+
+    private static List<String> of(Planet planet) {
+        return switch (planet) {
+            case MOON -> MOON;
+            case MARS -> MARS;
+            default -> List.of();
+        };
     }
 
     static Stream<String> all() {

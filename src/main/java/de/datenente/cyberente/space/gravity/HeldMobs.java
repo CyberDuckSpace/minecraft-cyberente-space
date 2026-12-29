@@ -44,6 +44,7 @@ import org.bukkit.entity.Shulker;
 import org.bukkit.entity.Warden;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
@@ -54,10 +55,8 @@ public final class HeldMobs implements Listener {
     /** Marks those that do not think for themselves at the moment. It is saved with them, like that they do not. */
     static final NamespacedKey KEY = SpaceKeys.of("gravity_held");
 
-    /** Larger ones are too heavy: up to hoglins and endermen (blocks). */
-    static final double MAX_WIDTH = 1.5;
-
-    static final double MAX_HEIGHT = 3;
+    /** Larger ones are too heavy for every laser; how wide they can be is up to its level (blocks). */
+    private static final double MAX_HEIGHT = 3;
 
     /**
      * What they need.
@@ -111,7 +110,8 @@ public final class HeldMobs implements Listener {
                 || !this.services.rules().canHit(holder, mob)) {
             return Optional.of("gravity.mob.refused");
         }
-        if (isTooBig(mob.getWidth(), mob.getHeight())) return Optional.of("gravity.mob.too-big");
+        double size = this.services.hands().power(holder).size();
+        if (isTooBig(mob.getWidth(), mob.getHeight(), size)) return Optional.of("gravity.mob.too-big");
         HeldMob held = new HeldMob(this, mob, holder);
         this.mobs.put(mob.getUniqueId(), held);
         held.start();
@@ -125,8 +125,8 @@ public final class HeldMobs implements Listener {
         return !isBoss && !isBound && mob.hasAI() && mob.isAware();
     }
 
-    static boolean isTooBig(double width, double height) {
-        return width > MAX_WIDTH || height > MAX_HEIGHT;
+    static boolean isTooBig(double width, double height, double size) {
+        return width > size || height > MAX_HEIGHT;
     }
 
     void forget(HeldMob held) {
@@ -142,11 +142,17 @@ public final class HeldMobs implements Listener {
      */
     boolean moves(Mob mob, Vector way) {
         BoundingBox next = mob.getBoundingBox().shift(way);
-        boolean isOpen = this.room.isHere(mob.getWorld(), next) && !this.room.isProtected(mob.getWorld(), next);
+        boolean isOpen = Room.isHere(mob.getWorld(), next) && !this.room.isProtected(mob.getWorld(), next);
         mob.setVelocity(isOpen ? way : new Vector());
         // The laser breaks the fall; what it does on impact counts instead
         mob.setFallDistance(0);
         return isOpen;
+    }
+
+    /** Ravagers break leaves they are pushed into: nobody uses them as a tool. */
+    @EventHandler(ignoreCancelled = true)
+    public void onChangeBlock(EntityChangeBlockEvent event) {
+        if (this.mobs.containsKey(event.getEntity().getUniqueId())) event.setCancelled(true);
     }
 
     // region Thinking

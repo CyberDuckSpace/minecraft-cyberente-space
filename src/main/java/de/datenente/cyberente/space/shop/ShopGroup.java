@@ -24,6 +24,29 @@
 package de.datenente.cyberente.space.shop;
 
 import java.util.List;
+import java.util.Set;
 
-/** A page of the shop. */
-record ShopGroup(String name, String icon, List<ShopOffer> offers) {}
+/**
+ * Things that are sold or bought together.
+ *
+ * @param stations where; only counts while every station has its own goods
+ */
+record ShopGroup(String name, String icon, List<ShopOffer> offers, Set<ShopStation> stations) {
+
+    static final Set<ShopStation> EVERYWHERE = Set.of(ShopStation.EVERYWHERE);
+
+    /**
+     * What there is at a station. A side base has its own goods as soon as one of the groups names it, else those of its
+     * planet.
+     */
+    static List<ShopGroup> at(List<ShopGroup> groups, ShopStation station) {
+        if (station.equals(ShopStation.EVERYWHERE)) return groups;
+        boolean hasOwn = groups.stream().anyMatch(group -> group.stations.contains(station));
+        ShopStation shown = hasOwn ? station : station.planet().orElse(station);
+        return groups.stream().filter(group -> group.isAt(shown)).toList();
+    }
+
+    private boolean isAt(ShopStation station) {
+        return this.stations.contains(station) || this.stations.contains(ShopStation.EVERYWHERE);
+    }
+}

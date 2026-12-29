@@ -57,7 +57,8 @@ final class MissionTimers {
     OptionalLong left(Assignment assignment) {
         Failing failing = assignment.mission().failing();
         if (!failing.hasLimit() || !assignment.progress().active()) return OptionalLong.empty();
-        return OptionalLong.of(Math.max(0, failing.limitMillis() - used(assignment)));
+        return OptionalLong.of(
+                Math.max(0, failing.limitMillis(assignment.progress().stage(assignment.mission())) - used(assignment)));
     }
 
     void count(Assignment assignment, long millis) {

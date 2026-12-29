@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.upgrades.GravityPower;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -54,14 +55,11 @@ public final class HeavyObject implements Held {
 
     static final int CHECK_TICKS = 20;
 
-    /** The laser can hold it this far away (blocks from the eyes to its middle). */
-    static final double MAX_DISTANCE = 8;
+    /** Blocks per tick, however strong the lasers are: a longer step could skip a wall. */
+    static final double MAX_SPEED = 1;
 
     /** Between the player and its edge. */
     static final double MIN_SPACE = 2.5;
-
-    /** Further away than this the beam breaks. */
-    static final double BREAKING = 14;
 
     /** For the box at walls and floors: it may touch them. */
     private static final double GAP = 0.02;
@@ -93,11 +91,16 @@ public final class HeavyObject implements Held {
     private float yaw;
     private boolean resting;
     private boolean moved;
-    private boolean refused;
     private @Nullable UUID lastHolder;
     private TaskHandle task = TaskHandle.NONE;
     private int ticks;
     private volatile boolean removed;
+
+    /** Where the beam of a ship wants it in this tick. */
+    private @Nullable Tow tow;
+
+    /** @param speed blocks per tick */
+    private record Tow(Vector target, double speed) {}
 
     HeavyObject(HeavyObjects objects, HeavyKind kind, HeavyOwner owner, Location place) {
         this.objects = objects;
@@ -172,7 +175,7 @@ public final class HeavyObject implements Held {
     void grab(Player player) {
         if (this.removed || this.grips.containsKey(player.getUniqueId())) return;
         Location eye = player.getEyeLocation();
-        double distance = limit(eye.distance(middle()));
+        double distance = limit(eye.distance(middle()), power(player));
         GravityBeam beam =
                 new GravityBeam(middle(), eye, this.objects.services().folia());
         this.grips.put(player.getUniqueId(), new Grip(distance, this.yaw - eye.getYaw(), beam));
@@ -194,7 +197,7 @@ public final class HeavyObject implements Held {
 
     @Override
     public void push(UUID player, double blocks) {
-        this.grips.computeIfPresent(player, (id, grip) -> grip.at(limit(grip.distance() + blocks)));
+        this.grips.computeIfPresent(player, (id, grip) -> grip.at(limit(grip.distance() + blocks, power(id))));
         tellStatus();
     }
 
@@ -212,24 +215,34 @@ public final class HeavyObject implements Held {
     }
 
     private void pushAround(UUID player) {
+        GravityPower power = power(player);
         this.grips.computeIfPresent(
                 player,
-                (id, grip) -> grip.at(grip.distance() >= MAX_DISTANCE ? limit(0) : limit(grip.distance() + 2 * NUDGE)));
+                (id, grip) -> grip.at(limit(grip.distance() >= power.hold() ? 0 : grip.distance() + 2 * NUDGE, power)));
         tellStatus();
     }
 
-    private double limit(double distance) {
-        return Math.clamp(distance, this.kind.width() / 2 + MIN_SPACE, MAX_DISTANCE);
+    private double limit(double distance, GravityPower power) {
+        return Math.clamp(distance, this.kind.width() / 2 + MIN_SPACE, power.hold());
+    }
+
+    private GravityPower power(Player player) {
+        return this.objects.services().hands().power(player);
+    }
+
+    private GravityPower power(UUID holder) {
+        Player player = Bukkit.getPlayer(holder);
+        return player == null ? GravityPower.USUAL : power(player);
     }
 
     /** Offline, dead, in another world, too far away, without the laser in the hand or without the mission. */
     private boolean canHold(@Nullable Player player) {
-        return player != null
-                && !player.isDead()
-                && Bukkit.isOwnedByCurrentRegion(player)
+        if (player == null || !Bukkit.isOwnedByCurrentRegion(player)) return false;
+        double breaking = power(player).breaking();
+        return !player.isDead()
                 && player.getWorld().equals(this.world)
                 && !player.isInsideVehicle()
-                && player.getEyeLocation().distanceSquared(middle()) <= BREAKING * BREAKING
+                && player.getEyeLocation().distanceSquared(middle()) <= breaking * breaking
                 && this.objects.services().hands().isArmed(player)
                 && (this.ticks % CHECK_TICKS != 0 || this.owner.mayMove(player));
     }
@@ -243,6 +256,7 @@ public final class HeavyObject implements Held {
             if (!canHold(Bukkit.getPlayer(holder))) release(holder);
         }
         if (isHeld()) follow();
+        else if (this.tow != null) followTow();
         else if (!this.resting) sink();
         if (this.ticks % HeavyBody.MOVE_TICKS == 0) show();
         if (this.ticks % CHECK_TICKS != 0) return;
@@ -253,7 +267,7 @@ public final class HeavyObject implements Held {
         this.body.showToPlayers();
         // The ground can be dug away
         if (!isHeld() && this.resting) this.resting = !isFree(this.foot.clone().subtract(new Vector(0, 0.1, 0)));
-        if (this.objects.isEnabled()) this.owner.check(this);
+        if (this.objects.isEnabled() || this.owner.staysWithoutLaser()) this.owner.check(this);
         else leave();
     }
 
@@ -261,18 +275,46 @@ public final class HeavyObject implements Held {
     private void follow() {
         Vector target = new Vector();
         boolean first = true;
+        double lasers = 0;
+        double speed = 0;
         for (Map.Entry<UUID, Grip> entry : this.grips.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null) continue;
             Location eye = player.getEyeLocation();
-            target.add(eye.getDirection().multiply(entry.getValue().distance()).add(eye.toVector()));
+            GravityPower power = power(player);
+            lasers += power.lasers();
+            // A weaker one never slows down the others
+            speed = Math.max(speed, power.speed());
+            double distance = limit(entry.getValue().distance(), power);
+            target.add(eye.getDirection().multiply(distance).add(eye.toVector()));
             if (first) turn(eye.getYaw() + entry.getValue().turn());
             first = false;
         }
         target.multiply(1.0 / this.grips.size()).subtract(new Vector(0, this.kind.height() / 2, 0));
-        this.refused = false;
-        go(HeavyMotion.towards(this.foot, target, this.kind.speed(this.grips.size()), this::isFree));
+        double step = Math.min(this.kind.speed(lasers) * speed, MAX_SPEED);
+        go(HeavyMotion.towards(this.foot, target, step, this::isFree));
         if (this.ticks % BAR_TICKS == 0) tellStatus();
+    }
+
+    private void followTow() {
+        Tow now = this.tow;
+        this.tow = null;
+        this.resting = false;
+        go(HeavyMotion.towards(this.foot, now.target(), now.speed(), this::isFree));
+    }
+
+    /**
+     * The beam of a ship pulls it for one tick; without the next call it sinks. Whoever holds it with a laser is stronger. On
+     * its region.
+     *
+     * @param target where the middle of its bottom should be
+     * @param speed blocks per tick
+     * @param pilot who will have put it down
+     */
+    public void tow(Location target, double speed, UUID pilot) {
+        if (this.removed || isHeld()) return;
+        this.lastHolder = pilot;
+        this.tow = new Tow(target.toVector(), speed);
     }
 
     private void turn(float newYaw) {
@@ -298,11 +340,9 @@ public final class HeavyObject implements Held {
         this.moved = true;
     }
 
-    /** Whether it fits there: nothing solid, nothing protected and nothing another region has to say. */
+    /** Whether it fits there: nothing solid and nothing another region has to say. */
     private boolean isFree(Vector place) {
-        boolean free = this.objects.isFree(this.world, place, this.kind);
-        if (!free && this.objects.isProtected(this.world, place, this.kind)) this.refused = true;
-        return free;
+        return this.objects.isFree(this.world, place, this.kind);
     }
 
     static BoundingBox box(Vector foot, HeavyKind kind) {
@@ -332,9 +372,12 @@ public final class HeavyObject implements Held {
     }
 
     private void tellStatus() {
-        for (Player player : holders()) {
+        List<Player> holders = holders();
+        double lasers =
+                holders.stream().mapToDouble(player -> power(player).lasers()).sum();
+        for (Player player : holders) {
             double distance = this.grips.get(player.getUniqueId()).distance();
-            this.objects.tellStatus(player, this.kind, distance, this.grips.size(), this.refused);
+            this.objects.tellStatus(player, this.kind, distance, lasers);
         }
     }
     // endregion

@@ -42,10 +42,11 @@ public final class Shipyard {
     /** @param isOn whether a feature is switched on at the moment */
     public Shipyard(ShipServices services, ShipDestinations destinations, Predicate<Feature> isOn) {
         this.services = services;
-        this.items = new ShipItems(services.messages());
+        this.items = new ShipItems(services.messages(), isOn);
         add(Feature.UFO, ShipTexts.UFO, destinations, isOn);
         add(Feature.SHIPS, ShipTexts.SHIPS, destinations, isOn);
-        this.hangar = new ShipHangar(this.items, services.models(), services.messages(), fleets(), destinations, isOn);
+        add(Feature.PLANES, ShipTexts.PLANES, destinations, isOn);
+        this.hangar = new ShipHangar(services.messages(), fleets(), destinations, isOn);
     }
 
     private void add(Feature feature, ShipTexts texts, ShipDestinations destinations, Predicate<Feature> isOn) {
@@ -75,7 +76,12 @@ public final class Shipyard {
 
     /** What missions can load heavy things into. */
     public Freighters freighters() {
-        return new Freighters(this.fleets.values());
+        return new Freighters(this.fleets.values(), this.services.vehicle().owners());
+    }
+
+    /** What the cargo boxes need to know about the ships. */
+    public CargoShips cargoShips() {
+        return new CargoShips(this.fleets.values(), this.services.vehicle().owners());
     }
 
     public void registerRecipes() {

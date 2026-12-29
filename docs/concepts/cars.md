@@ -50,12 +50,31 @@ Bedrock-Spieler kommen über Geyser. Was geht und was nicht:
 - **Resource Pack vom Server:** geht, Geyser liefert es aus. Darüber laufen die Modelle, auch Animationen und bewegte Knochen.
 - **Behavior Pack und Skripte des Bedrock-Addons:** gehen nicht. Sie laufen nur auf einem Bedrock-Server, und Geyser ist keiner.
 - **Addon beim Spieler erkennen:** geht nicht, der Client sagt es dem Server nicht.
-- **Eigene Bedrock-Entity statt Rüstungsständer:** mit einer Geyser-Erweiterung möglich. Sie meldet in
-  `GeyserDefineEntitiesEvent` eine Entity `cyberente:car` an, ersetzt in `ServerSpawnEntityEvent` den Rüstungsständer und
-  gibt Modell, Farbe, Lenkung und Maul als Entity-Eigenschaften weiter. Client-Entity, Geometrie und Animationen des Addons (nur dessen Resource-Teil)
-  kämen ins Pack. Das ist nicht gebaut und nicht ausprobiert.
+- **Eigene Bedrock-Entity statt Rüstungsständer:** geht mit einer Geyser-Erweiterung, siehe den Versuch unten.
 
-Deshalb sehen heute alle Bedrock-Spieler dasselbe Modell; Räder und Maul bewegen sich dort nicht.
+Ohne den Versuch sehen alle Bedrock-Spieler dasselbe Modell; Räder und Maul bewegen sich dort nicht.
+
+### Eigene Entity für Bedrock (Versuch)
+
+Das Kampfauto mit dem Aussehen des Addons: rollende Räder, Lenkrad, Maul, Licht und Auspuff. Fahren, Treffer und Besitz bleiben im Plugin. Aus, bis ein
+Admin alles davon tut:
+
+1. Resource-Pack mit den Dateien `cyberente_server.*` (erzeugt das Bedrock-Addon mit `scripts/server_car.py`)
+2. `CyberEnte-Space-Geyser.jar` (entsteht beim Build neben dem Plugin, noch in keinem Release) nach `Geyser-Spigot/extensions/` und neu starten
+3. `/space features enable bedrock_cars`
+
+Geyser muss als Plugin auf diesem Server laufen, ab 2.11.0. Auf einem Proxy geht es nicht.
+
+- **Erweiterung** (`src/geyser`): meldet nur Entity und Eigenschaften an. Geyser fragt danach, bevor ein Plugin läuft, deshalb ein eigenes Jar.
+- **Plugin** (`vehicles/GeyserEntities`): Auf dem Sitz reitet zusätzlich eine leere Textanzeige mit (`BedrockCarEntity`). Geyser macht daraus in
+  `ServerSpawnEntityEvent` das Auto. Unersetzt sieht man sie nicht. Der Rüstungsständer taugt dafür nicht, er ist unsichtbar und das Auto wäre es dann auch.
+- **Rückfall:** Den Rüstungsständer blendet das Plugin je Spieler erst aus, wenn Geyser ersetzt hat. Fehlt Geyser, die Erweiterung oder der Schalter, passiert gar
+  nichts. Nach dem ersten Fehler bekommen alle den Rüstungsständer zurück, und im Log steht eine Warnung. Ob das Pack da ist, weiß der Server nicht: **ohne neues Pack ist
+  das Auto unsichtbar.**
+- **Eigenschaften:** `color` (Platz in `CarColors.NAMES`), `speed` (halbe Blöcke je Sekunde, minus = rückwärts), `driven`, `dark`, `braking`, `bite`. Ein Paket gibt es
+  nur beim Wechsel. Die Lenkung rechnet der Client aus der Drehung. Die Namen stehen in Erweiterung, `BedrockCar`, Pack und Addon gleich.
+
+Geysers Schnittstelle dafür ist [experimentell](https://geysermc.org/wiki/geyser/custom-entities) und darf sich ohne Vorwarnung ändern. Nach jedem Geyser-Update also nachsehen.
 
 ### Lichter
 

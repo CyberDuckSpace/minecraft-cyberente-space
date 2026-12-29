@@ -70,4 +70,12 @@ class PartyShareTest {
         assertThrows(IllegalArgumentException.class, () -> new PartyShare(2, 2));
         assertThrows(IllegalArgumentException.class, () -> new PartyShare(-1, 2));
     }
+
+    @Test
+    void theItemWithMoneyIsSharedAsWell() {
+        MissionStage stage = new MissionStage(3, 8, 0, 0, List.of(), new Distance(300, 500), 25);
+        assertEquals(13, new PartyShare(0, 2).of(stage).coinItem());
+        assertEquals(12, new PartyShare(1, 2).of(stage).coinItem());
+        assertEquals(25, PartyShare.WHOLE.of(stage).coinItem());
+    }
 }

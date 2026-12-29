@@ -25,15 +25,20 @@ package de.datenente.cyberente.space.shop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import de.datenente.cyberente.space.vehicles.CarModels;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -43,6 +48,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ShopConfigTest {
+
+    private static final ShopStation MOON = new ShopStation("moon");
 
     @TempDir
     Path folder;
@@ -70,7 +77,7 @@ class ShopConfigTest {
     }
 
     private List<ShopGroup> read(String json) {
-        return this.config.read(JsonParser.parseString(json).getAsJsonObject());
+        return this.config.read(JsonParser.parseString(json).getAsJsonObject()).groups();
     }
 
     private static List<ShopOffer> offers(List<ShopGroup> groups) {
@@ -79,20 +86,113 @@ class ShopConfigTest {
 
     @Test
     void theBundledShopHasNoMistakesAndSellsTheShips() {
-        List<ShopGroup> groups = this.config.load(this.folder);
+        ShopCatalog catalog = this.config.load(this.folder);
+        List<ShopGroup> groups = catalog.groups();
         assertEquals(List.of(), this.warnings);
         assertEquals(
-                List.of("Raumschiffe", "Missionen", "Kampf", "Raumanzug"),
+                List.of(
+                        "Grundausstattung",
+                        "Raumanzug",
+                        "Autos und Boote",
+                        "Frachtboxen",
+                        "Raumschiffe und Raumauto",
+                        "Flugzeuge",
+                        "Werkzeug",
+                        "Kampf"),
                 groups.stream().map(ShopGroup::name).toList());
-        Map<String, Integer> ships =
-                groups.getFirst().offers().stream().collect(Collectors.toMap(ShopOffer::item, ShopOffer::price));
-        assertEquals(
-                Map.of("ufo", 300, "ship_scout", 400, "ship_rescue", 500, "ship_freighter", 600, "ship_fighter", 800),
-                ships);
+        Map<String, Integer> prices = offers(groups).stream()
+                .collect(Collectors.toMap(ShopOffer::item, ShopOffer::price, ShopConfigTest::samePrice));
+        assertTrue(prices.get("ufo") < prices.get("ship_scout"));
+        for (ShopGroup group : groups) {
+            boolean hasShip = group.offers().stream()
+                    .map(ShopOffer::item)
+                    .anyMatch(item -> item.equals("ufo")
+                            || item.startsWith("plane_")
+                            || item.startsWith("ship_") && !item.equals("ship_rocket"));
+            if (hasShip) assertEquals(Set.of(MOON), group.stations(), group.name());
+        }
+        assertTrue(prices.get("vehicle:armored") > prices.get("ufo")
+                && prices.get("vehicle:armored") < prices.get("ship_fighter"));
+        // Every other car and boat, and each cheaper than the cheapest ship
+        for (String model : CarModels.bundled(Logger.getAnonymousLogger()).ids()) {
+            if (model.equals("armored")) continue;
+            assertTrue(prices.getOrDefault("vehicle:" + model, Integer.MAX_VALUE) < prices.get("ufo"), model);
+        }
         List<String> items = offers(groups).stream().map(ShopOffer::item).toList();
-        assertEquals(items.size(), items.stream().distinct().count(), "sold twice");
+        for (ShopGroup group : groups) {
+            List<String> own = group.offers().stream().map(ShopOffer::item).toList();
+            assertEquals(own.size(), own.stream().distinct().count(), "sold twice in " + group.name());
+        }
         // Missions pay for these: whoever could buy them would make money with it
-        assertFalse(items.contains("moon_crystal") || items.contains("mars_ore") || items.contains("probe_data"));
+        assertFalse(items.contains("moon_crystal")
+                || items.contains("mars_ore")
+                || items.contains("glow_resin")
+                || items.contains("probe_data"));
+    }
+
+    /** Something may be in the shops of two stations. */
+    private static int samePrice(int first, int second) {
+        assertEquals(first, second);
+        return first;
+    }
+
+    /** With the switch off there is still something to fight with, and never both. */
+    @Test
+    void everythingForFightsHasSomethingNormalInstead() {
+        Map<String, String> replaced = offers(this.config.load(this.folder).groups()).stream()
+                .filter(offer -> offer.without() != null)
+                .collect(Collectors.toMap(ShopOffer::item, ShopOffer::without));
+        assertEquals(
+                Map.of(
+                        "iron_sword", "energy_blade",
+                        "shield", "energy_shield",
+                        "bow", "laser_gun",
+                        "arrow", "laser_gun",
+                        "golden_apple", "med_kit",
+                        "cooked_beef", "space_ration"),
+                replaced);
+    }
+
+    @Test
+    void theBundledBuyerHasANameAndALimit() {
+        ShopCatalog.Buyer buyer = this.config.load(this.folder).buyer();
+        assertEquals("Vega", buyer.name());
+        assertEquals(500, buyer.dailyLimit());
+    }
+
+    /** For the prices of an update: nothing of the own file is lost. */
+    @Test
+    void renewingKeepsTheOldFile() throws IOException {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 29, 14, 3, 5);
+        assertEquals(Optional.empty(), this.config.renew(this.folder, now), "there was none");
+        Path file = this.folder.resolve(ShopConfig.FILE_NAME);
+        String own = "{\"groups\": [";
+        Files.writeString(file, own);
+        assertEquals(Optional.of("shop-2026-12-29_14-03-05.json"), this.config.renew(this.folder, now));
+        assertEquals(own, Files.readString(this.folder.resolve("shop-2026-12-29_14-03-05.json")));
+        assertEquals(8, this.config.load(this.folder).groups().size());
+        assertEquals(List.of(), this.warnings);
+        String renewed = Files.readString(file);
+        assertThrows(IOException.class, () -> this.config.renew(this.folder, now), "would lose the copy");
+        assertEquals(renewed, Files.readString(file));
+    }
+
+    @Test
+    void stationsDecideWhereAGroupIs() {
+        List<ShopGroup> groups = read("""
+                {"groups": [
+                  {"name": "A", "icon": "stone", "items": []},
+                  {"name": "B", "icon": "stone", "items": [], "stations": ["moon", "mars"]},
+                  {"name": "C", "icon": "stone", "items": [], "stations": ["moon", "venus"]},
+                  {"name": "D", "icon": "stone", "items": [], "stations": ["Aurora", "tycho_2", "other"]}
+                ]}""");
+        assertEquals(ShopGroup.EVERYWHERE, groups.get(0).stations());
+        assertEquals(Set.of(MOON, new ShopStation("mars")), groups.get(1).stations());
+        assertEquals(Set.of(MOON), groups.get(2).stations());
+        assertEquals(
+                Set.of(new ShopStation("aurora"), new ShopStation("tycho_2"), ShopStation.OTHER),
+                groups.get(3).stations());
+        assertEquals(1, this.warnings.size(), this.warnings.toString());
     }
 
     @Test
@@ -104,8 +204,10 @@ class ShopConfigTest {
                 "{\"groups\": [{\"name\": \"Obst\", \"icon\": \"apple\", \"items\": [{\"item\": \"apple\", \"price\": 2}]}]}";
         Files.writeString(file, own);
         assertEquals(
-                List.of(new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)))),
-                this.config.load(this.folder));
+                List.of(new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE)),
+                this.config.load(this.folder).groups());
+        assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
+        assertEquals(List.of(), this.warnings);
         assertEquals(own, Files.readString(file));
     }
 
@@ -114,7 +216,7 @@ class ShopConfigTest {
     void aBrokenFileIsNotOverwritten() throws IOException {
         Path file = this.folder.resolve(ShopConfig.FILE_NAME);
         Files.writeString(file, "{\"groups\": [");
-        assertEquals(4, this.config.load(this.folder).size());
+        assertEquals(8, this.config.load(this.folder).groups().size());
         assertEquals("{\"groups\": [", Files.readString(file));
         assertEquals(1, this.warnings.size());
     }
@@ -153,8 +255,7 @@ class ShopConfigTest {
                   7,
                   {"name": "D", "icon": "minecraft:stone", "items": []}
                 ]}""");
-        assertEquals(List.of(new ShopGroup("D", "minecraft:stone", List.of())), groups);
+        assertEquals(List.of(new ShopGroup("D", "minecraft:stone", List.of(), ShopGroup.EVERYWHERE)), groups);
         assertEquals(6, this.warnings.size(), this.warnings.toString());
-        assertEquals(List.of(), read("{}"));
     }
 }

@@ -53,23 +53,47 @@ public final class GearKeeper {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final MissionBoard board;
+    private final ToolShop shop;
 
-    public GearKeeper(TaskScheduler scheduler, Messages messages, MissionBoard board) {
+    public GearKeeper(TaskScheduler scheduler, Messages messages, MissionBoard board, ToolShop shop) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.board = board;
+        this.shop = shop;
     }
 
     // region Handing out
     /** Gives what the mission needs and the player does not have, e.g. because it was lost. On the player's thread. */
     public void supply(Player player, Assignment assignment) {
+        List<ItemStack> supplies = new ArrayList<>(assignment.mission().task().supplies(assignment));
+        for (Tool tool : assignment.mission().task().tools(assignment)) {
+            if (this.shop.whereToBuy(player, tool.item()).isEmpty())
+                supplies.add(tool.lent().get());
+        }
         List<Component> given = new ArrayList<>();
-        for (ItemStack item : assignment.mission().task().supplies(assignment)) {
+        for (ItemStack item : supplies) {
             if (!has(player, item) && hand(player, item)) given.add(item.effectiveName());
         }
         if (given.isEmpty()) return;
         this.messages.send(
                 player, "mission.gear.given", Component.join(JoinConfiguration.separator(Component.text(", ")), given));
+    }
+
+    /** What the player has to buy for the mission and where, one line each. On the player's thread. */
+    public List<Component> toBuy(Player player, Assignment assignment) {
+        List<Component> lines = new ArrayList<>();
+        for (Tool tool : assignment.mission().task().tools(assignment)) {
+            if (carries(player, tool)) continue;
+            this.shop
+                    .whereToBuy(player, tool.item())
+                    .ifPresent(where -> lines.add(this.messages.text("mission.gear.needed", tool.name(), where)));
+        }
+        return lines;
+    }
+
+    private static boolean carries(Player player, Tool tool) {
+        return Arrays.stream(player.getInventory().getContents())
+                .anyMatch(item -> item != null && tool.isIt().test(item));
     }
 
     private static boolean has(Player player, ItemStack wanted) {
@@ -129,7 +153,20 @@ public final class GearKeeper {
         GearSweep.sweep(player.getOpenInventory().getTopInventory(), run -> Gear.isOf(run, player.getUniqueId()));
     }
 
-    /** What stays of an item that is thrown away; null if nothing. */
+    /** Whether an item cannot be thrown away, because a mission needs it: the drop key is easily hit. */
+    boolean keeps(Player player, ItemStack item) {
+        String run = Gear.run(item).filter(Gear::isMissionRun).orElse(null);
+        if (run == null) return false;
+        // Of somebody else, or the mission is over
+        if (!this.board
+                .runs(player.getUniqueId())
+                .map(runs -> runs.contains(run))
+                .orElse(true)) return false;
+        player.sendActionBar(this.messages.text("mission.gear.kept"));
+        return true;
+    }
+
+    /** What stays of another item that is thrown away, for example of a bundle with gear in it; null if nothing. */
     @Nullable ItemStack drop(Player player, ItemStack item) {
         ItemStack rest = GearSweep.without(item, run -> true);
         boolean isOutside =

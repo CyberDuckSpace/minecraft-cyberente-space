@@ -23,14 +23,15 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.storage.IncomingItems;
+import java.util.List;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemSpawnEvent;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.inventory.Inventory;
@@ -44,7 +45,11 @@ final class CargoListener implements Listener {
     public void onClick(InventoryClickEvent event) {
         CargoHold hold = holdOf(event.getInventory());
         if (hold == null || refuse(hold, event, event)) return;
-        if (goesIn(event)) event.setCancelled(true);
+        List<ItemStack> incoming = IncomingItems.of(event);
+        // Ships in ships in ships would grow without end
+        boolean isForbidden =
+                hold.isTakeOnly() ? !incoming.isEmpty() : incoming.stream().anyMatch(ShipItems::isLoaded);
+        if (isForbidden) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -53,7 +58,13 @@ final class CargoListener implements Listener {
         if (hold == null || refuse(hold, event, event)) return;
         boolean inside = event.getRawSlots().stream()
                 .anyMatch(slot -> slot < event.getInventory().getSize());
-        if (inside && ShipItems.isLoaded(event.getOldCursor())) event.setCancelled(true);
+        if (inside && (hold.isTakeOnly() || ShipItems.isLoaded(event.getOldCursor()))) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onClose(InventoryCloseEvent event) {
+        CargoHold hold = holdOf(event.getInventory());
+        if (hold != null) hold.closed(event.getPlayer());
     }
 
     private static @Nullable CargoHold holdOf(Inventory inventory) {
@@ -65,22 +76,6 @@ final class CargoListener implements Listener {
         if (hold.canReach(event.getWhoClicked())) return false;
         click.setCancelled(true);
         return true;
-    }
-
-    /** Whether this puts a loaded ship into the hold: ships in ships in ships would grow without end. */
-    private static boolean goesIn(InventoryClickEvent event) {
-        boolean inside = event.getClickedInventory() == event.getInventory();
-        if (!inside) {
-            return event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY
-                    && ShipItems.isLoaded(event.getCurrentItem());
-        }
-        ItemStack swapped = null;
-        if (event.getClick() == ClickType.NUMBER_KEY) {
-            swapped = event.getWhoClicked().getInventory().getItem(event.getHotbarButton());
-        } else if (event.getClick() == ClickType.SWAP_OFFHAND) {
-            swapped = event.getWhoClicked().getInventory().getItemInOffHand();
-        }
-        return ShipItems.isLoaded(event.getCursor()) || ShipItems.isLoaded(swapped);
     }
 
     /** A packed ship with a load survives fire, explosions and a long time on the ground, also after a death. */

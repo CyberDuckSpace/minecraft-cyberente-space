@@ -23,31 +23,32 @@
  */
 package de.datenente.cyberente.space.bases;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.missions.Planet;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Shows the official bases and the way to them. Side bases that nobody has found are only counted: where they stand is for the
@@ -59,32 +60,28 @@ final class BaseGuide {
     static final double ARRIVAL_DISTANCE = 30;
 
     private static final String COMMAND = "/" + BasesCommand.NAME + " ";
-    private static final String SHIP_COMMAND = "/vehicle fly ";
     private static final String WARP_COMMAND = "/warp ";
 
     private final Messages messages;
-    private final MenuDialogs menus;
-    private final BedrockPlayers bedrockPlayers;
+    private final Menus menus;
     private final BaseDirectory directory;
     private final WayCompass compass;
     private final Predicate<Planet> enabled;
     private final Travel travel;
 
     /** How players get to other planets at the moment. */
-    record Travel(BooleanSupplier byShip, BooleanSupplier byWarp) {}
+    record Travel(ShipHint byShip, BooleanSupplier byWarp) {}
 
     /** @param enabled whether the bases of a planet are shown */
     BaseGuide(
             Messages messages,
-            MenuDialogs menus,
-            BedrockPlayers bedrockPlayers,
+            Menus menus,
             BaseDirectory directory,
             WayCompass compass,
             Predicate<Planet> enabled,
             Travel travel) {
         this.messages = messages;
         this.menus = menus;
-        this.bedrockPlayers = bedrockPlayers;
         this.directory = directory;
         this.compass = compass;
         this.enabled = enabled;
@@ -119,49 +116,40 @@ final class BaseGuide {
     // endregion
 
     // region List
+    /** Players choose one, the console only reads them. */
     void list(CommandSender sender) {
+        if (sender instanceof Player player) {
+            open(player, null);
+            return;
+        }
         Collection<OfficialBase> known = known(sender);
         if (known.isEmpty()) {
             this.messages.send(sender, "base.list.empty");
             return;
         }
-        if (sender instanceof Player player && this.bedrockPlayers.isBedrock(player)) {
-            menu(player, known);
-            return;
-        }
         ChatList list = new ChatList(this.messages);
         sender.sendMessage(list.title(this.messages.text("base.list.title")));
-        known.forEach(base -> sender.sendMessage(list.row(row(sender, base))));
+        known.forEach(base -> sender.sendMessage(list.row(describe("base.list.row", base))));
         if (hidden() > 0) this.messages.send(sender, "base.list.hidden", hidden());
     }
 
-    private Component row(CommandSender sender, OfficialBase base) {
-        Component place = describe("base.list.row", base);
-        if (!(sender instanceof Player player)) return place;
-        Component button = isHere(player, base)
-                ? button("base.list.compass", "base.list.compass-hover", base)
-                : button("base.list.way", "base.list.way-hover", base);
-        return place.appendSpace().append(button);
-    }
-
-    private Component button(String key, String hoverKey, OfficialBase base) {
-        String command = COMMAND + base.id();
-        return this.messages
-                .text(key)
-                .hoverEvent(HoverEvent.showText(this.messages.text(hoverKey, command)))
-                .clickEvent(ClickEvent.runCommand(command));
-    }
-
-    /** Bedrock has no clicks in the chat. */
-    private void menu(Player player, Collection<OfficialBase> known) {
-        List<ActionButton> buttons = known.stream()
-                .map(base -> this.menus.button(
-                        describe("base.list.button", base), (clicker, view) -> show(clicker, base.id())))
-                .toList();
-        List<DialogBody> hint = hidden() == 0
-                ? List.of()
-                : List.of(DialogBody.plainMessage(this.messages.text("base.list.hidden", hidden())));
-        this.menus.show(player, this.messages.text("base.list.title"), hint, List.of(), buttons, 1, null);
+    /** On the thread of the player. */
+    void open(Player player, @Nullable Consumer<Player> back) {
+        Collection<OfficialBase> known = known(player);
+        if (known.isEmpty()) {
+            this.messages.send(player, "base.list.empty");
+            return;
+        }
+        String goal = this.compass.destination(player).map(Destination::command).orElse("");
+        Menu.Builder menu = Menu.list(this.messages.text("base.list.title")).oneColumn();
+        if (hidden() > 0) menu.text(this.messages.text("base.list.hidden", hidden()));
+        for (OfficialBase base : known) {
+            menu.button(MenuEntry.of(
+                            describe("base.list.button", base), Material.COMPASS, clicker -> show(clicker, base.id()))
+                    .withChosen(goal.equals(COMMAND + base.id())));
+        }
+        if (back != null) menu.back(back);
+        this.menus.show(player, menu.build());
     }
 
     /** With its name, planet and coordinates. */
@@ -181,15 +169,13 @@ final class BaseGuide {
     // endregion
 
     // region Way
-    /** A compass in the same world, otherwise how to get to the other one. On the player's thread. */
+    /** From now on the player goes there. In another world a spaceship offers the trip, all others read how to get there. On the player's thread. */
     void show(Player player, String id) {
         OfficialBase base = find(player, id).orElse(null);
         if (base == null) {
             // Says nothing about bases that nobody has found yet
             this.messages.send(player, "base.unknown", id);
-        } else if (isHere(player, base)) {
-            this.compass.give(player, destination(base));
-        } else {
+        } else if (!this.compass.give(player, destination(base))) {
             tellWay(player, base);
         }
     }
@@ -203,17 +189,9 @@ final class BaseGuide {
                 () -> Planet.of(base.place().getWorld()).filter(this.enabled).isPresent());
     }
 
-    private static boolean isHere(Player player, OfficialBase base) {
-        return player.getWorld().equals(base.place().getWorld());
-    }
-
     private void tellWay(Player player, OfficialBase base) {
         player.sendMessage(describe("base.away", base));
-        if (this.travel.byShip().getAsBoolean()) {
-            String planet =
-                    Planet.of(base.place().getWorld()).orElseThrow().name().toLowerCase(Locale.ROOT);
-            this.messages.send(player, "base.way-ship", SHIP_COMMAND + planet, COMMAND + base.id());
-        }
+        this.travel.byShip().tell(player, base.place().getWorld());
         if (this.travel.byWarp().getAsBoolean()) {
             String command = WARP_COMMAND + base.id();
             this.messages.send(

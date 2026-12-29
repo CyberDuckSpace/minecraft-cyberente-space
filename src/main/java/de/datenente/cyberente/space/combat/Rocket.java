@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * the loaded chunks (Folia: of its region) and if its shooter is not there any more: nobody else could be blamed.
  */
 final class Rocket implements Consumer<TaskHandle> {
-    static final double RANGE = 60;
+    static final double RANGE = 120;
     /** Blocks per tick; a fighter flies less than half as fast. */
     static final double SPEED = 2.5;
 

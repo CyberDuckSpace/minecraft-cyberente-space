@@ -32,5 +32,9 @@ package de.datenente.cyberente.space.moon.station;
 public record Palette(String color, String ground) {
 
     public static final Palette MOON = new Palette("light_blue", StationCanvas.FOUNDATION);
+    public static final Palette EARTH = new Palette("lime", "dirt");
+    public static final Palette NETHER = new Palette("red", "nether_bricks");
+    public static final Palette END = new Palette("purple", "end_stone");
+    public static final Palette VERDANIA = new Palette("cyan", "dirt");
     public static final Palette MARS = new Palette("orange", "red_sandstone");
 }

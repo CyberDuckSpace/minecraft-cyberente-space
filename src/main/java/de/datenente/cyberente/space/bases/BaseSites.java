@@ -116,7 +116,7 @@ final class BaseSites implements Listener {
     }
 
     private Optional<Planet> planet(World world) {
-        return Planet.of(world).filter(this.enabled);
+        return Planet.of(world).filter(Planet::isAirless).filter(this.enabled);
     }
 
     /** On the region of the chunk. */

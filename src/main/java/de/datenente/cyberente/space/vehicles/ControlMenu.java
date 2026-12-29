@@ -23,8 +23,12 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.menu.AreaStyle;
+import de.datenente.cyberente.menu.ExtraStyle;
 import de.datenente.cyberente.menu.Menu;
 import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.MenuStyle;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.settings.PlayerSetting;
@@ -47,68 +51,98 @@ final class ControlMenu {
     private final Menus menus;
     private final Messages messages;
     private final DriverControls controls;
+    private final ControlStyle style;
     private final CarViewers viewers;
-    private final Predicate<ControlGroup> enabled;
 
-    /** @param enabled whether there are such vehicles on this server */
-    ControlMenu(
-            Menus menus,
-            Messages messages,
-            DriverControls controls,
-            CarViewers viewers,
-            Predicate<ControlGroup> enabled) {
+    ControlMenu(Menus menus, Messages messages, DriverControls controls, ControlStyle style, CarViewers viewers) {
         this.menus = menus;
         this.messages = messages;
         this.controls = controls;
+        this.style = style;
         this.viewers = viewers;
-        this.enabled = enabled;
     }
 
-    /** The entry of {@code /settings}. */
-    PlayerSetting setting() {
+    /**
+     * The keys of these vehicles in {@code /settings}, where the style is chosen as well.
+     *
+     * @param enabled whether there are such vehicles on this server
+     */
+    PlayerSetting setting(ControlGroup group, Predicate<ControlGroup> enabled) {
         return new PlayerSetting(
-                this.messages.text("controls.title"),
-                Material.MINECART,
-                player -> bar(player, this.controls.of(player).isOneItem()),
-                player -> player.hasPermission(VehicleCommand.PERMISSION)
-                        && Stream.of(ControlGroup.values()).anyMatch(this.enabled),
-                (player, reopen) -> open(player, clicker -> reopen.run()));
+                this.messages.text(group.nameKey()),
+                group.icon(),
+                player -> state(player, group),
+                player -> player.hasPermission(VehicleCommand.PERMISSION) && enabled.test(group),
+                (player, reopen) -> showGroup(player, group, clicker -> reopen.run()));
     }
 
-    private Component bar(Player player, boolean oneItem) {
-        return this.messages.text(oneItem ? "controls.bar.one-item" : "controls.bar.all");
+    private Component state(Player player, ControlGroup group) {
+        return this.messages.text(this.controls.of(player).isUsual(group) ? "controls.usual" : "controls.own");
     }
 
-    void open(Player player, Consumer<Player> back) {
-        boolean oneItem = this.controls.of(player).isOneItem();
+    /** @param groups the vehicles the player can choose keys for here */
+    void open(Player player, List<ControlGroup> groups, Consumer<Player> back) {
+        Consumer<Player> again = clicker -> open(clicker, groups, back);
+        AreaStyle now = this.style.chosen(player);
         Menu.Builder menu = Menu.list(this.messages.text("controls.title"))
                 .oneColumn()
                 .button(MenuEntry.of(
-                        this.messages.text("controls.entry", this.messages.text("controls.bar"), bar(player, oneItem)),
-                        oneItem ? Material.WRITABLE_BOOK : Material.ITEM_FRAME,
-                        clicker -> {
-                            this.controls.change(
-                                    clicker, this.controls.of(clicker).withOneItem(!oneItem));
-                            open(clicker, back);
-                        }));
-        for (ControlGroup group : ControlGroup.values()) {
-            if (!this.enabled.test(group)) continue;
+                        entry(this.messages.text("controls.style"), name(now)),
+                        icon(now),
+                        clicker -> showStyles(clicker, again)));
+        for (ControlGroup group : groups) {
             menu.button(MenuEntry.of(
-                    this.messages.text(group.nameKey()), group.icon(), clicker -> showGroup(clicker, group, back)));
+                    entry(this.messages.text(group.nameKey()), state(player, group)),
+                    group.icon(),
+                    clicker -> showGroup(clicker, group, again)));
         }
-        this.menus.show(player, menu.exit(this.menus.back(back)).build());
+        this.menus.show(player, menu.back(back).build());
     }
 
+    private Component entry(Component name, Component value) {
+        return this.messages.text("controls.entry", name, value);
+    }
+
+    // region Style
+    private void showStyles(Player player, Consumer<Player> back) {
+        AreaStyle now = this.style.chosen(player);
+        Menu.Builder menu = Menu.list(this.messages.text("controls.style")).oneColumn();
+        for (AreaStyle choice : this.style.all(player)) {
+            menu.button(MenuEntry.of(name(choice), icon(choice), clicker -> {
+                        this.style.choose(clicker, choice);
+                        back.accept(clicker);
+                    })
+                    .withChosen(choice.equals(now)));
+        }
+        this.menus.show(player, menu.back(back).build());
+    }
+
+    private Component name(AreaStyle style) {
+        return switch (style) {
+            case ExtraStyle bar -> bar.name();
+            case MenuStyle.DIALOG -> this.messages.text("controls.style.form");
+            case MenuStyle.CHEST -> this.messages.text("controls.style.chest");
+            case MenuStyle.CHAT -> this.messages.text("controls.style.chat");
+        };
+    }
+
+    private static MenuIcon icon(AreaStyle style) {
+        return style instanceof ExtraStyle bar ? bar.icon() : MenuIcon.of(VehicleAction.MENU.icon());
+    }
+    // endregion
+
+    // region Keys
     private void showGroup(Player player, ControlGroup group, Consumer<Player> back) {
         OwnControls own = this.controls.of(player);
         ControlLayout layout = own.chosen(group);
         Menu.Builder menu = Menu.list(this.messages.text(group.nameKey()));
-        for (VehicleInput input : inputs(group, layout, own.isOneItem(), this.viewers.isBedrock(player))) {
+        boolean oneItem = this.style.isOneItem(player);
+        for (VehicleInput input : inputs(group, layout, oneItem, this.viewers.isBedrock(player))) {
             List<VehicleAction> actions = layout.actions().getOrDefault(input, List.of());
-            Component label = this.messages.text("controls.entry", name(input), what(input, actions));
             Material icon =
                     actions.isEmpty() ? Material.GRAY_DYE : actions.getFirst().icon();
-            menu.button(MenuEntry.of(label, icon, clicker -> showInput(clicker, group, input, back)));
+            menu.button(MenuEntry.of(
+                    entry(name(input), what(input, actions)), icon, clicker -> showInput(clicker, group, input, back)));
         }
         if (!own.isUsual(group)) {
             menu.button(MenuEntry.of(this.messages.text("controls.reset"), Material.LAVA_BUCKET, clicker -> {
@@ -116,9 +150,7 @@ final class ControlMenu {
                 showGroup(clicker, group, back);
             }));
         }
-        this.menus.show(
-                player,
-                menu.exit(this.menus.back(clicker -> open(clicker, back))).build());
+        this.menus.show(player, menu.back(back).build());
     }
 
     /** The keys this client has, then the slots in use and one more. */
@@ -153,17 +185,19 @@ final class ControlMenu {
 
     private void showInput(Player player, ControlGroup group, VehicleInput input, Consumer<Player> back) {
         boolean bedrock = this.viewers.isBedrock(player);
+        List<VehicleAction> now =
+                this.controls.of(player).chosen(group).actions().getOrDefault(input, List.of());
+        Consumer<Player> keys = clicker -> showGroup(clicker, group, back);
         Menu.Builder menu = Menu.list(name(input));
         for (VehicleAction action : group.choices()) {
             if (action == VehicleAction.NEXT && (bedrock || input.isSlot())) continue;
-            menu.button(choice(this.messages.text(action.shortKey()), action.icon(), group, input, action, back));
+            menu.button(choice(this.messages.text(action.shortKey()), action.icon(), group, input, action, keys)
+                    .withChosen(now.equals(List.of(action))));
         }
         String none = input == VehicleInput.RIGHT_CLICK ? "controls.action.chosen" : "controls.action.none";
-        menu.button(choice(this.messages.text(none), Material.GRAY_DYE, group, input, null, back));
-        this.menus.show(
-                player,
-                menu.exit(this.menus.back(clicker -> showGroup(clicker, group, back)))
-                        .build());
+        menu.button(choice(this.messages.text(none), Material.GRAY_DYE, group, input, null, keys)
+                .withChosen(now.isEmpty()));
+        this.menus.show(player, menu.back(keys).build());
     }
 
     private MenuEntry choice(
@@ -172,10 +206,11 @@ final class ControlMenu {
             ControlGroup group,
             VehicleInput input,
             @Nullable VehicleAction action,
-            Consumer<Player> back) {
+            Consumer<Player> keys) {
         return MenuEntry.of(label, icon, clicker -> {
             this.controls.change(clicker, this.controls.of(clicker).with(group, input, action));
-            showGroup(clicker, group, back);
+            keys.accept(clicker);
         });
     }
+    // endregion
 }

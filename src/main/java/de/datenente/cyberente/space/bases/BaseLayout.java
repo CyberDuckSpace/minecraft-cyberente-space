@@ -207,12 +207,12 @@ enum BaseLayout {
     }
 
     // region Parts
-    /** Two chests and an ender chest with their backs to the wall. */
+    /** A chest for the own storage, one for all and the ender chest, with their backs to the wall. The door is in the east. */
     private static void storage(Furniture room, int x, int wall) {
         String facing = wall < 0 ? "south" : "north";
-        room.chest(x, wall, facing);
-        room.chest(x + 2, wall, facing);
-        room.enderChest(x + 4, wall, facing);
+        room.enderChest(x, wall, facing);
+        room.stationChest(x + 2, wall, facing);
+        room.chest(x + 4, wall, facing);
     }
 
     private static void workbenches(Furniture room, int x, int wall) {

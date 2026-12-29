@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.CustomShapedRecipe;
 import java.util.ArrayList;
@@ -39,7 +38,7 @@ import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
-/** The car as item: one per model, colour and horn. Using it on a block places the car ({@link CarFleet#place}). */
+/** The car as item: one per model and colour, some with their own horn or top speed. Using it on a block places the car ({@link CarFleet#place}). */
 public final class CarItem {
 
     /** Nothing in the game uses this one up (no recipe, trade or dispenser), so no car gets lost by accident. */
@@ -63,12 +62,16 @@ public final class CarItem {
         String model =
                 this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + car.model().id());
         String color = this.messages.raw(CarColors.NAME_PREFIX + car.color());
-        String horn = this.messages.raw(car.horn().messageKey());
         ItemStack item = ItemStack.of(MATERIAL);
         item.editMeta(meta -> {
             meta.displayName(
                     this.messages.text("vehicle.item.name", model, color).decoration(TextDecoration.ITALIC, false));
-            List<Component> lore = new ArrayList<>(hints(car.model(), horn));
+            List<Component> lore = new ArrayList<>(this.messages.lines(
+                    car.model().isBoat() ? "vehicle.item.hints-menu-boat" : "vehicle.item.hints-menu"));
+            if (car.hasOwnHorn()) {
+                lore.addFirst(this.messages.text(
+                        "vehicle.item.horn", this.messages.raw(car.horn().messageKey())));
+            }
             if (car.hasOwnSpeed()) lore.addFirst(this.messages.text("vehicle.item.speed", car.maxKmh()));
             meta.lore(lore.stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
@@ -87,22 +90,9 @@ public final class CarItem {
         meta.setCustomModelDataComponent(look);
     }
 
-    /** For a button of a menu. */
-    static MenuIcon icon(CarData car) {
-        ItemStack item = ItemStack.of(MATERIAL);
-        item.editMeta(meta -> look(meta, car));
-        return MenuIcon.of(item);
-    }
-
-    private List<Component> hints(CarModel model, String horn) {
-        return model.isBoat()
-                ? this.messages.lines("vehicle.item.hints-boat", horn)
-                : this.messages.lines("vehicle.item.hints", horn);
-    }
-
     /** A new car of a model, as it is crafted. */
     public ItemStack create(CarModel model) {
-        return create(new CarData(model, CarColors.DEFAULT, HornKind.CLASSIC));
+        return create(new CarData(model, CarColors.DEFAULT, CarData.USUAL_HORN));
     }
 
     /** The car behind an item, empty if it is none. */

@@ -23,60 +23,132 @@
  */
 package de.datenente.cyberente.space.shop;
 
-import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.npc.NpcJob;
 import de.datenente.cyberente.space.npc.NpcPerson;
-import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpc;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.planets.PlanetStation;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
 
-/** Nova: one in every lobby and every finished station, and those admins place with {@code /npc create shop}. */
-final class Shopkeeper implements Listener {
+/**
+ * Somebody of the shop: one in every lobby and every finished station, and those admins place with
+ * {@code /npc create <kind>}. Nova sells, Vega buys.
+ */
+final class Shopkeeper implements Listener, NpcJob {
 
-    /** Never change it: placed NPCs would lose what they do. */
-    private static final String KIND = "shop";
+    /** Never change them: placed NPCs would lose what they do. */
+    static final String SELLS = "shop";
 
-    private final StationNpc nova;
+    static final String BUYS = "sell";
+
+    /** The goods of the station she stands in. */
+    private static final String NO_TARGET = "";
 
     /**
-     * @param enabled whether the shop is open at the moment
-     * @param onClick opens the shop, or says that it is closed
+     * Where somebody stands in each kind of station.
+     *
+     * @param moon empty until it is finished; the same for {@code mars}
      */
-    Shopkeeper(StationNpcs npcs, Npcs core, Messages messages, BooleanSupplier enabled, Consumer<Player> onClick) {
-        this.nova = npcs.add(
-                new NpcPerson(
-                        NpcSkin.NOVA,
-                        messages.text("shop.npc.name"),
-                        messages.text("shop.npc.description"),
-                        player -> messages.text("shop.npc.greeting", player.getName())),
-                enabled,
-                onClick);
-        npcs.offer(this.nova, core, KIND);
+    record Places(
+            Function<World, Location> lobby,
+            Function<World, Optional<Location>> moon,
+            Function<World, Optional<Location>> mars) {}
+
+    private final StationNpc npc;
+    private final Places places;
+
+    private final ShopStations stations;
+    private final OfferMenu offers;
+    private final BiConsumer<Player, ShopStation> onClick;
+
+    /**
+     * @param kind see {@link #SELLS}
+     * @param enabled whether she stands in the stations at the moment
+     * @param stations what admins can choose for those they place
+     * @param offers where they do it
+     * @param onClick opens her window with the goods of a station, or says that she is not there
+     */
+    Shopkeeper(
+            StationNpcs npcs,
+            Npcs core,
+            String kind,
+            NpcPerson person,
+            Places places,
+            BooleanSupplier enabled,
+            ShopStations stations,
+            OfferMenu offers,
+            BiConsumer<Player, ShopStation> onClick) {
+        this.places = places;
+        this.stations = stations;
+        this.offers = offers;
+        this.onClick = onClick;
+        this.npc = npcs.add(person, enabled, player -> click(player, NO_TARGET));
+        npcs.offer(this.npc, core, kind, this);
     }
+
+    // region Goods
+    @Override
+    public List<String> targets() {
+        return this.stations.targets();
+    }
+
+    @Override
+    public Optional<String> findTarget(String typed) {
+        return this.stations.findTarget(typed);
+    }
+
+    @Override
+    public void click(Player player, String target) {
+        this.onClick.accept(player, this.stations.of(target, player.getLocation()));
+    }
+
+    @Override
+    public void choose(Player player, String target, BiPredicate<Player, String> change) {
+        this.offers.open(player, this.npc.name(), target, change);
+    }
+    // endregion
 
     /** Takes her place in every station, as soon as it is finished. */
     void moveIn(MoonStation station, LandingPads pads) {
-        station.onReady(world -> station.shopPlace(world).ifPresent(this.nova::standAt));
-        pads.onReady(world -> pads.shopPlace(world).ifPresent(this.nova::standAt));
+        station.onReady(world -> this.places.moon().apply(world).ifPresent(this.npc::standAt));
+        pads.onReady(world -> this.places.mars().apply(world).ifPresent(this.npc::standAt));
     }
 
-    @EventHandler
-    public void onWorldLoad(WorldLoadEvent event) {
-        moveInto(event.getWorld());
+    /** @param place empty until the station is finished */
+    void moveIn(PlanetStation station, Function<World, Optional<Location>> place) {
+        station.onReady(world -> place.apply(world).ifPresent(this.npc::standAt));
     }
 
     /** A lobby comes as a whole, so her place is there at once. */
-    private void moveInto(World world) {
-        if (LobbyGenerator.isLobby(world)) this.nova.standAt(LobbyGenerator.shopPlace(world));
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        World world = event.getWorld();
+        if (LobbyGenerator.isLobby(world)) this.npc.standAt(this.places.lobby().apply(world));
+    }
+
+    /** Whether the player is with the one of a station. On his thread. */
+    boolean isNear(Player player) {
+        return this.npc.isNear(player);
+    }
+
+    /** The stations on this server she has a place in. From any thread. */
+    Stream<ShopStation> stations() {
+        return this.npc.worlds().stream().map(ShopStation::of).distinct();
     }
 }

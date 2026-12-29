@@ -47,7 +47,10 @@ import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
 import org.bukkit.World;
 
-/** Puts the {@link StorageCorner} into finished stations from before, once per world and only where nothing stands. */
+/**
+ * Puts the {@link StorageCorner} into finished stations from before, once per world and only where nothing stands. Those with
+ * a {@link StorageRoom} have everything.
+ */
 public final class StationStorage {
 
     private static final Set<Material> FREE = EnumSet.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR);
@@ -115,9 +118,13 @@ public final class StationStorage {
 
     private Optional<Job> job(World world) {
         if (LandingPads.isMars(world)) {
-            return this.pads.entry(world).filter(Entry::done).map(entry -> new Job(world, entry, StorageCorner.MARS));
+            return old(this.pads.entry(world)).map(entry -> new Job(world, entry, StorageCorner.MARS));
         }
-        return this.station.entry(world).filter(Entry::done).map(entry -> new Job(world, entry, StorageCorner.MOON));
+        return old(this.station.entry(world)).map(entry -> new Job(world, entry, StorageCorner.MOON));
+    }
+
+    private static Optional<Entry> old(Optional<Entry> station) {
+        return station.filter(entry -> entry.done() && !entry.hasStorageRoom());
     }
 
     private CompletableFuture<Void> build(Job job, Map<ChunkPos, ChunkSnapshot> snapshots) {

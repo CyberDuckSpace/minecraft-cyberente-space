@@ -29,8 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class HornTest {
@@ -108,10 +109,34 @@ class HornTest {
     }
 
     @Test
-    void carSettingsGiveEachKindItsSequence() {
-        CarSettings settings =
-                new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of(), Map.of(HornKind.CLASSIC, TOOT_TOOT), 8);
-        assertEquals(TOOT_TOOT, settings.horn(HornKind.CLASSIC));
-        assertTrue(settings.horn(HornKind.MELODY).notes().isEmpty());
+    void everyKindOfVehicleHasItsOwnHorns() {
+        for (HornGroup group : HornGroup.values()) assertTrue(group.horns().size() >= 3, group.name());
+        for (HornKind horn : HornKind.values()) {
+            long groups = Stream.of(HornGroup.values())
+                    .filter(group -> group.horns().contains(horn))
+                    .count();
+            assertEquals(1, groups, horn.name());
+        }
+        assertTrue(HornKind.inputs().contains(HornKind.AIR_HORN.id()));
+        assertTrue(HornKind.inputs().contains(HornKind.FOGHORN.id()));
+    }
+
+    @Test
+    void theModelSaysWhichHornsAVehicleHas() {
+        CarModels models = CarModels.bundled(Logger.getLogger("test"));
+        assertEquals(HornGroup.CAR, HornGroup.of(models.orDefault("rover")));
+        assertEquals(HornGroup.BUS, HornGroup.of(models.orDefault("van")));
+        assertEquals(HornGroup.BOAT, HornGroup.of(models.orDefault("speedboat")));
+    }
+
+    @Test
+    void theNewHornsAreShortAndHaveRealNotes() {
+        for (HornKind horn : HornKind.values()) {
+            HornTune tune = BuiltInHorns.tune(horn).orElse(null);
+            if (tune == null) continue;
+            assertTrue(tune.length() > 0 && tune.length() <= 80, horn + " " + tune.length());
+            assertTrue(tune.notes().stream().allMatch(note -> note.note() >= 0 && note.note() <= 24), horn.name());
+        }
+        assertTrue(BuiltInHorns.tune(HornKind.CLASSIC).isEmpty(), "that one is in the config");
     }
 }

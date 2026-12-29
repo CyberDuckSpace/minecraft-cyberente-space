@@ -71,6 +71,11 @@ final class StationBlueprint {
 
     static final float SHOP_YAW = -135f;
 
+    /** Who buys from players stands next to her, beside the way to the garage. */
+    static final BlockPos BUYER = new BlockPos(-4, 1, 8);
+
+    static final float BUYER_YAW = -153f;
+
     static final BlockPos STARTER_CHEST = new BlockPos(-31, 1, -7);
 
     static final String STONECUTTER = "stonecutter[facing=west]";
@@ -92,6 +97,11 @@ final class StationBlueprint {
 
     /** All blocks of the station. */
     static Map<BlockPos, String> create() {
+        return create(true);
+    }
+
+    /** @param hasStorageRoom false for a station from before there was one */
+    static Map<BlockPos, String> create(boolean hasStorageRoom) {
         StationBlueprint station = new StationBlueprint();
         station.shell();
         station.hub();
@@ -99,7 +109,8 @@ final class StationBlueprint {
         station.lab();
         station.quarters();
         station.garage();
-        StorageCorner.MOON.addTo(station.canvas);
+        if (hasStorageRoom) StorageRoom.MOON.addTo(station.canvas);
+        else StorageCorner.MOON.addTo(station.canvas);
         station.solarPanels(OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
         station.solarPanels(-OUTPOST_DISTANCE, -OUTPOST_DISTANCE);
         station.solarPanels(-OUTPOST_DISTANCE, OUTPOST_DISTANCE);
@@ -109,8 +120,8 @@ final class StationBlueprint {
     }
 
     /** Up to 0.2.7 the stonecutter stood where the tunnel may start. */
-    static Map<BlockPos, String> createWithOldLab() {
-        Map<BlockPos, String> blocks = new HashMap<>(create());
+    static Map<BlockPos, String> createWithOldLab(boolean hasStorageRoom) {
+        Map<BlockPos, String> blocks = new HashMap<>(create(hasStorageRoom));
         blocks.put(new BlockPos(ROOM_DISTANCE + ROOM_HALF - 1, 1, 0), STONECUTTER);
         return blocks;
     }

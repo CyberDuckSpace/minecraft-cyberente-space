@@ -23,12 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
 import de.datenente.cyberente.space.worlds.SafeFall;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -73,7 +71,6 @@ public final class ShipFleet extends Fleet<Ship> {
     private final ShipTexts shipTexts;
     private final ShipItems items;
     private final ShipDestinations destinations;
-    private final ShipMenu menu;
     private final ShipLanding landing;
 
     /** Roots between two worlds: they get no body until they have arrived. */
@@ -97,13 +94,12 @@ public final class ShipFleet extends Fleet<Ship> {
                 services.parking(),
                 enabled,
                 texts.fleet(),
-                services.vehicle().controlMenu());
+                services.vehicle());
         this.services = services;
         this.feature = feature;
         this.shipTexts = texts;
         this.items = items;
         this.destinations = destinations;
-        this.menu = new ShipMenu(this, destinations, new MenuDialogs(services.scheduler(), services.messages()));
         this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
@@ -139,7 +135,7 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     @Override
-    Optional<Placement> readItem(@Nullable ItemStack used, Player player) {
+    Optional<Placement> readItem(@Nullable ItemStack used) {
         return ShipItems.read(used).filter(this::isMine).map(ship -> {
             // The item in the hand may be gone when the root is there
             ItemStack item = used.clone();
@@ -157,6 +153,11 @@ public final class ShipFleet extends Fleet<Ship> {
     ItemStack createItem(Ship ship) {
         // Everything it holds is in the root then, and nobody can reach into it any more
         ship.ability().close();
+        // The boxes stay in the database, the item only knows under which name
+        ShipTag.writeCargo(
+                ship.root().getPersistentDataContainer(),
+                ship.cargoId(),
+                this.services.cargo().count(ship));
         return this.items.create(ship.data(), ship.root().getPersistentDataContainer());
     }
 
@@ -173,11 +174,15 @@ public final class ShipFleet extends Fleet<Ship> {
         return false;
     }
 
-    /** Some ships open instead; they are packed by hitting them. */
+    /** Whoever still looks into the hold has no business there any more. */
     @Override
-    void clickSneaking(Player player, Ship ship) {
-        if (ship.isRemoved() || ship.ability().open(player)) return;
-        super.clickSneaking(player, ship);
+    void claimed(Ship ship) {
+        ship.ability().close();
+    }
+
+    @Override
+    boolean isLow(Ship ship) {
+        return ship.gap() <= SAFE_GAP;
     }
 
     @Override
@@ -195,7 +200,8 @@ public final class ShipFleet extends Fleet<Ship> {
         ship.start(pilot);
         boolean bedrock = this.services.viewers().isBedrock(pilot);
         this.messages.send(pilot, bedrock ? this.shipTexts.controlsBedrock() : this.shipTexts.controlsJava());
-        String hint = ship.data().kind().hintKey();
+        ShipKind kind = ship.data().kind();
+        String hint = kind.isPlane() ? this.services.planes().start().of(pilot).hintKey() : kind.hintKey();
         if (hint != null) this.messages.send(pilot, hint);
     }
     // endregion
@@ -205,7 +211,7 @@ public final class ShipFleet extends Fleet<Ship> {
     @Override
     void left(Player player, Ship ship, Entity seat) {
         if (!ship.isRemoved()) ship.save();
-        if (ship.isRemoved() || ship.gap() <= SAFE_GAP) {
+        if (ship.isRemoved() || isLow(ship)) {
             super.left(player, ship, seat);
             return;
         }
@@ -216,7 +222,7 @@ public final class ShipFleet extends Fleet<Ship> {
     @Override
     void dissolve(Ship ship) {
         List<Player> riders = ship.isRemoved() ? List.of() : ship.riders();
-        boolean high = !riders.isEmpty() && ship.gap() > SAFE_GAP;
+        boolean high = !riders.isEmpty() && !isLow(ship);
         super.dissolve(ship);
         if (high) riders.forEach(rider -> SafeFall.dive(this.scheduler, rider));
     }
@@ -230,17 +236,7 @@ public final class ShipFleet extends Fleet<Ship> {
     // region Choosing where to go
     /** Shows the pilot where they can fly. */
     void choose(Ship ship, Player pilot) {
-        this.menu.open(ship, pilot);
-    }
-
-    void flyTo(Ship ship, Player pilot, String destination) {
-        this.menu.flyTo(ship, pilot, destination);
-    }
-
-    /** The animals on board are listed like the tools. */
-    @Override
-    List<ActionButton> extraButtons(Ship ship) {
-        return this.menu.animalsButton(ship).stream().toList();
+        if (drivenBy(pilot) == ship) this.services.vehicle().menus().travel(pilot);
     }
 
     /** The pilot has chosen. On their thread, which is the region of the ship as long as they sit in it. */
@@ -285,11 +281,13 @@ public final class ShipFleet extends Fleet<Ship> {
      * The ship is above the sky. Entities with riders cannot change the world: the body disappears, the pilot goes to
      * the other world (which loads the chunks there), the root follows and gets a new body, and everybody gets in
      * again. If the pilot does not arrive, the root stays here. On the region of the ship.
+     *
+     * @param crew everybody in the ship, in the dark
      */
-    void depart(Ship ship, Location destination) {
-        Player pilot = ship.driver();
-        if (pilot == null) return;
-        List<Player> passengers = ship.passengers();
+    void depart(Ship ship, Player pilot, Location destination, ShipDeparture crew) {
+        List<Player> passengers = ship.passengers().stream()
+                .filter(passenger -> !crew.isStaying(passenger))
+                .toList();
         Marker root = ship.root();
         Location from = ship.seat().getLocation();
         World world = from.getWorld();
@@ -314,13 +312,15 @@ public final class ShipFleet extends Fleet<Ship> {
         };
         Runnable arrive = () -> {
             release.run();
-            arrive(root, pilot, passengers, berth);
+            arrive(root, pilot, passengers, crew, berth);
         };
         Runnable lost = () -> {
             release.run();
+            crew.cancel();
             if (berth != null) berth.release();
         };
         pilot.teleportAsync(target).whenComplete((arrived, problem) -> {
+            crew.finish(pilot, Boolean.TRUE.equals(arrived));
             Runnable follow =
                     () -> root.teleportAsync(target).whenComplete((moved, trouble) -> runOn(root, arrive, lost));
             runOn(root, Boolean.TRUE.equals(arrived) ? follow : arrive, lost);
@@ -332,19 +332,23 @@ public final class ShipFleet extends Fleet<Ship> {
     }
 
     /** The root is where it stays, in the other world if everything went well. On its region. */
-    private void arrive(Marker root, Player pilot, List<Player> passengers, @Nullable Berth berth) {
+    private void arrive(Marker root, Player pilot, List<Player> passengers, ShipDeparture crew, @Nullable Berth berth) {
         Ship ship = load(root);
         Location place = root.getLocation();
         boolean isThere =
                 ship != null && berth != null && berth.place().getWorld().equals(place.getWorld());
         if (berth != null && !isThere) berth.release();
-        // Switched off on the way: the riders sink on their own
-        if (ship == null) return;
-        ship.autopilot().land(isThere ? berth : null);
-        place.getWorld().playSound(place, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 2f, 0.9f);
-        boardPilot(pilot, ship, place);
+        if (ship != null) {
+            ship.autopilot().land(isThere ? berth : null);
+            place.getWorld().playSound(place, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 2f, 0.9f);
+            boardPilot(pilot, ship, place);
+        }
         for (Player passenger : passengers) {
-            passenger.teleportAsync(place).whenComplete((followed, problem) -> boardPassenger(passenger, ship, place));
+            passenger.teleportAsync(place).whenComplete((followed, problem) -> {
+                crew.finish(passenger, Boolean.TRUE.equals(followed));
+                // Switched off on the way: they sink on their own, but where the pilot is
+                if (ship != null) boardPassenger(passenger, ship, place);
+            });
         }
     }
 
@@ -356,9 +360,9 @@ public final class ShipFleet extends Fleet<Ship> {
     boolean pullAboard(Player player, Ship ship) {
         Pig seat = ship.freeSeat();
         if (seat == null || !this.boarding.seat(player, seat)) return false;
-        this.messages.send(player, "ufo.beamed-up");
+        this.messages.send(player, "ship.beamed-up");
         Player pilot = ship.driver();
-        if (pilot != null) this.messages.send(pilot, "ufo.beamed-up-pilot", player.getName());
+        if (pilot != null) this.messages.send(pilot, "ship.beamed-up-pilot", player.getName());
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.7f, 1.6f);
         return true;
     }

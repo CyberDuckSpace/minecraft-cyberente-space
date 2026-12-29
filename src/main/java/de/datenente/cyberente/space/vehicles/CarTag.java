@@ -45,7 +45,7 @@ public final class CarTag {
     /** Only cars with an own top speed have it. */
     private static final NamespacedKey MAX_KMH = SpaceKeys.of("car_max_kmh");
 
-    /** Who placed the car; nothing depends on it yet. */
+    /** Who placed the car. */
     private static final NamespacedKey OWNER = SpaceKeys.of("car_owner");
 
     private final CarModels models;
@@ -103,7 +103,11 @@ public final class CarTag {
         container.set(HORN, PersistentDataType.STRING, horn.id());
     }
 
+    @Nullable UUID owner(PersistentDataContainerView container) {
+        return OwnerTag.read(container, OWNER);
+    }
+
     void writeOwner(PersistentDataContainer container, UUID owner) {
-        container.set(OWNER, PersistentDataType.STRING, owner.toString());
+        OwnerTag.write(container, OWNER, owner);
     }
 }

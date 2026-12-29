@@ -125,7 +125,8 @@ class TunnelBlueprintTest {
         assertEquals(StationBlueprint.STONECUTTER, tunnel.get(TunnelBlueprint.STONECUTTER));
         assertEquals(StationBlueprint.STONECUTTER, StationBlueprint.create().get(TunnelBlueprint.STONECUTTER));
         assertEquals(
-                "stonecutter[facing=west]", StationBlueprint.createWithOldLab().get(new BlockPos(38, 1, 0)));
+                "stonecutter[facing=west]",
+                StationBlueprint.createWithOldLab(false).get(new BlockPos(38, 1, 0)));
         for (String block : tunnel.values()) {
             assertNotNull(Material.getMaterial(StationBlueprintTest.name(block).toUpperCase(Locale.ROOT)), block);
         }

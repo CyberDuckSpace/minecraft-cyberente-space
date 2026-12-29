@@ -33,12 +33,14 @@ enum VehicleAction {
     ROCKET("rocket", "ship.tool.rocket", "controls.action.rocket", Material.FIREWORK_ROCKET, false),
     FLASH("flash", "ship.tool.flash", "controls.action.flash", Material.LIGHTNING_ROD, false),
     LASER("laser", "ship.tool.laser", "controls.action.laser", Material.BLAZE_ROD, false),
-    BOXES("animals", "ship.tool.animal-boxes", "controls.action.boxes", Material.LEAD, false),
+    BOXES("animals", "ship.tool.take-animals", "controls.action.take-animals", Material.LEAD, false),
     BITE("bite", "vehicle.tool.bite", "controls.action.bite", Material.IRON_SWORD, false),
     HOLD("cargo", "ship.tool.hold", "controls.action.hold", Material.CHEST, true),
     LET_DOWN("animals", "ship.tool.animals", "controls.action.animals", Material.LEAD, false),
     HORN("honk", "ship.tool.horn", "controls.action.horn", Material.GOAT_HORN, false),
     FLY("fly", "vehicle.tool.trip", "controls.action.fly", Material.COMPASS, true),
+    /** Where to go without leaving this world, for vehicles that cannot {@link #FLY}. {@code /bases} does it as a command. */
+    WAY("way", "vehicle.tool.trip", "controls.action.fly", Material.COMPASS, true),
     MENU("menu", "vehicle.tool.menu", "controls.action.menu", Material.WRITABLE_BOOK, true),
     /** The next tool in the bar, for a key instead of the mouse wheel. Only Java has a tool in the hand. */
     NEXT("next", "controls.action.next", "controls.action.next", Material.REPEATER, false);
@@ -60,7 +62,7 @@ enum VehicleAction {
     /** The words for {@code /vehicle}. */
     static List<String> words() {
         return Stream.of(values())
-                .filter(action -> action != NEXT)
+                .filter(action -> action != NEXT && action != WAY)
                 .map(VehicleAction::word)
                 .distinct()
                 .toList();
@@ -84,6 +86,11 @@ enum VehicleAction {
     /** A key that is held does it only once. */
     boolean isOncePerPress() {
         return this.opensWindow || this == NEXT;
+    }
+
+    /** Whether its picture is a compass that shows the way. */
+    boolean isCompass() {
+        return this == FLY || this == WAY;
     }
 
     Material icon() {

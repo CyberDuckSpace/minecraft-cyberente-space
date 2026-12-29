@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.servertest;
 
+import static de.datenente.cyberente.servertest.ServerTestPlugin.await;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
@@ -32,6 +33,9 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -58,8 +62,16 @@ final class FlagWindChecks {
     /** The largest step of a flag nobody looks at. */
     private static final double LARGEST_STEP = Math.toRadians(5);
 
-    private static final int SAMPLES = 100;
+    /** So many steps of every flag in the wind are enough ... */
+    private static final int STEPS = 4;
+
+    /** ... and nobody waits longer for them, as the wind can be slow. */
+    private static final long LONGEST_SECONDS = 35;
+
     private static final long SAMPLE_MILLIS = 100;
+
+    /** Less is only the wave. */
+    private static final double SAME = Math.toRadians(1);
 
     /** West: right of a player who looks south, and the face of the wall that is clicked. */
     private static final double PLACED = Math.PI;
@@ -171,8 +183,12 @@ final class FlagWindChecks {
 
     /** The middle of all columns, so the wave does not count. */
     private double direction(Mast mast) throws Exception {
+        return await(startDirection(mast));
+    }
+
+    private CompletableFuture<Double> startDirection(Mast mast) {
         Location place = place(mast);
-        return this.server.at(place, () -> {
+        return this.server.start(place, () -> {
             Vector3f sum = new Vector3f();
             Collection<BlockDisplay> displays = nearby(place, BlockDisplay.class);
             for (BlockDisplay display : displays) {
@@ -242,18 +258,29 @@ final class FlagWindChecks {
 
     private void changesWithoutJumps() throws Exception {
         Map<Mast, Double> last = new EnumMap<>(Mast.class);
+        Map<Mast, Integer> steps = new EnumMap<>(Mast.class);
         double before = wind();
-        for (int i = 0; i < SAMPLES; i++) {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(LONGEST_SECONDS);
+        while (System.nanoTime() < end && !haveTurned(steps)) {
+            Map<Mast, CompletableFuture<Double>> now = new EnumMap<>(Mast.class);
+            for (Mast mast : Mast.values()) now.put(mast, startDirection(mast));
             for (Mast mast : Mast.values()) {
-                double direction = direction(mast);
+                double direction = await(now.get(mast));
                 Double previous = last.put(mast, direction);
                 double step = previous == null ? 0 : between(direction, previous);
                 isTrue(step < LARGEST_STEP, mast + " jumped by " + Math.toDegrees(step) + " degrees");
+                if (step > SAME) steps.merge(mast, 1, Integer::sum);
             }
             Thread.sleep(SAMPLE_MILLIS);
         }
         isTrue(wind() != before, "no change");
         isTrue(allInTheWind(), "not in the wind: " + directions());
+    }
+
+    private static boolean haveTurned(Map<Mast, Integer> steps) {
+        return Stream.of(Mast.values())
+                .filter(mast -> mast.turns)
+                .allMatch(mast -> steps.getOrDefault(mast, 0) >= STEPS);
     }
 
     private void weather(boolean storm) throws Exception {

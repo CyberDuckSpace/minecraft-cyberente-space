@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.missions.gear.GearSweep;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StoredItems;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.GameMode;
@@ -119,7 +120,7 @@ final class ConsignmentDesk implements Listener {
         player.getInventory().setItemInMainHand(null);
         consignment.save(player);
         // Must be on the disk before others can buy it
-        player.saveData();
+        WaitingItems.save(player);
         handIn(player, consignment);
     }
 

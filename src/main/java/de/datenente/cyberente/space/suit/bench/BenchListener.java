@@ -23,9 +23,11 @@
  */
 package de.datenente.cyberente.space.suit.bench;
 
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Event.Result;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -37,13 +39,16 @@ import org.bukkit.inventory.EquipmentSlot;
 /** A click on a suit bench in a station opens its menu. */
 final class BenchListener implements Listener {
 
-    private final BenchMenu menu;
+    private final BiConsumer<Player, Block> bench;
     private final Predicate<Block> inStation;
     private final BooleanSupplier enabled;
 
-    /** @param inStation outside of it the same block is only a block */
-    BenchListener(BenchMenu menu, Predicate<Block> inStation, BooleanSupplier enabled) {
-        this.menu = menu;
+    /**
+     * @param bench opens it
+     * @param inStation outside of it the same block is only a block
+     */
+    BenchListener(BiConsumer<Player, Block> bench, Predicate<Block> inStation, BooleanSupplier enabled) {
+        this.bench = bench;
         this.inStation = inStation;
         this.enabled = enabled;
     }
@@ -57,6 +62,6 @@ final class BenchListener implements Listener {
         if (!BenchBlock.isBenchOrSign(block) || !this.inStation.test(block)) return;
         // Both hands: the other one must not place a block
         event.setCancelled(true);
-        if (event.getHand() == EquipmentSlot.HAND) this.menu.open(event.getPlayer(), block);
+        if (event.getHand() == EquipmentSlot.HAND) this.bench.accept(event.getPlayer(), block);
     }
 }

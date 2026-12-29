@@ -23,8 +23,10 @@
  */
 package de.datenente.cyberente.space.worlds;
 
-import de.datenente.cyberente.menu.MenuDialogs;
-import io.papermc.paper.registry.data.dialog.ActionButton;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.Menus;
+import de.datenente.cyberente.messages.Messages;
 import java.util.List;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
@@ -36,29 +38,35 @@ import org.bukkit.entity.Player;
 /** The page of the quick menu with a button per loaded world: {@code /worlds tp}. */
 public final class WorldsMenu {
 
-    private final MenuDialogs dialogs;
+    private final Menus menus;
+    private final Messages messages;
 
     /** Opens the main menu. */
     private final Consumer<Player> back;
 
-    public WorldsMenu(MenuDialogs dialogs, Consumer<Player> back) {
-        this.dialogs = dialogs;
+    public WorldsMenu(Menus menus, Messages messages, Consumer<Player> back) {
+        this.menus = menus;
+        this.messages = messages;
         this.back = back;
     }
 
     /** Call on the player's thread. */
     public void open(Player player) {
-        List<ActionButton> buttons = Bukkit.getWorlds().stream()
+        List<MenuEntry> buttons = Bukkit.getWorlds().stream()
                 .map(World::getName)
-                .map(this::button)
+                .map(WorldsMenu::button)
                 .toList();
-        this.dialogs.showSubmenu(player, "menu.worlds", List.of(), List.of(), buttons, MenuDialogs.COLUMNS, this.back);
+        this.menus.show(
+                player,
+                Menu.list(this.messages.text("menu.worlds"))
+                        .buttons(buttons)
+                        .searchable()
+                        .back(this.back)
+                        .build());
     }
 
-    private ActionButton button(String world) {
-        return this.dialogs.button(
-                Component.text(world),
-                Material.GRASS_BLOCK,
-                (clicker, view) -> this.dialogs.run(clicker, "worlds tp " + world));
+    private static MenuEntry button(String world) {
+        return MenuEntry.of(
+                Component.text(world), Material.GRASS_BLOCK, clicker -> clicker.performCommand("worlds tp " + world));
     }
 }

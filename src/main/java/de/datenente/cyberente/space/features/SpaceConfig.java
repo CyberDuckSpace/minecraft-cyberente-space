@@ -23,20 +23,22 @@
  */
 package de.datenente.cyberente.space.features;
 
-import de.datenente.cyberente.switches.SwitchStore;
-import de.datenente.cyberente.utils.configuration.JsonDocument;
+import com.google.gson.JsonObject;
+import de.datenente.cyberente.configuration.BoundedConfig;
+import de.datenente.cyberente.features.SwitchStore;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
- * {@code plugins/CyberEnte-Space/config.json}: which features are on. Read on start, {@code /space} changes it while the
+ * {@code plugins/CyberEnte-Space/config.json}: which features are on, and the limits of the storages. Read on start, {@code /space features} changes it while the
  * server runs. In a new file everything is off: CyberEnte installs this plugin on its own (User, 2026-12-27). A feature
  * missing in an existing file is on and gets added.
  */
-public final class SpaceConfig extends JsonDocument<SpaceObject> implements SwitchStore<Feature> {
+public final class SpaceConfig extends BoundedConfig<SpaceObject> implements SwitchStore<Feature> {
 
     public static final String FILE_NAME = "config.json";
 
@@ -45,6 +47,9 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
      * 3: "vehicle" is for all kinds, also UFOs (0.2.9).
      */
     static final int CONFIG_VERSION = 3;
+
+    /** 30 days. */
+    private static final int MAX_OWNER_MINUTES = 30 * 24 * 60;
 
     /** The name of {@link Feature#VEHICLE} in layout 1. */
     private static final String OLD_VEHICLE = "car";
@@ -80,6 +85,7 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
         }
         written.forEach(features::putIfAbsent);
         storage.setFeatures(features);
+        if (storage.getVehicleOwner() == null) storage.setVehicleOwner(new SpaceObject.VehicleOwner());
         storage.setConfigVersion(Math.max(CONFIG_VERSION, storage.getConfigVersion()));
         this.save();
     }
@@ -91,6 +97,33 @@ public final class SpaceConfig extends JsonDocument<SpaceObject> implements Swit
         written.put(Feature.VEHICLE.id(), true);
         written.put(Feature.CARS.id(), false);
         written.put(Feature.BOATS.id(), false);
+    }
+
+    // region Owners of vehicles
+    /** After so long without its owner in it a vehicle is free. */
+    public int getVehicleUnusedMinutes() {
+        int written = this.getStorage().getVehicleOwner().getUnusedMinutes();
+        return bounded("vehicleOwner.unusedMinutes", written, 1, MAX_OWNER_MINUTES);
+    }
+
+    /** So long the owner of a vehicle can come back after leaving the server. */
+    public int getVehicleAwayMinutes() {
+        int written = this.getStorage().getVehicleOwner().getAwayMinutes();
+        return bounded("vehicleOwner.awayMinutes", written, 0, MAX_OWNER_MINUTES);
+    }
+    // endregion
+
+    /**
+     * The section for the storages; other parts read it themselves.
+     *
+     * @param first its content if there is none yet, written into the file
+     */
+    public JsonObject storage(Supplier<JsonObject> first) {
+        if (this.getStorage().getStorage() instanceof JsonObject section) return section;
+        JsonObject section = first.get();
+        this.getStorage().setStorage(section);
+        this.save();
+        return section;
     }
 
     @Override

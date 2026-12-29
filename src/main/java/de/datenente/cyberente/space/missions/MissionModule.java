@@ -25,28 +25,35 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
 import de.datenente.cyberente.space.missions.combat.Enemies;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.missions.gear.GearListener;
+import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.missions.haul.HaulTask;
 import de.datenente.cyberente.space.missions.haul.HaulWork;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
 import de.datenente.cyberente.space.missions.probe.ProbeTask;
+import de.datenente.cyberente.space.missions.rescue.AnimalRescue;
+import de.datenente.cyberente.space.missions.rescue.CampRescue;
+import de.datenente.cyberente.space.missions.rescue.CampTask;
 import de.datenente.cyberente.space.missions.rescue.CowRescue;
 import de.datenente.cyberente.space.missions.rescue.HerdGlow;
 import de.datenente.cyberente.space.missions.rescue.PrisonerRescue;
-import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
 import de.datenente.cyberente.space.missions.rescue.RescueTask;
 import de.datenente.cyberente.space.missions.site.RepairAction;
 import de.datenente.cyberente.space.missions.site.RepairTask;
@@ -63,6 +70,7 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.time.Clock;
@@ -93,12 +101,18 @@ public final class MissionModule {
             Messages messages,
             Features features,
             WayCompass compass,
-            Map<PlanetOre, OreItem> ores) {}
+            Map<PlanetOre, OreItem> ores,
+            HitRules rules) {}
 
-    /** What the missions need of moon and Mars. */
+    /**
+     * What the missions need of the planets.
+     *
+     * @param others besides moon and Mars
+     */
     public record Planets(
             MoonStation station,
             LandingPads pads,
+            List<PlanetStation> others,
             BaseDirectory bases,
             StationRooms rooms,
             MoonCows cows,
@@ -107,7 +121,7 @@ public final class MissionModule {
     /**
      * What the missions with something heavy need.
      *
-     * @param isProtected where nothing heavy gets in
+     * @param isProtected where no mission leads to
      */
     public record Heavy(
             GravityLaser laser, HeavyObjects objects, Freighters freighters, Predicate<Block> isProtected) {}
@@ -122,7 +136,8 @@ public final class MissionModule {
     private final FailWatch failWatch;
     private final List<RescueShips.Guests> rescued;
 
-    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons) {
+    /** @param shop sells what missions need */
+    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons, ToolShop shop) {
         this.services = services;
         this.heavy = heavy;
         this.weapons = weapons;
@@ -139,28 +154,32 @@ public final class MissionModule {
                         ? planets.bases().sideBases(world).stream()
                                 .map(OfficialBase::place)
                                 .toList()
-                        : List.of());
+                        : List.of(),
+                heavy.isProtected());
         listen(places);
         MissionRules rules = new MissionRules(List.of());
         MissionCatalog catalog = new MissionCatalog(logger, this::item, rules);
         MissionEvents events = new MissionEvents(tasks);
         Clock clock = Clock.systemDefaultZone();
         MissionDatabase database = new MissionDatabase(this.connection, rules, clock, events);
-        MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, services.core()::getMoney);
+        MissionWallet wallet = new MissionWallet(
+                logger, tasks, messages, database, services.core()::getMoney, services.core()::getCoins);
         listen(wallet);
         PartyRuns runs =
                 new PartyRuns(new PartyDatabase(this.connection, rules, clock), rules, services.core()::getParties);
         this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
-        GearKeeper gear = new GearKeeper(tasks, messages, this.board);
+        GearKeeper gear = new GearKeeper(tasks, messages, this.board, shop);
         this.board.onChange(gear::clean);
         listen(new GearListener(gear));
 
         AdminDatabase admin = new AdminDatabase(this.connection, rules, clock, events);
         LeaderPlaces leaderPlaces = new LeaderPlaces();
-        MissionCompass compass = new MissionCompass(services.compass(), messages, this.board, leaderPlaces);
+        MissionCompass compass = new MissionCompass(
+                services.compass(), messages, ShipHint.of(messages, services.features()), this.board, leaderPlaces);
+        Menus menus = SpaceMenus.missions(services.core(), messages);
         MissionDesk desk = new MissionDesk(
-                logger, tasks, messages, database, rules, wallet, this.board, gear, runs, admin, compass);
+                logger, tasks, messages, menus, database, rules, wallet, this.board, gear, runs, admin, compass);
         listen(desk.party());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, leaderPlaces);
@@ -169,7 +188,7 @@ public final class MissionModule {
         catalog.load(plugin.getDataFolder().toPath());
         // The other plugins are enabled by then
         tasks.runGlobal(catalog::tellWaiting);
-        new MissionField(tasks, this.board).start();
+        new MissionField(tasks, this.board, compass).start();
         this.failWatch = failing(desk.control(), database, runs);
         this.missions.addListener(this.failWatch);
         leaders(planets, places, posts);
@@ -221,11 +240,11 @@ public final class MissionModule {
         Messages messages = this.services.messages();
         TaskScheduler tasks = this.services.scheduler();
         Features features = this.services.features();
-        Sites sites = new Sites(tasks, this.board);
+        Sites sites = new Sites(tasks, this.board, places);
         listen(sites);
         this.board.onChange(sites::tidy);
         listen(new SiteField(messages, this.board));
-        Enemies enemies = new Enemies(tasks, messages, this.board);
+        Enemies enemies = new Enemies(tasks, messages, this.board, this.services.rules());
         listen(enemies);
         CyberEnteCore core = this.services.core();
         HerdGlow glow = new HerdGlow(
@@ -235,10 +254,22 @@ public final class MissionModule {
                 core.getPlatform().isFolia(),
                 this.board);
         CowRescue cows = new CowRescue(
-                tasks, messages, planets.cows(), planets.meteoroids(), planets.rooms(), glow, this.board, counter);
+                tasks,
+                messages,
+                planets.cows(),
+                planets.meteoroids(),
+                planets.rooms(),
+                glow,
+                places,
+                this.board,
+                counter);
         listen(cows);
-        PrisonerRescue prisoners = new PrisonerRescue(tasks, messages, places, sites, enemies, this.board, counter);
+        CampRescue.Services camps =
+                new CampRescue.Services(tasks, messages, places, sites, enemies, this.board, counter);
+        PrisonerRescue prisoners = new PrisonerRescue(camps);
         listen(prisoners);
+        AnimalRescue animals = new AnimalRescue(camps);
+        listen(animals);
         HaulWork haul =
                 new HaulWork(tasks, messages, this.heavy.objects(), this.heavy.freighters(), this.board, counter);
         listen(haul);
@@ -248,11 +279,9 @@ public final class MissionModule {
                 RescueTask.TYPE,
                 TaskSettings.Factory.always(new RescueTask(messages, places, features.when(Feature.COWS))),
                 cows);
-        kind(PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)), prisoners);
-        kind(
-                ProbeTask.TYPE,
-                TaskSettings.Factory.always(new ProbeTask(messages, places)),
-                new SiteWork(sites, new ProbeAction(messages, gear)));
+        kind(CampTask.PEOPLE, TaskSettings.Factory.always(CampTask.people(messages, places)), prisoners);
+        kind(CampTask.ANIMALS, TaskSettings.Factory.always(CampTask.animals(messages, places)), animals);
+        kind(ProbeTask.TYPE, ProbeTask.factory(messages, places), new SiteWork(sites, new ProbeAction(messages, gear)));
         kind(
                 RepairTask.TYPE,
                 RepairTask.factory(messages, places),
@@ -269,13 +298,9 @@ public final class MissionModule {
         kind(
                 HaulTask.TYPE,
                 HaulTask.factory(new HaulTask.Services(
-                        messages,
-                        places,
-                        this.heavy.laser(),
-                        this.heavy.isProtected(),
-                        features.when(Feature.GRAVITY_LASER))),
+                        messages, places, this.heavy.laser(), features.when(Feature.GRAVITY_LASER))),
                 haul);
-        return List.of(cows, prisoners);
+        return List.of(cows, prisoners, animals);
     }
 
     private void kind(String type, TaskSettings.Factory tasks, FieldWork work) {
@@ -293,6 +318,12 @@ public final class MissionModule {
             planets.pads().center(world).ifPresent(middle -> places.add(Planet.MARS, middle));
             planets.pads().leaderPlace(world).ifPresent(place -> posts.open(Leader.Home.MARS_STATION, place));
         });
+        planets.others()
+                .forEach(station -> station.onReady(world -> {
+                    station.arrival(world).ifPresent(middle -> places.add(station.planet(), middle));
+                    Leader.homeOn(station.planet())
+                            .ifPresent(home -> station.leaderPlace(world).ifPresent(place -> posts.open(home, place)));
+                }));
         this.services.features().onChange(Feature.MISSIONS, on -> {
             posts.switched(on);
             if (on) this.services.plugin().getServer().getOnlinePlayers().forEach(this.board::arrive);

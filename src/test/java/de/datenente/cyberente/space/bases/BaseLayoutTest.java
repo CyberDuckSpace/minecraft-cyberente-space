@@ -65,8 +65,8 @@ class BaseLayoutTest {
         Set<BlockPos> air = RoomCheck.air(blocks, layout.arrival()).orElseThrow();
         assertTrue(RoomCheck.isSupplied(blocks, layout.arrival()));
         assertEquals(1, all(blocks, BaseLayout.GENERATOR).size());
-        for (String furniture :
-                List.of("light_blue_bed", "chest", "ender_chest", "barrel", "crafting_table", "furnace")) {
+        for (String furniture : List.of(
+                "light_blue_bed", "chest", "trapped_chest", "ender_chest", "barrel", "crafting_table", "furnace")) {
             for (BlockPos pos : all(blocks, furniture)) {
                 assertTrue(
                         air.contains(pos) || SIDES.stream().anyMatch(side -> air.contains(pos.plus(side))),
@@ -80,7 +80,8 @@ class BaseLayoutTest {
     void ithasBedsAndStorage(BaseLayout layout) {
         Map<BlockPos, String> blocks = blocks(layout);
         assertTrue(all(blocks, "light_blue_bed").size() >= 4);
-        assertEquals(2, all(blocks, "chest").size());
+        assertEquals(1, all(blocks, "chest").size());
+        assertEquals(1, all(blocks, "trapped_chest").size());
         assertEquals(1, all(blocks, "ender_chest").size());
         assertEquals(1, all(blocks, "barrel").size());
         assertEquals(2, all(blocks, "iron_door").size());
@@ -105,15 +106,24 @@ class BaseLayoutTest {
                     .filter(way::add)
                     .toList();
         }
-        for (String name :
-                List.of("light_blue_bed", "chest", "ender_chest", "barrel", "crafting_table", "furnace", "crafter")) {
+        for (String name : List.of(
+                "light_blue_bed",
+                "chest",
+                "trapped_chest",
+                "ender_chest",
+                "barrel",
+                "crafting_table",
+                "furnace",
+                "crafter")) {
             for (BlockPos pos : all(blocks, name)) {
                 boolean isPart = blocks.get(pos).contains("part=head");
                 assertTrue(isPart || SIDES.stream().anyMatch(side -> way.contains(pos.plus(side))), name + " " + pos);
             }
         }
         // Chests do not open under a block
-        all(blocks, "chest").forEach(pos -> assertEquals("air", blocks.get(pos.up(1))));
+        for (String chest : List.of("chest", "trapped_chest", "ender_chest")) {
+            all(blocks, chest).forEach(pos -> assertEquals("air", blocks.get(pos.up(1))));
+        }
     }
 
     private static boolean isFree(Map<BlockPos, String> blocks, BlockPos pos) {
@@ -123,7 +133,7 @@ class BaseLayoutTest {
     @ParameterizedTest
     @EnumSource(BaseLayout.class)
     void itFitsOnItsGround(BaseLayout layout) {
-        for (Planet planet : Planet.values()) {
+        for (Planet planet : Planet.AIRLESS) {
             for (Turn turn : Turn.ALL) {
                 BasePlan plan = BasePlan.of(planet, layout, turn, false);
                 for (BlockPos pos : plan.blocks().keySet()) {

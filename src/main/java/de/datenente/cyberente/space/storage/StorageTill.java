@@ -26,8 +26,8 @@ package de.datenente.cyberente.space.storage;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.storage.Growth.Step;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -39,7 +39,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 /**
- * Sells compartments. The key of the payment is in the database before the money goes and until the compartment is there: if
+ * Sells rows and pages. The key of the payment is in the database before the money goes and until the room is there: if
  * something fails in between, buying it once more ends it and costs nothing.
  */
 final class StorageTill {
@@ -50,7 +50,7 @@ final class StorageTill {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final StorageDatabase database;
-    private final StorageConfig config;
+    private final Growth growth;
     private final Supplier<Optional<MoneyService>> money;
     private final Set<UUID> buying = ConcurrentHashMap.newKeySet();
 
@@ -60,29 +60,32 @@ final class StorageTill {
             TaskScheduler scheduler,
             Messages messages,
             StorageDatabase database,
-            StorageConfig config,
+            Growth growth,
             Supplier<Optional<MoneyService>> money) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.database = database;
-        this.config = config;
+        this.growth = growth;
         this.money = money;
     }
 
-    /** What it costs; empty if it cannot be bought here. */
-    Optional<String> price(int number) {
-        OptionalLong price = this.config.price(number);
-        if (price.isEmpty()) return Optional.empty();
-        return this.money.get().map(service -> service.format(price.getAsLong()));
+    /** What can be bought next; empty if there is no more or the money is switched off. */
+    Optional<Step> next(Shelf shelf) {
+        return this.money.get().isEmpty() ? Optional.empty() : this.growth.next(shelf.sizes());
+    }
+
+    /** Empty while the money is switched off. */
+    Optional<String> price(Step step) {
+        return this.money.get().map(service -> service.format(step.price()));
     }
 
     /** @param answer what happened, on the player's thread */
-    void buy(Player player, Compartment wanted, Consumer<Component> answer) {
-        OptionalLong price = this.config.price(wanted.number());
+    void buy(Player player, String base, Step step, Consumer<Component> answer) {
+        UUID uuid = player.getUniqueId();
         MoneyService service = this.money.get().orElse(null);
-        if (service == null || price.isEmpty()) {
-            answer.accept(this.messages.text("storage.buy.gone"));
+        if (service == null) {
+            answer.accept(this.messages.text("storage.grow.gone"));
             return;
         }
         if (!this.database.isAvailable() || !service.isAvailable()) {
@@ -90,32 +93,43 @@ final class StorageTill {
             return;
         }
         // Clicked twice
-        if (!this.buying.add(wanted.player())) return;
+        if (!this.buying.add(uuid)) return;
         this.database
-                .startPurchase(wanted)
+                .startPurchase(uuid, base, step)
                 .thenCompose(key -> key.isEmpty()
-                        ? CompletableFuture.completedFuture(this.messages.text("storage.buy.gone"))
-                        : pay(player.getName(), service, wanted, price.getAsLong(), key.get()))
-                // The money or the compartment may have arrived or not
-                .exceptionally(error -> this.messages.text("storage.buy.failed"))
+                        ? CompletableFuture.completedFuture(this.messages.text("storage.grow.gone"))
+                        : pay(player.getName(), service, new Order(uuid, base, step, key.get())))
+                // The money or the room may have arrived or not
+                .exceptionally(error -> this.messages.text("storage.grow.failed"))
                 .thenAccept(result -> {
-                    this.buying.remove(wanted.player());
+                    this.buying.remove(uuid);
                     this.scheduler.runOn(player, () -> answer.accept(result), null);
                 });
     }
 
-    private CompletableFuture<Component> pay(
-            String name, MoneyService service, Compartment wanted, long price, String key) {
-        return service.withdraw(wanted.player(), price, REASON, key).thenCompose(booking -> {
-            if (!booking.isDone()) {
-                return CompletableFuture.completedFuture(this.messages.text(
-                        "storage.buy.not-enough", service.format(price), service.formatBoth(booking.balance())));
-            }
-            return this.database.finishPurchase(wanted, key).thenApply(ignored -> {
-                this.logger.info(
-                        name + " bought compartment " + wanted.number() + " of " + wanted.base() + " for " + price);
-                return this.messages.text("storage.buy.done", wanted.number(), service.formatShort(booking.balance()));
-            });
-        });
+    private record Order(UUID player, String base, Step step, String key) {}
+
+    private CompletableFuture<Component> pay(String name, MoneyService service, Order order) {
+        Step step = order.step();
+        return service.withdraw(order.player(), step.price(), REASON, order.key())
+                .thenCompose(booking -> {
+                    if (!booking.isDone()) {
+                        return CompletableFuture.completedFuture(this.messages.text(
+                                "storage.buy.not-enough",
+                                service.format(step.price()),
+                                service.formatBoth(booking.balance())));
+                    }
+                    return this.database
+                            .finishPurchase(order.player(), order.base(), step, order.key())
+                            .thenApply(ignored -> {
+                                this.logger.info(name + " bought storage in " + order.base() + ": page " + step.page()
+                                        + " has " + step.slots() + " slots, for " + step.price());
+                                return this.messages.text(
+                                        "storage.grow.done",
+                                        step.page(),
+                                        step.slots(),
+                                        service.formatShort(booking.balance()));
+                            });
+                });
     }
 }

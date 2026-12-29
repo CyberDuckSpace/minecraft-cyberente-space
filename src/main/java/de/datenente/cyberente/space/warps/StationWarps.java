@@ -27,9 +27,11 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyHome;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.warps.FixedWarp;
 import de.datenente.cyberente.warps.Warps;
 import java.util.List;
@@ -91,6 +93,14 @@ public final class StationWarps {
         add(MOON_STATION, "warp.moon-station", Material.END_STONE, Feature.MOON, () -> first(this.moonStations));
         add(MOON_PAD, "warp.moon-pad", Material.YELLOW_CONCRETE, Feature.MOON, () -> first(this.moonPads));
         add(MARS_STATION, "warp.mars-station", Material.RED_SANDSTONE, Feature.MARS, () -> first(this.marsStations));
+    }
+
+    /** The one of another planet, called like {@code earth_station}. */
+    public void add(PlanetStation station) {
+        Map<UUID, Location> places = new ConcurrentHashMap<>();
+        station.onReady(world -> station.arrival(world).ifPresent(place -> remember(places, place)));
+        Planet planet = station.planet();
+        add(planet.id() + "_station", planet.stationKey(), station.icon(), station.feature(), () -> first(places));
     }
 
     /** @param feature the warp is only there while it is on */

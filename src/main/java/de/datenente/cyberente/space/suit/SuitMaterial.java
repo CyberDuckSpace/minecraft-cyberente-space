@@ -30,39 +30,74 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.jspecify.annotations.Nullable;
 
-/** The armor a space suit is made from. It keeps the protection of the armor; better armor has room for more modules. */
+/**
+ * The armor a space suit is made from, the weakest first. It keeps the protection of the armor; better armor has room for more
+ * modules and makes them stronger, see {@link SuitRules}.
+ */
 public enum SuitMaterial {
-    LEATHER(1),
-    IRON(1),
-    DIAMOND(2),
+    LEATHER("LEATHER", 1, "suit.material.leather"),
+    CHAIN("CHAINMAIL", 1, "suit.material.chain"),
+    COPPER("COPPER", 1, "suit.material.copper"),
+    IRON("IRON", 1, "suit.material.iron"),
+    DIAMOND("DIAMOND", 2, "suit.material.diamond"),
     /** The only one up to 0.2.10, its names are those from before. */
-    NETHERITE(3);
+    NETHERITE("NETHERITE", 3, "suit.material.netherite");
+
+    /** How the game calls the armor. */
+    private final String armor;
 
     private final int slots;
+    private final String nameKey;
 
-    SuitMaterial(int slots) {
+    SuitMaterial(String armor, int slots, String nameKey) {
+        this.armor = armor;
         this.slots = slots;
+        this.nameKey = nameKey;
     }
 
-    /** How many modules a part of the suit can have. */
-    public int slots() {
+    /** How many modules a part can have while there are no combat suits; else {@link SuitRules#slots} knows. */
+    int slots() {
         return this.slots;
     }
 
-    Material armor(SuitPiece piece) {
-        return this == NETHERITE ? piece.armor() : Material.valueOf(name() + "_" + piece.name());
+    String nameKey() {
+        return this.nameKey;
     }
 
-    /** The word for {@code /item cyberente:<id>}, also the name of the recipe and, without a backpack, of the model. */
+    /** In {@code suit.json}, also part of the names in the resource pack. */
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Whether it came with the combat suits: only then there are any, and the space suit has no look for it. */
+    public boolean isCombatOnly() {
+        return this == CHAIN || this == COPPER;
+    }
+
+    Material armor(SuitPiece piece) {
+        return this == NETHERITE ? piece.armor() : Material.valueOf(this.armor + "_" + piece.name());
+    }
+
+    /** The word for {@code /give cyberente:<id>}, also the name of the recipe and, without a backpack, of the model. */
     public String id(SuitPiece piece) {
         String part = piece.name().toLowerCase(Locale.ROOT);
-        return this == NETHERITE ? piece.id() : "suit_" + name().toLowerCase(Locale.ROOT) + "_" + part;
+        return this == NETHERITE ? piece.id() : "suit_" + id() + "_" + part;
     }
 
     /** The armor texture in the resource pack. */
     NamespacedKey worn(boolean hasBackpack) {
-        String name = this == NETHERITE ? "suit" : "suit_" + name().toLowerCase(Locale.ROOT);
+        String name = this == NETHERITE ? "suit" : "suit_" + id();
         return SuitPiece.key(name, hasBackpack);
+    }
+
+    /** The armor texture of the combat suit. */
+    NamespacedKey combatWorn(boolean hasBackpack) {
+        return SuitPiece.key("combat_" + id(), hasBackpack);
+    }
+
+    /** The model of a part of the combat suit. */
+    NamespacedKey combatModel(SuitPiece piece, boolean hasBackpack) {
+        return SuitPiece.key("combat_" + id() + "_" + piece.name().toLowerCase(Locale.ROOT), hasBackpack);
     }
 
     /** What this part of a suit is made from. */

@@ -115,8 +115,8 @@ public final class StationNpcs implements Listener, NpcRole {
      *
      * @param kind never change it: NPCs would lose what they do
      */
-    public void offer(StationNpc npc, Npcs core, String kind) {
-        PlacedPerson placed = new PlacedPerson(this, core, kind, npc);
+    public void offer(StationNpc npc, Npcs core, String kind, NpcJob job) {
+        PlacedPerson placed = new PlacedPerson(this, core, kind, npc, job);
         core.register(placed);
         this.plugin.getServer().getPluginManager().registerEvents(placed, this.plugin);
     }

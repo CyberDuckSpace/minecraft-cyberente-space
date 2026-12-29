@@ -70,6 +70,11 @@ final class PadBlueprint {
 
     static final float STATION_SHOP_YAW = -45f;
 
+    /** Who buys from players stands next to her, in front of the beds. */
+    static final BlockPos STATION_BUYER = new BlockPos(-4, 1, DOME_Z - 2);
+
+    static final float STATION_BUYER_YAW = -63f;
+
     private static final String GROUND = "gray_concrete";
     private static final String RUNWAY = "black_concrete";
     private static final String MARK = "white_concrete";
@@ -100,10 +105,18 @@ final class PadBlueprint {
 
     /** The pad with a small dome beside it. */
     static Building station() {
+        return station(true);
+    }
+
+    /** @param hasStorageRoom false for a station from before there was one */
+    static Building station(boolean hasStorageRoom) {
         PadBlueprint station = new PadBlueprint();
         station.pad(STATION_PAD_Z);
         station.dome();
-        StorageCorner.MARS.addTo(station.canvas);
+        // It moves out of the way to the room
+        station.canvas.set(6, 1, DOME_Z - (hasStorageRoom ? 1 : 2), "crafting_table");
+        if (hasStorageRoom) StorageRoom.MARS.addTo(station.canvas);
+        else StorageCorner.MARS.addTo(station.canvas);
         station.canvas.foundation(Palette.MARS.ground());
         List<BlockPos> landing = PARKING.stream()
                 .map(place -> new BlockPos(place.x(), place.y(), place.z() + STATION_PAD_Z))
@@ -187,7 +200,6 @@ final class PadBlueprint {
             this.canvas.set(-6, 1, DOME_Z + z, "orange_bed[facing=west,occupied=false,part=head]");
             this.canvas.set(-5, 1, DOME_Z + z, "orange_bed[facing=west,occupied=false,part=foot]");
         });
-        this.canvas.set(6, 1, DOME_Z - 2, "crafting_table");
         this.canvas.set(6, 1, DOME_Z, "furnace[facing=west,lit=false]");
         this.canvas.set(6, 1, DOME_Z + 2, "stonecutter[facing=west]");
         this.canvas.fill(new BlockPos(-1, 1, DOME_Z + 6), new BlockPos(1, 1, DOME_Z + 6), "bookshelf");

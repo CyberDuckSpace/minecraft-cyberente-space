@@ -33,34 +33,57 @@ import org.bukkit.persistence.PersistentDataType;
  * Remembers the station of a world in the world's PersistentDataContainer, so it is built only once and an
  * interrupted build goes on at the same place. On the global region.
  */
-final class StationMarker {
+public final class StationMarker {
 
     private static final int FIELDS = 5;
+
+    // The last field
+    private static final int UNFINISHED = 0;
+    /** From before there was a {@link StorageRoom}. */
+    private static final int FINISHED_WITHOUT_STORAGE_ROOM = 1;
+
+    private static final int FINISHED = 2;
 
     private final NamespacedKey key;
 
     /** @param name of the building, for its mark on the world */
-    StationMarker(String name) {
+    public StationMarker(String name) {
         this.key = SpaceKeys.of(name);
     }
 
-    /** The station of a world: its site, floor height and whether it is finished. */
-    record Entry(StationSite site, int floor, boolean done) {
+    /**
+     * The station of a world.
+     *
+     * @param floor its height
+     * @param done whether it is finished
+     * @param hasStorageRoom whether it is built with a {@link StorageRoom}, only for main stations; one that is not finished
+     *     is built on the way it is now
+     */
+    public record Entry(StationSite site, int floor, boolean done, boolean hasStorageRoom) {
 
-        Entry finished() {
-            return new Entry(this.site, this.floor, true);
+        public Entry(StationSite site, int floor, boolean done) {
+            this(site, floor, done, true);
+        }
+
+        public Entry finished() {
+            return new Entry(this.site, this.floor, true, this.hasStorageRoom);
         }
     }
 
-    Optional<Entry> read(World world) {
+    public Optional<Entry> read(World world) {
         int[] data = world.getPersistentDataContainer().get(this.key, PersistentDataType.INTEGER_ARRAY);
         if (data == null || data.length != FIELDS) return Optional.empty();
-        return Optional.of(new Entry(new StationSite(data[0], data[2], data[3] != 0), data[1], data[4] != 0));
+        return Optional.of(new Entry(
+                new StationSite(data[0], data[2], data[3] != 0),
+                data[1],
+                data[4] != UNFINISHED,
+                data[4] != FINISHED_WITHOUT_STORAGE_ROOM));
     }
 
-    void write(World world, Entry entry) {
+    public void write(World world, Entry entry) {
         StationSite site = entry.site();
-        int[] data = {site.x(), entry.floor(), site.z(), site.atSpawn() ? 1 : 0, entry.done() ? 1 : 0};
+        int state = !entry.done() ? UNFINISHED : entry.hasStorageRoom() ? FINISHED : FINISHED_WITHOUT_STORAGE_ROOM;
+        int[] data = {site.x(), entry.floor(), site.z(), site.atSpawn() ? 1 : 0, state};
         world.getPersistentDataContainer().set(this.key, PersistentDataType.INTEGER_ARRAY, data);
     }
 }

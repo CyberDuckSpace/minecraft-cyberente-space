@@ -28,53 +28,74 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 
 /**
- * The freighters for the rest of the plugin: where one stands and which one it is. What is too heavy for the hold belongs to
+ * The freighters and cargo planes for the rest of the plugin: where one stands and which one it is. What is too heavy for the hold belongs to
  * whoever put it there, by the {@link Freighter#id}.
  */
 public final class Freighters {
 
     /** Behind the middle of the ship: there the hold opens (blocks). */
-    private static final float STERN = -4.5f;
+    static final float STERN = -4.5f;
 
     /**
      * One that has landed.
      *
      * @param id of its root: stays the same on trips to other worlds and over restarts, not when the ship is packed
+     * @param cargo what the cargo in it is saved with: stays the same when the ship is packed with boxes in it
      * @param stern the ground behind it; the yaw points forward
      */
-    public record Freighter(UUID id, Location stern) {}
+    public record Freighter(UUID id, UUID cargo, Location stern) {}
 
     private final List<ShipFleet> fleets;
+    private final Owners owners;
 
-    Freighters(Collection<ShipFleet> fleets) {
+    Freighters(Collection<ShipFleet> fleets, Owners owners) {
         this.fleets = List.copyOf(fleets);
+        this.owners = owners;
     }
 
-    /** One whose hold is this close. On the region of the place. */
+    /** One whose hold is this close, no matter whose. On the region of the place. */
     public Optional<Freighter> near(Location place, double distance) {
+        return near(place, distance, ship -> true);
+    }
+
+    /** The same, but one of these players or their party may load it. */
+    public Optional<Freighter> near(Location place, double distance, Collection<Player> loaders) {
+        return near(place, distance, ship -> loaders.stream().anyMatch(loader -> this.owners.mayUse(loader, ship)));
+    }
+
+    private Optional<Freighter> near(Location place, double distance, Predicate<Ship> wanted) {
         double around = distance - STERN;
         return place.getWorld().getNearbyEntities(place, around, around, around).stream()
-                .flatMap(entity -> of(entity).stream())
-                .filter(freighter -> freighter.stern().distanceSquared(place) <= distance * distance)
+                .flatMap(this::standing)
+                .distinct()
+                .filter(ship -> freighter(ship).stern().distanceSquared(place) <= distance * distance)
+                .filter(wanted)
+                .map(Freighters::freighter)
                 .findFirst();
     }
 
     /** The one this entity belongs to. On its region. */
     public Optional<Freighter> of(Entity entity) {
+        return standing(entity).map(Freighters::freighter).findFirst();
+    }
+
+    private Stream<Ship> standing(Entity entity) {
         return this.fleets.stream()
                 .map(fleet -> fleet.of(entity))
                 .filter(Objects::nonNull)
-                .filter(ship -> ship.data().kind() == ShipKind.FREIGHTER && ship.isStanding())
-                .map(Freighters::freighter)
-                .findFirst();
+                .filter(ship -> ship.data().kind().takesHeavyFreight() && ship.isStanding());
     }
 
     private static Freighter freighter(Ship ship) {
         Location place = ship.place();
-        return new Freighter(ship.root().getUniqueId(), place.add(CarBody.offset(place.getYaw(), 0f, STERN)));
+        return new Freighter(
+                ship.root().getUniqueId(), ship.cargoId(), place.add(CarBody.offset(place.getYaw(), 0f, STERN)));
     }
 }

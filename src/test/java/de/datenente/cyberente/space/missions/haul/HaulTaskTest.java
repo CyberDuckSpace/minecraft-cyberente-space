@@ -55,6 +55,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.WorldBorder;
 import org.bukkit.block.Block;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -63,7 +64,8 @@ class HaulTaskTest {
 
     private final World moon = world(1);
     private final World mars = world(2);
-    private final MissionPlaces places = new MissionPlaces(planet -> true, world -> List.of());
+    private final MissionPlaces places =
+            new MissionPlaces(planet -> true, world -> List.of(), block -> this.isProtected.test(block));
     private Predicate<Block> isProtected = block -> false;
     private boolean enabled = true;
 
@@ -71,6 +73,10 @@ class HaulTaskTest {
         World world = mock();
         when(world.getUID()).thenReturn(new UUID(0, id));
         when(world.getName()).thenReturn("world" + id);
+        WorldBorder border = mock();
+        when(border.getCenter()).thenReturn(new Location(world, 0, 0, 0));
+        when(border.getSize()).thenReturn(60_000_000d);
+        when(world.getWorldBorder()).thenReturn(border);
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(call -> {
             Block block = mock();
             when(block.getX()).thenReturn(call.getArgument(0));
@@ -82,12 +88,8 @@ class HaulTaskTest {
     }
 
     private HaulTask task(@Nullable String target, @Nullable String from, @Nullable String to) {
-        TaskSettings.Factory factory = HaulTask.factory(new HaulTask.Services(
-                mock(),
-                this.places,
-                mock(GravityLaser.class),
-                block -> this.isProtected.test(block),
-                () -> this.enabled));
+        TaskSettings.Factory factory = HaulTask.factory(
+                new HaulTask.Services(mock(), this.places, mock(GravityLaser.class), () -> this.enabled));
         return assertInstanceOf(HaulTask.class, factory.create(new TaskSettings(List.of(), target, from, to)));
     }
 
@@ -118,7 +120,7 @@ class HaulTaskTest {
         assertEquals(HeavyKind.SATELLITE, task("satellite", "moon", "mars").kind());
         assertThrows(IllegalArgumentException.class, () -> task(null, "moon", "mars"));
         assertThrows(IllegalArgumentException.class, () -> task("piano", "moon", "mars"));
-        for (String wrong : new String[] {null, "", "earth", "moon 5", "moon 5 x", "moon 1 2 3", "earth 1 2"}) {
+        for (String wrong : new String[] {null, "", "venus", "moon 5", "moon 5 x", "moon 1 2 3", "venus 1 2"}) {
             assertThrows(IllegalArgumentException.class, () -> task("engine", wrong, "mars"), "from " + wrong);
             assertThrows(IllegalArgumentException.class, () -> task("engine", "mars", wrong), "to " + wrong);
         }

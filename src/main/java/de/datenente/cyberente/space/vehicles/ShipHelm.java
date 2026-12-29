@@ -23,9 +23,16 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.vehicles.ShipFlight.Controls;
+import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Input;
+import org.bukkit.Location;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+import org.jspecify.annotations.Nullable;
 
 /** How the pilot steers a {@link Ship} by hand, and what they read meanwhile. On the region of the ship. */
 final class ShipHelm {
@@ -42,6 +49,11 @@ final class ShipHelm {
     /** The pilot was asked above the sky; again only after the ship was below. */
     private boolean askedUpThere;
 
+    private final RunUp runUp = new RunUp();
+    private Airspace.Way way = Airspace.Way.FREE;
+    /** Where the ship was in the last tick. */
+    private @Nullable Location before;
+
     ShipHelm(Ship ship, ShipFlight flight, ShipGround ground) {
         this.ship = ship;
         this.flight = flight;
@@ -51,6 +63,7 @@ final class ShipHelm {
     /** The pilot has just got in. */
     void takeOver(Player pilot) {
         this.steerByView = this.ship.services().viewers().isBedrock(pilot);
+        this.before = null;
     }
 
     /** On a trip; called off above the sky, the pilot is not asked at once. */
@@ -72,25 +85,90 @@ final class ShipHelm {
     void steer(Player pilot) {
         Input input = pilot.getCurrentInput();
         boolean byKeys = !this.steerByView;
-        this.flight.steer(
-                new Controls(
-                        input.isForward(),
-                        input.isBackward(),
-                        byKeys && input.isLeft(),
-                        byKeys && input.isRight(),
-                        input.isJump(),
-                        input.isSprint()),
-                -ShipTrip.descent(this.ground.gap()));
+        Controls controls = new Controls(
+                input.isForward(),
+                input.isBackward(),
+                byKeys && input.isLeft(),
+                byKeys && input.isRight(),
+                input.isJump(),
+                input.isSprint());
+        if (needsRunUp(pilot)) runUp(controls);
+        else this.flight.steer(controls, -ShipTrip.descent(this.ground.gap()));
         if (this.steerByView) this.flight.steerTowards(pilot.getYaw());
 
         boolean aboveSky = this.ground.isAboveSky();
         if (aboveSky) {
             this.flight.ceiling();
-            if (!this.askedUpThere) this.ship.fleet().choose(this.ship, pilot);
+            if (!this.askedUpThere && !isPlane()) this.ship.fleet().choose(this.ship, pilot);
         }
         this.askedUpThere = aboveSky;
         if (this.ship.ticks() % STATUS_INTERVAL_TICKS == 0) status(pilot);
     }
+
+    // region Planes
+    private boolean isPlane() {
+        return this.ship.data().kind().isPlane();
+    }
+
+    private boolean needsRunUp(Player pilot) {
+        return isPlane() && this.ship.services().planes().needsRunUp(pilot);
+    }
+
+    private void runUp(Controls controls) {
+        Location now = this.ship.place();
+        // While it waits it does not move, but it has not hit anything
+        if (this.before != null && this.way == Airspace.Way.FREE) {
+            double moved = Math.hypot(now.getX() - this.before.getX(), now.getZ() - this.before.getZ());
+            if (this.runUp.hits(this.flight, moved)) this.ship.sound(Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.8f, 0.6f);
+        }
+        this.before = now;
+        this.runUp.steer(this.flight, controls, this.ground.isStanding(), this.ground.gap());
+    }
+
+    /** A plane neither leaves the world border nor gets ahead of the chunks; up and down it still can. */
+    void keepInside(Vector velocity) {
+        Location place = this.ship.place();
+        this.way = Airspace.ahead(Airspace.of(place.getWorld()), place.getX(), place.getZ(), velocity);
+        if (this.way == Airspace.Way.FREE) return;
+        if (this.way == Airspace.Way.BORDER) this.flight.halt();
+        velocity.setX(0).setZ(0);
+    }
+
+    private Component flightStatus(Player pilot, long kmh, long height) {
+        Messages messages = this.ship.services().messages();
+        switch (this.way) {
+            case BORDER -> {
+                return messages.text("plane.status.border");
+            }
+            case NOT_LOADED -> {
+                return messages.text("plane.status.not-loaded");
+            }
+            case FREE -> {}
+        }
+        if (!needsRunUp(pilot)) return messages.text("ufo.status", kmh, height);
+        return switch (RunUp.state(this.flight.speed(), this.ground.isStanding())) {
+            case ROLLING ->
+                messages.text("plane.status.rolling", kmh, Math.round(RunUp.LIFT_SPEED * Car.BLOCKS_PER_TICK_TO_KMH));
+            case READY -> messages.text("plane.status.ready", kmh);
+            case STALLING -> messages.text("plane.status.stalling", kmh, height);
+            case FLYING ->
+                runway().map(runway -> messages.text(
+                                "plane.status.runway", kmh, height, String.valueOf(runway.arrow()), runway.distance()))
+                        .orElseGet(() -> messages.text("ufo.status", kmh, height));
+        };
+    }
+
+    private Optional<RunwayView> runway() {
+        Location place = this.ship.place();
+        return this.ship
+                .services()
+                .planes()
+                .runways()
+                .apply(place.getWorld())
+                .map(runway -> RunwayView.of(place, runway))
+                .filter(RunwayView::isVisible);
+    }
+    // endregion
 
     private void status(Player pilot) {
         if (this.ship.tools().isShown()) {
@@ -99,6 +177,6 @@ final class ShipHelm {
         }
         long kmh = Math.round(Math.abs(this.flight.speed()) * Car.BLOCKS_PER_TICK_TO_KMH);
         long height = Math.max(0, Math.round(this.ground.gap()));
-        pilot.sendActionBar(this.ship.services().messages().text("ufo.status", kmh, height));
+        pilot.sendActionBar(flightStatus(pilot, kmh, height));
     }
 }

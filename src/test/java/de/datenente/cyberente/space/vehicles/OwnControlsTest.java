@@ -33,14 +33,14 @@ import org.junit.jupiter.api.Test;
 class OwnControlsTest {
 
     private static List<VehicleAction> on(OwnControls controls, ControlGroup group, VehicleInput input) {
-        return controls.of(group).actions().getOrDefault(input, List.of());
+        return controls.of(group, false).actions().getOrDefault(input, List.of());
     }
 
     @Test
     void aChangeOnlyCountsForTheseVehicles() {
         OwnControls own = OwnControls.USUAL.with(ControlGroup.CAR, VehicleInput.JUMP, VehicleAction.MENU);
         assertEquals(List.of(VehicleAction.MENU), on(own, ControlGroup.CAR, VehicleInput.JUMP));
-        assertEquals(ControlGroup.BOAT.usual(), own.of(ControlGroup.BOAT));
+        assertEquals(ControlGroup.BOAT.usual(), own.of(ControlGroup.BOAT, false));
         assertEquals(List.of(VehicleAction.MENU), on(own, ControlGroup.CAR, VehicleInput.SWAP_HANDS));
     }
 
@@ -53,18 +53,18 @@ class OwnControlsTest {
 
     @Test
     void itIsTheSameAfterSaving() {
-        OwnControls own = OwnControls.USUAL
-                .withOneItem(true)
+        OwnControls own = OwnControls.read("one-item")
                 .with(ControlGroup.CAR, VehicleInput.JUMP, VehicleAction.NEXT)
                 .with(ControlGroup.SHIP, VehicleInput.SLOT_2, null);
         assertEquals("one-item;CAR.JUMP=NEXT;SHIP.SLOT_2=", own.write());
         assertEquals(own, OwnControls.read(own.write()));
+        assertEquals("CAR.JUMP=NEXT;SHIP.SLOT_2=", own.withoutOneItem().write());
         assertEquals(OwnControls.USUAL, OwnControls.read(""));
     }
 
     @Test
     void theLongestOnesFitIntoTheDatabase() {
-        OwnControls own = OwnControls.USUAL.withOneItem(true);
+        OwnControls own = OwnControls.read("one-item");
         for (ControlGroup group : ControlGroup.values()) {
             for (VehicleInput input : VehicleInput.values()) own = own.with(group, input, VehicleAction.LET_DOWN);
         }
@@ -73,15 +73,15 @@ class OwnControlsTest {
 
     @Test
     void whatThisVersionDoesNotKnowIsLeftOut() {
-        String text = "PLANE.JUMP=HORN;CAR.SLOT_9=HORN;CAR.JUMP=WINGS;x;CAR.LEFT_CLICK=HORN";
+        String text = "TRAIN.JUMP=HORN;CAR.SLOT_9=HORN;CAR.JUMP=WINGS;x;CAR.LEFT_CLICK=HORN";
         assertEquals("CAR.LEFT_CLICK=HORN", OwnControls.read(text).write());
     }
 
     @Test
     void withOneItemTheBarOnlyHasTheMenu() {
-        OwnControls own = OwnControls.USUAL.withOneItem(true);
+        OwnControls own = OwnControls.USUAL;
         for (ControlGroup group : ControlGroup.values()) {
-            assertEquals(List.of(VehicleAction.MENU), own.of(group).slots(action -> true));
+            assertEquals(List.of(VehicleAction.MENU), own.of(group, true).slots(action -> true));
         }
         assertEquals(List.of(VehicleAction.BITE, VehicleAction.HORN), on(own, ControlGroup.CAR, VehicleInput.JUMP));
     }
@@ -101,7 +101,8 @@ class OwnControlsTest {
                         VehicleInput.RIGHT_CLICK,
                         VehicleInput.SLOT_1,
                         VehicleInput.SLOT_2,
-                        VehicleInput.SLOT_3),
+                        VehicleInput.SLOT_3,
+                        VehicleInput.SLOT_4),
                 inputs(ControlGroup.CAR, false, false));
     }
 

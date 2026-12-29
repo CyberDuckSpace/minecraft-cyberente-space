@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -62,6 +63,11 @@ final class UfoBeam {
         HOLDING
     }
 
+    /** Whom the beam of a ship takes. */
+    interface Catches {
+        boolean wants(Player pilot, LivingEntity target);
+    }
+
     /** The inside of the UFO. */
     interface Cabin {
 
@@ -75,7 +81,7 @@ final class UfoBeam {
     /** Ticks between two flashes. */
     static final int FLASH_PAUSE = 10;
 
-    /** The beam reaches this far down and this far to the sides (blocks). */
+    /** The flash and a beam without a level reach this far down, and this far to the sides (blocks). */
     static final double REACH = 32;
 
     static final double RADIUS = 3.5;
@@ -95,22 +101,29 @@ final class UfoBeam {
     /** Whoever is pulled up all the way gets in from here: they lag behind while the UFO climbs. */
     static final double CLIMBING_GAP = UFO_GAP + 2;
 
-    /** Blocks per tick. */
-    static final double LIFT_SPEED = 0.25;
-
     private static final int SAFE_FALL_INTERVAL_TICKS = 20;
-    private static final int MAX_TARGETS = 8;
-
     /** Afterwards players sink slowly to the ground, also over a cliff. */
     private final Consumer<Player> fallSafely;
 
+    private final Supplier<BeamPower> power;
+    private final Catches catches;
     private State state = State.OFF;
+
+    /** Cargo boxes that hang in it as well. */
+    private int boxes;
+
     private int lastFlash = -FLASH_PAUSE;
 
     /** Whom the beam has caught, and how far below the UFO they hang. */
     private final Map<UUID, Double> caught = new HashMap<>();
 
-    UfoBeam(Consumer<Player> fallSafely) {
+    /**
+     * @param power how strong it is at the moment
+     * @param catches whom it takes at all, apart from what no beam ever takes
+     */
+    UfoBeam(Supplier<BeamPower> power, Catches catches, Consumer<Player> fallSafely) {
+        this.power = power;
+        this.catches = catches;
         this.fallSafely = fallSafely;
     }
 
@@ -128,7 +141,12 @@ final class UfoBeam {
 
     /** How many it has caught. */
     int size() {
-        return this.caught.size();
+        return this.caught.size() + this.boxes;
+    }
+
+    /** How many cargo boxes hang in it, see {@link ShipCargo#beam}. */
+    void setBoxes(int count) {
+        this.boxes = count;
     }
 
     void pull() {
@@ -137,12 +155,13 @@ final class UfoBeam {
 
     /** No longer up: who is in the beam stays where they are. */
     void hold() {
-        this.state = this.caught.isEmpty() ? State.OFF : State.HOLDING;
+        this.state = size() == 0 ? State.OFF : State.HOLDING;
     }
 
     /** Everybody sinks to the ground. */
     void stop() {
         this.state = State.OFF;
+        this.boxes = 0;
         this.caught.clear();
     }
 
@@ -153,8 +172,8 @@ final class UfoBeam {
     }
 
     /** How far below the UFO somebody hangs one tick later while the beam pulls. */
-    static double closer(double gap) {
-        return Math.min(gap, Math.max(UFO_GAP, gap - LIFT_SPEED));
+    static double closer(double gap, double lift) {
+        return Math.min(gap, Math.max(UFO_GAP, gap - lift));
     }
     // endregion
 
@@ -181,7 +200,9 @@ final class UfoBeam {
     static void hurt(Player pilot, Location ufo) {
         if (LobbyGenerator.isLobby(ufo.getWorld())) return;
         for (Entity entity : ufo.getWorld().getNearbyEntities(below(ufo, RADIUS, REACH))) {
-            if (entity instanceof LivingEntity target && isTarget(pilot, target, ufo, RADIUS)) {
+            if (entity instanceof LivingEntity target
+                    && !target.isInvulnerable()
+                    && isTarget(pilot, target, ufo, RADIUS)) {
                 target.damage(FLASH_DAMAGE, pilot);
             }
         }
@@ -197,12 +218,13 @@ final class UfoBeam {
                 ufo.getZ() + radius);
     }
 
-    static void glow(Location ufo, double gap, int tick) {
+    /** @param reach how far down it shines */
+    static void glow(Location ufo, double gap, double reach, int tick) {
         World world = ufo.getWorld();
-        double length = Math.min(gap, REACH);
+        double length = Math.min(gap, reach);
         for (double down = 0.5; down < length; down += 1) {
             double angle = tick * 0.35 + down;
-            double radius = 0.6 + (RADIUS - 0.6) * down / REACH;
+            double radius = 0.6 + (RADIUS - 0.6) * down / reach;
             Location spot = ufo.clone().add(Math.cos(angle) * radius, -down, Math.sin(angle) * radius);
             world.spawnParticle(Particle.END_ROD, spot, 1, 0, 0, 0, 0);
         }
@@ -214,9 +236,10 @@ final class UfoBeam {
     /** One tick; switched off it does nothing. */
     void tick(Player pilot, Location ufo, double gap, int tick, Cabin cabin) {
         if (this.state == State.OFF) return;
-        glow(ufo, gap, tick);
+        glow(ufo, gap, this.power.get().reach(), tick);
         Set<UUID> present = new HashSet<>();
-        for (Entity entity : ufo.getWorld().getNearbyEntities(below(ufo, HOLD_RADIUS, REACH + HOLD_RADIUS))) {
+        for (Entity entity : ufo.getWorld()
+                .getNearbyEntities(below(ufo, HOLD_RADIUS, this.power.get().reach() + HOLD_RADIUS))) {
             if (!(entity instanceof LivingEntity target) || !isInBeam(pilot, target, ufo)) continue;
             hang(target, ufo, tick);
             if (!isAtHatch(target, ufo) || !cabin.takeIn(target)) present.add(target.getUniqueId());
@@ -227,10 +250,11 @@ final class UfoBeam {
 
     /** Whom it has caught may lag behind; only while it pulls it catches more. */
     private boolean isInBeam(Player pilot, LivingEntity target, Location ufo) {
+        if (!this.catches.wants(pilot, target)) return false;
         if (this.caught.containsKey(target.getUniqueId())) return isTarget(pilot, target, ufo, HOLD_RADIUS);
         return this.state == State.PULLING
-                && this.caught.size() < MAX_TARGETS
-                && ufo.getY() - target.getLocation().getY() <= REACH
+                && size() < this.power.get().targets()
+                && ufo.getY() - target.getLocation().getY() <= this.power.get().reach()
                 && isTarget(pilot, target, ufo, RADIUS);
     }
 
@@ -254,7 +278,7 @@ final class UfoBeam {
         Location place = target.getLocation();
         Double before = this.caught.get(target.getUniqueId());
         double gap = before == null ? ufo.getY() - place.getY() : before;
-        if (this.state == State.PULLING) gap = closer(gap);
+        if (this.state == State.PULLING) gap = closer(gap, this.power.get().lift());
         this.caught.put(target.getUniqueId(), gap);
         if (before == null || tick % SAFE_FALL_INTERVAL_TICKS == 0) {
             if (target instanceof Player) SafeFall.slow(target);
@@ -265,11 +289,12 @@ final class UfoBeam {
         target.setVelocity(follow(ufo.toVector().subtract(place.toVector()).subtract(new Vector(0, gap, 0))));
     }
 
+    /** Without looking whether it is somebody nobody may take, like the mission leader: they are invulnerable. */
     static boolean isTarget(Player pilot, LivingEntity target, Location ufo, double radius) {
         // Folia: only what this thread may touch
         if (!Bukkit.isOwnedByCurrentRegion(target) || target.isDead()) return false;
         // Riders, seats of vehicles, the mission leader and other NPCs
-        if (target.isInsideVehicle() || carriesSomebody(target) || target.isInvulnerable()) return false;
+        if (target.isInsideVehicle() || carriesSomebody(target)) return false;
         if (target instanceof ArmorStand || target instanceof Boss) return false;
         if (target instanceof Player player && !isPlaying(pilot, player)) return false;
         Location place = target.getLocation();

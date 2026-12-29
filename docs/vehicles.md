@@ -1,6 +1,6 @@
 # Fahrzeuge für Entwickler
 
-Alle Fahrzeuge (Autos, Boote, UFO, Raumschiffe) sagen auf dieselbe Weise, was sie können. Leiste, Menü, Plätze auf Bedrock und die Wörter
+Alle Fahrzeuge (Autos, Boote, UFO, Raumschiffe, Flugzeuge) sagen auf dieselbe Weise, was sie können. Leiste, Menü, Plätze auf Bedrock und die Wörter
 von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 
 | Klasse | Aufgabe |
@@ -8,14 +8,20 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `VehicleAction` | Was es überhaupt gibt: Wort für `/vehicle`, Name und Bild |
 | `VehicleTool` | Eine Aktion eines bestimmten Fahrzeugs: was sie tut, wann es sie gibt (`when`), ihr Name gerade (`labelled`), die Zahl darin |
 | `ControlLayout` | Welche Taste und welcher Platz der Leiste was auslöst. Kennt kein Fahrzeug; was eins nicht kann, wird übersprungen |
-| `ControlGroup` | Auto, Boot, Schiff: je eine übliche Belegung |
-| `ControlChoice` | Die Belegung eines Spielers, beim Einsteigen gefragt; bisher für alle die übliche |
+| `ControlGroup` | Auto, Boot, Schiff, Flugzeug: je eine übliche Belegung |
+| `ControlChoice` | Die Belegung eines Spielers, beim Fahren immer wieder gefragt |
 | `VehicleTools` | Führt alles aus, für jedes Fahrzeug gleich; bringt Hupe und Bordmenü mit |
 | `VehicleBar`, `PacketBar` | Bilder über der Leiste, nur beim Client |
 | `Vehicle`, `Vehicles` | Das Fahrzeug (`tools()`, `canUse(action)`, …) und alle Flotten |
-| `DriverListener`, `ActionCommands`, `VehicleToolMenu` | Tasten, `/vehicle <wort>` und Menü, ohne ein Fahrzeug zu kennen |
+| `DriverListener`, `ActionCommands` | Tasten und `/vehicle <wort>`, ohne ein Fahrzeug zu kennen |
+| `OnboardMenu`, `FootMenu`, `TravelMenu`, `AnimalMenu` | Die Menüs, einmal beschrieben mit `Menus` aus Core |
+| `ControlStyle`, `ControlMenu` | Leiste oder ein Bild (Bereich `vehicles` in `/settings`) und die Belegung |
+| `HornGroup`, `Horns`, `BuiltInHorns` | Welche Hupen eine Art hat und welche der Spieler gewählt hat |
+| `VehicleDye` | Umfärben mit Farbstoff |
+| `Owners`, `OwnerRules`, `OwnerTag` | Wem es gehört und wann es frei wird; `Fleet`, `VehicleDye`, `CargoHold` und `Freighters` fragen dort |
 
-**Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, `/vehicle horn` und `/vehicle color` gehen über `Vehicles`.
+**Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, gefärbt wird mit Farbstoff (`VehicleDye`). Farben stehen in `CarColors`, für jede braucht das Resource-Pack seine Modelle. Hat ein einzelnes
+Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor.
 
 **Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:
 
@@ -35,11 +41,34 @@ einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener
 
 **`DriverGrip`:** Java meldet Rechtsklicks mit leerer Hand nicht, darum ist um den Fahrer etwas zum Klicken, außer mit dem eigenen Item in der Hand.
 
-**Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen, das Menü von `/vehicle` in Autos und Booten (Modell, Farbe,
-Hupe) und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Boxen und Reisen.
+**Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Tiere und Reisen.
+
+## Flugzeuge
+
+Ein Flugzeug ist ein `ShipKind` mit `isPlane()`: `Ship`, `ShipFleet`, Laderaum, Items und Modelle sind dieselben wie bei den Raumschiffen, die Form ohne Pack steht in
+`ship-models.json`. Anders ist nur:
+
+- Es hat kein `VehicleAction.FLY`, und `ShipHangar.flownBy` kennt es nicht. Darum gibt es nirgends eine Reise.
+- `ShipHelm` fragt den Piloten nach `PlaneStart` (Einstellung `plane-start` in `PlaneServices`). `HOVER` ist `ShipFlight.steer` wie beim UFO, `RUN_UP` rechnet `RunUp`.
+  Ein weiteres Fahrzeug, das beides kann, braucht nur `ShipHelm.needsRunUp`.
+- `Airspace` hält es vor der Weltgrenze und vor ungeladenen Chunks an. `RunwayView` ist der Pfeil zur Startbahn.
+
+`RunUp`, `Airspace` und `RunwayView` sind reine Rechnung und mit zufälligen Läufen getestet (`RunUpTest`, `AirspaceTest`).
 
 ## Waffen
 
-Wer wo getroffen werden darf, steht nur in `combat/HitRules`. Jede Waffe fragt `canHit(angreifer, ziel)` und verletzt mit `HitRules.hurt`, dann
+Wer wo getroffen werden darf, steht nur in `combat/HitRules`. Jede Waffe fragt `canHit(angreifer, ziel)` und verletzt mit `HitRules.hurt`, jeder Laser mit `hurtByLaser`, dann
 gelten PvP der Welt, andere Plugins und die Party von selbst. Angreifen kann jedes Lebewesen, auch eine Wache.
 Einen Strahl bis zum ersten Block oder Ziel liefert `combat/RegionRay`, er endet an der Region. Die Regeln für Spieler: [Raketen und Laser](features.md#raketen-und-laser-des-jägers).
+
+**Laser** haben mit `combat_gear` eine eigene Schadensart (`cyberente:laser` im Datapack der Jar), die durch normale Schilde geht. Nur `hurtByLaser` benutzt sie:
+Wer von dort verletzt, ob Laser Gun, Fahrzeug, Wache oder Räuber, wird vom Energieschild aufgehalten. Schutz gegen Laser in einem Anzug gehört auch dorthin.
+
+**Bewaffnete Fahrzeuge** setzen `ArmedVehicle` um (`place()`, `forward()`, `guns()`) und nennen ein `VehicleLaser`, einen `RocketLauncher` oder beides als `VehicleTool`; ein `GunSight` zielt für
+beide. Ein Auto mit `"turret": [x, y, z]` in `vehicle-models.json` ist ein Panzerwagen: Dort kommt der Laser heraus, `ArmorListener` hält Schaden ab.
+
+## Strahl und Frachtboxen
+
+- `ShipKind.beam()` gibt die Stärke (`BeamPower`: Reichweite, Tempo, Anzahl, Plätze, Boxen). Alles fragt `Ship.beam()`, dort kommen später Verbesserungen dazu.
+- `ShipCargo` ist, was Schiffe über Boxen wissen müssen, `CargoShips`, was Boxen über Schiffe wissen müssen. Ein Schiff hat eine feste Nummer für seine Ladung
+  (`Ship.cargoId`), sie geht mit ins Item. Die Boxen selbst stehen nie im Schiff, nur in der Datenbank.

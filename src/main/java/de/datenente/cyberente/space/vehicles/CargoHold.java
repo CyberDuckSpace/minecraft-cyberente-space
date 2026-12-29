@@ -23,11 +23,16 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.menu.MenuEntry;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -38,7 +43,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The hold of the freighter. Its items are saved in the root of the ship ({@link ShipTag}) and nowhere else; packing the
+ * The hold of the freighter and the cargo plane. Its items are saved in the root of the ship ({@link ShipTag}) and nowhere else; packing the
  * ship moves them to its item. The inventory players see is made of them when somebody opens it, and every change goes
  * back into the root in the same tick: nothing is lost if the chunk unloads or the server stops. When the ship goes,
  * the inventory is closed first.
@@ -52,6 +57,10 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     private final Ship ship;
     private final HeldButton button = new HeldButton();
+    private final AnimalBoxes animals;
+    private final RescueBeam beam;
+    /** To defend itself; planes for freight have none. */
+    private final List<VehicleTool> weapons;
 
     /** Only while somebody looks into it, and until the next one does. */
     private @Nullable Inventory inventory;
@@ -60,13 +69,30 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     private @Nullable ItemStack[] saved = new ItemStack[SLOTS];
 
     CargoHold(Ship ship) {
+        this(ship, List.of());
+    }
+
+    private CargoHold(Ship ship, List<VehicleTool> weapons) {
         this.ship = ship;
+        this.animals = new AnimalBoxes(
+                ship, () -> ship.beam().animals(ship.passengers().size()));
+        this.beam = new RescueBeam(ship, this.animals);
+        this.weapons = weapons;
+    }
+
+    /** With the laser of the freighter. */
+    static CargoHold armed(Ship ship) {
+        return new CargoHold(ship, List.of(new VehicleLaser(ship, new GunSight(ship), VehicleLaser.FREIGHTER).tool()));
     }
 
     // region Opening
     @Override
     public List<VehicleTool> tools() {
-        return List.of(VehicleTool.of(VehicleAction.HOLD, this::load, this::use));
+        List<VehicleTool> tools = new ArrayList<>(this.beam.tools());
+        tools.add(VehicleTool.of(VehicleAction.HOLD, this::load, this::use)
+                .labelled(() -> isTakeOnly() ? CargoDoor.LABEL : VehicleAction.HOLD.nameKey()));
+        tools.addAll(this.weapons);
+        return tools;
     }
 
     private void use(Player pilot) {
@@ -74,14 +100,54 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     }
 
     @Override
-    public boolean open(Player player) {
-        show(player);
-        return true;
+    public Optional<Consumer<Player>> hold() {
+        return Optional.of(this::show);
     }
 
-    /** On the region of the ship. */
+    @Override
+    public void tick(Player pilot) {
+        this.beam.tick(pilot);
+    }
+
+    @Override
+    public void stop() {
+        this.beam.stop();
+    }
+
+    @Override
+    public Optional<AnimalBoxes> animals() {
+        return Optional.of(this.animals);
+    }
+
+    /** Since there are cargo boxes nothing loose comes in any more; what is there can be taken out. */
+    boolean isTakeOnly() {
+        return cargo().isOn();
+    }
+
+    private ShipCargo cargo() {
+        return this.ship.services().cargo();
+    }
+
+    /** The cargo boxes, or what lies in here loose. On the region of the ship. */
     void show(Player player) {
+        if (!cargo().isOn() && cargo().count(this.ship) == 0) {
+            showLoose(player);
+            return;
+        }
+        int stacks = ShipTag.stacks(container());
+        MenuEntry loose = MenuEntry.of(
+                this.ship.services().messages().text("ship.hold.loose", stacks), Material.CHEST, this::showLoose);
+        cargo().show(player, this.ship, stacks > 0 ? List.of(loose) : List.of(), null);
+    }
+
+    /** Only for whoever may use the ship. */
+    private void showLoose(Player player) {
         if (!canReach(player)) return;
+        Owners owners = this.ship.services().vehicle().owners();
+        if (!owners.mayUse(player, this.ship)) {
+            owners.refuse(player, this.ship);
+            return;
+        }
         if (this.inventory == null) this.inventory = read();
         if (this.inventory == null) {
             this.ship.services().messages().send(player, "ship.hold.broken");
@@ -89,6 +155,11 @@ final class CargoHold implements ShipAbility, InventoryHolder {
         }
         player.openInventory(this.inventory);
         this.ship.sound(Sound.BLOCK_BARREL_OPEN, 0.7f, 0.8f);
+    }
+
+    /** Somebody has closed it. Not heard when the ship is gone. */
+    void closed(HumanEntity player) {
+        if (canReach(player)) this.ship.sound(Sound.BLOCK_BARREL_CLOSE, 0.7f, 0.8f);
     }
 
     /** Also asked for every click: the ship may be gone while the player still sees the inventory. */
@@ -181,6 +252,6 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     @Override
     public int load() {
-        return ShipTag.load(container());
+        return ShipTag.stacks(container()) + Math.max(0, cargo().count(this.ship));
     }
 }

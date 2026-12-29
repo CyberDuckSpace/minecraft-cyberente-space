@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** The horns of the vehicles; the driver chooses with {@code /vehicle horn}. */
+/** The horns of the vehicles. Which ones a vehicle has is in {@link HornGroup}. */
 public enum HornKind {
     /** Two short tones (default). */
     CLASSIC("classic", "klassisch", "vehicle.horn.classic"),
@@ -43,7 +43,18 @@ public enum HornKind {
     /** A very deep, long ship's horn. */
     BOAT("boat", "boot", "vehicle.horn.boat"),
     /** A wobbling tone up and down, for spaceships. */
-    UFO("ufo", "ufo", "vehicle.horn.ufo");
+    UFO("ufo", "ufo", "vehicle.horn.ufo"),
+
+    // How they sound is in BuiltInHorns
+    BUS("bus", "bus", "vehicle.horn.bus"),
+    DOOR_CHIME("door_chime", "haltegong", "vehicle.horn.door-chime"),
+    FOGHORN("foghorn", "nebelhorn", "vehicle.horn.foghorn"),
+    SHIP_BELL("ship_bell", "schiffsglocke", "vehicle.horn.ship-bell"),
+    PULSE("pulse", "impuls", "vehicle.horn.pulse"),
+    RED_ALERT("red_alert", "alarm", "vehicle.horn.red-alert"),
+    AIR_HORN("air_horn", "fanfare", "vehicle.horn.air-horn"),
+    CABIN_CHIME("cabin_chime", "bordgong", "vehicle.horn.cabin-chime"),
+    PROPELLER("propeller", "propeller", "vehicle.horn.propeller");
 
     /** Name in commands and in the player data. */
     private final String id;
@@ -62,11 +73,6 @@ public enum HornKind {
         return this.id;
     }
 
-    /** German name, used in clickable commands. */
-    public String german() {
-        return this.german;
-    }
-
     public String messageKey() {
         return this.messageKey;
     }
@@ -79,8 +85,11 @@ public enum HornKind {
                 .findFirst();
     }
 
-    /** The English names as choices for {@code /vehicle horn} (no German twins in the suggestions). */
+    /** The English names as choices (no German twins in the suggestions). */
     public static List<String> inputs() {
-        return Arrays.stream(values()).map(HornKind::id).toList();
+        return HornGroup.IN_USE.stream()
+                .flatMap(group -> group.horns().stream())
+                .map(HornKind::id)
+                .toList();
     }
 }

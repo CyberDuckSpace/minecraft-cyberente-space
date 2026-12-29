@@ -30,16 +30,21 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.missions.Distance;
 import de.datenente.cyberente.space.missions.FailReason;
 import de.datenente.cyberente.space.missions.Failing;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
+import de.datenente.cyberente.space.missions.MissionArea;
 import de.datenente.cyberente.space.missions.MissionKind;
 import de.datenente.cyberente.space.missions.MissionListener;
+import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.MissionResult;
+import de.datenente.cyberente.space.missions.MissionStage;
 import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +54,9 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -120,6 +128,7 @@ final class MissionChecks {
 
     void run() {
         this.test.check("an old missions.json keeps its missions and gets the new ones", this::oldFile);
+        this.test.check("a far stage finds a place without loading chunks", this::farPlace);
         this.test.check("another plugin registers a kind, a leader and a mission", this::registers);
         if (!ServerTestPlugin.DATABASE) return;
         this.test.check("a mission of another plugin starts, ends and is told", this::playsThrough);
@@ -142,6 +151,36 @@ final class MissionChecks {
                 .toPath()
                 .resolve("missions.json"));
         isTrue(file.contains("Alte Mondk") && file.contains("free_prisoners"), "the file is not completed");
+        isTrue(cows.stages().getLast().distance() == null, "the old entry leads somewhere else now");
+        isTrue(cows.stages().getLast().coinItem() == 10, "no item with half of the coins");
+        List<MissionStage> signals = mission("signals").stages();
+        isTrue(signals.getFirst().distance() == null, "the first stage is far away");
+        isTrue(new Distance(600, 1000).equals(signals.getLast().distance()), "the last stage is near");
+    }
+
+    /** The place of a far stage: inside the world, always the same, and nothing is loaded to find it. */
+    private void farPlace() throws Exception {
+        this.test.onServer(() -> {
+            MissionPlaces places = this.missions.places();
+            for (World world : Bukkit.getWorlds()) {
+                Planet planet = Planet.of(world).orElse(null);
+                if (planet == null || !places.areKnown(planet)) continue;
+                int loaded = world.getLoadedChunks().length;
+                Location station = places.station(planet, world).orElseThrow();
+                Location place = far(places, planet, world);
+                isTrue(place.equals(far(places, planet, world)), "another place each time");
+                isTrue(world.getWorldBorder().isInside(place), "outside of the world");
+                double away = Math.hypot(place.getX() - station.getX(), place.getZ() - station.getZ());
+                isTrue(away > 400 && away < 1200, "it is " + away + " blocks away");
+                isTrue(world.getLoadedChunks().length == loaded, "chunks were loaded");
+            }
+            return true;
+        });
+    }
+
+    private static Location far(MissionPlaces places, Planet planet, World world) {
+        return places.find(planet, world, MissionArea.WILDERNESS, new Distance(600, 1000), "server-test")
+                .orElseThrow();
     }
 
     private void registers() throws Exception {

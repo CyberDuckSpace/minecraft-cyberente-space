@@ -95,15 +95,23 @@ public class LobbyGenerator extends ChunkGenerator {
 
     /** Where the shopkeeper of a lobby stands. */
     public static Location shopPlace(World world) {
-        BlockPos shop = LobbyBlueprint.SHOP;
-        return new Location(world, shop.x() + 0.5, FLOOR_Y + shop.y(), shop.z() + 0.5, LobbyBlueprint.SHOP_YAW, 0);
+        return standing(world, LobbyBlueprint.SHOP, LobbyBlueprint.SHOP_YAW);
+    }
+
+    /** Where the one who buys from players stands in a lobby. */
+    public static Location buyerPlace(World world) {
+        return standing(world, LobbyBlueprint.BUYER, LobbyBlueprint.BUYER_YAW);
     }
 
     /** Where the mission leader of a lobby stands. */
     public static Location leaderPlace(World world) {
-        BlockPos place = LobbyBlueprint.LEADER;
-        return new Location(
-                world, place.x() + 0.5, FLOOR_Y + place.y(), place.z() + 0.5, LobbyBlueprint.LEADER_YAW, 0f);
+        return standing(world, LobbyBlueprint.LEADER, LobbyBlueprint.LEADER_YAW);
+    }
+
+    private static Location standing(World world, BlockPos feet, float yaw) {
+        Location place = standing(world, feet);
+        place.setYaw(yaw);
+        return place;
     }
 
     /** In the middle of a block of the blueprint. */

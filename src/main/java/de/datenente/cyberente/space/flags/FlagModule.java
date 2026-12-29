@@ -24,39 +24,46 @@
 package de.datenente.cyberente.space.flags;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.switches.SwitchedCommand;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Puts the flags together: designs, item, placed flags, {@code /flag} and the button in the quick menu. */
 public final class FlagModule {
 
-    /** What the flags need of the plugins. */
+    /**
+     * What the flags need of the plugins.
+     *
+     * @param mayChange whether a player may hang up and take down flags at a block; tells them if not
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
             QuickMenu quickMenu,
             TaskScheduler scheduler,
             Messages messages,
-            Features features) {}
+            Features features,
+            BiPredicate<Player, Block> mayChange) {}
 
     private final CyberEnteCore core;
     private final PluginDatabase connection;
@@ -96,11 +103,20 @@ public final class FlagModule {
         features.onChange(Feature.FLAGS, this.registry::setShown);
         plugin.getServer()
                 .getPluginManager()
-                .registerEvents(new FlagListener(this.registry, this.designs, this.item, messages, enabled), plugin);
+                .registerEvents(
+                        new FlagListener(
+                                this.registry, this.designs, this.item, messages, enabled, services.mayChange()),
+                        plugin);
 
         this.command = new SwitchedCommand(
                 new FlagCommand(
-                        this.registry, this.designs, this.item, services.scheduler(), messages, settings.itemLimits()),
+                        this.registry,
+                        this.designs,
+                        this.item,
+                        services.scheduler(),
+                        messages,
+                        settings.itemLimits(),
+                        services.mayChange()),
                 enabled);
         addMenu(services, enabled);
         addItem(enabled);
@@ -114,11 +130,8 @@ public final class FlagModule {
     }
 
     private void addMenu(Services services, BooleanSupplier enabled) {
-        FlagMenu menu = new FlagMenu(
-                new MenuDialogs(services.scheduler(), services.messages()),
-                services.messages(),
-                this.designs,
-                services.quickMenu()::open);
+        FlagMenu menu =
+                new FlagMenu(this.core.getMenus(), services.messages(), this.designs, services.quickMenu()::open);
         services.quickMenu()
                 .addButton(new MenuButton(
                         services.messages().text("menu.flag"),
@@ -140,7 +153,7 @@ public final class FlagModule {
                         this::createItem);
     }
 
-    /** For {@code /item cyberente:flag [design] [size]}: own lengths are in {@code /flag item}. */
+    /** For {@code /give cyberente:flag [design] [size]}: own lengths are in {@code /flag item}. */
     private ItemStack createItem(Map<String, String> words) {
         FlagDesign design = Optional.ofNullable(words.get("design"))
                 .flatMap(this.designs::get)

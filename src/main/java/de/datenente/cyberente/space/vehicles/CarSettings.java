@@ -23,8 +23,6 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -37,7 +35,6 @@ import java.util.stream.Collectors;
  * @param maxWaterSpeed top speed in water
  * @param modelMaxSpeeds top speed forward on land per car model
  * @param modelSpaceSpeeds the same in space worlds, only models that differ there
- * @param horns the horn sequences
  * @param maxCarsPerChunk how many cars may be placed in one chunk
  */
 public record CarSettings(
@@ -46,33 +43,20 @@ public record CarSettings(
         double maxWaterSpeed,
         Map<String, Double> modelMaxSpeeds,
         Map<String, Double> modelSpaceSpeeds,
-        Map<HornKind, HornTune> horns,
         int maxCarsPerChunk) {
 
-    /** The speeds up to 3.7.0, still the defaults: 0.6 blocks per tick ≈ 43 km/h. No horns (tests). */
-    public static final CarSettings DEFAULT = new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of(), Map.of(), 8);
+    /** The speeds up to 3.7.0, still the defaults: 0.6 blocks per tick ≈ 43 km/h. */
+    public static final CarSettings DEFAULT = new CarSettings(0.6, 0.15, 0.08, Map.of(), Map.of(), 8);
 
     public CarSettings {
         modelMaxSpeeds = Map.copyOf(modelMaxSpeeds);
         modelSpaceSpeeds = Map.copyOf(modelSpaceSpeeds);
-        horns = Map.copyOf(horns);
     }
 
     /** Top speed forward on land of a car model (blocks per tick); {@link #maxSpeed} if it has none. */
     public double maxSpeed(String model, boolean spaceWorld) {
         double normal = this.modelMaxSpeeds.getOrDefault(model, this.maxSpeed);
         return spaceWorld ? this.modelSpaceSpeeds.getOrDefault(model, normal) : normal;
-    }
-
-    /** Top speed of a car model in km/h (rounded), for the model list. */
-    public long maxSpeedKmh(String model, boolean spaceWorld) {
-        return Math.round(maxSpeed(model, spaceWorld) * Car.BLOCKS_PER_TICK_TO_KMH);
-    }
-
-    /** The sequence of a horn; silent if it is missing. */
-    public HornTune horn(HornKind kind) {
-        HornTune tune = this.horns.get(kind);
-        return tune == null ? new HornTune("", 0f, List.of()) : tune;
     }
 
     /** From the km/h values in vehicle.json. */
@@ -83,7 +67,6 @@ public record CarSettings(
                 toBlocksPerTick(config.getMaxWaterSpeedKmh()),
                 toBlocksPerTick(config.getModelMaxSpeedsKmh()),
                 toBlocksPerTick(config.getModelSpaceSpeedsKmh()),
-                Arrays.stream(HornKind.values()).collect(Collectors.toMap(kind -> kind, config::getHorn)),
                 config.getMaxCarsPerChunk());
     }
 

@@ -28,16 +28,21 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.tools.HandTool;
+import de.datenente.cyberente.space.upgrades.GunPower;
+import java.util.function.BiPredicate;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.entity.Enemy;
+import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Tameable;
+import org.bukkit.util.Vector;
 
 /**
  * One shot of a {@link LaserGun}: a beam to the first block or target. Anybody can shoot, with or without the item; whoever
@@ -53,6 +58,9 @@ public final class LaserShot {
     /** Blocks from the eyes. */
     public static final double RANGE = 32;
 
+    /** Of guards, and of a gun as it is sold. */
+    static final GunPower USUAL = new GunPower(DAMAGE, RANGE, COOLDOWN_TICKS);
+
     /** It hits this far beside the line. */
     private static final double SIZE = 0.15;
 
@@ -65,45 +73,75 @@ public final class LaserShot {
             0.7,
             4L);
 
+    /** Who may be hit by whom; asked on the region of the shooter. */
+    private final BiPredicate<LivingEntity, Entity> canHit;
+
     private final HitRules rules;
+
     private final TaskScheduler scheduler;
 
     public LaserShot(HitRules rules, TaskScheduler scheduler) {
+        this(rules, rules::canHit, scheduler);
+    }
+
+    /** @param canHit instead of what the rules say about it; everybody else is in nobody's way */
+    public LaserShot(HitRules rules, BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler) {
         this.rules = rules;
+        this.canHit = canHit;
         this.scheduler = scheduler;
     }
 
-    /** Animals and villagers are in nobody's way. */
-    static boolean isOpponent(Entity entity) {
-        return entity instanceof Enemy || entity instanceof Player;
+    /** From the eyes to the middle of somebody. */
+    public static Location aim(Location eye, LivingEntity target) {
+        Location middle = target.getLocation().add(0, target.getHeight() / 2, 0);
+        return eye.clone().setDirection(middle.subtract(eye).toVector());
+    }
+
+    /** Whether nothing solid is between these eyes and somebody in range. On the region of both. */
+    public static boolean isClear(Location eye, LivingEntity target) {
+        Vector way = aim(eye, target).getDirection();
+        return target.equals(
+                RegionRay.cast(eye, way, RANGE, SIZE, target::equals).target());
+    }
+
+    /** Monsters, players and wild animals. Villagers, figures and tamed animals are in nobody's way. */
+    static boolean isTarget(Entity entity) {
+        if (entity instanceof Tameable pet && pet.isTamed()) return false;
+        return entity instanceof Player || entity instanceof Mob && !(entity instanceof AbstractVillager);
     }
 
     /** Another plugin or the world can be against it. */
-    private static boolean hurts(LivingEntity shooter, LivingEntity target) {
+    private boolean hurts(LivingEntity shooter, LivingEntity target, double damage) {
         double before = target.getHealth() + target.getAbsorptionAmount();
-        HitRules.hurt(shooter, target, DAMAGE);
+        this.rules.hurtByLaser(shooter, target, damage);
         return target.isDead() || target.getHealth() + target.getAbsorptionAmount() < before;
+    }
+
+    /** The same with the usual strength. */
+    public boolean fire(LivingEntity shooter, Location aim) {
+        return fire(shooter, aim, USUAL);
     }
 
     /**
      * On the region of the shooter.
      *
      * @param aim from the eyes to where they shoot
+     * @param power how strong it is; the pause is up to the caller
      * @return whether somebody was hurt
      */
-    public boolean fire(LivingEntity shooter, Location aim) {
+    public boolean fire(LivingEntity shooter, Location aim, GunPower power) {
         RegionRay ray = RegionRay.cast(
                 aim,
                 aim.getDirection(),
-                RANGE,
+                power.range(),
                 SIZE,
-                entity -> isOpponent(entity) && this.rules.canHit(shooter, entity));
+                entity -> isTarget(entity) && this.canHit.test(shooter, entity));
         Location muzzle = HandTool.muzzle(aim).toLocation(aim.getWorld());
         LaserBeam.show(muzzle, ray.end(), LOOK, this.scheduler);
         aim.getWorld().playSound(muzzle, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.6f, 2f);
         aim.getWorld().spawnParticle(Particle.CRIT, ray.end(), 6, 0.1, 0.1, 0.1, 0.15);
         LivingEntity target = ray.target();
-        if (target == null || !hurts(shooter, target)) return false;
+        if (target == null || !hurts(shooter, target, power.damage())) return false;
         if (shooter instanceof Player player) {
             player.playSound(player, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }

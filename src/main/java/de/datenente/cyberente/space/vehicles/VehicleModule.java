@@ -24,9 +24,9 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
@@ -35,20 +35,31 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
 import de.datenente.cyberente.space.combat.RocketListener;
 import de.datenente.cyberente.space.combat.Rockets;
+import de.datenente.cyberente.space.combat.gear.CombatConfig;
+import de.datenente.cyberente.space.compass.PlaceList;
+import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.Runway;
+import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.upgrades.BeamBoost;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
-import de.datenente.cyberente.switches.SwitchedRecipe;
+import de.datenente.cyberente.travel.TravelFade;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -60,63 +71,100 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Puts the vehicles together: cars, boats, the UFO and the other spaceships, with their items and {@code /vehicle}. */
+/** Puts the vehicles together: cars, boats, the UFO, the other spaceships and the planes, with their items and {@code /vehicle}. */
 public final class VehicleModule {
 
-    /** What every part of the plugin needs. */
+    /**
+     * What every part of the plugin needs.
+     *
+     * @param runways where the runway of a world is
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
             QuickMenu quickMenu,
             TaskScheduler scheduler,
             Messages messages,
-            Features features) {}
+            Features features,
+            WayCompass compass,
+            PlaceList bases,
+            Function<World, Optional<Runway>> runways,
+            TravelFade fade,
+            SpaceConfig config) {}
+
+    /** Everything in {@code vehicle-models.json}. */
+    private static final List<Feature> CAR_KINDS = List.of(Feature.CARS, Feature.ARMORED_CAR, Feature.BOATS);
 
     private final Services services;
     private final CarViewers viewers;
     private final Shipyard ships;
+    private final Track<BeamBoost> beamLevels;
+    private final CargoLink cargo = new CargoLink();
     private final Vehicles vehicles = new Vehicles();
+    private final Owners owners;
     private final VehicleWords words = new VehicleWords();
     private final Command command;
-    /** What plain {@code /vehicle} opens for drivers. The vehicles are there before their menus. */
-    private Consumer<Player> menu = player -> {};
+    private volatile BedrockEntities bedrockEntities = BedrockEntities.NONE;
+    private final Menus menus;
+    private VehicleMenus vehicleMenus;
+    private LentCars lentCars;
 
     private final ControlStorage controlStorage;
     private final DriverControls controls;
+    private final ControlStyle style;
     private final ControlMenu controlMenu;
 
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
      * @param pads the landing pads on the moon and on Mars
+     * @param planets the stations of the other planets
      * @param hits who can be shot at
+     * @param armored how strong the armoured car is
      */
-    public VehicleModule(Services services, MoonStation station, LandingPads pads, HitRules hits) {
+    public VehicleModule(
+            Services services,
+            MoonStation station,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            HitRules hits,
+            CombatConfig.ArmoredCar armored,
+            Track<BeamBoost> beamLevels) {
         this.services = services;
+        this.beamLevels = beamLevels;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
+        this.owners = new Owners(
+                new OwnerRules(
+                        Duration.ofMinutes(services.config().getVehicleUnusedMinutes()),
+                        Duration.ofMinutes(services.config().getVehicleAwayMinutes()),
+                        System.currentTimeMillis()),
+                Owners.SERVER,
+                player -> core.getParties().flatMap(parties -> parties.of(player)),
+                System::currentTimeMillis,
+                services.messages());
         this.controlStorage = new ControlStorage(core.getDatabases()
                 .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class));
+        this.style = new ControlStyle(core.getSettingStore(), services.messages());
+        this.menus =
+                core.getMenus().in(core.getMenuAreas().add(SpaceMenus.tab(services.messages()), this.style.area()));
         this.controls = new DriverControls(
                 services.scheduler(),
                 services.messages(),
                 this.controlStorage::load,
                 this.controlStorage::save,
-                player -> this.vehicles
-                        .drivenBy(player)
-                        .ifPresent(vehicle -> vehicle.tools().adopt(player)));
+                this.style);
         listen(this.controls);
-        this.controlMenu = new ControlMenu(
-                new Menus(services.scheduler(), services.messages()),
-                services.messages(),
-                this.controls,
-                this.viewers,
-                this::isOn);
-        core.getPlayerSettings().add(this.controlMenu.setting());
+        this.controlMenu = new ControlMenu(this.menus, services.messages(), this.controls, this.style, this.viewers);
+        for (ControlGroup group : ControlGroup.values()) {
+            core.getMenuAreas().addSetting(this.style.area(), this.controlMenu.setting(group, this::isOn));
+        }
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
-        CarServices car = carServices(config, shipModels);
-        this.ships = ships(car, shipModels, config, new ShipDestinations(destinations(station, pads)), hits);
-        this.command = command(cars(car, config));
+        GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits));
+        CarServices car = carServices(config, shipModels, guns, armored);
+        ShipDestinations destinations = new ShipDestinations(destinations(station, pads, planets));
+        this.ships = ships(car, shipModels, config, destinations);
+        this.command = command(cars(car, config), destinations, car.vehicle().horns());
     }
 
     private boolean isOn(ControlGroup group) {
@@ -124,7 +172,8 @@ public final class VehicleModule {
         return switch (group) {
             case CAR -> features.isOn(Feature.CARS);
             case BOAT -> features.isOn(Feature.BOATS);
-            case SHIP -> Stream.of(ShipKind.values()).map(ShipKind::feature).anyMatch(features::isOn);
+            case SHIP -> features.isOn(Feature.UFO) || features.isOn(Feature.SHIPS);
+            case PLANE -> features.isOn(Feature.PLANES);
         };
     }
 
@@ -136,7 +185,7 @@ public final class VehicleModule {
     /** The vehicles of a fleet are there as long as their feature is on. */
     private void open(Fleet<?> fleet, Feature... kinds) {
         this.vehicles.add(fleet);
-        listen(new VehicleListener<>(fleet));
+        listen(new VehicleListener<>(fleet, new VehicleDye(this.services.messages(), this.owners)));
         listen(new DriverListener(fleet));
         // The worlds are loaded by then
         this.services.scheduler().runGlobalLater(fleet::loadAll, 1L);
@@ -149,6 +198,16 @@ public final class VehicleModule {
     }
     // endregion
 
+    private void findBedrockEntities() {
+        this.bedrockEntities = BedrockEntities.find(
+                this.services.plugin(), () -> this.services.features().isOn(Feature.BEDROCK_CARS), this::showAgain);
+    }
+
+    /** Everybody sees the vehicles anew. On any thread. */
+    private void showAgain() {
+        this.services.plugin().getServer().getOnlinePlayers().forEach(this.vehicles::showTo);
+    }
+
     // region Cars and boats
     private VehicleConfig config() {
         Logger logger = this.services.plugin().getLogger();
@@ -157,7 +216,8 @@ public final class VehicleModule {
         return new VehicleConfig(logger, dataDirectory);
     }
 
-    private CarServices carServices(VehicleConfig config, ShipModels ships) {
+    private CarServices carServices(
+            VehicleConfig config, ShipModels ships, GunServices guns, CombatConfig.ArmoredCar armored) {
         CyberEnteCore core = this.services.core();
         CarTag tag = new CarTag(CarModels.bundled(this.services.plugin().getLogger()));
         return new CarServices(
@@ -165,17 +225,26 @@ public final class VehicleModule {
                 core.getPlatform(),
                 this.services.scheduler(),
                 this.viewers,
+                () -> this.bedrockEntities,
                 this.services.messages(),
                 CarSettings.of(config),
                 new VehicleServices(
                         this.viewers,
                         this.services.messages(),
                         this.words,
-                        new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                        new Horns(
+                                this.services.scheduler(),
+                                core.getSettingStore(),
+                                config::getHorn,
+                                new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                                tag),
                         this.controls,
                         new PacketBar(this.services.plugin().getLogger()),
-                        driver -> this.menu.accept(driver),
-                        driver -> this.controlMenu.open(driver, this.menu::accept)),
+                        this.services.compass(),
+                        VehicleMenus.later(() -> this.vehicleMenus),
+                        this.owners),
+                guns,
+                armored,
                 tag,
                 new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -186,9 +255,7 @@ public final class VehicleModule {
         Features features = this.services.features();
         if (tag.isCar(root)) {
             CarModel model = tag.read(root).model();
-            return features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS)
-                    ? Optional.of(model.shape())
-                    : Optional.empty();
+            return features.isOn(model.feature()) ? Optional.of(model.shape()) : Optional.empty();
         }
         return ShipTag.read(root)
                 .filter(ship -> features.isOn(ship.kind().feature()))
@@ -197,68 +264,94 @@ public final class VehicleModule {
 
     private CarGarage cars(CarServices car, VehicleConfig config) {
         Features features = this.services.features();
-        Predicate<CarModel> allowed = model -> features.isOn(model.isBoat() ? Feature.BOATS : Feature.CARS);
+        Predicate<CarModel> allowed = model -> features.isOn(model.feature());
         CarModels models = car.tag().models();
         CarItem item = new CarItem(this.services.messages(), car.tag());
         if (config.hasRecipes()) {
             item.registerRecipes(this.services.plugin(), models);
-            for (boolean boat : List.of(false, true)) {
+            for (Feature kind : CAR_KINDS) {
                 listen(new SwitchedRecipe(
                         recipe -> item.read(recipe.getResult())
-                                .filter(made -> made.model().isBoat() == boat)
+                                .filter(made -> made.model().feature() == kind)
                                 .isPresent(),
-                        features.when(boat ? Feature.BOATS : Feature.CARS)));
+                        features.when(kind)));
             }
         }
         CarFleet fleet =
                 new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
-        open(fleet, Feature.CARS, Feature.BOATS);
-        CarGarage garage = new CarGarage(car, models, item, allowed);
+        open(fleet, CAR_KINDS.toArray(Feature[]::new));
+        features.onChange(Feature.BEDROCK_CARS, on -> showAgain());
+        // Geyser knows its entities only when it has started, and that is after the worlds
+        this.services.scheduler().runGlobalLater(this::findBedrockEntities, 1L);
+        listen(new ArmorListener(fleet, car.armored()));
+        this.lentCars = new LentCars(this.services.scheduler(), fleet, car.tag());
+        listen(this.lentCars);
+        CarGarage garage = new CarGarage(models, item, allowed);
         garage.addTo(this.services.core().getExtraItems());
         return garage;
     }
 
     /** {@code /vehicle} and its button in the quick menu. */
-    private Command command(CarGarage garage) {
+    private Command command(CarGarage garage, ShipDestinations destinations, Horns horns) {
         Messages messages = this.services.messages();
         QuickMenu quickMenu = this.services.quickMenu();
-        MenuDialogs dialogs = new MenuDialogs(this.services.scheduler(), messages);
-        CarMenu menu = new CarMenu(
-                dialogs,
+        CyberEnteCore core = this.services.core();
+        WayCompass compass = this.services.compass();
+        TravelMenu travel = new TravelMenu(
+                SpaceMenus.travel(core, messages),
                 messages,
-                garage,
+                this.services.scheduler(),
+                destinations,
                 this.ships.hangar(),
+                compass,
+                this.services.bases());
+        compass.add(travel::offer);
+        HornMenu hornMenu = new HornMenu(this.menus, messages, horns, this.vehicles);
+        this.vehicleMenus =
+                new OnboardMenu(this.menus, messages, this.vehicles, travel, hornMenu, this.controlMenu, this.style);
+        FootMenu foot = new FootMenu(
+                this.menus,
+                messages,
+                hornMenu,
+                this.controlMenu,
                 quickMenu::open,
-                player -> this.controlMenu.open(player, this.menu::accept));
+                () -> HornGroup.IN_USE.stream().filter(this::isOn).toList(),
+                () -> Stream.of(ControlGroup.values()).filter(this::isOn).toList());
         quickMenu.addButton(new MenuButton(
                 messages.text("menu.vehicle"),
                 VehicleCommand.PERMISSION,
-                garage::isEnabled,
+                () -> garage.isEnabled() || this.ships.hangar().isEnabled(),
                 Material.MINECART,
-                menu::carMenu));
-        this.menu = driver -> {
-            if (!this.vehicles.openMenu(driver)) menu.carMenu(driver);
-        };
-        VehicleCatalog catalog = new VehicleCatalog(List.of(
-                new CarCategory("car", "vehicle.category.car", CarModel.Kind.CAR, garage, messages),
-                new CarCategory("boat", "vehicle.category.boat", CarModel.Kind.BOAT, garage, messages),
-                new ShipCategory(this.ships.hangar(), messages)));
+                player -> openMenu(player, foot)));
         return new VehicleCommand(
                 garage,
                 this.ships.hangar(),
-                menu,
-                catalog,
-                this.vehicles,
-                new ActionCommands(this.vehicles, this.ships.hangar(), this.words, messages),
-                this.services.core().getBedrockPlayers(),
+                player -> openMenu(player, foot),
+                foot,
+                hornMenu,
+                new ActionCommands(this.vehicles, this.ships.hangar(), travel, this.words, messages),
                 messages);
+    }
+
+    private void openMenu(Player player, FootMenu foot) {
+        if (this.vehicles.drivenBy(player).isPresent()) this.vehicleMenus.aboard(player);
+        else foot.open(player);
+    }
+
+    private boolean isOn(HornGroup group) {
+        return isOn(
+                switch (group) {
+                    case CAR, BUS -> ControlGroup.CAR;
+                    case BOAT -> ControlGroup.BOAT;
+                    case SHIP -> ControlGroup.SHIP;
+                    case PLANE -> ControlGroup.PLANE;
+                });
     }
     // endregion
 
     // region Spaceships
-    /** @param car knows the cars and has the horns, which are the same for all vehicles */
-    private Shipyard ships(
-            CarServices car, ShipModels models, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
+    /** @param car knows the cars, and has what is the same for all vehicles */
+    private Shipyard ships(CarServices car, ShipModels models, VehicleConfig config, ShipDestinations destinations) {
         CyberEnteCore core = this.services.core();
         Features features = this.services.features();
         LandingQueue queue = new LandingQueue();
@@ -276,9 +369,12 @@ public final class VehicleModule {
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
                 car.vehicle(),
-                pilot -> car.settings().horn(hornOf(car.tag(), pilot)),
-                hits,
-                rockets(hits));
+                car.guns(),
+                this.cargo,
+                features.when(Feature.TRACTOR_BEAM),
+                this.beamLevels,
+                planes(),
+                this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
         for (ShipKind kind : ShipKind.values()) {
@@ -297,7 +393,19 @@ public final class VehicleModule {
         return yard;
     }
 
-    /** The rockets of the fighter with their ammunition. */
+    private PlaneServices planes() {
+        CyberEnteCore core = this.services.core();
+        PlaneServices planes = PlaneServices.of(core.getSettingStore(), this.services.runways());
+        core.getMenuAreas()
+                .addSetting(
+                        this.style.area(),
+                        planes.setting(core.getPlayerSettings(), this.services.messages())
+                                .onlyFor(player ->
+                                        player.hasPermission(VehicleCommand.PERMISSION) && isOn(ControlGroup.PLANE)));
+        return planes;
+    }
+
+    /** The rockets of the fighter and the armoured car with their ammunition. */
     private Rockets rockets(HitRules hits) {
         CyberEnteCore core = this.services.core();
         BooleanSupplier enabled = this.services.features().when(Feature.ROCKETS);
@@ -315,21 +423,26 @@ public final class VehicleModule {
                 enabled);
     }
 
-    /** Who has not chosen a horn gets one that fits. */
-    private static HornKind hornOf(CarTag tag, Player pilot) {
-        return tag.horn(pilot.getPersistentDataContainer()).orElse(HornKind.UFO);
-    }
-
-    private List<Kind> destinations(MoonStation station, LandingPads pads) {
+    private List<Kind> destinations(MoonStation station, LandingPads pads, List<PlanetStation> planets) {
         Features features = this.services.features();
-        return List.of(
+        List<Kind> kinds = new ArrayList<>(List.of(
                 new Kind(Feature.LOBBY, LobbyGenerator::isLobby, features.when(Feature.LOBBY), LobbyGenerator::docks),
                 new Kind(
                         Feature.MOON,
                         MoonRules::isMoon,
                         features.when(Feature.MOON),
                         moon -> onMoon(moon, station, pads)),
-                new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing));
+                new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing)));
+        // Only once there is somewhere to land
+        planets.stream()
+                .filter(PlanetStation::hasPads)
+                .map(planet -> new Kind(
+                        planet.feature(),
+                        world -> !planet.landing(world).isEmpty(),
+                        features.when(planet.feature()),
+                        planet::landing))
+                .forEach(kinds::add);
+        return kinds;
     }
 
     private static List<Location> onMoon(World moon, MoonStation station, LandingPads pads) {
@@ -348,7 +461,21 @@ public final class VehicleModule {
     public Freighters freighters() {
         return this.ships.freighters();
     }
+    /** What the cargo boxes need to know about the ships. */
+    public CargoShips cargoShips() {
+        return this.ships.cargoShips();
+    }
+
+    /** From now on the ships have cargo boxes. */
+    public void connect(ShipCargo boxes) {
+        this.cargo.connect(boxes);
+    }
     // endregion
+
+    /** Cars for the races. */
+    public LentCars lentCars() {
+        return this.lentCars;
+    }
 
     /** {@code /vehicle}. */
     public Command command() {

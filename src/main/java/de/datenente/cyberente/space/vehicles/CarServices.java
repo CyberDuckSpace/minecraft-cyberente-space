@@ -26,7 +26,9 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 
@@ -34,17 +36,23 @@ import org.bukkit.plugin.Plugin;
  * What every {@link Car} needs from the plugin.
  *
  * @param vehicle for the {@link VehicleTools}
+ * @param bedrockEntities own entities for Bedrock players, if this server has them; known from the first tick on
+ * @param guns for the cars with weapons
+ * @param armored how strong the armoured car is
  * @param parking finds the place for a vehicle that is placed
  * @param spaceWorld whether a world is one where some models are faster
  */
-public record CarServices(
+record CarServices(
         Plugin plugin,
         ServerPlatform platform,
         TaskScheduler scheduler,
         CarViewers viewers,
+        Supplier<BedrockEntities> bedrockEntities,
         Messages messages,
         CarSettings settings,
         VehicleServices vehicle,
+        GunServices guns,
+        CombatConfig.ArmoredCar armored,
         CarTag tag,
         ParkingSpace parking,
         Predicate<World> spaceWorld) {}

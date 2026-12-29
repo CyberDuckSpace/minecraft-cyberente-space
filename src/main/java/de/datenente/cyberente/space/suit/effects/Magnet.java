@@ -38,6 +38,9 @@ final class Magnet {
 
     private static final List<Double> RADIUS = List.of(4.0, 7.0, 10.0);
 
+    /** Also in weak armor. */
+    private static final double MIN_RADIUS = 2;
+
     /** Blocks per tick. */
     private static final double SPEED = 0.45;
 
@@ -50,7 +53,7 @@ final class Magnet {
         int level = worn.level(SuitModule.MAGNET);
         if (level == 0 || player.isSneaking() || player.isInsideVehicle() || player.isDead()) return;
         if (player.getGameMode() == GameMode.SPECTATOR || !player.getCanPickupItems()) return;
-        double radius = RADIUS.get(level - 1);
+        double radius = Math.max(MIN_RADIUS, worn.scaled(SuitModule.MAGNET, RADIUS.get(level - 1)));
         Location target = player.getLocation().add(0, 0.5, 0);
         player.getNearbyEntities(radius, radius, radius).stream()
                 .filter(Item.class::isInstance)

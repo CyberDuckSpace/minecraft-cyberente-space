@@ -32,13 +32,23 @@ enum ControlGroup {
             "controls.group.car",
             Material.MINECART,
             VehicleInput.KEYS,
-            List.of(VehicleAction.HORN, VehicleAction.BITE, VehicleAction.MENU, VehicleAction.NEXT),
-            groundLayout()),
+            List.of(
+                    VehicleAction.HORN,
+                    VehicleAction.BITE,
+                    VehicleAction.LASER,
+                    VehicleAction.ROCKET,
+                    VehicleAction.WAY,
+                    VehicleAction.MENU,
+                    VehicleAction.NEXT),
+            // As in the fighter: laser on the left, rockets on the right button
+            groundLayout()
+                    .with(VehicleInput.LEFT_CLICK, VehicleAction.LASER)
+                    .with(VehicleInput.SLOT_1, VehicleAction.ROCKET, VehicleAction.HORN)),
     BOAT(
             "controls.group.boat",
             Material.OAK_BOAT,
             VehicleInput.KEYS,
-            List.of(VehicleAction.HORN, VehicleAction.MENU, VehicleAction.NEXT),
+            List.of(VehicleAction.HORN, VehicleAction.WAY, VehicleAction.MENU, VehicleAction.NEXT),
             groundLayout()),
     /** The jump key flies up. */
     SHIP(
@@ -69,7 +79,31 @@ enum ControlGroup {
                     .with(VehicleInput.SLOT_2, VehicleAction.LET_DOWN)
                     .with(VehicleInput.SLOT_3, VehicleAction.HORN)
                     .with(VehicleInput.SLOT_4, VehicleAction.FLY)
-                    .with(VehicleInput.SLOT_5, VehicleAction.MENU));
+                    .with(VehicleInput.SLOT_5, VehicleAction.MENU)),
+    /** Like the ships, but they stay in their world. */
+    PLANE(
+            "controls.group.plane",
+            Material.ELYTRA,
+            List.of(VehicleInput.SWAP_HANDS, VehicleInput.LEFT_CLICK, VehicleInput.RIGHT_CLICK),
+            List.of(
+                    VehicleAction.BEAM,
+                    VehicleAction.LASER,
+                    VehicleAction.ROCKET,
+                    VehicleAction.LET_DOWN,
+                    VehicleAction.HOLD,
+                    VehicleAction.HORN,
+                    VehicleAction.WAY,
+                    VehicleAction.MENU,
+                    VehicleAction.NEXT),
+            ControlLayout.EMPTY
+                    .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
+                    .with(VehicleInput.LEFT_CLICK, VehicleAction.LASER)
+                    .with(VehicleInput.SLOT_1, VehicleAction.ROCKET, VehicleAction.HOLD)
+                    .with(VehicleInput.SLOT_2, VehicleAction.BEAM)
+                    .with(VehicleInput.SLOT_3, VehicleAction.LET_DOWN)
+                    .with(VehicleInput.SLOT_4, VehicleAction.HORN)
+                    .with(VehicleInput.SLOT_5, VehicleAction.WAY)
+                    .with(VehicleInput.SLOT_6, VehicleAction.MENU));
 
     private final String nameKey;
     private final Material icon;
@@ -95,7 +129,8 @@ enum ControlGroup {
                 .with(VehicleInput.JUMP, VehicleAction.BITE, VehicleAction.HORN)
                 .with(VehicleInput.SWAP_HANDS, VehicleAction.MENU)
                 .with(VehicleInput.SLOT_1, VehicleAction.HORN)
-                .with(VehicleInput.SLOT_2, VehicleAction.MENU);
+                .with(VehicleInput.SLOT_2, VehicleAction.MENU)
+                .with(VehicleInput.SLOT_3, VehicleAction.WAY);
     }
 
     String nameKey() {

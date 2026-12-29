@@ -28,9 +28,8 @@ import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.shop.ShopTill;
-import de.datenente.cyberente.space.suit.bench.SuitPrices.Price;
-import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
+import de.datenente.cyberente.space.upgrades.Price;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,7 +42,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Sells modules for Space Coins, moon crystals and Mars ore. The money goes through the till of the shop, which also keeps
+ * Sells modules for Space Coins, moon crystals, Mars ore and glow resin. The money goes through the till of the shop, which also keeps
  * what was handed in until the money is paid. A server without money only takes the crystals and the ore; an ore whose
  * planet is switched off is not asked for.
  */
@@ -62,7 +61,6 @@ final class BenchCounter {
 
     private final Messages messages;
     private final SuitPrices prices;
-    private final ModuleItems modules;
     private final Map<PlanetOre, OreItem> ores;
     private final Supplier<Optional<MoneyService>> money;
     private final ShopTill till;
@@ -70,22 +68,23 @@ final class BenchCounter {
     BenchCounter(
             Messages messages,
             SuitPrices prices,
-            ModuleItems modules,
             Map<PlanetOre, OreItem> ores,
             Supplier<Optional<MoneyService>> money,
             ShopTill till) {
         this.messages = messages;
         this.prices = prices;
-        this.modules = modules;
         this.ores = ores;
         this.money = money;
         this.till = till;
     }
 
     // region Price
+    Price price(Kind kind) {
+        return this.prices.price(kind.module(), kind.level());
+    }
+
     /** The price as text, with only what is asked for on this server. */
-    Component price(Kind kind) {
-        Price price = this.prices.price(kind.module(), kind.level());
+    Component text(Price price) {
         List<Component> parts = new ArrayList<>();
         this.money
                 .get()
@@ -106,6 +105,7 @@ final class BenchCounter {
         Map<OreItem, Integer> materials = new LinkedHashMap<>();
         add(materials, PlanetOre.MOON_CRYSTAL, price.crystals());
         add(materials, PlanetOre.MARS_ORE, price.ore());
+        add(materials, PlanetOre.GLOW_RESIN, price.resin());
         return materials;
     }
 
@@ -121,10 +121,12 @@ final class BenchCounter {
         this.till.deliver(player);
     }
 
-    /** The module lies in the inventory when {@code answer} hears of a delivery. */
-    void buy(Player player, Kind kind, ShopTill.Answer answer) {
-        Price price = this.prices.price(kind.module(), kind.level());
-        ItemStack item = this.modules.create(kind);
+    /**
+     * The item lies in the inventory when {@code answer} hears of a delivery.
+     *
+     * @param item a module or a kit
+     */
+    void buy(Player player, ItemStack item, Price price, ShopTill.Answer answer) {
         if (price.coins() > 0 && this.money.get().isPresent()) {
             this.till.buy(player, item, 1, price.coins(), () -> handIn(player, price, answer), answer);
             return;

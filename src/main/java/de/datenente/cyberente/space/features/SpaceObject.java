@@ -23,10 +23,12 @@
  */
 package de.datenente.cyberente.space.features;
 
+import com.google.gson.JsonElement;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /** The content of {@code config.json}, see {@link SpaceConfig}. */
 @Getter
@@ -35,6 +37,23 @@ public class SpaceObject {
 
     int configVersion;
 
+    VehicleOwner vehicleOwner = new VehicleOwner();
+
     /** Whether a feature ({@link Feature#id}) is on. */
     Map<String, Boolean> features = new LinkedHashMap<>();
+
+    /** Room and prices of the storages, see {@code StorageConfig}; as it is written, so a mistake there spoils nothing else. */
+    @Nullable JsonElement storage;
+
+    /** When a vehicle is free for everybody. */
+    @Getter
+    @Setter
+    public static class VehicleOwner {
+
+        /** After its owner has not sat in it for so long. */
+        int unusedMinutes = 30;
+
+        /** After its owner has left the server for so long. */
+        int awayMinutes = 30;
+    }
 }

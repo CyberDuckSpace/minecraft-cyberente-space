@@ -57,7 +57,12 @@ class BaseDirectoryTest {
     private final BaseRegistry registry = mock();
     private final Messages messages = mock();
     private final BaseDirectory directory = new BaseDirectory(
-            this.messages, this.registry, mock(MoonStation.class), mock(LandingPads.class), mock(Runways.class));
+            this.messages,
+            this.registry,
+            mock(MoonStation.class),
+            mock(LandingPads.class),
+            List.of(),
+            mock(Runways.class));
 
     @BeforeEach
     void bases() {

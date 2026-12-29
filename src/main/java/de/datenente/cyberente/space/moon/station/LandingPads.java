@@ -149,20 +149,24 @@ public final class LandingPads implements Listener {
     // region Mission leader
     /** Where the mission leader stands in the small station; empty until it is finished. On the global region. */
     public Optional<Location> leaderPlace(World world) {
-        if (!isMars(world)) return Optional.empty();
-        return this.marker.read(world).filter(Entry::done).map(entry -> {
-            Location place = MoonStation.location(world, entry, PadBlueprint.STATION_LEADER);
-            place.setYaw(PadBlueprint.STATION_LEADER_YAW);
-            return place;
-        });
+        return personPlace(world, PadBlueprint.STATION_LEADER, PadBlueprint.STATION_LEADER_YAW);
     }
 
     /** Where the shopkeeper of the small station stands; empty until it is finished. On the global region. */
     public Optional<Location> shopPlace(World world) {
+        return personPlace(world, PadBlueprint.STATION_SHOP, PadBlueprint.STATION_SHOP_YAW);
+    }
+
+    /** Where the one who buys from players stands there; empty until it is finished. On the global region. */
+    public Optional<Location> buyerPlace(World world) {
+        return personPlace(world, PadBlueprint.STATION_BUYER, PadBlueprint.STATION_BUYER_YAW);
+    }
+
+    private Optional<Location> personPlace(World world, BlockPos feet, float yaw) {
         if (!isMars(world)) return Optional.empty();
         return this.marker.read(world).filter(Entry::done).map(entry -> {
-            Location place = MoonStation.location(world, entry, PadBlueprint.STATION_SHOP);
-            place.setYaw(PadBlueprint.STATION_SHOP_YAW);
+            Location place = MoonStation.location(world, entry, feet);
+            place.setYaw(yaw);
             return place;
         });
     }
@@ -253,15 +257,18 @@ public final class LandingPads implements Listener {
                         .read(world)
                         .filter(Entry::done)
                         .map(entry ->
-                                new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms::inMarsStation)));
+                                new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms.marsStation(entry))));
     }
 
     /** Players must not take finished pads and the small station apart. */
     public void protect(StationZone zone) {
         Map<BlockPos, Material> pad = StationZone.solid(PadBlueprint.pad().blocks());
         Map<BlockPos, Material> small = StationZone.solid(PadBlueprint.station().blocks());
+        Map<BlockPos, Material> before =
+                StationZone.solid(PadBlueprint.station(false).blocks());
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(entry, isMars(world) ? small : pad)));
+                .map(entry -> new StationZone.Building(
+                        entry, !isMars(world) ? pad : entry.hasStorageRoom() ? small : before)));
     }
 
     /** On the global region. */

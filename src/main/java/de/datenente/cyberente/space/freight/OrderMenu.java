@@ -23,12 +23,12 @@
  */
 package de.datenente.cyberente.space.freight;
 
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.auction.AuctionAccess;
-import de.datenente.cyberente.space.auction.Windows;
 import de.datenente.cyberente.space.freight.TripDatabase.Page;
+import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.storage.StationBases;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -51,6 +51,7 @@ final class OrderMenu {
     private final CrateYard yard;
     private final StationBases bases;
     private final OrderTexts texts;
+    private final BoxWorld boxes;
 
     /** What the windows about orders and crates work with. */
     record Parts(
@@ -63,7 +64,8 @@ final class OrderMenu {
             FreightDesk desk,
             CrateYard yard,
             StationBases bases,
-            OrderTexts texts) {}
+            OrderTexts texts,
+            BoxWorld boxes) {}
 
     OrderMenu(Parts parts) {
         this.messages = parts.messages();
@@ -76,6 +78,7 @@ final class OrderMenu {
         this.yard = parts.yard();
         this.bases = parts.bases();
         this.texts = parts.texts();
+        this.boxes = parts.boxes();
     }
 
     // region List
@@ -102,7 +105,7 @@ final class OrderMenu {
     private record Listing(@Nullable Order own, Page page) {}
 
     private void show(Player player, Listing listing, int page, AuctionAccess.Visit visit) {
-        List<ActionButton> buttons = new ArrayList<>();
+        List<MenuEntry> buttons = new ArrayList<>();
         if (listing.own() != null) {
             add(
                     buttons,
@@ -110,7 +113,11 @@ final class OrderMenu {
                     Material.COMPASS,
                     clicker -> order(clicker, listing.own()));
         }
-        add(buttons, this.messages.text("freight.list.crates"), Material.BARREL, this::crates);
+        add(
+                buttons,
+                this.messages.text(this.boxes.isOn() ? "cargo.list.own" : "freight.list.crates"),
+                Material.BARREL,
+                this::crates);
         for (Order order : listing.page().orders()) {
             Component label = this.messages.text(
                     "freight.list.entry",
@@ -134,11 +141,10 @@ final class OrderMenu {
                 player,
                 this.messages.text("freight.list.title"),
                 List.of(this.messages.text(isEmpty ? "freight.list.empty" : "freight.list.hint")),
-                buttons,
-                this.windows.close());
+                buttons);
     }
 
-    private void add(List<ActionButton> buttons, Component label, Material icon, Consumer<Player> onClick) {
+    private void add(List<MenuEntry> buttons, Component label, Material icon, Consumer<Player> onClick) {
         buttons.add(this.windows.button(label, icon, onClick));
     }
     // endregion
@@ -149,7 +155,7 @@ final class OrderMenu {
         this.access.visit(
                 player,
                 visit -> this.windows.load(player, this.crates.goods(order.crate()), goods -> {
-                    List<ActionButton> buttons = new ArrayList<>();
+                    List<MenuEntry> buttons = new ArrayList<>();
                     boolean isOwner = order.crate().owner().equals(player.getUniqueId());
                     if (order.isCarriedBy(player.getUniqueId())) {
                         add(
@@ -182,7 +188,7 @@ final class OrderMenu {
                             this.messages.text("freight.order.title"),
                             this.texts.describe(order, goods, visit.service()),
                             buttons,
-                            this.windows.back(this::open));
+                            this::open);
                 }));
     }
 
@@ -194,14 +200,17 @@ final class OrderMenu {
                 result -> this.messages.send(
                         player,
                         switch (result) {
-                            case ACCEPTED -> "freight.accepted";
+                            case ACCEPTED -> this.boxes.isOn() ? "cargo.order.accepted" : "freight.accepted";
                             case BUSY -> "freight.busy";
                             case GONE -> "freight.gone";
                         }));
     }
 
     private void giveUp(Player player, Order order) {
-        tell(player, this.trips.giveUp(order, player.getUniqueId()), "freight.given-up");
+        tell(
+                player,
+                this.trips.giveUp(order, player.getUniqueId()),
+                this.boxes.isOn() ? "cargo.order.given-up" : "freight.given-up");
     }
 
     /** Also from the window of the crate, while the orders are switched off. */
@@ -223,8 +232,12 @@ final class OrderMenu {
     // region Own crates
     private void crates(Player player) {
         if (!this.access.isAllowed(player)) return;
+        if (this.boxes.isOn()) {
+            this.boxes.showOwn(player);
+            return;
+        }
         this.windows.load(player, this.crates.of(player.getUniqueId()), crates -> {
-            List<ActionButton> buttons = new ArrayList<>();
+            List<MenuEntry> buttons = new ArrayList<>();
             for (FreightDatabase.Contents contents : crates) {
                 Component label = this.messages.text(
                         contents.order() == null ? "crate.list.entry" : "crate.list.entry-order",
@@ -240,13 +253,13 @@ final class OrderMenu {
                     this.messages.text("freight.list.crates"),
                     List.of(this.messages.text(crates.isEmpty() ? "crate.list.empty" : "crate.list.hint")),
                     buttons,
-                    this.windows.back(this::open));
+                    this::open);
         });
     }
 
     /** For a crate that is gone, e.g. because its world was made anew. */
     private void offerRescue(Player player, Crate crate) {
-        List<ActionButton> buttons = this.bases.all().stream()
+        List<MenuEntry> buttons = this.bases.all().stream()
                 .map(base -> this.windows.button(
                         this.messages.text("crate.rescue.button", base.name()),
                         Material.CHEST,
@@ -257,7 +270,7 @@ final class OrderMenu {
                 this.texts.place(crate),
                 List.of(this.messages.text("crate.rescue.hint")),
                 buttons,
-                this.windows.back(this::crates));
+                this::crates);
     }
     // endregion
 }

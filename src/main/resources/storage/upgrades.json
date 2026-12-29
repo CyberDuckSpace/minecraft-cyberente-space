@@ -1,0 +1,23 @@
+{
+  "laser_gun": {
+    "levels": [
+      { "damage": 7, "range": 38, "pauseTicks": 14, "coins": 150, "crystals": 8, "ore": 2 },
+      { "damage": 8, "range": 44, "pauseTicks": 13, "coins": 400, "crystals": 12, "ore": 10 },
+      { "damage": 9, "range": 50, "pauseTicks": 12, "coins": 1000, "crystals": 16, "ore": 20 }
+    ]
+  },
+  "gravity_laser": {
+    "levels": [
+      { "reach": 13, "speedPercent": 120, "monsterWidth": 1.7, "lasers": 1.5, "coins": 150, "crystals": 8, "ore": 2 },
+      { "reach": 14, "speedPercent": 140, "monsterWidth": 2, "lasers": 2, "coins": 400, "crystals": 12, "ore": 10 },
+      { "reach": 15, "speedPercent": 160, "monsterWidth": 2.5, "lasers": 3, "coins": 1000, "crystals": 16, "ore": 20 }
+    ]
+  },
+  "tractor_beam": {
+    "levels": [
+      { "reach": 40, "blocksPerSecond": 6.5, "moreTargets": 2, "coins": 150, "crystals": 8, "ore": 2 },
+      { "reach": 48, "blocksPerSecond": 8, "moreTargets": 4, "coins": 400, "crystals": 12, "ore": 10 },
+      { "reach": 56, "blocksPerSecond": 10, "moreTargets": 8, "coins": 1000, "crystals": 16, "ore": 20 }
+    ]
+  }
+}

@@ -26,7 +26,9 @@ package de.datenente.cyberente.space.missions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -37,7 +39,7 @@ import com.google.gson.JsonParser;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.haul.HaulTask;
-import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
+import de.datenente.cyberente.space.missions.rescue.CampTask;
 import de.datenente.cyberente.space.missions.site.RepairTask;
 import de.datenente.cyberente.space.missions.site.SignalTask;
 import de.datenente.cyberente.space.missions.transport.TransportTask;
@@ -47,6 +49,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -60,6 +63,7 @@ class MissionConfigTest {
     private static final Map<String, MissionItem> ITEMS = Stream.of(
                     "cyberente:moon_crystal",
                     "cyberente:mars_ore",
+                    "cyberente:glow_resin",
                     "iron_ingot",
                     "gold_ingot",
                     "diamond",
@@ -94,7 +98,15 @@ class MissionConfigTest {
             "supply_mars_base",
             "haul_container",
             "haul_engine",
-            "haul_satellite");
+            "haul_satellite",
+            "earth_probe",
+            "earth_weather",
+            "earth_bandits",
+            "earth_container",
+            "verdania_resin",
+            "verdania_poachers",
+            "verdania_animals",
+            "verdania_last_ones");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
@@ -110,6 +122,8 @@ class MissionConfigTest {
     Path folder;
 
     private static final Map<String, TaskSettings.Factory> KINDS = Map.of(
+            "rescue_animals",
+            TaskSettings.Factory.always(CampTask.animals(mock(), mock())),
             "deliver",
             settings -> new DeliverTask(mock(Messages.class), settings.items()),
             "rescue_cows",
@@ -121,9 +135,9 @@ class MissionConfigTest {
             "defeat",
             DefeatTask.factory(mock(), mock(), run -> List.of()),
             "rescue_people",
-            TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
+            TaskSettings.Factory.always(CampTask.people(mock(), mock())),
             "haul",
-            HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), block -> false, () -> true)),
+            HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true)),
             "transport",
             TaskSettings.Factory.always(new TransportTask(mock(), mock())),
             "signal",
@@ -147,7 +161,7 @@ class MissionConfigTest {
                 List.of(8, 16, 32),
                 crystals.stages().stream().map(MissionStage::goal).toList());
         assertEquals(
-                List.of(10, 25, 60),
+                List.of(25, 50, 100),
                 crystals.stages().stream().map(MissionStage::coins).toList());
         assertEquals(
                 new MissionStage.Reward(ITEMS.get("iron_ingot"), 8),
@@ -364,4 +378,82 @@ class MissionConfigTest {
         assertSame(work, found.getFirst().work());
         assertTrue(late.retry().isEmpty(), "only once");
     }
+
+    // region Far stages and items with money
+    private Mission stages(String more, String stages) {
+        return this.config.mission(JsonParser.parseString(
+                "{\"id\": \"a\", \"name\": \"A\", " + more + TASK + ", \"stages\": [" + stages + "]}"));
+    }
+
+    @Test
+    void aStageSaysHowFarItIs() {
+        Mission mission = stages("", "{\"amount\": 1}, {\"amount\": 1, \"distance\": [300, 500]}");
+        assertNull(mission.stages().getFirst().distance());
+        assertEquals(new Distance(300, 500), mission.stages().getLast().distance());
+        for (String wrong : List.of("[300]", "[500, 300]", "[1, 300]", "[300, 90000]", "[300, null]", "[1, 2, 3]")) {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> stages("", "{\"amount\": 1, \"distance\": " + wrong + "}"),
+                    wrong);
+        }
+    }
+
+    @Test
+    void onlyTheLastStageHasAnItemWithMoney() {
+        String stages = "{\"amount\": 1, \"coins\": 10}, {\"amount\": 1, \"coins\": 25}";
+        assertEquals(
+                List.of(0, 13),
+                stages("", stages).stages().stream().map(MissionStage::coinItem).toList());
+        assertEquals(40, stages("\"coinItem\": 40, ", stages).stages().getLast().coinItem());
+        assertEquals(0, stages("\"coinItem\": 0, ", stages).stages().getLast().coinItem());
+        assertThrows(IllegalArgumentException.class, () -> stages("\"coinItem\": -1, ", stages));
+    }
+
+    @Test
+    void theFirstStageOfEveryBundledMissionIsNear() {
+        List<Mission> missions = this.config.load(this.folder);
+        assertTrue(missions.stream()
+                .allMatch(mission -> mission.stages().getFirst().distance() == null));
+        assertTrue(
+                missions.stream().allMatch(mission -> mission.stages().getLast().coinItem() > 0));
+        List<Distance> far = missions.stream()
+                .flatMap(mission -> mission.stages().stream())
+                .map(MissionStage::distance)
+                .filter(Objects::nonNull)
+                .toList();
+        assertTrue(far.size() > 15 && far.stream().allMatch(it -> it.from() >= 300 && it.to() <= 1000));
+    }
+
+    /** As it is on the servers: the missions are known, nothing says how far they are. */
+    @Test
+    void anOldFileGetsTheDistancesOnce() throws IOException {
+        this.config.load(this.folder);
+        Path file = this.folder.resolve("missions.json");
+        String old = Files.readString(file)
+                .replaceAll("\\s*\"distances\": true,", "")
+                .replaceAll("(?s)\\s*\"distance\": \\[[^]]*],", "")
+                .replaceAll("\\s*\"coinItem\": \\d+,", "")
+                .replace("Funkmasten reparieren", "Meine Masten");
+        assertFalse(old.contains("distance"));
+        Files.writeString(file, old);
+        Mission masts = byId(this.config.load(this.folder), "repair_masts");
+        assertEquals("Meine Masten", masts.name());
+        assertEquals(new Distance(500, 800), masts.stages().getLast().distance());
+        assertEquals(43, masts.stages().getLast().coinItem());
+
+        // An admin does not want them
+        Files.writeString(file, Files.readString(file).replaceAll("(?s)\\s*\"distance\": \\[[^]]*]", " \"near\": 1"));
+        assertNull(byId(this.config.load(this.folder), "repair_masts")
+                .stages()
+                .getLast()
+                .distance());
+    }
+
+    private static Mission byId(List<Mission> missions, String id) {
+        return missions.stream()
+                .filter(mission -> mission.id().equals(id))
+                .findFirst()
+                .orElseThrow();
+    }
+    // endregion
 }

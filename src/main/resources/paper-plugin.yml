@@ -22,16 +22,21 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
+    # Own entities for Bedrock players
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
 
 permissions:
   cyberente.space.features:
-    description: Erlaubt /space - Funktionen des Plugins an- und ausschalten.
+    description: Erlaubt /space und /space features - Funktionen des Plugins an- und ausschalten.
     default: op
   cyberente.vehicle:
-    description: Erlaubt /vehicle - Modell, Farbe und Hupe der Autos und Boote wählen, Raumschiffe färben und ihren Laderaum öffnen.
+    description: Erlaubt /vehicle - das Menü der Fahrzeuge, ihre Hupen und Steuerung.
     default: true
-  cyberente.vehicle.get:
-    description: Erlaubt, im Menü von /vehicle ein Fahrzeug zu holen. Ohne dieses Recht muss man es craften oder tauschen.
+  cyberente.vehicle.admin:
+    description: Erlaubt, die Fahrzeuge anderer zu fahren, zu färben, einzupacken und ihren Laderaum zu öffnen.
     default: op
   cyberente.build:
     description: Erlaubt /build - in geschützten Zonen (Lobby, Stationen, Landeplätze) bauen und abbauen.
@@ -60,6 +65,9 @@ permissions:
   cyberente.return:
     description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
     default: true
+  cyberente.race:
+    description: Erlaubt /race - Autorennen erstellen und mitfahren.
+    default: true
   cyberente.auction:
     description: Erlaubt /auction - im Auktionshaus kaufen und verkaufen, Abholaufträge aufgeben und annehmen.
     default: true
@@ -69,6 +77,9 @@ permissions:
   cyberente.shop:
     description: Erlaubt /shop - Raumschiffe, Ausrüstung und Sachen für Missionen kaufen.
     default: true
+  cyberente.shop.admin:
+    description: Erlaubt /shop reset - mitgelieferte Preise übernehmen.
+    default: op
   cyberente.sidebar:
     description: Erlaubt /sidebar - eigene Seitenleiste aus- und einblenden.
     default: true

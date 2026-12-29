@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.moon;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.life.PackLook;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
@@ -34,6 +35,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Cow;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.Plugin;
@@ -42,8 +44,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * The glass helmet of a moon cow. Clients do not draw equipment on cows, so a glass block display rides along and is
- * drawn around the head; it follows the cow's body through its transformation (a new entity yaw every tick would jerk).
+ * The space suit of a moon cow: a glass helmet around the head and a white coat on the body. Clients do not draw equipment on
+ * cows, so displays ride along; they follow the cow's body through their transformation (a new entity yaw every tick would
+ * jerk). The coat is a block of white concrete that the resource pack replaces, see {@link PackLook}.
  *
  * <p>Bedrock players see no displays: for them an invisible armor stand wears {@code cyberente:cow_helmet} from the
  * resource pack.
@@ -65,6 +68,14 @@ final class CowHelmet implements Consumer<TaskHandle> {
     /** Where passengers of an adult cow ride (vanilla). */
     static final float PASSENGER_HEIGHT = 1.36875f;
 
+    /** Size of the coat: a bit more than the body of an adult cow, without neck and rump. */
+    static final Vector3f COAT = new Vector3f(0.8f, 0.68f, 0.94f);
+
+    /** Its middle above the ground and behind the middle of the cow. */
+    static final float COAT_HEIGHT = 1.0625f;
+
+    static final float COAT_BACK = 0.03f;
+
     static final long PERIOD_TICKS = 2;
 
     static final int INTERPOLATION_TICKS = 3;
@@ -78,15 +89,23 @@ final class CowHelmet implements Consumer<TaskHandle> {
     final Plugin plugin;
     final BedrockPlayers bedrockPlayers;
     final BlockDisplay glass;
+    final ItemDisplay coat;
     final ArmorStand bedrockBody;
 
     float shownYaw;
     int runs;
 
-    CowHelmet(Plugin plugin, BedrockPlayers bedrockPlayers, BlockDisplay glass, ArmorStand bedrockBody, float yaw) {
+    CowHelmet(
+            Plugin plugin,
+            BedrockPlayers bedrockPlayers,
+            BlockDisplay glass,
+            ItemDisplay coat,
+            ArmorStand bedrockBody,
+            float yaw) {
         this.plugin = plugin;
         this.bedrockPlayers = bedrockPlayers;
         this.glass = glass;
+        this.coat = coat;
         this.bedrockBody = bedrockBody;
         this.shownYaw = yaw;
     }
@@ -100,6 +119,13 @@ final class CowHelmet implements Consumer<TaskHandle> {
         BlockDisplay glass = cow.getWorld().spawn(location, BlockDisplay.class, display -> {
             display.setBlock(Material.GLASS.createBlockData());
             display.setTransformation(transformation(yaw));
+            display.setInterpolationDuration(INTERPOLATION_TICKS);
+            display.setPersistent(false);
+        });
+        ItemDisplay coat = cow.getWorld().spawn(location, ItemDisplay.class, display -> {
+            display.setItemStack(PackLook.of(Material.WHITE_CONCRETE, PackLook.COW_SUIT));
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            display.setTransformation(coatTransformation(yaw));
             display.setInterpolationDuration(INTERPOLATION_TICKS);
             display.setPersistent(false);
         });
@@ -118,8 +144,9 @@ final class CowHelmet implements Consumer<TaskHandle> {
                             CustomItem.of(Material.PAPER).itemModel(ITEM_MODEL).asItemStack());
         });
         cow.addPassenger(glass);
+        cow.addPassenger(coat);
         cow.addPassenger(stand);
-        CowHelmet helmet = new CowHelmet(plugin, bedrockPlayers, glass, stand, yaw);
+        CowHelmet helmet = new CowHelmet(plugin, bedrockPlayers, glass, coat, stand, yaw);
         helmet.showToBedrockPlayers();
         scheduler.runOnTimer(glass, helmet, null, PERIOD_TICKS, PERIOD_TICKS);
     }
@@ -133,6 +160,7 @@ final class CowHelmet implements Consumer<TaskHandle> {
         if (!(this.glass.getVehicle() instanceof Cow cow)) {
             task.cancel();
             this.glass.remove();
+            if (this.coat.isValid()) this.coat.remove();
             if (this.bedrockBody.isValid()) this.bedrockBody.remove();
             return;
         }
@@ -142,6 +170,8 @@ final class CowHelmet implements Consumer<TaskHandle> {
         this.shownYaw = yaw;
         this.glass.setInterpolationDelay(0);
         this.glass.setTransformation(transformation(yaw));
+        this.coat.setInterpolationDelay(0);
+        this.coat.setTransformation(coatTransformation(yaw));
         if (this.bedrockBody.isValid()) this.bedrockBody.setRotation(yaw, 0f);
     }
 
@@ -152,6 +182,13 @@ final class CowHelmet implements Consumer<TaskHandle> {
                 player.showEntity(this.plugin, this.bedrockBody);
             }
         }
+    }
+
+    /** An item is drawn around its middle and looks forward with its north side. */
+    static Transformation coatTransformation(float yaw) {
+        Quaternionf rotation = new Quaternionf().rotationY((float) Math.toRadians(-yaw));
+        Vector3f middle = new Vector3f(0, COAT_HEIGHT - PASSENGER_HEIGHT, -COAT_BACK);
+        return new Transformation(rotation.transform(middle), rotation, new Vector3f(COAT), new Quaternionf());
     }
 
     /** The glass cube around the head of a cow looking in this direction (yaw 0 = +Z). */

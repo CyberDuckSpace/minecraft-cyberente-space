@@ -9,11 +9,11 @@
 ## 📥 Installation
 
 [Core](https://github.com/keksgauner/minecraft-cyberente-core) lädt Space von selbst. Neu installiert ist alles aus:
-`/space` zeigt die Funktionen, `/space enable <funktion>` schaltet sie ein.
+`/space features` zeigt die Funktionen, `/space features enable <funktion>` schaltet sie ein.
 
 ## 📚 Mehr
 
-[Rezepte](docs/recipes.md) · [Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) · [API für Missionen](docs/missions-api.md) · [Fahrzeuge für Entwickler](docs/vehicles.md) ·
+[Rezepte](docs/recipes.md) · [Funktionen](docs/features.md) · [Befehle](docs/commands.md) · [Konfiguration](docs/configuration.md) · [Preise](docs/economy.md) · [API für Missionen](docs/missions-api.md) · [Fahrzeuge für Entwickler](docs/vehicles.md) ·
 [Hilfe für Spieler](docs/help.md) · [Wie alles zusammenhängt](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/architecture.md)
 
 ## 🧪 Selbst bauen
@@ -24,6 +24,7 @@ Mit JDK 25:
 ./gradlew build        # build/libs/CyberEnte-Space-paper.jar
 ./gradlew runServer    # Testserver zum Ausprobieren
 ./gradlew serverTest   # automatische Tests auf einem echten Server
+./gradlew serverTest -PtestOnly=guards,races   # nur diese Gruppen, alle stehen in SpaceServerTest
 ```
 
 ## 👥 Autoren

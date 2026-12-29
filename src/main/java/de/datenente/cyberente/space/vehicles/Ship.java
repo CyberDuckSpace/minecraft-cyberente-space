@@ -40,7 +40,7 @@ import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A spaceship of any {@link ShipKind}: its shape comes from {@link ShipModels}, what only this kind can do is its
+ * A spaceship or plane of any {@link ShipKind}: its shape comes from {@link ShipModels}, what only this kind can do is its
  * {@link ShipAbility}. It stands in the world like a {@link Car}: only its root is saved. The pilot flies it with W/S and
  * A/D, with the jump key up and the sprint key down; it hovers without keys. Without a pilot it sinks to the ground.
  *
@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Runs on the seat's entity scheduler (Folia: the region owning the ship), like a car.
  */
-public final class Ship implements Vehicle, Consumer<TaskHandle> {
+public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
 
     /** A flying ship saves its place this often. */
     static final int SAVE_INTERVAL_TICKS = 10;
@@ -71,12 +71,15 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     private final ShipHelm helm;
     private final VehicleTools tools;
     private final BedrockSignal bedrockSignal;
-    private final CarHits hits = new CarHits();
+    private final CarHits hits = new CarHits(CarHits.USUAL);
 
     private ShipData data;
 
     private TaskHandle task = TaskHandle.NONE;
     private int ticks;
+
+    /** Only while the ship is above the sky and everybody in it goes dark. */
+    private @Nullable ShipDeparture leaving;
 
     /** The angle of the underside. */
     private float spin;
@@ -86,14 +89,13 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     private int stillTicks;
 
-    private @Nullable UUID lastPilot;
-
     private volatile boolean removed;
 
     // region Building
     private Ship(Marker root, ShipData data, ShipServices services, ShipFleet fleet) {
         this.root = new VehicleRoot(root, services.platform().isFolia());
         this.data = data;
+        boolean isPlane = data.kind().isPlane();
         this.model = services.models().of(data.kind());
         this.services = services;
         this.fleet = fleet;
@@ -104,17 +106,22 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.body = new ShipBody(place, this, fleet);
         this.bedrockSignal = new BedrockSignal(this.body.bedrockBody);
         this.ground = new ShipGround(this.body.seat, this.model.height());
-        this.effects = new ShipEffects(this.body.seat, this.model.engines());
+        this.effects = new ShipEffects(this.body.seat, this.model.engines(), isPlane);
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
-        this.tools = new VehicleTools(this, services.vehicle(), ControlGroup.SHIP, services.horns(), actions());
+        this.tools = new VehicleTools(
+                this,
+                services.vehicle(),
+                isPlane ? ControlGroup.PLANE : ControlGroup.SHIP,
+                isPlane ? HornGroup.PLANE : HornGroup.SHIP,
+                actions());
     }
 
-    /** Every ship can travel. */
+    /** Every ship can travel, planes stay in their world. */
     private List<VehicleTool> actions() {
         List<VehicleTool> actions = new ArrayList<>(this.ability.tools());
-        actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
+        if (!this.data.kind().isPlane()) actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
         return actions;
     }
 
@@ -147,6 +154,31 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         ShipTag.write(root().getPersistentDataContainer(), this.data);
         this.body.paint(this.data);
     }
+
+    @Override
+    public @Nullable String color() {
+        return this.data.color();
+    }
+
+    @Override
+    public @Nullable UUID owner() {
+        return ShipTag.owner(root().getPersistentDataContainer());
+    }
+
+    @Override
+    public void setOwner(UUID owner) {
+        ShipTag.writeOwner(root().getPersistentDataContainer(), owner);
+    }
+
+    @Override
+    public void pack(Player player) {
+        this.fleet.pack(player, this);
+    }
+
+    @Override
+    public Optional<Consumer<Player>> hold() {
+        return this.ability.hold();
+    }
     // endregion
 
     // region Who and where
@@ -172,6 +204,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return this.services;
     }
 
+    @Override
+    public GunServices guns() {
+        return this.services.guns();
+    }
+
     ShipFleet fleet() {
         return this.fleet;
     }
@@ -185,26 +222,64 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         return this.ticks;
     }
 
-    /** The middle of the ship on its lowest level; the yaw is where its front points. */
-    Location place() {
+    @Override
+    public Location place() {
         Location place = this.body.seat.getLocation();
         place.setYaw(this.flight.yaw());
         place.setPitch(0f);
         return place;
     }
 
-    /** The direction of the front, length 1. */
-    Vector forward() {
+    @Override
+    public Vector forward() {
         return CarBody.offset(this.flight.yaw(), 0f, 1f);
     }
 
+    /** What its cargo boxes are saved with in the database: stays the same when it is packed with boxes in it. */
+    public UUID cargoId() {
+        return ShipTag.cargo(root().getPersistentDataContainer()).orElseGet(() -> root().getUniqueId());
+    }
+
+    /** How many cargo boxes were in it when somebody last knew, see {@link ShipCargo#count}. */
+    public int savedCargo() {
+        return ShipTag.cargoCount(root().getPersistentDataContainer());
+    }
+
+    public void saveCargo(int count) {
+        if (count != savedCargo()) ShipTag.writeCargo(root().getPersistentDataContainer(), cargoId(), count);
+    }
+
+    /** How strong its tractor beam is, and how much it takes in. */
+    public BeamPower beam() {
+        BeamPower usual = this.data.kind().beam();
+        return this.services.beamLevels().at(this.data.beam()).map(usual::with).orElse(usual);
+    }
+
+    /** The level of its beam; 0 as well while levels do not count. */
+    int beamLevel() {
+        return this.services.beamLevels().isOn() ? this.data.beam() : 0;
+    }
+
+    /** The ground behind it, where it opens for cargo; the yaw points forward. Null if it only takes it from below. */
+    public @Nullable Location stern() {
+        Float behind = this.data.kind().stern();
+        Location place = place();
+        return behind == null ? null : place.add(CarBody.offset(place.getYaw(), 0f, behind));
+    }
+
+    /** How many animals and passengers are in it. */
+    int creatures() {
+        return ShipTag.boxes(root().getPersistentDataContainer()).size()
+                + passengers().size();
+    }
+
     /** Whether it has landed and does not move. */
-    boolean isStanding() {
+    public boolean isStanding() {
         return !this.removed && this.body.isClickable();
     }
 
     /** Blocks between the ship and the ground below it. */
-    double gap() {
+    public double gap() {
         return this.ground.gap();
     }
 
@@ -225,7 +300,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     /** Who flew last, if they are online. */
     Optional<Player> lastPilot() {
-        return Optional.ofNullable(this.lastPilot).map(Bukkit::getPlayer);
+        return Optional.ofNullable(this.tools.lastDriver()).map(Bukkit::getPlayer);
     }
 
     List<Player> passengers() {
@@ -246,6 +321,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     }
 
     @Override
+    public int hitsLeft() {
+        return this.hits.left();
+    }
+
+    @Override
     public @Nullable Location exit(Entity seat) {
         return CarExit.find(this.body.seat.getLocation(), this.flight.yaw(), this.model.exits());
     }
@@ -262,12 +342,11 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     /** The pilot has just got in. */
     void start(Player pilot) {
-        this.lastPilot = pilot.getUniqueId();
         this.helm.takeOver(pilot);
         if (this.autopilot.isManual()) this.autopilot.takeOver();
         this.ability.stop();
         this.tools.take(pilot);
-        sound(Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.5f);
+        this.effects.start();
     }
     // endregion
 
@@ -283,8 +362,10 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
             return;
         }
         this.ticks++;
+        this.services.vehicle().owners().tick(this);
         this.autopilot.count();
         this.ability.watch();
+        this.services.cargo().tick(this);
         this.tools.tick();
         Player pilot = driver();
         this.bedrockSignal.show(pilot == null ? BedrockSignal.NOBODY : BedrockSignal.DRIVEN);
@@ -309,6 +390,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
      * @return whether the ship left this world
      */
     private boolean steer(@Nullable Player pilot) {
+        if (pilot == null || this.autopilot.departure() == null) stayHere();
         if (pilot == null && this.autopilot.phase() != ShipTrip.Phase.DESCENT) {
             this.autopilot.rest();
             return false;
@@ -320,24 +402,49 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         }
         this.helm.letGo();
         Location destination = this.autopilot.departure();
-        if (destination == null) {
-            this.autopilot.fly(pilot, this.body.seat.getLocation().getY());
-            return false;
+        if (pilot != null && destination != null && isReadyToLeave(destination)) return leave(pilot, destination);
+        this.autopilot.fly(pilot, this.body.seat.getLocation().getY());
+        return false;
+    }
+
+    private boolean isReadyToLeave(Location destination) {
+        if (this.leaving == null) {
+            this.leaving = new ShipDeparture(this.services.fade(), riders(), destination);
         }
         // Folia: the root must have arrived here before it can go on
-        if (this.root.isMoving()) return false;
-        this.fleet.depart(this, destination);
+        return this.leaving.isReady() && !this.root.isMoving();
+    }
+
+    private boolean leave(Player pilot, Location destination) {
+        ShipDeparture crew = this.leaving;
+        if (crew.isStaying(pilot)) {
+            stayHere();
+            this.autopilot.callOff(pilot, "ufo.trip.aborted");
+            return false;
+        }
+        this.leaving = null;
+        crew.leaveWith(riders());
+        this.fleet.depart(this, pilot, destination, crew);
         return true;
+    }
+
+    /** It does not leave this world, or not yet. */
+    private void stayHere() {
+        if (this.leaving == null) return;
+        this.leaving.cancel();
+        this.leaving = null;
     }
 
     private void move() {
         // Not into the void
-        if (this.flight.climb() < 0 && this.ground.isAtBottom()) this.flight.stop();
+        if (this.flight.climb() < 0 && this.ground.isAtBottom())
+            this.flight.bottom(this.data.kind().isPlane());
         // Only the small seat collides: without this the riders would be pushed into the ceiling
         if (this.flight.climb() > 0 && !this.ground.freeAbove(this.flight.climb())) this.flight.ceiling();
         float yaw = this.flight.yaw();
         Vector velocity =
                 forward().multiply(this.flight.speed()).add(this.flight.drift()).setY(this.flight.climb());
+        if (this.data.kind().isPlane()) this.helm.keepInside(velocity);
         this.body.seat.setVelocity(velocity);
         this.body.seat.setRotation(yaw, 0f);
         this.body.moveSeats(velocity, yaw);
@@ -418,7 +525,9 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     public void removeBody() {
         this.removed = true;
         this.ability.close();
+        this.services.cargo().gone(this);
         this.autopilot.close();
+        stayHere();
         this.task.cancel();
         this.body.remove();
     }
@@ -427,7 +536,9 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
     public void removeBodyLater() {
         this.removed = true;
         this.ability.close();
+        this.services.cargo().gone(this);
         this.autopilot.close();
+        stayHere();
         this.task.cancel();
         this.body.removeLater(this.services.scheduler());
     }

@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
-An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/item cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `ship_rocket`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `moon_crystal`, `mars_ore`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
+An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `glow_resin`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -14,9 +14,23 @@ Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöc
 <img src="images/recipes/ship_freighter.svg" alt="Rezept: Frachter" width="420">
 <img src="images/recipes/ship_fighter.svg" alt="Rezept: Jäger" width="420">
 
+**Flugzeuge:** Craften geht nur mit dem Schalter `planes`.
+
+<img src="images/recipes/plane_sport.svg" alt="Rezept: Sportflugzeug" width="420">
+<img src="images/recipes/plane_travel.svg" alt="Rezept: Reiseflugzeug" width="420">
+<img src="images/recipes/plane_cargo.svg" alt="Rezept: Frachtflugzeug" width="420">
+<img src="images/recipes/plane_combat.svg" alt="Rezept: Kampfflugzeug" width="420">
+
 <img src="images/recipes/ship_rocket.svg" alt="Rezept: Rakete" width="420">
 
-Raketen für den Jäger gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
+Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
+
+**Kampf-Sachen:** Craften geht nur mit dem Schalter `combat_gear`. Verzauberungen und Schaden von Schwert und Schild bleiben.
+
+<img src="images/recipes/energy_blade.svg" alt="Rezept: Energieklinge" width="420">
+<img src="images/recipes/energy_shield.svg" alt="Rezept: Energieschild" width="420">
+<img src="images/recipes/space_ration.svg" alt="Rezept: Weltraum-Ration" width="420">
+<img src="images/recipes/med_kit.svg" alt="Rezept: Med-Kit" width="420">
 
 <img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
 <img src="images/recipes/air_generator.svg" alt="Rezept: Lufterzeuger" width="420">
@@ -26,10 +40,10 @@ Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `air_ge
 
 <img src="images/recipes/loading_crate.svg" alt="Rezept: Verladekiste" width="420">
 
-Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders`.
+Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders` und nicht, solange `cargo_boxes` an ist: Frachtboxen gibt es bei Nova.
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
-`suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant. Module gibt es nicht an der Werkbank, sondern an der
+`suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant, mit `combat_suit` auch aus Kette oder Kupfer. Module gibt es nicht an der Werkbank, sondern an der
 Anzugbank in den Stationen ([Preise](configuration.md#anzugbank)).
 
 <img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">
@@ -46,6 +60,7 @@ Anzugbank in den Stationen ([Preise](configuration.md#anzugbank)).
 <img src="images/recipes/vehicle_van.svg" alt="Rezept: Bus" width="400">
 <img src="images/recipes/vehicle_rover.svg" alt="Rezept: Raumauto" width="400">
 <img src="images/recipes/vehicle_battle.svg" alt="Rezept: Kampfauto" width="400">
+<img src="images/recipes/vehicle_armored.svg" alt="Rezept: Panzerwagen" width="400">
 <img src="images/recipes/vehicle_speedboat.svg" alt="Rezept: Rennboot" width="400">
 <img src="images/recipes/vehicle_motorboat.svg" alt="Rezept: Motorboot" width="400">
 <img src="images/recipes/vehicle_fishingboat.svg" alt="Rezept: Fischerboot" width="400">

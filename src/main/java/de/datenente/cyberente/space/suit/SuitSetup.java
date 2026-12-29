@@ -24,29 +24,32 @@
 package de.datenente.cyberente.space.suit;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.features.SwitchedCommand;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.items.ExtraItems.Choice;
+import de.datenente.cyberente.menu.MenuArea;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.backpack.BackpackListener;
 import de.datenente.cyberente.space.suit.backpack.Backpacks;
 import de.datenente.cyberente.space.suit.bench.BenchBlock;
 import de.datenente.cyberente.space.suit.bench.BenchModule;
-import de.datenente.cyberente.space.suit.bench.SuitPrices;
 import de.datenente.cyberente.space.suit.effects.EffectsListener;
 import de.datenente.cyberente.space.suit.effects.SuitEffects;
+import de.datenente.cyberente.space.suit.improvements.SuitUpgrades;
 import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.worlds.WorldRules;
-import de.datenente.cyberente.switches.SwitchedCommand;
-import de.datenente.cyberente.switches.SwitchedRecipe;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -57,6 +60,7 @@ import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -70,6 +74,7 @@ public final class SuitSetup {
      *
      * @param hidden whether somebody is invisible for others
      * @param inStation where a suit bench works
+     * @param upgradables what gets better at the bench besides suits
      */
     public record Services(
             JavaPlugin plugin,
@@ -80,13 +85,15 @@ public final class SuitSetup {
             Features features,
             Map<PlanetOre, OreItem> ores,
             Predicate<Player> hidden,
-            Predicate<Block> inStation) {}
+            Predicate<Block> inStation,
+            List<Upgradable> upgradables) {}
 
     private final Services services;
     private final SuitItems items;
     private final ModuleItems modules;
     private final Backpacks backpacks;
     private final SuitEffects effects;
+    private final BenchModule bench;
     private final Command command;
 
     public SuitSetup(Services services) {
@@ -96,35 +103,64 @@ public final class SuitSetup {
         Messages messages = services.messages();
         CyberEnteCore core = services.core();
         BooleanSupplier enabled = services.features().when(Feature.SUIT_MODULES);
-        this.items = new SuitItems(messages);
+        BooleanSupplier combat = services.features().when(Feature.COMBAT_SUIT);
+        SuitConfig config = SuitConfig.load(services.plugin().getDataFolder().toPath(), logger);
+        SuitRules rules = config.rules(combat);
+        this.items = new SuitItems(messages, rules);
         this.modules = new ModuleItems(messages);
-        addItems(enabled);
+        addItems(enabled, combat);
         // Also while it is off: finished suits stay, with what is in them
-        listen(new SuitListener(this.items, scheduler, core.getResourcePackPlayers()::hasPack));
+        SuitListener looks = new SuitListener(this.items, scheduler, core.getResourcePackPlayers()::hasPack);
+        listen(looks);
         listen(new SuitGuard(this.items, messages));
 
         this.backpacks = new Backpacks(logger, scheduler, messages, enabled);
         listen(new BackpackListener(this.backpacks));
         SuitEffects.Surroundings surroundings = new SuitEffects.Surroundings(
                 WorldRules::isSpaceWorld, core.getBedrockPlayers()::isBedrock, services.hidden());
-        this.effects = new SuitEffects(services.plugin(), scheduler, messages, enabled, surroundings);
+        this.effects = new SuitEffects(services.plugin(), scheduler, messages, enabled, rules, surroundings);
         listen(new EffectsListener(this.effects));
         services.features().onChange(Feature.SUIT_MODULES, on -> {
             this.effects.refreshAll();
             if (!on) this.backpacks.closeAll();
         });
 
-        SuitPrices prices = SuitPrices.load(services.plugin().getDataFolder().toPath(), logger);
-        new BenchModule(
-                        new BenchModule.Services(logger, scheduler, messages, core::getMoney, services.ores()),
-                        prices,
+        MenuArea area = SpaceMenus.suit(core, messages);
+        Menus menus = core.getMenus().in(area);
+        this.bench = new BenchModule(
+                new BenchModule.Services(
+                        logger,
+                        scheduler,
+                        messages,
+                        menus,
+                        area,
+                        core.getSlotPictures(),
+                        core::getMoney,
+                        services.ores(),
+                        core.getBedrockPlayers()::isBedrock,
+                        core.getResourcePackPlayers()::hasPack,
+                        services.inStation()),
+                new BenchModule.Goods(
+                        config.modules(),
                         this.items,
                         this.modules,
-                        services.inStation(),
-                        enabled)
-                .listeners()
-                .forEach(this::listen);
-        this.command = command(enabled);
+                        Stream.concat(
+                                        Stream.of(new SuitUpgrades(messages, this.items, rules)),
+                                        services.upgradables().stream())
+                                .toList()),
+                enabled,
+                combat);
+        this.bench.listeners().forEach(this::listen);
+        services.features().onChange(Feature.COMBAT_SUIT, on -> {
+            looks.dressEverybody();
+            this.effects.refreshAll();
+            if (!on) this.bench.closeAll();
+        });
+        // What lies on the bench goes back
+        services.features().onChange(Feature.UPGRADES, on -> {
+            if (!on) this.bench.closeAll();
+        });
+        this.command = command(enabled, menus);
     }
 
     private void listen(Listener listener) {
@@ -132,13 +168,15 @@ public final class SuitSetup {
     }
 
     // region Items
-    private void addItems(BooleanSupplier hasModules) {
+    private void addItems(BooleanSupplier hasModules, BooleanSupplier combat) {
         BooleanSupplier enabled = this.services.features().when(Feature.SUIT);
         this.items.registerRecipes(
                 this.services.plugin(),
                 this.services.ores().get(PlanetOre.MOON_CRYSTAL).create(1));
         listen(new SwitchedRecipe(recipe -> isNetheriteSuit(recipe.getResult()), enabled));
-        listen(new SwitchedRecipe(recipe -> SuitItems.isOtherArmor(recipe.getResult()), hasModules));
+        listen(new SwitchedRecipe(
+                recipe -> SuitItems.isOtherArmor(recipe.getResult()) && !isCombatOnly(recipe.getResult()), hasModules));
+        listen(new SwitchedRecipe(recipe -> isCombatOnly(recipe.getResult()), combat));
         for (SuitPiece piece : SuitPiece.values()) {
             for (SuitMaterial material : SuitMaterial.values()) {
                 this.services
@@ -146,7 +184,9 @@ public final class SuitSetup {
                         .getExtraItems()
                         .add(
                                 material.id(piece),
-                                material == SuitMaterial.NETHERITE ? enabled : hasModules,
+                                material == SuitMaterial.NETHERITE
+                                        ? enabled
+                                        : material.isCombatOnly() ? combat : hasModules,
                                 () -> this.items.create(piece, material));
             }
         }
@@ -181,20 +221,18 @@ public final class SuitSetup {
         return this.modules.create(new Kind(module, Integer.parseInt(choices.getOrDefault("level", "1"))));
     }
 
+    private static boolean isCombatOnly(ItemStack item) {
+        return SuitItems.materialOf(item).filter(SuitMaterial::isCombatOnly).isPresent();
+    }
+
     private static boolean isNetheriteSuit(ItemStack item) {
         return SuitItems.isSuit(item) && !SuitItems.isOtherArmor(item);
     }
     // endregion
 
-    private Command command(BooleanSupplier enabled) {
+    private Command command(BooleanSupplier enabled, Menus menus) {
         Messages messages = this.services.messages();
-        SuitMenu menu = new SuitMenu(
-                messages,
-                new MenuDialogs(this.services.scheduler(), messages),
-                this.items,
-                this.backpacks,
-                this.effects,
-                enabled);
+        SuitMenu menu = new SuitMenu(messages, menus, this.items, this.backpacks, this.effects, enabled);
         this.services
                 .quickMenu()
                 .addButton(new MenuButton(
@@ -209,6 +247,16 @@ public final class SuitSetup {
     /** {@code /suit}. */
     public Command command() {
         return this.command;
+    }
+
+    /** What armor against lasers leaves of their damage, from any thread. */
+    public double laserShare(LivingEntity target) {
+        return this.effects.laserShare(target);
+    }
+
+    /** The server stops: first the items of players. */
+    public void closeBench() {
+        this.bench.close();
     }
 
     /** The server stops. */

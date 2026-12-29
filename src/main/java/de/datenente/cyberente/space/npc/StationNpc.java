@@ -23,11 +23,13 @@
  */
 package de.datenente.cyberente.space.npc;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -71,6 +73,11 @@ public final class StationNpc {
         return this.person;
     }
 
+    /** For players. */
+    public Component name() {
+        return this.person.look().name();
+    }
+
     void click(Player player) {
         this.onClick.accept(player);
     }
@@ -85,6 +92,11 @@ public final class StationNpc {
     public boolean isNear(Player player) {
         Location place = this.places.get(player.getWorld().getUID());
         return place != null && place.distanceSquared(player.getLocation()) <= REACH * REACH;
+    }
+
+    /** The worlds in which it has a place, loaded and with a finished building. From any thread. */
+    public List<World> worlds() {
+        return this.places.values().stream().map(Location::getWorld).toList();
     }
 
     void forget(World world) {

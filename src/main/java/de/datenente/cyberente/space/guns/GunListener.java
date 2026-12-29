@@ -25,6 +25,8 @@ package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.space.upgrades.GunPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.function.BooleanSupplier;
 import org.bukkit.GameMode;
@@ -46,14 +48,21 @@ final class GunListener implements Listener {
 
     private final LaserGun gun;
     private final LaserShot shot;
+    private final Track<GunPower> levels;
     private final Messages messages;
     private final BedrockPlayers bedrockPlayers;
     private final BooleanSupplier enabled;
 
     GunListener(
-            LaserGun gun, LaserShot shot, Messages messages, BedrockPlayers bedrockPlayers, BooleanSupplier enabled) {
+            LaserGun gun,
+            LaserShot shot,
+            Track<GunPower> levels,
+            Messages messages,
+            BedrockPlayers bedrockPlayers,
+            BooleanSupplier enabled) {
         this.gun = gun;
         this.shot = shot;
+        this.levels = levels;
         this.messages = messages;
         this.bedrockPlayers = bedrockPlayers;
         this.enabled = enabled;
@@ -85,7 +94,7 @@ final class GunListener implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onClick(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND || !LaserShot.isOpponent(event.getRightClicked())) return;
+        if (event.getHand() != EquipmentSlot.HAND || !LaserShot.isTarget(event.getRightClicked())) return;
         if (!this.gun.isHeldBy(player)) return;
         event.setCancelled(true);
         shoot(player);
@@ -94,7 +103,7 @@ final class GunListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onAttack(PrePlayerAttackEntityEvent event) {
         Player player = event.getPlayer();
-        if (!LaserShot.isOpponent(event.getAttacked()) || !this.gun.isHeldBy(player)) return;
+        if (!LaserShot.isTarget(event.getAttacked()) || !this.gun.isHeldBy(player)) return;
         if (!this.bedrockPlayers.isBedrock(player)) return;
         event.setCancelled(true);
         shoot(player);
@@ -113,7 +122,8 @@ final class GunListener implements Listener {
         // The same click can arrive several times, a held button goes on clicking
         ItemStack item = player.getInventory().getItemInMainHand();
         if (player.hasCooldown(item)) return;
-        player.setCooldown(item, LaserShot.COOLDOWN_TICKS);
-        this.shot.fire(player, player.getEyeLocation());
+        GunPower power = this.levels.at(this.gun.level(item)).orElse(LaserShot.USUAL);
+        player.setCooldown(item, power.pause());
+        this.shot.fire(player, player.getEyeLocation(), power);
     }
 }

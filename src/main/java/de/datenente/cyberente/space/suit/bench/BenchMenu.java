@@ -23,152 +23,197 @@
  */
 package de.datenente.cyberente.space.suit.bench;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.suit.SuitCommand;
 import de.datenente.cyberente.space.suit.SuitItems;
+import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.suit.bench.SuitWorkshop.Part;
-import de.datenente.cyberente.space.suit.bench.SuitWorkshop.Result;
 import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import de.datenente.cyberente.space.upgrades.Upgrade;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The windows of the suit bench: parts of suits, the modules of a part, one module. All on the player's thread. Windows can
- * stay open for long, so every click asks again whether the player still stands there and what the suit has now.
+ * The suit bench as lists, for everybody without the {@link BenchWindow}: parts, what is about a part, one module or
+ * improvement. All on the player's thread. Lists can stay open for long, so every click asks again whether the player still
+ * stands there and what the part has now.
  */
 final class BenchMenu {
 
-    private static final double REACH = 8;
-
     private final Messages messages;
-    private final MenuDialogs dialogs;
+    private final Menus menus;
     private final SuitWorkshop workshop;
+    private final BenchSteps steps;
     private final BenchCounter counter;
     private final ModuleItems modules;
-    private final BooleanSupplier enabled;
+    private final BenchAccess access;
 
     BenchMenu(
             Messages messages,
-            MenuDialogs dialogs,
+            Menus menus,
             SuitWorkshop workshop,
+            BenchSteps steps,
             BenchCounter counter,
             ModuleItems modules,
-            BooleanSupplier enabled) {
+            BenchAccess access) {
         this.messages = messages;
-        this.dialogs = dialogs;
+        this.menus = menus;
         this.workshop = workshop;
+        this.steps = steps;
         this.counter = counter;
         this.modules = modules;
-        this.enabled = enabled;
+        this.access = access;
     }
 
     // region Parts
-    void open(Player player, Block bench) {
-        this.counter.deliver(player);
-        showParts(player, bench.getLocation().toCenterLocation(), null);
+    void open(Player player, Location bench) {
+        showParts(player, bench, null);
     }
 
     /** @param result of the last step, on top */
     private void showParts(Player player, Location bench, @Nullable Component result) {
-        if (!isAllowed(player, bench)) return;
+        if (!this.access.allows(player, bench)) return;
         List<Part> parts = this.workshop.parts(player);
         // A menu without buttons does not show its text
         if (parts.isEmpty()) {
-            this.messages.send(player, "suit.bench.no-suit");
+            this.messages.send(player, "suit.bench.nothing-here");
             return;
         }
-        List<ActionButton> buttons = new ArrayList<>();
+        List<MenuEntry> buttons = new ArrayList<>();
         for (Part part : parts) {
             ItemStack item = this.workshop.item(player, part).orElseThrow();
-            Component label = this.messages.text(
+            buttons.add(MenuEntry.of(label(item), MenuIcon.of(item), clicker -> showPart(clicker, bench, part, null)));
+        }
+        Component hint = this.messages.text("suit.bench.choose-item");
+        show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, null);
+    }
+
+    /** Behind its name how many slots are used, or its level. */
+    private Component label(ItemStack item) {
+        if (SuitItems.isSuit(item)) {
+            return this.messages.text(
                     "suit.bench.part",
                     item.effectiveName(),
                     SuitItems.modulesOf(item).size(),
-                    SuitItems.slotsOf(item));
-            buttons.add(this.dialogs.button(
-                    label, MenuIcon.of(item), (clicker, view) -> showPart(clicker, bench, part, null)));
+                    this.workshop.slotsOf(item));
         }
-        Component hint = this.messages.text("suit.bench.choose");
-        ActionButton close =
-                this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
-        show(player, this.messages.text("suit.bench.title"), body(result, hint), buttons, close);
+        return this.workshop.upgrades(item).stream()
+                .findFirst()
+                .map(upgrade -> this.messages.text(
+                        "suit.bench.part",
+                        item.effectiveName(),
+                        this.workshop.level(item, upgrade),
+                        upgrade.maxLevel()))
+                .orElse(item.effectiveName());
+    }
+
+    private void showPart(Player player, Location bench, Part part, @Nullable Component result) {
+        withItem(player, bench, part, item -> {
+            List<MenuEntry> buttons = new ArrayList<>();
+            SuitPiece piece = SuitItems.pieceOf(item);
+            if (piece != null) {
+                SuitModule.of(piece).forEach(module -> buttons.add(moduleButton(bench, part, item, module)));
+            }
+            for (Upgrade upgrade : this.workshop.upgrades(item)) {
+                Component label = this.messages.text(
+                        "suit.bench.upgrade-level",
+                        this.messages.text(upgrade.nameKey()),
+                        this.workshop.level(item, upgrade),
+                        upgrade.maxLevel());
+                buttons.add(MenuEntry.of(
+                        label, upgrade.icon(), clicker -> showUpgrade(clicker, bench, part, upgrade, null)));
+            }
+            if (this.workshop.canBeColored(item)) {
+                DyeColor color = SuitItems.colorOf(item).orElse(null);
+                buttons.add(MenuEntry.of(
+                        BenchColors.label(this.messages, color),
+                        BenchColors.icon(color),
+                        clicker -> showColors(clicker, bench, part)));
+            }
+            Component slots = piece == null
+                    ? null
+                    : this.messages.text(
+                            "suit.bench.slots", SuitItems.modulesOf(item).size(), this.workshop.slotsOf(item));
+            show(
+                    player,
+                    item.effectiveName(),
+                    body(result, slots),
+                    buttons,
+                    clicker -> showParts(clicker, bench, null));
+        });
+    }
+
+    private MenuEntry moduleButton(Location bench, Part part, ItemStack item, SuitModule module) {
+        int level = SuitItems.modulesOf(item).level(module);
+        Component name = this.messages.text(module.nameKey());
+        Component label = level == 0
+                ? this.messages.text("suit.bench.module", name)
+                : this.messages.text("suit.bench.module-there", name, SuitModule.numeral(level));
+        return MenuEntry.of(label, ModuleItems.icon(module), clicker -> showModule(clicker, bench, part, module, null));
     }
     // endregion
 
     // region Modules
-    private void showPart(Player player, Location bench, Part part, @Nullable Component result) {
-        withItem(player, bench, part, item -> {
-            ModuleSet present = SuitItems.modulesOf(item);
-            List<ActionButton> buttons = new ArrayList<>();
-            for (SuitModule module : SuitModule.of(part.piece())) {
-                int level = present.level(module);
-                Component name = this.messages.text(module.nameKey());
-                Component label = level == 0
-                        ? this.messages.text("suit.bench.module", name)
-                        : this.messages.text("suit.bench.module-there", name, SuitModule.numeral(level));
-                buttons.add(this.dialogs.button(
-                        label,
-                        ModuleItems.icon(module),
-                        (clicker, view) -> showModule(clicker, bench, part, module, null)));
-            }
-            Component slots = this.messages.text("suit.bench.slots", present.size(), SuitItems.slotsOf(item));
-            ActionButton back = back(clicker -> showParts(clicker, bench, null));
-            show(player, item.effectiveName(), body(result, slots), buttons, back);
-        });
-    }
-
     private void showModule(Player player, Location bench, Part part, SuitModule module, @Nullable Component result) {
         withItem(player, bench, part, item -> {
-            int level = SuitItems.modulesOf(item).level(module);
-            List<ActionButton> buttons = new ArrayList<>();
+            ModuleSet present = SuitItems.modulesOf(item);
+            int level = present.level(module);
+            BenchSteps.Done again = (text, isTold) -> showModule(player, bench, part, module, text);
+            List<MenuEntry> buttons = new ArrayList<>();
             if (level < SuitModule.MAX_LEVEL) {
                 Kind next = new Kind(module, level + 1);
                 Component label = this.messages.text(
                         level == 0 ? "suit.bench.buy" : "suit.bench.upgrade", SuitModule.numeral(next.level()));
-                buttons.add(this.dialogs.button(
-                        label, Material.EMERALD, (clicker, view) -> buy(clicker, bench, part, next)));
+                buttons.add(
+                        step(label, Material.EMERALD, bench, part, () -> this.steps.buy(player, part, next, again)));
             }
             for (int carried : this.workshop.carried(player, module)) {
                 if (carried == level) continue;
-                Kind kind = new Kind(module, carried);
-                buttons.add(this.dialogs.button(
+                buttons.add(step(
                         this.messages.text("suit.bench.install", SuitModule.numeral(carried)),
                         Material.ECHO_SHARD,
-                        (clicker, view) -> install(clicker, bench, part, kind)));
+                        bench,
+                        part,
+                        () -> again.accept(this.steps.install(player, part, new Kind(module, carried)), false)));
             }
             if (level > 0) {
-                buttons.add(this.dialogs.button(
+                buttons.add(step(
                         this.messages.text("suit.bench.remove"),
                         Material.SHEARS,
-                        (clicker, view) -> remove(clicker, bench, part, module)));
+                        bench,
+                        part,
+                        () -> again.accept(this.steps.remove(player, part, module), false)));
             }
-            ActionButton back = back(clicker -> showPart(clicker, bench, part, null));
-            show(player, this.messages.text(module.nameKey()), describe(module, level, result), buttons, back);
+            show(
+                    player,
+                    this.messages.text(module.nameKey()),
+                    describe(module, level, result),
+                    buttons,
+                    clicker -> showPart(clicker, bench, part, null));
         });
     }
 
     /** What each level does and costs. */
-    private List<DialogBody> describe(SuitModule module, int level, @Nullable Component result) {
+    private List<Component> describe(SuitModule module, int level, @Nullable Component result) {
         List<Component> lines = new ArrayList<>();
-        if (result != null) lines.add(result);
+        lines.add(result);
         for (int each = 1; each <= SuitModule.MAX_LEVEL; each++) {
             Kind kind = new Kind(module, each);
             Component effect = this.modules.effect(kind);
@@ -176,112 +221,113 @@ final class BenchMenu {
                     each == level
                             ? this.messages.text("suit.bench.level-there", SuitModule.numeral(each), effect)
                             : this.messages.text(
-                                    "suit.bench.level", SuitModule.numeral(each), effect, this.counter.price(kind)));
+                                    "suit.bench.level",
+                                    SuitModule.numeral(each),
+                                    effect,
+                                    this.counter.text(this.counter.price(kind))));
         }
         return body(lines.toArray(Component[]::new));
     }
     // endregion
 
-    // region Steps
-    /** Bought modules are built in at once. If that is no longer possible they stay in the inventory. */
-    private void buy(Player player, Location bench, Part part, Kind kind) {
+    // region Improvements and color
+    private void showUpgrade(Player player, Location bench, Part part, Upgrade upgrade, @Nullable Component result) {
         withItem(player, bench, part, item -> {
-            Result check = this.workshop.check(item, kind);
-            // Not paid for in vain
-            if (check != Result.DONE) {
-                showModule(player, bench, part, kind.module(), text(check, kind));
-                return;
+            int level = this.workshop.level(item, upgrade);
+            List<Component> lines = new ArrayList<>();
+            lines.add(result);
+            for (int each = Math.max(1, level); each <= upgrade.maxLevel(); each++) {
+                Component effect = this.workshop.effect(item, upgrade, each);
+                lines.add(
+                        each == level
+                                ? this.messages.text("suit.bench.level-there", each, effect)
+                                : this.messages.text(
+                                        "suit.bench.level", each, effect, this.counter.text(upgrade.price(each))));
             }
-            this.counter.buy(player, kind, (buyer, text, isDelivered) -> {
-                // Also in the chat, where it stays
-                buyer.sendMessage(text);
-                // Not for somebody who has left and come back
-                if (buyer != player) return;
-                Component result = isDelivered ? install(player, part, kind) : text;
-                showModule(player, bench, part, kind.module(), result);
-            });
+            List<MenuEntry> buttons = new ArrayList<>();
+            int next = level + 1;
+            if (next <= upgrade.maxLevel()) {
+                String key = this.workshop.hasKit(player, upgrade, next) ? "suit.bench.use-kit" : "suit.bench.upgrade";
+                buttons.add(step(
+                        this.messages.text(key, next),
+                        Material.EMERALD,
+                        bench,
+                        part,
+                        () -> this.steps.improve(
+                                player,
+                                part,
+                                upgrade,
+                                next,
+                                (text, isTold) -> showUpgrade(player, bench, part, upgrade, text))));
+            } else {
+                // A menu without buttons does not show its text
+                buttons.add(MenuEntry.of(
+                        this.messages.text("suit.bench.max"),
+                        upgrade.icon(),
+                        clicker -> showPart(clicker, bench, part, null)));
+            }
+            show(
+                    player,
+                    this.messages.text(upgrade.nameKey()),
+                    body(lines.toArray(Component[]::new)),
+                    buttons,
+                    clicker -> showPart(clicker, bench, part, null));
         });
     }
 
-    private void install(Player player, Location bench, Part part, Kind kind) {
-        withItem(
-                player,
-                bench,
-                part,
-                item -> showModule(player, bench, part, kind.module(), install(player, part, kind)));
-    }
-
-    private Component install(Player player, Part part, Kind kind) {
-        Result result = this.workshop.install(player, part, kind);
-        if (result != Result.DONE) return text(result, kind);
-        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.7f, 1.3f);
-        return this.messages.text("suit.bench.installed", this.modules.name(kind));
-    }
-
-    private void remove(Player player, Location bench, Part part, SuitModule module) {
+    private void showColors(Player player, Location bench, Part part) {
         withItem(player, bench, part, item -> {
-            Kind kind = new Kind(module, Math.max(1, SuitItems.modulesOf(item).level(module)));
-            Result result = this.workshop.remove(player, part, module);
-            Component text = result == Result.DONE
-                    ? this.messages.text("suit.bench.removed", this.modules.name(kind))
-                    : text(result, kind);
-            showModule(player, bench, part, module, text);
+            DyeColor present = SuitItems.colorOf(item).orElse(null);
+            List<MenuEntry> buttons = BenchColors.all().stream()
+                    .map(color -> color.orElse(null))
+                    .map(color -> step(
+                                    BenchColors.name(this.messages, color),
+                                    BenchColors.icon(color),
+                                    bench,
+                                    part,
+                                    () -> {
+                                        this.workshop.paint(player, part, color);
+                                        showPart(player, bench, part, null);
+                                    })
+                            .withChosen(color == present))
+                    .toList();
+            show(
+                    player,
+                    this.messages.text("suit.color.title"),
+                    List.of(this.messages.text("suit.color.hint")),
+                    buttons,
+                    clicker -> showPart(clicker, bench, part, null));
         });
-    }
-
-    private Component text(Result result, Kind kind) {
-        return switch (result) {
-            case DONE, ALREADY_THERE -> this.messages.text("suit.bench.already-there", this.modules.name(kind));
-            case GONE -> this.messages.text("suit.bench.gone");
-            case NO_SLOT -> this.messages.text("suit.bench.no-slot");
-            case BACKPACK_FULL -> this.messages.text("suit.bench.backpack-full");
-            case INVENTORY_FULL -> this.messages.text("suit.bench.full");
-        };
     }
     // endregion
 
     // region Every click
+    private MenuEntry step(Component label, Material icon, Location bench, Part part, Runnable step) {
+        return MenuEntry.of(label, icon, clicker -> withItem(clicker, bench, part, item -> step.run()));
+    }
+
     private void withItem(Player player, Location bench, Part part, Consumer<ItemStack> next) {
-        if (!isAllowed(player, bench)) return;
+        if (!this.access.allows(player, bench)) return;
         Optional<ItemStack> item = this.workshop.item(player, part);
         if (item.isPresent()) next.accept(item.get());
         else showParts(player, bench, this.messages.text("suit.bench.gone"));
     }
 
-    private boolean isAllowed(Player player, Location bench) {
-        if (!player.hasPermission(SuitCommand.PERMISSION)) {
-            this.messages.send(player, "common.no-permission");
-            return false;
-        }
-        if (!this.enabled.getAsBoolean()) {
-            this.messages.send(player, "suit.bench.disabled");
-            return false;
-        }
-        boolean isNear =
-                player.getWorld() == bench.getWorld() && player.getLocation().distanceSquared(bench) <= REACH * REACH;
-        if (isNear && !player.isDead()) return true;
-        this.messages.send(player, "suit.bench.too-far");
-        return false;
-    }
-    // endregion
-
-    // region Windows
+    /** @param back null if there is no window before this one */
     private void show(
-            Player player, Component title, List<DialogBody> body, List<ActionButton> buttons, ActionButton exit) {
-        this.dialogs.show(player, title, body, List.of(), buttons, MenuDialogs.COLUMNS, exit);
+            Player player,
+            Component title,
+            List<Component> texts,
+            List<MenuEntry> buttons,
+            @Nullable Consumer<Player> back) {
+        Menu.Builder menu = Menu.list(title).buttons(buttons);
+        texts.forEach(menu::text);
+        if (back != null) menu.back(back);
+        this.menus.show(player, menu.build());
     }
 
-    private ActionButton back(Consumer<Player> to) {
-        return this.dialogs.button(
-                this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> to.accept(clicker));
-    }
-
-    private static List<DialogBody> body(@Nullable Component... lines) {
-        List<DialogBody> body = new ArrayList<>();
-        for (Component line : lines) {
-            if (line != null) body.add(DialogBody.plainMessage(line));
-        }
-        return body;
+    private static List<Component> body(@Nullable Component... lines) {
+        return Stream.of(lines).filter(Objects::nonNull).toList();
     }
     // endregion
 }

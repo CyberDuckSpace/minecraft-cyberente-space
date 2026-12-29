@@ -25,21 +25,30 @@ package de.datenente.cyberente.space.shop;
 
 import java.util.List;
 import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Something the shop sells.
+ * Something the shop sells or buys.
  *
  * @param item id as in {@code /cyberente give}, or the name of an item of Minecraft
  * @param amount how many of it one pack has
  * @param price of one pack in space coins
+ * @param without only sold as long as this other item does not exist, because its feature is off; null for always
  */
-record ShopOffer(String item, int amount, int price) {
+record ShopOffer(
+        String item, int amount, int price, @Nullable String without) {
+
+    private static final String GAME = "minecraft:";
 
     /** How many packs can be bought with one click. */
     private static final int[] PACKS = {1, 2, 4, 8};
 
     /** Slots of an inventory without armor and off hand. */
     static final int SLOTS = 36;
+
+    ShopOffer(String item, int amount, int price) {
+        this(item, amount, price, null);
+    }
 
     /** The numbers of packs to choose from; only one of things that do not stack. */
     List<Integer> packs(int stackSize) {
@@ -48,6 +57,15 @@ record ShopOffer(String item, int amount, int price) {
                 .filter(packs -> packs == 1 || amount(packs) <= SLOTS * stackSize)
                 .boxed()
                 .toList();
+    }
+
+    /** Whether this is the item with that name, with or without the namespace of the game. */
+    boolean isFor(String id) {
+        return plain(this.item).equals(plain(id));
+    }
+
+    static String plain(String id) {
+        return id.startsWith(GAME) ? id.substring(GAME.length()) : id;
     }
 
     int amount(int packs) {

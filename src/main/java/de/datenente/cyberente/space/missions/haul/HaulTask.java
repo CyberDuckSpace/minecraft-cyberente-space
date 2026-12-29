@@ -35,16 +35,14 @@ import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.Way;
+import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.inventory.ItemStack;
 
 /** Fetch something too heavy to carry with the gravity laser and put it down somewhere else; see {@link HaulWork}. */
 public final class HaulTask implements MissionTask {
@@ -55,15 +53,9 @@ public final class HaulTask implements MissionTask {
     /**
      * What all of them need.
      *
-     * @param isProtected where nothing heavy gets in
      * @param enabled the switch of the laser
      */
-    public record Services(
-            Messages messages,
-            MissionPlaces places,
-            GravityLaser laser,
-            Predicate<Block> isProtected,
-            BooleanSupplier enabled) {}
+    public record Services(Messages messages, MissionPlaces places, GravityLaser laser, BooleanSupplier enabled) {}
 
     private final Services services;
     private final HeavyKind kind;
@@ -106,7 +98,7 @@ public final class HaulTask implements MissionTask {
     public Component goal(int amount) {
         Messages messages = this.services.messages();
         return messages.text(
-                "mission.goal.haul",
+                "mission.goal.haul-to",
                 amount,
                 messages.text(this.kind.nameKey()),
                 messages.text(this.from.planet().nameKey()),
@@ -117,21 +109,22 @@ public final class HaulTask implements MissionTask {
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
         return this.from.find(
-                this.services.places(),
-                here,
-                MissionArea.WILDERNESS,
-                assignment.stepSeed(),
-                this.services.isProtected());
+                this.services.places(), here, MissionArea.WILDERNESS, assignment.distance(), assignment.stepSeed());
     }
 
-    /** Where it has to lie in the end, without a height. */
+    /** Where it has to lie in the end, without a height: always near the station. */
     Optional<Location> goal(Assignment assignment, World here) {
-        return this.to.find(
-                this.services.places(),
-                here,
-                MissionArea.OUTSKIRTS,
-                assignment.stepSeed() + "/goal",
-                this.services.isProtected());
+        return this.to.find(this.services.places(), here, MissionArea.OUTSKIRTS, null, assignment.stepSeed() + "/goal");
+    }
+
+    /** Whether it can start there, see {@link MissionPlaces#mayUse}. On the region of the place. */
+    boolean mayStart(Assignment assignment, Location start) {
+        return this.services.places().mayUse(start, () -> place(assignment, start.getWorld()));
+    }
+
+    /** The same for where it ends. */
+    boolean mayEnd(Assignment assignment, Location goal) {
+        return this.services.places().mayUse(goal, () -> goal(assignment, goal.getWorld()));
     }
 
     @Override
@@ -140,8 +133,8 @@ public final class HaulTask implements MissionTask {
     }
 
     @Override
-    public List<ItemStack> supplies(Assignment assignment) {
-        return List.of(this.services.laser().lend(assignment.stageId()));
+    public List<Tool> tools(Assignment assignment) {
+        return List.of(this.services.laser().asTool(assignment.stageId()));
     }
 
     @Override

@@ -26,6 +26,9 @@ package de.datenente.cyberente.space.tools;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.gear.Gear;
+import de.datenente.cyberente.space.missions.gear.Tool;
+import de.datenente.cyberente.space.upgrades.LeveledItem;
+import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -43,9 +46,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A device players hold in the hand and that does something when they click. The own one stays, the one of a mission is
- * {@link Gear}. The resource pack knows it by its id.
+ * {@link Gear}. The resource pack knows it by its id. The suit bench can give the own one a level.
  */
-public class HandTool {
+public class HandTool implements LeveledItem {
 
     /** Does nothing on its own. Without the resource pack it still looks like a tool. */
     static final Material MATERIAL = Material.BREEZE_ROD;
@@ -56,7 +59,11 @@ public class HandTool {
     private static final double RIGHT = 0.35;
     private static final double DOWN = 0.35;
 
+    /** Of all tools, see {@link LeveledItem}. */
+    private static final NamespacedKey LEVEL = SpaceKeys.of("tool_level");
+
     private final Messages messages;
+    private final String id;
     private final NamespacedKey key;
     private final String nameKey;
     private final String loreKey;
@@ -66,6 +73,7 @@ public class HandTool {
      */
     protected HandTool(Messages messages, String id, String nameKey, String loreKey) {
         this.messages = messages;
+        this.id = id;
         this.key = SpaceKeys.of(id);
         this.nameKey = nameKey;
         this.loreKey = loreKey;
@@ -76,9 +84,7 @@ public class HandTool {
         ItemStack item = ItemStack.of(MATERIAL);
         item.editMeta(meta -> {
             meta.displayName(name().decoration(TextDecoration.ITALIC, false));
-            meta.lore(lore().stream()
-                    .map(line -> line.decoration(TextDecoration.ITALIC, false))
-                    .toList());
+            meta.lore(upright(lore()));
             mark(meta);
         });
         return item;
@@ -94,6 +100,46 @@ public class HandTool {
         item.editMeta(this::mark);
         return item;
     }
+
+    /**
+     * For a mission: players can have their own one.
+     *
+     * @param run see {@link #lend}
+     */
+    public final Tool asTool(String run) {
+        return new Tool(this.id, name(), this::is, () -> lend(run));
+    }
+
+    // region Level
+    /** What is lent goes back: nobody pays for that. */
+    @Override
+    public final boolean takesLevel(ItemStack item) {
+        return is(item) && !Gear.isGear(item);
+    }
+
+    @Override
+    public final int level(ItemStack item) {
+        return is(item) ? item.getPersistentDataContainer().getOrDefault(LEVEL, PersistentDataType.INTEGER, 0) : 0;
+    }
+
+    @Override
+    public final ItemStack withLevel(ItemStack item, int level) {
+        ItemStack better = item.clone();
+        better.editMeta(meta -> {
+            meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, level);
+            List<Component> lines = new ArrayList<>(lore());
+            lines.add(this.messages.text("upgrade.lore.tool", level));
+            meta.lore(upright(lines));
+        });
+        return better;
+    }
+
+    private static List<Component> upright(List<Component> lines) {
+        return lines.stream()
+                .map(line -> line.decoration(TextDecoration.ITALIC, false))
+                .toList();
+    }
+    // endregion
 
     private Component name() {
         return this.messages.text(this.nameKey);

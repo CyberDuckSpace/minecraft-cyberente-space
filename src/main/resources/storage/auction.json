@@ -11,5 +11,8 @@
     "hours": 2,
     "minWage": 1,
     "maxWage": 1000000
+  },
+  "cargoBoxes": {
+    "maxPerPlayer": 12
   }
 }

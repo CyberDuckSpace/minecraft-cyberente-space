@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.suit.effects;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.suit.SuitRules;
+import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +37,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -54,6 +57,7 @@ public final class SuitEffects {
 
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
+    private final SuitRules rules;
     private final NightVision nightVision;
     private final Shield shield = new Shield();
     private final Magnet magnet = new Magnet();
@@ -68,8 +72,10 @@ public final class SuitEffects {
             TaskScheduler scheduler,
             Messages messages,
             BooleanSupplier enabled,
+            SuitRules rules,
             Surroundings surroundings) {
         this.scheduler = scheduler;
+        this.rules = rules;
         this.enabled = enabled;
         this.nightVision = new NightVision(surroundings.spaceWorld());
         this.jetpack = new Jetpack(scheduler, messages, surroundings.hidden());
@@ -85,7 +91,7 @@ public final class SuitEffects {
     /** Looks at what the player wears now. */
     void refresh(Player player) {
         Worn before = worn(player);
-        Worn now = this.enabled.getAsBoolean() ? Worn.by(player) : Worn.NOTHING;
+        Worn now = this.enabled.getAsBoolean() ? Worn.by(player, this.rules) : Worn.NOTHING;
         // Also if nothing changed: after a death the player has new attributes
         AttributeModules.apply(player, now);
         if (now.equals(before)) return;
@@ -149,6 +155,12 @@ public final class SuitEffects {
 
     boolean stopsDarkness(Player player) {
         return NightVision.stopsDarkness(worn(player));
+    }
+
+    /** What is left of the damage of a laser: 1 for everybody without armor against it. From any thread. */
+    public double laserShare(LivingEntity target) {
+        Worn worn = this.wearers.getOrDefault(target.getUniqueId(), Worn.NOTHING);
+        return SuitRules.laserShare(worn.value(Improvement.LASER_PROTECTION));
     }
 
     /** Shows the ores around the player. */

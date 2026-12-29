@@ -37,7 +37,12 @@ import de.datenente.cyberente.space.gravity.Held;
 import de.datenente.cyberente.space.gravity.HeldMobs;
 import de.datenente.cyberente.space.gravity.LaserHands;
 import de.datenente.cyberente.space.guns.LaserShot;
+import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.Price;
+import de.datenente.cyberente.space.upgrades.Track;
+import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.space.vehicles.CarViewers;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Difficulty;
@@ -55,6 +60,7 @@ import org.bukkit.entity.Ravager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
 
 /** The weapons. Nobody is there: a husk that stands still has them in its hand. */
 final class GunChecks {
@@ -62,6 +68,9 @@ final class GunChecks {
     private static final String GUN = "laser_gun";
     private static final NamespacedKey CALM = new NamespacedKey("cyberente", "gravity_held");
     private static final int HEIGHT = 220;
+
+    /** Takes ravagers. */
+    private static final GravityPower BETTER = new GravityPower(15, 1.6, 2.5, 3);
 
     /** The way from the husk to the wall, along x; all in one chunk. */
     private static final int LENGTH = 13;
@@ -93,14 +102,15 @@ final class GunChecks {
         this.server.check("there is a place to shoot", this::prepare);
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         HitRules rules = new HitRules(place -> place.getX() >= this.border, player -> Optional.empty());
-        this.server.check("a shot hurts monsters, not cows, and stops at walls and zones", () -> {
+        this.server.check("a shot hurts monsters and cows, and stops at walls and zones", () -> {
             LaserShot shot = new LaserShot(rules, scheduler);
             this.server.at(this.floor, () -> shoots(shot));
         });
         CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
         Messages messages = this.server.texts();
         GravityLaser laser = new GravityLaser(messages);
-        LaserHands hands = new LaserHands(laser);
+        LaserHands hands =
+                new LaserHands(laser, new Track<>(List.of(new Step<>(BETTER, new Price(0, 0, 0))), () -> true));
         HeldMobs mobs = new HeldMobs(new HeldMobs.Services(
                 core.getPlatform().isFolia(),
                 scheduler,
@@ -112,6 +122,7 @@ final class GunChecks {
         this.server.check("a flung monster is hurt by the wall and is itself again", () -> flings(laser, hands, mobs));
         this.server.check("a flung monster stops at a zone", () -> stopsAtZone(laser, hands, mobs));
         this.server.check("the laser lets go when it is put away or switched off", () -> letsGo(laser, mobs));
+        this.server.check("a better laser takes a ravager", () -> takesRavager(laser, mobs));
         this.server.check("no monster stays without a mind", () -> wakes(mobs));
         this.server.check("the laser does not take everything", () -> refuses(laser, mobs));
         scheduler.shutdown();
@@ -161,7 +172,6 @@ final class GunChecks {
     private boolean shoots(LaserShot shot) {
         Husk shooter = holder();
         Location aim = shooter.getEyeLocation();
-        Cow cow = mob(Cow.class, 4);
         Husk target = mob(Husk.class, 8);
         double full = target.getHealth();
         try {
@@ -172,19 +182,32 @@ final class GunChecks {
             isTrue(!shot.fire(shooter, aim) && target.getHealth() == full, "through a wall");
             isTrue(block(6, 1, 0).getType() == Material.STONE, "the wall is broken");
             block(6, 1, 0).setType(Material.AIR);
+            hitsCow(shot, shooter, aim);
             isTrue(shot.fire(shooter, aim), "not hit");
             isTrue(target.getHealth() < full, "not hurt");
             isTrue(shooter.equals(target.getLastDamageCause().getDamageSource().getCausingEntity()), "by nobody");
-            isTrue(cow.getHealth() == cow.getAttribute(Attribute.MAX_HEALTH).getValue(), "a cow");
         } finally {
             this.border = Double.MAX_VALUE;
-            for (Entity entity : new Entity[] {shooter, cow, target}) entity.remove();
+            for (Entity entity : new Entity[] {shooter, target}) entity.remove();
         }
         return true;
     }
 
+    /** It stands in front of the monster. */
+    private void hitsCow(LaserShot shot, Husk shooter, Location aim) {
+        Cow cow = mob(Cow.class, 4);
+        try {
+            // The eyes of the shooter are higher than a cow
+            Vector way = cow.getBoundingBox().getCenter().subtract(aim.toVector());
+            isTrue(shot.fire(shooter, aim.clone().setDirection(way)), "cow not hit");
+            isTrue(cow.getHealth() < cow.getAttribute(Attribute.MAX_HEALTH).getValue(), "cow not hurt");
+        } finally {
+            cow.remove();
+        }
+    }
+
     /** Both of a check. */
-    private record Pair(Husk holder, Husk monster) {}
+    private record Pair(Husk holder, Mob monster) {}
 
     private Pair hold(GravityLaser laser, HeldMobs mobs) throws Exception {
         Pair pair = this.server.at(this.floor, () -> {
@@ -229,7 +252,7 @@ final class GunChecks {
         });
         eventually(() -> isItself(pair.monster()), "it stays calm");
         this.server.at(this.floor, () -> {
-            Husk monster = pair.monster();
+            Mob monster = pair.monster();
             double x = monster.getLocation().getX() - this.floor.getX();
             isTrue(x > LENGTH - 3, "it came only " + x + " blocks far");
             isTrue(monster.getHealth() < 18 && !monster.isDead(), "health " + monster.getHealth());
@@ -276,6 +299,23 @@ final class GunChecks {
         eventually(() -> isItself(off.monster()), "held while it is off");
         this.enabled.set(true);
         remove(off);
+    }
+
+    private void takesRavager(GravityLaser laser, HeldMobs mobs) throws Exception {
+        Pair pair = this.server.at(this.floor, () -> {
+            Husk holder = holder();
+            holder.getEquipment().setItemInMainHand(laser.withLevel(laser.create(), 1));
+            Ravager ravager = mob(Ravager.class, 6);
+            Optional<String> problem = mobs.grab(holder, ravager);
+            isTrue(problem.isEmpty(), "not taken: " + problem);
+            return new Pair(holder, ravager);
+        });
+        this.server.at(this.floor, () -> {
+            pair.holder().getEquipment().setItemInMainHand(laser.create());
+            return true;
+        });
+        eventually(() -> isItself(pair.monster()), "a usual laser holds it");
+        remove(pair);
     }
 
     /** As it is saved when the server stops. */

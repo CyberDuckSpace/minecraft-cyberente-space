@@ -71,6 +71,7 @@ public class VehicleObject {
         speeds.put("van", 32.4);
         speeds.put("rover", 36.0);
         speeds.put("battle", 54.0);
+        speeds.put("armored", 28.8);
         speeds.put("speedboat", 72.0);
         speeds.put("motorboat", 54.0);
         speeds.put("fishingboat", 32.4);

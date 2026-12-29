@@ -29,15 +29,28 @@ import java.util.Set;
  * When a {@link Mission} fails: then the accepted stage is over for everybody who works on it, without a reward and with the
  * usual break.
  *
- * @param limitMillis for a stage, only the time in which somebody works on it counts; 0 for none
+ * @param limitMillis for a stage nearby, see {@link #limitMillis(MissionStage)}; only the time in which somebody works on it counts; 0 for none
  * @param reasons what else ends it
  */
 public record Failing(long limitMillis, Set<FailReason> reasons) {
+
+    /** So far away the time in the file is enough (blocks). */
+    private static final int NEAR = 150;
+
+    /** Two minutes for 100 blocks. */
+    private static final long MILLIS_PER_BLOCK = 1200;
 
     public static final Failing NEVER = new Failing(0, Set.of());
 
     public boolean hasLimit() {
         return this.limitMillis > 0;
+    }
+
+    /** The time for a stage: more for a far one, there and back on foot with somebody who follows slowly. */
+    long limitMillis(MissionStage stage) {
+        Distance distance = stage.distance();
+        if (!hasLimit() || distance == null) return this.limitMillis;
+        return this.limitMillis + Math.max(0, distance.to() - NEAR) * MILLIS_PER_BLOCK;
     }
 
     public boolean isOn(FailReason reason) {

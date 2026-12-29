@@ -24,34 +24,73 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.WorldBorder;
+import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldUnloadEvent;
+import org.jspecify.annotations.Nullable;
 
-/** Places for missions around the stations of moon and Mars. From any thread. */
+/**
+ * Places for missions around the stations of moon and Mars: inside the world border, outside of the protected zones and not
+ * where somebody has built. The same seed always gives the same place, as long as nothing comes in its way. No chunk is
+ * loaded for that, so what players have built is only seen when somebody comes close, see {@link #mayUse}. From any thread.
+ */
 public final class MissionPlaces implements Listener {
 
     /** @param middle of the finished station */
     private record Station(Planet planet, Location middle) {}
 
+    /** @param x of the chunk */
+    private record Built(UUID world, int x, int z) {
+
+        static Built at(Location place) {
+            return new Built(place.getWorld().getUID(), place.getBlockX() >> 4, place.getBlockZ() >> 4);
+        }
+    }
+
     private static final int NEAR_SIDE_BASES = 3;
+
+    /** So many other seeds are tried until a place is free. */
+    private static final int ATTEMPTS = 24;
+
+    /** The place itself, then those around it: whoever is on the way there does not have to go far. */
+    private static final List<int[]> AROUND = around(48, 96);
+
+    /** Room for a site and those who are there (blocks). */
+    private static final int BORDER_MARGIN = 24;
+
+    /** A place outside of the world border comes closer by this factor, but not closer than {@link #CLOSEST} blocks. */
+    private static final double CLOSER = 0.75;
+
+    private static final double CLOSEST = 100;
 
     private final Predicate<Planet> enabled;
 
     /** Where somebody arrives in the side bases of a world. */
     private final Function<World, List<Location>> sideBases;
+
+    private final Predicate<Block> isProtected;
+
+    /** Where players have built. After a restart it is found out again. */
+    private final Set<Built> built = ConcurrentHashMap.newKeySet();
 
     /** By world, in the order they were found. */
     private final Map<UUID, Station> stations = Collections.synchronizedMap(new LinkedHashMap<>());
@@ -59,10 +98,13 @@ public final class MissionPlaces implements Listener {
     /**
      * @param enabled whether a planet is switched on
      * @param sideBases asked from any thread, always in the same order
+     * @param isProtected asked from any thread, also for chunks that are not loaded
      */
-    public MissionPlaces(Predicate<Planet> enabled, Function<World, List<Location>> sideBases) {
+    public MissionPlaces(
+            Predicate<Planet> enabled, Function<World, List<Location>> sideBases, Predicate<Block> isProtected) {
         this.enabled = enabled;
         this.sideBases = sideBases;
+        this.isProtected = isProtected;
     }
 
     public void add(Planet planet, Location station) {
@@ -71,7 +113,9 @@ public final class MissionPlaces implements Listener {
 
     @EventHandler
     public void onWorldUnload(WorldUnloadEvent event) {
-        this.stations.remove(event.getWorld().getUID());
+        UUID world = event.getWorld().getUID();
+        this.stations.remove(world);
+        this.built.removeIf(chunk -> chunk.world().equals(world));
     }
 
     /** Without a station there is nowhere to go. */
@@ -88,14 +132,89 @@ public final class MissionPlaces implements Listener {
                         .isPresent();
     }
 
-    /** In {@code here} if it has a station on this planet, otherwise in the first world with one. Without a height. */
+    /** Nearby, see {@link #find(Planet, World, MissionArea, Distance, String)}. */
     public Optional<Location> find(Planet planet, World here, MissionArea area, String seed) {
-        return station(planet, here).map(middle -> {
-            MissionArea.Offset offset = area.offset(seed);
-            return new Location(
-                    middle.getWorld(), middle.getBlockX() + offset.x() + 0.5, 0, middle.getBlockZ() + offset.z() + 0.5);
-        });
+        return find(planet, here, area, null, seed);
     }
+
+    /**
+     * In {@code here} if it has a station on this planet, otherwise in the first world with one. Without a height.
+     *
+     * @param far see {@link Assignment#distance}
+     */
+    public Optional<Location> find(Planet planet, World here, MissionArea area, @Nullable Distance far, String seed) {
+        return station(planet, here).map(station -> choose(station, area, far, seed));
+    }
+
+    // region Free places
+    private Location choose(Location station, MissionArea area, @Nullable Distance far, String seed) {
+        for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
+            MissionArea.Offset offset = insideBorder(station, area.offset(seed(seed, attempt), far));
+            for (int[] step : AROUND) {
+                Location place = place(station, offset.plus(step[0], step[1]));
+                if (isFree(place, station)) return place;
+            }
+        }
+        return place(station, insideBorder(station, area.offset(seed, far)));
+    }
+
+    private static String seed(String seed, int attempt) {
+        return attempt == 0 ? seed : seed + "#" + attempt;
+    }
+
+    private static List<int[]> around(int... distances) {
+        List<int[]> steps = new ArrayList<>();
+        steps.add(new int[] {0, 0});
+        for (int distance : distances) {
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x != 0 || z != 0) steps.add(new int[] {x * distance, z * distance});
+                }
+            }
+        }
+        return List.copyOf(steps);
+    }
+
+    private static Location place(Location middle, MissionArea.Offset offset) {
+        return new Location(
+                middle.getWorld(), middle.getBlockX() + offset.x() + 0.5, 0, middle.getBlockZ() + offset.z() + 0.5);
+    }
+
+    private boolean isFree(Location place, Location station) {
+        // The zones reach far above and below what they protect
+        Block block = place.getWorld().getBlockAt(place.getBlockX(), station.getBlockY(), place.getBlockZ());
+        return isInsideBorder(place) && !this.isProtected.test(block) && !this.built.contains(Built.at(place));
+    }
+
+    private static MissionArea.Offset insideBorder(Location station, MissionArea.Offset offset) {
+        MissionArea.Offset closer = offset;
+        while (!isInsideBorder(place(station, closer)) && closer.distance() > CLOSEST) closer = closer.times(CLOSER);
+        return closer;
+    }
+
+    private static boolean isInsideBorder(Location place) {
+        WorldBorder border = place.getWorld().getWorldBorder();
+        Location middle = border.getCenter();
+        double reach = border.getSize() / 2 - BORDER_MARGIN;
+        return Math.abs(place.getX() - middle.getX()) <= reach && Math.abs(place.getZ() - middle.getZ()) <= reach;
+    }
+
+    /**
+     * Whether something of a mission may appear at this place. If somebody has built there, the mission leads to another place
+     * from now on. In a loaded chunk, on its region.
+     *
+     * @param now looks for the place again
+     * @return true as well if there is no better place
+     */
+    public boolean mayUse(Location place, Supplier<Optional<Location>> now) {
+        boolean isUntouched = Planet.of(place.getWorld())
+                .filter(planet -> planet.isUntouched(place.getChunk()))
+                .isPresent();
+        if (isUntouched) return true;
+        this.built.add(Built.at(place));
+        return now.get().filter(place::equals).isPresent();
+    }
+    // endregion
 
     /**
      * Outside of a side base, in the same world as {@link #find}. Only the first ones count: later ones can be very far away,
@@ -105,10 +224,12 @@ public final class MissionPlaces implements Listener {
         return station(planet, here).flatMap(station -> {
             List<Location> bases = this.sideBases.apply(station.getWorld());
             if (bases.isEmpty()) return Optional.empty();
-            MissionArea.Offset offset = MissionArea.SIDE_BASE.offset(seed);
             Location base = bases.get(Math.floorMod(seed.hashCode(), Math.min(bases.size(), NEAR_SIDE_BASES)));
-            return Optional.of(new Location(
-                    base.getWorld(), base.getBlockX() + offset.x() + 0.5, 0, base.getBlockZ() + offset.z() + 0.5));
+            return IntStream.range(0, ATTEMPTS)
+                    .mapToObj(attempt -> place(base, MissionArea.SIDE_BASE.offset(seed(seed, attempt))))
+                    .filter(place -> !this.built.contains(Built.at(place)))
+                    .findFirst()
+                    .or(() -> Optional.of(place(base, MissionArea.SIDE_BASE.offset(seed))));
         });
     }
 

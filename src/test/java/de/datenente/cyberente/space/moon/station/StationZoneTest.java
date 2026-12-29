@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.build.BuildMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -48,11 +49,15 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.CauldronLevelChangeEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.inventory.ItemStack;
@@ -115,6 +120,25 @@ class StationZoneTest {
         assertFalse(isKept(block(new BlockPos(0, 1, 150), Material.SEA_LANTERN)), "outside");
     }
 
+    @Test
+    void whatIsAroundTheMainStationBelongsToIt() {
+        StationZone.Station main = new StationZone.Station(this.world.getUID(), null);
+        assertEquals(Optional.of(main), this.zone.stationAt(block(new BlockPos(0, 0, 0), Material.STONE)));
+        assertEquals(Optional.empty(), this.zone.stationAt(block(new BlockPos(0, 1, 150), Material.STONE)));
+        assertTrue(this.zone.isNear(new Location(this.world, SITE.x(), 0, SITE.z()), 0));
+        assertFalse(this.zone.isNear(new Location(this.world, SITE.x() + 500, 0, SITE.z()), 40));
+    }
+
+    @Test
+    void aSideBaseIsAStationOfItsOwn() {
+        StationSite side = new StationSite(1000, 1000, false);
+        Map<BlockPos, Material> blocks = Map.of(new BlockPos(0, 0, 0), Material.STONE);
+        this.zone.add(any -> Stream.of(new StationZone.Building(side, FLOOR, blocks, Map.of(), false)));
+        this.zone.refresh(this.world);
+        Block block = block(new BlockPos(1000 - SITE.x(), 0, 1000 - SITE.z()), Material.STONE);
+        assertEquals(Optional.of(new StationZone.Station(this.world.getUID(), side)), this.zone.stationAt(block));
+    }
+
     /** The first free place next to the station, seen from its middle. */
     static BlockPos beside(int distance) {
         int edge = StationZone.solid(StationBlueprint.create()).keySet().stream()
@@ -149,6 +173,18 @@ class StationZoneTest {
         assertFalse(canPlace(block(beside(ZoneShape.MARGIN), Material.OAK_PLANKS)));
         assertTrue(canPlace(block(beside(ZoneShape.MARGIN + 15), Material.OAK_PLANKS)));
         assertTrue(canPlace(block(field(), Material.CARROTS)), "seeds on an empty field");
+    }
+
+    @Test
+    void aWholeWorldCanBeProtected() {
+        Block far = block(beside(500), Material.OAK_PLANKS);
+        assertTrue(canPlace(far));
+        this.zone.protectAll(this.world::equals);
+        assertFalse(canPlace(far));
+        assertTrue(isKept(far));
+        assertTrue(this.zone.isFixed(far));
+        assertFalse(this.zone.isProtected(far), "guards and safety are only for the station");
+        assertEquals(Optional.empty(), this.zone.stationAt(far));
     }
 
     @Test
@@ -228,6 +264,36 @@ class StationZoneTest {
         assertTrue(takesWater(block(StationBlueprint.SPAWN, Material.AIR)));
     }
 
+    private boolean canChange(Entity cause, Material type) {
+        EntityChangeBlockEvent event = mock(EntityChangeBlockEvent.class);
+        Block block = block(StationBlueprint.SPAWN, type);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getEntity()).thenReturn(cause);
+        this.zone.onChange(event);
+        return Mockito.mockingDetails(event).getInvocations().stream()
+                .noneMatch(call -> call.getMethod().getName().equals("setCancelled"));
+    }
+
+    @Test
+    void playersUseTheComposterButChangeNothingElse() {
+        assertTrue(canChange(mock(Player.class), Material.COMPOSTER));
+        assertFalse(canChange(mock(Player.class), Material.OAK_LOG), "axe on wood");
+        assertFalse(canChange(mock(Zombie.class), Material.COMPOSTER));
+    }
+
+    @Test
+    void playersUseTheCauldron() {
+        CauldronLevelChangeEvent event = mock(CauldronLevelChangeEvent.class);
+        Block block = block(StationBlueprint.SPAWN, Material.WATER_CAULDRON);
+        when(event.getBlock()).thenReturn(block);
+        when(event.getEntity()).thenReturn(mock(Player.class));
+        this.zone.onCauldron(event);
+        verify(event, never()).setCancelled(true);
+        when(event.getEntity()).thenReturn(mock(Zombie.class));
+        this.zone.onCauldron(event);
+        verify(event).setCancelled(true);
+    }
+
     @Test
     void waterDoesNotFlowInFromOutside() {
         BlockFromToEvent in = mock(BlockFromToEvent.class);
@@ -253,5 +319,15 @@ class StationZoneTest {
         when(event.blockList()).thenReturn(blown);
         this.zone.onEntityExplode(event);
         assertEquals(List.of(outside), blown);
+    }
+
+    /** Flags and the like ask this. */
+    @Test
+    void onlyBuildersChangeWhatIsNoBlock() {
+        Player player = mock(Player.class);
+        assertFalse(this.zone.mayBuild(player));
+        verify(player).sendActionBar(Mockito.<net.kyori.adventure.text.Component>any());
+        when(this.buildMode.isOn(player)).thenReturn(true);
+        assertTrue(this.zone.mayBuild(player));
     }
 }

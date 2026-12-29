@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -38,8 +39,11 @@ interface VehicleBar {
     /** This many slots are covered; the last one of the hotbar stays the own item of the driver. */
     int SLOTS = VehicleInput.SLOTS.size();
 
-    /** @param name appears above the hotbar when the slot is chosen */
-    record Picture(Material icon, Component name) {}
+    /**
+     * @param name appears above the hotbar when the slot is chosen
+     * @param needle where the needle of a compass points, null for everything else
+     */
+    record Picture(Material icon, Component name, @Nullable Location needle) {}
 
     /**
      * Shows the pictures or shows them again, for example after the client got the real items.
