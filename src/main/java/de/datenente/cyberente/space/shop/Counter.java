@@ -48,6 +48,11 @@ record Counter(@Nullable ShopStation station, @Nullable Location place, boolean 
         return new Counter(station, player.getLocation(), true);
     }
 
+    /** Only for a look at the goods of a station, from anywhere. */
+    static Counter lookAt(ShopStation station) {
+        return new Counter(station, null, false);
+    }
+
     /** From there, in blocks. */
     private static final double REACH = 8;
 

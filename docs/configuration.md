@@ -490,7 +490,7 @@ Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log
 übersprungen (Hinweis im Log). Warum die
 Preise so sind, steht in [Preise und Verdienst](economy.md).
 
-**Preise eines Updates übernehmen:** Updates ändern eine vorhandene Datei nicht. `/shop reset confirm` (auch in der Konsole) kopiert sie nach
+**Preise eines Updates übernehmen:** Updates ändern eine vorhandene Datei nicht. `/shop admin reset confirm` (auch in der Konsole) kopiert sie nach
 `shop-<Datum>_<Zeit>.json` daneben und nimmt sofort die mitgelieferte; Eigenes trägt man danach wieder ein. Ist der Shop aus, geht dasselbe von Hand: Datei
 umbenennen und neu starten.
 

@@ -23,12 +23,13 @@
 | `/mission admin pause <Spieler> <Mission> <Minuten>` | – | Pause der Mission ändern, 0 bis 5; 0 beendet sie | `cyberente.missions.admin` | OP |
 | `/mission admin level <Spieler> <Typ> <Level> [confirm]` | – | Level in einem Typ setzen, 1 bis 10; weniger als bisher nur mit `confirm`. Geschaffte Stufen bleiben | `cyberente.missions.admin` | OP |
 | `/shop` | – | Öffnet den Shop: Fahrzeuge, Ausrüstung und Sachen für Missionen für Space Coins. Mit `station_shops` zeigt er abseits von Nova nur, was es wo gibt | `cyberente.shop` | alle |
-| `/shop reset confirm` | – | Nimmt sofort die mitgelieferte `shop.json`, die alte bleibt als Kopie daneben ([mehr](configuration.md#shop)). Auch in der Konsole | `cyberente.shop.admin` | OP |
+| `/shop base <basis>` | – | Zeigt von überall das Angebot einer Station oder Nebenbasis (`lobby`, `moon`, `mars` …, Name der Nebenbasis). Nur zum Ansehen, gekauft wird dort bei Nova. Ohne `station_shops` haben alle dasselbe, dann ist es der normale Shop | `cyberente.shop` | alle |
+| `/shop admin reset confirm` | – | Nimmt sofort die mitgelieferte `shop.json`, die alte bleibt als Kopie daneben ([mehr](configuration.md#shop)). Auch in der Konsole | `cyberente.shop.admin` | OP |
 | `/suit` | – | Dein Raumanzug: Rucksack öffnen, Erze suchen, Module an- und ausschalten. Nur mit dem Schalter `suit_modules` | `cyberente.suit` | alle |
 | `/suit backpack` | – | Öffnet den Rucksack, den du trägst. Auf Java auch mit Schleichen und F (Handwechsel) | `cyberente.suit` | alle |
 | `/suit scan` | – | Zeigt mit dem Scanner im Helm die Erze um dich herum | `cyberente.suit` | alle |
 | `/suit toggle <modul>` | – | Schaltet ein getragenes Modul aus oder wieder an | `cyberente.suit` | alle |
-| `/npc create shop [angebot]` | – | Aus [Core](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, `/npc remove` entfernt sie. Die Nova in den Stationen steht von selbst da. `/shop npc` sagt nur noch, wie es jetzt geht | `cyberente.npc` | OP |
+| `/npc create shop [angebot]` | – | Aus [Core](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, `/npc remove` entfernt sie. Die Nova in den Stationen steht von selbst da. `/shop admin npc` sagt nur noch, wie es jetzt geht | `cyberente.npc` | OP |
 | `/npc create sell [angebot]` | – | Dasselbe mit Vega, die Sachen ankauft (Schalter `selling`) |
 | `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, `lobby`, `moon`, `mars` oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP | `cyberente.npc` | OP |
 | `/race` | – | Öffnet die Rennen: offene Rennen, eigenes erstellen, allein auf Zeit, Bestzeiten; im Warteraum und im Rennen das passende Menü | `cyberente.race` | alle |

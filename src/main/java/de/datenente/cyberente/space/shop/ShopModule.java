@@ -174,7 +174,7 @@ public final class ShopModule {
         services.quickMenu()
                 .addButton(new MenuButton(
                         messages.text("menu.shop"), ShopCommand.PERMISSION, enabled, Material.EMERALD, menu::open));
-        this.command = new SwitchedCommand(new ShopCommand(menu, stock::reset, messages), enabled);
+        this.command = new SwitchedCommand(new ShopCommand(menu, this.stations, stock::reset, messages), enabled);
     }
 
     private Shopkeeper nova(

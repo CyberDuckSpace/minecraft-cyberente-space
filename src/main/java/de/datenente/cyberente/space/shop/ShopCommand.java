@@ -29,14 +29,19 @@ import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.npc.Npcs;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /shop} opens the shop. {@code /shop npc}, as it was up to 0.2.10, says how shopkeepers are placed now. */
+/**
+ * {@code /shop} opens the shop, {@code /shop base <basis>} shows the goods of a station from anywhere, {@code /shop admin} is
+ * for the prices. {@code /shop admin npc} only says how shopkeepers are placed now.
+ */
 public final class ShopCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.shop";
@@ -44,21 +49,23 @@ public final class ShopCommand extends Command implements TreeCommand {
     /** For the prices. */
     private static final String ADMIN_PERMISSION = "cyberente.shop.admin";
 
+    private static final String BASE = "base";
+    private static final String ADMIN = "admin";
     private static final String RESET = "reset";
     private static final String CONFIRM = "confirm";
     private static final String NPC = "npc";
-    private static final String CREATE = "create";
-    private static final String REMOVE = "remove";
 
     private final ShopMenu menu;
+    private final ShopStations stations;
     private final Consumer<CommandSender> reset;
     private final Messages messages;
 
     /** @param reset takes over the bundled {@code shop.json} and tells how it went */
-    ShopCommand(ShopMenu menu, Consumer<CommandSender> reset, Messages messages) {
-        super("shop", messages.raw("command.shop.description"), messages.raw("command.shop.usage"), List.of());
+    ShopCommand(ShopMenu menu, ShopStations stations, Consumer<CommandSender> reset, Messages messages) {
+        super("shop", messages.raw("command.shop.description"), messages.raw("command.shop.usage-base"), List.of());
         this.setPermission(PERMISSION);
         this.menu = menu;
+        this.stations = stations;
         this.reset = reset;
         this.messages = messages;
     }
@@ -67,32 +74,75 @@ public final class ShopCommand extends Command implements TreeCommand {
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
         if (!this.testPermission(sender)) return true;
-        if (args.length > 0 && args[0].equalsIgnoreCase(RESET) && sender.hasPermission(ADMIN_PERMISSION)) {
-            reset(sender, args);
+        String word = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (word.equals(ADMIN) && isAdmin(sender)) {
+            admin(sender, args);
         } else if (!(sender instanceof Player player)) {
             this.messages.send(sender, "common.player-only");
         } else if (args.length == 0) {
             this.menu.open(player);
-        } else if (args[0].equalsIgnoreCase(NPC) && player.hasPermission(Npcs.PERMISSION)) {
-            this.messages.send(player, "shop.npc.now-npc-command");
+        } else if (word.equals(BASE) && args.length > 1) {
+            lookAt(player, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
         } else {
-            this.messages.send(player, "common.usage", this.getUsage());
+            usage(player);
         }
         return true;
     }
 
+    private void lookAt(Player player, String name) {
+        this.stations
+                .findPlace(name)
+                .ifPresentOrElse(
+                        station -> this.menu.lookAt(player, station),
+                        () -> this.messages.send(player, "shop.no-base", name));
+    }
+
+    /** Only what the sender may do. */
+    private void usage(CommandSender sender) {
+        String usage = this.getUsage();
+        if (isAdmin(sender)) usage += ", " + this.messages.raw("command.shop.usage-admin");
+        this.messages.send(sender, "common.usage", usage);
+    }
+
+    // region Admin
+    private static boolean isAdmin(CommandSender sender) {
+        return sender.hasPermission(ADMIN_PERMISSION) || sender.hasPermission(Npcs.PERMISSION);
+    }
+
+    private void admin(CommandSender sender, String[] args) {
+        String word = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        if (word.equals(RESET) && sender.hasPermission(ADMIN_PERMISSION)) reset(sender, args);
+        else if (word.equals(NPC) && sender.hasPermission(Npcs.PERMISSION))
+            this.messages.send(sender, "shop.npc.now-npc-command");
+        else usage(sender);
+    }
+
     /** Own prices are gone from the shop then, so it takes a second word. */
     private void reset(CommandSender sender, String[] args) {
-        boolean isSure = args.length == 2 && args[1].equalsIgnoreCase(CONFIRM);
+        boolean isSure = args.length == 3 && args[2].equalsIgnoreCase(CONFIRM);
         if (isSure) this.reset.accept(sender);
-        else this.messages.send(sender, "shop.reset.confirm");
+        else this.messages.send(sender, "shop.reset.confirm-admin");
+    }
+
+    // endregion
+
+    @Override
+    public @NotNull List<String> tabComplete(
+            @NotNull CommandSender sender, @NotNull String alias, @NotNull String @NotNull [] args) {
+        // Only the name of a base is free text, and only one word of it is completed
+        if (args.length != 2) return List.of();
+        String typed = args[1].toLowerCase(Locale.ROOT);
+        return this.stations.places().stream()
+                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(typed))
+                .toList();
     }
 
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(nodes.literal(NPC, Npcs.PERMISSION)
-                        .then(nodes.literal(CREATE))
-                        .then(nodes.literal(REMOVE)))
-                .then(nodes.literal(RESET, ADMIN_PERMISSION).then(nodes.literal(CONFIRM)));
+        root.then(nodes.literal(BASE).then(nodes.rest("basis")))
+                .then(nodes.literal(ADMIN)
+                        .requires(source -> isAdmin(source.getSender()))
+                        .then(nodes.literal(NPC, Npcs.PERMISSION))
+                        .then(nodes.literal(RESET, ADMIN_PERMISSION).then(nodes.literal(CONFIRM))));
     }
 }
