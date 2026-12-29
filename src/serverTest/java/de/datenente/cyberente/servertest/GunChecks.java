@@ -172,7 +172,8 @@ final class GunChecks {
             return true;
         });
         // A shot also looks a little behind the shooter: there the next chunk begins
-        for (int x = -1; x <= 1; x++) await(world.getChunkAtAsync(this.floor.clone().add(x * 16, 0, 0)));
+        for (int x = -1; x <= 1; x++)
+            await(world.getChunkAtAsync(this.floor.clone().add(x * 16, 0, 0)));
         this.server.at(this.floor, () -> {
             for (int x = 0; x <= LENGTH; x++) {
                 for (int z = -3; z <= 3; z++) {

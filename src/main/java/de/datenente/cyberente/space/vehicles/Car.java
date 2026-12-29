@@ -145,6 +145,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
     private float yaw;
     private int ticks;
     private final VehicleTools tools;
+    private final Engine engine;
 
     private @Nullable Location lastLocation;
 
@@ -179,6 +180,8 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
                 isBoat() ? ControlGroup.BOAT : ControlGroup.CAR,
                 HornGroup.of(model),
                 actions());
+        this.engine = new Engine(
+                isBoat() ? EngineKind.BOAT : EngineKind.CAR, services.vehicle().engines());
         this.lights = new CarLights(this::brightness, this.body::signal);
     }
 
@@ -410,6 +413,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         }
         Player driver = driver();
         this.body.grip.hold(this.tools.isOwnItemInHand() ? null : driver, this.services.plugin());
+        this.engine.tick(this, driver, this.speed / this.topSpeed);
         if (driver == null) this.lights.off();
         if (driver == null && this.speed == 0) {
             stand();

@@ -112,6 +112,12 @@ final class ShipFlight {
         return MAX_SPEED * this.pace;
     }
 
+    /** How hard the engine works: 1 at top speed, whatever the direction, also when the autopilot climbs even faster. */
+    double effort() {
+        double forward = this.speed * this.speed + this.climb * this.climb + this.drift.lengthSquared();
+        return Math.min(1, Math.sqrt(forward) / maxSpeed());
+    }
+
     float yaw() {
         return this.yaw;
     }

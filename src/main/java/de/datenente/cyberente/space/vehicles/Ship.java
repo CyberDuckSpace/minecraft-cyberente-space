@@ -71,6 +71,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
     private final ShipAbility ability;
     private final ShipHelm helm;
     private final VehicleTools tools;
+    private final Engine engine;
     private final BedrockSignal bedrockSignal;
     private final CarHits hits = new CarHits(CarHits.USUAL);
 
@@ -117,6 +118,8 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
                 isPlane ? ControlGroup.PLANE : ControlGroup.SHIP,
                 isPlane ? HornGroup.PLANE : HornGroup.SHIP,
                 actions());
+        this.engine = new Engine(
+                isPlane ? EngineKind.PLANE : EngineKind.SHIP, services.vehicle().engines());
     }
 
     /** Every ship can travel, planes stay in their world. */
@@ -368,6 +371,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         this.services.cargo().tick(this);
         this.tools.tick();
         Player pilot = driver();
+        this.engine.tick(this, pilot, this.flight.effort());
         this.bedrockSignal.show(pilot == null ? BedrockSignal.NOBODY : BedrockSignal.DRIVEN);
         this.body.grip.hold(this.tools.isOwnItemInHand() ? null : pilot, this.services.plugin());
         // Nobody in it and on the ground: only look now and then whether the ground is still there

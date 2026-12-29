@@ -93,7 +93,7 @@ final class Horns {
             // Delays start at 1 tick (0 throws on Folia)
             this.scheduler.runOnLater(
                     player,
-                    () -> this.speaker.playTo(player, player.getLocation(), tune, notes, first),
+                    () -> this.speaker.playTo(player, VehicleSound.Voice.of(player, player), tune, notes, first),
                     null,
                     tick + 1L);
         }

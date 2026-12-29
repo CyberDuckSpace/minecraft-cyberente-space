@@ -49,6 +49,7 @@
   "cargo.waiting": "<yellow>Dein Inventar ist voll.</yellow> <gray>Du bekommst die Box, sobald Platz ist.</gray>",
   "cargo.wrong-world": "<red>Boxen kannst du nur auf Welten mit einer Station abstellen.</red>",
   "air.generator.disabled": "<gray>Die Lufterzeuger sind gerade ausgeschaltet, dichte Räume haben auch so Luft.</gray>",
+  "engine.sounds.title": "Motorgeräusche",
   "feature.own-gear": "Werkzeug für Missionen kauft man selbst, statt es zu leihen (braucht shop)",
   "feature.selling": "Verkaufen: Vega kauft in den Stationen Sachen an (braucht shop)",
   "feature.station-shops": "Jede Station hat ihren eigenen Shop, gekauft wird nur bei Nova (braucht shop)",

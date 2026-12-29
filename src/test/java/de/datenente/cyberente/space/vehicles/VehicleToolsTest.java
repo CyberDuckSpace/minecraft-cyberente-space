@@ -158,6 +158,7 @@ class VehicleToolsTest {
                 TestMessages.bundled(),
                 this.words,
                 this.horns,
+                new EngineSpeaker(viewer -> false, viewer -> false, () -> 0),
                 (driver, kind) -> this.choice.of(driver, kind),
                 this.bar,
                 this.compass,
