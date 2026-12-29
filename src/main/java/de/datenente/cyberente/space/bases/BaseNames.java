@@ -123,6 +123,7 @@ final class BaseNames {
         return switch (planet) {
             case MOON -> MOON;
             case MARS -> MARS;
+            default -> List.of();
         };
     }
 

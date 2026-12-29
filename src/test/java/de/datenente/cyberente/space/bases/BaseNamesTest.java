@@ -37,7 +37,7 @@ class BaseNamesTest {
     @Test
     void everyBaseHasItsOwnNameAndWarp() {
         Set<String> ids = new HashSet<>();
-        for (Planet planet : Planet.values()) {
+        for (Planet planet : Planet.AIRLESS) {
             Set<String> used = new HashSet<>();
             for (int count = 0; count < 100; count++) {
                 String name = BaseNames.next(planet, used);

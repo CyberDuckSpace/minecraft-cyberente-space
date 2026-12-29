@@ -74,6 +74,12 @@ public enum Feature implements Switch<Feature> {
     MARS_MONSTERS("feature.mars-monsters", MARS),
     /** The peaceful animals of Mars; those that are there stay. */
     MARS_ANIMALS("feature.mars-animals", MARS),
+    /** The world {@code earth} with its station; it is made once and stays. The old main world has nothing to do with it. */
+    EARTH("feature.earth", null),
+    /** The world {@code nether}; only a portal on the new earth leads there. */
+    NETHER("feature.nether", EARTH),
+    /** The world {@code end}. */
+    END("feature.end", null),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
     /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
@@ -143,6 +149,9 @@ public enum Feature implements Switch<Feature> {
                     case VEHICLE, CARS, ARMORED_CAR, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
                     case MOON,
                             MARS,
+                            EARTH,
+                            NETHER,
+                            END,
                             STATION,
                             ZONE_BORDER,
                             AIR_GENERATOR,

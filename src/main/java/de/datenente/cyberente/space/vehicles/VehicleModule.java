@@ -46,11 +46,13 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Kind;
 import de.datenente.cyberente.travel.TravelFade;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -102,11 +104,17 @@ public final class VehicleModule {
     /**
      * @param station where the ships land on the moon as long as it has no landing pad
      * @param pads the landing pads on the moon and on Mars
+     * @param planets the stations of the other planets
      * @param hits who can be shot at
      * @param armored how strong the armoured car is
      */
     public VehicleModule(
-            Services services, MoonStation station, LandingPads pads, HitRules hits, CombatConfig.ArmoredCar armored) {
+            Services services,
+            MoonStation station,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            HitRules hits,
+            CombatConfig.ArmoredCar armored) {
         this.services = services;
         CyberEnteCore core = services.core();
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
@@ -139,7 +147,7 @@ public final class VehicleModule {
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits));
         CarServices car = carServices(config, shipModels, guns, armored);
-        ShipDestinations destinations = new ShipDestinations(destinations(station, pads));
+        ShipDestinations destinations = new ShipDestinations(destinations(station, pads, planets));
         this.ships = ships(car, shipModels, config, destinations);
         this.command = command(cars(car, config), destinations, car.vehicle().horns());
     }
@@ -366,16 +374,26 @@ public final class VehicleModule {
                 enabled);
     }
 
-    private List<Kind> destinations(MoonStation station, LandingPads pads) {
+    private List<Kind> destinations(MoonStation station, LandingPads pads, List<PlanetStation> planets) {
         Features features = this.services.features();
-        return List.of(
+        List<Kind> kinds = new ArrayList<>(List.of(
                 new Kind(Feature.LOBBY, LobbyGenerator::isLobby, features.when(Feature.LOBBY), LobbyGenerator::docks),
                 new Kind(
                         Feature.MOON,
                         MoonRules::isMoon,
                         features.when(Feature.MOON),
                         moon -> onMoon(moon, station, pads)),
-                new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing));
+                new Kind(Feature.MARS, LandingPads::isMars, features.when(Feature.MARS), pads::landing)));
+        // Only once there is somewhere to land
+        planets.stream()
+                .filter(PlanetStation::hasPads)
+                .map(planet -> new Kind(
+                        planet.feature(),
+                        world -> !planet.landing(world).isEmpty(),
+                        features.when(planet.feature()),
+                        planet::landing))
+                .forEach(kinds::add);
+        return kinds;
     }
 
     private static List<Location> onMoon(World moon, MoonStation station, LandingPads pads) {

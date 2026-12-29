@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.storage;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
-import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import java.util.List;
 import java.util.Optional;
@@ -93,11 +93,12 @@ public final class StationBases {
     }
 
     private Component name(World world) {
-        boolean moon = MoonRules.isMoon(world);
-        Component name = this.messages.text(moon ? "warp.moon-station" : "warp.mars-station");
+        Planet planet = Planet.of(world).orElse(Planet.MARS);
+        Component name = this.messages.text(planet.stationKey());
         boolean several = Bukkit.getWorlds().stream()
-                .anyMatch(other ->
-                        !other.equals(world) && MoonRules.isMoon(other) == moon && this.zone.hasMainStation(other));
+                .anyMatch(other -> !other.equals(world)
+                        && Planet.of(other).filter(planet::equals).isPresent()
+                        && this.zone.hasMainStation(other));
         return several ? this.messages.text("storage.base.of-world", name, world.getName()) : name;
     }
 

@@ -36,9 +36,9 @@ import org.bukkit.block.BlockFace;
  * @param enderChest its place
  * @param facing where the ender chest looks
  */
-record StorageRoom(BlockPos middle, int passage, Palette palette, BlockPos enderChest, String facing) {
+public record StorageRoom(BlockPos middle, int passage, Palette palette, BlockPos enderChest, String facing) {
 
-    private static final int HALF = 4;
+    public static final int HALF = 4;
     private static final int ROOF = 5;
     private static final int WALL = HALF - 1;
 
@@ -59,17 +59,17 @@ record StorageRoom(BlockPos middle, int passage, Palette palette, BlockPos ender
             "north");
 
     /** The chests that open the own storage. */
-    List<BlockPos> ownChests() {
+    public List<BlockPos> ownChests() {
         return List.of(this.middle.plus(new BlockPos(-1, 1, -WALL)), this.middle.plus(new BlockPos(1, 1, -WALL)));
     }
 
     /** The one for all players. */
-    BlockPos stationChest() {
+    public BlockPos stationChest() {
         return this.middle.plus(new BlockPos(WALL, 1, 0));
     }
 
     /** After the rooms beside it: it opens their wall. */
-    void addTo(StationCanvas canvas) {
+    public void addTo(StationCanvas canvas) {
         int x = this.middle.x();
         int z = this.middle.z();
         if (this.passage > 0) {

@@ -133,7 +133,7 @@ class BaseLayoutTest {
     @ParameterizedTest
     @EnumSource(BaseLayout.class)
     void itFitsOnItsGround(BaseLayout layout) {
-        for (Planet planet : Planet.values()) {
+        for (Planet planet : Planet.AIRLESS) {
             for (Turn turn : Turn.ALL) {
                 BasePlan plan = BasePlan.of(planet, layout, turn, false);
                 for (BlockPos pos : plan.blocks().keySet()) {

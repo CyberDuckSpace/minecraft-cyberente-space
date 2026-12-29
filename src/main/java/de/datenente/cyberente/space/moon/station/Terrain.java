@@ -35,8 +35,14 @@ import org.bukkit.Material;
  * @param transition width of the slope around it
  * @param natural what the ground is made of; anything else was built by players
  * @param fill the material that fills holes
+ * @param open what is no ground: air, and in some landscapes also trees and water
  */
-public record Terrain(Area area, int transition, Predicate<Material> natural, Material fill) {
+public record Terrain(Area area, int transition, Predicate<Material> natural, Material fill, Predicate<Material> open) {
+
+    /** Nothing but air and a little snow lies on the ground. */
+    public Terrain(Area area, int transition, Predicate<Material> natural, Material fill) {
+        this(area, transition, natural, fill, type -> isAir(type) || type == Material.SNOW);
+    }
 
     public static Terrain moon(int radius, int transition) {
         return moon(Area.circle(radius), transition);
@@ -77,5 +83,10 @@ public record Terrain(Area area, int transition, Predicate<Material> natural, Ma
         if (isFlat(dx, dz)) return floor;
         int slope = (int) Math.ceil(this.area.distance(dx, dz));
         return Math.clamp(ground, floor - slope, floor + slope);
+    }
+
+    /** Like {@link Material#isAir}, for the many blocks of a survey. */
+    public static boolean isAir(Material type) {
+        return type == Material.AIR || type == Material.CAVE_AIR || type == Material.VOID_AIR;
     }
 }

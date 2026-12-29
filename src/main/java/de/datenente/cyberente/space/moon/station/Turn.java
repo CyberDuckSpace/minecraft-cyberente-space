@@ -68,7 +68,7 @@ public record Turn(BlockFace ahead, BlockFace aside) {
     }
 
     /** Away from the middle of a station: what lies in the south or east of a way does so on every side. */
-    static Turn outwards(BlockFace direction) {
+    public static Turn outwards(BlockFace direction) {
         return new Turn(direction, isAlongX(direction) ? BlockFace.SOUTH : BlockFace.EAST);
     }
 

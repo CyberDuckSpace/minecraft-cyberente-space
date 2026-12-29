@@ -75,7 +75,7 @@ public final class LifeModule {
         Predicate<World> hasMonsters = world -> (switch (Planet.of(world).orElse(null)) {
                     case MARS -> onMars;
                     case MOON -> onMoon;
-                    case null -> isHostile;
+                    case null, default -> isHostile;
                 })
                 .getAsBoolean();
         RoamingMonsters monsters = new RoamingMonsters(

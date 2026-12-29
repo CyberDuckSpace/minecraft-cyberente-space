@@ -73,7 +73,7 @@ final class BaseWarps {
     private static Material icon(Planet planet) {
         return switch (planet) {
             case MOON -> Material.QUARTZ_BLOCK;
-            case MARS -> Material.ORANGE_CONCRETE;
+            default -> Material.ORANGE_CONCRETE;
         };
     }
 

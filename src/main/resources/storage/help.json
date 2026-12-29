@@ -132,6 +132,32 @@
       ]
     },
     {
+      "name": "earth",
+      "aliases": ["erde", "nether", "end"],
+      "permission": null,
+      "title": "Erde, Nether und End",
+      "lines": [
+        "Die Erde ist eine eigene Welt mit einer Station: Landeplätze, Shop, Betten, Lager und <white>Gaia</white> mit ihren Missionen. Bauen und Abbauen geht dort nirgends.",
+        "Mit der alten Hauptwelt hat sie nichts zu tun: Portale führen nie dorthin. Stirbst du, wachst du in der Erdstation auf oder in deinem Bett, wenn es nicht in der alten Welt steht.",
+        {
+          "feature": "nether",
+          "text": "Das Portal in der Erdstation führt in ein <white>Schloss im Nether</white> mit Shop und Lager. Zurück geht es durch dasselbe Portal."
+        },
+        {
+          "feature": "end",
+          "text": "Im <white>End</white> landet dein Raumschiff neben einer Glaskuppel auf der Dracheninsel, mit Shop und Lager. Der Drache kann sie nicht zerstören. Das Portal der Insel führt zur Erde."
+        },
+        {
+          "feature": "safe_zones",
+          "text": "In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon."
+        },
+        {
+          "feature": "guards",
+          "text": "<white>Wachen</white> halten die Stationen frei von Monstern. Draußen gibt es sie wie überall."
+        }
+      ]
+    },
+    {
       "name": "lobby",
       "aliases": [],
       "permission": null,
