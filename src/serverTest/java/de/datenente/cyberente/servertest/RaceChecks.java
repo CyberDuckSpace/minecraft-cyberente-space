@@ -39,13 +39,18 @@ import de.datenente.cyberente.space.race.track.TrackLength;
 import de.datenente.cyberente.space.race.track.TrackPlan;
 import de.datenente.cyberente.space.race.world.TrackSite;
 import de.datenente.cyberente.space.race.world.TrackYard;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.TextDisplay;
@@ -55,6 +60,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class RaceChecks {
 
     private static final String WORLD = "space_races";
+
+    /** See RaceWorld. */
+    private static final String MARK = "cyberente-races";
+
     private static final long STAKE = 100;
 
     private final SpaceServerTest server;
@@ -69,12 +78,14 @@ final class RaceChecks {
             isTrue(!this.server.isUsable("race"), "/race is usable");
             isTrue(world() == null, "there is a race world");
         });
+        this.server.check("a folder with the name of the race world that is not ours stays", this::sparesOthers);
         this.server.check("the races are switched on", () -> {
             this.server.answer("space features enable races");
             eventually(() -> world() != null, "no race world");
             isTrue(this.server.isUsable("race"), "/race is not usable");
             World world = world();
             isTrue(world.getDifficulty() == Difficulty.PEACEFUL, "monsters");
+            isTrue(Files.exists(folder().resolve(MARK)), "no mark");
             isTrue(!this.server.answer("worlds list").contains(WORLD), "/worlds knows it");
         });
         this.server.check("every course is built and removed without anything left", this::builds);
@@ -82,10 +93,36 @@ final class RaceChecks {
         this.server.check("the races are switched off", () -> {
             this.server.answer("space features disable races");
             eventually(() -> world() == null, "the race world stays");
+            eventually(() -> Files.notExists(folder()), "the folder of the race world stays");
             isTrue(!this.server.isUsable("race"), "/race is usable");
             Location car = RaceCorner.car(this.server.getServer().getWorld(lobby));
             BaseChecks.patiently(() -> this.server.at(car, () -> things(car)) == 0, "the car or a board stays");
         });
+    }
+
+    /** Something of an admin: it is neither used nor deleted. */
+    private void sparesOthers() throws Exception {
+        Path file = folder().resolve("own.txt");
+        Files.createDirectories(folder());
+        Files.writeString(file, "mine");
+        this.server.answer("space features enable races");
+        eventually(
+                () -> Files.readString(Path.of("logs/latest.log")).contains("there is another world with the name"),
+                "nobody says why there are no races");
+        this.server.answer("space features disable races");
+        isTrue(world() == null, "it was used");
+        isTrue(Files.readString(file).equals("mine"), "it has changed");
+        Files.delete(file);
+        Files.delete(folder());
+    }
+
+    private Path folder() {
+        return this.server
+                .getServer()
+                .getLevelDirectory()
+                .resolve("dimensions")
+                .resolve(NamespacedKey.MINECRAFT)
+                .resolve(WORLD);
     }
 
     private World world() throws Exception {
@@ -99,18 +136,36 @@ final class RaceChecks {
                 this.server.getLogger(),
                 JavaPlugin.getPlugin(CyberEnteCore.class).getTaskScheduler(),
                 () -> Optional.of(world));
+        // All at once, as with several races
+        List<Built> all = new ArrayList<>();
         for (TrackLength length : TrackLength.values()) {
             Track track = TrackBlueprint.create(TrackPlan.USUAL.with(length));
             TrackSite site = yard.take().orElseThrow();
-            await(yard.build(site, track));
-            Location start = site.place(track.grid().getFirst());
-            isTrue(this.server.at(start, () -> isRoad(start)), "no road at the start of " + length);
-            await(yard.remove(site, track));
+            all.add(new Built(length, site, track, yard.build(site, track)));
+        }
+        for (Built built : all) {
+            await(built.done());
+            Location start = built.start();
+            isTrue(this.server.at(start, () -> isRoad(start)), "no road at the start of " + built.length());
+        }
+        List<CompletableFuture<Void>> removed = all.stream()
+                .map(built -> yard.remove(built.site(), built.track()))
+                .toList();
+        for (CompletableFuture<Void> done : removed) await(done);
+        for (Built built : all) {
+            Location start = built.start();
             isTrue(
                     this.server.at(
                             start,
                             () -> start.clone().subtract(0, 1, 0).getBlock().getType() == Material.AIR),
-                    "blocks of " + length + " stay");
+                    "blocks of " + built.length() + " stay");
+        }
+    }
+
+    private record Built(TrackLength length, TrackSite site, Track track, CompletableFuture<Void> done) {
+
+        Location start() {
+            return this.site.place(this.track.grid().getFirst());
         }
     }
 

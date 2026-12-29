@@ -24,6 +24,7 @@ Mit JDK 25:
 ./gradlew build        # build/libs/CyberEnte-Space-paper.jar
 ./gradlew runServer    # Testserver zum Ausprobieren
 ./gradlew serverTest   # automatische Tests auf einem echten Server
+./gradlew serverTest -PtestOnly=guards,races   # nur diese Gruppen, alle stehen in SpaceServerTest
 ```
 
 ## 👥 Autoren

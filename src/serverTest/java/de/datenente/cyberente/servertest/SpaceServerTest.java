@@ -149,46 +149,66 @@ public final class SpaceServerTest extends ServerTestPlugin {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
         });
-        checkZoneBorder();
-        checkSidebar();
-        checkSuit();
-        new SuitChecks(this).switched();
-        new FlagChecks(this).run();
-        new AirChecks(this).devices();
-        // Folia cannot make worlds while it runs
-        if (!FOLIA) checkWorlds();
-        cars();
-        ufos();
-        ships();
-        new PlaceChecks(this, new BaseChecks(this)).parking();
-        new OwnerChecks(this).run();
+        group("border", this::checkZoneBorder);
+        group("sidebar", this::checkSidebar);
+        group("suit", () -> {
+            checkSuit();
+            new SuitChecks(this).switched();
+        });
+        group("flags", () -> new FlagChecks(this).run());
+        group("air", () -> new AirChecks(this).devices());
+        checkWorlds();
+        group("cars", this::cars);
+        group("ufos", this::ufos);
+        group("ships", this::ships);
+        group("parking", () -> new PlaceChecks(this, new BaseChecks(this)).parking());
+        group("owners", () -> new OwnerChecks(this).run());
         RaceChecks races = new RaceChecks(this);
-        if (!FOLIA) races.switched(LOBBY);
-        freighter();
-        new ShopChecks(this).placed();
-        new StorageChecks(this).switched();
+        worldGroup("races", () -> races.switched(LOBBY));
+        group("freighter", this::freighter);
+        group("shop", () -> new ShopChecks(this).placed());
+        group("storage", () -> new StorageChecks(this).switched());
         AuctionChecks auction = new AuctionChecks(this);
-        auction.switched();
-        if (DATABASE) {
-            check("a trade world is made", () -> {
-                TradeWorld trade = new TradeWorld(this);
-                auction.database(trade);
-                races.database(trade);
-                new FreightChecks(this).database(trade);
-                new CargoChecks(this).database(trade);
-                new ShopChecks(this).database(trade);
-                new StationChestChecks(this).database(trade);
-            });
-        }
-        new GravityChecks(this).run();
-        new GunChecks(this).run();
-        new GuardChecks(this).run();
-        new RocketChecks(this).run();
-        new PlaneChecks(this).run();
-        new CombatChecks(this).run();
-        new UpgradeChecks(this).run();
-        new OnboardChecks(this).run();
-        new MissionChecks(this).run();
+        group("auction", auction::switched);
+        group("trade", () -> {
+            if (DATABASE) checkTrade(auction, races);
+        });
+        group("gravity", () -> new GravityChecks(this).run());
+        group("guns", () -> new GunChecks(this).run());
+        group("guards", () -> new GuardChecks(this).run());
+        group("rockets", () -> new RocketChecks(this).run());
+        group("planes", () -> new PlaneChecks(this).run());
+        group("combat", () -> new CombatChecks(this).run());
+        group("upgrades", () -> new UpgradeChecks(this).run());
+        group("onboard", () -> new OnboardChecks(this).run());
+        group("missions", () -> new MissionChecks(this).run());
+    }
+
+    @Override
+    protected Set<String> needs(String group) {
+        return switch (group) {
+            case "terrain", "planets" -> Set.of("worlds");
+            case "races" -> Set.of("worlds", "cars");
+            case "stations" -> Set.of("terrain");
+            case "life", "station-air", "station-suit", "station-missions", "station-shops", "station-storage" ->
+                Set.of("stations");
+            case "bases" -> Set.of("station-air");
+            case "ufos", "ships" -> Set.of("cars");
+            case "parking", "owners", "freighter" -> Set.of("ships");
+            default -> Set.of();
+        };
+    }
+
+    private void checkTrade(AuctionChecks auction, RaceChecks races) {
+        check("a trade world is made", () -> {
+            TradeWorld trade = new TradeWorld(this);
+            auction.database(trade);
+            races.database(trade);
+            new FreightChecks(this).database(trade);
+            new CargoChecks(this).database(trade);
+            new ShopChecks(this).database(trade);
+            new StationChestChecks(this).database(trade);
+        });
     }
 
     /** Nobody is there to see the line; its help comes and goes with the switch. */
@@ -323,7 +343,41 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
     // endregion
 
+    /** Folia cannot make worlds while it runs: there these groups are empty. */
+    private void worldGroup(String name, Runnable checks) {
+        group(name, () -> {
+            if (!FOLIA) checks.run();
+        });
+    }
+
     private void checkWorlds() {
+        worldGroup("worlds", this::checkLobbies);
+        LifeChecks life = new LifeChecks(this);
+        worldGroup("terrain", () -> {
+            for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
+            check("a moon cow learns the moonwalk", this::moonwalk);
+            life.withoutMars();
+        });
+        worldGroup("stations", this::checkStations);
+        // Mars is on from here
+        worldGroup("life", () -> life.worlds("test_moon", "test_mars"));
+        worldGroup("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
+        worldGroup("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
+        worldGroup("station-missions", this::checkMissionPlaces);
+        worldGroup("station-shops", () -> new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars"));
+        worldGroup("station-storage", () -> new StorageChecks(this).stations("test_moon", "test_mars"));
+        BaseChecks bases = new BaseChecks(this);
+        worldGroup("bases", () -> {
+            PlaceChecks places = new PlaceChecks(this, bases);
+            bases.stations("test_moon", "test_mars");
+            places.stations("test_moon", "test_mars");
+            bases.newWorld();
+            places.newWorld(BaseChecks.NEW_WORLD);
+        });
+        worldGroup("planets", () -> new PlanetChecks(this, bases).run());
+    }
+
+    private void checkLobbies() {
         check("/worlds is off", () -> isTrue(!isUsable("worlds list"), "usable"));
         check("/worlds is switched on", () -> {
             answer("space features enable worlds");
@@ -370,15 +424,16 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !isUsable("worlds list"), "still on");
         });
         check("things of a mission go and own ones stay", () -> onServer(this::gear));
-        for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
-        check("a moon cow learns the moonwalk", this::moonwalk);
-        new LifeChecks(this).worlds("test_moon", "test_mars");
+    }
+
+    private void checkStations() {
         check("Mars gets its station with a landing pad", () -> landingPad("test_mars", "mars", "orange_bed"));
         check("Mars has its ore and the moon does not", this::marsOre);
         check("the moon gets a landing pad beside its station", () -> landingPad("test_moon", "station", null));
         check("a tunnel leads from the station to the landing pad", this::tunnel);
-        new AirChecks(this).stations("test_moon", "test_mars");
-        new SuitChecks(this).stations("test_moon", "test_mars");
+    }
+
+    private void checkMissionPlaces() {
         check("a mission leader stands in both stations and in the lobby", () -> {
             space("enable missions");
             // See PadBlueprint and StationBlueprint
@@ -403,15 +458,6 @@ public final class SpaceServerTest extends ServerTestPlugin {
             space("enable moon");
             eventually(() -> warps().find("moon_pad").isPresent(), "not back");
         });
-        new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
-        new StorageChecks(this).stations("test_moon", "test_mars");
-        BaseChecks bases = new BaseChecks(this);
-        bases.stations("test_moon", "test_mars");
-        PlaceChecks places = new PlaceChecks(this, bases);
-        places.stations("test_moon", "test_mars");
-        bases.newWorld();
-        places.newWorld(BaseChecks.NEW_WORLD);
-        new PlanetChecks(this, bases).run();
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -1157,15 +1203,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** Like {@link #onServer}, on the region of a place (Folia). */
     <T> T at(Location place, Callable<T> action) throws Exception {
+        return await(start(place, action));
+    }
+
+    /** Like {@link #at}, without waiting: for many places at once. */
+    <T> CompletableFuture<T> start(Location place, Callable<T> action) {
         CompletableFuture<T> result = new CompletableFuture<>();
-        getServer().getRegionScheduler().execute(this, place, () -> {
-            try {
-                result.complete(action.call());
-            } catch (Exception | LinkageError failure) {
-                result.completeExceptionally(failure);
-            }
-        });
-        return await(result);
+        getServer().getRegionScheduler().execute(this, place, () -> complete(result, action));
+        return result;
     }
 
     static <T extends Entity> Collection<T> nearby(Location place, Class<T> type) {

@@ -28,12 +28,14 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.guards.GuardListener;
 import de.datenente.cyberente.space.guards.Guards;
 import de.datenente.cyberente.space.guards.ZonePeace;
 import de.datenente.cyberente.space.moon.station.StationZone.Station;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Difficulty;
@@ -48,6 +50,8 @@ import org.bukkit.entity.Item;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.RegisteredListener;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /** The guards of the stations, on a platform that counts as a zone. Nobody is there, so the monsters are reported by hand. */
 final class GuardChecks {
@@ -89,6 +93,13 @@ final class GuardChecks {
                         : Optional.empty(),
                 place -> this.watched.get(),
                 this.enabled::get));
+        // The one of Space takes ours for strays and removes them: each one only knows its own guards
+        List<Listener> usual = HandlerList.getRegisteredListeners(space()).stream()
+                .map(RegisteredListener::getListener)
+                .filter(GuardListener.class::isInstance)
+                .distinct()
+                .toList();
+        usual.forEach(HandlerList::unregisterAll);
         GuardListener listener = new GuardListener(guards);
         ZonePeace peace = new ZonePeace(this::isPlatform, this.enabled::get, this.enabled::get);
         for (Listener part : new Listener[] {listener, peace}) {
@@ -101,7 +112,12 @@ final class GuardChecks {
         this.server.check("only monsters are hurt in a zone", this::shelters);
         HandlerList.unregisterAll(listener);
         HandlerList.unregisterAll(peace);
+        for (Listener part : usual) this.server.getServer().getPluginManager().registerEvents(part, space());
         scheduler.shutdown();
+    }
+
+    private static CyberEnteSpace space() {
+        return JavaPlugin.getPlugin(CyberEnteSpace.class);
     }
 
     private boolean isPlatform(Block block) {

@@ -193,6 +193,7 @@ tasks.named("runFolia") {
 // ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
 // -PtestFolia takes Folia instead of Paper.
 // -PtestServer=26.3 takes another version of Minecraft.
+// -PtestOnly=guards,races runs only these groups and those they need, while working on them; all are in SpaceServerTest.
 // -PtestDatabase=127.0.0.1:3306 also checks the database; it has to be an empty one, user root, password "servertest".
 sourceSets {
     serverTest {
@@ -243,6 +244,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         }
     }
     systemProperty("servertest.database", database != null)
+    systemProperty("servertest.only", providers.gradleProperty("testOnly").getOrElse(""))
     doLast {
         def result = new File(folder, "server-test.txt")
         if (!result.exists()) throw new GradleException("The server stopped before the checks were done")

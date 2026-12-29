@@ -63,10 +63,22 @@ final class LifeChecks {
         this.server = server;
     }
 
+    /** Before Mars is switched on, although its monsters and animals are. */
+    void withoutMars() {
+        this.server.check("nothing of Mars can be called while it is off", () -> {
+            isTrue(find("raider").isEmpty() && find("rust_sheep").isEmpty(), "it can");
+            for (String feature : List.of("mars_monsters", "mars_animals")) {
+                this.server.space("enable " + feature);
+                eventually(
+                        () -> SpaceServerTest.config().contains("\"" + feature + "\": true"), feature + " stays off");
+            }
+            isTrue(find("raider").isEmpty() && find("rust_sheep").isEmpty(), "it can without Mars");
+            for (String feature : List.of("mars_monsters", "mars_animals")) this.server.space("disable " + feature);
+        });
+    }
+
+    /** Moon and Mars are on. */
     void worlds(String moon, String mars) {
-        this.server.check(
-                "nothing of Mars can be called while it is off",
-                () -> isTrue(find("raider").isEmpty() && find("rust_sheep").isEmpty(), "it can"));
         this.server.check("monsters of Mars appear, are marked and go without players", () -> monsters(mars));
         this.server.check("animals of Mars stay what they are in a ship", () -> animals(mars));
         this.server.check("a moon cow wears a suit", () -> suit(moon));

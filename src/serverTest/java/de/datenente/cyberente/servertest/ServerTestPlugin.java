@@ -27,7 +27,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -35,6 +39,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
@@ -52,7 +58,17 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     private static final long TIMEOUT_SECONDS = 30L;
     private static final long POLL_MILLIS = 50L;
 
+    /** Only these groups, for working on them; everything if it is empty. */
+    private static final Set<String> CHOSEN = Stream.of(
+                    System.getProperty("servertest.only", "").split(","))
+            .map(String::strip)
+            .filter(name -> !name.isEmpty())
+            .collect(Collectors.toUnmodifiableSet());
+
     private final List<String> results = new CopyOnWriteArrayList<>();
+
+    /** Every group that could be chosen. */
+    private final Set<String> groups = new LinkedHashSet<>();
 
     /** A check; everything it throws is a failure. */
     @FunctionalInterface
@@ -79,6 +95,7 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     private void runChecks() {
         try {
             checks();
+            finishGroups();
         } finally {
             write();
             getServer().getGlobalRegionScheduler().execute(this, getServer()::shutdown);
@@ -102,14 +119,46 @@ public abstract class ServerTestPlugin extends JavaPlugin {
         });
     }
 
+    /** Other groups that have to run before this one, as it needs what they leave behind. */
+    protected Set<String> needs(String group) {
+        return Set.of();
+    }
+
+    /** Checks that can be chosen with {@code -PtestOnly}; without it all groups run. */
+    protected final void group(String name, Runnable checks) {
+        this.groups.add(name);
+        if (CHOSEN.isEmpty() || CHOSEN.stream().anyMatch(chosen -> isNeeded(name, chosen))) checks.run();
+    }
+
+    private boolean isNeeded(String name, String chosen) {
+        return name.equals(chosen) || needs(chosen).stream().anyMatch(other -> isNeeded(name, other));
+    }
+
+    /** A typing error must not look like a passed test, and a part not like everything. */
+    private void finishGroups() {
+        if (CHOSEN.isEmpty()) return;
+        this.results.add("ONLY " + String.join(", ", new TreeSet<>(CHOSEN)) + ", not the complete test");
+        for (String chosen : CHOSEN) {
+            if (!this.groups.contains(chosen)) {
+                this.results.add("FAIL no group " + chosen + ", there are " + this.groups);
+            }
+        }
+    }
+
     protected final void check(String name, Check check) {
+        long start = System.nanoTime();
+        String result;
         try {
             check.run();
-            this.results.add("PASS " + name);
+            result = "PASS " + name;
         } catch (Exception | LinkageError | AssertionError failure) {
             getLogger().log(Level.WARNING, name, failure);
-            this.results.add("FAIL " + name + ": " + failure);
+            result = "FAIL " + name + ": " + failure;
         }
+        result += String.format(Locale.ROOT, " (%.1f s)", (System.nanoTime() - start) / 1e9);
+        this.results.add(result);
+        // Also there if the time runs out
+        getLogger().info(result);
     }
 
     protected static void isTrue(boolean condition, String otherwise) {
@@ -119,14 +168,17 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     /** Runs {@code action} on the global region and waits for it. */
     protected final <T> T onServer(Callable<T> action) throws Exception {
         CompletableFuture<T> result = new CompletableFuture<>();
-        getServer().getGlobalRegionScheduler().execute(this, () -> {
-            try {
-                result.complete(action.call());
-            } catch (Exception | LinkageError failure) {
-                result.completeExceptionally(failure);
-            }
-        });
+        getServer().getGlobalRegionScheduler().execute(this, () -> complete(result, action));
         return await(result);
+    }
+
+    /** Hands on what the action returns or throws, also a failed {@link #isTrue}. */
+    protected static <T> void complete(CompletableFuture<T> result, Callable<T> action) {
+        try {
+            result.complete(action.call());
+        } catch (Exception | LinkageError | AssertionError failure) {
+            result.completeExceptionally(failure);
+        }
     }
 
     /** What the sender of a command with all permissions is told at once. */
