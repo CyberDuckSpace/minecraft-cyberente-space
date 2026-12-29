@@ -37,7 +37,12 @@ import de.datenente.cyberente.space.gravity.Held;
 import de.datenente.cyberente.space.gravity.HeldMobs;
 import de.datenente.cyberente.space.gravity.LaserHands;
 import de.datenente.cyberente.space.guns.LaserShot;
+import de.datenente.cyberente.space.upgrades.GravityPower;
+import de.datenente.cyberente.space.upgrades.Price;
+import de.datenente.cyberente.space.upgrades.Track;
+import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.space.vehicles.CarViewers;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Difficulty;
@@ -63,6 +68,9 @@ final class GunChecks {
     private static final String GUN = "laser_gun";
     private static final NamespacedKey CALM = new NamespacedKey("cyberente", "gravity_held");
     private static final int HEIGHT = 220;
+
+    /** Takes ravagers. */
+    private static final GravityPower BETTER = new GravityPower(15, 1.6, 2.5, 3);
 
     /** The way from the husk to the wall, along x; all in one chunk. */
     private static final int LENGTH = 13;
@@ -101,7 +109,8 @@ final class GunChecks {
         CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
         Messages messages = this.server.texts();
         GravityLaser laser = new GravityLaser(messages);
-        LaserHands hands = new LaserHands(laser);
+        LaserHands hands =
+                new LaserHands(laser, new Track<>(List.of(new Step<>(BETTER, new Price(0, 0, 0))), () -> true));
         HeldMobs mobs = new HeldMobs(new HeldMobs.Services(
                 core.getPlatform().isFolia(),
                 scheduler,
@@ -113,6 +122,7 @@ final class GunChecks {
         this.server.check("a flung monster is hurt by the wall and is itself again", () -> flings(laser, hands, mobs));
         this.server.check("a flung monster stops at a zone", () -> stopsAtZone(laser, hands, mobs));
         this.server.check("the laser lets go when it is put away or switched off", () -> letsGo(laser, mobs));
+        this.server.check("a better laser takes a ravager", () -> takesRavager(laser, mobs));
         this.server.check("no monster stays without a mind", () -> wakes(mobs));
         this.server.check("the laser does not take everything", () -> refuses(laser, mobs));
         scheduler.shutdown();
@@ -197,7 +207,7 @@ final class GunChecks {
     }
 
     /** Both of a check. */
-    private record Pair(Husk holder, Husk monster) {}
+    private record Pair(Husk holder, Mob monster) {}
 
     private Pair hold(GravityLaser laser, HeldMobs mobs) throws Exception {
         Pair pair = this.server.at(this.floor, () -> {
@@ -242,7 +252,7 @@ final class GunChecks {
         });
         eventually(() -> isItself(pair.monster()), "it stays calm");
         this.server.at(this.floor, () -> {
-            Husk monster = pair.monster();
+            Mob monster = pair.monster();
             double x = monster.getLocation().getX() - this.floor.getX();
             isTrue(x > LENGTH - 3, "it came only " + x + " blocks far");
             isTrue(monster.getHealth() < 18 && !monster.isDead(), "health " + monster.getHealth());
@@ -289,6 +299,23 @@ final class GunChecks {
         eventually(() -> isItself(off.monster()), "held while it is off");
         this.enabled.set(true);
         remove(off);
+    }
+
+    private void takesRavager(GravityLaser laser, HeldMobs mobs) throws Exception {
+        Pair pair = this.server.at(this.floor, () -> {
+            Husk holder = holder();
+            holder.getEquipment().setItemInMainHand(laser.withLevel(laser.create(), 1));
+            Ravager ravager = mob(Ravager.class, 6);
+            Optional<String> problem = mobs.grab(holder, ravager);
+            isTrue(problem.isEmpty(), "not taken: " + problem);
+            return new Pair(holder, ravager);
+        });
+        this.server.at(this.floor, () -> {
+            pair.holder().getEquipment().setItemInMainHand(laser.create());
+            return true;
+        });
+        eventually(() -> isItself(pair.monster()), "a usual laser holds it");
+        remove(pair);
     }
 
     /** As it is saved when the server stops. */
