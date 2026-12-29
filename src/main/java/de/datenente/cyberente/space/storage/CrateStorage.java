@@ -61,6 +61,32 @@ public final class CrateStorage {
         return PREFIX + crate;
     }
 
+    static Compartment compartment(UUID owner, UUID crate) {
+        return new Compartment(owner, base(crate), Compartment.FIRST);
+    }
+
+    /** For a box that is not as large as a loading crate. */
+    public static void create(Session session, UUID owner, UUID crate, int slots) {
+        if (lock(session, owner, crate).isPresent()) return;
+        SQLCompartment row = new SQLCompartment(compartment(owner, crate));
+        row.setSlots(slots);
+        session.persist(row);
+    }
+
+    /** Whether something is in it or on its way into it. */
+    public static boolean isEmpty(Session session, UUID owner, UUID crate) {
+        return stacks(session, owner, crate) == 0 && !isMoreWaiting(session, owner, crate);
+    }
+
+    /** Whether somebody looks into it, or did when a server crashed. */
+    public static boolean isOpen(Session session, UUID owner, UUID crate) {
+        return query(session, owner, crate)
+                .uniqueResultOptional()
+                .map(SQLCompartment::getLockServer)
+                .filter(lock -> !SEAL.equals(lock) && !REMOVED.equals(lock))
+                .isPresent();
+    }
+
     public static Sealing seal(Session session, UUID owner, UUID crate) {
         SQLCompartment row = lock(session, owner, crate).orElse(null);
         if (row == null) return Sealing.EMPTY;
@@ -128,7 +154,7 @@ public final class CrateStorage {
     public static boolean remove(Session session, UUID owner, UUID crate) {
         SQLCompartment row = lock(session, owner, crate).orElse(null);
         if (row == null) {
-            row = new SQLCompartment(new Compartment(owner, base(crate), Compartment.FIRST));
+            row = new SQLCompartment(compartment(owner, crate));
             session.persist(row);
         }
         if (row.getStacks() > 0 || row.getLockServer() != null || isMoreWaiting(session, owner, crate)) return false;

@@ -68,6 +68,8 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
         OPEN,
         /** Another server has it, or had it when it crashed. */
         LOCKED,
+        /** Somebody else on this server looks into it. */
+        IN_USE,
         /** It is not bought. */
         MISSING
     }
@@ -131,13 +133,13 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
         });
     }
 
-    /** Players with compartments that this server has locked. */
+    /** Players who have compartments open that this server has locked. */
     CompletableFuture<List<UUID>> locked() {
         return supplyAsync(
                 "look for open storages",
                 session -> session
                         .createSelectionQuery(
-                                "SELECT DISTINCT row.playerUuid FROM SQLCompartment row"
+                                "SELECT DISTINCT COALESCE(row.lockPlayer, row.playerUuid) FROM SQLCompartment row"
                                         + " WHERE row.lockServer = :server",
                                 String.class)
                         .setParameter("server", this.server)
@@ -150,7 +152,7 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
 
     // region Changing
     /** Locks a compartment for this server and puts in what was delivered. */
-    CompletableFuture<Opened> open(Compartment compartment) {
+    CompletableFuture<Opened> open(Compartment compartment, UUID holder) {
         return supplyAsync("open the storage of " + compartment.player(), session -> {
             SQLCompartment row = find(session, compartment).orElse(null);
             if (row == null) {
@@ -160,7 +162,10 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
             if (row.getLockServer() != null && !row.getLockServer().equals(this.server)) {
                 return Opened.refused(Access.LOCKED);
             }
-            row.setLockServer(this.server);
+            if (row.getLockServer() != null && !row.holder().equals(holder.toString())) {
+                return Opened.refused(Access.IN_USE);
+            }
+            row.lock(this.server, holder);
             ItemStack[] items = StoredItems.read(row.getContents(), row.size());
             List<SQLDelivery> deliveries = deliveries(session, compartment);
             for (SQLDelivery delivery : deliveries) unpack(delivery, items);
@@ -188,8 +193,8 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
     }
 
     /**
-     * Saves the last change and unlocks everything this server had open for the player. What was still held with the mouse
-     * goes to the deliveries: only after a crash there is something. It can be done again.
+     * Saves the last change and unlocks everything this server had open for the player, also in boxes of others. What was
+     * still held with the mouse goes to the deliveries: only after a crash there is something. It can be done again.
      *
      * @param change {@code null} if there was none
      */
@@ -198,11 +203,17 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
             if (change != null) {
                 boolean isNewest = store(session, change);
                 if (isNewest && change.cursor() != null) {
-                    Deliveries.add(session, player, change.compartment().base(), change.cursor(), change.cursorKey());
+                    Deliveries.add(
+                            session,
+                            change.compartment().player(),
+                            change.compartment().base(),
+                            change.cursor(),
+                            change.cursorKey());
                 }
             }
-            session.createMutationQuery("UPDATE SQLCompartment row SET row.lockServer = NULL"
-                            + " WHERE row.playerUuid = :player AND row.lockServer = :server")
+            session.createMutationQuery("UPDATE SQLCompartment row SET row.lockServer = NULL, row.lockPlayer = NULL"
+                            + " WHERE row.lockServer = :server AND (row.lockPlayer = :player"
+                            + " OR row.lockPlayer IS NULL AND row.playerUuid = :player)")
                     .setParameter("player", player.toString())
                     .setParameter("server", this.server)
                     .executeUpdate();

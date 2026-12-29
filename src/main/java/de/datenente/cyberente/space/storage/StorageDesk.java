@@ -35,9 +35,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -93,9 +93,13 @@ final class StorageDesk {
         return this.enabled.getAsBoolean() && ChestClicks.canReach(player, place);
     }
 
+    private boolean canReach(Player player, StorageView view) {
+        return this.enabled.getAsBoolean() && view.canReach(player);
+    }
+
     // region Opening
-    /** @param place of the chest. On the player's thread */
-    void open(Player player, Compartment compartment, Component title, Location place) {
+    /** On the player's thread. */
+    void open(Player player, StorageVisit visit) {
         UUID uuid = player.getUniqueId();
         if (!this.database.isAvailable()) {
             this.messages.send(player, "common.database-unavailable");
@@ -111,9 +115,9 @@ final class StorageDesk {
         if (before != null) return;
         this.scheduler.runOnLater(player, () -> giveUp(player, opening), null, PATIENCE_TICKS);
         this.queue
-                .submit(uuid, () -> this.database.open(compartment))
+                .submit(uuid, () -> this.database.open(visit.compartment(), uuid))
                 .whenComplete((opened, error) -> answer(player, opening, opened, error, () -> {
-                    show(player, opening, new StorageView(compartment, opened, title, place), opened.isMoreWaiting());
+                    show(player, opening, new StorageView(visit, opened, this.messages), opened.isMoreWaiting());
                 }));
     }
 
@@ -138,7 +142,7 @@ final class StorageDesk {
         } else if (opened.access() != Access.OPEN) {
             this.states.remove(uuid, opening);
             if (!opening.isGivenUp()) {
-                tell(uuid, opened.access() == Access.LOCKED ? "storage.locked" : "storage.page-missing");
+                tell(uuid, refusal(opened.access()));
             }
         } else {
             TaskHandle next = this.scheduler.runOn(player, show, () -> release(uuid, opening));
@@ -147,9 +151,17 @@ final class StorageDesk {
         }
     }
 
+    private static String refusal(Access access) {
+        return switch (access) {
+            case IN_USE -> "storage.in-use";
+            case MISSING -> "storage.page-missing";
+            default -> "storage.locked";
+        };
+    }
+
     private void show(Player player, Opening opening, StorageView view, boolean isMoreWaiting) {
         UUID uuid = player.getUniqueId();
-        if (opening.isGivenUp() || !player.isConnected() || !canReach(player, view.place())) {
+        if (opening.isGivenUp() || !player.isConnected() || !canReach(player, view)) {
             release(uuid, opening);
             return;
         }
@@ -185,7 +197,7 @@ final class StorageDesk {
     private void watch(Player player, StorageView view, int ticks) {
         if (!view.isShownTo(player)) {
             leave(player, view, Reason.UNKNOWN);
-        } else if (!canReach(player, view.place())) {
+        } else if (!canReach(player, view)) {
             player.closeInventory();
         } else {
             view.capture(player);
@@ -221,6 +233,33 @@ final class StorageDesk {
         } else {
             view.endSaving();
         }
+    }
+
+    /** A click on something that is no place for items. */
+    void click(Player player, StorageView view, int slot) {
+        view.click(player, slot).ifPresent(button -> {
+            // A click must not change what is open
+            this.scheduler.runOn(player, () -> closeFor(player, button.onClick()), null);
+        });
+    }
+
+    /** What the button does may need the compartment, so it waits until that is saved and unlocked. */
+    private void closeFor(Player player, Consumer<Player> next) {
+        player.closeInventory();
+        long[] ticks = {0};
+        this.scheduler.runOnTimer(
+                player,
+                task -> {
+                    if (this.states.get(player.getUniqueId()) == null) {
+                        task.cancel();
+                        next.accept(player);
+                    } else if (++ticks[0] > PATIENCE_TICKS) {
+                        task.cancel();
+                    }
+                },
+                null,
+                1,
+                1);
     }
 
     /** The inventory closes, for whatever reason. On the player's thread. */

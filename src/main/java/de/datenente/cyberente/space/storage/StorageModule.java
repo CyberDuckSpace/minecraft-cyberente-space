@@ -37,12 +37,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Puts the storage of the stations together. */
@@ -82,7 +84,7 @@ public final class StorageModule {
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
         StorageTill till = new StorageTill(logger, scheduler, messages, this.database, config.own(), core::getMoney);
         StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
-        listen(plugin, new StorageListener(new ChestClicks(messages, bases), menu, this.desk, enabled));
+        listen(plugin, new StorageListener(messages, new ChestClicks(messages, bases), menu, this.desk, enabled));
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);
         listen(plugin, recovery);
@@ -123,8 +125,28 @@ public final class StorageModule {
      * @param place of the crate; whoever goes away from it cannot reach into it any more
      */
     public void openCrate(Player owner, UUID crate, Component title, Location place) {
+        this.desk.open(owner, StorageVisit.chest(CrateStorage.compartment(owner.getUniqueId(), crate), title, place));
+    }
+
+    /**
+     * Shows a player what is in a cargo box, see {@link CrateStorage}. One at a time looks into it. On the player's thread.
+     *
+     * @param reach whether the player can still use it; asked every tick
+     * @param accepts what may be put in
+     * @param buttons in a row of their own
+     */
+    public void openBox(
+            Player player,
+            UUID owner,
+            UUID crate,
+            Component title,
+            Predicate<Player> reach,
+            Predicate<ItemStack> accepts,
+            List<StorageButton> buttons) {
         this.desk.open(
-                owner, new Compartment(owner.getUniqueId(), CrateStorage.base(crate), Compartment.FIRST), title, place);
+                player,
+                new StorageVisit(
+                        CrateStorage.compartment(owner, crate), title, player.getLocation(), reach, accepts, buttons));
     }
 
     /** After the scheduler: closes what is open and lets the work finish. */

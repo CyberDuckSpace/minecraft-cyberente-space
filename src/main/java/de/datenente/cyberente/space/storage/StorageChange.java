@@ -45,6 +45,9 @@ import org.jspecify.annotations.Nullable;
 record StorageChange(Compartment compartment, long version, byte[] contents, int stacks, byte @Nullable [] cursor) {
 
     private static final NamespacedKey CHANGE = SpaceKeys.of("storage_change");
+    /** Whose compartment it is; missing if it is that of the player. */
+    private static final NamespacedKey OWNER = SpaceKeys.of("owner");
+
     private static final NamespacedKey BASE = SpaceKeys.of("base");
     private static final NamespacedKey NUMBER = SpaceKeys.of("number");
     private static final NamespacedKey VERSION = SpaceKeys.of("version");
@@ -74,8 +77,9 @@ record StorageChange(Compartment compartment, long version, byte[] contents, int
         byte[] contents = change.get(CONTENTS, PersistentDataType.BYTE_ARRAY);
         Integer stacks = change.get(STACKS, PersistentDataType.INTEGER);
         if (base == null || number == null || version == null || contents == null || stacks == null) return null;
+        String owner = change.get(OWNER, PersistentDataType.STRING);
         return new StorageChange(
-                new Compartment(uuid, base, number),
+                new Compartment(owner == null ? uuid : UUID.fromString(owner), base, number),
                 version,
                 contents,
                 stacks,
@@ -90,6 +94,10 @@ record StorageChange(Compartment compartment, long version, byte[] contents, int
     void save(Player player) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         PersistentDataContainer change = data.getAdapterContext().newPersistentDataContainer();
+        if (!this.compartment.player().equals(player.getUniqueId())) {
+            change.set(
+                    OWNER, PersistentDataType.STRING, this.compartment.player().toString());
+        }
         change.set(BASE, PersistentDataType.STRING, this.compartment.base());
         change.set(NUMBER, PersistentDataType.INTEGER, this.compartment.number());
         change.set(VERSION, PersistentDataType.LONG, this.version);
