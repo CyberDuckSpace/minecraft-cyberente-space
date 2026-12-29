@@ -48,6 +48,9 @@ final class ShipFlight {
     /** The hull leans forward by this many degrees at full speed. */
     static final float MAX_TILT = 6f;
 
+    /** The nose of a plane points up by this many degrees at full climb. */
+    static final float MAX_NOSE = 15f;
+
     /** Degrees the underside turns per tick while the ship hovers, and what full speed adds. */
     static final float IDLE_SPIN = 6f;
 
@@ -62,6 +65,16 @@ final class ShipFlight {
     record Controls(boolean forward, boolean backward, boolean left, boolean right, boolean up, boolean down) {
 
         static final Controls NONE = new Controls(false, false, false, false, false, false);
+
+        /** 1 to the right, -1 to the left. */
+        int turn() {
+            return direction(this.right, this.left);
+        }
+
+        /** 1 up, -1 down. */
+        int climb() {
+            return direction(this.up, this.down);
+        }
     }
 
     /** How fast the ship is, 1 = like the UFO. */
@@ -70,6 +83,7 @@ final class ShipFlight {
     private double speed;
     private double climb;
     private float yaw;
+    private float tilt;
 
     /** Blocks per tick to the side, without turning. */
     private Vector drift = new Vector();
@@ -88,6 +102,10 @@ final class ShipFlight {
     /** Blocks per tick upwards, negative downwards. */
     double climb() {
         return this.climb;
+    }
+
+    double pace() {
+        return this.pace;
     }
 
     double maxSpeed() {
@@ -114,10 +132,19 @@ final class ShipFlight {
                 -MAX_REVERSE * this.pace,
                 maxSpeed());
         this.climb = Math.clamp(
-                approach(this.climb, direction(controls.up(), controls.down()), CLIMB_ACCELERATION, CLIMB_ACCELERATION),
+                approach(this.climb, controls.climb(), CLIMB_ACCELERATION, CLIMB_ACCELERATION),
                 -Math.max(MAX_CLIMB, maxSink),
                 MAX_CLIMB);
-        turn(direction(controls.right(), controls.left()) * TURN);
+        turn(controls.turn() * TURN);
+        this.tilt = (float) (this.speed / maxSpeed()) * MAX_TILT;
+    }
+
+    /** A plane on its wings, see {@link RunUp}: its nose goes up and down with it. */
+    void run(double speed, double climb, boolean isOnWheels) {
+        this.drift = new Vector();
+        this.speed = speed;
+        this.climb = climb;
+        this.tilt = isOnWheels ? 0 : (float) (-climb / MAX_CLIMB) * MAX_NOSE;
     }
 
     /** Bedrock pilots steer with their view, see {@link Car}. */
@@ -136,6 +163,7 @@ final class ShipFlight {
         this.speed = 0;
         this.climb = climb;
         this.drift = new Vector();
+        this.tilt = 0;
     }
 
     /** The autopilot flies to the side. */
@@ -148,6 +176,22 @@ final class ShipFlight {
         autopilot(0);
     }
 
+    /** It goes no further, but keeps climbing or sinking. */
+    void halt() {
+        this.speed = 0;
+        this.drift = new Vector();
+    }
+
+    /**
+     * Nothing is below but the void.
+     *
+     * @param keepsSpeed a plane needs it to climb again
+     */
+    void bottom(boolean keepsSpeed) {
+        if (keepsSpeed) this.climb = 0;
+        else stop();
+    }
+
     /** The ship is as high as it may fly by hand: it keeps its speed but climbs no further. */
     void ceiling() {
         this.climb = Math.min(0, this.climb);
@@ -155,7 +199,7 @@ final class ShipFlight {
 
     /** Degrees the hull leans forward (backwards when negative). */
     float tilt() {
-        return (float) (this.speed / maxSpeed()) * MAX_TILT;
+        return this.tilt;
     }
 
     /** Degrees the underside turns in this tick. */
