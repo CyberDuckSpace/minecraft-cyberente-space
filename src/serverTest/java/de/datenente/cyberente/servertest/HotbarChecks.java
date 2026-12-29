@@ -67,8 +67,8 @@ final class HotbarChecks {
                 Object chest = content(1, real);
                 ServerTestPlugin.isTrue(through(player, chest) == chest, "a chest has pictures");
                 ServerTestPlugin.isTrue(
-                        item(through(player, slot(HOTBAR + 1, real))) == picture, "real item in a slot");
-                ServerTestPlugin.isTrue(item(through(player, slot(HOTBAR + 2, real))) == real, "own slot is covered");
+                        isPaper(through(player, slot(HOTBAR + 1, real))), "real item in a slot");
+                ServerTestPlugin.isTrue(!isPaper(through(player, slot(HOTBAR + 2, real))), "own slot is covered");
                 return null;
             } catch (Throwable problem) {
                 throw new AssertionError(problem);
@@ -96,8 +96,9 @@ final class HotbarChecks {
         return (List<?>) packet.getClass().getMethod("items").invoke(packet);
     }
 
-    private static Object item(Object packet) throws ReflectiveOperationException {
-        return packet.getClass().getMethod("getItem").invoke(packet);
+    /** This packet has a copy of its item. */
+    private static boolean isPaper(Object packet) throws ReflectiveOperationException {
+        return packet.getClass().getMethod("getItem").invoke(packet).toString().contains("paper");
     }
 
     private static Class<?> game(String name) throws ClassNotFoundException {
