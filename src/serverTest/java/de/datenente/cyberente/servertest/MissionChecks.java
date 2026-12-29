@@ -135,6 +135,10 @@ final class MissionChecks {
         this.test.check("a mission fails for each reason and has a break", this::fails);
         this.test.check("/mission admin changes missions from the console", this::admin);
         this.test.check("/mission admin asks before something is lost", this::confirms);
+        PartyMissionChecks party = new PartyMissionChecks(this.test, this.missions);
+        this.test.check("a shared mission keeps its progress and is paid once", party::shares);
+        this.test.check("only one of two members shares at the same moment", party::sharesOnce);
+        this.test.check("a mission is shared or finished, never both", party::sharesOrFinishes);
     }
 
     private Mission mission(String id) {

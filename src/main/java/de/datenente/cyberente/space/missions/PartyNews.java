@@ -95,7 +95,9 @@ final class PartyNews implements PartyRuns.Listener {
 
     private void tellListeners(UUID player, Mission mission, @Nullable PartyRun before, PartyRun after) {
         if (before == null) {
-            if (after.active()) this.events.tell(listener -> listener.accepted(player, mission));
+            // Who has shared it goes on with it
+            if (after.active() && !after.isSharedBy(player))
+                this.events.tell(listener -> listener.accepted(player, mission));
         } else if (!before.isOpenFor(player)) {
             return;
         } else if (after.failed() != null) {

@@ -47,8 +47,11 @@ final class OwnerChecks {
 
     private static final NamespacedKey USED = new NamespacedKey("cyberente", "vehicle_used");
 
+    /** Where the player looks, not to the south. */
+    private static final float YAW = 120;
+
     /** What the root of a vehicle saves. */
-    private record Saved(List<String> owners, Long used) {}
+    private record Saved(List<String> owners, Long used, float yaw) {}
 
     private final SpaceServerTest server;
 
@@ -68,7 +71,7 @@ final class OwnerChecks {
     private void isOwned() throws Exception {
         for (String kind : List.of("vehicle", "ship_scout")) {
             eventually(() -> isOn(kind), kind + " is off");
-            Location place = new Location(this.server.getServer().getWorlds().getFirst(), 72.5, 230, 8.5);
+            Location place = new Location(this.server.getServer().getWorlds().getFirst(), 72.5, 230, 8.5, YAW, 0);
             long before = System.currentTimeMillis();
             Player player = FlagChecks.player(place);
             this.server.onServer(() -> {
@@ -82,6 +85,7 @@ final class OwnerChecks {
                             .owners()
                             .equals(List.of(player.getUniqueId().toString())),
                     kind + " belongs to " + saved);
+            isTrue(Math.abs(saved.getFirst().yaw() - YAW) < 1, kind + " looks to " + saved);
             Long used = saved.getFirst().used();
             isTrue(used != null && used >= before && used <= System.currentTimeMillis(), kind + " was used " + used);
         }
@@ -95,18 +99,19 @@ final class OwnerChecks {
         FlagChecks.rightClick(player, create(kind, Map.of()), floor, BlockFace.UP);
         List<Saved> found = new ArrayList<>();
         for (Marker root : place.getWorld().getNearbyEntitiesByType(Marker.class, place, 4)) {
-            found.add(read(root.getPersistentDataContainer()));
+            found.add(read(root));
             root.remove();
         }
         return found;
     }
 
-    private static Saved read(PersistentDataContainer data) {
+    private static Saved read(Marker root) {
+        PersistentDataContainer data = root.getPersistentDataContainer();
         List<String> owners = data.getKeys().stream()
                 .filter(key -> key.getKey().endsWith("_owner"))
                 .map(key -> data.get(key, PersistentDataType.STRING))
                 .toList();
-        return new Saved(owners, data.get(USED, PersistentDataType.LONG));
+        return new Saved(owners, data.get(USED, PersistentDataType.LONG), root.getYaw());
     }
 
     private boolean isOn(String kind) {

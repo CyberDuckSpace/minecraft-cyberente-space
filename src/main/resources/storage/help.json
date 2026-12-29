@@ -10,6 +10,7 @@
         "Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).",
         "<white>Schleichen</white> steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.",
         "<white>Besitzer:</white> Was du hinstellst, gehört dir. Nur du und deine Party fahren und färben es, packen es ein und öffnen den Laderaum. Mitfahren darf jeder, wenn du drin sitzt. Sitzt du 30 Minuten nicht mehr darin, ist es für alle frei. Ein Klick zeigt, wem es gehört.",
+        { "feature": "party_missions", "text": "Deine Party soll nur mitfahren? <yellow>/party settings passengers on</yellow>, dann fährt jeder nur seine eigenen Fahrzeuge." },
         "<white>Vorwärts</white> gibt Gas, <white>Rückwärts</white> bremst bzw. fährt rückwärts, <white>Springen</white> hupt.",
         "Java: <white>A</white> und <white>D</white> lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.",
         "<white>Farbe:</white> Rechtsklick mit Farbstoff färbt dein Fahrzeug um. <white>Hupe:</white> Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit <yellow>/vehicle horn</yellow>. <white>Motor:</white> Mit Resource-Pack hörst du ihn leise beim Fahren, abschalten in den <yellow>/settings</yellow>.",
@@ -132,6 +133,7 @@
         "Manche Missionen können scheitern, im Menü steht, woran: Die Zeit ist um, du stirbst im Kampf, ein Gefangener stirbt oder die Fracht wird zerstört. Dann gibt es keine Belohnung, und nach 5 Minuten Pause fängst du neu an. Deine Level behältst du. Läuft eine Zeit, steht sie in der Seitenleiste, aber nur, solange du die Mission verfolgst. In einer Party scheitert ihr zusammen.",
         "Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.",
         { "feature": "party_missions", "text": "In einer Party habt ihr alle dieselbe Mission mit demselben Ziel. Wer sie annimmt, wählt: <white>gemeinsam</white> zählt alles zusammen und ihr teilt die Belohnung, <white>jeder für sich</white> zählt einzeln und jeder bekommt die ganze." },
+        { "feature": "party_missions", "text": "Du hast schon allein angefangen? Mit <yellow>/mission share</yellow> oder dem Knopf <white>Mit Party teilen</white> wird deine Mission die der Party. Dein Stand bleibt." },
         { "feature": "party_missions", "text": "Trittst du einer Party bei, endet deine laufende Mission. Nimmt die Party eine neue an, endet die alte für alle. Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange." },
         "Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.",
         { "feature": "mining_tools", "text": "Bohrer und Mining-Laser gibt es im Shop auf der Erde oder an der Werkbank, sie gehen nie kaputt. Der <white>Bohrer</white> baut ab wie eine Eisenspitzhacke. Der <white>Mining-Laser</white> baut aus der Ferne ab, solange du Rechtsklick hältst; auf Bedrock schaltet Tippen ihn an und wieder aus. Kisten, alles mit Inhalt und Geräte lassen beide stehen." },
@@ -316,7 +318,7 @@
         "Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
         "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
         { "feature": "station_shops", "text": "Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. <yellow>/shop</yellow> zeigt dir unterwegs, was es wo gibt." },
-        { "feature": "selling", "text": "Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück." },
+        { "feature": "selling", "text": "Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Unten links steht, was sie alles kauft und was sie zahlt. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück." },
         { "feature": "own_gear", "text": "Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter." }
       ]
     },

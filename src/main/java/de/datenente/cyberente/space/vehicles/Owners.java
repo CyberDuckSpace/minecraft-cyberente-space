@@ -101,7 +101,7 @@ final class Owners {
     boolean mayUse(Player player, Vehicle vehicle) {
         if (Loan.isLent(vehicle)) return false;
         return isOwner(player, vehicle)
-                || isInParty(player, vehicle)
+                || mayDriveInParty(player, vehicle)
                 || player.hasPermission(ADMIN_PERMISSION)
                 || isFree(vehicle);
     }
@@ -132,16 +132,20 @@ final class Owners {
         return vehicle.riders().stream().anyMatch(rider -> isOwner(rider, vehicle));
     }
 
-    private boolean isInParty(Player player, Vehicle vehicle) {
+    /** The party can have the setting that the others only ride. */
+    private boolean mayDriveInParty(Player player, Vehicle vehicle) {
         UUID owner = vehicle.owner();
         return owner != null
-                && this.partyOf
-                        .apply(player.getUniqueId())
-                        .filter(party -> party.contains(owner))
+                && partyWith(player, owner)
+                        .filter(party -> party.mayDrive(player.getUniqueId(), owner))
                         .isPresent();
     }
 
-    /** Tells whose it is and when it will be free. */
+    private Optional<Party> partyWith(Player player, UUID owner) {
+        return this.partyOf.apply(player.getUniqueId()).filter(party -> party.contains(owner));
+    }
+
+    /** Tells whose it is and when it will be free, or that the party only rides. */
     void refuse(Player player, Vehicle vehicle) {
         if (Loan.isLent(vehicle)) {
             this.messages.send(player, "vehicle.lent");
@@ -149,6 +153,10 @@ final class Owners {
         }
         UUID owner = vehicle.owner();
         if (owner == null) return;
+        if (partyWith(player, owner).isPresent()) {
+            this.messages.send(player, "vehicle.owner.passenger");
+            return;
+        }
         String name = this.people.name(owner);
         String shown = name == null ? this.messages.raw("vehicle.owner.unknown") : name;
         if (isOwnerAboard(vehicle)) {

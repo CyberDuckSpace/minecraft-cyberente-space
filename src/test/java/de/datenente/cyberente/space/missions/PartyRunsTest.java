@@ -293,6 +293,7 @@ class PartyRunsTest {
                 false,
                 FailReason.CARGO_DESTROYED,
                 0,
+                null,
                 2);
         when(this.database.fail(any(), any(), any()))
                 .thenReturn(CompletableFuture.completedFuture(Optional.of(failed)));

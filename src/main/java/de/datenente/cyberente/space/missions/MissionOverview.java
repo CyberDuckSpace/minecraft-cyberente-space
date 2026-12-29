@@ -201,6 +201,42 @@ public final class MissionOverview {
         return found;
     }
 
+    /** {@code /mission share}: the own mission that makes progress, or would without that of the party. */
+    void askShare(Player player) {
+        if (isOff(player) || this.party.refuseSharing(player)) return;
+        load(
+                player,
+                (all, accepted) -> MissionRules.tracked(own(accepted))
+                        .ifPresentOrElse(
+                                found -> this.partyMenu.share(player, found, this::show),
+                                () -> this.messages.send(player, "mission.party.share-none")));
+    }
+
+    /** {@code /mission share <id>}. */
+    void askShare(Player player, String id) {
+        if (isOff(player) || this.party.refuseSharing(player)) return;
+        load(
+                player,
+                (all, accepted) -> find(player, own(accepted), id)
+                        .ifPresent(found -> this.partyMenu.share(player, found, this::show)));
+    }
+
+    private static List<Assignment> own(List<Assignment> accepted) {
+        return accepted.stream().filter(assignment -> !assignment.isParty()).toList();
+    }
+
+    /** What can be typed after {@code /mission share}. */
+    List<String> ownIds(Player player) {
+        return own(this.board.accepted(player.getUniqueId())).stream()
+                .map(assignment -> assignment.mission().id())
+                .toList();
+    }
+
+    /** @param expected see {@link PartyDesk#share} */
+    void share(Player player, Assignment own, PartyMode mode, @Nullable String expected) {
+        this.party.share(player, own, mode, expected, now -> follow(player, now));
+    }
+
     private void change(
             Player player,
             Supplier<CompletableFuture<MissionDatabase.Change>> work,

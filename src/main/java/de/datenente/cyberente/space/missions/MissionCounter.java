@@ -82,8 +82,15 @@ public final class MissionCounter {
     public void countSoon(Player player, Assignment shown, Consumer<Boolean> done) {
         if (count(player, shown, done)) return;
         Runnable gone = () -> done.accept(false);
-        if (this.scheduler.runOnLater(player, () -> countSoon(player, shown, done), gone, MissionSteps.RETRY_TICKS)
-                == null) {
+        // The other step can have shared the mission with the party
+        Runnable again = () -> countSoon(
+                player,
+                this.board
+                        .tracked(player.getUniqueId())
+                        .filter(now -> now.stageId().equals(shown.stageId()))
+                        .orElse(shown),
+                done);
+        if (this.scheduler.runOnLater(player, again, gone, MissionSteps.RETRY_TICKS) == null) {
             gone.run();
         }
     }

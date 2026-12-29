@@ -63,6 +63,9 @@ final class SaleWindow implements InventoryHolder {
     private static final int SIZE = TRAY + ROW;
     private static final int INFO = SIZE - 1;
 
+    /** The button for the {@link PurchaseList}. */
+    static final int LIST = TRAY;
+
     /** Number of the goods the labelled item is. */
     private static final NamespacedKey LABEL = SpaceKeys.of("sell_label");
 
@@ -107,6 +110,7 @@ final class SaleWindow implements InventoryHolder {
         this.earned = earned;
         this.inventory = OwnWindow.create(this, SIZE, messages.text("sell.window.title"));
         for (int slot = TRAY; slot < INFO; slot++) this.inventory.setItem(slot, filler());
+        this.inventory.setItem(LIST, listButton());
     }
 
     @Override
@@ -261,14 +265,14 @@ final class SaleWindow implements InventoryHolder {
     private ItemStack labelled(ItemStack item, int number) {
         ItemStack labelled = item.clone();
         List<Component> lore = new ArrayList<>(Objects.requireNonNullElse(item.lore(), List.of()));
-        lore.add(plain(price(this.goods.get(number))));
+        lore.add(plain(price(this.messages, this.goods.get(number))));
         labelled.lore(lore);
         labelled.editPersistentDataContainer(data -> data.set(LABEL, PersistentDataType.INTEGER, number));
         return labelled;
     }
 
-    private Component price(Goods goods) {
-        return this.messages.text(
+    static Component price(Messages messages, Goods goods) {
+        return messages.text(
                 "sell.window.price",
                 goods.offer().amount(),
                 goods.item().effectiveName(),
@@ -282,6 +286,16 @@ final class SaleWindow implements InventoryHolder {
         filler.editMeta(meta -> meta.setHideTooltip(true));
         filler.editPersistentDataContainer(data -> data.set(FURNITURE, PersistentDataType.BOOLEAN, true));
         return filler;
+    }
+
+    private ItemStack listButton() {
+        ItemStack button = ItemStack.of(Material.GOLD_INGOT);
+        button.editMeta(meta -> {
+            meta.customName(plain(this.messages.text("sell.list.title")));
+            meta.lore(List.of(plain(this.messages.text("sell.window.list"))));
+        });
+        button.editPersistentDataContainer(data -> data.set(FURNITURE, PersistentDataType.BOOLEAN, true));
+        return button;
     }
 
     private ItemStack button(Quote quote, long left, String price) {
@@ -313,7 +327,8 @@ final class SaleWindow implements InventoryHolder {
                 List.of(this.messages.text("sell.window.info.text", this.limit))));
         for (int slot = 0; slot < Math.min(ROW, this.goods.size()); slot++) {
             Goods wanted = this.goods.get(slot);
-            pictures.add(new SlotPicture.Wanted(slot, price(wanted), List.of(MenuIcon.of(wanted.item()))));
+            pictures.add(
+                    new SlotPicture.Wanted(slot, price(this.messages, wanted), List.of(MenuIcon.of(wanted.item()))));
         }
         return pictures;
     }

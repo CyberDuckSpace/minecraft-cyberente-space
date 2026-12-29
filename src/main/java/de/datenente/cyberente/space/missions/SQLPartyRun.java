@@ -80,6 +80,13 @@ public class SQLPartyRun {
     @Column
     private @Nullable Long usedMillis;
 
+    /** See {@link PartyRun.Origin}; {@code null} if nobody has shared it. */
+    @Column(length = 128)
+    private @Nullable String originSeed;
+
+    @Column(length = 36)
+    private @Nullable String ownerUuid;
+
     @Column(nullable = false)
     private int version;
 
@@ -98,6 +105,21 @@ public class SQLPartyRun {
         this.active = true;
         this.failed = null;
         this.usedMillis = 0L;
+        this.originSeed = null;
+        this.ownerUuid = null;
+        this.version++;
+    }
+
+    /** Right after the start: it goes on where the player was alone. */
+    void takeOver(Assignment own, long used) {
+        this.originSeed = own.seed();
+        this.ownerUuid = own.player().toString();
+        this.usedMillis = Math.max(own.progress().usedMillis(), used);
+        if (this.mode == PartyMode.TOGETHER) this.delivered = own.progress().delivered();
+    }
+
+    void loseOwner() {
+        this.ownerUuid = null;
         this.version++;
     }
 
@@ -147,6 +169,12 @@ public class SQLPartyRun {
                 this.active,
                 this.failed,
                 this.usedMillis == null ? 0 : this.usedMillis,
+                origin(),
                 this.version);
+    }
+
+    private PartyRun.@Nullable Origin origin() {
+        if (this.originSeed == null) return null;
+        return new PartyRun.Origin(this.originSeed, this.ownerUuid == null ? null : UUID.fromString(this.ownerUuid));
     }
 }

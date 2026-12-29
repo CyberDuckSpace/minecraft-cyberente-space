@@ -14,7 +14,7 @@ nach Material sortiert, mit Modulplätzen, Wirkung und Preis des ganzen Anzugs; 
 **Aufruf:** `/shop`, Klick auf Nova, `/menu` unter Shop · **Einstellen:** `config.json` (`shop`), [`shop.json`](../configuration.md#shop)
 
 - **Ankauf:** Mit [`selling`](../configuration.md#ankauf) kauft **Vega** neben Nova Sachen an: Man legt sie in ihr Fenster, sieht den Preis an jedem Item und die
-  Summe auf dem Knopf; was man nicht verkauft, kommt beim Schließen zurück, bei vollem Inventar fällt es vor den Spieler. Stirbt er dabei, gehört es zu dem,
+  Summe auf dem Knopf, der Goldbarren unten links zeigt die ganze Ankaufsliste; was man nicht verkauft, kommt beim Schließen zurück, bei vollem Inventar fällt es vor den Spieler. Stirbt er dabei, gehört es zu dem,
   was er verliert; geht er oder stürzt der Server ab, bekommt er es beim nächsten Mal.
 - **Grenzen:** Im Kreativmodus kann man sich den Shop nur ansehen.
 - **Je Station:** Mit `station_shops` hat jede Station ihr eigenes Angebot, mit `own_gear` kauft man das Werkzeug für Missionen selbst. Was es gerade nicht

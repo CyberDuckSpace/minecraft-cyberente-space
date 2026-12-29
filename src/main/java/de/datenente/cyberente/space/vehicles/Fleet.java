@@ -388,8 +388,10 @@ public abstract class Fleet<V extends Vehicle> {
         }
         Location location = spot.getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getYaw());
-        Marker root = location.getWorld()
-                .spawn(location, Marker.class, marker -> placement.data().accept(marker.getPersistentDataContainer()));
+        Marker root = location.getWorld().spawn(location, Marker.class, marker -> {
+            VehicleRoot.turn(marker, location);
+            placement.data().accept(marker.getPersistentDataContainer());
+        });
         if (!isOn(root)) {
             root.remove();
             this.messages.send(player, this.texts.disabled());

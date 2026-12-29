@@ -56,6 +56,9 @@ final class HaulCargo implements HeavyOwner {
     /** It just came out of a freighter, and has to leave it before it can go in again. */
     volatile boolean fresh;
 
+    /** Somebody has picked it up: it does not lie at its start any more. */
+    volatile boolean moved;
+
     /** Where it was held at the last check. */
     volatile @Nullable Location seen;
 

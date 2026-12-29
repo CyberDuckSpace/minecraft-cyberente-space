@@ -43,12 +43,12 @@ final class MissionTimers {
      */
     private record Timer(Assignment last, long used, long saved) {}
 
-    /** By the seed: a party has one for all. */
+    /** By the run: a party has one for all. */
     private final Map<String, Timer> timers = new ConcurrentHashMap<>();
 
     /** Milliseconds; another server, or this one before a restart, can know more. */
-    private long used(Assignment assignment) {
-        Timer timer = this.timers.get(assignment.seed());
+    long used(Assignment assignment) {
+        Timer timer = this.timers.get(assignment.run());
         long saved = assignment.progress().usedMillis();
         return timer == null ? saved : Math.max(timer.used(), saved);
     }
@@ -64,8 +64,8 @@ final class MissionTimers {
     void count(Assignment assignment, long millis) {
         long used = used(assignment) + millis;
         this.timers.compute(
-                assignment.seed(),
-                (seed, before) -> new Timer(
+                assignment.run(),
+                (run, before) -> new Timer(
                         assignment, used, before == null ? assignment.progress().usedMillis() : before.saved()));
     }
 
@@ -74,7 +74,7 @@ final class MissionTimers {
         for (Timer timer : List.copyOf(this.timers.values())) {
             if (timer.used() == timer.saved() || !which.test(timer.last())) continue;
             this.timers.computeIfPresent(
-                    timer.last().seed(), (seed, now) -> new Timer(now.last(), now.used(), timer.used()));
+                    timer.last().run(), (run, now) -> new Timer(now.last(), now.used(), timer.used()));
             save.accept(timer.last(), timer.used());
         }
     }

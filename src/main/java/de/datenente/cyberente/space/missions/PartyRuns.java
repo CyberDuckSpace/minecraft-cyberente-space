@@ -82,6 +82,11 @@ public final class PartyRuns {
         return this.loaded || this.parties.get().isEmpty();
     }
 
+    /** False while parties are switched off in Core. */
+    boolean areOn() {
+        return this.parties.get().isPresent();
+    }
+
     Optional<Party> partyOf(UUID player) {
         return this.parties.get().flatMap(found -> found.of(player));
     }
@@ -202,6 +207,13 @@ public final class PartyRuns {
                 this.database.accept(party, player, mission, leader, mode, expected),
                 PartyDatabase.Acceptance::run,
                 null);
+    }
+
+    /** The player has the mission already, only the others are told. See {@link PartyDatabase#share}. */
+    CompletableFuture<PartyDatabase.Sharing> share(
+            Party party, Assignment own, PartyMode mode, long used, @Nullable String expected) {
+        return learning(
+                this.database.share(party, own, mode, used, expected), PartyDatabase.Sharing::run, own.player());
     }
 
     /**

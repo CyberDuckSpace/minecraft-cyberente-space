@@ -9,6 +9,7 @@ ausgeschaltet, fehlt ihr Thema.
 - Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).
 - **Schleichen** steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit **Schleichen** und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.
 - **Besitzer:** Was du hinstellst, gehört dir. Nur du und deine Party fahren und färben es, packen es ein und öffnen den Laderaum. Mitfahren darf jeder, wenn du drin sitzt. Sitzt du 30 Minuten nicht mehr darin, ist es für alle frei. Ein Klick zeigt, wem es gehört.
+- Nur mit eingeschalteter Party: Deine Party soll nur mitfahren? `/party settings passengers on`, dann fährt jeder nur seine eigenen Fahrzeuge.
 - **Vorwärts** gibt Gas, **Rückwärts** bremst bzw. fährt rückwärts, **Springen** hupt.
 - Java: **A** und **D** lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.
 - **Farbe:** Rechtsklick mit Farbstoff färbt dein Fahrzeug um. **Hupe:** Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit `/vehicle horn`. **Motor:** Mit Resource-Pack hörst du ihn leise beim Fahren, abschalten in den `/settings`.
@@ -111,6 +112,8 @@ ausgeschaltet, fehlt ihr Thema.
 - Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.
 - Nur mit eingeschalteter Party: In einer Party habt ihr alle dieselbe Mission mit demselben Ziel. Wer sie annimmt, wählt:
   **gemeinsam** zählt alles zusammen und ihr teilt die Belohnung, **jeder für sich** zählt einzeln und jeder bekommt die ganze.
+- Ebenso: Du hast schon allein angefangen? Mit `/mission share` oder dem Knopf **Mit Party teilen** wird deine Mission die der
+  Party. Dein Stand bleibt.
 - Ebenso: Trittst du einer Party bei, endet deine laufende Mission. Nimmt die Party eine neue an, endet die alte für alle.
   Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange.
 - Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine
@@ -264,7 +267,7 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
   bekommst du für Missionen.
 - Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.
 - Nur mit eingeschaltetem `station_shops`: Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. `/shop` zeigt dir unterwegs, was es wo gibt.
-- Nur mit eingeschaltetem `selling`: Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück.
+- Nur mit eingeschaltetem `selling`: Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Unten links steht, was sie alles kauft und was sie zahlt. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück.
 - Nur mit eingeschaltetem `own_gear`: Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter.
 
 ## 📦 Lager in den Stationen – `/cyberente help storage` (oder `lager`)

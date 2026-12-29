@@ -75,6 +75,17 @@ final class TestParties {
 
     static PartyRun run(
             PartyMode mode, int delivered, Map<UUID, PartyRun.Worker> workers, boolean active, int version) {
-        return new PartyRun(PARTY, "run", "crystals", 1, mode, delivered, null, workers, active, null, 0, version);
+        return new PartyRun(
+                PARTY, "run", "crystals", 1, mode, delivered, null, workers, active, null, 0, null, version);
+    }
+
+    /** Anna has shared her first stage. */
+    static PartyRun shared(PartyMode mode, boolean isAnnaThere, int version) {
+        PartyRun.Origin origin = new PartyRun.Origin(ANNA + "/crystals/0", isAnnaThere ? ANNA : null);
+        int together = mode == PartyMode.TOGETHER ? 1 : 0;
+        Map<UUID, PartyRun.Worker> workers =
+                mode == PartyMode.ALONE ? Map.of(ANNA, new PartyRun.Worker(1, false)) : Map.of();
+        return new PartyRun(
+                PARTY, "run", "crystals", 1, mode, together, null, workers, true, null, 5000, origin, version);
     }
 }

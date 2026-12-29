@@ -223,7 +223,7 @@ public final class MissionDatabase implements HibernateDatabase {
     private CompletableFuture<Change> changeAccepted(
             String action, UUID player, Assignment shown, BiConsumer<Session, Map<String, SQLMission>> change) {
         return supplyAsync(action, session -> {
-            Map<String, SQLMission> rows = MissionTables.rows(session, player);
+            Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
             boolean isAccepted = this.rules.accepted(player, MissionTables.progress(rows)).stream()
                     .anyMatch(accepted -> accepted.stageId().equals(shown.stageId()));
             if (isAccepted) change.accept(session, rows);
@@ -281,7 +281,7 @@ public final class MissionDatabase implements HibernateDatabase {
     private CompletableFuture<MissionProgress> work(
             String action, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
         return supplyAsync(action, session -> {
-                    boolean rests = tracked(player, MissionTables.rows(session, player))
+                    boolean rests = tracked(player, MissionTables.lockedRows(session, player))
                             .filter(tracked -> !tracked.equals(mission))
                             .isPresent();
                     return change(session, player, mission, progress -> {
@@ -303,12 +303,13 @@ public final class MissionDatabase implements HibernateDatabase {
 
     private record Step(MissionProgress before, MissionProgress after) {}
 
+    /** Locked: the mission can be shared with a party at the same moment, and must not count for both. */
     private static Step change(Session session, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
         SQLMission row = MissionTables.row(
                 session,
                 player,
                 mission.id(),
-                MissionTables.find(session, player, mission).orElse(null));
+                MissionTables.lockedRows(session, player).get(mission.id()));
         MissionProgress before = row.progress();
         MissionProgress after = change.apply(before);
         row.store(after);

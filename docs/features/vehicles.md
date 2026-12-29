@@ -75,6 +75,7 @@ einpacken und das Item weitergeben.
   30 Minuten noch nicht um sind.
 - Die Zeit läuft nach der Uhr weiter, auch in nicht geladenen Chunks und bei gestopptem Server.
 - **Mitfahren** darf jeder, wenn jemand fährt oder der Besitzer drin sitzt. Fährt jemand aus der Party, bleibt es das Fahrzeug des Besitzers.
+- **Party nur als Mitfahrer:** Mit `/party settings passengers on` fährt die Party bei den anderen nur noch mit: selbst fahren, färben, einpacken und öffnen darf dann nur der Besitzer.
 - **Fremde** lesen beim Klick, wem es gehört und wann es frei wird.
 - **Missionen:** Schwere Fracht nimmt der Frachter des Besitzers für ihn und seine Party mit.
 - Mit `cyberente.vehicle.admin` darf man immer alles, das Fahrzeug behält dabei seinen Besitzer.

@@ -150,6 +150,10 @@ bleibt alles wie oben.
 - **Annehmen:** Einer nimmt für alle an, ab zwei Mitgliedern. Wer das darf, sagt die Einstellung `missions` der Party (Standard:
   alle). Es zählen Level, Stufe und Pause dessen, der annimmt; die anderen machen auch mit, wenn die Mission bei ihnen noch
   gesperrt ist.
+- **Laufende teilen:** „Mit Party teilen“ bei der eigenen Mission oder `/mission share` macht sie zu der der Party, mit denselben Regeln
+  wie beim Annehmen, aber ohne Prüfung von Level und Pause. Ziel, Zeit, ausgegebene Items und Objekte bleiben. Der Stand zählt gemeinsam für
+  alle, bei „jeder für sich“ nur für den, der teilt; die anderen fangen bei null an. Verlässt er die Party, machen die anderen mit Stand
+  und Ziel weiter; zählt ihr gemeinsam, müsst ihr Fracht und Objekte von unterwegs dann neu holen.
 - **Gemeinsam:** Was einer abgibt oder schafft, zählt für alle. Die Belohnung wird geteilt; was nicht aufgeht, bekommt, wer die
   Mission beendet hat.
 - **Jeder für sich:** dasselbe Ziel, aber jeder zählt allein und bekommt die ganze Belohnung, einmal. Die Mission endet, wenn alle

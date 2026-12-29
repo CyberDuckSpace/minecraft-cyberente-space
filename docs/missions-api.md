@@ -28,6 +28,7 @@ missions.registerMission(json); // wie ein Eintrag in missions.json
   braucht, lässt es weg. `missions.places().find(…)` sucht einen Platz bei der Station, für dieselbe Stufe immer denselben;
   mit `assignment.distance()` so weit weg, wie die Stufe es sagt. Bevor dort etwas erscheint, fragt `missions.places().mayUse(…)` in der Region des
   Platzes, ob jemand dort gebaut hat; dann findet `find` einen anderen. `missions.workers(assignment)` nennt alle, die gemeinsam daran arbeiten.
+  `trip` sagt der Seitenleiste, ob gerade Ziel, Abgabe oder beides zählt (ohne Angabe beides).
 - **Missionsleiter** (`Leader`): stehen in den drei Gebäuden neben dem vorhandenen, so viele Blöcke daneben wie angegeben.
 - **Mission**: Auch Einträge in der `missions.json` dürfen die neue Art und den neuen Leiter nennen. Sie warten, bis das Plugin da ist.
 

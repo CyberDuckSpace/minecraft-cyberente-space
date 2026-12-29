@@ -79,7 +79,8 @@ final class SidebarTexts {
             if (compared < 0 && SidebarContent.isHere(mission.target(), content.world())) compared = lines.size();
             if (mission.target() != null) lines.add(target(mission.target(), content));
             if (compared < 0 && SidebarContent.isHere(mission.delivery(), content.world())) compared = lines.size();
-            delivery(mission.delivery(), content).ifPresent(lines::add);
+            if (mission.delivery() != null)
+                delivery(mission.delivery(), content).ifPresent(lines::add);
         }
         SidebarContent.Position own = content.position();
         if (own != null && compared >= 0) {

@@ -36,7 +36,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /mission}: the accepted missions; to track and cancel them, and the levels. The rest is up to the {@link MissionAdmin}. */
+/** {@code /mission}: the accepted missions; to track, share and cancel them, and the levels. The rest is up to the {@link MissionAdmin}. */
 public final class MissionCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.missions";
@@ -44,6 +44,7 @@ public final class MissionCommand extends Command implements TreeCommand {
     private static final String LEVEL = "level";
     private static final String TRACK = "track";
     private static final String CANCEL = "cancel";
+    private static final String SHARE = "share";
     private static final String ID = "mission";
 
     private final MissionOverview overview;
@@ -102,6 +103,10 @@ public final class MissionCommand extends Command implements TreeCommand {
                 if (id.isEmpty()) this.overview.askCancel(player);
                 else this.overview.askCancel(player, id);
             }
+            case SHARE -> {
+                if (id.isEmpty()) this.overview.askShare(player);
+                else this.overview.askShare(player, id);
+            }
             default -> this.overview.show(player);
         }
         return true;
@@ -111,6 +116,10 @@ public final class MissionCommand extends Command implements TreeCommand {
         return sender instanceof Player player ? this.overview.acceptedIds(player) : List.of();
     }
 
+    private List<String> ownIds(CommandSender sender) {
+        return sender instanceof Player player ? this.overview.ownIds(player) : List.of();
+    }
+
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
         root.then(nodes.literal(LEVEL));
@@ -118,5 +127,6 @@ public final class MissionCommand extends Command implements TreeCommand {
         for (String action : List.of(TRACK, CANCEL)) {
             root.then(nodes.literal(action).then(nodes.text(ID, (sender, args) -> acceptedIds(sender))));
         }
+        root.then(nodes.literal(SHARE).then(nodes.text(ID, (sender, args) -> ownIds(sender))));
     }
 }

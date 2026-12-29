@@ -89,6 +89,41 @@ class PartyRunTest {
         assertFalse(PartyDatabase.isUnsettled(TestParties.run(PartyMode.TOGETHER, 1, Map.of(), true, 1), party));
     }
 
+    private Assignment own() {
+        return Assignment.of(TestParties.ANNA, this.mission, new MissionProgress(0, true, 1, 0));
+    }
+
+    @Test
+    void aSharedMissionGoesOnWhereItWas() {
+        for (PartyMode mode : PartyMode.values()) {
+            PartyRun run = TestParties.shared(mode, true, 1);
+            Assignment anna = of(run, TestParties.ANNA);
+            Assignment ben = of(run, TestParties.BEN);
+            assertEquals(own().stepId(), anna.stepId(), "what she carries is still good");
+            assertEquals(own().stepSeed(), anna.stepSeed());
+            assertEquals(own().stageSeed(), ben.stageSeed(), "the same target for all");
+            assertEquals(1, anna.progress().delivered());
+            assertEquals(mode == PartyMode.TOGETHER ? 1 : 0, ben.progress().delivered());
+            assertEquals(5000, ben.progress().usedMillis());
+            assertEquals(mode == PartyMode.TOGETHER, anna.stageId().equals(ben.stageId()));
+            assertTrue(run.isRunOf(anna) && run.isRunOf(ben));
+            assertFalse(run.isRunOf(own()), "an old menu");
+        }
+    }
+
+    /** She can accept the same stage again: what belongs to it must not count for both. */
+    @Test
+    void withoutWhoHasSharedItOnlyTheTargetStays() {
+        Party rest = new TestParties().set(TestParties.BEN, TestParties.CARLA);
+        assertTrue(PartyDatabase.isUnsettled(TestParties.shared(PartyMode.TOGETHER, true, 1), rest));
+        PartyRun run = TestParties.shared(PartyMode.TOGETHER, false, 2);
+        assertFalse(PartyDatabase.isUnsettled(run, rest));
+        Assignment ben = of(run, TestParties.BEN);
+        assertNotEquals(own().stageId(), ben.stageId());
+        assertEquals(own().stepSeed(), ben.stepSeed());
+        assertEquals(1, ben.progress().delivered());
+    }
+
     private static boolean isUnsettled(Party party, Map<UUID, PartyRun.Worker> workers) {
         return PartyDatabase.isUnsettled(TestParties.run(PartyMode.ALONE, 0, workers, true, 1), party);
     }

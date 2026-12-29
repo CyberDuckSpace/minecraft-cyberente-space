@@ -85,15 +85,6 @@ final class MissionTables {
                         row.store(row.progress().withTracked(row.getMission().equals(tracked.id()))));
     }
 
-    static Optional<SQLMission> find(Session session, UUID player, Mission mission) {
-        return session.createSelectionQuery(
-                        "FROM SQLMission row WHERE row.playerUuid = :player AND row.mission = :mission",
-                        SQLMission.class)
-                .setParameter("player", player.toString())
-                .setParameter("mission", mission.id())
-                .uniqueResultOptional();
-    }
-
     /** Today's mission of a leader. If the player already works on it, that counts from now on. */
     Optional<SQLDailyMission> daily(
             Session session, UUID player, Leader leader, Map<String, SQLMission> rows, Moment now) {
