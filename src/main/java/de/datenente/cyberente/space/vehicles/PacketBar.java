@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.compass.Needle;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -111,6 +112,7 @@ final class PacketBar implements VehicleBar {
             meta.customName(picture.name().decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
             if (!bedrock) meta.setItemModel(picture.icon().getKey());
         });
+        if (picture.needle() != null) Needle.point(item, picture.needle());
         return item;
     }
 

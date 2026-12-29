@@ -25,6 +25,8 @@ package de.datenente.cyberente.space.vehicles;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -76,9 +78,8 @@ final class CargoHold implements ShipAbility, InventoryHolder {
     }
 
     @Override
-    public boolean open(Player player) {
-        show(player);
-        return true;
+    public Optional<Consumer<Player>> hold() {
+        return Optional.of(this::show);
     }
 
     /** On the region of the ship. */

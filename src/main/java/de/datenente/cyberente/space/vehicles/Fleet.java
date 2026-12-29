@@ -23,12 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import io.papermc.paper.persistence.PersistentDataContainerView;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -84,7 +82,7 @@ public abstract class Fleet<V extends Vehicle> {
     private final ParkingSpace parking;
     private final HomeGround homeGround;
     final Messages messages;
-    private final VehicleToolMenu<V> toolMenu;
+    private final VehicleMenus menus;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
     private final Map<UUID, V> vehicles = new ConcurrentHashMap<>();
@@ -96,7 +94,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /**
      * @param enabled whether there are such vehicles at the moment
-     * @param controlMenu where a driver changes the controls
+     * @param menus what a vehicle opens
      */
     Fleet(
             ServerPlatform platform,
@@ -105,7 +103,7 @@ public abstract class Fleet<V extends Vehicle> {
             ParkingSpace parking,
             BooleanSupplier enabled,
             Texts texts,
-            Consumer<Player> controlMenu) {
+            VehicleMenus menus) {
         this.platform = platform;
         this.scheduler = scheduler;
         this.boarding = new Boarding(scheduler);
@@ -114,7 +112,7 @@ public abstract class Fleet<V extends Vehicle> {
         this.messages = messages;
         this.enabled = enabled;
         this.texts = texts;
-        this.toolMenu = new VehicleToolMenu<>(this, new MenuDialogs(scheduler, messages), controlMenu);
+        this.menus = menus;
     }
 
     // region Kind of vehicle
@@ -151,7 +149,7 @@ public abstract class Fleet<V extends Vehicle> {
 
     /** A player next to the vehicle clicks it while sneaking. On the region of the vehicle. */
     void clickSneaking(Player player, V vehicle) {
-        pickUp(player, vehicle);
+        if (!vehicle.isRemoved()) this.menus.outside(player, vehicle);
     }
 
     /** Free places at the spawn, the best first: there a vehicle lands that fell out of the world. On the global region. */
@@ -167,21 +165,6 @@ public abstract class Fleet<V extends Vehicle> {
     /** The message for somebody who finds no seat. */
     String fullKey(V vehicle) {
         return this.texts.full();
-    }
-    // endregion
-
-    // region Menu of the driver
-    /** @return false if this player drives none of these vehicles, or there is no such menu */
-    boolean openMenu(Player driver) {
-        V vehicle = drivenBy(driver);
-        if (vehicle == null) return false;
-        this.toolMenu.show(vehicle, driver);
-        return true;
-    }
-
-    /** What the menu has besides the tools. */
-    List<ActionButton> extraButtons(V vehicle) {
-        return List.of();
     }
     // endregion
 
@@ -441,8 +424,27 @@ public abstract class Fleet<V extends Vehicle> {
         }
     }
 
+    /** Whether its driver can get out here without falling. */
+    boolean isLow(V vehicle) {
+        return true;
+    }
+
+    /** From the menu: the driver gets out first. On the region of the vehicle. */
+    void pack(Player player, V vehicle) {
+        List<Player> riders = vehicle.riders();
+        if (riders.contains(player) && riders.size() == 1) {
+            if (!isLow(vehicle)) {
+                this.messages.send(player, "vehicle.menu.land-first");
+                return;
+            }
+            if (!canPack(player, vehicle)) return;
+            player.leaveVehicle();
+        }
+        pickUp(player, vehicle);
+    }
+
     /** Puts an empty vehicle into the inventory. On the region of the vehicle. */
-    void pickUp(Player player, V vehicle) {
+    private void pickUp(Player player, V vehicle) {
         if (isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
         remove(player, vehicle)

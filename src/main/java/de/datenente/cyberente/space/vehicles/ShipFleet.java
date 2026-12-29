@@ -23,12 +23,10 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
 import de.datenente.cyberente.space.worlds.SafeFall;
-import io.papermc.paper.registry.data.dialog.ActionButton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -73,7 +71,6 @@ public final class ShipFleet extends Fleet<Ship> {
     private final ShipTexts shipTexts;
     private final ShipItems items;
     private final ShipDestinations destinations;
-    private final ShipMenu menu;
     private final ShipLanding landing;
 
     /** Roots between two worlds: they get no body until they have arrived. */
@@ -97,13 +94,12 @@ public final class ShipFleet extends Fleet<Ship> {
                 services.parking(),
                 enabled,
                 texts.fleet(),
-                services.vehicle().controlMenu());
+                services.vehicle().menus());
         this.services = services;
         this.feature = feature;
         this.shipTexts = texts;
         this.items = items;
         this.destinations = destinations;
-        this.menu = new ShipMenu(this, destinations, new MenuDialogs(services.scheduler(), services.messages()));
         this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
@@ -147,6 +143,7 @@ public final class ShipFleet extends Fleet<Ship> {
             return new Placement(
                     root -> {
                         ShipTag.write(root, ship);
+                        ShipTag.writeOwner(root, player.getUniqueId());
                         ShipTag.copyLoad(item.getPersistentDataContainer(), root);
                     },
                     shape);
@@ -173,11 +170,9 @@ public final class ShipFleet extends Fleet<Ship> {
         return false;
     }
 
-    /** Some ships open instead; they are packed by hitting them. */
     @Override
-    void clickSneaking(Player player, Ship ship) {
-        if (ship.isRemoved() || ship.ability().open(player)) return;
-        super.clickSneaking(player, ship);
+    boolean isLow(Ship ship) {
+        return ship.gap() <= SAFE_GAP;
     }
 
     @Override
@@ -205,7 +200,7 @@ public final class ShipFleet extends Fleet<Ship> {
     @Override
     void left(Player player, Ship ship, Entity seat) {
         if (!ship.isRemoved()) ship.save();
-        if (ship.isRemoved() || ship.gap() <= SAFE_GAP) {
+        if (ship.isRemoved() || isLow(ship)) {
             super.left(player, ship, seat);
             return;
         }
@@ -216,7 +211,7 @@ public final class ShipFleet extends Fleet<Ship> {
     @Override
     void dissolve(Ship ship) {
         List<Player> riders = ship.isRemoved() ? List.of() : ship.riders();
-        boolean high = !riders.isEmpty() && ship.gap() > SAFE_GAP;
+        boolean high = !riders.isEmpty() && !isLow(ship);
         super.dissolve(ship);
         if (high) riders.forEach(rider -> SafeFall.dive(this.scheduler, rider));
     }
@@ -230,17 +225,7 @@ public final class ShipFleet extends Fleet<Ship> {
     // region Choosing where to go
     /** Shows the pilot where they can fly. */
     void choose(Ship ship, Player pilot) {
-        this.menu.open(ship, pilot);
-    }
-
-    void flyTo(Ship ship, Player pilot, String destination) {
-        this.menu.flyTo(ship, pilot, destination);
-    }
-
-    /** The animals on board are listed like the tools. */
-    @Override
-    List<ActionButton> extraButtons(Ship ship) {
-        return this.menu.animalsButton(ship).stream().toList();
+        if (drivenBy(pilot) == ship) this.services.vehicle().menus().travel(pilot);
     }
 
     /** The pilot has chosen. On their thread, which is the region of the ship as long as they sit in it. */

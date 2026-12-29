@@ -86,8 +86,6 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     private int stillTicks;
 
-    private @Nullable UUID lastPilot;
-
     private volatile boolean removed;
 
     // region Building
@@ -108,7 +106,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
-        this.tools = new VehicleTools(this, services.vehicle(), ControlGroup.SHIP, services.horns(), actions());
+        this.tools = new VehicleTools(this, services.vehicle(), ControlGroup.SHIP, HornGroup.SHIP, actions());
     }
 
     /** Every ship can travel. */
@@ -146,6 +144,26 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
         this.data = this.data.withColor(color);
         ShipTag.write(root().getPersistentDataContainer(), this.data);
         this.body.paint(this.data);
+    }
+
+    @Override
+    public @Nullable String color() {
+        return this.data.color();
+    }
+
+    @Override
+    public @Nullable UUID owner() {
+        return ShipTag.owner(root().getPersistentDataContainer());
+    }
+
+    @Override
+    public void pack(Player player) {
+        this.fleet.pack(player, this);
+    }
+
+    @Override
+    public Optional<Consumer<Player>> hold() {
+        return this.ability.hold();
     }
     // endregion
 
@@ -225,7 +243,7 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     /** Who flew last, if they are online. */
     Optional<Player> lastPilot() {
-        return Optional.ofNullable(this.lastPilot).map(Bukkit::getPlayer);
+        return Optional.ofNullable(this.tools.lastDriver()).map(Bukkit::getPlayer);
     }
 
     List<Player> passengers() {
@@ -262,7 +280,6 @@ public final class Ship implements Vehicle, Consumer<TaskHandle> {
 
     /** The pilot has just got in. */
     void start(Player pilot) {
-        this.lastPilot = pilot.getUniqueId();
         this.helm.takeOver(pilot);
         if (this.autopilot.isManual()) this.autopilot.takeOver();
         this.ability.stop();

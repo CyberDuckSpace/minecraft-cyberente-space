@@ -248,7 +248,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         listen(compass);
         BaseModule bases = registerBases(context, moon, pads, compass);
         this.vehicles = new VehicleModule(
-                new VehicleModule.Services(this, shared, services.getQuickMenu(), taskScheduler, messages, features),
+                new VehicleModule.Services(
+                        this, shared, services.getQuickMenu(), taskScheduler, messages, features, compass, bases),
                 moon.station(),
                 pads,
                 hitRules(shared, moon));

@@ -34,13 +34,12 @@ public record CarData(CarModel model, String color, HornKind horn, int maxKmh) {
     /** The usual top speed of the model. */
     public static final int USUAL_SPEED = 0;
 
+    /** Its driver chooses, see {@link Horns}. */
+    static final HornKind USUAL_HORN = HornKind.CLASSIC;
+
     /** With the usual top speed. */
     public CarData(CarModel model, String color, HornKind horn) {
         this(model, color, horn, USUAL_SPEED);
-    }
-
-    public CarData withModel(CarModel other) {
-        return new CarData(other, this.color, this.horn, this.maxKmh);
     }
 
     public CarData withColor(String other) {
@@ -51,8 +50,8 @@ public record CarData(CarModel model, String color, HornKind horn, int maxKmh) {
         return new CarData(this.model, this.color, other, this.maxKmh);
     }
 
-    public CarData withMaxKmh(int other) {
-        return new CarData(this.model, this.color, this.horn, other);
+    public boolean hasOwnHorn() {
+        return this.horn != USUAL_HORN;
     }
 
     public boolean hasOwnSpeed() {

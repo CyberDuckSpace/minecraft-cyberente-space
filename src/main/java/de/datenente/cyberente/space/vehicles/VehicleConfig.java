@@ -239,13 +239,17 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
     // region Horns
     /** The horn of one kind; broken parts are replaced by the default horn (logged once). */
     public HornTune getHorn(HornKind kind) {
+        return BuiltInHorns.tune(kind).orElseGet(() -> writtenHorn(kind));
+    }
+
+    private HornTune writtenHorn(HornKind kind) {
         VehicleObject.Horns horns = this.getStorage().getHorns();
         VehicleObject.Horn fallback = horn(new VehicleObject.Horns(), kind);
         VehicleObject.Horn horn = horns == null ? null : horn(horns, kind);
         return tune(horn == null ? fallback : horn, HORNS + kind.id(), fallback);
     }
 
-    /** The entry of one kind in the {@code horns} section (may be null). */
+    /** The entry of one kind in the {@code horns} section; null as well for the {@link BuiltInHorns}. */
     static VehicleObject.@Nullable Horn horn(VehicleObject.Horns horns, HornKind kind) {
         return switch (kind) {
             case CLASSIC -> horns.getClassic();
@@ -255,6 +259,7 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
             case BELL -> horns.getBell();
             case BOAT -> horns.getBoat();
             case UFO -> horns.getUfo();
+            default -> null;
         };
     }
 

@@ -25,7 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import org.bukkit.entity.Player;
 
-/** The layout a driver chose for a kind of vehicle. Asked when they get in, on their thread. */
+/** The layout a driver chose for a kind of vehicle. Asked again and again while they drive, on their thread. */
 interface ControlChoice {
 
     /** Everybody has the usual one. */

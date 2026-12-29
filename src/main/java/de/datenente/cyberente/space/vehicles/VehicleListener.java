@@ -66,9 +66,11 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
     private static final double DEFAULT_REACH = 4.5;
 
     private final Fleet<V> fleet;
+    private final VehicleDye dye;
 
-    public VehicleListener(Fleet<V> fleet) {
+    VehicleListener(Fleet<V> fleet, VehicleDye dye) {
         this.fleet = fleet;
+        this.dye = dye;
     }
 
     // region Loading and looks
@@ -164,7 +166,7 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
 
     // region Getting in and out
     /**
-     * A right click on a vehicle (a hitbox, a seat, or somebody in it) lets the player in; sneaking, they usually pick it up. On
+     * A right click on a vehicle (a hitbox, a seat, or somebody in it) lets the player in; sneaking, they get its menu. On
      * the clicker's thread; the vehicle is next to them, so on Folia in the same region.
      */
     @EventHandler(ignoreCancelled = true)
@@ -180,7 +182,7 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
         Player player = event.getPlayer();
         if (event.getHand() != EquipmentSlot.HAND || player.getGameMode() == GameMode.SPECTATOR) return;
         if (player.isSneaking()) this.fleet.clickSneaking(player, vehicle);
-        else this.fleet.enter(player, vehicle);
+        else if (!this.dye.use(player, vehicle)) this.fleet.enter(player, vehicle);
     }
 
     /** Somebody got out (shift, teleport, death ...): the vehicle stays. */

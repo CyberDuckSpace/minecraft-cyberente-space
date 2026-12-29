@@ -119,9 +119,9 @@ class VehicleConfigTest {
         CarSettings settings = CarSettings.of(config);
 
         assertEquals(Map.of("rover", 50.0), config.getModelSpaceSpeedsKmh());
-        assertEquals(36, settings.maxSpeedKmh("rover", false));
-        assertEquals(50, settings.maxSpeedKmh("rover", true));
-        assertEquals(60, settings.maxSpeedKmh("sports", true));
+        assertEquals(CarSettings.toBlocksPerTick(36), settings.maxSpeed("rover", false));
+        assertEquals(CarSettings.toBlocksPerTick(50), settings.maxSpeed("rover", true));
+        assertEquals(CarSettings.toBlocksPerTick(60), settings.maxSpeed("sports", true));
         assertTrue(written(folder, VehicleConfig.FILE_NAME).has("modelSpaceSpeedKmh"));
     }
 
@@ -182,7 +182,7 @@ class VehicleConfigTest {
         assertEquals(10, config.getHorn(HornKind.MELODY).notes().size());
         JsonObject horns = written(folder, VehicleConfig.FILE_NAME).getAsJsonObject("horns");
         for (HornKind kind : HornKind.values()) {
-            assertTrue(horns.has(kind.id()), kind.id());
+            assertEquals(BuiltInHorns.tune(kind).isEmpty(), horns.has(kind.id()), kind.id());
             assertFalse(config.getHorn(kind).notes().isEmpty(), kind.id());
         }
         // The siren alternates two tones and fits into the 5 seconds

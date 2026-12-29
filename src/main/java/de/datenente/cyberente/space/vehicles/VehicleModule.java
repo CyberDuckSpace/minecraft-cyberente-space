@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
@@ -35,9 +34,12 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
 import de.datenente.cyberente.space.combat.RocketListener;
 import de.datenente.cyberente.space.combat.Rockets;
+import de.datenente.cyberente.space.compass.PlaceList;
+import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -48,7 +50,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -70,7 +71,9 @@ public final class VehicleModule {
             QuickMenu quickMenu,
             TaskScheduler scheduler,
             Messages messages,
-            Features features) {}
+            Features features,
+            WayCompass compass,
+            PlaceList bases) {}
 
     private final Services services;
     private final CarViewers viewers;
@@ -78,11 +81,12 @@ public final class VehicleModule {
     private final Vehicles vehicles = new Vehicles();
     private final VehicleWords words = new VehicleWords();
     private final Command command;
-    /** What plain {@code /vehicle} opens for drivers. The vehicles are there before their menus. */
-    private Consumer<Player> menu = player -> {};
+    private final Menus menus;
+    private VehicleMenus vehicleMenus;
 
     private final ControlStorage controlStorage;
     private final DriverControls controls;
+    private final ControlStyle style;
     private final ControlMenu controlMenu;
 
     /**
@@ -96,27 +100,26 @@ public final class VehicleModule {
         this.viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         this.controlStorage = new ControlStorage(core.getDatabases()
                 .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class));
+        this.style = new ControlStyle(core.getSettingStore(), services.messages());
+        this.menus =
+                core.getMenus().in(core.getMenuAreas().add(SpaceMenus.tab(services.messages()), this.style.area()));
         this.controls = new DriverControls(
                 services.scheduler(),
                 services.messages(),
                 this.controlStorage::load,
                 this.controlStorage::save,
-                player -> this.vehicles
-                        .drivenBy(player)
-                        .ifPresent(vehicle -> vehicle.tools().adopt(player)));
+                this.style);
         listen(this.controls);
-        this.controlMenu = new ControlMenu(
-                new Menus(services.scheduler(), services.messages()),
-                services.messages(),
-                this.controls,
-                this.viewers,
-                this::isOn);
-        core.getPlayerSettings().add(this.controlMenu.setting());
+        this.controlMenu = new ControlMenu(this.menus, services.messages(), this.controls, this.style, this.viewers);
+        for (ControlGroup group : ControlGroup.values()) {
+            core.getMenuAreas().addSetting(this.style.area(), this.controlMenu.setting(group, this::isOn));
+        }
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
         CarServices car = carServices(config, shipModels);
-        this.ships = ships(car, shipModels, config, new ShipDestinations(destinations(station, pads)), hits);
-        this.command = command(cars(car, config));
+        ShipDestinations destinations = new ShipDestinations(destinations(station, pads));
+        this.ships = ships(car, shipModels, config, destinations, hits);
+        this.command = command(cars(car, config), destinations, car.vehicle().horns());
     }
 
     private boolean isOn(ControlGroup group) {
@@ -136,7 +139,7 @@ public final class VehicleModule {
     /** The vehicles of a fleet are there as long as their feature is on. */
     private void open(Fleet<?> fleet, Feature... kinds) {
         this.vehicles.add(fleet);
-        listen(new VehicleListener<>(fleet));
+        listen(new VehicleListener<>(fleet, new VehicleDye(this.services.messages())));
         listen(new DriverListener(fleet));
         // The worlds are loaded by then
         this.services.scheduler().runGlobalLater(fleet::loadAll, 1L);
@@ -171,11 +174,16 @@ public final class VehicleModule {
                         this.viewers,
                         this.services.messages(),
                         this.words,
-                        new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                        new Horns(
+                                this.services.scheduler(),
+                                core.getSettingStore(),
+                                config::getHorn,
+                                new HornSpeaker(core.getResourcePackPlayers()::hasPack),
+                                tag),
                         this.controls,
                         new PacketBar(this.services.plugin().getLogger()),
-                        driver -> this.menu.accept(driver),
-                        driver -> this.controlMenu.open(driver, this.menu::accept)),
+                        this.services.compass(),
+                        VehicleMenus.later(() -> this.vehicleMenus)),
                 tag,
                 new ParkingSpace(root -> shape(root.getPersistentDataContainer(), tag, ships)),
                 new SpaceWorlds(core.getWorldsConfig()));
@@ -213,50 +221,71 @@ public final class VehicleModule {
         CarFleet fleet =
                 new CarFleet(car, item, () -> features.isOn(Feature.CARS) || features.isOn(Feature.BOATS), allowed);
         open(fleet, Feature.CARS, Feature.BOATS);
-        CarGarage garage = new CarGarage(car, models, item, allowed);
+        CarGarage garage = new CarGarage(models, item, allowed);
         garage.addTo(this.services.core().getExtraItems());
         return garage;
     }
 
     /** {@code /vehicle} and its button in the quick menu. */
-    private Command command(CarGarage garage) {
+    private Command command(CarGarage garage, ShipDestinations destinations, Horns horns) {
         Messages messages = this.services.messages();
         QuickMenu quickMenu = this.services.quickMenu();
-        MenuDialogs dialogs = new MenuDialogs(this.services.scheduler(), messages);
-        CarMenu menu = new CarMenu(
-                dialogs,
+        CyberEnteCore core = this.services.core();
+        WayCompass compass = this.services.compass();
+        TravelMenu travel = new TravelMenu(
+                SpaceMenus.travel(core, messages),
                 messages,
-                garage,
+                this.services.scheduler(),
+                destinations,
                 this.ships.hangar(),
+                compass,
+                this.services.bases());
+        compass.add(travel::offer);
+        HornMenu hornMenu = new HornMenu(this.menus, messages, horns, this.vehicles);
+        this.vehicleMenus =
+                new OnboardMenu(this.menus, messages, this.vehicles, travel, hornMenu, this.controlMenu, this.style);
+        FootMenu foot = new FootMenu(
+                this.menus,
+                messages,
+                hornMenu,
+                this.controlMenu,
                 quickMenu::open,
-                player -> this.controlMenu.open(player, this.menu::accept));
+                () -> HornGroup.IN_USE.stream().filter(this::isOn).toList(),
+                () -> Stream.of(ControlGroup.values()).filter(this::isOn).toList());
         quickMenu.addButton(new MenuButton(
                 messages.text("menu.vehicle"),
                 VehicleCommand.PERMISSION,
-                garage::isEnabled,
+                () -> garage.isEnabled() || this.ships.hangar().isEnabled(),
                 Material.MINECART,
-                menu::carMenu));
-        this.menu = driver -> {
-            if (!this.vehicles.openMenu(driver)) menu.carMenu(driver);
-        };
-        VehicleCatalog catalog = new VehicleCatalog(List.of(
-                new CarCategory("car", "vehicle.category.car", CarModel.Kind.CAR, garage, messages),
-                new CarCategory("boat", "vehicle.category.boat", CarModel.Kind.BOAT, garage, messages),
-                new ShipCategory(this.ships.hangar(), messages)));
+                player -> openMenu(player, foot)));
         return new VehicleCommand(
                 garage,
                 this.ships.hangar(),
-                menu,
-                catalog,
+                player -> openMenu(player, foot),
+                foot,
+                hornMenu,
                 this.vehicles,
-                new ActionCommands(this.vehicles, this.ships.hangar(), this.words, messages),
-                this.services.core().getBedrockPlayers(),
+                new ActionCommands(this.vehicles, this.ships.hangar(), travel, this.words, messages),
                 messages);
+    }
+
+    private void openMenu(Player player, FootMenu foot) {
+        if (this.vehicles.drivenBy(player).isPresent()) this.vehicleMenus.aboard(player);
+        else foot.open(player);
+    }
+
+    private boolean isOn(HornGroup group) {
+        return isOn(
+                switch (group) {
+                    case CAR, BUS -> ControlGroup.CAR;
+                    case BOAT -> ControlGroup.BOAT;
+                    case SHIP, PLANE -> ControlGroup.SHIP;
+                });
     }
     // endregion
 
     // region Spaceships
-    /** @param car knows the cars and has the horns, which are the same for all vehicles */
+    /** @param car knows the cars, and has what is the same for all vehicles */
     private Shipyard ships(
             CarServices car, ShipModels models, VehicleConfig config, ShipDestinations destinations, HitRules hits) {
         CyberEnteCore core = this.services.core();
@@ -276,7 +305,6 @@ public final class VehicleModule {
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
                 car.vehicle(),
-                pilot -> car.settings().horn(hornOf(car.tag(), pilot)),
                 hits,
                 rockets(hits));
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
@@ -313,11 +341,6 @@ public final class VehicleModule {
                 core.getPlatform().isFolia(),
                 hits,
                 enabled);
-    }
-
-    /** Who has not chosen a horn gets one that fits. */
-    private static HornKind hornOf(CarTag tag, Player pilot) {
-        return tag.horn(pilot.getPersistentDataContainer()).orElse(HornKind.UFO);
     }
 
     private List<Kind> destinations(MoonStation station, LandingPads pads) {

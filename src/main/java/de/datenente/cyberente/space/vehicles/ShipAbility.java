@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import org.bukkit.entity.Player;
 
 /**
@@ -46,13 +47,9 @@ interface ShipAbility {
         return Optional.empty();
     }
 
-    /**
-     * Somebody next to the standing ship clicks it while sneaking.
-     *
-     * @return false if the ship is packed as usual
-     */
-    default boolean open(Player player) {
-        return false;
+    /** Opens the hold for somebody next to the ship; empty if it has none. */
+    default Optional<Consumer<Player>> hold() {
+        return Optional.empty();
     }
 
     /** Every tick with a pilot. */

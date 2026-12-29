@@ -36,12 +36,14 @@ final class ActionCommands {
 
     private final Vehicles vehicles;
     private final ShipHangar hangar;
+    private final TravelMenu travel;
     private final VehicleWords words;
     private final Messages messages;
 
-    ActionCommands(Vehicles vehicles, ShipHangar hangar, VehicleWords words, Messages messages) {
+    ActionCommands(Vehicles vehicles, ShipHangar hangar, TravelMenu travel, VehicleWords words, Messages messages) {
         this.vehicles = vehicles;
         this.hangar = hangar;
+        this.travel = travel;
         this.words = words;
         this.messages = messages;
     }
@@ -73,7 +75,7 @@ final class ActionCommands {
     /** On a trip the bare word calls it off, but there is no new destination. */
     private void flyTo(Player player, String destination) {
         this.hangar.flownBy(player).ifPresent(ship -> {
-            if (ship.autopilot().isInHand()) ship.fleet().flyTo(ship, player, destination);
+            if (ship.autopilot().isInHand()) this.travel.flyTo(ship, player, destination);
             else this.messages.send(player, "ship.command.on-trip");
         });
     }

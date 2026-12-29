@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.compass.Destination;
+import de.datenente.cyberente.space.compass.Needle;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -30,11 +32,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -72,6 +74,7 @@ final class VehicleTools {
     private final Vehicle vehicle;
     private final VehicleServices services;
     private final ControlGroup group;
+    private final HornGroup horns;
     private final Horn horn;
     private final Map<VehicleAction, VehicleTool> tools = new EnumMap<>(VehicleAction.class);
     private final HeldButton windowButton = new HeldButton();
@@ -84,6 +87,8 @@ final class VehicleTools {
     /** Who has the tools, and the slot they had before. */
     private @Nullable UUID driver;
 
+    private @Nullable UUID lastDriver;
+
     private boolean bedrock;
     private int slotBefore;
     /** When the driver got in, and when they last took another tool. */
@@ -95,28 +100,51 @@ final class VehicleTools {
     private List<VehicleBar.@Nullable Picture> drawn = List.of();
 
     /**
-     * @param tune what the horn sounds like if this player presses it
+     * @param horns which ones the driver can choose from
      * @param own what this vehicle can do besides the horn and the menu
      */
     VehicleTools(
-            Vehicle vehicle,
-            VehicleServices services,
-            ControlGroup group,
-            Function<Player, HornTune> tune,
-            List<VehicleTool> own) {
+            Vehicle vehicle, VehicleServices services, ControlGroup group, HornGroup horns, List<VehicleTool> own) {
         this.vehicle = vehicle;
         this.services = services;
         this.group = group;
+        this.horns = horns;
         this.layout = group.usual();
-        this.horn = new Horn(services.hornSpeaker());
+        this.horn = new Horn(services.horns().speaker());
         own.forEach(tool -> this.tools.put(tool.action(), tool));
-        add(VehicleTool.of(VehicleAction.HORN, player -> this.horn.press(tune.apply(player))));
-        add(VehicleTool.of(VehicleAction.MENU, player -> services.menu().accept(player)));
+        add(VehicleTool.of(VehicleAction.HORN, player -> this.horn.press(tune(player))));
+        add(VehicleTool.of(VehicleAction.MENU, services.menus()::aboard));
+        // Whatever flies has its own compass
+        if (!this.tools.containsKey(VehicleAction.FLY)) {
+            add(VehicleTool.of(VehicleAction.WAY, services.menus()::travel).when(this::hasWay));
+        }
         add(VehicleTool.of(VehicleAction.NEXT, this::takeNext).when(() -> !this.bedrock));
     }
 
     private void add(VehicleTool tool) {
         this.tools.put(tool.action(), tool);
+    }
+
+    private HornTune tune(Player player) {
+        return this.services.horns().tune(player, this.horns, this.vehicle.ownHorn());
+    }
+
+    private boolean hasWay() {
+        Player player = this.vehicle.driver();
+        return player != null && this.services.compass().destinationHere(player).isPresent();
+    }
+
+    ControlGroup group() {
+        return this.group;
+    }
+
+    HornGroup horns() {
+        return this.horns;
+    }
+
+    /** Whoever drives or drove it last. */
+    @Nullable UUID lastDriver() {
+        return this.lastDriver;
     }
 
     /** Every tick with a driver. */
@@ -158,12 +186,31 @@ final class VehicleTools {
         return this.ownItem || slots.isEmpty() ? null : slots.get(Math.min(this.chosen, slots.size() - 1));
     }
 
-    /** What the driver can do now, for the menu. */
+    /** What the driver can do now. */
     List<VehicleTool> usable() {
         return present()
                 .filter(tool -> tool.action() != VehicleAction.MENU && tool.action() != VehicleAction.NEXT)
                 .filter(tool -> this.vehicle.canUse(tool.action()))
                 .toList();
+    }
+
+    /**
+     * What the menu lists of it: the way has its own button there, and what already is on a key or in the bar would only be in the
+     * way, except for the hold.
+     *
+     * @param all also what is on a key
+     */
+    List<VehicleTool> listed(boolean all) {
+        return usable().stream()
+                .filter(tool -> !tool.action().isCompass())
+                .filter(tool -> all || tool.action() == VehicleAction.HOLD || !isBound(tool.action()))
+                .toList();
+    }
+
+    private boolean isBound(VehicleAction action) {
+        return this.layout.actions().keySet().stream()
+                .anyMatch(input ->
+                        this.layout.on(input, this::has).filter(action::equals).isPresent());
     }
 
     /** @param word of {@code /vehicle} */
@@ -282,6 +329,8 @@ final class VehicleTools {
     /** The driver has just got in. */
     void take(Player player) {
         this.driver = player.getUniqueId();
+        this.lastDriver = this.driver;
+        this.services.compass().board(player);
         this.since = this.vehicle.ticks();
         this.bedrock = isBedrock(player);
         this.layout = this.services.controls().of(player, this.group);
@@ -293,12 +342,11 @@ final class VehicleTools {
         show(player);
     }
 
-    /** The driver has just chosen other controls. */
-    void adopt(Player player) {
-        if (!player.getUniqueId().equals(this.driver)) return;
+    /** The driver has chosen other controls. */
+    private void adopt(Player player, ControlLayout wanted) {
         VehicleTool old = chosenTool();
         if (old != null) old.putAway().run();
-        this.layout = this.services.controls().of(player, this.group);
+        this.layout = wanted;
         this.chosen = 0;
         if (!this.ownItem) player.getInventory().setHeldItemSlot(0);
         show(player);
@@ -308,6 +356,7 @@ final class VehicleTools {
     void letGo(Player player) {
         if (!player.getUniqueId().equals(this.driver)) return;
         this.driver = null;
+        this.services.compass().leaveBoard(player);
         this.services.words().lost(player);
         VehicleTool tool = chosenTool();
         if (tool != null) tool.putAway().run();
@@ -326,7 +375,10 @@ final class VehicleTools {
     /** Only if something has changed. */
     private void look() {
         Player player = this.vehicle.driver();
-        if (player != null && player.getUniqueId().equals(this.driver)) drawBar(player);
+        if (player == null || !player.getUniqueId().equals(this.driver)) return;
+        ControlLayout wanted = this.services.controls().of(player, this.group);
+        if (wanted.equals(this.layout)) drawBar(player);
+        else adopt(player, wanted);
     }
 
     private void show(Player player) {
@@ -341,11 +393,17 @@ final class VehicleTools {
         boolean bedrock = isBedrock(player);
         if (bedrock) pictures.add(null);
         for (VehicleTool tool : bedrock ? places() : slots()) {
-            pictures.add(new VehicleBar.Picture(tool.action().icon(), name(tool)));
+            pictures.add(new VehicleBar.Picture(tool.action().icon(), name(tool), needle(player, tool)));
         }
         if (pictures.equals(this.drawn)) return;
         this.drawn = pictures;
         this.withoutBar = !this.services.bar().show(player, pictures, bedrock);
+    }
+
+    private @Nullable Location needle(Player player, VehicleTool tool) {
+        if (!tool.action().isCompass()) return null;
+        Destination goal = this.services.compass().destinationHere(player).orElse(null);
+        return Needle.target(this.vehicle.seat().getLocation(), goal);
     }
 
     private Component name(VehicleTool tool) {

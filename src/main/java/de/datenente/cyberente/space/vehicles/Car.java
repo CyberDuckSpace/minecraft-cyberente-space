@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -168,7 +169,7 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
                 this,
                 services.vehicle(),
                 isBoat() ? ControlGroup.BOAT : ControlGroup.CAR,
-                driver -> this.settings.horn(this.data.horn()),
+                HornGroup.of(model),
                 actions());
         this.lights = new CarLights(this::brightness, new BedrockSignal(this.body.bedrockBody)::show);
     }
@@ -514,16 +515,31 @@ public final class Car implements Vehicle, Consumer<TaskHandle> {
         this.body.setColor(color);
     }
 
-    /** All cars of a driver have the colour they chose. */
     @Override
-    public boolean hasOwnColor() {
-        return false;
+    public String color() {
+        return this.data.color();
     }
 
     @Override
-    public void setHorn(HornKind kind) {
-        this.data = this.data.withHorn(kind);
-        this.services.tag().writeHorn(this.root.marker().getPersistentDataContainer(), kind);
+    public @Nullable HornKind ownHorn() {
+        return this.data.hasOwnHorn() ? this.data.horn() : null;
+    }
+
+    @Override
+    public void dropOwnHorn() {
+        if (!this.data.hasOwnHorn()) return;
+        this.data = this.data.withHorn(CarData.USUAL_HORN);
+        this.services.tag().writeHorn(this.root.marker().getPersistentDataContainer(), CarData.USUAL_HORN);
+    }
+
+    @Override
+    public @Nullable UUID owner() {
+        return this.services.tag().owner(this.root.marker().getPersistentDataContainer());
+    }
+
+    @Override
+    public void pack(Player player) {
+        this.fleet.pack(player, this);
     }
 
     void exhaust() {

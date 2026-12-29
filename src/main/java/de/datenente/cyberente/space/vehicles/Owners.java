@@ -23,27 +23,28 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import java.util.List;
-import org.bukkit.entity.Player;
+import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.UUID;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.jspecify.annotations.Nullable;
 
-/** A group of vehicles in {@code /vehicle model}. A new one is one more entry in the {@link VehicleCatalog}. */
-interface VehicleCategory {
+/** Reads and writes who placed a vehicle. */
+final class Owners {
 
-    /** The word in the commands. */
-    String id();
+    private Owners() {}
 
-    /** Whether these vehicles are switched on. */
-    boolean isOn();
+    static @Nullable UUID read(PersistentDataContainerView container, NamespacedKey key) {
+        String id = container.get(key, PersistentDataType.STRING);
+        try {
+            return id == null ? null : UUID.fromString(id);
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
+    }
 
-    /** The words of the models that are switched on. */
-    List<String> models();
-
-    /** The words of all models: the suggestions stay the same while the server runs. */
-    List<String> words();
-
-    /** The models in the chat. */
-    void list(Player player);
-
-    /** {@code /vehicle model}. On the thread of the player. */
-    void choose(Player player, String model);
+    static void write(PersistentDataContainer container, NamespacedKey key, UUID owner) {
+        container.set(key, PersistentDataType.STRING, owner.toString());
+    }
 }

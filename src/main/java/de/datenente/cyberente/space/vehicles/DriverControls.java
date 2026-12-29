@@ -30,7 +30,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -48,29 +47,28 @@ final class DriverControls implements ControlChoice, Listener {
     private final Messages messages;
     private final Function<UUID, CompletableFuture<OwnControls>> load;
     private final BiFunction<UUID, OwnControls, CompletableFuture<Void>> save;
-    private final Consumer<Player> changed;
+    private final ControlStyle style;
 
     private final Map<UUID, OwnControls> known = new ConcurrentHashMap<>();
     /** The last save of each player: the next one waits for it. */
     private final Map<UUID, CompletableFuture<Void>> saving = new ConcurrentHashMap<>();
 
-    /** @param changed the player may be driving; on their thread */
     DriverControls(
             TaskScheduler scheduler,
             Messages messages,
             Function<UUID, CompletableFuture<OwnControls>> load,
             BiFunction<UUID, OwnControls, CompletableFuture<Void>> save,
-            Consumer<Player> changed) {
+            ControlStyle style) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.load = load;
         this.save = save;
-        this.changed = changed;
+        this.style = style;
     }
 
     @Override
     public ControlLayout of(Player driver, ControlGroup group) {
-        return of(driver).of(group);
+        return of(driver).of(group, this.style.isOneItem(driver));
     }
 
     OwnControls of(Player player) {
@@ -89,9 +87,15 @@ final class DriverControls implements ControlChoice, Listener {
                 .thenAccept(controls -> this.scheduler.runOn(
                         player,
                         () -> {
-                            if (this.known.putIfAbsent(id, controls) == null) this.changed.accept(player);
+                            if (this.known.putIfAbsent(id, controls) == null) takeOver(player, controls);
                         },
                         null));
+    }
+
+    private void takeOver(Player player, OwnControls controls) {
+        if (!controls.hadOneItem()) return;
+        this.style.takeOverOneItem(player);
+        change(player, controls.withoutOneItem());
     }
 
     @EventHandler
@@ -108,7 +112,6 @@ final class DriverControls implements ControlChoice, Listener {
             return;
         }
         this.known.put(id, controls);
-        this.changed.accept(player);
         CompletableFuture<Void> before = this.saving.getOrDefault(id, CompletableFuture.completedFuture(null));
         CompletableFuture<Void> now =
                 before.handle((done, error) -> done).thenCompose(done -> this.save.apply(id, controls));
