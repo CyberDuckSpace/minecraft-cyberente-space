@@ -133,6 +133,9 @@ dependencies {
     //compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     compileOnly("dev.folia:folia-api:26.2.build.7-beta")
 
+    // Part of the server: the connection of a player
+    compileOnly("io.netty:netty-transport:4.2.16.Final")
+
     // Lombok
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
