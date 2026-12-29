@@ -55,7 +55,7 @@ class PluginDescriptorTest {
             // Before the server creates the worlds of bukkit.yml
             assertEquals("STARTUP", yml.getString("load"));
             assertTrue(yml.getBoolean("folia-supported"));
-            assertEquals("op", yml.getString("permissions." + CyberEnteSpace.FEATURES_PERMISSION + ".default"));
+            assertEquals("op", yml.getString("permissions." + CommandSetup.FEATURES_PERMISSION + ".default"));
             assertEquals("op", yml.getString("permissions." + RecipesCommand.ADMIN_PERMISSION + ".default"));
             assertTrue(yml.getBoolean("permissions." + RecipesCommand.PERMISSION + ".default"));
             assertEquals("op", yml.getString("permissions." + WorldsCommand.PERMISSION + ".default"));

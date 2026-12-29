@@ -1,0 +1,215 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space;
+
+import de.datenente.cyberente.CyberEnteServices;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.auction.AuctionConfig;
+import de.datenente.cyberente.space.auction.AuctionModule;
+import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.cargo.CargoModule;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.freight.FreightModule;
+import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.StationStorage;
+import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.payments.Cashier;
+import de.datenente.cyberente.space.payments.Payouts;
+import de.datenente.cyberente.space.payments.SQLPayout;
+import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.race.RaceModule;
+import de.datenente.cyberente.space.shop.SalesDatabase;
+import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.stationchest.StationChestModule;
+import de.datenente.cyberente.space.storage.StationBases;
+import de.datenente.cyberente.space.storage.StorageConfig;
+import de.datenente.cyberente.space.storage.StorageModule;
+import de.datenente.cyberente.space.suit.SuitRules;
+import de.datenente.cyberente.space.vehicles.VehicleModule;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
+import org.bukkit.command.Command;
+import org.jspecify.annotations.Nullable;
+
+/** Everything with coins and storages: shops, station storages, auction house, orders, races. */
+final class TradeSetup {
+
+    private final SpaceContext context;
+    private final Moon moon;
+
+    private @Nullable StorageModule storage;
+    private @Nullable StationChestModule stationChest;
+
+    TradeSetup(SpaceContext context, Moon moon) {
+        this.context = context;
+        this.moon = moon;
+    }
+
+    ShopModule shop(
+            StationNpcs npcs, LandingPads pads, List<PlanetStation> planets, BaseModule bases, SuitRules suits) {
+        ShopModule.Services services = new ShopModule.Services(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.cyberEnte().getQuickMenu(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                npcs,
+                suits);
+        return new ShopModule(
+                services,
+                this.moon.station(),
+                pads,
+                planets,
+                bases.directory(),
+                () -> Objects.requireNonNull(this.storage).connection());
+    }
+
+    /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
+    Command storage(
+            LandingPads pads,
+            BaseModule smallBases,
+            VehicleModule vehicles,
+            HeavyObjects heavyObjects,
+            StorageConfig limits) {
+        Features features = this.context.features();
+        StationStorage chests = new StationStorage(
+                this.context.logger(),
+                this.context.scheduler(),
+                this.moon.station(),
+                pads,
+                features.when(Feature.STORAGE));
+        features.onChange(Feature.STORAGE, on -> {
+            if (on) chests.buildMissing();
+        });
+        StationBases bases = new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory());
+        List<Class<?>> tables = Stream.of(
+                        List.<Class<?>>of(SQLPayout.class),
+                        AuctionModule.ENTITIES,
+                        StationChestModule.ENTITIES,
+                        FreightModule.ENTITIES,
+                        RaceModule.ENTITIES,
+                        SalesDatabase.ENTITIES)
+                .flatMap(List::stream)
+                .toList();
+        StorageModule module = new StorageModule(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.scheduler(),
+                this.context.messages(),
+                features,
+                bases,
+                limits,
+                tables);
+        this.storage = module;
+        return registerTrade(module, bases, vehicles, heavyObjects);
+    }
+
+    /** The auction house and the pickup orders. */
+    private Command registerTrade(
+            StorageModule storage, StationBases bases, VehicleModule vehicles, HeavyObjects heavyObjects) {
+        CyberEnteCore core = this.context.core();
+        AuctionConfig config = AuctionConfig.load(this.context.folder(), this.context.logger());
+        Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
+        this.stationChest = new StationChestModule(
+                new StationChestModule.Services(
+                        this.context.plugin(), core, this.context.scheduler(), this.context.messages(), bases),
+                storage,
+                cashier,
+                this.context.features().when(Feature.STATION_CHEST));
+        FreightModule freight = new FreightModule(
+                new FreightModule.Services(
+                        this.context.plugin(),
+                        core,
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        bases,
+                        vehicles.freighters()),
+                storage,
+                cashier,
+                config.orders(),
+                CargoModule.itemBytes(this.context.messages()));
+        CargoModule cargo = new CargoModule(
+                new CargoModule.Services(
+                        this.context.plugin(),
+                        core,
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        bases,
+                        vehicles.cargoShips(),
+                        heavyObjects),
+                storage,
+                freight,
+                config.maxBoxes());
+        vehicles.connect(cargo.ships());
+        AuctionModule auction = new AuctionModule(
+                new AuctionModule.Services(
+                        this.context.plugin(),
+                        core,
+                        this.context.cyberEnte().getQuickMenu(),
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        bases),
+                storage,
+                cashier,
+                config.offers(),
+                freight::open);
+        return auction.command();
+    }
+
+    /** The stakes are in the database of the storage. */
+    RaceModule races(VehicleModule cars) {
+        CyberEnteCore core = this.context.core();
+        CyberEnteServices cyberEnte = this.context.cyberEnte();
+        StorageModule database = Objects.requireNonNull(this.storage);
+        return new RaceModule(
+                new RaceModule.Services(
+                        this.context.plugin(),
+                        core,
+                        cyberEnte.getQuickMenu(),
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        this.context.buildMode(),
+                        cyberEnte.getTravelFade(),
+                        cyberEnte.getMainSpawn()::location),
+                database,
+                new Cashier(new Payouts(database.connection(), database.server()), core::getMoney),
+                cars.lentCars());
+    }
+
+    void closeStationChest() {
+        if (this.stationChest != null) this.stationChest.close();
+    }
+
+    void closeStorage() {
+        if (this.storage != null) this.storage.close();
+    }
+}
