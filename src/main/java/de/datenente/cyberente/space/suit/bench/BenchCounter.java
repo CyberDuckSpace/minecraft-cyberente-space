@@ -42,7 +42,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Sells modules for Space Coins, moon crystals and Mars ore. The money goes through the till of the shop, which also keeps
+ * Sells modules for Space Coins, moon crystals, Mars ore and glow resin. The money goes through the till of the shop, which also keeps
  * what was handed in until the money is paid. A server without money only takes the crystals and the ore; an ore whose
  * planet is switched off is not asked for.
  */
@@ -105,6 +105,7 @@ final class BenchCounter {
         Map<OreItem, Integer> materials = new LinkedHashMap<>();
         add(materials, PlanetOre.MOON_CRYSTAL, price.crystals());
         add(materials, PlanetOre.MARS_ORE, price.ore());
+        add(materials, PlanetOre.GLOW_RESIN, price.resin());
         return materials;
     }
 

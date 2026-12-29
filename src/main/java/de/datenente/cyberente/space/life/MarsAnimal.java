@@ -23,9 +23,9 @@
  */
 package de.datenente.cyberente.space.life;
 
+import de.datenente.cyberente.space.missions.Planet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import org.bukkit.DyeColor;
@@ -35,7 +35,7 @@ import org.bukkit.entity.Armadillo;
 import org.bukkit.entity.Sheep;
 
 /** The peaceful animals of Mars. They look the same for everybody, with and without the resource pack. */
-public enum MarsAnimal {
+public enum MarsAnimal implements PlanetAnimal {
     /** Wool in the colours of rust. */
     RUST_SHEEP(
             "life.animal.rust-sheep",
@@ -52,40 +52,28 @@ public enum MarsAnimal {
     private final String nameKey;
     private final Body<?> body;
 
-    /** @param dress runs before the animal is in the world */
-    private record Body<T extends Animals>(Class<T> type, Consumer<T> dress) {
-
-        void dress(Animals animal) {
-            this.dress.accept(this.type.cast(animal));
-        }
-    }
-
     <T extends Animals> MarsAnimal(String nameKey, Class<T> type, Consumer<T> dress) {
         this.nameKey = nameKey;
         this.body = new Body<>(type, dress);
     }
 
-    /** In the file, on the animal and in {@code /summon}. */
+    @Override
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    static Optional<MarsAnimal> of(String id) {
-        for (MarsAnimal animal : values()) {
-            if (animal.id().equals(id)) return Optional.of(animal);
-        }
-        return Optional.empty();
-    }
-
-    String nameKey() {
+    @Override
+    public String nameKey() {
         return this.nameKey;
     }
 
-    Class<? extends Animals> type() {
-        return this.body.type();
+    @Override
+    public Planet home() {
+        return Planet.MARS;
     }
 
-    void dress(Animals animal) {
-        this.body.dress(animal);
+    @Override
+    public Body<?> body() {
+        return this.body;
     }
 }

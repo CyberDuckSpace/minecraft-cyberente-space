@@ -32,13 +32,19 @@ import de.datenente.cyberente.utils.configuration.JsonPart;
  * @param coins not asked for while the server has no money
  * @param crystals moon crystals
  * @param ore Mars ore
+ * @param resin glow resin of Verdania
  */
-public record Price(long coins, int crystals, int ore) {
+public record Price(long coins, int crystals, int ore, int resin) {
 
     private static final long MAX_COINS = 1_000_000;
 
     /** As many as fit into an inventory. */
     private static final int MAX_ITEMS = 36 * 64;
+
+    /** One without glow resin. */
+    public Price(long coins, int crystals, int ore) {
+        this(coins, crystals, ore, 0);
+    }
 
     /**
      * An entry of a list; what is left out is not asked for.
@@ -49,7 +55,8 @@ public record Price(long coins, int crystals, int ore) {
         return new Price(
                 entry.has("coins") ? entry.number("coins", 0, (int) MAX_COINS) : 0,
                 entry.has("crystals") ? entry.number("crystals", 0, MAX_ITEMS) : 0,
-                entry.has("ore") ? entry.number("ore", 0, MAX_ITEMS) : 0);
+                entry.has("ore") ? entry.number("ore", 0, MAX_ITEMS) : 0,
+                entry.has("resin") ? entry.number("resin", 0, MAX_ITEMS) : 0);
     }
 
     public boolean isValid() {
@@ -58,6 +65,8 @@ public record Price(long coins, int crystals, int ore) {
                 && this.crystals >= 0
                 && this.crystals <= MAX_ITEMS
                 && this.ore >= 0
-                && this.ore <= MAX_ITEMS;
+                && this.ore <= MAX_ITEMS
+                && this.resin >= 0
+                && this.resin <= MAX_ITEMS;
     }
 }

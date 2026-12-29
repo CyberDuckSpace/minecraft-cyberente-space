@@ -44,7 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/** The blueprints of the stations on earth, in the nether and in the End. */
+/** The blueprints of the stations on earth, in the nether, in the End and on Verdania. */
 class PlanetBaseTest {
 
     private static final List<BlockPos> SIDES =
@@ -56,7 +56,8 @@ class PlanetBaseTest {
     enum Base {
         EARTH(EarthBase.create(), EarthBase.GROUND),
         NETHER(NetherBase.create(), null),
-        END(EndBase.create(), EndBase.GROUND);
+        END(EndBase.create(), EndBase.GROUND),
+        VERDANIA(VerdaniaBase.create(), VerdaniaBase.GROUND);
 
         private final PlanetBase plan;
         private final Area ground;
@@ -178,7 +179,9 @@ class PlanetBaseTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Base.class, names = "EARTH", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(
+            value = Base.class,
+            names = {"NETHER", "END"})
     void domeAndCastleAreTight(Base base) {
         Map<BlockPos, String> blocks = new HashMap<>(base.plan.blocks());
         BlockPos arrival = base.plan.arrival().feet();
@@ -218,10 +221,10 @@ class PlanetBaseTest {
 
     /** They explode in the nether and in the End. */
     @Test
-    void bedsAreOnlyOnTheEarth() {
+    void noBedsInNetherAndEnd() {
         for (Base base : Base.values()) {
             boolean hasBeds = base.plan.blocks().values().stream().anyMatch(block -> block.contains("_bed["));
-            assertEquals(base == Base.EARTH, hasBeds);
+            assertEquals(base == Base.EARTH || base == Base.VERDANIA, hasBeds);
         }
     }
 

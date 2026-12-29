@@ -26,19 +26,27 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
+import de.datenente.cyberente.space.ores.PlanetOre;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.PortalType;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Cow;
 import org.bukkit.event.entity.EntityPortalEnterEvent;
 
 /** Earth, nether and End of space: made when they are switched on, with a station, and protected everywhere. */
 final class PlanetChecks {
 
-    private static final List<String> WORLDS = List.of("earth", "nether", "end");
+    private static final List<String> WORLDS = List.of("earth", "nether", "end", "verdania");
+
+    /** Verdania is open like moon and Mars. */
+    private static final List<String> PROTECTED = List.of("earth", "nether", "end");
 
     private final SpaceServerTest server;
     private final BaseChecks bases;
@@ -73,15 +81,18 @@ final class PlanetChecks {
         this.server.check("the new worlds are protected everywhere, the old one is not", () -> {
             for (String world : WORLDS) {
                 isTrue(this.bases.isProtected(station(world, 0, 0, 0)), "the station in " + world);
-                isTrue(this.bases.isProtected(station(world, 400, 0, 400)), "far away in " + world);
+                isTrue(
+                        this.bases.isProtected(station(world, 400, 0, 400)) == PROTECTED.contains(world),
+                        "far away in " + world);
             }
             World main = this.server.onServer(
                     () -> this.server.getServer().getWorlds().getFirst());
             isTrue(!this.bases.isProtected(new Location(main, 400, 64, 400)), "the main world");
         });
+        this.server.check("Verdania has plants that glow and resin in the ground", this::jungle);
         this.server.check("the portals of the new worlds are not those of the game", this::portals);
         this.server.check("switched off no way leads there, but the worlds stay", () -> {
-            for (String world : List.of("nether", "end", "earth")) this.server.space("disable " + world);
+            for (String world : List.of("verdania", "nether", "end", "earth")) this.server.space("disable " + world);
             for (String world : WORLDS) {
                 eventually(
                         () -> SpaceServerTest.warps().find(world + "_station").isEmpty(), "still a warp to " + world);
@@ -103,6 +114,28 @@ final class PlanetChecks {
         });
         isTrue(isStopped, "the game decides where it leads");
         isTrue(others.equals(this.server.onServer(this::names)), "there are other worlds now");
+    }
+
+    /** Looks through one chunk away from the station. */
+    private void jungle() throws Exception {
+        Location corner = station("verdania", 160, 0, 160);
+        this.bases.isProtected(corner);
+        Set<Material> found = this.server.at(corner, () -> {
+            Set<Material> types = EnumSet.noneOf(Material.class);
+            Chunk chunk = corner.getChunk();
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int y = -30; y < 130; y++) {
+                        Block block = chunk.getBlock(x, y, z);
+                        types.add(block.getType());
+                        if (PlanetOre.at(block).isPresent()) types.add(Material.PAPER);
+                    }
+                }
+            }
+            return types;
+        });
+        isTrue(found.contains(Material.PAPER), "no resin: " + found);
+        isTrue(found.contains(Material.SHROOMLIGHT) || found.contains(Material.GLOW_LICHEN), "it is dark: " + found);
     }
 
     private String names() {

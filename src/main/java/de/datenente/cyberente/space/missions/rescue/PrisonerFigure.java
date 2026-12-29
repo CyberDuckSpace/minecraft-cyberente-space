@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.missions.rescue;
 
 import de.datenente.cyberente.messages.Messages;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.WanderingTrader;
@@ -51,12 +50,7 @@ final class PrisonerFigure {
             figure.customName(this.messages.text("mission.prisoner.name"));
             figure.setCustomNameVisible(true);
         });
-        calm(prisoner);
+        CampRescue.calm(prisoner);
         return prisoner;
-    }
-
-    /** It neither trades nor strolls: it waits and follows. Not saved with the entity. */
-    static void calm(Mob prisoner) {
-        Bukkit.getMobGoals().removeAllGoals(prisoner);
     }
 }

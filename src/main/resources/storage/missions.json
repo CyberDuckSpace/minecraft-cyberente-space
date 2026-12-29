@@ -336,6 +336,71 @@
         { "amount": 2, "distance": [300, 500], "coins": 55, "experience": 210, "items": { "gold_ingot": 8, "diamond": 3 } },
         { "amount": 3, "distance": [500, 800], "coins": 95, "experience": 360, "items": { "gold_ingot": 16, "diamond": 6 } }
       ]
+    },
+    {
+      "id": "verdania_resin",
+      "name": "Leuchtharz sammeln",
+      "description": "Im Boden des Dschungels steckt Leuchtharz, manchmal schaut es heraus. Unser Labor braucht es f\u00FCr Medizin.",
+      "leader": "silva",
+      "type": "mining",
+      "task": { "type": "deliver", "item": "cyberente:glow_resin" },
+      "repeatLast": true,
+      "coinItem": 40,
+      "stages": [
+        { "amount": 6, "coins": 45, "experience": 90, "items": { "bread": 8, "iron_ingot": 6 } },
+        { "amount": 10, "coins": 80, "experience": 180, "items": { "gold_ingot": 8, "diamond": 2 } },
+        { "amount": 16, "coins": 130, "experience": 300, "items": { "gold_ingot": 16, "diamond": 5 } }
+      ]
+    },
+    {
+      "id": "verdania_poachers",
+      "name": "Wilderer vertreiben",
+      "description": "Wilderer jagen unsere seltenen Tiere. Sie schie\u00DFen mit Lasern: Nimm R\u00FCstung und ein Lichtschwert mit.",
+      "leader": "silva",
+      "type": "combat",
+      "requires": { "level": 2 },
+      "task": { "type": "defeat", "target": "poachers" },
+      "repeatLast": true,
+      "coinItem": 60,
+      "stages": [
+        { "amount": 3, "coins": 40, "experience": 150, "items": { "cooked_beef": 8, "gold_ingot": 8 } },
+        { "amount": 5, "distance": [300, 450], "coins": 75, "experience": 280, "items": { "golden_carrot": 12, "diamond": 4 } },
+        { "amount": 7, "distance": [450, 700], "coins": 120, "experience": 450, "items": { "golden_apple": 3, "diamond": 8 } }
+      ]
+    },
+    {
+      "id": "verdania_animals",
+      "name": "Seltene Tiere retten",
+      "description": "Wilderer haben Tiere gefangen. Besieg sie, klick ein Tier an und bring alle in die Station, zu Fu\u00DF oder mit dem Rettungsschiff.",
+      "leader": "silva",
+      "type": "rescue",
+      "requires": { "level": 2 },
+      "task": { "type": "rescue_animals" },
+      "fail": { "minutes": 30, "on": ["rescue_died"] },
+      "repeatLast": true,
+      "coinItem": 60,
+      "stages": [
+        { "amount": 1, "coins": 40, "experience": 150, "items": { "bread": 8, "gold_ingot": 8 } },
+        { "amount": 2, "coins": 70, "experience": 260, "items": { "golden_carrot": 12, "diamond": 4 } },
+        { "amount": 3, "distance": [300, 450], "coins": 110, "experience": 420, "items": { "golden_apple": 3, "diamond": 7 } }
+      ]
+    },
+    {
+      "id": "verdania_last_ones",
+      "name": "Die letzten ihrer Art",
+      "description": "Weit drau\u00DFen halten Wilderer die letzten Tiere einer Art fest. Der Weg wird jedes Mal l\u00E4nger: Nimm das Rettungsschiff.",
+      "leader": "silva",
+      "type": "rescue",
+      "requires": { "level": 3 },
+      "task": { "type": "rescue_animals" },
+      "fail": { "minutes": 45, "on": ["rescue_died"] },
+      "repeatLast": true,
+      "coinItem": 60,
+      "stages": [
+        { "amount": 3, "coins": 80, "experience": 300, "items": { "golden_carrot": 16, "diamond": 5 } },
+        { "amount": 3, "distance": [500, 800], "coins": 130, "experience": 450, "items": { "golden_apple": 4, "diamond": 8 } },
+        { "amount": 4, "distance": [700, 1000], "coins": 180, "experience": 650, "items": { "golden_apple": 6, "diamond": 12 } }
+      ]
     }
   ],
   "distances": true,
@@ -360,6 +425,10 @@
     "earth_probe",
     "earth_weather",
     "earth_bandits",
-    "earth_container"
+    "earth_container",
+    "verdania_resin",
+    "verdania_poachers",
+    "verdania_animals",
+    "verdania_last_ones"
   ]
 }

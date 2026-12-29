@@ -35,6 +35,8 @@ public enum NpcSkin {
     ARES(0x9C3B26),
     /** Earth station: yellow rain jacket. */
     GAIA(0xD9A93A),
+    /** Verdania: dark green with a hat and a glowing flower. */
+    SILVA(0x1F6E5A),
     /** Pilot in the main station: dark blue with stars. */
     ORION(0x1D2B5C),
     /** Shop: green with an orange apron. */

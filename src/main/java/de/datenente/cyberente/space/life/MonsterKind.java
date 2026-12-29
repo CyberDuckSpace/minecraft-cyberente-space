@@ -41,9 +41,9 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 
 /** The monsters of Mars: the body of a mob of the game in clothes that everybody can see. */
 public enum MonsterKind {
-    RAIDER("life.monster.raider", Pillager.class, raider -> dressRaider(raider, Material.RED_STAINED_GLASS)),
+    RAIDER("life.monster.raider", Pillager.class, raider -> dressRaider(raider, false)),
     RAIDER_LEADER("life.monster.raider-leader", Pillager.class, leader -> {
-        dressRaider(leader, Material.BLACK_STAINED_GLASS);
+        dressRaider(leader, true);
         attribute(leader, Attribute.SCALE, 1.15);
     }),
     DUST_RUNNER("life.monster.dust-runner", Spider.class, runner -> {
@@ -125,11 +125,13 @@ public enum MonsterKind {
 
     // region Clothes
     /** The laser gun and a helmet. They are no raid and nobody's patrol. */
-    private static void dressRaider(Pillager raider, Material glass) {
+    public static void dressRaider(Pillager raider, boolean isLeader) {
         raider.setCanJoinRaid(false);
         raider.setPatrolLeader(false);
-        String look = glass == Material.BLACK_STAINED_GLASS ? PackLook.LEADER_HELMET : PackLook.RAIDER_HELMET;
-        raider.getEquipment().setItem(EquipmentSlot.HEAD, PackLook.of(glass, look), true);
+        ItemStack helmet = isLeader
+                ? PackLook.of(Material.BLACK_STAINED_GLASS, PackLook.LEADER_HELMET)
+                : PackLook.of(Material.RED_STAINED_GLASS, PackLook.RAIDER_HELMET);
+        raider.getEquipment().setItem(EquipmentSlot.HEAD, helmet, true);
         raider.getEquipment().setItem(EquipmentSlot.HAND, PackLook.of(Material.BREEZE_ROD, PackLook.LASER_GUN), true);
     }
 

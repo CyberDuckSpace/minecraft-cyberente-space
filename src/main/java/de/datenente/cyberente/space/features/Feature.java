@@ -88,6 +88,10 @@ public enum Feature implements Switch<Feature> {
     NETHER("feature.nether", EARTH),
     /** The world {@code end}. */
     END("feature.end", null),
+    /** The world {@code verdania} with its station, its leader and its own raw material; it is made once and stays. */
+    VERDANIA("feature.verdania", null),
+    /** The peaceful animals of Verdania; those that are there stay. Missions bring their own. */
+    VERDANIA_ANIMALS("feature.verdania-animals", VERDANIA),
     /** New lobby worlds and the protection of the existing ones. */
     LOBBY("feature.lobby", null),
     /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
@@ -179,6 +183,8 @@ public enum Feature implements Switch<Feature> {
                             EARTH,
                             NETHER,
                             END,
+                            VERDANIA,
+                            VERDANIA_ANIMALS,
                             STATION,
                             ZONE_BORDER,
                             AIR_GENERATOR,

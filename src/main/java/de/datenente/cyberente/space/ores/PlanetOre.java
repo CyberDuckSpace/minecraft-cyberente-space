@@ -26,9 +26,11 @@ package de.datenente.cyberente.space.ores;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.planets.PlanetGenerator;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -38,22 +40,42 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.MultipleFacing;
 
 /**
- * The ores that only one planet has. The game has no free blocks, so each is a giant mushroom block without bark on any
- * side: the resource pack gives only this state the look of an ore. Block updates only take bark away, so the state is
- * stable.
+ * The raw materials that only one planet has. The game has no free blocks, so each is a giant mushroom block without bark on
+ * any side: the resource pack gives only this state the look of an ore. Block updates only take bark away, so the state is
+ * stable. The brown block without bark is the suit bench; glow resin has bark on top and never touches another one.
  */
 public enum PlanetOre {
     MOON_CRYSTAL(Material.MUSHROOM_STEM, Feature.MOON, MoonRules::isMoon, "crystal.item.name", "ore.moon.found"),
-    MARS_ORE(Material.RED_MUSHROOM_BLOCK, Feature.MARS, LandingPads::isMars, "ore.mars.name", "ore.mars.found");
+    MARS_ORE(Material.RED_MUSHROOM_BLOCK, Feature.MARS, LandingPads::isMars, "ore.mars.name", "ore.mars.found"),
+    GLOW_RESIN(
+            Material.BROWN_MUSHROOM_BLOCK,
+            Set.of(BlockFace.UP),
+            Feature.VERDANIA,
+            world -> PlanetGenerator.isOf(world, Feature.VERDANIA.name()),
+            "ore.verdania.name",
+            "ore.verdania.found");
 
     private final Material material;
+    private final Set<BlockFace> bark;
     private final Feature planet;
     private final Predicate<World> home;
     private final String nameKey;
     private final String loreKey;
 
     PlanetOre(Material material, Feature planet, Predicate<World> home, String nameKey, String loreKey) {
+        this(material, Set.of(), planet, home, nameKey, loreKey);
+    }
+
+    /** @param bark the sides that have some */
+    PlanetOre(
+            Material material,
+            Set<BlockFace> bark,
+            Feature planet,
+            Predicate<World> home,
+            String nameKey,
+            String loreKey) {
         this.material = material;
+        this.bark = bark;
         this.planet = planet;
         this.home = home;
         this.nameKey = nameKey;
@@ -67,6 +89,10 @@ public enum PlanetOre {
 
     public Material material() {
         return this.material;
+    }
+
+    Set<BlockFace> bark() {
+        return this.bark;
     }
 
     /** Who switches the planet off can get no more of it. */
@@ -84,7 +110,7 @@ public enum PlanetOre {
 
     public BlockData block() {
         MultipleFacing block = (MultipleFacing) this.material.createBlockData();
-        for (BlockFace face : block.getAllowedFaces()) block.setFace(face, false);
+        for (BlockFace face : block.getAllowedFaces()) block.setFace(face, this.bark.contains(face));
         return block;
     }
 
@@ -100,6 +126,6 @@ public enum PlanetOre {
     boolean isOre(BlockData data) {
         return data.getMaterial() == this.material
                 && data instanceof MultipleFacing faces
-                && faces.getFaces().isEmpty();
+                && faces.getFaces().equals(this.bark);
     }
 }

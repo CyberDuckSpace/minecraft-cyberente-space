@@ -61,7 +61,9 @@ public enum Planet {
             MarsGround::isSurface),
     EARTH("mission.planet.earth", Feature.EARTH),
     NETHER("mission.planet.nether", Feature.NETHER),
-    END("mission.planet.end", Feature.END);
+    END("mission.planet.end", Feature.END),
+    /** Its landscape is its own, but of the same blocks as on the earth. */
+    VERDANIA("mission.planet.verdania", Feature.VERDANIA);
 
     /** Without air: they have side bases, broken bases and monsters of their own. */
     public static final Set<Planet> AIRLESS = Collections.unmodifiableSet(EnumSet.of(MOON, MARS));
@@ -90,7 +92,7 @@ public enum Planet {
         this.surface = surface;
     }
 
-    /** One with the landscape of the game, see {@link PlanetGenerator}. */
+    /** One of the blocks of the game that is made in {@code planets}, see {@link PlanetGenerator}. */
     Planet(String nameKey, Feature feature) {
         this.nameKey = nameKey;
         this.feature = feature;

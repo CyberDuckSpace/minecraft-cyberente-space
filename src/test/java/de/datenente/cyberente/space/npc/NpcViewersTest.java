@@ -58,6 +58,7 @@ class NpcViewersTest {
                         "cyberente:entity/npc/luna",
                         "cyberente:entity/npc/ares",
                         "cyberente:entity/npc/gaia",
+                        "cyberente:entity/npc/silva",
                         "cyberente:entity/npc/orion",
                         "cyberente:entity/npc/nova",
                         "cyberente:entity/npc/vega",

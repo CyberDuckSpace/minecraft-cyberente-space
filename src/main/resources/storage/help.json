@@ -195,6 +195,19 @@
       ]
     },
     {
+      "name": "verdania",
+      "aliases": [],
+      "permission": null,
+      "title": "Verdania",
+      "lines": [
+        "Verdania ist ein Dschungel, der nachts leuchtet, mit Luft zum Atmen. In der Station stehen Landeplätze, Shop, Betten, Lager und <white>Silva</white> mit ihren Missionen. Bauen kannst du überall außer an der Station.",
+        "Im Boden steckt <white>Leuchtharz</white>, das gibt es nur hier. Du brauchst mindestens eine Steinspitzhacke. Vega kauft es, und die Werkbank für Anzüge braucht es für manche Stufen.",
+        "Wilderer fangen die letzten Tiere mancher Arten. Besieg sie, befreie die Tiere und bring sie zu Fuß oder mit dem Rettungsschiff in die Station.",
+        { "feature": "verdania_animals", "text": "Hier leben <white>Leuchtpanda</white>, <white>Kristallhirsch</white>, <white>Glühpapagei</white> und <white>Nebelkatze</white>. Zähmen: den Papagei mit Samen, die Katze mit Fisch. Pandas mögen Bambus." },
+        { "feature": "safe_zones", "text": "In der Station und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon." }
+      ]
+    },
+    {
       "name": "lobby",
       "aliases": [],
       "permission": null,

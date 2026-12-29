@@ -53,7 +53,7 @@ class EconomyTest {
     private static final String RECIPES = "/shop-recipes.txt";
 
     private static final String BOUGHT = "bought: ";
-    private static final Set<String> OWN_ITEMS = Set.of("moon_crystal", "mars_ore");
+    private static final Set<String> OWN_ITEMS = Set.of("moon_crystal", "mars_ore", "glow_resin");
 
     /** What everybody has on the first day, see the money of Core. */
     private static final int FIRST_MONEY = 110;
@@ -161,7 +161,7 @@ class EconomyTest {
                 checked++;
             }
         }
-        assertEquals(9, checked);
+        assertEquals(12, checked);
     }
 
     /** Material for repairs may come from the shop. */

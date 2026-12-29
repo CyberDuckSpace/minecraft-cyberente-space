@@ -70,7 +70,7 @@ public record SuitPrices(Map<SuitModule, List<Price>> modules) {
             }
             if (levels != null) {
                 logger.warning("\"" + module.id() + "\" in " + SuitConfig.FILE_NAME + " needs " + SuitModule.MAX_LEVEL
-                        + " levels with coins, crystals and ore, the default prices are used");
+                        + " levels with coins, crystals, ore and resin, the default prices are used");
             }
             prices.put(module, List.copyOf(defaults.get(module.id())));
         }

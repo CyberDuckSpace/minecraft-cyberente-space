@@ -29,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.missions.rescue.CampRescue;
 import de.datenente.cyberente.space.missions.rescue.PrisonerRescue;
 import java.util.UUID;
 import org.bukkit.entity.Villager;
@@ -60,7 +61,8 @@ class RescueShipsTest {
     @Test
     void freedPrisonersMayComeAlong() {
         assertFalse(this.ships.isGuest(villager(true, true)), "nobody is welcome yet");
-        PrisonerRescue prisoners = new PrisonerRescue(mock(), mock(), mock(), mock(), mock(), mock(), mock());
+        PrisonerRescue prisoners =
+                new PrisonerRescue(new CampRescue.Services(mock(), mock(), mock(), mock(), mock(), mock(), mock()));
         this.ships.welcome(prisoners);
         assertTrue(this.ships.isGuest(villager(true, true)));
         assertFalse(this.ships.isGuest(villager(true, false)), "still guarded");

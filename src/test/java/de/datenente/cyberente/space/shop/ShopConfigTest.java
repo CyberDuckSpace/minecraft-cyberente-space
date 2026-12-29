@@ -124,7 +124,10 @@ class ShopConfigTest {
             assertEquals(own.size(), own.stream().distinct().count(), "sold twice in " + group.name());
         }
         // Missions pay for these: whoever could buy them would make money with it
-        assertFalse(items.contains("moon_crystal") || items.contains("mars_ore") || items.contains("probe_data"));
+        assertFalse(items.contains("moon_crystal")
+                || items.contains("mars_ore")
+                || items.contains("glow_resin")
+                || items.contains("probe_data"));
     }
 
     /** Something may be in the shops of two stations. */
@@ -203,7 +206,7 @@ class ShopConfigTest {
         assertEquals(
                 List.of(new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE)),
                 this.config.load(this.folder).groups());
-        assertEquals(4, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
+        assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
         assertEquals(List.of(), this.warnings);
         assertEquals(own, Files.readString(file));
     }

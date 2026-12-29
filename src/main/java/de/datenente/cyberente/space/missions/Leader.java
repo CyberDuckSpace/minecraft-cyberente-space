@@ -53,6 +53,9 @@ public final class Leader implements Comparable<Leader> {
 
     public static final Leader GAIA = builtIn("gaia", "mission.leader.gaia", NamedTextColor.GREEN, Home.EARTH_STATION);
 
+    public static final Leader SILVA =
+            builtIn("silva", "mission.leader.silva", NamedTextColor.DARK_AQUA, Home.VERDANIA_STATION);
+
     /** For missions on several planets. */
     public static final Leader ORION =
             builtIn("orion", "mission.leader.orion", NamedTextColor.LIGHT_PURPLE, Home.LOBBY);
@@ -62,6 +65,7 @@ public final class Leader implements Comparable<Leader> {
         MOON_STATION("mission.leader.place.moon", Planet.MOON),
         MARS_STATION("mission.leader.place.mars", Planet.MARS),
         EARTH_STATION("mission.leader.place.earth", Planet.EARTH),
+        VERDANIA_STATION("mission.leader.place.verdania", Planet.VERDANIA),
         LOBBY("mission.leader.place.lobby", null);
 
         private final String nameKey;
