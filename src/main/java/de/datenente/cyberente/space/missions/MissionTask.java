@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -84,6 +85,11 @@ public interface MissionTask {
 
     /** What the leader gives along for a stage, as {@link de.datenente.cyberente.space.missions.gear.Gear}. */
     default List<ItemStack> supplies(Assignment assignment) {
+        return List.of();
+    }
+
+    /** What the player needs for a stage and can also have already: it is lent, or the leader tells where to buy it. */
+    default List<Tool> tools(Assignment assignment) {
         return List.of();
     }
 

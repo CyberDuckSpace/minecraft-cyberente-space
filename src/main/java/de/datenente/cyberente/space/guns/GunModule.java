@@ -29,10 +29,10 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.missions.gear.Tool;
 import de.datenente.cyberente.space.tools.HandToolListener;
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -60,8 +60,8 @@ public final class GunModule {
         core.getExtraItems().add(LaserGun.ID, this.enabled, this.gun::create);
     }
 
-    /** What a leader gives out for a fight; nothing while the guns are off. */
-    public List<ItemStack> lend(String run) {
-        return this.enabled.getAsBoolean() ? List.of(this.gun.lend(run)) : List.of();
+    /** What it takes for a fight; nothing while the guns are off. */
+    public List<Tool> lend(String run) {
+        return this.enabled.getAsBoolean() ? List.of(this.gun.asTool(run)) : List.of();
     }
 }

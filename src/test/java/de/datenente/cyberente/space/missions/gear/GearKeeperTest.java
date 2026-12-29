@@ -23,23 +23,32 @@
  */
 package de.datenente.cyberente.space.missions.gear;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.missions.Assignment;
+import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.MissionTask;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,9 +58,12 @@ class GearKeeperTest {
 
     private static final String RUN = "run";
 
+    private final Messages messages = mock(Messages.class);
     private final MissionBoard board = mock(MissionBoard.class);
+    private Optional<Component> offer = Optional.empty();
     private final Player player = mock(Player.class);
-    private final GearKeeper keeper = new GearKeeper(mock(TaskScheduler.class), mock(Messages.class), this.board);
+    private final GearKeeper keeper =
+            new GearKeeper(mock(TaskScheduler.class), this.messages, this.board, (who, item) -> this.offer);
 
     @BeforeEach
     void player() {
@@ -81,4 +93,48 @@ class GearKeeperTest {
         assertFalse(this.keeper.keeps(this.player, item("another")), "of somebody else or over");
         assertFalse(this.keeper.keeps(this.player, item(Gear.outsideRun("base_compass"))), "the compass");
     }
+
+    // region Tools
+    private final ItemStack lent = item(RUN);
+    private final ItemStack own = item(null);
+    private final PlayerInventory inventory = mock(PlayerInventory.class);
+
+    /** A mission for which a tool is needed that the player can have himself. */
+    private Assignment assignment(ItemStack... carried) {
+        when(this.lent.getAmount()).thenReturn(1);
+        when(this.lent.effectiveName()).thenReturn(Component.text("Tool"));
+        when(this.messages.text(any(), any(Object[].class))).thenReturn(Component.text("needed"));
+        when(this.player.getInventory()).thenReturn(this.inventory);
+        when(this.inventory.getContents()).thenReturn(carried);
+        when(this.inventory.getStorageContents()).thenReturn(carried);
+        Tool tool = new Tool("tool", Component.text("Tool"), item -> item == this.own, () -> this.lent);
+        MissionTask task = mock(MissionTask.class);
+        when(task.supplies(any())).thenReturn(List.of());
+        when(task.tools(any())).thenReturn(List.of(tool));
+        Mission mission = mock(Mission.class);
+        when(mission.task()).thenReturn(task);
+        Assignment assignment = mock(Assignment.class);
+        when(assignment.mission()).thenReturn(mission);
+        when(assignment.stageId()).thenReturn(RUN);
+        return assignment;
+    }
+
+    @Test
+    void whatNobodySellsIsLent() {
+        Assignment assignment = assignment(new ItemStack[] {null});
+        this.keeper.supply(this.player, assignment);
+        verify(this.player).give(this.lent);
+        assertEquals(List.of(), this.keeper.toBuy(this.player, assignment));
+    }
+
+    @Test
+    void whatIsForSaleIsNotLentAndNamedOnlyWhileItIsMissing() {
+        this.offer = Optional.of(Component.text("Shop"));
+        Assignment assignment = assignment(new ItemStack[] {null});
+        this.keeper.supply(this.player, assignment);
+        verify(this.player, never()).give(any(ItemStack[].class));
+        assertEquals(1, this.keeper.toBuy(this.player, assignment).size());
+        assertEquals(List.of(), this.keeper.toBuy(this.player, assignment(null, this.own)));
+    }
+    // endregion
 }

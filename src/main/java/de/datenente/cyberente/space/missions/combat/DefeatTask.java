@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.TaskSettings;
+import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -39,7 +40,6 @@ import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.inventory.ItemStack;
 
 /** Defeat the enemies in their camp; see {@link DefeatWork}. */
 public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, Weapons weapons) implements MissionTask {
@@ -47,7 +47,7 @@ public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, W
     /** In {@code missions.json}. */
     public static final String TYPE = "defeat";
 
-    /** What the leader lends for it. */
+    /** What it takes. */
     @FunctionalInterface
     public interface Weapons {
 
@@ -55,7 +55,7 @@ public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, W
          * @param run see {@link de.datenente.cyberente.space.missions.gear.Gear}
          * @return nothing while there are none
          */
-        List<ItemStack> lend(String run);
+        List<Tool> lend(String run);
     }
 
     public static TaskSettings.Factory factory(Messages messages, MissionPlaces places, Weapons weapons) {
@@ -89,7 +89,7 @@ public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, W
     }
 
     @Override
-    public List<ItemStack> supplies(Assignment assignment) {
+    public List<Tool> tools(Assignment assignment) {
         return this.weapons.lend(assignment.stageId());
     }
 

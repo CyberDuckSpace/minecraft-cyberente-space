@@ -1,28 +1,64 @@
 {
   "groups": [
     {
-      "name": "Raumschiffe",
-      "icon": "ship_scout",
-      "items": [
-        { "item": "ufo", "price": 300 },
-        { "item": "ship_scout", "price": 400 },
-        { "item": "ship_rescue", "price": 500 },
-        { "item": "ship_freighter", "price": 600 },
-        { "item": "ship_fighter", "price": 800 }
-      ]
-    },
-    {
-      "name": "Missionen",
-      "icon": "iron_pickaxe",
+      "name": "Grundausstattung",
+      "icon": "bread",
+      "stations": ["lobby"],
       "items": [
         { "item": "lead", "price": 5 },
         { "item": "wheat", "amount": 16, "price": 4 },
-        { "item": "stone_pickaxe", "price": 3 },
-        { "item": "iron_pickaxe", "price": 12 },
         { "item": "torch", "amount": 32, "price": 4 },
         { "item": "bread", "amount": 16, "price": 8 },
+        { "item": "cooked_beef", "amount": 16, "price": 12 },
         { "item": "iron_ingot", "amount": 8, "price": 15 },
         { "item": "redstone", "amount": 16, "price": 8 },
+        { "item": "stone_pickaxe", "price": 3 }
+      ]
+    },
+    {
+      "name": "Raumanzug",
+      "icon": "suit_helmet",
+      "stations": ["lobby"],
+      "items": [
+        { "item": "suit_helmet", "price": 250 },
+        { "item": "suit_chestplate", "price": 400 },
+        { "item": "suit_leggings", "price": 350 },
+        { "item": "suit_boots", "price": 200 }
+      ]
+    },
+    {
+      "name": "Autos und Boote",
+      "icon": "vehicle:classic",
+      "stations": ["lobby"],
+      "items": [
+        { "item": "vehicle:compact", "price": 80 },
+        { "item": "vehicle:classic", "price": 120 },
+        { "item": "vehicle:sedan", "price": 140 },
+        { "item": "vehicle:van", "price": 160 },
+        { "item": "vehicle:sports", "price": 180 },
+        { "item": "vehicle:fishingboat", "price": 80 },
+        { "item": "vehicle:motorboat", "price": 120 },
+        { "item": "vehicle:speedboat", "price": 160 }
+      ]
+    },
+    {
+      "name": "Raumschiffe und Raumauto",
+      "icon": "ship_scout",
+      "stations": ["moon"],
+      "items": [
+        { "item": "vehicle:rover", "price": 220 },
+        { "item": "ufo", "price": 300 },
+        { "item": "ship_scout", "price": 400 },
+        { "item": "ship_rescue", "price": 500 },
+        { "item": "ship_freighter", "price": 600 }
+      ]
+    },
+    {
+      "name": "Werkzeug",
+      "icon": "iron_pickaxe",
+      "stations": ["moon"],
+      "items": [
+        { "item": "iron_pickaxe", "price": 12 },
         { "item": "moon_laser", "price": 120 },
         { "item": "gravity_laser", "price": 150 }
       ]
@@ -30,26 +66,51 @@
     {
       "name": "Kampf",
       "icon": "laser_gun",
+      "stations": ["mars"],
       "items": [
         { "item": "iron_sword", "price": 12 },
         { "item": "laser_gun", "price": 200 },
         { "item": "bow", "price": 10 },
         { "item": "arrow", "amount": 32, "price": 8 },
         { "item": "shield", "price": 10 },
-        { "item": "cooked_beef", "amount": 16, "price": 12 },
         { "item": "golden_apple", "price": 25 },
-        { "item": "ship_rocket", "amount": 8, "price": 20 }
-      ]
-    },
-    {
-      "name": "Raumanzug",
-      "icon": "suit_helmet",
-      "items": [
-        { "item": "suit_helmet", "price": 250 },
-        { "item": "suit_chestplate", "price": 400 },
-        { "item": "suit_leggings", "price": 350 },
-        { "item": "suit_boots", "price": 200 }
+        { "item": "ship_rocket", "amount": 8, "price": 20 },
+        { "item": "vehicle:battle", "price": 260 },
+        { "item": "ship_fighter", "price": 800 }
       ]
     }
-  ]
+  ],
+  "purchases": {
+    "name": "Vega",
+    "dailyLimit": 200,
+    "groups": [
+      {
+        "name": "Ernte und Brennstoff",
+        "stations": ["lobby"],
+        "items": [
+          { "item": "wheat", "amount": 8, "price": 1 },
+          { "item": "coal", "amount": 4, "price": 1 },
+          { "item": "redstone", "amount": 4, "price": 1 }
+        ]
+      },
+      {
+        "name": "Funde vom Mond",
+        "stations": ["moon"],
+        "items": [
+          { "item": "moon_crystal", "price": 5 },
+          { "item": "iron_ingot", "price": 1 },
+          { "item": "gold_ingot", "price": 2 }
+        ]
+      },
+      {
+        "name": "Funde vom Mars",
+        "stations": ["mars"],
+        "items": [
+          { "item": "mars_ore", "price": 6 },
+          { "item": "diamond", "price": 8 },
+          { "item": "emerald", "price": 4 }
+        ]
+      }
+    ]
+  }
 }

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.tools;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.gear.Gear;
+import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -57,6 +58,7 @@ public class HandTool {
     private static final double DOWN = 0.35;
 
     private final Messages messages;
+    private final String id;
     private final NamespacedKey key;
     private final String nameKey;
     private final String loreKey;
@@ -66,6 +68,7 @@ public class HandTool {
      */
     protected HandTool(Messages messages, String id, String nameKey, String loreKey) {
         this.messages = messages;
+        this.id = id;
         this.key = SpaceKeys.of(id);
         this.nameKey = nameKey;
         this.loreKey = loreKey;
@@ -93,6 +96,15 @@ public class HandTool {
         ItemStack item = Gear.create(MATERIAL, run, name(), lore(), null);
         item.editMeta(this::mark);
         return item;
+    }
+
+    /**
+     * For a mission: players can have their own one.
+     *
+     * @param run see {@link #lend}
+     */
+    public final Tool asTool(String run) {
+        return new Tool(this.id, name(), this::is, () -> lend(run));
     }
 
     private Component name() {

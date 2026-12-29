@@ -23,22 +23,24 @@
  */
 package de.datenente.cyberente.space.shop;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.menu.MenuIcon;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -47,58 +49,86 @@ import org.jspecify.annotations.Nullable;
 /**
  * The windows of the shop: groups, the things of a group, how many of one. All on the player's thread. A window can stay
  * open for long, as lines in the chat even after a click, so every click asks again what is allowed, there and paid for.
+ * If every station has its own goods, somebody who is at none only sees what there is and where.
  */
 final class ShopMenu {
 
+    /**
+     * What decides about the windows, asked again on each click.
+     *
+     * @param enabled whether the shop is open
+     * @param ownGoods whether every station sells something else, and only there
+     * @param buys whether the shop buys from players
+     * @param isAtShop whether the player is with the shopkeeper of a station
+     * @param hasPack whether he sees our own pictures
+     */
+    record Rules(
+            BooleanSupplier enabled,
+            BooleanSupplier ownGoods,
+            BooleanSupplier buys,
+            Predicate<Player> isAtShop,
+            Predicate<Player> hasPack) {}
+
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final MenuDialogs dialogs;
+    private final Menus menus;
     private final Supplier<Optional<MoneyService>> money;
     private final List<ShopGroup> groups;
+    private final BuyList buyList;
     private final ShopItems items;
     private final ShopTill till;
-    private final BooleanSupplier enabled;
-    private final Predicate<Player> hasPack;
+    private final Rules rules;
 
     ShopMenu(
             TaskScheduler scheduler,
             Messages messages,
+            Menus menus,
             Supplier<Optional<MoneyService>> money,
             List<ShopGroup> groups,
+            BuyList buyList,
             ShopItems items,
             ShopTill till,
-            BooleanSupplier enabled,
-            Predicate<Player> hasPack) {
+            Rules rules) {
         this.scheduler = scheduler;
         this.messages = messages;
-        this.dialogs = new MenuDialogs(scheduler, messages);
+        this.menus = menus;
         this.money = money;
         this.groups = groups;
+        this.buyList = buyList;
         this.items = items;
         this.till = till;
-        this.enabled = enabled;
-        this.hasPack = hasPack;
+        this.rules = rules;
     }
 
-    /** Something that can be bought now. */
-    private record Goods(ShopOffer offer, ItemStack item) {}
-
-    /** What the windows show at the top. */
-    private record Visit(MoneyService service, long balance) {
+    /** What the windows show at the top, and where the player is. */
+    private record Visit(MoneyService service, long balance, Counter counter) {
 
         String money() {
             return this.service.formatBoth(this.balance);
         }
     }
 
-    // region Groups
+    // region Opening
+    /** From anywhere. */
     void open(Player player) {
+        if (!this.rules.ownGoods().getAsBoolean()) open(player, Counter.ANYWHERE);
+        else if (this.rules.isAtShop().test(player)) openAt(player);
+        else open(player, Counter.NOWHERE);
+    }
+
+    /** At a shopkeeper. */
+    void openAt(Player player) {
+        boolean ownGoods = this.rules.ownGoods().getAsBoolean();
+        open(player, ownGoods ? Counter.at(player, true) : Counter.ANYWHERE);
+    }
+
+    private void open(Player player, Counter counter) {
         if (isAllowed(player)) this.till.deliver(player);
-        visit(player, visit -> showGroups(player, visit));
+        visit(player, counter, visit -> showGroups(player, visit));
     }
 
     /** Only while the player may shop, with the balance of this moment. */
-    private void visit(Player player, Consumer<Visit> next) {
+    private void visit(Player player, Counter counter, Consumer<Visit> next) {
         if (!isAllowed(player)) return;
         Optional<MoneyService> service = this.money.get();
         if (service.isEmpty()) {
@@ -107,23 +137,42 @@ final class ShopMenu {
         }
         service.get().balance(player.getUniqueId()).whenComplete((balance, error) -> {
             if (error != null) this.messages.send(player, "common.database-unavailable");
-            else this.scheduler.runOn(player, () -> next.accept(new Visit(service.get(), balance)), null);
+            else this.scheduler.runOn(player, () -> next.accept(new Visit(service.get(), balance, counter)), null);
         });
     }
 
+    private boolean isAllowed(Player player) {
+        if (!player.hasPermission(ShopCommand.PERMISSION)) {
+            this.messages.send(player, "common.no-permission");
+            return false;
+        }
+        if (this.rules.enabled().getAsBoolean()) return true;
+        this.messages.send(player, "shop.disabled");
+        return false;
+    }
+    // endregion
+
+    // region Groups
     private void showGroups(Player player, Visit visit) {
-        List<ActionButton> buttons = new ArrayList<>();
+        Counter counter = visit.counter();
+        Menu.Builder menu = Menu.list(this.messages.text("shop.menu.title"))
+                .text(this.messages.text("shop.menu.balance", visit.money()));
+        if (!counter.sells()) menu.text(this.messages.text("shop.menu.only-at-nova"));
         for (ShopGroup group : this.groups) {
-            if (goods(group).isEmpty()) continue;
-            buttons.add(this.dialogs.button(
+            if (!counter.has(group) || this.items.goods(group).isEmpty()) continue;
+            MenuEntry button = MenuEntry.of(
                     Component.text(group.name()),
                     icon(player, group),
-                    (clicker, view) -> visit(clicker, now -> showGroup(clicker, group, now))));
+                    clicker -> visit(clicker, counter, now -> showGroup(clicker, group, now)));
+            menu.button(counter.sells() ? button : button.withHint(places(group.stations())));
         }
-        ActionButton close =
-                this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
-        List<DialogBody> body = List.of(text(this.messages.text("shop.menu.balance", visit.money())));
-        show(player, this.messages.text("shop.menu.title"), body, buttons, close);
+        if (this.rules.buys().getAsBoolean() && !this.buyList.groups().isEmpty()) {
+            menu.button(MenuEntry.of(
+                    this.messages.text("sell.list.title"),
+                    Material.GOLD_INGOT,
+                    clicker -> visit(clicker, counter, now -> showPurchases(clicker, now))));
+        }
+        this.menus.show(player, menu.build());
     }
 
     /** The first thing for sale if there is no such item or its feature is off. */
@@ -131,37 +180,47 @@ final class ShopMenu {
         return Stream.concat(Stream.of(group.icon()), group.offers().stream().map(ShopOffer::item))
                 .flatMap(id -> this.items.create(id).stream())
                 .findFirst()
-                .map(item -> ShopItems.icon(item, this.hasPack.test(player)))
+                .map(item -> icon(player, item))
                 .orElseGet(() -> MenuIcon.of(Material.PAPER));
     }
 
-    /** Things whose feature is off or that this version does not have are left out. */
-    private List<Goods> goods(ShopGroup group) {
-        return group.offers().stream()
-                .flatMap(offer -> this.items.create(offer.item()).map(item -> new Goods(offer, item)).stream())
+    private MenuIcon icon(Player player, ItemStack item) {
+        return ShopItems.icon(item, this.rules.hasPack().test(player));
+    }
+
+    /** Names of the stations, in their order. */
+    private Component places(Set<ShopStation> stations) {
+        if (stations.containsAll(ShopStation.ALL)) return this.messages.text("shop.station.all");
+        List<Component> names = stations.stream()
+                .sorted(Comparator.naturalOrder())
+                .map(station -> this.messages.text(station.nameKey()))
                 .toList();
+        return Component.join(JoinConfiguration.commas(true), names);
     }
     // endregion
 
     // region Group
     private void showGroup(Player player, ShopGroup group, Visit visit) {
-        List<ActionButton> buttons = new ArrayList<>();
-        for (Goods goods : goods(group)) {
-            buttons.add(this.dialogs.button(
+        Counter counter = visit.counter();
+        Menu.Builder menu = Menu.list(Component.text(group.name()))
+                .text(this.messages.text("shop.menu.balance", visit.money()))
+                .text(this.messages.text(
+                        "shop.menu.prices", visit.service().getSettings().currency()))
+                .back(clicker -> visit(clicker, counter, now -> showGroups(clicker, now)));
+        if (!counter.sells()) menu.text(this.messages.text("shop.menu.where", places(group.stations())));
+        for (Goods goods : this.items.goods(group)) {
+            menu.button(MenuEntry.of(
                     label(goods),
-                    ShopItems.icon(goods.item(), this.hasPack.test(player)),
-                    (clicker, view) -> visit(clicker, now -> showGoods(clicker, group, goods.offer(), now, null))));
+                    icon(player, goods.item()),
+                    clicker -> visit(clicker, counter, now -> choose(clicker, group, goods.offer(), now))));
         }
-        List<DialogBody> body = List.of(
-                text(this.messages.text("shop.menu.balance", visit.money())),
-                text(this.messages.text(
-                        "shop.menu.prices", visit.service().getSettings().currency())));
-        show(
-                player,
-                Component.text(group.name()),
-                body,
-                buttons,
-                back(clicker -> visit(clicker, now -> showGroups(clicker, now))));
+        this.menus.show(player, menu.build());
+    }
+
+    /** Who cannot buy here sees where it is instead. */
+    private void choose(Player player, ShopGroup group, ShopOffer offer, Visit visit) {
+        if (visit.counter().sells()) showGoods(player, group, offer, visit, null);
+        else showGroup(player, group, visit);
     }
 
     private Component label(Goods goods) {
@@ -170,6 +229,24 @@ final class ShopMenu {
         return offer.amount() == 1
                 ? this.messages.text("shop.menu.one", name, offer.price())
                 : this.messages.text("shop.menu.pack", offer.amount(), name, offer.price());
+    }
+
+    /** What the shop buys and where, only to look at. */
+    private void showPurchases(Player player, Visit visit) {
+        Counter counter = visit.counter();
+        Menu.Builder menu = Menu.list(this.messages.text("sell.list.title"))
+                .text(this.messages.text("sell.list.text"))
+                .back(clicker -> visit(clicker, counter, now -> showGroups(clicker, now)));
+        for (ShopGroup group : this.buyList.groups()) {
+            for (Goods goods : this.items.goods(group)) {
+                MenuEntry button = MenuEntry.of(
+                        label(goods),
+                        icon(player, goods.item()),
+                        clicker -> visit(clicker, counter, now -> showPurchases(clicker, now)));
+                menu.button(this.rules.ownGoods().getAsBoolean() ? button.withHint(places(group.stations())) : button);
+            }
+        }
+        this.menus.show(player, menu.build());
     }
     // endregion
 
@@ -181,32 +258,30 @@ final class ShopMenu {
             this.messages.send(player, "shop.gone");
             return;
         }
-        List<ActionButton> buttons = new ArrayList<>();
+        Counter counter = visit.counter();
+        Menu.Builder menu = Menu.list(item.get().effectiveName())
+                .back(clicker -> visit(clicker, counter, now -> showGroup(clicker, group, now)));
+        if (result != null) menu.text(result);
+        menu.text(this.messages.text("shop.menu.balance", visit.money()));
         for (int packs : offer.packs(item.get().getMaxStackSize())) {
             String price = visit.service().format(offer.price(packs));
             int amount = offer.amount(packs);
             Component label = amount == 1
                     ? this.messages.text("shop.menu.buy-one", price)
                     : this.messages.text("shop.menu.buy", amount, price);
-            buttons.add(this.dialogs.button(
-                    label,
-                    ShopItems.icon(item.get(), this.hasPack.test(player)),
-                    (clicker, view) -> buy(clicker, group, offer, packs)));
+            menu.button(MenuEntry.of(
+                    label, icon(player, item.get()), clicker -> buy(clicker, group, offer, packs, counter)));
         }
-        List<DialogBody> body = new ArrayList<>();
-        if (result != null) body.add(text(result));
-        body.add(text(this.messages.text("shop.menu.balance", visit.money())));
-        show(
-                player,
-                item.get().effectiveName(),
-                body,
-                buttons,
-                back(clicker -> visit(clicker, now -> showGroup(clicker, group, now))));
+        this.menus.show(player, menu.build());
     }
 
     /** The money is counted by the till. Clicked twice it is bought and paid twice. */
-    private void buy(Player player, ShopGroup group, ShopOffer offer, int packs) {
+    private void buy(Player player, ShopGroup group, ShopOffer offer, int packs, Counter counter) {
         if (!isAllowed(player)) return;
+        if (!canBuy(player, group, counter)) {
+            this.messages.send(player, "shop.too-far");
+            return;
+        }
         Optional<ItemStack> item = this.items.create(offer.item());
         if (item.isEmpty()) {
             this.messages.send(player, "shop.gone");
@@ -216,32 +291,14 @@ final class ShopMenu {
             // Also in the chat, where it stays
             buyer.sendMessage(result);
             // Not for somebody who has left and come back
-            if (buyer == player) visit(player, now -> showGoods(player, group, offer, now, result));
+            if (buyer == player) visit(player, counter, now -> showGoods(player, group, offer, now, result));
         });
     }
+
+    /** The window can be from before the stations had their own goods. */
+    private boolean canBuy(Player player, ShopGroup group, Counter counter) {
+        boolean isKnown = counter.station() != null || !this.rules.ownGoods().getAsBoolean();
+        return counter.sells() && isKnown && counter.has(group) && counter.isNear(player);
+    }
     // endregion
-
-    private boolean isAllowed(Player player) {
-        if (!player.hasPermission(ShopCommand.PERMISSION)) {
-            this.messages.send(player, "common.no-permission");
-            return false;
-        }
-        if (this.enabled.getAsBoolean()) return true;
-        this.messages.send(player, "shop.disabled");
-        return false;
-    }
-
-    private void show(
-            Player player, Component title, List<DialogBody> body, List<ActionButton> buttons, ActionButton exit) {
-        this.dialogs.show(player, title, body, List.of(), buttons, MenuDialogs.COLUMNS, exit);
-    }
-
-    private ActionButton back(Consumer<Player> to) {
-        return this.dialogs.button(
-                this.messages.text("menu.back"), Material.ARROW, (clicker, view) -> to.accept(clicker));
-    }
-
-    private static DialogBody text(Component text) {
-        return DialogBody.plainMessage(text);
-    }
 }

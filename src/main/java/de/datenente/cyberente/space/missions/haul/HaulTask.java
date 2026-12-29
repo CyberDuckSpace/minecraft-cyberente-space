@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.Way;
+import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -44,7 +45,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.inventory.ItemStack;
 
 /** Fetch something too heavy to carry with the gravity laser and put it down somewhere else; see {@link HaulWork}. */
 public final class HaulTask implements MissionTask {
@@ -140,8 +140,8 @@ public final class HaulTask implements MissionTask {
     }
 
     @Override
-    public List<ItemStack> supplies(Assignment assignment) {
-        return List.of(this.services.laser().lend(assignment.stageId()));
+    public List<Tool> tools(Assignment assignment) {
+        return List.of(this.services.laser().asTool(assignment.stageId()));
     }
 
     @Override
