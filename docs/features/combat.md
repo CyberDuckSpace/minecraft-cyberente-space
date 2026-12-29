@@ -26,6 +26,8 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun), 1200 (Laser
   „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer
   geschützten Zone steht, trifft keine Spieler. Der Schaden ist ein normaler Angriff des Schützen: PvP der Welt und
   Schutz-Plugins gelten.
+- **Geschosse:** Ein Schuss fliegt als leuchtender Bolzen zum Ziel, auch bei Bordlasern und Monstern. Getroffen wird sofort beim Schießen, der Bolzen ist nur
+  die Anzeige. Bedrock-Spieler sehen Partikel.
 - **Gravitationslaser:** packt zusätzlich Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe, dafür muss auch `gravity_laser` an sein. Keine Bosse, Wärter,
   Shulker, Reiter, angeleinte oder von anderen stillgelegte Monster. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 12 (6 Herzen), und zählt für den Spieler. In oder aus geschützten Zonen kommt kein

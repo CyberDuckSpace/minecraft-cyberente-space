@@ -30,7 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
-import de.datenente.cyberente.space.moon.laser.LaserBeam;
+import de.datenente.cyberente.space.moon.laser.LaserBolt;
 import de.datenente.cyberente.space.tools.HandTool;
 import java.util.EnumSet;
 import java.util.Objects;
@@ -67,14 +67,14 @@ public final class LaserAttack implements Goal<Mob> {
     /** It hits this far beside the line. */
     private static final double SIZE = 0.15;
 
-    private static final LaserBeam.Look LOOK = new LaserBeam.Look(
+    private static final LaserBolt.Look LOOK = new LaserBolt.Look(
             Material.RED_CONCRETE,
-            0.05f,
+            0.07f,
             Material.RED_STAINED_GLASS,
-            0.13f,
+            0.15f,
+            1.3f,
             new Particle.DustOptions(Color.fromRGB(0xFF3030), 0.7f),
-            0.7,
-            4L);
+            0.7);
 
     private static final Particle.DustOptions CHARGE = new Particle.DustOptions(Color.fromRGB(0xFF3030), 1.2f);
 
@@ -153,7 +153,7 @@ public final class LaserAttack implements Goal<Mob> {
         Location eye = this.mob.getEyeLocation().setDirection(way);
         RegionRay ray = RegionRay.cast(
                 eye, way, RANGE, SIZE, entity -> entity instanceof Player && this.rules.canHit(this.mob, entity));
-        LaserBeam.show(HandTool.muzzle(eye).toLocation(eye.getWorld()), ray.end(), LOOK, this.scheduler);
+        LaserBolt.show(HandTool.muzzle(eye).toLocation(eye.getWorld()), ray.end(), LOOK, this.scheduler);
         sound(Sound.ENTITY_BLAZE_SHOOT, 1.6f);
         if (ray.target() != null) this.rules.hurtByLaser(this.mob, ray.target(), this.damage);
     }

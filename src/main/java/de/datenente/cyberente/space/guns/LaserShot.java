@@ -42,7 +42,7 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.util.Vector;
 
 /**
- * One shot of a {@link Gun}: a beam to the first block or target, or through some of them. Anybody can shoot, with or without
+ * One shot of a {@link Gun}: it goes at once to the first block or target, or through some of them. Anybody can shoot, with or without
  * the item; whoever lets them has to wait in between, usually {@link #COOLDOWN_TICKS}. Blocks stay as they are.
  */
 public final class LaserShot {
