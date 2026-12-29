@@ -39,7 +39,6 @@ import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent.Reason;
 import org.jspecify.annotations.Nullable;
@@ -167,7 +166,7 @@ final class StorageDesk {
             leave(player, view, Reason.PLUGIN);
             return;
         }
-        player.playSound(player, Sound.BLOCK_CHEST_OPEN, 0.6f, 1);
+        ChestSound.at(view.place()).open(player);
         if (isMoreWaiting) this.messages.send(player, "storage.more-waiting");
         int[] ticks = {0};
         this.scheduler.runOnTimer(

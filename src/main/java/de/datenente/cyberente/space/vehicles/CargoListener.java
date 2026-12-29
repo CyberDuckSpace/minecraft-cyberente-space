@@ -31,6 +31,7 @@ import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.inventory.Inventory;
@@ -54,6 +55,12 @@ final class CargoListener implements Listener {
         boolean inside = event.getRawSlots().stream()
                 .anyMatch(slot -> slot < event.getInventory().getSize());
         if (inside && ShipItems.isLoaded(event.getOldCursor())) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onClose(InventoryCloseEvent event) {
+        CargoHold hold = holdOf(event.getInventory());
+        if (hold != null) hold.closed(event.getPlayer());
     }
 
     private static @Nullable CargoHold holdOf(Inventory inventory) {

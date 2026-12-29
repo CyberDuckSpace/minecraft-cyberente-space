@@ -93,6 +93,11 @@ final class CargoHold implements ShipAbility, InventoryHolder {
         this.ship.sound(Sound.BLOCK_BARREL_OPEN, 0.7f, 0.8f);
     }
 
+    /** Somebody has closed it. Not heard when the ship is gone. */
+    void closed(HumanEntity player) {
+        if (canReach(player)) this.ship.sound(Sound.BLOCK_BARREL_CLOSE, 0.7f, 0.8f);
+    }
+
     /** Also asked for every click: the ship may be gone while the player still sees the inventory. */
     boolean canReach(HumanEntity player) {
         if (this.ship.isRemoved() || !Bukkit.isOwnedByCurrentRegion(this.ship.seat())) return false;

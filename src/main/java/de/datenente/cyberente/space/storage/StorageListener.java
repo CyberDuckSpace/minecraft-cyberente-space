@@ -102,6 +102,7 @@ final class StorageListener implements Listener {
         if (event.getPlayer() instanceof Player player
                 && event.getInventory().getHolder(false) instanceof StorageView view) {
             this.desk.closed(player, view, event.getReason());
+            ChestSound.at(view.place()).close(player);
         }
     }
 }
