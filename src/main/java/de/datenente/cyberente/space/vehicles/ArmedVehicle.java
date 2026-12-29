@@ -35,5 +35,24 @@ interface ArmedVehicle extends Vehicle {
     /** The direction of the front, length 1. */
     Vector forward();
 
+    /**
+     * Where the weapons point when the driver looks there, length 1. How far they turn is up to the vehicle; most only
+     * shoot forwards.
+     */
+    default Vector aim(Vector view) {
+        return GunSight.direction(view, forward());
+    }
+
+    /**
+     * Where a point of the weapons is in the world.
+     *
+     * @param point while they point forward: x to the left, y above the ground, z to the front
+     */
+    default Location mount(Vector point) {
+        Location place = place();
+        return place.add(CarBody.offset(place.getYaw(), (float) point.getX(), (float) point.getZ()))
+                .add(0, point.getY(), 0);
+    }
+
     GunServices guns();
 }
