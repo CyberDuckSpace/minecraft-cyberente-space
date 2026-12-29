@@ -27,7 +27,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The chests and the ender chest of a station for the storage of the players, relative to its middle and floor. They stand
+ * The chests and the ender chest for the storage of the players in a station from before the {@link StorageRoom}, relative to
+ * its middle and floor. They stand
  * on free floor, so finished stations from before get them as well ({@link StationStorage}).
  *
  * @param chests with their direction; the starter chest of the moon station is one more
@@ -63,7 +64,7 @@ record StorageCorner(Map<BlockPos, String> chests, List<BlockPos> enderChests, S
         return "ender_chest[facing=" + this.facing + ",waterlogged=false]";
     }
 
-    /** For new stations. */
+    /** As in the last stations without a room. */
     void addTo(StationCanvas canvas) {
         this.chests.forEach((pos, chest) -> canvas.set(pos.x(), pos.y(), pos.z(), chest));
         BlockPos ender = this.enderChests.getFirst();

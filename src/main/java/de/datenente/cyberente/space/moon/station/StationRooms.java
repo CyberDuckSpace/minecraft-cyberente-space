@@ -73,6 +73,16 @@ public final class StationRooms {
     }
 
     // region Shapes
+    static Predicate<BlockPos> moonStation(StationMarker.Entry entry) {
+        Predicate<BlockPos> rooms = StationRooms::inMoonStation;
+        return entry.hasStorageRoom() ? rooms.or(StorageRoom.MOON::contains) : rooms;
+    }
+
+    static Predicate<BlockPos> marsStation(StationMarker.Entry entry) {
+        Predicate<BlockPos> dome = StationRooms::inMarsStation;
+        return entry.hasStorageRoom() ? dome.or(StorageRoom.MARS::contains) : dome;
+    }
+
     /** Hub, greenhouse, three rooms and the corridors between them. */
     static boolean inMoonStation(BlockPos pos) {
         int x = pos.x();

@@ -1064,7 +1064,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private boolean isFinished(World world, NamespacedKey mark) throws Exception {
         int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
-        return pad != null && pad[4] == 1;
+        return pad != null && pad[4] != 0;
     }
 
     private static Marker spawnRoot(Location place, String model) {

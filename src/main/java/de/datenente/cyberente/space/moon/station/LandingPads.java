@@ -257,15 +257,18 @@ public final class LandingPads implements Listener {
                         .read(world)
                         .filter(Entry::done)
                         .map(entry ->
-                                new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms::inMarsStation)));
+                                new StationRooms.Rooms(entry.site(), entry.floor(), StationRooms.marsStation(entry))));
     }
 
     /** Players must not take finished pads and the small station apart. */
     public void protect(StationZone zone) {
         Map<BlockPos, Material> pad = StationZone.solid(PadBlueprint.pad().blocks());
         Map<BlockPos, Material> small = StationZone.solid(PadBlueprint.station().blocks());
+        Map<BlockPos, Material> before =
+                StationZone.solid(PadBlueprint.station(false).blocks());
         zone.add(world -> this.marker.read(world).filter(Entry::done).stream()
-                .map(entry -> new StationZone.Building(entry, isMars(world) ? small : pad)));
+                .map(entry -> new StationZone.Building(
+                        entry, !isMars(world) ? pad : entry.hasStorageRoom() ? small : before)));
     }
 
     /** On the global region. */

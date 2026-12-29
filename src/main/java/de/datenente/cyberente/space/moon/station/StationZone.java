@@ -111,9 +111,14 @@ public final class StationZone implements Listener {
         }
 
         boolean has(int x, int y, int z, Material type) {
-            return this.blocks.get(new BlockPos(x - this.site.x(), y - this.floor, z - this.site.z())) == type;
+            Material built = this.blocks.get(new BlockPos(x - this.site.x(), y - this.floor, z - this.site.z()));
+            // Older side bases have the same kinds of chests at other places
+            return built == type || STORAGE.contains(type) && built != null && STORAGE.contains(built);
         }
     }
+
+    /** What opens a storage. */
+    private static final Set<Material> STORAGE = Set.of(Material.CHEST, Material.TRAPPED_CHEST, Material.ENDER_CHEST);
 
     private static final Set<Material> CROPS =
             Set.of(Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS);

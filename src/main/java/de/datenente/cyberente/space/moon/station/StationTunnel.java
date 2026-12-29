@@ -196,8 +196,10 @@ public final class StationTunnel {
 
     /** Whether there is only moon and what belongs to station and pad. */
     private static boolean isFree(Plan plan, Map<ChunkPos, ChunkSnapshot> snapshots) {
-        StationZone.Building hub =
-                new StationZone.Building(plan.station(), StationZone.solid(StationBlueprint.createWithOldLab()));
+        StationZone.Building hub = new StationZone.Building(
+                plan.station(),
+                StationZone.solid(
+                        StationBlueprint.createWithOldLab(plan.station().hasStorageRoom())));
         StationZone.Building pad = new StationZone.Building(
                 plan.pad(), StationZone.solid(PadBlueprint.pad().blocks()));
         return plan.blocks().keySet().stream()

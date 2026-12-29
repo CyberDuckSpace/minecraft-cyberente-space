@@ -185,7 +185,11 @@ final class BaseChecks {
         // On one side there may be another base, but not on both
         isTrue(!isProtected(base.at(0, 0, 80)) || !isProtected(base.at(0, 0, -80)), "far away is protected as well");
         Block generator = only(base, AirBlock.GENERATOR);
-        isTrue(count(base, Material.CHEST) == 2 && count(base, Material.ENDER_CHEST) == 1, "no storage");
+        isTrue(
+                count(base, Material.CHEST) == 1
+                        && count(base, Material.TRAPPED_CHEST) == 1
+                        && count(base, Material.ENDER_CHEST) == 1,
+                "no storage");
         Block barrel = only(base, Material.BARREL);
         isTrue(this.server.at(barrel.getLocation(), () -> ((Barrel) barrel.getState(false)).hasLootTable()), "no loot");
         this.server.at(generator.getLocation(), () -> {
@@ -361,7 +365,7 @@ final class BaseChecks {
 
     boolean isDone(String world, String key) throws Exception {
         int[] mark = mark(world, key);
-        return mark != null && mark[4] == 1;
+        return mark != null && mark[4] != 0;
     }
 
     /** How many finished side bases have a pad: a ring of yellow around a lamp in front of the door. */

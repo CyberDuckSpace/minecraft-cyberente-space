@@ -241,7 +241,7 @@ final class AirChecks {
 
     private boolean isDone(String world, String key) throws Exception {
         int[] mark = mark(world, key);
-        return mark != null && mark[4] == 1;
+        return mark != null && mark[4] != 0;
     }
     // endregion
 }

@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/** Stations from before there was a {@link StorageRoom}. */
 class StorageCornerTest {
 
     private static StorageCorner corner(boolean isMoon) {
@@ -44,7 +45,9 @@ class StorageCornerTest {
     }
 
     private static Map<BlockPos, String> station(boolean isMoon) {
-        return isMoon ? StationBlueprint.create() : PadBlueprint.station().blocks();
+        return isMoon
+                ? StationBlueprint.create(false)
+                : PadBlueprint.station(false).blocks();
     }
 
     private static BlockPos up(BlockPos pos, int blocks) {
@@ -57,7 +60,7 @@ class StorageCornerTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    void newStationsHaveChestsAndOneEnderChest(boolean isMoon) {
+    void theLastOnesHaveChestsAndOneEnderChest(boolean isMoon) {
         Map<BlockPos, String> station = station(isMoon);
         corner(isMoon).chests().forEach((pos, chest) -> assertEquals(chest, station.get(pos)));
         List<BlockPos> ender = station.keySet().stream()
