@@ -51,11 +51,17 @@ final class ShipTag {
     /** Who placed the ship; only roots have it. */
     private static final NamespacedKey OWNER = SpaceKeys.of("ship_owner");
 
-    /** How much is in it: stacks or animals. */
+    /** How much is in it: stacks and animals. */
     private static final NamespacedKey LOAD = SpaceKeys.of("ship_load");
 
     private static final NamespacedKey HOLD = SpaceKeys.of("ship_hold");
     private static final NamespacedKey BOXES = SpaceKeys.of("ship_boxes");
+    /** What the cargo boxes in it are saved with in the database; missing if it is the id of the root. */
+    private static final NamespacedKey CARGO = SpaceKeys.of("ship_cargo");
+
+    /** How many boxes that are, {@link ShipCargo#UNKNOWN} if nobody could tell. */
+    private static final NamespacedKey CARGO_COUNT = SpaceKeys.of("ship_cargo_count");
+
     private static final ListPersistentDataType<byte[], byte[]> BYTE_ARRAYS = PersistentDataType.LIST.byteArrays();
 
     private ShipTag() {}
@@ -97,6 +103,15 @@ final class ShipTag {
         return container.getOrDefault(LOAD, PersistentDataType.INTEGER, 0);
     }
 
+    /** How many slots of the hold are used. */
+    static int stacks(PersistentDataContainerView container) {
+        return Math.max(0, load(container) - boxes(container).size());
+    }
+
+    static boolean isEmpty(PersistentDataContainerView container) {
+        return load(container) == 0 && cargoCount(container) == 0;
+    }
+
     /** The items of a hold, as {@link CargoHold} writes them; empty if there never were any. */
     static byte[] hold(PersistentDataContainerView container) {
         return container.getOrDefault(HOLD, PersistentDataType.BYTE_ARRAY, new byte[0]);
@@ -104,7 +119,8 @@ final class ShipTag {
 
     static void writeHold(PersistentDataContainer container, byte[] items, int stacks) {
         container.set(HOLD, PersistentDataType.BYTE_ARRAY, items);
-        container.set(LOAD, PersistentDataType.INTEGER, stacks);
+        container.set(
+                LOAD, PersistentDataType.INTEGER, stacks + boxes(container).size());
     }
 
     /** The animals in the boxes, as {@link RescueBoxes} writes them. */
@@ -113,8 +129,23 @@ final class ShipTag {
     }
 
     static void writeBoxes(PersistentDataContainer container, List<byte[]> animals) {
+        int stacks = stacks(container);
         container.set(BOXES, BYTE_ARRAYS, animals);
-        container.set(LOAD, PersistentDataType.INTEGER, animals.size());
+        container.set(LOAD, PersistentDataType.INTEGER, stacks + animals.size());
+    }
+
+    static Optional<UUID> cargo(PersistentDataContainerView container) {
+        return Optional.ofNullable(container.get(CARGO, PersistentDataType.STRING))
+                .map(UUID::fromString);
+    }
+
+    static int cargoCount(PersistentDataContainerView container) {
+        return container.getOrDefault(CARGO_COUNT, PersistentDataType.INTEGER, 0);
+    }
+
+    static void writeCargo(PersistentDataContainer container, UUID cargo, int count) {
+        container.set(CARGO, PersistentDataType.STRING, cargo.toString());
+        container.set(CARGO_COUNT, PersistentDataType.INTEGER, count);
     }
 
     /** How many bytes the load needs. */
@@ -125,9 +156,10 @@ final class ShipTag {
 
     /** Takes the load along when a ship is packed or placed. */
     static void copyLoad(PersistentDataContainerView from, PersistentDataContainer to) {
-        if (load(from) == 0) return;
-        if (from.has(HOLD)) writeHold(to, hold(from), load(from));
-        if (from.has(BOXES)) writeBoxes(to, boxes(from));
+        if (from.has(HOLD) && stacks(from) > 0) writeHold(to, hold(from), stacks(from));
+        if (!boxes(from).isEmpty()) writeBoxes(to, boxes(from));
+        String cargo = from.get(CARGO, PersistentDataType.STRING);
+        if (cargo != null && cargoCount(from) != 0) writeCargo(to, UUID.fromString(cargo), cargoCount(from));
     }
     // endregion
 }

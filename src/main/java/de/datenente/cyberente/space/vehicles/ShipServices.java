@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.travel.TravelFade;
+import java.util.function.BooleanSupplier;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -41,6 +42,8 @@ import org.bukkit.plugin.Plugin;
  * @param queue which ship lands where
  * @param vehicle for the {@link VehicleTools}
  * @param guns for the ships with weapons
+ * @param cargo the cargo boxes in the ships
+ * @param hasBeams whether all large ships have a tractor beam, not only the UFO
  * @param fade makes everybody blind before a trip
  */
 public record ShipServices(
@@ -58,4 +61,6 @@ public record ShipServices(
         LandingQueue queue,
         VehicleServices vehicle,
         GunServices guns,
+        ShipCargo cargo,
+        BooleanSupplier hasBeams,
         TravelFade fade) {}

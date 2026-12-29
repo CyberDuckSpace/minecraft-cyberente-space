@@ -41,15 +41,16 @@ import org.bukkit.entity.Player;
 public final class Freighters {
 
     /** Behind the middle of the ship: there the hold opens (blocks). */
-    private static final float STERN = -4.5f;
+    static final float STERN = -4.5f;
 
     /**
      * One that has landed.
      *
      * @param id of its root: stays the same on trips to other worlds and over restarts, not when the ship is packed
+     * @param cargo what the cargo in it is saved with: stays the same when the ship is packed with boxes in it
      * @param stern the ground behind it; the yaw points forward
      */
-    public record Freighter(UUID id, Location stern) {}
+    public record Freighter(UUID id, UUID cargo, Location stern) {}
 
     private final List<ShipFleet> fleets;
     private final Owners owners;
@@ -94,6 +95,7 @@ public final class Freighters {
 
     private static Freighter freighter(Ship ship) {
         Location place = ship.place();
-        return new Freighter(ship.root().getUniqueId(), place.add(CarBody.offset(place.getYaw(), 0f, STERN)));
+        return new Freighter(
+                ship.root().getUniqueId(), ship.cargoId(), place.add(CarBody.offset(place.getYaw(), 0f, STERN)));
     }
 }

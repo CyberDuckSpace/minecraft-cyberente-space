@@ -28,12 +28,15 @@ import de.datenente.cyberente.hibernate.Transactions;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.storage.CrateStorage;
+import de.datenente.cyberente.space.storage.Deliveries;
+import de.datenente.cyberente.space.storage.StoredItems;
 import de.datenente.cyberente.utils.hibernate.DatabaseUnavailableException;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -42,6 +45,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Function;
 import java.util.logging.Level;
 import org.hibernate.Session;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Accepting orders and bringing the goods. The goods stay in the sealed crate in the database the whole way, the ship only
@@ -57,13 +61,23 @@ public final class TripDatabase implements HibernateDatabase {
     private final String server;
     private final AuctionConfig.Orders limits;
     private final Clock clock;
+    private final Function<BoxSize, byte[]> boxItem;
 
-    /** @param server the name of this server in the database */
-    public TripDatabase(PluginDatabase database, String server, AuctionConfig.Orders limits, Clock clock) {
+    /**
+     * @param server the name of this server in the database
+     * @param boxItem a cargo box as {@link StoredItems#write} makes it: the customer gets it back empty
+     */
+    public TripDatabase(
+            PluginDatabase database,
+            String server,
+            AuctionConfig.Orders limits,
+            Clock clock,
+            Function<BoxSize, byte[]> boxItem) {
         this.database = database;
         this.server = server;
         this.limits = limits;
         this.clock = clock;
+        this.boxItem = boxItem;
     }
 
     /** What came of accepting an order. */
@@ -170,17 +184,32 @@ public final class TripDatabase implements HibernateDatabase {
         }
     }
 
-    /** @return false if the player does not have it (any more) */
+    /**
+     * Others can accept it again. If the player has taken a cargo box away already, the order has failed: the customer gets
+     * wage and box back.
+     *
+     * @return false if the player does not have it (any more)
+     */
     public CompletableFuture<Boolean> giveUp(UUID order, UUID carrier) {
         return supplyAsync("give up an order of " + carrier, session -> {
+            Optional<SQLCargoBox> box = Boxes.lockOf(session, order);
             Optional<SQLOrder> row = accepted(session, order, carrier);
-            row.ifPresent(Orders::free);
+            row.ifPresent(found -> box.filter(taken -> taken.getHome() != null)
+                    .ifPresentOrElse(taken -> fail(session, found, taken), () -> Orders.free(found)));
             return row.isPresent();
         });
     }
 
-    /** Orders on this server whose time is over can be accepted by others. @return who had them */
-    public CompletableFuture<List<UUID>> freeLate() {
+    private void fail(Session session, SQLOrder row, SQLCargoBox box) {
+        Orders.refund(session, row);
+        Boxes.bringBack(session, box, row, this.clock.instant());
+    }
+
+    /** @param box the cargo box that is back at its customer; null if it was a loading crate */
+    public record Late(UUID carrier, @Nullable UUID box) {}
+
+    /** Orders on this server whose time is over: with a cargo box they have failed, others can be accepted again. */
+    public CompletableFuture<List<Late>> freeLate() {
         return supplyAsync(
                 "free late orders",
                 session -> session
@@ -195,14 +224,20 @@ public final class TripDatabase implements HibernateDatabase {
                         .stream()
                         // Two that lock several rows must take them in the same order
                         .sorted()
-                        .flatMap(id -> Orders.lock(session, UUID.fromString(id)).stream())
-                        .filter(row -> row.getState() == OrderState.ACCEPTED && isLate(row))
-                        .map(row -> {
-                            UUID carrier = UUID.fromString(row.getCarrier());
-                            Orders.free(row);
-                            return carrier;
-                        })
+                        .flatMap(id -> freeLate(session, UUID.fromString(id)).stream())
                         .toList());
+    }
+
+    private Optional<Late> freeLate(Session session, UUID order) {
+        SQLCargoBox box = Boxes.lockOf(session, order).orElse(null);
+        SQLOrder row = Orders.lock(session, order)
+                .filter(found -> found.getState() == OrderState.ACCEPTED && isLate(found))
+                .orElse(null);
+        if (row == null) return Optional.empty();
+        UUID carrier = UUID.fromString(row.getCarrier());
+        if (box == null) Orders.free(row);
+        else fail(session, row, box);
+        return Optional.of(new Late(carrier, box == null ? null : UUID.fromString(box.getId())));
     }
 
     private boolean isLate(SQLOrder row) {
@@ -223,21 +258,30 @@ public final class TripDatabase implements HibernateDatabase {
     /**
      * The goods go into the storage of the customer and the wage to the carrier.
      *
+     * @param ship null if the carrier has brought a cargo box without one
      * @return false if the player does not have the order or it is not in this freighter (any more)
      */
-    public CompletableFuture<Boolean> deliver(UUID order, UUID carrier, UUID ship) {
+    public CompletableFuture<Boolean> deliver(UUID order, UUID carrier, @Nullable UUID ship) {
+        String wanted = ship == null ? null : ship.toString();
         return supplyAsync("deliver the goods of an order for " + carrier, session -> {
+            SQLCargoBox box = Boxes.lockOf(session, order).orElse(null);
             SQLOrder row = accepted(session, order, carrier)
-                    .filter(found -> !isLate(found) && ship.toString().equals(found.getShip()))
+                    .filter(found -> !isLate(found) && Objects.equals(wanted, found.getShip()))
                     .orElse(null);
-            if (row == null) return false;
+            if (row == null || box == null && ship == null) return false;
+            UUID owner = UUID.fromString(row.getOwner());
             boolean isMoved = CrateStorage.moveOut(
-                    session,
-                    UUID.fromString(row.getOwner()),
-                    UUID.fromString(row.getCrate()),
-                    row.getBase(),
-                    "freight:delivered:" + row.getId());
+                    session, owner, UUID.fromString(row.getCrate()), row.getBase(), "freight:delivered:" + row.getId());
             if (!isMoved) return false;
+            if (box != null) {
+                Deliveries.add(
+                        session,
+                        owner,
+                        row.getBase(),
+                        this.boxItem.apply(box.getSize()),
+                        "freight:delivered-box:" + row.getId());
+                Boxes.end(session, box, null, this.clock.instant());
+            }
             Payouts.add(
                     session,
                     carrier,

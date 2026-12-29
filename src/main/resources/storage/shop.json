@@ -63,6 +63,15 @@
       ]
     },
     {
+      "name": "Frachtboxen",
+      "icon": "cargo_box_large",
+      "stations": ["lobby"],
+      "items": [
+        { "item": "cargo_box_small", "price": 100 },
+        { "item": "cargo_box_large", "price": 250 }
+      ]
+    },
+    {
       "name": "Raumschiffe und Raumauto",
       "icon": "ship_scout",
       "stations": ["moon"],

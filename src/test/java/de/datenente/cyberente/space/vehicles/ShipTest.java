@@ -198,7 +198,7 @@ class ShipTest {
     // region Beam
     @Test
     void leftClicksFlashWithAPause() {
-        UfoBeam beam = new UfoBeam(player -> {});
+        UfoBeam beam = new UfoBeam(ShipKind.UFO::beam, (pilot, target) -> true, player -> {});
         assertTrue(beam.strike(0));
         assertFalse(beam.strike(UfoBeam.FLASH_PAUSE - 1));
         assertTrue(beam.strike(UfoBeam.FLASH_PAUSE));
@@ -255,7 +255,7 @@ class ShipTest {
 
     @Test
     void aBeamThatHasCaughtNobodyIsOffWhenTheButtonIsLetGo() {
-        UfoBeam beam = new UfoBeam(player -> {});
+        UfoBeam beam = new UfoBeam(ShipKind.UFO::beam, (pilot, target) -> true, player -> {});
         beam.pull();
         assertEquals(UfoBeam.State.PULLING, beam.state());
         beam.hold();
@@ -277,12 +277,14 @@ class ShipTest {
 
     @Test
     void theBeamPullsUpToTheHatch() {
-        double gap = UfoBeam.REACH;
-        for (int tick = 0; tick < 140; tick++) gap = UfoBeam.closer(gap);
+        double gap = ShipKind.UFO.beam().reach();
+        for (int tick = 0; tick < 140; tick++)
+            gap = UfoBeam.closer(gap, ShipKind.UFO.beam().lift());
         assertTrue(gap <= UfoBeam.BOARD_GAP, "inside within seven seconds, also from far below");
-        for (int tick = 0; tick < 100; tick++) gap = UfoBeam.closer(gap);
+        for (int tick = 0; tick < 100; tick++)
+            gap = UfoBeam.closer(gap, ShipKind.UFO.beam().lift());
         assertEquals(UfoBeam.UFO_GAP, gap, 1e-9);
-        assertEquals(1, UfoBeam.closer(1), "nobody is pushed down");
+        assertEquals(1, UfoBeam.closer(1, ShipKind.UFO.beam().lift()), "nobody is pushed down");
     }
     // endregion
 

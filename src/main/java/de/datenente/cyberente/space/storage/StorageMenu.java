@@ -200,9 +200,10 @@ final class StorageMenu {
         Player player = visit.player();
         this.desk.open(
                 player,
-                new Compartment(player.getUniqueId(), base.id(), number),
-                this.messages.text("storage.menu.page-title", base.name(), number),
-                visit.place());
+                StorageVisit.chest(
+                        new Compartment(player.getUniqueId(), base.id(), number),
+                        this.messages.text("storage.menu.page-title", base.name(), number),
+                        visit.place()));
     }
 
     private void confirm(Visit visit, StationBase base, Step step, String price) {

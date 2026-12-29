@@ -4,6 +4,16 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Frachtboxen und Traktorstrahl
+
+Schalter `cargo_boxes` und `tractor_beam`, aus bis ein Admin sie einschaltet. Geprüft mit Unit-Tests: Aufstellen und Einpacken mit zufälligen Ausfällen, Abstürzen
+und Verlassen (2000 Durchläufe), Rechte, Reihenfolge der Antworten, Strahl. Servertests (`CargoChecks`, dazu `FreightChecks`) sind geschrieben und kompiliert,
+aber noch nicht gelaufen: Damit ist auch das SQL von `BoxDatabase` noch nie gelaufen.
+
+Offen, im Spiel auf Paper und Folia, mit Java und Bedrock: Box tragen, hinten einladen, Strahl von UFO, Rettungsschiff und Frachter, Ausladen am Boden und in
+der Luft, Ziel wählen und landen, Auftrag vom Aufgeben bis zum Lohn und mit abgelaufener Zeit, alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer
+Box, Schiff mit Boxen einpacken und auf dem anderen Server aufstellen, `kill -9` beim Einladen, Ausschalten mit stehenden Boxen, Aussehen mit und ohne Pack.
+
 ## Zu prüfen: Leben auf Mond und Mars
 
 Geprüft mit Unit-Tests (Werte, Gruppen, Beute, Zielen, Meteoroiden). Servertests (`LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.

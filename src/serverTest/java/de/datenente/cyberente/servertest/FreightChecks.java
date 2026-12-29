@@ -32,6 +32,7 @@ import static de.datenente.cyberente.servertest.TradeWorld.is;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.auction.AuctionConfig;
+import de.datenente.cyberente.space.freight.BoxSize;
 import de.datenente.cyberente.space.freight.Crate;
 import de.datenente.cyberente.space.freight.FreightDatabase;
 import de.datenente.cyberente.space.freight.FreightDatabase.PostResult;
@@ -44,11 +45,13 @@ import de.datenente.cyberente.space.freight.TripDatabase;
 import de.datenente.cyberente.space.freight.TripDatabase.Acceptance;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
+import de.datenente.cyberente.space.storage.StoredItems;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -61,6 +64,10 @@ final class FreightChecks {
     private static final long WAGE = 50;
     private static final int GOODS = 100;
     private static final Duration DURATION = Duration.ofHours(2);
+
+    /** What a cargo box is in the storage does not matter here. */
+    private static final Function<BoxSize, byte[]> BOX_ITEM =
+            size -> StoredItems.write(new ItemStack[] {ItemStack.of(Material.PAPER, size == BoxSize.LARGE ? 2 : 1)});
 
     private static final AuctionConfig.Orders LIMITS = new AuctionConfig.Orders(MAX_CRATES, DURATION, 1, 10_000);
 
@@ -76,13 +83,14 @@ final class FreightChecks {
         static Yard of(TradeWorld world) {
             Cashier cashier = world.cashier(TradeWorld.SERVER_A);
             FreightDatabase crates = new FreightDatabase(world.database, TradeWorld.SERVER_A, LIMITS, world.clock);
-            TripDatabase trips = new TripDatabase(world.database, TradeWorld.SERVER_A, LIMITS, world.clock);
+            TripDatabase trips = new TripDatabase(world.database, TradeWorld.SERVER_A, LIMITS, world.clock, BOX_ITEM);
             FreightDesk desk = new FreightDesk(
                     JavaPlugin.getPlugin(CyberEnteCore.class).getTaskScheduler(),
                     world.messages,
                     crates,
                     trips,
                     carrier -> {},
+                    box -> {},
                     cashier);
             return new Yard(crates, trips, desk, cashier);
         }
@@ -268,10 +276,10 @@ final class FreightChecks {
         await(yard.trips().accept(order.id(), carrier, "Carrier"));
         await(yard.trips().load(order.id(), carrier, ship));
         world.clock.forward(DURATION.minusSeconds(1));
-        is(0, count(await(yard.trips().freeLate()), carrier), "too early");
+        is(0, lateOnes(yard, carrier), "too early");
         world.clock.forward(Duration.ofSeconds(1));
         isTrue(!await(yard.trips().deliver(order.id(), carrier, ship)), "delivered too late");
-        is(1, count(await(yard.trips().freeLate()), carrier), "late carriers");
+        is(1, lateOnes(yard, carrier), "late carriers");
         isTrue(yard.order(crate.id()).trip() == null, "still on the way");
         is(GOODS, world.inCrate(owner, crate.id()), "goods in the crate");
         UUID next = world.player(0);
@@ -336,4 +344,10 @@ final class FreightChecks {
         }
     }
     // endregion
+
+    private static long lateOnes(Yard yard, UUID carrier) throws Exception {
+        return await(yard.trips().freeLate()).stream()
+                .filter(late -> late.carrier().equals(carrier))
+                .count();
+    }
 }

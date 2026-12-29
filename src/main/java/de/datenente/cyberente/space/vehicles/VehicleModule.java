@@ -87,6 +87,7 @@ public final class VehicleModule {
     private final Services services;
     private final CarViewers viewers;
     private final Shipyard ships;
+    private final CargoLink cargo = new CargoLink();
     private final Vehicles vehicles = new Vehicles();
     private final Owners owners;
     private final VehicleWords words = new VehicleWords();
@@ -329,6 +330,8 @@ public final class VehicleModule {
                 queue,
                 car.vehicle(),
                 car.guns(),
+                this.cargo,
+                features.when(Feature.TRACTOR_BEAM),
                 this.services.fade());
         Shipyard yard = new Shipyard(ship, destinations, features::isOn);
         yard.registerRecipes();
@@ -393,6 +396,15 @@ public final class VehicleModule {
     /** What missions can load heavy things into. */
     public Freighters freighters() {
         return this.ships.freighters();
+    }
+    /** What the cargo boxes need to know about the ships. */
+    public CargoShips cargoShips() {
+        return this.ships.cargoShips();
+    }
+
+    /** From now on the ships have cargo boxes. */
+    public void connect(ShipCargo boxes) {
+        this.cargo.connect(boxes);
     }
     // endregion
 

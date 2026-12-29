@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.menu.MenuEntry;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,7 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -54,6 +57,8 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     private final Ship ship;
     private final HeldButton button = new HeldButton();
+    private final AnimalBoxes animals;
+    private final RescueBeam beam;
     private final VehicleTool laser;
 
     /** Only while somebody looks into it, and until the next one does. */
@@ -64,13 +69,20 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     CargoHold(Ship ship) {
         this.ship = ship;
+        this.animals = new AnimalBoxes(
+                ship, () -> ship.beam().animals(ship.passengers().size()));
+        this.beam = new RescueBeam(ship, this.animals);
         this.laser = new VehicleLaser(ship, new GunSight(ship), VehicleLaser.FREIGHTER).tool();
     }
 
     // region Opening
     @Override
     public List<VehicleTool> tools() {
-        return List.of(VehicleTool.of(VehicleAction.HOLD, this::load, this::use), this.laser);
+        List<VehicleTool> tools = new ArrayList<>(this.beam.tools());
+        tools.add(VehicleTool.of(VehicleAction.HOLD, this::load, this::use)
+                .labelled(() -> isTakeOnly() ? CargoDoor.LABEL : VehicleAction.HOLD.nameKey()));
+        tools.add(this.laser);
+        return tools;
     }
 
     private void use(Player pilot) {
@@ -82,8 +94,44 @@ final class CargoHold implements ShipAbility, InventoryHolder {
         return Optional.of(this::show);
     }
 
-    /** Only for whoever may use the ship. On the region of the ship. */
+    @Override
+    public void tick(Player pilot) {
+        this.beam.tick(pilot);
+    }
+
+    @Override
+    public void stop() {
+        this.beam.stop();
+    }
+
+    @Override
+    public Optional<AnimalBoxes> animals() {
+        return Optional.of(this.animals);
+    }
+
+    /** Since there are cargo boxes nothing loose comes in any more; what is there can be taken out. */
+    boolean isTakeOnly() {
+        return cargo().isOn();
+    }
+
+    private ShipCargo cargo() {
+        return this.ship.services().cargo();
+    }
+
+    /** The cargo boxes, or what lies in here loose. On the region of the ship. */
     void show(Player player) {
+        if (!cargo().isOn() && cargo().count(this.ship) == 0) {
+            showLoose(player);
+            return;
+        }
+        int stacks = ShipTag.stacks(container());
+        MenuEntry loose = MenuEntry.of(
+                this.ship.services().messages().text("ship.hold.loose", stacks), Material.CHEST, this::showLoose);
+        cargo().show(player, this.ship, stacks > 0 ? List.of(loose) : List.of(), null);
+    }
+
+    /** Only for whoever may use the ship. */
+    private void showLoose(Player player) {
         if (!canReach(player)) return;
         Owners owners = this.ship.services().vehicle().owners();
         if (!owners.mayUse(player, this.ship)) {
@@ -194,6 +242,6 @@ final class CargoHold implements ShipAbility, InventoryHolder {
 
     @Override
     public int load() {
-        return ShipTag.load(container());
+        return ShipTag.stacks(container()) + Math.max(0, cargo().count(this.ship));
     }
 }

@@ -59,6 +59,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "station_chest": false,
     "auction": false,
     "pickup_orders": false,
+    "cargo_boxes": false,
+    "tractor_beam": false,
     "world_warps": false
   },
   "storage": {
@@ -75,7 +77,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo` und `ships` auch `/vehicle` |
 | `armored_car` | Standard. Den [Panzerwagen](features.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
-| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Boxen bleiben gespeichert, sind aber zu. |
+| `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Tiere bleiben gespeichert, sind aber zu. |
 | `rockets` | Standard. Jäger und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
@@ -114,6 +116,8 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was eingezahlt ist und der Verlauf bleiben gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie die [Stationskiste](features.md#stationskiste). Braucht `storage` |
 | `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
 | `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
+| `cargo_boxes` | Standard. Es gibt Verladekisten und den losen Laderaum wie bisher. Boxen, die schon da sind, kann man noch öffnen, bewegen, ausladen und einpacken, aber nicht kaufen, aufstellen oder einladen. Braucht `storage` |
+| `tractor_beam` | Standard. Das Rettungsschiff nimmt Tiere per Klick mit, der Frachter keine. Das UFO hat seinen Strahl immer |
 | `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 
 ### Besitzer der Fahrzeuge
@@ -505,6 +509,7 @@ Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log
   verschwindet. Für ein Angebot gelten Dauer und Gebühr vom Zeitpunkt, an dem es aufgegeben wurde.
 - `pickupOrders`: Verladekisten je Spieler (1 bis 100), wie lange jemand für einen angenommenen Auftrag Zeit hat (1 bis 8760 Stunden),
   kleinster und größter Lohn.
+- `cargoBoxes.maxPerPlayer`: Frachtboxen je Spieler, 1 bis 100, zusammen mit alten Verladekisten.
 
 ## Leben auf Mond und Mars
 
@@ -544,7 +549,7 @@ Die Stationskisten stehen in `space_station_chest` (eine Zeile je Seite, das Ein
 `space_station_chest_log`, Einzahlungen in `space_station_chest_payments`. Alle Server mit derselben Datenbank teilen sie. Der Verlauf wird
 nicht gelöscht, im Spiel stehen die letzten 200 Einträge.
 
-Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten in `space_crates`,
+Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten und Frachtboxen in `space_crates`, wo eine Box ist, in `space_cargo_boxes`,
 Abholaufträge in `space_orders` und Geld, das Spieler noch bekommen, in `space_payouts`. Der Inhalt einer Verladekiste ist ein Fach in
 `space_storage` mit der Basis `crate:<id>`; `sealed!` als Sperre heißt, dass sie einen Auftrag hat, `removed!`, dass sie abgebaut ist. Ein hinterlegter Lohn steht auf keinem
 Konto, sondern nur im Auftrag. Bei mehreren Servern mit derselben Datenbank sehen alle dieselben Angebote; Aufträge gelten nur auf dem

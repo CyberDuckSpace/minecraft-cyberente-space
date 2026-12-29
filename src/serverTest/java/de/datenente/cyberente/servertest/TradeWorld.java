@@ -32,6 +32,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.auction.SQLOffer;
+import de.datenente.cyberente.space.freight.SQLCargoBox;
 import de.datenente.cyberente.space.freight.SQLCrate;
 import de.datenente.cyberente.space.freight.SQLOrder;
 import de.datenente.cyberente.space.payments.Cashier;
@@ -82,6 +83,7 @@ final class TradeWorld {
                         SQLOffer.class,
                         SQLPayout.class,
                         SQLCrate.class,
+                        SQLCargoBox.class,
                         SQLOrder.class,
                         SQLCompartment.class,
                         SQLDelivery.class,

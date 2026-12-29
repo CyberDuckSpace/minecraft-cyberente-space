@@ -64,7 +64,7 @@ class ChestSoundTest {
         when(event.getPlayer()).thenReturn(player);
         when(event.getInventory()).thenReturn(inventory);
         when(event.getReason()).thenReturn(InventoryCloseEvent.Reason.PLAYER);
-        StorageListener listener = new StorageListener(mock(), mock(), mock(StorageDesk.class), () -> true);
+        StorageListener listener = new StorageListener(mock(), mock(), mock(), mock(StorageDesk.class), () -> true);
         try (MockedStatic<Bukkit> server = mockStatic(Bukkit.class)) {
             server.when(() -> Bukkit.isOwnedByCurrentRegion(any(Location.class)))
                     .thenReturn(true);

@@ -23,13 +23,17 @@
  */
 package de.datenente.cyberente.space.storage;
 
+import de.datenente.cyberente.messages.Messages;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 /** The chests and ender chests of the stations open the storage. While it is off, they are what they look like. */
@@ -37,12 +41,15 @@ final class StorageListener implements Listener {
 
     private static final String OLD_CONTENT = "storage.old-content";
 
+    private final Messages messages;
     private final ChestClicks clicks;
     private final StorageMenu menu;
     private final StorageDesk desk;
     private final BooleanSupplier enabled;
 
-    StorageListener(ChestClicks clicks, StorageMenu menu, StorageDesk desk, BooleanSupplier enabled) {
+    StorageListener(
+            Messages messages, ChestClicks clicks, StorageMenu menu, StorageDesk desk, BooleanSupplier enabled) {
+        this.messages = messages;
         this.clicks = clicks;
         this.menu = menu;
         this.desk = desk;
@@ -58,6 +65,36 @@ final class StorageListener implements Listener {
         this.clicks
                 .on(event, Material.ENDER_CHEST, OLD_CONTENT)
                 .ifPresent(click -> this.menu.openAll(click.player(), click.place()));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || !(event.getInventory().getHolder(false) instanceof StorageView view)) return;
+        if (event.getRawSlot() >= 0 && view.isFixed(event.getRawSlot())) {
+            event.setCancelled(true);
+            this.desk.click(player, view, event.getRawSlot());
+        } else if (!IncomingItems.of(event).stream().allMatch(view::accepts)) {
+            refuse(player, event);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDrag(InventoryDragEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || !(event.getInventory().getHolder(false) instanceof StorageView view)) return;
+        if (event.getRawSlots().stream().anyMatch(view::isFixed)) {
+            event.setCancelled(true);
+        } else if (event.getRawSlots().stream()
+                        .anyMatch(slot -> slot < view.getInventory().getSize())
+                && !view.accepts(event.getOldCursor())) {
+            refuse(player, event);
+        }
+    }
+
+    private void refuse(Player player, Cancellable event) {
+        event.setCancelled(true);
+        this.messages.send(player, "storage.not-inside");
     }
 
     @EventHandler

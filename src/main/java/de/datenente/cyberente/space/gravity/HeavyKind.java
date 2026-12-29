@@ -63,7 +63,28 @@ public enum HeavyKind {
                     part(Material.BLUE_CONCRETE, 0.95, 0.85, 0, 0.8f, 1, 0.1f),
                     part(Material.BLUE_CONCRETE, -0.95, 0.85, 0, 0.8f, 1, 0.1f),
                     part(Material.WHITE_CONCRETE, 0, 1.55, 0, 0.9f, 0.15f, 0.9f),
-                    part(Material.GRAY_CONCRETE, 0, 0.15, 0, 0.7f, 0.3f, 0.7f)));
+                    part(Material.GRAY_CONCRETE, 0, 0.15, 0, 0.7f, 0.3f, 0.7f))),
+    /** Belongs to a player, see the package {@code cargo}. */
+    CARGO_BOX_SMALL(
+            "gravity.kind.cargo-box-small",
+            1.1,
+            1,
+            1,
+            List.of(
+                    part(Material.LIGHT_BLUE_CONCRETE, 0, 0.5, 0, 0.96f, 0.9f, 0.96f),
+                    part(Material.WHITE_CONCRETE, 0, 0.5, 0, 0.99f, 0.2f, 0.99f),
+                    part(Material.GRAY_CONCRETE, 0, 0.07, 0, 1.1f, 0.14f, 1.1f),
+                    part(Material.GRAY_CONCRETE, 0, 0.93, 0, 1.1f, 0.14f, 1.1f))),
+    CARGO_BOX_LARGE(
+            "gravity.kind.cargo-box-large",
+            1.6,
+            1.5,
+            1,
+            List.of(
+                    part(Material.LIGHT_BLUE_CONCRETE, 0, 0.75, 0, 1.4f, 1.3f, 1.4f),
+                    part(Material.WHITE_CONCRETE, 0, 0.75, 0, 1.44f, 0.3f, 1.44f),
+                    part(Material.GRAY_CONCRETE, 0, 0.1, 0, 1.6f, 0.2f, 1.6f),
+                    part(Material.GRAY_CONCRETE, 0, 1.4, 0, 1.6f, 0.2f, 1.6f)));
 
     /** Blocks per tick that enough lasers move something. */
     static final double FULL_SPEED = 0.5;
@@ -94,8 +115,16 @@ public enum HeavyKind {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** Whether a player owns it: missions have none of these. */
+    private boolean isBox() {
+        return this == CARGO_BOX_SMALL || this == CARGO_BOX_LARGE;
+    }
+
+    /** For missions. */
     public static Optional<HeavyKind> byId(String id) {
-        return Arrays.stream(values()).filter(kind -> kind.id().equals(id)).findFirst();
+        return Arrays.stream(values())
+                .filter(kind -> !kind.isBox() && kind.id().equals(id))
+                .findFirst();
     }
 
     public String nameKey() {

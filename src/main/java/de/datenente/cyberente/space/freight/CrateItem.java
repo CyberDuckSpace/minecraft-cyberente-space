@@ -83,7 +83,7 @@ final class CrateItem {
         return item;
     }
 
-    boolean isCrate(ItemStack item) {
+    static boolean isCrate(ItemStack item) {
         return item.getType() == BLOCK && item.getPersistentDataContainer().has(ITEM);
     }
 

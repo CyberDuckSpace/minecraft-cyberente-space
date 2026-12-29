@@ -96,7 +96,8 @@ class HeavyMotionTest {
         for (HeavyKind kind : HeavyKind.values()) {
             assertTrue(kind.speed(1) > 0, "one alone moves it as well");
             assertEquals(HeavyKind.FULL_SPEED, kind.speed(kind.lasers()));
-            assertEquals(kind, HeavyKind.byId(kind.id()).orElseThrow());
+            boolean isBox = kind.id().startsWith("cargo_box");
+            assertEquals(!isBox, HeavyKind.byId(kind.id()).isPresent(), "missions have no boxes of players");
         }
         assertTrue(HeavyKind.SATELLITE.speed(1) < HeavyKind.ENGINE.speed(1));
     }

@@ -31,6 +31,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -85,6 +86,10 @@ public class SQLCompartment {
     @Column(length = 36)
     private @Nullable String lockServer;
 
+    /** Who has it open; null for the owner. In a box of the owner the party can look as well. */
+    @Column(length = 36)
+    private @Nullable String lockPlayer;
+
     /** Only on the first one: the key for the payment of the next compartment, while it is not finished. */
     @Column(length = 100)
     private @Nullable String purchaseKey;
@@ -93,6 +98,21 @@ public class SQLCompartment {
         this.playerUuid = compartment.player().toString();
         this.base = compartment.base();
         this.compartment = compartment.number();
+    }
+
+    /** Who has it open, or had it when the server crashed. */
+    String holder() {
+        return this.lockPlayer == null ? this.playerUuid : this.lockPlayer;
+    }
+
+    void lock(String server, UUID holder) {
+        this.lockServer = server;
+        this.lockPlayer = holder.toString().equals(this.playerUuid) ? null : holder.toString();
+    }
+
+    void unlock() {
+        this.lockServer = null;
+        this.lockPlayer = null;
     }
 
     int size() {

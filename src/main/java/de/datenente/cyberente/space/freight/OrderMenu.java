@@ -51,6 +51,7 @@ final class OrderMenu {
     private final CrateYard yard;
     private final StationBases bases;
     private final OrderTexts texts;
+    private final BoxWorld boxes;
 
     /** What the windows about orders and crates work with. */
     record Parts(
@@ -63,7 +64,8 @@ final class OrderMenu {
             FreightDesk desk,
             CrateYard yard,
             StationBases bases,
-            OrderTexts texts) {}
+            OrderTexts texts,
+            BoxWorld boxes) {}
 
     OrderMenu(Parts parts) {
         this.messages = parts.messages();
@@ -76,6 +78,7 @@ final class OrderMenu {
         this.yard = parts.yard();
         this.bases = parts.bases();
         this.texts = parts.texts();
+        this.boxes = parts.boxes();
     }
 
     // region List
@@ -110,7 +113,11 @@ final class OrderMenu {
                     Material.COMPASS,
                     clicker -> order(clicker, listing.own()));
         }
-        add(buttons, this.messages.text("freight.list.crates"), Material.BARREL, this::crates);
+        add(
+                buttons,
+                this.messages.text(this.boxes.isOn() ? "cargo.list.own" : "freight.list.crates"),
+                Material.BARREL,
+                this::crates);
         for (Order order : listing.page().orders()) {
             Component label = this.messages.text(
                     "freight.list.entry",
@@ -193,14 +200,17 @@ final class OrderMenu {
                 result -> this.messages.send(
                         player,
                         switch (result) {
-                            case ACCEPTED -> "freight.accepted";
+                            case ACCEPTED -> this.boxes.isOn() ? "cargo.order.accepted" : "freight.accepted";
                             case BUSY -> "freight.busy";
                             case GONE -> "freight.gone";
                         }));
     }
 
     private void giveUp(Player player, Order order) {
-        tell(player, this.trips.giveUp(order, player.getUniqueId()), "freight.given-up");
+        tell(
+                player,
+                this.trips.giveUp(order, player.getUniqueId()),
+                this.boxes.isOn() ? "cargo.order.given-up" : "freight.given-up");
     }
 
     /** Also from the window of the crate, while the orders are switched off. */
@@ -222,6 +232,10 @@ final class OrderMenu {
     // region Own crates
     private void crates(Player player) {
         if (!this.access.isAllowed(player)) return;
+        if (this.boxes.isOn()) {
+            this.boxes.showOwn(player);
+            return;
+        }
         this.windows.load(player, this.crates.of(player.getUniqueId()), crates -> {
             List<MenuEntry> buttons = new ArrayList<>();
             for (FreightDatabase.Contents contents : crates) {

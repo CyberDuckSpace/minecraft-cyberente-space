@@ -35,6 +35,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -70,7 +71,7 @@ public final class ShipItems {
             if (load != null) ShipTag.copyLoad(load, meta.getPersistentDataContainer());
             look(meta, ship);
             // What is in it belongs to one ship only. Empty UFOs stack, as they did before there were other ships
-            boolean isEmpty = load == null || ShipTag.load(load) == 0;
+            boolean isEmpty = load == null || ShipTag.isEmpty(load);
             if (ship.kind() != ShipKind.UFO || !isEmpty) meta.setMaxStackSize(1);
         });
         return item;
@@ -87,11 +88,13 @@ public final class ShipItems {
         if (ship.color() != null) {
             lore.add(this.messages.text("ship.item.color", this.messages.raw(CarColors.NAME_PREFIX + ship.color())));
         }
-        int load = ShipTag.load(meta.getPersistentDataContainer());
-        if (load > 0) {
-            boolean stacks = ship.kind() == ShipKind.FREIGHTER;
-            lore.add(this.messages.text(stacks ? "ship.item.stacks" : "ship.item.animals", load));
-        }
+        PersistentDataContainer data = meta.getPersistentDataContainer();
+        int animals = ShipTag.boxes(data).size();
+        if (ShipTag.stacks(data) > 0) lore.add(this.messages.text("ship.item.stacks", ShipTag.stacks(data)));
+        if (animals > 0) lore.add(this.messages.text("ship.item.animals", animals));
+        int boxes = ShipTag.cargoCount(data);
+        if (boxes > 0) lore.add(this.messages.text("ship.item.cargo-boxes", boxes));
+        else if (boxes == ShipCargo.UNKNOWN) lore.add(this.messages.text("ship.item.cargo-boxes-maybe"));
         meta.lore(lore.stream().map(ShipItems::plain).toList());
         model(meta, ship);
     }
@@ -139,7 +142,7 @@ public final class ShipItems {
 
     /** Whether something is in it that must not get lost or doubled. */
     static boolean isLoaded(@Nullable ItemStack item) {
-        return isShip(item) && ShipTag.load(item.getPersistentDataContainer()) > 0;
+        return isShip(item) && !ShipTag.isEmpty(item.getPersistentDataContainer());
     }
     // endregion
 }

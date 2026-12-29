@@ -132,6 +132,11 @@ public final class HeavyObjects implements Listener {
     // endregion
 
     // region Room
+    /** Whether one of this kind fits there. On the region of the place. */
+    public boolean hasRoom(Location place, HeavyKind kind) {
+        return isFree(place.getWorld(), place.toVector(), kind);
+    }
+
     /** On the region of the place. Protected zones are open to them: they change no block. */
     boolean isFree(World world, Vector foot, HeavyKind kind) {
         BoundingBox box = HeavyObject.box(foot, kind);
@@ -152,7 +157,7 @@ public final class HeavyObjects implements Listener {
         if (player.isInsideVehicle()) {
             this.services.messages().send(player, "gravity.in-vehicle");
         } else if (!object.owner().mayMove(player)) {
-            this.services.messages().send(player, "mission.site.foreign");
+            object.owner().refuse(player, this.services.messages());
         } else {
             object.grab(player);
             boolean bedrock = this.services.viewers().isBedrock(player);

@@ -46,6 +46,7 @@ import de.datenente.cyberente.space.auction.AuctionModule;
 import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.cargo.CargoModule;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
 import de.datenente.cyberente.space.chicken.ChickenReward;
 import de.datenente.cyberente.space.chicken.RandomChickenReward;
@@ -60,6 +61,7 @@ import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.gravity.GravityModule;
+import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.guns.GunModule;
 import de.datenente.cyberente.space.life.LifeConfig;
@@ -188,12 +190,14 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.SHOP,
             Feature.STORAGE,
             Feature.AUCTION,
-            Feature.PICKUP_ORDERS);
+            Feature.PICKUP_ORDERS,
+            Feature.CARGO_BOXES);
 
     /** Features with only a line in another topic. */
     private static final List<Feature> HELP_LINES = List.of(
             Feature.ROCKETS,
             Feature.ARMORED_CAR,
+            Feature.TRACTOR_BEAM,
             Feature.COMBAT_GEAR,
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
@@ -210,6 +214,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.COMBAT_SUIT,
             Feature.STORAGE,
             Feature.STATION_CHEST,
+            Feature.PICKUP_ORDERS,
             Feature.WORLD_WARPS,
             Feature.SELLING,
             Feature.STATION_SHOPS,
@@ -231,6 +236,10 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable GuardModule guards;
 
     private @Nullable StorageModule storage;
+
+    /** For what else is too heavy than the cargo of missions. */
+    private @Nullable HeavyObjects heavyObjects;
+
     private @Nullable StationChestModule stationChest;
     private @Nullable ShopModule shop;
 
@@ -669,7 +678,22 @@ public final class CyberEnteSpace extends JavaPlugin {
                         this, core, context.scheduler(), context.messages(), context.features(), bases, freighters),
                 storage,
                 cashier,
-                config.orders());
+                config.orders(),
+                CargoModule.itemBytes(context.messages()));
+        CargoModule cargo = new CargoModule(
+                new CargoModule.Services(
+                        this,
+                        core,
+                        context.scheduler(),
+                        context.messages(),
+                        context.features(),
+                        bases,
+                        this.vehicles.cargoShips(),
+                        this.heavyObjects),
+                storage,
+                freight,
+                config.maxBoxes());
+        this.vehicles.connect(cargo.ships());
         AuctionModule auction = new AuctionModule(
                 new AuctionModule.Services(
                         this,
@@ -698,6 +722,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         HitRules rules = hitRules(context, moon);
         GravityModule gravity = new GravityModule(
                 this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
+        this.heavyObjects = gravity.objects();
         GunModule guns =
                 new GunModule(this, context.core(), context.scheduler(), context.messages(), context.features(), rules);
         CombatGear gear = new CombatGear(
