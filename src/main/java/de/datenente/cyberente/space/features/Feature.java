@@ -82,6 +82,11 @@ public enum Feature implements Switch<Feature> {
     SUIT("feature.suit", null),
     /** Suits of other armor, modules for them and the suit bench. What is built in stays in the suits while it is off. */
     SUIT_MODULES("feature.suit-modules", SUIT),
+    /**
+     * Suits of six materials with another look and a color, which get better at the bench. What is built in or paid stays in
+     * the suits while it is off.
+     */
+    COMBAT_SUIT("feature.combat-suit", SUIT_MODULES),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
@@ -157,7 +162,7 @@ public enum Feature implements Switch<Feature> {
                             MARS_ANIMALS,
                             LASERS -> "features.group.planets";
                     case MISSIONS, GRAVITY_LASER, GUNS, COMBAT_GEAR, PICKUP_ORDERS -> "features.group.missions";
-                    case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
+                    case SUIT, SUIT_MODULES, COMBAT_SUIT, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
                         "features.group.items";
                     case SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
                         "features.group.economy";

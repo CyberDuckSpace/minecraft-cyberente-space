@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.suit.effects;
 
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import java.util.List;
 import org.bukkit.NamespacedKey;
@@ -34,7 +35,7 @@ import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.entity.Player;
 
 /**
- * Modules that only change what a player can do anyway. The game does the rest, on Java and Bedrock. The changes are not in
+ * Modules and improvements that only change what a player can do anyway. The game does the rest, on Java and Bedrock. The changes are not in
  * the item and not saved on the player: without this plugin or with the modules switched off there are none.
  */
 final class AttributeModules {
@@ -45,8 +46,21 @@ final class AttributeModules {
      */
     record Change(SuitModule module, Attribute attribute, Operation operation, List<Double> amounts) {
 
-        double amount(int level) {
-            return this.amounts.get(level - 1);
+        /** 0 if the module does not work. */
+        double amount(Worn worn) {
+            int level = worn.level(this.module);
+            if (level == 0) return 0;
+            // Room for less than one point would be a shield that never shows
+            if (this.module == SuitModule.SHIELD) return Shield.points(worn);
+            return worn.scaled(this.module, this.amounts.get(level - 1));
+        }
+    }
+
+    /** @param share of the value, which is in percent for most of them */
+    record Gain(Improvement improvement, Attribute attribute, Operation operation, double share) {
+
+        double amount(Worn worn) {
+            return worn.value(this.improvement) * this.share;
         }
     }
 
@@ -68,23 +82,34 @@ final class AttributeModules {
             // Room for the hearts of the shield, see Shield
             new Change(SuitModule.SHIELD, Attribute.MAX_ABSORPTION, Operation.ADD_NUMBER, Shield.POINTS));
 
+    /** Protection against lasers is no attribute, see {@link SuitEffects#laserShare}. */
+    static final List<Gain> GAINS = List.of(
+            new Gain(Improvement.PROTECTION, Attribute.ARMOR, Operation.ADD_NUMBER, 1),
+            new Gain(Improvement.STEADINESS, Attribute.KNOCKBACK_RESISTANCE, Operation.ADD_NUMBER, 0.01),
+            new Gain(Improvement.SPEED, Attribute.MOVEMENT_SPEED, Operation.ADD_SCALAR, 0.01),
+            new Gain(Improvement.JUMP, Attribute.JUMP_STRENGTH, Operation.ADD_SCALAR, 0.01));
+
     private AttributeModules() {}
 
     static void apply(Player player, Worn worn) {
         for (Change change : CHANGES) {
-            AttributeInstance attribute = player.getAttribute(change.attribute());
-            if (attribute == null) continue;
             NamespacedKey key = SpaceKeys.of("suit_module_" + change.module().id());
-            int level = worn.level(change.module());
-            AttributeModifier present = attribute.getModifier(key);
-            if (level == 0) {
-                if (present != null) attribute.removeModifier(key);
-                continue;
-            }
-            double amount = change.amount(level);
-            if (present != null && present.getAmount() == amount) continue;
-            if (present != null) attribute.removeModifier(key);
-            attribute.addTransientModifier(new AttributeModifier(key, amount, change.operation()));
+            set(player, change.attribute(), key, change.amount(worn), change.operation());
         }
+        for (Gain gain : GAINS) {
+            NamespacedKey key =
+                    SpaceKeys.of("suit_improvement_" + gain.improvement().id());
+            set(player, gain.attribute(), key, gain.amount(worn), gain.operation());
+        }
+    }
+
+    /** @param amount 0 for no change */
+    private static void set(Player player, Attribute type, NamespacedKey key, double amount, Operation operation) {
+        AttributeInstance attribute = player.getAttribute(type);
+        if (attribute == null) return;
+        AttributeModifier present = attribute.getModifier(key);
+        if (present == null ? amount == 0 : present.getAmount() == amount) return;
+        if (present != null) attribute.removeModifier(key);
+        if (amount != 0) attribute.addTransientModifier(new AttributeModifier(key, amount, operation));
     }
 }

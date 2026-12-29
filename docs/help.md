@@ -163,6 +163,9 @@ ausgeschaltet, fehlt ihr Thema.
 - `/suit` öffnet den Rucksack, startet den Scanner und schaltet Module an und aus. Schneller geht es mit `/suit backpack` und `/suit scan`. Auf Java öffnet auch Schleichen und die Taste zum Handwechsel (F) den Rucksack. *(mit `suit_modules`)*
 - Jetpack: Spring ab, drück in der Luft noch einmal Springen und halte es. Am Boden füllt er sich wieder. Der Magnet macht Pause, solange du schleichst. *(mit `suit_modules`)*
 - Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst. *(mit `suit_modules`)*
+- Den **Kampfanzug** gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles. *(mit `combat_suit`)*
+- An der Anzugbank verbesserst du jedes Teil in drei Stufen: Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier. *(mit `combat_suit`)*
+- Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein. *(mit `combat_suit`)*
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 

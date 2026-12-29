@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.suit;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import java.util.function.Predicate;
+import org.bukkit.Bukkit;
 import org.bukkit.block.Crafter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -97,6 +98,11 @@ public final class SuitListener implements Listener {
         this.scheduler.runOn(player, () -> dressAll(player), null);
     }
 
+    /** The combat suits were switched on or off. */
+    void dressEverybody() {
+        for (Player player : Bukkit.getOnlinePlayers()) this.scheduler.runOn(player, () -> dressAll(player), null);
+    }
+
     private void dressAll(Player player) {
         for (int slot = 0; slot < player.getInventory().getSize(); slot++) dress(player, slot);
     }
@@ -108,8 +114,9 @@ public final class SuitListener implements Listener {
         ItemStack item = inventory.getItem(slot);
         if (!SuitItems.isSuit(item)) return;
         // A copy: if the item itself changes during the slot event, the client gets the old look and never the new one
-        ItemStack dressed = item.clone();
-        if (SuitItems.dress(dressed, this.hasPack.test(player))) inventory.setItem(slot, dressed);
+        boolean isOutdated = this.items.isOutdated(item);
+        ItemStack dressed = isOutdated ? this.items.upToDate(item) : item.clone();
+        if (SuitItems.dress(dressed, this.hasPack.test(player)) || isOutdated) inventory.setItem(slot, dressed);
     }
     // endregion
 }

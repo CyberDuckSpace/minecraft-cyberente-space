@@ -55,14 +55,18 @@ public final class SpaceMenus {
         return share(core, messages, MISSIONS, "settings.area.missions", Material.SUNFLOWER);
     }
 
-    /** For the space suit and its bench. */
-    public static Menus suit(CyberEnteCore core, Messages messages) {
-        return share(core, messages, SUIT, "settings.area.suit", Material.NETHERITE_CHESTPLATE);
+    /** For the space suit and its bench, which has a window of its own as well. */
+    public static MenuArea suit(CyberEnteCore core, Messages messages) {
+        return area(core, messages, SUIT, "settings.area.suit", Material.NETHERITE_CHESTPLATE);
     }
 
     private static Menus share(CyberEnteCore core, Messages messages, String id, String nameKey, Material icon) {
+        return core.getMenus().in(area(core, messages, id, nameKey, icon));
+    }
+
+    private static MenuArea area(CyberEnteCore core, Messages messages, String id, String nameKey, Material icon) {
         MenuArea area = new MenuArea(id, messages.text(nameKey), MenuIcon.of(icon));
-        return core.getMenus().in(core.getMenuAreas().share(tab(messages), area));
+        return core.getMenuAreas().share(tab(messages), area);
     }
 
     /** For menus that ask where to go. */

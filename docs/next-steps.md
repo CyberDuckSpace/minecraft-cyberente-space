@@ -45,6 +45,15 @@ und ohne Mars. Servertests auf Paper 26.2, 26.3 und Folia.
 Offen, mit echten Clients (Java und Bedrock): Aussehen von Anzügen, Rucksack, Modulen und Bank, Gefühl von Jetpack und Sprungdüsen, Scanner
 auf Bedrock, Folia mit Spielern. Alle Preise und Stärken sind Vorschläge.
 
+## Zu prüfen: Kampfanzug
+
+Geprüft mit Unit-Tests (Werte, Preise, Laserschutz, Verbessern, Platz auf der Bank bei Schließen, Verlassen, Tod, Stopp und anderer Welt, Kauf mit
+verschwundenem Teil). Servertests (`SuitChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+
+Offen, mit echten Clients (Java und Bedrock) und auf Folia: Aussehen und Farben, Fenster der Bank, Absturz und Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
+
+Nächste Stufe: Laser Gun, Gravity Gun und Traktorstrahl an derselben Bank. Dafür `upgrades/Upgradable` umsetzen und in `SuitSetup` in die Liste eintragen.
+
 ## Zu prüfen: Flaggen aus CyberEnte
 
 Bis CyberEnte 3.11.6 gehörten sie dorthin (User, 2026-12-28: alle Extras in Space). Geprüft mit Unit-Tests und auf Paper 26.3 mit MariaDB und

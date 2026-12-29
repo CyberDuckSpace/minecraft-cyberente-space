@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.suit;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.suit.backpack.BackpackContents;
 import de.datenente.cyberente.space.suit.modules.ModuleItems;
+import de.datenente.cyberente.space.upgrades.UpgradeKits;
 import java.util.Arrays;
 import java.util.Objects;
 import org.bukkit.entity.Player;
@@ -40,10 +41,9 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 /**
- * Keeps modules and the content of backpacks from being lost where the game destroys or merges items. Also while modules
+ * Keeps modules, improvements and the content of backpacks from being lost where the game destroys or merges items. Also while modules
  * are switched off: then there may still be some.
  */
 final class SuitGuard implements Listener {
@@ -56,15 +56,11 @@ final class SuitGuard implements Listener {
         this.messages = messages;
     }
 
-    private static boolean hasModules(@Nullable ItemStack item) {
-        return !SuitItems.modulesOf(item).isEmpty();
-    }
-
     // region Workshops
     /** The second item is used up. */
     @EventHandler
     public void onAnvil(PrepareAnvilEvent event) {
-        if (hasModules(event.getInventory().getSecondItem())) event.setResult(null);
+        if (SuitItems.isUpgraded(event.getInventory().getSecondItem())) event.setResult(null);
     }
 
     /** Of two items only one is left. */
@@ -73,7 +69,7 @@ final class SuitGuard implements Listener {
         ItemStack upper = event.getInventory().getUpperItem();
         ItemStack lower = event.getInventory().getLowerItem();
         if (upper == null || upper.isEmpty() || lower == null || lower.isEmpty()) return;
-        if (hasModules(upper) || hasModules(lower)) event.setResult(null);
+        if (SuitItems.isUpgraded(upper) || SuitItems.isUpgraded(lower)) event.setResult(null);
     }
 
     /** From diamond to netherite. */
@@ -90,7 +86,8 @@ final class SuitGuard implements Listener {
     public void onCraft(PrepareItemCraftEvent event) {
         boolean hasModule = Arrays.stream(event.getInventory().getMatrix())
                 .filter(Objects::nonNull)
-                .anyMatch(item -> ModuleItems.kindOf(item).isPresent());
+                .anyMatch(item -> ModuleItems.kindOf(item).isPresent()
+                        || UpgradeKits.of(item).isPresent());
         if (hasModule) event.getInventory().setResult(null);
     }
     // endregion
@@ -99,7 +96,7 @@ final class SuitGuard implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDamage(PlayerItemDamageEvent event) {
         ItemStack item = event.getItem();
-        if (!hasModules(item)) return;
+        if (!SuitItems.isUpgraded(item)) return;
         int left = SuitItems.spareDurability(item);
         if (event.getDamage() < left) return;
         if (left <= 0) {
@@ -115,7 +112,7 @@ final class SuitGuard implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
         boolean isPlayer = event.getEntity() instanceof Player;
-        if (!isPlayer && hasModules(event.getItem().getItemStack())) event.setCancelled(true);
+        if (!isPlayer && SuitItems.isUpgraded(event.getItem().getItemStack())) event.setCancelled(true);
     }
 
     /** A full backpack survives fire, explosions and a long time on the ground, also after a death. */

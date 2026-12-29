@@ -125,7 +125,7 @@ final class CombatChecks {
                         != null,
                 "the datapack has no laser");
         AtomicBoolean pierces = new AtomicBoolean(true);
-        HitRules rules = new HitRules(place -> false, player -> Optional.empty(), pierces::get);
+        HitRules rules = new HitRules(place -> false, player -> Optional.empty(), pierces::get, target -> 1);
         isTrue(isHurt(rules, ItemStack.of(Material.SHIELD)), "a normal shield stops a laser");
         isTrue(!isHurt(rules, create(CombatItem.SHIELD).orElseThrow()), "the energy shield does not stop it");
         pierces.set(false);

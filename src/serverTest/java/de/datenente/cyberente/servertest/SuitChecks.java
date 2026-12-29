@@ -30,13 +30,19 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.suit.SuitConfig;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitMaterial;
 import de.datenente.cyberente.space.suit.SuitPiece;
+import de.datenente.cyberente.space.suit.SuitRules;
+import de.datenente.cyberente.space.suit.improvements.Improvement;
+import de.datenente.cyberente.space.suit.improvements.ImprovementSet;
 import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.Upgrade;
+import de.datenente.cyberente.space.upgrades.UpgradeKits;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,6 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -100,6 +107,7 @@ final class SuitChecks {
         this.server.check(
                 "lists of all items have suits, modules and bench with their look",
                 () -> this.server.onServer(this::listed));
+        combat();
         this.server.check("the modules are switched off with the suit", () -> {
             this.server.space("disable suit");
             eventually(() -> !this.server.isUsable("suit"), "still on");
@@ -107,12 +115,117 @@ final class SuitChecks {
         });
     }
 
+    /** The combat suits, on top of the modules. */
+    private void combat() {
+        this.server.check("the combat suits are switched on", () -> {
+            isTrue(!this.server.answer("cyberente help suit").contains("Kampfanzug"), "the help is there before");
+            this.server.space("enable combat_suit");
+            eventually(() -> items().create("suit_chain_helmet").isPresent(), "no suits of chain mail");
+            isTrue(this.server.answer("cyberente help suit").contains("Kampfanzug"), "no help");
+        });
+        this.server.check("combat suits have six materials", () -> this.server.onServer(this::combatSuits));
+        this.server.check("a suit from before keeps all it has", () -> this.server.onServer(this::fromBefore));
+        this.server.check("improvements are saved in the suit", () -> this.server.onServer(this::improvements));
+        this.server.check("the color is on the suit, and comes off again", () -> this.server.onServer(this::colors));
+        this.server.check("a paid level is an item", () -> this.server.onServer(this::kits));
+        this.server.check("the combat suits are switched off", () -> {
+            this.server.space("disable combat_suit");
+            eventually(() -> items().create("suit_chain_helmet").isEmpty(), "still on");
+        });
+    }
+
+    private boolean combatSuits() {
+        SuitItems suits = new SuitItems(texts(), rules(true));
+        List<ItemStack> all =
+                items().allWithPack().stream().filter(SuitItems::isSuit).toList();
+        isTrue(all.size() == 24, all.size() + " suits");
+        for (ItemStack suit : all) {
+            String model = suit.getData(DataComponentTypes.ITEM_MODEL).asString();
+            isTrue(model.startsWith("cyberente:combat_"), "looks like " + model);
+            SuitMaterial material = SuitItems.materialOf(suit).orElseThrow();
+            isTrue(suits.slotsOf(suit) == rules(true).slots(material), material + ": slots " + suits.slotsOf(suit));
+        }
+        for (SuitPiece piece : SuitPiece.values()) {
+            NamespacedKey key = new NamespacedKey("cyberente-space", SuitMaterial.COPPER.id(piece));
+            isTrue(this.server.getServer().getRecipe(key) != null, key + " has no recipe");
+        }
+        return true;
+    }
+
+    /** More modules than there are slots by now. */
+    private boolean fromBefore() {
+        ModuleSet modules = ModuleSet.NONE.with(SuitModule.BACKPACK, 3).with(SuitModule.SHIELD, 1);
+        ItemStack old = suits().withModules(suits().create(SuitPiece.CHESTPLATE, SuitMaterial.LEATHER), modules);
+        old.addEnchantment(Enchantment.PROTECTION, 2);
+        ItemStack now = new SuitItems(texts(), rules(true)).withModules(old, SuitItems.modulesOf(old));
+        isTrue(SuitItems.modulesOf(now).equals(modules), "it has " + SuitItems.modulesOf(now));
+        isTrue(now.getEnchantmentLevel(Enchantment.PROTECTION) == 2, "the enchantment is lost");
+        ItemStack back = suits().withModules(now, SuitItems.modulesOf(now));
+        isTrue(back.equals(old), "not the same when it is off again: " + back);
+        return true;
+    }
+
+    private boolean improvements() {
+        SuitItems suits = new SuitItems(texts(), rules(true));
+        ImprovementSet levels =
+                ImprovementSet.NONE.with(Improvement.PROTECTION, 2).with(Improvement.LASER_PROTECTION, 3);
+        ItemStack plain = suits.create(SuitPiece.HELMET, SuitMaterial.IRON);
+        ItemStack suit =
+                ItemStack.deserializeBytes(suits.withImprovements(plain, levels).serializeAsBytes());
+        isTrue(SuitItems.improvementsOf(suit).equals(levels), "saved as " + SuitItems.improvementsOf(suit));
+        isTrue(SuitItems.isUpgraded(suit) && !SuitItems.isUpgraded(plain), "it could be lost");
+        List<String> lore = suit.lore().stream()
+                .map(PlainTextComponentSerializer.plainText()::serialize)
+                .toList();
+        isTrue(lore.stream().anyMatch(line -> line.contains("Laserschutz 3")), "lore " + lore);
+        isTrue(suits.withImprovements(suit, ImprovementSet.NONE).equals(plain), "something is left");
+        return true;
+    }
+
+    private boolean colors() {
+        SuitItems suits = new SuitItems(texts(), rules(true));
+        for (SuitMaterial material : List.of(SuitMaterial.LEATHER, SuitMaterial.DIAMOND)) {
+            ItemStack plain = suits.create(SuitPiece.CHESTPLATE, material);
+            ItemStack red = suits.withColor(plain, DyeColor.RED);
+            isTrue(SuitItems.dress(red, true), "nothing changed");
+            isTrue(!SuitItems.dress(red, true), "changes again and again");
+            isTrue(red.hasData(DataComponentTypes.DYED_COLOR), "no color with the pack");
+            isTrue(
+                    red.getData(DataComponentTypes.CUSTOM_MODEL_DATA).strings().contains("red"),
+                    "Bedrock does not see the color");
+            SuitItems.dress(red, false);
+            isTrue(!red.hasData(DataComponentTypes.CUSTOM_MODEL_DATA), "still for the pack");
+            boolean isTrimmed = red.hasData(DataComponentTypes.TRIM);
+            isTrue(isTrimmed == (material == SuitMaterial.DIAMOND), material + " has a trim: " + isTrimmed);
+            ItemStack usual = suits.withColor(red, null);
+            SuitItems.dress(usual, false);
+            isTrue(usual.equals(plain), material + ": something is left of the color: " + usual);
+        }
+        return true;
+    }
+
+    private boolean kits() {
+        Upgrade upgrade = new Upgrade("suit_speed", "suit.improvement.speed.name", Material.SUGAR, List.of());
+        ItemStack kit = ItemStack.deserializeBytes(
+                new UpgradeKits(texts()).create(upgrade, 2).serializeAsBytes());
+        isTrue(UpgradeKits.of(kit).orElseThrow().isFor(upgrade, 2), "it is " + UpgradeKits.of(kit));
+        isTrue(kit.getMaxStackSize() == 1, "can be stacked");
+        isTrue(ModuleItems.kindOf(kit).isEmpty(), "it is a module");
+        isTrue(UpgradeKits.of(ItemStack.of(Material.ECHO_SHARD)).isEmpty(), "every echo shard is a level");
+        return true;
+    }
+
     private static ExtraItems items() {
         return JavaPlugin.getPlugin(CyberEnteCore.class).getExtraItems();
     }
 
     private SuitItems suits() {
-        return new SuitItems(texts());
+        return new SuitItems(texts(), rules(false));
+    }
+
+    private SuitRules rules(boolean isCombat) {
+        Path folder = JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
+        return SuitConfig.load(folder, this.server.getLogger()).rules(() -> isCombat);
     }
 
     private Messages texts() {
@@ -125,11 +238,16 @@ final class SuitChecks {
     private boolean materials() {
         for (SuitPiece piece : SuitPiece.values()) {
             for (SuitMaterial material : SuitMaterial.values()) {
+                if (material.isCombatOnly()) {
+                    isTrue(items().create(material.id(piece)).isEmpty(), material + " can be given");
+                    continue;
+                }
                 String id = material.id(piece);
                 ItemStack suit = items().create(id).orElseThrow();
                 Material armor = suit.getType();
                 isTrue(armor.name().equals(material.name() + "_" + piece.name()), id + " is " + armor);
-                isTrue(SuitItems.slotsOf(suit) == material.slots(), id + ": slots " + SuitItems.slotsOf(suit));
+                int slots = suits().slotsOf(suit);
+                isTrue(slots == rules(false).slots(material), id + ": slots " + slots);
                 var modifiers = suit.getItemMeta().getAttributeModifiers(piece.equipmentSlot());
                 modifiers.removeAll(Attribute.BLOCK_BREAK_SPEED);
                 var normal = armor.getDefaultAttributeModifiers(piece.equipmentSlot());
@@ -195,7 +313,7 @@ final class SuitChecks {
         ItemStack expected = items().create("suit_boots").orElseThrow();
         isTrue(modifiers(netherite).equals(modifiers(expected)), "protects " + modifiers(netherite));
         isTrue(SuitItems.modulesOf(netherite).level(SuitModule.MAGNET) == 2, "the module is lost");
-        isTrue(SuitItems.slotsOf(netherite) == 3, "slots " + SuitItems.slotsOf(netherite));
+        isTrue(suits().slotsOf(netherite) == 3, "slots " + suits().slotsOf(netherite));
         isTrue(
                 netherite
                         .getData(DataComponentTypes.EQUIPPABLE)

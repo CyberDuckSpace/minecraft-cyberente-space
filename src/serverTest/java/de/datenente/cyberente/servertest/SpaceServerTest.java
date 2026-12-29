@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.suit.SuitConfig;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.warps.Warps;
 import io.papermc.paper.ServerBuildInfo;
@@ -91,6 +92,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 
 /** Space with CyberEnte and the core, as after its automatic installation: everything is off. */
@@ -238,7 +240,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     armor.setData(DataComponentTypes.DAMAGE, 7);
                     ItemStack boots = craftBoots(armor);
                     isTrue(SuitItems.isSuit(boots), "crafted " + boots);
-                    SuitItems items = new SuitItems(texts());
+                    Path folder = JavaPlugin.getPlugin(CyberEnteSpace.class)
+                            .getDataFolder()
+                            .toPath();
+                    SuitItems items = new SuitItems(
+                            texts(), SuitConfig.load(folder, getLogger()).rules(() -> false));
                     ItemStack kept = items.craft(boots, new ItemStack[] {null, armor});
                     isTrue(SuitItems.isSuit(kept), "no suit: " + kept);
                     isTrue(kept.getEnchantmentLevel(Enchantment.PROTECTION) == 4, "the enchantment is lost: " + kept);

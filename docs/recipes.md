@@ -36,7 +36,7 @@ Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `air_ge
 Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders`.
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
-`suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant. Module gibt es nicht an der Werkbank, sondern an der
+`suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant, mit `combat_suit` auch aus Kette oder Kupfer. Module gibt es nicht an der Werkbank, sondern an der
 Anzugbank in den Stationen ([Preise](configuration.md#anzugbank)).
 
 <img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">

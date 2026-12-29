@@ -43,6 +43,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "lobby_home": true,
     "suit": true,
     "suit_modules": false,
+    "combat_suit": false,
     "chicken": true,
     "chicken_reward": true,
     "recipes": true,
@@ -99,6 +100,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
 | `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Anzugbank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features.md), und jede Mond- und Marsstation bekommt einmal eine Anzugbank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
+| `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features.md): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Anzugbank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
 | `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
 | `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
@@ -435,7 +437,7 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
 
 ## Anzugbank
 
-`suit.json` legt fest, was die Module kosten. Änderungen gelten nach einem Neustart.
+`suit.json` legt fest, was Module und Verbesserungen kosten und wie stark der Kampfanzug ist. Änderungen gelten nach einem Neustart.
 
 ```json
 {
@@ -445,12 +447,31 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
       { "coins": 80, "crystals": 6, "ore": 4 },
       { "coins": 150, "crystals": 8, "ore": 8 }
     ]
+  },
+  "materials": {
+    "iron": { "effectPercent": 60, "slots": 2 }
+  },
+  "improvements": {
+    "speed": {
+      "perLevel": 4,
+      "levels": [
+        { "coins": 150, "crystals": 8, "ore": 2 },
+        { "coins": 400, "crystals": 12, "ore": 10 },
+        { "coins": 1000, "crystals": 16, "ore": 20 }
+      ]
+    }
   }
 }
 ```
 
 - Module: `night_vision`, `scanner`, `air`, `backpack`, `jetpack`, `shield`, `speed`, `mining`, `jump_jets`, `soft_landing`,
   `magnet`. Jedes braucht genau drei Einträge, einen je Stufe. Fehlt eins oder hat es einen Fehler, gilt der mitgelieferte Preis (Hinweis im Log).
+- `materials` (nur mit `combat_suit`): `leather`, `chain`, `copper`, `iron`, `diamond`, `netherite`. `effectPercent` (1 bis 100): wie stark Module und
+  Verbesserungen darin wirken. `slots` (1 bis 3): Plätze für Module; eingebaute bleiben auch, wenn es weniger werden.
+- `improvements` (nur mit `combat_suit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `perLevel`: was jede Stufe in
+  Netherit bringt, 0 bis 100. `levels`: Preis je Stufe, höchstens 5; eine leere Liste nimmt die Verbesserung aus der Bank. Laserschutz aller Teile zusammen
+  höchstens 80 %.
+- Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
 - `crystals`, `ore`: Mondkristalle und Marserz, 0 bis 2304. Ist `moon` oder `mars` ausgeschaltet, wird das Erz dieses Planeten nicht verlangt.
 
