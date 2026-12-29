@@ -24,10 +24,10 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.compass.Needle;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
+import io.netty.channel.ChannelPipeline;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -39,65 +39,74 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tells the client about other items than the inventory has. Paper has no method for a single slot, so this looks for the
- * packet by its name; if a version has another one, drivers get the names of the tools as text.
+ * Tells the client about other items than the inventory has, with {@link HotbarPackets}. If a version of the server has other
+ * packets, drivers get the names of the tools as text.
  */
 final class PacketBar implements VehicleBar {
 
-    /** (player, slot, item) */
-    private final @Nullable MethodHandle send;
+    /** The part of the connection that takes the packets of the game. */
+    private static final String GAME_HANDLER = "packet_handler";
 
+    private final @Nullable HotbarPackets packets;
     private final Logger logger;
     private volatile boolean broken;
 
     PacketBar(Logger logger) {
         this.logger = logger;
-        MethodHandle found = null;
+        HotbarPackets found = null;
         try {
-            found = find();
+            found = new HotbarPackets();
         } catch (ReflectiveOperationException | LinkageError e) {
             logger.log(
                     Level.WARNING, "No pictures in the hotbar of drivers: this server version has another packet", e);
         }
-        this.send = found;
+        this.packets = found;
         this.broken = found == null;
-    }
-
-    private static MethodHandle find() throws ReflectiveOperationException {
-        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-        String craft = org.bukkit.Bukkit.getServer().getClass().getPackageName();
-        Class<?> craftPlayer = Class.forName(craft + ".entity.CraftPlayer");
-        Class<?> craftItem = Class.forName(craft + ".inventory.CraftItemStack");
-        Class<?> item = Class.forName("net.minecraft.world.item.ItemStack");
-        Class<?> serverPlayer = Class.forName("net.minecraft.server.level.ServerPlayer");
-        Class<?> packet = Class.forName("net.minecraft.network.protocol.Packet");
-        Class<?> slotPacket = Class.forName("net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket");
-        Class<?> connection = Class.forName("net.minecraft.server.network.ServerGamePacketListenerImpl");
-
-        MethodHandle handle = lookup.findVirtual(craftPlayer, "getHandle", MethodType.methodType(serverPlayer));
-        MethodHandle connectionOf = lookup.findGetter(serverPlayer, "connection", connection);
-        MethodHandle send = lookup.findVirtual(connection, "send", MethodType.methodType(void.class, packet));
-        MethodHandle create = lookup.findConstructor(slotPacket, MethodType.methodType(void.class, int.class, item));
-        MethodHandle copy = lookup.findStatic(craftItem, "asNMSCopy", MethodType.methodType(item, ItemStack.class));
-
-        MethodHandle toPlayer =
-                MethodHandles.filterArguments(send, 0, MethodHandles.filterReturnValue(handle, connectionOf));
-        MethodHandle packetOf = MethodHandles.filterArguments(create, 1, copy);
-        MethodHandle all = MethodHandles.collectArguments(
-                toPlayer, 1, packetOf.asType(packetOf.type().changeReturnType(packet)));
-        return all.asType(MethodType.methodType(void.class, Player.class, int.class, ItemStack.class));
     }
 
     @Override
     public boolean show(Player driver, List<@Nullable Picture> pictures, boolean bedrock) {
         if (this.broken) return false;
-        // Another window, for example the hold: there the driver needs their own items
-        if (!isOwn(driver.getOpenInventory().getType())) return true;
-        for (int slot = 0; slot < SLOTS; slot++) {
-            Picture picture = slot < pictures.size() ? pictures.get(slot) : null;
-            if (!send(driver, slot, picture == null ? ItemStack.empty() : item(picture, bedrock))) return false;
+        try {
+            List<Object> items = new ArrayList<>();
+            for (int slot = 0; slot < SLOTS; slot++) {
+                Picture picture = slot < pictures.size() ? pictures.get(slot) : null;
+                items.add(this.packets.copy(picture == null ? ItemStack.empty() : item(picture, bedrock)));
+            }
+            filter(driver).show(items);
+            // Another window, for example the hold: there the driver needs their own items
+            if (!isOwn(driver.getOpenInventory().getType())) return true;
+            for (int slot = 0; slot < SLOTS; slot++) this.packets.send(driver, slot, items.get(slot));
+            return true;
+        } catch (Throwable e) {
+            fail(e);
+            return false;
         }
-        return true;
+    }
+
+    /** The one in the connection of the driver, from now on until {@link #hide}. */
+    private HotbarFilter filter(Player driver) throws Throwable {
+        ChannelPipeline pipeline = this.packets.channel(driver).pipeline();
+        if (pipeline.get(HotbarFilter.NAME) instanceof HotbarFilter filter) return filter;
+        HotbarFilter filter = new HotbarFilter(this::withPictures);
+        pipeline.addBefore(GAME_HANDLER, HotbarFilter.NAME, filter);
+        return filter;
+    }
+
+    /** On a thread of the network. */
+    private Object withPictures(Object packet, List<Object> pictures) {
+        if (this.broken) return packet;
+        try {
+            return this.packets.withPictures(packet, pictures);
+        } catch (Throwable e) {
+            fail(e);
+            return packet;
+        }
+    }
+
+    private void fail(Throwable problem) {
+        this.broken = true;
+        this.logger.log(Level.WARNING, "No pictures in the hotbar of drivers", problem);
     }
 
     static boolean isOwn(InventoryType window) {
@@ -116,17 +125,6 @@ final class PacketBar implements VehicleBar {
         return item;
     }
 
-    private boolean send(Player driver, int slot, ItemStack item) {
-        try {
-            this.send.invokeExact(driver, slot, item);
-            return true;
-        } catch (Throwable e) {
-            this.broken = true;
-            this.logger.log(Level.WARNING, "No pictures in the hotbar of drivers", e);
-            return false;
-        }
-    }
-
     @Override
     public void click(Player driver) {
         driver.playSound(driver, Sound.UI_BUTTON_CLICK, 0.3f, 1.8f);
@@ -134,6 +132,19 @@ final class PacketBar implements VehicleBar {
 
     @Override
     public void hide(Player driver) {
+        removeFilter(driver);
         driver.updateInventory();
+    }
+
+    private void removeFilter(Player driver) {
+        if (this.packets == null) return;
+        try {
+            ChannelPipeline pipeline = this.packets.channel(driver).pipeline();
+            if (pipeline.get(HotbarFilter.NAME) != null) pipeline.remove(HotbarFilter.NAME);
+        } catch (NoSuchElementException e) {
+            // The connection has just been closed
+        } catch (Throwable e) {
+            fail(e);
+        }
     }
 }
