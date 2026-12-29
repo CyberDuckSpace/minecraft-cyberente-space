@@ -37,23 +37,29 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
-/** Nobody but monsters is hurt in the zones, and no new monsters appear there. Whether a guard is out makes no difference. */
+/** Nobody but monsters is hurt in the zones, and no new monsters appear there: each with its own switch, whether a guard is out or not. */
 public final class ZonePeace implements Listener {
 
     private final Predicate<Block> isProtected;
-    private final BooleanSupplier enabled;
+    private final BooleanSupplier isSafe;
+    private final BooleanSupplier isGuarded;
 
-    /** @param isProtected from any thread */
-    public ZonePeace(Predicate<Block> isProtected, BooleanSupplier enabled) {
+    /**
+     * @param isProtected from any thread
+     * @param isSafe whether nobody is hurt
+     * @param isGuarded whether no new monsters appear
+     */
+    public ZonePeace(Predicate<Block> isProtected, BooleanSupplier isSafe, BooleanSupplier isGuarded) {
         this.isProtected = isProtected;
-        this.enabled = enabled;
+        this.isSafe = isSafe;
+        this.isGuarded = isGuarded;
     }
 
     /** Before others react to it. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         Entity victim = event.getEntity();
-        if (this.enabled.getAsBoolean()
+        if (this.isSafe.getAsBoolean()
                 && isSheltered(victim)
                 && !isFinal(event.getCause())
                 && this.isProtected.test(victim.getLocation().getBlock())) {
@@ -73,7 +79,7 @@ public final class ZonePeace implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
-        if (this.enabled.getAsBoolean()
+        if (this.isGuarded.getAsBoolean()
                 && Intruders.isUncalled(event.getEntity(), event.getSpawnReason())
                 && this.isProtected.test(event.getLocation().getBlock())) {
             event.setCancelled(true);

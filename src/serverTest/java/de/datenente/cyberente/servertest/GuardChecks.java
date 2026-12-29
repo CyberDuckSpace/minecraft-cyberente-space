@@ -88,7 +88,7 @@ final class GuardChecks {
                 place -> this.watched.get(),
                 this.enabled::get));
         GuardListener listener = new GuardListener(guards);
-        ZonePeace peace = new ZonePeace(this::isPlatform, this.enabled::get);
+        ZonePeace peace = new ZonePeace(this::isPlatform, this.enabled::get, this.enabled::get);
         for (Listener part : new Listener[] {listener, peace}) {
             this.server.getServer().getPluginManager().registerEvents(part, this.server);
         }

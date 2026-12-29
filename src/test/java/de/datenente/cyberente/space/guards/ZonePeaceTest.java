@@ -46,8 +46,9 @@ import org.junit.jupiter.api.Test;
 class ZonePeaceTest {
 
     private boolean isInside = true;
-    private boolean isOn = true;
-    private final ZonePeace peace = new ZonePeace(block -> this.isInside, () -> this.isOn);
+    private boolean isSafe = true;
+    private boolean isGuarded = true;
+    private final ZonePeace peace = new ZonePeace(block -> this.isInside, () -> this.isSafe, () -> this.isGuarded);
 
     private <T extends Entity> EntityDamageEvent hurt(Class<T> type, DamageCause cause) {
         T victim = mock(type);
@@ -105,13 +106,17 @@ class ZonePeaceTest {
     }
 
     @Test
-    void onlyInTheZonesAndWhileItIsOn() {
+    void onlyInTheZonesAndEachWithItsOwnSwitch() {
         this.isInside = false;
         goesOn(hurt(Player.class, DamageCause.FALL));
         goesOn(appears(SpawnReason.NATURAL));
         this.isInside = true;
-        this.isOn = false;
+        this.isSafe = false;
         goesOn(hurt(Player.class, DamageCause.FALL));
+        isStopped(appears(SpawnReason.NATURAL));
+        this.isSafe = true;
+        this.isGuarded = false;
+        isStopped(hurt(Player.class, DamageCause.FALL));
         goesOn(appears(SpawnReason.NATURAL));
     }
 

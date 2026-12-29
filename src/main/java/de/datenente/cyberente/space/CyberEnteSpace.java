@@ -188,6 +188,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
             Feature.BASES,
+            Feature.SAFE_ZONES,
             Feature.GUARDS,
             Feature.GRAVITY_LASER,
             Feature.GUNS,

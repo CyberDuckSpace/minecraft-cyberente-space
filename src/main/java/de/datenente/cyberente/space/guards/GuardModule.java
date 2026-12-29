@@ -51,7 +51,10 @@ public final class GuardModule {
                 features.when(Feature.GUARDS)));
         PluginManager events = plugin.getServer().getPluginManager();
         events.registerEvents(new GuardListener(this.guards), plugin);
-        events.registerEvents(new ZonePeace(this.guards::isProtected, features.when(Feature.GUARDS)), plugin);
+        events.registerEvents(
+                new ZonePeace(
+                        this.guards::isProtected, features.when(Feature.SAFE_ZONES), features.when(Feature.GUARDS)),
+                plugin);
         new GuardPatrol(scheduler, this.guards, place -> isNear(zone, place)).start();
         features.onChange(Feature.GUARDS, on -> {
             if (!on) this.guards.removeAll();

@@ -273,7 +273,7 @@ Tod, Weltwechsel, Verlassen, Absturz und Stopp mit Sachen im Fenster und an der 
 
 ## Zu prüfen: Wachen
 
-Schalter `guards`, aus bis ein Admin ihn einschaltet. Geprüft nur mit Unit-Tests, `GuardChecks` ist geschrieben, aber noch nicht gelaufen. Offen: Aussehen beim
+Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft nur mit Unit-Tests, `GuardChecks` ist geschrieben, aber noch nicht gelaufen. Offen: Aussehen beim
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
 
 ## Zu prüfen: UFO und Raumschiffe

@@ -25,13 +25,12 @@ package de.datenente.cyberente.space.guards;
 
 import java.util.List;
 import java.util.Set;
-import org.bukkit.entity.Boss;
+import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
-import org.bukkit.entity.Warden;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -57,7 +56,7 @@ final class Intruders {
     private Intruders() {}
 
     /**
-     * Monsters that belong to nobody. The opponents of missions have a name. On the region of the entity.
+     * Monsters that belong to nobody. The opponents of missions have a name, and the dragon belongs to the End. On the region of the entity.
      */
     static boolean isIntruder(Entity entity) {
         return entity instanceof Enemy
@@ -65,7 +64,7 @@ final class Intruders {
                 && !mob.isDead()
                 && !mob.isInvulnerable()
                 && !isKept(mob)
-                && !isTooStrong(mob);
+                && !(mob instanceof EnderDragon);
     }
 
     /** Somebody wants it here. One in a gravity laser does not think for itself, like those that others make stand still. */
@@ -75,11 +74,6 @@ final class Intruders {
                 || mob instanceof Tameable pet && pet.isTamed()
                 || !mob.hasAI()
                 || !mob.isAware();
-    }
-
-    /** They come only when somebody calls them, and the gravity laser does not take them either. */
-    private static boolean isTooStrong(Mob mob) {
-        return mob instanceof Boss || mob instanceof Warden;
     }
 
     /** Whether it would appear in the zone by itself. */

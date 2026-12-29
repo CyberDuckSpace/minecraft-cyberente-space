@@ -48,7 +48,9 @@ public enum Feature implements Switch<Feature> {
     AIR_GENERATOR("feature.air-generator", null),
     /** Wings for the main stations, side bases and broken bases on moon and Mars; what is built stays. */
     BASES("feature.larger-bases", null),
-    /** Protected zones on moon and Mars: guards shoot the monsters, no new ones appear, and nobody else is hurt. */
+    /** Nobody but monsters is hurt in the protected zones on moon and Mars. */
+    SAFE_ZONES("feature.safe-zones", null),
+    /** Protected zones on moon and Mars: guards shoot the monsters, and no new ones appear. */
     GUARDS("feature.guards", null),
     COWS("feature.cows", MOON),
     METEOROIDS("feature.meteoroids", MOON),
@@ -125,8 +127,17 @@ public enum Feature implements Switch<Feature> {
         return Optional.of(
                 switch (this) {
                     case VEHICLE, CARS, BOATS, UFO, SHIPS, ROCKETS -> "features.group.vehicles";
-                    case MOON, MARS, STATION, ZONE_BORDER, AIR_GENERATOR, BASES, GUARDS, COWS, METEOROIDS, LASERS ->
-                        "features.group.planets";
+                    case MOON,
+                            MARS,
+                            STATION,
+                            ZONE_BORDER,
+                            AIR_GENERATOR,
+                            BASES,
+                            SAFE_ZONES,
+                            GUARDS,
+                            COWS,
+                            METEOROIDS,
+                            LASERS -> "features.group.planets";
                     case MISSIONS, GRAVITY_LASER, GUNS, PICKUP_ORDERS -> "features.group.missions";
                     case SUIT, SUIT_MODULES, CHICKEN, CHICKEN_REWARD, RECIPES, FLAGS, FLAG_WIND ->
                         "features.group.items";

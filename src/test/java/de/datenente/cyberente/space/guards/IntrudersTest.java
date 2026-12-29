@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Cow;
+import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Phantom;
@@ -84,9 +85,10 @@ class IntrudersTest {
     }
 
     @Test
-    void bossesAreSpared() {
-        assertFalse(isShot(Wither.class));
-        assertFalse(isShot(Warden.class));
+    void strongOnesAreShotToo() {
+        assertTrue(isShot(Wither.class));
+        assertTrue(isShot(Warden.class));
+        assertFalse(isShot(EnderDragon.class));
     }
 
     @Test
