@@ -78,8 +78,7 @@
     "fog_cat": { "loot": [] }
   },
   "moon": {
-    "maxMonstersNear": 3,
-    "strengthPercent": 50
+    "maxMonstersNear": 3
   },
   "meteoroids": {
     "everyMinutes": 3,

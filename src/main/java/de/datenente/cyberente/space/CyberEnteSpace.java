@@ -827,7 +827,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 tools);
     }
 
-    /** Monsters and animals of Mars, weak monsters and showers of meteoroids on the moon. */
+    /** Monsters and animals of Mars, monsters and showers of meteoroids on the moon. */
     private void registerLife(Context context, Moon moon, MissionBoard board) {
         LifeModule.Services services = new LifeModule.Services(
                 this,

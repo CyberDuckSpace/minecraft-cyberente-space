@@ -120,9 +120,10 @@ final class OrderMenu {
                 this::crates);
         for (Order order : listing.page().orders()) {
             Component label = this.messages.text(
-                    "freight.list.entry",
+                    "freight.list.entry-time",
                     visit.service().format(order.wage()),
                     order.stacks(),
+                    this.texts.time(order),
                     this.texts.place(order.crate()));
             add(buttons, label, Material.PAPER, clicker -> order(clicker, order));
         }

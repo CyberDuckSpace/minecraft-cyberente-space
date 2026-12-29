@@ -54,7 +54,7 @@ public record SuitConfig(SuitPrices modules, Map<SuitMaterial, Grade> materials,
 
     private static final int MAX_PER_LEVEL = 100;
 
-    /** Writes the file if there is none yet; one from before the combat suits gets the new parts. */
+    /** Writes the file if there is none yet; an older one gets what is new. */
     public static SuitConfig load(Path dataDirectory, Logger logger) {
         return read(file(logger).load(dataDirectory, SuitConfig::addMissing), logger);
     }
@@ -66,7 +66,7 @@ public record SuitConfig(SuitPrices modules, Map<SuitMaterial, Grade> materials,
             own.add(part, template.get(part).deepCopy());
             isChanged = true;
         }
-        return isChanged;
+        return ModuleResin.add(own, template) || isChanged;
     }
 
     private static TemplateFile file(Logger logger) {

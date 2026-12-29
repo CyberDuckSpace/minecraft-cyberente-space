@@ -81,7 +81,7 @@ class CargoRulesTest {
 
     private static Order order(OrderState state, Order.@Nullable Trip trip) {
         Crate crate = new Crate(BOX, OWNER, "Owner", "minecraft:moon", 1, 2, 3);
-        return new Order(new UUID(3, 1), crate, "minecraft:mars", 50, 1, state, trip);
+        return new Order(new UUID(3, 1), crate, "minecraft:mars", 50, 1, 6, state, trip);
     }
 
     // region Access

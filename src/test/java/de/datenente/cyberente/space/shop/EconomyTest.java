@@ -217,8 +217,16 @@ class EconomyTest {
                 .orElseThrow();
         double stages = price("ship_fighter") / mean;
         assertTrue(stages > 50 && stages < 100, stages + " stages");
-        int limit = this.catalog.buyer().dailyLimit();
-        assertTrue(price("ship_fighter") >= 14 * limit, "two weeks of a farm are enough");
+    }
+
+    /** The user wants it like that: with a farm alone the best ship takes four days. */
+    @Test
+    void theLimitOfADayFollowsTheBestShip() {
+        int dearest = this.sold.stream().mapToInt(ShopOffer::price).max().orElseThrow();
+        assertEquals(price("ship_fighter"), dearest);
+        long limit = this.catalog.buyer().dailyLimit().of(dearest);
+        assertEquals(3000, limit);
+        assertEquals(4, Math.ceilDiv(dearest, limit), "days");
     }
     // endregion
 }

@@ -49,6 +49,7 @@ import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.Monster;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.persistence.PersistentDataType;
@@ -57,7 +58,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Monsters and animals of moon and Mars as far as they need no player. */
 final class LifeChecks {
 
+    /** On the moon it is on the night side. */
     private static final int FAR = 3000;
+
+    private static final int DAY_SIDE = 4000;
 
     private final SpaceServerTest server;
 
@@ -84,7 +88,7 @@ final class LifeChecks {
         this.server.check("monsters of Mars appear, are marked and go without players", () -> monsters(mars));
         this.server.check("animals of Mars stay what they are in a ship", () -> animals(mars));
         this.server.check("a moon cow wears a suit", () -> suit(moon));
-        this.server.check("only weak monsters appear by themselves on the moon", () -> weak(moon));
+        this.server.check("monsters appear by themselves only on the night side of the moon", () -> sides(moon));
     }
 
     /** After the checks of the planets: switching Verdania on makes its world. */
@@ -98,16 +102,20 @@ final class LifeChecks {
 
     /** A place far away from everything built, in a chunk that ticks. */
     private Location place(String name) throws Exception {
+        return place(name, FAR);
+    }
+
+    private Location place(String name, int x) throws Exception {
         World world = Objects.requireNonNull(this.server.onServer(() -> Bukkit.getWorld(name)));
         return this.server.onServer(() -> {
-            world.setChunkForceLoaded(FAR >> 4, FAR >> 4, true);
-            return world.getHighestBlockAt(FAR + 8, FAR + 8).getLocation().add(0.5, 1, 0.5);
+            world.setChunkForceLoaded(x >> 4, FAR >> 4, true);
+            return world.getHighestBlockAt(x + 8, FAR + 8).getLocation().add(0.5, 1, 0.5);
         });
     }
 
     private void leave(Location place) throws Exception {
         this.server.onServer(() -> {
-            place.getWorld().setChunkForceLoaded(FAR >> 4, FAR >> 4, false);
+            place.getWorld().setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, false);
             return null;
         });
     }
@@ -221,21 +229,30 @@ final class LifeChecks {
         leave(place);
     }
 
-    private void weak(String moon) throws Exception {
+    private void sides(String moon) throws Exception {
         this.server.space("enable moon_monsters");
-        Location place = place(moon);
+        Location night = place(moon);
+        Location day = place(moon, DAY_SIDE);
         this.server.onServer(() -> {
-            World world = place.getWorld();
-            isTrue(!world.spawn(place, Creeper.class, SpawnReason.NATURAL).isValid(), "a creeper");
-            Zombie zombie = world.spawn(place, Zombie.class, SpawnReason.NATURAL);
-            isTrue(zombie.isValid(), "no zombie");
-            isTrue(zombie.getHealth() <= 10, "as strong as usual: " + zombie.getHealth());
-            zombie.remove();
-            isTrue(world.spawn(place, Creeper.class).isValid(), "called ones are not touched");
-            world.getNearbyEntitiesByType(Creeper.class, place, 8).forEach(Entity::remove);
+            isTrue(!isThere(day, SpawnReason.NATURAL), "a creeper by day");
+            isTrue(isThere(day, SpawnReason.CUSTOM), "called ones are not touched");
+            isTrue(isThere(night, SpawnReason.NATURAL), "no creeper at night");
+            Zombie zombie = night.getWorld().spawn(night, Zombie.class, SpawnReason.NATURAL);
+            isTrue(zombie.isValid() && zombie.getHealth() >= 20, "not as strong as usual: " + zombie.getHealth());
+            for (int i = 0; i < 5; i++) night.getWorld().spawn(night, Zombie.class, SpawnReason.NATURAL);
+            isTrue(!isThere(night, SpawnReason.NATURAL), "a crowd");
+            night.getWorld().getNearbyEntitiesByType(Monster.class, night, 8).forEach(Entity::remove);
             return null;
         });
         this.server.space("disable moon_monsters");
-        leave(place);
+        leave(night);
+        leave(day);
+    }
+
+    private static boolean isThere(Location place, SpawnReason reason) {
+        Creeper creeper = place.getWorld().spawn(place, Creeper.class, reason);
+        boolean isValid = creeper.isValid();
+        creeper.remove();
+        return isValid;
     }
 }

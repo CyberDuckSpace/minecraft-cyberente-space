@@ -87,7 +87,7 @@
     {
       "name": "Flugzeuge",
       "icon": "plane_sport",
-      "stations": ["moon"],
+      "stations": ["moon", "end"],
       "items": [
         { "item": "plane_sport", "price": 1500 },
         { "item": "plane_travel", "price": 2500 },
@@ -128,7 +128,7 @@
   ],
   "purchases": {
     "name": "Vega",
-    "dailyLimit": 500,
+    "dailyLimitPercent": 30,
     "groups": [
       {
         "name": "Ernte und Brennstoff",
@@ -178,5 +178,6 @@
         ]
       }
     ]
-  }
+  },
+  "news": ["Flugzeuge: end"]
 }

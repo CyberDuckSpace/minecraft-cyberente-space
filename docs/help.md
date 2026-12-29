@@ -76,7 +76,7 @@ ausgeschaltet, fehlt ihr Thema.
   Redstoneblock, Eisenbarren. Stell ihn auf 3×3 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er
   bereit ist, und blendet die Grenze seines Schutzes ein oder aus.
 - Mit `meteor_showers`: Meteoroiden sind gefährlich und kommen auch als Schauer. Ein Schatten am Boden zeigt, wo einer einschlägt. Unter einem Dach und in geschützten Bereichen bist du sicher.
-- Mit `moon_monsters`: Monster gibt es auf dem Mond nur wenige und schwache. Weit draußen triffst du selten auf Plünderer.
+- Mit `moon_monsters`: Monster gibt es auf dem Mond nur auf der Nachtseite. Weit draußen triffst du selten auf Plünderer.
 - In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.
 - Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.
 - Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.
@@ -282,9 +282,10 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 
 ## 🚚 Abholaufträge – `/cyberente help pickup_orders` (oder `abholauftrag`, `verladekiste`)
 
-- Stell eine Verladekiste dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf. Den Lohn hinterlegst du dabei.
+- Stell eine Verladekiste dort auf, wo du abbaust, und füll sie. Ein Klick darauf öffnet sie oder gibt einen Abholauftrag auf.
+- Du wählst Station und Zeit und hinterlegst den Lohn. Mehr Zeit kostet weniger, mehr bieten geht immer.
 - Bis die Fracht da ist, bleibt die Kiste zu. Solange niemand den Auftrag angenommen hat, kannst du ihn zurückziehen.
-- Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen, und du hast dafür begrenzt Zeit.
+- Aufträge zeigt `/auction orders`. Annehmen kannst du immer nur einen. Die Zeit dafür steht dabei.
 - Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.
 - Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.
 - Mit `cargo_boxes`: Mit **Frachtboxen**: Den Auftrag gibst du in der Box auf. Wer ihn annimmt, holt die ganze Box mit Gravitationslaser oder Traktorstrahl. Schafft er es nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück.

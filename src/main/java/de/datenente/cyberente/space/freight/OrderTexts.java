@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.auction.ItemFacts;
 import de.datenente.cyberente.space.freight.Order.Trip;
 import de.datenente.cyberente.space.storage.StationBases;
@@ -40,15 +41,20 @@ import org.bukkit.inventory.ItemStack;
 /** How crates and orders are described in the windows. */
 final class OrderTexts {
 
+    /** Minutes are more useful than hours up to then. */
+    private static final Duration LONG = Duration.ofHours(2);
+
     private final Messages messages;
     private final StationBases bases;
     private final ItemFacts facts;
+    private final AuctionConfig.Orders limits;
     private final Clock clock;
 
-    OrderTexts(Messages messages, StationBases bases, Clock clock) {
+    OrderTexts(Messages messages, StationBases bases, AuctionConfig.Orders limits, Clock clock) {
         this.messages = messages;
         this.bases = bases;
         this.facts = new ItemFacts(messages);
+        this.limits = limits;
         this.clock = clock;
     }
 
@@ -67,6 +73,7 @@ final class OrderTexts {
         text.add(this.messages.text("freight.order.from", place(order.crate())));
         text.add(this.messages.text(
                 "freight.order.to", this.bases.find(order.base()).name()));
+        if (order.trip() == null) text.add(this.messages.text("freight.order.time", time(order)));
         this.facts.contents(goods, text);
         state(order).ifPresent(text::add);
         return text;
@@ -78,13 +85,23 @@ final class OrderTexts {
         if (order.state() == OrderState.POSTING) return Optional.of(this.messages.text("freight.state.posting"));
         if (trip == null) return Optional.empty();
         return Optional.of(this.messages.text(
-                trip.ship() == null ? "freight.state.accepted" : "freight.state.loaded",
+                trip.ship() == null ? "freight.state.on-the-way" : "freight.state.on-board",
                 trip.carrierName(),
-                minutesLeft(trip)));
+                timeLeft(trip)));
     }
 
-    private long minutesLeft(Trip trip) {
-        return Math.max(
-                0, Duration.between(this.clock.instant(), trip.deadline()).toMinutes());
+    /** How long a carrier has for it. */
+    Component time(Order order) {
+        return hours(this.limits.duration(order.hours()));
+    }
+
+    Component hours(Duration time) {
+        return this.messages.text("freight.time.hours", time.toHours());
+    }
+
+    private Component timeLeft(Trip trip) {
+        Duration left = Duration.between(this.clock.instant(), trip.deadline());
+        if (left.compareTo(LONG) >= 0) return hours(left);
+        return this.messages.text("freight.time.minutes", Math.max(0, left.toMinutes()));
     }
 }

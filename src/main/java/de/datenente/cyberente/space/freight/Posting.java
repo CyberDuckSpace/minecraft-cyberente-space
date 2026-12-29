@@ -25,14 +25,22 @@ package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.space.payments.Cashier.Charge;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One try to post an order.
  *
  * @param id new for every try, also of the order: a refused one must not be paid later
  * @param base the station where the goods go
+ * @param hours how long the carrier has; null in an unfinished one from before customers chose it
  */
-public record Posting(UUID id, UUID crate, UUID owner, String base, long wage) {
+public record Posting(
+        UUID id,
+        UUID crate,
+        UUID owner,
+        String base,
+        long wage,
+        @Nullable Integer hours) {
 
     Charge charge() {
         return new Charge(this.owner, this.wage, "pickup order", "space:freight:post:" + this.id + ":" + this.owner);

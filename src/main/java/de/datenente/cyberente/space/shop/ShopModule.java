@@ -120,7 +120,7 @@ public final class ShopModule {
                 new SaleDesk.Services(logger, scheduler, messages, core::getMoney, core.getSlotPictures(), clock),
                 new SalesDatabase(database),
                 stock.buyList(),
-                () -> stock.buyer().dailyLimit(),
+                stock::dailyLimit,
                 selling,
                 ownGoods);
         listen(new SaleListener(this.desk));

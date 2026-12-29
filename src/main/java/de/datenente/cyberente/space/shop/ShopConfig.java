@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.shop;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import de.datenente.cyberente.utils.configuration.JsonPart;
@@ -42,8 +43,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * {@code shop.json}: what the shop sells and buys. Written once from the bundled file; mistakes in it are skipped and
- * logged. A file from before the shop bought anything has no {@code purchases}: then those of the bundled one count. An
+ * {@code shop.json}: what the shop sells and buys. Written once from the bundled file, an older one gets
+ * what is new ({@link ShopUpdate}); mistakes in it are skipped and logged. A file from before the shop bought anything has no {@code purchases}: then those of the bundled one count. An
  * item that does not exist is no mistake here: its feature may be off or come with an update.
  */
 final class ShopConfig {
@@ -64,6 +65,11 @@ final class ShopConfig {
     private static final int MAX_AMOUNT = ShopOffer.SLOTS * 64;
 
     private static final int MAX_PRICE = 1_000_000;
+    private static final int MAX_PERCENT = 1000;
+
+    static final String PURCHASES = "purchases";
+    static final String FIXED_LIMIT = "dailyLimit";
+    static final String LIMIT_PERCENT = "dailyLimitPercent";
 
     private final Logger logger;
     private final TemplateFile file;
@@ -74,7 +80,7 @@ final class ShopConfig {
     }
 
     ShopCatalog load(Path dataDirectory) {
-        return read(this.file.load(dataDirectory));
+        return read(this.file.load(dataDirectory, ShopUpdate::apply));
     }
 
     /**
@@ -110,13 +116,25 @@ final class ShopConfig {
     }
 
     private static ShopCatalog read(JsonPart json) {
-        JsonPart purchases = json.part("purchases");
+        JsonPart purchases = json.part(PURCHASES);
         return new ShopCatalog(
                 json.list("groups", group -> group(group, group.text("icon", ITEM, NO_ITEM))),
                 new ShopCatalog.Buyer(
                         purchases.text("name", NAME, NO_NAME),
-                        purchases.number("dailyLimit", 1, MAX_PRICE),
+                        dailyLimit(purchases),
                         purchases.list("groups", group -> group(group, "paper"))));
+    }
+
+    /** A fixed number of the admin comes first. */
+    private static DailyLimit dailyLimit(JsonPart purchases) {
+        if (purchases.has(FIXED_LIMIT)) {
+            try {
+                return DailyLimit.fixed(purchases.number(FIXED_LIMIT, 1, MAX_PRICE));
+            } catch (JsonParseException mistake) {
+                // The bundled file has none to fall back to; the log says already what is wrong
+            }
+        }
+        return DailyLimit.share(purchases.number(LIMIT_PERCENT, 1, MAX_PERCENT));
     }
 
     private static ShopGroup group(JsonPart group, String icon) {

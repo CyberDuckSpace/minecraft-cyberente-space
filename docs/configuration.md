@@ -101,7 +101,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `meteor_showers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
-| `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur wenige, schwache Zombies und Spinnen, und weit draußen selten ein kleiner Trupp Plünderer |
+| `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur auf der Nachtseite, höchstens drei auf einmal in der Nähe, und weit draußen selten ein kleiner Trupp Plünderer |
 | `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
 | `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
 | `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
@@ -338,8 +338,8 @@ ihre `id` auch dort.
   liegt es nah. Es gilt nicht für `deliver`, `transport`, Nebenbasen und feste Plätze, bei `haul` nur für den Start. `fail.minutes` gilt für ein nahes Ziel, für
   weite kommen 2 Minuten je 100 Blöcke über 150 dazu.
 
-Eine Datei von früher bekommt die Entfernungen einmal beim Start: nur bei mitgelieferten Missionen, deren Aufgabe und Stufenzahl noch
-stimmen. Danach steht `"distances": true` darin, und was ein Admin löscht, bleibt weg.
+Eine Datei von früher bekommt Entfernungen und `coinItem` einmal beim Start: nur bei mitgelieferten Missionen, deren Aufgabe und Stufenzahl noch
+stimmen, `coinItem` nur bei unverändertem Lohn. Danach stehen `"distances": true` und `"coinItems": true` darin, und was ein Admin löscht, bleibt weg.
 - `items`: Belohnung, darf fehlen.
 
 Gemeinsame [Missionen in der Party](features.md#missionen-in-der-party) gibt es, sobald in Core `party` eingeschaltet ist. Einen
@@ -370,7 +370,7 @@ umbenennen und neu starten.
   ],
   "purchases": {
     "name": "Vega",
-    "dailyLimit": 500,
+    "dailyLimitPercent": 30,
     "groups": [
       {
         "name": "Ernte und Brennstoff",
@@ -398,7 +398,8 @@ umbenennen und neu starten.
 - `without`: nur im Shop, solange es dieses andere Item nicht gibt, zum Beispiel weil sein Schalter aus ist:
   `{ "item": "iron_sword", "price": 12, "without": "energy_blade" }`.
 
-Neues Angebot gibt es nur in neuen Dateien von selbst. In eine vorhandene trägt man es ein, zum Beispiel
+Was `news` nennt (`Gruppe`, `Gruppe: Station` oder `Gruppe: Item`), trägt das Plugin in eine vorhandene Datei einmal nach. Eine Gruppe, die nicht mehr genau
+so ist, wie sie mitgeliefert wurde, bleibt unverändert, und was ein Admin löscht, kommt nicht wieder. Alles ältere trägt man selbst ein, zum Beispiel
 `{ "item": "gravity_laser", "price": 150 }`, `{ "item": "laser_gun", "price": 200 }`, `{ "item": "ship_rocket", "amount": 8, "price": 30 }`,
 bei den [Kampf-Sachen](features.md#kampf-sachen) `{ "item": "energy_blade", "price": 120 }`, `{ "item": "energy_shield", "price": 150 }`,
 `{ "item": "space_ration", "amount": 8, "price": 20 }`, `{ "item": "med_kit", "price": 35 }`, `{ "item": "vehicle:armored", "price": 4000 }`, wobei Eisenschwert,
@@ -418,8 +419,9 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 `purchases` ist, was Vega kauft (Schalter `selling`). Fehlt es in einer Datei von früher, gilt das mitgelieferte.
 
-- `name`: wie sie heißt. `dailyLimit`: so viele Space Coins kann jeder Spieler am Tag damit verdienen, auf allen Servern mit derselben
-  Datenbank zusammen. Der Tag wechselt um Mitternacht der Serverzeit.
+- `name`: wie sie heißt. `dailyLimitPercent`: so viel kann jeder Spieler am Tag damit verdienen, in Prozent vom teuersten Angebot, das es gerade zu kaufen
+  gibt (1 bis 1000, mitgeliefert sind es 3000 Coins), auf allen Servern mit derselben Datenbank zusammen. Mit `dailyLimit` statt dessen gilt eine feste Zahl; das alte `500` stellt
+  das Plugin einmal um. Der Tag wechselt um Mitternacht der Serverzeit.
 - `groups`: wie oben, ohne `icon`. `price` bekommt der Spieler für `amount` Stück, gekauft werden nur ganze Packen.
 - Sie kauft nur, was genau so aussieht wie neu: nichts Verzaubertes, Benanntes, Beschädigtes, Gefülltes und nichts Geliehenes.
 - Der Preis muss unter dem liegen, was das Item oder alle Zutaten dafür im Shop kosten. Sonst kauft sie es nicht, und das Log nennt es
@@ -497,7 +499,8 @@ die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe
 - Fehlt `materials` oder `improvements` in einer älteren Datei, wird es beim Start ergänzt.
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core ausgeschaltet, zahlt man nur Kristalle und Erz.
 - `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` ausgeschaltet, wird das Erz dieses
-  Planeten nicht verlangt. In eine Datei von früher trägt man `resin` selbst ein.
+  Planeten nicht verlangt. Eine Datei von früher bekommt `resin` bei den Modulen einmal, wo der Preis
+  sonst unverändert ist; danach steht `"resin": true` darin.
 
 Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log. Dann stellt ein Admin die Bank selbst auf: `/build`, dann
 `/give <spieler> cyberente:suit_bench`. Sie arbeitet nur im geschützten Bereich einer Station.
@@ -555,6 +558,10 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
   "pickupOrders": {
     "maxCrates": 3,
     "hours": 2,
+    "times": [
+      { "hours": 1, "factor": 3 },
+      { "hours": 24, "factor": 1 }
+    ],
     "minWage": 1,
     "maxWage": 1000000
   }
@@ -564,8 +571,10 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
 - `offers`: Angebote je Spieler (1 bis 100), wie lange sie stehen (1 bis 8760 Stunden), kleinster und größter Preis für den ganzen
   Stapel (1 bis 1.000.000.000) und die Gebühr in Prozent (0 bis 50, abgerundet). Sie geht vom Preis ab, den der Verkäufer bekommt, und
   verschwindet. Für ein Angebot gelten Dauer und Gebühr vom Zeitpunkt, an dem es aufgegeben wurde.
-- `pickupOrders`: Verladekisten je Spieler (1 bis 100), wie lange jemand für einen angenommenen Auftrag Zeit hat (1 bis 8760 Stunden),
-  kleinster und größter Lohn.
+- `pickupOrders`: Verladekisten je Spieler (1 bis 100), kleinster und größter Lohn.
+  - `times`: Zeiten zur Auswahl für den, der zahlt (1 bis 8760 Stunden, mitgeliefert 1, 2, 6, 12 und 24), und ihr Faktor (0 bis 100). Mindestlohn: `minWage` plus ein Coin je
+    100 Blöcke, mal Faktor, aufgerundet, nie über `maxWage`. In eine andere Welt zählen immer 2000 Blöcke. Die Zeit läuft ab dem Annehmen.
+  - `hours`: die Zeit für Aufträge von früher ohne eigene, und die einzige, wenn `times` leer ist.
 - `cargoBoxes.maxPerPlayer`: Frachtboxen je Spieler, 1 bis 100, zusammen mit alten Verladekisten.
 
 ## Leben auf Mond und Mars
@@ -585,7 +594,7 @@ falsche Werte gilt der Standard (Hinweis im Log).
 | `kinds.<art>.health`, `damage`, `loot` | siehe Datei | Leben und Schaden in halben Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder`. Beute: `item`, `min`, `max`, `chance` (Prozent) |
 | `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | Dasselbe für die Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
 | `verdania.chancePerMinute`, `maxNearPlayer` | `25`, `4` | Dasselbe für die Tiere auf Verdania: `glow_panda`, `crystal_deer`, `glow_parrot` und `fog_cat`, `loot` ist leer |
-| `moon.maxMonstersNear`, `strengthPercent` | `3`, `50` | Die üblichen Monster auf dem Mond: höchstens so viele im Umkreis von 48 Blöcken, so stark |
+| `moon.maxMonstersNear` | `3` | Die üblichen Monster auf der Nachtseite des Mondes: Sind so viele im Umkreis von 48 Blöcken, kommen keine neuen |
 | `meteoroids.everyMinutes` | `3` | Im Schnitt fällt je Spieler einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
 | `meteoroids.damage`, `radius` | `12`, `8` | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |
 | `meteoroids.showerEveryMinutes`, `showerRocks` | `45`, `14` | Abstand der Schauer im Schnitt und Meteoroiden je Spieler (höchstens für vier) |

@@ -107,6 +107,16 @@ class LifeConfigTest {
         assertEquals(usual.kinds().get(MonsterKind.RAIDER).loot(), raider.loot());
     }
 
+    /** Files from before the usual monsters were on the night side say how weak they are. */
+    @Test
+    void anOldFileKeepsItsLimitOnTheMoon() {
+        assertEquals(
+                7,
+                read("{\"moon\": {\"maxMonstersNear\": 7, \"strengthPercent\": 50}}")
+                        .moonMonstersNear());
+        assertEquals(3, read("{\"moon\": {\"strengthPercent\": 50}}").moonMonstersNear());
+    }
+
     @Test
     void wrongLootIsSkipped() {
         LifeConfig config = read("""

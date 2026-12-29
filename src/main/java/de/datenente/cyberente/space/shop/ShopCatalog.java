@@ -36,8 +36,7 @@ record ShopCatalog(List<ShopGroup> groups, Buyer buyer) {
      * Who buys from players.
      *
      * @param name for players
-     * @param dailyLimit how much a player can earn with it on one day, on all servers together
      * @param groups what she buys; the price is what the player gets
      */
-    record Buyer(String name, int dailyLimit, List<ShopGroup> groups) {}
+    record Buyer(String name, DailyLimit dailyLimit, List<ShopGroup> groups) {}
 }

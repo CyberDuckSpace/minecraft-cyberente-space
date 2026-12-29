@@ -104,6 +104,24 @@ class SuitConfigTest {
     }
 
     @Test
+    void anOldFileGetsTheResinOnce() throws Exception {
+        String old = """
+                {"modules": {
+                  "air": [{"coins": 30, "crystals": 4, "ore": 0}, {"coins": 60, "crystals": 6, "ore": 2},
+                          {"coins": 120, "crystals": 8, "ore": 6}],
+                  "scanner": [{"coins": 60, "crystals": 6, "ore": 0}, {"coins": 120, "crystals": 8, "ore": 6},
+                              {"coins": 999, "crystals": 12, "ore": 12}]}}""";
+        SuitConfig config = load(old);
+        assertEquals(6, config.modules().price(SuitModule.AIR, 3).resin());
+        assertEquals(0, config.modules().price(SuitModule.AIR, 2).resin());
+        assertEquals(0, config.modules().price(SuitModule.SCANNER, 3).resin(), "the price of the admin");
+
+        String written = Files.readString(this.folder.resolve(SuitConfig.FILE_NAME));
+        config = load(written.replace(",\n        \"resin\": 6", ""));
+        assertEquals(0, config.modules().price(SuitModule.AIR, 3).resin(), "he does not want it");
+    }
+
+    @Test
     void wrongValuesAreTheUsualOnes() throws Exception {
         JsonObject json = JsonFiles.resource(SuitConfig.class, SuitConfig.FILE_NAME, this.logger)
                 .orElseThrow();

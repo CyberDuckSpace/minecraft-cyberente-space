@@ -47,6 +47,7 @@ import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import de.datenente.cyberente.space.storage.StoredItems;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -55,6 +56,7 @@ import java.util.function.Function;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 /** Loading crates and pickup orders with a real database: wages, races and what a crash leaves behind. */
 final class FreightChecks {
@@ -64,12 +66,14 @@ final class FreightChecks {
     private static final long WAGE = 50;
     private static final int GOODS = 100;
     private static final Duration DURATION = Duration.ofHours(2);
+    private static final int HOURS = 6;
 
     /** What a cargo box is in the storage does not matter here. */
     private static final Function<BoxSize, byte[]> BOX_ITEM =
             size -> StoredItems.write(new ItemStack[] {ItemStack.of(Material.PAPER, size == BoxSize.LARGE ? 2 : 1)});
 
-    private static final AuctionConfig.Orders LIMITS = new AuctionConfig.Orders(MAX_CRATES, DURATION, 1, 10_000);
+    private static final AuctionConfig.Orders LIMITS =
+            new AuctionConfig.Orders(MAX_CRATES, DURATION, List.of(), 1, 10_000);
 
     private final SpaceServerTest server;
 
@@ -106,6 +110,7 @@ final class FreightChecks {
         this.server.check("of many carriers one gets the order, and each only one", () -> carriersRace(world));
         this.server.check("goods and wage change hands once", () -> delivers(world));
         this.server.check("late carriers lose the order and nothing else", () -> late(world));
+        this.server.check("the time the customer has chosen counts from accepting", () -> chosenTime(world));
         this.server.check("an order is finished after a crash", () -> crashes(world));
         this.server.check("cancelling, accepting and clearing at once", () -> everythingRaces(world));
         this.server.check("a crate that is gone gives its goods back", () -> clears(world));
@@ -123,7 +128,12 @@ final class FreightChecks {
     }
 
     private static Posting posting(Crate crate) {
-        return new Posting(UUID.randomUUID(), crate.id(), crate.owner(), TradeWorld.BASE, WAGE);
+        return posting(crate, null);
+    }
+
+    /** @param hours null as in an order from before customers chose the time */
+    private static Posting posting(Crate crate, @Nullable Integer hours) {
+        return new Posting(UUID.randomUUID(), crate.id(), crate.owner(), TradeWorld.BASE, WAGE, hours);
     }
 
     private static Order posted(Yard yard, Crate crate) throws Exception {
@@ -285,6 +295,24 @@ final class FreightChecks {
         UUID next = world.player(0);
         is(Acceptance.ACCEPTED, await(yard.trips().accept(order.id(), next, "Next")));
         isTrue(!await(yard.trips().deliver(order.id(), next, ship)), "the old ship still has it");
+    }
+
+    private void chosenTime(TradeWorld world) throws Exception {
+        Yard yard = Yard.of(world);
+        UUID carrier = world.player(0);
+        Crate crate = full(world, yard, world.player(WAGE));
+        is(PostResult.POSTED, await(yard.desk().post(posting(crate, HOURS))).result());
+        Order order = yard.order(crate.id());
+        is(HOURS, order.hours(), "hours");
+        world.clock.forward(Duration.ofHours(HOURS));
+        is(Acceptance.ACCEPTED, await(yard.trips().accept(order.id(), carrier, "Carrier")));
+        Instant deadline = yard.order(crate.id()).trip().deadline();
+        world.clock.forward(Duration.ofHours(HOURS).minusSeconds(1));
+        is(Acceptance.ACCEPTED, await(yard.trips().accept(order.id(), carrier, "Carrier")));
+        is(deadline, yard.order(crate.id()).trip().deadline());
+        is(0, lateOnes(yard, carrier), "too early");
+        world.clock.forward(Duration.ofSeconds(1));
+        is(1, lateOnes(yard, carrier), "late carriers");
     }
 
     private void crashes(TradeWorld world) throws Exception {

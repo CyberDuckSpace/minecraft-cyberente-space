@@ -23,77 +23,47 @@
  */
 package de.datenente.cyberente.space.life;
 
-import de.datenente.cyberente.space.moon.MoonRules;
-import java.util.EnumSet;
-import java.util.Set;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.MoonSides;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Enemy;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
-import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 
 /**
- * The moon is dangerous through its meteoroids, not through monsters: of those that appear by themselves only a few weak ones
- * stay. Missions, commands and spawners are not touched.
+ * The sky of the moon is always dark, so monsters could appear everywhere. By themselves they come only on the night side, and
+ * only a few at a time. Missions, commands and spawners are not touched.
  */
 final class MoonMonsters implements Listener {
 
-    /** The others shoot, explode or carry blocks away. */
-    private static final Set<EntityType> WEAK = EnumSet.of(EntityType.ZOMBIE, EntityType.SPIDER);
-
     private static final double CROWD_RADIUS = 48;
     private static final int REGION_CHUNKS = 3;
-    private static final double PERCENT = 100;
 
-    private final LifeConfig.Moon settings;
+    private final int maxNear;
     private final BooleanSupplier enabled;
 
-    MoonMonsters(LifeConfig.Moon settings, BooleanSupplier enabled) {
-        this.settings = settings;
+    /** @param maxNear no new ones with this many around */
+    MoonMonsters(int maxNear, BooleanSupplier enabled) {
+        this.maxNear = maxNear;
         this.enabled = enabled;
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
-        LivingEntity monster = event.getEntity();
-        if (event.getSpawnReason() != SpawnReason.NATURAL || !(monster instanceof Enemy)) return;
-        if (!MoonRules.isMoon(event.getLocation().getWorld()) || !this.enabled.getAsBoolean()) return;
-        if (!WEAK.contains(monster.getType()) || isCrowded(event.getLocation())) event.setCancelled(true);
-        else weaken(monster);
+        if (event.getSpawnReason() != SpawnReason.NATURAL || !(event.getEntity() instanceof Enemy)) return;
+        Location place = event.getLocation();
+        if (Planet.of(place.getWorld()).orElse(null) != Planet.MOON || !this.enabled.getAsBoolean()) return;
+        if (MoonSides.isDaySide(place.getBlockX()) || isCrowded(place)) event.setCancelled(true);
     }
 
     /** What belongs to another region cannot be counted, so there are none. */
     private boolean isCrowded(Location place) {
         return !Bukkit.isOwnedByCurrentRegion(place, REGION_CHUNKS)
-                || place.getNearbyEntitiesByType(Enemy.class, CROWD_RADIUS).size() >= this.settings.maxMonstersNear();
-    }
-
-    private void weaken(LivingEntity monster) {
-        double share = this.settings.strength() / PERCENT;
-        multiply(monster, Attribute.MAX_HEALTH, share);
-        multiply(monster, Attribute.ATTACK_DAMAGE, share);
-        AttributeInstance health = monster.getAttribute(Attribute.MAX_HEALTH);
-        if (health != null) monster.setHealth(health.getValue());
-        if (!(monster instanceof Zombie zombie)) return;
-        // A lost astronaut
-        zombie.getEquipment().setItem(EquipmentSlot.HEAD, ItemStack.of(Material.GLASS), true);
-        zombie.getEquipment().setDropChance(EquipmentSlot.HEAD, 0);
-    }
-
-    private static void multiply(LivingEntity monster, Attribute attribute, double share) {
-        AttributeInstance instance = monster.getAttribute(attribute);
-        if (instance != null) instance.setBaseValue(instance.getBaseValue() * share);
+                || place.getNearbyEntitiesByType(Enemy.class, CROWD_RADIUS).size() >= this.maxNear;
     }
 }

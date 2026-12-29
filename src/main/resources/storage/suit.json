@@ -1,4 +1,5 @@
 {
+  "resin": true,
   "modules": {
     "night_vision": [
       { "coins": 40, "crystals": 4, "ore": 0 },
