@@ -29,4 +29,4 @@ package de.datenente.cyberente.space.stationchest;
  * @param base see {@code StationBase#id}
  * @param number from 1
  */
-record PageKey(String base, int number) {}
+public record PageKey(String base, int number) {}

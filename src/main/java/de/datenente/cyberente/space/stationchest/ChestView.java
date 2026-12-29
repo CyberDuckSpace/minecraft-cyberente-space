@@ -32,4 +32,4 @@ import org.jspecify.annotations.Nullable;
  * @param version grows with every change, on all servers
  * @param items one for each slot
  */
-record ChestView(long version, @Nullable ItemStack[] items) {}
+public record ChestView(long version, @Nullable ItemStack[] items) {}

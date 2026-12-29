@@ -32,10 +32,10 @@ import java.util.TreeMap;
  * @param pages by their number; the first one is always there
  * @param paid for the next step
  */
-record StationChest(SortedMap<Integer, Page> pages, long paid) {
+public record StationChest(SortedMap<Integer, Page> pages, long paid) {
 
     /** @param used how many of its slots have something in them */
-    record Page(int used, int slots) {}
+    public record Page(int used, int slots) {}
 
     Funding funding() {
         SortedMap<Integer, Integer> sizes = new TreeMap<>();

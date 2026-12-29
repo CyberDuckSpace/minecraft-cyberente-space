@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /** The chests of all stations, the same for every server. */
-interface ChestBook {
+public interface ChestBook {
 
     /**
      * Does what an order says, all in one step and once: asked again with the same id it only says what came of it. It

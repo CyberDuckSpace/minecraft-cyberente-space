@@ -51,7 +51,7 @@ import org.hibernate.query.SelectionQuery;
 import org.jspecify.annotations.Nullable;
 
 /** The {@link ChestBook} in the database. Each order locks its page first, so all servers wait for each other. */
-final class ChestDatabase implements HibernateDatabase, ChestBook {
+public final class ChestDatabase implements HibernateDatabase, ChestBook {
 
     static final int FIRST_PAGE = 1;
     static final int MAX_NAME = 1000;
@@ -63,7 +63,7 @@ final class ChestDatabase implements HibernateDatabase, ChestBook {
     private final Clock clock;
 
     /** @param server the name of this server in the database */
-    ChestDatabase(PluginDatabase database, String server, Clock clock) {
+    public ChestDatabase(PluginDatabase database, String server, Clock clock) {
         this.database = database;
         this.server = server;
         this.clock = clock;
@@ -85,7 +85,7 @@ final class ChestDatabase implements HibernateDatabase, ChestBook {
     }
 
     // region Looking
-    CompletableFuture<StationChest> look(String base) {
+    public CompletableFuture<StationChest> look(String base) {
         return supplyAsync("look into the chest of " + base, session -> {
             SortedMap<Integer, Page> pages = new TreeMap<>();
             pages.put(FIRST_PAGE, new Page(0, Growth.slotsOfNew(FIRST_PAGE)));
@@ -105,7 +105,7 @@ final class ChestDatabase implements HibernateDatabase, ChestBook {
     }
 
     /** @return empty if the page is not there */
-    CompletableFuture<Optional<ChestView>> view(PageKey key) {
+    public CompletableFuture<Optional<ChestView>> view(PageKey key) {
         return supplyAsync("open the chest of " + key.base(), session -> {
             create(session, key);
             return query(session, key).uniqueResultOptional().map(ChestDatabase::view);
@@ -113,7 +113,7 @@ final class ChestDatabase implements HibernateDatabase, ChestBook {
     }
 
     /** @return empty if it is still the same */
-    CompletableFuture<Optional<ChestView>> newer(PageKey key, long version) {
+    public CompletableFuture<Optional<ChestView>> newer(PageKey key, long version) {
         return supplyAsync(
                 "look for changes in the chest of " + key.base(),
                 session -> session.createSelectionQuery(
@@ -132,7 +132,7 @@ final class ChestDatabase implements HibernateDatabase, ChestBook {
     }
 
     /** The newest first. */
-    CompletableFuture<List<HistoryEntry>> history(String base) {
+    public CompletableFuture<List<HistoryEntry>> history(String base) {
         return supplyAsync(
                 "read the history of the chest of " + base,
                 session -> session

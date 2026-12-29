@@ -40,14 +40,14 @@ import org.hibernate.Session;
 import org.hibernate.query.SelectionQuery;
 
 /** What was paid for the chests of the stations, in the database. The three steps of {@code Cashier}. */
-final class ChestFunds implements HibernateDatabase {
+public final class ChestFunds implements HibernateDatabase {
 
     private final PluginDatabase database;
     private final String server;
     private final Growth growth;
 
     /** @param server the name of this server in the database */
-    ChestFunds(PluginDatabase database, String server, Growth growth) {
+    public ChestFunds(PluginDatabase database, String server, Growth growth) {
         this.database = database;
         this.server = server;
         this.growth = growth;
@@ -68,7 +68,7 @@ final class ChestFunds implements HibernateDatabase {
     }
 
     /** @return false if it is over already */
-    CompletableFuture<Boolean> reserve(ChestPayment payment) {
+    public CompletableFuture<Boolean> reserve(ChestPayment payment) {
         return supplyAsync("write down a payment for the chest of " + payment.base(), session -> {
             Optional<SQLChestPayment> known = query(session, payment).uniqueResultOptional();
             if (known.isPresent()) return known.get().getState() == State.OPEN;
@@ -111,7 +111,7 @@ final class ChestFunds implements HibernateDatabase {
     }
 
     /** Payments of this server that a crash or a lost database has interrupted. */
-    CompletableFuture<List<ChestPayment>> unfinished() {
+    public CompletableFuture<List<ChestPayment>> unfinished() {
         return supplyAsync(
                 "look for open payments for station chests",
                 session -> session

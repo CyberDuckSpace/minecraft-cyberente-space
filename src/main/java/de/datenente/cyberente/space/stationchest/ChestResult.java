@@ -33,10 +33,10 @@ import org.jspecify.annotations.Nullable;
  * @param items for the player: what he took, or what he wanted to put in and did not fit
  * @param view the page afterwards; null if the order was known already or nothing could be read
  */
-record ChestResult(
+public record ChestResult(
         Answer answer, List<ItemStack> items, @Nullable ChestView view) {
 
-    enum Answer {
+    public enum Answer {
         DONE,
         /** There is no room in the page. */
         FULL,

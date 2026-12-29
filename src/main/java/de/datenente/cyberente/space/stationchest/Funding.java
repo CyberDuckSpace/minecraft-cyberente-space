@@ -35,7 +35,7 @@ import java.util.TreeMap;
  * @param sizes the slots of each page
  * @param paid for the next step, less than it costs
  */
-record Funding(SortedMap<Integer, Integer> sizes, long paid) {
+public record Funding(SortedMap<Integer, Integer> sizes, long paid) {
 
     /**
      * @param now what the station has then

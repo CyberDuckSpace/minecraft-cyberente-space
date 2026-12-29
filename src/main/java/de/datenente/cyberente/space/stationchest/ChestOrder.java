@@ -34,9 +34,9 @@ import org.bukkit.inventory.ItemStack;
  * @param slot from which something is taken; it is not asked when something is put in
  * @param item what is put in: it is nowhere else any more. Or what is taken, as the player has seen it and at most as much
  */
-record ChestOrder(UUID id, String group, PageKey page, Kind kind, int slot, ItemStack item) {
+public record ChestOrder(UUID id, String group, PageKey page, Kind kind, int slot, ItemStack item) {
 
-    enum Kind {
+    public enum Kind {
         PUT,
         TAKE
     }

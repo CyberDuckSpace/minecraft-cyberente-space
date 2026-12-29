@@ -32,11 +32,11 @@ import java.util.UUID;
  * @param key of the booking
  * @param base see {@code StationBase#id}
  */
-record ChestPayment(String key, String base, UUID player, long amount) {
+public record ChestPayment(String key, String base, UUID player, long amount) {
 
     static final String REASON = "space station chest";
 
-    static ChestPayment of(String base, UUID player, long amount) {
+    public static ChestPayment of(String base, UUID player, long amount) {
         return new ChestPayment("space:station-chest:" + UUID.randomUUID() + ":" + player, base, player, amount);
     }
 

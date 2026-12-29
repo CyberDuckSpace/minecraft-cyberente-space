@@ -35,7 +35,7 @@ import java.util.concurrent.CompletableFuture;
  * Takes what players pay for the chest of a station. What a crash or a lost database has interrupted is finished later, also
  * while the chest is switched off.
  */
-final class ChestPayments {
+public final class ChestPayments {
 
     private static final Duration PERIOD = Duration.ofSeconds(30);
 
@@ -43,7 +43,7 @@ final class ChestPayments {
     private final ChestFunds funds;
     private final Cashier cashier;
 
-    ChestPayments(TaskScheduler scheduler, ChestFunds funds, Cashier cashier) {
+    public ChestPayments(TaskScheduler scheduler, ChestFunds funds, Cashier cashier) {
         this.scheduler = scheduler;
         this.funds = funds;
         this.cashier = cashier;
@@ -60,7 +60,7 @@ final class ChestPayments {
     }
 
     /** Never fails: then it is decided later. */
-    CompletableFuture<Receipt> pay(ChestPayment payment) {
+    public CompletableFuture<Receipt> pay(ChestPayment payment) {
         return this.cashier
                 .charge(payment.charge(), new Reservation() {
                     @Override

@@ -28,4 +28,4 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 
 /** Who has put in or taken something. */
-record HistoryEntry(Instant time, String player, boolean isTaken, int amount, Material type, Component item) {}
+public record HistoryEntry(Instant time, String player, boolean isTaken, int amount, Material type, Component item) {}
