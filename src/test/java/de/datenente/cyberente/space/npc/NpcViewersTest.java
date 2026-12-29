@@ -59,6 +59,7 @@ class NpcViewersTest {
                         "cyberente:entity/npc/ares",
                         "cyberente:entity/npc/orion",
                         "cyberente:entity/npc/nova",
+                        "cyberente:entity/npc/vega",
                         "cyberente:entity/npc/prisoner"),
                 Arrays.stream(NpcSkin.values())
                         .map(skin -> skin.texture().asString())

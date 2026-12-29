@@ -92,11 +92,11 @@
         "Mondkühe retten: Geh zum Ziel, dort steht die Herde und leuchtet, das siehst nur du. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh, wartet am Ziel eine neue.",
         "Sonde, Funkmast, Rover und Leuchtfeuer: Am Ziel siehst du einen Lichtstrahl. Klick an, was dort steht. Zum Reparieren brauchst du das Material im Inventar. Den Datenspeicher der Sonde bringst du zu Luna; verlierst du ihn, hol dir an derselben Stelle einen neuen.",
         "Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du gehst.",
-        { "feature": "guns", "text": "Laser Gun: Für Kampfmissionen leiht dir der Missionsleiter eine, eine eigene gibt es im Shop. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party, solange ihr das dort nicht einschaltet. Blöcke bleiben ganz." },
+        { "feature": "guns", "text": "Laser Gun: Für Kampfmissionen brauchst du eine: Der Missionsleiter leiht sie dir oder sagt, wo du sie kaufst. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party, solange ihr das dort nicht einschaltet. Blöcke bleiben ganz." },
         { "feature": "guns", "text": "Der Gravitationslaser packt auch Monster: Rechtsklick hebt es an, Linksklick schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg, Schleichen und Tippen lässt es los. Es tut sich weh, wo es aufprallt. Nach 10 Sekunden lässt der Laser los. Bosse und sehr große Monster packt er nicht." },
         "Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die Marsstation.",
         "Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Du bekommst sie einmal, danach zeigt die Seitenleiste nur noch die Abgabe. Verlierst du sie, bekommst du dort eine neue.",
-        { "feature": "gravity_laser", "text": "Schwere Fracht: Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür leiht dir der Missionsleiter den Gravitationslaser. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim Schleichen schiebt es ein Stück weiter." },
+        { "feature": "gravity_laser", "text": "Schwere Fracht: Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür brauchst du den Gravitationslaser: Der Missionsleiter leiht ihn dir oder sagt, wo du ihn kaufst. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim Schleichen schiebt es ein Stück weiter." },
         { "feature": "gravity_laser", "text": "Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände kommt es nicht, in geschützte Gebiete schon. In einer Party könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start." },
         { "feature": "gravity_laser", "text": "Für lange Wege: Halt das Objekt kurz ruhig hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der Hand an. Packst du ihn vorher ein oder wird er zerstört, ist die Mission gescheitert." },
         "Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch aus Kisten. Wegwerfen kannst du es nicht. Stirbst du, ist es weg, dann hol es dir dort neu. Deine eigenen Sachen behältst du.",
@@ -215,9 +215,11 @@
       "title": "Shop",
       "lines": [
         "<yellow>/shop</yellow> öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond und in der Station auf dem Mars.",
-        "Dort gibt es Raumschiffe, Sachen für die Missionen, Waffen und Rüstung und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
+        "Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
         "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
-        "Verkaufen kannst du hier nichts."
+        { "feature": "station_shops", "text": "Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. <yellow>/shop</yellow> zeigt dir unterwegs, was es wo gibt." },
+        { "feature": "selling", "text": "Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht." },
+        { "feature": "own_gear", "text": "Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter." }
       ]
     },
     {

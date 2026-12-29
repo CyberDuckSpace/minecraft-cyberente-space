@@ -37,6 +37,8 @@ public enum NpcSkin {
     ORION(0x1D2B5C),
     /** Shop: green with an orange apron. */
     NOVA(0x3FA648),
+    /** Buys from players: violet. */
+    VEGA(0x8A4FD0),
     /** Torn orange clothes. */
     PRISONER(0xEB7B1B);
 

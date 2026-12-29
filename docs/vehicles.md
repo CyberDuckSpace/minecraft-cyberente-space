@@ -20,7 +20,7 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `VehicleDye` | Umfärben mit Farbstoff |
 
 **Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, `/vehicle horn` und `/vehicle color` gehen über `Vehicles`. Hat ein einzelnes
-Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/item`), geht sie vor. `HornGroup.PLANE` ist vorbereitet; mit den Flugzeugen kommt sie in `HornGroup.IN_USE`.
+Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor. `HornGroup.PLANE` ist vorbereitet; mit den Flugzeugen kommt sie in `HornGroup.IN_USE`.
 
 **Neue Aktion:** Eintrag in `VehicleAction`, Text für den Namen, ein Platz in `ControlGroup`, und das Fahrzeug nennt ein `VehicleTool` dafür:
 

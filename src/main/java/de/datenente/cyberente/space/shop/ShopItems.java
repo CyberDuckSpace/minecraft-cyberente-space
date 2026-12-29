@@ -26,12 +26,18 @@ package de.datenente.cyberente.space.shop;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.space.suit.SuitItems;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 /** Finds items by their id: first those of the CyberEnte plugins, then those of Minecraft. */
 final class ShopItems {
+
+    private static final char VARIANT = ':';
 
     private final ExtraItems extraItems;
 
@@ -39,10 +45,51 @@ final class ShopItems {
         this.extraItems = extraItems;
     }
 
+    /**
+     * One of our items, as in the file.
+     *
+     * @param words what is chosen of it, for example the model
+     */
+    private record Own(String id, Map<String, String> words) {}
+
     /** One of it; empty if there is no such item or its feature is off. */
     Optional<ItemStack> create(String id) {
-        if (this.extraItems.ids().contains(id)) return this.extraItems.create(id);
+        Optional<Own> own = own(id);
+        if (own.isPresent())
+            return this.extraItems.create(own.get().id(), own.get().words());
         return material(id).map(ItemStack::of);
+    }
+
+    /** Either the id alone or with one variant behind it: {@code vehicle:rover}. */
+    private Optional<Own> own(String name) {
+        if (this.extraItems.ids().contains(name)) return Optional.of(new Own(name, Map.of()));
+        int end = name.indexOf(VARIANT);
+        if (end < 0) return Optional.empty();
+        String id = name.substring(0, end);
+        String word = name.substring(end + 1);
+        return this.extraItems.choices(id).stream()
+                .filter(choice -> !choice.isNumber() && choice.accepts(word))
+                .findFirst()
+                .map(choice -> new Own(id, Map.of(choice.name(), word)));
+    }
+
+    /** What of a group exists now; things whose feature is off or that this version does not have are left out. */
+    List<Goods> goods(ShopGroup group) {
+        return group.offers().stream()
+                .flatMap(offer -> create(offer.item()).map(item -> new Goods(offer, item)).stream())
+                .toList();
+    }
+
+    /** Those that are not of the game, one of each. */
+    @SafeVarargs
+    final Map<String, ItemStack> own(List<ShopOffer>... offers) {
+        Map<String, ItemStack> own = new HashMap<>();
+        Stream.of(offers)
+                .flatMap(List::stream)
+                .map(ShopOffer::item)
+                .filter(id -> own(id).isPresent())
+                .forEach(id -> create(id).ifPresent(item -> own.put(id, item)));
+        return own;
     }
 
     /** Its picture for a button; parts of the suit get their look only in the inventory of somebody with the pack. */
@@ -53,7 +100,7 @@ final class ShopItems {
     }
 
     boolean isKnown(String id) {
-        return this.extraItems.ids().contains(id) || material(id).isPresent();
+        return own(id).isPresent() || material(id).isPresent();
     }
 
     static Optional<Material> material(String name) {

@@ -112,7 +112,7 @@ public enum ShipKind {
         return this == UFO ? Feature.UFO : Feature.SHIPS;
     }
 
-    /** The name of its item in {@code /item cyberente:<id>}, of its recipe and, with the colour, of its item model. */
+    /** The name of its item in {@code /give} as {@code cyberente:<id>}, of its recipe and, with the colour, of its item model. */
     public String id() {
         return this.id;
     }

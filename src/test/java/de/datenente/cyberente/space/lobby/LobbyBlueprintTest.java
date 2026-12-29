@@ -97,10 +97,14 @@ class LobbyBlueprintTest {
 
     @Test
     void theShopkeeperStandsInTheHubBesideTheWalkways() {
-        BlockPos shop = LobbyBlueprint.SHOP;
-        assertTrue(walkable().contains(shop));
-        assertTrue(Math.hypot(shop.x(), shop.z()) < LobbyBlueprint.HUB_RADIUS - 3, "in the shell");
-        assertTrue(Math.min(Math.abs(shop.x()), Math.abs(shop.z())) > LobbyBlueprint.WALK_HALF_WIDTH);
+        for (BlockPos shop : List.of(LobbyBlueprint.SHOP, LobbyBlueprint.BUYER)) {
+            assertTrue(walkable().contains(shop));
+            assertTrue(Math.hypot(shop.x(), shop.z()) < LobbyBlueprint.HUB_RADIUS - 3, "in the shell");
+            assertTrue(Math.min(Math.abs(shop.x()), Math.abs(shop.z())) > LobbyBlueprint.WALK_HALF_WIDTH);
+        }
+        double apart = Math.hypot(
+                LobbyBlueprint.SHOP.x() - LobbyBlueprint.BUYER.x(), LobbyBlueprint.SHOP.z() - LobbyBlueprint.BUYER.z());
+        assertTrue(apart >= 2 && apart < 4, "next to each other: " + apart);
     }
 
     @Test

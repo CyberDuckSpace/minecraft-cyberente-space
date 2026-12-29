@@ -53,23 +53,47 @@ public final class GearKeeper {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final MissionBoard board;
+    private final ToolShop shop;
 
-    public GearKeeper(TaskScheduler scheduler, Messages messages, MissionBoard board) {
+    public GearKeeper(TaskScheduler scheduler, Messages messages, MissionBoard board, ToolShop shop) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.board = board;
+        this.shop = shop;
     }
 
     // region Handing out
     /** Gives what the mission needs and the player does not have, e.g. because it was lost. On the player's thread. */
     public void supply(Player player, Assignment assignment) {
+        List<ItemStack> supplies = new ArrayList<>(assignment.mission().task().supplies(assignment));
+        for (Tool tool : assignment.mission().task().tools(assignment)) {
+            if (this.shop.whereToBuy(player, tool.item()).isEmpty())
+                supplies.add(tool.lent().get());
+        }
         List<Component> given = new ArrayList<>();
-        for (ItemStack item : assignment.mission().task().supplies(assignment)) {
+        for (ItemStack item : supplies) {
             if (!has(player, item) && hand(player, item)) given.add(item.effectiveName());
         }
         if (given.isEmpty()) return;
         this.messages.send(
                 player, "mission.gear.given", Component.join(JoinConfiguration.separator(Component.text(", ")), given));
+    }
+
+    /** What the player has to buy for the mission and where, one line each. On the player's thread. */
+    public List<Component> toBuy(Player player, Assignment assignment) {
+        List<Component> lines = new ArrayList<>();
+        for (Tool tool : assignment.mission().task().tools(assignment)) {
+            if (carries(player, tool)) continue;
+            this.shop
+                    .whereToBuy(player, tool.item())
+                    .ifPresent(where -> lines.add(this.messages.text("mission.gear.needed", tool.name(), where)));
+        }
+        return lines;
+    }
+
+    private static boolean carries(Player player, Tool tool) {
+        return Arrays.stream(player.getInventory().getContents())
+                .anyMatch(item -> item != null && tool.isIt().test(item));
     }
 
     private static boolean has(Player player, ItemStack wanted) {

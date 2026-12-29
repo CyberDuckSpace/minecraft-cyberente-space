@@ -63,7 +63,7 @@ public final class CarGarage {
                 .toList();
     }
 
-    /** For {@code /item cyberente:vehicle [model] [color] [horn] [km/h]}. */
+    /** For {@code /give <player> cyberente:vehicle [model] [color] [horn] [km/h]}. */
     public void addTo(ExtraItems items) {
         items.addVariants(
                 "vehicle",

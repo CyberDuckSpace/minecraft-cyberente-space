@@ -66,6 +66,7 @@ import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
@@ -104,6 +105,7 @@ import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
+import de.datenente.cyberente.space.shop.SalesDatabase;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
@@ -124,6 +126,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -188,7 +191,10 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.GUNS,
             Feature.SUIT_MODULES,
             Feature.STORAGE,
-            Feature.WORLD_WARPS);
+            Feature.WORLD_WARPS,
+            Feature.SELLING,
+            Feature.STATION_SHOPS,
+            Feature.OWN_GEAR);
 
     private @Nullable CyberEnteCore core;
 
@@ -204,6 +210,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable MissionModule missions;
 
     private @Nullable StorageModule storage;
+    private @Nullable ShopModule shop;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
     private @Nullable FlagModule flags;
@@ -262,10 +269,11 @@ public final class CyberEnteSpace extends JavaPlugin {
                 hitRules(shared, moon));
         this.suits = registerSuit(context, moon, pads);
         registerOres(context);
-        MissionModule missionModule = registerMissions(context, moon, pads, bases, compass);
+        ShopModule shopModule = registerShop(context, moon, pads);
+        this.shop = shopModule;
+        MissionModule missionModule = registerMissions(context, moon, pads, bases, compass, shopModule.guide());
         missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
-        Command shopCommand = registerShop(context, moon, pads);
         Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
@@ -280,7 +288,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         this.vehicles.command(),
                         missionModule.command(),
                         bases.command(),
-                        shopCommand,
+                        shopModule.command(),
                         this.suits.command(),
                         auctionCommand,
                         recipesCommand,
@@ -299,6 +307,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.sidebars != null) this.sidebars.stop();
         if (this.vehicles != null) this.vehicles.close();
         if (this.suits != null) this.suits.close();
+        if (this.shop != null) this.shop.close();
         // Lets queued work finish
         if (this.missions != null) this.missions.close();
         if (this.storage != null) this.storage.close();
@@ -511,7 +520,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         .addPlain(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
-    private Command registerShop(Context context, Moon moon, LandingPads pads) {
+    private ShopModule registerShop(Context context, Moon moon, LandingPads pads) {
         StationNpcs npcs = new StationNpcs(
                 this,
                 context.scheduler(),
@@ -525,7 +534,11 @@ public final class CyberEnteSpace extends JavaPlugin {
                 context.messages(),
                 context.features(),
                 npcs);
-        return new ShopModule(services, moon.station(), pads).command();
+        return new ShopModule(
+                services,
+                moon.station(),
+                pads,
+                () -> Objects.requireNonNull(this.storage).connection());
     }
 
     /** The storages of the stations, and what brings items into them; returns {@code /auction}. */
@@ -539,7 +552,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         });
         StationBases bases = new StationBases(moon.zone(), context.messages(), smallBases.directory());
         List<Class<?>> tables = Stream.of(
-                        List.<Class<?>>of(SQLPayout.class), AuctionModule.ENTITIES, FreightModule.ENTITIES)
+                        List.<Class<?>>of(SQLPayout.class),
+                        AuctionModule.ENTITIES,
+                        FreightModule.ENTITIES,
+                        SalesDatabase.ENTITIES)
                 .flatMap(List::stream)
                 .toList();
         StorageModule module = new StorageModule(
@@ -587,7 +603,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     }
 
     private MissionModule registerMissions(
-            Context context, Moon moon, LandingPads pads, BaseModule bases, WayCompass compass) {
+            Context context, Moon moon, LandingPads pads, BaseModule bases, WayCompass compass, ToolShop tools) {
         Predicate<Block> isProtected = block -> isProtected(moon, block);
         HitRules rules = hitRules(context.core(), moon);
         GravityModule gravity = new GravityModule(
@@ -606,7 +622,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new MissionModule.Planets(
                         moon.station(), pads, bases.directory(), this.stationRooms, moon.cows(), moon.meteoroids()),
                 new MissionModule.Heavy(gravity.laser(), gravity.objects(), this.vehicles.freighters(), isProtected),
-                guns::lend);
+                guns::lend,
+                tools);
     }
 
     private void registerChickens(Context context) {

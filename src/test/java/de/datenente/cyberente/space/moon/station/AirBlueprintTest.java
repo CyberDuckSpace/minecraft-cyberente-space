@@ -161,8 +161,11 @@ class AirBlueprintTest {
         for (Spot spot : air.spots()) {
             everythingIsFloor(mars, AirBlocks.base(spot.generator()));
             assertEquals(StationCanvas.AIR, mars.get(spot.generator()));
-            for (BlockPos used :
-                    List.of(PadBlueprint.STATION_SPAWN, PadBlueprint.STATION_LEADER, PadBlueprint.STATION_SHOP)) {
+            for (BlockPos used : List.of(
+                    PadBlueprint.STATION_SPAWN,
+                    PadBlueprint.STATION_LEADER,
+                    PadBlueprint.STATION_SHOP,
+                    PadBlueprint.STATION_BUYER)) {
                 assertFalse(used.equals(spot.generator()));
             }
             AirScanTest.Site site = AirSupplyTest.with(mars, devices(air, spot));

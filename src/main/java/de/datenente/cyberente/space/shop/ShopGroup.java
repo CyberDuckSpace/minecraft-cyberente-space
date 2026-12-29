@@ -24,6 +24,11 @@
 package de.datenente.cyberente.space.shop;
 
 import java.util.List;
+import java.util.Set;
 
-/** A page of the shop. */
-record ShopGroup(String name, String icon, List<ShopOffer> offers) {}
+/**
+ * Things that are sold or bought together.
+ *
+ * @param stations where; only counts while every station has its own goods
+ */
+record ShopGroup(String name, String icon, List<ShopOffer> offers, Set<ShopStation> stations) {}

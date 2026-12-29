@@ -85,7 +85,7 @@ public final class MissionDesk {
         this.board = board;
         this.gear = gear;
         this.runs = runs;
-        this.texts = new MissionTexts(messages, wallet, board.timers());
+        this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
         this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
         MenuDialogs dialogs = new MenuDialogs(scheduler, messages);

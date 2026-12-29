@@ -145,18 +145,23 @@ public final class MoonStation implements Listener {
 
     /** Where the mission leader stands; empty until the station is finished. On the global region. */
     public Optional<Location> leaderPlace(World world) {
-        return this.marker.read(world).filter(Entry::done).map(entry -> {
-            Location place = location(world, entry, StationBlueprint.LEADER);
-            place.setYaw(StationBlueprint.LEADER_YAW);
-            return place;
-        });
+        return personPlace(world, StationBlueprint.LEADER, StationBlueprint.LEADER_YAW);
     }
 
     /** Where the shopkeeper stands; empty until the station is finished. On the global region. */
     public Optional<Location> shopPlace(World world) {
+        return personPlace(world, StationBlueprint.SHOP, StationBlueprint.SHOP_YAW);
+    }
+
+    /** Where the one who buys from players stands; empty until the station is finished. On the global region. */
+    public Optional<Location> buyerPlace(World world) {
+        return personPlace(world, StationBlueprint.BUYER, StationBlueprint.BUYER_YAW);
+    }
+
+    private Optional<Location> personPlace(World world, BlockPos feet, float yaw) {
         return this.marker.read(world).filter(Entry::done).map(entry -> {
-            Location place = location(world, entry, StationBlueprint.SHOP);
-            place.setYaw(StationBlueprint.SHOP_YAW);
+            Location place = location(world, entry, feet);
+            place.setYaw(yaw);
             return place;
         });
     }

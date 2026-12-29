@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -43,18 +44,20 @@ final class MissionTexts {
     private final Messages messages;
     private final MissionWallet wallet;
     private final MissionTimers timers;
+    private final GearKeeper gear;
 
-    MissionTexts(Messages messages, MissionWallet wallet, MissionTimers timers) {
+    MissionTexts(Messages messages, MissionWallet wallet, MissionTimers timers, GearKeeper gear) {
         this.messages = messages;
         this.wallet = wallet;
         this.timers = timers;
+        this.gear = gear;
     }
 
     // region Where to go
-    /** Where to go, where to bring it and how long there is time, one line each. Whoever has fetched the freight only needs the second one. */
+    /** What to buy first, where to go, where to bring it and how long there is time, one line each. Whoever has fetched the freight only needs the second one. */
     List<Component> ways(Assignment assignment, Player player) {
         World here = player.getWorld();
-        List<Component> ways = new ArrayList<>();
+        List<Component> ways = new ArrayList<>(this.gear.toBuy(player, assignment));
         assignment.openTarget(player).map(this::target).ifPresent(ways::add);
         ways.add(delivery(assignment.delivery(here)));
         this.timers

@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.missions.combat.DefeatWork;
 import de.datenente.cyberente.space.missions.combat.Enemies;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.missions.gear.GearListener;
+import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.missions.haul.HaulTask;
 import de.datenente.cyberente.space.missions.haul.HaulWork;
 import de.datenente.cyberente.space.missions.probe.ProbeAction;
@@ -122,7 +123,8 @@ public final class MissionModule {
     private final FailWatch failWatch;
     private final List<RescueShips.Guests> rescued;
 
-    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons) {
+    /** @param shop sells what missions need */
+    public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons, ToolShop shop) {
         this.services = services;
         this.heavy = heavy;
         this.weapons = weapons;
@@ -152,7 +154,7 @@ public final class MissionModule {
                 new PartyRuns(new PartyDatabase(this.connection, rules, clock), rules, services.core()::getParties);
         this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
-        GearKeeper gear = new GearKeeper(tasks, messages, this.board);
+        GearKeeper gear = new GearKeeper(tasks, messages, this.board, shop);
         this.board.onChange(gear::clean);
         listen(new GearListener(gear));
 
