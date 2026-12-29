@@ -57,9 +57,9 @@ final class ShipEffects {
         this.engines = engines;
     }
 
+    /** Moves along with the ship. */
     void sound(Sound sound, float volume, float pitch) {
-        Location location = this.seat.getLocation();
-        location.getWorld().playSound(location, sound, volume, pitch);
+        this.seat.getWorld().playSound(this.seat, sound, volume, pitch);
     }
 
     void show(Phase phase, int phaseTicks, int ticks, boolean isFlown, ShipFlight flight) {

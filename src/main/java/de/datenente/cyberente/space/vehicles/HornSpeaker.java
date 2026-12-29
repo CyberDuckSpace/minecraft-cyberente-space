@@ -73,18 +73,22 @@ public final class HornSpeaker {
         for (Player listener : listeners) {
             Location at = listener.getLocation();
             if (at.getWorld() != location.getWorld() || at.distanceSquared(location) > maxDistanceSquared) continue;
-            playTo(listener, location, tune, notes, first);
+            playTo(listener, source, tune, notes, first);
         }
     }
 
-    /** One tick of a horn to one player. */
-    public void playTo(Player player, Location location, HornTune tune, List<HornTune.Note> notes, boolean first) {
+    /**
+     * One tick of a horn to one player.
+     *
+     * @param source the sound moves along with it, also a long one of a fast ship
+     */
+    public void playTo(Player player, Entity source, HornTune tune, List<HornTune.Note> notes, boolean first) {
         if (usesPackSound(tune, this.hasPack.test(player))) {
-            if (first) player.playSound(location, tune.packSound(), tune.volume(), 1f);
+            if (first) player.playSound(source, tune.packSound(), tune.volume(), 1f);
             return;
         }
         for (HornTune.Note note : notes) {
-            player.playSound(location, tune.sound(), tune.volume(), note.pitch());
+            player.playSound(source, tune.sound(), tune.volume(), note.pitch());
         }
     }
 }
