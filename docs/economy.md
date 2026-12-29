@@ -53,7 +53,7 @@ in den Missionen.
 | **Stufen für Laser Gun, Gravity Gun, Traktorstrahl, Bohrer, Mining-Laser** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Dazu 2, 4, 12, 14, 16, 20, 24 Mondkristalle, damit auch ohne Geld keine Stufe umsonst ist, ab Stufe 3 auch 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Alles zusammen: Laser Gun 12380 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770. Bei ihnen kosten zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800, weil sie viel mehr bringen |
 | **Stufen für das Lasergewehr** (je Item) | wie oben. Alles zusammen 15690 (Durchschuss hat 2 Stufen) |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
-| **Stationskiste** (alle zusammen) | Reihen 250, 500, 750 · zweite Seite 1500 |
+| **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
 | **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
 | **Vega zahlt, Mond** | Mondkristall 5 · Eisen 1 · Gold 2 |
 | **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 · Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |

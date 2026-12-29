@@ -132,7 +132,7 @@ public enum Feature implements Switch<Feature> {
     OWN_GEAR("feature.own-gear", SHOP),
     /** The chests of the stations open a storage of their own for every player. */
     STORAGE("feature.storage", null),
-    /** The trapped chests of the stations are one for all players; more room is paid together. */
+    /** The trapped chests of the stations are one for all players. */
     STATION_CHEST("feature.station-chest", STORAGE),
     /** Players sell items to each other; what is sold or comes back lands in the storage of a station. */
     AUCTION("feature.auction", STORAGE),

@@ -32,6 +32,7 @@ final class ProtectedZone {
     private final Building building;
     private final ZoneShape shape;
     private final List<BorderEdge> border;
+    private final List<BlockPos> chests;
 
     /** @param shape of its blocks */
     ProtectedZone(Building building, ZoneShape shape) {
@@ -40,6 +41,7 @@ final class ProtectedZone {
         this.border = this.shape.border().stream()
                 .map(edge -> edge.moved(building.site().x(), building.site().z()))
                 .toList();
+        this.chests = building.chests();
     }
 
     Building building() {
@@ -59,6 +61,11 @@ final class ProtectedZone {
     /** Its outline seen from above, the same at every height of the zone. */
     List<BorderEdge> border() {
         return this.border;
+    }
+
+    /** See {@link Building#chests}. */
+    List<BlockPos> chests() {
+        return this.chests;
     }
 
     /** Inside of the building or around it. */

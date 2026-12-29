@@ -179,8 +179,10 @@ Mit `station_chest`: Die Redstone-Truhe im Lagerraum neuer Stationen und Nebenba
 - **Benutzen:** Ein Klick auf ein Item legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick nimmt die Hälfte oder legt eines hinein.
   Mehrere sehen gleichzeitig hinein, auch von zwei Servern: Änderungen erscheinen sofort, von anderen Servern nach etwa einer Sekunde.
   Geliehenes für Missionen und sehr große Items kommen nicht hinein.
-- **Mehr Platz:** Sie wächst wie das eigene Lager, aber alle zahlen zusammen. Jeder zahlt, so viel er will. Was am Ende zu viel ist,
-  kommt zurück.
+- **Erkennen:** Über der Truhe steht „Stationskiste – Gehört allen“. Der erste Klick öffnet ein Menü mit Erklärung, den Seiten (wie voll sie sind) und dem
+  Verlauf, der nächste eine Seite.
+- **Platz:** 324 Plätze (6 Seiten zu 54), kostenlos und fest. Dazukaufen kann man nichts (User, 2026-12-29). Kisten von früher haben den Platz auch, ihr Inhalt bleibt, wo er
+  liegt; wer mehr Seiten hat, behält sie. Früher Eingezahltes bleibt nur vermerkt. Eine Einzahlung, die beim Update noch offen war, kommt zurück.
 - **Verlauf:** Wer hat wann was hineingelegt oder genommen, mit Suche.
 - **Sicherheit:** Jeder Klick ist ein Auftrag mit eigener Nummer. Er steht mit dem Inventar in der Spielerdatei, bevor die Datenbank
   ihn ausführt, und die führt jede Nummer nur einmal aus. Nach Absturz oder Ausfall fragt der Server mit derselben Nummer noch einmal.

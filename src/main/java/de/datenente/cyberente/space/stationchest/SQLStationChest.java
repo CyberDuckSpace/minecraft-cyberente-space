@@ -74,7 +74,7 @@ public class SQLStationChest {
     @Column(nullable = false)
     private long version;
 
-    /** Only on the first page: for the next step, see {@link Funding}. */
+    /** Only on the first page: what players had paid for more room before it was free. Stays recorded, nobody uses it. */
     @Column(nullable = false)
     private long paid;
 }

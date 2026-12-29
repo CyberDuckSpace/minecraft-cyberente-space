@@ -42,9 +42,8 @@ import org.jspecify.annotations.Nullable;
  * The section {@value #SECTION} of {@code config.json}: what more room costs and how much there is.
  *
  * @param own for the storage of each player
- * @param station for the chest all players of a station pay for together
  */
-public record StorageConfig(Growth own, Growth station) {
+public record StorageConfig(Growth own) {
 
     static final String SECTION = "storage";
 
@@ -56,13 +55,11 @@ public record StorageConfig(Growth own, Growth station) {
 
     private static final String MAX_PAGES = "maxPages";
     private static final String OWN = "own";
-    private static final String STATION = "station";
     private static final String ROW_PRICES = "rowPrices";
     private static final String PAGE_PRICES = "pagePrices";
 
     private static final int USUAL_MAX_PAGES = 2;
     private static final Growth USUAL_OWN = new Growth(List.of(50L, 100L, 150L), List.of(500L), USUAL_MAX_PAGES);
-    private static final Growth USUAL_STATION = new Growth(List.of(250L, 500L, 750L), List.of(1500L), USUAL_MAX_PAGES);
 
     /** As many as a menu shown as chest has buttons. */
     private static final int MOST_PAGES = 36;
@@ -81,7 +78,6 @@ public record StorageConfig(Growth own, Growth station) {
         section.addProperty(MAX_PAGES, USUAL_MAX_PAGES);
         JsonObject own = prices(USUAL_OWN);
         section.add(OWN, own);
-        section.add(STATION, prices(USUAL_STATION));
         Path file = dataDirectory.resolve(OLD_FILE);
         JsonObject old = JsonFiles.file(file, logger).orElse(null);
         if (old == null || !(old.get(OLD_PRICES) instanceof JsonArray prices)) return section;
@@ -117,9 +113,7 @@ public record StorageConfig(Growth own, Growth station) {
                     place(MAX_PAGES) + " is not between 1 and " + MOST_PAGES + ", " + USUAL_MAX_PAGES + " is used");
         }
         int maxPages = written == null ? USUAL_MAX_PAGES : written.intValue();
-        return new StorageConfig(
-                growth(section, OWN, USUAL_OWN, maxPages, logger),
-                growth(section, STATION, USUAL_STATION, maxPages, logger));
+        return new StorageConfig(growth(section, OWN, USUAL_OWN, maxPages, logger));
     }
 
     private static Growth growth(JsonObject section, String key, Growth usual, int maxPages, Logger logger) {

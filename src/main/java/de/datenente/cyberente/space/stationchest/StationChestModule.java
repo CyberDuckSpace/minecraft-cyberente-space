@@ -31,7 +31,6 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.ChestClicks;
-import de.datenente.cyberente.space.storage.Growth;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
 import java.time.Clock;
@@ -52,27 +51,17 @@ public final class StationChestModule {
 
     private final ChestDesk desk;
 
-    /** @param growth what more room costs, for all together */
-    public StationChestModule(
-            Services services, StorageModule storage, Cashier cashier, Growth growth, BooleanSupplier enabled) {
+    public StationChestModule(Services services, StorageModule storage, Cashier cashier, BooleanSupplier enabled) {
         TaskScheduler scheduler = services.scheduler();
         Messages messages = services.messages();
         ChestDatabase database = new ChestDatabase(storage.connection(), storage.server(), Clock.systemUTC());
         this.desk = new ChestDesk(scheduler, messages, database, enabled);
         this.desk.start();
-        ChestFunds funds = new ChestFunds(storage.connection(), storage.server(), growth);
-        ChestPayments payments = new ChestPayments(scheduler, funds, cashier);
-        payments.start();
+        new ChestRefunds(services.plugin().getLogger(), storage.connection(), storage.server(), cashier)
+                .start(scheduler);
+        new ChestLabels(scheduler, messages, services.bases(), enabled).start();
         Menus menus = SpaceMenus.trade(services.core(), messages);
-        ChestMenu menu = new ChestMenu(
-                messages,
-                menus,
-                new Windows(scheduler, messages, menus),
-                database,
-                this.desk,
-                payments,
-                growth,
-                cashier::money);
+        ChestMenu menu = new ChestMenu(messages, menus, new Windows(scheduler, messages, menus), database, this.desk);
         ChestClicks clicks = new ChestClicks(messages, services.bases());
         services.plugin()
                 .getServer()

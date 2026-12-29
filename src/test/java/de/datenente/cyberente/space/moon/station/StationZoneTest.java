@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -118,6 +119,27 @@ class StationZoneTest {
         assertTrue(isKept(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)), "put in by players");
         assertTrue(isKept(block(LaserTower.LASER, Material.BLAST_FURNACE)));
         assertFalse(isKept(block(new BlockPos(0, 1, 150), Material.SEA_LANTERN)), "outside");
+    }
+
+    @Test
+    void itKnowsWhereItsChestsAre() {
+        when(this.world.getBlockAt(anyInt(), anyInt(), anyInt()))
+                .thenAnswer(call -> block(
+                        new BlockPos(
+                                call.<Integer>getArgument(0) - SITE.x(),
+                                call.<Integer>getArgument(1) - FLOOR,
+                                call.<Integer>getArgument(2) - SITE.z()),
+                        Material.TRAPPED_CHEST));
+        BlockPos chest = StorageRoom.MOON.stationChest();
+        List<Block> places = this.zone.chestPlaces(this.world);
+        assertTrue(places.stream().allMatch(this.zone::isBuiltOf));
+        assertEquals(
+                1,
+                places.stream()
+                        .filter(place -> place.getX() == SITE.x() + chest.x()
+                                && place.getY() == FLOOR + chest.y()
+                                && place.getZ() == SITE.z() + chest.z())
+                        .count());
     }
 
     @Test

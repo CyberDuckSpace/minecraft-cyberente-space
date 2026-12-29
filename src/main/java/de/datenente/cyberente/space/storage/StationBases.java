@@ -116,8 +116,13 @@ public final class StationBases {
     }
 
     /** A chest the station was built with; one that a player has put there is just a chest. */
-    boolean isStorageChest(Block block) {
+    public boolean isStorageChest(Block block) {
         return this.zone.isBuiltOf(block);
+    }
+
+    /** Where {@link #isStorageChest} can be true in a world, whatever stands there now. */
+    public List<Block> chestPlaces(World world) {
+        return this.zone.chestPlaces(world);
     }
 
     public boolean isInStation(Block block) {
