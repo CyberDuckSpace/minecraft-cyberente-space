@@ -28,6 +28,7 @@ import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import jakarta.persistence.LockModeType;
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,7 +49,8 @@ public final class MissionDatabase implements HibernateDatabase {
         SQLDailyMission.class,
         SQLPartyRun.class,
         SQLPartyWorker.class,
-        SQLPartyReward.class
+        SQLPartyReward.class,
+        SQLCoinReward.class
     };
 
     private final PluginDatabase database;
@@ -260,9 +262,13 @@ public final class MissionDatabase implements HibernateDatabase {
 
     /** The items of a finished stage are handed out now. Fails if somebody else was faster, so nobody gets them twice. */
     CompletableFuture<MissionProgress> claimReward(UUID player, Mission mission, int stage) {
-        return change("save the reward of " + player, player, mission, progress -> {
-            if (progress.rewardDue() != stage) throw new IllegalStateException("the reward is not due any more");
-            return progress.withRewardDue(0);
+        return supplyAsync("save the reward of " + player, session -> {
+            Step step = change(session, player, mission, progress -> {
+                if (progress.rewardDue() != stage) throw new IllegalStateException("the reward is not due any more");
+                return progress.withRewardDue(0);
+            });
+            MissionTables.fetchCoinItems(session, player, List.of(mission.id()));
+            return step.after();
         });
     }
 
@@ -306,7 +312,14 @@ public final class MissionDatabase implements HibernateDatabase {
         MissionProgress before = row.progress();
         MissionProgress after = change.apply(before);
         row.store(after);
-        if (after.completed() > before.completed()) MissionTables.addPoints(session, player, before.coins(mission));
+        if (after.completed() > before.completed()) {
+            MissionTables.addEarnings(
+                    session,
+                    player,
+                    mission,
+                    before.coins(mission),
+                    before.stage(mission).coinItem());
+        }
         return new Step(before, after);
     }
 
@@ -315,6 +328,19 @@ public final class MissionDatabase implements HibernateDatabase {
         return supplyAsync(
                 "read the mission money of " + player,
                 session -> MissionTables.points(session, player).flatMap(SQLPoints::duePayment));
+    }
+
+    /** The items with money the player still has to get, once the other rewards of the stage are fetched. */
+    CompletableFuture<List<CoinReward>> dueCoinItems(UUID player) {
+        return supplyAsync("read the coin items of " + player, session -> MissionTables.dueCoinItems(session, player));
+    }
+
+    /** The player has this one, or its money. */
+    CompletableFuture<Void> finishCoinItem(UUID player, String key) {
+        return supplyAsync("save the coin items of " + player, session -> {
+            MissionTables.finishCoinItem(session, key);
+            return null;
+        });
     }
 
     /** Remembers that this payment has arrived. */

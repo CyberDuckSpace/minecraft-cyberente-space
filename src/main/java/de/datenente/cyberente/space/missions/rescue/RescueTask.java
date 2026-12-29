@@ -81,7 +81,8 @@ public final class RescueTask implements MissionTask {
     /** All cows of a stage stand at the same place. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(Planet.MOON, here, MissionArea.GARAGE_SIDE, assignment.stageSeed());
+        return this.places.find(
+                Planet.MOON, here, MissionArea.GARAGE_SIDE, assignment.distance(), assignment.stageSeed());
     }
 
     /** The gate of the garage is open; every other room will do as well. */

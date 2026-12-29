@@ -26,7 +26,8 @@ missions.registerMission(json); // wie ein Eintrag in missions.json
   macht das Plugin daraus selbst.
 - **Unterwegs** (`FieldWork`): `look` läuft alle 2 Sekunden im Thread jedes Spielers, der die Mission verfolgt. Wer nichts in der Welt
   braucht, lässt es weg. `missions.places().find(…)` sucht einen Platz bei der Station, für dieselbe Stufe immer denselben;
-  `missions.workers(assignment)` nennt alle, die gemeinsam daran arbeiten.
+  mit `assignment.distance()` so weit weg, wie die Stufe es sagt. Bevor dort etwas erscheint, fragt `missions.places().mayUse(…)` in der Region des
+  Platzes, ob jemand dort gebaut hat; dann findet `find` einen anderen. `missions.workers(assignment)` nennt alle, die gemeinsam daran arbeiten.
 - **Missionsleiter** (`Leader`): stehen in den drei Gebäuden neben dem vorhandenen, so viele Blöcke daneben wie angegeben.
 - **Mission**: Auch Einträge in der `missions.json` dürfen die neue Art und den neuen Leiter nennen. Sie warten, bis das Plugin da ist.
 

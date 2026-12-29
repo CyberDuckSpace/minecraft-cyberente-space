@@ -82,7 +82,8 @@ public final class ProbeTask implements SiteTask {
     /** One probe after the other, each somewhere else. */
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
-        return this.places.find(Planet.MOON, here, MissionArea.WILDERNESS, assignment.stepSeed());
+        return this.places.find(
+                Planet.MOON, here, MissionArea.WILDERNESS, assignment.distance(), assignment.stepSeed());
     }
 
     @Override

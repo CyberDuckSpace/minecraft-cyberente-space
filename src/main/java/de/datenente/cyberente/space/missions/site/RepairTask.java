@@ -138,7 +138,8 @@ public final class RepairTask implements SiteTask {
         if (this.target.isAtSideBase()) {
             return this.places.besideSideBase(this.target.planet, here, assignment.stepSeed());
         }
-        return this.places.find(this.target.planet, here, MissionArea.WILDERNESS, assignment.stepSeed());
+        return this.places.find(
+                this.target.planet, here, MissionArea.WILDERNESS, assignment.distance(), assignment.stepSeed());
     }
 
     @Override

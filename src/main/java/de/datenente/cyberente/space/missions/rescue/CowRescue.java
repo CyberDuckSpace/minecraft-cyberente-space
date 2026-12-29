@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
+import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
@@ -71,6 +72,7 @@ public final class CowRescue extends RescueGroup {
     private final Meteoroids meteoroids;
     private final StationRooms air;
     private final HerdGlow glow;
+    private final MissionPlaces places;
 
     public CowRescue(
             TaskScheduler scheduler,
@@ -79,6 +81,7 @@ public final class CowRescue extends RescueGroup {
             Meteoroids meteoroids,
             StationRooms air,
             HerdGlow glow,
+            MissionPlaces places,
             MissionBoard board,
             MissionCounter counter) {
         super(scheduler, board, counter, SpaceKeys.of("rescue_cow"), MAX_HERD, CHECK_TICKS);
@@ -87,6 +90,7 @@ public final class CowRescue extends RescueGroup {
         this.meteoroids = meteoroids;
         this.air = air;
         this.glow = glow;
+        this.places = places;
     }
 
     @Override
@@ -107,6 +111,9 @@ public final class CowRescue extends RescueGroup {
     // region Herd
     /** On the region of the place. */
     private void gather(Player player, Assignment assignment, Location place) {
+        if (!place.isChunkLoaded()) return;
+        boolean isNew = group(assignment).isEmpty();
+        if (isNew && !this.places.mayUse(place, () -> assignment.place(place.getWorld()))) return;
         int missing = missing(assignment);
         ThreadLocalRandom random = ThreadLocalRandom.current();
         int found = 0;

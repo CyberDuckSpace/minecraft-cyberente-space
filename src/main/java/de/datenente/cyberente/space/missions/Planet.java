@@ -32,6 +32,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -51,6 +52,11 @@ public enum Planet {
             world -> world.getGenerator() instanceof MarsGenerator,
             MarsGround::isNatural,
             MarsGround::isSurface);
+
+    private static final int CHUNK = 16;
+
+    /** More built columns than the sites of missions themselves have. */
+    private static final int MAX_BUILT = 32;
 
     private final String nameKey;
     private final Feature feature;
@@ -97,6 +103,17 @@ public enum Planet {
     /** Whether the planet itself consists of it; everything else was built. */
     public boolean isNatural(Material type) {
         return this.natural.test(type);
+    }
+
+    /** Whether the ground of this chunk is as it was made: nobody has built there. On its region. */
+    public boolean isUntouched(Chunk chunk) {
+        int built = 0;
+        for (int column = 0; column < CHUNK * CHUNK; column++) {
+            int x = (chunk.getX() << 4) + column % CHUNK;
+            int z = (chunk.getZ() << 4) + column / CHUNK;
+            if (!isNatural(chunk.getWorld().getHighestBlockAt(x, z).getType())) built++;
+        }
+        return built <= MAX_BUILT;
     }
 
     /**

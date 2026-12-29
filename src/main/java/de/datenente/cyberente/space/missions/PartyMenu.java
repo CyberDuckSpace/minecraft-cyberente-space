@@ -23,12 +23,13 @@
  */
 package de.datenente.cyberente.space.missions;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.List;
 import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -36,21 +37,15 @@ import org.jspecify.annotations.Nullable;
 /** What the {@link MissionMenu} has for players in a party: accept a mission for all, after a warning if one ends. */
 final class PartyMenu {
 
-    private final MenuDialogs dialogs;
+    private final Menus menus;
     private final Messages messages;
     private final MissionRules rules;
     private final PartyRuns runs;
     private final PartyDesk party;
     private final MissionDesk desk;
 
-    PartyMenu(
-            MenuDialogs dialogs,
-            Messages messages,
-            MissionRules rules,
-            PartyRuns runs,
-            PartyDesk party,
-            MissionDesk desk) {
-        this.dialogs = dialogs;
+    PartyMenu(Menus menus, Messages messages, MissionRules rules, PartyRuns runs, PartyDesk party, MissionDesk desk) {
+        this.menus = menus;
         this.messages = messages;
         this.rules = rules;
         this.runs = runs;
@@ -68,7 +63,7 @@ final class PartyMenu {
     }
 
     /** How to do it: together or everybody for themselves. */
-    void choose(Player player, Talk talk, Offer offer, List<DialogBody> body, List<ActionButton> buttons) {
+    void choose(Player player, Talk talk, Offer offer, List<Component> body, List<MenuEntry> buttons) {
         if (!mayDecide(player)) {
             body.add(line("mission.party.not-allowed"));
             return;
@@ -81,9 +76,9 @@ final class PartyMenu {
         buttons.add(accept("mission.party.accept-alone", Material.ORANGE_DYE, talk, offer, PartyMode.ALONE, running));
     }
 
-    private ActionButton accept(
+    private MenuEntry accept(
             String key, Material icon, Talk talk, Offer offer, PartyMode mode, @Nullable PartyRun running) {
-        return this.dialogs.button(this.messages.text(key), icon, (clicker, view) -> {
+        return MenuEntry.of(this.messages.text(key), icon, clicker -> {
             if (running == null) this.desk.acceptForParty(clicker, offer.mission(), talk, mode, null);
             else confirm(clicker, talk, offer.mission(), mode, running);
         });
@@ -92,29 +87,23 @@ final class PartyMenu {
     /** A new mission ends the one before for everybody. */
     private void confirm(Player player, Talk talk, Mission mission, PartyMode mode, PartyRun running) {
         String before = this.rules.byId(running.mission()).map(Mission::name).orElse(running.mission());
-        List<ActionButton> buttons = List.of(
-                this.dialogs.button(
-                        this.messages.text("mission.party.replace-now"),
-                        Material.RED_DYE,
-                        (clicker, view) -> this.desk.acceptForParty(clicker, mission, talk, mode, running.id())),
-                this.dialogs.button(
-                        this.messages.text("mission.menu.keep"),
-                        Material.ARROW,
-                        (clicker, view) -> this.desk.visit(clicker, talk)));
-        ActionButton close =
-                this.dialogs.button(this.messages.text("mission.menu.close"), Material.BARRIER, (clicker, view) -> {});
-        this.dialogs.show(
+        MenuEntry yes = MenuEntry.of(
+                this.messages.text("mission.party.replace-now"),
+                Material.RED_DYE,
+                clicker -> this.desk.acceptForParty(clicker, mission, talk, mode, running.id()));
+        MenuEntry no = MenuEntry.of(
+                this.messages.text("mission.menu.keep"), Material.ARROW, clicker -> this.desk.visit(clicker, talk));
+        this.menus.show(
                 player,
-                this.messages.text("mission.party.replace-title", mission.name()),
-                List.of(DialogBody.plainMessage(this.messages.text("mission.party.replace", before))),
-                List.of(),
-                buttons,
-                1,
-                close);
+                Menu.question(
+                        this.messages.text("mission.party.replace-title", mission.name()),
+                        List.of(this.messages.text("mission.party.replace", before)),
+                        yes,
+                        no));
     }
 
     /** What a menu says about an accepted mission besides the rest. */
-    Optional<DialogBody> about(Player player, Assignment shown) {
+    Optional<Component> about(Player player, Assignment shown) {
         if (shown.mode() == PartyMode.TOGETHER) return Optional.of(line("mission.party.is-together"));
         if (shown.mode() == PartyMode.ALONE) return Optional.of(line("mission.party.is-alone"));
         return areOwnResting(player) ? Optional.of(line("mission.party.own-rests")) : Optional.empty();
@@ -125,7 +114,7 @@ final class PartyMenu {
         return this.runs.assignment(player.getUniqueId()).isPresent();
     }
 
-    private DialogBody line(String key) {
-        return DialogBody.plainMessage(this.messages.text(key));
+    private Component line(String key) {
+        return this.messages.text(key);
     }
 }

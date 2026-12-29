@@ -28,12 +28,13 @@ import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.items.ExtraItems.Choice;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.backpack.BackpackListener;
@@ -114,9 +115,10 @@ public final class SuitSetup {
             if (!on) this.backpacks.closeAll();
         });
 
+        Menus menus = SpaceMenus.suit(core, messages);
         SuitPrices prices = SuitPrices.load(services.plugin().getDataFolder().toPath(), logger);
         new BenchModule(
-                        new BenchModule.Services(logger, scheduler, messages, core::getMoney, services.ores()),
+                        new BenchModule.Services(logger, scheduler, messages, menus, core::getMoney, services.ores()),
                         prices,
                         this.items,
                         this.modules,
@@ -124,7 +126,7 @@ public final class SuitSetup {
                         enabled)
                 .listeners()
                 .forEach(this::listen);
-        this.command = command(enabled);
+        this.command = command(enabled, menus);
     }
 
     private void listen(Listener listener) {
@@ -186,15 +188,9 @@ public final class SuitSetup {
     }
     // endregion
 
-    private Command command(BooleanSupplier enabled) {
+    private Command command(BooleanSupplier enabled, Menus menus) {
         Messages messages = this.services.messages();
-        SuitMenu menu = new SuitMenu(
-                messages,
-                new MenuDialogs(this.services.scheduler(), messages),
-                this.items,
-                this.backpacks,
-                this.effects,
-                enabled);
+        SuitMenu menu = new SuitMenu(messages, menus, this.items, this.backpacks, this.effects, enabled);
         this.services
                 .quickMenu()
                 .addButton(new MenuButton(

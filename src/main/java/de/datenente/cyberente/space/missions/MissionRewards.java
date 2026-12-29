@@ -101,6 +101,7 @@ final class MissionRewards {
                 .toList());
         player.giveExp(stage.experience());
         this.wallet.payOut(player.getUniqueId());
+        this.wallet.handOutItems(player, amount -> {});
         this.messages.send(
                 player, "mission.task.done", mission.name(), stage.number(), this.texts.reward(stage, coins));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.NEUTRAL, 0.7f, 1f);

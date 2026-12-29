@@ -99,7 +99,12 @@ final class AdminDatabase implements HibernateDatabase {
                     MissionProgress before = row == null ? MissionProgress.NONE : row.progress();
                     if (!before.active()) return new Answer(MissionResult.NOT_ACCEPTED, MissionTables.progress(rows));
                     row.store(before.deliver(mission, before.missing(mission), this.clock.millis()));
-                    MissionTables.addPoints(session, player, before.coins(mission));
+                    MissionTables.addEarnings(
+                            session,
+                            player,
+                            mission,
+                            before.coins(mission),
+                            before.stage(mission).coinItem());
                     return new Answer(MissionResult.DONE, MissionTables.progress(rows));
                 })
                 .thenApply(answer -> {

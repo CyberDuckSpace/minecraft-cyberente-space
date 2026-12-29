@@ -123,7 +123,27 @@ class MissionCompassTest {
         assertEquals(-95, target.place().getBlockZ());
         assertTrue(target.isWanted().getAsBoolean());
         targetAt(new Location(this.moon, 5, 70, 5));
+        assertTrue(target.isWanted().getAsBoolean(), "it is turned to the new place");
+        Assignment next = Assignment.of(PLAYER, this.mission, new MissionProgress(0, true, 1, 0));
+        when(this.board.tracked(PLAYER)).thenReturn(Optional.of(next));
         assertFalse(target.isWanted().getAsBoolean());
+    }
+
+    @Test
+    void whenThePlaceMovesOnlyACompassThatLedThereTurns() {
+        Way.At before = new Way.At(210, -95, "moon", null, null);
+        Way.At after = new Way.At(260, -95, "moon", null, null);
+        targetAt(new Location(this.moon, 260, 70, -95));
+        this.missions.moved(this.player, this.assignment, MissionCompass.End.TARGET, before, after);
+        verify(this.compass, never()).give(any(), any());
+
+        Destination led = mock();
+        when(led.place()).thenReturn(new Location(this.moon, 210.5, 70, -94.5));
+        when(this.compass.destination(this.player)).thenReturn(Optional.of(led));
+        this.missions.moved(this.player, this.assignment, MissionCompass.End.TARGET, before, after);
+        ArgumentCaptor<Destination> given = ArgumentCaptor.captor();
+        verify(this.compass).give(eq(this.player), given.capture());
+        assertEquals(260, given.getValue().place().getBlockX());
     }
 
     @Test

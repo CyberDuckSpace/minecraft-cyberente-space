@@ -102,4 +102,12 @@ class MissionTimersTest {
                         .isEmpty(),
                 "not accepted");
     }
+
+    @Test
+    void aFarStageGetsMoreTime() {
+        Failing failing = new Failing(600_000, Set.of());
+        assertEquals(600_000, failing.limitMillis(new MissionStage(3, 0, 0, 0, List.of())));
+        MissionStage far = new MissionStage(3, 0, 0, 0, List.of(), new Distance(300, 650), 0);
+        assertEquals(1_200_000, failing.limitMillis(far));
+    }
 }
