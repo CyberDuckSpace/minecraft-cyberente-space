@@ -24,17 +24,21 @@
 package de.datenente.cyberente.space.compass;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.gear.GearSweep;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -54,21 +58,30 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.CompassMeta;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The compass that leads a player to a {@link Destination}: a base, or the place of a mission. There is one for each player, only
- * in the own inventory, and it is gone as soon as it is not needed: when they are there, when the destination is over, in another
- * world, after leaving or dying, or when it is thrown away. It is {@link Gear}, so it
- * cannot be used for anything else.
+ * The one {@link Destination} of each player, a base or the place of a mission: the last one they chose. On foot a compass in the
+ * own inventory leads there, on board of a vehicle the needle there ({@link Needle}), and one goes on where the other ends. In
+ * another world the destination waits.
+ *
+ * <p>It is over when they are there, when nobody wants them to go there any more, after leaving or dying, and when the compass is
+ * thrown away. The compass is {@link Gear}, so it cannot be used for anything else. Everything runs on the thread of the player.
  */
 public final class WayCompass implements Listener {
 
-    private static final long PERIOD_TICKS = 10L;
+    /** Brings players to other worlds. */
+    @FunctionalInterface
+    public interface Carrier {
+
+        /** @return false if it cannot bring this player there */
+        boolean offer(Player player, Destination destination);
+    }
+
+    private static final int PERIOD_TICKS = 10;
 
     /** Other inventories of the player are there by then. */
-    private static final long CLEAN_DELAY_TICKS = 20L;
+    private static final int SETTLE_TICKS = 20;
 
     /** From when only bases had one: those that are left over still have to go. */
     private static final String RUN = Gear.outsideRun("base_compass");
@@ -79,46 +92,149 @@ public final class WayCompass implements Listener {
     private final Map<UUID, Trip> trips = new ConcurrentHashMap<>();
     private final AtomicLong count = new AtomicLong();
 
-    /** @param run the mark of the compass, never the same twice */
-    private record Trip(
-            String run, Destination destination, @Nullable TaskHandle task) {}
+    /** Who has a needle on board. */
+    private final Set<UUID> aboard = ConcurrentHashMap.newKeySet();
+
+    private final List<Carrier> carriers = new CopyOnWriteArrayList<>();
+
+    /** The way of one player. Only on their thread. */
+    private static final class Trip {
+
+        /** The mark of the compass, never the same twice. */
+        private final String run;
+
+        private final Destination destination;
+
+        /** The compass has to be in the inventory. */
+        private boolean isCarried;
+
+        /** How long it could be there again. */
+        private int waited;
+
+        private boolean isRoomMissing;
+
+        private Trip(String run, Destination destination) {
+            this.run = run;
+            this.destination = destination;
+        }
+    }
 
     public WayCompass(TaskScheduler scheduler, Messages messages) {
         this.scheduler = scheduler;
         this.messages = messages;
     }
 
-    // region Trip
-    /** Replaces the one the player has. On the player's thread, for a destination in the same world. */
-    public void give(Player player, Destination destination) {
-        end(player);
-        if (distance(player, destination) <= destination.arrival()) {
-            this.messages.send(player, "compass.arrived", destination.name());
-            return;
-        }
-        PlayerInventory inventory = player.getInventory();
-        int slot = freeSlot(inventory);
-        if (slot < 0) {
-            this.messages.send(player, "compass.no-room");
-            return;
-        }
-        String run = RUN + "/" + player.getUniqueId() + "/" + System.currentTimeMillis() + "/"
-                + this.count.incrementAndGet();
-        inventory.setItem(slot, create(run, destination));
-        TaskHandle task = this.scheduler.runOnTimer(
-                player,
-                handle -> tick(handle, player, run),
-                () -> this.trips.remove(player.getUniqueId()),
-                PERIOD_TICKS,
-                PERIOD_TICKS);
-        this.trips.put(player.getUniqueId(), new Trip(run, destination, task));
-        this.messages.send(player, "compass.given", destination.name(), distance(player, destination));
+    /** Asked when somebody chooses a destination in another world. */
+    public void add(Carrier carrier) {
+        this.carriers.add(carrier);
     }
 
+    // region Destination
+    /**
+     * From now on this is where the player goes.
+     *
+     * @return false if it is in another world and the player has to find the way there
+     */
+    public boolean give(Player player, Destination destination) {
+        end(player);
+        boolean isHere = isHere(player, destination);
+        if (isHere && distance(player, destination) <= destination.arrival()) {
+            this.messages.send(player, "compass.arrived", destination.name());
+            return true;
+        }
+        UUID id = player.getUniqueId();
+        String run = RUN + "/" + id + "/" + System.currentTimeMillis() + "/" + this.count.incrementAndGet();
+        Trip trip = new Trip(run, destination);
+        this.trips.put(id, trip);
+        this.scheduler.runOnTimer(
+                player,
+                task -> {
+                    if (this.trips.get(id) == trip) tick(player, trip);
+                    else task.cancel();
+                },
+                () -> this.trips.remove(id, trip),
+                PERIOD_TICKS,
+                PERIOD_TICKS);
+        if (!isHere) return this.carriers.stream().anyMatch(carrier -> carrier.offer(player, destination));
+        if (this.aboard.contains(id)) {
+            this.messages.send(player, "compass.aboard", destination.name(), way(player, destination));
+        } else if (put(player, trip)) {
+            this.messages.send(player, "compass.given", destination.name(), distance(player, destination));
+        }
+        return true;
+    }
+
+    /** Where the player goes, maybe in another world. */
+    public Optional<Destination> destination(Player player) {
+        return Optional.ofNullable(this.trips.get(player.getUniqueId())).map(trip -> trip.destination);
+    }
+
+    /** The same, but only if a needle can point there. */
+    public Optional<Destination> destinationHere(Player player) {
+        return destination(player).filter(destination -> isHere(player, destination));
+    }
+
+    /** The player does not want to go there any more. */
+    public void forget(Player player) {
+        end(player);
+    }
+
+    /** How far and in which direction, for a destination in the same world. */
+    public Component way(Player player, Destination destination) {
+        Location from = player.getLocation();
+        Location to = destination.place();
+        Direction direction = Direction.of(to.getX() - from.getX(), to.getZ() - from.getZ());
+        return this.messages.text(
+                "compass.way", distance(player, destination), this.messages.text(direction.nameKey()));
+    }
+
+    private static boolean isHere(Player player, Destination destination) {
+        return player.getWorld().equals(destination.place().getWorld());
+    }
+    // endregion
+
+    // region On board
+    /** The player drives a vehicle with a needle now. */
+    public void board(Player player) {
+        this.aboard.add(player.getUniqueId());
+        Trip trip = this.trips.get(player.getUniqueId());
+        if (trip != null) putAway(player, trip);
+    }
+
+    /** On foot again. The compass comes a little later: whoever flies to another world gets in again there. */
+    public void leaveBoard(Player player) {
+        this.aboard.remove(player.getUniqueId());
+    }
+    // endregion
+
+    // region Compass
     /** In the hand if that is empty, otherwise the hotbar first. */
     private static int freeSlot(PlayerInventory inventory) {
         ItemStack held = inventory.getItemInMainHand();
         return held.isEmpty() ? inventory.getHeldItemSlot() : inventory.firstEmpty();
+    }
+
+    /** @return false if there is no room, the player knows then */
+    private boolean put(Player player, Trip trip) {
+        // One can be left from the last time in this world
+        GearSweep.sweep(player, WayCompass::isCompass);
+        PlayerInventory inventory = player.getInventory();
+        int slot = freeSlot(inventory);
+        if (slot < 0) {
+            if (!trip.isRoomMissing) this.messages.send(player, "compass.waits");
+            trip.isRoomMissing = true;
+            return false;
+        }
+        inventory.setItem(slot, create(trip.run, trip.destination));
+        trip.isCarried = true;
+        trip.isRoomMissing = false;
+        return true;
+    }
+
+    private void putAway(Player player, Trip trip) {
+        if (compasses(player, trip.run) > 0) GearSweep.sweep(player, WayCompass::isCompass);
+        trip.isCarried = false;
+        trip.waited = 0;
     }
 
     private ItemStack create(String run, Destination destination) {
@@ -128,32 +244,27 @@ public final class WayCompass implements Listener {
                 this.messages.text("compass.name", destination.name()),
                 this.messages.lines("compass.lore"),
                 null);
-        compass.editMeta(CompassMeta.class, meta -> {
-            meta.setLodestone(destination.place());
-            // There is no lodestone
-            meta.setLodestoneTracked(false);
-        });
+        Needle.point(compass, destination.place());
         return compass;
     }
 
-    private void tick(TaskHandle task, Player player, String run) {
-        Trip trip = this.trips.get(player.getUniqueId());
-        if (trip == null || !trip.run().equals(run)) {
-            task.cancel();
-            return;
-        }
-        Destination destination = trip.destination();
-        if (!player.getWorld().equals(destination.place().getWorld())) {
-            leave(player);
-        } else if (compasses(player, run) != 1) {
-            end(player);
-        } else if (!destination.isWanted().getAsBoolean()) {
+    private void tick(Player player, Trip trip) {
+        Destination destination = trip.destination;
+        boolean isHere = isHere(player, destination);
+        if (isHere && !destination.isWanted().getAsBoolean()) {
             end(player);
             this.messages.send(player, "compass.over");
-        } else if (distance(player, destination) <= destination.arrival()) {
+        } else if (isHere && distance(player, destination) <= destination.arrival()) {
             end(player);
             this.messages.send(player, "compass.arrived", destination.name());
-        } else if (isHeld(player, run) && !player.isInsideVehicle()) {
+        } else if (!isHere || this.aboard.contains(player.getUniqueId())) {
+            putAway(player, trip);
+        } else if (!trip.isCarried) {
+            trip.waited += PERIOD_TICKS;
+            if (trip.waited >= SETTLE_TICKS) put(player, trip);
+        } else if (compasses(player, trip.run) != 1) {
+            end(player);
+        } else if (isHeld(player, trip.run) && !player.isInsideVehicle()) {
             // The driver sees the speed there
             player.sendActionBar(
                     this.messages.text("compass.distance", destination.name(), distance(player, destination)));
@@ -193,16 +304,10 @@ public final class WayCompass implements Listener {
         return run.startsWith(RUN);
     }
 
-    /** Takes it away. @return whether the player had one */
-    private boolean end(Player player) {
-        Trip trip = this.trips.remove(player.getUniqueId());
-        if (trip != null && trip.task() != null) trip.task().cancel();
+    /** There is no destination any more, and no compass. The task sees it. */
+    private void end(Player player) {
+        this.trips.remove(player.getUniqueId());
         GearSweep.sweep(player, WayCompass::isCompass);
-        return trip != null;
-    }
-
-    private void leave(Player player) {
-        if (end(player)) this.messages.send(player, "compass.other-world");
     }
     // endregion
 
@@ -210,6 +315,7 @@ public final class WayCompass implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         end(event.getPlayer());
+        this.aboard.remove(event.getPlayer().getUniqueId());
     }
 
     /** After a crash, or in an inventory that belongs to other worlds. */
@@ -220,7 +326,6 @@ public final class WayCompass implements Listener {
 
     @EventHandler
     public void onChangedWorld(PlayerChangedWorldEvent event) {
-        leave(event.getPlayer());
         cleanLater(event.getPlayer());
     }
 
@@ -234,10 +339,10 @@ public final class WayCompass implements Listener {
                 player,
                 () -> {
                     Trip trip = this.trips.get(player.getUniqueId());
-                    GearSweep.sweep(player, run -> isCompass(run) && (trip == null || !run.equals(trip.run())));
+                    GearSweep.sweep(player, run -> isCompass(run) && (trip == null || !run.equals(trip.run)));
                 },
                 null,
-                CLEAN_DELAY_TICKS);
+                SETTLE_TICKS);
     }
 
     /** Before the death skull of CyberEnte takes the drops. */
@@ -256,7 +361,7 @@ public final class WayCompass implements Listener {
         Trip trip = this.trips.get(player.getUniqueId());
         end(player);
         if (trip != null) {
-            this.messages.send(player, "compass.dropped", trip.destination().command());
+            this.messages.send(player, "compass.dropped", trip.destination.command());
         }
     }
 
