@@ -691,8 +691,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
             space("enable vehicle");
             eventually(() -> seats(place) == 0 && roots(place) == 1, "it is there while it is off");
             space("enable armored_car");
-            eventually(() -> packModels(place).equals(List.of("cyberente:car_armored_red")), "wrong or no model");
+            // The two parts of the turret look like nothing to clients without them
+            List<String> models = List.of("cyberente:car_armored_red", "minecraft:air", "minecraft:air");
+            eventually(() -> packModels(place).stream().sorted().toList().equals(models), "wrong or no model");
             removeCar(place);
+            eventually(() -> packModels(place).isEmpty(), "a part of it is left");
         });
         check("a boat comes up and stays at the surface", () -> {
             space("disable vehicle");
