@@ -150,7 +150,7 @@ class MissionConfigTest {
                 List.of(8, 16, 32),
                 crystals.stages().stream().map(MissionStage::goal).toList());
         assertEquals(
-                List.of(10, 25, 60),
+                List.of(25, 50, 100),
                 crystals.stages().stream().map(MissionStage::coins).toList());
         assertEquals(
                 new MissionStage.Reward(ITEMS.get("iron_ingot"), 8),
