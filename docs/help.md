@@ -136,6 +136,17 @@ ausgeschaltet, fehlt ihr Thema.
 - Mit `mars_animals`: **Rostschafe** und **Panzerlinge** leben nur hier. Züchten: Rostschafe mit Weizen, Panzerlinge mit Spinnenaugen, die Staubläufer fallen lassen.
 - Die Kisten in der Station öffnen dein Lager, das nur du siehst, wenn ein Admin das eingeschaltet hat: `/cyberente help storage`.
 
+## 🌍 Erde, Nether und End – `/cyberente help earth` (oder `erde`, `nether`, `end`)
+
+Nur wenn ein Admin `earth` eingeschaltet hat.
+
+- Die Erde ist eine eigene Welt mit einer Station: Landeplätze, Shop, Betten, Lager und **Gaia** mit ihren Missionen. Bauen und Abbauen geht dort nirgends.
+- Mit der alten Hauptwelt hat sie nichts zu tun: Portale führen nie dorthin. Stirbst du, wachst du in der Erdstation auf oder in deinem Bett, wenn es nicht in der alten Welt steht.
+- Mit `nether`: Das Portal in der Erdstation führt in ein **Schloss im Nether** mit Shop und Lager. Zurück geht es durch dasselbe Portal.
+- Mit `end`: Im **End** landet dein Raumschiff neben einer Glaskuppel auf der Dracheninsel, mit Shop und Lager. Der Drache kann sie nicht zerstören. Das Portal der Insel führt zur Erde.
+- Mit `safe_zones`: In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon.
+- Mit `guards`: **Wachen** halten die Stationen frei von Monstern. Draußen gibt es sie wie überall.
+
 ## 🛰️ Hauptstation – `/cyberente help lobby`
 
 - Die Hauptstation ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring

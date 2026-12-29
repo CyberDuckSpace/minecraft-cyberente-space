@@ -9,17 +9,17 @@ Die Zeiten sind geschätzt, nicht gemessen.
 
 | Wer | Rechnung | Ergebnis |
 |---|---|---|
-| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der sieben Missionen ohne Bedingung (510) | rund 600 |
-| Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
+| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der acht Missionen ohne Bedingung (555) | rund 600 |
+| Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 103 Coins und ein Coin-Item zu 47 | rund 750 |
 | Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 500 |
 | Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
 
-Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 17 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
+Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 21 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
 in den Missionen.
 
 ## Regeln
 
-- **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 65 letzte Stufen, fünf Abende nur dafür.
+- **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 67 letzte Stufen, fünf Abende nur dafür.
 - **Tagesgrenze 500:** eine gute halbe Stunde Missionen. Wer nur eine Farm laufen lässt, braucht für den Jäger 20 Tage.
 - **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
   der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.

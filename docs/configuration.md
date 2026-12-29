@@ -39,6 +39,9 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "mars": true,
     "mars_monsters": false,
     "mars_animals": false,
+    "earth": false,
+    "nether": false,
+    "end": false,
     "lobby": true,
     "lobby_home": true,
     "suit": true,
@@ -81,14 +84,15 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
 | `air_generator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
 | `bases` | Standard. Die Stationen bleiben, wie sie sind, draußen entsteht nichts. Fertige Flügel, Bahnen und Basen bleiben stehen, Nebenbasen mit Schutz und Lager, aber ohne Warp und Missionen. **Eingeschaltet** bekommen die Stationen auf Mond und Mars zwei Flügel und eine Start- und Landebahn, auch vorhandene, und in neuen Chunks entstehen [Nebenbasen und kaputte Basen](features.md#basen). Land, das bei ausgeschaltetem Schalter erkundet wurde, bekommt keine mehr |
-| `safe_zones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf Mond und Mars nur noch [Monster Schaden](features.md#wachen) |
-| `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features.md#wachen) die Zonen auf Mond und Mars frei. Beim Ausschalten verschwinden sie sofort |
+| `safe_zones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf allen Planeten nur noch [Monster Schaden](features.md#wachen) |
+| `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features.md#wachen) die Zonen auf allen Planeten frei. Beim Ausschalten verschwinden sie sofort |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
 | `meteor_showers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
 | `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur wenige, schwache Zombies und Spinnen, und weit draußen selten ein kleiner Trupp Plünderer |
 | `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
 | `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
+| `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
@@ -240,6 +244,8 @@ Mond und Mars sind Survival-Welten und können in einer Gruppe sein (`/worlds gr
 und Lobby in derselben Gruppe sein: Sonst fehlen Fracht und Erze nach dem Weltwechsel im Inventar. Das UFO reist als Fahrzeug mit und
 braucht zum Fliegen kein Item.
 
+Erde, Nether und End kommen beim Anlegen in die Gruppe von Mond oder Mars, wenn diese eine haben, sonst in keine. Ändern wie bei allen mit `/worlds group`.
+
 ## Missionen
 
 `missions.json` enthält die Missionen aller Missionsleiter. Weitere einfach in die Liste eintragen und neu starten. Einträge mit Fehlern werden übersprungen (Hinweis im Log).
@@ -266,7 +272,7 @@ ihre `id` auch dort.
 ```
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
-- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
+- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars), `gaia` (Erde) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
   Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Weitere Missionsleiter bringt ein
   Plugin über die [API](missions-api.md) mit, hier steht dann seine `id`.
 - `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
@@ -278,9 +284,9 @@ ihre `id` auch dort.
   |---|---|
   | `deliver` | Items bringen, dazu gehört `item` oder `items` mit mehreren; die Zahlen sind die Anteile, `amount` die Summe |
   | `rescue_cows` | Mondkühe in die Raumstation führen; höchstens 6 stehen gleichzeitig bereit |
-  | `recover_probe` | Datenspeicher aus Sonden holen, eine Sonde nach der anderen |
-  | `repair` | `target` ist `radio_mast` (Mond) oder `rover` (Mars), `items` das Material für jedes Stück |
-  | `defeat` | Gegner besiegen, `target` ist `pirates` (Mond) oder `guards` (Mars) |
+  | `recover_probe` | Datenspeicher aus Sonden holen, eine Sonde nach der anderen; `target` ist `moon` (Standard) oder `earth` |
+  | `repair` | `target` ist `radio_mast` (Mond), `rover` (Mars) oder `weather_mast` (Erde), `items` das Material für jedes Stück |
+  | `defeat` | Gegner besiegen, `target` ist `pirates` (Mond), `guards` (Mars) oder `bandits` (Erde) |
   | `rescue_people` | Gefangene auf dem Mars befreien und in die Station bringen; höchstens 4 gleichzeitig |
   | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
@@ -290,7 +296,7 @@ ihre `id` auch dort.
 
   Alle außer `deliver` brauchen die fertige Station auf ihrem Planeten (`transport` und `signal` auf Mond und Mars, `haul` bei Start und Ziel), sonst fehlen
   sie im Menü. `defeat` braucht außerdem eine Welt, die nicht friedlich ist.
-  Bei `haul` heißt `moon` oder `mars` ein Platz, den das Plugin für jeden Spieler und jedes Objekt sucht. Einen festen gibt man mit X und Z an:
+  Bei `haul` heißt `moon`, `mars` oder `earth` ein Platz, den das Plugin für jeden Spieler und jedes Objekt sucht. Einen festen gibt man mit X und Z an:
 
   ```json
   "task": { "type": "haul", "target": "engine", "from": "moon", "to": "mars 120 -340" }
@@ -361,7 +367,7 @@ umbenennen und neu starten.
 
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
   Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
-- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars`, spätere Planeten
+- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, spätere Planeten
   genauso, dazu einzelne Nebenbasen mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall. Nennt eine Gruppe eine Nebenbasis, hat diese nur
   noch solche Gruppen und die ohne Angabe, sonst hat sie das Angebot ihres Planeten; Angebot und Ankauf zählen getrennt. `other` aus alten Dateien gibt es
   nur bei NPCs, die alles haben.
@@ -384,7 +390,7 @@ Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`): Sonst 
 
 ### Angebot eines NPCs
 
-`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars` oder der Name einer Nebenbasis. Ohne Angabe gilt
+`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars`, `earth`, `nether`, `end` oder der Name einer Nebenbasis. Ohne Angabe gilt
 die Station oder Nebenbasis, in der sie stehen, woanders alles; so auch bei allen, die schon stehen. Ändern: NPC ansehen und `/npc set shop <angebot>`, oder
 schleichen und ihn anklicken. Es steht in der `npcs.json` von Core und wirkt nur mit `station_shops`. Gibt es die Nebenbasis nicht mehr, bleibt ihr Angebot; einen
 Namen, den niemand kennt, behandelt der Shop wie keine Angabe.

@@ -4,6 +4,13 @@ Ablauf und nächste Schritte stehen im Hauptrepo in
 [docs/concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md), dort auch die
 Entscheidungen (ADR).
 
+## Zu prüfen: Erde, Nether und End
+
+Geprüft mit Unit-Tests (Baupläne: dicht, Wege frei, nichts schwebt; Portale, Tod, Schutz, Reiseziele). Servertests (`PlanetChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+
+Offen: wie lange das Anlegen den Server anhält, Lage der Stationen in echten Welten, Drache an der Kuppel, Portale mit echten Clients (Java und Bedrock).
+Im Pack fehlt `textures/entity/npc/gaia.png`.
+
 ## Zu prüfen: Leben auf Mond und Mars
 
 Geprüft mit Unit-Tests (Werte, Gruppen, Beute, Zielen, Meteoroiden). Servertests (`LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
