@@ -44,6 +44,11 @@ final class VehicleRoot {
         this.place = marker.getLocation();
     }
 
+    /** A new marker only takes the place over, not where it looks: every vehicle would look to the south. */
+    static void turn(Marker marker, Location place) {
+        marker.setRotation(place.getYaw(), 0f);
+    }
+
     Marker marker() {
         return this.marker;
     }

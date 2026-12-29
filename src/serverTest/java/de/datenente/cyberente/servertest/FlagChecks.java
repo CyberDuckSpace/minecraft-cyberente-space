@@ -175,6 +175,7 @@ final class FlagChecks {
                     case "hasPermission", "isOnline" -> true;
                     case "getWorld" -> place.getWorld();
                     case "getLocation" -> place.clone();
+                    case "getYaw" -> place.getYaw();
                     case "getInventory" -> emptyHands();
                     default -> nothing(method);
                 });

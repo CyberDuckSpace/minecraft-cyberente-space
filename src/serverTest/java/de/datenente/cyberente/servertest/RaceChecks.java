@@ -54,6 +54,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.Marker;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -189,6 +190,13 @@ final class RaceChecks {
         });
         BaseChecks.patiently(
                 () -> this.server.at(car, () -> things(car)) > Course.values().length, "no car or not all boards");
+        List<Float> yaws = this.server.at(
+                car,
+                () -> world.getNearbyEntitiesByType(Marker.class, car, 1).stream()
+                        .map(Marker::getYaw)
+                        .toList());
+        // As at the start of a race
+        isTrue(yaws.contains(car.getYaw()), "the car looks to " + yaws + " instead of " + car.getYaw());
     }
 
     /** Boards, and what a click on the car hits. */

@@ -74,6 +74,7 @@ public final class LentCars implements Listener {
         CarData data = new CarData(this.tag.models().orDefault(MODEL), color, CarData.USUAL_HORN, maxKmh);
         Marker root = place.getWorld().spawn(place, Marker.class, marker -> {
             marker.setPersistent(false);
+            VehicleRoot.turn(marker, place);
             this.tag.write(marker.getPersistentDataContainer(), data);
             Loan.mark(marker.getPersistentDataContainer());
         });
