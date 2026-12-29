@@ -25,8 +25,10 @@ package de.datenente.cyberente.space.suit;
 
 import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.upgrades.Price;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -54,18 +56,26 @@ public record SuitRules(Map<SuitMaterial, Grade> grades, Map<Improvement, Track>
      *
      * @param effectPercent how strong modules and improvements work in it
      * @param slots for modules
+     * @param maxLevel of improvements
      */
-    public record Grade(int effectPercent, int slots) {}
+    public record Grade(int effectPercent, int slots, int maxLevel) {}
 
     /**
      * How an improvement goes on.
      *
-     * @param perLevel what each level brings in netherite, see {@link Improvement}
-     * @param prices of the levels; without any it is not offered
+     * @param values what each level brings in netherite, all levels up to it together, see {@link Improvement}
+     * @param prices of the levels that are offered; there can be fewer than values, since a suit keeps what it has
      */
-    public record Track(double perLevel, List<Price> prices) {
+    public record Track(List<Double> values, List<Price> prices) {
         public Track {
-            prices = List.copyOf(prices);
+            values = List.copyOf(values);
+            prices = List.copyOf(prices.subList(0, Math.min(prices.size(), values.size())));
+        }
+
+        /** Above the last level it does not get stronger. */
+        double value(int level) {
+            int last = Math.min(level, this.values.size());
+            return last <= 0 ? 0 : this.values.get(last - 1);
         }
     }
 
@@ -83,9 +93,21 @@ public record SuitRules(Map<SuitMaterial, Grade> grades, Map<Improvement, Track>
         return isCombat() ? this.grades.get(material).effectPercent() / PERCENT : 1;
     }
 
+    /** How far improvements go in this material. Who has more already keeps it. */
+    public int maxLevel(SuitMaterial material) {
+        return this.grades.get(material).maxLevel();
+    }
+
+    /** The next better material that improvements can have this level in. */
+    public Optional<SuitMaterial> betterFor(SuitMaterial material, int level) {
+        return Arrays.stream(SuitMaterial.values())
+                .filter(better -> better.compareTo(material) > 0 && maxLevel(better) >= level)
+                .findFirst();
+    }
+
     /** What an improvement brings in this material, in its own unit; nothing while the combat suits are off. */
     public double value(Improvement improvement, SuitMaterial material, int level) {
-        return isCombat() ? this.improvements.get(improvement).perLevel() * level * effect(material) : 0;
+        return isCombat() ? this.improvements.get(improvement).value(level) * effect(material) : 0;
     }
 
     /**

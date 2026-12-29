@@ -175,12 +175,14 @@ final class BenchMenu {
             int level = present.level(module);
             BenchSteps.Done again = (text, isTold) -> showModule(player, bench, part, module, text);
             List<MenuEntry> buttons = new ArrayList<>();
-            if (level < SuitModule.MAX_LEVEL) {
-                Kind next = new Kind(module, level + 1);
-                Component label = this.messages.text(
-                        level == 0 ? "suit.bench.buy" : "suit.bench.upgrade", SuitModule.numeral(next.level()));
+            if (level == 0) {
+                Component label = this.messages.text("suit.bench.buy", SuitModule.numeral(1));
+                Kind first = new Kind(module, 1);
                 buttons.add(
-                        step(label, Material.EMERALD, bench, part, () -> this.steps.buy(player, part, next, again)));
+                        step(label, Material.EMERALD, bench, part, () -> this.steps.buy(player, part, first, again)));
+            } else if (level < SuitModule.MAX_LEVEL) {
+                Upgrade upgrade = this.workshop.upgrade(module);
+                buttons.add(improve(player, bench, part, upgrade, level + 1, SuitModule.numeral(level + 1), again));
             }
             for (int carried : this.workshop.carried(player, module)) {
                 if (carried == level) continue;
@@ -208,11 +210,23 @@ final class BenchMenu {
         });
     }
 
-    /** What each level does and costs. */
+    /** The next level of something that is there already. */
+    private MenuEntry improve(
+            Player player, Location bench, Part part, Upgrade upgrade, int next, Object number, BenchSteps.Done done) {
+        String key = this.workshop.hasKit(player, upgrade, next) ? "suit.bench.use-kit" : "suit.bench.improve";
+        return step(
+                this.messages.text(key, number),
+                Material.EMERALD,
+                bench,
+                part,
+                () -> this.steps.improve(player, part, upgrade, next, done));
+    }
+
+    /** What the levels do and cost, from the present one on. */
     private List<Component> describe(SuitModule module, int level, @Nullable Component result) {
         List<Component> lines = new ArrayList<>();
         lines.add(result);
-        for (int each = 1; each <= SuitModule.MAX_LEVEL; each++) {
+        for (int each = Math.max(1, level); each <= SuitModule.MAX_LEVEL; each++) {
             Kind kind = new Kind(module, each);
             Component effect = this.modules.effect(kind);
             lines.add(
@@ -246,22 +260,18 @@ final class BenchMenu {
             List<MenuEntry> buttons = new ArrayList<>();
             int next = level + 1;
             if (next <= upgrade.maxLevel()) {
-                String key = this.workshop.hasKit(player, upgrade, next) ? "suit.bench.use-kit" : "suit.bench.upgrade";
-                buttons.add(step(
-                        this.messages.text(key, next),
-                        Material.EMERALD,
+                buttons.add(improve(
+                        player,
                         bench,
                         part,
-                        () -> this.steps.improve(
-                                player,
-                                part,
-                                upgrade,
-                                next,
-                                (text, isTold) -> showUpgrade(player, bench, part, upgrade, text))));
+                        upgrade,
+                        next,
+                        next,
+                        (text, isTold) -> showUpgrade(player, bench, part, upgrade, text)));
             } else {
                 // A menu without buttons does not show its text
                 buttons.add(MenuEntry.of(
-                        this.messages.text("suit.bench.max"),
+                        this.workshop.limit(item, upgrade).orElseGet(() -> this.messages.text("suit.bench.max")),
                         upgrade.icon(),
                         clicker -> showPart(clicker, bench, part, null)));
             }

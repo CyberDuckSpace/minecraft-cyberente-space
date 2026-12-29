@@ -77,6 +77,7 @@ final class BenchSteps {
     }
 
     // region Modules
+    /** One that is not built in yet; for its next level there is {@link #improve}. */
     void buy(Player player, Part part, Kind kind, Done done) {
         Result check = this.workshop
                 .item(player, part)
@@ -166,7 +167,10 @@ final class BenchSteps {
     }
 
     Component name(Upgrade upgrade, int level) {
-        return this.messages.text("suit.module.with-level", this.messages.text(upgrade.nameKey()), level);
+        return ModuleUpgrades.module(upgrade.id())
+                .map(module -> this.modules.name(new Kind(module, level)))
+                .orElseGet(() ->
+                        this.messages.text("suit.module.with-level", this.messages.text(upgrade.nameKey()), level));
     }
     // endregion
 

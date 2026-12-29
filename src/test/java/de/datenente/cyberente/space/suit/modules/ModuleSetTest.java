@@ -56,6 +56,15 @@ class ModuleSetTest {
     }
 
     @Test
+    void whatIsSwitchedOffStaysOffWhenItGetsBetter() {
+        ModuleSet off = ModuleSet.NONE.with(SuitModule.SHIELD, 1).switched(SuitModule.SHIELD, false);
+        assertEquals(
+                new ModuleSet.Installed(2, false),
+                off.raised(SuitModule.SHIELD, 2).find(SuitModule.SHIELD).orElseThrow());
+        assertEquals(ModuleSet.NONE, ModuleSet.NONE.raised(SuitModule.SHIELD, 2), "not there");
+    }
+
+    @Test
     void removedModulesAreGone() {
         ModuleSet modules = ModuleSet.NONE.with(SuitModule.AIR, 1);
         assertEquals(ModuleSet.NONE, modules.without(SuitModule.AIR));

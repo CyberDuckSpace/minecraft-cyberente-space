@@ -29,12 +29,9 @@ import com.google.gson.JsonParseException;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -45,8 +42,6 @@ final class SingleLevels {
 
     /** As it was bundled, to see what an admin has changed. */
     private static final String BUNDLED = "upgrades-single.json";
-
-    private static final String COPY = "upgrades-old%s.json";
 
     private static final String LEVELS = "levels";
     private static final String COINS = "coins";
@@ -94,7 +89,7 @@ final class SingleLevels {
                 part.add(value.id(), conversion.convert(value, objects(now)));
             }
         }
-        return keepCopy();
+        return OldFile.keepCopy(this.folder, UpgradeConfig.FILE_NAME, "has levels for each value now", this.logger);
     }
 
     private static List<JsonObject> objects(JsonArray array) {
@@ -114,21 +109,6 @@ final class SingleLevels {
             return level.json();
         });
         return levels.subList(0, Math.min(levels.size(), MAX_LEVEL));
-    }
-
-    private boolean keepCopy() {
-        Path file = this.folder.resolve(UpgradeConfig.FILE_NAME);
-        Path copy = this.folder.resolve(COPY.formatted(""));
-        for (int number = 2; Files.exists(copy); number++) copy = this.folder.resolve(COPY.formatted("-" + number));
-        try {
-            Files.copy(file, copy);
-        } catch (IOException ex) {
-            this.logger.log(Level.WARNING, "Could not copy " + file + ", so it stays in its old form", ex);
-            return false;
-        }
-        this.logger.info(
-                UpgradeConfig.FILE_NAME + " has levels for each value now, the old one is " + copy.getFileName());
-        return true;
     }
 
     /**

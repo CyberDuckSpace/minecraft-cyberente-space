@@ -57,52 +57,72 @@
     ]
   },
   "materials": {
-    "leather": { "effectPercent": 15, "slots": 1 },
-    "chain": { "effectPercent": 30, "slots": 1 },
-    "copper": { "effectPercent": 45, "slots": 1 },
-    "iron": { "effectPercent": 60, "slots": 2 },
-    "diamond": { "effectPercent": 80, "slots": 2 },
-    "netherite": { "effectPercent": 100, "slots": 3 }
+    "leather": { "effectPercent": 15, "slots": 1, "maxLevel": 3 },
+    "chain": { "effectPercent": 30, "slots": 1, "maxLevel": 3 },
+    "copper": { "effectPercent": 45, "slots": 1, "maxLevel": 3 },
+    "iron": { "effectPercent": 60, "slots": 2, "maxLevel": 4 },
+    "diamond": { "effectPercent": 80, "slots": 2, "maxLevel": 5 },
+    "netherite": { "effectPercent": 100, "slots": 3, "maxLevel": 7 }
   },
   "improvements": {
     "protection": {
-      "perLevel": 0.7,
+      "values": [0.7, 1.4, 2.1, 2.5, 2.9, 3.2, 3.5],
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20 }
+        { "coins": 1000, "crystals": 16, "ore": 20 },
+        { "coins": 1600, "crystals": 20, "ore": 26 },
+        { "coins": 2300, "crystals": 24, "ore": 32 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
       ]
     },
     "laser_protection": {
-      "perLevel": 4,
+      "values": [4, 8, 12, 13.5, 15, 16, 17],
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20 }
+        { "coins": 1000, "crystals": 16, "ore": 20 },
+        { "coins": 1600, "crystals": 20, "ore": 26 },
+        { "coins": 2300, "crystals": 24, "ore": 32 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
       ]
     },
     "steadiness": {
-      "perLevel": 8,
+      "values": [8, 16, 24, 30, 36, 42, 48],
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20, "resin": 12 }
+        { "coins": 1000, "crystals": 16, "ore": 20, "resin": 12 },
+        { "coins": 1600, "crystals": 20, "ore": 26 },
+        { "coins": 2300, "crystals": 24, "ore": 32 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
       ]
     },
     "speed": {
-      "perLevel": 4,
+      "values": [4, 8, 12, 15, 18, 21, 24],
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20 }
+        { "coins": 1000, "crystals": 16, "ore": 20 },
+        { "coins": 1600, "crystals": 20, "ore": 26 },
+        { "coins": 2300, "crystals": 24, "ore": 32 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
       ]
     },
     "jump": {
-      "perLevel": 4,
+      "values": [4, 8, 12, 15, 18, 21, 24],
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20, "resin": 12 }
+        { "coins": 1000, "crystals": 16, "ore": 20, "resin": 12 },
+        { "coins": 1600, "crystals": 20, "ore": 26 },
+        { "coins": 2300, "crystals": 24, "ore": 32 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
       ]
     }
   }

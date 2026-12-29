@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.google.gson.JsonObject;
@@ -42,6 +43,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
@@ -75,7 +77,7 @@ class SuitConfigTest {
                         .toList());
         for (Improvement improvement : Improvement.values()) {
             assertEquals(
-                    List.of(150L, 400L, 1000L),
+                    List.of(150L, 400L, 1000L, 1600L, 2300L, 3200L, 4500L),
                     config.improvements().get(improvement).prices().stream()
                             .map(Price::coins)
                             .toList());
@@ -96,7 +98,7 @@ class SuitConfigTest {
         SuitConfig config = load("""
                 {"modules": {"magnet": [{"coins": 1}, {"coins": 2}, {"coins": 3}]}}""");
         assertEquals(2, config.modules().price(SuitModule.MAGNET, 2).coins());
-        assertEquals(new Grade(60, 2), config.materials().get(SuitMaterial.IRON));
+        assertEquals(new Grade(60, 2, 4), config.materials().get(SuitMaterial.IRON));
         JsonObject written = JsonParser.parseString(Files.readString(this.folder.resolve(SuitConfig.FILE_NAME)))
                 .getAsJsonObject();
         assertTrue(written.has("materials") && written.has("improvements"));
@@ -110,10 +112,38 @@ class SuitConfigTest {
         JsonObject iron = json.getAsJsonObject("materials").getAsJsonObject("iron");
         iron.addProperty("slots", 9);
         iron.addProperty("effectPercent", 50);
-        json.getAsJsonObject("improvements").getAsJsonObject("speed").addProperty("perLevel", "fast");
+        json.getAsJsonObject("improvements").getAsJsonObject("speed").addProperty("values", "fast");
         SuitConfig config = load(json.toString());
-        assertEquals(new Grade(50, 2), config.materials().get(SuitMaterial.IRON));
-        assertEquals(4, config.improvements().get(Improvement.SPEED).perLevel());
+        assertEquals(new Grade(50, 2, 4), config.materials().get(SuitMaterial.IRON));
+        assertEquals(
+                List.of(4.0, 8.0, 12.0, 15.0, 18.0, 21.0, 24.0),
+                config.improvements().get(Improvement.SPEED).values());
+    }
+
+    @Test
+    void everyLevelIsBetterAndCostsMore() {
+        SuitConfig.load(this.folder, this.logger).improvements().forEach((improvement, track) -> {
+            assertEquals(Improvement.MAX_LEVEL, track.values().size());
+            assertEquals(Improvement.MAX_LEVEL, track.prices().size());
+            for (int level = 1; level < Improvement.MAX_LEVEL; level++) {
+                assertTrue(track.values().get(level) > track.values().get(level - 1), improvement + " " + level);
+                Price before = track.prices().get(level - 1);
+                Price price = track.prices().get(level);
+                assertTrue(price.isValid());
+                assertTrue(price.coins() > before.coins());
+                assertTrue(price.crystals() > before.crystals() && price.ore() > before.ore());
+                if (level >= 5) assertTrue(price.resin() > 0 && price.resin() > before.resin());
+            }
+        });
+    }
+
+    @Test
+    void oneWrongValueMakesAllUsual() throws Exception {
+        for (String wrong : List.of("[]", "[1, 2, 101]", "[1, null]", "[-1]", "[1,2,3,4,5,6,7,8]", "7")) {
+            SuitConfig config = load("{\"improvements\": {\"jump\": {\"values\": " + wrong + "}}}");
+            assertEquals(24, config.improvements().get(Improvement.JUMP).value(7), wrong);
+        }
+        verify(this.logger, times(6)).warning(anyString());
     }
 
     // region Rules
@@ -141,6 +171,30 @@ class SuitConfigTest {
             assertEquals(material.slots(), rules.slots(material));
             assertEquals(0, rules.value(Improvement.PROTECTION, material, 3));
         }
+    }
+
+    @Test
+    void betterMaterialGoesFurther() {
+        SuitRules rules = rules();
+        assertEquals(
+                List.of(3, 3, 3, 4, 5, 7),
+                Arrays.stream(SuitMaterial.values()).map(rules::maxLevel).toList());
+        assertEquals(Optional.of(SuitMaterial.IRON), rules.betterFor(SuitMaterial.LEATHER, 4));
+        assertEquals(Optional.of(SuitMaterial.NETHERITE), rules.betterFor(SuitMaterial.DIAMOND, 6));
+        assertEquals(Optional.empty(), rules.betterFor(SuitMaterial.NETHERITE, 8));
+    }
+
+    /** Four parts with everything, in each material. */
+    @Test
+    void theBestSuitStillFeelsLasers() {
+        SuitRules rules = rules();
+        for (SuitMaterial material : SuitMaterial.values()) {
+            double percent = 4 * rules.value(Improvement.LASER_PROTECTION, material, Improvement.MAX_LEVEL);
+            assertTrue(percent <= 68, material + ": " + percent);
+            assertTrue(SuitRules.laserShare(percent) >= 0.32 - 1e-9);
+        }
+        assertEquals(14, 4 * rules.value(Improvement.PROTECTION, SuitMaterial.NETHERITE, 7), 1e-9);
+        assertEquals(48, rules.value(Improvement.STEADINESS, SuitMaterial.NETHERITE, 7), 1e-9);
     }
 
     @Test

@@ -67,6 +67,13 @@ public record ModuleSet(Map<SuitModule, Installed> modules) {
                 .orElse(this);
     }
 
+    /** Another level of what is there; switched off it stays off. */
+    public ModuleSet raised(SuitModule module, int level) {
+        return find(module)
+                .map(installed -> put(module, new Installed(level, installed.isOn())))
+                .orElse(this);
+    }
+
     private ModuleSet put(SuitModule module, Installed installed) {
         Map<SuitModule, Installed> changed = copy();
         changed.put(module, installed);
