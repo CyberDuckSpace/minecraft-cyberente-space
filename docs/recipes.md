@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `glow_resin`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `mining_drill`, `mining_laser`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `glow_resin`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -31,6 +31,11 @@ Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craf
 <img src="images/recipes/energy_shield.svg" alt="Rezept: Energieschild" width="420">
 <img src="images/recipes/space_ration.svg" alt="Rezept: Weltraum-Ration" width="420">
 <img src="images/recipes/med_kit.svg" alt="Rezept: Med-Kit" width="420">
+
+**Mining:** Craften geht nur mit dem Schalter `mining_tools`.
+
+<img src="images/recipes/mining_drill.svg" alt="Rezept: Bohrer" width="420">
+<img src="images/recipes/mining_laser.svg" alt="Rezept: Mining-Laser" width="420">
 
 <img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
 <img src="images/recipes/air_generator.svg" alt="Rezept: Lufterzeuger" width="420">

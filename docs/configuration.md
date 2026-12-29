@@ -39,6 +39,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
     "gravity_laser": false,
     "guns": false,
     "combat_gear": false,
+    "mining_tools": false,
     "mars": true,
     "mars_monsters": false,
     "mars_animals": false,
@@ -112,6 +113,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
 | `guns` | Standard. Die [Laser Gun](features.md#waffen) fehlt in Shop und Kampfmissionen und schießt nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** trifft die Laser Gun auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
 | `combat_gear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
+| `mining_tools` | Standard. [Bohrer und Mining-Laser](features.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
@@ -510,8 +512,8 @@ Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log
 {
   "laser_gun": {
     "damage": [
-      { "damage": 7, "coins": 60 },
-      { "damage": 8, "coins": 150 },
+      { "damage": 7, "coins": 60, "crystals": 2 },
+      { "damage": 8, "coins": 150, "crystals": 4 },
       { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 }
     ]
   }
@@ -533,8 +535,14 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | | `lift` | `blocksPerSecond`: Tempo beim Hochziehen | 5 bis 20 | 5 | 7 |
 | | `targets` | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 | 7 |
 
+| `mining_drill` | `speed` | `speedPercent`: Tempo, 100 ist eine Eisenspitzhacke | 100 bis 400 | 100 | 7 |
+| | `area` | `blocks`: ab 5 ein Kreuz, ab 9 3×3 | 1 bis 9 | 1 | 2 |
+| | `luck` | `luck`: wie die Verzauberung Glück | 0 bis 3 | 0 | 3 |
+| `mining_laser` | `speed`, `area`, `luck` | wie beim Bohrer, 100 ist eine Diamantspitzhacke | | | |
+| | `range` | `reach`: Blöcke | 8 bis 32 | 8 | 7 |
+
 Der Preis steht im selben Eintrag, wie bei der [Anzugbank](#anzugbank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
-mitgelieferte. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
+mitgelieferte. Eine leere Liste nimmt den Wert aus der Bank. Neue Geräte trägt das Plugin beim Start in eine vorhandene Datei ein, der Rest bleibt. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
 
 **Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
 wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
