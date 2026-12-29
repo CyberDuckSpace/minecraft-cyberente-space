@@ -61,7 +61,7 @@ class SuitWorkshopTest {
         Part gun = gun(3, 0);
         this.bench.slots[5] = this.bench.kit(1);
         assertEquals(Result.DONE, improve(gun, 1));
-        assertEquals(1, this.bench.guns.level(this.bench.slots[3], BenchFixture.POWER));
+        assertEquals(1, this.bench.guns.level(this.bench.slots[3]));
         assertEquals(1, this.bench.paid());
         assertEquals(Result.GONE, improve(gun, 1), "a second click");
         assertEquals(1, this.bench.paid());

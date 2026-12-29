@@ -31,7 +31,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * A kind of item the suit bench makes better in levels. The bench does the rest for all of them: the slot, the list for
  * Bedrock, the price, and that nothing is lost ({@link UpgradeKits}). Whoever has another kind, for example a weapon, writes
- * one of these and hands it to {@code SuitSetup}.
+ * one of these and hands it to {@code SuitSetup}; if one level is for all of it, a {@link LevelUpgrade} is enough.
  *
  * <p>The level is saved in the item. While the switch of the kind is off, {@link #kind} is empty.
  */

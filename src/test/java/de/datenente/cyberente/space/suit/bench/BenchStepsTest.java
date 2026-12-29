@@ -86,7 +86,7 @@ class BenchStepsTest {
         assertEquals(0, this.bench.paid(), "nothing before it is paid");
         this.bench.slots[0] = this.bench.kit(1);
         answer.accept(this.bench.player, Component.empty(), true);
-        assertEquals(1, this.bench.guns.level(this.bench.slots[3], BenchFixture.POWER));
+        assertEquals(1, this.bench.guns.level(this.bench.slots[3]));
         assertEquals(1, this.bench.paid());
     }
 
@@ -102,7 +102,7 @@ class BenchStepsTest {
         click(1);
         verify(this.counter, times(1)).buy(any(), any(), any(), any());
         assertEquals(1, this.bench.paid());
-        assertEquals(1, this.bench.guns.level(this.bench.slots[3], BenchFixture.POWER));
+        assertEquals(1, this.bench.guns.level(this.bench.slots[3]));
     }
 
     @Test
@@ -112,6 +112,28 @@ class BenchStepsTest {
         paying().accept(mock(Player.class), Component.empty(), true);
         assertTrue(this.bench.workshop.hasKit(this.bench.player, BenchFixture.POWER, 1));
         verify(this.done, never()).accept(any(), eq(false));
+    }
+
+    /** An admin uses the switch while the money is on its way. */
+    @Test
+    void switchedOffInBetweenTheKitWaits() {
+        click(1);
+        this.bench.guns.isOn = false;
+        this.bench.slots[0] = this.bench.kit(1);
+        paying().accept(this.bench.player, Component.empty(), true);
+        assertEquals(1, this.bench.paid());
+        assertEquals(0, this.bench.guns.level(this.bench.slots[3]));
+        this.bench.guns.isOn = true;
+        click(1);
+        assertEquals(1, this.bench.guns.level(this.bench.slots[3]));
+        assertEquals(1, this.bench.paid());
+    }
+
+    @Test
+    void nobodyPaysForWhatIsSwitchedOff() {
+        this.bench.guns.isUsable = false;
+        click(1);
+        verify(this.counter, never()).buy(any(), any(), any(), any());
     }
 
     @Test
