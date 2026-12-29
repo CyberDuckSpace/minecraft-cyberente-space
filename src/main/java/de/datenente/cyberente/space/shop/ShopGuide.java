@@ -80,7 +80,7 @@ final class ShopGuide implements ToolShop {
         if (service.isEmpty() || this.items.create(item).isEmpty()) return Optional.empty();
         Stream<Found> offers = this.groups.stream()
                 .flatMap(group -> group.offers().stream()
-                        .filter(offer -> offer.isFor(item))
+                        .filter(offer -> offer.isFor(item) && !this.items.isReplaced(offer))
                         .map(offer -> new Found(offer, group.stations())));
         Comparator<Found> cheapest =
                 Comparator.comparingInt(found -> found.offer().price());
