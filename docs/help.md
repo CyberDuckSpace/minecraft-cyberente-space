@@ -93,7 +93,7 @@ ausgeschaltet, fehlt ihr Thema.
   gehst.
 - Laser Gun (nur mit eingeschaltetem `guns`): Für Kampfmissionen leiht dir der Missionsleiter eine, eine eigene gibt
   es im Shop. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock
-  tippst du. Sie trifft Monster und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
+  tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party,
   solange ihr das dort nicht einschaltet. Blöcke bleiben ganz.
 - Der Gravitationslaser packt auch Monster (mit `guns` und `gravity_laser`): Rechtsklick hebt es an, Linksklick
   schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg,

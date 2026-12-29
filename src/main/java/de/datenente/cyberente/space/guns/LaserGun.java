@@ -38,7 +38,7 @@ public final class LaserGun extends HandTool {
     private static final float TICKS_PER_SECOND = 20;
 
     public LaserGun(Messages messages) {
-        super(messages, ID, "guns.laser.name", "guns.laser.lore");
+        super(messages, ID, "guns.laser.name", "guns.laser.info");
     }
 
     /** Its own group: all laser guns cool down together, other items of the same material do not. */

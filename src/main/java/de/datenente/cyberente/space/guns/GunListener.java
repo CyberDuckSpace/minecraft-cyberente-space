@@ -85,7 +85,7 @@ final class GunListener implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onClick(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND || !LaserShot.isOpponent(event.getRightClicked())) return;
+        if (event.getHand() != EquipmentSlot.HAND || !LaserShot.isTarget(event.getRightClicked())) return;
         if (!this.gun.isHeldBy(player)) return;
         event.setCancelled(true);
         shoot(player);
@@ -94,7 +94,7 @@ final class GunListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onAttack(PrePlayerAttackEntityEvent event) {
         Player player = event.getPlayer();
-        if (!LaserShot.isOpponent(event.getAttacked()) || !this.gun.isHeldBy(player)) return;
+        if (!LaserShot.isTarget(event.getAttacked()) || !this.gun.isHeldBy(player)) return;
         if (!this.bedrockPlayers.isBedrock(player)) return;
         event.setCancelled(true);
         shoot(player);

@@ -247,7 +247,7 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun) und 150 Coin
 
 - **Laser Gun:** 6 Schaden (3 Herzen), 32 Blöcke weit, alle 0,75 Sekunden ein Schuss, ohne Munition. Der Missionsleiter leiht sie für
   Kampfmissionen (`defeat`). Blöcke bleiben ganz.
-- **Wen sie trifft:** Monster und Spieler. Nicht in geschützten Zonen und in der Lobby, und niemanden aus der eigenen Party, solange dort
+- **Wen sie trifft:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Lobby, und niemanden aus der eigenen Party, solange dort
   „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer
   geschützten Zone steht, trifft keine Spieler. Der Schaden ist ein normaler Angriff des Schützen: PvP der Welt und
   Schutz-Plugins gelten.

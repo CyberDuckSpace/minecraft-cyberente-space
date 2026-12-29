@@ -34,10 +34,12 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.entity.Enemy;
+import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Tameable;
 
 /**
  * One shot of a {@link LaserGun}: a beam to the first block or target. Anybody can shoot, with or without the item; whoever
@@ -73,9 +75,10 @@ public final class LaserShot {
         this.scheduler = scheduler;
     }
 
-    /** Animals and villagers are in nobody's way. */
-    static boolean isOpponent(Entity entity) {
-        return entity instanceof Enemy || entity instanceof Player;
+    /** Monsters, players and wild animals. Villagers, figures and tamed animals are in nobody's way. */
+    static boolean isTarget(Entity entity) {
+        if (entity instanceof Tameable pet && pet.isTamed()) return false;
+        return entity instanceof Player || entity instanceof Mob && !(entity instanceof AbstractVillager);
     }
 
     /** Another plugin or the world can be against it. */
@@ -93,11 +96,7 @@ public final class LaserShot {
      */
     public boolean fire(LivingEntity shooter, Location aim) {
         RegionRay ray = RegionRay.cast(
-                aim,
-                aim.getDirection(),
-                RANGE,
-                SIZE,
-                entity -> isOpponent(entity) && this.rules.canHit(shooter, entity));
+                aim, aim.getDirection(), RANGE, SIZE, entity -> isTarget(entity) && this.rules.canHit(shooter, entity));
         Location muzzle = HandTool.muzzle(aim).toLocation(aim.getWorld());
         LaserBeam.show(muzzle, ray.end(), LOOK, this.scheduler);
         aim.getWorld().playSound(muzzle, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.6f, 2f);

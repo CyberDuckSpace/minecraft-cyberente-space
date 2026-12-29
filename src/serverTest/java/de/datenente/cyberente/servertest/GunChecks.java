@@ -55,6 +55,7 @@ import org.bukkit.entity.Ravager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
 
 /** The weapons. Nobody is there: a husk that stands still has them in its hand. */
 final class GunChecks {
@@ -93,7 +94,7 @@ final class GunChecks {
         this.server.check("there is a place to shoot", this::prepare);
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         HitRules rules = new HitRules(place -> place.getX() >= this.border, player -> Optional.empty());
-        this.server.check("a shot hurts monsters, not cows, and stops at walls and zones", () -> {
+        this.server.check("a shot hurts monsters and cows, and stops at walls and zones", () -> {
             LaserShot shot = new LaserShot(rules, scheduler);
             this.server.at(this.floor, () -> shoots(shot));
         });
@@ -161,7 +162,6 @@ final class GunChecks {
     private boolean shoots(LaserShot shot) {
         Husk shooter = holder();
         Location aim = shooter.getEyeLocation();
-        Cow cow = mob(Cow.class, 4);
         Husk target = mob(Husk.class, 8);
         double full = target.getHealth();
         try {
@@ -172,15 +172,28 @@ final class GunChecks {
             isTrue(!shot.fire(shooter, aim) && target.getHealth() == full, "through a wall");
             isTrue(block(6, 1, 0).getType() == Material.STONE, "the wall is broken");
             block(6, 1, 0).setType(Material.AIR);
+            hitsCow(shot, shooter, aim);
             isTrue(shot.fire(shooter, aim), "not hit");
             isTrue(target.getHealth() < full, "not hurt");
             isTrue(shooter.equals(target.getLastDamageCause().getDamageSource().getCausingEntity()), "by nobody");
-            isTrue(cow.getHealth() == cow.getAttribute(Attribute.MAX_HEALTH).getValue(), "a cow");
         } finally {
             this.border = Double.MAX_VALUE;
-            for (Entity entity : new Entity[] {shooter, cow, target}) entity.remove();
+            for (Entity entity : new Entity[] {shooter, target}) entity.remove();
         }
         return true;
+    }
+
+    /** It stands in front of the monster. */
+    private void hitsCow(LaserShot shot, Husk shooter, Location aim) {
+        Cow cow = mob(Cow.class, 4);
+        try {
+            // The eyes of the shooter are higher than a cow
+            Vector way = cow.getBoundingBox().getCenter().subtract(aim.toVector());
+            isTrue(shot.fire(shooter, aim.clone().setDirection(way)), "cow not hit");
+            isTrue(cow.getHealth() < cow.getAttribute(Attribute.MAX_HEALTH).getValue(), "cow not hurt");
+        } finally {
+            cow.remove();
+        }
     }
 
     /** Both of a check. */
