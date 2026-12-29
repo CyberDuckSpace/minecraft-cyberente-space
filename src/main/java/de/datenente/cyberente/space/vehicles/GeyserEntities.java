@@ -149,9 +149,12 @@ final class GeyserEntities implements BedrockEntities {
     }
 
     private void write(GeyserEntity entity, BedrockCar look) {
-        entity.updatePropertiesBatched(properties -> {
-            for (GeyserEntityProperty<?> property : this.definition.properties()) set(properties, property, look);
-        });
+        entity.updatePropertiesBatched(
+                properties -> {
+                    for (GeyserEntityProperty<?> property : this.definition.properties())
+                        set(properties, property, look);
+                },
+                false);
     }
 
     @SuppressWarnings("unchecked")

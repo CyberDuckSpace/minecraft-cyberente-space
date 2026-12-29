@@ -83,7 +83,7 @@ diesem Server laufen, ab 2.11.0. Auf einem Proxy geht es nicht.
   nur beim Wechsel. Die Lenkung rechnet der Client aus der Drehung. Die Namen stehen in Erweiterung, `BedrockCar`, Pack und Addon gleich.
 
 Geysers Schnittstelle dafür ist [experimentell](https://geysermc.org/wiki/geyser/custom-entities) und darf sich ohne Vorwarnung ändern. Nach jedem Geyser-Update also nachsehen:
-Geprüft sind 2.12.2 und 2.13.0. Ab einem Geyser 3 lädt die Erweiterung nicht mehr (`api` in `extension.yml`), dann gilt das alte Aussehen.
+Gelaufen ist es mit 2.12.2; mit 2.13.0 passen die Schnittstellen, gelaufen ist es dort noch nicht. Ab einem Geyser 3 lädt die Erweiterung nicht mehr (`api` in `extension.yml`), dann gilt das alte Aussehen.
 
 ### Lichter
 

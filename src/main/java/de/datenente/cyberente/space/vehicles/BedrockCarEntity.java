@@ -28,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import org.bukkit.Color;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -88,6 +89,8 @@ final class BedrockCarEntity {
     private TextDisplay spawn(Entity seat, float yaw) {
         TextDisplay display = seat.getWorld().spawn(seat.getLocation(), TextDisplay.class, text -> {
             text.setBillboard(Display.Billboard.FIXED);
+            // Geyser draws the background even without a text
+            text.setBackgroundColor(Color.fromARGB(0));
             text.setPersistent(false);
             text.setVisibleByDefault(false);
             text.setRotation(yaw, 0f);
