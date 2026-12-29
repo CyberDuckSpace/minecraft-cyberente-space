@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.suit.bench;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -52,6 +52,7 @@ public final class BenchModule {
             Logger logger,
             TaskScheduler scheduler,
             Messages messages,
+            Menus menus,
             Supplier<Optional<MoneyService>> money,
             Map<PlanetOre, OreItem> ores) {}
 
@@ -66,13 +67,8 @@ public final class BenchModule {
         ShopTill till =
                 new ShopTill(BenchCounter.COUNTER, services.logger(), services.scheduler(), messages, services.money());
         BenchCounter counter = new BenchCounter(messages, prices, modules, services.ores(), services.money(), till);
-        BenchMenu menu = new BenchMenu(
-                messages,
-                new MenuDialogs(services.scheduler(), messages),
-                new SuitWorkshop(suits, modules),
-                counter,
-                modules,
-                enabled);
+        BenchMenu menu =
+                new BenchMenu(messages, services.menus(), new SuitWorkshop(suits, modules), counter, modules, enabled);
         this.listeners = List.of(till, new BenchListener(menu, inStation, enabled));
     }
 

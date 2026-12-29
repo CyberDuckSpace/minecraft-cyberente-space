@@ -35,6 +35,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
@@ -93,6 +94,7 @@ class MissionDeskTest {
             Logger.getAnonymousLogger(),
             this.scheduler,
             this.messages,
+            new Menus(this.scheduler, this.messages),
             this.database,
             this.rules,
             this.wallet,

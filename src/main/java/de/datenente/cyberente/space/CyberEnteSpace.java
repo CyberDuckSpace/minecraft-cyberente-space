@@ -32,7 +32,6 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.menu.MenuButton;
-import de.datenente.cyberente.menu.MenuDialogs;
 import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.menu.PluginTab;
 import de.datenente.cyberente.messages.Messages;
@@ -66,6 +65,7 @@ import de.datenente.cyberente.space.life.LifeModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.mars.MarsGenerator;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
@@ -733,7 +733,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Messages messages = context.messages();
         BooleanSupplier enabled = context.features().when(Feature.WORLDS);
         QuickMenu quickMenu = context.cyberEnte().getQuickMenu();
-        WorldsMenu menu = new WorldsMenu(new MenuDialogs(context.scheduler(), messages), quickMenu::open);
+        WorldsMenu menu = new WorldsMenu(SpaceMenus.travel(core, messages), messages, quickMenu::open);
         quickMenu.addButton(new MenuButton(
                 messages.text("menu.worlds"), WorldsCommand.PERMISSION, enabled, Material.GRASS_BLOCK, menu::open));
         return new SwitchedCommand(

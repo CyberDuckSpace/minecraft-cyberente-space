@@ -23,12 +23,13 @@
  */
 package de.datenente.cyberente.space.flags;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuAnswers;
+import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.MenuInput;
+import de.datenente.cyberente.menu.MenuInput.Option;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
-import io.papermc.paper.dialog.DialogResponseView;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -39,14 +40,18 @@ import org.bukkit.entity.Player;
 /** The flags in the quick menu: get an item, remove a flag, list them. Its buttons run {@code /flag}. */
 final class FlagMenu {
 
-    private final MenuDialogs dialogs;
+    private static final String DESIGN = "design";
+    private static final String SIZE = "size";
+    private static final String AMOUNT = "amount";
+
+    private final Menus menus;
     private final Messages messages;
     private final FlagDesigns designs;
     private final Consumer<Player> back;
 
     /** @param back opens the menu before this one */
-    FlagMenu(MenuDialogs dialogs, Messages messages, FlagDesigns designs, Consumer<Player> back) {
-        this.dialogs = dialogs;
+    FlagMenu(Menus menus, Messages messages, FlagDesigns designs, Consumer<Player> back) {
+        this.menus = menus;
         this.messages = messages;
         this.designs = designs;
         this.back = back;
@@ -54,54 +59,58 @@ final class FlagMenu {
 
     /** Call on the thread of the player. */
     void open(Player player) {
-        List<ActionButton> buttons = List.of(
-                this.dialogs.button(this.messages.text("menu.flag.get"), Material.WHITE_BANNER, this::giveFlag),
-                this.dialogs.button(
-                        this.messages.text("menu.flag.remove"),
-                        Material.SHEARS,
-                        (clicker, view) -> this.dialogs.run(clicker, "flag remove")),
-                this.dialogs.button(
-                        this.messages.text("menu.flag.list"),
-                        Material.FILLED_MAP,
-                        (clicker, view) -> this.dialogs.run(clicker, "flag list")));
-        this.dialogs.showSubmenu(
-                player, "menu.flag.title", List.of(), inputs(), buttons, MenuDialogs.COLUMNS, this.back);
+        this.menus.show(
+                player,
+                Menu.list(this.messages.text("menu.flag.title"))
+                        .button(MenuEntry.of(
+                                this.messages.text("menu.flag.get"), Material.WHITE_BANNER, this::chooseFlag))
+                        .button(MenuEntry.of(
+                                this.messages.text("menu.flag.remove"),
+                                Material.SHEARS,
+                                clicker -> clicker.performCommand("flag remove")))
+                        .button(MenuEntry.of(
+                                this.messages.text("menu.flag.list"),
+                                Material.FILLED_MAP,
+                                clicker -> clicker.performCommand("flag list")))
+                        .back(this.back)
+                        .build());
     }
 
-    private List<DialogInput> inputs() {
-        List<SingleOptionDialogInput.OptionEntry> choices = new ArrayList<>();
-        for (FlagDesign design : this.designs.all()) {
-            Component display = Component.text(design.name());
-            choices.add(SingleOptionDialogInput.OptionEntry.create(design.id(), display, choices.isEmpty()));
-        }
-        List<SingleOptionDialogInput.OptionEntry> sizes = new ArrayList<>();
-        for (String size : FlagItem.Size.NAMES) {
-            boolean initial = size.equals(FlagItem.Size.DEFAULT.label());
-            sizes.add(SingleOptionDialogInput.OptionEntry.create(size, Component.text(size), initial));
-        }
-        List<DialogInput> inputs = new ArrayList<>();
+    /** With a way back, because closing a page would count as a click on its button. */
+    private void chooseFlag(Player player) {
+        Menu.Builder menu = Menu.list(this.messages.text("menu.flag.get"))
+                .button(MenuEntry.withAnswers(
+                        this.messages.text("menu.flag.get"), Material.WHITE_BANNER, FlagMenu::giveFlag))
+                .back(this::open);
+        inputs().forEach(menu::input);
+        this.menus.show(player, menu.build());
+    }
+
+    private List<MenuInput> inputs() {
+        List<Option> choices = this.designs.all().stream()
+                .map(design -> new Option(design.id(), Component.text(design.name())))
+                .toList();
+        List<Option> sizes = FlagItem.Size.NAMES.stream()
+                .map(size -> new Option(size, Component.text(size)))
+                .toList();
+        List<MenuInput> inputs = new ArrayList<>();
         if (!choices.isEmpty()) {
-            inputs.add(DialogInput.singleOption("design", this.messages.text("menu.flag.design"), choices)
-                    .width(MenuDialogs.INPUT_WIDTH)
-                    .build());
+            Component label = this.messages.text("menu.flag.design");
+            inputs.add(new MenuInput.Choice(
+                    DESIGN, label, choices, choices.getFirst().id()));
         }
-        inputs.add(DialogInput.singleOption("size", this.messages.text("menu.flag.size"), sizes)
-                .width(MenuDialogs.INPUT_WIDTH)
-                .build());
-        inputs.add(DialogInput.numberRange("amount", this.messages.text("menu.flag.amount"), 1, FlagCommand.MAX_AMOUNT)
-                .step(1f)
-                .initial(1f)
-                .width(MenuDialogs.INPUT_WIDTH)
-                .build());
+        inputs.add(
+                new MenuInput.Choice(SIZE, this.messages.text("menu.flag.size"), sizes, FlagItem.Size.DEFAULT.label()));
+        inputs.add(
+                new MenuInput.Range(AMOUNT, this.messages.text("menu.flag.amount"), 1, FlagCommand.MAX_AMOUNT, 1, 1));
         return inputs;
     }
 
-    private void giveFlag(Player player, DialogResponseView view) {
-        String design = view.getText("design");
-        String size = view.getText("size");
-        Float amount = view.getFloat("amount");
+    private static void giveFlag(Player player, MenuAnswers answers) {
+        String design = answers.text(DESIGN).orElse(null);
+        String size = answers.text(SIZE).orElse(null);
         if (design == null || size == null) return;
-        int count = amount == null ? 1 : Math.round(amount);
-        this.dialogs.run(player, "flag item " + design + " " + size + " " + count);
+        long count = Math.round(answers.number(AMOUNT).orElse(1));
+        player.performCommand("flag item " + design + " " + size + " " + count);
     }
 }

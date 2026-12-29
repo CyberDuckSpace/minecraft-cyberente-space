@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.hibernate.PluginDatabase;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.bases.BaseDirectory;
@@ -35,6 +36,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
 import de.datenente.cyberente.space.missions.combat.Enemies;
@@ -163,8 +165,9 @@ public final class MissionModule {
         LeaderPlaces leaderPlaces = new LeaderPlaces();
         MissionCompass compass = new MissionCompass(
                 services.compass(), messages, ShipHint.of(messages, services.features()), this.board, leaderPlaces);
+        Menus menus = SpaceMenus.missions(services.core(), messages);
         MissionDesk desk = new MissionDesk(
-                logger, tasks, messages, database, rules, wallet, this.board, gear, runs, admin, compass);
+                logger, tasks, messages, menus, database, rules, wallet, this.board, gear, runs, admin, compass);
         listen(desk.party());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, leaderPlaces);

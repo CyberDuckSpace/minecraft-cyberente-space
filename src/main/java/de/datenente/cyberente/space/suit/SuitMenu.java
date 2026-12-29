@@ -23,7 +23,9 @@
  */
 package de.datenente.cyberente.space.suit;
 
-import de.datenente.cyberente.menu.MenuDialogs;
+import de.datenente.cyberente.menu.Menu;
+import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.suit.backpack.Backpacks;
 import de.datenente.cyberente.space.suit.effects.SuitEffects;
@@ -31,14 +33,11 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.ModuleSet.Installed;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -46,7 +45,7 @@ import org.bukkit.inventory.ItemStack;
 final class SuitMenu {
 
     private final Messages messages;
-    private final MenuDialogs dialogs;
+    private final Menus menus;
     private final SuitItems items;
     private final Backpacks backpacks;
     private final SuitEffects effects;
@@ -54,13 +53,13 @@ final class SuitMenu {
 
     SuitMenu(
             Messages messages,
-            MenuDialogs dialogs,
+            Menus menus,
             SuitItems items,
             Backpacks backpacks,
             SuitEffects effects,
             BooleanSupplier enabled) {
         this.messages = messages;
-        this.dialogs = dialogs;
+        this.menus = menus;
         this.items = items;
         this.backpacks = backpacks;
         this.effects = effects;
@@ -69,7 +68,7 @@ final class SuitMenu {
 
     void open(Player player) {
         if (!isAllowed(player)) return;
-        List<ActionButton> buttons = new ArrayList<>();
+        List<MenuEntry> buttons = new ArrayList<>();
         for (SuitPiece piece : SuitPiece.values()) {
             worn(player, piece).modules().forEach((module, installed) -> buttons.add(button(module, installed)));
         }
@@ -78,38 +77,31 @@ final class SuitMenu {
             this.messages.send(player, "suit.menu.empty");
             return;
         }
-        Component hint = this.messages.text("suit.menu.hint");
-        ActionButton close =
-                this.dialogs.button(this.messages.text("menu.close"), Material.BARRIER, (clicker, view) -> {});
-        this.dialogs.show(
+        this.menus.show(
                 player,
-                this.messages.text("suit.menu.title"),
-                List.of(DialogBody.plainMessage(hint)),
-                List.of(),
-                buttons,
-                MenuDialogs.COLUMNS,
-                close);
+                Menu.list(this.messages.text("suit.menu.title"))
+                        .text(this.messages.text("suit.menu.hint"))
+                        .buttons(buttons)
+                        .build());
     }
 
-    private ActionButton button(SuitModule module, Installed installed) {
+    private MenuEntry button(SuitModule module, Installed installed) {
         Component name = this.messages.text(
                 "suit.module.with-level", this.messages.text(module.nameKey()), SuitModule.numeral(installed.level()));
         return switch (module) {
             case BACKPACK ->
-                this.dialogs.button(
+                MenuEntry.of(
                         this.messages.text("suit.menu.open-backpack", name),
                         ModuleItems.icon(module),
-                        (clicker, view) -> openBackpack(clicker));
+                        clicker -> openBackpack(clicker));
             case SCANNER ->
-                this.dialogs.button(
-                        this.messages.text("suit.menu.scan", name),
-                        ModuleItems.icon(module),
-                        (clicker, view) -> scan(clicker));
+                MenuEntry.of(
+                        this.messages.text("suit.menu.scan", name), ModuleItems.icon(module), clicker -> scan(clicker));
             default ->
-                this.dialogs.button(
+                MenuEntry.of(
                         this.messages.text(installed.isOn() ? "suit.menu.on" : "suit.menu.off", name),
                         ModuleItems.icon(module),
-                        (clicker, view) -> {
+                        clicker -> {
                             toggle(clicker, module);
                             open(clicker);
                         });
