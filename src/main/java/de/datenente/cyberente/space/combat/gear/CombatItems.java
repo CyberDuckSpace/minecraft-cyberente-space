@@ -44,6 +44,8 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -183,23 +185,18 @@ final class CombatItems {
     // region Crafting
     /** @param crystal a moon crystal: they need a trip to the moon first */
     void registerRecipes(Plugin plugin, ItemStack crystal) {
-        CustomShapedRecipe.of()
-                .key("energy_blade")
-                .shape("C", "S", "R")
-                .ingredient('C', crystal)
-                .ingredient('S', Material.IRON_SWORD)
-                .ingredient('R', Material.REDSTONE)
-                .result(create(CombatItem.BLADE))
-                .register(plugin);
-        CustomShapedRecipe.of()
-                .key("energy_shield")
-                .shape("GCG", "GSG", " R ")
-                .ingredient('G', Material.GLASS)
-                .ingredient('C', crystal)
-                .ingredient('S', Material.SHIELD)
-                .ingredient('R', Material.REDSTONE)
-                .result(create(CombatItem.SHIELD))
-                .register(plugin);
+        ShapedRecipe blade = recipe(plugin, CombatItem.BLADE);
+        blade.shape("C", "S", "R");
+        ShapedRecipe shield = recipe(plugin, CombatItem.SHIELD);
+        shield.shape("GCG", "GSG", " R ");
+        shield.setIngredient('G', Material.GLASS);
+        for (ShapedRecipe recipe : List.of(blade, shield)) {
+            recipe.setIngredient('C', new RecipeChoice.ExactChoice(crystal));
+            recipe.setIngredient('R', Material.REDSTONE);
+            // By material: also enchanted or damaged ones, see craft
+            recipe.setIngredient('S', recipe == blade ? Material.IRON_SWORD : Material.SHIELD);
+            plugin.getServer().addRecipe(recipe);
+        }
         CustomShapedRecipe.of()
                 .key("space_ration")
                 .shape("BBB", "BCB", "BBB")
@@ -215,6 +212,10 @@ final class CombatItems {
                 .ingredient('C', crystal)
                 .result(create(CombatItem.MED_KIT))
                 .register(plugin);
+    }
+
+    private ShapedRecipe recipe(Plugin plugin, CombatItem kind) {
+        return new ShapedRecipe(new NamespacedKey(plugin, kind.id()), create(kind));
     }
 
     /**

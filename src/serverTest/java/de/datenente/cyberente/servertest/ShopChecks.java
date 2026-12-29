@@ -227,10 +227,18 @@ final class ShopChecks {
     void stations(String lobby, String moon, String mars) {
         this.server.check("Nova and Vega stand in the lobby and in both stations while they are on", () -> {
             this.server.space("enable shop");
+            loadCalmly(List.of(
+                    place(lobby, world -> LOBBY_MIDDLE, -7, 5),
+                    place(mars, saved("landing_pad"), -4, 17),
+                    place(moon, saved("moon_station"), -6, 6)));
             standingNova(lobby, world -> LOBBY_MIDDLE, -7, 5);
             standingNova(mars, saved("landing_pad"), -4, 17);
             standingNova(moon, saved("moon_station"), -6, 6);
             this.server.space("enable selling");
+            loadCalmly(List.of(
+                    place(lobby, world -> LOBBY_MIDDLE, -5, 7),
+                    place(mars, saved("landing_pad"), -4, 19),
+                    place(moon, saved("moon_station"), -4, 8)));
             standing("vega", lobby, world -> LOBBY_MIDDLE, -5, 7);
             standing("vega", mars, saved("landing_pad"), -4, 19);
             standing("vega", moon, saved("moon_station"), -4, 8);
@@ -292,16 +300,25 @@ final class ShopChecks {
         standing("nova", name, middle, x, z);
     }
 
-    private void standing(String person, String name, Function<World, int[]> middle, int x, int z) throws Exception {
+    private Location place(String name, Function<World, int[]> middle, int x, int z) throws Exception {
         World world = Objects.requireNonNull(
                 this.server.onServer(() -> this.server.getServer().getWorld(name)));
         int[] station = this.server.onServer(() -> middle.apply(world));
-        Location place = new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5);
-        // Loaded, but nothing moves there yet: no figure for every second of it
+        return new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5);
+    }
+
+    /** Loaded, but nothing moves there yet: no figure for every second of it. */
+    private static void loadCalmly(List<Location> places) throws Exception {
         for (int i = 0; i < LOAD_TRIES; i++) {
-            world.getChunkAtAsync(place).get(30, TimeUnit.SECONDS);
+            for (Location place : places) {
+                place.getWorld().getChunkAtAsync(place).get(30, TimeUnit.SECONDS);
+            }
             Thread.sleep(LOAD_PAUSE_MILLIS);
         }
+    }
+
+    private void standing(String person, String name, Function<World, int[]> middle, int x, int z) throws Exception {
+        Location place = place(name, middle, x, z);
         this.server.onServer(() -> {
             place.getChunk().setForceLoaded(true);
             return true;

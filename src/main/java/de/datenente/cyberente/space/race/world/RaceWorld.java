@@ -33,10 +33,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.GameRules;
@@ -118,6 +121,8 @@ public final class RaceWorld {
                 goOn();
                 return;
             }
+            // The server keeps it: it can be used again or deleted later
+            if (!isCreated) this.world = Bukkit.getWorld(NAME);
             this.services
                     .logger()
                     .log(Level.WARNING, "The race world could not be " + (isCreated ? "created" : "deleted"), error);
@@ -156,8 +161,9 @@ public final class RaceWorld {
     }
 
     private void load(CompletableFuture<Void> created) {
+        World made = null;
         try {
-            World made = CustomWorldCreator.createWorld(NAME, World.Environment.NORMAL, this.generator);
+            made = CustomWorldCreator.createWorld(NAME, World.Environment.NORMAL, this.generator);
             if (made == null) throw new IllegalStateException("the server did not create it");
             made.setAutoSave(false);
             made.setDifficulty(Difficulty.PEACEFUL);
@@ -170,6 +176,8 @@ public final class RaceWorld {
             this.world = made;
             created.complete(null);
         } catch (RuntimeException ex) {
+            // If it is there it is ours: without this nobody would delete it
+            this.world = made;
             created.completeExceptionally(ex);
         }
     }
@@ -177,15 +185,19 @@ public final class RaceWorld {
     /** Players have the same items there as on the moon. */
     private void joinGroup() {
         WorldsConfig config = this.services.worldsConfig();
-        String group = Bukkit.getWorlds().stream()
-                .filter(MoonRules::isMoon)
-                .map(moon -> config.getWorldGroupKey(moon.getName()))
-                .findFirst()
+        String group = groupOf(
+                        Bukkit.getWorlds().stream().filter(MoonRules::isMoon).map(World::getName),
+                        config::getWorldGroupKey)
                 .orElse(null);
         String present = config.getWorldGroupKey(NAME);
         if (group == null || group.equals(present)) return;
         if (present != null) config.removeWorldGroup(present, NAME);
         config.addWorldGroup(group, NAME);
+    }
+
+    /** Of the first moon that is in one; not every moon is. */
+    static Optional<String> groupOf(Stream<String> moons, Function<String, @Nullable String> groups) {
+        return moons.map(groups).filter(Objects::nonNull).findFirst();
     }
     // endregion
 
