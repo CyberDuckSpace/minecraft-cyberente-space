@@ -55,6 +55,7 @@ class SaleWindowTest {
 
     private MockedStatic<Bukkit> bukkit;
     private MockedStatic<ItemStack> items;
+    private final Messages messages = mock();
     private final Player player = mock();
     private final PlayerSeller seller = mock();
     private final ItemStack held = mock(RETURNS_DEEP_STUBS);
@@ -77,6 +78,7 @@ class SaleWindowTest {
         this.bukkit
                 .when(() -> Bukkit.createInventory(any(), anyInt(), nullable(Component.class)))
                 .thenReturn(inventory);
+        when(this.messages.text(any(), any(Object[].class))).thenReturn(Component.empty());
         when(this.held.clone()).thenReturn(this.held);
         when(this.held.isEmpty()).thenReturn(false);
         when(this.held.getPersistentDataContainer().get(any(), any())).thenReturn(null);
@@ -101,7 +103,7 @@ class SaleWindowTest {
                 })
                 .when(this.seller)
                 .keepTray();
-        this.window = new SaleWindow(mock(Messages.class), mock(), "", List.of(), 100, LocalDate.EPOCH, 0);
+        this.window = new SaleWindow(this.messages, mock(), "", List.of(), 100, LocalDate.EPOCH, 0);
     }
 
     @AfterEach

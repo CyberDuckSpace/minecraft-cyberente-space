@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.menu.MenuEntry;
+import de.datenente.cyberente.menu.OwnWindow;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -183,7 +184,7 @@ final class CargoHold implements ShipAbility, InventoryHolder {
         byte[] items = ShipTag.hold(container());
         try {
             ItemStack[] contents = items.length == 0 ? new ItemStack[0] : ItemStack.deserializeItemsFromBytes(items);
-            Inventory hold = Bukkit.createInventory(
+            Inventory hold = OwnWindow.create(
                     this, SLOTS, this.ship.services().messages().text("ship.hold.title"));
             // Throws if there are more items than places
             hold.setContents(contents);

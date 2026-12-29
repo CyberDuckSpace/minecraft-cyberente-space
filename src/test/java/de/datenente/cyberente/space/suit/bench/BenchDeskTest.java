@@ -70,11 +70,12 @@ class BenchDeskTest {
     private final Location place = new Location(this.world, 0, 64, 0);
     private final BenchAccess access = mock();
     private final MenuArea area = mock();
+    private final Messages messages = mock();
     private final BenchDesk desk = new BenchDesk(
             new BenchDesk.Services(
                     mock(Logger.class),
                     mock(),
-                    mock(Messages.class),
+                    this.messages,
                     mock(),
                     this.area,
                     player -> this.isBedrock,
@@ -94,6 +95,7 @@ class BenchDeskTest {
 
     @BeforeEach
     void open() {
+        when(this.messages.text(any(), any(Object[].class))).thenReturn(Component.empty());
         UUID uuid = UUID.randomUUID();
         when(this.player.getUniqueId()).thenReturn(uuid);
         when(this.player.getHealth()).thenReturn(20.0);
