@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.build.BuildMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -117,6 +118,25 @@ class StationZoneTest {
         assertTrue(isKept(block(StationBlueprint.SPAWN, Material.OAK_PLANKS)), "put in by players");
         assertTrue(isKept(block(LaserTower.LASER, Material.BLAST_FURNACE)));
         assertFalse(isKept(block(new BlockPos(0, 1, 150), Material.SEA_LANTERN)), "outside");
+    }
+
+    @Test
+    void whatIsAroundTheMainStationBelongsToIt() {
+        StationZone.Station main = new StationZone.Station(this.world.getUID(), null);
+        assertEquals(Optional.of(main), this.zone.stationAt(block(new BlockPos(0, 0, 0), Material.STONE)));
+        assertEquals(Optional.empty(), this.zone.stationAt(block(new BlockPos(0, 1, 150), Material.STONE)));
+        assertTrue(this.zone.isNear(new Location(this.world, SITE.x(), 0, SITE.z()), 0));
+        assertFalse(this.zone.isNear(new Location(this.world, SITE.x() + 500, 0, SITE.z()), 40));
+    }
+
+    @Test
+    void aSideBaseIsAStationOfItsOwn() {
+        StationSite side = new StationSite(1000, 1000, false);
+        Map<BlockPos, Material> blocks = Map.of(new BlockPos(0, 0, 0), Material.STONE);
+        this.zone.add(any -> Stream.of(new StationZone.Building(side, FLOOR, blocks, Map.of(), false)));
+        this.zone.refresh(this.world);
+        Block block = block(new BlockPos(1000 - SITE.x(), 0, 1000 - SITE.z()), Material.STONE);
+        assertEquals(Optional.of(new StationZone.Station(this.world.getUID(), side)), this.zone.stationAt(block));
     }
 
     /** The first free place next to the station, seen from its middle. */

@@ -59,6 +59,7 @@ import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.gravity.GravityModule;
+import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.guns.GunModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
@@ -187,6 +188,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
             Feature.BASES,
+            Feature.GUARDS,
             Feature.GRAVITY_LASER,
             Feature.GUNS,
             Feature.SUIT_MODULES,
@@ -208,6 +210,8 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable SuitSetup suits;
 
     private @Nullable MissionModule missions;
+
+    private @Nullable GuardModule guards;
 
     private @Nullable StorageModule storage;
     private @Nullable ShopModule shop;
@@ -284,6 +288,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         MissionModule missionModule = registerMissions(context, moon, pads, bases, compass, shopModule.guide());
         missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
         this.missions = missionModule;
+        this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone());
         Command auctionCommand = registerStorage(context, moon, pads, bases, this.vehicles.freighters());
         registerChickens(context);
         Command recipesCommand = registerRecipes(context);
@@ -317,6 +322,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.sidebars != null) this.sidebars.stop();
         if (this.vehicles != null) this.vehicles.close();
         if (this.suits != null) this.suits.close();
+        if (this.guards != null) this.guards.close();
         if (this.shop != null) this.shop.close();
         // Lets queued work finish
         if (this.missions != null) this.missions.close();

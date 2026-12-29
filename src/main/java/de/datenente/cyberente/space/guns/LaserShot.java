@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.tools.HandTool;
+import java.util.function.BiPredicate;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -40,6 +41,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
+import org.bukkit.util.Vector;
 
 /**
  * One shot of a {@link LaserGun}: a beam to the first block or target. Anybody can shoot, with or without the item; whoever
@@ -67,12 +69,32 @@ public final class LaserShot {
             0.7,
             4L);
 
-    private final HitRules rules;
+    /** Who may be hit by whom; asked on the region of the shooter. */
+    private final BiPredicate<LivingEntity, Entity> canHit;
+
     private final TaskScheduler scheduler;
 
     public LaserShot(HitRules rules, TaskScheduler scheduler) {
-        this.rules = rules;
+        this(rules::canHit, scheduler);
+    }
+
+    /** @param canHit instead of the rules for players; everybody else is in nobody's way */
+    public LaserShot(BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler) {
+        this.canHit = canHit;
         this.scheduler = scheduler;
+    }
+
+    /** From the eyes to the middle of somebody. */
+    public static Location aim(Location eye, LivingEntity target) {
+        Location middle = target.getLocation().add(0, target.getHeight() / 2, 0);
+        return eye.clone().setDirection(middle.subtract(eye).toVector());
+    }
+
+    /** Whether nothing solid is between these eyes and somebody in range. On the region of both. */
+    public static boolean isClear(Location eye, LivingEntity target) {
+        Vector way = aim(eye, target).getDirection();
+        return target.equals(
+                RegionRay.cast(eye, way, RANGE, SIZE, target::equals).target());
     }
 
     /** Monsters, players and wild animals. Villagers, figures and tamed animals are in nobody's way. */
@@ -96,7 +118,7 @@ public final class LaserShot {
      */
     public boolean fire(LivingEntity shooter, Location aim) {
         RegionRay ray = RegionRay.cast(
-                aim, aim.getDirection(), RANGE, SIZE, entity -> isTarget(entity) && this.rules.canHit(shooter, entity));
+                aim, aim.getDirection(), RANGE, SIZE, entity -> isTarget(entity) && this.canHit.test(shooter, entity));
         Location muzzle = HandTool.muzzle(aim).toLocation(aim.getWorld());
         LaserBeam.show(muzzle, ray.end(), LOOK, this.scheduler);
         aim.getWorld().playSound(muzzle, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.6f, 2f);

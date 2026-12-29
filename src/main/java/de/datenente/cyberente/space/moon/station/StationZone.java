@@ -115,6 +115,13 @@ public final class StationZone implements Listener {
         }
     }
 
+    /**
+     * What belongs together: everything of the main station of a world, or one side base.
+     *
+     * @param site of the side base; null for the main station
+     */
+    public record Station(UUID world, @Nullable StationSite site) {}
+
     private static final Set<Material> CROPS =
             Set.of(Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS);
 
@@ -210,6 +217,20 @@ public final class StationZone implements Listener {
     public boolean isBuiltOf(Block block) {
         return zonesOf(block.getWorld()).stream()
                 .anyMatch(zone -> zone.building().has(block.getX(), block.getY(), block.getZ(), block.getType()));
+    }
+
+    /** Whose zone the block is in. From any thread. */
+    public Optional<Station> stationAt(Block block) {
+        return zonesOf(block.getWorld()).stream()
+                .filter(zone -> zone.contains(block.getX(), block.getY(), block.getZ()))
+                .map(ProtectedZone::building)
+                .findFirst()
+                .map(building -> new Station(block.getWorld().getUID(), building.isMain() ? null : building.site()));
+    }
+
+    /** Whether a zone can be this close to a place, seen from above. From any thread. */
+    public boolean isNear(Location place, int range) {
+        return zonesOf(place.getWorld()).stream().anyMatch(zone -> zone.isNear(place.getX(), place.getZ(), range));
     }
 
     /** Whether something of the main station is finished in this world. From any thread. */
