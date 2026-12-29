@@ -85,6 +85,17 @@
       ]
     },
     {
+      "name": "Flugzeuge",
+      "icon": "plane_sport",
+      "stations": ["moon"],
+      "items": [
+        { "item": "plane_sport", "price": 1500 },
+        { "item": "plane_travel", "price": 2500 },
+        { "item": "plane_cargo", "price": 4000 },
+        { "item": "plane_combat", "price": 7000 }
+      ]
+    },
+    {
       "name": "Werkzeug",
       "icon": "iron_pickaxe",
       "stations": ["moon"],

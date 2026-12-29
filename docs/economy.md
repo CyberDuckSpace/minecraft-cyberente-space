@@ -35,6 +35,7 @@ in den Missionen.
 | **Autos** | Kleinwagen 350 · Klassisch 450 · Limousine 550 · Bus 600 · Sportwagen 900 · Raumauto 1000 · Kampfauto 1100 · Panzerwagen 4000 |
 | **Boote** | Fischerboot 300 · Motorboot 450 · Rennboot 700 |
 | **Schiffe** | UFO 1200 · Späher 2500 · Rettungsschiff 3500 · Frachter 5000 · Jäger 10000 |
+| **Flugzeuge** | Sportflugzeug 1500 · Reiseflugzeug 2500 · Frachtflugzeug 4000 · Kampfflugzeug 7000 |
 | **Frachtboxen** | klein 100 · groß 250 |
 | **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Med-Kit 35 · 8 Raketen 30 |
 | **Kampf ohne `combat_gear` und `guns`** | Eisenschwert 12 · Schild 10 · Bogen 10 · 32 Pfeile 8 · goldener Apfel 25 |
@@ -54,5 +55,4 @@ Vorschläge, damit es zu den Preisen oben passt:
 
 | Was | Preis |
 |---|---|
-| Flugzeuge | 1500 bis 4000, Kampfflugzeug 7000 |
 | Rennen | Preisgeld je Rennen höchstens 100, damit Missionen der beste Verdienst bleiben |
