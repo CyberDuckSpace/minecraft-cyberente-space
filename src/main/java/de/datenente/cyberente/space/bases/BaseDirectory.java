@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.warps.StationWarps;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +61,13 @@ public final class BaseDirectory {
 
     private final Runways runways;
 
-    BaseDirectory(Messages messages, BaseRegistry registry, MoonStation station, LandingPads pads, Runways runways) {
+    BaseDirectory(
+            Messages messages,
+            BaseRegistry registry,
+            MoonStation station,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            Runways runways) {
         this.messages = messages;
         this.registry = registry;
         this.runways = runways;
@@ -69,6 +76,12 @@ public final class BaseDirectory {
         pads.onReady(world ->
                 pads.center(world).ifPresent(place -> remember(StationWarps.MARS_STATION, "warp.mars-station", place)));
         pads.onReady(world -> this.pads.put(world.getUID(), pads.landing(world)));
+        planets.forEach(planet -> planet.onReady(world -> {
+            String id = planet.planet().id() + "_station";
+            planet.arrival(world)
+                    .ifPresent(place -> remember(id, planet.planet().stationKey(), place));
+            this.pads.put(world.getUID(), planet.landing(world));
+        }));
     }
 
     private void remember(String id, String nameKey, Location place) {

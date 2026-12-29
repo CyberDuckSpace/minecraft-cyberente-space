@@ -28,7 +28,6 @@ import de.datenente.cyberente.space.missions.MissionArea;
 import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -50,7 +49,7 @@ record HaulPlace(Planet planet, @Nullable Fixed fixed) {
         Planet planet = words.length != 1 && words.length != WORDS_WHEN_FIXED
                 ? null
                 : Arrays.stream(Planet.values())
-                        .filter(known -> known.name().toLowerCase(Locale.ROOT).equals(words[0]))
+                        .filter(known -> known.id().equals(words[0]))
                         .findFirst()
                         .orElse(null);
         if (planet != null && words.length == 1) return new HaulPlace(planet, null);
@@ -62,7 +61,7 @@ record HaulPlace(Planet planet, @Nullable Fixed fixed) {
             // Told below
         }
         throw new IllegalArgumentException(
-                "\"" + name + "\" is neither \"moon\" nor \"mars\", with or without X and Z behind it: " + text);
+                "\"" + name + "\" is no planet like \"moon\" or \"mars\", with or without X and Z behind it: " + text);
     }
 
     /**

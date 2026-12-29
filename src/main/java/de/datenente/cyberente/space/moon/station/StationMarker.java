@@ -33,7 +33,7 @@ import org.bukkit.persistence.PersistentDataType;
  * Remembers the station of a world in the world's PersistentDataContainer, so it is built only once and an
  * interrupted build goes on at the same place. On the global region.
  */
-final class StationMarker {
+public final class StationMarker {
 
     private static final int FIELDS = 5;
 
@@ -47,7 +47,7 @@ final class StationMarker {
     private final NamespacedKey key;
 
     /** @param name of the building, for its mark on the world */
-    StationMarker(String name) {
+    public StationMarker(String name) {
         this.key = SpaceKeys.of(name);
     }
 
@@ -59,18 +59,18 @@ final class StationMarker {
      * @param hasStorageRoom whether it is built with a {@link StorageRoom}, only for main stations; one that is not finished
      *     is built on the way it is now
      */
-    record Entry(StationSite site, int floor, boolean done, boolean hasStorageRoom) {
+    public record Entry(StationSite site, int floor, boolean done, boolean hasStorageRoom) {
 
-        Entry(StationSite site, int floor, boolean done) {
+        public Entry(StationSite site, int floor, boolean done) {
             this(site, floor, done, true);
         }
 
-        Entry finished() {
+        public Entry finished() {
             return new Entry(this.site, this.floor, true, this.hasStorageRoom);
         }
     }
 
-    Optional<Entry> read(World world) {
+    public Optional<Entry> read(World world) {
         int[] data = world.getPersistentDataContainer().get(this.key, PersistentDataType.INTEGER_ARRAY);
         if (data == null || data.length != FIELDS) return Optional.empty();
         return Optional.of(new Entry(
@@ -80,7 +80,7 @@ final class StationMarker {
                 data[4] != FINISHED_WITHOUT_STORAGE_ROOM));
     }
 
-    void write(World world, Entry entry) {
+    public void write(World world, Entry entry) {
         StationSite site = entry.site();
         int state = !entry.done() ? UNFINISHED : entry.hasStorageRoom() ? FINISHED : FINISHED_WITHOUT_STORAGE_ROOM;
         int[] data = {site.x(), entry.floor(), site.z(), site.atSpawn() ? 1 : 0, state};

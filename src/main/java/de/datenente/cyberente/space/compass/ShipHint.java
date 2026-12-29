@@ -28,7 +28,6 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.Planet;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import org.bukkit.World;
@@ -55,11 +54,15 @@ public final class ShipHint {
     /** Nothing if no ship flies there. */
     public void tell(Player player, World target) {
         if (!this.enabled.getAsBoolean()) return;
+        if (Planet.of(target).filter(Planet.NETHER::equals).isPresent()) {
+            this.messages.send(player, "base.way-by-portal");
+            return;
+        }
         word(target).ifPresent(word -> this.messages.send(player, "base.way-by-ship", COMMAND + word));
     }
 
     private static Optional<String> word(World target) {
         if (target.getGenerator() instanceof LobbyGenerator) return Optional.of("lobby");
-        return Planet.of(target).map(planet -> planet.name().toLowerCase(Locale.ROOT));
+        return Planet.of(target).map(Planet::id);
     }
 }

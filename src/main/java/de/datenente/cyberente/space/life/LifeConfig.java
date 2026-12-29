@@ -36,7 +36,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -120,8 +119,8 @@ public record LifeConfig(
         Section root = new Section("", json, bundled, logger);
         Section monsters = root.section("monsters");
         Map<Planet, Monsters> planets = new EnumMap<>(Planet.class);
-        for (Planet planet : Planet.values()) {
-            planets.put(planet, monsters(monsters.section(planet.name().toLowerCase(Locale.ROOT))));
+        for (Planet planet : Planet.AIRLESS) {
+            planets.put(planet, monsters(monsters.section(planet.id())));
         }
         Section kinds = root.section("kinds");
         Map<MonsterKind, Strength> strengths = new EnumMap<>(MonsterKind.class);

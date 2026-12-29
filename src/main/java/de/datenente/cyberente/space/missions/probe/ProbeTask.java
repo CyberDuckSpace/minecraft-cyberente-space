@@ -31,8 +31,10 @@ import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.MissionPlaces;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.missions.site.SiteTask;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
@@ -48,9 +50,24 @@ public final class ProbeTask implements SiteTask {
     private final Messages messages;
     private final MissionPlaces places;
 
-    public ProbeTask(Messages messages, MissionPlaces places) {
+    private final Planet planet;
+
+    ProbeTask(Messages messages, MissionPlaces places, Planet planet) {
         this.messages = messages;
         this.places = places;
+        this.planet = planet;
+    }
+
+    /** {@code "target"} is the planet it has crashed on, without one the moon. */
+    public static TaskSettings.Factory factory(Messages messages, MissionPlaces places) {
+        return settings -> {
+            String target = settings.target() == null ? Planet.MOON.id() : settings.target();
+            Planet planet = Arrays.stream(Planet.values())
+                    .filter(known -> known.id().equals(target))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("\"target\" is no planet: " + target));
+            return new ProbeTask(messages, places, planet);
+        };
     }
 
     @Override
@@ -60,7 +77,7 @@ public final class ProbeTask implements SiteTask {
 
     @Override
     public Set<Leader> defaultLeaders() {
-        return Set.of(Leader.LUNA);
+        return Set.of(this.planet == Planet.EARTH ? Leader.GAIA : Leader.LUNA);
     }
 
     @Override
@@ -83,11 +100,11 @@ public final class ProbeTask implements SiteTask {
     @Override
     public Optional<Location> place(Assignment assignment, World here) {
         return this.places.find(
-                Planet.MOON, here, MissionArea.WILDERNESS, assignment.distance(), assignment.stepSeed());
+                this.planet, here, MissionArea.WILDERNESS, assignment.distance(), assignment.stepSeed());
     }
 
     @Override
     public boolean isOpen() {
-        return this.places.areKnown(Planet.MOON);
+        return this.places.areKnown(this.planet);
     }
 }

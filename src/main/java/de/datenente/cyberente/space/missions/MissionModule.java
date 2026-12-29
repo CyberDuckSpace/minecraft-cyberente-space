@@ -67,6 +67,7 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.RescueShips;
 import java.time.Clock;
@@ -99,10 +100,15 @@ public final class MissionModule {
             WayCompass compass,
             Map<PlanetOre, OreItem> ores) {}
 
-    /** What the missions need of moon and Mars. */
+    /**
+     * What the missions need of the planets.
+     *
+     * @param others besides moon and Mars
+     */
     public record Planets(
             MoonStation station,
             LandingPads pads,
+            List<PlanetStation> others,
             BaseDirectory bases,
             StationRooms rooms,
             MoonCows cows,
@@ -266,10 +272,7 @@ public final class MissionModule {
                 TaskSettings.Factory.always(new RescueTask(messages, places, features.when(Feature.COWS))),
                 cows);
         kind(PrisonerTask.TYPE, TaskSettings.Factory.always(new PrisonerTask(messages, places)), prisoners);
-        kind(
-                ProbeTask.TYPE,
-                TaskSettings.Factory.always(new ProbeTask(messages, places)),
-                new SiteWork(sites, new ProbeAction(messages, gear)));
+        kind(ProbeTask.TYPE, ProbeTask.factory(messages, places), new SiteWork(sites, new ProbeAction(messages, gear)));
         kind(
                 RepairTask.TYPE,
                 RepairTask.factory(messages, places),
@@ -306,6 +309,12 @@ public final class MissionModule {
             planets.pads().center(world).ifPresent(middle -> places.add(Planet.MARS, middle));
             planets.pads().leaderPlace(world).ifPresent(place -> posts.open(Leader.Home.MARS_STATION, place));
         });
+        planets.others()
+                .forEach(station -> station.onReady(world -> {
+                    station.arrival(world).ifPresent(middle -> places.add(station.planet(), middle));
+                    Leader.homeOn(station.planet())
+                            .ifPresent(home -> station.leaderPlace(world).ifPresent(place -> posts.open(home, place)));
+                }));
         this.services.features().onChange(Feature.MISSIONS, on -> {
             posts.switched(on);
             if (on) this.services.plugin().getServer().getOnlinePlayers().forEach(this.board::arrive);

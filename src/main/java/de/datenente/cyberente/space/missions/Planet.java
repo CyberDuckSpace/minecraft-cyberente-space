@@ -28,11 +28,18 @@ import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.mars.MarsGround;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.moon.terrain.MoonGround;
+import de.datenente.cyberente.space.planets.PlanetGenerator;
+import de.datenente.cyberente.space.planets.PlanetGround;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -51,7 +58,13 @@ public enum Planet {
             Feature.MARS,
             world -> world.getGenerator() instanceof MarsGenerator,
             MarsGround::isNatural,
-            MarsGround::isSurface);
+            MarsGround::isSurface),
+    EARTH("mission.planet.earth", Feature.EARTH),
+    NETHER("mission.planet.nether", Feature.NETHER),
+    END("mission.planet.end", Feature.END);
+
+    /** Without air: they have side bases, broken bases and monsters of their own. */
+    public static final Set<Planet> AIRLESS = Collections.unmodifiableSet(EnumSet.of(MOON, MARS));
 
     private static final int CHUNK = 16;
 
@@ -75,6 +88,29 @@ public enum Planet {
         this.worlds = worlds;
         this.natural = natural;
         this.surface = surface;
+    }
+
+    /** One with the landscape of the game, see {@link PlanetGenerator}. */
+    Planet(String nameKey, Feature feature) {
+        this.nameKey = nameKey;
+        this.feature = feature;
+        this.worlds = world -> PlanetGenerator.isOf(world, name());
+        this.natural = PlanetGround::isLand;
+        this.surface = PlanetGround::isSurface;
+    }
+
+    /** In {@code worlds.json}, {@code shop.json} and {@code missions.json}. */
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** What its main station is called; the storage and the shop use it as well. */
+    public String stationKey() {
+        return "warp." + id() + "-station";
+    }
+
+    public boolean isAirless() {
+        return AIRLESS.contains(this);
     }
 
     public static Optional<Planet> of(World world) {
@@ -111,9 +147,21 @@ public enum Planet {
         for (int column = 0; column < CHUNK * CHUNK; column++) {
             int x = (chunk.getX() << 4) + column % CHUNK;
             int z = (chunk.getZ() << 4) + column / CHUNK;
-            if (!isNatural(chunk.getWorld().getHighestBlockAt(x, z).getType())) built++;
+            if (!isNatural(top(chunk.getWorld(), x, z).getType())) built++;
         }
         return built <= MAX_BUILT;
+    }
+
+    /** The top of the ground; where trees and grass grow it lies below them. On the region of the place. */
+    public Block top(World world, int x, int z) {
+        return isAirless()
+                ? world.getHighestBlockAt(x, z)
+                : world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+    }
+
+    /** Whether something of a mission stands well on it. */
+    public boolean isGood(Material ground) {
+        return isAirless() ? isNatural(ground) : this.surface.test(ground);
     }
 
     /**
@@ -124,7 +172,7 @@ public enum Planet {
         if (!world.isChunkLoaded(x >> 4, z >> 4) || !Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4)) {
             return Optional.empty();
         }
-        Block ground = world.getHighestBlockAt(x, z);
+        Block ground = top(world, x, z);
         return this.surface.test(ground.getType())
                 ? Optional.of(ground.getLocation().add(0.5, 1, 0.5))
                 : Optional.empty();

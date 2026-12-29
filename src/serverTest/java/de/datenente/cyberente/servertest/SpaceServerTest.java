@@ -407,6 +407,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         places.stations("test_moon", "test_mars");
         bases.newWorld();
         places.newWorld(BaseChecks.NEW_WORLD);
+        new PlanetChecks(this, bases).run();
     }
 
     /** {@code /worlds}: a world, its group and the end of both. */
@@ -582,7 +583,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         }
     }
 
-    private static String worlds() throws IOException {
+    static String worlds() throws IOException {
         return Files.readString(Path.of("plugins", "CyberEnte-Core", "worlds.json"));
     }
 

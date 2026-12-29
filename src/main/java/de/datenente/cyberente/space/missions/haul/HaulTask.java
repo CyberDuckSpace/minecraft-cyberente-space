@@ -98,7 +98,7 @@ public final class HaulTask implements MissionTask {
     public Component goal(int amount) {
         Messages messages = this.services.messages();
         return messages.text(
-                "mission.goal.haul",
+                "mission.goal.haul-to",
                 amount,
                 messages.text(this.kind.nameKey()),
                 messages.text(this.from.planet().nameKey()),

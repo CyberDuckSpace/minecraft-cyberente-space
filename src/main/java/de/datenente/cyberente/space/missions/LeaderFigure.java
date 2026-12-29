@@ -58,6 +58,7 @@ final class LeaderFigure {
         return switch (home) {
             case MOON_STATION -> Villager.Type.SNOW;
             case MARS_STATION -> Villager.Type.DESERT;
+            case EARTH_STATION -> Villager.Type.PLAINS;
             case LOBBY -> Villager.Type.TAIGA;
         };
     }

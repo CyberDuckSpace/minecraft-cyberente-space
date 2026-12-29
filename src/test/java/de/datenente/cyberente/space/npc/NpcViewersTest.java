@@ -57,6 +57,7 @@ class NpcViewersTest {
                 List.of(
                         "cyberente:entity/npc/luna",
                         "cyberente:entity/npc/ares",
+                        "cyberente:entity/npc/gaia",
                         "cyberente:entity/npc/orion",
                         "cyberente:entity/npc/nova",
                         "cyberente:entity/npc/vega",

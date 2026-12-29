@@ -3,7 +3,7 @@
     {
       "name": "Grundausstattung",
       "icon": "bread",
-      "stations": ["lobby"],
+      "stations": ["lobby", "earth", "nether", "end"],
       "items": [
         { "item": "lead", "price": 5 },
         { "item": "wheat", "amount": 16, "price": 6 },
@@ -50,7 +50,7 @@
     {
       "name": "Autos und Boote",
       "icon": "vehicle:classic",
-      "stations": ["lobby"],
+      "stations": ["lobby", "earth"],
       "items": [
         { "item": "vehicle:compact", "price": 350 },
         { "item": "vehicle:classic", "price": 450 },
@@ -97,7 +97,7 @@
     {
       "name": "Kampf",
       "icon": "laser_gun",
-      "stations": ["mars"],
+      "stations": ["mars", "nether"],
       "items": [
         { "item": "energy_blade", "price": 120 },
         { "item": "energy_shield", "price": 150 },
@@ -121,7 +121,7 @@
     "groups": [
       {
         "name": "Ernte und Brennstoff",
-        "stations": ["lobby"],
+        "stations": ["lobby", "earth"],
         "items": [
           { "item": "wheat", "amount": 8, "price": 1 },
           { "item": "carrot", "amount": 8, "price": 1 },
@@ -149,8 +149,8 @@
         ]
       },
       {
-        "name": "Beute vom Mars",
-        "stations": ["mars"],
+        "name": "Beute",
+        "stations": ["mars", "nether", "end"],
         "items": [
           { "item": "copper_ingot", "amount": 4, "price": 1 },
           { "item": "quartz", "amount": 4, "price": 1 },

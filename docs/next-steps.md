@@ -14,6 +14,13 @@ Offen, im Spiel auf Paper und Folia, mit Java und Bedrock: Box tragen, hinten ei
 der Luft, Ziel wählen und landen, Auftrag vom Aufgeben bis zum Lohn und mit abgelaufener Zeit, alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer
 Box, Schiff mit Boxen einpacken und auf dem anderen Server aufstellen, `kill -9` beim Einladen, Ausschalten mit stehenden Boxen, Aussehen mit und ohne Pack.
 
+## Zu prüfen: Erde, Nether und End
+
+Geprüft mit Unit-Tests (Baupläne: dicht, Wege frei, nichts schwebt; Portale, Tod, Schutz, Reiseziele). Servertests (`PlanetChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.
+
+Offen: wie lange das Anlegen den Server anhält, Lage der Stationen in echten Welten, Drache an der Kuppel, Portale mit echten Clients (Java und Bedrock).
+Im Pack fehlt `textures/entity/npc/gaia.png`.
+
 ## Zu prüfen: Leben auf Mond und Mars
 
 Geprüft mit Unit-Tests (Werte, Gruppen, Beute, Zielen, Meteoroiden). Servertests (`LifeChecks`) sind geschrieben und kompiliert, aber noch nicht gelaufen.

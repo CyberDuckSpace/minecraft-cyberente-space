@@ -120,7 +120,7 @@ class HaulTaskTest {
         assertEquals(HeavyKind.SATELLITE, task("satellite", "moon", "mars").kind());
         assertThrows(IllegalArgumentException.class, () -> task(null, "moon", "mars"));
         assertThrows(IllegalArgumentException.class, () -> task("piano", "moon", "mars"));
-        for (String wrong : new String[] {null, "", "earth", "moon 5", "moon 5 x", "moon 1 2 3", "earth 1 2"}) {
+        for (String wrong : new String[] {null, "", "venus", "moon 5", "moon 5 x", "moon 1 2 3", "venus 1 2"}) {
             assertThrows(IllegalArgumentException.class, () -> task("engine", wrong, "mars"), "from " + wrong);
             assertThrows(IllegalArgumentException.class, () -> task("engine", "mars", wrong), "to " + wrong);
         }

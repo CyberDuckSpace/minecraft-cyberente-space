@@ -28,7 +28,6 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.bukkit.World;
@@ -55,7 +54,7 @@ record ShopStation(String id) {
             .toList();
 
     static ShopStation of(Planet planet) {
-        return new ShopStation(planet.name().toLowerCase(Locale.ROOT));
+        return new ShopStation(planet.id());
     }
 
     /** The main station of the world; {@link #EVERYWHERE} in a world without one. */

@@ -114,7 +114,7 @@ final class MonsterSpawner {
     private void tryNear(Player player) {
         World world = player.getWorld();
         Planet planet = Planet.of(world).orElse(null);
-        if (planet == null || !this.enabled.test(world) || !isWanted(player)) return;
+        if (planet == null || !planet.isAirless() || !this.enabled.test(world) || !isWanted(player)) return;
         LifeConfig.Monsters settings = this.planets.get(planet);
         Location middle = player.getLocation();
         ThreadLocalRandom random = ThreadLocalRandom.current();

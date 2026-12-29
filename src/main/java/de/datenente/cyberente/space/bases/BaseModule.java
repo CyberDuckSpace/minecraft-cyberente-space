@@ -39,7 +39,9 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.warps.Warps;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -77,7 +79,8 @@ public final class BaseModule implements PlaceList {
             BooleanSupplier canWarp,
             Runnable airChanged) {}
 
-    public BaseModule(Services services, MoonStation station, LandingPads pads, StationZone zone) {
+    public BaseModule(
+            Services services, MoonStation station, LandingPads pads, List<PlanetStation> planets, StationZone zone) {
         Logger logger = services.plugin().getLogger();
         TaskScheduler scheduler = services.scheduler();
         Features features = services.features();
@@ -90,7 +93,7 @@ public final class BaseModule implements PlaceList {
                 .flatMap(planet ->
                         registry.load(world).stream().filter(SmallBase::isSide).map(base -> base.building(planet))));
         Runways runways = growStations(services, station, pads, zone);
-        this.directory = new BaseDirectory(services.messages(), registry, station, pads, runways);
+        this.directory = new BaseDirectory(services.messages(), registry, station, pads, planets, runways);
 
         BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
         listen(services, loot);

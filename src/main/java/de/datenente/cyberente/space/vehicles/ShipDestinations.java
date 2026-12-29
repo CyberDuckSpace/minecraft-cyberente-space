@@ -37,7 +37,10 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 
-/** The worlds a spaceship flies to: the earth (the main world) and the space worlds that are switched on. */
+/**
+ * The worlds a spaceship flies to: the space worlds that are switched on, and the main world as the earth as long as space has
+ * none of its own.
+ */
 public final class ShipDestinations {
 
     private static final String KEY_PREFIX = "ufo.destination.";
@@ -81,6 +84,7 @@ public final class ShipDestinations {
                 case "moon" -> Material.END_STONE;
                 case "mars" -> Material.RED_SAND;
                 case "lobby" -> Material.QUARTZ_BLOCK;
+                case "end" -> Material.PURPUR_BLOCK;
                 default -> Material.GRASS_BLOCK;
             };
         }
@@ -93,10 +97,19 @@ public final class ShipDestinations {
         }
     }
 
+    /** Whether the main world is the earth: a server can have the lobby or the moon as its main world. */
+    private boolean isEarth(World main, List<World> worlds) {
+        boolean hasOther = this.kinds.stream()
+                .filter(kind -> nameKey(kind.feature()).equals(EARTH_KEY))
+                .anyMatch(kind -> kind.open().getAsBoolean() && worlds.stream().anyMatch(kind.isKind()));
+        return !hasOther && this.kinds.stream().noneMatch(kind -> kind.isKind().test(main));
+    }
+
     /** The words for all of them, whether they can be reached or not. */
     List<String> words() {
         return Stream.concat(Stream.of(EARTH_KEY), this.kinds.stream().map(kind -> nameKey(kind.feature())))
                 .map(key -> key.substring(KEY_PREFIX.length()))
+                .distinct()
                 .toList();
     }
 
@@ -105,8 +118,7 @@ public final class ShipDestinations {
         List<World> worlds = Bukkit.getWorlds();
         World main = worlds.getFirst();
         List<Destination> all = new ArrayList<>();
-        // A server can have the lobby or the moon as its main world
-        if (this.kinds.stream().noneMatch(kind -> kind.isKind().test(main))) {
+        if (isEarth(main, worlds)) {
             all.add(new Destination(main, EARTH_KEY, false, ShipLanding.around(main.getSpawnLocation())));
         }
         for (Kind kind : this.kinds) {

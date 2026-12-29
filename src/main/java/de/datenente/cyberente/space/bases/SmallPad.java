@@ -26,10 +26,10 @@ package de.datenente.cyberente.space.bases;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
 
 /** The small landing pad in front of the door of a side base. */
-final class SmallPad {
+public final class SmallPad {
 
     /** Room for one ship. */
-    static final int RADIUS = 6;
+    public static final int RADIUS = 6;
 
     private static final String GROUND = "gray_concrete";
     private static final String MARK = "white_concrete";
@@ -41,9 +41,13 @@ final class SmallPad {
 
     /** @param middleX in the east, straight ahead of the door */
     static void addTo(StationCanvas canvas, int middleX) {
+        addTo(canvas, middleX, 0);
+    }
+
+    public static void addTo(StationCanvas canvas, int middleX, int middleZ) {
         for (int x = -RADIUS; x <= RADIUS; x++) {
             for (int z = -RADIUS; z <= RADIUS; z++) {
-                if (x * x + z * z <= RADIUS * RADIUS) canvas.set(middleX + x, 0, z, paint(x, z));
+                if (x * x + z * z <= RADIUS * RADIUS) canvas.set(middleX + x, 0, middleZ + z, paint(x, z));
             }
         }
     }
