@@ -154,6 +154,39 @@ public enum Site {
                     Map.entry(at(-2, 0, 1), GRAY_CONCRETE),
                     Map.entry(at(2, 0, 1), GRAY_CONCRETE)),
             Map.of()),
+    /** A net of leaves on four posts, below it the animals; crates and a lantern beside it. */
+    POACHER_CAMP(
+            "poacher_camp",
+            Map.ofEntries(
+                    Map.entry(at(-2, 0, -2), DARK_OAK_FENCE),
+                    Map.entry(at(-2, 0, 2), DARK_OAK_FENCE),
+                    Map.entry(at(2, 0, -2), DARK_OAK_FENCE),
+                    Map.entry(at(2, 0, 2), DARK_OAK_FENCE),
+                    Map.entry(at(-2, 1, -2), DARK_OAK_FENCE),
+                    Map.entry(at(-2, 1, 2), DARK_OAK_FENCE),
+                    Map.entry(at(2, 1, -2), DARK_OAK_FENCE),
+                    Map.entry(at(2, 1, 2), DARK_OAK_FENCE),
+                    Map.entry(at(-2, 2, -2), DARK_OAK_FENCE),
+                    Map.entry(at(-2, 2, 2), DARK_OAK_FENCE),
+                    Map.entry(at(2, 2, -2), DARK_OAK_FENCE),
+                    Map.entry(at(2, 2, 2), DARK_OAK_FENCE),
+                    Map.entry(at(-2, 3, -2), DARK_OAK_PLANKS),
+                    Map.entry(at(-2, 3, 2), DARK_OAK_PLANKS),
+                    Map.entry(at(2, 3, -2), DARK_OAK_PLANKS),
+                    Map.entry(at(2, 3, 2), DARK_OAK_PLANKS),
+                    Map.entry(at(-1, 3, -2), BLACK_WOOL),
+                    Map.entry(at(0, 3, -2), BLACK_WOOL),
+                    Map.entry(at(1, 3, -2), BLACK_WOOL),
+                    Map.entry(at(-1, 3, 2), BLACK_WOOL),
+                    Map.entry(at(0, 3, 2), BLACK_WOOL),
+                    Map.entry(at(1, 3, 2), BLACK_WOOL),
+                    Map.entry(at(0, 3, -1), IRON_BARS),
+                    Map.entry(at(0, 3, 1), IRON_BARS),
+                    Map.entry(at(0, 3, 0), SEA_LANTERN),
+                    Map.entry(at(-3, 0, 0), SPRUCE_PLANKS),
+                    Map.entry(at(-3, 1, 0), SOUL_LANTERN),
+                    Map.entry(at(3, 0, 0), SPRUCE_PLANKS)),
+            Map.of()),
     /** A roof on four posts of iron bars; there is room for people below. */
     PRISON(
             "prison_camp",
@@ -213,7 +246,7 @@ public enum Site {
     boolean isForClicks() {
         return switch (this) {
             case PROBE, RADIO_MAST, ROVER, SUPPLY_BOX, BEACON -> true;
-            case PIRATE_CAMP, GUARD_POST, PRISON -> false;
+            case PIRATE_CAMP, GUARD_POST, POACHER_CAMP, PRISON -> false;
         };
     }
 

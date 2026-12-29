@@ -85,6 +85,7 @@ public final class ShipDestinations {
                 case "mars" -> Material.RED_SAND;
                 case "lobby" -> Material.QUARTZ_BLOCK;
                 case "end" -> Material.PURPUR_BLOCK;
+                case "verdania" -> Material.MOSS_BLOCK;
                 default -> Material.GRASS_BLOCK;
             };
         }

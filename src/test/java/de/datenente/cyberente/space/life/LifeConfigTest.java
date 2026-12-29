@@ -78,6 +78,18 @@ class LifeConfigTest {
         assertEquals(raider.health() * 0.6, raider.percent(60).health(), 1e-9);
     }
 
+    /** Nobody hunts what is rare: the animals of Verdania leave nothing special. */
+    @Test
+    void theAnimalsOfVerdaniaAreRare() {
+        LifeConfig config = read("{\"verdania\": {\"maxNearPlayer\": 3}}");
+        assertEquals(3, config.verdania().maxNearPlayer());
+        assertTrue(config.verdania().chance() <= config.animals().chance());
+        assertTrue(config.verdania().maxHerd() < config.animals().maxHerd());
+        for (VerdaniaAnimal animal : VerdaniaAnimal.values()) {
+            assertEquals(List.of(), config.verdaniaLoot().get(animal), animal.id());
+        }
+    }
+
     @Test
     void mistakesAreAsInTheJar() {
         LifeConfig usual = read("{}");

@@ -33,9 +33,9 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * The landscape of the game, for a planet that needs none of its own. The generator is also how such a world is told from
- * the old ones: those have none.
+ * the old ones: those have none. A planet with a landscape of its own overrides the steps.
  */
-public final class PlanetGenerator extends ChunkGenerator {
+public class PlanetGenerator extends ChunkGenerator {
 
     /** The ground is not known before there are chunks; the station moves the spawn into its middle. */
     private static final int SPAWN_HEIGHT = 80;
@@ -49,6 +49,16 @@ public final class PlanetGenerator extends ChunkGenerator {
 
     public String planet() {
         return this.planet;
+    }
+
+    /** Whether nobody builds anywhere in the world; otherwise only the station is protected. */
+    public boolean isProtected() {
+        return true;
+    }
+
+    /** Whether the whole world is protected. */
+    static boolean protects(World world) {
+        return world.getGenerator() instanceof PlanetGenerator generator && generator.isProtected();
     }
 
     public static boolean isOf(World world, String planet) {

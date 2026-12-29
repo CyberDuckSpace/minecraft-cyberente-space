@@ -64,7 +64,7 @@ public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, W
                 .findFirst()
                 .map(squad -> new DefeatTask(messages, places, squad, weapons))
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "\"target\" is neither pirates, bandits nor guards: " + settings.target()));
+                        "\"target\" is neither pirates, bandits, guards nor poachers: " + settings.target()));
     }
 
     @Override

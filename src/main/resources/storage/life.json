@@ -69,6 +69,14 @@
       "loot": [{ "item": "armadillo_scute", "min": 1, "max": 2, "chance": 100 }]
     }
   },
+  "verdania": {
+    "chancePerMinute": 25,
+    "maxNearPlayer": 4,
+    "glow_panda": { "loot": [] },
+    "crystal_deer": { "loot": [] },
+    "glow_parrot": { "loot": [] },
+    "fog_cat": { "loot": [] }
+  },
   "moon": {
     "maxMonstersNear": 3,
     "strengthPercent": 50

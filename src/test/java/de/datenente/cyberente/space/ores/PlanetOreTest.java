@@ -45,10 +45,10 @@ class PlanetOreTest {
     }
 
     @Test
-    void onlyAMushroomWithoutBarkIsOre() {
+    void onlyOneStateOfAMushroomIsOre() {
         for (PlanetOre ore : PlanetOre.values()) {
-            assertTrue(ore.isOre(mushroom(ore.material(), Set.of())));
-            assertFalse(ore.isOre(mushroom(ore.material(), Set.of(BlockFace.UP))));
+            assertTrue(ore.isOre(mushroom(ore.material(), ore.bark())));
+            assertFalse(ore.isOre(mushroom(ore.material(), Set.of(BlockFace.UP, BlockFace.DOWN))));
         }
         assertFalse(PlanetOre.MARS_ORE.isOre(mushroom(Material.MUSHROOM_STEM, Set.of())));
     }
@@ -58,8 +58,16 @@ class PlanetOreTest {
     void theNamesStay() {
         assertEquals("cyberente:moon_crystal", OreItem.keyOf(PlanetOre.MOON_CRYSTAL));
         assertEquals("cyberente:mars_ore", OreItem.keyOf(PlanetOre.MARS_ORE));
+        assertEquals("cyberente:glow_resin", OreItem.keyOf(PlanetOre.GLOW_RESIN));
         assertEquals(Material.MUSHROOM_STEM, PlanetOre.MOON_CRYSTAL.material());
         assertEquals(Material.RED_MUSHROOM_BLOCK, PlanetOre.MARS_ORE.material());
+        assertEquals(Material.BROWN_MUSHROOM_BLOCK, PlanetOre.GLOW_RESIN.material());
+    }
+
+    /** The suit bench is the same block without any bark. */
+    @Test
+    void resinIsNoBench() {
+        assertFalse(PlanetOre.GLOW_RESIN.isOre(mushroom(Material.BROWN_MUSHROOM_BLOCK, Set.of())));
     }
 
     /** Iron ore in deepslate (hardness 4.5) with an iron pickaxe takes 1.15 s in the game. */

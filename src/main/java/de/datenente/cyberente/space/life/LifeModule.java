@@ -45,7 +45,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
-/** What lives on moon and Mars: monsters and animals of Mars, few monsters and showers of meteoroids on the moon. */
+/** What lives on the planets: monsters and animals of Mars, animals of Verdania, few monsters and showers of meteoroids on the moon. */
 public final class LifeModule {
 
     /** Around the place of a mission are only its own opponents (blocks). */
@@ -91,16 +91,37 @@ public final class LifeModule {
         spawner.start();
 
         BooleanSupplier hasAnimals = features.when(Feature.MARS_ANIMALS);
-        MarsAnimals animals =
-                new MarsAnimals(scheduler, messages, config.animals(), config.animalLoot(), loot, hasAnimals);
-        animals.start();
+        PlanetAnimals marsAnimals = new PlanetAnimals(
+                List.of(MarsAnimal.values()),
+                scheduler,
+                messages,
+                config.animals(),
+                config.animalLoot(),
+                loot,
+                hasAnimals);
+        marsAnimals.start();
+        BooleanSupplier hasRareAnimals = features.when(Feature.VERDANIA_ANIMALS);
+        PlanetAnimals verdaniaAnimals = new PlanetAnimals(
+                List.of(VerdaniaAnimal.values()),
+                scheduler,
+                messages,
+                config.verdania(),
+                config.verdaniaLoot(),
+                loot,
+                hasRareAnimals);
+        verdaniaAnimals.start();
+        AnimalLooks looks = new AnimalLooks(new AnimalLook.Services(
+                services.plugin(),
+                scheduler,
+                services.core().getBedrockPlayers(),
+                services.core().getResourcePackPlayers()::hasPack));
 
         BooleanSupplier isStormy = features.when(Feature.METEOR_SHOWERS);
         MeteorShowers showers = new MeteorShowers(scheduler, messages, meteoroids, config.showers(), isStormy);
         showers.start();
 
         MoonMonsters moon = new MoonMonsters(config.moon(), onMoon);
-        for (Listener listener : List.of(monsters, animals, moon)) {
+        for (Listener listener : List.of(monsters, marsAnimals, verdaniaAnimals, looks, moon)) {
             services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
         }
 
@@ -109,7 +130,10 @@ public final class LifeModule {
             summonables.add(kind.id(), isHostile, place -> monsters.spawn(kind, place));
         }
         for (MarsAnimal animal : MarsAnimal.values()) {
-            summonables.add(animal.id(), hasAnimals, place -> animals.spawn(animal, place));
+            summonables.add(animal.id(), hasAnimals, place -> animal.spawn(place, messages));
+        }
+        for (VerdaniaAnimal animal : VerdaniaAnimal.values()) {
+            summonables.add(animal.id(), hasRareAnimals, place -> animal.spawn(place, messages));
         }
         summonables.add("meteor_shower", isStormy, place -> scheduler.runGlobal(() -> showers.begin(place.getWorld())));
     }

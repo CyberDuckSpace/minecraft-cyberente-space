@@ -53,7 +53,8 @@ public sealed interface Way {
     /** Buildings where somebody is brought to. */
     enum Room {
         GARAGE("mission.delivery.garage"),
-        MARS_STATION("mission.delivery.mars-station");
+        MARS_STATION("mission.delivery.mars-station"),
+        VERDANIA_STATION("mission.delivery.verdania-station");
 
         private final String textKey;
 

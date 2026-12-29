@@ -29,7 +29,9 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.life.MarsAnimal;
 import de.datenente.cyberente.space.life.MonsterKind;
+import de.datenente.cyberente.space.life.PlanetAnimal;
 import de.datenente.cyberente.space.life.PlanetMonsters;
+import de.datenente.cyberente.space.life.VerdaniaAnimal;
 import io.papermc.paper.entity.EntitySerializationFlag;
 import java.util.List;
 import java.util.Objects;
@@ -81,6 +83,7 @@ final class LifeChecks {
     void worlds(String moon, String mars) {
         this.server.check("monsters of Mars appear, are marked and go without players", () -> monsters(mars));
         this.server.check("animals of Mars stay what they are in a ship", () -> animals(mars));
+        this.server.check("animals of Verdania stay what they are and keep their glow", () -> rare(mars));
         this.server.check("a moon cow wears a suit", () -> suit(moon));
         this.server.check("only weak monsters appear by themselves on the moon", () -> weak(moon));
     }
@@ -137,32 +140,58 @@ final class LifeChecks {
         this.server.space("enable mars_animals");
         eventually(() -> find("rust_sheep").isPresent(), "still off");
         Location place = place(mars);
-        NamespacedKey key = new NamespacedKey("cyberente", "mars_animal");
-        for (MarsAnimal kind : MarsAnimal.values()) {
-            this.server.onServer(() -> {
-                find(kind.id()).orElseThrow().accept(place);
-                Animals animal = place.getWorld().getNearbyEntitiesByType(Animals.class, place, 4).stream()
-                        .findFirst()
-                        .orElseThrow();
-                double scale = animal.getAttribute(Attribute.SCALE).getBaseValue();
-                // As AnimalItems does it
-                byte[] picture = Bukkit.getUnsafe().serializeEntity(animal, EntitySerializationFlag.FORCE);
-                animal.remove();
-                Entity again = Bukkit.getUnsafe().deserializeEntity(picture, place.getWorld(), false);
-                isTrue(again.spawnAt(place, SpawnReason.CUSTOM), kind + " does not come back");
-                isTrue(
-                        kind.id().equals(again.getPersistentDataContainer().get(key, PersistentDataType.STRING)),
-                        kind + " lost its mark");
-                isTrue(again.customName() != null, kind + " lost its name");
-                isTrue(
-                        ((Animals) again).getAttribute(Attribute.SCALE).getBaseValue() == scale,
-                        kind + " lost its size");
-                again.remove();
-                return null;
-            });
-        }
+        for (MarsAnimal kind : MarsAnimal.values()) stays(kind, place);
         this.server.space("disable mars_animals");
         leave(place);
+    }
+
+    /** Somebody may call them to another world. */
+    private void rare(String world) throws Exception {
+        this.server.space("enable verdania");
+        this.server.space("enable verdania_animals");
+        eventually(() -> find("glow_panda").isPresent(), "still off");
+        Location place = place(world);
+        for (VerdaniaAnimal kind : VerdaniaAnimal.values()) {
+            stays(kind, place);
+            this.server.onServer(() -> {
+                find(kind.id()).orElseThrow().accept(place);
+                return null;
+            });
+            eventually(() -> !near(place, ItemDisplay.class).isEmpty(), kind + " does not glow");
+            this.server.onServer(() -> {
+                place.getWorld()
+                        .getNearbyEntitiesByType(Animals.class, place, 8)
+                        .forEach(Entity::remove);
+                return null;
+            });
+            eventually(() -> near(place, ItemDisplay.class).isEmpty(), "the glow of " + kind + " stays behind");
+        }
+        this.server.space("disable verdania_animals");
+        this.server.space("disable verdania");
+        leave(place);
+    }
+
+    private void stays(PlanetAnimal kind, Location place) throws Exception {
+        NamespacedKey key = PlanetAnimal.key(kind.home());
+        this.server.onServer(() -> {
+            find(kind.id()).orElseThrow().accept(place);
+            Animals animal = place.getWorld().getNearbyEntitiesByType(Animals.class, place, 4).stream()
+                    .findFirst()
+                    .orElseThrow();
+            double scale = animal.getAttribute(Attribute.SCALE).getBaseValue();
+            // As AnimalItems does it
+            byte[] picture = Bukkit.getUnsafe().serializeEntity(animal, EntitySerializationFlag.FORCE);
+            animal.remove();
+            Entity again = Bukkit.getUnsafe().deserializeEntity(picture, place.getWorld(), false);
+            isTrue(again.spawnAt(place, SpawnReason.CUSTOM), kind + " does not come back");
+            isTrue(
+                    kind.id().equals(again.getPersistentDataContainer().get(key, PersistentDataType.STRING)),
+                    kind + " lost its mark");
+            isTrue(again.customName() != null, kind + " lost its name");
+            isTrue(((Animals) again).getAttribute(Attribute.SCALE).getBaseValue() == scale, kind + " lost its size");
+            again.remove();
+            return null;
+        });
     }
 
     private void suit(String moon) throws Exception {

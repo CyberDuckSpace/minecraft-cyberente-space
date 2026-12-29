@@ -59,6 +59,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PlanetStation {
 
+    /** So far from the arrival on Verdania everything belongs to the station, with its landing pads and the run (blocks). */
+    public static final int VERDANIA_RADIUS = VerdaniaBase.STATION_RADIUS;
+
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final PlanetPlan plan;

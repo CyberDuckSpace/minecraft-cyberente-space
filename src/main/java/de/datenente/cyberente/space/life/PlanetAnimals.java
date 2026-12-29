@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.life;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +34,6 @@ import java.util.function.BooleanSupplier;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.Entity;
@@ -45,13 +43,12 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Small herds of {@link MarsAnimal}s appear near players. Everything that makes them special is saved with the animal, so
+ * Small herds of the {@link PlanetAnimal}s of one planet appear near players there. Everything that makes them special is saved with the animal, so
  * they stay what they are in a ship and as an item. Without the switch no new ones come.
  */
-final class MarsAnimals implements Listener {
+final class PlanetAnimals implements Listener {
 
     private static final long PERIOD_TICKS = 60 * 20L;
 
@@ -59,27 +56,31 @@ final class MarsAnimals implements Listener {
     private static final double MAX_DISTANCE = 36;
     private static final double CROWD_RADIUS = 48;
     private static final int REGION_CHUNKS = 4;
-    private static final int MIN_HERD = 2;
-    private static final int MAX_HERD = 3;
     private static final int HERD_SPREAD = 3;
 
-    /** Its value is {@link MarsAnimal#id}. */
-    private static final NamespacedKey KEY = SpaceKeys.of("mars_animal");
-
+    private final Planet planet;
+    private final List<? extends PlanetAnimal> kinds;
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final LifeConfig.Animals settings;
-    private final Map<MarsAnimal, List<Loot>> tables;
+    private final Map<? extends PlanetAnimal, List<Loot>> tables;
     private final LootLimit loot;
     private final BooleanSupplier enabled;
 
-    MarsAnimals(
+    /**
+     * @param kinds all of them, of the same planet
+     * @param tables what each of them leaves
+     */
+    PlanetAnimals(
+            List<? extends PlanetAnimal> kinds,
             TaskScheduler scheduler,
             Messages messages,
             LifeConfig.Animals settings,
-            Map<MarsAnimal, List<Loot>> tables,
+            Map<? extends PlanetAnimal, List<Loot>> tables,
             LootLimit loot,
             BooleanSupplier enabled) {
+        this.planet = kinds.getFirst().home();
+        this.kinds = kinds;
         this.scheduler = scheduler;
         this.messages = messages;
         this.settings = settings;
@@ -100,15 +101,16 @@ final class MarsAnimals implements Listener {
                 PERIOD_TICKS);
     }
 
-    static Optional<MarsAnimal> kindOf(Entity entity) {
-        return Optional.ofNullable(entity.getPersistentDataContainer().get(KEY, PersistentDataType.STRING))
-                .flatMap(MarsAnimal::of);
+    private Optional<? extends PlanetAnimal> kindOf(Entity entity) {
+        return PlanetAnimal.idOf(entity, this.planet)
+                .flatMap(id ->
+                        this.kinds.stream().filter(kind -> kind.id().equals(id)).findFirst());
     }
 
     // region Appearing
     private void tryNear(Player player) {
         World world = player.getWorld();
-        if (Planet.of(world).filter(Planet.MARS::equals).isEmpty()) return;
+        if (Planet.of(world).filter(this.planet::equals).isEmpty()) return;
         if (!Boolean.TRUE.equals(world.getGameRuleValue(GameRules.SPAWN_MOBS))) return;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         if (random.nextInt(Loot.CERTAIN) >= this.settings.chance()) return;
@@ -120,44 +122,33 @@ final class MarsAnimals implements Listener {
                         CROWD_RADIUS,
                         animal -> kindOf(animal).isPresent())
                 .size();
-        int herd = random.nextInt(MIN_HERD, MAX_HERD + 1);
+        int herd = random.nextInt(this.settings.minHerd(), this.settings.maxHerd() + 1);
         if (near + herd > this.settings.maxNearPlayer()) return;
         double angle = random.nextDouble(2 * Math.PI);
         double distance = random.nextDouble(MIN_DISTANCE, MAX_DISTANCE);
         int x = (int) Math.floor(middle.getX() + Math.cos(angle) * distance);
         int z = (int) Math.floor(middle.getZ() + Math.sin(angle) * distance);
-        MarsAnimal kind = MarsAnimal.values()[random.nextInt(MarsAnimal.values().length)];
+        PlanetAnimal kind = this.kinds.get(random.nextInt(this.kinds.size()));
         for (int animal = 0; animal < herd; animal++) {
             int besideX = x + random.nextInt(-HERD_SPREAD, HERD_SPREAD + 1);
             int besideZ = z + random.nextInt(-HERD_SPREAD, HERD_SPREAD + 1);
-            Planet.MARS.ground(world, besideX, besideZ).ifPresent(ground -> spawn(kind, ground));
+            this.planet.ground(world, besideX, besideZ).ifPresent(ground -> kind.spawn(ground, this.messages));
         }
-    }
-
-    /** On the region of the place, in any world. */
-    Animals spawn(MarsAnimal kind, Location place) {
-        return place.getWorld().spawn(place, kind.type(), animal -> make(animal, kind));
-    }
-
-    private void make(Animals animal, MarsAnimal kind) {
-        animal.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, kind.id());
-        animal.customName(this.messages.text(kind.nameKey()));
-        kind.dress(animal);
     }
     // endregion
 
     /** The young are of the same kind, if both parents are. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreed(EntityBreedEvent event) {
-        MarsAnimal kind = kindOf(event.getMother()).orElse(null);
+        PlanetAnimal kind = kindOf(event.getMother()).orElse(null);
         if (kind == null || kindOf(event.getFather()).orElse(null) != kind) return;
-        if (event.getEntity() instanceof Animals young) make(young, kind);
+        if (event.getEntity() instanceof Animals young) kind.make(young, this.messages);
     }
 
     /** What it leaves besides the usual. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
-        MarsAnimal kind = kindOf(event.getEntity()).orElse(null);
+        PlanetAnimal kind = kindOf(event.getEntity()).orElse(null);
         Player killer = event.getEntity().getKiller();
         if (kind == null || killer == null || !(event.getEntity() instanceof Animals animal) || !animal.isAdult()) {
             return;

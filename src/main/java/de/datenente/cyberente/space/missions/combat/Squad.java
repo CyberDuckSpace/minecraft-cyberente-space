@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions.combat;
 
+import de.datenente.cyberente.space.life.MonsterKind;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.site.Site;
@@ -89,7 +90,26 @@ public enum Squad {
                         wear(guard, EquipmentSlot.HEAD, Material.IRON_HELMET);
                         wear(guard, EquipmentSlot.CHEST, Material.CHAINMAIL_CHESTPLATE);
                         ((AbstractSkeleton) guard).setShouldBurnInDay(false);
-                    })));
+                    }))),
+
+    /** With the weapons of the raiders on Mars. */
+    POACHERS(
+            Planet.VERDANIA,
+            Leader.SILVA,
+            Site.POACHER_CAMP,
+            "mission.enemy.poacher",
+            "mission.goal.defeat-poachers",
+            List.of(
+                    new Member<>(Pillager.class, poacher -> MonsterKind.dressRaider(poacher, false)),
+                    new Member<>(Pillager.class, poacher -> MonsterKind.dressRaider(poacher, true)))) {
+        @Override
+        double laser() {
+            return LASER_DAMAGE;
+        }
+    };
+
+    /** Like that of a raider (half hearts). */
+    private static final double LASER_DAMAGE = 4;
 
     /** @param dress runs before the mob is in the world */
     record Member<T extends Mob>(Class<T> type, Consumer<T> dress) {}
@@ -128,6 +148,11 @@ public enum Squad {
 
     String goalKey() {
         return this.goalKey;
+    }
+
+    /** The damage of their laser (half hearts); 0 if they have none. */
+    double laser() {
+        return 0;
     }
 
     /** In turns, so every group has each kind. */

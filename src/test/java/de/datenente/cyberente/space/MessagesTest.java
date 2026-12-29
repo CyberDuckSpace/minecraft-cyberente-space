@@ -80,7 +80,8 @@ class MessagesTest {
         }
         // Keys that are put together in code
         for (SuitPiece piece : SuitPiece.values()) keys.add("suit.item." + piece.id());
-        for (Feature space : List.of(Feature.LOBBY, Feature.MOON, Feature.MARS, Feature.EARTH, Feature.END)) {
+        for (Feature space :
+                List.of(Feature.LOBBY, Feature.MOON, Feature.MARS, Feature.EARTH, Feature.END, Feature.VERDANIA)) {
             keys.add(ShipDestinations.nameKey(space));
         }
         for (Planet planet : Planet.values()) keys.add(planet.stationKey());

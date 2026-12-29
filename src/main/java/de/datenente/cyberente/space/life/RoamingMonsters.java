@@ -32,7 +32,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -122,8 +121,7 @@ final class RoamingMonsters implements Listener {
         if (!spawned.isValid()) return spawned;
         this.alive.put(spawned.getUniqueId(), place.getWorld().getUID());
         if (kind.isShooter()) {
-            LaserAttack attack = new LaserAttack(spawned, strength.damage(), this.rules, this.scheduler);
-            Bukkit.getMobGoals().addGoal(spawned, LaserAttack.PRIORITY, attack);
+            LaserAttack.teach(spawned, strength.damage(), this.rules, this.scheduler);
         }
         this.scheduler.runOnTimer(spawned, task -> look(task, spawned), null, 1L, LOOK_TICKS);
         if (kind == MonsterKind.DUST_RUNNER) {

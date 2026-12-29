@@ -39,7 +39,7 @@ import com.google.gson.JsonParser;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.haul.HaulTask;
-import de.datenente.cyberente.space.missions.rescue.PrisonerTask;
+import de.datenente.cyberente.space.missions.rescue.CampTask;
 import de.datenente.cyberente.space.missions.site.RepairTask;
 import de.datenente.cyberente.space.missions.site.SignalTask;
 import de.datenente.cyberente.space.missions.transport.TransportTask;
@@ -63,6 +63,7 @@ class MissionConfigTest {
     private static final Map<String, MissionItem> ITEMS = Stream.of(
                     "cyberente:moon_crystal",
                     "cyberente:mars_ore",
+                    "cyberente:glow_resin",
                     "iron_ingot",
                     "gold_ingot",
                     "diamond",
@@ -101,7 +102,11 @@ class MissionConfigTest {
             "earth_probe",
             "earth_weather",
             "earth_bandits",
-            "earth_container");
+            "earth_container",
+            "verdania_resin",
+            "verdania_poachers",
+            "verdania_animals",
+            "verdania_last_ones");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
@@ -117,6 +122,8 @@ class MissionConfigTest {
     Path folder;
 
     private static final Map<String, TaskSettings.Factory> KINDS = Map.of(
+            "rescue_animals",
+            TaskSettings.Factory.always(CampTask.animals(mock(), mock())),
             "deliver",
             settings -> new DeliverTask(mock(Messages.class), settings.items()),
             "rescue_cows",
@@ -128,7 +135,7 @@ class MissionConfigTest {
             "defeat",
             DefeatTask.factory(mock(), mock(), run -> List.of()),
             "rescue_people",
-            TaskSettings.Factory.always(new PrisonerTask(mock(), mock())),
+            TaskSettings.Factory.always(CampTask.people(mock(), mock())),
             "haul",
             HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true)),
             "transport",
