@@ -36,6 +36,8 @@ import org.junit.jupiter.api.Test;
 
 class CostsTest {
 
+    private static final ShopStation MOON = new ShopStation("moon");
+
     private static final double DELTA = 1e-6;
 
     private static Crafting recipe(String result, int amount, String... ingredients) {
@@ -79,14 +81,11 @@ class CostsTest {
         assertTrue(costs.isSafe(new ShopOffer("diamond", 1, 100)), "not for sale");
 
         ShopGroup group = new ShopGroup(
-                "Test",
-                "paper",
-                List.of(new ShopOffer("bread", 1, 1), new ShopOffer("wheat", 8, 1)),
-                Set.of(ShopStation.MOON));
+                "Test", "paper", List.of(new ShopOffer("bread", 1, 1), new ShopOffer("wheat", 8, 1)), Set.of(MOON));
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
         ShopGroup bought = BuyList.safe(List.of(group), costs, logger).getFirst();
         assertEquals(List.of(new ShopOffer("wheat", 8, 1)), bought.offers());
-        assertEquals(Set.of(ShopStation.MOON), bought.stations());
+        assertEquals(Set.of(MOON), bought.stations());
     }
 }

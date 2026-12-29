@@ -29,6 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -70,6 +71,11 @@ public final class StationNpc {
 
     NpcPerson person() {
         return this.person;
+    }
+
+    /** For players. */
+    public Component name() {
+        return this.person.look().name();
     }
 
     void click(Player player) {

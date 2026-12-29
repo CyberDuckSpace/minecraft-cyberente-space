@@ -23,10 +23,18 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.utils.configuration.JsonFiles;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
@@ -47,6 +55,8 @@ final class ShopConfig {
 
     private static final Predicate<String> NAME = name -> !name.isBlank() && name.length() <= 100;
 
+    private static final DateTimeFormatter BACKUP_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+
     private static final String NO_ITEM = "is no name of an item";
     private static final String NO_NAME = "is no name";
 
@@ -55,14 +65,43 @@ final class ShopConfig {
 
     private static final int MAX_PRICE = 1_000_000;
 
+    private final Logger logger;
     private final TemplateFile file;
 
     ShopConfig(Logger logger) {
+        this.logger = logger;
         this.file = new TemplateFile(ShopConfig.class, FILE_NAME, logger);
     }
 
     ShopCatalog load(Path dataDirectory) {
         return read(this.file.load(dataDirectory));
+    }
+
+    /**
+     * Puts the bundled file in the place of the own one, for the prices of an update. The old one stays beside it with the
+     * time in its name. Not on a thread of the server.
+     *
+     * @return the name of the old one, empty if there was none
+     * @throws IOException if it failed; the own file is still there then
+     */
+    synchronized Optional<String> renew(Path dataDirectory, LocalDateTime now) throws IOException {
+        JsonObject template = JsonFiles.resource(ShopConfig.class, FILE_NAME, this.logger)
+                .orElseThrow(() -> new IOException(FILE_NAME + " is missing in the jar"));
+        Path own = dataDirectory.resolve(FILE_NAME);
+        Optional<String> kept = Optional.empty();
+        if (Files.exists(own)) {
+            String name = "shop-" + BACKUP_TIME.format(now) + ".json";
+            Files.copy(own, dataDirectory.resolve(name));
+            kept = Optional.of(name);
+        }
+        Files.createDirectories(dataDirectory);
+        String text = new GsonBuilder()
+                .setPrettyPrinting()
+                .disableHtmlEscaping()
+                .create()
+                .toJson(template);
+        JsonFiles.replace(own, text + "\n");
+        return kept;
     }
 
     /** Without a file, for tests. */
@@ -87,19 +126,22 @@ final class ShopConfig {
 
     /** Everywhere, if the file says nothing. */
     private static Set<ShopStation> stations(JsonPart group) {
-        if (!group.has("stations")) return ShopStation.ALL;
+        if (!group.has("stations")) return ShopGroup.EVERYWHERE;
         return group
                 .texts(
                         "stations",
-                        id -> ShopStation.byId(id).isPresent(),
+                        name -> station(name).isPresent(),
                         "is none of "
-                                + ShopStation.ALL.stream()
-                                        .map(ShopStation::id)
-                                        .sorted()
-                                        .toList())
+                                + ShopStation.MAIN.stream().map(ShopStation::id).toList()
+                                + " and no name of a side base")
                 .stream()
-                .map(id -> ShopStation.byId(id).orElseThrow())
+                .map(name -> station(name).orElseThrow())
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** A side base by its name or id. */
+    private static Optional<ShopStation> station(String name) {
+        return ShopStation.byId(BaseDirectory.idOf(name));
     }
 
     private static ShopOffer offer(JsonPart offer) {

@@ -308,7 +308,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car());
         this.suits = registerSuit(context, moon, pads);
         registerOres(context);
-        ShopModule shopModule = registerShop(context, moon, pads);
+        ShopModule shopModule = registerShop(context, moon, pads, bases);
         this.shop = shopModule;
         MissionModule missionModule = registerMissions(context, moon, pads, bases, compass, shopModule.guide(), combat);
         missionModule.rescued().forEach(this.vehicles.rescueShips()::welcome);
@@ -584,7 +584,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         .addPlain(ore.id(), context.features().when(ore.planet()), () -> item.create(1)));
     }
 
-    private ShopModule registerShop(Context context, Moon moon, LandingPads pads) {
+    private ShopModule registerShop(Context context, Moon moon, LandingPads pads, BaseModule bases) {
         StationNpcs npcs = new StationNpcs(
                 this,
                 context.scheduler(),
@@ -602,6 +602,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 services,
                 moon.station(),
                 pads,
+                bases.directory(),
                 () -> Objects.requireNonNull(this.storage).connection());
     }
 

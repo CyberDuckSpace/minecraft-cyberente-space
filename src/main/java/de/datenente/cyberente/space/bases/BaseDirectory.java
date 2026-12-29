@@ -128,8 +128,35 @@ public final class BaseDirectory {
     }
 
     static String warpId(SmallBase base) {
-        return WARP_PREFIX + base.id();
+        return warpId(base.id());
     }
+
+    // region Short ids
+    /** Of a side base without the part all have in common: {@code aurora}. It is made of the name and stays the same in a new world. */
+    public static String baseId(OfficialBase sideBase) {
+        return sideBase.id().substring(WARP_PREFIX.length());
+    }
+
+    /** The {@link OfficialBase#id} for {@link #baseId}. */
+    public static String warpId(String baseId) {
+        return WARP_PREFIX + baseId;
+    }
+
+    /** The {@link #baseId} for a name somebody has typed. */
+    public static String idOf(String name) {
+        return BaseNames.id(name);
+    }
+
+    /** The name alone for a {@link #baseId}. */
+    public static String shortName(String baseId) {
+        return BaseNames.name(baseId);
+    }
+
+    /** The planet of a {@link #baseId}, also if there is no such base at the moment; empty if none can be called like that. */
+    public static Optional<Planet> planetOf(String baseId) {
+        return BaseNames.planetOf(baseId);
+    }
+    // endregion
 
     /** What players call the side base with this {@link OfficialBase#id}, also if it is not there any more. */
     public Component nameOf(String id) {
