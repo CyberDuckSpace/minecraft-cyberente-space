@@ -34,11 +34,14 @@ import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import org.bukkit.Material;
 
 /** {@code life.json}: how dangerous moon and Mars are and what their creatures leave. */
@@ -48,6 +51,8 @@ public record LifeConfig(
         Map<MonsterKind, Strength> kinds,
         Animals animals,
         Map<MarsAnimal, List<Loot>> animalLoot,
+        Animals verdania,
+        Map<VerdaniaAnimal, List<Loot>> verdaniaLoot,
         Moon moon,
         MeteorWeather weather,
         MeteorShowers.Plan showers) {
@@ -96,8 +101,11 @@ public record LifeConfig(
         }
     }
 
-    /** @param chance in percent each minute for each player */
-    public record Animals(int chance, int maxNearPlayer) {}
+    /**
+     * @param chance in percent each minute for each player
+     * @param minHerd so many appear together
+     */
+    public record Animals(int chance, int maxNearPlayer, int minHerd, int maxHerd) {}
 
     /** @param strength of the weak monsters in percent of the usual ones */
     public record Moon(int maxMonstersNear, int strength) {}
@@ -131,20 +139,17 @@ public record LifeConfig(
                     new Strength(one.number("health", 1, MAX_HEALTH), one.number("damage", 0, MAX_DAMAGE), one.loot()));
         }
         Section animals = root.section("animals");
-        Map<MarsAnimal, List<Loot>> animalLoot = new EnumMap<>(MarsAnimal.class);
-        for (MarsAnimal animal : MarsAnimal.values()) {
-            animalLoot.put(animal, animals.section(animal.id()).loot());
-        }
+        Section verdania = root.section("verdania");
         Section moon = root.section("moon");
         Section meteoroids = root.section("meteoroids");
         return new LifeConfig(
                 Map.copyOf(planets),
                 monsters.number("lootPerHour", 0, MAX_COUNT),
                 Map.copyOf(strengths),
-                new Animals(
-                        animals.number("chancePerMinute", 0, Loot.CERTAIN),
-                        animals.number("maxNearPlayer", 0, MAX_COUNT)),
-                Map.copyOf(animalLoot),
+                animals(animals, 2, 3),
+                loot(animals, MarsAnimal.values()),
+                animals(verdania, 1, 2),
+                loot(verdania, VerdaniaAnimal.values()),
                 new Moon(moon.number("maxMonstersNear", 0, MAX_COUNT), moon.number("strengthPercent", 10, 100)),
                 new MeteorWeather(
                         meteoroids.number("everyMinutes", 1, MAX_MINUTES),
@@ -154,6 +159,21 @@ public record LifeConfig(
                 new MeteorShowers.Plan(
                         meteoroids.number("showerEveryMinutes", 1, MAX_MINUTES),
                         meteoroids.number("showerRocks", 1, MAX_COUNT)));
+    }
+
+    private static Animals animals(Section planet, int minHerd, int maxHerd) {
+        return new Animals(
+                planet.number("chancePerMinute", 0, Loot.CERTAIN),
+                planet.number("maxNearPlayer", 0, MAX_COUNT),
+                minHerd,
+                maxHerd);
+    }
+
+    private static <A extends PlanetAnimal> Map<A, List<Loot>> loot(Section planet, A[] animals) {
+        return Arrays.stream(animals)
+                .collect(Collectors.toUnmodifiableMap(
+                        Function.identity(),
+                        animal -> planet.section(animal.id()).loot()));
     }
 
     private static Monsters monsters(Section planet) {
