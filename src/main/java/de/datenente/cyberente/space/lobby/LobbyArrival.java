@@ -26,12 +26,14 @@ package de.datenente.cyberente.space.lobby;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -100,7 +102,20 @@ public final class LobbyArrival implements Listener {
     private void arrived(Player player, Location last) {
         // Who left from the lobby may still have a place to go back to
         if (!LobbyGenerator.isLobby(last.getWorld())) save(player, last);
-        this.messages.send(player, hasPlace(player) ? "lobby.arrived-back" : "lobby.arrived");
+        Location place = read(player);
+        player.sendMessage(
+                place == null
+                        ? this.messages.text("lobby.arrived")
+                        : wayBack(this.messages, place, Bukkit.getWorlds().getFirst()));
+    }
+
+    /** The greeting with where {@code /return} leads. Without the height: who was flying gets to the ground below. */
+    static Component wayBack(Messages messages, Location place, World mainWorld) {
+        World world = place.getWorld();
+        String name = Planet.of(world)
+                .map(planet -> messages.raw(planet.nameKey()))
+                .orElseGet(() -> world.equals(mainWorld) ? messages.raw("lobby.main-world") : world.getName());
+        return messages.text("lobby.arrived-return", name, place.getBlockX(), place.getBlockZ());
     }
     // endregion
 
@@ -179,10 +194,6 @@ public final class LobbyArrival implements Listener {
                 PLACE_KEY,
                 PersistentDataType.LIST.doubles(),
                 List.of(last.x(), last.y(), last.z(), (double) last.getYaw(), (double) last.getPitch()));
-    }
-
-    private boolean hasPlace(Player player) {
-        return read(player) != null;
     }
 
     /** Null without one, or if its world is gone or hidden. */

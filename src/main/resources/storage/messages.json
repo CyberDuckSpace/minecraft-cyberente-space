@@ -603,7 +603,11 @@
     "und Reichweite"
   ],
   "lobby.arrived": "<gray>Willkommen in der Hauptstation!</gray>",
-  "lobby.arrived-back": "<gray>Willkommen in der Hauptstation!</gray> <click:run_command:'/return'><hover:show_text:'<gray>Klick: /return</gray>'><yellow>[Zurück zu deiner letzten Position]</yellow></hover></click>",
+  "lobby.arrived-return": [
+    "<gray>Willkommen in der Hauptstation!</gray>",
+    "<click:run_command:'/return'><hover:show_text:'<gray>Klick: /return</gray>'><yellow>/return</yellow> <gray>bringt dich zurück:</gray> <aqua>{0}</aqua> <gray>(X {1}, Z {2})</gray></hover></click>"
+  ],
+  "lobby.main-world": "Hauptwelt",
   "lobby.bay.exit": "<dark_blue><bold>Zur Halle</bold></dark_blue>",
   "lobby.bay.exit-spawn": "<dark_blue>und zum Spawn</dark_blue>",
   "lobby.bay.title": "<dark_aqua><bold>Krankenstation</bold></dark_aqua>",

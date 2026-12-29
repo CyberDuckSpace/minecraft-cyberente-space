@@ -30,8 +30,11 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.HashMap;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -90,5 +93,20 @@ class LobbyArrivalTest {
         assertTrue(LobbyArrival.ground(place(80)).isEmpty());
         this.column.clear();
         assertTrue(LobbyArrival.ground(place(80)).isEmpty());
+    }
+
+    @Test
+    void theGreetingNamesTheCommandAndWhereItLeads() {
+        when(this.world.getName()).thenReturn("farm");
+        Location place = new Location(this.world, 120.7, 90, -44.2);
+        assertEquals("/return bringt dich zurück: farm (X 120, Z -45)", secondLine(place, mock(World.class)));
+        assertEquals("/return bringt dich zurück: Hauptwelt (X 120, Z -45)", secondLine(place, this.world));
+        when(this.world.getGenerator()).thenReturn(new MoonGenerator());
+        assertEquals("/return bringt dich zurück: Mond (X 120, Z -45)", secondLine(place, this.world));
+    }
+
+    private static String secondLine(Location place, World mainWorld) {
+        Component text = LobbyArrival.wayBack(TestMessages.bundled(), place, mainWorld);
+        return TestMessages.plain(text).split("\n")[1];
     }
 }
