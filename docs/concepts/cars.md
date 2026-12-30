@@ -64,9 +64,9 @@ Das Kampfauto mit dem Aussehen des Addons: rollende Räder, Lenkrad, Maul, Licht
 1. Core ab 5.1.0 und Resource-Pack ab 4.3.0 müssen laufen (`/update list`). Das Pack bringt Core selbst zu Geyser.
 2. `CyberEnte-Space-Geyser.jar` aus demselben Release wie Space nach `plugins/Geyser-Spigot/extensions/` legen, **nicht** nach `plugins/`. Den Ordner legt Geyser an.
 3. Server neu starten. Im Log von Geyser steht die Erweiterung `CyberEnteSpace` ohne Fehler.
-4. `/space features enable bedrock_cars`. Braucht `cars` und wirkt sofort, auch für Autos, die schon stehen.
+4. `/space features enable bedrockCars`. Braucht `cars` und wirkt sofort, auch für Autos, die schon stehen.
 
-**Ausschalten:** `/space features disable bedrock_cars`. Alle Bedrock-Spieler sehen sofort wieder das Modell am Rüstungsständer. Wer die Erweiterung ganz los sein will,
+**Ausschalten:** `/space features disable bedrockCars`. Alle Bedrock-Spieler sehen sofort wieder das Modell am Rüstungsständer. Wer die Erweiterung ganz los sein will,
 löscht die Datei und startet neu; stört sie nicht, kann sie liegen bleiben.
 
 Der Updater kennt die Erweiterung nicht. Sie ändert sich selten; steht in den Release-Notizen von Space etwas dazu, die Datei von Hand ersetzen. Geyser muss als Plugin auf

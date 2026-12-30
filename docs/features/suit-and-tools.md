@@ -22,7 +22,7 @@ Anzüge gibt es auch aus Leder, Eisen und Diamant (Schutz und Verzauberungen der
 Anzüge von früher zählen als Netherit. Jedes Modul hat drei Stufen.
 
 **Aufruf:** Upgrade-Bank in der Station anklicken, `/suit`, `/give <spieler> cyberente:suit_module <modul> <stufe>` · **Einstellen:** `config.json`
-(`suit_modules`), `suit.json`
+(`suitModules`), `suit.json`
 
 - **Helm:** Nachtsicht (Mond und Mars / überall / auch gegen Dunkelheit), Scanner (Erze in 8/12/16 Blöcken leuchten 6/9/12 s nur für dich, auf Bedrock führen
   Partikel hin; alle 30/20/12 s), mehr Luft unter Wasser (2×/4×/8×).
@@ -43,7 +43,7 @@ Anzüge von früher zählen als Netherit. Jedes Modul hat drei Stufen.
 Aus Raumanzügen werden Kampfanzüge mit wuchtigen Platten und schmalem Visier.
 
 **Aufruf:** Upgrade-Bank in der Station anklicken, `/give <spieler> cyberente:suit_chain_helmet` (auch `copper`, `leather`, `iron`, `diamond`) · **Einstellen:**
-`config.json` (`combat_suit`), `suit.json`
+`config.json` (`combatSuit`), `suit.json`
 
 - **Farbe** für Akzente und Visier: 16 Farbstoffe, kostenlos an der Upgrade-Bank; ohne Resource Pack gefärbtes Leder oder ein passender Rüstungsbesatz, ein
   eigener Besatz bleibt.
@@ -62,7 +62,7 @@ Aus Raumanzügen werden Kampfanzüge mit wuchtigen Platten und schmalem Visier.
 
 ## Bohrer und Mining-Laser
 
-Mit eingeschaltetem `mining_tools`, aus dem Shop auf der Erde (300 und 2500 Coins) oder von der [Werkbank](../recipes.md). Beide gehen nie kaputt.
+Mit eingeschaltetem `miningTools`, aus dem Shop auf der Erde (300 und 2500 Coins) oder von der [Werkbank](../recipes.md). Beide gehen nie kaputt.
 
 | | Java | Bedrock |
 |---|---|---|

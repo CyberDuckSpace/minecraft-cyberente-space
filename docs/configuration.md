@@ -24,81 +24,101 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 ## Funktionen
 
 `config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space features` oder `/space features enable|disable <funktion>` (sofort,
-ohne Neustart) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein Eintrag, wird er ergänzt
-und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
+ohne Neustart; im Befehl zurzeit klein geschrieben, z. B. `armoredcar`) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein
+Eintrag, wird er ergänzt und ist aus.
+
+Die Schalter stehen nach Themen in Abschnitten; wer selbst Werte hat, hat den Schalter `enabled`. Eine Datei mit `configVersion` unter 4 (alle Schalter
+unter `features`, `vehicleOwner` oben) baut das Plugin beim Start einmal so um und behält jeden Wert; nur Namen, die es nicht mehr gibt, fallen weg (Hinweis
+im Log, z. B. `station_building`). In Dateien mit `configVersion` unter 3 ist ein fehlender Schalter dabei an.
 
 ```json
 {
-  "configVersion": 3,
-  "vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 30 },
-  "features": {
-    "vehicle": true,
-    "cars": true,
-    "armored_car": false,
-    "bedrock_cars": false,
-    "boats": true,
-    "races": false,
-    "ufo": true,
-    "ships": true,
-    "planes": false,
-    "rockets": false,
+  "configVersion": 4,
+  "missions": true,
+  "recipes": true,
+  "scoreboard": true,
+  "worlds": {
+    "lobby": true,
+    "lobbyHome": true,
     "moon": true,
-    "station": true,
-    "zone_border": false,
-    "air_generator": false,
-    "bases": false,
-    "safe_zones": false,
-    "guards": false,
-    "cows": true,
-    "meteoroids": true,
-    "meteor_showers": false,
-    "moon_monsters": false,
-    "lasers": true,
-    "missions": true,
-    "gravity_laser": false,
-    "guns": false,
-    "combat_gear": false,
-    "mining_tools": false,
     "mars": true,
-    "mars_monsters": false,
-    "mars_animals": false,
     "earth": false,
     "nether": false,
     "end": false,
     "verdania": false,
-    "verdania_animals": false,
-    "lobby": true,
-    "lobby_home": true,
-    "suit": true,
-    "suit_modules": false,
-    "combat_suit": false,
-    "upgrades": false,
+    "warps": false,
+    "command": true
+  },
+  "stations": {
+    "moon": true,
+    "shops": false,
+    "chest": false,
+    "bases": false,
+    "safeZones": false,
+    "guards": false,
+    "zoneBorder": false,
+    "airGenerator": false
+  },
+  "life": {
+    "cows": true,
+    "moonMonsters": false,
+    "marsMonsters": false,
+    "marsAnimals": false,
+    "verdaniaAnimals": false,
+    "meteoroids": true,
+    "meteorShowers": false,
     "chicken": true,
-    "chicken_reward": true,
-    "recipes": true,
-    "flags": true,
-    "flag_wind": false,
-    "flag_shop": false,
-    "worlds": true,
-    "scoreboard": true,
+    "chickenReward": true
+  },
+  "vehicles": {
+    "enabled": true,
+    "cars": true,
+    "armoredCar": false,
+    "bedrockCars": false,
+    "boats": true,
+    "ufo": true,
+    "ships": true,
+    "planes": false,
+    "rockets": false,
+    "tractorBeam": false,
+    "races": false,
+    "owner": { "unusedMinutes": 30, "awayMinutes": 30 }
+  },
+  "gear": {
+    "suit": true,
+    "suitModules": false,
+    "combatSuit": false,
+    "upgrades": false,
+    "guns": false,
+    "lasers": true,
+    "gravityLaser": false,
+    "combatGear": false,
+    "miningTools": false,
+    "ownGear": false
+  },
+  "trade": {
     "shop": true,
     "selling": false,
-    "station_shops": false,
-    "own_gear": false,
-    "storage": false,
-    "station_chest": false,
     "auction": false,
-    "pickup_orders": false,
-    "cargo_boxes": false,
-    "tractor_beam": false,
-    "world_warps": false
+    "pickupOrders": false,
+    "cargoBoxes": false
+  },
+  "flags": {
+    "enabled": true,
+    "wind": false,
+    "shop": false
   },
   "storage": {
+    "enabled": false,
     "maxPages": 2,
     "own": { "rowPrices": [50, 100, 150], "pagePrices": [500] }
   }
 }
 ```
+
+In den Tabellen und im Befehl heißt eine Funktion wie ihr Schlüssel in der Datei. Anders heißen nur: `vehicle` (`vehicles.enabled`), `station`
+(`stations.moon`), `stationShops` (`stations.shops`), `stationChest` (`stations.chest`), `worlds` (`worlds.command`), `worldWarps` (`worlds.warps`),
+`flags` (`flags.enabled`), `flagWind` (`flags.wind`), `flagShop` (`flags.shop`) und `storage` (`storage.enabled`).
 
 **Fahrzeuge**
 
@@ -106,14 +126,14 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 |---|---|
 | `vehicle` | Es gibt gar keine Fahrzeuge, auch `cars`, `boats`, `ufo`, `ships`, `planes` und `rockets` ruhen |
 | `cars`, `boats` | Autos oder Boote verschwinden aus der Welt, wer drin sitzt, steigt aus. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. Die Items bleiben, lassen sich aber nicht hinstellen. Ohne beide fehlen Menüknopf und Hilfe, ohne `ufo`, `ships` und `planes` auch `/vehicle` |
-| `armored_car` | Standard. Den [Panzerwagen](features/vehicles.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
-| `bedrock_cars` | Standard. Bedrock-Spieler sehen das Kampfauto als Modell am Rüstungsständer. **Eingeschaltet** ist es für sie eine eigene Entity mit rollenden Rädern, Maul und Licht. Braucht `cars`, Geyser auf diesem Server und dort die [Erweiterung](concepts/cars.md#eigene-entity-für-bedrock). Fehlt etwas, bleibt das alte Aussehen |
+| `armoredCar` | Standard. Den [Panzerwagen](features/vehicles.md#panzerwagen) gibt es weder im Shop noch mit `/give`, stehende verschwinden wie andere Autos und kommen beim Einschalten wieder. Braucht `cars`. **Eingeschaltet** trifft sein Laser auch Spieler; Raketen schießt er nur mit `rockets` |
+| `bedrockCars` | Standard. Bedrock-Spieler sehen das Kampfauto als Modell am Rüstungsständer. **Eingeschaltet** ist es für sie eine eigene Entity mit rollenden Rädern, Maul und Licht. Braucht `cars`, Geyser auf diesem Server und dort die [Erweiterung](concepts/cars.md#eigene-entity-für-bedrock). Fehlt etwas, bleibt das alte Aussehen |
 | `ufo` | UFOs verschwinden aus der Welt, wer drin sitzt, steigt aus und sinkt langsam zu Boden. Ihr Platz bleibt gespeichert, beim Anschalten stehen sie wieder da. UFO-Items bleiben, lassen sich aber nicht hinstellen; craften geht nicht |
 | `ships` | Dasselbe für Späher, Rettungsschiff, Frachter und Jäger. Laderaum und Tiere bleiben gespeichert, sind aber zu. |
 | `planes` | Standard. [Flugzeuge](features/vehicles.md#flugzeuge) gibt es weder im Shop noch an der Werkbank oder mit `/give`; stehende verschwinden wie die Schiffe und kommen beim Einschalten mit Ladung wieder. Eine `shop.json` von früher bekommt die Gruppe „Flugzeuge“ nicht von selbst |
 | `rockets` | Standard. Jäger, Kampfflugzeug und Panzerwagen haben nur ihren Laser, Raketen lassen sich weder craften noch kaufen; vorhandene bleiben im Inventar. **Eingeschaltet** schießen sie [Raketen](features/vehicles.md#raketen-und-laser-des-jägers), die auch Spieler treffen |
-| `cargo_boxes` | Standard. Es gibt Verladekisten und den losen Laderaum wie bisher. Boxen, die schon da sind, kann man noch öffnen, bewegen, ausladen und einpacken, aber nicht kaufen, aufstellen oder einladen. Braucht `storage` |
-| `tractor_beam` | Standard. Das Rettungsschiff nimmt Tiere per Klick mit, der Frachter keine. Das UFO hat seinen Strahl immer |
+| `cargoBoxes` | Standard. Es gibt Verladekisten und den losen Laderaum wie bisher. Boxen, die schon da sind, kann man noch öffnen, bewegen, ausladen und einpacken, aber nicht kaufen, aufstellen oder einladen. Braucht `storage` |
+| `tractorBeam` | Standard. Das Rettungsschiff nimmt Tiere per Klick mit, der Frachter keine. Das UFO hat seinen Strahl immer |
 | `races` | Laufende Rennen fallen aus, Einsätze kommen zurück, alle sind wieder dort, wo sie vorher waren. Die Rennwelt wird gelöscht, `/race`, Menüknopf, Auto und Bestenlisten in der Lobby fehlen. Bestzeiten bleiben. Braucht `cars` und einen Server, der Welten erzeugen kann (nicht Folia) |
 
 **Welten**
@@ -124,18 +144,18 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
 | `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben ihre Stationen geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
 | `verdania` | Standard. Die Welt wird nicht angelegt; gibt es sie schon, bleibt sie, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin [Verdania](features/worlds.md#verdania) einmal an und baut die Station. Für eine vorhandene andere Welt und Folia gilt dasselbe wie bei `earth` |
-| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
-| `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
+| `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobbyHome` ruht. Die Welt bleibt samt Station |
+| `lobbyHome` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
 | `cows` | Es kommen keine neuen Mondkühe; vorhandene bleiben. „Mondkühe retten“ gibt es solange nicht |
 | `meteoroids` | Es fallen keine neuen Meteoroiden, auch nicht beim Retten der Mondkühe |
-| `meteor_showers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
+| `meteorShowers` | Standard. Etwa alle zehn Minuten fällt ein leichter Meteoroid. **Eingeschaltet** kommen sie öfter, größer und mit mehr Schaden, ab und zu als angekündigter Schauer. Werte: [`life.json`](#leben-auf-mond-und-mars) |
 | `lasers` | Laser schießen nicht, craften geht nicht; aufgestellte bleiben stehen und lassen sich abbauen |
-| `moon_monsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur auf der Nachtseite, höchstens drei auf einmal in der Nähe, und weit draußen selten ein kleiner Trupp Plünderer |
-| `mars_monsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
-| `mars_animals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
-| `verdania_animals` | Standard. Es kommen keine neuen Tiere auf Verdania, vorhandene bleiben. Braucht `verdania` |
+| `moonMonsters` | Standard. Auf dem Mond erscheinen die üblichen Monster. **Eingeschaltet** nur auf der Nachtseite, höchstens drei auf einmal in der Nähe, und weit draußen selten ein kleiner Trupp Plünderer |
+| `marsMonsters` | Standard. Auf dem Mars gibt es keine eigenen Monster, vorhandene verschwinden beim Ausschalten. **Eingeschaltet** erscheinen Plünderer, Staubläufer und Felsbrocken |
+| `marsAnimals` | Standard. Es kommen keine neuen Rostschafe und Panzerlinge, vorhandene bleiben |
+| `verdaniaAnimals` | Standard. Es kommen keine neuen Tiere auf Verdania, vorhandene bleiben. Braucht `verdania` |
 | `worlds` | `/worlds`, Menüknopf und Hilfe fehlen. Vorhandene Welten und Gruppen bleiben, CyberEnte lädt sie beim Start |
-| `world_warps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
+| `worldWarps` | Standard. Zu Welten ohne Station führt kein Warp. **Eingeschaltet** bekommt jede geladene Welt einen, der wie sie heißt und zu ihrem Spawn führt, auch neue aus `/worlds`; ist sie weg, fehlt er. Die Hauptwelt, ihr Nether und ihr End bekommen keinen, ebenso Welten, in die schon ein Warp zur Hauptstation oder einer Station führt. Ein eigener Warp gleichen Namens aus `/setwarp` ist solange verdeckt. Die Warps selbst schaltet CyberEnte (`warps`) |
 | `recipes` | In allen Welten gelten die normalen Rezepte, `/recipes` fehlt, Endertruhen und Portale gehen auf. Welche Welten Zufallsrezepte haben, bleibt gespeichert |
 
 **Stationen**
@@ -143,56 +163,56 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | Funktion | Ausgeschaltet heißt |
 |---|---|
 | `station` | In Mondwelten entstehen weder Station noch Landebahn noch Gang; beim Einschalten werden sie nachgebaut. Fertige bleiben stehen |
-| `zone_border` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
-| `air_generator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features/stations.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
+| `zoneBorder` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
+| `airGenerator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features/stations.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
 | `bases` | Standard. Die Stationen bleiben, wie sie sind, draußen entsteht nichts. Fertige Flügel, Bahnen und Basen bleiben stehen, Nebenbasen mit Schutz und Lager, aber ohne Warp und Missionen. **Eingeschaltet** bekommen die Stationen auf Mond und Mars zwei Flügel und eine Start- und Landebahn, auch vorhandene, und in neuen Chunks entstehen [Nebenbasen und kaputte Basen](features/stations.md#basen). Land, das bei ausgeschaltetem Schalter erkundet wurde, bekommt keine mehr |
-| `safe_zones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf allen Planeten nur noch [Monster Schaden](features/stations.md#wachen) |
+| `safeZones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf allen Planeten nur noch [Monster Schaden](features/stations.md#wachen) |
 | `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features/stations.md#wachen) die Zonen auf allen Planeten frei. Beim Ausschalten verschwinden sie sofort |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features/stations.md#lager) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
-| `station_chest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was früher eingezahlt wurde und der Verlauf bleiben gespeichert, offene schließen sich, der Text darüber verschwindet. **Eingeschaltet** öffnen sie die [Stationskiste](features/stations.md#stationskiste). Braucht `storage` |
+| `stationChest` | Standard. Die Redstone-Truhen der Stationen sind normale Kisten. Was in den Stationskisten liegt, was früher eingezahlt wurde und der Verlauf bleiben gespeichert, offene schließen sich, der Text darüber verschwindet. **Eingeschaltet** öffnen sie die [Stationskiste](features/stations.md#stationskiste). Braucht `storage` |
 
 **Missionen und Kampf**
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
 | `missions` | Die Missionsleiter und `/mission` fehlen, der Fortschritt bleibt gespeichert. Kristalle und Marserz lassen sich weiter abbauen, Kühe in Not, Gefangene und Gegner verschwinden |
-| `gravity_laser` | Standard. Missionen mit [schwerer Fracht](features/missions.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
-| `guns` | Standard. [Laser Gun und Lasergewehr](features/combat.md#waffen) fehlen in Shop und Kampfmissionen und schießen nicht, das Rezept geht nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** treffen sie auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravity_laser` an ist |
-| `combat_gear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features/combat.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
+| `gravityLaser` | Standard. Missionen mit [schwerer Fracht](features/missions.md#schwere-fracht) fehlen, der Gravitationslaser steht nicht im Shop und tut nichts. Schwere Objekte verschwinden und liegen beim Einschalten wieder am Start |
+| `guns` | Standard. [Laser Gun und Lasergewehr](features/combat.md#waffen) fehlen in Shop und Kampfmissionen und schießen nicht, das Rezept geht nicht, der Gravitationslaser packt keine Monster. **Eingeschaltet** treffen sie auch Spieler, wenn PvP in der Welt an ist. Monster packt der Gravitationslaser nur, wenn auch `gravityLaser` an ist |
+| `combatGear` | Standard. Shop und Kampfmissionen haben die gewohnten Sachen aus Minecraft, ein normaler Schild hält Laser auf. **Eingeschaltet** gibt es [Energieklinge, Energieschild, Weltraum-Ration und Med-Kit](features/combat.md#kampf-sachen), Leiter leihen Klinge und Schild, und Laser gehen durch normale Schilde. Beim Ausschalten bleiben vorhandene Items; die Klinge stößt nicht mehr und das Med-Kit heilt nicht |
 
 **Raumanzug und Werkzeug**
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
-| `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Upgrade-Bank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Upgrade-Bank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
-| `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Upgrade-Bank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
-| `upgrades` | Standard. Laser Gun, Lasergewehr, Energieklinge, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Upgrade-Bank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
-| `mining_tools` | Standard. [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
+| `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suitModules` ruht |
+| `suitModules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Upgrade-Bank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Upgrade-Bank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
+| `combatSuit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Upgrade-Bank. Braucht `suitModules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
+| `upgrades` | Standard. Laser Gun, Lasergewehr, Energieklinge, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Upgrade-Bank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suitModules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `miningTools` | Standard. [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
 
 **Handel**
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Auch `selling`, `station_shops` und `own_gear` ruhen. Ein schon bezahlter Kauf wird trotzdem geliefert |
+| `shop` | `/shop`, Menüknopf und Hilfe fehlen, Nova verschwindet aus den Stationen. Mit `/npc` aufgestellte bleiben und sagen, dass geschlossen ist. Auch `selling`, `stationShops` und `ownGear` ruhen. Ein schon bezahlter Kauf wird trotzdem geliefert |
 | `selling` | Standard. Niemand kauft etwas an, Vega fehlt. **Eingeschaltet** steht sie in den Stationen neben Nova, siehe [Ankauf](#ankauf). Beim Ausschalten schließen sich offene Fenster, die Sachen gehen zurück (was nicht ins Inventar passt, fällt vor den Spieler), ein laufender Verkauf wird noch bezahlt |
-| `station_shops` | Standard. Jede Nova und `/shop` überall verkaufen alles. **Eingeschaltet** hat jede Station die Gruppen, die in `shop.json` bei `stations` stehen, gekauft wird nur bei Nova, `/shop` zeigt sonst nur, was es wo gibt. Dasselbe gilt für den Ankauf |
-| `own_gear` | Standard. Missionsleiter leihen Laser Gun, Gravitationslaser und Weizen. **Eingeschaltet** steht bei der Mission und in `/mission`, was fehlt und wo man es kauft. Was auf diesem Server nicht zu kaufen ist, leihen sie weiter. Fracht und Datenspeicher gibt immer die Mission |
-| `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickup_orders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
-| `pickup_orders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
+| `stationShops` | Standard. Jede Nova und `/shop` überall verkaufen alles. **Eingeschaltet** hat jede Station die Gruppen, die in `shop.json` bei `stations` stehen, gekauft wird nur bei Nova, `/shop` zeigt sonst nur, was es wo gibt. Dasselbe gilt für den Ankauf |
+| `ownGear` | Standard. Missionsleiter leihen Laser Gun, Gravitationslaser und Weizen. **Eingeschaltet** steht bei der Mission und in `/mission`, was fehlt und wo man es kauft. Was auf diesem Server nicht zu kaufen ist, leihen sie weiter. Fracht und Datenspeicher gibt immer die Mission |
+| `auction` | Standard. Niemand kann im Auktionshaus etwas anbieten oder kaufen; ohne `pickupOrders` gibt es auch `/auction` nicht. Offene Angebote laufen weiter und kommen danach ins Lager zurück, angefangene Käufe werden fertig. Braucht `storage` |
+| `pickupOrders` | Standard. Verladekisten lassen sich nicht craften oder aufstellen, Aufträge nicht aufgeben, annehmen, einladen oder abliefern. Aufträge und Löhne bleiben gespeichert. Besitzer können ihre Kisten weiter öffnen, Aufträge zurückziehen und leere Kisten abbauen. Wer unterwegs ist, verliert den Auftrag nach seiner Frist, die Fracht bleibt in der Kiste. Braucht `storage`: Ohne Lager bleiben die Kisten zu |
 
 **Sonstiges**
 
 | Funktion | Ausgeschaltet heißt |
 |---|---|
-| `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chicken_reward` ruht |
-| `chicken_reward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
+| `chicken` | Hähnchen auf Ackerboden tun nichts mehr; laufende Beschwörungen enden normal. Auch `chickenReward` ruht |
+| `chickenReward` | Nach dem Beschwören gibt es keine Überraschung (Hase, Blitz, Partikel, Truhe) |
 | `scoreboard` | Die Seitenleiste und `/sidebar` fehlen. Wer sie ausgeblendet hat, bei dem bleibt sie es nach dem Einschalten |
 
 ## Besitzer der Fahrzeuge
 
 ```json
-"vehicleOwner": { "unusedMinutes": 30, "awayMinutes": 30 }
+"vehicles": { "owner": { "unusedMinutes": 30, "awayMinutes": 30 } }
 ```
 
 Nach so vielen Minuten ist ein Fahrzeug [frei für alle](features/vehicles.md#besitzer-der-fahrzeuge): `unusedMinutes` ohne den Besitzer darin (1 bis 43200), `awayMinutes` seit er den
@@ -246,8 +266,8 @@ Pack passen).
 | `recipes` | `false` | – | Fahrzeuge lassen sich craften: oben Zutat, Glas, Zutat; Mitte Eisenbarren, Redstoneblock, Eisenbarren; unten Leder, leer, Leder, bei Booten in der Mitte ein Eichenboot. Die Zutat bestimmt das Modell (`ingredient` in `vehicle-models.json`, beim Kampfauto ein Eisenschwert). Ausgeschaltet bekommen Spieler Autos und Boote nur aus dem Shop oder von Admins. Gilt nach einem Neustart |
 | `shipRecipes` | `true` | – | Dasselbe für UFO, Raumschiffe und Flugzeuge. Auf `false` gibt es sie nur aus dem Shop oder von Admins. Gilt nach einem Neustart |
 | `flags` | `/flag` fehlt, Flaggen sind nicht zu sehen und nicht zu setzen. Gesetzte bleiben gespeichert und kommen beim Einschalten wieder |
-| `flag_wind` | Standard. Jede Flagge zeigt dorthin, wohin sie gesetzt wurde. **Eingeschaltet** hat jede Welt einen Wind, der langsam die Richtung wechselt: Flaggen an [frei stehenden Masten](concepts/flags.md#wind) drehen sich mit, alle anderen wehen gegen den Wind nur schwächer. Braucht `flags`. Beim Umschalten drehen sie sich langsam zum Wind bzw. zurück |
-| `flag_shop` | Standard. Flaggen gibt es nur mit `/flag item`. **Eingeschaltet** steht Iris in der Hauptstation und verkauft sie, weitere stellt `/npc create flags` auf. Braucht `flags` und Space Coins |
+| `flagWind` | Standard. Jede Flagge zeigt dorthin, wohin sie gesetzt wurde. **Eingeschaltet** hat jede Welt einen Wind, der langsam die Richtung wechselt: Flaggen an [frei stehenden Masten](concepts/flags.md#wind) drehen sich mit, alle anderen wehen gegen den Wind nur schwächer. Braucht `flags`. Beim Umschalten drehen sie sich langsam zum Wind bzw. zurück |
+| `flagShop` | Standard. Flaggen gibt es nur mit `/flag item`. **Eingeschaltet** steht Iris in der Hauptstation und verkauft sie, weitere stellt `/npc create flags` auf. Braucht `flags` und Space Coins |
 | `horns.classic`, `.melody`, `.siren`, `.truck`, `.bell`, `.boat`, `.ufo` | siehe oben | – | Die sieben Hupen (Klassisch, Melodie, Martinshorn, Lkw, Fahrradklingel, Bootshupe, UFO; das Beispiel oben kürzt Martinshorn und Bootshupe – Standard sind beim Martinshorn je 6 × Ton 15 und 6 × Ton 20 mit 2 Ticks, zweimal hintereinander, bei der Bootshupe 5 × der Akkord 0 + 7 alle 8 Ticks (2 s); Leertaste im Auto, in der Leiste in jedem Fahrzeug, Auswahl mit `/vehicle horn`; die neueren Hupen stehen nicht in der Datei): `sound` = Sound-Name (z. B. `minecraft:block.note_block.bell`; Notenblock-Instrumente: harp, bass, bell, flute, chime, guitar, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling), `volume` 0.1–4 (über 1 weiter hörbar), `notes` 1–32 Töne mit `note` 0–24 wie am Notenblock (12 = Grundton, 24 = eine Oktave höher) und `ticks` 0–20 bis zum nächsten Ton (20 = 1 s; 0 = gleichzeitig mit dem nächsten). Höchstens 5 s je Hupe, der Rest wird abgeschnitten. Während die Tonfolge läuft (und 5 Ticks danach) hupt die Leertaste nicht erneut. Ungültiger Sound oder keine Töne → Standard-Hupe (Warnung im Log). `packSound` = eigener Sound aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) (Standard `cyberente:vehicle/horn.<art>`, ab Pack 3.0.4; beim UFO keiner), den Spieler mit Pack einmal statt der Tonfolge hören – Bedrock-Spieler immer, Java-Spieler, wenn der Server ihnen das Pack geschickt hat (Updater oder `server.properties`) und es geladen ist; alle anderen hören die Tonfolge. `""` = immer die Tonfolge. Fehlt der Schlüssel, wird der Standard ergänzt |
 
 **Umzug:** Fehlt `vehicle.json`, wird beim Start einmal die von CyberEnte (`plugins/CyberEnte/vehicle.json`) kopiert. Die
@@ -334,7 +354,7 @@ ihre `id` auch dort.
   | `rescue_animals` | Seltene Tiere auf Verdania von Wilderern befreien und in die Station bringen; höchstens 4 gleichzeitig |
   | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
-  | `haul` | [Schwere Fracht](features/missions.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravity_laser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
+  | `haul` | [Schwere Fracht](features/missions.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravityLaser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
 
   Weitere Arten bringen Plugins über die [API](missions-api.md) mit. Fehlt das Plugin, wird die Mission übersprungen.
 
@@ -416,11 +436,11 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
 | | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
 | `energy_blade` | `hit` | `moreDamage`: so viel mehr als `damage` in der [`combat.json`](#kampf-sachen), 2 sind ein Herz | 0 bis 20 | 0 | 10 |
-| `gravity_laser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
+| `gravityLaser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
 | | `speed` | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 | 7 |
 | | `strength` | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 | 5 |
 | | | `lasers`: zählt bei schwerer Fracht wie so viele Laser | 1 bis 3 | 1 | |
-| `tractor_beam` | `range` | `reach`: Blöcke nach unten | 32 bis 80 | 32 | 7 |
+| `tractorBeam` | `range` | `reach`: Blöcke nach unten | 32 bis 80 | 32 | 7 |
 | | `lift` | `blocksPerSecond`: Tempo beim Hochziehen | 5 bis 20 | 5 | 7 |
 | | `targets` | `moreTargets`: so viele mehr hält er gleichzeitig | 0 bis 24 | 0 | 7 |
 
@@ -469,10 +489,10 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
 
 - Module: `night_vision`, `scanner`, `air`, `backpack`, `jetpack`, `shield`, `speed`, `mining`, `jump_jets`, `soft_landing`,
   `magnet`. Jedes braucht genau drei Einträge, einen je Stufe. Fehlt eins oder hat es einen Fehler, gilt der mitgelieferte Preis (Hinweis im Log).
-- `materials` (nur mit `combat_suit`): `leather`, `chain`, `copper`, `iron`, `diamond`, `netherite`. `effectPercent` (1 bis 100): wie stark Module und
+- `materials` (nur mit `combatSuit`): `leather`, `chain`, `copper`, `iron`, `diamond`, `netherite`. `effectPercent` (1 bis 100): wie stark Module und
   Verbesserungen darin wirken. `slots` (1 bis 3): Plätze für Module; eingebaute bleiben auch, wenn es weniger werden. `maxLevel` (1 bis 7): so weit gehen
   Verbesserungen in diesem Material. Wer schon mehr hat, behält es.
-- `improvements` (nur mit `combat_suit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `values`: was Stufe 1, 2, 3 …
+- `improvements` (nur mit `combatSuit`): `protection` (Rüstungspunkte), `laser_protection`, `steadiness`, `speed`, `jump` (Prozent). `values`: was Stufe 1, 2, 3 …
   in Netherit insgesamt bringt, 1 bis 7 Zahlen von 0 bis 100; bei einem Fehler gelten alle mitgelieferten (Hinweis im Log). `levels`: Preis je Stufe, höchstens so viele wie
   `values`; eine leere Liste nimmt die Verbesserung aus der Bank, gekaufte Stufen wirken weiter. Laserschutz aller Teile zusammen höchstens 80 %, egal was hier steht.
 - **Datei aus Space 2.0** (`perLevel`): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `suit-old.json`. Vorhandene Stufen wirken wie vorher. Drei Preise
@@ -528,7 +548,7 @@ umbenennen und neu starten.
 
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
   Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
-- `stations`: wo es die Gruppe mit eingeschaltetem `station_shops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, spätere Planeten
+- `stations`: wo es die Gruppe mit eingeschaltetem `stationShops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, spätere Planeten
   genauso, dazu einzelne Nebenbasen mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall. Nennt eine Gruppe eine Nebenbasis, hat diese nur
   noch solche Gruppen und die ohne Angabe, sonst hat sie das Angebot ihres Planeten; Angebot und Ankauf zählen getrennt. `other` aus alten Dateien gibt es
   nur bei NPCs, die alles haben.
@@ -554,7 +574,7 @@ Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`, `glow_r
 
 `/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania` oder der Name einer Nebenbasis. Ohne Angabe gilt
 die Station oder Nebenbasis, in der sie stehen, woanders alles; so auch bei allen, die schon stehen. Ändern: NPC ansehen und `/npc set shop <angebot>`, oder
-schleichen und ihn anklicken. Es steht in der `npcs.json` von Core und wirkt nur mit `station_shops`. Gibt es die Nebenbasis nicht mehr, bleibt ihr Angebot; einen
+schleichen und ihn anklicken. Es steht in der `npcs.json` von Core und wirkt nur mit `stationShops`. Gibt es die Nebenbasis nicht mehr, bleibt ihr Angebot; einen
 Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 ### Ankauf
@@ -571,7 +591,7 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 ## Lager
 
-`storage` in `config.json` legt fest, was mehr Platz kostet. Änderungen gelten nach einem Neustart.
+`storage` in `config.json` legt fest, was mehr Platz kostet (`enabled` ist der [Schalter](#funktionen)). Änderungen gelten nach einem Neustart.
 
 - `maxPages`: so viele Seiten je Lager (1 bis 36). Wer mehr hat, behält sie.
 - `own`: für das eigene Lager. Die Stationskiste hat fest 324 Plätze; ein `station` von früher darf stehen bleiben, es wirkt nicht mehr.
@@ -642,7 +662,7 @@ Grenzen, gelesen beim Start. Werte außerhalb ihres Bereichs werden auf die Gren
 | `maxDesignSize` | `64` | 8–256 | Größte Breite und Höhe eines Entwurfs in `flags.json` (Pixel) |
 | `maxLength` | `8.0` | 1–32 | Größte Länge eines Flaggen-Items in Blöcken (`/flag item <design> <länge>` bzw. `<länge>x<höhe>`) |
 | `maxHeight` | `6.0` | 0,5–32 | Größte Höhe einer gestreckten Flagge in Blöcken (`<länge>x<höhe>`) |
-| `priceSmall`, `priceMedium`, `priceLarge` | `150`, `300`, `600` | 1–1000000 | Preis einer kleinen, mittleren und großen Flagge bei Iris (`flag_shop`) |
+| `priceSmall`, `priceMedium`, `priceLarge` | `150`, `300`, `600` | 1–1000000 | Preis einer kleinen, mittleren und großen Flagge bei Iris (`flagShop`) |
 
 ### `flags.json`
 
@@ -695,6 +715,6 @@ Server, auf dem die Kiste steht.
 
 ## Umzug aus CyberEnte
 
-`features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chicken_reward`.
+`features.chickenReward` aus der `config.json` von CyberEnte wird nicht übernommen, dafür gibt es `chickenReward`.
 Geänderte Texte von `/worlds` und der Flaggen kopiert CyberEnte beim Umstieg einmal aus seiner `messages.json` hierher.
 Zufallsrezepte-Welten bleiben, wie sie sind: Sie stehen weiter in der `worlds.json` von CyberEnte.

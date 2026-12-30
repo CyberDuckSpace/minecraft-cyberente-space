@@ -17,7 +17,7 @@ nach Material sortiert, mit Modulplätzen, Wirkung und Preis des ganzen Anzugs; 
   Summe auf dem Knopf, der Goldbarren unten links zeigt die ganze Ankaufsliste; was man nicht verkauft, kommt beim Schließen zurück, bei vollem Inventar fällt es vor den Spieler. Stirbt er dabei, gehört es zu dem,
   was er verliert; geht er oder stürzt der Server ab, bekommt er es beim nächsten Mal.
 - **Grenzen:** Im Kreativmodus kann man sich den Shop nur ansehen.
-- **Je Station:** Mit `station_shops` hat jede Station ihr eigenes Angebot, mit `own_gear` kauft man das Werkzeug für Missionen selbst. Was es gerade nicht
+- **Je Station:** Mit `stationShops` hat jede Station ihr eigenes Angebot, mit `ownGear` kauft man das Werkzeug für Missionen selbst. Was es gerade nicht
   gibt, weil die Funktion aus ist, steht nicht da.
 - **Sicherheit:** Reicht das Geld nicht oder ist das Inventar voll, wird nichts abgebucht. Bezahlt und geliefert wird genau einmal: Fällt die Datenbank mitten
   im Kauf aus, geht der Spieler oder stürzt der Server ab, bleibt der Kauf am Spieler gespeichert und wird nachgeholt (nach 30 Sekunden, beim nächsten

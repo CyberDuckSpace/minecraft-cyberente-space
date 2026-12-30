@@ -185,7 +185,7 @@ Hinstellen, Einpacken, Besitzer, Färben, Bordmenü.
 
 ## Panzerwagen
 
-Mit eingeschaltetem `armored_car`: ein Auto mit zwei Plätzen, langsamer als alle anderen (29 km/h), aus dem Shop auf dem Mars oder von der [Werkbank](../recipes.md). Farben, Hupe, Bordmenü und Besitzer wie
+Mit eingeschaltetem `armoredCar`: ein Auto mit zwei Plätzen, langsamer als alle anderen (29 km/h), aus dem Shop auf dem Mars oder von der [Werkbank](../recipes.md). Farben, Hupe, Bordmenü und Besitzer wie
 bei jedem Auto.
 
 - **Linksklick** schießt einen Laser aus dem Turm: 60 Blöcke weit, zweieinhalb Herzen, alle 0,7 Sekunden, also schwächer als beim Jäger. **Rechtsklick** schießt eine Rakete aus dem
@@ -204,12 +204,12 @@ Werte in der [`combat.json`](../configuration.md#kampf-sachen), das Tempo in der
 Zwei Größen mit eigenem Inhalt statt Verladekisten und losem Laderaum: aufstellen, öffnen, mit dem Gravitationslaser bewegen, leer wieder einpacken; nur der
 Besitzer und seine Party.
 
-Zwei Schalter, die man einzeln einschaltet: `cargo_boxes` (braucht `storage`) und `tractor_beam`.
+Zwei Schalter, die man einzeln einschaltet: `cargoBoxes` (braucht `storage`) und `tractorBeam`.
 
 | | UFO | Rettungsschiff | Frachter |
 |---|---|---|---|
 | Boxen | 1 kleine | 2 kleine | 4, auch große (ebenso das Frachtflugzeug) |
-| Tiere und Spieler zusammen | 4 Plätze und 6 Tiere wie bisher, mit `tractor_beam` zusammen begrenzt | 8 | 12 |
+| Tiere und Spieler zusammen | 4 Plätze und 6 Tiere wie bisher, mit `tractorBeam` zusammen begrenzt | 8 | 12 |
 | Beladen | Strahl | hinten oder Strahl | hinten oder Strahl |
 
 - **Boxen:** klein 27, groß 54 Plätze, bei Nova in der Hauptstation. Aufstellen auf Welten mit Station, auch in der Station. Jeder hat höchstens 12
