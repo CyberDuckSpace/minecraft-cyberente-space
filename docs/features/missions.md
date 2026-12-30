@@ -143,7 +143,7 @@ die Mission (nicht mit `own_gear`), einen eigenen gibt es im Shop (150 Coins); e
 
 ## Missionen in der Party
 
-Mit eingeschalteter [Party](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/party.md) in Core haben alle in der Party
+Mit eingeschalteter [Party](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/party.md) in Core haben alle in der Party
 dieselbe Mission mit demselben Ziel, auch wer auf einem anderen Planeten oder offline ist. Ohne Party und solange sie aus ist,
 bleibt alles wie oben.
 

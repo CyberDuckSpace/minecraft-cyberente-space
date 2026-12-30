@@ -1,8 +1,8 @@
 # CyberEnte-Space – Hinweise für KI-Agenten
 
-Space ist Submodul von [minecraft-cyberente](https://github.com/keksgauner/minecraft-cyberente). Es gelten dessen
-Regeln: [rules.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/agents/rules.md) und [conventions.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/agents/conventions.md). Wie alles
-zusammenhängt, zeigt die [Architektur](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/architecture.md). Hier nur, was Space betrifft.
+Space ist Submodul von [minecraft-cyberente](https://github.com/CyberDuckSpace/minecraft-cyberente). Es gelten dessen
+Regeln: [rules.md](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/agents/rules.md) und [conventions.md](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/agents/conventions.md). Wie alles
+zusammenhängt, zeigt die [Architektur](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/architecture.md). Hier nur, was Space betrifft.
 
 - **Inhalt:** Planeten, Raumschiffe, Missionen und alles, was nicht nah an Vanilla ist. Läuft auf einem eigenen Server
   zusammen mit CyberEnte. Plan und offene Entscheidungen stehen im Hauptrepo in `docs/concepts/space.md`.

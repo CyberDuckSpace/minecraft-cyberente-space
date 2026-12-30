@@ -1,7 +1,7 @@
 # Konzept: Flaggen
 
 Status: **umgesetzt**, der Wind mit eigener Richtung als Schalter `flag_wind`; das Flaggen-Item verkauft Iris im Flaggen-Shop (`flag_shop`), ein Rezept gibt es nicht. Bedrock-Modell aus dem Resource Pack noch ungetestet.
-Pfade relativ zu `src/main/java/de/datenente/cyberente/space/`. Entscheidungen: [ADR-017, ADR-069](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/decisions.md).
+Pfade relativ zu `src/main/java/de/datenente/cyberente/space/`. Entscheidungen: [ADR-017, ADR-069](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/decisions.md).
 
 ## Ziel
 
@@ -203,7 +203,7 @@ Wie bei Sitz-Schweinen und Auto (ADR-013): **Displays sind nicht persistent**
 Bedrock sieht keine Display-Entities (siehe ADR-016). Stattdessen steht an der Mast-Spitze
 ein unsichtbarer **Marker-Rüstungsständer** (`flags/BedrockFlagModel`), der das Item
 `cyberente:flag_<id>` (Basis `minecraft:paper`) auf dem Kopf trägt. Geyser bildet es auf ein
-Bedrock-Item mit Attachable aus dem [Resource Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack)
+Bedrock-Item mit Attachable aus dem [Resource Pack](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack)
 ab (ab v2.2.0, `scripts/generate_flags.py`), das die Flagge zeichnet und wehen lässt.
 
 - Der Ständer schaut in Flaggenrichtung (`FlagData.yaw`), die Geometrie hängt vom Ursprung
