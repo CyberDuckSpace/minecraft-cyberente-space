@@ -24,7 +24,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 ## Funktionen
 
 `config.json` legt fest, was an ist. Neu installiert ist alles aus. Ändern im Spiel mit `/space features` oder `/space features enable|disable <funktion>` (sofort,
-ohne Neustart; im Befehl zurzeit klein geschrieben, z. B. `armoredcar`) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein
+ohne Neustart; im Befehl in `snake_case` wie bei Minecraft, z. B. `armored_car`) oder in der Datei (gilt ab dem nächsten Start). Fehlt in einer vorhandenen Datei ein
 Eintrag, wird er ergänzt und ist aus.
 
 Die Schalter stehen nach Themen in Abschnitten; wer selbst Werte hat, hat den Schalter `enabled`. Eine Datei mit `configVersion` unter 4 (alle Schalter
