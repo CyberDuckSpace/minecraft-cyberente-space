@@ -72,7 +72,7 @@ final class CommandSetup {
             Feature.CARGO_BOXES);
 
     /** Features with only a line in another topic. */
-    private static final List<Feature> HELP_LINES = List.of(
+    static final List<Feature> HELP_LINES = List.of(
             Feature.ROCKETS,
             Feature.ARMORED_CAR,
             Feature.TRACTOR_BEAM,
@@ -100,9 +100,14 @@ final class CommandSetup {
             Feature.PICKUP_ORDERS,
             Feature.WORLD_WARPS,
             Feature.FLAG_SHOP,
+            Feature.FLAG_WIND,
+            Feature.CARGO_BOXES,
             Feature.SELLING,
             Feature.STATION_SHOPS,
             Feature.OWN_GEAR);
+
+    /** Help lines shown while Core has parties. */
+    static final String PARTY_MISSIONS = "partyMissions";
 
     private final SpaceContext context;
 
@@ -160,7 +165,7 @@ final class CommandSetup {
             topics.showWhile(helpTopic(feature), features.when(feature));
         }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
-        topics.feature("partyMissions", () -> core.getParties().isPresent());
+        topics.feature(PARTY_MISSIONS, () -> core.getParties().isPresent());
     }
 
     /** CyberEnte finds help topics only by lower-case names, so they keep those they had before the camelCase ids. */

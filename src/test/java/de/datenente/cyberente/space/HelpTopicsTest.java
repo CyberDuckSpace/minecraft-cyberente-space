@@ -85,6 +85,21 @@ class HelpTopicsTest {
         }
     }
 
+    /** A line with a feature is hidden until its feature is registered, so every one must be. */
+    @Test
+    void everyFeatureOfALineIsRegistered() {
+        Set<String> registered =
+                new HashSet<>(CommandSetup.HELP_LINES.stream().map(Feature::id).toList());
+        registered.add(CommandSetup.PARTY_MISSIONS);
+        for (JsonElement topic : HELP.getAsJsonArray("topics")) {
+            for (JsonElement line : topic.getAsJsonObject().getAsJsonArray("lines")) {
+                if (!(line instanceof JsonObject object) || !object.has("feature")) continue;
+                String feature = object.get("feature").getAsString();
+                assertTrue(registered.contains(feature), feature);
+            }
+        }
+    }
+
     @Test
     void linesAreValidMiniMessage() {
         MiniMessage strict = MiniMessage.builder().strict(true).build();
