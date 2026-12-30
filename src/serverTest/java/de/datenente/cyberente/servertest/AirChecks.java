@@ -27,6 +27,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.air.AirBlock;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.RoomAir.Breath;
@@ -70,7 +71,7 @@ final class AirChecks {
             isTrue(!this.server.answer(HELP).contains(LINE), "there is help");
         });
         this.server.check("air generators are switched on", () -> {
-            this.server.space("enable air_generator");
+            this.server.space("enable " + Feature.AIR_GENERATOR.word());
             eventually(() -> isGiven("air_generator") && isGiven("air_duct"), "still off");
             isTrue(this.server.answer(HELP).contains(LINE), "no help");
         });
@@ -116,7 +117,7 @@ final class AirChecks {
                 }));
         new AirItemChecks(this.server, place.clone().add(0, 10, 0)).run();
         this.server.check("air generators are switched off", () -> {
-            this.server.space("disable air_generator");
+            this.server.space("disable " + Feature.AIR_GENERATOR.word());
             eventually(() -> !isGiven("air_generator"), "still on");
         });
     }
@@ -199,7 +200,7 @@ final class AirChecks {
     void stations(String moon, String mars) {
         this.server.check("finished stations get their air generator", () -> {
             isTrue(!isDone(moon, "station_air") && !isDone(mars, "station_air"), "there although it was off");
-            this.server.space("enable air_generator");
+            this.server.space("enable " + Feature.AIR_GENERATOR.word());
             for (String world : new String[] {moon, mars}) {
                 eventually(() -> isDone(world, "station_air"), "nothing in " + world);
             }

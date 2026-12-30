@@ -26,7 +26,10 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -78,10 +81,16 @@ final class StorageChecks {
             UUID.fromString(
                     Files.readString(folder.resolve("storage-server.txt")).strip());
             this.server.space("enable storage");
-            eventually(() -> SpaceServerTest.config().contains("\"storage\": true"), "still off");
+            eventually(StorageChecks::switchedOn, "still off");
             this.server.space("disable storage");
-            eventually(() -> SpaceServerTest.config().contains("\"storage\": false"), "still on");
+            eventually(() -> !switchedOn(), "still on");
         });
+    }
+
+    /** The switch is {@code storage.enabled} in the file. */
+    private static boolean switchedOn() throws IOException {
+        JsonObject config = JsonParser.parseString(SpaceServerTest.config()).getAsJsonObject();
+        return config.getAsJsonObject("storage").get("enabled").getAsBoolean();
     }
 
     void stations(String moon, String mars) {

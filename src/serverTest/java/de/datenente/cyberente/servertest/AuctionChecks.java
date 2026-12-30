@@ -40,6 +40,7 @@ import de.datenente.cyberente.space.auction.Offer;
 import de.datenente.cyberente.space.auction.OfferQuery;
 import de.datenente.cyberente.space.auction.OfferSort;
 import de.datenente.cyberente.space.auction.Purchase;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import java.nio.file.Files;
@@ -103,9 +104,9 @@ final class AuctionChecks {
             eventually(() -> this.server.isUsable("auction"), "still off");
             this.server.space("disable auction");
             eventually(() -> !this.server.isUsable("auction"), "still on");
-            this.server.space("enable pickup_orders");
+            this.server.space("enable " + Feature.PICKUP_ORDERS.word());
             eventually(() -> this.server.isUsable("auction"), "off with pickup orders");
-            this.server.space("disable pickup_orders");
+            this.server.space("disable " + Feature.PICKUP_ORDERS.word());
             this.server.space("disable storage");
         });
     }

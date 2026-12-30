@@ -29,6 +29,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.TradeWorld.awaitAll;
 import static de.datenente.cyberente.servertest.TradeWorld.is;
 
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.stationchest.ChestDatabase;
 import de.datenente.cyberente.space.stationchest.ChestOrder;
@@ -304,7 +305,7 @@ final class StationChestChecks {
         Location chest = new Location(world, middle[0] + MOON_CHEST[0], middle[1] + 1, middle[2] + MOON_CHEST[1]);
         load(chest, true);
         this.server.space("enable storage");
-        this.server.space("enable station_chest");
+        this.server.space("enable " + Feature.STATION_CHEST.word());
         try {
             eventually(() -> labels(chest) == 1, "no text");
             Thread.sleep(3000);
@@ -314,10 +315,10 @@ final class StationChestChecks {
             eventually(() -> labels(chest) == 0, "the text stays without the chest");
             set(chest, before);
             eventually(() -> labels(chest) == 1, "no text for the new chest");
-            this.server.space("disable station_chest");
+            this.server.space("disable " + Feature.STATION_CHEST.word());
             eventually(() -> labels(chest) == 0, "the text stays although it is off");
         } finally {
-            this.server.space("disable station_chest");
+            this.server.space("disable " + Feature.STATION_CHEST.word());
             this.server.space("disable storage");
             load(chest, false);
         }

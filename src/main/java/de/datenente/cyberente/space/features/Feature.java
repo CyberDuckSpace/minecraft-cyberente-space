@@ -145,20 +145,31 @@ public enum Feature implements Switch<Feature> {
     /** A warp to every world, by its name. */
     WORLD_WARPS("feature.world-warps", null);
 
+    private final String id;
+
     private final String messageKey;
 
     /** Without this feature the other one does nothing, whatever its own switch says. */
     private final @Nullable Feature parent;
 
     Feature(String messageKey, @Nullable Feature parent) {
+        this.id = camelCase(name());
         this.messageKey = messageKey;
         this.parent = parent;
     }
 
-    /** The name in the file and in commands. */
+    /** The name in commands and logs, for example {@code armoredCar}; its place in the file is in {@link ConfigLayout}. */
     @Override
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return this.id;
+    }
+
+    private static String camelCase(String constant) {
+        StringBuilder id = new StringBuilder();
+        for (String word : constant.toLowerCase(Locale.ROOT).split("_")) {
+            id.append(id.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1));
+        }
+        return id.toString();
     }
 
     @Override

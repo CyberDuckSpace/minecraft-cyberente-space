@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.flags.FlagItem;
 import de.datenente.cyberente.space.flags.FlagModule;
 import java.nio.file.Files;
@@ -65,7 +66,7 @@ final class FlagShopChecks {
             this.server.space("enable flags");
             eventually(() -> this.server.isUsable("flag designs"), "no flags");
             isTrue(!this.server.answer("cyberente help flags").contains(HELP), "the help is there before");
-            this.server.space("enable flag_shop");
+            this.server.space("enable " + Feature.FLAG_SHOP.word());
             eventually(() -> this.server.answer("cyberente help flags").contains(HELP), "no help");
         });
         this.server.check("the prices of the flags are written", () -> {
@@ -76,7 +77,7 @@ final class FlagShopChecks {
         });
         this.server.check("there is a flag item of each size", () -> this.server.onServer(this::sizes));
         this.server.check("the flag shop is switched off", () -> {
-            this.server.space("disable flag_shop");
+            this.server.space("disable " + Feature.FLAG_SHOP.word());
             eventually(() -> !this.server.answer("cyberente help flags").contains(HELP), "still on");
             this.server.space("disable flags");
         });
@@ -111,15 +112,15 @@ final class FlagShopChecks {
                 });
             }
             this.server.space("enable flags");
-            this.server.space("enable flag_shop");
+            this.server.space("enable " + Feature.FLAG_SHOP.word());
             figures(first, FIGURES);
-            this.server.space("disable flag_shop");
+            this.server.space("disable " + Feature.FLAG_SHOP.word());
             figures(first, 0);
             block(first, Material.STONE);
-            this.server.space("enable flag_shop");
+            this.server.space("enable " + Feature.FLAG_SHOP.word());
             figures(second, FIGURES);
             isTrue(this.server.at(first, () -> first.getBlock().getType()) == Material.STONE, "the block is gone");
-            this.server.space("disable flag_shop");
+            this.server.space("disable " + Feature.FLAG_SHOP.word());
             this.server.space("disable flags");
             figures(second, 0);
             block(first, Material.AIR);

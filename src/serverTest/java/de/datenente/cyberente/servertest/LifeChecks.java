@@ -27,6 +27,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.life.MarsAnimal;
 import de.datenente.cyberente.space.life.MonsterKind;
 import de.datenente.cyberente.space.life.PlanetAnimal;
@@ -73,13 +74,16 @@ final class LifeChecks {
     void withoutMars() {
         this.server.check("nothing of Mars can be called while it is off", () -> {
             isTrue(find("raider").isEmpty() && find("rust_sheep").isEmpty(), "it can");
-            for (String feature : List.of("mars_monsters", "mars_animals")) {
-                this.server.space("enable " + feature);
+            for (Feature feature : List.of(Feature.MARS_MONSTERS, Feature.MARS_ANIMALS)) {
+                this.server.space("enable " + feature.word());
                 eventually(
-                        () -> SpaceServerTest.config().contains("\"" + feature + "\": true"), feature + " stays off");
+                        () -> SpaceServerTest.config().contains("\"" + feature.id() + "\": true"),
+                        feature.id() + " stays off");
             }
             isTrue(find("raider").isEmpty() && find("rust_sheep").isEmpty(), "it can without Mars");
-            for (String feature : List.of("mars_monsters", "mars_animals")) this.server.space("disable " + feature);
+            for (Feature feature : List.of(Feature.MARS_MONSTERS, Feature.MARS_ANIMALS)) {
+                this.server.space("disable " + feature.word());
+            }
         });
     }
 
@@ -125,7 +129,7 @@ final class LifeChecks {
     }
 
     private void monsters(String mars) throws Exception {
-        this.server.space("enable mars_monsters");
+        this.server.space("enable " + Feature.MARS_MONSTERS.word());
         eventually(() -> find("raider").isPresent(), "still off");
         Location place = place(mars);
         for (MonsterKind kind : MonsterKind.values()) {
@@ -144,23 +148,23 @@ final class LifeChecks {
             // Nobody is near
             eventually(() -> this.server.onServer(() -> !mob.isValid()), kind + " stays");
         }
-        this.server.space("disable mars_monsters");
+        this.server.space("disable " + Feature.MARS_MONSTERS.word());
         leave(place);
     }
 
     private void animals(String mars) throws Exception {
-        this.server.space("enable mars_animals");
+        this.server.space("enable " + Feature.MARS_ANIMALS.word());
         eventually(() -> find("rust_sheep").isPresent(), "still off");
         Location place = place(mars);
         for (MarsAnimal kind : MarsAnimal.values()) stays(kind, place);
-        this.server.space("disable mars_animals");
+        this.server.space("disable " + Feature.MARS_ANIMALS.word());
         leave(place);
     }
 
     /** Somebody may call them to another world. */
     private void rare(String world) throws Exception {
         this.server.space("enable verdania");
-        this.server.space("enable verdania_animals");
+        this.server.space("enable " + Feature.VERDANIA_ANIMALS.word());
         eventually(() -> find("glow_panda").isPresent(), "still off");
         Location place = place(world);
         for (VerdaniaAnimal kind : VerdaniaAnimal.values()) {
@@ -178,7 +182,7 @@ final class LifeChecks {
             });
             eventually(() -> near(place, ItemDisplay.class).isEmpty(), "the glow of " + kind + " stays behind");
         }
-        this.server.space("disable verdania_animals");
+        this.server.space("disable " + Feature.VERDANIA_ANIMALS.word());
         this.server.space("disable verdania");
         leave(place);
     }
@@ -230,7 +234,7 @@ final class LifeChecks {
     }
 
     private void sides(String moon) throws Exception {
-        this.server.space("enable moon_monsters");
+        this.server.space("enable " + Feature.MOON_MONSTERS.word());
         Location night = place(moon);
         Location day = place(moon, DAY_SIDE);
         this.server.onServer(() -> {
@@ -244,7 +248,7 @@ final class LifeChecks {
             night.getWorld().getNearbyEntitiesByType(Monster.class, night, 8).forEach(Entity::remove);
             return null;
         });
-        this.server.space("disable moon_monsters");
+        this.server.space("disable " + Feature.MOON_MONSTERS.word());
         leave(night);
         leave(day);
     }

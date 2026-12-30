@@ -27,6 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -65,13 +69,19 @@ class FeaturesTest {
         return Files.readString(this.folder.resolve(SpaceConfig.FILE_NAME), StandardCharsets.UTF_8);
     }
 
+    /** The value of a switch in the file. */
+    JsonElement switchIn(Feature feature) throws IOException {
+        JsonObject file = JsonParser.parseString(written()).getAsJsonObject();
+        return SpaceConfigUpgradeTest.at(file, ConfigLayout.place(feature).path());
+    }
+
     @Test
     void everythingIsOffInANewFile() throws IOException {
         Files.delete(this.folder.resolve(SpaceConfig.FILE_NAME));
         load();
         for (Feature feature : Feature.values()) {
             assertFalse(this.features.isOn(feature), feature.id());
-            assertTrue(written().contains("\"" + feature.id() + "\": false"), written());
+            assertEquals(new JsonPrimitive(false), switchIn(feature), feature.id());
         }
         load();
         assertFalse(this.features.isOn(Feature.VEHICLE), "still off after a restart");
@@ -81,7 +91,7 @@ class FeaturesTest {
     void everythingIsOnInAnExistingFile() throws IOException {
         for (Feature feature : Feature.values()) {
             assertTrue(this.features.isOn(feature), feature.id());
-            assertTrue(written().contains("\"" + feature.id() + "\": true"), written());
+            assertEquals(new JsonPrimitive(true), switchIn(feature), feature.id());
         }
     }
 
@@ -107,7 +117,7 @@ class FeaturesTest {
         assertFalse(this.features.isOn(Feature.CARS));
         assertTrue(this.features.isOn(Feature.UFO));
         assertTrue(written().contains("\"mars\": true"), written());
-        assertTrue(written().contains("\"titan\": false"), "unknown names stay: " + written());
+        assertFalse(written().contains("titan"), "unknown names of the old layout are left out: " + written());
     }
 
     /** Up to 0.2.5 the vehicles were called "car". */
@@ -176,11 +186,11 @@ class FeaturesTest {
                         "moon-",
                         "station-",
                         "meteoroids-",
-                        "meteor_showers-",
-                        "moon_monsters-",
+                        "meteorShowers-",
+                        "moonMonsters-",
                         "lasers-",
                         "missions-",
-                        "gravity_laser-"),
+                        "gravityLaser-"),
                 changes);
 
         changes.clear();
@@ -193,17 +203,18 @@ class FeaturesTest {
                         "station+",
                         "cows+",
                         "meteoroids+",
-                        "meteor_showers+",
-                        "moon_monsters+",
+                        "meteorShowers+",
+                        "moonMonsters+",
                         "lasers+",
                         "missions+",
-                        "gravity_laser+"),
+                        "gravityLaser+"),
                 changes);
     }
 
     @Test
     void namesAreFoundIgnoringCase() {
         assertEquals(Feature.UFO, this.features.find("Ufo").orElseThrow());
+        assertEquals(Feature.ARMORED_CAR, this.features.find("armoredCar").orElseThrow());
         assertTrue(this.features.find("titan").isEmpty());
     }
 
@@ -217,5 +228,60 @@ class FeaturesTest {
         assertEquals(90, config.getVehicleAwayMinutes());
         write("{\"vehicleOwner\": null}");
         assertEquals(30, new SpaceConfig(LOGGER, this.folder).getVehicleUnusedMinutes());
+        write("{\"configVersion\": 4, \"vehicles\": {\"owner\": {\"unusedMinutes\": 45, \"awayMinutes\": \"soon\"}}}");
+        config = new SpaceConfig(LOGGER, this.folder);
+        assertEquals(45, config.getVehicleUnusedMinutes());
+        assertEquals(30, config.getVehicleAwayMinutes(), "no number");
     }
+
+    // region Layout 4
+    @Test
+    void aNewFileHasTheSectionsAndTheUsualTimes() throws IOException {
+        Files.delete(this.folder.resolve(SpaceConfig.FILE_NAME));
+        load();
+        JsonObject file = JsonParser.parseString(written()).getAsJsonObject();
+        assertEquals(4, file.get("configVersion").getAsInt());
+        assertEquals(
+                30,
+                SpaceConfigUpgradeTest.at(file, "vehicles.owner.unusedMinutes").getAsInt());
+        assertEquals(
+                30,
+                SpaceConfigUpgradeTest.at(file, "vehicles.owner.awayMinutes").getAsInt());
+        assertFalse(SpaceConfigUpgradeTest.at(file, "storage.enabled").getAsBoolean());
+        assertFalse(written().contains("features"), written());
+    }
+
+    @Test
+    void theLiveFileIsMovedOnceAndThenStaysAsItIs() throws IOException {
+        write(SpaceConfigUpgradeTest.LIVE);
+        String moved = written();
+        assertTrue(moved.contains("\"configVersion\": 4"), moved);
+        assertTrue(this.features.isOn(Feature.LOBBY));
+        assertTrue(this.features.isOn(Feature.CHICKEN_REWARD));
+        assertFalse(this.features.isOn(Feature.MOON));
+        assertEquals(
+                new JsonPrimitive(1600),
+                SpaceConfigUpgradeTest.at(JsonParser.parseString(moved).getAsJsonObject(), "storage.own.pagePrices")
+                        .getAsJsonArray()
+                        .get(4));
+        load();
+        assertEquals(moved, written(), "a file of layout 4 stays as it is");
+    }
+
+    @Test
+    void aSwitchIsWrittenAtItsPlace() throws IOException {
+        this.features.set(Feature.ARMORED_CAR, false);
+        assertEquals(new JsonPrimitive(false), switchIn(Feature.ARMORED_CAR));
+        assertTrue(written().contains("\"armoredCar\": false"), written());
+    }
+
+    @Test
+    void unknownKeysInTheSectionsStay() throws IOException {
+        write("{\"configVersion\": 4, \"worlds\": {\"moon\": true, \"titan\": true}, \"life\": 5}");
+        assertTrue(this.features.isOn(Feature.MOON));
+        assertFalse(this.features.isOn(Feature.MARS), "missing switches are off");
+        assertTrue(written().contains("\"titan\": true"), written());
+        assertTrue(written().contains("\"cows\": false"), "the broken section is replaced: " + written());
+    }
+    // endregion
 }
