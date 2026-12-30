@@ -133,10 +133,9 @@ public final class ZoneBorder implements Listener {
         Location place = player.getLocation();
         boolean inside = BorderWall.contains(zones, place.getBlockX(), place.getBlockY(), place.getBlockZ());
         boolean close = inside || isClose(zones, place);
-        boolean isWhole = this.zone.isWhole(player.getWorld());
         switch (this.visits.move(player.getUniqueId(), player.getWorld().getUID(), inside, close)) {
-            case ENTERED -> player.sendActionBar(this.messages.text(isWhole ? "zone.base-begins" : "zone.entered"));
-            case LEFT -> player.sendActionBar(this.messages.text(isWhole ? "zone.base-ends" : "zone.left"));
+            case ENTERED -> player.sendActionBar(this.messages.text("zone.entered"));
+            case LEFT -> player.sendActionBar(this.messages.text("zone.left"));
             case NONE -> {}
         }
     }

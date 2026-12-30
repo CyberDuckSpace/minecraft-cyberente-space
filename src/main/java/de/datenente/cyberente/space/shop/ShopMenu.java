@@ -125,6 +125,12 @@ final class ShopMenu {
         open(player, ownGoods ? Counter.at(player, station) : Counter.ANYWHERE);
     }
 
+    /** What there is at a station, from anywhere. If all have the same, it is the shop as usual. */
+    void lookAt(Player player, ShopStation station) {
+        boolean ownGoods = this.rules.ownGoods().getAsBoolean();
+        open(player, ownGoods ? Counter.lookAt(station) : Counter.ANYWHERE);
+    }
+
     private void open(Player player, Counter counter) {
         if (isAllowed(player)) this.till.deliver(player);
         visit(player, counter, visit -> showGroups(player, visit));
@@ -160,7 +166,13 @@ final class ShopMenu {
         Counter counter = visit.counter();
         Menu.Builder menu = Menu.list(this.messages.text("shop.menu.title"))
                 .text(this.messages.text("shop.menu.balance", visit.money()));
-        if (!counter.sells()) menu.text(this.messages.text("shop.menu.only-at-nova"));
+        if (!counter.sells()) {
+            if (counter.station() != null) {
+                Component station = this.rules.stations().name(counter.station());
+                menu.text(this.messages.text("shop.menu.goods-of", station));
+            }
+            menu.text(this.messages.text("shop.menu.only-at-nova"));
+        }
         for (ShopGroup group : counter.of(this.groups.get())) {
             if (this.items.goods(group).isEmpty()) continue;
             MenuEntry button = MenuEntry.of(

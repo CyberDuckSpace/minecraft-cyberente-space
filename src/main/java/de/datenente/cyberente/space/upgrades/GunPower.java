@@ -43,7 +43,7 @@ public record GunPower(double damage, double range, int pause, int pierce) {
             "laser_gun",
             "guns.laser.name",
             new DeviceValue(ValueKind.DAMAGE, DeviceValue.MAX_LEVEL, DAMAGE),
-            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, RANGE),
+            new DeviceValue(ValueKind.RANGE, DeviceValue.USUAL_LEVELS, RANGE),
             new DeviceValue(ValueKind.PAUSE, 5, PAUSE));
 
     /** Of guards, and of a gun as it is sold. */

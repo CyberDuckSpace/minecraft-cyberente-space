@@ -32,6 +32,8 @@ import org.bukkit.Material;
  */
 public enum ValueKind {
     DAMAGE(Material.BLAZE_POWDER, "upgrade.damage.name", "upgrade.damage.effect"),
+    /** Of a weapon that is no gun: how much more damage. */
+    HIT(Material.BLAZE_POWDER, "upgrade.hit.name", "upgrade.hit.effect"),
     RANGE(Material.SPYGLASS, "upgrade.range.name", "upgrade.range.effect"),
     /** Between two shots. */
     PAUSE(Material.CLOCK, "upgrade.pause.name", "upgrade.pause.effect"),

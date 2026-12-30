@@ -40,7 +40,7 @@ public record MiningPower(double speed, double reach, int blocks, int luck) {
     private static final Figure BLOCKS = Figure.whole("blocks", 1, 9);
     private static final Figure LUCK = Figure.whole("luck", 0, 3);
 
-    private static final DeviceValue FASTER = new DeviceValue(ValueKind.SPEED, DeviceValue.MAX_LEVEL, SPEED);
+    private static final DeviceValue FASTER = new DeviceValue(ValueKind.SPEED, DeviceValue.USUAL_LEVELS, SPEED);
     private static final DeviceValue LARGER = new DeviceValue(ValueKind.AREA, 2, BLOCKS);
     private static final DeviceValue LUCKIER = new DeviceValue(ValueKind.LUCK, 3, LUCK);
 
@@ -50,7 +50,7 @@ public record MiningPower(double speed, double reach, int blocks, int luck) {
             "mining_laser",
             "mining.laser.name",
             FASTER,
-            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, REACH),
+            new DeviceValue(ValueKind.RANGE, DeviceValue.USUAL_LEVELS, REACH),
             LARGER,
             LUCKIER);
 

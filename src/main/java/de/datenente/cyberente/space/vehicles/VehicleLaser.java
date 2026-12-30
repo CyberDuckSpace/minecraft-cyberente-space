@@ -24,8 +24,10 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.moon.laser.LaserBolt;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -63,10 +65,14 @@ final class VehicleLaser {
 
     static final Strength FREIGHTER = new Strength(3, 12, 50, new Vector(1.1, 0.6, 3.2));
 
-    /** Particles for each block of the way. */
-    private static final double DENSITY = 1.2;
-
-    private static final Particle.DustOptions RED = new Particle.DustOptions(Color.fromRGB(0xFF2A1E), 1.1f);
+    private static final LaserBolt.Look LOOK = new LaserBolt.Look(
+            Material.RED_CONCRETE,
+            0.12f,
+            Material.RED_STAINED_GLASS,
+            0.26f,
+            2.2f,
+            new Particle.DustOptions(Color.fromRGB(0xFF2A1E), 1.1f),
+            0.8);
 
     private final ArmedVehicle vehicle;
     private final GunSight sight;
@@ -104,17 +110,9 @@ final class VehicleLaser {
         Vector muzzle = this.strength.muzzle();
         boolean isSingle = muzzle.getX() == 0;
         for (int side = isSingle ? 1 : -1; side <= 1; side += 2) {
-            Vector from = this.vehicle
-                    .mount(muzzle.clone().setX(side * muzzle.getX()))
-                    .toVector();
-            Vector way = end.clone().subtract(from);
-            int points = Math.max(1, (int) (way.length() * DENSITY));
-            for (int point = 0; point <= points; point++) {
-                Location spot = from.clone()
-                        .add(way.clone().multiply((double) point / points))
-                        .toLocation(world);
-                world.spawnParticle(Particle.DUST, spot, 1, 0, 0, 0, 0, RED, true);
-            }
+            Location from = this.vehicle.mount(muzzle.clone().setX(side * muzzle.getX()));
+            LaserBolt.show(
+                    from, end.toLocation(world), LOOK, this.vehicle.guns().scheduler());
         }
         world.spawnParticle(Particle.CRIT, end.toLocation(world), 8, 0.2, 0.2, 0.2, 0.2);
         world.playSound(place, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.9f);

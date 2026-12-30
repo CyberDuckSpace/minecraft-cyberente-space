@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.shop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -92,6 +93,19 @@ class ShopStationsTest {
         assertEquals(Optional.of(""), this.stations.findTarget(""), "nothing is a choice, too");
         assertEquals(Optional.empty(), this.stations.findTarget("Selene"), "not built");
         assertEquals(Optional.empty(), this.stations.findTarget("other"));
+    }
+
+    @Test
+    void theGoodsOfAStationCanBeLookedAt() {
+        assertFalse(this.stations.places().contains("all"));
+        assertEquals(Optional.of(new ShopStation("tycho_2")), this.stations.findPlace("Tycho 2"));
+        assertEquals(Optional.of(MOON), this.stations.findPlace("moon"));
+        for (String nothing : List.of("", "all", "Selene")) {
+            assertEquals(Optional.empty(), this.stations.findPlace(nothing), nothing);
+        }
+        Counter counter = Counter.lookAt(MOON);
+        assertFalse(counter.sells());
+        assertEquals(List.of(EVERYWHERE, ON_MOON), counter.of(List.of(EVERYWHERE, LOBBY, ON_MOON, OF_AURORA)));
     }
 
     @Test

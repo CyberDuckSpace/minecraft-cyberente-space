@@ -216,7 +216,7 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 - An der Upgrade-Bank verbesserst du jedes Teil: Leder, Kette und Kupfer bis Stufe 3, Eisen bis 4, Diamant bis 5, Netherit bis 7. Es gibt Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier. *(mit `combat_suit`)*
 - Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein. *(mit `combat_suit`)*
 - Bohrer und Mining-Laser verbesserst du einzeln an der Upgrade-Bank: Tempo, Fläche (bis 3x3 Blöcke) und Glück, beim Laser auch die Reichweite. Mit **Schleichen** bauen sie trotzdem nur einen Block ab. *(mit `mining_tools`, die Stufen mit `upgrades`)*
-- Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Upgrade-Bank. Dort wählst du das Gerät und dann einen Wert: Schaden, Reichweite oder Feuertempo, beim Lasergewehr auch Durchschuss (trifft Ziele dahinter), beim Gravitationslaser Reichweite, Tempo oder Kraft, beim Traktorstrahl Reichweite, Tempo oder Anzahl. Jeder Wert hat eigene Stufen, die meisten sieben. Sie bleiben am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
+- Laser Gun, Lasergewehr, Energieklinge, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Upgrade-Bank. Dort wählst du das Gerät und dann einen Wert: Schaden, Reichweite oder Feuertempo, beim Lasergewehr auch Durchschuss (trifft Ziele dahinter), bei der Energieklinge nur Schaden, beim Gravitationslaser Reichweite, Tempo oder Kraft, beim Traktorstrahl Reichweite, Tempo oder Anzahl. Jeder Wert hat eigene Stufen, die meisten sieben, Schaden zehn. Sie bleiben am Item und am Schiff. Geliehene Waffen gehen nicht. *(mit `upgrades`)*
 
 ## 🐔 Huhn beschwören – `/cyberente help chicken` (oder `huhn`)
 
@@ -266,7 +266,7 @@ Nur wenn ein Admin `verdania` eingeschaltet hat.
 - Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die
   bekommst du für Missionen.
 - Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.
-- Nur mit eingeschaltetem `station_shops`: Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. `/shop` zeigt dir unterwegs, was es wo gibt.
+- Nur mit eingeschaltetem `station_shops`: Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. `/shop` zeigt dir unterwegs, was es wo gibt, `/shop base <basis>` das Angebot einer bestimmten Basis.
 - Nur mit eingeschaltetem `selling`: Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Unten links steht, was sie alles kauft und was sie zahlt. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück.
 - Nur mit eingeschaltetem `own_gear`: Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter.
 

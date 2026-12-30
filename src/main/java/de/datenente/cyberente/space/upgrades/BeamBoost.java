@@ -41,9 +41,9 @@ public record BeamBoost(double reach, double lift, int moreTargets) {
     public static final Device DEVICE = new Device(
             "tractor_beam",
             "upgrade.tractor-beam.name",
-            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, REACH),
-            new DeviceValue(ValueKind.LIFT, DeviceValue.MAX_LEVEL, LIFT),
-            new DeviceValue(ValueKind.TARGETS, DeviceValue.MAX_LEVEL, MORE_TARGETS));
+            new DeviceValue(ValueKind.RANGE, DeviceValue.USUAL_LEVELS, REACH),
+            new DeviceValue(ValueKind.LIFT, DeviceValue.USUAL_LEVELS, LIFT),
+            new DeviceValue(ValueKind.TARGETS, DeviceValue.USUAL_LEVELS, MORE_TARGETS));
 
     public static BeamBoost of(Strength strength) {
         return new BeamBoost(

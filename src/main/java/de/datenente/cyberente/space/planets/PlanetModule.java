@@ -42,8 +42,8 @@ import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Earth, nether and End of space, which are protected as a whole, and Verdania: worlds of their own, each with a station. See
- * {@link PlanetPlan}.
+ * Earth, nether and End of space, and Verdania: worlds of their own, each with a station. Only the stations are protected, as on
+ * the moon. See {@link PlanetPlan}.
  * Once made they stay as they are when they are switched off, only no way leads there any more.
  */
 public final class PlanetModule implements Listener {
@@ -67,7 +67,6 @@ public final class PlanetModule implements Listener {
         this.stations = PlanetPlan.all(scheduler).stream()
                 .map(plan -> new PlanetStation(logger, scheduler, plan, features.when(plan.feature())))
                 .toList();
-        zone.protectAll(PlanetGenerator::protects);
         PlanetWorlds worlds = new PlanetWorlds(
                 logger,
                 scheduler,

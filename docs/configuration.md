@@ -122,7 +122,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 |---|---|
 | `moon` | Keine neuen Mondwelten, kein UFO-Flug zum Mond (zurück schon), keine Schwerkraft. Auch `station`, `cows`, `meteoroids`, `lasers` und `missions` ruhen. Vorhandene Mondwelten bleiben samt Gelände |
 | `mars` | Keine neuen Marswelten, keine Missionen auf dem Mars, keine Marsstation, kein UFO-Flug zum Mars, keine höheren Sprünge, wer auf dem Mars ist, wechselt in den Survival-Modus |
-| `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben sie geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
+| `earth`, `nether`, `end` | Standard. Die Welten werden nicht angelegt; gibt es sie schon, bleiben ihre Stationen geschützt, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin die [Welt](features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station. `nether` braucht `earth`. Gibt es schon eine andere Welt mit dem Namen, passiert nichts, eine Warnung steht im Log. Auf Folia geht das Anlegen nicht |
 | `verdania` | Standard. Die Welt wird nicht angelegt; gibt es sie schon, bleibt sie, aber ohne Warp, Reiseziel und Missionen. **Eingeschaltet** legt das Plugin [Verdania](features/worlds.md#verdania) einmal an und baut die Station. Für eine vorhandene andere Welt und Folia gilt dasselbe wie bei `earth` |
 | `lobby` | Keine neuen Lobby-Welten, kein UFO-Flug zur Hauptstation; in vorhandenen ruht der Schutz (Schaden, Hunger, Bauen, Mobs, Zurückschleudern bei Sturz und an der Grenze). Wer von einem anderen Server kommt, steht dort, wo er zuletzt war. Auch `lobby_home` ruht. Die Welt bleibt samt Station |
 | `lobby_home` | Beitritt, Tod und `/spawn` führen wie in Minecraft in die Hauptwelt oder zum Bett. **Eingeschaltet** führen sie in die Lobby, sobald eine geladen ist: Wer beitritt und zuletzt in einer anderen Welt war, bleibt dort. Wer stirbt, kommt aus jeder Welt in die Krankenstation der Lobby, auch mit Bett oder Seelenanker (dessen Ladung verbraucht Minecraft trotzdem). Der Rückweg aus dem Ende ist kein Tod: Da zählt das Bett weiter. Die Krankenstation wird je Lobby einmal gebaut, auch in vorhandenen, aber nur, wenn dort nichts verändert wurde; sonst steht es im Log und es geht zum Spawn der Lobby. `/return` führt nicht in die Hauptwelt. Admins kommen mit `/worlds tp` hin |
@@ -167,7 +167,7 @@ und ist aus; nur in Dateien mit `configVersion` unter 3 ist er an.
 | `suit` | Raumanzüge lassen sich nicht craften, die Hilfe fehlt. Fertige bleiben und wirken weiter. Auch `suit_modules` ruht |
 | `suit_modules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Upgrade-Bank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Upgrade-Bank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
 | `combat_suit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Upgrade-Bank. Braucht `suit_modules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
-| `upgrades` | Standard. Laser Gun, Lasergewehr, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Upgrade-Bank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `upgrades` | Standard. Laser Gun, Lasergewehr, Energieklinge, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Upgrade-Bank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suit_modules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
 | `mining_tools` | Standard. [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
 
 **Handel**
@@ -396,9 +396,9 @@ eigenen Schalter haben sie nicht. Wer in einer Party Missionen annehmen darf, st
 {
   "laser_gun": {
     "damage": [
-      { "damage": 7, "coins": 60, "crystals": 2 },
-      { "damage": 8, "coins": 150, "crystals": 4 },
-      { "damage": 9, "coins": 350, "crystals": 12, "ore": 10 }
+      { "damage": 7.3, "coins": 60, "crystals": 2 },
+      { "damage": 8.6, "coins": 150, "crystals": 4 },
+      { "damage": 9.9, "coins": 350, "crystals": 12, "ore": 10 }
     ]
   }
 }
@@ -408,13 +408,14 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 
 | Gerät | Liste | Inhalt | Erlaubt | Ohne Stufe | Höchstens |
 |---|---|---|---|---|---|
-| `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 | 7 |
+| `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6 bis 20 | 6 | 10 |
 | | `range` | `range`: Blöcke | 32 bis 80 | 32 | 7 |
 | | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
-| `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 7 |
+| `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 10 |
 | | `range` | `range`: Blöcke | 64 bis 128 | 64 | 7 |
 | | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
 | | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
+| `energy_blade` | `hit` | `moreDamage`: so viel mehr als `damage` in der [`combat.json`](#kampf-sachen), 2 sind ein Herz | 0 bis 20 | 0 | 10 |
 | `gravity_laser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
 | | `speed` | `speedPercent`: Tempo von Monstern und Fracht | 100 bis 200 | 100 | 7 |
 | | `strength` | `monsterWidth`: so breite Monster packt er, höchstens 3 Blöcke hoch | 1,5 bis 3 | 1,5 | 5 |
@@ -431,6 +432,8 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 
 Der Preis steht im selben Eintrag, wie bei der [Upgrade-Bank](#upgrade-bank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
 mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
+
+**Datei aus Space 2.1 bis 2.4:** Der Schaden von Laser Gun und Lasergewehr hatte 7 Stufen. Eine unveränderte Liste bekommt beim Start die 10 von heute, eine mit eigenen Werten oder Preisen bleibt.
 
 **Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
 wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
@@ -490,7 +493,7 @@ Standen in einer Station auf allen drei Plätzen schon Blöcke, steht das im Log
 übersprungen (Hinweis im Log). Warum die
 Preise so sind, steht in [Preise und Verdienst](economy.md).
 
-**Preise eines Updates übernehmen:** Updates ändern eine vorhandene Datei nicht. `/shop reset confirm` (auch in der Konsole) kopiert sie nach
+**Preise eines Updates übernehmen:** Updates ändern eine vorhandene Datei nicht. `/shop admin reset confirm` (auch in der Konsole) kopiert sie nach
 `shop-<Datum>_<Zeit>.json` daneben und nimmt sofort die mitgelieferte; Eigenes trägt man danach wieder ein. Ist der Shop aus, geht dasselbe von Hand: Datei
 umbenennen und neu starten.
 

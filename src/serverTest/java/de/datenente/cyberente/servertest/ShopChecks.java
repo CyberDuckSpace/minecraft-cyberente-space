@@ -184,9 +184,9 @@ final class ShopChecks {
         Path file = folder.resolve("shop.json");
         String own = Files.readString(file).replace("\"price\": 10000", "\"price\": 9999");
         Files.writeString(file, own);
-        console("shop reset");
+        console("shop admin reset");
         isTrue(Files.readString(file).equals(own), "changed without a confirmation");
-        console("shop reset confirm");
+        console("shop admin reset confirm");
         eventually(() -> Files.readString(file).contains("\"price\": 10000"), "the own file is still there");
         try (Stream<Path> files = Files.list(folder)) {
             List<Path> copies = files.filter(

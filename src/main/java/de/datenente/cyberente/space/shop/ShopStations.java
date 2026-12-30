@@ -72,6 +72,20 @@ final class ShopStations {
                 .toList();
     }
 
+    /** Those with goods of their own, for {@code /shop base}. */
+    List<String> places() {
+        return targets().stream()
+                .filter(name -> !name.equals(ShopStation.EVERYWHERE.id()))
+                .toList();
+    }
+
+    /** By id or name. Empty if there is no such station or base. */
+    Optional<ShopStation> findPlace(String typed) {
+        return findTarget(typed)
+                .filter(id -> !id.isEmpty() && !id.equals(ShopStation.EVERYWHERE.id()))
+                .map(ShopStation::new);
+    }
+
     /** By id or name; nothing is a choice, too. Empty for a base that does not exist. */
     Optional<String> findTarget(String typed) {
         String id = BaseDirectory.idOf(typed.strip());

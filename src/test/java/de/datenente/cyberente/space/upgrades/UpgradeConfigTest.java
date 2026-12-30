@@ -53,7 +53,8 @@ class UpgradeConfigTest {
             GravityPower.DEVICE,
             BeamBoost.DEVICE,
             MiningPower.DRILL,
-            MiningPower.LASER);
+            MiningPower.LASER,
+            BladePower.DEVICE);
 
     private final Logger logger = mock();
 
@@ -123,7 +124,7 @@ class UpgradeConfigTest {
 
     @Test
     void pricesRise() {
-        List<Long> usual = List.of(60L, 150L, 350L, 600L, 900L, 1300L, 1800L);
+        List<Long> usual = List.of(60L, 150L, 350L, 600L, 900L, 1300L, 1800L, 2400L, 3100L, 4000L);
         // Few levels that bring much more
         Map<ValueKind, List<Long>> dear =
                 Map.of(ValueKind.AREA, List.of(600L, 1800L), ValueKind.LUCK, List.of(350L, 900L, 1800L));
@@ -153,8 +154,9 @@ class UpgradeConfigTest {
     @Test
     void theLastLevelIsAsPlanned() {
         Levels best = Levels.single(DeviceValue.MAX_LEVEL);
-        assertEquals(new GunPower(13, 80, 10), strongest(GunPower.DEVICE, best, GunPower::of));
-        assertEquals(new GunPower(24, 128, 30, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
+        assertEquals(new GunPower(19, 80, 10), strongest(GunPower.DEVICE, best, GunPower::of));
+        assertEquals(new GunPower(30, 128, 30, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
+        assertEquals(new BladePower(10), strongest(BladePower.DEVICE, best, BladePower::of));
         assertEquals(new GravityPower(32, 2, 2.5, 3), strongest(GravityPower.DEVICE, best, GravityPower::of));
         assertEquals(new BeamBoost(80, 0.7, 16), strongest(BeamBoost.DEVICE, best, BeamBoost::of));
         assertEquals(new MiningPower(3, 8, 9, 3), strongest(MiningPower.DRILL, best, MiningPower::of));
@@ -215,7 +217,7 @@ class UpgradeConfigTest {
         level(json, "laser_gun", "damage", 1).addProperty("damage", 7.5);
         write(json);
         UpgradeConfig config = load();
-        assertEquals(new GunPower(24, 128, 30, 2), strongest(RiflePower.DEVICE, Levels.single(7), RiflePower::of));
+        assertEquals(new GunPower(30, 128, 30, 2), strongest(RiflePower.DEVICE, Levels.single(10), RiflePower::of));
         DeviceValue damage = GunPower.DEVICE.values().getFirst();
         assertEquals(
                 7.5,
@@ -231,6 +233,37 @@ class UpgradeConfigTest {
                 JsonFiles.file(this.folder.resolve(UpgradeConfig.FILE_NAME), this.logger)
                         .orElseThrow(),
                 "the file has it for the admin to change");
+    }
+
+    /** A file of Space 2.4: who has not touched it gets the ten levels, nobody has less damage than before. */
+    @Test
+    void moreLevelsComeIntoAnUnchangedList() throws Exception {
+        JsonObject before = JsonFiles.resource(UpgradeConfig.class, "upgrades-seven.json", this.logger)
+                .orElseThrow();
+        JsonObject json = template();
+        for (String device : before.keySet()) {
+            JsonArray seven = levels(before, device, "damage");
+            assertEquals(7, seven.size());
+            for (int level = 1; level <= seven.size(); level++) {
+                double now =
+                        level(template(), device, "damage", level).get("damage").getAsDouble();
+                assertTrue(now
+                        >= level(before, device, "damage", level).get("damage").getAsDouble());
+            }
+            json.getAsJsonObject(device).add("damage", seven.deepCopy());
+        }
+        json.remove("energy_blade");
+        write(json);
+        load();
+        Path file = this.folder.resolve(UpgradeConfig.FILE_NAME);
+        assertEquals(template(), JsonFiles.file(file, this.logger).orElseThrow());
+
+        level(json, "laser_gun", "damage", 7).addProperty("coins", 5);
+        write(json);
+        load();
+        JsonObject own = JsonFiles.file(file, this.logger).orElseThrow();
+        assertEquals(levels(json, "laser_gun", "damage"), levels(own, "laser_gun", "damage"), "own prices stay");
+        assertEquals(10, levels(own, "laser_rifle", "damage").size());
     }
 
     /** Shorter, and a target that was just hit would take nothing: every level has to bring something. */

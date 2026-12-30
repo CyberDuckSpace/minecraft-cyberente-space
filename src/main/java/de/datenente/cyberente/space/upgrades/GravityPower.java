@@ -44,8 +44,8 @@ public record GravityPower(double reach, double speed, double size, double laser
     public static final Device DEVICE = new Device(
             "gravity_laser",
             "gravity.item.name",
-            new DeviceValue(ValueKind.RANGE, DeviceValue.MAX_LEVEL, REACH),
-            new DeviceValue(ValueKind.SPEED, DeviceValue.MAX_LEVEL, SPEED),
+            new DeviceValue(ValueKind.RANGE, DeviceValue.USUAL_LEVELS, REACH),
+            new DeviceValue(ValueKind.SPEED, DeviceValue.USUAL_LEVELS, SPEED),
             new DeviceValue(ValueKind.STRENGTH, 5, SIZE, LASERS));
 
     public static final GravityPower USUAL = of(Strength.USUAL);

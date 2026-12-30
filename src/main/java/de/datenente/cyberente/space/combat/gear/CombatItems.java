@@ -35,6 +35,7 @@ import io.papermc.paper.datacomponent.item.UseCooldown;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.keys.tags.DamageTypeTagKeys;
+import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -90,9 +91,7 @@ final class CombatItems {
         item.editMeta(meta -> {
             // Not the display name, that is the one from the anvil
             meta.itemName(name(kind));
-            meta.lore(lore(kind).stream()
-                    .map(line -> line.decoration(TextDecoration.ITALIC, false))
-                    .toList());
+            meta.lore(upright(lore(kind)));
             // The pack replaces the look of items with this name; without it the item keeps its own
             CustomModelDataComponent look = meta.getCustomModelDataComponent();
             look.setStrings(List.of(kind.key().asString()));
@@ -100,12 +99,33 @@ final class CombatItems {
             meta.getPersistentDataContainer().set(kind.key(), PersistentDataType.BOOLEAN, true);
         });
         switch (kind) {
-            case BLADE -> sharpen(item);
+            case BLADE -> sharpen(item, 0);
             case SHIELD -> harden(item);
             case RATION -> fill(item);
             case MED_KIT -> prepare(kind, item);
         }
         return item;
+    }
+
+    /**
+     * The same blade with other levels.
+     *
+     * @param levels as a line of the lore
+     * @param more damage than usual
+     */
+    ItemStack improve(ItemStack blade, Component levels, double more) {
+        ItemStack better = blade.clone();
+        List<Component> lines = new ArrayList<>(lore(CombatItem.BLADE));
+        lines.add(levels);
+        better.lore(upright(lines));
+        sharpen(better, more);
+        return better;
+    }
+
+    private static List<Component> upright(List<Component> lines) {
+        return lines.stream()
+                .map(line -> line.decoration(TextDecoration.ITALIC, false))
+                .toList();
     }
 
     private Component name(CombatItem kind) {
@@ -126,7 +146,8 @@ final class CombatItems {
     }
 
     // region Values
-    private void sharpen(ItemStack item) {
+    /** @param more damage than usual */
+    private void sharpen(ItemStack item, double more) {
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.itemAttributes();
         ItemAttributeModifiers present = item.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS);
         if (present != null) {
@@ -138,7 +159,7 @@ final class CombatItems {
                 Attribute.ATTACK_DAMAGE,
                 new AttributeModifier(
                         BASE_DAMAGE,
-                        this.config.blade().damage() - BARE_HAND,
+                        this.config.blade().damage() + more - BARE_HAND,
                         AttributeModifier.Operation.ADD_NUMBER,
                         EquipmentSlotGroup.MAINHAND));
         item.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, modifiers);

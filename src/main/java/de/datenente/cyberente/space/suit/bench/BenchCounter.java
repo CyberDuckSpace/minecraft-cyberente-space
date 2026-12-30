@@ -38,13 +38,14 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * Sells modules for Space Coins, moon crystals, Mars ore and glow resin. The money goes through the till of the shop, which also keeps
  * what was handed in until the money is paid. A server without money only takes the crystals and the ore; an ore whose
- * planet is switched off is not asked for.
+ * planet is switched off is not asked for. In creative mode everything is free, the prices are only shown.
  */
 final class BenchCounter {
 
@@ -127,16 +128,18 @@ final class BenchCounter {
      * @param item a module or a kit
      */
     void buy(Player player, ItemStack item, Price price, ShopTill.Destination destination, ShopTill.Answer answer) {
-        if (price.coins() > 0 && this.money.get().isPresent()) {
+        boolean isFree = player.getGameMode() == GameMode.CREATIVE;
+        if (!isFree && price.coins() > 0 && this.money.get().isPresent()) {
             this.till.buy(player, item, 1, price.coins(), () -> handIn(player, price, answer), destination, answer);
             return;
         }
         boolean needsRoom = destination == ShopTill.Destination.INVENTORY;
         if (needsRoom && player.getInventory().firstEmpty() < 0) {
             answer.accept(player, this.messages.text("suit.bench.full"), false);
-        } else if (handIn(player, price, answer).isPresent()) {
+        } else if (isFree || handIn(player, price, answer).isPresent()) {
             if (!destination.takes(player)) give(player, item);
-            answer.accept(player, this.messages.text("suit.bench.traded", item.effectiveName()), true);
+            String key = isFree ? "suit.bench.creative" : "suit.bench.traded";
+            answer.accept(player, this.messages.text(key, item.effectiveName()), true);
         }
     }
 

@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.upgrades;
 
 import com.google.gson.JsonObject;
 import de.datenente.cyberente.space.upgrades.Track.Step;
+import de.datenente.cyberente.utils.configuration.JsonFiles;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
 import java.nio.file.Path;
@@ -41,6 +42,9 @@ public final class UpgradeConfig {
 
     public static final String FILE_NAME = "upgrades.json";
 
+    /** The lists that have more levels today, as they were bundled until Space 2.4. */
+    private static final String SEVEN_LEVELS = "upgrades-seven.json";
+
     private final JsonPart file;
 
     private UpgradeConfig(JsonPart file) {
@@ -49,19 +53,38 @@ public final class UpgradeConfig {
 
     /**
      * Writes the file if there is none yet; one from before is converted, see {@link SingleLevels}. An own file gets the
-     * devices it does not have yet, all that is in it stays.
+     * devices it does not have yet, and more levels where it is as it was once bundled. All own values stay.
      */
     public static UpgradeConfig load(Path dataDirectory, Logger logger) {
         SingleLevels before = new SingleLevels(dataDirectory, logger);
         return new UpgradeConfig(new TemplateFile(UpgradeConfig.class, FILE_NAME, logger)
-                .load(dataDirectory, (own, template) -> update(before, own, template)));
+                .load(dataDirectory, (own, template) -> update(before, own, template, logger)));
     }
 
-    private static boolean update(SingleLevels before, JsonObject own, JsonObject template) {
+    private static boolean update(SingleLevels before, JsonObject own, JsonObject template, Logger logger) {
         boolean isOld = SingleLevels.isOld(own);
         // Without a copy of the old file nothing is written
         if (isOld && !before.convert(own, template)) return false;
-        return addNew(own, template) || isOld;
+        boolean hasMore = addLevels(own, template, logger);
+        return addNew(own, template) || hasMore || isOld;
+    }
+
+    /** Only for who has never changed the list: then figures and prices are those of today. */
+    private static boolean addLevels(JsonObject own, JsonObject template, Logger logger) {
+        JsonObject before = JsonFiles.resource(UpgradeConfig.class, SEVEN_LEVELS, logger)
+                .orElseThrow(() -> new IllegalStateException(SEVEN_LEVELS + " is missing in the jar"));
+        boolean isChanged = false;
+        for (String device : before.keySet()) {
+            if (!(own.get(device) instanceof JsonObject part)) continue;
+            for (var list : before.getAsJsonObject(device).entrySet()) {
+                if (!list.getValue().equals(part.get(list.getKey()))) continue;
+                part.add(
+                        list.getKey(),
+                        template.getAsJsonObject(device).get(list.getKey()).deepCopy());
+                isChanged = true;
+            }
+        }
+        return isChanged;
     }
 
     private static boolean addNew(JsonObject own, JsonObject template) {

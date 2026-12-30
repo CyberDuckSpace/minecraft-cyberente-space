@@ -80,8 +80,7 @@ final class ExtraSetup {
                 this.context.messages(),
                 this.context.features(),
                 (player, block) ->
-                        !this.moon.isProtected(block) && !this.moon.zone().isFixed(block)
-                                || this.moon.zone().mayBuild(player)));
+                        !this.moon.isProtected(block) || this.moon.zone().mayBuild(player)));
         this.commands.register(List.of(module.command()));
         return module;
     }

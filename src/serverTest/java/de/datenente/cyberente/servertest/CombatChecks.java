@@ -30,11 +30,20 @@ import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
+import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.combat.gear.CombatItem;
+import de.datenente.cyberente.space.combat.gear.EnergyBlade;
+import de.datenente.cyberente.space.upgrades.BladePower;
+import de.datenente.cyberente.space.upgrades.DeviceValue;
+import de.datenente.cyberente.space.upgrades.Levels;
+import de.datenente.cyberente.space.upgrades.Track;
+import de.datenente.cyberente.space.upgrades.UpgradeConfig;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +53,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Crafter;
@@ -105,6 +115,7 @@ final class CombatChecks {
                     return true;
                 }));
         this.server.check("an enchanted sword becomes an enchanted blade, a blade nothing", this::isCrafted);
+        this.server.check("the energy blade gets better", () -> this.server.onServer(this::isImproved));
         this.server.check("only the energy shield stops lasers", this::stopsLasers);
         this.server.check("the things for fights are switched off", () -> {
             this.server.space("disable combat_gear");
@@ -159,6 +170,38 @@ final class CombatChecks {
         isTrue(blade.getData(DataComponentTypes.DAMAGE) == 7, "repaired for free");
         List<ItemStack> again = craft(blade, false);
         isTrue(again.isEmpty(), "crafted again: " + again);
+    }
+
+    private boolean isImproved() {
+        Path folder = JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
+        Track<BladePower> track = new Track<>(
+                BladePower.DEVICE,
+                UpgradeConfig.load(folder, this.server.getLogger()).steps(BladePower.DEVICE),
+                () -> true,
+                BladePower::of);
+        EnergyBlade blades =
+                new EnergyBlade(this.server.texts(), CombatConfig.load(folder, this.server.getLogger()), track);
+        ItemStack plain = create(CombatItem.BLADE).orElseThrow();
+        plain.addEnchantment(Enchantment.SHARPNESS, 2);
+        DeviceValue hit = BladePower.DEVICE.values().getFirst();
+        ItemStack five = blades.withLevels(plain, Levels.NONE.with(hit, 5));
+        ItemStack best = ItemStack.deserializeBytes(
+                blades.withLevels(five, blades.levels(five).with(hit, 10)).serializeAsBytes());
+        isTrue(blades.takesLevel(plain) && blades.levels(plain).isNone(), "the old one has changed");
+        isTrue(blades.takesLevel(best) && blades.levels(best).of(hit) == 10, "levels " + blades.levels(best));
+        // A bare hand does one more
+        isTrue(damage(plain) == 6 && damage(five) == 11 && damage(best) == 16, "damage " + damage(best));
+        isTrue(best.getEnchantmentLevel(Enchantment.SHARPNESS) == 2, "the enchantment is lost");
+        isTrue(best.lore().size() == plain.lore().size() + 1, "lore " + best.lore());
+        isTrue(!blades.takesLevel(ItemStack.of(Material.IRON_SWORD)), "it takes normal swords");
+        return true;
+    }
+
+    private static double damage(ItemStack item) {
+        return item.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().stream()
+                .filter(entry -> entry.attribute() == Attribute.ATTACK_DAMAGE)
+                .mapToDouble(entry -> entry.modifier().getAmount())
+                .sum();
     }
 
     /** In a chunk that ticks: only there somebody raises a shield and crafters work. */
