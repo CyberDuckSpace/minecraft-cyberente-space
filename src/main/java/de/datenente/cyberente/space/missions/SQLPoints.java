@@ -23,10 +23,15 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.NoArgsConstructor;
@@ -39,10 +44,20 @@ import org.jspecify.annotations.Nullable;
 @NoArgsConstructor
 @Entity
 @Table(name = "space_points")
-public class SQLPoints {
+@IdClass(SQLPoints.Key.class)
+@DataOf(DataKind.MISSIONS)
+public class SQLPoints implements Scoped {
 
     /** Money to pay out; the same key never pays twice. */
     record Payment(String key, long amount) {}
+
+    /** Both columns together. */
+    public record Key(String scope, String playerUuid) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code missions} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(nullable = false, length = 36)
@@ -62,7 +77,8 @@ public class SQLPoints {
     @Column
     private @Nullable Long paymentPoints;
 
-    SQLPoints(String playerUuid) {
+    SQLPoints(String scope, String playerUuid) {
+        this.scope = scope;
         this.playerUuid = playerUuid;
     }
 

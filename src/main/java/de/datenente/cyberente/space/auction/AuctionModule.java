@@ -73,7 +73,8 @@ public final class AuctionModule {
         Messages messages = services.messages();
         TaskScheduler scheduler = services.scheduler();
         Clock clock = Clock.systemUTC();
-        AuctionDatabase database = new AuctionDatabase(storage.connection(), storage.server(), limits, clock);
+        AuctionDatabase database =
+                new AuctionDatabase(storage.connection(), cashier.payouts(), storage.deliveries(), limits, clock);
         AuctionHouse house = new AuctionHouse(services.plugin().getLogger(), scheduler, messages, database, cashier);
         house.start();
         ConsignmentDesk desk = new ConsignmentDesk(scheduler, messages, database, services.bases());

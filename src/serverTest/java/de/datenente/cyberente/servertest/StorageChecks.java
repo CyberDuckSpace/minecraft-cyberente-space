@@ -26,6 +26,7 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
+import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -75,8 +76,9 @@ final class StorageChecks {
                     JavaPlugin.getPlugin(CyberEnteSpace.class).getDataFolder().toPath();
             isTrue(SpaceServerTest.config().contains("\"pagePrices\""), "config.json has no prices for the storage");
             isTrue(Files.notExists(folder.resolve("storage.json")), "storage.json is still there");
+            // The id of the locks in the storage
             UUID.fromString(
-                    Files.readString(folder.resolve("storage-server.txt")).strip());
+                    JavaPlugin.getPlugin(CyberEnteCore.class).getCoreConfig().getServerId());
             this.server.space("enable storage");
             eventually(() -> SpaceServerTest.config().contains("\"storage\": true"), "still off");
             this.server.space("disable storage");

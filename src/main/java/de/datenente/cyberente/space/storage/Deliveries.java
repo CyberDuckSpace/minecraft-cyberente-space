@@ -32,7 +32,13 @@ import org.hibernate.Session;
  */
 public final class Deliveries {
 
-    private Deliveries() {}
+    /** Key of the storages of this server or group (ADR-074). */
+    private final String scope;
+
+    /** @param scope from {@code DataScopes}, for {@code space} */
+    public Deliveries(String scope) {
+        this.scope = scope;
+    }
 
     /**
      * Nothing happens if the key was used, also by a transaction of another server that is just running.
@@ -41,10 +47,11 @@ public final class Deliveries {
      * @param items as {@link StoredItems#write} makes them
      * @param key see {@link StorageService#put}
      */
-    public static void add(Session session, UUID player, String base, byte[] items, String key) {
+    public void add(Session session, UUID player, String base, byte[] items, String key) {
         session.createNativeMutationQuery("INSERT INTO " + SQLDelivery.TABLE
-                        + " (deliveryKey, playerUuid, base, items) VALUES (:key, :player, :base, :items)"
+                        + " (scope, deliveryKey, playerUuid, base, items) VALUES (:scope, :key, :player, :base, :items)"
                         + " ON DUPLICATE KEY UPDATE deliveryKey = deliveryKey")
+                .setParameter("scope", this.scope)
                 .setParameter("key", key)
                 .setParameter("player", player.toString())
                 .setParameter("base", base)

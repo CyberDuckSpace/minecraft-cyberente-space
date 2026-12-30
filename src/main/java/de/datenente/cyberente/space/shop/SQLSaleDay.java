@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -44,14 +47,19 @@ import lombok.Setter;
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_sale_days_player_day",
-                        columnNames = {"playerUuid", "saleDay"}))
-public class SQLSaleDay {
+                        columnNames = {"scope", "playerUuid", "saleDay"}))
+@DataOf(DataKind.MISSIONS)
+public class SQLSaleDay implements Scoped {
 
     static final String TABLE = "space_sale_days";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code missions} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
 
     @Column(nullable = false, length = 36)
     private String playerUuid;

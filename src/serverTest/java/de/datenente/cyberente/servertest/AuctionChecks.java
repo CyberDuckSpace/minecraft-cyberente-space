@@ -76,8 +76,9 @@ final class AuctionChecks {
     private record Shop(AuctionDatabase database, AuctionHouse house, Cashier cashier) {
 
         static Shop of(SpaceServerTest server, TradeWorld world, String name) {
-            AuctionDatabase database = new AuctionDatabase(world.database, name, LIMITS, world.clock);
             Cashier cashier = world.cashier(name);
+            AuctionDatabase database = new AuctionDatabase(
+                    world.database, cashier.payouts(), TradeWorld.deliveries(), LIMITS, world.clock);
             AuctionHouse house = new AuctionHouse(
                     server.getLogger(),
                     JavaPlugin.getPlugin(CyberEnteCore.class).getTaskScheduler(),

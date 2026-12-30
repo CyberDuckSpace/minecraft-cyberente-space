@@ -50,13 +50,21 @@ public final class PartyDatabase implements HibernateDatabase {
     private final PluginDatabase database;
     private final MissionRules rules;
     private final MissionTables tables;
+
+    /** Key of the missions of this server or group (ADR-074). */
+    private final String scope;
+
     private final Clock clock;
 
-    /** @param clock its time zone says when a day begins */
-    public PartyDatabase(PluginDatabase database, MissionRules rules, Clock clock) {
+    /**
+     * @param scope key of the missions of this server or group, from {@code DataScopes}
+     * @param clock its time zone says when a day begins
+     */
+    public PartyDatabase(PluginDatabase database, MissionRules rules, String scope, Clock clock) {
         this.database = database;
         this.rules = rules;
-        this.tables = new MissionTables(rules);
+        this.tables = new MissionTables(rules, scope);
+        this.scope = scope;
         this.clock = clock;
     }
 
@@ -114,11 +122,15 @@ public final class PartyDatabase implements HibernateDatabase {
         List<String> parties = known.stream().map(UUID::toString).toList();
         return supplyAsync("load the missions of the parties", session -> {
             List<SQLPartyRun> rows = parties.isEmpty()
-                    ? session.createSelectionQuery("FROM SQLPartyRun run WHERE run.active", SQLPartyRun.class)
+                    ? session.createSelectionQuery(
+                                    "FROM SQLPartyRun run WHERE run.scope = :scope AND run.active", SQLPartyRun.class)
+                            .setParameter("scope", this.scope)
                             .list()
                     : session.createSelectionQuery(
-                                    "FROM SQLPartyRun run WHERE run.active OR run.partyUuid IN :parties",
+                                    "FROM SQLPartyRun run WHERE run.scope = :scope"
+                                            + " AND (run.active OR run.partyUuid IN :parties)",
                                     SQLPartyRun.class)
+                            .setParameter("scope", this.scope)
                             .setParameter("parties", parties)
                             .list();
             return rows.stream().map(row -> run(session, row)).toList();
@@ -138,7 +150,7 @@ public final class PartyDatabase implements HibernateDatabase {
             if (running != null && !running.equals(expected)) return new Acceptance(run(session, present), null);
 
             Moment now = Moment.now(this.clock);
-            Map<String, SQLMission> rows = MissionTables.rows(session, player);
+            Map<String, SQLMission> rows = this.tables.rows(session, player);
             SQLDailyMission daily =
                     this.tables.daily(session, player, leader, rows, now).orElse(null);
             Offer offer = this.rules.offer(
@@ -155,7 +167,7 @@ public final class PartyDatabase implements HibernateDatabase {
             boolean isDaily = offer.state() == Offer.State.DAILY;
             if (isDaily) daily.store(daily.daily().asTaken());
             int stage = offer.assignment().progress().stage(mission).number();
-            SQLPartyRun row = present != null ? present : new SQLPartyRun(party.id());
+            SQLPartyRun row = present != null ? present : new SQLPartyRun(this.scope, party.id());
             row.start(mission.id(), stage, mode, isDaily ? player : null);
             if (present == null) session.persist(row);
             return new Acceptance(run(session, row), offer);
@@ -179,7 +191,7 @@ public final class PartyDatabase implements HibernateDatabase {
         Mission mission = shown.mission();
         return supplyAsync("share a mission with the party " + party.id(), session -> {
             SQLPartyRun present = lock(session, party.id());
-            Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
+            Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
             SQLMission row = rows.get(mission.id());
             Assignment own = row == null ? null : Assignment.of(player, mission, row.progress());
             String running = present != null && present.isActive() ? present.getRunUuid() : null;
@@ -193,7 +205,7 @@ public final class PartyDatabase implements HibernateDatabase {
             }
             if (present != null) clear(session, present);
             MissionProgress progress = own.progress();
-            SQLPartyRun started = present != null ? present : new SQLPartyRun(party.id());
+            SQLPartyRun started = present != null ? present : new SQLPartyRun(this.scope, party.id());
             started.start(mission.id(), progress.stage(mission).number(), mode, progress.isDaily() ? player : null);
             started.takeOver(own, used);
             if (present == null) session.persist(started);
@@ -257,18 +269,19 @@ public final class PartyDatabase implements HibernateDatabase {
     private void reward(Session session, PartyRun run, Mission mission, UUID player, PartyShare share) {
         MissionStage stage = mission.stageAfter(run.stage() - 1);
         boolean isDaily = run.isDailyOf(player);
-        Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
+        Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
         Map<String, MissionProgress> all = MissionTables.progress(rows);
         MissionProgress own = MissionRules.progress(all, mission);
         boolean isCounted = this.rules.missing(mission, all).isEmpty() && !own.isFinished(mission);
         if (isCounted) {
-            MissionTables.row(session, player, mission.id(), rows.get(mission.id()))
+            this.tables
+                    .row(session, player, mission.id(), rows.get(mission.id()))
                     .store(own.finishedInParty(isDaily, this.clock.millis()));
         }
         int coins = share.of(stage.coins()) * (isDaily ? DailyMission.COIN_FACTOR : 1);
-        MissionTables.addEarnings(session, player, mission, coins, share.of(stage.coinItem()));
-        session.persist(
-                new SQLPartyReward(player, new PartyReward(mission.id(), stage.number(), share, coins, isCounted)));
+        this.tables.addEarnings(session, player, mission, coins, share.of(stage.coinItem()));
+        session.persist(new SQLPartyReward(
+                this.scope, player, new PartyReward(mission.id(), stage.number(), share, coins, isCounted)));
     }
 
     /** Gives the mission up for all. The answer is the run as it is now; empty if it was another one. */
@@ -295,9 +308,9 @@ public final class PartyDatabase implements HibernateDatabase {
             long now = this.clock.millis();
             for (PartyMember member : party.members()) {
                 if (!before.isOpenFor(member.id())) continue;
-                Map<String, SQLMission> rows = MissionTables.lockedRows(session, member.id());
+                Map<String, SQLMission> rows = this.tables.lockedRows(session, member.id());
                 String mission = shown.mission().id();
-                SQLMission own = MissionTables.row(session, member.id(), mission, rows.get(mission));
+                SQLMission own = this.tables.row(session, member.id(), mission, rows.get(mission));
                 // What they have accepted themselves only rests
                 if (!own.isActive()) own.store(own.progress().withFinishedAt(now));
             }
@@ -387,7 +400,7 @@ public final class PartyDatabase implements HibernateDatabase {
     private void reopenDaily(Session session, PartyRun run) {
         UUID player = run.daily();
         if (player == null || run.worker(player).done()) return;
-        this.rules.byId(run.mission()).ifPresent(mission -> MissionTables.reopenDaily(session, player, mission));
+        this.rules.byId(run.mission()).ifPresent(mission -> this.tables.reopenDaily(session, player, mission));
     }
     // endregion
 
@@ -407,43 +420,46 @@ public final class PartyDatabase implements HibernateDatabase {
             List<SQLPartyReward> due = this.tables.partyRewards(session, player, LockModeType.PESSIMISTIC_WRITE);
             due.forEach(session::remove);
             List<PartyReward> rewards = due.stream().map(SQLPartyReward::reward).toList();
-            MissionTables.fetchCoinItems(
+            this.tables.fetchCoinItems(
                     session, player, rewards.stream().map(PartyReward::mission).toList());
-            return new Claim(rewards, MissionTables.progress(MissionTables.rows(session, player)));
+            return new Claim(rewards, MissionTables.progress(this.tables.rows(session, player)));
         });
     }
 
     /** They could not be handed out after all. */
     CompletableFuture<Void> returnRewards(UUID player, List<PartyReward> rewards) {
         return supplyAsync("save the party rewards of " + player, session -> {
-            rewards.forEach(reward -> session.persist(new SQLPartyReward(player, reward)));
+            rewards.forEach(reward -> session.persist(new SQLPartyReward(this.scope, player, reward)));
             return null;
         });
     }
     // endregion
 
     // region Rows
-    private static @Nullable SQLPartyRun lock(Session session, UUID party) {
-        return session.find(SQLPartyRun.class, party.toString(), LockModeType.PESSIMISTIC_WRITE);
+    private @Nullable SQLPartyRun lock(Session session, UUID party) {
+        return session.find(
+                SQLPartyRun.class, new SQLPartyRun.Key(this.scope, party.toString()), LockModeType.PESSIMISTIC_WRITE);
     }
 
-    private static PartyRun run(Session session, SQLPartyRun row) {
+    private PartyRun run(Session session, SQLPartyRun row) {
         return row.run(workers(session, row));
     }
 
-    private static List<SQLPartyWorker> workers(Session session, SQLPartyRun row) {
+    private List<SQLPartyWorker> workers(Session session, SQLPartyRun row) {
         return session.createSelectionQuery(
-                        "FROM SQLPartyWorker worker WHERE worker.runUuid = :run", SQLPartyWorker.class)
+                        "FROM SQLPartyWorker worker WHERE worker.scope = :scope AND worker.runUuid = :run",
+                        SQLPartyWorker.class)
+                .setParameter("scope", this.scope)
                 .setParameter("run", row.getRunUuid())
                 .list();
     }
 
-    private static SQLPartyWorker worker(Session session, SQLPartyRun row, UUID player) {
+    private SQLPartyWorker worker(Session session, SQLPartyRun row, UUID player) {
         return workers(session, row).stream()
                 .filter(worker -> worker.player().equals(player))
                 .findFirst()
                 .orElseGet(() -> {
-                    SQLPartyWorker created = new SQLPartyWorker(row.getRunUuid(), player);
+                    SQLPartyWorker created = new SQLPartyWorker(this.scope, row.getRunUuid(), player);
                     session.persist(created);
                     return created;
                 });

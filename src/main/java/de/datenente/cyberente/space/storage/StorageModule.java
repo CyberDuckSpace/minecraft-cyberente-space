@@ -27,13 +27,11 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -54,6 +52,8 @@ public final class StorageModule {
     private final StorageDatabase database;
     private final StorageDesk desk;
     private final String server;
+    private final Deliveries deliveries;
+    private final CrateStorage crates;
 
     /**
      * Opens the database, blocks until connected or failed.
@@ -71,15 +71,17 @@ public final class StorageModule {
             StorageConfig config,
             List<Class<?>> others) {
         Logger logger = plugin.getLogger();
-        Path folder = plugin.getDataFolder().toPath();
         BooleanSupplier enabled = features.when(Feature.STORAGE);
-        this.server = server(folder);
+        this.server = core.getCoreConfig().getServerId();
+        String scope = core.getCoreConfig().getDataScopes().key(DataKind.SPACE);
+        this.deliveries = new Deliveries(scope);
+        this.crates = new CrateStorage(scope, this.deliveries);
         this.connection = core.getDatabases()
                 .openFor(
                         plugin,
                         Stream.concat(Stream.of(StorageDatabase.ENTITIES), others.stream())
                                 .toArray(Class<?>[]::new));
-        this.database = new StorageDatabase(this.connection, this.server);
+        this.database = new StorageDatabase(this.connection, this.server, scope, this.deliveries);
         this.desk = new StorageDesk(logger, scheduler, messages, this.database, enabled);
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
         StorageTill till = new StorageTill(logger, scheduler, messages, this.database, config.own(), core::getMoney);
@@ -95,14 +97,6 @@ public final class StorageModule {
         plugin.getServer().getPluginManager().registerEvents(listener, plugin);
     }
 
-    private static String server(Path folder) {
-        try {
-            return StorageRecovery.server(folder);
-        } catch (IOException ex) {
-            throw new UncheckedIOException("Cannot read or write " + StorageRecovery.SERVER_FILE, ex);
-        }
-    }
-
     /** For other parts that have items for a player. */
     public StorageService service() {
         return this.database;
@@ -113,7 +107,17 @@ public final class StorageModule {
         return this.connection;
     }
 
-    /** The name of this server in the database. */
+    /** Items for the storage within a transaction of another part, see {@link Deliveries}. */
+    public Deliveries deliveries() {
+        return this.deliveries;
+    }
+
+    /** The loading crates and boxes in the storage, see {@link CrateStorage}. */
+    public CrateStorage crates() {
+        return this.crates;
+    }
+
+    /** The id of this server in the database, from Core: it marks the locks and what this server cares for. */
     public String server() {
         return this.server;
     }

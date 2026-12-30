@@ -23,13 +23,18 @@
  */
 package de.datenente.cyberente.space.race.money;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.Getter;
@@ -41,8 +46,20 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "space_race_stakes", indexes = @Index(name = "ix_space_race_stakes_open", columnList = "server, state"))
-public class SQLRaceStake {
+@Table(
+        name = "space_race_stakes",
+        indexes = @Index(name = "ix_space_race_stakes_open", columnList = "scope, server, state"))
+@IdClass(SQLRaceStake.Key.class)
+@DataOf(DataKind.BANK)
+public class SQLRaceStake implements Scoped {
+
+    /** Both columns together. */
+    public record Key(String scope, String id) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code bank} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(length = 36)

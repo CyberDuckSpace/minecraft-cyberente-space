@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.flags;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.utils.hibernate.TimestampEntity;
 import jakarta.persistence.*;
 import jakarta.persistence.metamodel.StaticMetamodel;
@@ -41,16 +44,18 @@ import lombok.Setter;
         uniqueConstraints = {
             @UniqueConstraint(
                     name = "uk_flags_uuid",
-                    columnNames = {"flagUuid"})
+                    columnNames = {"scope", "flagUuid"})
         },
-        indexes = {@Index(name = "idx_flags_world", columnList = "worldName")})
-@NamedQuery(name = SQLFlag.HQL_GET_ALL, query = "FROM SQLFlag sqlFlag")
+        indexes = {@Index(name = "idx_flags_world", columnList = "scope, worldName")})
+@NamedQuery(name = SQLFlag.HQL_GET_ALL, query = "FROM SQLFlag sqlFlag WHERE sqlFlag.scope = :scope")
 @StaticMetamodel(SQLFlag.class)
-public class SQLFlag extends TimestampEntity implements Serializable {
+@DataOf(DataKind.SPACE)
+public class SQLFlag extends TimestampEntity implements Serializable, Scoped {
 
     public static final String HQL_GET_ALL = "@HQL_GET_SQLFLAG_ALL";
 
     public SQLFlag(
+            final String scope,
             final String flagUuid,
             final String worldName,
             final int x,
@@ -63,6 +68,7 @@ public class SQLFlag extends TimestampEntity implements Serializable {
             final String mount,
             final String createdBy,
             final String createdByName) {
+        this.scope = scope;
         this.flagUuid = flagUuid;
         this.worldName = worldName;
         this.x = x;
@@ -80,6 +86,10 @@ public class SQLFlag extends TimestampEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    String scope;
 
     @Column(nullable = false, length = 36)
     String flagUuid;

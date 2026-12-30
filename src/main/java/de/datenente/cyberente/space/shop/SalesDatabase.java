@@ -44,9 +44,16 @@ public final class SalesDatabase implements HibernateDatabase, SalesBook {
 
     private final Supplier<PluginDatabase> database;
 
-    /** @param database with {@link #ENTITIES}; asked when it is needed */
-    public SalesDatabase(Supplier<PluginDatabase> database) {
+    /** Key of the missions of this server or group, the shop counts to them (ADR-074). */
+    private final String scope;
+
+    /**
+     * @param database with {@link #ENTITIES}; asked when it is needed
+     * @param scope from {@code DataScopes}, for {@code missions}
+     */
+    public SalesDatabase(Supplier<PluginDatabase> database, String scope) {
         this.database = database;
+        this.scope = scope;
     }
 
     @Override
@@ -70,8 +77,10 @@ public final class SalesDatabase implements HibernateDatabase, SalesBook {
                 "read what " + player + " has sold",
                 session -> session.createSelectionQuery(
                                 "SELECT row.earned FROM SQLSaleDay row"
-                                        + " WHERE row.playerUuid = :player AND row.saleDay = :day",
+                                        + " WHERE row.scope = :scope AND row.playerUuid = :player"
+                                        + " AND row.saleDay = :day",
                                 Long.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("player", player.toString())
                         .setParameter("day", day.toString())
                         .uniqueResultOptional()
@@ -81,8 +90,10 @@ public final class SalesDatabase implements HibernateDatabase, SalesBook {
     @Override
     public CompletableFuture<Entry> reserve(UUID player, LocalDate day, long price, String key, long limit) {
         return supplyAsync("write down a sale of " + player, session -> {
-            session.createNativeMutationQuery("INSERT INTO " + SQLSaleDay.TABLE + " (playerUuid, saleDay, earned)"
-                            + " VALUES (:player, :day, 0) ON DUPLICATE KEY UPDATE earned = earned")
+            session.createNativeMutationQuery(
+                            "INSERT INTO " + SQLSaleDay.TABLE + " (scope, playerUuid, saleDay, earned)"
+                                    + " VALUES (:scope, :player, :day, 0) ON DUPLICATE KEY UPDATE earned = earned")
+                    .setParameter("scope", this.scope)
                     .setParameter("player", player.toString())
                     .setParameter("day", day.toString())
                     .executeUpdate();
@@ -90,7 +101,7 @@ public final class SalesDatabase implements HibernateDatabase, SalesBook {
             SQLSale known = find(session, key).orElse(null);
             if (known != null) return new Entry(!known.isTakenBack(), row.getEarned());
             if (row.getEarned() + price > limit) return new Entry(false, row.getEarned());
-            session.persist(new SQLSale(key, player, day, price));
+            session.persist(new SQLSale(this.scope, key, player, day, price));
             row.setEarned(row.getEarned() + price);
             return new Entry(true, row.getEarned());
         });
@@ -112,17 +123,22 @@ public final class SalesDatabase implements HibernateDatabase, SalesBook {
     }
 
     /** Until the end of the transaction. */
-    private static SQLSaleDay lock(Session session, String player, String day) {
+    private SQLSaleDay lock(Session session, String player, String day) {
         return session.createSelectionQuery(
-                        "FROM SQLSaleDay row WHERE row.playerUuid = :player AND row.saleDay = :day", SQLSaleDay.class)
+                        "FROM SQLSaleDay row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                + " AND row.saleDay = :day",
+                        SQLSaleDay.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player)
                 .setParameter("day", day)
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .getSingleResult();
     }
 
-    private static Optional<SQLSale> find(Session session, String key) {
-        return session.createSelectionQuery("FROM SQLSale row WHERE row.saleKey = :key", SQLSale.class)
+    private Optional<SQLSale> find(Session session, String key) {
+        return session.createSelectionQuery(
+                        "FROM SQLSale row WHERE row.scope = :scope AND row.saleKey = :key", SQLSale.class)
+                .setParameter("scope", this.scope)
                 .setParameter("key", key)
                 .uniqueResultOptional();
     }

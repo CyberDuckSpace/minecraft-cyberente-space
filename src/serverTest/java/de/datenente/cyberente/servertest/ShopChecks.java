@@ -145,8 +145,8 @@ final class ShopChecks {
     /** Two servers with the same database: no sale counts twice and nobody earns more than allowed. */
     void database(TradeWorld world) {
         LocalDate day = LocalDate.of(2026, 12, 29);
-        SalesDatabase a = new SalesDatabase(() -> world.database);
-        SalesDatabase b = new SalesDatabase(() -> world.database);
+        SalesDatabase a = new SalesDatabase(() -> world.database, TradeWorld.SCOPE);
+        SalesDatabase b = new SalesDatabase(() -> world.database, TradeWorld.SCOPE);
         this.server.check("a sale is written down once, also from two servers at the same time", () -> {
             UUID player = world.player(0);
             String key = "test:" + UUID.randomUUID();

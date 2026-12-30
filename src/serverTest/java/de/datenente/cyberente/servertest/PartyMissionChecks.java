@@ -31,6 +31,7 @@ import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.party.PartyMember;
 import de.datenente.cyberente.party.PartyRole;
 import de.datenente.cyberente.party.PartySetting;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionDatabase;
@@ -63,9 +64,11 @@ final class PartyMissionChecks {
 
     PartyMissionChecks(SpaceServerTest test, Missions missions) {
         this.missions = missions;
+        CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
         this.database = new PartyDatabase(
-                JavaPlugin.getPlugin(CyberEnteCore.class).getDatabases().openFor(test, MissionDatabase.ENTITIES),
+                core.getDatabases().openFor(test, MissionDatabase.ENTITIES),
                 new MissionRules(List.copyOf(missions.all())),
+                core.getCoreConfig().getDataScopes().key(DataKind.MISSIONS),
                 Clock.systemDefaultZone());
     }
 

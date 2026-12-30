@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.storage;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -44,16 +47,21 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(
         name = "space_storage",
-        indexes = @Index(name = "ix_space_storage_server", columnList = "lockServer"),
+        indexes = @Index(name = "ix_space_storage_server", columnList = "scope, lockServer"),
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_storage_compartment",
-                        columnNames = {"playerUuid", "base", "compartment"}))
-public class SQLCompartment {
+                        columnNames = {"scope", "playerUuid", "base", "compartment"}))
+@DataOf(DataKind.SPACE)
+public class SQLCompartment implements Scoped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
 
     @Column(nullable = false, length = 36)
     private String playerUuid;
@@ -94,7 +102,8 @@ public class SQLCompartment {
     @Column(length = 100)
     private @Nullable String purchaseKey;
 
-    SQLCompartment(Compartment compartment) {
+    SQLCompartment(String scope, Compartment compartment) {
+        this.scope = scope;
         this.playerUuid = compartment.player().toString();
         this.base = compartment.base();
         this.compartment = compartment.number();

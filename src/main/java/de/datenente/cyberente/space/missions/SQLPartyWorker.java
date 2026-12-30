@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -33,7 +36,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.util.UUID;
 import lombok.NoArgsConstructor;
 
-/** How far one player is in a {@link PartyRun} everybody does for themselves. */
+/** How far one player is in a {@link PartyRun} everybody does for themselves. Not copied, like the run. */
 @NoArgsConstructor
 @Entity
 @Table(
@@ -41,12 +44,17 @@ import lombok.NoArgsConstructor;
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_party_workers_run_player",
-                        columnNames = {"runUuid", "playerUuid"}))
-public class SQLPartyWorker {
+                        columnNames = {"scope", "runUuid", "playerUuid"}))
+@DataOf(value = DataKind.MISSIONS, copy = false)
+public class SQLPartyWorker implements Scoped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code missions} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
 
     @Column(nullable = false, length = 36)
     private String runUuid;
@@ -61,7 +69,8 @@ public class SQLPartyWorker {
     @Column(nullable = false)
     private boolean done;
 
-    SQLPartyWorker(String run, UUID player) {
+    SQLPartyWorker(String scope, String run, UUID player) {
+        this.scope = scope;
         this.runUuid = run;
         this.playerUuid = player.toString();
     }

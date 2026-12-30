@@ -102,6 +102,11 @@ public final class Cashier {
         this.money = money;
     }
 
+    /** Where money for players is written down, in the transaction that earns it. */
+    public Payouts payouts() {
+        return this.payouts;
+    }
+
     /** Empty while the money is switched off. */
     public Optional<MoneyService> money() {
         return this.money.get();

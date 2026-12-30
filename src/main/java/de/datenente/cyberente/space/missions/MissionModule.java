@@ -28,6 +28,7 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.combat.HitRules;
@@ -161,19 +162,20 @@ public final class MissionModule {
         MissionCatalog catalog = new MissionCatalog(logger, this::item, rules);
         MissionEvents events = new MissionEvents(tasks);
         Clock clock = Clock.systemDefaultZone();
-        MissionDatabase database = new MissionDatabase(this.connection, rules, clock, events);
+        String scope = services.core().getCoreConfig().getDataScopes().key(DataKind.MISSIONS);
+        MissionDatabase database = new MissionDatabase(this.connection, rules, scope, clock, events);
         MissionWallet wallet = new MissionWallet(
                 logger, tasks, messages, database, services.core()::getMoney, services.core()::getCoins);
         listen(wallet);
-        PartyRuns runs =
-                new PartyRuns(new PartyDatabase(this.connection, rules, clock), rules, services.core()::getParties);
+        PartyRuns runs = new PartyRuns(
+                new PartyDatabase(this.connection, rules, scope, clock), rules, services.core()::getParties);
         this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
         GearKeeper gear = new GearKeeper(tasks, messages, this.board, shop);
         this.board.onChange(gear::clean);
         listen(new GearListener(gear));
 
-        AdminDatabase admin = new AdminDatabase(this.connection, rules, clock, events);
+        AdminDatabase admin = new AdminDatabase(this.connection, rules, scope, clock, events);
         LeaderPlaces leaderPlaces = new LeaderPlaces();
         MissionCompass compass = new MissionCompass(
                 services.compass(), messages, ShipHint.of(messages, services.features()), this.board, leaderPlaces);

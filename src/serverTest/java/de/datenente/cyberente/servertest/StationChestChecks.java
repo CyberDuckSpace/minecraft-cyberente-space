@@ -95,7 +95,7 @@ final class StationChestChecks {
     }
 
     private static ChestDatabase chest(TradeWorld world, String server) {
-        return new ChestDatabase(world.database, server, world.clock);
+        return new ChestDatabase(world.database, server, TradeWorld.SCOPE, world.clock);
     }
 
     private static ChestOrder order(PageKey page, Kind kind, int slot, ItemStack item) {
@@ -187,9 +187,11 @@ final class StationChestChecks {
     private static void oldPage(TradeWorld world, PageKey page, ItemStack[] items, long paid) throws Exception {
         await(write(
                 world,
-                "INSERT INTO space_station_chest (base, pageNumber, slots, contents, stacks, version, paid)"
-                        + " VALUES (:base, :number, :slots, :contents, :slots, :version, :paid)",
+                "INSERT INTO space_station_chest (scope, base, pageNumber, slots, contents, stacks, version, paid)"
+                        + " VALUES (:scope, :base, :number, :slots, :contents, :slots, :version, :paid)",
                 Map.of(
+                        "scope",
+                        TradeWorld.SCOPE,
                         "base",
                         page.base(),
                         "number",
@@ -231,7 +233,8 @@ final class StationChestChecks {
         StationChest chest = await(a.look(first.base()));
         is(StationChest.PAGES + 1, chest.pages().size(), "pages");
         is(OLD_SLOTS, chest.pages().get(1).used(), "used");
-        String paid = "SELECT paid FROM space_station_chest WHERE base = :key AND pageNumber = 1";
+        String paid = "SELECT paid FROM space_station_chest WHERE scope = '" + TradeWorld.SCOPE
+                + "' AND base = :key AND pageNumber = 1";
         is(PAID, read(world, paid, first.base(), Long.class), "recorded money");
 
         ChestOrder put = order(first, Kind.PUT, 0, ItemStack.of(Material.DIRT, STACK));

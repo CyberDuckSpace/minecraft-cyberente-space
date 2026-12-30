@@ -38,15 +38,24 @@ public class FlagDatabase implements HibernateDatabase {
     private final HibernateConnection hibernateConnection;
     private final Executor executor;
 
-    public FlagDatabase(final HibernateConnection hibernateConnection, final Executor executor) {
+    /** Key of the flags of this server or group (ADR-074). */
+    private final String scope;
+
+    /** @param scope from {@code DataScopes}, for {@code space} */
+    public FlagDatabase(final HibernateConnection hibernateConnection, final Executor executor, final String scope) {
         this.hibernateConnection = hibernateConnection;
         this.executor = executor;
+        this.scope = scope;
     }
 
     public CompletableFuture<List<FlagData>> loadAll() {
         return this.supplyAsync(
                 "load flags",
-                session -> session.createNamedQuery(SQLFlag.HQL_GET_ALL, SQLFlag.class).getResultList().stream()
+                session -> session
+                        .createNamedQuery(SQLFlag.HQL_GET_ALL, SQLFlag.class)
+                        .setParameter("scope", this.scope)
+                        .getResultList()
+                        .stream()
                         .map(FlagDatabase::toData)
                         .toList());
     }
@@ -54,6 +63,7 @@ public class FlagDatabase implements HibernateDatabase {
     public CompletableFuture<Void> create(final FlagData data) {
         return this.supplyAsync("create flag", session -> {
             session.persist(new SQLFlag(
+                    this.scope,
                     data.id().toString(),
                     data.world(),
                     data.x(),
@@ -73,7 +83,9 @@ public class FlagDatabase implements HibernateDatabase {
     public CompletableFuture<Boolean> delete(final UUID flagId) {
         return this.supplyAsync(
                 "delete flag",
-                session -> session.createMutationQuery("delete from SQLFlag f where f.flagUuid = :flagUuid")
+                session -> session.createMutationQuery(
+                                        "delete from SQLFlag f where f.scope = :scope and f.flagUuid = :flagUuid")
+                                .setParameter("scope", this.scope)
                                 .setParameter("flagUuid", flagId.toString())
                                 .executeUpdate()
                         > 0);
@@ -83,7 +95,9 @@ public class FlagDatabase implements HibernateDatabase {
     public CompletableFuture<Integer> deleteWorld(final String worldName) {
         return this.supplyAsync(
                 "delete flags of world",
-                session -> session.createMutationQuery("delete from SQLFlag f where f.worldName = :worldName")
+                session -> session.createMutationQuery(
+                                "delete from SQLFlag f where f.scope = :scope and f.worldName = :worldName")
+                        .setParameter("scope", this.scope)
                         .setParameter("worldName", worldName)
                         .executeUpdate());
     }

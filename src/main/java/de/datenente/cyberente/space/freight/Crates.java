@@ -27,22 +27,41 @@ import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.Session;
+import org.jspecify.annotations.Nullable;
 
-/** Steps with one crate that several transactions have in common. */
+/** Steps with one crate that several transactions have in common, under the key of this server or group (ADR-074). */
 final class Crates {
 
-    private Crates() {}
+    private final String scope;
+
+    /** @param scope from {@code DataScopes}, for {@code space} */
+    Crates(String scope) {
+        this.scope = scope;
+    }
+
+    String scope() {
+        return this.scope;
+    }
+
+    /** Not locked. */
+    @Nullable SQLCrate find(Session session, String id) {
+        return session.find(SQLCrate.class, new SQLCrate.Key(this.scope, id));
+    }
 
     /** Locked until the end of the transaction. */
-    static Optional<SQLCrate> lock(Session session, UUID crate) {
-        return session.createSelectionQuery("FROM SQLCrate row WHERE row.id = :id", SQLCrate.class)
+    Optional<SQLCrate> lock(Session session, UUID crate) {
+        return session.createSelectionQuery(
+                        "FROM SQLCrate row WHERE row.scope = :scope AND row.id = :id", SQLCrate.class)
+                .setParameter("scope", this.scope)
                 .setParameter("id", crate.toString())
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();
     }
 
-    static long count(Session session, UUID owner) {
-        return session.createSelectionQuery("SELECT COUNT(*) FROM SQLCrate row WHERE row.owner = :owner", Long.class)
+    long count(Session session, UUID owner) {
+        return session.createSelectionQuery(
+                        "SELECT COUNT(*) FROM SQLCrate row WHERE row.scope = :scope AND row.owner = :owner", Long.class)
+                .setParameter("scope", this.scope)
                 .setParameter("owner", owner.toString())
                 .getSingleResult();
     }

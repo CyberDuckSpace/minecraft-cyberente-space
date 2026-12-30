@@ -42,7 +42,7 @@ public final class CrateStorage {
     /** The base of a crate is this and its id. */
     static final String PREFIX = "crate:";
 
-    /** In place of a server. Server names have no exclamation mark, see {@link StorageRecovery}. */
+    /** In place of a server. The ids of servers have no exclamation mark. */
     private static final String SEAL = "sealed!";
 
     private static final String REMOVED = "removed!";
@@ -55,7 +55,19 @@ public final class CrateStorage {
         IN_USE
     }
 
-    private CrateStorage() {}
+    /** Key of the storages of this server or group (ADR-074). */
+    private final String scope;
+
+    private final Deliveries deliveries;
+
+    /**
+     * @param scope from {@code DataScopes}, for {@code space}
+     * @param deliveries of the same key
+     */
+    public CrateStorage(String scope, Deliveries deliveries) {
+        this.scope = scope;
+        this.deliveries = deliveries;
+    }
 
     static String base(UUID crate) {
         return PREFIX + crate;
@@ -66,20 +78,20 @@ public final class CrateStorage {
     }
 
     /** For a box that is not as large as a loading crate. */
-    public static void create(Session session, UUID owner, UUID crate, int slots) {
+    public void create(Session session, UUID owner, UUID crate, int slots) {
         if (lock(session, owner, crate).isPresent()) return;
-        SQLCompartment row = new SQLCompartment(compartment(owner, crate));
+        SQLCompartment row = new SQLCompartment(this.scope, compartment(owner, crate));
         row.setSlots(slots);
         session.persist(row);
     }
 
     /** Whether something is in it or on its way into it. */
-    public static boolean isEmpty(Session session, UUID owner, UUID crate) {
+    public boolean isEmpty(Session session, UUID owner, UUID crate) {
         return stacks(session, owner, crate) == 0 && !isMoreWaiting(session, owner, crate);
     }
 
     /** Whether somebody looks into it, or did when a server crashed. */
-    public static boolean isOpen(Session session, UUID owner, UUID crate) {
+    public boolean isOpen(Session session, UUID owner, UUID crate) {
         return query(session, owner, crate)
                 .uniqueResultOptional()
                 .map(SQLCompartment::getLockServer)
@@ -87,7 +99,7 @@ public final class CrateStorage {
                 .isPresent();
     }
 
-    public static Sealing seal(Session session, UUID owner, UUID crate) {
+    public Sealing seal(Session session, UUID owner, UUID crate) {
         SQLCompartment row = lock(session, owner, crate).orElse(null);
         if (row == null) return Sealing.EMPTY;
         if (row.getLockServer() != null) return Sealing.IN_USE;
@@ -97,14 +109,14 @@ public final class CrateStorage {
     }
 
     /** The goods stay in the crate and its owner can open it again. */
-    public static void unseal(Session session, UUID owner, UUID crate) {
+    public void unseal(Session session, UUID owner, UUID crate) {
         lock(session, owner, crate)
                 .filter(row -> SEAL.equals(row.getLockServer()))
                 .ifPresent(row -> row.setLockServer(null));
     }
 
     /** How many slots are used, without locking anything. */
-    public static int stacks(Session session, UUID owner, UUID crate) {
+    public int stacks(Session session, UUID owner, UUID crate) {
         return query(session, owner, crate)
                 .uniqueResultOptional()
                 .map(SQLCompartment::getStacks)
@@ -112,7 +124,7 @@ public final class CrateStorage {
     }
 
     /** What is in it, without locking anything. */
-    public static List<ItemStack> goods(Session session, UUID owner, UUID crate) {
+    public List<ItemStack> goods(Session session, UUID owner, UUID crate) {
         return query(session, owner, crate)
                 .uniqueResultOptional()
                 .map(row -> StoredItems.list(row.getContents()))
@@ -125,20 +137,21 @@ public final class CrateStorage {
      * @param key see {@link StorageService#put}
      * @return false if it is open somewhere; then nothing happens
      */
-    public static boolean moveOut(Session session, UUID owner, UUID crate, String base, String key) {
+    public boolean moveOut(Session session, UUID owner, UUID crate, String base, String key) {
         SQLCompartment row = lock(session, owner, crate).orElse(null);
         if (row != null) {
             if (row.getLockServer() != null && !SEAL.equals(row.getLockServer())) return false;
-            if (row.getStacks() > 0) Deliveries.add(session, owner, base, row.getContents(), key);
+            if (row.getStacks() > 0) this.deliveries.add(session, owner, base, row.getContents(), key);
             row.setContents(null);
             row.setStacks(0);
             row.setVersion(row.getVersion() + 1);
             row.setLockServer(null);
         }
         // What was at the mouse in a crash
-        session.createMutationQuery("UPDATE SQLDelivery row SET row.base = :base"
-                        + " WHERE row.playerUuid = :owner AND row.base = :crate AND row.items IS NOT NULL")
+        session.createMutationQuery("UPDATE SQLDelivery row SET row.base = :base WHERE row.scope = :scope"
+                        + " AND row.playerUuid = :owner AND row.base = :crate AND row.items IS NOT NULL")
                 .setParameter("base", base)
+                .setParameter("scope", this.scope)
                 .setParameter("owner", owner.toString())
                 .setParameter("crate", base(crate))
                 .executeUpdate();
@@ -151,10 +164,10 @@ public final class CrateStorage {
      *
      * @return false if there is something in it or it is open; then nothing happens
      */
-    public static boolean remove(Session session, UUID owner, UUID crate) {
+    public boolean remove(Session session, UUID owner, UUID crate) {
         SQLCompartment row = lock(session, owner, crate).orElse(null);
         if (row == null) {
-            row = new SQLCompartment(compartment(owner, crate));
+            row = new SQLCompartment(this.scope, compartment(owner, crate));
             session.persist(row);
         }
         if (row.getStacks() > 0 || row.getLockServer() != null || isMoreWaiting(session, owner, crate)) return false;
@@ -163,17 +176,19 @@ public final class CrateStorage {
     }
 
     /** For a crate that is there (again), e.g. because the world is older than the database after a crash. */
-    public static void restore(Session session, UUID owner, UUID crate) {
+    public void restore(Session session, UUID owner, UUID crate) {
         lock(session, owner, crate)
                 .filter(row -> REMOVED.equals(row.getLockServer()))
                 .ifPresent(row -> row.setLockServer(null));
     }
 
-    private static boolean isMoreWaiting(Session session, UUID owner, UUID crate) {
+    private boolean isMoreWaiting(Session session, UUID owner, UUID crate) {
         return session.createSelectionQuery(
                                 "SELECT COUNT(*) FROM SQLDelivery row"
-                                        + " WHERE row.playerUuid = :owner AND row.base = :crate AND row.items IS NOT NULL",
+                                        + " WHERE row.scope = :scope AND row.playerUuid = :owner AND row.base = :crate"
+                                        + " AND row.items IS NOT NULL",
                                 Long.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("owner", owner.toString())
                         .setParameter("crate", base(crate))
                         .getSingleResult()
@@ -181,16 +196,18 @@ public final class CrateStorage {
     }
 
     /** Until the end of the transaction. */
-    private static Optional<SQLCompartment> lock(Session session, UUID owner, UUID crate) {
+    private Optional<SQLCompartment> lock(Session session, UUID owner, UUID crate) {
         return query(session, owner, crate)
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();
     }
 
-    private static SelectionQuery<SQLCompartment> query(Session session, UUID owner, UUID crate) {
+    private SelectionQuery<SQLCompartment> query(Session session, UUID owner, UUID crate) {
         return session.createSelectionQuery(
-                        "FROM SQLCompartment row WHERE row.playerUuid = :owner AND row.base = :crate",
+                        "FROM SQLCompartment row WHERE row.scope = :scope AND row.playerUuid = :owner"
+                                + " AND row.base = :crate",
                         SQLCompartment.class)
+                .setParameter("scope", this.scope)
                 .setParameter("owner", owner.toString())
                 .setParameter("crate", base(crate));
     }

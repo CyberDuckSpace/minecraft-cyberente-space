@@ -29,6 +29,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.lobby.RaceCorner;
+import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import de.datenente.cyberente.space.race.money.StakeDatabase;
 import de.datenente.cyberente.space.race.money.Stakes;
@@ -215,9 +216,8 @@ final class RaceChecks {
     }
 
     private static Stakes stakes(TradeWorld world) {
-        return new Stakes(
-                new StakeDatabase(world.database, TradeWorld.SERVER_A, world.clock),
-                world.cashier(TradeWorld.SERVER_A));
+        Cashier cashier = world.cashier(TradeWorld.SERVER_A);
+        return new Stakes(new StakeDatabase(world.database, cashier.payouts(), world.clock), cashier);
     }
 
     private static UUID paid(Stakes stakes, List<UUID> players) throws Exception {

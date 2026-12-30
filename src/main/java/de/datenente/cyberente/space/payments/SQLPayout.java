@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.payments;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -42,12 +45,13 @@ import lombok.Setter;
 @Entity
 @Table(
         name = SQLPayout.TABLE,
-        indexes = @Index(name = "ix_space_payouts_open", columnList = "server, isPaid"),
+        indexes = @Index(name = "ix_space_payouts_open", columnList = "scope, server, isPaid"),
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_payouts_key",
-                        columnNames = {"payoutKey"}))
-public class SQLPayout {
+                        columnNames = {"scope", "payoutKey"}))
+@DataOf(DataKind.BANK)
+public class SQLPayout implements Scoped {
 
     static final String TABLE = "space_payouts";
 
@@ -55,7 +59,11 @@ public class SQLPayout {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Also the key of the booking. */
+    /** {@link Scoped}: key of the server or group of {@code bank} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
+
+    /** Also the key of the booking, so a copy in another group is paid only once. */
     @Column(nullable = false, length = 150)
     private String payoutKey;
 

@@ -30,7 +30,6 @@ import de.datenente.cyberente.space.payments.Cashier.Charge;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import de.datenente.cyberente.space.payments.Cashier.Receipt;
 import de.datenente.cyberente.space.payments.Cashier.Reservation;
-import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.stationchest.SQLChestPayment.State;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
@@ -61,7 +60,10 @@ public final class ChestRefunds implements HibernateDatabase {
     private final String server;
     private final Cashier cashier;
 
-    /** @param server the name of this server in the database: each one cares for its own payments */
+    /**
+     * @param server the id of this server in the database: each one cares for its own payments. The table is not per
+     *     server or group (ADR-074): it is only read to give back what is left from before.
+     */
     public ChestRefunds(Logger logger, PluginDatabase database, String server, Cashier cashier) {
         this.logger = logger;
         this.database = database;
@@ -161,7 +163,7 @@ public final class ChestRefunds implements HibernateDatabase {
                     .getSingleResult();
             if (row.getState() != State.OPEN) return null;
             row.setState(State.REFUSED);
-            Payouts.add(session, charge.player(), back, REASON, charge.key() + BACK, this.server);
+            this.cashier.payouts().add(session, charge.player(), back, REASON, charge.key() + BACK);
             return null;
         });
     }

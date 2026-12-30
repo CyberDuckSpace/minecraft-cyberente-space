@@ -29,16 +29,58 @@ import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.Session;
 
-/** Steps with one order that several transactions have in common. */
+/** Steps with one order that several transactions have in common, under the key of this server or group (ADR-074). */
 final class Orders {
 
-    private Orders() {}
+    private final String scope;
+    private final Payouts payouts;
+
+    /**
+     * @param scope from {@code DataScopes}, for {@code space}
+     * @param payouts where a wage goes back, under the key of the bank
+     */
+    Orders(String scope, Payouts payouts) {
+        this.scope = scope;
+        this.payouts = payouts;
+    }
 
     /** Locked until the end of the transaction. */
-    static Optional<SQLOrder> lock(Session session, UUID order) {
-        return session.createSelectionQuery("FROM SQLOrder row WHERE row.id = :id", SQLOrder.class)
+    Optional<SQLOrder> lock(Session session, UUID order) {
+        return session.createSelectionQuery(
+                        "FROM SQLOrder row WHERE row.scope = :scope AND row.id = :id", SQLOrder.class)
+                .setParameter("scope", this.scope)
                 .setParameter("id", order.toString())
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .uniqueResultOptional();
+    }
+
+    /** The one of a crate that is not over, not locked. */
+    Optional<SQLOrder> active(Session session, UUID crate) {
+        return session.createSelectionQuery(
+                        "FROM SQLOrder row WHERE row.scope = :scope AND row.activeCrate = :crate", SQLOrder.class)
+                .setParameter("scope", this.scope)
+                .setParameter("crate", crate.toString())
+                .uniqueResultOptional();
+    }
+
+    /** Only with the crate locked: then no new one can come. */
+    Optional<SQLOrder> lockActive(Session session, UUID crate) {
+        return session.createSelectionQuery(
+                        "SELECT row.id FROM SQLOrder row WHERE row.scope = :scope AND row.activeCrate = :crate",
+                        String.class)
+                .setParameter("scope", this.scope)
+                .setParameter("crate", crate.toString())
+                .uniqueResultOptional()
+                .flatMap(id -> lock(session, UUID.fromString(id)))
+                .filter(row -> row.getActiveCrate() != null);
+    }
+
+    /** The crate of an order, not locked. */
+    Optional<String> crateOf(Session session, UUID order) {
+        return session.createSelectionQuery(
+                        "SELECT row.crate FROM SQLOrder row WHERE row.scope = :scope AND row.id = :id", String.class)
+                .setParameter("scope", this.scope)
+                .setParameter("id", order.toString())
                 .uniqueResultOptional();
     }
 
@@ -50,8 +92,8 @@ final class Orders {
     }
 
     /** Ends an order whose wage is paid; the customer gets it back. */
-    static void refund(Session session, SQLOrder row) {
-        Payouts.add(
+    void refund(Session session, SQLOrder row) {
+        pay(
                 session,
                 UUID.fromString(row.getOwner()),
                 row.getWage(),
@@ -59,6 +101,11 @@ final class Orders {
                 "space:freight:refund:" + row.getId(),
                 row.getServer());
         end(row, OrderState.CANCELLED);
+    }
+
+    /** Money of an order for a player, see {@link Payouts#add}. */
+    void pay(Session session, UUID player, long amount, String reason, String key, String server) {
+        this.payouts.add(session, player, amount, reason, key, server);
     }
 
     /** Others can accept it again. */

@@ -31,26 +31,42 @@ import java.util.UUID;
 import org.hibernate.Session;
 import org.jspecify.annotations.Nullable;
 
-/** Steps with one cargo box that several transactions have in common. */
+/** Steps with one cargo box that several transactions have in common, under the key of this server or group (ADR-074). */
 final class Boxes {
 
-    private Boxes() {}
+    private final Crates crates;
+    private final Orders orders;
+    private final CrateStorage storage;
+
+    Boxes(Crates crates, Orders orders, CrateStorage storage) {
+        this.crates = crates;
+        this.orders = orders;
+        this.storage = storage;
+    }
+
+    /** Not locked. */
+    @Nullable SQLCargoBox find(Session session, String id) {
+        return session.find(SQLCargoBox.class, new SQLCargoBox.Key(this.crates.scope(), id));
+    }
+
+    boolean isBox(Session session, UUID crate) {
+        return find(session, crate.toString()) != null;
+    }
 
     /** Locks crate and box until the end of the transaction, in this order. Empty for a loading crate that is a block. */
-    static Optional<SQLCargoBox> lock(Session session, UUID id) {
-        Crates.lock(session, id);
-        return session.createSelectionQuery("FROM SQLCargoBox row WHERE row.id = :id", SQLCargoBox.class)
+    Optional<SQLCargoBox> lock(Session session, UUID id) {
+        this.crates.lock(session, id);
+        return session.createSelectionQuery(
+                        "FROM SQLCargoBox row WHERE row.scope = :scope AND row.id = :id", SQLCargoBox.class)
+                .setParameter("scope", this.crates.scope())
                 .setParameter("id", id.toString())
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();
     }
 
     /** The box of an order. Before the order itself is locked. */
-    static Optional<SQLCargoBox> lockOf(Session session, UUID order) {
-        return session.createSelectionQuery("SELECT row.crate FROM SQLOrder row WHERE row.id = :id", String.class)
-                .setParameter("id", order.toString())
-                .uniqueResultOptional()
-                .flatMap(crate -> lock(session, UUID.fromString(crate)));
+    Optional<SQLCargoBox> lockOf(Session session, UUID order) {
+        return this.orders.crateOf(session, order).flatMap(crate -> lock(session, UUID.fromString(crate)));
     }
 
     static void changed(SQLCargoBox box, Instant now) {
@@ -59,13 +75,13 @@ final class Boxes {
     }
 
     /** It stands there from now on. */
-    static void stand(Session session, SQLCargoBox box, String server, BoxPlace place, Instant now) {
+    void stand(Session session, SQLCargoBox box, String server, BoxPlace place, Instant now) {
         box.setState(BoxState.STANDING);
         box.setServer(server);
         box.setPlace(place.save());
         leaveShip(box);
         changed(box, now);
-        Crates.lock(session, UUID.fromString(box.getId())).ifPresent(crate -> {
+        this.crates.lock(session, UUID.fromString(box.getId())).ifPresent(crate -> {
             crate.setServer(server);
             crate.setWorld(place.world());
             crate.setX(place.blockX());
@@ -86,21 +102,21 @@ final class Boxes {
     }
 
     /** Its order is over and was not delivered: it can be opened again and stands where the carrier has found it. */
-    static void bringBack(Session session, SQLCargoBox box, SQLOrder order, Instant now) {
-        CrateStorage.unseal(session, UUID.fromString(box.getOwner()), UUID.fromString(box.getId()));
+    void bringBack(Session session, SQLCargoBox box, SQLOrder order, Instant now) {
+        this.storage.unseal(session, UUID.fromString(box.getOwner()), UUID.fromString(box.getId()));
         if (box.getHome() == null) return;
         stand(session, box, order.getServer(), BoxPlace.parse(box.getHome()), now);
         box.setHome(null);
     }
 
     /** It is an item now. Its content must have left it. */
-    static void end(Session session, SQLCargoBox box, @Nullable String packedBy, Instant now) {
+    void end(Session session, SQLCargoBox box, @Nullable String packedBy, Instant now) {
         box.setState(BoxState.GONE);
         box.setPackedBy(packedBy);
         box.setHome(null);
         leaveShip(box);
         changed(box, now);
-        CrateStorage.remove(session, UUID.fromString(box.getOwner()), UUID.fromString(box.getId()));
-        Crates.lock(session, UUID.fromString(box.getId())).ifPresent(session::remove);
+        this.storage.remove(session, UUID.fromString(box.getOwner()), UUID.fromString(box.getId()));
+        this.crates.lock(session, UUID.fromString(box.getId())).ifPresent(session::remove);
     }
 }

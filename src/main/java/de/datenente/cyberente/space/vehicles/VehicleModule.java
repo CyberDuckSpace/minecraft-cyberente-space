@@ -32,6 +32,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RocketItem;
 import de.datenente.cyberente.space.combat.RocketListener;
@@ -143,8 +144,11 @@ public final class VehicleModule {
                 player -> core.getParties().flatMap(parties -> parties.of(player)),
                 System::currentTimeMillis,
                 services.messages());
-        this.controlStorage = new ControlStorage(core.getDatabases()
-                .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class));
+        this.controlStorage = new ControlStorage(
+                core.getDatabases()
+                        .openShared(
+                                core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class),
+                core.getCoreConfig().getDataScopes().key(DataKind.SPACE));
         this.style = new ControlStyle(core.getSettingStore(), services.messages());
         this.menus =
                 core.getMenus().in(core.getMenuAreas().add(SpaceMenus.tab(services.messages()), this.style.area()));

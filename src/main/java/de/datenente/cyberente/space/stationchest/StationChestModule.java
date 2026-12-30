@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.payments.Cashier;
@@ -54,7 +55,11 @@ public final class StationChestModule {
     public StationChestModule(Services services, StorageModule storage, Cashier cashier, BooleanSupplier enabled) {
         TaskScheduler scheduler = services.scheduler();
         Messages messages = services.messages();
-        ChestDatabase database = new ChestDatabase(storage.connection(), storage.server(), Clock.systemUTC());
+        ChestDatabase database = new ChestDatabase(
+                storage.connection(),
+                storage.server(),
+                services.core().getCoreConfig().getDataScopes().key(DataKind.SPACE),
+                Clock.systemUTC());
         this.desk = new ChestDesk(scheduler, messages, database, enabled);
         this.desk.start();
         new ChestRefunds(services.plugin().getLogger(), storage.connection(), storage.server(), cashier)

@@ -44,21 +44,28 @@ final class MissionTables {
 
     private final MissionRules rules;
 
-    MissionTables(MissionRules rules) {
+    /** Key of the missions of this server or group (ADR-074). */
+    private final String scope;
+
+    /** @param scope from {@code DataScopes}, for {@code missions} */
+    MissionTables(MissionRules rules, String scope) {
         this.rules = rules;
+        this.scope = scope;
     }
 
-    static Map<String, SQLMission> rows(Session session, UUID player) {
+    Map<String, SQLMission> rows(Session session, UUID player) {
         return byMission(query(session, player));
     }
 
     /** The same, and nobody else changes them until the end of the transaction. */
-    static Map<String, SQLMission> lockedRows(Session session, UUID player) {
+    Map<String, SQLMission> lockedRows(Session session, UUID player) {
         return byMission(query(session, player).setLockMode(LockModeType.PESSIMISTIC_WRITE));
     }
 
-    private static SelectionQuery<SQLMission> query(Session session, UUID player) {
-        return session.createSelectionQuery("FROM SQLMission row WHERE row.playerUuid = :player", SQLMission.class)
+    private SelectionQuery<SQLMission> query(Session session, UUID player) {
+        return session.createSelectionQuery(
+                        "FROM SQLMission row WHERE row.scope = :scope AND row.playerUuid = :player", SQLMission.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString());
     }
 
@@ -71,9 +78,9 @@ final class MissionTables {
         return rows.values().stream().collect(Collectors.toMap(SQLMission::getMission, SQLMission::progress));
     }
 
-    static SQLMission row(Session session, UUID player, String mission, @Nullable SQLMission present) {
+    SQLMission row(Session session, UUID player, String mission, @Nullable SQLMission present) {
         if (present != null) return present;
-        SQLMission created = new SQLMission(player.toString(), mission);
+        SQLMission created = new SQLMission(this.scope, player.toString(), mission);
         session.persist(created);
         return created;
     }
@@ -89,8 +96,10 @@ final class MissionTables {
     Optional<SQLDailyMission> daily(
             Session session, UUID player, Leader leader, Map<String, SQLMission> rows, Moment now) {
         SQLDailyMission saved = session.createSelectionQuery(
-                        "FROM SQLDailyMission row WHERE row.playerUuid = :player AND row.leader = :leader",
+                        "FROM SQLDailyMission row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                + " AND row.leader = :leader",
                         SQLDailyMission.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
                 .setParameter("leader", leader.id())
                 .uniqueResult();
@@ -101,7 +110,8 @@ final class MissionTables {
             Optional<DailyMission> chosen =
                     DailyMission.choose(this.rules.dailyCandidates(leader, progress(rows)), player, leader, now.day());
             if (chosen.isEmpty()) return Optional.empty();
-            SQLDailyMission today = saved == null ? new SQLDailyMission(player.toString(), leader.id()) : saved;
+            SQLDailyMission today =
+                    saved == null ? new SQLDailyMission(this.scope, player.toString(), leader.id()) : saved;
             today.store(chosen.get());
             if (saved == null) session.persist(today);
             saved = today;
@@ -118,11 +128,13 @@ final class MissionTables {
     }
 
     /** If several leaders had it as their daily mission, only one of them has it again: it was given up only once. */
-    static void reopenDaily(Session session, UUID player, Mission mission) {
+    void reopenDaily(Session session, UUID player, Mission mission) {
         session
                 .createSelectionQuery(
-                        "FROM SQLDailyMission row WHERE row.playerUuid = :player AND row.mission = :mission",
+                        "FROM SQLDailyMission row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                + " AND row.mission = :mission",
                         SQLDailyMission.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
                 .setParameter("mission", mission.id())
                 .list()
@@ -133,14 +145,15 @@ final class MissionTables {
     }
 
     /** Locked, a payment and a finished mission can come at the same time. */
-    static Optional<SQLPoints> points(Session session, UUID player) {
-        return Optional.ofNullable(session.find(SQLPoints.class, player.toString(), LockModeType.PESSIMISTIC_WRITE));
+    Optional<SQLPoints> points(Session session, UUID player) {
+        return Optional.ofNullable(session.find(
+                SQLPoints.class, new SQLPoints.Key(this.scope, player.toString()), LockModeType.PESSIMISTIC_WRITE));
     }
 
-    private static void addPoints(Session session, UUID player, int amount) {
+    private void addPoints(Session session, UUID player, int amount) {
         points(session, player)
                 .orElseGet(() -> {
-                    SQLPoints created = new SQLPoints(player.toString());
+                    SQLPoints created = new SQLPoints(this.scope, player.toString());
                     session.persist(created);
                     return created;
                 })
@@ -148,28 +161,32 @@ final class MissionTables {
     }
 
     /** What a finished stage brings: the money at once, the item with money once the player comes to a leader. */
-    static void addEarnings(Session session, UUID player, Mission mission, int coins, int coinItem) {
+    void addEarnings(Session session, UUID player, Mission mission, int coins, int coinItem) {
         addPoints(session, player, coins);
-        if (coinItem > 0) session.persist(new SQLCoinReward(player, mission.id(), coinItem));
+        if (coinItem > 0) session.persist(new SQLCoinReward(this.scope, player, mission.id(), coinItem));
     }
 
     /** The player gets the rewards of these missions now, so the items with money are due as well. */
-    static void fetchCoinItems(Session session, UUID player, Collection<String> missions) {
+    void fetchCoinItems(Session session, UUID player, Collection<String> missions) {
         if (missions.isEmpty()) return;
         session.createSelectionQuery(
-                        "FROM SQLCoinReward row WHERE row.playerUuid = :player AND row.mission IN :missions",
+                        "FROM SQLCoinReward row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                + " AND row.mission IN :missions",
                         SQLCoinReward.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
                 .setParameter("missions", missions)
                 .list()
                 .forEach(SQLCoinReward::fetch);
     }
 
-    static List<CoinReward> dueCoinItems(Session session, UUID player) {
+    List<CoinReward> dueCoinItems(Session session, UUID player) {
         return session
                 .createSelectionQuery(
-                        "FROM SQLCoinReward row WHERE row.playerUuid = :player AND row.fetched ORDER BY row.id",
+                        "FROM SQLCoinReward row WHERE row.scope = :scope AND row.playerUuid = :player AND row.fetched"
+                                + " ORDER BY row.id",
                         SQLCoinReward.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
                 .list()
                 .stream()
@@ -177,8 +194,9 @@ final class MissionTables {
                 .toList();
     }
 
-    static void finishCoinItem(Session session, String key) {
-        session.createMutationQuery("DELETE FROM SQLCoinReward row WHERE row.rewardKey = :key")
+    void finishCoinItem(Session session, String key) {
+        session.createMutationQuery("DELETE FROM SQLCoinReward row WHERE row.scope = :scope AND row.rewardKey = :key")
+                .setParameter("scope", this.scope)
                 .setParameter("key", key)
                 .executeUpdate();
     }
@@ -187,8 +205,10 @@ final class MissionTables {
     List<SQLPartyReward> partyRewards(Session session, UUID player, LockModeType lock) {
         return session
                 .createSelectionQuery(
-                        "FROM SQLPartyReward reward WHERE reward.playerUuid = :player ORDER BY reward.id",
+                        "FROM SQLPartyReward reward WHERE reward.scope = :scope AND reward.playerUuid = :player"
+                                + " ORDER BY reward.id",
                         SQLPartyReward.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
                 .setLockMode(lock)
                 .list()

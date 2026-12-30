@@ -25,8 +25,6 @@ package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.hibernate.Transactions;
-import de.datenente.cyberente.space.storage.CrateStorage;
-import de.datenente.cyberente.space.storage.Deliveries;
 import de.datenente.cyberente.utils.hibernate.DatabaseUnavailableException;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
@@ -53,16 +51,18 @@ public final class BoxDatabase implements HibernateDatabase {
 
     private final PluginDatabase database;
     private final String server;
+    private final FreightRows rows;
     private final int maxBoxes;
     private final Clock clock;
 
     /**
-     * @param server the name of this server in the database
+     * @param server the id of this server in the database
      * @param maxBoxes how many a player can have at the same time, with loading crates
      */
-    public BoxDatabase(PluginDatabase database, String server, int maxBoxes, Clock clock) {
+    public BoxDatabase(PluginDatabase database, String server, FreightRows rows, int maxBoxes, Clock clock) {
         this.database = database;
         this.server = server;
+        this.rows = rows;
         this.maxBoxes = maxBoxes;
         this.clock = clock;
     }
@@ -104,7 +104,7 @@ public final class BoxDatabase implements HibernateDatabase {
     public CompletableFuture<Optional<CargoBox>> look(UUID id) {
         return supply(
                 "look at a cargo box",
-                session -> Optional.ofNullable(session.find(SQLCargoBox.class, id.toString()))
+                session -> Optional.ofNullable(this.rows.boxes().find(session, id.toString()))
                         .map(row -> box(session, row)));
     }
 
@@ -127,8 +127,10 @@ public final class BoxDatabase implements HibernateDatabase {
                 "look for cargo boxes",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLCargoBox row WHERE " + condition + " ORDER BY row.berth, row.id",
+                                "FROM SQLCargoBox row WHERE row.scope = :scope AND " + condition
+                                        + " ORDER BY row.berth, row.id",
                                 SQLCargoBox.class)
+                        .setParameter("scope", this.rows.scope())
                         .setParameter("value", value)
                         .setParameter("state", state)
                         .list()
@@ -137,13 +139,15 @@ public final class BoxDatabase implements HibernateDatabase {
                         .toList());
     }
 
-    private static CargoBox box(Session session, SQLCargoBox row) {
+    private CargoBox box(Session session, SQLCargoBox row) {
         UUID id = UUID.fromString(row.getId());
         UUID owner = UUID.fromString(row.getOwner());
-        SQLCrate crate = session.find(SQLCrate.class, row.getId());
+        SQLCrate crate = this.rows.crates().find(session, row.getId());
         Order order = crate == null
                 ? null
-                : FreightDatabase.activeOrder(session, id)
+                : this.rows
+                        .orders()
+                        .active(session, id)
                         .map(active -> Order.of(active, Crate.of(crate)))
                         .orElse(null);
         return new CargoBox(
@@ -156,7 +160,7 @@ public final class BoxDatabase implements HibernateDatabase {
                 row.where(),
                 row.getShip() == null ? null : UUID.fromString(row.getShip()),
                 row.getTarget(),
-                row.getState() == BoxState.GONE ? 0 : CrateStorage.stacks(session, owner, id),
+                row.getState() == BoxState.GONE ? 0 : this.rows.storage().stacks(session, owner, id),
                 order,
                 row.getMoved(),
                 row.getVersion());
@@ -171,8 +175,9 @@ public final class BoxDatabase implements HibernateDatabase {
     public CompletableFuture<Step> place(Placing placing) {
         return step("place a cargo box", placing.id(), (session, known) -> {
             if (known != null) return Result.DONE;
-            if (Crates.count(session, placing.owner()) >= this.maxBoxes) return Result.TOO_MANY;
+            if (this.rows.crates().count(session, placing.owner()) >= this.maxBoxes) return Result.TOO_MANY;
             SQLCrate crate = new SQLCrate();
+            crate.setScope(this.rows.scope());
             crate.setId(placing.id().toString());
             crate.setOwner(placing.owner().toString());
             crate.setOwnerName(placing.ownerName());
@@ -184,14 +189,20 @@ public final class BoxDatabase implements HibernateDatabase {
             crate.setPlaced(this.clock.instant());
             session.persist(crate);
             session.persist(row(crate, placing.size(), placing.place()));
-            CrateStorage.create(
-                    session, placing.owner(), placing.id(), placing.size().slots());
+            this.rows
+                    .storage()
+                    .create(
+                            session,
+                            placing.owner(),
+                            placing.id(),
+                            placing.size().slots());
             return Result.DONE;
         });
     }
 
     private SQLCargoBox row(SQLCrate crate, BoxSize size, BoxPlace place) {
         SQLCargoBox row = new SQLCargoBox();
+        row.setScope(crate.getScope());
         row.setId(crate.getId());
         row.setOwner(crate.getOwner());
         row.setOwnerName(crate.getOwnerName());
@@ -214,11 +225,11 @@ public final class BoxDatabase implements HibernateDatabase {
             if (row == null) return Result.GONE;
             if (trade.toString().equals(row.getPackedBy())) return Result.DONE;
             if (!standsHere(row)) return Result.GONE;
-            if (FreightDatabase.lockActiveOrder(session, id).isPresent()) return Result.SEALED;
+            if (this.rows.orders().lockActive(session, id).isPresent()) return Result.SEALED;
             UUID owner = UUID.fromString(row.getOwner());
-            if (CrateStorage.isOpen(session, owner, id)) return Result.IN_USE;
-            if (!CrateStorage.remove(session, owner, id)) return Result.NOT_EMPTY;
-            Boxes.end(session, row, trade.toString(), this.clock.instant());
+            if (this.rows.storage().isOpen(session, owner, id)) return Result.IN_USE;
+            if (!this.rows.storage().remove(session, owner, id)) return Result.NOT_EMPTY;
+            this.rows.boxes().end(session, row, trade.toString(), this.clock.instant());
             return Result.DONE;
         });
     }
@@ -237,14 +248,14 @@ public final class BoxDatabase implements HibernateDatabase {
     public CompletableFuture<Step> clear(UUID id, long version, String base, byte[] item) {
         return step("clear a cargo box", id, (session, row) -> {
             if (row == null || row.getState() == BoxState.GONE || row.getVersion() != version) return Result.GONE;
-            SQLOrder order = FreightDatabase.lockActiveOrder(session, id).orElse(null);
+            SQLOrder order = this.rows.orders().lockActive(session, id).orElse(null);
             // It is not known yet whether the wage is paid
             if (order != null && order.getState() == OrderState.POSTING) return Result.IN_USE;
             UUID owner = UUID.fromString(row.getOwner());
-            if (!CrateStorage.moveOut(session, owner, id, base, "box:clear:" + id)) return Result.IN_USE;
-            Deliveries.add(session, owner, base, item, "box:clear-item:" + id);
-            if (order != null) Orders.refund(session, order);
-            Boxes.end(session, row, null, this.clock.instant());
+            if (!this.rows.storage().moveOut(session, owner, id, base, "box:clear:" + id)) return Result.IN_USE;
+            this.rows.deliveries().add(session, owner, base, item, "box:clear-item:" + id);
+            if (order != null) this.rows.orders().refund(session, order);
+            this.rows.boxes().end(session, row, null, this.clock.instant());
             return Result.DONE;
         });
     }
@@ -257,14 +268,16 @@ public final class BoxDatabase implements HibernateDatabase {
             if (row == null || !standsHere(row)) return Result.GONE;
             Result refusal = takeIfCarrier(session, row, player);
             if (refusal != null) return refusal;
-            Boxes.stand(session, row, this.server, place, this.clock.instant());
+            this.rows.boxes().stand(session, row, this.server, place, this.clock.instant());
             return Result.DONE;
         });
     }
 
     /** Null if the player may take it away: a sealed one only the carrier of its order, in time. */
     private @Nullable Result takeIfCarrier(Session session, SQLCargoBox row, UUID player) {
-        SQLOrder order = FreightDatabase.lockActiveOrder(session, UUID.fromString(row.getId()))
+        SQLOrder order = this.rows
+                .orders()
+                .lockActive(session, UUID.fromString(row.getId()))
                 .orElse(null);
         if (order == null) return null;
         boolean isCarrier = order.getState() == OrderState.ACCEPTED
@@ -294,16 +307,18 @@ public final class BoxDatabase implements HibernateDatabase {
             row.setBerth(berth);
             row.setTarget(null);
             Boxes.changed(row, this.clock.instant());
-            FreightDatabase.lockActiveOrder(session, id).ifPresent(order -> order.setShip(ship.toString()));
+            this.rows.orders().lockActive(session, id).ifPresent(order -> order.setShip(ship.toString()));
             return Result.DONE;
         });
     }
 
-    private static @Nullable String freeBerth(Session session, UUID ship, int berths) {
+    private @Nullable String freeBerth(Session session, UUID ship, int berths) {
         Set<String> taken = session
                 .createSelectionQuery(
-                        "SELECT row.berth FROM SQLCargoBox row WHERE row.ship = :ship AND row.berth IS NOT NULL",
+                        "SELECT row.berth FROM SQLCargoBox row WHERE row.scope = :scope AND row.ship = :ship"
+                                + " AND row.berth IS NOT NULL",
                         String.class)
+                .setParameter("scope", this.rows.scope())
                 .setParameter("ship", ship.toString())
                 .list()
                 .stream()
@@ -321,8 +336,8 @@ public final class BoxDatabase implements HibernateDatabase {
     public CompletableFuture<Step> unload(UUID id, UUID ship, BoxPlace place) {
         return step("unload a cargo box", id, (session, row) -> {
             if (row == null || !isAboard(row, ship)) return Result.GONE;
-            if (FreightDatabase.lockActiveOrder(session, id).isPresent()) return Result.SEALED;
-            Boxes.stand(session, row, this.server, place, this.clock.instant());
+            if (this.rows.orders().lockActive(session, id).isPresent()) return Result.SEALED;
+            this.rows.boxes().stand(session, row, this.server, place, this.clock.instant());
             return Result.DONE;
         });
     }
@@ -351,10 +366,10 @@ public final class BoxDatabase implements HibernateDatabase {
     private Result bring(Session session, @Nullable SQLCargoBox row, String base) {
         if (row == null || row.getState() == BoxState.GONE) return Result.GONE;
         UUID id = UUID.fromString(row.getId());
-        if (FreightDatabase.lockActiveOrder(session, id).isPresent()) return Result.SEALED;
+        if (this.rows.orders().lockActive(session, id).isPresent()) return Result.SEALED;
         UUID owner = UUID.fromString(row.getOwner());
         String key = "box:bring:" + id + ":" + row.getVersion();
-        if (!CrateStorage.moveOut(session, owner, id, base, key)) return Result.IN_USE;
+        if (!this.rows.storage().moveOut(session, owner, id, base, key)) return Result.IN_USE;
         row.setTarget(null);
         row.setVersion(row.getVersion() + 1);
         return Result.DONE;
@@ -368,13 +383,16 @@ public final class BoxDatabase implements HibernateDatabase {
                 "look for old loading crates",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLCrate row WHERE row.server = :server"
-                                        + " AND row.id NOT IN (SELECT box.id FROM SQLCargoBox box)",
+                                "FROM SQLCrate row WHERE row.scope = :scope AND row.server = :server AND row.id NOT IN"
+                                        + " (SELECT box.id FROM SQLCargoBox box WHERE box.scope = :scope)",
                                 SQLCrate.class)
+                        .setParameter("scope", this.rows.scope())
                         .setParameter("server", this.server)
                         .list()
                         .stream()
-                        .filter(row -> FreightDatabase.activeOrder(session, UUID.fromString(row.getId()))
+                        .filter(row -> this.rows
+                                .orders()
+                                .active(session, UUID.fromString(row.getId()))
                                 .filter(order -> !canConvert(order))
                                 .isEmpty())
                         .map(Crate::of)
@@ -389,12 +407,16 @@ public final class BoxDatabase implements HibernateDatabase {
     public CompletableFuture<Step> convert(Crate crate) {
         return step("make a cargo box of a loading crate", crate.id(), (session, known) -> {
             if (known != null) return Result.DONE;
-            SQLCrate row = Crates.lock(session, crate.id())
+            SQLCrate row = this.rows
+                    .crates()
+                    .lock(session, crate.id())
                     .filter(found -> found.getServer().equals(this.server)
                             && Crate.of(found).isAt(crate))
                     .orElse(null);
             if (row == null) return Result.GONE;
-            if (FreightDatabase.lockActiveOrder(session, crate.id())
+            if (this.rows
+                    .orders()
+                    .lockActive(session, crate.id())
                     .filter(order -> !canConvert(order))
                     .isPresent()) return Result.SEALED;
             session.persist(row(row, BoxSize.LARGE, BoxPlace.of(crate)));
@@ -411,9 +433,10 @@ public final class BoxDatabase implements HibernateDatabase {
     /** Locks the box, does the work and tells how the box is afterwards, also if nothing was done. */
     private CompletableFuture<Step> step(String action, UUID id, Work work) {
         return supply(action, session -> {
-            Result result = work.run(session, Boxes.lock(session, id).orElse(null));
+            Result result =
+                    work.run(session, this.rows.boxes().lock(session, id).orElse(null));
             session.flush();
-            SQLCargoBox row = session.find(SQLCargoBox.class, id.toString());
+            SQLCargoBox row = this.rows.boxes().find(session, id.toString());
             return new Step(result, row == null ? null : box(session, row));
         });
     }

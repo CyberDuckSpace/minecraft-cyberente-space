@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import org.hibernate.Session;
+import org.jspecify.annotations.Nullable;
 
 /** The {@link StakeBook} in the database of the storage, where the {@link Payouts} are as well. */
 public final class StakeDatabase implements HibernateDatabase, StakeBook {
@@ -47,13 +48,20 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
     private static final String WON = "Race won";
 
     private final PluginDatabase database;
+    private final Payouts payouts;
     private final String server;
+
+    /** Key of the bank of this server or group (ADR-074). */
+    private final String scope;
+
     private final Clock clock;
 
-    /** @param server the name of this server in the database */
-    public StakeDatabase(PluginDatabase database, String server, Clock clock) {
+    /** @param payouts in the same database; its server and key are those of the stakes */
+    public StakeDatabase(PluginDatabase database, Payouts payouts, Clock clock) {
         this.database = database;
-        this.server = server;
+        this.payouts = payouts;
+        this.server = payouts.server();
+        this.scope = payouts.scope();
         this.clock = clock;
     }
 
@@ -77,6 +85,7 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
     public CompletableFuture<Boolean> reserve(Stake stake) {
         return supplyAsync("note a race stake of " + stake.player(), session -> {
             SQLRaceStake row = new SQLRaceStake();
+            row.setScope(this.scope);
             row.setId(stake.id().toString());
             row.setRace(stake.race().toString());
             row.setPlayerUuid(stake.player().toString());
@@ -113,9 +122,14 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
         });
     }
 
-    private static Optional<SQLRaceStake> lock(Session session, UUID stake, StakeState expected) {
-        return Optional.ofNullable(session.find(SQLRaceStake.class, stake.toString(), LockModeType.PESSIMISTIC_WRITE))
-                .filter(row -> row.getState() == expected);
+    private Optional<SQLRaceStake> lock(Session session, UUID stake, StakeState expected) {
+        return Optional.ofNullable(find(session, stake)).filter(row -> row.getState() == expected);
+    }
+
+    /** Locked until the end of the transaction. */
+    private @Nullable SQLRaceStake find(Session session, UUID stake) {
+        return session.find(
+                SQLRaceStake.class, new SQLRaceStake.Key(this.scope, stake.toString()), LockModeType.PESSIMISTIC_WRITE);
     }
     // endregion
 
@@ -125,7 +139,7 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
         return supplyAsync("give a race stake back to " + stake.player(), session -> {
             lock(session, stake.id(), StakeState.PAID).ifPresent(row -> {
                 row.setState(StakeState.RETURNED);
-                Payouts.add(session, stake.player(), stake.amount(), BACK, stake.backKey(), this.server);
+                this.payouts.add(session, stake.player(), stake.amount(), BACK, stake.backKey());
             });
             return null;
         });
@@ -137,7 +151,7 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
             long pot = 0;
             // Always in the same order: two tries at once must not wait for each other
             for (UUID stake : settlement.stakes().stream().sorted().toList()) {
-                SQLRaceStake row = session.find(SQLRaceStake.class, stake.toString(), LockModeType.PESSIMISTIC_WRITE);
+                SQLRaceStake row = find(session, stake);
                 boolean isInPot =
                         row != null && (row.getState() == StakeState.PAID || row.getState() == StakeState.SPENT);
                 if (!isInPot) continue;
@@ -145,8 +159,7 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
                 pot += row.getAmount();
             }
             Map<UUID, Long> gains = settlement.gains(pot);
-            gains.forEach(
-                    (player, gain) -> Payouts.add(session, player, gain, WON, settlement.key(player), this.server));
+            gains.forEach((player, gain) -> this.payouts.add(session, player, gain, WON, settlement.key(player)));
             return gains;
         });
     }
@@ -157,8 +170,10 @@ public final class StakeDatabase implements HibernateDatabase, StakeBook {
                 "look for open race stakes",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLRaceStake row WHERE row.server = :server AND row.state IN (:states)",
+                                "FROM SQLRaceStake row WHERE row.scope = :scope AND row.server = :server"
+                                        + " AND row.state IN (:states)",
                                 SQLRaceStake.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("server", this.server)
                         .setParameterList("states", List.of(StakeState.PAYING, StakeState.PAID))
                         .list()

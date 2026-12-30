@@ -23,14 +23,19 @@
  */
 package de.datenente.cyberente.space.freight;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.io.Serializable;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,18 +49,28 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(
         name = SQLOrder.TABLE,
-        indexes = @Index(name = "ix_space_orders_state", columnList = "server, state"),
+        indexes = @Index(name = "ix_space_orders_state", columnList = "scope, server, state"),
         uniqueConstraints = {
             @UniqueConstraint(
                     name = "uk_space_orders_crate",
-                    columnNames = {"activeCrate"}),
+                    columnNames = {"scope", "activeCrate"}),
             @UniqueConstraint(
                     name = "uk_space_orders_carrier",
-                    columnNames = {"activeCarrier"})
+                    columnNames = {"scope", "activeCarrier"})
         })
-public class SQLOrder {
+@IdClass(SQLOrder.Key.class)
+@DataOf(DataKind.SPACE)
+public class SQLOrder implements Scoped {
 
     static final String TABLE = "space_orders";
+
+    /** Both columns together. */
+    public record Key(String scope, String id) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(length = 36)

@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.auction.AuctionAccess;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.features.Feature;
@@ -71,6 +72,7 @@ public final class FreightModule {
     private final CrateYard yard;
     private final FreightTrips running;
     private final BoxLink boxes = new BoxLink();
+    private final FreightRows rows;
 
     /** @param boxItem a cargo box as {@code StoredItems#write} makes it: the customer gets it back empty */
     public FreightModule(
@@ -86,8 +88,14 @@ public final class FreightModule {
         BooleanSupplier enabled = services.features().when(Feature.PICKUP_ORDERS);
         Clock clock = Clock.systemUTC();
 
-        FreightDatabase crates = new FreightDatabase(storage.connection(), storage.server(), limits, clock);
-        TripDatabase trips = new TripDatabase(storage.connection(), storage.server(), limits, clock, boxItem);
+        this.rows = new FreightRows(
+                services.core().getCoreConfig().getDataScopes().key(DataKind.SPACE),
+                storage.crates(),
+                storage.deliveries(),
+                cashier.payouts());
+        FreightDatabase crates = new FreightDatabase(storage.connection(), storage.server(), this.rows, limits, clock);
+        TripDatabase trips =
+                new TripDatabase(storage.connection(), storage.server(), this.rows, limits, clock, boxItem);
         this.running = new FreightTrips(
                 plugin.getLogger(),
                 scheduler,
@@ -134,6 +142,11 @@ public final class FreightModule {
     // region Cargo boxes
     public void connect(BoxWorld world) {
         this.boxes.connect(world);
+    }
+
+    /** Crates, orders and boxes in the database, for the cargo boxes. */
+    public FreightRows rows() {
+        return this.rows;
     }
 
     /** Asks for station, time and wage and posts the order. On the player's thread. */
