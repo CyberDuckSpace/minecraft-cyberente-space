@@ -1,6 +1,8 @@
 # Handel
 
-Space Coins ausgeben und verdienen. Preise: [economy.md](../economy.md).
+Space Coins ausgeben und verdienen. Preise: [economy.md](../economy.md). Auktionshaus, Renneinsätze und Auszahlungen gelten je Server oder Gruppe von `bank`
+(Standard: alle Server zusammen), die Tagesgrenze des Ankaufs je Server oder Gruppe von `missions`, Lager und Abholaufträge je Server oder Gruppe von
+`space` ([Daten je Server](../configuration.md#daten-je-server)).
 
 [Alle Funktionen](../features.md)
 

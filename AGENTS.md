@@ -17,4 +17,6 @@ zusammenhängt, zeigt die [Architektur](https://github.com/keksgauner/minecraft-
 - **Datenbank:** `core.getDatabases().openFor(this, Entity.class, …)` in `onEnable`, `close()` in `onDisable` nach dem Scheduler. Repositories
   bauen auf `HibernateDatabase`, Tabellennamen beginnen mit `space_` (Ausnahme: `flags`, aus CyberEnte). Spielerdaten von CyberEnte über dessen Repositories lesen
   (`getDatabases().getPlayerDatabase()` …).
+- **Daten je Server (ADR-074):** Jede Entity mit Daten von Spielern oder Welten implementiert `Scoped` und trägt `@DataOf(<Datenart>)`, den Schlüssel gibt
+  `getCoreConfig().getDataScopes().key(…)`. Jede Abfrage filtert nach `scope`, eindeutige Schlüssel enthalten ihn; `ScopedTablesTest` prüft die Liste.
 - **Schlüssel** von Items, Welten und Spielern nur über `SpaceKeys`.

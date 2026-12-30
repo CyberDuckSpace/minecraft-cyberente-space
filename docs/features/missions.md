@@ -7,7 +7,8 @@ Bergung, Transport, Kampf) mit eigenem Level, neue Missionen schaltet man damit 
 Party](#missionen-in-der-party).
 
 **Aufruf:** Rechtsklick auf einen Missionsleiter, `/mission` · **Einstellen:** `config.json` (`missions`), [`missions.json`](../configuration.md#missionen);
-`mysql.json` von Core
+`mysql.json` von Core · **Je Server:** Fortschritt, Punkte und Partymissionen gelten je Server oder Gruppe von `missions`
+([Daten je Server](../configuration.md#daten-je-server))
 
 [Alle Funktionen](../features.md)
 

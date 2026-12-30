@@ -18,7 +18,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 | [Lager](#lager) | `config.json` | Reihen und Seiten |
 | [Auktionshaus und Abholaufträge](#auktionshaus-und-abholaufträge) | `auction.json` | Grenzen, Gebühr, Lohn |
 | [Flaggen](#flaggen) | `flag-settings.json`, `flags.json` | Grenzen, eigene Flaggen |
-| [Datenbank](#datenbank) | Core | Tabellen |
+| [Datenbank](#datenbank) | Core | Tabellen, Daten je Server |
 | [Umzug aus CyberEnte](#umzug-aus-cyberente) | – | was übernommen wird |
 
 ## Funktionen
@@ -562,7 +562,7 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 `purchases` ist, was Vega kauft (Schalter `selling`). Fehlt es in einer Datei von früher, gilt das mitgelieferte.
 
 - `name`: wie sie heißt. `dailyLimitPercent`: so viel kann jeder Spieler am Tag damit verdienen, in Prozent vom teuersten Angebot, das es gerade zu kaufen
-  gibt (1 bis 1000, mitgeliefert sind es 3000 Coins), auf allen Servern mit derselben Datenbank zusammen. Mit `dailyLimit` statt dessen gilt eine feste Zahl; das alte `500` stellt
+  gibt (1 bis 1000, mitgeliefert sind es 3000 Coins), auf allen Servern derselben Gruppe von `missions` zusammen. Mit `dailyLimit` statt dessen gilt eine feste Zahl; das alte `500` stellt
   das Plugin einmal um. Der Tag wechselt um Mitternacht der Serverzeit.
 - `groups`: wie oben, ohne `icon`. `price` bekommt der Spieler für `amount` Stück, gekauft werden nur ganze Packen.
 - Sie kauft nur, was genau so aussieht wie neu: nichts Verzaubertes, Benanntes, Beschädigtes, Gefülltes und nichts Geliehenes.
@@ -581,8 +581,9 @@ Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
 
 Gibt es noch eine `storage.json`, kommen ihre Preise beim ersten Start zu `own.pagePrices`, die Datei heißt danach `storage.json.old`.
 
-`storage-server.txt` enthält den Namen dieses Servers für die Sperren in der Datenbank. Nicht ändern oder löschen: Sonst bleiben Lager zu,
-die bei einem Absturz offen waren. Nur wer den Server kopiert und beide dieselbe Datenbank benutzen, löscht sie in der Kopie.
+Die Sperren in der Datenbank tragen die ID des Servers aus `network.server.id` von Core. Core hat sie beim ersten Start aus der
+`storage-server.txt` von früher übernommen, so bleiben alte Sperren gültig; die Datei liest Space nicht mehr. Wer einen Server kopiert und beide
+mit derselben Datenbank betreibt, gibt der Kopie eine neue ID.
 
 ## Auktionshaus und Abholaufträge
 
@@ -672,6 +673,28 @@ Eigene Flaggen-Entwürfe. Mitgeliefert sind die 27 EU-Staaten (`be`, `bg`, `cy`,
 
 ## Datenbank
 
+### Daten je Server
+
+Alle Tabellen von Space stehen in der Datenbank von Core und haben die Spalte `scope` (ADR-074): Jeder Server liest und schreibt nur unter seinem
+Schlüssel, also seiner ID oder einer Gruppe aus `network.server.sync` in der `config.json` von Core. Haben zwei Server dieselbe Datenart in derselben
+Gruppe, teilen sie diese Daten.
+
+| Datenart in `sync` | Tabellen |
+|---|---|
+| `missions` | `space_missions`, `space_daily_missions`, `space_points`, `space_coin_rewards`, `space_party_missions`, `space_party_workers`, `space_party_rewards`, `space_sales`, `space_sale_days` (Ankauf) |
+| `space` | `flags`, `space_storage`, `space_storage_deliveries`, `space_station_chest`, `space_station_chest_log`, `space_crates`, `space_cargo_boxes`, `space_orders`, `space_vehicle_controls`, `space_race_times` |
+| `bank` | `space_auction`, `space_race_stakes`, `space_payouts` |
+
+Standard ist nur `bank` geteilt: Auktionshaus, Einsätze und Auszahlungen gelten dann für alle Server, Missionen, Lager, Flaggen und Fracht für jeden für sich.
+`space_station_chest_payments` hat keinen Schlüssel, dort stehen nur Einzahlungen von früher. Tabellen von vor dem Umbau benennt Core beim ersten Start in
+`old_<name>` um, die neuen beginnen leer.
+
+Kommt eine Datenart in eine andere Gruppe, kopiert Core beim Start, was der neuen Gruppe fehlt; die alten Zeilen bleiben als Sicherung. Nicht kopiert
+werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen und die Angebote des Auktionshauses:
+Sie bleiben unter dem alten Schlüssel.
+
+### Tabellen
+
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
 `space_daily_missions` (Tagesmissionen), `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist),
 `space_coin_rewards` (Coin-Items, die noch ausstehen),
@@ -681,17 +704,17 @@ legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der 
 Die Lager stehen in `space_storage` (eine Zeile je Seite mit Inhalt, Plätzen und Sperre) und `space_storage_deliveries` (Items, die auf Platz im
 Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Namen neu erstellt, sind die Sachen noch da. Fällt die
 Datenbank aus, während ein Lager offen ist, schließt es sich; die Änderung bleibt am Spieler und wird alle 30 Sekunden und beim nächsten
-Start nachgetragen. Bis dahin bleibt es gesperrt, auch auf anderen Servern mit derselben Datenbank.
+Start nachgetragen. Bis dahin bleibt es gesperrt, auch auf anderen Servern derselben Gruppe von `space`.
 
 Die Stationskisten stehen in `space_station_chest` (eine Zeile je Seite, sobald sie jemand öffnet; früher Eingezahltes in `paid` an Seite 1, nur noch als Vermerk), der Verlauf in
-`space_station_chest_log`, Einzahlungen von früher in `space_station_chest_payments`: Was dort noch `OPEN` ist, gibt der Server beim Start zurück und setzt es auf `REFUSED`. Alle Server mit derselben Datenbank teilen sie. Der Verlauf wird
+`space_station_chest_log`, Einzahlungen von früher in `space_station_chest_payments`: Was dort noch `OPEN` ist, gibt der Server beim Start zurück und setzt es auf `REFUSED`. Server derselben Gruppe von `space` teilen die Kisten. Der Verlauf wird
 nicht gelöscht, im Spiel stehen die letzten 200 Einträge.
 
 Das Auktionshaus steht in `space_auction` (eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item), Verladekisten und Frachtboxen in `space_crates`, wo eine Box ist, in `space_cargo_boxes`,
 Abholaufträge in `space_orders` und Geld, das Spieler noch bekommen, in `space_payouts`. Der Inhalt einer Verladekiste ist ein Fach in
 `space_storage` mit der Basis `crate:<id>`; `sealed!` als Sperre heißt, dass sie einen Auftrag hat, `removed!`, dass sie abgebaut ist. Ein hinterlegter Lohn steht auf keinem
-Konto, sondern nur im Auftrag. Bei mehreren Servern mit derselben Datenbank sehen alle dieselben Angebote; Aufträge gelten nur auf dem
-Server, auf dem die Kiste steht.
+Konto, sondern nur im Auftrag. Server derselben Gruppe von `bank` sehen dieselben Angebote; abgelaufene gibt der Server zurück, auf dem sie eingestellt
+wurden, ins Lager dort. Aufträge gelten nur auf dem Server, auf dem die Kiste steht.
 
 ## Umzug aus CyberEnte
 

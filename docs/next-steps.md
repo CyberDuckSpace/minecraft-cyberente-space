@@ -8,6 +8,8 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
 - **Echte Clients:** Aussehen, Klang und Gefühl prüft der User beim Spielen, Java und Bedrock, mit und ohne Pack. Unten stehen nur die besonderen Stellen.
 - **Folia:** Geprüft sind meist nur Start, Schalter und Servertests, mit Spielern fast nichts.
 - **Zwei Server** mit derselben Datenbank und ein Wechsel zwischen ihnen: offen bei Missionen, Party, schwerer Fracht, Lager, Auktionshaus, Ankauf und Aufrüsten.
+  Dazu [Daten je Server](configuration.md#daten-je-server) (ADR-074): getrennt und in einer Gruppe, Umstieg mit gefüllten alten Tabellen (`old_*`), Wechsel der
+  Gruppe mit Kopie, ein abgelaufenes Angebot aus einer geteilten Bank kommt ins Lager seines Servers.
 - Preise, Stärken und Zeitlimits (20 und 30 Minuten) sind Vorschläge.
 
 ## Fahrzeuge

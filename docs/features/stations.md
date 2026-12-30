@@ -136,7 +136,8 @@ Jeder Spieler hat in jeder fertigen Station (Mond und Mars) ein eigenes Lager. E
   im Log. Eine Kiste mit Inhalt von früher öffnet sich normal, bis sie leer ist; Kisten von Spielern bleiben Kisten.
 - In anderen Welten ändert sich nichts.
 - **Sicherheit:** Jede Änderung steht mit dem Inventar in derselben Spielerdatei und geht dann in die Datenbank, nach einem Absturz oder Ausfall wird sie
-  nachgetragen. Ohne Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer.
+  nachgetragen. Ohne Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer. Lager und Stationskisten gelten je Server
+  oder Gruppe von `space` ([Daten je Server](../configuration.md#daten-je-server)).
 
 ## Stationskiste
 

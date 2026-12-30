@@ -44,7 +44,7 @@ Die Bilder sind nur Anzeige: Das Inventar ändert sich nie und ist nach dem Auss
 etwa der Laderaum, sieht man seine echten Items. In der Actionbar steht nur das Tempo, beim Fliegen auch die Höhe.
 
 **Anzeige:** In `/settings` unter Fahrzeug-Steuerung wählt jeder die Leiste (Standard) oder ein einziges Bild, das das Bordmenü als Inventar, Formular oder im
-Chat öffnet, dazu die Belegung je Fahrzeugart. Dasselbe steht im Bordmenü unter „Einstellen“.
+Chat öffnet, dazu die Belegung je Fahrzeugart (gilt je Server oder Gruppe von `space`). Dasselbe steht im Bordmenü unter „Einstellen“.
 
 **Bordmenü:** nur, was das Fahrzeug kann und was auf keiner Taste liegt: Reiseziel, Laderaum, Tiere, Mitfahrer (ein Klick lässt sie aussteigen), Einpacken. Von
 außen mit Schleichen und Rechtsklick: Laderaum und Einpacken. Zweimal schlagen packt weiter ein.
@@ -177,7 +177,7 @@ Hinstellen, Einpacken, Besitzer, Färben, Bordmenü.
 
 - **Wo:** in jeder Welt, auch auf Mond und Mars, nie von einer Welt in die andere. Ganz oben steigen sie nicht weiter.
 - **Einfach wie das UFO** (Standard): senkrecht hoch und runter, ohne Taste schweben.
-- **Mit Anlauf** (`/settings`, Fahrzeug-Steuerung, „Flugzeug starten“, gilt auf allen Servern): Vorwärts beschleunigt, ab 43 km/h hebt Springen ab; dafür reichen 9 bis 18 Blöcke.
+- **Mit Anlauf** (`/settings`, Fahrzeug-Steuerung, „Flugzeug starten“, gilt je Server oder Gruppe von `settings`): Vorwärts beschleunigt, ab 43 km/h hebt Springen ab; dafür reichen 9 bis 18 Blöcke.
   Ohne Gas gleitet es, unter 43 km/h sinkt es, höchstens 7 Blöcke je Sekunde. Sprinten sinkt, Rückwärts bremst, am Boden rollt es damit zurück. Die Actionbar sagt, was gerade geht.
 - **Startbahn:** Mit Anlauf zeigt die Actionbar ab 300 Blöcken Pfeil und Entfernung zum nächsten Ende der Startbahn der Hauptstation. Zu allen Basen führt `/bases`.
 - **Sicher:** An einer Wand bleibt es stehen und sinkt. Vor der Weltgrenze hält es an, vor ungeladenen Chunks wartet es und fliegt dann weiter. Es geht nie kaputt, und niemand
@@ -237,5 +237,5 @@ Schalter `races` (gehört zu `cars`), aus bis ein Admin ihn einschaltet. Paket `
   bleiben 60 Sekunden.
 - **Rückweg:** Der alte Platz steht am Spieler, bevor er zur Strecke kommt. Nach Absturz, Abbruch oder Tod geht es dorthin zurück.
 - **Geld:** Tabelle `space_race_stakes` in der Datenbank des Lagers. Jeder Einsatz landet genau einmal im Topf oder beim Spieler, offene Einsätze eines Absturzes gehen beim nächsten Start zurück.
-- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs, Tabelle `space_race_times` in der gemeinsamen Datenbank, also für alle Server gleich. In der Lobby hängen sie in der Rennecke im
+- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs, Tabelle `space_race_times`, je Server oder Gruppe von `space` (siehe [Daten je Server](../configuration.md#daten-je-server)). In der Lobby hängen sie in der Rennecke im
   Südosten, die nur entsteht, wo niemand etwas gebaut hat.
