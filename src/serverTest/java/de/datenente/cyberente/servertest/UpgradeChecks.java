@@ -82,12 +82,14 @@ final class UpgradeChecks {
     }
 
     private void switches() throws Exception {
-        for (String feature : List.of("suit", "suit_modules", "guns")) this.server.space("enable " + feature);
+        for (Feature feature : List.of(Feature.SUIT, Feature.SUIT_MODULES, Feature.GUNS)) {
+            this.server.space("enable " + feature.word());
+        }
         isTrue(!this.server.answer("cyberente help suit").contains(HELP), "the help is there before");
         this.server.space("enable upgrades");
         eventually(() -> this.server.answer("cyberente help suit").contains(HELP), "no help");
-        for (String feature : List.of("upgrades", "guns", "suit_modules", "suit")) {
-            this.server.space("disable " + feature);
+        for (Feature feature : List.of(Feature.UPGRADES, Feature.GUNS, Feature.SUIT_MODULES, Feature.SUIT)) {
+            this.server.space("disable " + feature.word());
         }
         eventually(() -> items().create(LaserGun.ID).isEmpty(), "still on");
     }

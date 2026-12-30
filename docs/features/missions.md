@@ -32,13 +32,13 @@ Party](#missionen-in-der-party).
 | Signalkette | Orion | Transport | 2, 3, 4 | 35, 65, 110 | Transport Level 2 |
 | Nebenbasis versorgen | Luna | Transport | 1, 2, 3 | 35, 70, 110 | Transport Level 2, Schalter `bases` |
 | Außenposten versorgen | Ares | Transport | 1, 2, 3 | 35, 70, 110 | Transport Level 2, Schalter `bases` |
-| Container bergen | Luna | Transport | 1, 2, 3 | 25, 50, 85 | sofort, mit [`gravity_laser`](#schwere-fracht) |
-| Triebwerk holen | Ares | Transport | 1, 2, 3 | 35, 70, 115 | Transport Level 2, mit `gravity_laser` |
-| Satellit zum Mars | Orion | Transport | 1, 2, 3 | 50, 100, 160 | Transport Level 3, mit `gravity_laser` |
+| Container bergen | Luna | Transport | 1, 2, 3 | 25, 50, 85 | sofort, mit [`gravityLaser`](#schwere-fracht) |
+| Triebwerk holen | Ares | Transport | 1, 2, 3 | 35, 70, 115 | Transport Level 2, mit `gravityLaser` |
+| Satellit zum Mars | Orion | Transport | 1, 2, 3 | 50, 100, 160 | Transport Level 3, mit `gravityLaser` |
 | Wettersonde suchen | Gaia | Bergung | 1, 2, 3 | 15, 30, 55 | sofort |
 | Wettermasten reparieren | Gaia | Bergung | 1, 2, 3 | 25, 50, 85 | Bergung Level 2 |
 | Banditen vertreiben | Gaia | Kampf | 3, 5, 7 | 30, 55, 90 | Kampf Level 2 |
-| Hilfsgüter holen | Gaia | Transport | 1, 2, 3 | 30, 55, 95 | Transport Level 2, mit `gravity_laser` |
+| Hilfsgüter holen | Gaia | Transport | 1, 2, 3 | 30, 55, 95 | Transport Level 2, mit `gravityLaser` |
 | Leuchtharz sammeln | Silva | Abbau | 6, 10, 16 | 45, 80, 130 | sofort |
 | Wilderer vertreiben | Silva | Kampf | 3, 5, 7 | 40, 75, 120 | Kampf Level 2 |
 | Seltene Tiere retten | Silva | Rettung | 1, 2, 3 | 40, 70, 110 | Rettung Level 2 |
@@ -120,8 +120,8 @@ Party](#missionen-in-der-party).
 
 ## Schwere Fracht
 
-Mit eingeschaltetem `gravity_laser`. Container, Triebwerk und Satellit bewegt nur der Gravitationslaser. Der Missionsleiter leiht ihn für
-die Mission (nicht mit `own_gear`), einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber auch nur für Objekte der eigenen Mission oder der Party.
+Mit eingeschaltetem `gravityLaser`. Container, Triebwerk und Satellit bewegt nur der Gravitationslaser. Der Missionsleiter leiht ihn für
+die Mission (nicht mit `ownGear`), einen eigenen gibt es im Shop (150 Coins); er geht genauso, aber auch nur für Objekte der eigenen Mission oder der Party.
 
 | | Java | Bedrock |
 |---|---|---|

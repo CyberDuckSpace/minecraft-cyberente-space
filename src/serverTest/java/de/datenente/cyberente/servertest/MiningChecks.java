@@ -30,6 +30,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.space.combat.RegionRay;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
 import de.datenente.cyberente.space.mining.MiningTool;
@@ -61,10 +62,10 @@ final class MiningChecks {
     void run() {
         this.server.check("the mining tools are switched on and off", () -> {
             isTrue(items().create(MiningDrill.ID).isEmpty(), "they can be given while they are off");
-            this.server.space("enable mining_tools");
+            this.server.space("enable " + Feature.MINING_TOOLS.word());
             eventually(() -> items().create(MiningDrill.ID).isPresent(), "still off");
             isTrue(items().create(MiningLaser.ID).isPresent(), "no laser");
-            this.server.space("disable mining_tools");
+            this.server.space("disable " + Feature.MINING_TOOLS.word());
             eventually(() -> items().create(MiningLaser.ID).isEmpty(), "still on");
         });
         this.server.check("the mining tools are tools for the game", () -> this.server.onServer(this::tools));

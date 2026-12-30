@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 
@@ -45,7 +46,7 @@ final class CommandSetup {
 
     static final String FEATURES_PERMISSION = "cyberente.space.features";
 
-    /** Features with a help topic of the same name. */
+    /** Features with a help topic of their name, see {@link #helpTopic}. */
     static final List<Feature> HELP_TOPICS = List.of(
             Feature.VEHICLE,
             Feature.RACES,
@@ -156,9 +157,14 @@ final class CommandSetup {
         for (Feature feature : HELP_TOPICS) {
             // The topic is the one of CyberEnte then
             if (feature == Feature.FLAGS && !hasFlags) continue;
-            topics.showWhile(feature.id(), features.when(feature));
+            topics.showWhile(helpTopic(feature), features.when(feature));
         }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
-        topics.feature("party_missions", () -> core.getParties().isPresent());
+        topics.feature("partyMissions", () -> core.getParties().isPresent());
+    }
+
+    /** CyberEnte finds help topics only by lower-case names, so they keep those they had before the camelCase ids. */
+    static String helpTopic(Feature feature) {
+        return feature.name().toLowerCase(Locale.ROOT);
     }
 }

@@ -28,7 +28,7 @@ Mit eingeschaltetem `guns`; ein Item im Shop kostet 200 (Laser Gun), 1200 (Laser
   Schutz-Plugins gelten.
 - **Geschosse:** Ein Schuss fliegt als leuchtender Bolzen zum Ziel, auch bei Bordlasern und Monstern. Getroffen wird sofort beim Schießen, der Bolzen ist nur
   die Anzeige. Bedrock-Spieler sehen Partikel.
-- **Gravitationslaser:** packt zusätzlich Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe, dafür muss auch `gravity_laser` an sein. Keine Bosse, Wärter,
+- **Gravitationslaser:** packt zusätzlich Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe, dafür muss auch `gravityLaser` an sein. Keine Bosse, Wärter,
   Shulker, Reiter, angeleinte oder von anderen stillgelegte Monster. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 12 (6 Herzen), und zählt für den Spieler. In oder aus geschützten Zonen kommt kein
   Monster. Schwere Fracht schiebt ein Linksklick nur einen Block weiter weg.
@@ -58,10 +58,10 @@ Mit eingeschaltetem `upgrades` an der Upgrade-Bank. Jeder Wert hat seine eigene 
 Bohrer und Mining-Laser: [eigene Tabelle](suit-and-tools.md#bohrer-und-mining-laser), sonst gilt dasselbe.
 
 - **Schiffe** (UFO, Rettungsschiff, Frachter, Frachtflugzeug) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Rettungsschiff und Frachter brauchen
-  dafür `tractor_beam`. Wie viel hineinpasst, bleibt gleich.
+  dafür `tractorBeam`. Wie viel hineinpasst, bleibt gleich.
 - **Die Stufen stehen im Item oder im Schiff** und in der Beschreibung des Items, beim Schiff auch im Bordmenü. Sie bleiben beim Aufstellen, Einpacken, Färben, Absturz und
   Serverwechsel. Fällt ein Schiff aus der Welt, kommt dasselbe Schiff mit seinen Stufen zurück.
-- **Energieklinge** (mit `combat_gear`): Der Schaden steht fest im Item. Schaltet man `upgrades` aus, behält sie ihn; die anderen Geräte haben dann ihre üblichen Werte.
+- **Energieklinge** (mit `combatGear`): Der Schaden steht fest im Item. Schaltet man `upgrades` aus, behält sie ihn; die anderen Geräte haben dann ihre üblichen Werte.
 - **Geräte von früher** mit einer Stufe für alles haben diese Stufe bei jedem Wert. Eine bezahlte, noch nicht eingebaute Stufe von früher verbessert alle Werte zusammen.
 - **Schutz:** Geschützte Zonen, Party und Laserschutz gelten auf jeder Stufe gleich, Blöcke bleiben ganz. Bosse und Wärter packt der Gravitationslaser nie.
 - **Folia:** Laser Gun, Lasergewehr und Gravitationslaser reichen nur bis zum Rand der eigenen Region.
@@ -71,7 +71,7 @@ Bohrer und Mining-Laser: [eigene Tabelle](suit-and-tools.md#bohrer-und-mining-la
 
 ## Kampf-Sachen
 
-Mit eingeschaltetem `combat_gear`, aus dem Shop auf dem Mars oder von der [Werkbank](../recipes.md). Ohne Resource-Pack sehen sie aus wie das Item, aus dem sie sind.
+Mit eingeschaltetem `combatGear`, aus dem Shop auf dem Mars oder von der [Werkbank](../recipes.md). Ohne Resource-Pack sehen sie aus wie das Item, aus dem sie sind.
 
 | Item | Aus | Fähigkeit |
 |---|---|---|
@@ -81,4 +81,4 @@ Mit eingeschaltetem `combat_gear`, aus dem Shop auf dem Mars oder von der [Werkb
 | Med-Kit | goldener Apfel | Rechtsklick heilt sofort 5 Herzen, dann 30 Sekunden Pause; wer nicht verletzt ist, verbraucht keins |
 
 Laser (Laser Gun, Fahrzeuge, Monster) gehen dann durch normale Schilde. Für Kampfmissionen leiht der Leiter Klinge und Schild zur Laser Gun dazu, mit
-`own_gear` kauft man sie. Werte: [`combat.json`](../configuration.md#kampf-sachen).
+`ownGear` kauft man sie. Werte: [`combat.json`](../configuration.md#kampf-sachen).

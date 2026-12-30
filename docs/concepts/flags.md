@@ -1,6 +1,6 @@
 # Konzept: Flaggen
 
-Status: **umgesetzt**, der Wind mit eigener Richtung als Schalter `flag_wind`; das Flaggen-Item verkauft Iris im Flaggen-Shop (`flag_shop`), ein Rezept gibt es nicht. Bedrock-Modell aus dem Resource Pack noch ungetestet.
+Status: **umgesetzt**, der Wind mit eigener Richtung als Schalter `flagWind`; das Flaggen-Item verkauft Iris im Flaggen-Shop (`flagShop`), ein Rezept gibt es nicht. Bedrock-Modell aus dem Resource Pack noch ungetestet.
 Pfade relativ zu `src/main/java/de/datenente/cyberente/space/`. Entscheidungen: [ADR-017, ADR-069](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/decisions.md).
 
 ## Ziel
@@ -79,7 +79,7 @@ winkel_i = atan(d offset / dx)                  // Spalte dreht sich mit der Wel
 
 ### Wind
 
-Mit dem Schalter `flag_wind` (Standard: aus) hat jede Welt einen Wind mit einer Richtung. Sie folgt allein aus Weltname und
+Mit dem Schalter `flagWind` (Standard: aus) hat jede Welt einen Wind mit einer Richtung. Sie folgt allein aus Weltname und
 Spielzeit (`WindDirection`): drei langsame Schwingungen um eine Grundrichtung, höchstens 0,9° pro Sekunde, mit der Zeit aus allen
 Richtungen. So sind sich alle Flaggen einer Welt einig, gespeichert wird nichts, und nach Neustart oder Chunk-Load geht es ohne
 Sprung weiter. Wie stark es weht, bestimmt wie immer das Wetter.

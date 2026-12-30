@@ -30,6 +30,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.suit.SuitConfig;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitMaterial;
@@ -93,7 +94,7 @@ final class SuitChecks {
             isTrue(!this.server.answer("cyberente help suit").contains("Upgrade-Bank"), "the help is there");
         });
         this.server.check("the modules are switched on", () -> {
-            this.server.space("enable suit_modules");
+            this.server.space("enable " + Feature.SUIT_MODULES.word());
             eventually(() -> this.server.isUsable("suit"), "/suit is still off");
             isTrue(this.server.answer("cyberente help suit").contains("Upgrade-Bank"), "no help");
         });
@@ -117,7 +118,7 @@ final class SuitChecks {
         this.server.check("the modules are switched off with the suit", () -> {
             this.server.space("disable suit");
             eventually(() -> !this.server.isUsable("suit"), "still on");
-            this.server.space("disable suit_modules");
+            this.server.space("disable " + Feature.SUIT_MODULES.word());
         });
     }
 
@@ -125,7 +126,7 @@ final class SuitChecks {
     private void combat() {
         this.server.check("the combat suits are switched on", () -> {
             isTrue(!this.server.answer("cyberente help suit").contains("Kampfanzug"), "the help is there before");
-            this.server.space("enable combat_suit");
+            this.server.space("enable " + Feature.COMBAT_SUIT.word());
             eventually(() -> items().create("suit_chain_helmet").isPresent(), "no suits of chain mail");
             isTrue(this.server.answer("cyberente help suit").contains("Kampfanzug"), "no help");
         });
@@ -135,7 +136,7 @@ final class SuitChecks {
         this.server.check("the color is on the suit, and comes off again", () -> this.server.onServer(this::colors));
         this.server.check("a paid level is an item", () -> this.server.onServer(this::kits));
         this.server.check("the combat suits are switched off", () -> {
-            this.server.space("disable combat_suit");
+            this.server.space("disable " + Feature.COMBAT_SUIT.word());
             eventually(() -> items().create("suit_chain_helmet").isEmpty(), "still on");
         });
     }
@@ -421,7 +422,7 @@ final class SuitChecks {
     void stations(String moon, String mars) {
         this.server.check("a suit bench comes into finished stations", () -> {
             this.server.space("enable suit");
-            this.server.space("enable suit_modules");
+            this.server.space("enable " + Feature.SUIT_MODULES.word());
             bench(moon, "moon_station", 31, 7);
             bench(mars, "landing_pad", -3, 27);
         });
@@ -437,8 +438,8 @@ final class SuitChecks {
                 world.getPersistentDataContainer().remove(BENCH_SIGN);
                 return true;
             });
-            this.server.space("disable suit_modules");
-            this.server.space("enable suit_modules");
+            this.server.space("disable " + Feature.SUIT_MODULES.word());
+            this.server.space("enable " + Feature.SUIT_MODULES.word());
             eventually(
                     () -> this.server.onServer(
                             () -> world.getPersistentDataContainer().has(BENCH_SIGN)),
@@ -452,11 +453,11 @@ final class SuitChecks {
                 bench.setType(Material.AIR);
                 return true;
             });
-            this.server.space("disable suit_modules");
-            this.server.space("enable suit_modules");
+            this.server.space("disable " + Feature.SUIT_MODULES.word());
+            this.server.space("enable " + Feature.SUIT_MODULES.word());
             Thread.sleep(2000);
             isTrue(this.server.at(bench.getLocation(), () -> bench.getType()) == Material.AIR, "built again");
-            this.server.space("disable suit_modules");
+            this.server.space("disable " + Feature.SUIT_MODULES.word());
             this.server.space("disable suit");
         });
     }

@@ -26,13 +26,18 @@ package de.datenente.cyberente.space;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.VehicleCommand;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.junit.jupiter.api.Test;
@@ -58,7 +63,26 @@ class HelpTopicsTest {
         List<String> names = HELP.getAsJsonArray("topics").asList().stream()
                 .map(topic -> topic.getAsJsonObject().get("name").getAsString())
                 .toList();
-        assertEquals(CommandSetup.HELP_TOPICS.stream().map(Feature::id).toList(), names);
+        assertEquals(
+                CommandSetup.HELP_TOPICS.stream().map(CommandSetup::helpTopic).toList(), names);
+    }
+
+    /** Topics and lines of a feature name it by its id; {@code partyMissions} is there while Core has parties. */
+    @Test
+    void featuresAreNamedByTheirId() {
+        Set<String> known =
+                new HashSet<>(Arrays.stream(Feature.values()).map(Feature::id).toList());
+        known.add("partyMissions");
+        for (JsonElement topic : HELP.getAsJsonArray("topics")) {
+            List<JsonElement> parts = new ArrayList<>(
+                    topic.getAsJsonObject().getAsJsonArray("lines").asList());
+            parts.add(topic);
+            for (JsonElement part : parts) {
+                if (!(part instanceof JsonObject object) || !object.has("feature")) continue;
+                String feature = object.get("feature").getAsString();
+                assertTrue(known.contains(feature), feature);
+            }
+        }
     }
 
     @Test

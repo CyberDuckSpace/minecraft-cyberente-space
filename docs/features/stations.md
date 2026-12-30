@@ -10,7 +10,7 @@ Stationen und Basen auf den Planeten: Luft, Schutz, Wachen und Lager.
 
 Ein Raum hat Luft, wenn er rundum dicht ist und eine Tür oder Falltür hat (offen oder zu), höchstens 20.000 Blöcke groß; das gilt für die Station und für
 alles, was Spieler bauen, auf Mond und Mars. Durch ein Loch entweicht die Luft mit Wolken, nach 10 Sekunden gilt drinnen die Schwerkraft des Planeten; ist es
-zu, ist die Luft zurück. Zäune, Gitter, Mauern und Blätter sind nicht dicht. Die Garage ist offen und hat keine Luft. Mit dem Schalter `air_generator` braucht
+zu, ist die Luft zurück. Zäune, Gitter, Mauern und Blätter sind nicht dicht. Die Garage ist offen und hat keine Luft. Mit dem Schalter `airGenerator` braucht
 jeder Raum dazu einen [Lufterzeuger](#lufterzeuger-und-luftleitungen).
 
 ## Schutz
@@ -19,12 +19,12 @@ In Station, Landebahn und Gang und 30 Blöcke darum, auch nach oben und unten, k
 Bilder, Rahmen, Rüstungsständer und Schilder. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten lassen sich benutzen, Fahrzeuge
 hinstellen. Die Felder im Gewächshaus kann man ernten, wenn sie reif sind, sie pflanzen sich von selbst neu. Admins schalten das Bauen mit `/build` frei.
 
-**Grenze:** Mit dem Schalter `zone_border` zeigt eine blaue Wand aus Partikeln, auch hoch in der Luft, wo der Schutz aufhört (jeder kann sie in den
+**Grenze:** Mit dem Schalter `zoneBorder` zeigt eine blaue Wand aus Partikeln, auch hoch in der Luft, wo der Schutz aufhört (jeder kann sie in den
 `/settings` für sich ausblenden), dazu kommt eine Meldung beim Betreten und Verlassen (nicht in Fahrzeugen, im Zuschauermodus und mit `/build`).
 
 ## Lufterzeuger und Luftleitungen
 
-Mit dem Schalter `air_generator`, für Mond und Mars gleich. Ein Raum hat Luft, wenn er dicht ist, eine Tür hat und einen Lufterzeuger erreicht:
+Mit dem Schalter `airGenerator`, für Mond und Mars gleich. Ein Raum hat Luft, wenn er dicht ist, eine Tür hat und einen Lufterzeuger erreicht:
 
 - **Lufterzeuger** (Block „Crafter“): steht wie der Abwehr-Laser auf 3×3 Metallblöcken, braucht aber keinen freien Himmel. Er versorgt den Raum,
   den er berührt. Rechtsklick zeigt, ob er läuft.
@@ -46,7 +46,7 @@ sofort nach jeder Änderung an Gerät oder Leitung. Teile in nicht geladenen Chu
 
 **Aufruf:** automatisch, wenn ein Spieler in der Nähe ist
 
-Mit den Schaltern `safe_zones` (kein Schaden) und `guards` (Wachen, keine neuen Monster), für alle geschützten Zonen auf allen Planeten: Stationen, Landeplätze, Gang, Startbahn und Nebenbasen. Andere Welten betrifft er nicht.
+Mit den Schaltern `safeZones` (kein Schaden) und `guards` (Wachen, keine neuen Monster), für alle geschützten Zonen auf allen Planeten: Stationen, Landeplätze, Gang, Startbahn und Nebenbasen. Andere Welten betrifft er nicht.
 
 - **Kein Schaden:** Spieler, Tiere, Dorfbewohner und alles andere außer Monstern nehmen in der Zone keinen Schaden: nicht durch Monster, Spieler, Stürze,
   Meteoroiden, Explosionen, Feuer oder Hunger. Das gilt immer, auch ohne Wache und für Admins mit `/build`. `/kill` und der Sturz ins Leere wirken weiter, Fahrzeuge lassen
@@ -118,7 +118,7 @@ Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin (mit 
 [Lager](#lager) gehört zu Welt und Name; in einer neu erzeugten Welt mit demselben Namen ist es wieder da.
 
 **Kaputte Basis:** derselbe Bau mit Löchern, dunklen Lampen und Spinnweben, nicht geschützt, jeder darf sie abbauen. Ein oder zwei Kisten mit
-Beute, manchmal steht noch der Lufterzeuger (nur mit dem Schalter `air_generator`). In einer Kiste liegt dazu ein **Space Coin** als Item über 30 bis
+Beute, manchmal steht noch der Lufterzeuger (nur mit dem Schalter `airGenerator`). In einer Kiste liegt dazu ein **Space Coin** als Item über 30 bis
 120, wenn Items für Geld in Core eingeschaltet sind. Er entsteht erst, wenn jemand die Kiste zum ersten Mal öffnet oder abbaut, und
 für jede Kiste nur einmal.
 
@@ -141,7 +141,7 @@ Jeder Spieler hat in jeder fertigen Station (Mond und Mars) ein eigenes Lager. E
 
 ## Stationskiste
 
-Mit `station_chest`: Die Redstone-Truhe im Lagerraum neuer Stationen und Nebenbasen gehört allen Spielern der Station.
+Mit `stationChest`: Die Redstone-Truhe im Lagerraum neuer Stationen und Nebenbasen gehört allen Spielern der Station.
 
 - **Benutzen:** Ein Klick auf ein Item legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick nimmt die Hälfte oder legt eines hinein.
   Mehrere sehen gleichzeitig hinein, auch von zwei Servern: Änderungen erscheinen sofort, von anderen Servern nach etwa einer Sekunde.
