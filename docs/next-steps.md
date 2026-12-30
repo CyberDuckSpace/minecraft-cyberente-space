@@ -1,7 +1,7 @@
 # Offene Prüfungen
 
 Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../archive/2026-12-29/notes/next-steps.md). Reihenfolge und Entscheidungen: Hauptrepo,
-[concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md).
+[concepts/space.md](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/concepts/space.md).
 
 ## Gilt für alles
 

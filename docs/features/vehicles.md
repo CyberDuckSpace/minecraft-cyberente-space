@@ -26,7 +26,7 @@ einem Neustart. Fällt es ins Leere, steht es danach am Spawn der Welt, ein leer
 - **Leiste und Bordmenü:** wie bei allen Fahrzeugen, siehe [Bedienung](#bedienung-der-fahrzeuge). **Boote** schwimmen an der Oberfläche, fahren auf Wasser
   schnell und kriechen an Land; am Ufer bleiben sie stehen.
 - **Aussehen:** ohne Pack aus Blöcken (Maße in `vehicle-models.json`), mit dem [Resource
-  Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) als genaues Modell, auch auf Bedrock (die [Lichter](../concepts/cars.md#lichter) sind
+  Pack](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack) als genaues Modell, auch auf Bedrock (die [Lichter](../concepts/cars.md#lichter) sind
   dort seit Pack 4.1.1 aus); für Mods siehe [Autos und Mods](../concepts/cars.md).
 
 ## Bedienung der Fahrzeuge

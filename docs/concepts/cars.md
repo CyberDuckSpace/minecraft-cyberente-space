@@ -14,7 +14,7 @@ Jeder sieht dasselbe Auto so gut, wie sein Spiel es kann. Der Server entscheidet
 
 ## Java-Mod
 
-Das [Java-Addon](https://github.com/keksgauner/minecraft-cyberente-java-addon) kann das (`docs/server-cars.md` dort).
+Das [Java-Addon](https://github.com/CyberDuckSpace/minecraft-cyberente-java-addon) kann das (`docs/server-cars.md` dort).
 Es registriert den Kanal `cyberente:cars`. Der Server schickt darüber nichts und zeigt dann das `ItemDisplay` auch ohne
 Pack. Die Mod bringt eine Kopie der Modelle mit, mit Pack gelten die des Packs. Räder, Lenkung und Neigung leitet sie aus
 Weg und Drehung (`left_rotation`) ab, das Maul zeichnet sie nach den Stufen des Packs.

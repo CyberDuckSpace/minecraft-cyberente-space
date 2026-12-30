@@ -29,7 +29,7 @@
 | `/suit backpack` | – | Öffnet den Rucksack, den du trägst. Auf Java auch mit Schleichen und F (Handwechsel) | `cyberente.suit` | alle |
 | `/suit scan` | – | Zeigt mit dem Scanner im Helm die Erze um dich herum | `cyberente.suit` | alle |
 | `/suit toggle <modul>` | – | Schaltet ein getragenes Modul aus oder wieder an | `cyberente.suit` | alle |
-| `/npc create shop [angebot]` | – | Aus [Core](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, `/npc remove` entfernt sie. Die Nova in den Stationen steht von selbst da. `/shop admin npc` sagt nur noch, wie es jetzt geht | `cyberente.npc` | OP |
+| `/npc create shop [angebot]` | – | Aus [Core](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, `/npc remove` entfernt sie. Die Nova in den Stationen steht von selbst da. `/shop admin npc` sagt nur noch, wie es jetzt geht | `cyberente.npc` | OP |
 | `/npc create sell [angebot]` | – | Dasselbe mit Vega, die Sachen ankauft (Schalter `selling`) |
 | `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, `lobby`, `moon`, `mars` oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP | `cyberente.npc` | OP |
 | `/race` | – | Öffnet die Rennen: offene Rennen, eigenes erstellen, allein auf Zeit, Bestzeiten; im Warteraum und im Rennen das passende Menü | `cyberente.race` | alle |

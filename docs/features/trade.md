@@ -25,7 +25,7 @@ nach Material sortiert, mit Modulplätzen, Wirkung und Preis des ganzen Anzugs; 
   im Kauf aus, geht der Spieler oder stürzt der Server ab, bleibt der Kauf am Spieler gespeichert und wird nachgeholt (nach 30 Sekunden, beim nächsten
   Betreten, nach dem Respawn oder beim Öffnen des Shops). Ist das Geld in Core aus, sagt der Shop das.
 - **Nova**, die Verkäuferin, steht in jeder Lobby, in der fertigen Mondstation und in der Marsstation; Admins stellen mit `/npc create shop` weitere auf
-  ([NPCs](https://github.com/keksgauner/minecraft-cyberente-core/blob/master/docs/npc.md)). Sie schaut Spieler an und grüßt höchstens alle fünf Minuten.
+  ([NPCs](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/npc.md)). Sie schaut Spieler an und grüßt höchstens alle fünf Minuten.
   Java-Spieler mit dem Pack sehen ihren eigenen Skin, alle anderen eine Figur aus dem Spiel in grüner Kleidung.
 
 ## Auktionshaus
