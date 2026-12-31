@@ -189,6 +189,10 @@
           "text": "Im <white>End</white> landet dein Raumschiff neben einer Glaskuppel auf der Dracheninsel, mit Shop und Lager. Der Drache kann sie nicht zerstören. Das Portal der Insel führt zur Erde."
         },
         {
+          "feature": "duckTown",
+          "text": "Nahe der Erdstation liegt <white>Quakenburg</white>, die Stadt der Enten. Hin führt die Straße oder <yellow>/warp quakenburg</yellow>. Bauen kannst du dort nicht."
+        },
+        {
           "feature": "safeZones",
           "text": "In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon."
         },

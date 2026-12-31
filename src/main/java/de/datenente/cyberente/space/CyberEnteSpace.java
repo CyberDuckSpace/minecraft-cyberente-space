@@ -99,7 +99,6 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private @Nullable RaceModule races;
     private @Nullable ShopModule shop;
-    private @Nullable TownSetup town;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
     private @Nullable FlagModule flags;
@@ -150,7 +149,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         PlanetModule planets = new PlanetModule(
                 this, shared, taskScheduler, messages, features, services.getTravelFade(), moon.zone());
         stations.warps(pads, planets.stations());
-        this.town = new TownSetup();
+        TownSetup townSetup = new TownSetup(context);
+        townSetup.world(planets.stations(), moon.zone());
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
