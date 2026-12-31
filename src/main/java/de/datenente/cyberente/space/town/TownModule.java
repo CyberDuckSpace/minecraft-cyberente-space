@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import org.bukkit.Material;
@@ -196,7 +197,11 @@ public final class TownModule implements Listener {
                 .flatMap(id -> town.layout().spot(id).stream())
                 .map(spot -> outside(spot.feet()).plus(middle))
                 .toList();
-        this.station.outside(world, middle.x(), middle.z()).ifPresent(start -> this.road.lay(world, start, gates));
+        Predicate<BlockPos> isTown =
+                pos -> TownBlueprint.GROUND.distance(pos.x() - middle.x(), pos.z() - middle.z()) <= 0;
+        this.station
+                .outside(world, middle.x(), middle.z())
+                .ifPresent(start -> this.road.lay(world, start, gates, isTown));
     }
 
     /** The first column behind the edge of the town in the direction of a gate. */
