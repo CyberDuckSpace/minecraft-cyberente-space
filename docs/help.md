@@ -177,6 +177,13 @@ Nur wenn ein Admin `earth` eingeschaltet hat.
 - Mit `safeZones`: In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon.
 - Mit `guards`: **Wachen** halten die Stationen frei von Monstern. Draußen gibt es sie wie überall.
 
+## 🦆 Quakenburg – `/cyberente help duck_town` (oder `quakenburg`, `enten`, `fridolin`)
+
+- In Quakenburg leben achtzehn Enten. Ein Klick, und sie sagen etwas. Die mit einem Zeichen über dem Kopf tun mehr: Markt, Rathaus, Werkstatt, Hafen und Fridolin am Teich.
+- Fridolin zeigt dir die Stadt: `/town tour` oder ein Klick auf ihn. Er watschelt voraus und wartet, wenn du zurückbleibst. Nur du siehst ihn dabei. Ein Klick beendet die Führung.
+- Soll er dich nicht mehr grüßen? `/town guide off`, mit `on` tut er es wieder.
+- Nachts sitzen die Enten vor ihren Häusern.
+
 ## 🌿 Verdania – `/cyberente help verdania`
 
 Nur wenn ein Admin `verdania` eingeschaltet hat.

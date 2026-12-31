@@ -42,20 +42,18 @@ import io.papermc.paper.entity.TeleportFlag;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Item;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.RegisteredListener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** The missions and the market of the finished town, with a real player. The ducks themselves are not needed: only their clicks. */
+/** The missions and the market of the finished town, with a real player who clicks the ducks. */
 final class TownMissionChecks {
 
     private static final String ERRANDS = "quakenburg_errands";
@@ -64,6 +62,13 @@ final class TownMissionChecks {
     private static final String REPAIRS = "quakenburg_repairs";
     private static final List<String> ALL =
             List.of("quakenburg_tea", "quakenburg_guests", ERRANDS, FEATHERS, RACE, REPAIRS);
+
+    /** Where the ducks stand that may have a parcel. */
+    private static final Map<ResidentRole, String> POSTS = Map.of(
+            ResidentRole.SHOP, "stall_1",
+            ResidentRole.HARBOUR, "harbour_1",
+            ResidentRole.WORKSHOP, "workshop",
+            ResidentRole.MISSIONS, "hall");
 
     private final SpaceServerTest server;
     private final World earth;
@@ -142,14 +147,6 @@ final class TownMissionChecks {
                 before.mission().id() + " is not counted");
     }
 
-    private Listener listener(String name) {
-        return HandlerList.getRegisteredListeners(this.space).stream()
-                .map(RegisteredListener::getListener)
-                .filter(found -> found.getClass().getSimpleName().equals(name))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("no " + name));
-    }
-
     private static Object call(Object target, String name, Object... values) throws Exception {
         Method method = Arrays.stream(target.getClass().getDeclaredMethods())
                 .filter(found -> found.getName().equals(name) && found.getParameterCount() == values.length)
@@ -196,15 +193,16 @@ final class TownMissionChecks {
         eventually(() -> this.server.onServer(() -> count(guest, Material.PAPER)) == 0, "the parcel stays");
     }
 
-    /** Clicks all ducks until one has something to do with parcels. */
+    /** Clicks all ducks with a post until one has something to do with parcels. */
     private Optional<ResidentRole> clicks(TestPlayer guest) throws Exception {
-        Listener errands = listener("ErrandWork");
-        return this.server.onServer(() -> {
-            for (ResidentRole role : ResidentRole.values()) {
-                if ((boolean) call(errands, "click", guest.player(), role)) return Optional.of(role);
-            }
-            return Optional.empty();
-        });
+        TownVisitChecks visit = new TownVisitChecks(this.server, this.earth, this.middle);
+        int before = this.server.onServer(() -> count(guest, Material.PAPER));
+        for (Map.Entry<ResidentRole, String> post : POSTS.entrySet()) {
+            visit.click(guest, post.getValue());
+            Thread.sleep(200);
+            if (this.server.onServer(() -> count(guest, Material.PAPER)) != before) return Optional.of(post.getKey());
+        }
+        return Optional.empty();
     }
 
     private static int count(TestPlayer guest, Material material) {

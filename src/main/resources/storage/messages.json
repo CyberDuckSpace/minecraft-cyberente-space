@@ -335,6 +335,8 @@
   "command.shop.description": "Raumschiffe, Ausrüstung und Sachen für Missionen kaufen",
   "command.shop.usage-admin": "/shop admin reset|npc",
   "command.shop.usage-base": "/shop [base <basis>]",
+  "command.town.description": "Fridolins Führung durch Quakenburg, und ob er dich grüßt",
+  "command.town.usage": "/town [tour | guide on|off]",
   "command.sidebar.description": "Blendet deine Seitenleiste aus und wieder ein",
   "command.sidebar.usage": "/sidebar",
   "command.suit.description": "Dein Raumanzug: Rucksack öffnen, Erze suchen, Module schalten",
@@ -1580,6 +1582,126 @@
   "ufo.trip.landed": "<green>Gelandet.</green> <gray>Du fliegst wieder selbst.</gray>",
   "ufo.trip.no-destination": "<red>Von hier aus gibt es gerade kein anderes Ziel.</red>",
   "ufo.trip.stay": "<gray>Hier bleiben</gray>",
+  "town.guide.away": "<gray>Die Führung gibt es nur in Quakenburg.</gray>",
+  "town.guide.busy": "Ich kann gerade nicht. Frag mich gleich noch einmal.",
+  "town.guide.end": "Das war Quakenburg! Du findest mich am Teich. Danke fürs Mitwatscheln!",
+  "town.guide.greeting": "Hallo {0}, willkommen in Quakenburg! Soll ich dir die Stadt zeigen?",
+  "town.guide.lost": "Du hast wohl etwas Besseres entdeckt. Du findest mich am Teich!",
+  "town.guide.menu.greets": "Grüßen: <green>an</green>",
+  "town.guide.menu.greets-hint": "<gray>Ob Fridolin dich anspricht, wenn du in die Stadt kommst</gray>",
+  "town.guide.menu.silent": "Grüßen: <red>aus</red>",
+  "town.guide.menu.start": "Führung starten",
+  "town.guide.menu.stop": "Führung beenden",
+  "town.guide.menu.text": "<gray>Eine Runde durch die Stadt? Ich watschele voraus und warte auf dich.</gray>",
+  "town.guide.off": "<gray>Fridolin spricht dich nicht mehr an. Ein Klick auf ihn geht weiter.</gray>",
+  "town.guide.offer.bedrock": "<yellow>/town tour</yellow> <gray>startet die Führung.</gray>",
+  "town.guide.offer.java": "<click:run_command:'/town tour'><hover:show_text:'<gray>Klick: /town tour</gray>'><green>[Führung starten]</green></hover></click> <click:run_command:'/town guide off'><hover:show_text:'<gray>Klick: /town guide off</gray>'><gray>[Nicht mehr grüßen]</gray></hover></click>",
+  "town.guide.on": "<green>Fridolin grüßt dich wieder.</green>",
+  "town.guide.started": "Mir nach! Immer dem Fähnchen hinterher.",
+  "town.guide.stop.hall": "Das Rathaus. Bürgermeisterin Mathilde freut sich über fleißige Helfer.",
+  "town.guide.stop.harbour": "Der Hafen! Hafenmeister Fiete kennt hier jede Welle beim Namen.",
+  "town.guide.stop.market": "Der Markt! Probier die Teichkekse. Ich darf nicht mehr, ich hatte schon neun.",
+  "town.guide.stop.pond": "Das ist unser Teich. Die große Kupferente war schon vor uns allen da.",
+  "town.guide.stop.workshop": "Hier tüftelt Professor Zahnrad. Wenn es knallt, war es Absicht. Sagt er.",
+  "town.guide.stopped": "<gray>Die Führung ist zu Ende.</gray>",
+  "town.guide.waiting": "Hier bin ich! Ich warte auf dich.",
+  "town.resident.anton.lines": [
+    "Nachts passe ich auf. Mit geschlossenen Augen hört man besser.",
+    "Alles ruhig! Bis auf das Quaken. Und das bin ich."
+  ],
+  "town.resident.anton.name": "Nachtwächter Anton",
+  "town.resident.benno.lines": [
+    "Geflochten mit Geduld und Schnabel. Meistens mit Schnabel.",
+    "In diesen Korb passt alles. Ich habe es selbst ausprobiert."
+  ],
+  "town.resident.benno.name": "Korb-Benno",
+  "town.resident.bruno.lines": [
+    "Pst! Ich bin eine Ente und habe Angst vor Wasser. Nicht weitersagen.",
+    "Ich mag den Teich. Von hier aus."
+  ],
+  "town.resident.bruno.name": "Bruno",
+  "town.resident.fiete.lines": [
+    "Moin! Im Hafen gilt rechts vor links und Ente vor Boot.",
+    "Seekrank? Ich? Nur an Land.",
+    "Das Wasser ist heute wieder sehr nass."
+  ],
+  "town.resident.fiete.name": "Hafenmeister Fiete",
+  "town.resident.fridolin.lines": [
+    "Ich kenne jeden Winkel der Stadt. Verlaufen habe ich mich nur zweimal. Heute.",
+    "Das Fähnchen ist zum Wiederfinden. Meistens finde ich damit mich."
+  ],
+  "town.resident.fridolin.name": "Fridolin",
+  "town.resident.ida.lines": [
+    "Ich male am liebsten Enten. Stillhalten kann leider keine.",
+    "Blau und Gelb gibt Grün. Und grüne Füße."
+  ],
+  "town.resident.ida.name": "Malerin Ida",
+  "town.resident.jule.lines": [
+    "Teichkekse, frisch gebacken! Schwimmen können sie leider auch.",
+    "Der Keks mit dem Loch ist neu. Das Loch kannst du mitessen."
+  ],
+  "town.resident.jule.name": "Keks-Jule",
+  "town.resident.kasimir.lines": [
+    "Ich zähle gern Enten. Bei achtzehn schlafe ich immer ein.",
+    "Ordnung im Gefieder, Ordnung im Kopf. Am Kopf arbeite ich noch."
+  ],
+  "town.resident.kasimir.name": "Kasimir",
+  "town.resident.kathi.lines": [
+    "Meine Kissen sind so weich, ich verkaufe nur im Stehen. Sonst schlafe ich ein.",
+    "Alle Federn sind freiwillig gespendet. Fast alle."
+  ],
+  "town.resident.kathi.name": "Kissen-Kathi",
+  "town.resident.label.citizen": "<white>{0}</white>",
+  "town.resident.label.post": "<#f2c14e>{0}</#f2c14e>",
+  "town.resident.linde.lines": [
+    "Ich erzähle meinen Blumen Witze. Die Tulpen lachen immer zuletzt.",
+    "Bitte um die Beete herumwatscheln. Ich meine auch dich, Linde. Ach, das bin ja ich."
+  ],
+  "town.resident.linde.name": "Gärtnerin Linde",
+  "town.resident.mathilde.lines": [
+    "Willkommen in Quakenburg! Bitte nicht am Rasen zupfen, das ist mein Frühstück.",
+    "Ich regiere mit Weitblick. Und mit zwei Keksen in der Schublade.",
+    "Ordnung muss sein. Nur beim Schnattern nicht."
+  ],
+  "town.resident.mathilde.name": "Bürgermeisterin Mathilde",
+  "town.resident.nele.lines": [
+    "Ich übe für den Chor. Mein Lieblingston ist Quak.",
+    "Do, re, mi, quak! Fast richtig."
+  ],
+  "town.resident.nele.name": "Nele",
+  "town.resident.oda.lines": [
+    "Seerosentee macht munter. Nach drei Tassen quakst du im Takt.",
+    "Vorsicht, heiß! Erst pusten, dann schlürfen."
+  ],
+  "town.resident.oda.name": "Tee-Oda",
+  "town.resident.pauline.lines": [
+    "Hast du schon das Neueste gehört? Ich auch nicht. Schade.",
+    "Ich sage nie Geheimnisse weiter. Ich quake sie nur."
+  ],
+  "town.resident.pauline.name": "Pauline",
+  "town.resident.pelle.lines": [
+    "Kaltes Wasser? Dafür habe ich doch die Mütze!",
+    "Ich tauche gleich. Gleich. Ganz bestimmt gleich."
+  ],
+  "town.resident.pelle.name": "Pelle",
+  "town.resident.says": "<#f2c14e>{0}</#f2c14e><gray>: {1}</gray>",
+  "town.resident.smilla.lines": [
+    "Wer zuletzt am Steg ist, ist ein lahmes Ei!",
+    "Ich bin die Schnellste im Teich. Die anderen wissen nur nichts vom Rennen."
+  ],
+  "town.resident.smilla.name": "Smilla",
+  "town.resident.theo.lines": [
+    "Früher war der Teich viel größer. Oder ich war kleiner.",
+    "Ich schlafe nicht. Ich ruhe nur die Augen aus. Beide.",
+    "Ich angle nicht. Ich warte nur, bis der Fisch aufgibt."
+  ],
+  "town.resident.theo.name": "Opa Theo",
+  "town.resident.zahnrad.lines": [
+    "Bitte nichts anfassen! Das meiste funktioniert nämlich. Glaube ich.",
+    "Gestern habe ich das Rad erfunden. Zum dritten Mal.",
+    "Riecht es hier verbrannt? Dann läuft der Kessel ja endlich!"
+  ],
+  "town.resident.zahnrad.name": "Professor Zahnrad",
   "upgrade.area.effect": "{0} Blöcke auf einmal",
   "upgrade.area.name": "Fläche",
   "upgrade.damage.effect": "{0} Herzen je Schuss",
