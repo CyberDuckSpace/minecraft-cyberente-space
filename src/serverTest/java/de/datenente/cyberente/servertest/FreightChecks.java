@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.freight.FreightDatabase.PostResult;
 import de.datenente.cyberente.space.freight.FreightDatabase.Registration;
 import de.datenente.cyberente.space.freight.FreightDatabase.Removal;
 import de.datenente.cyberente.space.freight.FreightDesk;
+import de.datenente.cyberente.space.freight.FreightRows;
 import de.datenente.cyberente.space.freight.Order;
 import de.datenente.cyberente.space.freight.Posting;
 import de.datenente.cyberente.space.freight.TripDatabase;
@@ -86,8 +87,11 @@ final class FreightChecks {
 
         static Yard of(TradeWorld world) {
             Cashier cashier = world.cashier(TradeWorld.SERVER_A);
-            FreightDatabase crates = new FreightDatabase(world.database, TradeWorld.SERVER_A, LIMITS, world.clock);
-            TripDatabase trips = new TripDatabase(world.database, TradeWorld.SERVER_A, LIMITS, world.clock, BOX_ITEM);
+            FreightRows rows = TradeWorld.rows(cashier);
+            FreightDatabase crates =
+                    new FreightDatabase(world.database, TradeWorld.SERVER_A, rows, LIMITS, world.clock);
+            TripDatabase trips =
+                    new TripDatabase(world.database, TradeWorld.SERVER_A, rows, LIMITS, world.clock, BOX_ITEM);
             FreightDesk desk = new FreightDesk(
                     JavaPlugin.getPlugin(CyberEnteCore.class).getTaskScheduler(),
                     world.messages,

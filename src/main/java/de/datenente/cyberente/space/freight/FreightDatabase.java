@@ -48,13 +48,22 @@ public final class FreightDatabase implements HibernateDatabase {
 
     private final PluginDatabase database;
     private final String server;
+    private final Crates crates;
+    private final Orders orders;
+    private final Boxes boxes;
+    private final CrateStorage storage;
     private final AuctionConfig.Orders limits;
     private final Clock clock;
 
-    /** @param server the name of this server in the database */
-    public FreightDatabase(PluginDatabase database, String server, AuctionConfig.Orders limits, Clock clock) {
+    /** @param server the id of this server in the database */
+    public FreightDatabase(
+            PluginDatabase database, String server, FreightRows rows, AuctionConfig.Orders limits, Clock clock) {
         this.database = database;
         this.server = server;
+        this.crates = rows.crates();
+        this.orders = rows.orders();
+        this.boxes = rows.boxes();
+        this.storage = rows.storage();
         this.limits = limits;
         this.clock = clock;
     }
@@ -109,15 +118,16 @@ public final class FreightDatabase implements HibernateDatabase {
     /** For a crate that was just placed or is clicked. */
     public CompletableFuture<Registration> register(Crate crate) {
         return supplyAsync("register a loading crate", session -> {
-            SQLCrate known = Crates.lock(session, crate.id()).orElse(null);
-            if (isBox(session, crate.id())) return Registration.BOX;
+            SQLCrate known = this.crates.lock(session, crate.id()).orElse(null);
+            if (this.boxes.isBox(session, crate.id())) return Registration.BOX;
             if (known != null) {
                 boolean isSame =
                         known.getServer().equals(this.server) && Crate.of(known).isAt(crate);
                 return isSame ? Registration.KNOWN : Registration.COPY;
             }
-            if (Crates.count(session, crate.owner()) >= this.limits.maxCrates()) return Registration.TOO_MANY;
+            if (this.crates.count(session, crate.owner()) >= this.limits.maxCrates()) return Registration.TOO_MANY;
             SQLCrate row = new SQLCrate();
+            row.setScope(this.crates.scope());
             row.setId(crate.id().toString());
             row.setOwner(crate.owner().toString());
             row.setOwnerName(crate.ownerName());
@@ -128,7 +138,7 @@ public final class FreightDatabase implements HibernateDatabase {
             row.setZ(crate.z());
             row.setPlaced(this.clock.instant());
             session.persist(row);
-            CrateStorage.restore(session, crate.owner(), crate.id());
+            this.storage.restore(session, crate.owner(), crate.id());
             return Registration.KNOWN;
         });
     }
@@ -137,7 +147,7 @@ public final class FreightDatabase implements HibernateDatabase {
     public CompletableFuture<Optional<Contents>> look(UUID crate) {
         return supplyAsync(
                 "look at a loading crate",
-                session -> Optional.ofNullable(session.find(SQLCrate.class, crate.toString()))
+                session -> Optional.ofNullable(this.crates.find(session, crate.toString()))
                         .map(row -> contents(session, row)));
     }
 
@@ -147,10 +157,12 @@ public final class FreightDatabase implements HibernateDatabase {
                 "look for the loading crates of " + owner,
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLCrate row WHERE row.owner = :owner AND row.server = :server"
-                                        + " AND row.id NOT IN (SELECT box.id FROM SQLCargoBox box)"
+                                "FROM SQLCrate row WHERE row.scope = :scope AND row.owner = :owner"
+                                        + " AND row.server = :server AND row.id NOT IN"
+                                        + " (SELECT box.id FROM SQLCargoBox box WHERE box.scope = :scope)"
                                         + " ORDER BY row.placed",
                                 SQLCrate.class)
+                        .setParameter("scope", this.crates.scope())
                         .setParameter("owner", owner.toString())
                         .setParameter("server", this.server)
                         .list()
@@ -159,27 +171,28 @@ public final class FreightDatabase implements HibernateDatabase {
                         .toList());
     }
 
-    private static Contents contents(Session session, SQLCrate row) {
+    private Contents contents(Session session, SQLCrate row) {
         Crate crate = Crate.of(row);
-        Order order = activeOrder(session, crate.id())
+        Order order = this.orders
+                .active(session, crate.id())
                 .map(active -> Order.of(active, crate))
                 .orElse(null);
-        return new Contents(crate, CrateStorage.stacks(session, crate.owner(), crate.id()), order);
+        return new Contents(crate, this.storage.stacks(session, crate.owner(), crate.id()), order);
     }
 
     public CompletableFuture<List<ItemStack>> goods(Crate crate) {
         return supplyAsync(
-                "look into a loading crate", session -> CrateStorage.goods(session, crate.owner(), crate.id()));
+                "look into a loading crate", session -> this.storage.goods(session, crate.owner(), crate.id()));
     }
 
     /** Takes an empty crate without an order out of the list. */
     public CompletableFuture<Removal> remove(UUID crate) {
         return supplyAsync("remove a loading crate", session -> {
-            SQLCrate row = Crates.lock(session, crate).orElse(null);
+            SQLCrate row = this.crates.lock(session, crate).orElse(null);
             if (row == null) return Removal.REMOVED;
-            if (isBox(session, crate)) return Removal.IN_USE;
-            if (lockActiveOrder(session, crate).isPresent()) return Removal.NOT_EMPTY;
-            if (!CrateStorage.remove(session, UUID.fromString(row.getOwner()), crate)) return Removal.NOT_EMPTY;
+            if (this.boxes.isBox(session, crate)) return Removal.IN_USE;
+            if (this.orders.lockActive(session, crate).isPresent()) return Removal.NOT_EMPTY;
+            if (!this.storage.remove(session, UUID.fromString(row.getOwner()), crate)) return Removal.NOT_EMPTY;
             session.remove(row);
             return Removal.REMOVED;
         });
@@ -193,17 +206,17 @@ public final class FreightDatabase implements HibernateDatabase {
      */
     public CompletableFuture<Removal> clear(UUID crate, String base) {
         return supplyAsync("clear a loading crate", session -> {
-            SQLCrate row = Crates.lock(session, crate).orElse(null);
+            SQLCrate row = this.crates.lock(session, crate).orElse(null);
             if (row == null) return Removal.REMOVED;
-            if (isBox(session, crate)) return Removal.IN_USE;
-            SQLOrder order = lockActiveOrder(session, crate).orElse(null);
+            if (this.boxes.isBox(session, crate)) return Removal.IN_USE;
+            SQLOrder order = this.orders.lockActive(session, crate).orElse(null);
             // It is not known yet whether the wage is paid
             if (order != null && order.getState() == OrderState.POSTING) return Removal.IN_USE;
             UUID owner = UUID.fromString(row.getOwner());
-            boolean isMoved = CrateStorage.moveOut(session, owner, crate, base, "freight:clear:" + UUID.randomUUID());
+            boolean isMoved = this.storage.moveOut(session, owner, crate, base, "freight:clear:" + UUID.randomUUID());
             if (!isMoved) return Removal.IN_USE;
-            CrateStorage.remove(session, owner, crate);
-            if (order != null) Orders.refund(session, order);
+            this.storage.remove(session, owner, crate);
+            if (order != null) this.orders.refund(session, order);
             session.remove(row);
             return Removal.REMOVED;
         });
@@ -214,22 +227,24 @@ public final class FreightDatabase implements HibernateDatabase {
     /** Seals the crate until the wage is paid. */
     public CompletableFuture<PostResult> post(Posting posting) {
         return supplyAsync("post an order of " + posting.owner(), session -> {
-            SQLCrate crate = Crates.lock(session, posting.crate()).orElse(null);
+            SQLCrate crate = this.crates.lock(session, posting.crate()).orElse(null);
             if (crate == null
                     || !crate.getOwner().equals(posting.owner().toString())
                     || !crate.getServer().equals(this.server)
-                    || lockActiveOrder(session, posting.crate()).isPresent()) {
+                    || this.orders.lockActive(session, posting.crate()).isPresent()) {
                 return PostResult.IMPOSSIBLE;
             }
-            boolean isAway = Boxes.lock(session, posting.crate())
+            boolean isAway = this.boxes
+                    .lock(session, posting.crate())
                     .filter(box -> box.getState() != BoxState.STANDING)
                     .isPresent();
             if (isAway) return PostResult.IMPOSSIBLE;
-            Sealing sealing = CrateStorage.seal(session, posting.owner(), posting.crate());
+            Sealing sealing = this.storage.seal(session, posting.owner(), posting.crate());
             if (sealing != Sealing.SEALED) {
                 return sealing == Sealing.EMPTY ? PostResult.EMPTY : PostResult.IN_USE;
             }
             SQLOrder row = new SQLOrder();
+            row.setScope(this.crates.scope());
             row.setId(posting.id().toString());
             row.setCrate(crate.getId());
             row.setActiveCrate(crate.getId());
@@ -239,7 +254,7 @@ public final class FreightDatabase implements HibernateDatabase {
             row.setBase(posting.base());
             row.setWage(posting.wage());
             row.setHours(posting.hours());
-            row.setStacks(CrateStorage.stacks(session, posting.owner(), posting.crate()));
+            row.setStacks(this.storage.stacks(session, posting.owner(), posting.crate()));
             row.setState(OrderState.POSTING);
             row.setCreated(this.clock.instant());
             session.persist(row);
@@ -266,14 +281,14 @@ public final class FreightDatabase implements HibernateDatabase {
         return supplyAsync("take back an order", session -> {
             posting(session, posting).ifPresent(row -> {
                 Orders.end(row, OrderState.CANCELLED);
-                CrateStorage.unseal(session, posting.owner(), posting.crate());
+                this.storage.unseal(session, posting.owner(), posting.crate());
             });
             return null;
         });
     }
 
-    private static Optional<SQLOrder> posting(Session session, Posting posting) {
-        return Orders.lock(session, posting.id()).filter(row -> row.getState() == OrderState.POSTING);
+    private Optional<SQLOrder> posting(Session session, Posting posting) {
+        return this.orders.lock(session, posting.id()).filter(row -> row.getState() == OrderState.POSTING);
     }
 
     /** Orders of this server whose payment nobody has finished yet. */
@@ -282,7 +297,10 @@ public final class FreightDatabase implements HibernateDatabase {
                 "look for unfinished orders",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLOrder row WHERE row.state = :posting AND row.server = :server", SQLOrder.class)
+                                "FROM SQLOrder row WHERE row.scope = :scope AND row.state = :posting"
+                                        + " AND row.server = :server",
+                                SQLOrder.class)
+                        .setParameter("scope", this.crates.scope())
                         .setParameter("posting", OrderState.POSTING)
                         .setParameter("server", this.server)
                         .list()
@@ -300,12 +318,13 @@ public final class FreightDatabase implements HibernateDatabase {
     /** @return false if somebody is on the way already or it is over */
     public CompletableFuture<Boolean> cancel(UUID order, UUID owner) {
         return supplyAsync("cancel an order of " + owner, session -> {
-            Optional<SQLOrder> row = Orders.lock(session, order)
+            Optional<SQLOrder> row = this.orders
+                    .lock(session, order)
                     .filter(found -> found.getState() == OrderState.OPEN)
                     .filter(found -> found.getOwner().equals(owner.toString()));
             row.ifPresent(found -> {
-                Orders.refund(session, found);
-                CrateStorage.unseal(session, owner, UUID.fromString(found.getCrate()));
+                this.orders.refund(session, found);
+                this.storage.unseal(session, owner, UUID.fromString(found.getCrate()));
             });
             return row.isPresent();
         });
@@ -314,38 +333,18 @@ public final class FreightDatabase implements HibernateDatabase {
     /** By an admin: the wage goes back and the crate can be opened again, also if somebody is on the way. */
     public CompletableFuture<Boolean> remove(Order order) {
         return supplyAsync("remove an order", session -> {
-            Optional<SQLCargoBox> box = Boxes.lockOf(session, order.id());
-            Optional<SQLOrder> row = Orders.lock(session, order.id())
+            Optional<SQLCargoBox> box = this.boxes.lockOf(session, order.id());
+            Optional<SQLOrder> row = this.orders
+                    .lock(session, order.id())
                     .filter(found -> found.getState() == OrderState.OPEN || found.getState() == OrderState.ACCEPTED);
             row.ifPresent(found -> {
-                Orders.refund(session, found);
-                box.ifPresent(taken -> Boxes.bringBack(session, taken, found, this.clock.instant()));
-                CrateStorage.unseal(
+                this.orders.refund(session, found);
+                box.ifPresent(taken -> this.boxes.bringBack(session, taken, found, this.clock.instant()));
+                this.storage.unseal(
                         session, order.crate().owner(), order.crate().id());
             });
             return row.isPresent();
         });
     }
     // endregion
-
-    private static boolean isBox(Session session, UUID crate) {
-        return session.find(SQLCargoBox.class, crate.toString()) != null;
-    }
-
-    /** The one that is not over, not locked. */
-    static Optional<SQLOrder> activeOrder(Session session, UUID crate) {
-        return session.createSelectionQuery("FROM SQLOrder row WHERE row.activeCrate = :crate", SQLOrder.class)
-                .setParameter("crate", crate.toString())
-                .uniqueResultOptional();
-    }
-
-    /** Only with the crate locked: then no new one can come. */
-    static Optional<SQLOrder> lockActiveOrder(Session session, UUID crate) {
-        return session.createSelectionQuery(
-                        "SELECT row.id FROM SQLOrder row WHERE row.activeCrate = :crate", String.class)
-                .setParameter("crate", crate.toString())
-                .uniqueResultOptional()
-                .flatMap(id -> Orders.lock(session, UUID.fromString(id)))
-                .filter(row -> row.getActiveCrate() != null);
-    }
 }

@@ -34,7 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
-/** The best laps on the ready-made courses, in the database that all servers share. */
+/** The best laps on the ready-made courses, in the database that all servers share, per server or group (ADR-074). */
 public final class RaceTimes implements HibernateDatabase {
 
     /** So many are shown for each course. */
@@ -44,8 +44,13 @@ public final class RaceTimes implements HibernateDatabase {
 
     private final PluginDatabase database;
 
-    public RaceTimes(PluginDatabase database) {
+    /** Key of the Space data of this server or group. */
+    private final String scope;
+
+    /** @param scope from {@code DataScopes}, for {@code space} */
+    public RaceTimes(PluginDatabase database, String scope) {
         this.database = database;
+        this.scope = scope;
     }
 
     @Override
@@ -72,16 +77,19 @@ public final class RaceTimes implements HibernateDatabase {
         return supplyAsync("save a race time of " + player, session -> {
             Long before = session.createSelectionQuery(
                             "SELECT row.millis FROM SQLRaceTime row"
-                                    + " WHERE row.course = :course AND row.playerUuid = :player",
+                                    + " WHERE row.scope = :scope AND row.course = :course AND row.playerUuid = :player",
                             Long.class)
+                    .setParameter("scope", this.scope)
                     .setParameter("course", course.id())
                     .setParameter("player", player.toString())
                     .uniqueResult();
             if (before != null && before <= millis) return false;
             // The other server may have a time of the same player at the same moment
             session.createNativeMutationQuery("INSERT INTO " + SQLRaceTime.TABLE
-                            + " (course, playerUuid, playerName, millis) VALUES (:course, :player, :name, :millis)"
+                            + " (scope, course, playerUuid, playerName, millis)"
+                            + " VALUES (:scope, :course, :player, :name, :millis)"
                             + " ON DUPLICATE KEY UPDATE playerName = :name, millis = LEAST(millis, :millis)")
+                    .setParameter("scope", this.scope)
                     .setParameter("course", course.id())
                     .setParameter("player", player.toString())
                     .setParameter("name", name)
@@ -98,8 +106,10 @@ public final class RaceTimes implements HibernateDatabase {
             for (Course course : Course.values()) {
                 List<BestTime> times = session
                         .createSelectionQuery(
-                                "FROM SQLRaceTime row WHERE row.course = :course ORDER BY row.millis, row.id",
+                                "FROM SQLRaceTime row WHERE row.scope = :scope AND row.course = :course"
+                                        + " ORDER BY row.millis, row.id",
                                 SQLRaceTime.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("course", course.id())
                         .setMaxResults(TOP)
                         .list()

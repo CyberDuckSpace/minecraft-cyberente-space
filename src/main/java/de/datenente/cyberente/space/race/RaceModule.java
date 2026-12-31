@@ -30,6 +30,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -110,8 +111,10 @@ public final class RaceModule {
                 new RaceWorld.Services(
                         logger, scheduler, core.getPlatform(), core.getWorldsConfig(), core.getCriticalWork()),
                 new RaceGenerator());
-        this.times = new RaceTimes(core.getDatabases()
-                .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLRaceTime.class));
+        this.times = new RaceTimes(
+                core.getDatabases()
+                        .openShared(core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLRaceTime.class),
+                core.getCoreConfig().getDataScopes().key(DataKind.SPACE));
         WayHome home = new WayHome(logger, scheduler, services.spawn());
         this.races = new Races(new RaceServices(
                 logger,
@@ -165,7 +168,7 @@ public final class RaceModule {
 
     /** Also while the races are switched off, so no stake stays where it is. */
     private Stakes stakes(StorageModule storage, Cashier cashier) {
-        StakeDatabase book = new StakeDatabase(storage.connection(), storage.server(), Clock.systemUTC());
+        StakeDatabase book = new StakeDatabase(storage.connection(), cashier.payouts(), Clock.systemUTC());
         Stakes stakes = new Stakes(book, cashier);
         this.services
                 .scheduler()

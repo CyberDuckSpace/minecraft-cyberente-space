@@ -30,13 +30,18 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
-/** Keeps the {@link OwnControls} in the database that all servers share. */
+/** Keeps the {@link OwnControls} in the database that all servers share, per server or group (ADR-074). */
 final class ControlStorage implements HibernateDatabase {
 
     private final PluginDatabase database;
 
-    ControlStorage(PluginDatabase database) {
+    /** Key of the Space data of this server or group. */
+    private final String scope;
+
+    /** @param scope from {@code DataScopes}, for {@code space} */
+    ControlStorage(PluginDatabase database, String scope) {
         this.database = database;
+        this.scope = scope;
     }
 
     @Override
@@ -51,14 +56,15 @@ final class ControlStorage implements HibernateDatabase {
 
     CompletableFuture<OwnControls> load(UUID player) {
         return supplyAsync("read the vehicle controls of " + player, session -> {
-            SQLVehicleControls row = session.find(SQLVehicleControls.class, player.toString());
+            SQLVehicleControls row =
+                    session.find(SQLVehicleControls.class, new SQLVehicleControls.Key(this.scope, player.toString()));
             return row == null ? OwnControls.USUAL : OwnControls.read(row.getControls());
         });
     }
 
     CompletableFuture<Void> save(UUID player, OwnControls controls) {
         return supplyAsync("save the vehicle controls of " + player, session -> {
-            session.merge(new SQLVehicleControls(player.toString(), controls.write()));
+            session.merge(new SQLVehicleControls(this.scope, player.toString(), controls.write()));
             return null;
         });
     }

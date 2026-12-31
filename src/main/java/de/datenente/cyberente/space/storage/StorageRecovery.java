@@ -24,12 +24,8 @@
 package de.datenente.cyberente.space.storage;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -42,11 +38,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
  * also for players who do not come back.
  */
 final class StorageRecovery implements Listener {
-
-    /** Whose locks these are. A copy of a server needs its own, so there the file has to be deleted. */
-    static final String SERVER_FILE = "storage-server.txt";
-
-    private static final Pattern SERVER = Pattern.compile("[A-Za-z0-9-]{1,36}");
 
     private static final long PERIOD_TICKS = 30 * 20;
 
@@ -61,19 +52,6 @@ final class StorageRecovery implements Listener {
         this.scheduler = scheduler;
         this.database = database;
         this.desk = desk;
-    }
-
-    /** The name of this server in the database, made at the first start. */
-    static String server(Path dataDirectory) throws IOException {
-        Path file = dataDirectory.resolve(SERVER_FILE);
-        if (Files.exists(file)) {
-            String known = Files.readString(file).strip();
-            if (SERVER.matcher(known).matches()) return known;
-        }
-        String created = UUID.randomUUID().toString();
-        Files.createDirectories(dataDirectory);
-        Files.writeString(file, created + "\n");
-        return created;
     }
 
     void start() {

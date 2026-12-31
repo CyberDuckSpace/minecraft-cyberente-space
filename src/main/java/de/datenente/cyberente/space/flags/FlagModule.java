@@ -31,6 +31,7 @@ import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import java.nio.file.Path;
@@ -93,7 +94,10 @@ public final class FlagModule {
         this.registry = new FlagRegistry(
                 logger,
                 services.scheduler(),
-                new FlagDatabase(this.connection.getHibernateConnection(), this.connection.getExecutor()),
+                new FlagDatabase(
+                        this.connection.getHibernateConnection(),
+                        this.connection.getExecutor(),
+                        this.core.getCoreConfig().getDataScopes().key(DataKind.SPACE)),
                 this.designs,
                 this.item,
                 new BedrockFlagModel(plugin, this.core.getBedrockPlayers()),

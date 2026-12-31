@@ -51,10 +51,27 @@ public final class Payouts implements HibernateDatabase {
     private final PluginDatabase database;
     private final String server;
 
-    /** @param server the name of this server in the database */
-    public Payouts(PluginDatabase database, String server) {
+    /** Key of the bank of this server or group (ADR-074). */
+    private final String scope;
+
+    /**
+     * @param server the id of this server in the database
+     * @param scope from {@code DataScopes}, for {@code bank}
+     */
+    public Payouts(PluginDatabase database, String server, String scope) {
         this.database = database;
         this.server = server;
+        this.scope = scope;
+    }
+
+    /** The id of this server: it pays what it writes down. */
+    public String server() {
+        return this.server;
+    }
+
+    /** Key of the bank of this server or group, for everything with money of Space. */
+    public String scope() {
+        return this.scope;
     }
 
     @Override
@@ -72,14 +89,19 @@ public final class Payouts implements HibernateDatabase {
      *
      * @param reason for the log of the money
      * @param key see {@code MoneyService#deposit}
-     * @param server which one pays
      */
-    public static void add(Session session, UUID player, long amount, String reason, String key, String server) {
+    public void add(Session session, UUID player, long amount, String reason, String key) {
+        add(session, player, amount, reason, key, this.server);
+    }
+
+    /** Like {@link #add(Session, UUID, long, String, String)}, paid by another server. */
+    public void add(Session session, UUID player, long amount, String reason, String key, String server) {
         if (amount <= 0) return;
         session.createNativeMutationQuery("INSERT INTO " + SQLPayout.TABLE
-                        + " (payoutKey, playerUuid, amount, reason, server, isPaid)"
-                        + " VALUES (:key, :player, :amount, :reason, :server, 0)"
+                        + " (scope, payoutKey, playerUuid, amount, reason, server, isPaid)"
+                        + " VALUES (:scope, :key, :player, :amount, :reason, :server, 0)"
                         + " ON DUPLICATE KEY UPDATE payoutKey = payoutKey")
+                .setParameter("scope", this.scope)
                 .setParameter("key", key)
                 .setParameter("player", player.toString())
                 .setParameter("amount", amount)
@@ -94,8 +116,10 @@ public final class Payouts implements HibernateDatabase {
                 "look for open payouts",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLPayout row WHERE row.server = :server AND row.isPaid = FALSE ORDER BY row.id",
+                                "FROM SQLPayout row WHERE row.scope = :scope AND row.server = :server"
+                                        + " AND row.isPaid = FALSE ORDER BY row.id",
                                 SQLPayout.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("server", this.server)
                         .setMaxResults(AT_ONCE)
                         .list()
@@ -112,7 +136,9 @@ public final class Payouts implements HibernateDatabase {
     /** The money is on the account. */
     CompletableFuture<Void> paid(Payout payout) {
         return supplyAsync("note the payout " + payout.key(), session -> {
-            session.createMutationQuery("UPDATE SQLPayout row SET row.isPaid = TRUE WHERE row.id = :id")
+            session.createMutationQuery(
+                            "UPDATE SQLPayout row SET row.isPaid = TRUE WHERE row.scope = :scope AND row.id = :id")
+                    .setParameter("scope", this.scope)
                     .setParameter("id", payout.id())
                     .executeUpdate();
             return null;

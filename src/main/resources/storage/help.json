@@ -10,7 +10,7 @@
         "Rechtsklick bzw. Benutzen stellt es hin, Boote auch aufs Wasser. Steht dort schon ein Fahrzeug, kommt deins daneben. Rechtsklick auf das Fahrzeug steigt ein. Der Erste fährt, die anderen fahren mit (Bus und Fischerboot 6 Plätze, Klassisch, Limousine und Motorboot 4, die anderen 2).",
         "<white>Schleichen</white> steigt aus. Das Fahrzeug bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.",
         "<white>Besitzer:</white> Was du hinstellst, gehört dir. Nur du und deine Party fahren und färben es, packen es ein und öffnen den Laderaum. Mitfahren darf jeder, wenn du drin sitzt. Sitzt du 30 Minuten nicht mehr darin, ist es für alle frei. Ein Klick zeigt, wem es gehört.",
-        { "feature": "party_missions", "text": "Deine Party soll nur mitfahren? <yellow>/party settings passengers on</yellow>, dann fährt jeder nur seine eigenen Fahrzeuge." },
+        { "feature": "partyMissions", "text": "Deine Party soll nur mitfahren? <yellow>/party settings passengers on</yellow>, dann fährt jeder nur seine eigenen Fahrzeuge." },
         "<white>Vorwärts</white> gibt Gas, <white>Rückwärts</white> bremst bzw. fährt rückwärts, <white>Springen</white> hupt.",
         "Java: <white>A</white> und <white>D</white> lenken. Bedrock: Das Fahrzeug lenkt dorthin, wohin du schaust.",
         "<white>Farbe:</white> Rechtsklick mit Farbstoff färbt dein Fahrzeug um. <white>Hupe:</white> Autos, Bus, Boote und Raumschiffe haben eigene, du wählst sie im Bordmenü oder mit <yellow>/vehicle horn</yellow>. <white>Motor:</white> Mit Resource-Pack hörst du ihn leise beim Fahren, abschalten in den <yellow>/settings</yellow>.",
@@ -18,7 +18,7 @@
         "Das Raumauto ist für Mond und Mars gebaut: Dort fährt es schneller als auf der Erde.",
         "Das Kampfauto rammt Mobs, mit <white>Springen</white> beißt es zu. Die Hupe liegt dort in der Leiste. Gezähmte Tiere, Dorfbewohner und Spieler sind sicher.",
         "Autos fahren Stufen von einem Block hoch, der Tacho steht in der Actionbar. Beim Fahren zeigt deine Leiste Bilder: <white>Mausrad</white> wählt, <white>Rechtsklick</white> benutzt, Bedrock tippt darauf. Platz <white>9</white> bleibt dein eigenes Item, <white>F</white> öffnet das Bordmenü. Lieber nur ein Bild oder andere Tasten? Das stellst du in den <yellow>/settings</yellow> ein.",
-        { "feature": "armored_car", "text": "<aqua>Panzerwagen</aqua>: zwei Plätze, langsam, vom Mars. <white>Linksklick</white> schießt mit einem Laser, <white>Rechtsklick</white> mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Der Turm folgt deinem Blick rundum. Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge." }
+        { "feature": "armoredCar", "text": "<aqua>Panzerwagen</aqua>: zwei Plätze, langsam, vom Mars. <white>Linksklick</white> schießt mit einem Laser, <white>Rechtsklick</white> mit Raketen, wenn du welche dabeihast (Bedrock: Tippen in der Leiste). Der Turm folgt deinem Blick rundum. Er trifft alle, auch Spieler, nach denselben Regeln wie der Jäger. Wer drin sitzt, bekommt nur die Hälfte vom Schaden. Zum Abbauen braucht er fünf Schläge." }
       ]
     },
     {
@@ -68,7 +68,7 @@
         "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, auf jedem Platz geht <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. <white>Linksklick</white> schießt mit einem schwachen Laser.",
         "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.",
         {
-          "feature": "tractor_beam",
+          "feature": "tractorBeam",
           "text": "<white>Traktorstrahl:</white> Auch Rettungsschiff und Frachter ziehen Tiere und Spieler hoch, wie das UFO: Rechtsklick halten zieht, Loslassen hält fest, kurz klicken lässt los. Ins Rettungsschiff passen acht, in den Frachter zwölf, Sitze eingerechnet. Spieler dürfen jederzeit aussteigen, zahme Tiere von anderen bleiben unten."
         },
         { "feature": "rockets", "text": "Raketen: <white>Rechtsklick</white> (Bedrock: Tippen in der Leiste, auch <yellow>/vehicle rocket</yellow>) schießt eine ab, alle zwei Sekunden. Sie fliegt 120 Blöcke weit, platzt am ersten Hindernis und trifft auch, wer daneben steht. Blöcke bleiben heil. Für jede brauchst du eine Rakete im Inventar, vier baust du aus einem Eisenbarren oben, darunter Papier, Schwarzpulver, Papier, unten noch ein Schwarzpulver. Es gelten dieselben Regeln wie beim Laser, und in geschützten Gebieten starten keine." },
@@ -102,16 +102,16 @@
       "lines": [
         "Der Mond ist eine Survival-Welt mit Hügeln, Kratern, eigenen Biomen, Fundorten mit Truhen, Erzen, Höhlen, einer Raumstation und Mondkühen mit Helm, von denen manche rückwärts laufen (Moonwalk). Es gilt geringe Schwerkraft.",
         "Auf dem Mond stürzen ab und zu Meteoroiden ein. Ein Abwehr-Laser schießt sie im Umkreis von 64 Blöcken ab. Rezept: oben in der Mitte eine Amethystscherbe, mittlere Reihe Eisenbarren, Diamant, Eisenbarren, untere Reihe Eisenbarren, Redstoneblock, Eisenbarren. Stell ihn auf 3\u00D73 Metallblöcke mit freiem Himmel; Rechtsklick bzw. Benutzen zeigt, ob er bereit ist, und blendet die Grenze seines Schutzes ein oder aus.",
-        { "feature": "meteor_showers", "text": "Meteoroiden sind gefährlich und kommen auch als Schauer. Ein Schatten am Boden zeigt, wo einer einschlägt. Unter einem Dach und in geschützten Bereichen bist du sicher." },
-        { "feature": "moon_monsters", "text": "Monster gibt es auf dem Mond nur auf der Nachtseite. Weit draußen triffst du selten auf Plünderer." },
+        { "feature": "meteorShowers", "text": "Meteoroiden sind gefährlich und kommen auch als Schauer. Ein Schatten am Boden zeigt, wo einer einschlägt. Unter einem Dach und in geschützten Bereichen bist du sicher." },
+        { "feature": "moonMonsters", "text": "Monster gibt es auf dem Mond nur auf der Nachtseite. Weit draußen triffst du selten auf Plünderer." },
         "In den Räumen der Station gibt es Luft: Dort läufst du wie auf der Erde. Durch ein Loch entweicht sie, das siehst du an den Wolken. Nach 10 Sekunden ist sie weg. Schließ das Loch, dann kommt sie zurück.",
         "Du kannst eigene Räume bauen. Sie haben Luft, wenn sie rundum dicht sind und eine Tür haben. Die Tür darf offen stehen. Zäune, Gitter und Blätter sind nicht dicht.",
         "Station, Landeplatz und der Gang dazwischen sind geschützt: Dort und 30 Blöcke drumherum kannst du nichts abbauen, hinstellen oder verändern. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten kannst du benutzen. Die Felder im Gewächshaus kannst du ernten, wenn sie reif sind, sie pflanzen sich selbst neu.",
-        { "feature": "zone_border", "text": "Eine blaue Wand aus Partikeln zeigt auf Mond und Mars, wo der geschützte Bereich aufhört. In den <yellow>/settings</yellow> blendest du sie für dich aus." },
-        { "feature": "safe_zones", "text": "Im geschützten Bereich nehmen du, Tiere und Dorfbewohner keinen Schaden." },
+        { "feature": "zoneBorder", "text": "Eine blaue Wand aus Partikeln zeigt auf Mond und Mars, wo der geschützte Bereich aufhört. In den <yellow>/settings</yellow> blendest du sie für dich aus." },
+        { "feature": "safeZones", "text": "Im geschützten Bereich nehmen du, Tiere und Dorfbewohner keinen Schaden." },
         { "feature": "guards", "text": "Kommt ein Monster in den geschützten Bereich, gräbt sich eine <white>Wache</white> aus dem Boden und schießt es ab. Es lässt nichts fallen. Monster mit Namensschild oder Leine verschont sie." },
-        { "feature": "air_generator", "text": "Ein Raum auf Mond und Mars braucht für seine Luft auch einen <white>Lufterzeuger</white>. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3\u00D73 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen." },
-        { "feature": "air_generator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." },
+        { "feature": "airGenerator", "text": "Ein Raum auf Mond und Mars braucht für seine Luft auch einen <white>Lufterzeuger</white>. Rezept: oben Kupferbarren, Glas, Kupferbarren, mittlere Reihe Eisenbarren, Redstoneblock, Eisenbarren, untere Reihe Eisenbarren, Diamant, Eisenbarren. Stell ihn im Raum auf 3\u00D73 Metallblöcke, dann ist die Luft sofort da. Rechtsklick bzw. Benutzen zeigt, ob er läuft. Die Stationen haben schon einen." },
+        { "feature": "airGenerator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." },
         { "feature": "bases", "text": "Weit draußen auf Mond und Mars stehen <white>Nebenbasen</white>: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin." },
         { "feature": "bases", "text": "Neben den Landeplätzen der Stationen liegt eine <white>Start- und Landebahn</white>, vor jeder Nebenbasis ein kleiner Landeplatz." },
         { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. <yellow>/bases \\<base></yellow> gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
@@ -132,23 +132,23 @@
         "Es gibt fünf Typen: Abbau, Rettung, Bergung, Transport und Kampf. Jede geschaffte Stufe bringt dich im Level ihres Typs weiter, und das schaltet neue Missionen frei. Graue sind noch gesperrt, am Knopf steht, was dir fehlt. <yellow>/mission level</yellow> zeigt deine Level.",
         "Manche Missionen können scheitern, im Menü steht, woran: Die Zeit ist um, du stirbst im Kampf, ein Gefangener stirbt oder die Fracht wird zerstört. Dann gibt es keine Belohnung, und nach 5 Minuten Pause fängst du neu an. Deine Level behältst du. Läuft eine Zeit, steht sie in der Seitenleiste, aber nur, solange du die Mission verfolgst. In einer Party scheitert ihr zusammen.",
         "Die Tagesmission steht ganz oben. Sie bringt einmal am Tag doppelte Coins und braucht keine Pause.",
-        { "feature": "party_missions", "text": "In einer Party habt ihr alle dieselbe Mission mit demselben Ziel. Wer sie annimmt, wählt: <white>gemeinsam</white> zählt alles zusammen und ihr teilt die Belohnung, <white>jeder für sich</white> zählt einzeln und jeder bekommt die ganze." },
-        { "feature": "party_missions", "text": "Du hast schon allein angefangen? Mit <yellow>/mission share</yellow> oder dem Knopf <white>Mit Party teilen</white> wird deine Mission die der Party. Dein Stand bleibt." },
-        { "feature": "party_missions", "text": "Trittst du einer Party bei, endet deine laufende Mission. Nimmt die Party eine neue an, endet die alte für alle. Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange." },
+        { "feature": "partyMissions", "text": "In einer Party habt ihr alle dieselbe Mission mit demselben Ziel. Wer sie annimmt, wählt: <white>gemeinsam</white> zählt alles zusammen und ihr teilt die Belohnung, <white>jeder für sich</white> zählt einzeln und jeder bekommt die ganze." },
+        { "feature": "partyMissions", "text": "Du hast schon allein angefangen? Mit <yellow>/mission share</yellow> oder dem Knopf <white>Mit Party teilen</white> wird deine Mission die der Party. Dein Stand bleibt." },
+        { "feature": "partyMissions", "text": "Trittst du einer Party bei, endet deine laufende Mission. Nimmt die Party eine neue an, endet die alte für alle. Vorher wirst du gefragt. Wer die Party verlässt, hat ihre Mission nicht mehr. Andere Missionen von dir ruhen so lange." },
         "Mondkristalle und Marserz: Beides liegt im Gestein, jedes nur auf seinem Planeten. Du brauchst mindestens eine Steinspitzhacke. Du kannst auch einen Teil abgeben und später weitermachen.",
-        { "feature": "mining_tools", "text": "Bohrer und Mining-Laser gibt es im Shop auf der Erde oder an der Werkbank, sie gehen nie kaputt. Der <white>Bohrer</white> baut ab wie eine Eisenspitzhacke. Der <white>Mining-Laser</white> baut aus der Ferne ab, solange du Rechtsklick hältst; auf Bedrock schaltet Tippen ihn an und wieder aus. Kisten, alles mit Inhalt und Geräte lassen beide stehen." },
+        { "feature": "miningTools", "text": "Bohrer und Mining-Laser gibt es im Shop auf der Erde oder an der Werkbank, sie gehen nie kaputt. Der <white>Bohrer</white> baut ab wie eine Eisenspitzhacke. Der <white>Mining-Laser</white> baut aus der Ferne ab, solange du Rechtsklick hältst; auf Bedrock schaltet Tippen ihn an und wieder aus. Kisten, alles mit Inhalt und Geräte lassen beide stehen." },
         "Mondkühe retten: Geh zum Ziel, dort steht die Herde und leuchtet, das siehst nur du. Die Kühe folgen dir, wenn du Weizen in der Hand hast, oder an einer Leine. Führ sie durch das offene Tor im Süden in die Station. Unterwegs fallen Meteoroiden. Stirbt eine Kuh, wartet am Ziel eine neue.",
         "Sonde, Funkmast, Rover und Leuchtfeuer: Am Ziel siehst du einen Lichtstrahl. Klick an, was dort steht. Zum Reparieren brauchst du das Material im Inventar. Den Datenspeicher der Sonde bringst du zu Luna; verlierst du ihn, hol dir an derselben Stelle einen neuen.",
         "Piraten und Wächter: Nimm Waffe und Rüstung mit. Sie erscheinen, wenn du nah am Ziel bist, und verschwinden, wenn du gehst.",
         { "feature": "guns", "text": "Laser Gun: Für Kampfmissionen brauchst du eine: Der Missionsleiter leiht sie dir oder sagt, wo du sie kaufst. Rechtsklick schießt dorthin, wohin du schaust, bis 32 Blöcke weit; halten schießt weiter. Auf Bedrock tippst du. Sie trifft Monster, wilde Tiere und Spieler, aber niemanden in geschützten Gebieten und niemanden aus deiner Party, solange ihr das dort nicht einschaltet. Blöcke bleiben ganz." },
         { "feature": "guns", "text": "Das Lasergewehr ist stärker und schießt bis 64 Blöcke weit, braucht nach jedem Schuss aber 2,5 Sekunden. Bedient wird es wie die Laser Gun, auch in Kampfmissionen. Es gibt es im Shop oder an der Werkbank." },
         { "feature": "guns", "text": "Der Gravitationslaser packt auch Monster: Rechtsklick hebt es an, Linksklick schleudert es weg, noch ein Rechtsklick lässt es los. Auf Bedrock hebt Tippen es an und schleudert es weg, Schleichen und Tippen lässt es los. Es tut sich weh, wo es aufprallt. Nach 10 Sekunden lässt der Laser los. Bosse und sehr große Monster packt er nicht." },
-        { "feature": "combat_gear", "text": "<aqua>Energieklinge</aqua>, <aqua>Energieschild</aqua>, <aqua>Weltraum-Ration</aqua> und <aqua>Med-Kit</aqua> gibt es im Shop oder an der Werkbank aus Eisenschwert, Schild, Steak und goldenem Apfel, immer mit einem Mondkristall. Die Klinge stößt Gegner weg, nur dieser Schild hält Laser auf, die Ration macht lange satt. Das Med-Kit heilt per Rechtsklick sofort fünf Herzen, danach braucht es 30 Sekunden Pause. Klinge und Schild leiht dir der Leiter für Kampfmissionen." },
+        { "feature": "combatGear", "text": "<aqua>Energieklinge</aqua>, <aqua>Energieschild</aqua>, <aqua>Weltraum-Ration</aqua> und <aqua>Med-Kit</aqua> gibt es im Shop oder an der Werkbank aus Eisenschwert, Schild, Steak und goldenem Apfel, immer mit einem Mondkristall. Die Klinge stößt Gegner weg, nur dieser Schild hält Laser auf, die Ration macht lange satt. Das Med-Kit heilt per Rechtsklick sofort fünf Herzen, danach braucht es 30 Sekunden Pause. Klinge und Schild leiht dir der Leiter für Kampfmissionen." },
         "Gefangene befreien: Besieg erst die Wächter, dann klick einen Gefangenen an. Alle folgen dir. Bring sie lebend in die Marsstation.",
         "Fracht: Hol sie beim einen Missionsleiter ab und bring sie zum anderen. Du bekommst sie einmal, danach zeigt die Seitenleiste nur noch die Abgabe. Verlierst du sie, bekommst du dort eine neue.",
-        { "feature": "gravity_laser", "text": "Schwere Fracht: Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür brauchst du den Gravitationslaser: Der Missionsleiter leiht ihn dir oder sagt, wo du ihn kaufst. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim Schleichen schiebt es ein Stück weiter." },
-        { "feature": "gravity_laser", "text": "Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände kommt es nicht, in geschützte Gebiete schon. In einer Party könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start." },
-        { "feature": "gravity_laser", "text": "Für lange Wege: Halt das Objekt kurz ruhig hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der Hand an. Packst du ihn vorher ein oder wird er zerstört, ist die Mission gescheitert." },
+        { "feature": "gravityLaser", "text": "Schwere Fracht: Container, Triebwerk und Satellit sind zu schwer zum Tragen. Dafür brauchst du den Gravitationslaser: Der Missionsleiter leiht ihn dir oder sagt, wo du ihn kaufst. Rechtsklick auf das Objekt hebt es an, dann folgt es deinem Blick, noch ein Rechtsklick lässt es los. Schleichen und Mausrad holt es näher oder schiebt es weg. Auf Bedrock geht alles mit Tippen: tippen hebt an und lässt los, beim Schleichen schiebt es ein Stück weiter." },
+        { "feature": "gravityLaser", "text": "Stell das Objekt in die leuchtende Markierung und lass es los. Durch Wände kommt es nicht, in geschützte Gebiete schon. In einer Party könnt ihr zu mehreren anpacken, dann geht es schneller. Verlierst du es, liegt es wieder am Start." },
+        { "feature": "gravityLaser", "text": "Für lange Wege: Halt das Objekt kurz ruhig hinten an einen Frachter, dann ist es an Bord. Am Ziel klickst du den Frachter mit dem Laser in der Hand an. Packst du ihn vorher ein oder wird er zerstört, ist die Mission gescheitert." },
         "Was du für eine Mission bekommst (Weizen, Datenspeicher, Fracht), gehört dir nur so lange: Danach verschwindet es, auch aus Kisten. Wegwerfen kannst du es nicht. Stirbst du, ist es weg, dann hol es dir dort neu. Deine eigenen Sachen behältst du.",
         "<yellow>/mission</yellow> zeigt deine Missionen mit Stand, Ziel und Abgabe: Am Ziel ist die Aufgabe, zur Abgabe bringst du, was du dort geholt hast. <yellow>/coins</yellow> zeigt dein Geld.",
         "Kompass: Klick bei <yellow>/mission</yellow> deine aktive Mission an, dann bekommst du einen zum Ziel oder zur Abgabe. Liegt der Ort auf einem anderen Planeten, fragt dich dein Raumschiff, ob du hinfliegen willst, und dort zeigt er den Weg. Halt ihn in der Hand, dann steht unten, wie viele Meter es noch sind. Am Ort verschwindet er.",
@@ -163,11 +163,11 @@
       "lines": [
         "Auf dem Mars springst du höher. Eine kleine Station mit Landeplatz erwartet dein UFO, dort steht auch Ares mit seinen Missionen. Im roten Gestein steckt Marserz, das gibt es nur hier.",
         "Auch hier gibt es in der Station und in eigenen dichten Räumen mit Tür Luft: Dort springst du wie auf der Erde.",
-        { "feature": "safe_zones", "text": "Im geschützten Bereich nehmen du, Tiere und Dorfbewohner keinen Schaden." },
+        { "feature": "safeZones", "text": "Im geschützten Bereich nehmen du, Tiere und Dorfbewohner keinen Schaden." },
         { "feature": "guards", "text": "Kommt ein Monster in den geschützten Bereich, gräbt sich eine <white>Wache</white> aus dem Boden und schießt es ab. Es lässt nichts fallen. Monster mit Namensschild oder Leine verschont sie." },
-        { "feature": "mars_monsters", "text": "Draußen ist der Mars gefährlich, vor allem nachts und weit weg: <white>Plünderer</white> mit Laserwaffen, schnelle <white>Staubläufer</white> und starke <white>Felsbrocken</white>. In der Station bist du sicher." },
-        { "feature": "mars_monsters", "text": "Plünderer zielen einen Moment, bevor sie schießen. Geh dann zur Seite oder in Deckung. Beute gibt es nur für eine begrenzte Zahl von Monstern je Stunde." },
-        { "feature": "mars_animals", "text": "<white>Rostschafe</white> und <white>Panzerlinge</white> leben nur hier. Züchten: Rostschafe mit Weizen, Panzerlinge mit Spinnenaugen, die Staubläufer fallen lassen." },
+        { "feature": "marsMonsters", "text": "Draußen ist der Mars gefährlich, vor allem nachts und weit weg: <white>Plünderer</white> mit Laserwaffen, schnelle <white>Staubläufer</white> und starke <white>Felsbrocken</white>. In der Station bist du sicher." },
+        { "feature": "marsMonsters", "text": "Plünderer zielen einen Moment, bevor sie schießen. Geh dann zur Seite oder in Deckung. Beute gibt es nur für eine begrenzte Zahl von Monstern je Stunde." },
+        { "feature": "marsAnimals", "text": "<white>Rostschafe</white> und <white>Panzerlinge</white> leben nur hier. Züchten: Rostschafe mit Weizen, Panzerlinge mit Spinnenaugen, die Staubläufer fallen lassen." },
         { "feature": "bases", "text": "Weit draußen stehen Nebenbasen und kaputte Basen mit Beute: <yellow>/cyberente help moon</yellow>." },
         { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]
@@ -189,7 +189,7 @@
           "text": "Im <white>End</white> landet dein Raumschiff neben einer Glaskuppel auf der Dracheninsel, mit Shop und Lager. Der Drache kann sie nicht zerstören. Das Portal der Insel führt zur Erde."
         },
         {
-          "feature": "safe_zones",
+          "feature": "safeZones",
           "text": "In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon."
         },
         {
@@ -207,8 +207,8 @@
         "Verdania ist ein Dschungel, der nachts leuchtet, mit Luft zum Atmen. In der Station stehen Landeplätze, Shop, Betten, Lager und <white>Silva</white> mit ihren Missionen. Bauen kannst du überall außer an der Station.",
         "Im Boden steckt <white>Leuchtharz</white>, das gibt es nur hier. Du brauchst mindestens eine Steinspitzhacke. Vega kauft es, und die Werkbank für Anzüge braucht es für manche Stufen.",
         "Wilderer fangen die letzten Tiere mancher Arten. Besieg sie, befreie die Tiere und bring sie zu Fuß oder mit dem Rettungsschiff in die Station.",
-        { "feature": "verdania_animals", "text": "Hier leben <white>Leuchtpanda</white>, <white>Kristallhirsch</white>, <white>Glühpapagei</white> und <white>Nebelkatze</white>. Zähmen: den Papagei mit Samen, die Katze mit Fisch. Pandas mögen Bambus." },
-        { "feature": "safe_zones", "text": "In der Station und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon." }
+        { "feature": "verdaniaAnimals", "text": "Hier leben <white>Leuchtpanda</white>, <white>Kristallhirsch</white>, <white>Glühpapagei</white> und <white>Nebelkatze</white>. Zähmen: den Papagei mit Samen, die Katze mit Fisch. Pandas mögen Bambus." },
+        { "feature": "safeZones", "text": "In der Station und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon." }
       ]
     },
     {
@@ -222,7 +222,7 @@
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",
         "Die Hauptstation kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",
         "Sind Warps an, bringt dich <yellow>/warp</yellow> auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond und zur Marsstation.",
-        { "feature": "world_warps", "text": "In jede andere Welt kommst du mit <yellow>/warp \\<welt></yellow>." }
+        { "feature": "worldWarps", "text": "In jede andere Welt kommst du mit <yellow>/warp \\<welt></yellow>." }
       ]
     },
     {
@@ -235,16 +235,16 @@
         "Mit Raumanzug baust du schneller ab: Jedes Teil hilft ein Stück, der ganze Anzug macht dich 50 % schneller. Das gilt in jeder Welt und auch für Mondkristalle.",
         "Rezept: in die Mitte das Netherit-Teil, links und rechts davon je ein Mondkristall, in alle vier Ecken weiße Wolle. Oben in die Mitte kommt beim Helm ein Glas, beim Oberteil ein Redstoneblock, bei der Hose ein Eisenbarren und bei den Stiefeln ein Schleimball. Unten in der Mitte bleibt frei.",
         "Verzauberungen, Haltbarkeit, Rüstungsbesatz und ein Name vom Amboss bleiben dabei erhalten. Zurück zu normalem Netherit geht es nicht.",
-        { "feature": "suit_modules", "text": "Statt des Netherit-Teils geht im selben Rezept auch eins aus <white>Leder, Eisen oder Diamant</white>. Der Anzug schützt dann wie diese Rüstung. In jedes Teil passen Module: bei Leder und Eisen eins, bei Diamant zwei, bei Netherit drei." },
-        { "feature": "suit_modules", "text": "Module gibt es an der <white>Upgrade-Bank</white> in der Mondstation und der Marsstation, jedes in drei Stufen. Rechtsklick bzw. Benutzen öffnet sie. Du bezahlst mit Mondkristallen, Marserz und Space Coins. Ein eingebautes Modul verbesserst du dort direkt im Anzug und zahlst nur die nächste Stufe. Du kannst es auch ausbauen und in ein anderes Teil setzen." },
-        { "feature": "suit_modules", "text": "Helm: Nachtsicht, Scanner, mehr Luft unter Wasser. Oberteil: Rucksack mit 9, 18 oder 27 Plätzen, Jetpack, Schutzschild. Hose: schneller laufen, schneller abbauen. Stiefel: Sprungdüsen, weiche Landung, Magnet." },
-        { "feature": "suit_modules", "text": "<yellow>/suit</yellow> öffnet den Rucksack, startet den Scanner und schaltet Module an und aus. Schneller geht es mit <yellow>/suit backpack</yellow> und <yellow>/suit scan</yellow>. Auf Java öffnet auch Schleichen und die Taste zum Handwechsel (F) den Rucksack." },
-        { "feature": "suit_modules", "text": "Jetpack: Spring ab, drück in der Luft noch einmal Springen und halte es. Am Boden füllt er sich wieder. Der Magnet macht Pause, solange du schleichst." },
-        { "feature": "suit_modules", "text": "Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst." },
-        { "feature": "combat_suit", "text": "Den <white>Kampfanzug</white> gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles." },
-        { "feature": "combat_suit", "text": "An der Upgrade-Bank verbesserst du jedes Teil: Leder, Kette und Kupfer bis Stufe 3, Eisen bis 4, Diamant bis 5, Netherit bis 7. Es gibt Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier." },
-        { "feature": "combat_suit", "text": "Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein." },
-        { "feature": "mining_tools", "text": "Bohrer und Mining-Laser verbesserst du einzeln an der Upgrade-Bank: Tempo, Fläche (bis 3x3 Blöcke) und Glück, beim Laser auch die Reichweite. Mit <white>Schleichen</white> bauen sie trotzdem nur einen Block ab." },
+        { "feature": "suitModules", "text": "Statt des Netherit-Teils geht im selben Rezept auch eins aus <white>Leder, Eisen oder Diamant</white>. Der Anzug schützt dann wie diese Rüstung. In jedes Teil passen Module: bei Leder und Eisen eins, bei Diamant zwei, bei Netherit drei." },
+        { "feature": "suitModules", "text": "Module gibt es an der <white>Upgrade-Bank</white> in der Mondstation und der Marsstation, jedes in drei Stufen. Rechtsklick bzw. Benutzen öffnet sie. Du bezahlst mit Mondkristallen, Marserz und Space Coins. Ein eingebautes Modul verbesserst du dort direkt im Anzug und zahlst nur die nächste Stufe. Du kannst es auch ausbauen und in ein anderes Teil setzen." },
+        { "feature": "suitModules", "text": "Helm: Nachtsicht, Scanner, mehr Luft unter Wasser. Oberteil: Rucksack mit 9, 18 oder 27 Plätzen, Jetpack, Schutzschild. Hose: schneller laufen, schneller abbauen. Stiefel: Sprungdüsen, weiche Landung, Magnet." },
+        { "feature": "suitModules", "text": "<yellow>/suit</yellow> öffnet den Rucksack, startet den Scanner und schaltet Module an und aus. Schneller geht es mit <yellow>/suit backpack</yellow> und <yellow>/suit scan</yellow>. Auf Java öffnet auch Schleichen und die Taste zum Handwechsel (F) den Rucksack." },
+        { "feature": "suitModules", "text": "Jetpack: Spring ab, drück in der Luft noch einmal Springen und halte es. Am Boden füllt er sich wieder. Der Magnet macht Pause, solange du schleichst." },
+        { "feature": "suitModules", "text": "Was im Rucksack ist, steckt im Anzug: Legst du ihn ab, bleibt es drin. Stirbst du, liegt es mit dem Anzug am Boden. Ein Teil mit Modulen geht nicht kaputt. Es ruht nur, bis du es auf dem Amboss reparierst." },
+        { "feature": "combatSuit", "text": "Den <white>Kampfanzug</white> gibt es aus Leder, Kette, Kupfer, Eisen, Diamant und Netherit. Je besser das Material, desto mehr Plätze hat er und desto stärker wirken Module und Verbesserungen. Raumanzüge von früher sind jetzt auch welche und behalten alles." },
+        { "feature": "combatSuit", "text": "An der Upgrade-Bank verbesserst du jedes Teil: Leder, Kette und Kupfer bis Stufe 3, Eisen bis 4, Diamant bis 5, Netherit bis 7. Es gibt Panzerung und Laserschutz überall, dazu Standfestigkeit am Oberteil, Tempo an der Hose und Sprungkraft an den Stiefeln. Verzauberungen wirken zusätzlich. Dort wählst du auch die Farbe von Akzenten und Visier." },
+        { "feature": "combatSuit", "text": "Du kannst den Anzug dabei anlassen. Auf Java liegt auf dem freien Platz noch ein Teil, beim Schließen bekommst du es zurück. Geht beim Bezahlen etwas schief, liegt die bezahlte Stufe als Item in deinem Inventar, und du baust sie später ein." },
+        { "feature": "miningTools", "text": "Bohrer und Mining-Laser verbesserst du einzeln an der Upgrade-Bank: Tempo, Fläche (bis 3x3 Blöcke) und Glück, beim Laser auch die Reichweite. Mit <white>Schleichen</white> bauen sie trotzdem nur einen Block ab." },
         { "feature": "upgrades", "text": "Laser Gun, Lasergewehr, Energieklinge, Gravitationslaser und Traktorstrahl aufrüsten: Nimm Waffe oder eingepacktes Schiff (UFO, Rettungsschiff, Frachter) einzeln mit zur Upgrade-Bank. Dort wählst du das Gerät und dann einen Wert: Schaden, Reichweite oder Feuertempo, beim Lasergewehr auch Durchschuss (trifft Ziele dahinter), bei der Energieklinge nur Schaden, beim Gravitationslaser Reichweite, Tempo oder Kraft, beim Traktorstrahl Reichweite, Tempo oder Anzahl. Jeder Wert hat eigene Stufen, die meisten sieben, Schaden zehn. Sie bleiben am Item und am Schiff. Geliehene Waffen gehen nicht." }
       ]
     },
@@ -283,8 +283,8 @@
         "Rechtsklick bzw. Benutzen mit dem Item setzt die Flagge \u2013 am Mast auch weiter unten statt an der Spitze; am Mast und auf der Säule hängt sie rechts, beim <white>Schleichen</white> links.",
         "Mit der Hand abschlagen oder <yellow>/flag remove</yellow> entfernt sie, das Item bekommst du zurück.",
         "Rechtsklick bzw. Benutzen auf die Flagge zeigt Infos. In geschützten Gebieten hängt man Flaggen nur im Baumodus auf und ab.",
-        { "feature": "flag_shop", "text": "Kaufen: Iris in der Hauptstation verkauft alle Flaggen für Space Coins. Klick sie an, wähl Flagge und Größe." },
-        { "feature": "flag_wind", "text": "Steht der Mast frei, also ohne Blöcke rundherum in Reichweite des Tuchs, dreht sich die Flagge mit dem Wind." },
+        { "feature": "flagShop", "text": "Kaufen: Iris in der Hauptstation verkauft alle Flaggen für Space Coins. Klick sie an, wähl Flagge und Größe." },
+        { "feature": "flagWind", "text": "Steht der Mast frei, also ohne Blöcke rundherum in Reichweite des Tuchs, dreht sich die Flagge mit dem Wind." },
         "Größe: klein, mittel, gross, Länge in Blöcken (4) oder Länge \u00D7 Höhe (4x2)."
       ]
     },
@@ -317,9 +317,9 @@
         "<yellow>/shop</yellow> öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond und in der Station auf dem Mars.",
         "Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
         "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
-        { "feature": "station_shops", "text": "Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. <yellow>/shop</yellow> zeigt dir unterwegs, was es wo gibt, <yellow>/shop base \\<basis></yellow> das Angebot einer bestimmten Basis." },
+        { "feature": "stationShops", "text": "Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. <yellow>/shop</yellow> zeigt dir unterwegs, was es wo gibt, <yellow>/shop base \\<basis></yellow> das Angebot einer bestimmten Basis." },
         { "feature": "selling", "text": "Verkaufen: Vega steht neben Nova und kauft an, was die Station braucht. Leg es in ihr Fenster und klick unten in der Mitte. Unten links steht, was sie alles kauft und was sie zahlt. Am Tag geht das nur bis zu einer Grenze. Verzaubertes, Benanntes und Beschädigtes kauft sie nicht. Was du nicht verkaufst, bekommst du beim Schließen zurück." },
-        { "feature": "own_gear", "text": "Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter." }
+        { "feature": "ownGear", "text": "Werkzeug für Missionen (Laser Gun, Gravitationslaser, Weizen) kaufst du selbst. Was dir fehlt und wo es das gibt, steht bei der Mission. Gibt es das hier nirgends, leiht es dir der Missionsleiter." }
       ]
     },
     {
@@ -331,7 +331,7 @@
         "Rechtsklick bzw. Benutzen auf eine Kiste der Station auf Mond oder Mars öffnet dein Lager dort. Was darin liegt, siehst nur du.",
         "Jede Station hat ein eigenes Lager. Die <white>Endertruhe</white> in einer Station öffnet die Lager aller Stationen.",
         "Ein Lager beginnt mit 27 Plätzen. An der Kiste kaufst du mit Space Coins Reihen dazu, bis die Seite voll ist, danach eine zweite Seite. Was du schon hast, behältst du.",
-        { "feature": "station_chest", "text": "Die <white>Redstone-Truhe</white> im Lagerraum ist die Stationskiste: Sie gehört allen und hat 324 Plätze auf 6 Seiten. Wähl im Menü eine Seite. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Der Verlauf zeigt, wer was genommen hat." },
+        { "feature": "stationChest", "text": "Die <white>Redstone-Truhe</white> im Lagerraum ist die Stationskiste: Sie gehört allen und hat 324 Plätze auf 6 Seiten. Wähl im Menü eine Seite. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Der Verlauf zeigt, wer was genommen hat." },
         "Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Kisten, die Spieler aufgestellt haben, bleiben normale Kisten."
       ]
     },
@@ -362,7 +362,7 @@
         "Lande mit einem Frachter neben der Kiste, klick sie an und lade ein. Dann lande mit demselben Frachter in der Station: Der Lohn kommt von selbst.",
         "Die Fracht liegt nicht im Laderaum. Geht der Frachter kaputt oder packst du ihn ein, ist sie wieder in der Kiste.",
         {
-          "feature": "cargo_boxes",
+          "feature": "cargoBoxes",
           "text": "Mit <white>Frachtboxen</white>: Den Auftrag gibst du in der Box auf. Wer ihn annimmt, holt die ganze Box mit Gravitationslaser oder Traktorstrahl. Schafft er es nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück."
         }
       ]
@@ -383,7 +383,7 @@
         "In einer Station leert <white>Alles ins Lager</white> die Box. Ist sie leer, packst du sie wieder ein.",
         "Alte Verladekisten werden zu großen Boxen. Lose Sachen im Laderaum kannst du nur noch herausnehmen.",
         {
-          "feature": "pickup_orders",
+          "feature": "pickupOrders",
           "text": "Alle deine Boxen zeigt <yellow>/auction orders</yellow>. Ist eine 24 Stunden in einem Schiff, das du nicht mehr hast, holst du sie dort zurück."
         }
       ]

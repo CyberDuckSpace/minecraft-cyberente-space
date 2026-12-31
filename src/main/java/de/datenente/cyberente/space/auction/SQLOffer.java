@@ -23,20 +23,28 @@
  */
 package de.datenente.cyberente.space.auction;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
-/** An offer of the auction house. The row stays when it is over, so an item is never put up twice. */
+/**
+ * An offer of the auction house. The row stays when it is over, so an item is never put up twice. Not copied to another
+ * group: an open offer holds an item and a reserved one money on its way.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,13 +52,23 @@ import org.jspecify.annotations.Nullable;
 @Table(
         name = "space_auction",
         indexes = {
-            @Index(name = "ix_space_auction_state", columnList = "state, expires"),
-            @Index(name = "ix_space_auction_seller", columnList = "seller, state")
+            @Index(name = "ix_space_auction_state", columnList = "scope, state, expires"),
+            @Index(name = "ix_space_auction_seller", columnList = "scope, seller, state")
         })
-public class SQLOffer {
+@IdClass(SQLOffer.Key.class)
+@DataOf(value = DataKind.BANK, copy = false)
+public class SQLOffer implements Scoped {
 
     static final int NAME_LENGTH = 32;
     static final int SEARCH_LENGTH = 250;
+
+    /** Both columns together. */
+    public record Key(String scope, String id) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code bank} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(length = 36)

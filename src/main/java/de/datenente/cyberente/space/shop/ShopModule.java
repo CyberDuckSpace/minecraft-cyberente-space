@@ -30,6 +30,7 @@ import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -120,7 +121,7 @@ public final class ShopModule {
 
         this.desk = new SaleDesk(
                 new SaleDesk.Services(logger, scheduler, messages, core::getMoney, core.getSlotPictures(), clock),
-                new SalesDatabase(database),
+                new SalesDatabase(database, core.getCoreConfig().getDataScopes().key(DataKind.MISSIONS)),
                 stock.buyList(),
                 new PurchaseList(
                         messages,

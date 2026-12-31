@@ -32,6 +32,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.auction.SQLOffer;
+import de.datenente.cyberente.space.freight.FreightRows;
 import de.datenente.cyberente.space.freight.SQLCargoBox;
 import de.datenente.cyberente.space.freight.SQLCrate;
 import de.datenente.cyberente.space.freight.SQLOrder;
@@ -44,6 +45,8 @@ import de.datenente.cyberente.space.shop.SQLSaleDay;
 import de.datenente.cyberente.space.stationchest.SQLChestPayment;
 import de.datenente.cyberente.space.stationchest.SQLChestTrade;
 import de.datenente.cyberente.space.stationchest.SQLStationChest;
+import de.datenente.cyberente.space.storage.CrateStorage;
+import de.datenente.cyberente.space.storage.Deliveries;
 import de.datenente.cyberente.space.storage.SQLCompartment;
 import de.datenente.cyberente.space.storage.SQLDelivery;
 import de.datenente.cyberente.space.storage.StoredItems;
@@ -68,6 +71,9 @@ final class TradeWorld {
     static final String SERVER_A = "test-a";
     static final String SERVER_B = "test-b";
     static final String BASE = "minecraft:test_moon";
+
+    /** Key of {@code bank} and {@code space} of both test servers: as if they were in one group (ADR-074). */
+    static final String SCOPE = "group:servertest";
 
     final PluginDatabase database;
     final MoneyService money;
@@ -124,7 +130,16 @@ final class TradeWorld {
     }
 
     Cashier cashier(String server) {
-        return new Cashier(new Payouts(this.database, server), () -> Optional.of(this.money));
+        return new Cashier(new Payouts(this.database, server, SCOPE), () -> Optional.of(this.money));
+    }
+
+    static Deliveries deliveries() {
+        return new Deliveries(SCOPE);
+    }
+
+    /** With the wages of this cashier. */
+    static FreightRows rows(Cashier cashier) {
+        return new FreightRows(SCOPE, new CrateStorage(SCOPE, deliveries()), deliveries(), cashier.payouts());
     }
 
     UUID player(long money) throws Exception {
@@ -150,8 +165,10 @@ final class TradeWorld {
         return await(this.database.supplyAsync("count items", session -> {
             int amount = 0;
             for (SQLDelivery row : session.createSelectionQuery(
-                            "FROM SQLDelivery row WHERE row.playerUuid = :player AND row.items IS NOT NULL",
+                            "FROM SQLDelivery row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                    + " AND row.items IS NOT NULL",
                             SQLDelivery.class)
+                    .setParameter("scope", SCOPE)
                     .setParameter("player", player.toString())
                     .list()) {
                 amount += amount(StoredItems.list(row.getItems()));
@@ -170,6 +187,7 @@ final class TradeWorld {
             SQLCompartment row = compartment(session, owner, crate);
             if (row == null) {
                 row = new SQLCompartment();
+                row.setScope(SCOPE);
                 row.setPlayerUuid(owner.toString());
                 row.setBase("crate:" + crate);
                 row.setCompartment(1);
@@ -205,8 +223,10 @@ final class TradeWorld {
 
     private static SQLCompartment compartment(Session session, UUID owner, UUID crate) {
         return session.createSelectionQuery(
-                        "FROM SQLCompartment row WHERE row.playerUuid = :owner AND row.base = :base",
+                        "FROM SQLCompartment row WHERE row.scope = :scope AND row.playerUuid = :owner"
+                                + " AND row.base = :base",
                         SQLCompartment.class)
+                .setParameter("scope", SCOPE)
                 .setParameter("owner", owner.toString())
                 .setParameter("base", "crate:" + crate)
                 .uniqueResult();

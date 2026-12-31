@@ -25,7 +25,7 @@ Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöc
 
 Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craften geht nur mit dem Schalter `rockets`.
 
-**Kampf-Sachen:** Craften geht nur mit dem Schalter `combat_gear`. Verzauberungen und Schaden von Schwert und Schild bleiben.
+**Kampf-Sachen:** Craften geht nur mit dem Schalter `combatGear`. Verzauberungen und Schaden von Schwert und Schild bleiben.
 
 <img src="images/recipes/energy_blade.svg" alt="Rezept: Energieklinge" width="420">
 <img src="images/recipes/energy_shield.svg" alt="Rezept: Energieschild" width="420">
@@ -36,7 +36,7 @@ Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craf
 
 <img src="images/recipes/laser_rifle.svg" alt="Rezept: Lasergewehr" width="420">
 
-**Mining:** Craften geht nur mit dem Schalter `mining_tools`.
+**Mining:** Craften geht nur mit dem Schalter `miningTools`.
 
 <img src="images/recipes/mining_drill.svg" alt="Rezept: Bohrer" width="420">
 <img src="images/recipes/mining_laser.svg" alt="Rezept: Mining-Laser" width="420">
@@ -45,14 +45,14 @@ Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craf
 <img src="images/recipes/air_generator.svg" alt="Rezept: Lufterzeuger" width="420">
 <img src="images/recipes/air_duct.svg" alt="Rezept: Luftleitung" width="420">
 
-Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `air_generator`.
+Luftleitungen gibt es acht auf einmal. Craften geht nur mit dem Schalter `airGenerator`.
 
 <img src="images/recipes/loading_crate.svg" alt="Rezept: Verladekiste" width="420">
 
-Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickup_orders` und nicht, solange `cargo_boxes` an ist: Frachtboxen gibt es bei Nova.
+Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pickupOrders` und nicht, solange `cargoBoxes` an ist: Frachtboxen gibt es bei Nova.
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
-`suit_modules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant, mit `combat_suit` auch aus Kette oder Kupfer. Module gibt es nicht an der Werkbank, sondern an der
+`suitModules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant, mit `combatSuit` auch aus Kette oder Kupfer. Module gibt es nicht an der Werkbank, sondern an der
 Upgrade-Bank in den Stationen ([Preise](configuration.md#upgrade-bank)).
 
 <img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">

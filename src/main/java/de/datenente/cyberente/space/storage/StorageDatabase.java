@@ -55,12 +55,20 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
 
     private final PluginDatabase database;
 
-    /** The name of this server in the locks. */
+    /** The id of this server in the locks. */
     private final String server;
 
-    StorageDatabase(PluginDatabase database, String server) {
+    /** Key of the storages of this server or group (ADR-074). */
+    private final String scope;
+
+    private final Deliveries deliveries;
+
+    /** @param scope from {@code DataScopes}, for {@code space} */
+    StorageDatabase(PluginDatabase database, String server, String scope, Deliveries deliveries) {
         this.database = database;
         this.server = server;
+        this.scope = scope;
+        this.deliveries = deliveries;
     }
 
     /** What came of opening a compartment. */
@@ -110,8 +118,10 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
             session.createSelectionQuery(
                             "SELECT row.base, row.compartment, row.stacks, row.slots"
                                     + " FROM SQLCompartment row"
-                                    + " WHERE row.playerUuid = :player AND row.base NOT LIKE :crates",
+                                    + " WHERE row.scope = :scope AND row.playerUuid = :player"
+                                    + " AND row.base NOT LIKE :crates",
                             Object[].class)
+                    .setParameter("scope", this.scope)
                     .setParameter("player", player.toString())
                     .setParameter("crates", CRATES)
                     .list()
@@ -122,9 +132,10 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
                             Shelf::and));
             session.createSelectionQuery(
                             "SELECT DISTINCT row.base FROM SQLDelivery row"
-                                    + " WHERE row.playerUuid = :player AND row.items IS NOT NULL"
-                                    + " AND row.base NOT LIKE :crates",
+                                    + " WHERE row.scope = :scope AND row.playerUuid = :player"
+                                    + " AND row.items IS NOT NULL AND row.base NOT LIKE :crates",
                             String.class)
+                    .setParameter("scope", this.scope)
                     .setParameter("player", player.toString())
                     .setParameter("crates", CRATES)
                     .list()
@@ -140,8 +151,9 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
                 session -> session
                         .createSelectionQuery(
                                 "SELECT DISTINCT COALESCE(row.lockPlayer, row.playerUuid) FROM SQLCompartment row"
-                                        + " WHERE row.lockServer = :server",
+                                        + " WHERE row.scope = :scope AND row.lockServer = :server",
                                 String.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("server", this.server)
                         .list()
                         .stream()
@@ -203,7 +215,7 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
             if (change != null) {
                 boolean isNewest = store(session, change);
                 if (isNewest && change.cursor() != null) {
-                    Deliveries.add(
+                    this.deliveries.add(
                             session,
                             change.compartment().player(),
                             change.compartment().base(),
@@ -223,9 +235,10 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
     private void unlockAll(Session session, UUID holder) {
         session.createSelectionQuery(
                         "SELECT row.id FROM SQLCompartment row"
-                                + " WHERE row.lockServer = :server AND (row.lockPlayer = :player"
+                                + " WHERE row.scope = :scope AND row.lockServer = :server AND (row.lockPlayer = :player"
                                 + " OR row.lockPlayer IS NULL AND row.playerUuid = :player) ORDER BY row.id",
                         Long.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", holder.toString())
                 .setParameter("server", this.server)
                 .list()
@@ -263,16 +276,17 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
         if (present.isEmpty()) return CompletableFuture.completedFuture(null);
         byte[] saved = StoredItems.write(present.toArray(ItemStack[]::new));
         return supplyAsync("deliver to the storage of " + player, session -> {
-            Deliveries.add(session, player, base, saved, key);
+            this.deliveries.add(session, player, base, saved, key);
             return null;
         });
     }
 
-    private static List<SQLDelivery> deliveries(Session session, Compartment compartment) {
+    private List<SQLDelivery> deliveries(Session session, Compartment compartment) {
         return session.createSelectionQuery(
-                        "FROM SQLDelivery row WHERE row.playerUuid = :player AND row.base = :base"
+                        "FROM SQLDelivery row WHERE row.scope = :scope AND row.playerUuid = :player AND row.base = :base"
                                 + " AND row.items IS NOT NULL ORDER BY row.id",
                         SQLDelivery.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", compartment.player().toString())
                 .setParameter("base", compartment.base())
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
@@ -319,11 +333,13 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
                 : now != null && now < step.slots() && now + Growth.ROW >= step.slots();
     }
 
-    private static SortedMap<Integer, Integer> sizes(Session session, UUID player, String base) {
+    private SortedMap<Integer, Integer> sizes(Session session, UUID player, String base) {
         SortedMap<Integer, Integer> sizes = new TreeMap<>();
         session.createSelectionQuery(
-                        "FROM SQLCompartment row WHERE row.playerUuid = :player AND row.base = :base",
+                        "FROM SQLCompartment row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                + " AND row.base = :base",
                         SQLCompartment.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", player.toString())
                 .setParameter("base", base)
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
@@ -333,18 +349,19 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
     }
 
     /** Everything about buying waits for this row. */
-    private static SQLCompartment first(Session session, UUID player, String base) {
+    private SQLCompartment first(Session session, UUID player, String base) {
         Compartment first = new Compartment(player, base, Compartment.FIRST);
         return find(session, first).orElseGet(() -> create(session, first));
     }
     // endregion
 
     /** Locked until the end of the transaction. */
-    private static Optional<SQLCompartment> find(Session session, Compartment compartment) {
+    private Optional<SQLCompartment> find(Session session, Compartment compartment) {
         return session.createSelectionQuery(
-                        "FROM SQLCompartment row WHERE row.playerUuid = :player AND row.base = :base"
-                                + " AND row.compartment = :number",
+                        "FROM SQLCompartment row WHERE row.scope = :scope AND row.playerUuid = :player"
+                                + " AND row.base = :base AND row.compartment = :number",
                         SQLCompartment.class)
+                .setParameter("scope", this.scope)
                 .setParameter("player", compartment.player().toString())
                 .setParameter("base", compartment.base())
                 .setParameter("number", compartment.number())
@@ -352,8 +369,8 @@ final class StorageDatabase implements HibernateDatabase, StorageService {
                 .uniqueResultOptional();
     }
 
-    private static SQLCompartment create(Session session, Compartment compartment) {
-        SQLCompartment row = new SQLCompartment(compartment);
+    private SQLCompartment create(Session session, Compartment compartment) {
+        SQLCompartment row = new SQLCompartment(this.scope, compartment);
         if (!compartment.base().startsWith(CrateStorage.PREFIX)) row.setSlots(Growth.slotsOfNew(compartment.number()));
         session.persist(row);
         return row;

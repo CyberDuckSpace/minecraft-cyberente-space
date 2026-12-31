@@ -26,7 +26,7 @@ einem Neustart. Fällt es ins Leere, steht es danach am Spawn der Welt, ein leer
 - **Leiste und Bordmenü:** wie bei allen Fahrzeugen, siehe [Bedienung](#bedienung-der-fahrzeuge). **Boote** schwimmen an der Oberfläche, fahren auf Wasser
   schnell und kriechen an Land; am Ufer bleiben sie stehen.
 - **Aussehen:** ohne Pack aus Blöcken (Maße in `vehicle-models.json`), mit dem [Resource
-  Pack](https://github.com/keksgauner/minecraft-cyberente-resource-pack) als genaues Modell, auch auf Bedrock (die [Lichter](../concepts/cars.md#lichter) sind
+  Pack](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack) als genaues Modell, auch auf Bedrock (die [Lichter](../concepts/cars.md#lichter) sind
   dort seit Pack 4.1.1 aus); für Mods siehe [Autos und Mods](../concepts/cars.md).
 
 ## Bedienung der Fahrzeuge
@@ -44,7 +44,7 @@ Die Bilder sind nur Anzeige: Das Inventar ändert sich nie und ist nach dem Auss
 etwa der Laderaum, sieht man seine echten Items. In der Actionbar steht nur das Tempo, beim Fliegen auch die Höhe.
 
 **Anzeige:** In `/settings` unter Fahrzeug-Steuerung wählt jeder die Leiste (Standard) oder ein einziges Bild, das das Bordmenü als Inventar, Formular oder im
-Chat öffnet, dazu die Belegung je Fahrzeugart. Dasselbe steht im Bordmenü unter „Einstellen“.
+Chat öffnet, dazu die Belegung je Fahrzeugart (gilt je Server oder Gruppe von `space`). Dasselbe steht im Bordmenü unter „Einstellen“.
 
 **Bordmenü:** nur, was das Fahrzeug kann und was auf keiner Taste liegt: Reiseziel, Laderaum, Tiere, Mitfahrer (ein Klick lässt sie aussteigen), Einpacken. Von
 außen mit Schleichen und Rechtsklick: Laderaum und Einpacken. Zweimal schlagen packt weiter ein.
@@ -177,7 +177,7 @@ Hinstellen, Einpacken, Besitzer, Färben, Bordmenü.
 
 - **Wo:** in jeder Welt, auch auf Mond und Mars, nie von einer Welt in die andere. Ganz oben steigen sie nicht weiter.
 - **Einfach wie das UFO** (Standard): senkrecht hoch und runter, ohne Taste schweben.
-- **Mit Anlauf** (`/settings`, Fahrzeug-Steuerung, „Flugzeug starten“, gilt auf allen Servern): Vorwärts beschleunigt, ab 43 km/h hebt Springen ab; dafür reichen 9 bis 18 Blöcke.
+- **Mit Anlauf** (`/settings`, Fahrzeug-Steuerung, „Flugzeug starten“, gilt je Server oder Gruppe von `settings`): Vorwärts beschleunigt, ab 43 km/h hebt Springen ab; dafür reichen 9 bis 18 Blöcke.
   Ohne Gas gleitet es, unter 43 km/h sinkt es, höchstens 7 Blöcke je Sekunde. Sprinten sinkt, Rückwärts bremst, am Boden rollt es damit zurück. Die Actionbar sagt, was gerade geht.
 - **Startbahn:** Mit Anlauf zeigt die Actionbar ab 300 Blöcken Pfeil und Entfernung zum nächsten Ende der Startbahn der Hauptstation. Zu allen Basen führt `/bases`.
 - **Sicher:** An einer Wand bleibt es stehen und sinkt. Vor der Weltgrenze hält es an, vor ungeladenen Chunks wartet es und fliegt dann weiter. Es geht nie kaputt, und niemand
@@ -185,7 +185,7 @@ Hinstellen, Einpacken, Besitzer, Färben, Bordmenü.
 
 ## Panzerwagen
 
-Mit eingeschaltetem `armored_car`: ein Auto mit zwei Plätzen, langsamer als alle anderen (29 km/h), aus dem Shop auf dem Mars oder von der [Werkbank](../recipes.md). Farben, Hupe, Bordmenü und Besitzer wie
+Mit eingeschaltetem `armoredCar`: ein Auto mit zwei Plätzen, langsamer als alle anderen (29 km/h), aus dem Shop auf dem Mars oder von der [Werkbank](../recipes.md). Farben, Hupe, Bordmenü und Besitzer wie
 bei jedem Auto.
 
 - **Linksklick** schießt einen Laser aus dem Turm: 60 Blöcke weit, zweieinhalb Herzen, alle 0,7 Sekunden, also schwächer als beim Jäger. **Rechtsklick** schießt eine Rakete aus dem
@@ -204,12 +204,12 @@ Werte in der [`combat.json`](../configuration.md#kampf-sachen), das Tempo in der
 Zwei Größen mit eigenem Inhalt statt Verladekisten und losem Laderaum: aufstellen, öffnen, mit dem Gravitationslaser bewegen, leer wieder einpacken; nur der
 Besitzer und seine Party.
 
-Zwei Schalter, die man einzeln einschaltet: `cargo_boxes` (braucht `storage`) und `tractor_beam`.
+Zwei Schalter, die man einzeln einschaltet: `cargoBoxes` (braucht `storage`) und `tractorBeam`.
 
 | | UFO | Rettungsschiff | Frachter |
 |---|---|---|---|
 | Boxen | 1 kleine | 2 kleine | 4, auch große (ebenso das Frachtflugzeug) |
-| Tiere und Spieler zusammen | 4 Plätze und 6 Tiere wie bisher, mit `tractor_beam` zusammen begrenzt | 8 | 12 |
+| Tiere und Spieler zusammen | 4 Plätze und 6 Tiere wie bisher, mit `tractorBeam` zusammen begrenzt | 8 | 12 |
 | Beladen | Strahl | hinten oder Strahl | hinten oder Strahl |
 
 - **Boxen:** klein 27, groß 54 Plätze, bei Nova in der Hauptstation. Aufstellen auf Welten mit Station, auch in der Station. Jeder hat höchstens 12
@@ -237,5 +237,5 @@ Schalter `races` (gehört zu `cars`), aus bis ein Admin ihn einschaltet. Paket `
   bleiben 60 Sekunden.
 - **Rückweg:** Der alte Platz steht am Spieler, bevor er zur Strecke kommt. Nach Absturz, Abbruch oder Tod geht es dorthin zurück.
 - **Geld:** Tabelle `space_race_stakes` in der Datenbank des Lagers. Jeder Einsatz landet genau einmal im Topf oder beim Spieler, offene Einsätze eines Absturzes gehen beim nächsten Start zurück.
-- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs, Tabelle `space_race_times` in der gemeinsamen Datenbank, also für alle Server gleich. In der Lobby hängen sie in der Rennecke im
+- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs, Tabelle `space_race_times`, je Server oder Gruppe von `space` (siehe [Daten je Server](../configuration.md#daten-je-server)). In der Lobby hängen sie in der Rennecke im
   Südosten, die nur entsteht, wo niemand etwas gebaut hat.

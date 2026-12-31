@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 
@@ -45,7 +46,7 @@ final class CommandSetup {
 
     static final String FEATURES_PERMISSION = "cyberente.space.features";
 
-    /** Features with a help topic of the same name. */
+    /** Features with a help topic of their name, see {@link #helpTopic}. */
     static final List<Feature> HELP_TOPICS = List.of(
             Feature.VEHICLE,
             Feature.RACES,
@@ -71,7 +72,7 @@ final class CommandSetup {
             Feature.CARGO_BOXES);
 
     /** Features with only a line in another topic. */
-    private static final List<Feature> HELP_LINES = List.of(
+    static final List<Feature> HELP_LINES = List.of(
             Feature.ROCKETS,
             Feature.ARMORED_CAR,
             Feature.TRACTOR_BEAM,
@@ -99,9 +100,14 @@ final class CommandSetup {
             Feature.PICKUP_ORDERS,
             Feature.WORLD_WARPS,
             Feature.FLAG_SHOP,
+            Feature.FLAG_WIND,
+            Feature.CARGO_BOXES,
             Feature.SELLING,
             Feature.STATION_SHOPS,
             Feature.OWN_GEAR);
+
+    /** Help lines shown while Core has parties. */
+    static final String PARTY_MISSIONS = "partyMissions";
 
     private final SpaceContext context;
 
@@ -156,9 +162,14 @@ final class CommandSetup {
         for (Feature feature : HELP_TOPICS) {
             // The topic is the one of CyberEnte then
             if (feature == Feature.FLAGS && !hasFlags) continue;
-            topics.showWhile(feature.id(), features.when(feature));
+            topics.showWhile(helpTopic(feature), features.when(feature));
         }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));
-        topics.feature("party_missions", () -> core.getParties().isPresent());
+        topics.feature(PARTY_MISSIONS, () -> core.getParties().isPresent());
+    }
+
+    /** CyberEnte finds help topics only by lower-case names, so they keep those they had before the camelCase ids. */
+    static String helpTopic(Feature feature) {
+        return feature.name().toLowerCase(Locale.ROOT);
     }
 }

@@ -23,21 +23,36 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** The {@link OwnControls} of a player, the same on all servers. */
+/** The {@link OwnControls} of a player, per server or group (ADR-074). */
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name = "space_vehicle_controls")
-public class SQLVehicleControls {
+@IdClass(SQLVehicleControls.Key.class)
+@DataOf(DataKind.SPACE)
+public class SQLVehicleControls implements Scoped {
+
+    /** Both columns together. */
+    public record Key(String scope, String playerUuid) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(length = 36)

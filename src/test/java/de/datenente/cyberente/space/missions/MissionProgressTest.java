@@ -188,7 +188,7 @@ class MissionProgressTest {
     /** Rows from before there were breaks and daily missions. */
     @Test
     void anOldRowStillWorks() {
-        SQLMission row = new SQLMission("player", "test");
+        SQLMission row = new SQLMission("server", "player", "test");
         MissionProgress old = new MissionProgress(4, true, 3, 0);
         row.store(old);
         assertEquals(old, row.progress());

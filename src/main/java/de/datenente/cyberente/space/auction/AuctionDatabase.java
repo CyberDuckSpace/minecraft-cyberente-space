@@ -61,14 +61,27 @@ public final class AuctionDatabase implements HibernateDatabase {
     private static final List<OfferState> STANDING = List.of(OfferState.OPEN, OfferState.RESERVED);
 
     private final PluginDatabase database;
+    private final Payouts payouts;
+    private final Deliveries deliveries;
     private final String server;
+
+    /** Key of the bank of this server or group (ADR-074): the offers are seen where the bank is. */
+    private final String scope;
+
     private final AuctionConfig.Offers limits;
     private final Clock clock;
 
-    /** @param server the name of this server in the database */
-    public AuctionDatabase(PluginDatabase database, String server, AuctionConfig.Offers limits, Clock clock) {
+    /**
+     * @param payouts in the same database; its server and key are those of the offers
+     * @param deliveries into the storages of this server or group
+     */
+    public AuctionDatabase(
+            PluginDatabase database, Payouts payouts, Deliveries deliveries, AuctionConfig.Offers limits, Clock clock) {
         this.database = database;
-        this.server = server;
+        this.payouts = payouts;
+        this.deliveries = deliveries;
+        this.server = payouts.server();
+        this.scope = payouts.scope();
         this.limits = limits;
         this.clock = clock;
     }
@@ -97,11 +110,12 @@ public final class AuctionDatabase implements HibernateDatabase {
     // region Looking
     public CompletableFuture<Page> page(OfferQuery query) {
         return supplyAsync("look for offers", session -> {
-            String hql = "FROM SQLOffer row WHERE row.state = :open AND row.expires > :now"
+            String hql = "FROM SQLOffer row WHERE row.scope = :scope AND row.state = :open AND row.expires > :now"
                     + (query.kind() == null ? "" : " AND row.kind = :kind")
                     + (query.text() == null ? "" : " AND LOCATE(:text, row.search) > 0")
                     + " ORDER BY " + query.sort().order();
             SelectionQuery<SQLOffer> rows = session.createSelectionQuery(hql, SQLOffer.class)
+                    .setParameter("scope", this.scope)
                     .setParameter("open", OfferState.OPEN)
                     .setParameter("now", now())
                     .setFirstResult(query.page() * PAGE)
@@ -120,9 +134,10 @@ public final class AuctionDatabase implements HibernateDatabase {
                 session -> session
                         .createSelectionQuery(
                                 "SELECT row.kind, COUNT(*), MIN(row.price) FROM SQLOffer row"
-                                        + " WHERE row.state = :open AND row.expires > :now"
+                                        + " WHERE row.scope = :scope AND row.state = :open AND row.expires > :now"
                                         + " GROUP BY row.kind ORDER BY COUNT(*) DESC, row.kind",
                                 Object[].class)
+                        .setParameter("scope", this.scope)
                         .setParameter("open", OfferState.OPEN)
                         .setParameter("now", now())
                         .setMaxResults(MAX_KINDS)
@@ -137,8 +152,10 @@ public final class AuctionDatabase implements HibernateDatabase {
         return supplyAsync(
                 "look for the offers of " + seller,
                 session -> readable(session.createSelectionQuery(
-                                "FROM SQLOffer row WHERE row.seller = :seller AND row.state IN :standing ORDER BY row.created",
+                                "FROM SQLOffer row WHERE row.scope = :scope AND row.seller = :seller"
+                                        + " AND row.state IN :standing ORDER BY row.created",
                                 SQLOffer.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("seller", seller.toString())
                         .setParameterList("standing", STANDING)
                         .list()));
@@ -167,9 +184,12 @@ public final class AuctionDatabase implements HibernateDatabase {
      */
     public CompletableFuture<Boolean> put(Consignment consignment) {
         return supplyAsync("put up an offer of " + consignment.seller(), session -> {
-            SQLOffer known = session.find(SQLOffer.class, consignment.id().toString());
+            SQLOffer known = session.find(
+                    SQLOffer.class,
+                    new SQLOffer.Key(this.scope, consignment.id().toString()));
             if (known != null) return known.getState() != OfferState.REFUSED;
             SQLOffer row = consignment.toRow();
+            row.setScope(this.scope);
             row.setFee(this.limits.fee(row.getPrice()));
             row.setCreated(now());
             row.setExpires(now().plus(this.limits.duration()));
@@ -182,10 +202,12 @@ public final class AuctionDatabase implements HibernateDatabase {
         });
     }
 
-    private static long standing(Session session, String seller) {
+    private long standing(Session session, String seller) {
         return session.createSelectionQuery(
-                        "SELECT COUNT(*) FROM SQLOffer row WHERE row.seller = :seller AND row.state IN :standing",
+                        "SELECT COUNT(*) FROM SQLOffer row WHERE row.scope = :scope AND row.seller = :seller"
+                                + " AND row.state IN :standing",
                         Long.class)
+                .setParameter("scope", this.scope)
                 .setParameter("seller", seller)
                 .setParameterList("standing", STANDING)
                 .getSingleResult();
@@ -211,12 +233,18 @@ public final class AuctionDatabase implements HibernateDatabase {
         });
     }
 
-    /** Gives back what nobody has bought in time. @return how many */
+    /**
+     * Gives back what nobody has bought in time, of the offers from this server: the item goes back to the storage it came
+     * from, which other servers of the bank may not have. @return how many
+     */
     public CompletableFuture<Integer> expire() {
         return supplyAsync("end old offers", session -> {
             List<String> old = session.createSelectionQuery(
-                            "SELECT row.id FROM SQLOffer row WHERE row.state = :open AND row.expires <= :now",
+                            "SELECT row.id FROM SQLOffer row WHERE row.scope = :scope AND row.server = :server"
+                                    + " AND row.state = :open AND row.expires <= :now",
                             String.class)
+                    .setParameter("scope", this.scope)
+                    .setParameter("server", this.server)
                     .setParameter("open", OfferState.OPEN)
                     .setParameter("now", now())
                     .setMaxResults(AT_ONCE)
@@ -235,8 +263,8 @@ public final class AuctionDatabase implements HibernateDatabase {
         });
     }
 
-    private static void giveBack(Session session, SQLOffer row, OfferState state) {
-        Deliveries.add(
+    private void giveBack(Session session, SQLOffer row, OfferState state) {
+        this.deliveries.add(
                 session, UUID.fromString(row.getSeller()), row.getBase(), row.getItem(), "auction:back:" + row.getId());
         row.setItem(null);
         row.setState(state);
@@ -278,8 +306,9 @@ public final class AuctionDatabase implements HibernateDatabase {
     /** It is paid: the item goes to the buyer and the money to the seller. */
     public CompletableFuture<Void> finish(Purchase purchase) {
         return change("finish a purchase", purchase, (session, row) -> {
-            Deliveries.add(session, purchase.buyer(), purchase.base(), row.getItem(), "auction:sold:" + row.getId());
-            Payouts.add(
+            this.deliveries.add(
+                    session, purchase.buyer(), purchase.base(), row.getItem(), "auction:sold:" + row.getId());
+            this.payouts.add(
                     session,
                     UUID.fromString(row.getSeller()),
                     row.getPrice() - row.getFee(),
@@ -309,8 +338,10 @@ public final class AuctionDatabase implements HibernateDatabase {
                 "look for unfinished purchases",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLOffer row WHERE row.state = :reserved AND row.buyerServer = :server",
+                                "FROM SQLOffer row WHERE row.scope = :scope AND row.state = :reserved"
+                                        + " AND row.buyerServer = :server",
                                 SQLOffer.class)
+                        .setParameter("scope", this.scope)
                         .setParameter("reserved", OfferState.RESERVED)
                         .setParameter("server", this.server)
                         .setMaxResults(AT_ONCE)
@@ -338,7 +369,7 @@ public final class AuctionDatabase implements HibernateDatabase {
         });
     }
 
-    private static Optional<SQLOffer> find(Session session, Purchase purchase) {
+    private Optional<SQLOffer> find(Session session, Purchase purchase) {
         return lock(session, purchase.offer())
                 .filter(row -> row.getState() == OfferState.RESERVED)
                 .filter(row -> purchase.id().toString().equals(row.getPurchase()));
@@ -349,8 +380,10 @@ public final class AuctionDatabase implements HibernateDatabase {
      * Until the end of the transaction. Always by the id: rows that are found and locked by another index can lead to
      * deadlocks.
      */
-    private static Optional<SQLOffer> lock(Session session, UUID offer) {
-        return session.createSelectionQuery("FROM SQLOffer row WHERE row.id = :id", SQLOffer.class)
+    private Optional<SQLOffer> lock(Session session, UUID offer) {
+        return session.createSelectionQuery(
+                        "FROM SQLOffer row WHERE row.scope = :scope AND row.id = :id", SQLOffer.class)
+                .setParameter("scope", this.scope)
                 .setParameter("id", offer.toString())
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();

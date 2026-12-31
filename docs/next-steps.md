@@ -1,13 +1,15 @@
 # Offene Prüfungen
 
 Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../archive/2026-12-29/notes/next-steps.md). Reihenfolge und Entscheidungen: Hauptrepo,
-[concepts/space.md](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/concepts/space.md).
+[concepts/space.md](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/concepts/space.md).
 
 ## Gilt für alles
 
 - **Echte Clients:** Aussehen, Klang und Gefühl prüft der User beim Spielen, Java und Bedrock, mit und ohne Pack. Unten stehen nur die besonderen Stellen.
 - **Folia:** Geprüft sind meist nur Start, Schalter und Servertests, mit Spielern fast nichts.
 - **Zwei Server** mit derselben Datenbank und ein Wechsel zwischen ihnen: offen bei Missionen, Party, schwerer Fracht, Lager, Auktionshaus, Ankauf und Aufrüsten.
+  Dazu [Daten je Server](configuration.md#daten-je-server) (ADR-074): getrennt und in einer Gruppe, Umstieg mit gefüllten alten Tabellen (`old_*`), Wechsel der
+  Gruppe mit Kopie, ein abgelaufenes Angebot aus einer geteilten Bank kommt ins Lager seines Servers.
 - Preise, Stärken und Zeitlimits (20 und 30 Minuten) sind Vorschläge.
 
 ## Fahrzeuge
@@ -16,13 +18,13 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
   auf Bedrock, Plätze 2 bis 6 mehrmals antippen, Welten mit eigenem Inventar. Folia: Reise, Traktorstrahl, Laderaum.
 - **Flugzeuge** (`planes`): beide Steuerungen, Stufen und Startbahn, Wände, Weltgrenze, 130 km/h in neuem Gelände, Aussteigen in der Luft, Fracht und Boxen, Treffer in geschützten Gebieten.
 - **Raketen:** Neigung auf Bedrock, Treffer aus schneller Fahrt und mit Verzögerung, geschützte Gebiete auf Mond und Mars, Schutz-Plugins, Kauf im Shop, `/vanish`.
-- **Panzerwagen** (`armored_car`): Blick, Drehen des Turms (mit Pack, ohne, mit Mod), Zielen und Raketen während der Fahrt.
-- **Frachtboxen und Strahl** (`cargo_boxes`, `tractor_beam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn und mit abgelaufener Zeit,
+- **Panzerwagen** (`armoredCar`): Blick, Drehen des Turms (mit Pack, ohne, mit Mod), Zielen und Raketen während der Fahrt.
+- **Frachtboxen und Strahl** (`cargoBoxes`, `tractorBeam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn und mit abgelaufener Zeit,
   alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer Box, Schiff mit Boxen auf dem anderen Server, `kill -9` beim Einladen, Ausschalten mit stehenden Boxen.
 - **Autos und Boote:** Klickflächen, Sitz des Fahrers und schräge Teile auf Bedrock, Maul des Kampfautos, Fahren und Zubeißen auf Folia; Boote in Kurven, Wasserfällen und Strömung;
   Raumauto bei 100 km/h auf unebenem Gelände.
 - **Lichter auf Bedrock:** ob das Modell den Zustand liest (`q.skin_id`, [Autos](concepts/cars.md#lichter)), Lichtkegel, Schein, Bremslichter am Tag, Auspuff, Flamme, Felgen von außen.
-- **Kampfauto als eigene Entity** (`bedrock_cars`, [Konzept](concepts/cars.md#eigene-entity-für-bedrock)): nur am Gerät: Höhe, Sitz, Lenkung, Räder, Lichter, Auspuff, Antippen, Ruckeln. Danach
+- **Kampfauto als eigene Entity** (`bedrockCars`, [Konzept](concepts/cars.md#eigene-entity-für-bedrock)): nur am Gerät: Höhe, Sitz, Lenkung, Räder, Lichter, Auspuff, Antippen, Ruckeln. Danach
   entscheiden, ob die anderen Fahrzeuge folgen.
 - **Autorennen** (`races`), nichts davon mit Fahrern geprüft: Einschalten im Betrieb und nach Neustart (Rennwelt, Rennecke), allein und zu zweit, Countdown, Tore, rückwärts, Aussteigen,
   `/race reset`, Rückweg, alle vier Strecken; Einsatz mit Absage, Verlassen und Serverstopp mitten im Rennen; nach Trennen, `/kill` und Teleport sind Platz, Items und Fahrzeug wie vorher.
@@ -33,14 +35,14 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
   (`generate_cow_helmet.py`, `generate_laser_head.py` im Pack). Strukturen seit 3.10.2: `/locate structure cyberente:moon_*`, Höhe, Drehung, Beute, keine an der Station.
 - **Erde, Nether, End:** wie lange das Anlegen den Server anhält, Lage der Stationen, Drache an der Kuppel, Portale.
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
-  Rettungsmission mit `meteor_showers` und `moon_monsters`.
+  Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel. Braucht das
   Pack mit `silva`, `glow_resin` und den Tieren; in Core `own-menu-icons.txt` erneuern.
 - **Lobby:** Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
 - **Luft:** Craften des Lufterzeugers; auf Folia ist nur ein Raum ohne Spieler geprüft, keine Station.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
-- **Wachen** (`guards`, `safe_zones`): Drehung beim Zielen, enge Räume, viele Monster zugleich, Chunk entladen, Neustart.
-- **Lager und Stationskiste:** Ziehen und Doppelklick, Kicken; Lagerräume, Reihen, Seiten und Stationskiste (`station_chest`) sind nicht mit Spielern geprüft.
+- **Wachen** (`guards`, `safeZones`): Drehung beim Zielen, enge Räume, viele Monster zugleich, Chunk entladen, Neustart.
+- **Lager und Stationskiste:** Ziehen und Doppelklick, Kicken; Lagerräume, Reihen, Seiten und Stationskiste (`stationChest`) sind nicht mit Spielern geprüft.
 
 ## Missionen und Kampf
 
@@ -49,7 +51,7 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
 - **Party:** Mondkühe und Signalkette zu mehreren, Ausfall der Datenbank mittendrin, Wechsel des Servers während der Mission.
 - **Schwere Fracht:** Höhe des Modells auf Bedrock, wie flüssig es sich bewegt, drei Laser am Satelliten, zerstörter Frachter, Grenze von 30 Minuten, feste Plätze in `missions.json`, Kauf im Shop.
 - **Waffen:** Haltung und Strahl, wie flüssig das Monster folgt, Schutz-Plugins, Kauf im Shop.
-- **Kampf-Sachen** (`combat_gear`): Schild, Med-Kit und Ration auf Bedrock. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
+- **Kampf-Sachen** (`combatGear`): Schild, Med-Kit und Ration auf Bedrock. Auf Servern mit eigener `shop.json` die Einträge von Hand ergänzen.
 
 ## Anzug, Werkzeug und Handel
 
@@ -58,16 +60,16 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
   Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
 - **Aufrüsten** (`upgrades`): Fenster und Liste, beladenes Schiff, Strahl mit 80 Blöcken, großes Monster halten und schleudern (32 Blöcke, Grenze einer Region), Fracht mit Kraft 3, Absturz und
   Datenbank-Ausfall beim Kauf.
-- **Bohrer und Mining-Laser** (`mining_tools`, Pack ab 4.3.0): in und am Rand geschützter Zonen, Tempo auf Bedrock, Halten und Tippen, Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück,
+- **Bohrer und Mining-Laser** (`miningTools`, Pack ab 4.3.0): in und am Rand geschützter Zonen, Tempo auf Bedrock, Halten und Tippen, Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück,
   Verbessern an der Bank.
 - **Shop:** `/npc create` und `/npc set` mit Vorschlägen, Menü beim Schleichen, Nova und Vega dicht nebeneinander, Nebenbasis mit eigenem Angebot, wie lange Missionen wirklich dauern.
-- **Ankauf, `station_shops`, `own_gear`**, nichts davon mit Spielern geprüft: Fenster schließen, Tod (mit und ohne `keepInventory`, Kopf), Weltwechsel, Verlassen, Absturz und Stopp mit Sachen
+- **Ankauf, `stationShops`, `ownGear`**, nichts davon mit Spielern geprüft: Fenster schließen, Tod (mit und ohne `keepInventory`, Kopf), Weltwechsel, Verlassen, Absturz und Stopp mit Sachen
   im Fenster und an der Maus, volles Inventar, Datenbank-Ausfall.
 - **Auktionshaus und Aufträge:** Fenster mit vielen Knöpfen, Eingabe von Preis, Zeit und Lohn, Fliegen mit Fracht.
 
 ## Weiteres
 
-- **Wind für Flaggen** (`flag_wind`): ob das Bedrock-Modell weich dreht.
+- **Wind für Flaggen** (`flagWind`): ob das Bedrock-Modell weich dreht.
 - **Seitenleiste:** Bedrock.
 - **Schalter:** Menüknopf beim Umschalten.
 - **Zufallsrezepte:** Crafter, 2×2-Feld, Strg+Q, Portale (Spieler, Items, Mobs), Shulkerkiste färben, Werkzeug reparieren. Welt anlegen: `/worlds generate chaos NORMAL NONE`,

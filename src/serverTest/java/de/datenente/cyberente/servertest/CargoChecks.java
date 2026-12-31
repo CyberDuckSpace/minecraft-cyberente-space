@@ -43,6 +43,7 @@ import de.datenente.cyberente.space.freight.Crate;
 import de.datenente.cyberente.space.freight.FreightDatabase;
 import de.datenente.cyberente.space.freight.FreightDatabase.PostResult;
 import de.datenente.cyberente.space.freight.FreightDatabase.Registration;
+import de.datenente.cyberente.space.freight.FreightRows;
 import de.datenente.cyberente.space.freight.Posting;
 import de.datenente.cyberente.space.freight.TripDatabase;
 import de.datenente.cyberente.space.freight.TripDatabase.Acceptance;
@@ -83,11 +84,13 @@ final class CargoChecks {
     private record Yard(BoxDatabase boxes, FreightDatabase crates, TripDatabase trips, Cashier cashier) {
 
         static Yard of(TradeWorld world, String server) {
+            Cashier cashier = world.cashier(server);
+            FreightRows rows = TradeWorld.rows(cashier);
             return new Yard(
-                    new BoxDatabase(world.database, server, MAX_BOXES, world.clock),
-                    new FreightDatabase(world.database, server, LIMITS, world.clock),
-                    new TripDatabase(world.database, server, LIMITS, world.clock, BOX_ITEM),
-                    world.cashier(server));
+                    new BoxDatabase(world.database, server, rows, MAX_BOXES, world.clock),
+                    new FreightDatabase(world.database, server, rows, LIMITS, world.clock),
+                    new TripDatabase(world.database, server, rows, LIMITS, world.clock, BOX_ITEM),
+                    cashier);
         }
 
         CargoBox look(UUID box) throws Exception {

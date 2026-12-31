@@ -42,12 +42,15 @@ final class AdminDatabase implements HibernateDatabase {
 
     private final PluginDatabase database;
     private final MissionRules rules;
+    private final MissionTables tables;
     private final Clock clock;
     private final MissionEvents events;
 
-    AdminDatabase(PluginDatabase database, MissionRules rules, Clock clock, MissionEvents events) {
+    /** @param scope key of the missions of this server or group (ADR-074) */
+    AdminDatabase(PluginDatabase database, MissionRules rules, String scope, Clock clock, MissionEvents events) {
         this.database = database;
         this.rules = rules;
+        this.tables = new MissionTables(rules, scope);
         this.clock = clock;
         this.events = events;
     }
@@ -65,8 +68,8 @@ final class AdminDatabase implements HibernateDatabase {
     /** Accepts the next stage and tracks it. */
     CompletableFuture<Answer> give(UUID player, Mission mission) {
         return change(player, session -> {
-                    Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
-                    SQLMission row = MissionTables.row(session, player, mission.id(), rows.get(mission.id()));
+                    Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
+                    SQLMission row = this.tables.row(session, player, mission.id(), rows.get(mission.id()));
                     rows.put(mission.id(), row);
                     MissionProgress before = row.progress();
                     MissionResult refused = refusal(mission, before);
@@ -94,12 +97,12 @@ final class AdminDatabase implements HibernateDatabase {
     /** The accepted stage counts as finished; the reward waits at every leader. */
     CompletableFuture<Answer> finish(UUID player, Mission mission) {
         return change(player, session -> {
-                    Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
+                    Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
                     SQLMission row = rows.get(mission.id());
                     MissionProgress before = row == null ? MissionProgress.NONE : row.progress();
                     if (!before.active()) return new Answer(MissionResult.NOT_ACCEPTED, MissionTables.progress(rows));
                     row.store(before.deliver(mission, before.missing(mission), this.clock.millis()));
-                    MissionTables.addEarnings(
+                    this.tables.addEarnings(
                             session,
                             player,
                             mission,
@@ -130,9 +133,9 @@ final class AdminDatabase implements HibernateDatabase {
     /** Puts the player at the beginning of a level. */
     CompletableFuture<Answer> level(UUID player, MissionType type, int level) {
         return change(player, session -> {
-            Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
+            Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
             String key = MissionRules.bonusKey(type);
-            SQLMission row = MissionTables.row(session, player, key, rows.get(key));
+            SQLMission row = this.tables.row(session, player, key, rows.get(key));
             rows.put(key, row);
             int bonus = MissionLevel.stages(level) - this.rules.finished(type, MissionTables.progress(rows));
             row.store(row.progress().withCompleted(bonus));
@@ -142,8 +145,8 @@ final class AdminDatabase implements HibernateDatabase {
 
     private CompletableFuture<Answer> edit(UUID player, String key, Function<MissionProgress, MissionProgress> edit) {
         return change(player, session -> {
-            Map<String, SQLMission> rows = MissionTables.lockedRows(session, player);
-            SQLMission row = MissionTables.row(session, player, key, rows.get(key));
+            Map<String, SQLMission> rows = this.tables.lockedRows(session, player);
+            SQLMission row = this.tables.row(session, player, key, rows.get(key));
             rows.put(key, row);
             row.store(edit.apply(row.progress()));
             return new Answer(MissionResult.DONE, MissionTables.progress(rows));

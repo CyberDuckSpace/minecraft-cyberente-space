@@ -25,6 +25,7 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.auction.AuctionModule;
 import de.datenente.cyberente.space.bases.BaseModule;
@@ -134,7 +135,7 @@ final class TradeSetup {
             StorageModule storage, StationBases bases, VehicleModule vehicles, HeavyObjects heavyObjects) {
         CyberEnteCore core = this.context.core();
         AuctionConfig config = AuctionConfig.load(this.context.folder(), this.context.logger());
-        Cashier cashier = new Cashier(new Payouts(storage.connection(), storage.server()), core::getMoney);
+        Cashier cashier = new Cashier(payouts(storage), core::getMoney);
         this.stationChest = new StationChestModule(
                 new StationChestModule.Services(
                         this.context.plugin(), core, this.context.scheduler(), this.context.messages(), bases),
@@ -201,8 +202,16 @@ final class TradeSetup {
                         cyberEnte.getTravelFade(),
                         cyberEnte.getMainSpawn()::location),
                 database,
-                new Cashier(new Payouts(database.connection(), database.server()), core::getMoney),
+                new Cashier(payouts(database), core::getMoney),
                 cars.lentCars());
+    }
+
+    /** In the database of the storage, under the key of the bank. */
+    private Payouts payouts(StorageModule storage) {
+        return new Payouts(
+                storage.connection(),
+                storage.server(),
+                this.context.core().getCoreConfig().getDataScopes().key(DataKind.BANK));
     }
 
     void closeStationChest() {

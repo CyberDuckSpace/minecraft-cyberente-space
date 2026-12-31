@@ -29,6 +29,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.TradeWorld.awaitAll;
 import static de.datenente.cyberente.servertest.TradeWorld.is;
 
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.stationchest.ChestDatabase;
 import de.datenente.cyberente.space.stationchest.ChestOrder;
@@ -95,7 +96,7 @@ final class StationChestChecks {
     }
 
     private static ChestDatabase chest(TradeWorld world, String server) {
-        return new ChestDatabase(world.database, server, world.clock);
+        return new ChestDatabase(world.database, server, TradeWorld.SCOPE, world.clock);
     }
 
     private static ChestOrder order(PageKey page, Kind kind, int slot, ItemStack item) {
@@ -187,9 +188,11 @@ final class StationChestChecks {
     private static void oldPage(TradeWorld world, PageKey page, ItemStack[] items, long paid) throws Exception {
         await(write(
                 world,
-                "INSERT INTO space_station_chest (base, pageNumber, slots, contents, stacks, version, paid)"
-                        + " VALUES (:base, :number, :slots, :contents, :slots, :version, :paid)",
+                "INSERT INTO space_station_chest (scope, base, pageNumber, slots, contents, stacks, version, paid)"
+                        + " VALUES (:scope, :base, :number, :slots, :contents, :slots, :version, :paid)",
                 Map.of(
+                        "scope",
+                        TradeWorld.SCOPE,
                         "base",
                         page.base(),
                         "number",
@@ -231,7 +234,8 @@ final class StationChestChecks {
         StationChest chest = await(a.look(first.base()));
         is(StationChest.PAGES + 1, chest.pages().size(), "pages");
         is(OLD_SLOTS, chest.pages().get(1).used(), "used");
-        String paid = "SELECT paid FROM space_station_chest WHERE base = :key AND pageNumber = 1";
+        String paid = "SELECT paid FROM space_station_chest WHERE scope = '" + TradeWorld.SCOPE
+                + "' AND base = :key AND pageNumber = 1";
         is(PAID, read(world, paid, first.base(), Long.class), "recorded money");
 
         ChestOrder put = order(first, Kind.PUT, 0, ItemStack.of(Material.DIRT, STACK));
@@ -304,7 +308,7 @@ final class StationChestChecks {
         Location chest = new Location(world, middle[0] + MOON_CHEST[0], middle[1] + 1, middle[2] + MOON_CHEST[1]);
         load(chest, true);
         this.server.space("enable storage");
-        this.server.space("enable station_chest");
+        this.server.space("enable " + Feature.STATION_CHEST.word());
         try {
             eventually(() -> labels(chest) == 1, "no text");
             Thread.sleep(3000);
@@ -314,10 +318,10 @@ final class StationChestChecks {
             eventually(() -> labels(chest) == 0, "the text stays without the chest");
             set(chest, before);
             eventually(() -> labels(chest) == 1, "no text for the new chest");
-            this.server.space("disable station_chest");
+            this.server.space("disable " + Feature.STATION_CHEST.word());
             eventually(() -> labels(chest) == 0, "the text stays although it is off");
         } finally {
-            this.server.space("disable station_chest");
+            this.server.space("disable " + Feature.STATION_CHEST.word());
             this.server.space("disable storage");
             load(chest, false);
         }

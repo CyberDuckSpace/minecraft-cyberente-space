@@ -1,6 +1,6 @@
 # Folia
 
-Grundlagen stehen in der [Folia-Doku von CyberEnte](https://github.com/keksgauner/minecraft-cyberente/blob/master/docs/folia.md).
+Grundlagen stehen in der [Folia-Doku von CyberEnte](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/folia.md).
 
 | Aufgabe | Thread | Klasse |
 |---|---|---|

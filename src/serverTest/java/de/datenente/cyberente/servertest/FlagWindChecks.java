@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.flags.WindDirection;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -109,7 +110,7 @@ final class FlagWindChecks {
             soon(this::allAsPlaced, "not as placed");
         });
         this.server.check("with wind only flags on free-standing masts turn", () -> {
-            this.server.space("enable flag_wind");
+            this.server.space("enable " + Feature.FLAG_WIND.word());
             soon(this::allInTheWind, "not in the wind");
             isTrue(this.server.answer("cyberente help flags").contains("dreht sich"), "no help");
         });
@@ -128,7 +129,7 @@ final class FlagWindChecks {
             soon(this::allInTheWind, "not back in the wind");
         });
         this.server.check("without wind all flags turn back", () -> {
-            this.server.space("disable flag_wind");
+            this.server.space("disable " + Feature.FLAG_WIND.word());
             soon(this::allAsPlaced, "not as placed");
         });
         this.server.check("the flags are taken down", () -> {

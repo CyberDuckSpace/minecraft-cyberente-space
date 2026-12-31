@@ -29,6 +29,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyKind;
 import de.datenente.cyberente.space.gravity.HeavyObject;
@@ -75,9 +76,9 @@ final class GravityChecks {
         this.server.check("the gravity laser is switched on and off", () -> {
             isTrue(!isThere(), "it can be given while it is off");
             this.server.space("enable missions");
-            this.server.space("enable gravity_laser");
+            this.server.space("enable " + Feature.GRAVITY_LASER.word());
             eventually(GravityChecks::isThere, "still off");
-            this.server.space("disable gravity_laser");
+            this.server.space("disable " + Feature.GRAVITY_LASER.word());
             eventually(() -> !isThere(), "still on");
         });
         this.server.check("something heavy sinks to the ground, stays there and goes", this::sinks);

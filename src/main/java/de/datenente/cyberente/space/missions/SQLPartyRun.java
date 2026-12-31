@@ -23,12 +23,17 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -36,12 +41,25 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-/** The last {@link PartyRun} of a party, one row for each: whoever changes something locks it first. */
+/**
+ * The last {@link PartyRun} of a party, one row for each: whoever changes something locks it first. Not copied to another
+ * group: the party may not be there.
+ */
 @Getter
 @NoArgsConstructor
 @Entity
 @Table(name = "space_party_missions")
-public class SQLPartyRun {
+@IdClass(SQLPartyRun.Key.class)
+@DataOf(value = DataKind.MISSIONS, copy = false)
+public class SQLPartyRun implements Scoped {
+
+    /** Both columns together. */
+    public record Key(String scope, String partyUuid) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code missions} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(nullable = false, length = 36)
@@ -90,7 +108,8 @@ public class SQLPartyRun {
     @Column(nullable = false)
     private int version;
 
-    SQLPartyRun(UUID party) {
+    SQLPartyRun(String scope, UUID party) {
+        this.scope = scope;
         this.partyUuid = party.toString();
     }
 

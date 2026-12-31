@@ -67,7 +67,7 @@ class DailyMissionTest {
 
     @Test
     void itIsSavedAsItIs() {
-        SQLDailyMission row = new SQLDailyMission(PLAYER.toString(), Leader.LUNA.id());
+        SQLDailyMission row = new SQLDailyMission("server", PLAYER.toString(), Leader.LUNA.id());
         DailyMission daily = new DailyMission(TODAY, "a", true);
         row.store(daily);
         assertEquals(daily, row.daily());

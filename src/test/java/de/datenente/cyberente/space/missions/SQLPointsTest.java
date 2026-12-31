@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 
 class SQLPointsTest {
 
-    private final SQLPoints points = new SQLPoints("player");
+    private final SQLPoints points = new SQLPoints("server", "player");
 
     @Test
     void nothingEarnedNothingDue() {

@@ -23,14 +23,19 @@
  */
 package de.datenente.cyberente.space.freight;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.io.Serializable;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -48,15 +53,25 @@ import org.jspecify.annotations.Nullable;
 @Table(
         name = "space_cargo_boxes",
         indexes = {
-            @Index(name = "ix_space_cargo_boxes_owner", columnList = "owner"),
-            @Index(name = "ix_space_cargo_boxes_server", columnList = "server, state"),
-            @Index(name = "ix_space_cargo_boxes_ship", columnList = "ship")
+            @Index(name = "ix_space_cargo_boxes_owner", columnList = "scope, owner"),
+            @Index(name = "ix_space_cargo_boxes_server", columnList = "scope, server, state"),
+            @Index(name = "ix_space_cargo_boxes_ship", columnList = "scope, ship")
         },
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_cargo_boxes_berth",
-                        columnNames = {"berth"}))
-public class SQLCargoBox {
+                        columnNames = {"scope", "berth"}))
+@IdClass(SQLCargoBox.Key.class)
+@DataOf(DataKind.SPACE)
+public class SQLCargoBox implements Scoped {
+
+    /** Both columns together. */
+    public record Key(String scope, String id) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(length = 36)

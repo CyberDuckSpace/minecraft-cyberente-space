@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.stationchest;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -36,7 +39,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
-/** Something that was put into the chest of a station or taken out: the history, and the answer for {@link ChestTrades}. */
+/**
+ * Something that was put into the chest of a station or taken out: the history, and the answer for {@link ChestTrades}. Not
+ * copied to another group: the history belongs to the chest it was written with.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,18 +50,23 @@ import org.jspecify.annotations.Nullable;
 @Table(
         name = "space_station_chest_log",
         indexes = {
-            @Index(name = "ix_space_station_chest_log_base", columnList = "base, id"),
-            @Index(name = "ix_space_station_chest_log_player", columnList = "playerUuid, server")
+            @Index(name = "ix_space_station_chest_log_base", columnList = "scope, base, id"),
+            @Index(name = "ix_space_station_chest_log_player", columnList = "scope, playerUuid, server")
         },
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_station_chest_log_trade",
-                        columnNames = {"tradeId"}))
-public class SQLChestTrade {
+                        columnNames = {"scope", "tradeId"}))
+@DataOf(value = DataKind.SPACE, copy = false)
+public class SQLChestTrade implements Scoped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
 
     /** See {@link ChestOrder#id}. */
     @Column(nullable = false, length = 36)

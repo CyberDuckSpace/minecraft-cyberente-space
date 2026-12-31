@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.combat.gear.CombatItem;
 import de.datenente.cyberente.space.combat.gear.EnergyBlade;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.upgrades.BladePower;
 import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.Levels;
@@ -98,7 +99,7 @@ final class CombatChecks {
             for (CombatItem kind : CombatItem.values())
                 isTrue(create(kind).isEmpty(), kind + " is there while it is off");
             this.server.space("enable moon");
-            this.server.space("enable combat_gear");
+            this.server.space("enable " + Feature.COMBAT_GEAR.word());
             eventually(() -> create(CombatItem.BLADE).isPresent(), "still off");
         });
         this.server.check(
@@ -118,7 +119,7 @@ final class CombatChecks {
         this.server.check("the energy blade gets better", () -> this.server.onServer(this::isImproved));
         this.server.check("only the energy shield stops lasers", this::stopsLasers);
         this.server.check("the things for fights are switched off", () -> {
-            this.server.space("disable combat_gear");
+            this.server.space("disable " + Feature.COMBAT_GEAR.word());
             eventually(() -> create(CombatItem.BLADE).isEmpty(), "still on");
         });
     }

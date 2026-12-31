@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -48,12 +51,17 @@ import org.jspecify.annotations.Nullable;
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_missions_player_mission",
-                        columnNames = {"playerUuid", "mission"}))
-public class SQLMission {
+                        columnNames = {"scope", "playerUuid", "mission"}))
+@DataOf(DataKind.MISSIONS)
+public class SQLMission implements Scoped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code missions} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
 
     @Column(nullable = false, length = 36)
     private String playerUuid;
@@ -93,7 +101,8 @@ public class SQLMission {
     @Column
     private @Nullable Boolean unlocked;
 
-    SQLMission(String playerUuid, String mission) {
+    SQLMission(String scope, String playerUuid, String mission) {
+        this.scope = scope;
         this.playerUuid = playerUuid;
         this.mission = mission;
     }

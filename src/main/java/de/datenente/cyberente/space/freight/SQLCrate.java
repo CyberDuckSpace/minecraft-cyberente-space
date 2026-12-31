@@ -23,11 +23,16 @@
  */
 package de.datenente.cyberente.space.freight;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,8 +43,18 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "space_crates", indexes = @Index(name = "ix_space_crates_owner", columnList = "owner"))
-public class SQLCrate {
+@Table(name = "space_crates", indexes = @Index(name = "ix_space_crates_owner", columnList = "scope, owner"))
+@IdClass(SQLCrate.Key.class)
+@DataOf(DataKind.SPACE)
+public class SQLCrate implements Scoped {
+
+    /** Both columns together. */
+    public record Key(String scope, String id) implements Serializable {}
+
+    /** {@link Scoped}: key of the server or group of {@code space} (ADR-074). */
+    @Id
+    @Column(length = Scoped.LENGTH)
+    private String scope;
 
     @Id
     @Column(length = 36)

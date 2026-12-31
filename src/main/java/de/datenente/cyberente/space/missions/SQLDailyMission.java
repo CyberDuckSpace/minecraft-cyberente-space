@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.hibernate.DataOf;
+import de.datenente.cyberente.hibernate.Scoped;
+import de.datenente.cyberente.serverdata.DataKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -41,12 +44,17 @@ import lombok.NoArgsConstructor;
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_space_daily_missions_player_leader",
-                        columnNames = {"playerUuid", "leader"}))
-public class SQLDailyMission {
+                        columnNames = {"scope", "playerUuid", "leader"}))
+@DataOf(DataKind.MISSIONS)
+public class SQLDailyMission implements Scoped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** {@link Scoped}: key of the server or group of {@code missions} (ADR-074). */
+    @Column(nullable = false, length = Scoped.LENGTH)
+    private String scope;
 
     @Column(nullable = false, length = 36)
     private String playerUuid;
@@ -64,7 +72,8 @@ public class SQLDailyMission {
     @Column(nullable = false)
     private boolean taken;
 
-    SQLDailyMission(String playerUuid, String leader) {
+    SQLDailyMission(String scope, String playerUuid, String leader) {
+        this.scope = scope;
         this.playerUuid = playerUuid;
         this.leader = leader;
     }

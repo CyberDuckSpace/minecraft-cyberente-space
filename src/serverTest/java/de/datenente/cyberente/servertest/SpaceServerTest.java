@@ -31,6 +31,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.MainSpawn;
 import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.gear.GearSweep;
@@ -221,19 +222,19 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private void checkZoneBorder() {
         String help = "cyberente help moon";
         check("the border of the zones is off", () -> {
-            isTrue(config().contains("\"zone_border\": false"), config());
+            isTrue(config().contains("\"zoneBorder\": false"), config());
             String answer = answer(help);
             isTrue(answer.contains("Mond") && !answer.contains("blaue Wand"), answer);
         });
         check("the border of the zones is switched on", () -> {
-            space("enable zone_border");
+            space("enable " + Feature.ZONE_BORDER.word());
             eventually(() -> answer(help).contains("blaue Wand"), "no help");
         });
         check("the border of the zones is switched off", () -> {
-            space("disable zone_border");
+            space("disable " + Feature.ZONE_BORDER.word());
             eventually(() -> !answer(help).contains("blaue Wand"), "the help stays");
             // For the stations that are built later
-            space("enable zone_border");
+            space("enable " + Feature.ZONE_BORDER.word());
         });
     }
 
@@ -479,12 +480,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) != null, "the world is missing");
         eventually(() -> worlds().contains(WORLD), "the world is not registered");
         isTrue(answer("worlds list").contains(WORLD), "not in the list");
-        space("enable world_warps");
+        space("enable " + Feature.WORLD_WARPS.word());
         eventually(() -> warps().find(WORLD).isPresent(), "no warp to the world");
         isTrue(warps().find("world").isEmpty(), "a warp to the main world");
-        space("disable world_warps");
+        space("disable " + Feature.WORLD_WARPS.word());
         eventually(() -> warps().find(WORLD).isEmpty(), "the warp stays when it is switched off");
-        space("enable world_warps");
+        space("enable " + Feature.WORLD_WARPS.word());
         answer("worlds groups add " + GROUP);
         answer("worlds group " + GROUP + " add " + WORLD);
         eventually(() -> answer("worlds groups").contains(GROUP + ": " + WORLD), "not in the group");
@@ -496,7 +497,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         answer("worlds delete " + WORLD);
         eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
         isTrue(warps().find(WORLD).isEmpty(), "a warp to a world that is gone");
-        space("disable world_warps");
+        space("disable " + Feature.WORLD_WARPS.word());
         eventually(() -> Files.notExists(folder), "the files are still there");
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
     }
@@ -537,7 +538,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         MainSpawn spawn = getPlugin(CyberEnte.class).getServices().getMainSpawn();
         World main = getServer().getWorlds().getFirst();
         isTrue(onServer(spawn::location).getWorld().equals(main), "home before it is switched on");
-        space("enable lobby_home");
+        space("enable " + Feature.LOBBY_HOME.word());
         eventually(
                 () -> onServer(spawn::location).getWorld().getName().equals(LOBBY), "the main world is still the home");
         space("disable lobby");
@@ -701,7 +702,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             at(place, () -> spawnRoot(place, "armored"));
             space("enable vehicle");
             eventually(() -> seats(place) == 0 && roots(place) == 1, "it is there while it is off");
-            space("enable armored_car");
+            space("enable " + Feature.ARMORED_CAR.word());
             // The two parts of the turret look like nothing to clients without them
             List<String> models = List.of("cyberente:car_armored_red", "minecraft:air", "minecraft:air");
             eventually(() -> packModels(place).stream().sorted().toList().equals(models), "wrong or no model");

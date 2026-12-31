@@ -26,9 +26,6 @@ package de.datenente.cyberente.space.freight;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.hibernate.Transactions;
 import de.datenente.cyberente.space.auction.AuctionConfig;
-import de.datenente.cyberente.space.payments.Payouts;
-import de.datenente.cyberente.space.storage.CrateStorage;
-import de.datenente.cyberente.space.storage.Deliveries;
 import de.datenente.cyberente.space.storage.StoredItems;
 import de.datenente.cyberente.utils.hibernate.DatabaseUnavailableException;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
@@ -58,22 +55,25 @@ public final class TripDatabase implements HibernateDatabase {
 
     private final PluginDatabase database;
     private final String server;
+    private final FreightRows rows;
     private final AuctionConfig.Orders limits;
     private final Clock clock;
     private final Function<BoxSize, byte[]> boxItem;
 
     /**
-     * @param server the name of this server in the database
+     * @param server the id of this server in the database
      * @param boxItem a cargo box as {@link StoredItems#write} makes it: the customer gets it back empty
      */
     public TripDatabase(
             PluginDatabase database,
             String server,
+            FreightRows rows,
             AuctionConfig.Orders limits,
             Clock clock,
             Function<BoxSize, byte[]> boxItem) {
         this.database = database;
         this.server = server;
+        this.rows = rows;
         this.limits = limits;
         this.clock = clock;
         this.boxItem = boxItem;
@@ -106,9 +106,10 @@ public final class TripDatabase implements HibernateDatabase {
         return supplyAsync("look for orders", session -> {
             List<Order> found = session
                     .createSelectionQuery(
-                            "FROM SQLOrder row WHERE row.server = :server AND row.state = :open"
-                                    + " ORDER BY row.wage DESC, row.id",
+                            "FROM SQLOrder row WHERE row.scope = :scope AND row.server = :server"
+                                    + " AND row.state = :open ORDER BY row.wage DESC, row.id",
                             SQLOrder.class)
+                    .setParameter("scope", this.rows.scope())
                     .setParameter("server", this.server)
                     .setParameter("open", OrderState.OPEN)
                     .setFirstResult(page * PAGE)
@@ -126,8 +127,10 @@ public final class TripDatabase implements HibernateDatabase {
         return supplyAsync(
                 "look for the order of " + carrier,
                 session -> session.createSelectionQuery(
-                                "FROM SQLOrder row WHERE row.activeCarrier = :carrier AND row.server = :server",
+                                "FROM SQLOrder row WHERE row.scope = :scope AND row.activeCarrier = :carrier"
+                                        + " AND row.server = :server",
                                 SQLOrder.class)
+                        .setParameter("scope", this.rows.scope())
                         .setParameter("carrier", carrier.toString())
                         .setParameter("server", this.server)
                         .uniqueResultOptional()
@@ -135,8 +138,8 @@ public final class TripDatabase implements HibernateDatabase {
     }
 
     /** Empty if it has just ended together with its crate. */
-    private static Optional<Order> order(Session session, SQLOrder row) {
-        return Optional.ofNullable(session.find(SQLCrate.class, row.getCrate()))
+    private Optional<Order> order(Session session, SQLOrder row) {
+        return Optional.ofNullable(this.rows.crates().find(session, row.getCrate()))
                 .map(crate -> Order.of(row, Crate.of(crate)));
     }
     // endregion
@@ -151,13 +154,15 @@ public final class TripDatabase implements HibernateDatabase {
             int accepted = session.createNativeMutationQuery("UPDATE IGNORE " + SQLOrder.TABLE
                             + " SET state = 'ACCEPTED', carrier = :carrier, activeCarrier = :carrier,"
                             + " carrierName = :name, ship = NULL"
-                            + " WHERE id = :id AND state = 'OPEN' AND owner <> :carrier AND server = :server")
+                            + " WHERE scope = :scope AND id = :id AND state = 'OPEN' AND owner <> :carrier"
+                            + " AND server = :server")
+                    .setParameter("scope", this.rows.scope())
                     .setParameter("carrier", carrier.toString())
                     .setParameter("name", name)
                     .setParameter("id", order.toString())
                     .setParameter("server", this.server)
                     .executeUpdate();
-            SQLOrder row = Orders.lock(session, order).orElse(null);
+            SQLOrder row = this.rows.orders().lock(session, order).orElse(null);
             if (row == null) return Acceptance.GONE;
             if (carrier.toString().equals(row.getActiveCarrier())) {
                 // Asked again there is not more time
@@ -194,7 +199,7 @@ public final class TripDatabase implements HibernateDatabase {
      */
     public CompletableFuture<Boolean> giveUp(UUID order, UUID carrier) {
         return supplyAsync("give up an order of " + carrier, session -> {
-            Optional<SQLCargoBox> box = Boxes.lockOf(session, order);
+            Optional<SQLCargoBox> box = this.rows.boxes().lockOf(session, order);
             Optional<SQLOrder> row = accepted(session, order, carrier);
             row.ifPresent(found -> box.filter(taken -> taken.getHome() != null)
                     .ifPresentOrElse(taken -> fail(session, found, taken), () -> Orders.free(found)));
@@ -203,8 +208,8 @@ public final class TripDatabase implements HibernateDatabase {
     }
 
     private void fail(Session session, SQLOrder row, SQLCargoBox box) {
-        Orders.refund(session, row);
-        Boxes.bringBack(session, box, row, this.clock.instant());
+        this.rows.orders().refund(session, row);
+        this.rows.boxes().bringBack(session, box, row, this.clock.instant());
     }
 
     /** @param box the cargo box that is back at its customer; null if it was a loading crate */
@@ -216,9 +221,10 @@ public final class TripDatabase implements HibernateDatabase {
                 "free late orders",
                 session -> session
                         .createSelectionQuery(
-                                "SELECT row.id FROM SQLOrder row WHERE row.server = :server AND row.state = :accepted"
-                                        + " AND row.deadline <= :now",
+                                "SELECT row.id FROM SQLOrder row WHERE row.scope = :scope AND row.server = :server"
+                                        + " AND row.state = :accepted AND row.deadline <= :now",
                                 String.class)
+                        .setParameter("scope", this.rows.scope())
                         .setParameter("server", this.server)
                         .setParameter("accepted", OrderState.ACCEPTED)
                         .setParameter("now", this.clock.instant())
@@ -231,8 +237,10 @@ public final class TripDatabase implements HibernateDatabase {
     }
 
     private Optional<Late> freeLate(Session session, UUID order) {
-        SQLCargoBox box = Boxes.lockOf(session, order).orElse(null);
-        SQLOrder row = Orders.lock(session, order)
+        SQLCargoBox box = this.rows.boxes().lockOf(session, order).orElse(null);
+        SQLOrder row = this.rows
+                .orders()
+                .lock(session, order)
                 .filter(found -> found.getState() == OrderState.ACCEPTED && isLate(found))
                 .orElse(null);
         if (row == null) return Optional.empty();
@@ -266,38 +274,50 @@ public final class TripDatabase implements HibernateDatabase {
     public CompletableFuture<Boolean> deliver(UUID order, UUID carrier, @Nullable UUID ship) {
         String wanted = ship == null ? null : ship.toString();
         return supplyAsync("deliver the goods of an order for " + carrier, session -> {
-            SQLCargoBox box = Boxes.lockOf(session, order).orElse(null);
+            SQLCargoBox box = this.rows.boxes().lockOf(session, order).orElse(null);
             SQLOrder row = accepted(session, order, carrier)
                     .filter(found -> !isLate(found) && Objects.equals(wanted, found.getShip()))
                     .orElse(null);
             if (row == null || box == null && ship == null) return false;
             UUID owner = UUID.fromString(row.getOwner());
-            boolean isMoved = CrateStorage.moveOut(
-                    session, owner, UUID.fromString(row.getCrate()), row.getBase(), "freight:delivered:" + row.getId());
+            boolean isMoved = this.rows
+                    .storage()
+                    .moveOut(
+                            session,
+                            owner,
+                            UUID.fromString(row.getCrate()),
+                            row.getBase(),
+                            "freight:delivered:" + row.getId());
             if (!isMoved) return false;
             if (box != null) {
-                Deliveries.add(
-                        session,
-                        owner,
-                        row.getBase(),
-                        this.boxItem.apply(box.getSize()),
-                        "freight:delivered-box:" + row.getId());
-                Boxes.end(session, box, null, this.clock.instant());
+                this.rows
+                        .deliveries()
+                        .add(
+                                session,
+                                owner,
+                                row.getBase(),
+                                this.boxItem.apply(box.getSize()),
+                                "freight:delivered-box:" + row.getId());
+                this.rows.boxes().end(session, box, null, this.clock.instant());
             }
-            Payouts.add(
-                    session,
-                    carrier,
-                    row.getWage(),
-                    "pickup order wage",
-                    "space:freight:wage:" + row.getId(),
-                    row.getServer());
+            this.rows
+                    .orders()
+                    .pay(
+                            session,
+                            carrier,
+                            row.getWage(),
+                            "pickup order wage",
+                            "space:freight:wage:" + row.getId(),
+                            row.getServer());
             Orders.end(row, OrderState.DELIVERED);
             return true;
         });
     }
 
-    private static Optional<SQLOrder> accepted(Session session, UUID order, UUID carrier) {
-        return Orders.lock(session, order)
+    private Optional<SQLOrder> accepted(Session session, UUID order, UUID carrier) {
+        return this.rows
+                .orders()
+                .lock(session, order)
                 .filter(row -> row.getState() == OrderState.ACCEPTED)
                 .filter(row -> carrier.toString().equals(row.getCarrier()));
     }

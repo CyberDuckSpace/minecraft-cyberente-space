@@ -85,7 +85,7 @@ public final class CargoModule {
         for (BoxSize size : BoxSize.values()) {
             services.core().getExtraItems().add(BoxItem.id(size), enabled, () -> item.create(size));
         }
-        BoxDatabase database = new BoxDatabase(storage.connection(), storage.server(), maxBoxes, clock);
+        BoxDatabase database = new BoxDatabase(storage.connection(), storage.server(), freight.rows(), maxBoxes, clock);
         BoxAccess access = new BoxAccess(player -> services.core().getParties().flatMap(parties -> parties.of(player)));
         StandingBox.Services[] standing = new StandingBox.Services[1];
         BoxYard yard = new BoxYard(
