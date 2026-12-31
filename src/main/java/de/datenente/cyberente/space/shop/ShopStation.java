@@ -48,9 +48,13 @@ record ShopStation(String id) {
     /** Only for groups: files up to 1.3 had it for shopkeepers in other worlds. Those have everything now. */
     static final ShopStation OTHER = new ShopStation("other");
 
-    /** The stations with a shopkeeper of their own, in the order of the menus. */
-    static final List<ShopStation> MAIN = Stream.concat(
-                    Stream.of(LOBBY), Arrays.stream(Planet.values()).map(ShopStation::of))
+    /** The market of the ducks. */
+    static final ShopStation TOWN = new ShopStation("quakenburg");
+
+    /** The places with somebody who sells, in the order of the menus. */
+    static final List<ShopStation> MAIN = Stream.of(
+                    Stream.of(LOBBY), Arrays.stream(Planet.values()).map(ShopStation::of), Stream.of(TOWN))
+            .flatMap(stations -> stations)
             .toList();
 
     static ShopStation of(Planet planet) {
@@ -79,6 +83,7 @@ record ShopStation(String id) {
     String nameKey() {
         if (equals(EVERYWHERE)) return "shop.station.all";
         if (equals(OTHER)) return "shop.station.other";
+        if (equals(TOWN)) return "town.goods.place";
         return equals(LOBBY) ? "warp.lobby" : "warp." + this.id + "-station";
     }
 }

@@ -1,7 +1,8 @@
 # Missionen
 
-Fünf Missionsleiter: **Luna** in jeder Mondstation, **Gaia** in der Erdstation, **Ares** in jeder Marsstation, **Silva** in der Station auf
-[Verdania](worlds.md#verdania), **Orion** neben dem Spawn der Lobby. Rechtsklick öffnet die Missionen, jeder hat seine eigenen. Eine Mission hat drei Stufen, die
+Sechs Missionsleiter: **Luna** in jeder Mondstation, **Gaia** in der Erdstation, **Ares** in jeder Marsstation, **Silva** in der Station auf
+[Verdania](worlds.md#verdania), **Orion** neben dem Spawn der Lobby, **Mathilde** vor dem Rathaus von
+[Quakenburg](duck-town.md#missionen). Rechtsklick öffnet die Missionen, jeder hat seine eigenen. Eine Mission hat drei Stufen, die
 letzte geht beliebig oft; Belohnung sind Items, Erfahrung und **Space Coins**, auszahlen kann sie jeder Missionsleiter. Es gibt fünf Typen (Abbau, Rettung,
 Bergung, Transport, Kampf) mit eigenem Level, neue Missionen schaltet man damit frei. Alle Missionen: [unten](#alle-missionen), auch [zusammen in der
 Party](#missionen-in-der-party).
@@ -43,6 +44,12 @@ Party](#missionen-in-der-party).
 | Wilderer vertreiben | Silva | Kampf | 3, 5, 7 | 40, 75, 120 | Kampf Level 2 |
 | Seltene Tiere retten | Silva | Rettung | 1, 2, 3 | 40, 70, 110 | Rettung Level 2 |
 | Die letzten ihrer Art | Silva | Rettung | 3, 3, 4 | 80, 130, 180 | Rettung Level 3 |
+| Teekränzchen | Mathilde | Abbau | 8, 16, 24 | 26, 50, 70 | sofort, alle von Mathilde mit `duckTown` |
+| Gästehaus | Mathilde | Transport | 6, 12, 18 | 38, 72, 104 | Transport Level 2 |
+| Pakete für Quakenburg | Mathilde | Transport | 1, 2, 3 | 8, 16, 25 | sofort |
+| Glitzerfedern suchen | Mathilde | Bergung | 3, 5, 8 | 10, 25, 40 | sofort |
+| Teichrennen | Mathilde | Transport | 1, 2, 3 | 15, 28, 40 | Transport Level 2 |
+| Es klemmt und klappert | Mathilde | Bergung | 1, 2, 3 | 40, 72, 100 | Bergung Level 2 |
 
 ### Regeln
 
@@ -80,6 +87,9 @@ Party](#missionen-in-der-party).
 - **Abholen und Absturz:** Gibt die Datenbank eine Belohnung heraus, steht sie dort als offen für diesen Server (`space_reward_grants`), bis
   Items und Erfahrung zusammen mit ihrer Nummer in der Spielerdatei stehen. Geht der Spieler in diesem Moment oder stürzt der Server ab,
   kommt sie beim nächsten Betreten dieses Servers, genau einmal.
+- **Abgeben und Absturz:** Abgegebene Items liegen in der Spielerdatei beiseite, bis die Datenbank geantwortet hat. Sie schreibt die Nummer der Abgabe
+  zusammen mit dem Fortschritt (`space_hand_ins`). Nach einem Absturz, beim Verlassen oder ohne Datenbank fragt der Server mit dieser Nummer nach: Gezählte
+  Items sind weg, alle anderen kommen zurück, beides genau einmal.
 
 ### Ziele und Aufgaben
 

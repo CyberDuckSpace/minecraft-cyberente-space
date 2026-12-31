@@ -109,7 +109,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final NamespacedKey FRAMES_REMOVED = new NamespacedKey("cyberente", "lobby_frames_removed");
     private static final NamespacedKey LOBBY_BIOME = new NamespacedKey("cyberente", "lobby");
     private static final String GROUP = "andere";
-    private static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
+    static final boolean FOLIA = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"));
     private static final NamespacedKey UFO = new NamespacedKey("cyberente", "ufo");
 
     private static final NamespacedKey SHIP = new NamespacedKey("cyberente", "ship");

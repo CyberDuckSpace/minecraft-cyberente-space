@@ -8,7 +8,9 @@ import de.datenente.cyberente.space.town.TownLayout.Movement;
 import de.datenente.cyberente.space.town.TownLayout.Spot;
 import de.datenente.cyberente.space.town.TownLayout.Way;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.bukkit.block.BlockFace;
 
@@ -19,7 +21,9 @@ final class TownDraft {
 
     private final int radius;
     private final StationCanvas canvas = new StationCanvas();
+    private final Map<BlockPos, String> signs = new HashMap<>();
     private final List<Spot> spots = new ArrayList<>();
+    private final List<BlockPos> views = new ArrayList<>();
     private final List<Way> ways = new ArrayList<>();
 
     TownDraft(int radius) {
@@ -33,6 +37,26 @@ final class TownDraft {
     // region Blocks
     void set(int x, int y, int z, String block) {
         this.canvas.set(x, y, z, block);
+    }
+
+    /** For what is added at the end: it must not cut a hole into something else. */
+    void add(int x, int y, int z, String block) {
+        String before = at(x, y, z);
+        if (!before.equals(StationCanvas.AIR)) {
+            throw new IllegalStateException(block + " at " + x + " " + y + " " + z + " replaces " + before);
+        }
+        set(x, y, z, block);
+    }
+
+    /**
+     * A sign on a wall, where nothing is yet.
+     *
+     * @param look where it looks
+     * @param text the key of its text
+     */
+    void sign(int x, int y, int z, String wood, BlockFace look, String text) {
+        add(x, y, z, wood + "_wall_sign[facing=" + look.name().toLowerCase(Locale.ROOT) + ",waterlogged=false]");
+        this.signs.put(new BlockPos(x, y, z), text);
     }
 
     void fill(int fromX, int fromY, int fromZ, int toX, int toY, int toZ, String block) {
@@ -49,6 +73,11 @@ final class TownDraft {
             if (!at(x, y, z).equals(StationCanvas.AIR)) return false;
         }
         return true;
+    }
+
+    /** Keys of the texts. */
+    Map<BlockPos, String> signs() {
+        return Map.copyOf(this.signs);
     }
 
     Map<BlockPos, String> blocks() {
@@ -91,6 +120,15 @@ final class TownDraft {
 
     private void chain(Movement movement, String... ids) {
         for (int i = 1; i < ids.length; i++) way(movement, ids[i - 1], ids[i]);
+    }
+
+    /** No trees around this place: they would hide what is worth looking at. */
+    void keepView(int x, int z) {
+        this.views.add(new BlockPos(x, 0, z));
+    }
+
+    boolean isInView(int x, int z, double distance) {
+        return this.views.stream().anyMatch(view -> Math.hypot(view.x() - x, view.z() - z) <= distance);
     }
 
     /** Whether a way or a spot is this close to a column. */

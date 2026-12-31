@@ -22,6 +22,10 @@ final class WorkshopKit {
     private static final double TOWER = 3.3;
     private static final int TOWER_HEIGHT = 11;
 
+    private static final int STACK_Z = -1;
+    private static final int STACK_HEIGHT = 15;
+    private static final int STACK_BEND = 7;
+
     private static final String BEAMS = "stripped_oak_log[axis=y]";
     private static final String[] PATCHES = {
         "spruce_planks", "spruce_planks", "oak_planks", "orange_terracotta", "waxed_weathered_cut_copper", "yellow_terracotta"
@@ -41,6 +45,7 @@ final class WorkshopKit {
         workshop.tower();
         workshop.telescope();
         workshop.pipes();
+        workshop.stack();
         workshop.gear(DEPTH + 1, SHED_HEIGHT + 2, -3, 2);
         workshop.gear(TOWER_X + 4, 7, TOWER_Z, 1);
         workshop.inside();
@@ -128,6 +133,32 @@ final class WorkshopKit {
         }
         this.plot.fill(-DEPTH - 1, 2, -5, -DEPTH - 1, 2, -5, "waxed_copper_grate");
         this.plot.set(0, SHED_HEIGHT + 4, -6, "lightning_rod[facing=up]");
+    }
+
+    /** A bent smokestack of bricks behind the shed: its smoke is seen from everywhere in the town. */
+    private void stack() {
+        int x = -DEPTH - 3;
+        for (int y = 0; y <= STACK_HEIGHT; y++) {
+            int z = STACK_Z - (y >= STACK_BEND && y < STACK_BEND + 4 ? 1 : 0);
+            String wall = y % 5 == 4 ? "waxed_weathered_cut_copper" : "bricks";
+            this.plot.fill(x, y, z, x + 1, y, z + 1, wall);
+        }
+        int top = STACK_HEIGHT + 1;
+        for (int ring = -1; ring <= 2; ring++) {
+            for (int side = -1; side <= 2; side++) {
+                boolean isRim = ring == -1 || ring == 2 || side == -1 || side == 2;
+                boolean isCorner = (ring == -1 || ring == 2) && (side == -1 || side == 2);
+                if (isCorner) continue;
+                // Hay below a fire makes the smoke rise higher
+                this.plot.set(x + ring, top, STACK_Z + side, isRim ? "waxed_cut_copper" : "hay_block[axis=y]");
+                if (!isRim) {
+                    this.plot.set(
+                            x + ring, top + 1, STACK_Z + side, "campfire[facing=east,lit=true,signal_fire=true]");
+                }
+            }
+        }
+        // From the furnace inside
+        this.plot.fill(-DEPTH - 1, 3, STACK_Z, -DEPTH - 1, 3, STACK_Z, "waxed_copper_grate");
     }
 
     /** Flat against a wall that looks to the front, with teeth at its sides. */

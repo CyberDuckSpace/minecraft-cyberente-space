@@ -167,7 +167,7 @@ In den Tabellen und im Befehl heißt eine Funktion wie ihr Schlüssel in der Dat
 | `zoneBorder` | Standard. Wo der geschützte Bereich um Stationen, Landeplätze und Gang aufhört, sieht man nicht. **Eingeschaltet** zeigt eine blaue Wand aus Partikeln die Grenze, auf der Höhe des Spielers und deshalb auch beim Fliegen, jedem nur das Stück im Umkreis von 24 Blöcken (höchstens 200 Partikel alle 10 Ticks). Beim Betreten und Verlassen kommt eine Meldung. Die Wand blendet jeder in den `/settings` für sich aus, die Meldung bleibt. Am Schutz selbst ändert sich nichts |
 | `airGenerator` | Standard. Jeder dichte Raum mit Tür hat Luft, auch ohne Gerät. Aufgestellte Lufterzeuger und Luftleitungen bleiben stehen, craften geht nicht. **Eingeschaltet** hat auf Mond und Mars nur noch der Raum Luft, in dem ein [Lufterzeuger](features/stations.md#lufterzeuger-und-luftleitungen) steht oder zu dem eine Leitung führt, auch bei Räumen, die Spieler schon gebaut haben. Fertige Stationen bekommen Gerät und Leitungen einmal eingebaut, wenige Sekunden nach dem Einschalten; Blöcke, die Spieler dort geändert haben, bleiben. Beim Ausschalten bleiben sie stehen |
 | `bases` | Standard. Die Stationen bleiben, wie sie sind, draußen entsteht nichts. Fertige Flügel, Bahnen und Basen bleiben stehen, Nebenbasen mit Schutz und Lager, aber ohne Warp und Missionen. **Eingeschaltet** bekommen die Stationen auf Mond und Mars zwei Flügel und eine Start- und Landebahn, auch vorhandene, und in neuen Chunks entstehen [Nebenbasen und kaputte Basen](features/stations.md#basen). Land, das bei ausgeschaltetem Schalter erkundet wurde, bekommt keine mehr |
-| `duckTown` | Standard. [Quakenburg](features/duck-town.md), die Stadt der Enten auf der Erde, wird nicht gebaut; eine fertige bleibt stehen und geschützt. Enten, Warp und `/town` fehlen. Braucht `earth`. **Eingeschaltet** entsteht sie einmal nahe der Erdstation, [nur auf unberührtem Land](features/duck-town.md#bauen), mit Straße und Warp `quakenburg`, und die Enten ziehen ein. **In Arbeit**: noch ohne Missionen und Waren |
+| `duckTown` | Standard. [Quakenburg](features/duck-town.md), die Stadt der Enten auf der Erde, wird nicht gebaut; eine fertige bleibt stehen und geschützt. Enten, Warp und `/town` fehlen. Braucht `earth`. **Eingeschaltet** entsteht sie einmal nahe der Erdstation, [nur auf unberührtem Land](features/duck-town.md#bauen), mit Straße und Warp `quakenburg`, und die Enten ziehen ein. Mit `missions` und `shop` gibt es dort [Missionen](features/duck-town.md#missionen) und einen [Markt](features/duck-town.md#waren). |
 | `safeZones` | Standard. In den geschützten Zonen gibt es Schaden wie überall. **Eingeschaltet** nehmen dort auf allen Planeten nur noch [Monster Schaden](features/stations.md#wachen) |
 | `guards` | Standard. In den geschützten Zonen gibt es Monster wie überall. **Eingeschaltet** halten [Wachen](features/stations.md#wachen) die Zonen auf allen Planeten frei. Beim Ausschalten verschwinden sie sofort |
 | `storage` | Standard. Kisten und Endertruhen in den Stationen sind normale Kisten und Endertruhen. Was in den Lagern liegt, bleibt gespeichert, offene schließen sich. **Eingeschaltet** öffnen sie das [Lager](features/stations.md#lager) der Spieler, und fertige Stationen bekommen einmal zwei Kisten und eine Endertruhe dazu, wo Platz ist. Beim Ausschalten bleiben sie stehen |
@@ -337,7 +337,7 @@ ihre `id` auch dort.
 ```
 
 - `id`: Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. Erlaubt sind `a-z`, `0-9` und `_`.
-- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars), `gaia` (Erde), `silva` (Verdania) oder `orion` (Lobby). Fehlt er, richtet es sich nach der Aufgabe:
+- `leader`: wer sie anbietet, `luna` (Mond), `ares` (Mars), `gaia` (Erde), `silva` (Verdania), `orion` (Lobby) oder `mathilde` (Quakenburg). Fehlt er, richtet es sich nach der Aufgabe:
   Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden. Weitere Missionsleiter bringt ein
   Plugin über die [API](missions-api.md) mit, hier steht dann seine `id`.
 - `type`: für welches Level sie zählt, `mining`, `rescue`, `salvage`, `transport` oder `combat`. Fehlt er, passt er zur Aufgabe.
@@ -357,10 +357,14 @@ ihre `id` auch dort.
   | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
   | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
   | `haul` | [Schwere Fracht](features/missions.md#schwere-fracht) mit dem Gravitationslaser bewegen, nur mit `gravityLaser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start und `to` das Ziel, dazu das Beispiel unten |
+  | `town_errand` | Pakete zwischen den Enten von Quakenburg zustellen |
+  | `town_search` | Versteckte Glitzerfedern in Quakenburg finden |
+  | `pond_race` | Runden mit dem Boot auf dem Teich, jede mit weniger Zeit |
+  | `town_repair` | Uhr, Pumpe und Kran in Quakenburg reparieren, `items` ist das Material für jedes Stück |
 
   Weitere Arten bringen Plugins über die [API](missions-api.md) mit. Fehlt das Plugin, wird die Mission übersprungen.
 
-  Alle außer `deliver` brauchen die fertige Station auf ihrem Planeten (`transport` und `signal` auf Mond und Mars, `haul` bei Start und Ziel), sonst fehlen
+  Die letzten vier brauchen die fertige Stadt und den Schalter `duckTown`. Alle anderen außer `deliver` brauchen die fertige Station auf ihrem Planeten (`transport` und `signal` auf Mond und Mars, `haul` bei Start und Ziel), sonst fehlen
   sie im Menü. `defeat` braucht außerdem eine Welt, die nicht friedlich ist.
   Bei `haul` heißt `moon`, `mars` oder `earth` ein Platz, den das Plugin für jeden Spieler und jedes Objekt sucht. Einen festen gibt man mit X und Z an:
 
@@ -369,7 +373,7 @@ ihre `id` auch dort.
   ```
 
   Feste Plätze dürfen auch in den geschützten Zonen liegen.
-- `item`: ein Minecraft-Item, `cyberente:moon_crystal`, `cyberente:mars_ore` oder `cyberente:glow_resin`. Umbenannte oder verzauberte Items nimmt er nicht an.
+- `item`: ein Minecraft-Item, `cyberente:moon_crystal`, `cyberente:mars_ore`, `cyberente:glow_resin` oder eine [Ware der Enten](features/duck-town.md#waren) (`cyberente:pillow` …). Umbenannte oder verzauberte Items nimmt er nicht an.
 - `fail`: woran die Mission [scheitert](features/missions.md#alle-missionen). Fehlt es, scheitert sie nie, so auch jede Mission aus einer älteren
   Datei; dort trägt man es selbst nach. `minutes` ist das Zeitlimit, in `on` stehen die Gründe:
 
@@ -551,7 +555,7 @@ umbenennen und neu starten.
 - `name`, `icon`: Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne
   Resource-Pack und auf Bedrock im Formular sieht man das eigene Bild nicht.
 - `stations`: wo es die Gruppe mit eingeschaltetem `stationShops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, spätere Planeten
-  genauso, dazu einzelne Nebenbasen mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall. Nennt eine Gruppe eine Nebenbasis, hat diese nur
+  genauso, `quakenburg` für den Markt der Enten, dazu einzelne Nebenbasen mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall. Nennt eine Gruppe eine Nebenbasis, hat diese nur
   noch solche Gruppen und die ohne Angabe, sonst hat sie das Angebot ihres Planeten; Angebot und Ankauf zählen getrennt. `other` aus alten Dateien gibt es
   nur bei NPCs, die alles haben.
 - `item`: ein Item wie bei `/give <spieler> cyberente:…` (`ufo`, `suit_helmet` …), eine Variante davon (`vehicle:rover`) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet
@@ -570,11 +574,12 @@ bei den [Kampf-Sachen](features/combat.md#kampf-sachen) `{ "item": "energy_blade
 Schild, Steak und goldener Apfel ein `without` bekommen, Bogen und Pfeile eins mit `laser_gun`,
 und die Fahrzeuge (`vehicle:compact`, `vehicle:classic` …, Modelle wie bei [`/vehicle model`](commands.md)).
 
-Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`, `glow_resin`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen.
+Nicht hineinschreiben, was Missionen suchen (`moon_crystal`, `mars_ore`, `glow_resin`): Sonst lässt sich mit Kaufen und Abgeben Geld verdienen. Die
+Waren vom Entenmarkt sind die Ausnahme: Ihre Preise passen zum Lohn. Wer sie senkt oder in `purchases` aufnimmt, macht daraus ein Geschäft.
 
 ### Angebot eines NPCs
 
-`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania` oder der Name einer Nebenbasis. Ohne Angabe gilt
+`/npc create shop <angebot>` stellt Nova auf, `sell` statt `shop` Vega. Das Angebot ist `all`, `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg` oder der Name einer Nebenbasis. Ohne Angabe gilt
 die Station oder Nebenbasis, in der sie stehen, woanders alles; so auch bei allen, die schon stehen. Ändern: NPC ansehen und `/npc set shop <angebot>`, oder
 schleichen und ihn anklicken. Es steht in der `npcs.json` von Core und wirkt nur mit `stationShops`. Gibt es die Nebenbasis nicht mehr, bleibt ihr Angebot; einen
 Namen, den niemand kennt, behandelt der Shop wie keine Angabe.
@@ -703,7 +708,7 @@ Gruppe, teilen sie diese Daten.
 
 | Datenart in `sync` | Tabellen |
 |---|---|
-| `missions` | `space_missions`, `space_daily_missions`, `space_points`, `space_coin_rewards`, `space_party_missions`, `space_party_workers`, `space_party_rewards`, `space_reward_grants`, `space_sales`, `space_sale_days` (Ankauf) |
+| `missions` | `space_missions`, `space_daily_missions`, `space_points`, `space_coin_rewards`, `space_party_missions`, `space_party_workers`, `space_party_rewards`, `space_reward_grants`, `space_hand_ins`, `space_sales`, `space_sale_days` (Ankauf) |
 | `space` | `flags`, `space_storage`, `space_storage_deliveries`, `space_station_chest`, `space_station_chest_log`, `space_crates`, `space_cargo_boxes`, `space_orders`, `space_vehicle_controls`, `space_vehicle_backups`, `space_race_times` |
 | `bank` | `space_auction`, `space_race_stakes`, `space_payouts` |
 
@@ -712,7 +717,7 @@ Standard ist nur `bank` geteilt: Auktionshaus, Einsätze und Auszahlungen gelten
 `old_<name>` um, die neuen beginnen leer.
 
 Kommt eine Datenart in eine andere Gruppe, kopiert Core beim Start, was der neuen Gruppe fehlt; die alten Zeilen bleiben als Sicherung. Nicht kopiert
-werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen, herausgegebene Belohnungen, die Sicherungen eben
+werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen, herausgegebene Belohnungen, gezählte Abgaben, die Sicherungen eben
 hingestellter Fahrzeuge und die Angebote des Auktionshauses:
 Sie bleiben unter dem alten Schlüssel.
 
@@ -721,8 +726,8 @@ Sie bleiben unter dem alten Schlüssel.
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
 `space_daily_missions` (Tagesmissionen), `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist),
 `space_coin_rewards` (Coin-Items, die noch ausstehen),
-`space_party_missions` und `space_party_workers` (Mission jeder Party), `space_party_rewards` (noch nicht abgeholte Anteile) und
-`space_reward_grants` (herausgegebene Belohnungen, bis sie in der Spielerdatei dieses Servers stehen) legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+`space_party_missions` und `space_party_workers` (Mission jeder Party), `space_party_rewards` (noch nicht abgeholte Anteile),
+`space_reward_grants` (herausgegebene Belohnungen, bis sie in der Spielerdatei dieses Servers stehen) und `space_hand_ins` (gezählte Abgaben, bis die Spielerdatei nicht mehr danach fragt) legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück, sobald sie wieder da ist.
 
 Die Lager stehen in `space_storage` (eine Zeile je Seite mit Inhalt, Plätzen und Sperre) und `space_storage_deliveries` (Items, die auf Platz im
 Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Namen neu erstellt, sind die Sachen noch da. Fällt die

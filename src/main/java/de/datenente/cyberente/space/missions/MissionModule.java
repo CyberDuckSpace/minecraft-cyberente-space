@@ -69,8 +69,6 @@ import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
-import de.datenente.cyberente.space.ores.OreItem;
-import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.RescueShips;
@@ -94,7 +92,11 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class MissionModule {
 
-    /** What every part of the plugin needs. */
+    /**
+     * What every part of the plugin needs.
+     *
+     * @param items of our own, by their name in {@code missions.json}
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
@@ -102,7 +104,7 @@ public final class MissionModule {
             Messages messages,
             Features features,
             WayCompass compass,
-            Map<PlanetOre, OreItem> ores,
+            Map<String, MissionItem> items,
             HitRules rules) {}
 
     /**
@@ -136,6 +138,7 @@ public final class MissionModule {
     private final Missions missions;
     private final FailWatch failWatch;
     private final List<RescueShips.Guests> rescued;
+    private final GearKeeper gear;
 
     /** @param shop sells what missions need */
     public MissionModule(Services services, Planets planets, Heavy heavy, DefeatTask.Weapons weapons, ToolShop shop) {
@@ -187,7 +190,8 @@ public final class MissionModule {
         listen(desk.openRewards());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, leaderPlaces);
-        this.missions = new Missions(catalog, rules, places, this.board, events, desk, posts::open);
+        this.gear = gear;
+        this.missions = new Missions(catalog, rules, places, this.board, events, desk, leaderPlaces, posts::open);
         this.rescued = kinds(planets, places, desk.counter(), gear);
         catalog.load(plugin.getDataFolder().toPath());
         // The other plugins are enabled by then
@@ -230,12 +234,10 @@ public final class MissionModule {
     }
 
     private Optional<MissionItem> item(String key) {
-        for (Map.Entry<PlanetOre, OreItem> ore : this.services.ores().entrySet()) {
-            if (OreItem.keyOf(ore.getKey()).equals(key)) return Optional.of(ore.getValue());
-        }
-        return Optional.ofNullable(Material.matchMaterial(key))
-                .filter(material -> material.isItem() && !material.isAir())
-                .map(MissionItem::plain);
+        return Optional.ofNullable(this.services.items().get(key))
+                .or(() -> Optional.ofNullable(Material.matchMaterial(key))
+                        .filter(material -> material.isItem() && !material.isAir())
+                        .map(MissionItem::plain));
     }
 
     /** Registers every built-in kind of task; returns those who can be rescued. */
@@ -289,7 +291,7 @@ public final class MissionModule {
         kind(
                 RepairTask.TYPE,
                 RepairTask.factory(messages, places),
-                new SiteWork(sites, new RepairAction(tasks, messages, counter, sites)));
+                new SiteWork(sites, new RepairAction(messages, counter, sites)));
         kind(
                 SignalTask.TYPE,
                 TaskSettings.Factory.always(new SignalTask(messages, places)),
@@ -342,6 +344,11 @@ public final class MissionModule {
     /** For other plugins. */
     public Missions missions() {
         return this.missions;
+    }
+
+    /** Hands out what a mission lends. */
+    public GearKeeper gear() {
+        return this.gear;
     }
 
     /** What the players are working on, for the sidebar. */

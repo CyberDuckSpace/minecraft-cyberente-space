@@ -32,6 +32,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.suit.SuitPiece;
+import de.datenente.cyberente.space.town.goods.TownGood;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
 import de.datenente.cyberente.space.vehicles.CarColors;
 import de.datenente.cyberente.space.vehicles.CarModels;
@@ -91,6 +92,10 @@ class MessagesTest {
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))
                 .ids()
                 .forEach(id -> keys.add(VehicleCommand.MODEL_NAME_PREFIX + id));
+        for (TownGood good : TownGood.values()) {
+            keys.add(good.nameKey());
+            keys.add(good.loreKey());
+        }
         return keys;
     }
 

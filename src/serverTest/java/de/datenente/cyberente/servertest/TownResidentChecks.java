@@ -42,16 +42,19 @@ import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
@@ -71,6 +74,9 @@ final class TownResidentChecks {
     private static final int MIDDLE = 2008;
 
     private static final int RADIUS = TownBlueprint.RADIUS;
+
+    /** Of the flat world, from its lowest block. */
+    private static final int SURFACE = 3;
 
     /** Of the ducks in the water, from the bottom of its block. */
     private static final double AFLOAT = 0.77;
@@ -137,7 +143,8 @@ final class TownResidentChecks {
         this.middle = new Location(world, MIDDLE, 0, MIDDLE);
         load(true);
         this.server.at(this.middle, () -> {
-            this.middle.setY(world.getHighestBlockYAt(MIDDLE, MIDDLE));
+            this.middle.setY(world.getMinHeight() + SURFACE);
+            clear(world);
             this.town
                     .blocks()
                     .forEach((pos, block) -> this.middle
@@ -147,6 +154,19 @@ final class TownResidentChecks {
                             .setBlockData(this.server.getServer().createBlockData(block), false));
             return null;
         });
+    }
+
+    /** The world is another one each time, and there may be a village. */
+    private void clear(World world) {
+        int ground = this.middle.getBlockY();
+        for (int x = MIDDLE - RADIUS; x <= MIDDLE + RADIUS; x++) {
+            for (int z = MIDDLE - RADIUS; z <= MIDDLE + RADIUS; z++) {
+                for (int y = world.getHighestBlockYAt(x, z); y > ground; y--) {
+                    world.getBlockAt(x, y, z).setType(Material.AIR, false);
+                }
+                world.getBlockAt(x, ground, z).setType(Material.GRASS_BLOCK, false);
+            }
+        }
     }
 
     private record ChunkPos(int x, int z) {}
@@ -245,26 +265,46 @@ final class TownResidentChecks {
                             && start.get(duck.getKey()).distance(duck.getValue()) > 1)
                     .count();
             for (Vector place : now.values()) isSwimming |= Math.abs(place.getY() - this.middle.getY() - AFLOAT) < 0.02;
-            List<String> wrong = this.server.at(
-                    this.middle,
-                    () -> now.values().stream()
-                            .map(this::misplaced)
-                            .flatMap(Optional::stream)
-                            .toList());
+            List<String> wrong = describe(this::isMisplaced);
             isTrue(wrong.isEmpty(), wrong.toString());
         }
     }
 
-    /** Neither inside of something nor in the air. */
-    private Optional<String> misplaced(Vector place) {
-        Location feet = place.toLocation(this.middle.getWorld());
+    /** Inside of something or in the air. */
+    private boolean isMisplaced(Entity duck) {
+        Location feet = duck.getLocation();
         boolean isInside = feet.clone().add(0, 0.6, 0).getBlock().getType().isOccluding()
                 || feet.clone().add(0, 1.3, 0).getBlock().getType().isOccluding();
         boolean isFloating = feet.clone().subtract(0, 0.7, 0).getBlock().isEmpty()
                 && feet.getBlock().isEmpty();
-        if (!isInside && !isFloating) return Optional.empty();
-        return Optional.of((isInside ? "inside of a block at " : "in the air at ")
-                + place.clone().subtract(this.middle.toVector()));
+        return isInside || isFloating;
+    }
+
+    /** Who it is, where, and what is around it from below to above. */
+    private List<String> describe(Predicate<Entity> which) throws Exception {
+        List<Chicken> ducks = carriers();
+        return this.server.at(
+                this.middle,
+                () -> ducks.stream()
+                        .filter(which)
+                        .map(duck -> {
+                            Location place = duck.getLocation();
+                            List<Material> column = IntStream.rangeClosed(-2, 2)
+                                    .mapToObj(y -> place.clone()
+                                            .add(0, y, 0)
+                                            .getBlock()
+                                            .getType())
+                                    .toList();
+                            String name = duck.getPassengers().stream()
+                                    .map(Entity::customName)
+                                    .filter(Objects::nonNull)
+                                    .map(PlainTextComponentSerializer.plainText()::serialize)
+                                    .collect(Collectors.joining());
+                            Vector from = place.toVector().subtract(this.middle.toVector());
+                            return name + " at " + from + ", rides on " + duck.getVehicle() + ", moves "
+                                    + duck.getVelocity() + ", blocks " + column;
+                        })
+                        .toList());
     }
 
     private Map<UUID, Vector> places() throws Exception {
@@ -336,16 +376,26 @@ final class TownResidentChecks {
         List<Vector> doors = this.town.layout().spots(Kind.DOOR).stream()
                 .map(door -> place(door).toVector())
                 .toList();
-        BaseChecks.patiently(
-                () -> {
-                    List<Vector> ducks = List.copyOf(places().values());
-                    return doors.stream()
-                                    .filter(door -> ducks.stream().anyMatch(duck -> duck.distance(door) < 0.1))
-                                    .count()
-                            == citizens;
-                },
-                "somebody is still out");
+        long end = System.nanoTime() + 120_000_000_000L;
+        while (atHome(doors) != citizens) {
+            if (System.nanoTime() > end) {
+                throw new AssertionError(
+                        atHome(doors) + " are at home: " + describe(duck -> !isAt(doors, duck.getLocation())));
+            }
+            Thread.sleep(200);
+        }
         time(NOON);
+    }
+
+    private long atHome(List<Vector> doors) throws Exception {
+        List<Vector> ducks = List.copyOf(places().values());
+        return doors.stream()
+                .filter(door -> ducks.stream().anyMatch(duck -> duck.distance(door) < 0.1))
+                .count();
+    }
+
+    private static boolean isAt(List<Vector> doors, Location duck) {
+        return doors.stream().anyMatch(door -> door.distance(duck.toVector()) < 0.1);
     }
 
     private void time(long time) throws Exception {

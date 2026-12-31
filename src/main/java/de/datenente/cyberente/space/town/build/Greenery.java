@@ -13,6 +13,9 @@ final class Greenery {
     /** Trees keep this distance from the ways. */
     private static final double WAY = 1.6;
 
+    /** And from what is worth looking at. */
+    private static final double VIEW = 5.5;
+
     private static final String[] WOODS = {"oak", "cherry", "birch", "oak", "cherry"};
     private static final String[] PLANTS = {
         "short_grass", "short_grass", "poppy", "dandelion", "oxeye_daisy", "short_grass", "pink_tulip", "azure_bluet",
@@ -76,7 +79,9 @@ final class Greenery {
     }
 
     private void trees() {
-        List<int[]> places = scatter(TREE_SPACING, (x, z) -> hasRoom(x, z) && !this.town.isNearWay(x, z, WAY));
+        List<int[]> places = scatter(
+                TREE_SPACING,
+                (x, z) -> hasRoom(x, z) && !this.town.isNearWay(x, z, WAY) && !this.town.isInView(x, z, VIEW));
         for (int[] place : places) tree(place[0], place[1], Streets.pick(WOODS, place[0], place[1]));
     }
 

@@ -52,6 +52,8 @@ public final class PartyDatabase implements HibernateDatabase {
     private final MissionTables tables;
     private final GrantRows grants;
 
+    private final HandInRows handIns;
+
     /** Key of the missions of this server or group (ADR-074). */
     private final String scope;
 
@@ -67,6 +69,7 @@ public final class PartyDatabase implements HibernateDatabase {
         this.rules = rules;
         this.tables = new MissionTables(rules, scope);
         this.grants = new GrantRows(scope, server);
+        this.handIns = new HandInRows(scope, server);
         this.scope = scope;
         this.clock = clock;
     }
@@ -229,8 +232,10 @@ public final class PartyDatabase implements HibernateDatabase {
      * @param party with everybody who shares the reward
      * @param shown the run it was done for
      * @param isExact whether it only counts for the step that was shown, for what cannot be done twice
+     * @param handIn of the items for it, null if it needed none
      */
-    CompletableFuture<Advance> advance(Party party, Assignment shown, int amount, boolean isExact) {
+    CompletableFuture<Advance> advance(
+            Party party, Assignment shown, int amount, boolean isExact, @Nullable String handIn) {
         UUID player = shown.player();
         return supplyAsync("save the mission of the party " + party.id(), session -> {
             SQLPartyRun row = lock(session, party.id());
@@ -257,6 +262,7 @@ public final class PartyDatabase implements HibernateDatabase {
                 reward(session, before, shown.mission(), finished.get(part), new PartyShare(part, finished.size()));
             }
             if (isFinished && isOver(run(session, row), party)) row.end();
+            if (handIn != null) this.handIns.add(session, player, handIn);
             return new Advance(run(session, row), true, List.copyOf(finished));
         });
     }

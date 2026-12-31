@@ -32,13 +32,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.sign.Side;
 
 /** Quakenburg: built near the station of the earth when it is switched on, protected and with a warp. */
 final class TownChecks {
@@ -74,6 +78,7 @@ final class TownChecks {
             isTrue(before.equals(station()), "the station is not the same");
         });
         this.server.check("every block of the town is where it belongs", this::isComplete);
+        this.server.check("the signs of the town are written and everything holds", this::isReadable);
         this.server.check("the town is protected, the land behind it is not", () -> {
             isTrue(this.bases.isProtected(town(0, 0, 0)), "the middle");
             isTrue(this.bases.isProtected(town(0, 1, TownBlueprint.RADIUS)), "the edge");
@@ -92,6 +97,14 @@ final class TownChecks {
                             () -> earth.getPersistentDataContainer().has(ROAD)),
                     "no road");
         });
+        this.server.check(
+                "its missions can be done and paid, and the market sells",
+                () -> new TownMissionChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run());
+        this.server.check("a visitor is greeted, guided and served by the ducks he clicks", () -> {
+            // Folia has no real players without a client
+            if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+            new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
+        });
         this.server.check("switched off the town stays and stays protected, without the warp", () -> {
             this.server.space("disable duck_town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isEmpty(), "still a warp");
@@ -102,10 +115,37 @@ final class TownChecks {
     }
 
     private void isComplete() throws Exception {
+        compare(TownBlueprint.create().blocks(), this::differences);
+    }
+
+    /** Nothing of it pops off when a neighbour changes. */
+    private void isReadable() throws Exception {
+        TownBlueprint town = TownBlueprint.create();
+        compare(
+                town.signs(),
+                blocks -> blocks.keySet().stream()
+                        .filter(place -> !(place.getBlock().getState() instanceof Sign sign)
+                                || sign.getSide(Side.FRONT).lines().stream().allMatch(Component.empty()::equals)
+                                || !sign.isWaxed())
+                        .map(place -> "no text at " + place.toVector())
+                        .toList());
+        compare(
+                town.blocks(),
+                blocks -> blocks.keySet().stream()
+                        .map(Location::getBlock)
+                        .filter(block -> !block.getBlockData().isSupported(block))
+                        .map(block -> block.getType() + " falls off at "
+                                + block.getLocation().toVector())
+                        .toList());
+    }
+
+    /** @param problems of blocks in the same chunk, asked on the thread of its region */
+    private void compare(Map<BlockPos, String> wanted, Function<Map<Location, String>, List<String>> problems)
+            throws Exception {
         Map<Long, Map<Location, String>> chunks = new HashMap<>();
         World earth = earth();
         int[] mark = this.bases.mark(EARTH, MARK);
-        for (Map.Entry<BlockPos, String> block : TownBlueprint.create().blocks().entrySet()) {
+        for (Map.Entry<BlockPos, String> block : wanted.entrySet()) {
             BlockPos pos = block.getKey();
             Location place = new Location(earth, mark[0] + pos.x(), mark[1] + pos.y(), mark[2] + pos.z());
             chunks.computeIfAbsent(Chunk.getChunkKey(place), key -> new HashMap<>())
@@ -115,7 +155,7 @@ final class TownChecks {
         for (Map<Location, String> blocks : chunks.values()) {
             Location any = blocks.keySet().iterator().next();
             this.bases.isProtected(any);
-            wrong.addAll(this.server.at(any, () -> differences(blocks)));
+            wrong.addAll(this.server.at(any, () -> problems.apply(blocks)));
         }
         isTrue(
                 wrong.isEmpty(),

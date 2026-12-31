@@ -93,7 +93,7 @@ final class MissionControl {
         Assignment shared = ofParty(player, mission).orElse(null);
         if (shared != null) {
             return ifOn(() -> this.runs
-                    .advance(shared, shared.missing(), false, null)
+                    .advance(shared, shared.missing(), false, null, null)
                     .thenApply(answer -> result(answer.isCounted())));
         }
         return change(player, () -> this.admin.finish(player, mission), online -> {

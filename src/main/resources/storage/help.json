@@ -193,6 +193,10 @@
           "text": "Nahe der Erdstation liegt <white>Quakenburg</white>, die Stadt der Enten. Hin führt die Straße oder <yellow>/warp quakenburg</yellow>. Bauen kannst du dort nicht."
         },
         {
+          "feature": "duckTown",
+          "text": "Bürgermeisterin <white>Mathilde</white> vergibt vor dem Rathaus Missionen. Was du dafür brauchst, verkaufen die Händler am Markt."
+        },
+        {
           "feature": "safeZones",
           "text": "In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon."
         },

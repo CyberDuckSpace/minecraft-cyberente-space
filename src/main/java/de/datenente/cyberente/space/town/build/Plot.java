@@ -39,6 +39,29 @@ final class Plot {
         }
     }
 
+    /** Like {@link #set}, but only where nothing is yet. */
+    void add(int x, int y, int z, String block) {
+        BlockPos pos = place(x, y, z);
+        this.town.add(pos.x(), pos.y(), pos.z(), this.turn.block(block));
+    }
+
+    /** See {@link TownDraft#keepView}. */
+    void keepView(int x, int z) {
+        BlockPos pos = place(x, 0, z);
+        this.town.keepView(pos.x(), pos.z());
+    }
+
+    /**
+     * A sign on a wall.
+     *
+     * @param look where it looks, as if the front looked to the east
+     * @param text the key of its text
+     */
+    void sign(int x, int y, int z, String wood, BlockFace look, String text) {
+        BlockPos pos = place(x, y, z);
+        this.town.sign(pos.x(), pos.y(), pos.z(), wood, this.turn.side(look), text);
+    }
+
     /** Somebody who looks out of the front. */
     void spot(String id, Kind kind, int x, int z) {
         BlockPos pos = place(x, 1, z);

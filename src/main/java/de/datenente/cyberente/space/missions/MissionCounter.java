@@ -25,9 +25,13 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /** Counts what players do outside, for themselves or for their party. From any thread. */
 public final class MissionCounter {
@@ -39,6 +43,7 @@ public final class MissionCounter {
     private final MissionBoard board;
     private final PartyRuns runs;
     private final MissionRewards rewards;
+    private final HandIns handIns;
     private final MissionOverview overview;
     private final MissionControl control;
 
@@ -50,6 +55,7 @@ public final class MissionCounter {
             MissionBoard board,
             PartyRuns runs,
             MissionRewards rewards,
+            HandIns handIns,
             MissionOverview overview,
             MissionControl control) {
         this.steps = steps;
@@ -59,6 +65,7 @@ public final class MissionCounter {
         this.board = board;
         this.runs = runs;
         this.rewards = rewards;
+        this.handIns = handIns;
         this.overview = overview;
         this.control = control;
     }
@@ -70,12 +77,40 @@ public final class MissionCounter {
      * @return false if the player is in the middle of another step: try again later
      */
     public boolean count(Player player, Assignment shown, Consumer<Boolean> done) {
-        return shown.isParty() ? countForParty(player, shown, false, done) : countOwn(player, shown.mission(), done);
+        return this.steps.begin(player.getUniqueId()) && advance(player, shown, false, null, done);
     }
 
     /** The same for what is there once for each step: the second one of a party who does it at the same moment is too late. */
     public boolean countStep(Player player, Assignment shown, Consumer<Boolean> done) {
-        return shown.isParty() ? countForParty(player, shown, true, done) : countOwn(player, shown.mission(), done);
+        return this.steps.begin(player.getUniqueId()) && advance(player, shown, true, null, done);
+    }
+
+    /**
+     * The same for what costs material: it is gone if the step counts, and comes back if not, see {@link HandIns}. On the
+     * player's thread.
+     *
+     * @param taken takes the material out of the inventory
+     * @param done whether it is saved, on any thread
+     */
+    public boolean handInStep(
+            Player player, Assignment shown, Supplier<List<ItemStack>> taken, Consumer<Boolean> done) {
+        if (!this.steps.begin(player.getUniqueId())) return false;
+        String handIn = this.handIns.hold(player, taken.get());
+        return advance(player, shown, true, handIn, isCounted -> {
+            done.accept(isCounted);
+            this.steps.run(player, () -> {}, () -> {
+                if (isCounted) this.handIns.counted(player, handIn);
+                else this.handIns.settle(player);
+            });
+        });
+    }
+
+    /** After {@link MissionSteps#begin}. */
+    private boolean advance(
+            Player player, Assignment shown, boolean isExact, @Nullable String handIn, Consumer<Boolean> done) {
+        if (shown.isParty()) countForParty(player, shown, isExact, handIn, done);
+        else countOwn(player, shown.mission(), handIn, done);
+        return true;
     }
 
     /** Like {@link #count} for things that cannot be done again: waits for the other step. */
@@ -107,20 +142,18 @@ public final class MissionCounter {
     }
 
     /** The news tell the party. */
-    private boolean countForParty(Player player, Assignment shown, boolean isExact, Consumer<Boolean> done) {
+    private void countForParty(
+            Player player, Assignment shown, boolean isExact, @Nullable String handIn, Consumer<Boolean> done) {
         UUID uuid = player.getUniqueId();
-        if (!this.steps.begin(uuid)) return false;
-        this.runs.advance(shown, 1, isExact, null).whenComplete((answer, error) -> {
+        this.runs.advance(shown, 1, isExact, handIn, null).whenComplete((answer, error) -> {
             this.steps.end(uuid);
             done.accept(error == null && answer.isCounted());
         });
-        return true;
     }
 
-    private boolean countOwn(Player player, Mission mission, Consumer<Boolean> done) {
+    private void countOwn(Player player, Mission mission, @Nullable String handIn, Consumer<Boolean> done) {
         UUID uuid = player.getUniqueId();
-        if (!this.steps.begin(uuid)) return false;
-        this.database.advance(uuid, mission).whenComplete((progress, error) -> {
+        this.database.advance(uuid, mission, handIn).whenComplete((progress, error) -> {
             this.steps.end(uuid);
             if (error == null) this.board.update(uuid, mission, progress);
             done.accept(error == null);
@@ -135,6 +168,5 @@ public final class MissionCounter {
                 }
             });
         });
-        return true;
     }
 }

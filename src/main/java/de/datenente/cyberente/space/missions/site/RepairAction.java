@@ -24,11 +24,9 @@
 package de.datenente.cyberente.space.missions.site;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.missions.MissionStage;
-import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -41,13 +39,11 @@ import org.bukkit.inventory.PlayerInventory;
  */
 public final class RepairAction implements SiteTask.Action {
 
-    private final TaskScheduler scheduler;
     private final Messages messages;
     private final MissionCounter counter;
     private final Sites sites;
 
-    public RepairAction(TaskScheduler scheduler, Messages messages, MissionCounter counter, Sites sites) {
-        this.scheduler = scheduler;
+    public RepairAction(Messages messages, MissionCounter counter, Sites sites) {
         this.messages = messages;
         this.counter = counter;
         this.sites = sites;
@@ -70,18 +66,8 @@ public final class RepairAction implements SiteTask.Action {
             return;
         }
         Location place = SiteBlocks.find(site, chunk).orElseThrow().getLocation();
-        material.forEach(kind -> kind.item().take(inventory, kind.amount()));
-        Runnable giveBack =
-                () -> material.forEach(kind -> player.give(kind.item().stacks(kind.amount())));
-        boolean counting = this.counter.countStep(player, assignment, saved -> {
-            if (saved) {
-                this.sites.finish(site, place);
-                // It is counted, a crash must not bring the material back
-                this.scheduler.runOn(player, () -> WaitingItems.save(player), null);
-            } else {
-                this.scheduler.runOn(player, giveBack, null);
-            }
+        this.counter.handInStep(player, assignment, () -> MissionStage.Reward.take(inventory, material), isCounted -> {
+            if (isCounted) this.sites.finish(site, place);
         });
-        if (!counting) giveBack.run();
     }
 }

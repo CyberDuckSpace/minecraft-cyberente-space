@@ -76,7 +76,14 @@ class MissionConfigTest {
                     "cooked_beef",
                     "golden_apple",
                     "arrow",
-                    "ender_pearl")
+                    "ender_pearl",
+                    "cyberente:pillow",
+                    "cyberente:reed_basket",
+                    "cyberente:water_lily_tea",
+                    "cyberente:pond_biscuits",
+                    "cyberente:brass_gear",
+                    "cyberente:copper_spring",
+                    "cyberente:clockwork")
             .collect(Collectors.toMap(key -> key, key -> mock(MissionItem.class)));
 
     private static final MissionTask RESCUE = task(MissionType.RESCUE);
@@ -106,7 +113,13 @@ class MissionConfigTest {
             "verdania_resin",
             "verdania_poachers",
             "verdania_animals",
-            "verdania_last_ones");
+            "verdania_last_ones",
+            "quakenburg_tea",
+            "quakenburg_guests",
+            "quakenburg_errands",
+            "quakenburg_feathers",
+            "quakenburg_race",
+            "quakenburg_repairs");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
@@ -121,27 +134,21 @@ class MissionConfigTest {
     @TempDir
     Path folder;
 
-    private static final Map<String, TaskSettings.Factory> KINDS = Map.of(
-            "rescue_animals",
-            TaskSettings.Factory.always(CampTask.animals(mock(), mock())),
-            "deliver",
-            settings -> new DeliverTask(mock(Messages.class), settings.items()),
-            "rescue_cows",
-            TaskSettings.Factory.always(RESCUE),
-            "recover_probe",
-            TaskSettings.Factory.always(PROBE),
-            "repair",
-            RepairTask.factory(mock(), mock()),
-            "defeat",
-            DefeatTask.factory(mock(), mock(), run -> List.of()),
-            "rescue_people",
-            TaskSettings.Factory.always(CampTask.people(mock(), mock())),
-            "haul",
-            HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true)),
-            "transport",
-            TaskSettings.Factory.always(new TransportTask(mock(), mock())),
-            "signal",
-            TaskSettings.Factory.always(new SignalTask(mock(), mock())));
+    private static final Map<String, TaskSettings.Factory> KINDS = Map.ofEntries(
+            Map.entry("rescue_animals", TaskSettings.Factory.always(CampTask.animals(mock(), mock()))),
+            Map.entry("deliver", settings -> new DeliverTask(mock(Messages.class), settings.items())),
+            Map.entry("rescue_cows", TaskSettings.Factory.always(RESCUE)),
+            Map.entry("recover_probe", TaskSettings.Factory.always(PROBE)),
+            Map.entry("repair", RepairTask.factory(mock(), mock())),
+            Map.entry("defeat", DefeatTask.factory(mock(), mock(), run -> List.of())),
+            Map.entry("rescue_people", TaskSettings.Factory.always(CampTask.people(mock(), mock()))),
+            Map.entry("haul", HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true))),
+            Map.entry("transport", TaskSettings.Factory.always(new TransportTask(mock(), mock()))),
+            Map.entry("signal", TaskSettings.Factory.always(new SignalTask(mock(), mock()))),
+            Map.entry("town_errand", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),
+            Map.entry("town_search", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),
+            Map.entry("pond_race", TaskSettings.Factory.always(task(MissionType.TRANSPORT))),
+            Map.entry("town_repair", TaskSettings.Factory.always(task(MissionType.TRANSPORT))));
 
     private final MissionConfig config = new MissionConfig(
             Logger.getLogger(MissionConfigTest.class.getName()),
@@ -197,6 +204,31 @@ class MissionConfigTest {
         Files.writeString(file(), json.toString());
         assertTrue(this.config.load(this.folder).isEmpty());
         assertEquals(json.toString(), Files.readString(file()));
+    }
+
+    /** As it is on the servers: everything up to Verdania is known, the admin has changed one and deleted one. */
+    @Test
+    void theMissionsOfTheTownComeIntoAFileFromBefore() throws IOException {
+        this.config.load(this.folder);
+        JsonObject old = JsonParser.parseString(Files.readString(file())).getAsJsonObject();
+        old.getAsJsonArray("missions")
+                .asList()
+                .removeIf(entry -> isOfTheTown(entry.getAsJsonObject().get("id").getAsString()));
+        old.getAsJsonArray("known").asList().removeIf(id -> isOfTheTown(id.getAsString()));
+        old.getAsJsonArray("missions").remove(1);
+        old.getAsJsonArray("missions").get(0).getAsJsonObject().addProperty("name", "Meine");
+        Files.writeString(file(), old.toString());
+
+        List<Mission> missions = this.config.load(this.folder);
+
+        assertEquals(BUNDLED.stream().filter(id -> !id.equals("mars_ore")).toList(), ids(missions));
+        assertEquals("Meine", missions.getFirst().name());
+        assertEquals(Set.of(Leader.MATHILDE), missions.getLast().leaders());
+        assertEquals(ids(missions), ids(this.config.load(this.folder)));
+    }
+
+    private static boolean isOfTheTown(String id) {
+        return id.startsWith("quakenburg_");
     }
 
     @Test
