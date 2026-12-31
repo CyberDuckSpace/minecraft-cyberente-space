@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * Rewards the database has given away at once. They reach the player exactly once, also through a crash: the player file
- * notes the id in the same save as the items ({@link GrantMarks}), and the database forgets the grant only after that.
+ * notes the id in the same save as the items (see {@link MissionRewards}), and the database forgets the grant only after that.
  *
  * @param id the same at every try
  * @param rewards empty if there was nothing due

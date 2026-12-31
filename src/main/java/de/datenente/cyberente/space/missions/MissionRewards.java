@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.waiting.PlayerMarks;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Optional;
@@ -35,16 +37,20 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 
 /**
  * Hands out what a finished stage brings, and tells what it unlocked. For the {@link MissionDesk}.
  *
  * <p>The database gives a reward away as a {@link RewardGrant} of this server. The items reach the player file together
- * with the id of the grant ({@link GrantMarks}), and only then does the database forget it. If the player leaves or the
+ * with the id of the grant ({@link PlayerMarks}), and only then does the database forget it. If the player leaves or the
  * server crashes in between, the player gets the grant at the next join here, and never twice.
  */
 final class MissionRewards {
+
+    /** The {@link RewardGrant}s the player file has. */
+    private static final NamespacedKey RECEIVED = SpaceKeys.of("mission_grants");
 
     /** As an Adventure sound, which needs no registry of the server. */
     private static final Sound DONE =
@@ -119,7 +125,7 @@ final class MissionRewards {
             }
             this.steps.run(player, () -> {}, () -> {
                 Set<String> ids = open.stream().map(RewardGrant::id).collect(Collectors.toSet());
-                new GrantMarks(player.getPersistentDataContainer()).keepOnly(ids);
+                marks(player).keepOnly(ids);
                 open.forEach(grant -> receive(player, grant));
             });
         });
@@ -131,7 +137,7 @@ final class MissionRewards {
      */
     void receive(Player player, RewardGrant grant) {
         if (grant.isEmpty()) return;
-        GrantMarks marks = new GrantMarks(player.getPersistentDataContainer());
+        PlayerMarks marks = marks(player);
         if (!marks.has(grant.id())) {
             if (grant.rewards().stream().anyMatch(reward -> stage(reward).isEmpty())) {
                 // It waits until the mission is in the file again
@@ -150,6 +156,10 @@ final class MissionRewards {
         this.database
                 .finishGrant(player.getUniqueId(), grant.id())
                 .thenRun(() -> this.steps.run(player, () -> {}, () -> marks.remove(grant.id())));
+    }
+
+    private static PlayerMarks marks(Player player) {
+        return new PlayerMarks(player.getPersistentDataContainer(), RECEIVED);
     }
 
     private void giveItems(Player player, PartyReward reward) {

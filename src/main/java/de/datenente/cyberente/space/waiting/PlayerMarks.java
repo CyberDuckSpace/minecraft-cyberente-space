@@ -21,60 +21,69 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.missions;
+package de.datenente.cyberente.space.waiting;
 
-import de.datenente.cyberente.space.SpaceKeys;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.jspecify.annotations.Nullable;
 
 /**
- * The {@link RewardGrant}s a player has received, in his file next to the inventory: a crash keeps both or neither. An id
- * stays until the database has forgotten the grant. On the player's thread.
+ * Ids in the file of a player, next to the inventory: a save keeps a change of the items and of the ids together, so a
+ * crash keeps both or neither. On the player's thread.
  */
-final class GrantMarks {
-
-    private static final NamespacedKey KEY = SpaceKeys.of("mission_grants");
+public final class PlayerMarks {
 
     private final PersistentDataContainer data;
+    private final NamespacedKey key;
 
-    GrantMarks(PersistentDataContainer data) {
+    public PlayerMarks(PersistentDataContainer data, NamespacedKey key) {
         this.data = data;
+        this.key = key;
     }
 
-    boolean has(String grant) {
-        return all().contains(grant);
+    public boolean has(String id) {
+        return all().contains(id);
     }
 
-    void add(String grant) {
+    public void add(String id) {
         List<String> marks = new ArrayList<>(all());
-        if (marks.contains(grant)) return;
-        marks.add(grant);
+        if (marks.contains(id)) return;
+        marks.add(id);
         set(marks);
     }
 
-    void remove(String grant) {
+    public void remove(String id) {
         List<String> marks = new ArrayList<>(all());
-        if (marks.remove(grant)) set(marks);
+        if (marks.remove(id)) set(marks);
     }
 
-    /** Forgets those the database does not know any more, for example after a crash right after it forgot them. */
-    void keepOnly(Set<String> open) {
+    /** Forgets the others, for example those whose work was done right before a crash. */
+    public void keepOnly(Set<String> kept) {
         List<String> marks = all();
-        List<String> kept = marks.stream().filter(open::contains).toList();
-        if (kept.size() != marks.size()) set(kept);
+        List<String> left = marks.stream().filter(kept::contains).toList();
+        if (left.size() != marks.size()) set(left);
     }
 
-    List<String> all() {
-        List<String> marks = this.data.get(KEY, PersistentDataType.LIST.strings());
+    public List<String> all() {
+        return read(this.data.get(this.key, PersistentDataType.LIST.strings()));
+    }
+
+    /** What a saved file says, for example that of a player who is not here. */
+    public static List<String> read(PersistentDataContainerView data, NamespacedKey key) {
+        return read(data.get(key, PersistentDataType.LIST.strings()));
+    }
+
+    private static List<String> read(@Nullable List<String> marks) {
         return marks == null ? List.of() : marks;
     }
 
     private void set(List<String> marks) {
-        if (marks.isEmpty()) this.data.remove(KEY);
-        else this.data.set(KEY, PersistentDataType.LIST.strings(), marks);
+        if (marks.isEmpty()) this.data.remove(this.key);
+        else this.data.set(this.key, PersistentDataType.LIST.strings(), marks);
     }
 }
