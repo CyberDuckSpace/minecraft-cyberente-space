@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.moon.station.Area;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.town.road.RoadSearch.Column;
@@ -35,6 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
@@ -53,6 +55,10 @@ class TownRoadTest {
             (x, y, z) -> y > GROUND ? Material.AIR : y == GROUND ? Material.GRASS_BLOCK : Material.DIRT;
 
     private static RoadLand land(Blocks blocks) {
+        return land(blocks, column -> false);
+    }
+
+    private static RoadLand land(Blocks blocks, Predicate<Column> isTown) {
         Map<ChunkPos, ChunkSnapshot> chunks = new HashMap<>();
         BlockPos end = new BlockPos(END.x(), 0, END.z());
         for (ChunkPos pos : TownRoad.chunks(new BlockPos(0, 0, 0), List.of(end))) {
@@ -63,7 +69,7 @@ class TownRoadTest {
                             blocks.at((pos.x() << 4) + (int) args[0], (int) args[1], (pos.z() << 4) + (int) args[2])));
         }
         Set<Material> built = Set.of(Material.OAK_PLANKS, Material.FARMLAND);
-        return new RoadLand(chunks, type -> !built.contains(type), column -> false, 0, 128);
+        return new RoadLand(chunks, type -> !built.contains(type), column -> false, isTown, 0, 128);
     }
 
     private static List<Column> road(RoadLand land) {
@@ -119,6 +125,25 @@ class TownRoadTest {
                 .filter(block -> block.getKey().x() >= 20 && block.getKey().x() <= 24)
                 .allMatch(block -> block.getValue().startsWith("spruce_slab")
                         && block.getKey().y() == GROUND));
+    }
+
+    /** The straight line touches the edge of the town: its blocks belong to the blueprint. */
+    @Test
+    void itChangesNothingInTheTown() {
+        int radius = 20;
+        Area ground = Area.circle(END.x(), END.z() + radius + 1, radius);
+        Column gate = new Column(END.x() - radius - 1, END.z() + radius + 1);
+        RoadLand land = land(MEADOW, column -> ground.distance(column.x(), column.z()) <= 0);
+        List<Column> road = RoadSearch.find(START, Set.of(END), land);
+        assertEquals(END, road.getLast());
+        RoadPlan plan = RoadPlan.of(road, land);
+        RoadPlan side = RoadPlan.of(RoadSearch.find(START, Set.of(gate), land), land);
+        assertFalse(side.way().isEmpty());
+        for (RoadPlan each : List.of(plan, side)) {
+            List.of(each.way(), each.lamps())
+                    .forEach(blocks -> blocks.keySet()
+                            .forEach(pos -> assertTrue(ground.distance(pos.x(), pos.z()) > 0, "in the town: " + pos)));
+        }
     }
 
     /** After a restart in the middle the same road is found again. */
