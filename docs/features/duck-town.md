@@ -3,14 +3,9 @@
 Die Stadt der Enten auf der Erde: bunte Fachwerk- und Giebelhäuser um einen Teich, Rathaus mit Uhrturm, Markt, Werkstatt und Hafen, alles geschützt.
 Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
 
-[Alle Funktionen](../features.md)
+[Alle Funktionen](../features.md) · Schalter: [`duckTown`](../configuration/switches.md#stations) · Befehl: `/town`
 
-[Schalter](#schalter) · [Bauen](#bauen) · [Orte](#orte) · [Rollen](#rollen) · [Bewohner](#bewohner) · [Fridolin](#fridolin) · [Missionen](#missionen) · [Waren](#waren) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
-
-## Schalter
-
-`Feature.DUCK_TOWN`: in der `config.json` `stations.duckTown`, im Befehl `duck_town` (`/space features enable duck_town`), Standard aus, braucht `earth`.
-Eine fertige Stadt bleibt beim Ausschalten stehen und geschützt, wie die Stationen. Bewohner, Warp und Angebote fragen den Schalter deshalb selbst.
+Eine fertige Stadt bleibt beim Ausschalten stehen und geschützt. Bewohner, Warp und Angebote fragen den Schalter deshalb selbst.
 
 ## Bauen
 
@@ -46,7 +41,7 @@ hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`;
 | Schornstein der Werkstatt | `WorkshopKit` | hinter der Werkstatt, sein Rauch steigt hoch |
 | Kiosk „Quakenburger Bote“, Musikbühne, Bänke, Wäscheleinen | `TownLife` | Rathausplatz -8/-19, Wiese 17/11, um Teich, Markt und Hafen, über der Südstraße und im Garten 20/31 |
 
-**Ladepad:** Mit `battery` wird ein Bodenblock vor der Werkstatt zum [Ladepad](suit-and-tools.md#akku-und-abnutzung), abseits der Wege und Orte
+**Ladepad:** Mit `battery` wird ein Bodenblock vor der Werkstatt zum [Ladepad](tools.md#akku-und-abnutzung), abseits der Wege und Orte
 (`TownBlueprint.padFloors`, `TownPad`), auch in einer schon fertigen Stadt, einmal je Welt.
 
 Briefkästen hängen an jedem Haus. `TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
@@ -115,8 +110,8 @@ stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und 
 
 ## Missionen
 
-Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#alle-missionen)), dazu wie jeder Missionsleiter die Tagesmission. Es gibt sie nur mit
-fertiger Stadt und den Schaltern `duckTown` und `missions`. Code: `town/missions/`, die Orte kommen aus dem `TownLayout`.
+Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#alle-missionen)). Sie brauchen die fertige Stadt, `duckTown` und
+`missions`. Code: `town/missions/`, die Orte kommen aus dem `TownLayout`.
 
 | Mission | Was man tut | Coin-Item |
 |---|---|---|
@@ -133,22 +128,22 @@ fertiger Stadt und den Schaltern `duckTown` und `missions`. Code: `town/missions
 
 ## Waren
 
-Gruppe „Entenmarkt“ in der [`shop.json`](../configuration.md#shop), Station `quakenburg`; ein Klick auf einen Händler (`SHOP`) öffnet sie mit dem Schalter `shop`. Ohne
-`stationShops` gibt es wie überall das ganze Angebot. Vega kauft keine Ware zurück, Rezepte gibt es nicht.
+Gruppe „Entenmarkt“ in der [`shop.json`](../configuration/shop.md), Station `quakenburg`; ein Klick auf einen Händler (`SHOP`) öffnet sie mit dem Schalter `shop`. Preise:
+[Entenmarkt](../economy.md#alle-preise). Vega kauft keine Ware zurück, Rezepte gibt es nicht.
 
-| Ware | `item` | Preis |
-|---|---|---|
-| Seerosentee | `water_lily_tea` | 3 |
-| Teichkekse | `pond_biscuits` | 2 |
-| Daunenkissen | `pillow` | 6 |
-| Schilfkorb | `reed_basket` | 4 |
-| Messingzahnrad | `brass_gear` | 4 |
-| Kupferfeder | `copper_spring` | 3 |
-| Uhrwerk | `clockwork` | 12 |
+| Ware | `item` |
+|---|---|
+| Seerosentee | `water_lily_tea` |
+| Teichkekse | `pond_biscuits` |
+| Daunenkissen | `pillow` |
+| Schilfkorb | `reed_basket` |
+| Messingzahnrad | `brass_gear` |
+| Kupferfeder | `copper_spring` |
+| Uhrwerk | `clockwork` |
 
 ## Modelle im Pack
 
-Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`. Das Pack mit diesen Modellen muss vor Space erscheinen.
+Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`. Neue Modelle müssen im Pack erscheinen, bevor Space sie benutzt.
 
 | Modell | Was |
 |---|---|
