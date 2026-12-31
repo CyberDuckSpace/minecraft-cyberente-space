@@ -73,7 +73,8 @@ public final class GuideModule {
         GuideMenu menu =
                 new GuideMenu(services.menus(), messages, services.settings(), services.viewers(), speech, tours);
         services.actions().set(ResidentRole.GUIDE, menu::open);
-        this.visitors = new TownVisitors(services.ducks().scheduler(), services.towns(), enabled, menu::greet);
+        this.visitors =
+                new TownVisitors(services.ducks().scheduler(), services.towns(), enabled, menu::greet, tours::forget);
         this.command = new SwitchedCommand(new TownCommand(messages, menu, tours), enabled);
     }
 

@@ -46,18 +46,24 @@ final class TownVisitors implements Listener {
     private final Function<World, Optional<TownPlace>> towns;
     private final BooleanSupplier enabled;
     private final Consumer<Player> onArrival;
+    private final Consumer<Player> onLeave;
     private final Visits visits = new Visits();
 
-    /** @param onArrival once for each visit, on the thread of the player */
+    /**
+     * @param onArrival once for each visit, on the thread of the player
+     * @param onLeave whoever leaves the server
+     */
     TownVisitors(
             TaskScheduler scheduler,
             Function<World, Optional<TownPlace>> towns,
             BooleanSupplier enabled,
-            Consumer<Player> onArrival) {
+            Consumer<Player> onArrival,
+            Consumer<Player> onLeave) {
         this.scheduler = scheduler;
         this.towns = towns;
         this.enabled = enabled;
         this.onArrival = onArrival;
+        this.onLeave = onLeave;
     }
 
     void start() {
@@ -84,5 +90,6 @@ final class TownVisitors implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         this.visits.forget(event.getPlayer().getUniqueId());
+        this.onLeave.accept(event.getPlayer());
     }
 }

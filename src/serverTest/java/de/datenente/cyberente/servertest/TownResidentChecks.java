@@ -374,7 +374,7 @@ final class TownResidentChecks {
     private void reloads() throws Exception {
         List<Chicken> before = carriers();
         load(false);
-        BaseChecks.patiently(() -> before.stream().noneMatch(Entity::isValid), "the ducks are not unloaded");
+        BaseChecks.patiently(() -> before.stream().allMatch(Entity::isDead), "the ducks are not unloaded");
         load(true);
         allAreThere();
         List<Chicken> after = carriers();

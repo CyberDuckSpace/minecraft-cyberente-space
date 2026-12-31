@@ -84,6 +84,11 @@ final class TourGuide {
         this.enabled = enabled;
     }
 
+    /** Somebody has left the server: his Fridolin goes without a word. */
+    void forget(Player player) {
+        this.guests.remove(player.getUniqueId());
+    }
+
     boolean isGuiding(Player player) {
         return this.guests.containsKey(player.getUniqueId());
     }
