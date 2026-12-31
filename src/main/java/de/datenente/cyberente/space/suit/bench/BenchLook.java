@@ -28,26 +28,28 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 import org.bukkit.block.BlockFace;
-import org.jspecify.annotations.Nullable;
 
 /**
  * How a {@link BenchBlock} looks. Each station has its own, and each look is a state of the block: a mushroom block with skin on
- * one side, which does not grow in nature. The side says nothing about where the bench looks. The one with skin on top is the
+ * one side or on two opposite ones, which does not grow in nature. The side says nothing about where the bench looks. The one with skin on top is the
  * glow resin. The resource pack has the same list in {@code generate_suit_modules.py}.
  */
 public enum BenchLook {
     /** Of the moon, and the only one that older packs know. */
-    NORMAL(null),
+    NORMAL,
     EARTH(BlockFace.NORTH),
     MARS(BlockFace.EAST),
     NETHER(BlockFace.SOUTH),
     END(BlockFace.WEST),
-    VERDANIA(BlockFace.DOWN);
+    VERDANIA(BlockFace.DOWN),
+
+    /** Of the workshop in Quakenburg; younger than the others, see {@link BenchPack}. */
+    TOWN(BlockFace.NORTH, BlockFace.SOUTH);
 
     private final Set<BlockFace> skin;
 
-    BenchLook(@Nullable BlockFace skin) {
-        this.skin = skin == null ? Set.of() : Set.of(skin);
+    BenchLook(BlockFace... skin) {
+        this.skin = Set.of(skin);
     }
 
     /** The sides of the block that have skin. */

@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
@@ -78,6 +79,7 @@ final class TownChecks {
         });
         this.server.check("every block of the town is where it belongs", this::isComplete);
         this.server.check("the signs of the town are written and everything holds", this::isReadable);
+        new TownBenchChecks(this.server, this.bases).run();
         this.server.check(
                 "a charging pad comes into the finished town",
                 () -> new PadChecks(this.server).town(earth(), this.bases.mark(EARTH, MARK)));
@@ -107,6 +109,8 @@ final class TownChecks {
             if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
             new BedrockTownChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
         });
+        // As the visitor
+        if (ServerTestPlugin.DATABASE && !SpaceServerTest.FOLIA) workshop();
         this.server.check("switched off the town stays and stays protected, without the warp", () -> {
             this.server.space("disable duck_town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isEmpty(), "still a warp");
@@ -114,6 +118,14 @@ final class TownChecks {
             isTrue(this.bases.isProtected(town(0, 0, 0)), "not protected");
             this.server.space("disable earth");
         });
+    }
+
+    private void workshop() {
+        AtomicReference<TownWorkshopChecks> checks = new AtomicReference<>();
+        this.server.check(
+                "the workshop is there",
+                () -> checks.set(new TownWorkshopChecks(this.server, earth(), this.bases.mark(EARTH, MARK))));
+        if (checks.get() != null) checks.get().run();
     }
 
     private void isComplete() throws Exception {

@@ -73,13 +73,13 @@ class BenchPackTest {
     @ParameterizedTest
     @ValueSource(strings = {"6.3.0", "6.4.1", "7.0.0", "Java 6.3.0, Bedrock 6.3.0", "Java 6.3.1"})
     void aNewPackHasAllLooks(String installed) {
-        assertTrue(BenchPack.hasLooks(installed));
+        assertTrue(BenchPack.isAtLeast(BenchPack.STATIONS, installed));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"-", "", "6.2.0", "Java 6.3.0, Bedrock 6.2.0", "Java 6.3.0, Bedrock -", "Java -"})
     void anOldOneHasNot(String installed) {
-        assertFalse(BenchPack.hasLooks(installed));
+        assertFalse(BenchPack.isAtLeast(BenchPack.STATIONS, installed));
     }
 
     @Test
@@ -92,6 +92,22 @@ class BenchPackTest {
         ask(true, Optional.of("6.3.0"));
         assertEquals(Optional.of(BenchLook.END), this.pack.look(Planet.END));
         assertEquals(Optional.of(BenchLook.NORMAL), this.pack.look(Planet.MOON));
+    }
+
+    @Test
+    void theBenchOfQuakenburgNeedsAYoungerPack() {
+        assertEquals(Optional.empty(), this.pack.townLook());
+        assertFalse(this.pack.hasInventions());
+        ask(true, Optional.of("Java 6.3.1, Bedrock 6.3.1"));
+        assertEquals(Optional.of(BenchLook.NORMAL), this.pack.townLook());
+        assertFalse(this.pack.hasInventions());
+    }
+
+    @Test
+    void withItTheBenchOfQuakenburgHasItsOwnLook() {
+        ask(true, Optional.of("Java 6.4.0, Bedrock 6.4.0"));
+        assertEquals(Optional.of(BenchLook.TOWN), this.pack.townLook());
+        assertTrue(this.pack.hasInventions());
     }
 
     @Test

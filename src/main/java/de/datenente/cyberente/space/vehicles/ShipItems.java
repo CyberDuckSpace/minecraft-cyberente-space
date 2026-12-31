@@ -137,6 +137,18 @@ public final class ShipItems implements LeveledItem {
     private static boolean hasLook(ItemStack item) {
         return !item.getItemMeta().getCustomModelDataComponent().getStrings().isEmpty();
     }
+
+    /** Its load, its levels and its name stay. */
+    ItemStack withColor(ItemStack item, String color) {
+        ShipData ship = read(item).orElseThrow().withColor(color);
+        ItemStack painted = item.clone();
+        painted.editMeta(meta -> {
+            ShipTag.write(meta.getPersistentDataContainer(), ship);
+            meta.lore(lore(meta.getPersistentDataContainer(), ship));
+            model(meta, ship);
+        });
+        return painted;
+    }
     // endregion
 
     // region Levels of the beam

@@ -72,12 +72,17 @@ final class TestPlayer implements AutoCloseable {
 
     private TestPlayer(ServerTestPlugin test, String name, UUID id) {
         this.test = test;
-        this.name = name;
         this.id = id;
+        this.name = name;
     }
 
     static TestPlayer joined(ServerTestPlugin test, String name) throws Exception {
         return joined(test, name, UUID.randomUUID());
+    }
+
+    /** For our plugins he plays on Bedrock: he has an id as Floodgate gives them. */
+    static TestPlayer onBedrock(ServerTestPlugin test, String name) throws Exception {
+        return joined(test, name, new UUID(0, name.hashCode()));
     }
 
     /** @param id also says whether he plays on Bedrock, see {@link BedrockPlayer} */
@@ -178,6 +183,13 @@ final class TestPlayer implements AutoCloseable {
     // endregion
 
     // region What he does
+    /**
+     * One tick of his body: water, effects and what he wears. The game does that when it hears from the client. On the server.
+     */
+    void tick() throws ReflectiveOperationException {
+        call(handle(), "doTick");
+    }
+
     /** Clicks with the main hand on the top of the block. On the server. */
     void rightClick(Block block) throws ReflectiveOperationException {
         Object handle = handle();

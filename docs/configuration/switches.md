@@ -50,7 +50,7 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `stationShops` (`shops`) | `shop` | jede Station hat ihr [eigenes Angebot](shop.md), auch beim Ankauf. Gekauft wird nur bei Nova, `/shop` zeigt, was es wo gibt | Nova und `/shop` verkaufen überall alles |
 | `stationChest` (`chest`) | `storage` | Redstone-Truhen öffnen die [Stationskiste](../features/stations.md#stationskiste) | sie sind normale Kisten, offene schließen sich |
 | `bases` | – | Flügel und Startbahn für die Stationen auf Mond und Mars, auch vorhandene; [Nebenbasen und kaputte Basen](../features/stations.md#basen) in neuen Chunks | Nebenbasen behalten Schutz und Lager, ohne Warp und Missionen. Land, das jetzt erkundet wird, bekommt nie welche |
-| `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/town` und Warp. Missionen brauchen `missions`, der Markt `shop` | die Stadt bleibt geschützt, ohne Enten |
+| `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/town` und Warp. Missionen brauchen `missions`, der Markt und die [Erfindungen](../features/duck-town.md#erfindungen) `shop` | die Stadt bleibt geschützt, ohne Enten |
 | `safeZones` | – | in den geschützten Zonen nehmen nur [Monster Schaden](../features/stations.md#wachen) | Schaden wie überall |
 | `guards` | – | [Wachen](../features/stations.md#wachen) halten die Zonen frei | sie verschwinden sofort |
 | `zoneBorder` | – | blaue Wand und Meldung an der [Grenze der Zonen](../features/stations.md#schutz) | am Schutz ändert sich nichts |

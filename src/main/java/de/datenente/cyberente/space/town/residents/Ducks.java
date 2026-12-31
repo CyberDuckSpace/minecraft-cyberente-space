@@ -41,6 +41,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
@@ -72,7 +73,7 @@ public final class Ducks implements Listener {
         this.viewers = viewers;
     }
 
-    Plugin plugin() {
+    public Plugin plugin() {
         return this.plugin;
     }
 
@@ -80,13 +81,13 @@ public final class Ducks implements Listener {
         return this.scheduler;
     }
 
-    NpcViewers viewers() {
+    public NpcViewers viewers() {
         return this.viewers;
     }
 
     // region Entities
-    /** Before the entity is in the world. */
-    void mark(Entity entity) {
+    /** Before the entity is in the world: it is protected and never saved. */
+    public void mark(Entity entity) {
         entity.setPersistent(false);
         entity.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, THIS_START);
     }
@@ -156,6 +157,12 @@ public final class Ducks implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onMount(EntityMountEvent event) {
         if (markOf(event.getMount()).isEmpty()) protect(event.getEntity(), event);
+    }
+
+    /** No pressure plate, no trampled field. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onStep(EntityInteractEvent event) {
+        protect(event.getEntity(), event);
     }
 
     @EventHandler(priority = EventPriority.LOW)

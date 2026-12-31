@@ -44,6 +44,9 @@ hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`;
 **Ladepad:** Mit `battery` wird ein Bodenblock vor der Werkstatt zum [Ladepad](tools.md#akku-und-abnutzung), abseits der Wege und Orte
 (`TownBlueprint.padFloors`, `TownPad`), auch in einer schon fertigen Stadt, einmal je Welt.
 
+**Upgrade-Bank:** Mit `suitModules` kommt sie in die Werkstatt, zwischen Werkbank und Kessel oder an eines der Fenster (`TownBlueprint.benches`, `TownBench`), einmal
+je Welt und auch in eine schon fertige Stadt: nur wo der Boden wie gebaut ist und darüber Luft. Ihr eigenes Aussehen braucht Pack 6.4.0, vorher sieht sie aus wie auf dem Mond.
+
 Briefkästen hängen an jedem Haus. `TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
 ein eigener Entwurf; nichts darf eine bekannte Entenstadt nachbauen oder darauf anspielen.
 
@@ -141,9 +144,44 @@ Gruppe „Entenmarkt“ in der [`shop.json`](../configuration/shop.md), Station 
 | Kupferfeder | `copper_spring` |
 | Uhrwerk | `clockwork` |
 
+## Werkstatt
+
+Ein Klick auf Professor Zahnrad zeigt, was gerade an ist (`town/workshop/`). Ein Paket für ihn kommt zuerst; ist nichts an, sagt er nur einen Satz.
+
+| Angebot | Nur mit | Was dahinter steckt |
+|---|---|---|
+| Upgrade-Bank | `suitModules` | die [gewöhnliche Bank](suit.md#upgrade-bank), auch wenn der Block fehlt |
+| Geräte reparieren | `battery` | die [Reparatur der Bank](tools.md#akku-und-abnutzung) zum selben Preis, nur die Geräte, die abgenutzt sind |
+| Fahrzeuge umlackieren | Geld und ein Fahrzeug-Schalter | eingepackte Autos, Boote, UFOs, Schiffe und Flugzeuge aus dem Inventar, 16 Farben, [10 Coins](../economy.md#alle-preise) je Stück. Ladung, Stufen und eigener Name bleiben |
+| Erfindungen bauen | `shop` | Teile gegen Erfindung, ohne Coins |
+
+- **Nie bezahlt und nichts bekommen:** Beim Umlackieren liegt das Fahrzeug selbst als Bestellung in der Kasse des Shops (`ShopTill`), gekauft wird das lackierte. Teile und Erfindung tauschen in einem
+  Schritt den Platz im Inventar.
+- Geliehenes aus Missionen wird nicht umlackiert.
+
+## Erfindungen
+
+`town/inventions/`, `/give <spieler> cyberente:<id>`. Sie gehören zu `duckTown` und gehen in allen Welten außer der Rennwelt.
+
+| Erfindung | `<id>` | Was sie kann | Teile |
+|---|---|---|---|
+| Federleicht-Schirm | `feather_umbrella` | in der Haupthand gehalten fällt man langsam, ohne Schaden | 6 Daunenkissen, 6 Kupferfedern, 4 Uhrwerke, 16 Federn |
+| Teichtreter-Stiefel | `pond_boots` | wie Lederstiefel, im Wasser so schnell wie mit Wasserläufer III; nutzen sich beim Schwimmen ab, alle 10 Sekunden um 1 von 195 | 8 Messingzahnräder, 8 Kupferfedern, 2 Uhrwerke, Lederstiefel, 8 Seerosenblätter |
+| Aufzieh-Entchen | `wind_up_duckling` | läuft dem Besitzer nach, eins je Spieler; der nächste Klick packt es ein | 3 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 1 Daunenkissen, 2 gelbe Wolle |
+| Quakophon | `quackophone` | quakt für alle in 24 Blöcken, danach 8 Sekunden Pause | 2 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 8 Kupferbarren |
+
+- **Benutzen:** Rechtsklick, auf Bedrock antippen. Schirm und Stiefel brauchen keinen Klick.
+- **Entchen:** ein Küken des Spiels, das auf eigenen Füßen geht; Java mit Pack 6.4.0 sieht stattdessen das Modell. Es wird nie gespeichert, ist geschützt wie die Enten und tritt auf keine Druckplatte.
+  Es verschwindet, wenn der Besitzer geht, stirbt, die Welt wechselt, unsichtbar wird oder es hergibt, und auch, wenn er weit wegfliegt.
+- **Tempo der Stiefel** (`WaterSpeed`): ein Attribut, das nie gespeichert wird und nur da ist, solange man sie trägt und sie erlaubt sind. Geyser gibt dieses Attribut nicht an Bedrock weiter, nur die
+  Verzauberung. Darum haben die getragenen Stiefel dort so lange Wasserläufer III; eine eigene Verzauberung bleibt unberührt.
+- **`/vanish`:** kein Entchen, und das Quaken hört nur der Unsichtbare selbst.
+- **Keine Last ohne Benutzung:** Einen Task gibt es nur für den, der Schirm, Stiefel oder Entchen gerade benutzt.
+- **Kein Verlust:** Werkbank, Crafter, Braustand, Schleifstein und Amboss nehmen keine Erfindung als Zutat (`InventionGuard`). Die Stiefel flickt Leder am Amboss.
+
 ## Modelle im Pack
 
-Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`. Neue Modelle müssen im Pack erscheinen, bevor Space sie benutzt.
+Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`; nur die Erfindungen und die Bank haben einen anderen Weg. Neue Modelle müssen im Pack erscheinen, bevor Space sie benutzt.
 
 | Modell | Was |
 |---|---|
@@ -153,7 +191,8 @@ Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`. Neue Modelle müss
 | `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |
 | `town/gear_small`, `town/gear_large`, `town/apparatus_boiler`, `town/apparatus_telescope`, `town/apparatus_coil` | Schmuck der Werkstatt |
 | `town/<ware>` | Waren: `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` |
-| `town/invention/<id>` | Erfindungen (zweite Version) |
+| `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | Erfindungen: als `strings[0]` in `custom_model_data` auf Phantomhaut, Lederstiefeln, Feder und Bockshorn. Beim Entchen ist `floats[0]` `bild / 16`: 0 steht, 1–8 läuft |
+| `suit_bench_town` | Upgrade-Bank der Werkstatt: brauner Pilzblock mit Haut im Norden und Süden (`BenchLook.TOWN`) |
 
 **Bilder der Bewegung** für alle Modelle unter `duck/`: `custom_model_data` `floats[0]` ist `bild / 16`. 0 steht, 1–4 watschelt, 5–6 schwimmt, 7–8 quakt, 9 sitzt.
 **Sound:** `cyberente:duck.quack`.
@@ -167,7 +206,8 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | `feature.duck-town`, `warp.quakenburg` | Schalter und Warp |
 | `town.build.` | Stadt, `town.build.sign-` für ihre Schilder (höchstens vier Zeilen), `TownSigns` schreibt sie beim Bauen |
 | `town.resident.`, `town.guide.` | Bewohner und Fridolin |
-| `town.mission.`, `town.goods.`, `town.invention.` | Missionen, Waren, Erfindungen |
+| `town.mission.`, `town.goods.` | Missionen, Waren |
+| `town.workshop.`, `town.invention.` | Werkstatt, Erfindungen |
 
 `MessagesTest` verlangt, dass jeder Text im Code benutzt wird. Zusammengesetzte Schlüssel (`town.resident.<name>.…`) dort in `usedKeys` ergänzen.
 
@@ -177,5 +217,6 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 |---|---|
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
 | Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `TownVisitChecks` |
-| Missionen und Waren | `town/missions/`, `town/goods/`, `town/inventions/`, `missions/`, `shop/` |
+| Missionen und Waren | `town/missions/`, `town/goods/`, `missions/`, `shop/` |
+| Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks`, `TownWorkshopChecks` |
 | gemeinsam | `TownSetup` (je Teil eine eigene Methode), `messages.json`, `help.json` |

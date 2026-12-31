@@ -31,6 +31,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import de.datenente.cyberente.space.shop.Costs.Crafting;
 import de.datenente.cyberente.space.town.goods.TownGood;
+import de.datenente.cyberente.space.town.inventions.Invention;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.io.IOException;
 import java.io.InputStream;
@@ -46,6 +47,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Whether earning and buying in the bundled files fit together, see {@code docs/economy.md}. */
 class EconomyTest {
@@ -167,7 +170,23 @@ class EconomyTest {
         assertEquals(18, checked);
     }
 
-    /** What the ducks sell is only good for their missions. */
+    /** An invention costs about as much as a small module: more than an errand, less than an evening. */
+    @ParameterizedTest
+    @EnumSource
+    void anInventionIsWorthAFewMissions(Invention invention) {
+        int coins = invention.ingredients().stream()
+                .filter(part -> part.good() != null)
+                .mapToInt(part -> part.amount()
+                        * this.sold.stream()
+                                .filter(offer -> offer.isFor(part.good().id()) && offer.amount() == 1)
+                                .findFirst()
+                                .orElseThrow()
+                                .price())
+                .sum();
+        assertTrue(coins >= 40 && coins <= 110, invention + " costs " + coins);
+    }
+
+    /** What the ducks sell is only good for their missions and for inventions. */
     @Test
     void theGoodsOfTheTownAreNoBusiness() throws IOException {
         List<String> lines = lines();
