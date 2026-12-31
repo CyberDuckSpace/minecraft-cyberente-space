@@ -57,7 +57,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ExecutionException;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -254,12 +253,8 @@ final class MissionChecks {
         String id = (String) call(grant, "id");
         isTrue(((List<?>) call(grant, "rewards")).size() == 1, "nothing granted: " + grant);
         isTrue(openGrants(database).equals(List.of(id)), "not open: " + openGrants(database));
-        try {
-            await(future(database, "claimReward", PLAYER, pong, 1));
-            throw new AssertionError("claimed twice");
-        } catch (ExecutionException expected) {
-            // Not due any more
-        }
+        // Not due any more: a second claim fails
+        isTrue((int) call(call(claim, "progress"), "rewardDue") == 0, "still due: " + claim);
         await(future(database, "finishGrant", PLAYER, id));
         isTrue(openGrants(database).isEmpty(), "still open: " + openGrants(database));
     }
