@@ -195,10 +195,16 @@ class TownRoadTest {
         }
     }
 
-    /** Too little room for a straight ramp: it gets longer, but never climbs on the spot. */
+    /**
+     * Too little room for a straight ramp, and a lake around it: the ramp gets longer over the water, but never climbs on the
+     * spot, which would be easier.
+     */
     @Test
     void aRampInFrontOfACliffDoesNotCrossItself() {
-        Blocks cliff = (x, y, z) -> MEADOW.at(x, x < 2 ? y : y - 20, z);
+        Blocks cliff = (x, y, z) -> {
+            if (x >= 2) return MEADOW.at(x, y - 20, z);
+            return y == GROUND && z != 0 ? Material.WATER : MEADOW.at(x, y, z);
+        };
         RoadLand land = land(cliff);
         List<Place> road = road(land);
         assertWalkable(road, laid(RoadPlan.of(road, land), cliff));
