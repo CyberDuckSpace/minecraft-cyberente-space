@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.build.SignText;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import java.util.ArrayList;
@@ -41,7 +42,6 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Sign;
-import org.bukkit.block.sign.Side;
 import org.bukkit.event.Listener;
 
 /** The {@link BayBlueprint} in the lobby worlds: players who died arrive there. */
@@ -104,9 +104,7 @@ public final class LobbyBay {
                 instanceof Sign sign)) return;
         List<Component> text = new ArrayList<>(List.of(Component.empty()));
         text.addAll(lines);
-        for (int line = 0; line < text.size(); line++) sign.getSide(Side.FRONT).line(line, text.get(line));
-        sign.setWaxed(true);
-        sign.update();
+        SignText.write(sign, text);
     }
     // endregion
 }
