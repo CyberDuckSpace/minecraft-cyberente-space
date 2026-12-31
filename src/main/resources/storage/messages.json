@@ -1626,6 +1626,12 @@
   "ufo.trip.landed": "<green>Gelandet.</green> <gray>Du fliegst wieder selbst.</gray>",
   "ufo.trip.no-destination": "<red>Von hier aus gibt es gerade kein anderes Ziel.</red>",
   "ufo.trip.stay": "<gray>Hier bleiben</gray>",
+  "town.cable.blocked": "<red>Etwas steht im Weg.</red> <gray>Die Gondel fährt gerade nicht.</gray>",
+  "town.cable.comes": "<green>Die Gondel kommt.</green> <gray>Kletter schon mal die Leiter hoch.</gray>",
+  "town.cable.departure": "<yellow>Abfahrt in {0}</yellow>",
+  "town.cable.full": "<gray>Alle vier Plätze sind besetzt. Gleich kommt die Gondel wieder.</gray>",
+  "town.cable.here": "<green>Die Gondel ist da.</green> <gray>Klick sie oben an, dann steigst du ein.</gray>",
+  "town.cable.ride": "<green>Gute Fahrt!</green>",
   "town.guide.away": "<gray>Die Führung gibt es nur in Quakenburg.</gray>",
   "town.guide.busy": "Ich kann gerade nicht. Frag mich gleich noch einmal.",
   "town.guide.end": "Das war Quakenburg! Du findest mich am Teich. Danke fürs Mitwatscheln!",
@@ -1775,6 +1781,11 @@
   "upgrade.targets.effect": "{0} mehr auf einmal",
   "upgrade.targets.name": "Anzahl",
   "upgrade.tractor-beam.name": "Traktorstrahl",
+  "town.times.course": "Teichrennen",
+  "town.times.lap": "<gray>Deine Runde:</gray> <white>{0}</white>",
+  "town.times.menu": "Bestzeiten auf dem Teich",
+  "town.times.record": "<gold>Das ist deine neue Bestzeit!</gold>",
+  "town.times.refresh": "Neu laden",
   "town.build.sign-bakery": [
     "",
     "<gold><bold>Bäckerei</bold></gold>",
@@ -1785,11 +1796,11 @@
     "<blue><bold>Pfützenglück</bold></blue>",
     "<dark_gray>Gummistiefel</dark_gray>"
   ],
-  "town.build.sign-cable-car": [
+  "town.build.sign-cable-car-call": [
     "",
     "<dark_red><bold>Teichbahn</bold></dark_red>",
-    "<dark_gray>Heute nur</dark_gray>",
-    "<dark_gray>zum Anschauen</dark_gray>"
+    "<dark_gray>Klick mich, dann</dark_gray>",
+    "<dark_gray>kommt die Gondel</dark_gray>"
   ],
   "town.build.sign-hairdresser": [
     "",

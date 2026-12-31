@@ -77,6 +77,9 @@ final class TownChecks {
             String changes = changes(before, station());
             isTrue(changes.isEmpty(), "the station is not the same: " + changes);
         });
+        this.server.check(
+                "a finished town of version 2.7.0 gets the cable car, but nobody loses what he has built",
+                () -> new TownRefitChecks(this.server, this.bases).run());
         this.server.check("every block of the town is where it belongs", this::isComplete);
         this.server.check("the signs of the town are written and everything holds", this::isReadable);
         new TownBenchChecks(this.server, this.bases).run();

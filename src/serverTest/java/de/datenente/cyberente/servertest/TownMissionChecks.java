@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.missions.MissionResult;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
@@ -44,11 +45,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -290,6 +294,18 @@ final class TownMissionChecks {
         counted(guest, step);
         eventually(() -> !boat.isValid(), "the boat stays");
         isTrue(this.server.onServer(() -> guest.player().getVehicle()) == null, "still in it");
+        eventually(() -> this.server.onServer(guest::chat).contains("neue Bestzeit"), "no best time");
+        BaseChecks.patiently(() -> board(jetty).contains("TownGuest"), "it is not on the board");
+    }
+
+    private String board(Location jetty) throws Exception {
+        return this.server.at(
+                jetty,
+                () -> jetty.getWorld().getNearbyEntitiesByType(TextDisplay.class, jetty, 16).stream()
+                        .filter(display -> display.getPersistentDataContainer().has(TownFixtures.MARK))
+                        .map(TextDisplay::text)
+                        .map(PlainTextComponentSerializer.plainText()::serialize)
+                        .collect(Collectors.joining()));
     }
 
     private Optional<Boat> boat(Location place) throws Exception {

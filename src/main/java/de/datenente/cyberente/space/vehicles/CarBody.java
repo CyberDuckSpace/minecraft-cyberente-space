@@ -31,8 +31,6 @@ import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
@@ -53,23 +51,6 @@ import org.jspecify.annotations.Nullable;
  * loads. Only touched on the car's region.
  */
 final class CarBody {
-
-    /** Height of the passenger seat of a baby pig: vanilla pig 0.86875 × baby scale 0.5. */
-    static final double BABY_PIG_PASSENGER_HEIGHT = 0.86875 * 0.5;
-    /**
-     * The driver sits this much higher than on a plain baby pig. Done by scaling the seat pig, the
-     * passenger seat grows with it; the model is moved down by the same amount.
-     */
-    static final double SEAT_RAISE = 0.2;
-
-    static final double SEAT_SCALE = 1.0 + SEAT_RAISE / BABY_PIG_PASSENGER_HEIGHT;
-    /**
-     * Passenger height of the scaled seat: the displays ride there, the model is moved down by it
-     * so its wheels touch the ground. Computed, not measured: right after mounting, the server
-     * still reports the spawn position of the displays, a measurement gave 0 and lifted the
-     * model by the whole seat height (the car floated, the driver sat too low in it).
-     */
-    static final double PASSENGER_HEIGHT = BABY_PIG_PASSENGER_HEIGHT * SEAT_SCALE;
 
     /** Drives up single blocks without jumping, like a horse. */
     static final double STEP_HEIGHT = 1.0;
@@ -150,14 +131,15 @@ final class CarBody {
         this.shownYaw = this.spawnYaw;
         this.passengerSeats = new Pig[this.model.passengers().size()];
         this.stepHeight = this.model.isBoat() ? BOAT_STEP_HEIGHT : STEP_HEIGHT;
-        this.seat = spawnSeat(world, location, this.stepHeight);
+        this.seat = SeatPig.spawn(world, location, this.stepHeight);
         this.grip = new DriverGrip(this.seat);
         this.bodyParts = new ArrayList<>();
-        this.parts =
-                this.model.spawn(world, location, CarColors.BLOCKS.get(this.color), PASSENGER_HEIGHT, this.bodyParts);
+        this.parts = this.model.spawn(
+                world, location, CarColors.BLOCKS.get(this.color), SeatPig.PASSENGER_HEIGHT, this.bodyParts);
         this.packBody = spawnPackBody(world, location, this.model, this.color);
-        this.packTurret =
-                this.model.isArmored() ? new PackTurret(location, this.model, this.color, PASSENGER_HEIGHT) : null;
+        this.packTurret = this.model.isArmored()
+                ? new PackTurret(location, this.model, this.color, SeatPig.PASSENGER_HEIGHT)
+                : null;
         this.bedrockBody = BedrockStand.spawn(world, location, carItem(this.model, this.color, 0f));
         this.bedrockBody.setVisibleByDefault(false);
         this.bedrockSignal = new BedrockSignal(this.bedrockBody);
@@ -178,35 +160,11 @@ final class CarBody {
         return world.spawn(location, ItemDisplay.class, display -> {
             display.setItemStack(packItem(model, color));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            display.setTransformation(CarModel.packTransformation(PASSENGER_HEIGHT, model.driver(), 0f));
+            display.setTransformation(CarModel.packTransformation(SeatPig.PASSENGER_HEIGHT, model.driver(), 0f));
             display.setInterpolationDuration(CarModel.TURN_INTERPOLATION_TICKS);
             display.setPersistent(false);
             display.setRotation(location.getYaw(), 0f);
             display.setVisibleByDefault(false);
-        });
-    }
-
-    /**
-     * An invisible baby pig as seat: the driver's seat carries the car, the passenger seats follow it. Not
-     * setAI(false): mobs without AI are not moved at all (no travel, velocity and gravity are ignored), the car would
-     * stand still. Unaware mobs keep their physics, they only run no goals of their own.
-     */
-    static Pig spawnSeat(World world, Location location, double step) {
-        return world.spawn(location, Pig.class, pig -> {
-            pig.setBaby();
-            pig.setAgeLock(true);
-            pig.setAware(false);
-            pig.setSilent(true);
-            pig.setInvulnerable(true);
-            pig.setInvisible(true);
-            pig.setCollidable(false);
-            pig.setPersistent(false);
-            // Does not count as an animal, or a car park would keep animals from spawning
-            pig.setRemoveWhenFarAway(false);
-            AttributeInstance stepHeight = pig.getAttribute(Attribute.STEP_HEIGHT);
-            if (stepHeight != null) stepHeight.setBaseValue(step);
-            AttributeInstance scale = pig.getAttribute(Attribute.SCALE);
-            if (scale != null) scale.setBaseValue(SEAT_SCALE);
         });
     }
 
@@ -233,7 +191,7 @@ final class CarBody {
         for (int index = 0; index < this.passengerSeats.length; index++) {
             if (isUsable(this.passengerSeats[index])) continue;
             Location place = this.seat.getLocation().add(seatOffset(index, this.shownYaw));
-            Pig passengerSeat = spawnSeat(place.getWorld(), place, this.stepHeight);
+            Pig passengerSeat = SeatPig.spawn(place.getWorld(), place, this.stepHeight);
             this.fleet.track(passengerSeat, this.car);
             this.passengerSeats[index] = passengerSeat;
         }
@@ -376,7 +334,7 @@ final class CarBody {
         boolean moves = yaw != this.shownYaw || !bite.equals(this.shownBite);
         if (moves || !turret.equals(this.shownTurret)) {
             // While only the turret turns, the rest of the car costs no packets
-            this.model.move(this.parts, PASSENGER_HEIGHT, turn, bite, turret, !moves);
+            this.model.move(this.parts, SeatPig.PASSENGER_HEIGHT, turn, bite, turret, !moves);
             if (this.packTurret != null) this.packTurret.move(turn, turret);
             this.shownTurret = turret;
         }
@@ -384,7 +342,7 @@ final class CarBody {
             if (this.packBody.isValid()) {
                 this.packBody.setInterpolationDelay(0);
                 this.packBody.setTransformation(
-                        CarModel.packTransformation(PASSENGER_HEIGHT, this.model.driver(), turn));
+                        CarModel.packTransformation(SeatPig.PASSENGER_HEIGHT, this.model.driver(), turn));
                 if (bite.signal() != this.shownBite.signal()) {
                     this.packBody.setItemStack(carItem(this.model, this.color, bite.signal()));
                 }

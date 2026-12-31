@@ -138,6 +138,7 @@ public record TownBlueprint(
     // region Ways
     private static void crossings(TownDraft town) {
         town.spot("tour_pond", Kind.TOUR, 3, 1, 12, BlockFace.NORTH);
+        town.spot("bank", Kind.BANK, 7, 1, -19, BlockFace.SOUTH);
         town.spot(ARRIVAL, Kind.CROSSING, 0, 1, 19, BlockFace.NORTH);
         town.crossing("way_pond_s", 0, 12);
         town.crossing("way_pond_sw", -11, 9);
@@ -202,6 +203,7 @@ public record TownBlueprint(
         town.walk("way_pond_w", "tour_market");
         town.walk("way_market_w", "gate_west");
         town.walk("way_pond_n", "tour_hall", "way_nw0", "way_nw1", "way_nw2", "way_nw3");
+        town.walk("tour_hall", "bank");
         town.walk("way_nw2", "way_market_n2");
         town.walk("way_nw0", "way_nn0", "way_nn1", "way_nn2");
         town.walk("tour_hall", "way_n1", "way_n2", "gate_north");

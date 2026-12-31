@@ -38,6 +38,8 @@
   bremst, Neustart mitten im Bau, Folia.
 - **Enten in Quakenburg:** Sitz von Körper, Kleidung und Zeichen, Gang, Ecken, Einstieg ins Wasser und Treppen der Brücken, Höhe von Name und Zeichen, Lautstärke des Quakens, Huhn als
   Ersatz auf Bedrock und ohne Pack, Tippen auf Bedrock, Tempo der Führung. Klicks, Menüs und Führung spielt der Servertest mit Spielern ohne Client durch, auf Folia nur ohne Spieler.
+- **Teichbahn, Bestzeiten, Bank-Ente:** Aussehen und Ruckeln der Gondel, Sitzhöhe, Loren und Antippen auf Bedrock, Platz und Lesbarkeit der Tafel am Steg, Nachrüsten auf dem Live-Server.
+  Der Servertest fährt mit Spielern ohne Client, auf Folia nur ohne Spieler.
 - **Missionen in Quakenburg:** Zeitlimit im Teichrennen auf Java und Bedrock (Boot, Brücken, Seerosen), mehrere Boote am Steg, Glitzerfedern und Rauch auf Bedrock, Waren, Klick auf die Enten, Folia. Der Servertest spielt Pakete, Federn, Reparatur und eine Runde ohne Client durch.
 - **Werkstatt und Erfindungen:** Schirm und Entchen in der Hand und in der Welt auf Java und Bedrock, Stiefel am Körper (auf Java gefärbtes Leder), Entchen auf Treppen und im Wasser, Antippen auf
   Bedrock, Tempo der Stiefel auf Bedrock, Bank zwischen Werkbank und Kessel, Folia. Der Servertest spielt die Erfindungen ohne Client durch.
@@ -89,5 +91,5 @@
 - Stürzt der Server genau beim Weltwechsel ab, kann ein Raumschiff samt Ladung doppelt sein oder fehlen, wie bei Vanilla-Portalen: Beide Welten werden einzeln gespeichert.
 - `/warp` meldet „kein freier Platz“, wenn die Chunks am Ziel genau dann entladen werden (10 Sekunden, nachdem der Letzte weg ist); beim nächsten Versuch geht es. Das liegt an `Arrival` in
   CyberEnte und gilt für alle Warps.
-- Eine fertige Station oder Stadt baut Space nicht um. Früher Gebautes in geschützten Zonen baut nur ein Admin mit `/build` ab.
+- Eine fertige Station oder Stadt baut Space nicht um, nur einzelne Teile kommen dazu, wo noch alles wie gebaut ist. Früher Gebautes in geschützten Zonen baut nur ein Admin mit `/build` ab.
 - Items für einen Spieler legen andere Teile mit `StorageService.put` in sein Lager, auch wenn er offline ist.

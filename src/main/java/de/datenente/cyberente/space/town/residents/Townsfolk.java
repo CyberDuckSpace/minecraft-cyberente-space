@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.town.residents;
 
+import static de.datenente.cyberente.space.town.TownLayout.Kind.BANK;
 import static de.datenente.cyberente.space.town.TownLayout.Kind.CROSSING;
 import static de.datenente.cyberente.space.town.TownLayout.Kind.DOOR;
 import static de.datenente.cyberente.space.town.TownLayout.Kind.HALL;
@@ -51,7 +52,7 @@ public enum Townsfolk {
     BENNO(ResidentRole.SHOP, DuckLook.dressed(Plumage.BROWN, Outfit.MARKET), STALL),
     ODA(ResidentRole.SHOP, DuckLook.dressed(Plumage.LILAC, Outfit.MARKET), STALL),
     JULE(ResidentRole.SHOP, DuckLook.dressed(Plumage.CREAM, Outfit.MARKET), STALL),
-    KASIMIR(DuckLook.dressed(Plumage.LILAC, Outfit.BANKER), CROSSING, CROSSING, HARBOUR),
+    KASIMIR(ResidentRole.BANK, DuckLook.dressed(Plumage.LILAC, Outfit.BANKER), BANK),
     PELLE(DuckLook.dressed(Plumage.BROWN, Outfit.KNIT_CAP), SWIM, SWIM, SWIM, JETTY),
     LINDE(DuckLook.dressed(Plumage.OLIVE, Outfit.STRAW_HAT), DOOR, CROSSING, CROSSING, SWIM),
     PAULINE(DuckLook.dressed(Plumage.RUST, Outfit.KERCHIEF, 0x5CB8A0), CROSSING),

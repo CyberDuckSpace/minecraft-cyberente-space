@@ -32,6 +32,7 @@ import de.datenente.cyberente.preferences.SettingStore;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -47,6 +48,7 @@ final class GuideMenu {
     private final NpcViewers viewers;
     private final DuckSpeech speech;
     private final TourGuide tours;
+    private final PondTimes times;
 
     GuideMenu(
             Menus menus,
@@ -54,13 +56,15 @@ final class GuideMenu {
             SettingStore settings,
             NpcViewers viewers,
             DuckSpeech speech,
-            TourGuide tours) {
+            TourGuide tours,
+            PondTimes times) {
         this.menus = menus;
         this.messages = messages;
         this.settings = settings;
         this.viewers = viewers;
         this.speech = speech;
         this.tours = tours;
+        this.times = times;
     }
 
     /** Somebody comes into the town. */
@@ -90,12 +94,29 @@ final class GuideMenu {
                                                 Material.COMPASS,
                                                 this.tours::start))
                         .button(MenuEntry.of(
+                                this.messages.text("town.times.menu"), Material.GOLD_BLOCK, this::openTimes))
+                        .button(MenuEntry.of(
                                         this.messages.text(
                                                 greets ? "town.guide.menu.greets" : "town.guide.menu.silent"),
                                         Material.BELL,
                                         clicker -> choose(clicker, !greets))
                                 .withHint(this.messages.text("town.guide.menu.greets-hint")))
                         .oneColumn()
+                        .build());
+    }
+
+    private void openTimes(Player player) {
+        this.times.refreshFor(player, () -> showTimes(player));
+    }
+
+    private void showTimes(Player player) {
+        this.menus.show(
+                player,
+                Menu.list(this.messages.text("town.times.menu"))
+                        .text(this.times.text())
+                        .back(this::open)
+                        // A list needs a button
+                        .button(MenuEntry.of(this.messages.text("town.times.refresh"), Material.CLOCK, this::openTimes))
                         .build());
     }
 
