@@ -31,6 +31,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -51,13 +52,16 @@ public final class MissionDatabase implements HibernateDatabase {
         SQLPartyWorker.class,
         SQLPartyReward.class,
         SQLCoinReward.class,
-        SQLRewardGrant.class
+        SQLRewardGrant.class,
+        SQLHandIn.class
     };
 
     private final PluginDatabase database;
     private final MissionRules rules;
     private final MissionTables tables;
     private final GrantRows grants;
+
+    private final HandInRows handIns;
     private final Clock clock;
     private final MissionEvents events;
 
@@ -77,6 +81,7 @@ public final class MissionDatabase implements HibernateDatabase {
         this.rules = rules;
         this.tables = new MissionTables(rules, scope);
         this.grants = new GrantRows(scope, server);
+        this.handIns = new HandInRows(scope, server);
         this.clock = clock;
         this.events = events;
     }
@@ -258,10 +263,14 @@ public final class MissionDatabase implements HibernateDatabase {
 
     // endregion
 
-    /** Hands in items for what the player was shown; the coins of a finished stage are added at once. */
-    CompletableFuture<MissionProgress> deliver(UUID player, Assignment shown, int items) {
+    /**
+     * Hands in items for what the player was shown; the coins of a finished stage are added at once.
+     *
+     * @param handIn see {@link HandIns#hold}
+     */
+    CompletableFuture<MissionProgress> deliver(UUID player, Assignment shown, int items, String handIn) {
         Mission mission = shown.mission();
-        return work("save the delivery of " + player, player, mission, progress -> {
+        return work("save the delivery of " + player, player, mission, handIn, progress -> {
             // The items were for another step: an old menu
             if (progress.completed() != shown.progress().completed()
                     || progress.delivered() != shown.progress().delivered()) {
@@ -271,12 +280,17 @@ public final class MissionDatabase implements HibernateDatabase {
         });
     }
 
-    /** Counts something that was done outside. */
-    CompletableFuture<MissionProgress> advance(UUID player, Mission mission) {
+    /**
+     * Counts something that was done outside.
+     *
+     * @param handIn of the material for it, null if it needed none
+     */
+    CompletableFuture<MissionProgress> advance(UUID player, Mission mission, @Nullable String handIn) {
         return work(
                 "save the mission of " + player,
                 player,
                 mission,
+                handIn,
                 progress -> progress.advance(mission, this.clock.millis()));
     }
 
@@ -314,20 +328,43 @@ public final class MissionDatabase implements HibernateDatabase {
 
     /** Progress; fails while the mission rests, e.g. because the player chose another one meanwhile. */
     private CompletableFuture<MissionProgress> work(
-            String action, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
+            String action,
+            UUID player,
+            Mission mission,
+            @Nullable String handIn,
+            UnaryOperator<MissionProgress> change) {
         return supplyAsync(action, session -> {
                     boolean rests = tracked(player, this.tables.lockedRows(session, player))
                             .filter(tracked -> !tracked.equals(mission))
                             .isPresent();
-                    return change(session, player, mission, progress -> {
+                    Step step = change(session, player, mission, progress -> {
                         if (rests && progress.active()) throw new IllegalStateException("the mission rests");
+                        // Then nothing changes, and the items must not be gone
+                        if (handIn != null && !progress.active())
+                            throw new IllegalStateException("the mission is over");
                         return change.apply(progress);
                     });
+                    if (handIn != null) this.handIns.add(session, player, handIn);
+                    return step;
                 })
                 .thenApply(step -> {
                     this.events.stepped(player, mission, step.before(), step.after());
                     return step.after();
                 });
+    }
+
+    /** Which of these hand-ins are counted. */
+    CompletableFuture<Set<String>> countedHandIns(UUID player, Set<String> handIns) {
+        return supplyAsync(
+                "read what " + player + " has handed in", session -> this.handIns.counted(session, player, handIns));
+    }
+
+    /** The same, and nobody will ask for the others any more. */
+    CompletableFuture<Set<String>> forgetHandIns(UUID player, Set<String> asked) {
+        return supplyAsync("read what " + player + " has handed in", session -> {
+            this.handIns.keepOnly(session, player, asked);
+            return this.handIns.counted(session, player, asked);
+        });
     }
 
     private record Step(MissionProgress before, MissionProgress after) {}

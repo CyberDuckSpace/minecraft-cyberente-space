@@ -40,7 +40,6 @@ import java.util.Map;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,7 +70,7 @@ class WaitingItemsTest {
         this.items.when(() -> ItemStack.deserializeItemsFromBytes(any())).thenAnswer(call ->
                 new ItemStack[] {this.saved.get(call.<byte[]>getArgument(0)[0])});
         when(this.held.clone()).thenReturn(this.held);
-        PersistentDataContainer container = container(this.data);
+        PersistentDataContainer container = PlayerData.container(this.data);
         when(this.player.getPersistentDataContainer()).thenReturn(container);
         when(this.player.getItemOnCursor()).thenReturn(this.held);
         doAnswer(call -> this.file = Map.copyOf(this.data)).when(this.player).saveData();
@@ -80,24 +79,6 @@ class WaitingItemsTest {
     @AfterEach
     void close() {
         this.items.close();
-    }
-
-    private static PersistentDataContainer container(Map<NamespacedKey, Object> data) {
-        PersistentDataContainer container = mock();
-        PersistentDataAdapterContext context = mock();
-        when(container.getAdapterContext()).thenReturn(context);
-        when(context.newPersistentDataContainer()).thenAnswer(call -> container(new HashMap<>()));
-        when(container.has(any())).thenAnswer(call -> data.containsKey(call.<NamespacedKey>getArgument(0)));
-        when(container.get(any(), any())).thenAnswer(call -> data.get(call.<NamespacedKey>getArgument(0)));
-        when(container.getOrDefault(any(), any(), any()))
-                .thenAnswer(call -> data.getOrDefault(call.<NamespacedKey>getArgument(0), call.getArgument(2)));
-        doAnswer(call -> data.put(call.getArgument(0), call.getArgument(2)))
-                .when(container)
-                .set(any(), any(), any());
-        doAnswer(call -> data.remove(call.<NamespacedKey>getArgument(0)))
-                .when(container)
-                .remove(any());
-        return container;
     }
 
     private static int waiting(Map<NamespacedKey, Object> data) {

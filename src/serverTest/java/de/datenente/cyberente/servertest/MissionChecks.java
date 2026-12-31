@@ -138,6 +138,7 @@ final class MissionChecks {
         if (!ServerTestPlugin.DATABASE) return;
         this.test.check("a mission of another plugin starts, ends and is told", this::playsThrough);
         this.test.check("a claimed reward waits for the player file until it is there once", this::grants);
+        this.test.check("items that are handed in are counted or not, also after a crash", this::handsIn);
         this.test.check("a mission fails for each reason and has a break", this::fails);
         this.test.check("/mission admin changes missions from the console", this::admin);
         this.test.check("/mission admin asks before something is lost", this::confirms);
@@ -264,6 +265,29 @@ final class MissionChecks {
         for (Object grant : (List<?>) await(future(database, "openGrants", PLAYER)))
             ids.add((String) call(grant, "id"));
         return ids;
+    }
+
+    /** What the player file asks for after a crash. */
+    private void handsIn() throws Exception {
+        Object database = field(field(this.missions, "control"), "database");
+        Mission ping = mission("ping");
+        isDone(await(this.missions.give(PLAYER, ping)));
+        await(future(database, "advance", PLAYER, ping, "counted"));
+        Set<String> asked = Set.of("counted", "lost");
+        Object counted = await(future(database, "countedHandIns", PLAYER, asked));
+        isTrue(counted.equals(Set.of("counted")), "counted " + counted);
+
+        isDone(await(this.missions.cancel(PLAYER, ping)));
+        this.events.clear();
+        CompletableFuture<Object> late = future(database, "advance", PLAYER, ping, "late");
+        isTrue(await(late.handle((answer, error) -> error != null)), "items for a mission that is over");
+        isTrue(await(future(database, "countedHandIns", PLAYER, Set.of("late"))).equals(Set.of()), "late is counted");
+
+        counted = await(future(database, "forgetHandIns", PLAYER, asked));
+        isTrue(counted.equals(Set.of("counted")), "forgotten " + counted);
+        await(future(database, "forgetHandIns", PLAYER, Set.of()));
+        counted = await(future(database, "countedHandIns", PLAYER, asked));
+        isTrue(counted.equals(Set.of()), "still there " + counted);
     }
 
     // region Not public

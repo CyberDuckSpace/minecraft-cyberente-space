@@ -80,6 +80,9 @@ Party](#missionen-in-der-party).
 - **Abholen und Absturz:** Gibt die Datenbank eine Belohnung heraus, steht sie dort als offen für diesen Server (`space_reward_grants`), bis
   Items und Erfahrung zusammen mit ihrer Nummer in der Spielerdatei stehen. Geht der Spieler in diesem Moment oder stürzt der Server ab,
   kommt sie beim nächsten Betreten dieses Servers, genau einmal.
+- **Abgeben und Absturz:** Abgegebene Items liegen in der Spielerdatei beiseite, bis die Datenbank geantwortet hat. Sie schreibt die Nummer der Abgabe
+  zusammen mit dem Fortschritt (`space_hand_ins`). Nach einem Absturz, beim Verlassen oder ohne Datenbank fragt der Server mit dieser Nummer nach: Gezählte
+  Items sind weg, alle anderen kommen zurück, beides genau einmal.
 
 ### Ziele und Aufgaben
 
