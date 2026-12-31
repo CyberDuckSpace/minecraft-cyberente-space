@@ -53,6 +53,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Zeitlimit und Scheitern | je Sekunde nur aus dem Speicher; gespeichert alle 10 s, beim Verlassen und Stoppen. Plugins hören es per `runGlobal` | `missions/FailWatch`, `MissionEvents` |
 | Items der Missionen | im Thread des Spielers, sobald sich seine Missionen ändern; Kisten im `InventoryOpenEvent` | `missions/gear/` |
 | Schwere Objekte | Tick an der Klick-Box, alle Teile am selben Ort. Wer es hält, ist höchstens 34 Blöcke entfernt und in derselben Region, sonst lässt der Laser los. Was im Frachter ist, steht nur im Speicher | `gravity/`, `missions/haul/` |
+| Teichbahn | Tick am tragenden Schwein, die Sitze folgen per Velocity wie im Auto. `runGlobalTimer` je Sekunde setzt nur per `runAt(station)` eine fehlende Gondel. Klick und Aussteigen im Thread des Spielers. Beim Stopp auf Folia kommen Fahrgäste erst beim nächsten Join auf den Bahnsteig | `town/cable/` |
 | Quakenburg | Feder und Boot prüfen sich selbst, Runde und Tore zählt das Boot in seinem Tick. Klick auf eine Ente und Reparatur im Thread des Spielers | `town/missions/` |
 
 ## Ausrüstung und Weiteres

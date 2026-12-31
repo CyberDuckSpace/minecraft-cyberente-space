@@ -45,7 +45,7 @@
 | `/return` | – | Aus der Lobby an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/bases [base]` | – | Stationen und entdeckte Nebenbasen auf Mond und Mars mit Koordinaten, von den anderen nur die Anzahl. Mit Name oder im Menü ist es dein [Ziel](features/stations.md#ziel-und-kompass). Nur mit `bases` | `cyberente.bases` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
-| `/town` | – | Fridolins Menü in Quakenburg: Führung starten oder beenden, ob er dich grüßt. Nur mit dem Schalter `duckTown` | `cyberente.town` | alle |
+| `/town` | – | Fridolins Menü in Quakenburg: Führung starten oder beenden, Bestzeiten auf dem Teich, ob er dich grüßt. Nur mit dem Schalter `duckTown` | `cyberente.town` | alle |
 | `/town tour` | – | Startet die Führung durch Quakenburg, nur dort | `cyberente.town` | alle |
 | `/town guide on\|off` | – | Ob Fridolin dich grüßt, wenn du in die Stadt kommst | `cyberente.town` | alle |
 | `/recipes [seite]` | – | In einer Zufallsrezepte-Welt: was du dort schon entdeckt hast (Rezept → Ergebnis), 10 je Seite | `cyberente.recipes` | alle |
