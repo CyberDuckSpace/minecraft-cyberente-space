@@ -30,10 +30,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class SpaceConfigUpgradeTest {
@@ -58,6 +60,9 @@ class SpaceConfigUpgradeTest {
 
     /** Old name to new place, written down by hand so a mistake in {@link ConfigLayout} shows. */
     static final Map<String, String> MOVES = moves();
+
+    /** Switches that came after the live file: they are off. */
+    private static final Set<String> YOUNGER = Set.of("duck_town");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
@@ -153,7 +158,10 @@ class SpaceConfigUpgradeTest {
         JsonObject upgraded = upgrade(LIVE);
 
         assertEquals(4, upgraded.get("configVersion").getAsInt());
-        MOVES.forEach((name, path) -> assertEquals(features.get(name), at(upgraded, path), name + " -> " + path));
+        MOVES.forEach((name, path) -> {
+            JsonElement expected = YOUNGER.contains(name) ? new JsonPrimitive(false) : features.get(name);
+            assertEquals(expected, at(upgraded, path), name + " -> " + path);
+        });
         assertEquals(old.get("vehicleOwner"), at(upgraded, "vehicles.owner"));
         JsonObject storage = old.getAsJsonObject("storage").deepCopy();
         storage.add("enabled", features.get("storage"));
