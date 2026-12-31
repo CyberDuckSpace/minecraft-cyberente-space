@@ -81,7 +81,8 @@ final class EndBase {
                 null,
                 null,
                 new Spot(new BlockPos(-6, 1, -3), -63),
-                new Spot(new BlockPos(-6, 1, 3), -117));
+                new Spot(new BlockPos(-6, 1, 3), -117),
+                Spot.row(new BlockPos(2 - RADIUS, 1, 0), new BlockPos(0, 0, 1), -90));
     }
 
     /** A short tunnel through the glass with an iron door. */

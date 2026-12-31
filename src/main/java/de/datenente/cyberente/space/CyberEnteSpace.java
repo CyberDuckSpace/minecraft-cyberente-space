@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -158,7 +159,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         BaseModule bases = stations.bases(pads, planets.stations(), compass);
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
-        batteries.stations(moon.station(), pads, planets.stations());
+        MainStations mainStations = new MainStations(moon.station(), pads, planets.stations());
+        batteries.stations(mainStations);
         batteries.town(town, townSetup.towns());
         GearSetup gear = new GearSetup(context, moon, upgrades, batteries);
         VehicleModule vehicleModule = new VehicleModule(
@@ -181,7 +183,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car(),
                 upgrades.tractorBeam());
         this.vehicles = vehicleModule;
-        SuitSetup suitSetup = gear.suits(pads);
+        SuitSetup suitSetup = gear.suits(mainStations);
         this.suits = suitSetup;
         gear.ores();
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());

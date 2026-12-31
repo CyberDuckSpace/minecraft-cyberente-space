@@ -66,6 +66,8 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
 - **Raumanzug:** Tempo beim Abbauen (auch Mondkristall-Erz und Bedrock), Craften an Werkbank und Crafter, Rezeptbuch, Aussehen beim Laden des Packs.
 - **Module und Kampfanzug:** Jetpack und Sprungdüsen, Scanner auf Bedrock, Fenster der Bank, eingebaute Module verbessern (volles Inventar, voller Rucksack, Doppelklick), Absturz und
   Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
+- **Upgrade-Bank in jeder Hauptstation:** Aussehen der sechs Bänke auf Java und Bedrock, Umstellen auf den Live-Servern nach dem Pack ab 6.3.0 (`BenchPack.SINCE` muss zur Version
+  passen, in der die Bänke wirklich erscheinen), Bank in den schon stehenden Stationen.
 - **Aufrüsten** (`upgrades`): Fenster und Liste, beladenes Schiff, Strahl mit 80 Blöcken, großes Monster halten und schleudern (32 Blöcke, Grenze einer Region), Fracht mit Kraft 3, Absturz und
   Datenbank-Ausfall beim Kauf.
 - **Bohrer und Mining-Laser** (`miningTools`, Pack ab 4.3.0): in und am Rand geschützter Zonen, Tempo auf Bedrock, Halten und Tippen, Fläche an Wand, Boden und Decke, Erze der Planeten mit Glück,

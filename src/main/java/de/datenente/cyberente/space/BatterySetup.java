@@ -40,16 +40,13 @@ import de.datenente.cyberente.space.battery.gear.DeviceGuard;
 import de.datenente.cyberente.space.battery.gear.Devices;
 import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.Feature;
-import de.datenente.cyberente.space.moon.station.LandingPads;
-import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.PadBuilder;
 import de.datenente.cyberente.space.moon.station.StationPads;
 import de.datenente.cyberente.space.ores.PlanetOre;
-import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.TownPad;
 import de.datenente.cyberente.space.town.Towns;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /** Battery and wear of weapons, mining tools and jetpack, and what charges and repairs them. */
@@ -114,8 +111,8 @@ final class BatterySetup {
     }
 
     /** A charging pad in each main station; the lobby has its own. */
-    void stations(MoonStation moon, LandingPads mars, List<PlanetStation> planets) {
-        whenSwitchedOn(new StationPads(padBuilder(), moon, mars, planets, this.enabled)::buildMissing);
+    void stations(MainStations stations) {
+        whenSwitchedOn(new StationPads(padBuilder(), stations, this.enabled)::buildMissing);
     }
 
     /** One in front of the workshop. The side bases have their own, see {@code BasePads}. */

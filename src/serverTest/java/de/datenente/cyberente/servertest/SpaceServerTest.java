@@ -407,6 +407,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             places.newWorld(BaseChecks.NEW_WORLD);
         });
         worldGroup("planets", () -> new PlanetChecks(this, bases).run());
+        worldGroup("planet-benches", () -> new SuitChecks(this).planets());
         worldGroup("planet-pads", () -> new PadChecks(this).planets());
         worldGroup("town", () -> new TownChecks(this, bases).run());
         worldGroup("life-verdania", () -> life.verdania("test_mars"));

@@ -90,7 +90,9 @@ final class VerdaniaBase {
                 null,
                 new Spot(new BlockPos(-STAND_X, 1, 0), -90),
                 new Spot(new BlockPos(STAND_X, 1, -1), 90),
-                new Spot(new BlockPos(STAND_X, 1, 1), 90));
+                new Spot(new BlockPos(STAND_X, 1, 1), 90),
+                // Beside the ender chest, on the other side of the way
+                Spot.row(new BlockPos(4, 1, 3 - DOME), new BlockPos(1, 0, 0), 0));
     }
 
     /** In the south-east, its door looks to the west. */

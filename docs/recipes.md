@@ -58,7 +58,7 @@ Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pic
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
 `suitModules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant, mit `combatSuit` auch aus Kette oder Kupfer. Module gibt es nicht an der Werkbank, sondern an der
-Upgrade-Bank in den Stationen ([Preise](configuration.md#upgrade-bank)).
+Upgrade-Bank in den Hauptstationen ([Preise](configuration.md#upgrade-bank)).
 
 <img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">
 <img src="images/recipes/suit_chestplate.svg" alt="Rezept: Raumanzug, Oberteil" width="400">

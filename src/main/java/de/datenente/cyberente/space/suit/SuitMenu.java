@@ -74,7 +74,7 @@ final class SuitMenu {
         }
         // A menu without buttons does not show its text
         if (buttons.isEmpty()) {
-            this.messages.send(player, "suit.menu.empty");
+            this.messages.send(player, "suit.menu.no-modules");
             return;
         }
         this.menus.show(

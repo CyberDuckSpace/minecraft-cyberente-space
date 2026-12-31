@@ -27,6 +27,8 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
+import org.bukkit.block.BlockFace;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,6 +40,7 @@ import org.jspecify.annotations.Nullable;
  * @param leader where the mission leader stands; null without one
  * @param shop where Nova stands
  * @param buyer where Vega stands
+ * @param benches where the suit bench can stand and its sign looks, the best first
  */
 public record PlanetBase(
         Map<BlockPos, String> blocks,
@@ -46,7 +49,8 @@ public record PlanetBase(
         @Nullable Spot portal,
         @Nullable Spot leader,
         Spot shop,
-        Spot buyer) {
+        Spot buyer,
+        List<Spot> benches) {
 
     /**
      * A place for somebody.
@@ -54,7 +58,26 @@ public record PlanetBase(
      * @param feet the block above the floor
      * @param yaw where they look: 0 is south, 90 is west
      */
-    public record Spot(BlockPos feet, float yaw) {}
+    public record Spot(BlockPos feet, float yaw) {
+
+        /** This place, then the ones beside it: for what stands against a wall. */
+        static List<Spot> row(BlockPos middle, BlockPos step, float yaw) {
+            BlockPos back = new BlockPos(-step.x(), -step.y(), -step.z());
+            return Stream.of(middle, middle.plus(step), middle.plus(back))
+                    .map(feet -> new Spot(feet, yaw))
+                    .toList();
+        }
+
+        /** The side of the block to which they look. */
+        public BlockFace look() {
+            return switch (Math.floorMod(Math.round(this.yaw / 90), 4)) {
+                case 1 -> BlockFace.WEST;
+                case 2 -> BlockFace.NORTH;
+                case 3 -> BlockFace.EAST;
+                default -> BlockFace.SOUTH;
+            };
+        }
+    }
 
     /** Whether a place is in one of its rooms. */
     boolean isInside(BlockPos pos) {
