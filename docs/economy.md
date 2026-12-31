@@ -31,6 +31,8 @@ in den Missionen.
   (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
 - **Mining bringt Tempo, kein eigenes Geld:** Bohrer und Mining-Laser finden mit Glück 3 im Schnitt 2,2-mal so viel Erz, auch Mondkristall, Marserz und Leuchtharz. Verkaufen geht trotzdem nur bis zur
   Tagesgrenze. Aus einem Erz wird beim Abbauen immer ein Item, niemand kann es wieder hinstellen.
+- **Strom und Reparatur sind Unterhalt, kein Hindernis:** Laden kostet in jeder Station nichts, die Zelle zahlt man für den Weg. Eine Laser Gun hält 3000 Schüsse für 40 Coins. Material ist so viel wert, wie
+  Vega dafür zahlt, keiner der beiden Wege ist also billiger. Verkaufen kann man Zellen und Pads nicht.
 - **Werkzeug bleibt billig,** es ist zum Verdienen da. Schiffe und Fahrzeuge gehen auch an der Werkbank, der Shop ist der Weg ohne Diamanten und Netherit.
 
 ## Alle Preise
@@ -53,6 +55,8 @@ in den Missionen.
 | **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 7: 150, 400, 1000, 1600, 2300, 3200, 4500, zusammen 13150. Dazu 8, 12, 16, 20, 24, 28, 32 Mondkristalle und 2, 10, 20, 26, 32, 38, 44 Marserz, ab Stufe 6 noch 16, 24 Leuchtharz. Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz. Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650 |
 | **Stufen für Laser Gun, Gravity Gun, Traktorstrahl, Bohrer, Mining-Laser** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Dazu 2, 4, 12, 14, 16, 20, 24 Mondkristalle, damit auch ohne Geld keine Stufe umsonst ist, ab Stufe 3 auch 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Der Schaden von Laser Gun, Lasergewehr und Energieklinge hat 10 Stufen: 2400, 3100 und 4000 kommen dazu, zusammen 14660, mit 28, 32, 36 Mondkristallen, 34, 40, 46 Marserz und 18, 24, 30 Leuchtharz. Alles zusammen: Energieklinge 14660, Laser Gun 21880 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770. Bei ihnen kosten zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800, weil sie viel mehr bringen |
 | **Stufen für das Lasergewehr** (je Item) | wie oben. Schaden und Feuertempo haben 10 Stufen, Durchschuss 2. Alles zusammen 34690 |
+| **Strom** (`battery`, alle Stationen) | Energiezelle 20 · Ladepad 400, im Boden jeder Station ist eins kostenlos |
+| **Reparatur** (`battery`, ganz abgenutzt) | Gravity Gun 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
 | **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |

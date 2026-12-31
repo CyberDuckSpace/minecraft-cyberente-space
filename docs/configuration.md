@@ -13,7 +13,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 | [Missionen](#missionen) | `missions.json` | Missionen, Belohnung, Scheitern |
 | [Kampf-Sachen](#kampf-sachen) | `combat.json` | Klinge, Schild, Ration, Med-Kit, Panzerwagen |
 | [Waffen und Strahlen](#waffen-und-strahlen) | `upgrades.json` | Stufen und Preise |
-| [Akku und Abnutzung](#akku-und-abnutzung) | `battery.json` | Verbrauch |
+| [Akku und Abnutzung](#akku-und-abnutzung) | `battery.json` | Verbrauch, Laden, Reparatur |
 | [Upgrade-Bank](#upgrade-bank) | `suit.json` | Module, Verbesserungen, Kampfanzug |
 | [Shop](#shop) | `shop.json` | Angebot, NPCs, Ankauf |
 | [Lager](#lager) | `config.json` | Reihen und Seiten |
@@ -465,15 +465,17 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
 
 ## Akku und Abnutzung
 
-`battery.json` legt fest, wie lange Geräte mit `battery` halten. Gelesen beim Start, Änderungen gelten auch für vorhandene Geräte.
+`battery.json` legt fest, wie lange Geräte mit `battery` halten, wie schnell sie laden und was eine Reparatur kostet. Gelesen beim Start, Änderungen gelten auch für vorhandene Geräte.
 
 ```json
 {
   "devices": {
-    "laser_gun": { "usesPerCharge": 150, "usesUntilWorn": 3000 },
-    "jetpack": { "usesPerCharge": 120, "usesPerDurability": 2 }
+    "laser_gun": { "usesPerCharge": 150, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
+    "jetpack": { "usesPerCharge": 120, "usesPerDurability": 2, "repair": { "coins": 150, "crystals": 30 } }
   },
-  "warnBelowPercent": 20
+  "warnBelowPercent": 20,
+  "padSecondsForFullCharge": 60,
+  "cellPercent": 100
 }
 ```
 
@@ -481,6 +483,9 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
 - `usesPerCharge`: so oft geht es mit vollem Akku, 1 bis 1000000. Einmal ist ein Schuss, Hieb oder Treffer, bei Gravitationslaser und Jetpack eine Sekunde.
 - `usesUntilWorn`: so oft, bis man es reparieren muss. 0 heißt nie.
 - `usesPerDurability` (`energy_blade`, `jetpack`): so oft, bis das Item einen Punkt seiner normalen Haltbarkeit verliert. 0 heißt nie, die Klinge verliert dann nur wie jedes Schwert einen je Treffer.
+- `repair`: Preis für ein ganz abgenutztes Gerät, `coins` **oder** Material (`crystals`, `ore`, `resin`). Wer früher kommt, zahlt nur den Anteil, aufgerundet. [Alle Preise](economy.md#alle-preise)
+- `padSecondsForFullCharge`: so lange braucht ein Ladepad für einen leeren Akku, 1 bis 3600. Alle Geräte laden gleichzeitig.
+- `cellPercent`: so viel lädt eine Energiezelle, 1 bis 100.
 - `warnBelowPercent`: ab hier wird der Akku rot, 0 bis 100. Für die Abnutzung gilt dasselbe von oben.
 
 ## Upgrade-Bank

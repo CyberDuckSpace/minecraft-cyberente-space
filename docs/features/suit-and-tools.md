@@ -86,7 +86,7 @@ Mit eingeschaltetem `miningTools`, aus dem Shop auf der Erde (300 und 2500 Coins
 - **Glück** wirkt auch bei Mondkristall, Marserz und Leuchtharz, dort hilft die Verzauberung auf Spitzhacken weiter nicht.
 - **Schutz:** Jeder einzelne Block läuft durch ein eigenes `BlockBreakEvent` des Spielers, auch in der Fläche. Geschützte Zonen, Lobby, Rennwelt, Ziele von Missionen und Schutz-Plugins gelten wie von
   Hand, dazu Spawn-Schutz und Weltgrenze.
-- **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Upgrade-Bank, Verladekisten, Frachtboxen, Fahrzeuge.
+- **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Ladepads, Upgrade-Bank, Verladekisten, Frachtboxen, Fahrzeuge.
 - **Folia:** Der Laser reicht nur bis zum Rand der eigenen Region.
 - **Ohne Resource-Pack** sieht der Bohrer aus wie eine Eisenspitzhacke, der Laser wie eine Böenrute.
 
@@ -107,6 +107,14 @@ Mit eingeschaltetem `battery` (braucht `suitModules`) hat jedes Gerät zwei Wert
 - **Leer oder ganz abgenutzt:** Das Gerät tut nichts mehr und sagt warum. Es bleibt mit allen Stufen da. Die Klinge trifft dann nur noch wie eine leere Hand, das Oberteil schützt weiter.
 - **Anzeige:** beide Werte in der Beschreibung, der Akku beim Benutzen in der Actionbar, unter 20 % rot und mit einer Meldung. Der Balken am Item zeigt den Akku; bei Klinge und Oberteil bleibt er die
   Haltbarkeit, weil ein Item nur einen Balken hat. Bedrock zeigt Beschreibung und Actionbar.
+- **Ladepad:** eine leuchtende Bodenplatte. Wer darauf steht, lädt alles auf, was er dabeihat und trägt, in 60 Sekunden von leer auf voll, mit Funken und Anzeige. Unsichtbare laden ohne Funken.
+  - In jeder Hauptstation und in der Lobby liegt eins, kostenlos. Es ersetzt einen Bodenblock: Mond vor der Upgrade-Bank, Mars in der Kuppel, sonst neben Nova. Auch schon stehende Stationen bekommen es,
+    beim Start oder beim Einschalten, einmal je Welt und nur, wo der Boden noch wie gebaut ist. Nebenbasen haben keins.
+  - Ein eigenes gibt es bei Nova für 400 Coins oder von der [Werkbank](../recipes.md). Es gilt derselbe Schutz wie für jeden Block, beim Abbauen kommt es zurück. Explosionen, Kolben und Mining-Laser
+    lassen es in Ruhe. Es steht nur in der Welt, nicht in der Datenbank, und gilt so je Server.
+- **Energiezelle:** lädt unterwegs das leerste Gerät ganz auf und ist dann verbraucht. Rechtsklick, auf Bedrock antippen. 20 Coins bei Nova, oder zwei von der Werkbank.
+- **Reparieren:** an der Upgrade-Bank, wahlweise für Coins oder Mondkristalle. Man zahlt nur, was abgenutzt ist ([Preise](../economy.md#alle-preise)). Ist das Gerät beim Bezahlen weg, liegt die bezahlte
+  Reparatur als Item im Inventar und gilt beim nächsten Mal. Klinge und Oberteil gehen auch auf dem Amboss.
 - **Tank des Jetpacks:** begrenzt weiter einen einzelnen Flug und füllt sich am Boden. Der Akku begrenzt alle Flüge zusammen.
 - **Nichts verbrauchen:** geliehene Geräte aus Missionen, der Kreativmodus, Fahrzeuge und Wachen.
 - **Werte im Item,** in Prozent: `cyberente:battery_used` und `cyberente:device_worn`. Fehlen sie, ist das Gerät voll und neu, also auch jedes von früher. Weniger als ein Prozent merkt sich der

@@ -57,6 +57,8 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
 
 ## Anzug, Werkzeug und Handel
 
+- **Akku und Abnutzung** (`battery`): Verbrauch und Preise im Spielgefühl, Balken und Wippen in der Hand, Ladepad und Energiezelle auf Bedrock (Aussehen, Antippen), Reparieren an der Bank mit echten
+  Coins im Fenster und als Liste, Funken des Pads, Pad im Boden der schon stehenden Stationen auf den Live-Servern. Braucht das Pack mit `charging_pad`.
 - **Raumanzug:** Tempo beim Abbauen (auch Mondkristall-Erz und Bedrock), Craften an Werkbank und Crafter, Rezeptbuch, Aussehen beim Laden des Packs.
 - **Module und Kampfanzug:** Jetpack und Sprungdüsen, Scanner auf Bedrock, Fenster der Bank, eingebaute Module verbessern (volles Inventar, voller Rucksack, Doppelklick), Absturz und
   Datenbank-Ausfall beim Kauf, zwei Spieler an einer Bank.
