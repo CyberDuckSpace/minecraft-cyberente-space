@@ -103,6 +103,10 @@ final class TownChecks {
             if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
         });
+        this.server.check("the town is there for Bedrock", () -> {
+            if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+            new BedrockTownChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
+        });
         this.server.check("switched off the town stays and stays protected, without the warp", () -> {
             this.server.space("disable duck_town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isEmpty(), "still a warp");

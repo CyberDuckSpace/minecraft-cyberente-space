@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
@@ -63,25 +64,36 @@ final class TestPlayer implements AutoCloseable {
     private static final int STORAGE = 36;
 
     private final ServerTestPlugin test;
-    private final UUID id = UUID.randomUUID();
+    private final UUID id;
     private final String name;
 
     private @Nullable Object connection;
     private @Nullable Object channel;
 
-    private TestPlayer(ServerTestPlugin test, String name) {
+    private TestPlayer(ServerTestPlugin test, String name, UUID id) {
         this.test = test;
         this.name = name;
+        this.id = id;
     }
 
     static TestPlayer joined(ServerTestPlugin test, String name) throws Exception {
-        TestPlayer player = new TestPlayer(test, name);
+        return joined(test, name, UUID.randomUUID());
+    }
+
+    /** @param id also says whether he plays on Bedrock, see {@link BedrockPlayer} */
+    static TestPlayer joined(ServerTestPlugin test, String name, UUID id) throws Exception {
+        TestPlayer player = new TestPlayer(test, name, id);
         player.join();
         return player;
     }
 
     UUID id() {
         return this.id;
+    }
+
+    /** Runs {@code action} where he may be touched, and waits for it. "On his thread" means in here. */
+    <T> T act(Callable<T> action) throws Exception {
+        return this.test.onServer(action);
     }
 
     /** On the server. The game replaces the player on a join, so do not keep him. */
@@ -285,7 +297,7 @@ final class TestPlayer implements AutoCloseable {
     }
 
     /** A copy: other threads may send something at the same time. */
-    private Stream<Object> packets() throws ReflectiveOperationException {
+    Stream<Object> packets() throws ReflectiveOperationException {
         return Stream.<Object>of(((Queue<?>) call(this.channel, "outboundMessages")).toArray())
                 .filter(Objects::nonNull);
     }
@@ -304,11 +316,11 @@ final class TestPlayer implements AutoCloseable {
             float.class, Float.class,
             double.class, Double.class);
 
-    private Object handle() throws ReflectiveOperationException {
+    Object handle() throws ReflectiveOperationException {
         return call(player(), "getHandle");
     }
 
-    private Object listener() throws ReflectiveOperationException {
+    Object listener() throws ReflectiveOperationException {
         Object handle = handle();
         return field(handle.getClass(), "connection").get(handle);
     }
@@ -317,15 +329,15 @@ final class TestPlayer implements AutoCloseable {
         return Class.forName(name);
     }
 
-    private static Object constant(String type, String name) throws ReflectiveOperationException {
+    static Object constant(String type, String name) throws ReflectiveOperationException {
         return field(type(type), name).get(null);
     }
 
-    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
+    static Field field(Class<?> type, String name) throws NoSuchFieldException {
         return type.getField(name);
     }
 
-    private static Object create(String type, Object... args) throws ReflectiveOperationException {
+    static Object create(String type, Object... args) throws ReflectiveOperationException {
         for (Constructor<?> constructor : type(type).getConstructors()) {
             if (takes(constructor, args)) return unwrapped(() -> constructor.newInstance(args));
         }
@@ -333,7 +345,7 @@ final class TestPlayer implements AutoCloseable {
     }
 
     /** @param target an object, or a class for a static method */
-    private static Object call(Object target, String name, Object... args) throws ReflectiveOperationException {
+    static Object call(Object target, String name, Object... args) throws ReflectiveOperationException {
         Class<?> type = target instanceof Class<?> itself ? itself : target.getClass();
         Method found = Stream.of(type.getMethods())
                 .filter(method -> method.getName().equals(name) && takes(method, args))
