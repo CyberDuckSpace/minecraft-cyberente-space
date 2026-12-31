@@ -76,13 +76,16 @@ public final class LentCar {
         this.car.hold(isHeld);
     }
 
-    /** Takes it away; whoever sits in it gets out. From any thread. */
+    /**
+     * Takes it away; whoever sits in it gets out. Also when it is gone: while cars are off its root is still there, and a new
+     * car would come from it. From any thread.
+     */
     public void takeBack() {
         this.scheduler.runOn(
-                this.car.seat(),
+                isGone() ? this.car.root() : this.car.seat(),
                 () -> {
                     this.fleet.dissolve(this.car);
-                    this.car.root().remove();
+                    this.fleet.take(this.car.root());
                 },
                 null);
     }
