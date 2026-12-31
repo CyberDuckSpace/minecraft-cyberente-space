@@ -343,6 +343,13 @@ public abstract class Fleet<V extends Vehicle> {
         forget(vehicle);
     }
 
+    /** Removes a root for good, with the vehicle that was built from it. On its region. */
+    void take(Marker root) {
+        V vehicle = this.vehicles.get(root.getUniqueId());
+        if (vehicle != null) dissolve(vehicle);
+        root.remove();
+    }
+
     /** Vehicles of a kind that is off: only their roots stay in the world. */
     public void hideDisabled() {
         for (V vehicle : this.vehicles.values()) {

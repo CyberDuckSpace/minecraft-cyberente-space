@@ -51,6 +51,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Adds the wings to finished main stations, once per world and also to stations from before. Only where players have built
@@ -152,8 +153,14 @@ public final class StationWings {
         private boolean isChanged(BlockPos pos, Material type) {
             return !this.base.terrain().natural().test(type)
                     && type != AirBlock.DUCT
-                    && this.base.blocks().get(pos) != type
+                    && !isSame(this.base.blocks().get(pos), type)
                     && this.finished.stream().noneMatch(place -> place.solid().get(pos) == type);
+        }
+
+        /** Grass under a wall and trampled fields become dirt by themselves. */
+        private static boolean isSame(@Nullable Material built, Material present) {
+            boolean isSoil = built == Material.GRASS_BLOCK || built == Material.FARMLAND;
+            return built == present || isSoil && present == Material.DIRT;
         }
     }
 

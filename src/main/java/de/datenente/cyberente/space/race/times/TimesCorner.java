@@ -114,6 +114,7 @@ public final class TimesCorner {
 
     private void furnish(Location place, Things things) {
         if (things.car == null || things.car.isGone()) {
+            if (things.car != null) things.car.takeBack();
             things.car = this.cars.lend(place, CAR_COLOR, CAR_KMH, this.onClick).orElse(null);
             if (things.car != null) things.car.hold(true);
         }
