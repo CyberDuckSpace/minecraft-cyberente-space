@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.moon.station.StationChunks;
 import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.town.road.RoadSearch.Column;
+import de.datenente.cyberente.space.town.road.RoadSearch.Place;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -40,7 +41,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -59,27 +60,30 @@ public final class TownRoad {
     /** So far beside the straight line the road may go around something. */
     private static final int ASIDE = 56;
 
+    /** So many blocks the road is cut into a slope or raised over a hole. */
+    private static final int MOST_WORK = 12;
+
     private static final int CHUNK = 16;
 
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final StationChunks chunks;
-    private final Predicate<Material> natural;
-    private final BiPredicate<World, BlockPos> isOurs;
+    private final Function<World, Nature> natures;
 
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
 
-    /**
-     * @param natural what lies and grows in the landscape by itself
-     * @param isOurs whether a place is protected, so that no player has built there
-     */
-    public TownRoad(
-            Logger logger, TaskScheduler scheduler, Predicate<Material> natural, BiPredicate<World, BlockPos> isOurs) {
+    /** What lies and grows in a landscape by itself; everything else somebody has built. */
+    @FunctionalInterface
+    public interface Nature {
+        boolean has(int x, int z, Material type);
+    }
+
+    /** @param natures of a world, one for each road and then only for one thread */
+    public TownRoad(Logger logger, TaskScheduler scheduler, Function<World, Nature> natures) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.chunks = new StationChunks(scheduler);
-        this.natural = natural;
-        this.isOurs = isOurs;
+        this.natures = natures;
     }
 
     /**
@@ -87,11 +91,12 @@ public final class TownRoad {
      *
      * @param start just outside of the station
      * @param ends just outside of the gates of the town
-     * @param isTown the ground of the town, at any height: the road changes nothing there
+     * @param isClosed the ground of the station and the town, at any height: the road changes nothing there
      */
-    public void lay(World world, BlockPos start, List<BlockPos> ends, Predicate<BlockPos> isTown) {
+    public void lay(World world, BlockPos start, List<BlockPos> ends, Predicate<BlockPos> isClosed) {
         if (world.getPersistentDataContainer().has(LAID) || !this.working.add(world.getUID())) return;
         Set<Column> gates = ends.stream().map(TownRoad::column).collect(Collectors.toUnmodifiableSet());
+        Nature nature = this.natures.apply(world);
         int minHeight = world.getMinHeight();
         int maxHeight = world.getMaxHeight();
         this.chunks
@@ -100,13 +105,11 @@ public final class TownRoad {
                         snapshots -> {
                             RoadLand land = new RoadLand(
                                     snapshots,
-                                    this.natural,
-                                    at -> this.isOurs.test(world, new BlockPos(at.x(), start.y(), at.z())),
-                                    at -> isTown.test(new BlockPos(at.x(), start.y(), at.z())),
+                                    nature,
+                                    at -> isClosed.test(new BlockPos(at.x(), start.y(), at.z())),
                                     minHeight,
                                     maxHeight);
-                            List<Column> road = RoadSearch.find(column(start), gates, land);
-                            return RoadPlan.of(road, land);
+                            return RoadPlan.of(find(column(start), gates, land), land);
                         },
                         this.scheduler::runAsync)
                 .thenCompose(plan -> place(world, plan))
@@ -115,6 +118,12 @@ public final class TownRoad {
                     if (error == null) return;
                     this.logger.log(Level.WARNING, "The road to the town could not be laid", error);
                 });
+    }
+
+    /** Over the ground as it is; only if there is no such way with cuts, ramps and bridges. */
+    static List<Place> find(Column start, Set<Column> gates, RoadSearch.Land land) {
+        List<Place> road = RoadSearch.find(start, gates, land, 0);
+        return road.isEmpty() ? RoadSearch.find(start, gates, land, MOST_WORK) : road;
     }
 
     /** The lamps come last: what stands beside a road that is half done would be in the way of its other half. */

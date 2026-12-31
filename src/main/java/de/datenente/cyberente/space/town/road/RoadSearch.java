@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /** The easiest way through a landscape: around trees, cliffs and buildings, and over water only if there is no other way. */
 final class RoadSearch {
@@ -40,6 +41,13 @@ final class RoadSearch {
     private static final double CLIMB = 3;
 
     private static final double WATER = 5;
+
+    /** For each block the road is cut into the ground or raised over it. */
+    private static final double WORK = 4;
+
+    /** A road that comes back to a column at another height does so within this many steps. */
+    private static final int LOOK_BACK = 64;
+
     private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     /** Seen from above, in the world. */
@@ -57,51 +65,110 @@ final class RoadSearch {
      */
     record Ground(int height, boolean isWater) {}
 
-    /** Empty where no road may go. */
-    @FunctionalInterface
+    /**
+     * A piece of the road.
+     *
+     * @param height of the block one walks on: mostly that of the ground
+     */
+    record Place(Column column, int height) {}
+
     interface Land {
+
+        /** Empty where no road may go. */
         Optional<Ground> at(Column column);
+
+        /** How deep a road may be cut into the ground of a column where one may go; its height if not at all. */
+        int lowest(Column column);
     }
 
-    private record Step(Column column, double cost) {}
+    /** @param before the piece that leads here, none at the start */
+    private record Step(Place place, double cost, @Nullable Step before) {}
 
-    private RoadSearch() {}
+    private final Land land;
+    private final int work;
+    private final Map<Place, Step> reached = new HashMap<>();
+    private final PriorityQueue<Step> open = new PriorityQueue<>(Comparator.comparingDouble(Step::cost));
 
-    /** From the start to the nearest of the ends, both included; empty if none can be reached. */
-    static List<Column> find(Column start, Set<Column> ends, Land land) {
-        Map<Column, Double> costs = new HashMap<>(Map.of(start, 0.0));
-        Map<Column, Column> before = new HashMap<>();
-        PriorityQueue<Step> open = new PriorityQueue<>(Comparator.comparingDouble(Step::cost));
-        open.add(new Step(start, 0));
-        while (!open.isEmpty()) {
-            Step step = open.remove();
-            Column column = step.column();
-            if (step.cost() > costs.get(column)) continue;
-            if (ends.contains(column)) return back(column, before);
-            Optional<Ground> from = land.at(column);
-            if (from.isEmpty()) continue;
+    private RoadSearch(Land land, int work) {
+        this.land = land;
+        this.work = work;
+    }
+
+    /**
+     * From the start to the nearest of the ends, both included and on the ground; empty if none can be reached.
+     *
+     * @param work so many blocks the road may lie below or above the ground
+     */
+    static List<Place> find(Column start, Set<Column> ends, Land land, int work) {
+        return land.at(start)
+                .map(ground -> new RoadSearch(land, work).find(new Place(start, ground.height()), ends))
+                .orElse(List.of());
+    }
+
+    private List<Place> find(Place start, Set<Column> ends) {
+        reach(new Step(start, 0, null));
+        while (!this.open.isEmpty()) {
+            Step step = this.open.remove();
+            Place place = step.place();
+            if (step != this.reached.get(place)) continue;
+            if (ends.contains(place.column()) && isOnGround(place)) return road(step);
             for (int[] way : STEPS) {
-                Column next = column.next(way);
-                Optional<Ground> to = land.at(next);
-                if (to.isEmpty() || Math.abs(to.get().height() - from.get().height()) > 1) continue;
-                double cost = step.cost() + cost(from.get(), to.get());
-                if (cost >= costs.getOrDefault(next, Double.MAX_VALUE)) continue;
-                costs.put(next, cost);
-                before.put(next, column);
-                open.add(new Step(next, cost));
+                Column next = place.column().next(way);
+                this.land.at(next).ifPresent(ground -> goOn(step, next, ground));
             }
         }
         return List.of();
     }
 
-    private static double cost(Ground from, Ground to) {
-        return 1 + CLIMB * Math.abs(to.height() - from.height()) + (to.isWater() ? WATER : 0);
+    private void reach(Step step) {
+        this.reached.put(step.place(), step);
+        this.open.add(step);
     }
 
-    private static List<Column> back(Column end, Map<Column, Column> before) {
-        List<Column> road = new ArrayList<>();
-        for (Column column = end; column != null; column = before.get(column)) road.add(column);
+    private void goOn(Step from, Column column, Ground ground) {
+        int height = from.place().height();
+        for (int next = height - 1; next <= height + 1; next++) {
+            if (!isAllowed(column, ground, next)) continue;
+            Place place = new Place(column, next);
+            double cost = from.cost() + cost(height, next, ground);
+            Step known = this.reached.get(place);
+            if (known != null && cost >= known.cost() || isCrossed(from, column)) continue;
+            reach(new Step(place, cost, from));
+        }
+    }
+
+    private static double cost(int from, int to, Ground ground) {
+        return 1 + CLIMB * Math.abs(to - from) + (ground.isWater() ? WATER : 0) + WORK * Math.abs(to - ground.height());
+    }
+
+    private boolean isAllowed(Column column, Ground ground, int height) {
+        if (Math.abs(height - ground.height()) > this.work) return false;
+        return height >= ground.height() || height >= this.land.lowest(column);
+    }
+
+    /** A column has only one height: the road must not climb by going to and fro or over itself. */
+    private boolean isCrossed(Step last, Column column) {
+        if (this.work == 0) return false;
+        Step step = last;
+        for (int i = 0; step != null && i < LOOK_BACK; i++) {
+            if (step.place().column().equals(column)) return true;
+            step = step.before();
+        }
+        return false;
+    }
+
+    private boolean isOnGround(Place place) {
+        return this.land
+                .at(place.column())
+                .filter(ground -> ground.height() == place.height())
+                .isPresent();
+    }
+
+    private static List<Place> road(Step end) {
+        List<Place> road = new ArrayList<>();
+        for (Step step = end; step != null; step = step.before()) road.add(step.place());
         Collections.reverse(road);
-        return List.copyOf(road);
+        long columns = road.stream().map(Place::column).distinct().count();
+        return columns == road.size() ? List.copyOf(road) : List.of();
     }
 }

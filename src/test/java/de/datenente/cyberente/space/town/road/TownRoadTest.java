@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.moon.station.Area;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.town.road.RoadSearch.Column;
+import de.datenente.cyberente.space.town.road.RoadSearch.Place;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.List;
@@ -69,19 +70,45 @@ class TownRoadTest {
                             blocks.at((pos.x() << 4) + (int) args[0], (int) args[1], (pos.z() << 4) + (int) args[2])));
         }
         Set<Material> built = Set.of(Material.OAK_PLANKS, Material.FARMLAND);
-        return new RoadLand(chunks, type -> !built.contains(type), column -> false, isTown, 0, 128);
+        return new RoadLand(chunks, (x, z, type) -> !built.contains(type), isTown, 0, 128);
     }
 
-    private static List<Column> road(RoadLand land) {
-        return RoadSearch.find(START, Set.of(END, new Column(90, 30)), land);
+    private static List<Place> road(RoadLand land) {
+        return TownRoad.find(START, Set.of(END, new Column(90, 30)), land);
+    }
+
+    /** What is there once the road is laid. */
+    private static Blocks laid(RoadPlan plan, Blocks blocks) {
+        return (x, y, z) -> {
+            String placed = plan.way().get(new BlockPos(x, y, z));
+            return placed == null ? blocks.at(x, y, z) : Material.matchMaterial(placed.split("\\[")[0]);
+        };
+    }
+
+    /** From the start to the end with steps of one block, each with something below and nothing in the way. */
+    private static void assertWalkable(List<Place> road, Blocks laid) {
+        assertEquals(START, road.getFirst().column());
+        assertEquals(END, road.getLast().column());
+        Place before = road.getFirst();
+        for (Place place : road) {
+            int x = place.column().x();
+            int z = place.column().z();
+            int away = Math.abs(x - before.column().x())
+                    + Math.abs(z - before.column().z());
+            assertTrue(away <= 1 && Math.abs(place.height() - before.height()) <= 1, before + " to " + place);
+            assertTrue(laid.at(x, place.height(), z) != Material.AIR, "nothing below " + place);
+            for (int up = 1; up <= RoadLand.HEAD_ROOM; up++) {
+                assertEquals(Material.AIR, laid.at(x, place.height() + up, z), "over " + place);
+            }
+            before = place;
+        }
     }
 
     @Test
     void overAMeadowItIsShort() {
         RoadLand land = land(MEADOW);
-        List<Column> road = road(land);
-        assertEquals(START, road.getFirst());
-        assertEquals(END, road.getLast());
+        List<Place> road = road(land);
+        assertWalkable(road, MEADOW);
         assertEquals(91, road.size());
         RoadPlan plan = RoadPlan.of(road, land);
         plan.way().keySet().forEach(pos -> assertEquals(GROUND, pos.y(), "only the ground changes"));
@@ -100,8 +127,8 @@ class TownRoadTest {
             return isHouse && y > GROUND - 2 && y < GROUND + 5 ? Material.OAK_PLANKS : MEADOW.at(x, y, z);
         };
         RoadLand land = land(village);
-        List<Column> road = road(land);
-        assertEquals(END, road.getLast());
+        List<Place> road = road(land);
+        assertEquals(END, road.getLast().column());
         RoadPlan plan = RoadPlan.of(road, land);
         List.of(plan.way(), plan.lamps())
                 .forEach(blocks -> blocks.keySet()
@@ -117,9 +144,9 @@ class TownRoadTest {
             return isCliff && y <= GROUND + 6 ? Material.STONE : MEADOW.at(x, y, z);
         };
         RoadLand land = land(river);
-        List<Column> road = road(land);
-        assertEquals(END, road.getLast());
-        assertTrue(road.stream().anyMatch(column -> column.x() == 52 && column.z() <= -20));
+        List<Place> road = road(land);
+        assertEquals(END, road.getLast().column());
+        assertTrue(road.stream().map(Place::column).anyMatch(column -> column.x() == 52 && column.z() <= -20));
         RoadPlan plan = RoadPlan.of(road, land);
         assertTrue(plan.way().entrySet().stream()
                 .filter(block -> block.getKey().x() >= 20 && block.getKey().x() <= 24)
@@ -134,16 +161,77 @@ class TownRoadTest {
         Area ground = Area.circle(END.x(), END.z() + radius + 1, radius);
         Column gate = new Column(END.x() - radius - 1, END.z() + radius + 1);
         RoadLand land = land(MEADOW, column -> ground.distance(column.x(), column.z()) <= 0);
-        List<Column> road = RoadSearch.find(START, Set.of(END), land);
-        assertEquals(END, road.getLast());
+        List<Place> road = TownRoad.find(START, Set.of(END), land);
+        assertEquals(END, road.getLast().column());
         RoadPlan plan = RoadPlan.of(road, land);
-        RoadPlan side = RoadPlan.of(RoadSearch.find(START, Set.of(gate), land), land);
+        RoadPlan side = RoadPlan.of(TownRoad.find(START, Set.of(gate), land), land);
         assertFalse(side.way().isEmpty());
         for (RoadPlan each : List.of(plan, side)) {
             List.of(each.way(), each.lamps())
                     .forEach(blocks -> blocks.keySet()
                             .forEach(pos -> assertTrue(ground.distance(pos.x(), pos.z()) > 0, "in the town: " + pos)));
         }
+    }
+
+    /** What stands there is no work of players, however high the town lies above the station. */
+    @Test
+    void itReachesTheGateNextToAHouseOfTheTown() {
+        Predicate<Column> isTown = column -> column.x() > END.x();
+        Blocks house = (x, y, z) -> x > END.x() && y > GROUND ? Material.OAK_PLANKS : MEADOW.at(x, y, z);
+        assertWalkable(road(land(house, isTown)), house);
+        assertTrue(road(land(house)).isEmpty(), "too close to a house of a player");
+    }
+
+    /** From one edge of the known land to the other, too steep for anybody on foot. */
+    @Test
+    void whereNoWayLeadsUpACliffItIsCutAndRaised() {
+        for (int high : new int[] {2, 7, 14}) {
+            Blocks cliff = (x, y, z) -> MEADOW.at(x, x < 40 ? y : y - high, z);
+            List<Place> up = road(land(cliff));
+            assertWalkable(up, laid(RoadPlan.of(up, land(cliff)), cliff));
+            Blocks down = (x, y, z) -> MEADOW.at(x, x < 40 ? y - high : y, z);
+            List<Place> road = road(land(down));
+            assertWalkable(road, laid(RoadPlan.of(road, land(down)), down));
+        }
+    }
+
+    /**
+     * Too little room for a straight ramp, and a lake around it: the ramp gets longer over the water, but never climbs on the
+     * spot, which would be easier.
+     */
+    @Test
+    void aRampInFrontOfACliffDoesNotCrossItself() {
+        Blocks cliff = (x, y, z) -> {
+            if (x >= 2) return MEADOW.at(x, y - 20, z);
+            return y == GROUND && z != 0 ? Material.WATER : MEADOW.at(x, y, z);
+        };
+        RoadLand land = land(cliff);
+        List<Place> road = road(land);
+        assertWalkable(road, laid(RoadPlan.of(road, land), cliff));
+        assertEquals(road.size(), road.stream().map(Place::column).distinct().count());
+    }
+
+    @Test
+    void aGorgeGetsABridge() {
+        Blocks gorge = (x, y, z) -> x < 38 || x > 44 ? MEADOW.at(x, y, z) : MEADOW.at(x, y + 7, z);
+        RoadLand land = land(gorge);
+        List<Place> road = road(land);
+        RoadPlan plan = RoadPlan.of(road, land);
+        assertWalkable(road, laid(plan, gorge));
+        assertTrue(plan.way().containsValue("spruce_slab[type=top]"));
+    }
+
+    /** A cut is a step lower than the water beside it: that would flow into it. */
+    @Test
+    void itIsNotCutIntoTheGroundBesideWaterOrACellar() {
+        Column column = new Column(40, 0);
+        assertTrue(land(MEADOW).lowest(column) < GROUND - 8);
+        Blocks pond = (x, y, z) -> x == 41 && z == 0 && y == GROUND - 1 ? Material.WATER : MEADOW.at(x, y, z);
+        assertEquals(GROUND - 1, land(pond).lowest(column));
+        Blocks cellar = (x, y, z) -> x == 43 && z == 0 && y == GROUND - 8 ? Material.OAK_PLANKS : MEADOW.at(x, y, z);
+        assertEquals(GROUND - 3, land(cellar).lowest(column));
+        Blocks house = (x, y, z) -> x == 44 && z == 0 && y == GROUND + 1 ? Material.OAK_PLANKS : MEADOW.at(x, y, z);
+        assertTrue(land(house).at(column).isEmpty());
     }
 
     /** After a restart in the middle the same road is found again. */
@@ -159,9 +247,19 @@ class TownRoadTest {
 
     @Test
     void withoutAWayThereIsNone() {
-        Blocks walled = (x, y, z) -> x == 40 && y <= GROUND + 10 ? Material.STONE : MEADOW.at(x, y, z);
-        RoadLand land = land(walled);
-        assertTrue(road(land).isEmpty());
-        assertTrue(RoadPlan.of(List.of(), land).way().isEmpty());
+        Blocks mountain = (x, y, z) -> x == 40 && y <= GROUND + 40 ? Material.STONE : MEADOW.at(x, y, z);
+        Blocks wall = (x, y, z) -> x == 40 && y == GROUND + 1 ? Material.OAK_PLANKS : MEADOW.at(x, y, z);
+        for (Blocks blocks : List.of(mountain, wall))
+            assertTrue(road(land(blocks)).isEmpty());
+        assertTrue(RoadPlan.of(List.of(), land(wall)).way().isEmpty());
+    }
+
+    /** Also where it leads over water. */
+    @Test
+    void aBridgeThatIsHalfDoneStaysABridge() {
+        Blocks river = (x, y, z) -> x >= 20 && x <= 30 && y == GROUND ? Material.WATER : MEADOW.at(x, y, z);
+        RoadPlan first = RoadPlan.of(road(land(river)), land(river));
+        Blocks half = (x, y, z) -> (x < 25 ? laid(first, river) : river).at(x, y, z);
+        assertEquals(first.way(), RoadPlan.of(road(land(half)), land(half)).way());
     }
 }

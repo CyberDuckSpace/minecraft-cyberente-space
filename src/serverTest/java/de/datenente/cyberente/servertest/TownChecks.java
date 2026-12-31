@@ -37,7 +37,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
@@ -50,7 +49,6 @@ final class TownChecks {
     private static final String EARTH = "earth";
     private static final String MARK = "quakenburg_town";
     private static final String WARP = "quakenburg";
-    private static final NamespacedKey ROAD = new NamespacedKey("cyberente", "quakenburg_road");
 
     /** Around the middle of the station of the earth. */
     private static final int STATION = 40;
@@ -94,13 +92,9 @@ final class TownChecks {
             int dz = Integer.signum(town[2] - station[2]) * far;
             isTrue(!this.bases.isProtected(town(dx, 0, dz)), "far away");
         });
-        this.server.check("a road leads to the town", () -> {
-            World earth = earth();
-            BaseChecks.patiently(
-                    () -> this.server.onServer(
-                            () -> earth.getPersistentDataContainer().has(ROAD)),
-                    "no road");
-        });
+        TownRoadChecks road = new TownRoadChecks(this.server, this.bases);
+        this.server.check("a road leads to the town", () -> road.isLaid(EARTH));
+        road.otherLandscapes();
         this.server.check(
                 "its missions can be done and paid, and the market sells",
                 () -> new TownMissionChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run());
