@@ -57,6 +57,7 @@ final class CommandSetup {
             Feature.MISSIONS,
             Feature.MARS,
             Feature.EARTH,
+            Feature.DUCK_TOWN,
             Feature.VERDANIA,
             Feature.LOBBY,
             Feature.SUIT,

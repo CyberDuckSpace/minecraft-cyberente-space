@@ -99,7 +99,6 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     private @Nullable RaceModule races;
     private @Nullable ShopModule shop;
-    private @Nullable TownSetup town;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
     private @Nullable FlagModule flags;
@@ -150,7 +149,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         PlanetModule planets = new PlanetModule(
                 this, shared, taskScheduler, messages, features, services.getTravelFade(), moon.zone());
         stations.warps(pads, planets.stations());
-        this.town = new TownSetup();
+        TownSetup townSetup = new TownSetup(context);
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
@@ -180,8 +179,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         SuitSetup suitSetup = gear.suits(pads);
         this.suits = suitSetup;
         gear.ores();
-        StationNpcs npcs = new StationNpcs(this, taskScheduler, NpcViewers.of(shared, services.getVanish()));
+        NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
+        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
+        Command townCommand = townSetup.residents(viewers);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -222,6 +223,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 recipesCommand,
                 worldsCommand,
                 sidebarCommand,
+                townCommand,
                 lobby.returnCommand(),
                 new BuildCommand(this.buildMode, messages)));
         commands.root();

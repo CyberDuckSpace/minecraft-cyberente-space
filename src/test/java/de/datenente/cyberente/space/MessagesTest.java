@@ -32,6 +32,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.suit.SuitPiece;
+import de.datenente.cyberente.space.town.residents.Townsfolk;
 import de.datenente.cyberente.space.vehicles.CarColors;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.ShipDestinations;
@@ -85,6 +86,7 @@ class MessagesTest {
             keys.add(ShipDestinations.nameKey(space));
         }
         for (Planet planet : Planet.values()) keys.add(planet.stationKey());
+        for (Townsfolk who : Townsfolk.values()) keys.addAll(List.of(who.nameKey(), who.linesKey()));
         CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))
                 .ids()

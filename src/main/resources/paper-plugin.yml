@@ -86,6 +86,9 @@ permissions:
   cyberente.suit:
     description: Erlaubt /suit und die Upgrade-Bank - Raumanzug ausbauen und seine Module benutzen.
     default: true
+  cyberente.town:
+    description: Erlaubt /town - Fridolins Führung durch Quakenburg und ob er grüßt.
+    default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.
     default: op

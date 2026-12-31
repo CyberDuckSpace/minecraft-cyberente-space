@@ -23,14 +23,54 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.Towns;
+import de.datenente.cyberente.space.town.guide.GuideModule;
+import de.datenente.cyberente.space.town.residents.DuckSpeech;
+import de.datenente.cyberente.space.town.residents.Ducks;
+import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import java.util.function.BooleanSupplier;
+import org.bukkit.command.Command;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
 final class TownSetup {
 
+    private final SpaceContext context;
     private final Towns towns = new Towns();
     private final RoleActions actions = new RoleActions();
+
+    TownSetup(SpaceContext context) {
+        this.context = context;
+    }
+
+    /** The ducks and Fridolin's tour. @return {@code /town} */
+    Command residents(NpcViewers viewers) {
+        BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
+        Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
+        DuckSpeech speech = new DuckSpeech(this.context.messages());
+        Residents residents = new Residents(ducks, this.actions, speech, enabled);
+        GuideModule guide = new GuideModule(
+                new GuideModule.Services(
+                        ducks,
+                        residents,
+                        this.actions,
+                        this.context.messages(),
+                        speech,
+                        this.context.core().getMenus(),
+                        this.context.core().getSettingStore(),
+                        viewers,
+                        this.towns::in),
+                enabled);
+        this.context.listen(ducks);
+        this.context.listen(residents);
+        this.context.listen(guide.visitors());
+        this.towns.onReady(residents::moveInto);
+        residents.start();
+        guide.start();
+        return guide.command();
+    }
 
     /** Where the town is, for everything that happens there. */
     Towns towns() {

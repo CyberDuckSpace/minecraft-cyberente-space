@@ -43,7 +43,8 @@ public record NpcViewers(Predicate<Player> bedrock, Predicate<Player> pack, Pred
                 core.getBedrockPlayers()::isBedrock, core.getResourcePackPlayers()::hasPack, vanish::isVanished);
     }
 
-    boolean seesSkin(Player player) {
+    /** Whether the models and skins of the pack are there for a player. */
+    public boolean seesSkin(Player player) {
         return this.pack.test(player) && !this.bedrock.test(player);
     }
 }
