@@ -87,8 +87,9 @@ public final class TownRoad {
      *
      * @param start just outside of the station
      * @param ends just outside of the gates of the town
+     * @param isTown the ground of the town, at any height: the road changes nothing there
      */
-    public void lay(World world, BlockPos start, List<BlockPos> ends) {
+    public void lay(World world, BlockPos start, List<BlockPos> ends, Predicate<BlockPos> isTown) {
         if (world.getPersistentDataContainer().has(LAID) || !this.working.add(world.getUID())) return;
         Set<Column> gates = ends.stream().map(TownRoad::column).collect(Collectors.toUnmodifiableSet());
         int minHeight = world.getMinHeight();
@@ -101,6 +102,7 @@ public final class TownRoad {
                                     snapshots,
                                     this.natural,
                                     at -> this.isOurs.test(world, new BlockPos(at.x(), start.y(), at.z())),
+                                    at -> isTown.test(new BlockPos(at.x(), start.y(), at.z())),
                                     minHeight,
                                     maxHeight);
                             List<Column> road = RoadSearch.find(column(start), gates, land);
