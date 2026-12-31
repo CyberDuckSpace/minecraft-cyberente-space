@@ -108,6 +108,10 @@ final class TownChecks {
             if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
         });
+        this.server.check("the town is there for Bedrock", () -> {
+            if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+            new BedrockTownChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
+        });
         // As the visitor
         if (ServerTestPlugin.DATABASE && !SpaceServerTest.FOLIA) workshop();
         this.server.check("switched off the town stays and stays protected, without the warp", () -> {

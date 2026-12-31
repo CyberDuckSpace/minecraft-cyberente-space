@@ -214,7 +214,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     "station-missions",
                     "station-shops",
                     "station-storage",
-                    "station-pads" -> Set.of("stations");
+                    "station-pads",
+                    "bedrock" -> Set.of("stations");
             case "bases" -> Set.of("station-air");
             case "ufos", "ships" -> Set.of("cars");
             case "parking", "owners", "freighter" -> Set.of("ships");
@@ -396,6 +397,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
         worldGroup("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new StationChestChecks(this).stations("test_moon");
+        });
+        worldGroup("bedrock", () -> {
+            new BedrockStationChecks(this, "test_moon").run();
+            new BedrockMenuChecks(this).run();
+            new BedrockTapChecks(this).run();
         });
         BaseChecks bases = new BaseChecks(this);
         worldGroup("bases", () -> {
@@ -1238,7 +1244,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return at(place, () -> nearby(place, Pig.class).size());
     }
 
-    private int roots(Location place) throws Exception {
+    int roots(Location place) throws Exception {
         return at(place, () -> nearby(place, Marker.class).size());
     }
 

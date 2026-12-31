@@ -96,6 +96,7 @@ final class RaceChecks {
         });
         this.server.check("every course is built and removed without anything left", this::builds);
         this.server.check("the lobby gets its corner with a car and the best times", () -> corner(lobby));
+        this.server.check("switching cars off and on leaves one car in the corner", () -> switchesCars(lobby));
         this.server.check("the races are switched off", () -> {
             this.server.answer("space features disable races");
             eventually(() -> world() == null, "the race world stays");
@@ -198,6 +199,25 @@ final class RaceChecks {
                         .toList());
         // As at the start of a race
         isTrue(yaws.contains(car.getYaw()), "the car looks to " + yaws + " instead of " + car.getYaw());
+    }
+
+    /** Off and on faster than the corner looks after its things, so the car comes back without it. */
+    private void switchesCars(String lobby) throws Exception {
+        Location car = RaceCorner.car(this.server.getServer().getWorld(lobby));
+        int one = cars(car);
+        this.server.space("disable cars");
+        eventually(() -> cars(car) == 0, "still a car");
+        this.server.space("enable cars");
+        eventually(() -> cars(car) > 0, "no car any more");
+        BaseChecks.patiently(() -> cars(car) == one, "more than one car");
+        // The corner looks every five seconds
+        Thread.sleep(6000);
+        isTrue(cars(car) == one, "parts of cars in the corner: " + cars(car) + " instead of " + one);
+    }
+
+    private int cars(Location place) throws Exception {
+        return this.server.at(
+                place, () -> place.getNearbyEntitiesByType(Interaction.class, 3).size());
     }
 
     /** Boards, and what a click on the car hits. */
