@@ -40,6 +40,8 @@ import de.datenente.cyberente.space.missions.MissionStage;
 import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.Way;
+import de.datenente.cyberente.space.town.TownLayout;
+import de.datenente.cyberente.space.town.build.TownBlueprint;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -132,6 +134,24 @@ class TownTaskTest {
         assertEquals(new Location(this.town.world, 100.5, 71, 205.5), start.jetty());
         assertEquals(new Location(this.town.world, 100.5, 71, 203.5), start.water());
         assertEquals(2, start.course().gates().size());
+    }
+
+    /** What the missions need of the town that is really built. */
+    @Test
+    void theBuiltTownHasEverything() {
+        TownLayout layout = TownBlueprint.create().layout();
+        this.town.use(layout);
+        for (MissionTask task : List.of(this.errand, this.search, this.race, this.repair)) {
+            assertTrue(task.isOpen(), task.toString());
+            assertTrue(task.place(step(task, 0), this.town.world).isPresent(), task.toString());
+        }
+        assertTrue(layout.spots(TownLayout.Kind.HIDE).size() >= 8, "a feather twice in one stage");
+        assertEquals(3, layout.spots(TownLayout.Kind.REPAIR).size());
+
+        RaceTask.Start start = this.race.start(this.town.world).orElseThrow();
+        assertEquals(4, start.course().gates().size());
+        double seconds = start.course().limitMillis(0) / 1000.0;
+        assertTrue(seconds > 20 && seconds < 40, seconds + " s");
     }
 
     @Test

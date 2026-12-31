@@ -75,7 +75,11 @@ final class TestTown {
     TestTown() {
         when(this.world.getUID()).thenReturn(new UUID(1, 1));
         when(this.world.getName()).thenReturn("earth");
-        TownPlace town = new TownPlace(this.world.getUID(), new BlockPos(100, 70, 200), LAYOUT);
+        use(LAYOUT);
+    }
+
+    void use(TownLayout layout) {
+        TownPlace town = new TownPlace(this.world.getUID(), new BlockPos(100, 70, 200), layout);
         when(this.towns.first()).thenReturn(Optional.of(town));
         when(this.towns.in(this.world)).thenReturn(Optional.of(town));
     }
