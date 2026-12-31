@@ -166,6 +166,11 @@ final class TestPlayer implements AutoCloseable {
     // endregion
 
     // region What he does
+    /** What only happens while a client is connected: others learn what he has in the hands. On the server. */
+    void tick() throws ReflectiveOperationException {
+        call(handle(), "doTick");
+    }
+
     /** Clicks with the main hand on the top of the block. On the server. */
     void rightClick(Block block) throws ReflectiveOperationException {
         Object handle = handle();
@@ -282,6 +287,21 @@ final class TestPlayer implements AutoCloseable {
             names.add((String) call(call(sent, "getSound"), "getRegisteredName"));
         }
         return names;
+    }
+
+    /** What he was told somebody else has in the hands, since the last {@link #forgetPackets}. On the server. */
+    List<ItemStack> handsOf(Entity holder) throws ReflectiveOperationException {
+        List<ItemStack> items = new ArrayList<>();
+        for (Object sent : packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSetEquipmentPacket")) continue;
+            if (!call(sent, "getEntity").equals(holder.getEntityId())) continue;
+            for (Object slot : (List<?>) call(sent, "getSlots")) {
+                if (!call(slot, "getFirst").toString().equals("MAINHAND")) continue;
+                Class<?> converter = type("org.bukkit.craftbukkit.inventory.CraftItemStack");
+                items.add((ItemStack) call(converter, "asBukkitCopy", call(slot, "getSecond")));
+            }
+        }
+        return items;
     }
 
     /** A copy: other threads may send something at the same time. */

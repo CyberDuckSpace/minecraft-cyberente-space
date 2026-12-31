@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.mining;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.tools.HandMotion;
 import java.util.Arrays;
 import java.util.function.BooleanSupplier;
 import org.bukkit.block.Block;
@@ -33,6 +34,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDamageAbortEvent;
 import org.bukkit.event.inventory.PrepareGrindstoneEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -44,12 +46,15 @@ final class MiningListener implements Listener {
 
     private final MiningTools tools;
     private final BlockMiner miner;
+    private final HandMotion motion;
     private final Messages messages;
     private final BooleanSupplier enabled;
 
-    MiningListener(MiningTools tools, BlockMiner miner, Messages messages, BooleanSupplier enabled) {
+    /** @param motion of the drill; the laser has its own button for that */
+    MiningListener(MiningTools tools, BlockMiner miner, HandMotion motion, Messages messages, BooleanSupplier enabled) {
         this.tools = tools;
         this.miner = miner;
+        this.motion = motion;
         this.messages = messages;
         this.enabled = enabled;
     }
@@ -75,6 +80,13 @@ final class MiningListener implements Listener {
         }
         this.tools.fit(player);
         this.miner.aim(player, block, event.getBlockFace());
+        if (this.tools.drill().isHeldBy(player)) this.motion.works(player);
+    }
+
+    /** The button is up, or the player looks at another block. */
+    @EventHandler
+    public void onStop(BlockDamageAbortEvent event) {
+        if (this.tools.drill().is(event.getItemInHand())) this.motion.pauses(event.getPlayer());
     }
 
     private @Nullable String problem(Block block) {
@@ -96,6 +108,7 @@ final class MiningListener implements Listener {
         if (!this.tools.isHeldBy(player) || this.miner.isTakingAlong(player)) return;
         this.miner.takeAlong(player, event.getBlock(), this.tools.power(player).blocks());
         this.tools.drain(player);
+        if (this.tools.drill().isHeldBy(player)) this.motion.worksOnce(player);
     }
 
     /** It would take the luck away and give experience for it, and the tool gets it back with the next click. */
@@ -109,5 +122,6 @@ final class MiningListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         this.miner.forget(event.getPlayer());
+        this.motion.forget(event.getPlayer());
     }
 }

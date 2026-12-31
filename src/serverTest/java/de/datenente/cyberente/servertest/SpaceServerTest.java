@@ -184,6 +184,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("gravity", () -> new GravityChecks(this).run());
         group("guns", () -> new GunChecks(this).run());
         group("mining", () -> new MiningChecks(this).run());
+        group("motion", () -> new HandMotionChecks(this).run());
         group("guards", () -> new GuardChecks(this).run());
         group("rockets", () -> new RocketChecks(this).run());
         group("planes", () -> new PlaneChecks(this).run());

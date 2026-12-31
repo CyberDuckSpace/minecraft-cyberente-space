@@ -25,6 +25,7 @@ Mit `miningTools`, aus dem Shop oder von der [Werkbank](../recipes.md). Beide ze
   Fahrzeuge.
 - **Folia:** Der Laser reicht nur bis zum Rand der eigenen Region.
 - **Ohne Resource Pack** sieht der Bohrer aus wie eine Eisenspitzhacke, der Laser wie eine Böenrute.
+- **Bewegung (Java mit Resource Pack):** Der Bohrkopf dreht sich, solange die Taste gedrückt ist, der Laser glüht. Andere sehen es auch, siehe [Waffen](combat.md#waffen).
 
 ## Aufrüsten
 
