@@ -124,6 +124,10 @@ final class BaseChecks {
             load(house);
             this.server.at(house, () -> {
                 house.getBlock().setType(Material.BRICKS);
+                // What becomes of the grass under the wall of the greenhouse
+                house.getWorld()
+                        .getBlockAt(station[0] - 2, station[1], station[2] - 41)
+                        .setType(Material.DIRT);
                 return true;
             });
             this.server.space("enable bases");
