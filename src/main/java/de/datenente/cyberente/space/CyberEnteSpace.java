@@ -180,8 +180,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         SuitSetup suitSetup = gear.suits(pads);
         this.suits = suitSetup;
         gear.ores();
-        StationNpcs npcs = new StationNpcs(this, taskScheduler, NpcViewers.of(shared, services.getVanish()));
+        NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
+        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
+        Command townCommand = townSetup.residents(viewers);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -231,6 +233,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 recipesCommand,
                 worldsCommand,
                 sidebarCommand,
+                townCommand,
                 lobby.returnCommand(),
                 new BuildCommand(this.buildMode, messages)));
         commands.root();

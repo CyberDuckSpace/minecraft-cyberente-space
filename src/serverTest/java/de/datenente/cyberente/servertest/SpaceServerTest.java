@@ -128,7 +128,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
                 "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases",
-                "suit", "auction")) {
+                "suit", "auction", "town")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -191,6 +191,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("upgrades", () -> new UpgradeChecks(this).run());
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
+        group("residents", () -> new TownResidentChecks(this).run());
     }
 
     @Override

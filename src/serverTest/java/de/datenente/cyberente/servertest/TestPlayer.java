@@ -44,6 +44,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -186,6 +187,15 @@ final class TestPlayer implements AutoCloseable {
                 hit);
     }
 
+    /** Clicks with the main hand on an entity in reach, as Java does. On the server. */
+    void rightClick(Entity entity) throws ReflectiveOperationException {
+        Object middle = create("net.minecraft.world.phys.Vec3", 0.0, entity.getHeight() / 2, 0.0);
+        Object hand = constant("net.minecraft.world.InteractionHand", "MAIN_HAND");
+        Object packet =
+                create(NETWORK + "protocol.game.ServerboundInteractPacket", entity.getEntityId(), hand, middle, false);
+        call(listener(), "handleInteract", packet);
+    }
+
     /** Left click on a slot of the open window. On the server. */
     void click(int slot) throws ReflectiveOperationException {
         click(slot, "PICKUP");
@@ -252,6 +262,16 @@ final class TestPlayer implements AutoCloseable {
                 .filter(sent -> sent.getClass().getSimpleName().equals(packet))
                 .map(Object::toString)
                 .collect(Collectors.joining("\n"));
+    }
+
+    /** The text of all chat messages since the last {@link #forgetPackets}. On the server. */
+    String chat() throws ReflectiveOperationException {
+        List<String> lines = new ArrayList<>();
+        for (Object sent : packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSystemChatPacket")) continue;
+            lines.add((String) call(call(sent, "content"), "getString"));
+        }
+        return String.join("\n", lines);
     }
 
     /** Names of the sounds he heard since the last {@link #forgetPackets}. On the server. */
