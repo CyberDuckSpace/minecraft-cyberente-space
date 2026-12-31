@@ -46,6 +46,8 @@ import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.TaskSettings;
+import de.datenente.cyberente.space.waiting.GroupItems;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
@@ -53,6 +55,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -61,8 +64,11 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** The missions as another plugin and an admin use them. The player is in the database, but not on the server. */
@@ -135,9 +141,11 @@ final class MissionChecks {
         this.test.check("an old missions.json keeps its missions and gets the new ones", this::oldFile);
         this.test.check("a far stage finds a place without loading chunks", this::farPlace);
         this.test.check("another plugin registers a kind, a leader and a mission", this::registers);
+        this.test.check("items that are handed in are put aside with their number", this::putsAside);
         if (!ServerTestPlugin.DATABASE) return;
         this.test.check("a mission of another plugin starts, ends and is told", this::playsThrough);
         this.test.check("a claimed reward waits for the player file until it is there once", this::grants);
+        this.test.check("items that are handed in are counted or not, also after a crash", this::handsIn);
         this.test.check("a mission fails for each reason and has a break", this::fails);
         this.test.check("/mission admin changes missions from the console", this::admin);
         this.test.check("/mission admin asks before something is lost", this::confirms);
@@ -264,6 +272,51 @@ final class MissionChecks {
         for (Object grant : (List<?>) await(future(database, "openGrants", PLAYER)))
             ids.add((String) call(grant, "id"));
         return ids;
+    }
+
+    /** What the player file asks for after a crash. */
+    private void handsIn() throws Exception {
+        Object database = field(field(this.missions, "control"), "database");
+        Mission ping = mission("ping");
+        isDone(await(this.missions.give(PLAYER, ping)));
+        await(future(database, "advance", PLAYER, ping, "counted"));
+        Set<String> asked = Set.of("counted", "lost");
+        Object counted = await(future(database, "countedHandIns", PLAYER, asked));
+        isTrue(counted.equals(Set.of("counted")), "counted " + counted);
+
+        isDone(await(this.missions.cancel(PLAYER, ping)));
+        heard("accepted ping", "cancelled ping");
+
+        counted = await(future(database, "forgetHandIns", PLAYER, asked));
+        isTrue(counted.equals(Set.of("counted")), "forgotten " + counted);
+        await(future(database, "forgetHandIns", PLAYER, Set.of()));
+        counted = await(future(database, "countedHandIns", PLAYER, asked));
+        isTrue(counted.equals(Set.of()), "still there " + counted);
+    }
+
+    /** Written and read as in the file of a player. */
+    private void putsAside() throws Exception {
+        this.test.onServer(() -> {
+            PersistentDataContainer data = ItemStack.of(Material.PAPER)
+                    .getItemMeta()
+                    .getPersistentDataContainer()
+                    .getAdapterContext()
+                    .newPersistentDataContainer();
+            GroupItems items = new GroupItems("space", List.of(ItemStack.of(Material.DIAMOND, 3)));
+            Class<?> type = Class.forName(
+                    "de.datenente.cyberente.space.missions.HandIn", true, Missions.class.getClassLoader());
+            Constructor<?> made = type.getDeclaredConstructor(String.class, GroupItems.class);
+            made.setAccessible(true);
+            call(made.newInstance("one", items), "add", data);
+            call(made.newInstance("two", items), "add", data);
+            Method remove = type.getDeclaredMethod("remove", PersistentDataContainer.class, String.class);
+            remove.setAccessible(true);
+            Object first = ((Optional<?>) remove.invoke(null, data, "one")).orElseThrow();
+            isTrue(call(first, "items").equals(items), "read as " + first);
+            isTrue(remove.invoke(null, data, "one").equals(Optional.empty()), "twice");
+            isTrue(((Optional<?>) remove.invoke(null, data, "two")).isPresent() && data.isEmpty(), "still there");
+            return true;
+        });
     }
 
     // region Not public

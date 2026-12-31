@@ -45,7 +45,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -91,8 +90,8 @@ class PartyDeskTest {
         MissionBoard board = new MissionBoard(this.missions, this.rules, runs, () -> true);
         board.arrive(this.anna);
         board.learn(ANNA, Map.of("crystals", this.started));
-        MissionSteps steps = new MissionSteps(Logger.getAnonymousLogger(), this.scheduler, this.messages);
-        new PartyDesk(steps, this.messages, this.rules, board, runs, mock())
+        MissionSteps steps = new MissionSteps(this.scheduler, this.messages);
+        new PartyDesk(steps, this.messages, this.rules, board, runs, mock(), mock())
                 .share(this.anna, this.own, PartyMode.TOGETHER, expected, this.followed::add);
         return board;
     }

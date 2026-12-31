@@ -151,7 +151,7 @@ final class PartyMissionChecks {
             isTrue(shared.stepId().equals(before.stepId()), "her things are not good any more");
             isTrue(!PartyMissionChecks.<Boolean>get(await(share(party, before, mode)), "isDone"), "shared twice");
 
-            Object done = await(ask("advance", party, shared, shared.missing(), true));
+            Object done = await(ask("advance", party, shared, shared.missing(), true, null));
             List<UUID> finished = get(done, "finished");
             isTrue(finished.equals(mode.equals("TOGETHER") ? List.of(anna, ben) : List.of(anna)), "paid " + finished);
             isTrue(own(anna).progress().completed() == 0, "counted although it is locked for her");

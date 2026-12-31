@@ -289,7 +289,7 @@ public final class MissionModule {
         kind(
                 RepairTask.TYPE,
                 RepairTask.factory(messages, places),
-                new SiteWork(sites, new RepairAction(tasks, messages, counter, sites)));
+                new SiteWork(sites, new RepairAction(messages, counter, sites)));
         kind(
                 SignalTask.TYPE,
                 TaskSettings.Factory.always(new SignalTask(messages, places)),

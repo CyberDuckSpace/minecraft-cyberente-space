@@ -31,7 +31,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import java.util.logging.Logger;
 import org.bukkit.entity.Player;
 
 /**
@@ -43,13 +42,11 @@ final class MissionSteps {
     /** While another step of the player is saved, the next one waits for this long. */
     static final long RETRY_TICKS = 5L;
 
-    private final Logger logger;
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Set<UUID> busy = ConcurrentHashMap.newKeySet();
 
-    MissionSteps(Logger logger, TaskScheduler scheduler, Messages messages) {
-        this.logger = logger;
+    MissionSteps(TaskScheduler scheduler, Messages messages) {
         this.scheduler = scheduler;
         this.messages = messages;
     }
@@ -67,19 +64,19 @@ final class MissionSteps {
         this.busy.remove(player);
     }
 
-    /** Runs {@code work} and then {@code next}, or {@code undo} if it failed, on the player's thread. */
-    <T> void step(Player player, Supplier<CompletableFuture<T>> work, Runnable undo, Consumer<T> next) {
+    /**
+     * Runs {@code work} and then {@code next}, or {@code undo} if it failed, on the player's thread.
+     *
+     * @return false if another step is running: then nothing happens
+     */
+    <T> boolean step(Player player, Supplier<CompletableFuture<T>> work, Runnable undo, Consumer<T> next) {
         UUID uuid = player.getUniqueId();
-        if (!begin(uuid)) return;
+        if (!begin(uuid)) return false;
         work.get()
                 .whenComplete((answer, error) -> run(
                         player,
                         () -> {
                             end(uuid);
-                            if (error != null) {
-                                this.logger.warning(
-                                        uuid + " left while the database failed, handed in items may be lost");
-                            }
                         },
                         () -> {
                             end(uuid);
@@ -90,6 +87,7 @@ final class MissionSteps {
                             undo.run();
                             this.messages.send(player, "mission.unavailable");
                         }));
+        return true;
     }
 
     /** Like {@link #begin} for what is not done by the player: waits until their step is saved. */

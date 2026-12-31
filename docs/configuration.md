@@ -703,7 +703,7 @@ Gruppe, teilen sie diese Daten.
 
 | Datenart in `sync` | Tabellen |
 |---|---|
-| `missions` | `space_missions`, `space_daily_missions`, `space_points`, `space_coin_rewards`, `space_party_missions`, `space_party_workers`, `space_party_rewards`, `space_reward_grants`, `space_sales`, `space_sale_days` (Ankauf) |
+| `missions` | `space_missions`, `space_daily_missions`, `space_points`, `space_coin_rewards`, `space_party_missions`, `space_party_workers`, `space_party_rewards`, `space_reward_grants`, `space_hand_ins`, `space_sales`, `space_sale_days` (Ankauf) |
 | `space` | `flags`, `space_storage`, `space_storage_deliveries`, `space_station_chest`, `space_station_chest_log`, `space_crates`, `space_cargo_boxes`, `space_orders`, `space_vehicle_controls`, `space_vehicle_backups`, `space_race_times` |
 | `bank` | `space_auction`, `space_race_stakes`, `space_payouts` |
 
@@ -712,7 +712,7 @@ Standard ist nur `bank` geteilt: Auktionshaus, Einsätze und Auszahlungen gelten
 `old_<name>` um, die neuen beginnen leer.
 
 Kommt eine Datenart in eine andere Gruppe, kopiert Core beim Start, was der neuen Gruppe fehlt; die alten Zeilen bleiben als Sicherung. Nicht kopiert
-werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen, herausgegebene Belohnungen, die Sicherungen eben
+werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen, herausgegebene Belohnungen, gezählte Abgaben, die Sicherungen eben
 hingestellter Fahrzeuge und die Angebote des Auktionshauses:
 Sie bleiben unter dem alten Schlüssel.
 
@@ -721,8 +721,8 @@ Sie bleiben unter dem alten Schlüssel.
 Missionen speichern in der Datenbank aus der `mysql.json` von Core. Die Tabellen `space_missions` (Fortschritt),
 `space_daily_missions` (Tagesmissionen), `space_points` (verdiente Punkte und was davon als Space Coins ausgezahlt ist),
 `space_coin_rewards` (Coin-Items, die noch ausstehen),
-`space_party_missions` und `space_party_workers` (Mission jeder Party), `space_party_rewards` (noch nicht abgeholte Anteile) und
-`space_reward_grants` (herausgegebene Belohnungen, bis sie in der Spielerdatei dieses Servers stehen) legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück. Wer genau in dieser Zeit den Server verlässt, kann sie verlieren (Hinweis im Log).
+`space_party_missions` und `space_party_workers` (Mission jeder Party), `space_party_rewards` (noch nicht abgeholte Anteile),
+`space_reward_grants` (herausgegebene Belohnungen, bis sie in der Spielerdatei dieses Servers stehen) und `space_hand_ins` (gezählte Abgaben, bis die Spielerdatei nicht mehr danach fragt) legt das Plugin selbst an und ergänzt neue Spalten. Ohne Verbindung meldet der Missionsleiter das nach etwa 30 Sekunden, abgegebene Items kommen zurück, sobald sie wieder da ist.
 
 Die Lager stehen in `space_storage` (eine Zeile je Seite mit Inhalt, Plätzen und Sperre) und `space_storage_deliveries` (Items, die auf Platz im
 Lager warten). Ein Lager gehört zum Namen der Welt: Wird sie unter demselben Namen neu erstellt, sind die Sachen noch da. Fällt die
