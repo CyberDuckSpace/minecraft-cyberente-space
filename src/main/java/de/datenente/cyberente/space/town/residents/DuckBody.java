@@ -210,6 +210,11 @@ public final class DuckBody {
         this.ducks.scheduler().runOn(this.carrier, this::vanish, null);
     }
 
+    /** One of its entities is no longer in the world. */
+    void lose(Entity part) {
+        if (part.equals(this.carrier)) vanish();
+    }
+
     /** All of it, whatever is still there. */
     private void vanish() {
         if (this.gone) return;

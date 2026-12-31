@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.town.residents;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.npc.NpcViewers;
@@ -109,6 +110,13 @@ public final class Ducks implements Listener {
         Entity entity = event.getEntity();
         if (markOf(entity).filter(mark -> !mark.equals(THIS_START)).isEmpty()) return;
         this.scheduler.runOn(entity, entity::remove, null);
+    }
+
+    /** Folia does not end the tasks of an entity whose chunk is unloaded, so its duck would never be gone. */
+    @EventHandler
+    public void onRemove(EntityRemoveFromWorldEvent event) {
+        DuckBody body = this.bodies.get(event.getEntity().getUniqueId());
+        if (body != null) body.lose(event.getEntity());
     }
     // endregion
 
