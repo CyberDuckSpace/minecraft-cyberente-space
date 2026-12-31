@@ -124,7 +124,7 @@ Hilfe-Thema), neues CyberEnte neben Space 0.2.10 lässt sie ruhen. Offen: echte 
 
 ## Zu prüfen: Wind für Flaggen
 
-Schalter `flag_wind`, aus bis ein Admin ihn einschaltet; Verhalten im [Konzept](../../../docs/concepts/flags.md#wind). Geprüft mit Unit-Tests (Richtung, Tempo, Weg um
+Schalter `flag_wind`, aus bis ein Admin ihn einschaltet; Verhalten im [Konzept](../../../docs/features/flags.md#wind). Geprüft mit Unit-Tests (Richtung, Tempo, Weg um
 Hindernisse, Abstand vom Mast) und auf Paper 26.3 mit simulierten Spielern an jeder Art von Mast, frei, unter der Spitze, gestreckt und mit Block daneben: aus
 wie bisher, ein- und ausschalten, Gewitter, weggehen und wiederkommen, Neustart, neue Wand neben dem Mast, Abschlagen am gedrehten Tuch, Richtung des Bedrock-Modells
 in den Daten. Pakete je Flagge: 225 Updates der 45 Displays pro Sekunde mit und ohne Wind, dazu mit Wind etwa eins pro Sekunde für die Klickflächen.
@@ -276,7 +276,7 @@ Geprüft mit Unit-Tests und auf Paper 26.3 mit simulierten Spielern: Tag, Nacht,
 Spiel verlassen, Einpacken, Ausschalten, neuer Zuschauer, Raumauto, Boot, Späher und Jäger; je Wechsel ein Paket, Java-Spieler
 bekommen keines. Servertests auf Paper 26.2, 26.3 und Folia. Das Aussehen nur in gerechneten Vorschauen des Packs.
 Offen, mit einem echten Bedrock-Client über Geyser: ob das Modell den Zustand liest (`q.skin_id`, siehe
-[Autos](../../../docs/concepts/cars.md#lichter)), Richtung und Helligkeit der Lichtkegel, Schein auf der Straße, Bremslichter am Tag, Wolken aus dem
+[Autos](../../../docs/vehicles.md#lichter-auf-bedrock)), Richtung und Helligkeit der Lichtkegel, Schein auf der Straße, Bremslichter am Tag, Wolken aus dem
 Auspuff, kleine Flamme der Schiffe, Felgen von außen.
 
 ## Zu prüfen: Autos als Item
@@ -364,7 +364,7 @@ Schalter `guards` und `safe_zones`, aus bis ein Admin sie einschaltet. Geprüft 
 Auftauchen und Versinken (Java und Bedrock, vor allem im Boden und die Drehung beim Zielen), Wachen in engen Räumen, viele Monster zugleich, Chunk entladen, Neustart, Folia mit Spielern.
 ## Zu prüfen: Kampfauto als eigene Entity auf Bedrock
 
-Schalter `bedrock_cars`, aus. Ein- und Ausschalten: [concepts/cars.md](../../../docs/concepts/cars.md#eigene-entity-für-bedrock). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
+Schalter `bedrock_cars`, aus. Ein- und Ausschalten: [Kampfauto auf Bedrock](../../../docs/configuration/vehicles.md#kampfauto-auf-bedrock). Geprüft auf Paper 26.3 mit Geyser 2.12.2 und einem
 Protokoll-Client, der nichts zeichnet: Ersetzen, Farbe, Tempo, Maul, Licht, Bremse, Schalter aus und an, weggehen und wiederkommen, Entfernen, ohne Erweiterung. Offen, nur am Gerät:
 Aussehen und Höhe, Sitz des Fahrers, Drehrichtung und Lenkung, Räder, Material der Lichter, Auspuff, Treffer und Einsteigen durch Antippen, Ruckeln. Die Prüfung, ob ein Spieler das
 Pack hat, lief nur in Unit-Tests. Danach entscheiden, ob die anderen Fahrzeuge folgen.
