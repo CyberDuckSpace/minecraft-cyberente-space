@@ -183,7 +183,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car(),
                 upgrades.tractorBeam());
         this.vehicles = vehicleModule;
-        SuitSetup suitSetup = gear.suits(mainStations);
+        SuitSetup suitSetup = gear.suits(mainStations, town, townSetup.towns());
         this.suits = suitSetup;
         gear.ores();
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());

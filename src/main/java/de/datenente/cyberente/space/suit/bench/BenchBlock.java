@@ -63,13 +63,16 @@ public final class BenchBlock {
     }
 
     public static boolean isBench(Block block) {
-        return look(block).isPresent();
+        return block.getType() == MATERIAL && look(block.getBlockData()).isPresent();
     }
 
-    private static Optional<BenchLook> look(Block block) {
-        return block.getType() == MATERIAL && block.getBlockData() instanceof MultipleFacing faces
-                ? BenchLook.of(faces.getFaces())
-                : Optional.empty();
+    /** The same for a block in a snapshot. */
+    public static boolean isBench(BlockData block) {
+        return block.getMaterial() == MATERIAL && look(block).isPresent();
+    }
+
+    private static Optional<BenchLook> look(BlockData block) {
+        return block instanceof MultipleFacing faces ? BenchLook.of(faces.getFaces()) : Optional.empty();
     }
 
     private static BlockData bench(BenchLook look) {

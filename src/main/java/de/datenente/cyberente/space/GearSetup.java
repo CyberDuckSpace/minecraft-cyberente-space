@@ -28,14 +28,21 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.mining.MiningModule;
+import de.datenente.cyberente.space.moon.station.BenchBuilder;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationBench;
 import de.datenente.cyberente.space.ores.OreListener;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.suit.bench.BenchPack;
+import de.datenente.cyberente.space.town.TownBench;
+import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
+import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 /** What players wear and carry: suits, ores, mining tools, and whom weapons hit. */
@@ -48,6 +55,8 @@ final class GearSetup {
 
     private @Nullable SuitSetup suits;
 
+    private final BenchPack pack = new BenchPack();
+
     GearSetup(SpaceContext context, Moon moon, GearUpgrades upgrades, BatterySetup battery) {
         this.context = context;
         this.moon = moon;
@@ -55,23 +64,31 @@ final class GearSetup {
         this.battery = battery;
     }
 
-    SuitSetup suits(MainStations stations) {
+    /** With a bench in each main station and in the workshop of Quakenburg. */
+    SuitSetup suits(MainStations stations, TownModule town, Towns towns) {
         BooleanSupplier hasModules = this.context.features().when(Feature.SUIT_MODULES);
-        BenchPack pack = new BenchPack();
+        Supplier<List<Component>> sign = () -> this.context.messages().lines("suit.bench.sign");
         StationBench bench = new StationBench(
+                this.context.logger(), this.context.scheduler(), stations, this.pack, hasModules, sign);
+        TownBench townBench = new TownBench(
                 this.context.logger(),
                 this.context.scheduler(),
-                stations,
-                pack,
-                hasModules,
-                () -> this.context.messages().lines("suit.bench.sign"));
+                new BenchBuilder(this.context.logger(), this.context.scheduler(), sign),
+                towns,
+                town::blueprint,
+                this.pack,
+                hasModules);
+        Runnable buildMissing = () -> {
+            bench.buildMissing();
+            townBench.buildMissing();
+        };
         this.context.features().onChange(Feature.SUIT_MODULES, on -> {
-            if (on) bench.buildMissing();
+            if (on) this.context.scheduler().runGlobal(buildMissing);
         });
-        pack.ask(
+        this.pack.ask(
                 this.context.core().getUpdaterModule(),
                 this.context.plugin().getServer().getConsoleSender(),
-                bench::buildMissing);
+                buildMissing);
         this.suits = new SuitSetup(new SuitSetup.Services(
                 this.context.plugin(),
                 this.context.core(),
@@ -86,6 +103,11 @@ final class GearSetup {
                 this.battery.power(),
                 this.battery.repairs()));
         return this.suits;
+    }
+
+    /** What the resource pack of the server has. */
+    BenchPack pack() {
+        return this.pack;
     }
 
     /** The ores of the planets, and the tools that find more of them. */

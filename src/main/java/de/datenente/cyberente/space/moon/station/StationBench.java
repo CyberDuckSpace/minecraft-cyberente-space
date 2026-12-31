@@ -27,18 +27,14 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.MainStations.Station;
-import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.planets.PlanetBase;
 import de.datenente.cyberente.space.planets.PlanetBase.Spot;
-import de.datenente.cyberente.space.suit.bench.BenchBlock;
 import de.datenente.cyberente.space.suit.bench.BenchLook;
 import de.datenente.cyberente.space.suit.bench.BenchPack;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -46,12 +42,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
-import org.bukkit.ChunkSnapshot;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
@@ -81,11 +73,10 @@ public final class StationBench {
 
     private final Logger logger;
     private final TaskScheduler scheduler;
-    private final StationChunks chunks;
+    private final BenchBuilder builder;
     private final MainStations stations;
     private final BenchPack pack;
     private final BooleanSupplier enabled;
-    private final Supplier<List<Component>> text;
     private final StationMarker marker = new StationMarker("station_bench");
     /** Whether the sign has the present name of the bench. */
     private final StationMarker signMarker = new StationMarker("station_bench_sign");
@@ -107,11 +98,10 @@ public final class StationBench {
             Supplier<List<Component>> text) {
         this.logger = logger;
         this.scheduler = scheduler;
-        this.chunks = new StationChunks(scheduler);
+        this.builder = new BenchBuilder(logger, scheduler, text);
         this.stations = stations;
         this.pack = pack;
         this.enabled = enabled;
-        this.text = text;
         stations.onReady(this::start);
     }
 
@@ -120,20 +110,8 @@ public final class StationBench {
         Bukkit.getWorlds().forEach(this::start);
     }
 
-    /**
-     * What to do in a world.
-     *
-     * @param places in the world, the best first
-     */
-    private record Job(World world, Station station, List<Spot> places, BenchLook look) {
-
-        List<ChunkPos> chunks() {
-            return this.places.stream()
-                    .map(place -> ChunkPos.of(place.feet()))
-                    .distinct()
-                    .toList();
-        }
-    }
+    /** What is being done in a world. */
+    private record Job(World world, Station station, BenchLook look) {}
 
     /** Where it can stand, relative to the middle and floor of the station. */
     static List<Spot> places(Planet planet, @Nullable PlanetBase base) {
@@ -155,10 +133,10 @@ public final class StationBench {
         List<Spot> places = places(station.planet(), station.base()).stream()
                 .map(place -> new Spot(place.feet().plus(station.middle()), place.yaw()))
                 .toList();
-        Job job = new Job(world, station, places, wanted);
-        this.chunks
-                .snapshots(world, job.chunks())
-                .thenCompose(snapshots -> isBuilt ? renew(job) : build(job, snapshots))
+        Job job = new Job(world, station, wanted);
+        (isBuilt
+                        ? this.builder.renew(world, places, wanted)
+                        : this.builder.build(world, new BenchBuilder.Building("the station", places), wanted))
                 .whenComplete((ignored, error) -> this.scheduler.runGlobal(() -> end(job, error)));
     }
 
@@ -186,49 +164,5 @@ public final class StationBench {
                 .filter(look -> look.name().equals(name))
                 .findFirst()
                 .orElse(BenchLook.NORMAL);
-    }
-
-    private CompletableFuture<Void> build(Job job, Map<ChunkPos, ChunkSnapshot> snapshots) {
-        String world = job.world().getName();
-        Spot place = job.places().stream()
-                .filter(spot -> BenchBlock.fits(
-                        type(snapshots, spot.feet()),
-                        type(snapshots, spot.feet().up(1))))
-                .findFirst()
-                .orElse(null);
-        if (place == null) {
-            this.logger.warning("No place for the suit bench in the station in world " + world
-                    + ": players have built there. An admin can put one there with /build and"
-                    + " /give @s cyberente:suit_bench");
-            return CompletableFuture.completedFuture(null);
-        }
-        this.logger.info("Adding a suit bench to the station in world " + world);
-        return this.chunks.visit(
-                job.world(),
-                List.of(ChunkPos.of(place.feet())),
-                chunk -> BenchBlock.place(block(chunk, place), place.look(), job.look(), this.text.get()));
-    }
-
-    /** Gives a bench its present look; those from before Space 2.4.0 also have their old name on the sign. */
-    private CompletableFuture<Void> renew(Job job) {
-        return this.chunks.visit(
-                job.world(),
-                job.chunks(),
-                chunk -> job.places().stream()
-                        .filter(place -> ChunkPos.of(place.feet()).equals(new ChunkPos(chunk.getX(), chunk.getZ())))
-                        .map(place -> block(chunk, place))
-                        .forEach(bench -> {
-                            BenchBlock.restyle(bench, job.look());
-                            BenchBlock.renameSign(bench, this.text.get());
-                        }));
-    }
-
-    private static Block block(Chunk chunk, Spot place) {
-        BlockPos pos = place.feet();
-        return chunk.getBlock(pos.x() & 15, pos.y(), pos.z() & 15);
-    }
-
-    private static Material type(Map<ChunkPos, ChunkSnapshot> snapshots, BlockPos pos) {
-        return snapshots.get(ChunkPos.of(pos)).getBlockType(pos.x() & 15, pos.y(), pos.z() & 15);
     }
 }

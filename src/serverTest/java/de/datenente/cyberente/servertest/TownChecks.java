@@ -78,6 +78,7 @@ final class TownChecks {
         });
         this.server.check("every block of the town is where it belongs", this::isComplete);
         this.server.check("the signs of the town are written and everything holds", this::isReadable);
+        new TownBenchChecks(this.server, this.bases).run();
         this.server.check(
                 "a charging pad comes into the finished town",
                 () -> new PadChecks(this.server).town(earth(), this.bases.mark(EARTH, MARK)));

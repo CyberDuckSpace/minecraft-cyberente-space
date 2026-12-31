@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -38,7 +39,7 @@ class BenchLookTest {
     @Test
     void eachPlanetHasItsOwn() {
         assertEquals(
-                Set.of(BenchLook.values()),
+                EnumSet.complementOf(EnumSet.of(BenchLook.TOWN)),
                 Arrays.stream(Planet.values()).map(BenchLook::on).collect(Collectors.toSet()));
     }
 
@@ -51,6 +52,6 @@ class BenchLookTest {
     void glowResinAndMushroomsAreNoBenches() {
         assertEquals(Optional.empty(), BenchLook.of(Set.of(BlockFace.UP)));
         assertEquals(Optional.empty(), BenchLook.of(Set.of(BlockFace.UP, BlockFace.NORTH)));
-        assertEquals(Optional.empty(), BenchLook.of(Set.of(BlockFace.NORTH, BlockFace.SOUTH)));
+        assertEquals(Optional.empty(), BenchLook.of(Set.of(BlockFace.NORTH, BlockFace.EAST)));
     }
 }
