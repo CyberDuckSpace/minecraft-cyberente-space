@@ -401,6 +401,99 @@
         { "amount": 3, "distance": [500, 800], "coins": 130, "experience": 450, "items": { "golden_apple": 4, "diamond": 8 } },
         { "amount": 4, "distance": [700, 1000], "coins": 180, "experience": 650, "items": { "golden_apple": 6, "diamond": 12 } }
       ]
+    },
+    {
+      "id": "quakenburg_tea",
+      "name": "Teekr\u00E4nzchen",
+      "description": "Heute kommt die halbe Stadt zum Tee. Seerosentee und Teichkekse gibt es am Markt.",
+      "leader": "mathilde",
+      "type": "mining",
+      "task": { "type": "deliver", "items": { "cyberente:water_lily_tea": 1, "cyberente:pond_biscuits": 1 } },
+      "repeatLast": true,
+      "coinItem": 5,
+      "stages": [
+        { "amount": 8, "coins": 26, "experience": 30, "items": { "bread": 8 } },
+        { "amount": 16, "coins": 50, "experience": 60, "items": { "cooked_beef": 8 } },
+        { "amount": 24, "coins": 70, "experience": 120, "items": { "golden_carrot": 8 } }
+      ]
+    },
+    {
+      "id": "quakenburg_guests",
+      "name": "G\u00E4stehaus",
+      "description": "Das G\u00E4stehaus ist leer bis auf die Betten. Kissen und K\u00F6rbe gibt es am Markt.",
+      "leader": "mathilde",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "deliver", "items": { "cyberente:pillow": 1, "cyberente:reed_basket": 1 } },
+      "repeatLast": true,
+      "coinItem": 8,
+      "stages": [
+        { "amount": 6, "coins": 38, "experience": 50, "items": { "torch": 16 } },
+        { "amount": 12, "coins": 72, "experience": 100, "items": { "bread": 16 } },
+        { "amount": 18, "coins": 104, "experience": 200, "items": { "golden_carrot": 12 } }
+      ]
+    },
+    {
+      "id": "quakenburg_errands",
+      "name": "Pakete f\u00FCr Quakenburg",
+      "description": "Die Post ist im Urlaub. Hol das Paket bei einer Ente ab und bring es zur n\u00E4chsten.",
+      "leader": "mathilde",
+      "type": "transport",
+      "task": { "type": "town_errand" },
+      "repeatLast": true,
+      "coinItem": 10,
+      "stages": [
+        { "amount": 1, "coins": 8, "experience": 30, "items": { "bread": 4 } },
+        { "amount": 2, "coins": 16, "experience": 70, "items": { "iron_ingot": 4 } },
+        { "amount": 3, "coins": 25, "experience": 140, "items": { "gold_ingot": 4 } }
+      ]
+    },
+    {
+      "id": "quakenburg_feathers",
+      "name": "Glitzerfedern suchen",
+      "description": "Der Wind hat Glitzerfedern verstreut. Lauf durch die Stadt: Je n\u00E4her du bist, desto w\u00E4rmer wird es.",
+      "leader": "mathilde",
+      "type": "salvage",
+      "task": { "type": "town_search" },
+      "repeatLast": true,
+      "coinItem": 15,
+      "stages": [
+        { "amount": 3, "coins": 10, "experience": 40, "items": { "bread": 8 } },
+        { "amount": 5, "coins": 25, "experience": 100, "items": { "iron_ingot": 8 } },
+        { "amount": 8, "coins": 40, "experience": 200, "items": { "gold_ingot": 4 } }
+      ]
+    },
+    {
+      "id": "quakenburg_race",
+      "name": "Teichrennen",
+      "description": "Am Steg wartet ein Boot. Fahr der Reihe nach durch alle Tore, bevor die Zeit um ist.",
+      "leader": "mathilde",
+      "type": "transport",
+      "requires": { "level": 2 },
+      "task": { "type": "pond_race" },
+      "repeatLast": true,
+      "coinItem": 15,
+      "stages": [
+        { "amount": 1, "coins": 15, "experience": 60, "items": { "bread": 8 } },
+        { "amount": 2, "coins": 28, "experience": 130, "items": { "cooked_beef": 8 } },
+        { "amount": 3, "coins": 40, "experience": 240, "items": { "golden_carrot": 8 } }
+      ]
+    },
+    {
+      "id": "quakenburg_repairs",
+      "name": "Es klemmt und klappert",
+      "description": "Turmuhr, Pumpe und Kran streiken. Die Teile gibt es am Markt. Klick dann an, was raucht.",
+      "leader": "mathilde",
+      "type": "salvage",
+      "requires": { "level": 2 },
+      "task": { "type": "town_repair", "items": { "cyberente:brass_gear": 2, "cyberente:copper_spring": 1, "cyberente:clockwork": 1 } },
+      "repeatLast": true,
+      "coinItem": 10,
+      "stages": [
+        { "amount": 1, "coins": 40, "experience": 70, "items": { "redstone": 8 } },
+        { "amount": 2, "coins": 72, "experience": 150, "items": { "iron_ingot": 8 } },
+        { "amount": 3, "coins": 100, "experience": 280, "items": { "gold_ingot": 4 } }
+      ]
     }
   ],
   "distances": true,
@@ -430,6 +523,12 @@
     "verdania_resin",
     "verdania_poachers",
     "verdania_animals",
-    "verdania_last_ones"
+    "verdania_last_ones",
+    "quakenburg_tea",
+    "quakenburg_guests",
+    "quakenburg_errands",
+    "quakenburg_feathers",
+    "quakenburg_race",
+    "quakenburg_repairs"
   ]
 }

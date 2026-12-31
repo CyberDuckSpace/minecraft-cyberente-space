@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.missions;
 
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,7 +47,15 @@ public record MissionStage(
         int coinItem) {
 
     /** Some items. */
-    public record Reward(MissionItem item, int amount) {}
+    public record Reward(MissionItem item, int amount) {
+
+        /** Takes all of them out of an inventory that has them. */
+        public static List<ItemStack> take(PlayerInventory inventory, List<Reward> kinds) {
+            return kinds.stream()
+                    .flatMap(kind -> kind.item().stacks(kind.item().take(inventory, kind.amount())).stream())
+                    .toList();
+        }
+    }
 
     /** Nearby and without an item with money. */
     public MissionStage(int number, int goal, int coins, int experience, List<Reward> rewards) {

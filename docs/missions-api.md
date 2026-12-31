@@ -30,6 +30,8 @@ missions.registerMission(json); // wie ein Eintrag in missions.json
   Platzes, ob jemand dort gebaut hat; dann findet `find` einen anderen. `missions.workers(assignment)` nennt alle, die gemeinsam daran arbeiten.
   `trip` sagt der Seitenleiste, ob gerade Ziel, Abgabe oder beides zählt (ohne Angabe beides).
 - **Missionsleiter** (`Leader`): stehen in den drei Gebäuden neben dem vorhandenen, so viele Blöcke daneben wie angegeben.
+  Wer eine eigene Figur hat, meldet ihre Stelle mit `missions.standAt(leader, place)` für Kompass und Weg und öffnet beim Klick mit
+  `missions.visit(player, leader, isNear)` das Menü. So macht es Bürgermeisterin Mathilde in Quakenburg.
 - **Mission**: Auch Einträge in der `missions.json` dürfen die neue Art und den neuen Leiter nennen. Sie warten, bis das Plugin da ist.
 
 Doppelte Namen und Fehler im Eintrag melden sich als `IllegalArgumentException`.
@@ -41,6 +43,8 @@ Alles geht aus jedem Thread; die Antwort kommt als `CompletableFuture`, nachdem 
 | Methode | Wirkung |
 |---|---|
 | `count(player, assignment)` | Ein Stück mehr geschafft; `false`, wenn der Spieler die Stufe nicht mehr verfolgt |
+| `countStep(player, assignment)` | Wie `count`, für alles, was es je Schritt nur einmal gibt: Machen es zwei einer Party zugleich, zählt einer. Auch `false`, wenn gerade ein anderer Schritt gespeichert wird |
+| `handInStep(player, assignment, taken)` | Wie `countStep`, kostet aber Material: `taken` nimmt es aus dem Inventar. Zählt der Schritt nicht, kommt es zurück, auch nach einem Absturz. Im Thread des Spielers |
 | `give(uuid, mission)` | Annehmen und verfolgen, ohne Level, Freischaltung und Pause zu prüfen |
 | `finish(uuid, mission)` | Stufe geschafft, mit Belohnung |
 | `fail(uuid, mission, reason)` | Gescheitert: keine Belohnung, Pause |

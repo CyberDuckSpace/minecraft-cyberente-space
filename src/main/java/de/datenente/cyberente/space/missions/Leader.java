@@ -60,13 +60,19 @@ public final class Leader implements Comparable<Leader> {
     public static final Leader ORION =
             builtIn("orion", "mission.leader.orion", NamedTextColor.LIGHT_PURPLE, Home.LOBBY);
 
+    /** The mayor of the town. One of its ducks, so nobody else appears for her. */
+    public static final Leader MATHILDE =
+            builtIn("mathilde", "mission.leader.mathilde", NamedTextColor.GOLD, Home.QUAKENBURG);
+
     /** The buildings with a place for leaders. */
     public enum Home {
         MOON_STATION("mission.leader.place.moon", Planet.MOON),
         MARS_STATION("mission.leader.place.mars", Planet.MARS),
         EARTH_STATION("mission.leader.place.earth", Planet.EARTH),
         VERDANIA_STATION("mission.leader.place.verdania", Planet.VERDANIA),
-        LOBBY("mission.leader.place.lobby", null);
+        LOBBY("mission.leader.place.lobby", null),
+        /** On the earth, but not in its station. */
+        QUAKENBURG("mission.leader.place.quakenburg", null);
 
         private final String nameKey;
         private final @Nullable Planet planet;

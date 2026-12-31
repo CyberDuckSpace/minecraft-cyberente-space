@@ -38,6 +38,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.jspecify.annotations.Nullable;
@@ -76,6 +77,9 @@ public final class SiteBuild {
 
         /** The place is marked, and the first blocks follow or are there from an earlier start; also more than once. */
         default void begun(World world, Entry entry) {}
+
+        /** The blocks of this chunk are placed. On the thread of its region. */
+        default void placed(Chunk chunk, Entry entry) {}
 
         /** The last block is placed. */
         void finished(World world, Entry entry);
@@ -134,7 +138,8 @@ public final class SiteBuild {
                             this.progress.begun(world, entry);
                             this.logger.info(describe(world, entry) + " is being built");
                         })
-                        .thenCompose(ignored -> this.chunks.place(world, placements, chunk -> {})))
+                        .thenCompose(ignored ->
+                                this.chunks.place(world, placements, chunk -> this.progress.placed(chunk, entry))))
                 .thenCompose(ignored -> onGlobal(() -> finish(world, entry)));
     }
 

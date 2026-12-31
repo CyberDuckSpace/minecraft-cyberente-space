@@ -190,7 +190,16 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.shop = shopModule;
         MissionSetup missionSetup = new MissionSetup(context, moon, gear, batteries.power());
         MissionModule missionModule = missionSetup.missions(
-                pads, planets.stations(), bases, compass, shopModule.guide(), combat, upgrades, vehicleModule);
+                pads,
+                planets.stations(),
+                bases,
+                compass,
+                shopModule.guide(),
+                combat,
+                upgrades,
+                vehicleModule,
+                townSetup.goods());
+        townSetup.trade(missionModule, shopModule);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone(), gear.hitRules());
