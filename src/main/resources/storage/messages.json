@@ -1776,6 +1776,7 @@
   "warp.moon-station": "Mondstation",
   "warp.earth-station": "Erdstation",
   "warp.verdania-station": "Station auf Verdania",
+  "warp.quakenburg": "Quakenburg",
   "warp.nether-station": "Netherschloss",
   "warp.end-station": "Endstation",
   "worlds.create-failed": "<red>Welt {0} konnte nicht erstellt werden.</red>",

@@ -172,6 +172,7 @@ Nur wenn ein Admin `earth` eingeschaltet hat.
 - Mit der alten Hauptwelt hat sie nichts zu tun: Portale führen nie dorthin. Stirbst du, wachst du in der Erdstation auf oder in deinem Bett, wenn es nicht in der alten Welt steht.
 - Mit `nether`: Das Portal in der Erdstation führt in ein **Schloss im Nether** mit Shop und Lager. Zurück geht es durch dasselbe Portal.
 - Mit `end`: Im **End** landet dein Raumschiff neben einer Glaskuppel auf der Dracheninsel, mit Shop und Lager. Der Drache kann sie nicht zerstören. Das Portal der Insel führt zur Erde.
+- Mit `duckTown`: Nahe der Erdstation liegt **Quakenburg**, die Stadt der Enten. Hin führt die Straße oder `/warp quakenburg`. Bauen kannst du dort nicht.
 - Mit `safeZones`: In den Stationen und 30 Blöcke drumherum nimmst du keinen Schaden, draußen schon.
 - Mit `guards`: **Wachen** halten die Stationen frei von Monstern. Draußen gibt es sie wie überall.
 
