@@ -39,6 +39,7 @@ import java.util.logging.Logger;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -47,7 +48,8 @@ import org.jspecify.annotations.Nullable;
  * again whether the player is still at the leader, and the database whether the step still fits.
  *
  * <p>Items leave the inventory before they are saved and come back if that fails. A finished mission is saved with
- * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving. What is done
+ * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving or a crash
+ * ({@link MissionRewards}). What is done
  * outside is up to the {@link MissionCounter}, and what is for a whole party to the {@link PartyDesk}.
  */
 public final class MissionDesk {
@@ -88,7 +90,7 @@ public final class MissionDesk {
         this.gear = gear;
         this.runs = runs;
         this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
-        this.rewards = new MissionRewards(this.steps, messages, database, rules, wallet, board, this.texts);
+        this.rewards = new MissionRewards(logger, this.steps, messages, database, rules, wallet, board, this.texts);
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
         PartyMenu partyMenu = new PartyMenu(menus, messages, rules, runs, this.party, this);
         this.menu = new MissionMenu(menus, messages, this.texts, rules, this, partyMenu, compass);
@@ -98,6 +100,11 @@ public final class MissionDesk {
                 new MissionControl(this.steps, messages, database, admin, board, runs, this.rewards, this.overview);
         this.counter = new MissionCounter(
                 this.steps, scheduler, messages, database, board, runs, this.rewards, this.overview, this.control);
+    }
+
+    /** Hands out what did not arrive before, when the player joins. */
+    Listener openRewards() {
+        return new OpenRewards(this.rewards);
     }
 
     /** What works without a leader. */

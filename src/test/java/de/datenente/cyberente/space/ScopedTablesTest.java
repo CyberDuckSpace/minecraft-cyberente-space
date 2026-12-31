@@ -68,6 +68,7 @@ class ScopedTablesTest {
             Map.entry("space_party_workers", DataKind.MISSIONS),
             Map.entry("space_party_rewards", DataKind.MISSIONS),
             Map.entry("space_coin_rewards", DataKind.MISSIONS),
+            Map.entry("space_reward_grants", DataKind.MISSIONS),
             Map.entry("flags", DataKind.SPACE),
             Map.entry("space_storage", DataKind.SPACE),
             Map.entry("space_storage_deliveries", DataKind.SPACE),

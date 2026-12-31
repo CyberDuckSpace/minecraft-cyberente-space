@@ -69,6 +69,7 @@ final class PartyMissionChecks {
                 core.getDatabases().openFor(test, MissionDatabase.ENTITIES),
                 new MissionRules(List.copyOf(missions.all())),
                 core.getCoreConfig().getDataScopes().key(DataKind.MISSIONS),
+                core.getCoreConfig().getServerId(),
                 Clock.systemDefaultZone());
     }
 

@@ -26,16 +26,31 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.logging.Logger;
+import java.util.stream.Collectors;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 
-/** Hands out what a finished stage brings, and tells what it unlocked. For the {@link MissionDesk}. */
+/**
+ * Hands out what a finished stage brings, and tells what it unlocked. For the {@link MissionDesk}.
+ *
+ * <p>The database gives a reward away as a {@link RewardGrant} of this server. The items reach the player file together
+ * with the id of the grant ({@link GrantMarks}), and only then does the database forget it. If the player leaves or the
+ * server crashes in between, the player gets the grant at the next join here, and never twice.
+ */
 final class MissionRewards {
 
+    /** As an Adventure sound, which needs no registry of the server. */
+    private static final Sound DONE =
+            Sound.sound(Key.key("ui.toast.challenge_complete"), Sound.Source.NEUTRAL, 0.7f, 1f);
+
+    private final Logger logger;
     private final MissionSteps steps;
     private final Messages messages;
     private final MissionDatabase database;
@@ -45,6 +60,7 @@ final class MissionRewards {
     private final MissionTexts texts;
 
     MissionRewards(
+            Logger logger,
             MissionSteps steps,
             Messages messages,
             MissionDatabase database,
@@ -52,6 +68,7 @@ final class MissionRewards {
             MissionWallet wallet,
             MissionBoard board,
             MissionTexts texts) {
+        this.logger = logger;
         this.steps = steps;
         this.messages = messages;
         this.database = database;
@@ -70,19 +87,16 @@ final class MissionRewards {
         MissionStage stage = finished.reward(mission).orElseThrow();
         UUID uuid = player.getUniqueId();
         if (!this.steps.begin(uuid)) return;
-        this.database.claimReward(uuid, mission, stage.number()).whenComplete((progress, error) -> {
-            Runnable gone = () -> {
-                this.steps.end(uuid);
-                if (error == null) this.database.returnReward(uuid, mission, stage.number());
-            };
-            this.steps.run(player, gone, () -> {
+        this.database.claimReward(uuid, mission, stage.number()).whenComplete((claim, error) -> {
+            // Gone: the grant waits for the next join
+            this.steps.run(player, () -> this.steps.end(uuid), () -> {
                 this.steps.end(uuid);
                 if (error != null) {
                     this.messages.send(player, "mission.unavailable");
                     return;
                 }
-                this.board.update(uuid, mission, progress);
-                give(player, mission, stage, finished.rewardCoins(mission));
+                this.board.update(uuid, mission, claim.progress());
+                receive(player, claim.grant());
                 // Otherwise it was told when it was counted
                 if (!mission.task()
                         .receivers(Assignment.of(uuid, mission, finished))
@@ -94,20 +108,77 @@ final class MissionRewards {
         });
     }
 
-    /** @param stage with the items of this player */
-    void give(Player player, Mission mission, MissionStage stage, int coins) {
-        // What does not fit is dropped
-        player.give(stage.rewards().stream()
-                .flatMap(kind -> kind.item().stacks(kind.amount()).stream())
-                .toList());
-        player.giveExp(stage.experience());
-        // The database has given it away, a crash must not take it back
-        WaitingItems.save(player);
-        this.wallet.payOut(player.getUniqueId());
-        this.wallet.handOutItems(player, amount -> {});
+    /** Hands out what is still open from before: the player left or the server crashed. When he joins. */
+    void handOutOpen(Player player) {
+        UUID uuid = player.getUniqueId();
+        this.database.openGrants(uuid).whenComplete((open, error) -> {
+            if (error != null) {
+                this.logger.warning(
+                        "The open mission rewards of " + uuid + " follow at the next join: " + error.getMessage());
+                return;
+            }
+            this.steps.run(player, () -> {}, () -> {
+                Set<String> ids = open.stream().map(RewardGrant::id).collect(Collectors.toSet());
+                new GrantMarks(player.getPersistentDataContainer()).keepOnly(ids);
+                open.forEach(grant -> receive(player, grant));
+            });
+        });
+    }
+
+    /**
+     * Gives what the grant brings, unless the player file says that the player has it already; then the database forgets
+     * it. On the player's thread.
+     */
+    void receive(Player player, RewardGrant grant) {
+        if (grant.isEmpty()) return;
+        GrantMarks marks = new GrantMarks(player.getPersistentDataContainer());
+        if (!marks.has(grant.id())) {
+            if (grant.rewards().stream().anyMatch(reward -> stage(reward).isEmpty())) {
+                // It waits until the mission is in the file again
+                this.logger.warning("A reward of " + player.getName() + " is for a mission that is not in the file");
+                return;
+            }
+            grant.rewards().forEach(reward -> giveItems(player, reward));
+            marks.add(grant.id());
+            // Items and mark in one save: a crash keeps both or neither
+            WaitingItems.save(player);
+            this.wallet.payOut(player.getUniqueId());
+            this.wallet.handOutItems(player, amount -> {});
+            grant.rewards().forEach(reward -> tell(player, reward));
+            player.playSound(DONE);
+        }
+        this.database
+                .finishGrant(player.getUniqueId(), grant.id())
+                .thenRun(() -> this.steps.run(player, () -> {}, () -> marks.remove(grant.id())));
+    }
+
+    private void giveItems(Player player, PartyReward reward) {
+        stage(reward).ifPresent(stage -> {
+            // What does not fit is dropped
+            player.give(stage.rewards().stream()
+                    .flatMap(kind -> kind.item().stacks(kind.amount()).stream())
+                    .toList());
+            player.giveExp(stage.experience());
+        });
+    }
+
+    private void tell(Player player, PartyReward reward) {
+        Mission mission = this.rules.byId(reward.mission()).orElse(null);
+        MissionStage stage = stage(reward).orElse(null);
+        if (mission == null || stage == null) return;
         this.messages.send(
-                player, "mission.task.done", mission.name(), stage.number(), this.texts.reward(stage, coins));
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.NEUTRAL, 0.7f, 1f);
+                player, "mission.task.done", mission.name(), stage.number(), this.texts.reward(stage, reward.coins()));
+        if (reward.share().parts() > 1) {
+            this.messages.send(player, "mission.party.shared", reward.share().parts());
+        }
+        if (!reward.counted()) this.messages.send(player, "mission.party.not-counted", mission.name());
+    }
+
+    /** The stage with what this player gets for it; empty if the mission is not in the file at the moment. */
+    private Optional<MissionStage> stage(PartyReward reward) {
+        return this.rules
+                .byId(reward.mission())
+                .map(mission -> reward.share().of(mission.stageAfter(reward.stage() - 1)));
     }
 
     /** A new level and what is unlocked by the stage that was finished just now. */
