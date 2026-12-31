@@ -23,12 +23,12 @@
  */
 package de.datenente.cyberente.space.moon.air;
 
+import de.datenente.cyberente.space.MarkedBlocks;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.bukkit.Chunk;
@@ -37,7 +37,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
@@ -58,7 +57,7 @@ public final class AirBlock {
             .collect(Collectors.toUnmodifiableSet());
 
     private static final NamespacedKey GENERATOR_KEY = SpaceKeys.of("air_generator");
-    private static final NamespacedKey DUCTS_KEY = SpaceKeys.of("air_ducts");
+    private static final MarkedBlocks DUCTS = new MarkedBlocks("air_ducts");
 
     private AirBlock() {}
 
@@ -98,45 +97,20 @@ public final class AirBlock {
     }
 
     public static boolean isDuct(Block block) {
-        return canBeDuct(block.getType()) && ducts(block.getChunk()).contains(place(block));
+        return canBeDuct(block.getType()) && DUCTS.has(block);
     }
 
-    /** The places of the ducts in a chunk, see {@link #place}. Something else may stand there by now. */
+    /** The places of the ducts in a chunk, see {@link MarkedBlocks#place}. Something else may stand there by now. */
     public static Set<Integer> ducts(Chunk chunk) {
-        int[] saved = chunk.getPersistentDataContainer().get(DUCTS_KEY, PersistentDataType.INTEGER_ARRAY);
-        Set<Integer> places = new HashSet<>();
-        if (saved != null) for (int place : saved) places.add(place);
-        return places;
+        return DUCTS.in(chunk);
     }
 
     public static void markDuct(Block block) {
-        Set<Integer> places = ducts(block.getChunk());
-        if (places.add(place(block))) save(block.getChunk(), places);
+        DUCTS.add(block);
     }
 
     public static void unmarkDuct(Block block) {
-        Set<Integer> places = ducts(block.getChunk());
-        if (places.remove(place(block))) save(block.getChunk(), places);
-    }
-
-    private static void save(Chunk chunk, Set<Integer> places) {
-        PersistentDataContainer data = chunk.getPersistentDataContainer();
-        if (places.isEmpty()) data.remove(DUCTS_KEY);
-        else {
-            data.set(
-                    DUCTS_KEY,
-                    PersistentDataType.INTEGER_ARRAY,
-                    places.stream().mapToInt(Integer::intValue).toArray());
-        }
-    }
-
-    private static int place(Block block) {
-        return place(block.getX(), block.getY(), block.getZ());
-    }
-
-    /** A block in its chunk as one number. */
-    public static int place(int x, int y, int z) {
-        return y << 8 | (x & 15) << 4 | z & 15;
+        DUCTS.remove(block);
     }
     // endregion
 }

@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
+import de.datenente.cyberente.space.MarkedBlocks;
 import de.datenente.cyberente.space.moon.air.AirBlock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -103,7 +104,7 @@ public final class AirBlocks implements AirScan.Blocks, AirSupply.Devices {
     private boolean isDuct(BlockPos pos) {
         return this.ducts
                 .computeIfAbsent(chunk(pos), key -> AirBlock.ducts(this.world.getChunkAt(pos.x() >> 4, pos.z() >> 4)))
-                .contains(AirBlock.place(pos.x(), pos.y(), pos.z()));
+                .contains(MarkedBlocks.place(pos.x(), pos.y(), pos.z()));
     }
 
     private boolean isWorking(BlockPos pos) {
