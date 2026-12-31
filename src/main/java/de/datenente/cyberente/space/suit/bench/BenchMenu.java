@@ -150,6 +150,12 @@ final class BenchMenu {
                         BenchColors.icon(color),
                         clicker -> showColors(clicker, bench, part)));
             }
+            // The menu would not open, and the result with it
+            if (buttons.isEmpty()) {
+                Component nothing = this.messages.text("battery.repair.not-needed");
+                showParts(player, bench, Objects.requireNonNullElse(result, nothing));
+                return;
+            }
             Component slots = piece == null
                     ? null
                     : this.messages.text(

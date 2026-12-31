@@ -30,7 +30,10 @@ import static de.datenente.cyberente.servertest.TradeWorld.is;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.space.battery.Charge;
+import de.datenente.cyberente.space.battery.DeviceKind;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.guns.LaserGun;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -89,6 +92,14 @@ final class BedrockStationChecks {
         check("the shop sells once for each click", "Shop", this::shops, Feature.SHOP);
         check("what he wants to sell is his until it is paid", "Sale", this::sells, Feature.SHOP, Feature.SELLING);
         check("the bench improves the suit once", "Bench", this::improves, Feature.SUIT, Feature.SUIT_MODULES);
+        check(
+                "the bench repairs once",
+                "Fix",
+                this::repairs,
+                Feature.SUIT,
+                Feature.SUIT_MODULES,
+                Feature.GUNS,
+                Feature.BATTERY);
         check("the storage opens and grows once", "Store", storage::stores, Feature.STORAGE);
         check(
                 "the chest of the station shows its history",
@@ -357,6 +368,32 @@ final class BedrockStationChecks {
         far.press(0);
         player.reads("bei der Upgrade-Bank stehen");
         player.noForm();
+    }
+
+    private void repairs(BedrockPlayer player) throws Exception {
+        this.server.onServer(() -> {
+            ItemStack gun = SpaceServerTest.extraItems().create(LaserGun.ID).orElseThrow();
+            new Charge(30, 40).save(gun, DeviceKind.LASER_GUN);
+            return player.player().getInventory().addItem(gun).isEmpty();
+        });
+        tapBlock(player, BENCH);
+        player.form("Was willst du ausbauen").press("Laser");
+        BedrockForm device = player.form("40 % abgenutzt");
+        device.press("40 % abgenutzt");
+        player.form("Repariert.").press("Laser");
+        player.form("nichts zu reparieren").close();
+        long price = MONEY - balance(player);
+        isTrue(price > 0, "for free");
+        device.press("40 % abgenutzt");
+        player.noForm();
+        is(MONEY - price, balance(player), "money after the second answer");
+        Charge charge = this.server.onServer(() -> {
+            ItemStack gun =
+                    Objects.requireNonNull(player.player().getInventory().getItem(0));
+            return Charge.of(gun, DeviceKind.LASER_GUN);
+        });
+        isTrue(charge.equals(new Charge(30, 0)), "the gun has " + charge);
+        is(1, items(player), "items");
     }
     // endregion
 }
