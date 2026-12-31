@@ -33,6 +33,7 @@ import static org.mockito.Mockito.verify;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.space.battery.BatteryConfig.Usage;
+import de.datenente.cyberente.space.upgrades.Price;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Logger;
@@ -40,6 +41,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class BatteryConfigTest {
+
+    private static final Price FREE = new Price(0, 0, 0);
+
+    /** What Vega gives for a moon crystal. */
+    private static final int CRYSTAL_COINS = 5;
 
     private final Logger logger = mock();
 
@@ -61,11 +67,29 @@ class BatteryConfigTest {
         verify(this.logger, never()).warning(anyString());
     }
 
+    /** Else one of the two ways would only be there for those who do not count. */
+    @Test
+    void bothWaysToPayForARepairCostTheSame() {
+        BatteryConfig config = read("{}");
+        for (DeviceKind kind : DeviceKind.values()) {
+            Price price = config.repair(kind);
+            assertTrue(price.coins() > 0, kind + " is repaired for free");
+            assertEquals(price.coins(), price.crystals() * CRYSTAL_COINS, kind.id());
+        }
+    }
+
+    @Test
+    void padAndCellCanBeChosen() {
+        BatteryConfig config = read("{\"padSecondsForFullCharge\": 30, \"cellPercent\": 50}");
+        assertEquals(30, config.padSeconds());
+        assertEquals(50, config.cellPercent());
+    }
+
     @Test
     void aMistakeIsLoggedAndTheUsualValueCounts() {
         BatteryConfig config = read(
                 "{\"devices\": {\"laser_gun\": {\"usesPerCharge\": 0, \"usesUntilWorn\": 500}}, \"warnBelowPercent\": 30}");
-        assertEquals(new Usage(150, 500), config.usage(DeviceKind.LASER_GUN));
+        assertEquals(new Usage(150, 500, new Price(40, 8, 0)), config.usage(DeviceKind.LASER_GUN));
         assertEquals(read("{}").usage(DeviceKind.JETPACK), config.usage(DeviceKind.JETPACK));
         assertEquals(30, config.warnBelow());
         verify(this.logger).warning(anyString());
@@ -73,11 +97,11 @@ class BatteryConfigTest {
 
     @Test
     void useIsCountedInPercentOrPoints() {
-        assertEquals(1, new Usage(100, 0).drain(1), 1e-9);
-        assertEquals(0.5, new Usage(10, 0).drain(0.05), 1e-9);
-        assertEquals(2, new Usage(1, 50).wear(DeviceKind.LASER_GUN, 1), 1e-9);
-        assertEquals(0.5, new Usage(1, 2).wear(DeviceKind.JETPACK, 1), 1e-9, "points of durability");
-        assertEquals(0, new Usage(1, 0).wear(DeviceKind.LASER_GUN, 1000), "never");
+        assertEquals(1, new Usage(100, 0, FREE).drain(1), 1e-9);
+        assertEquals(0.5, new Usage(10, 0, FREE).drain(0.05), 1e-9);
+        assertEquals(2, new Usage(1, 50, FREE).wear(DeviceKind.LASER_GUN, 1), 1e-9);
+        assertEquals(0.5, new Usage(1, 2, FREE).wear(DeviceKind.JETPACK, 1), 1e-9, "points of durability");
+        assertEquals(0, new Usage(1, 0, FREE).wear(DeviceKind.LASER_GUN, 1000), "never");
     }
 
     @Test

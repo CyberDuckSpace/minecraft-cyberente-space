@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.mining;
 
+import de.datenente.cyberente.space.battery.charging.ChargingPad;
 import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.moon.air.AirBlock;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -45,7 +46,10 @@ final class MiningRules {
     static boolean allows(Block block) {
         Material type = block.getType();
         if (type.isAir() || block.isLiquid() || type.getHardness() < 0) return false;
-        return !(block.getState(false) instanceof TileState) && !AirBlock.isDuct(block) && !BenchBlock.isBench(block);
+        return !(block.getState(false) instanceof TileState)
+                && !AirBlock.isDuct(block)
+                && !BenchBlock.isBench(block)
+                && !ChargingPad.isPad(block);
     }
 
     /** What the game checks before a player mines by hand; it does not when a plugin breaks a block for them. */

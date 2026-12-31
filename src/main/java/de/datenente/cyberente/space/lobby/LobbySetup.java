@@ -47,6 +47,7 @@ public final class LobbySetup {
     private final LobbyArrival arrival;
     private final LobbyFrames frames;
     private final LobbyBay bay;
+    private final LobbyPad pad;
     private final LobbyRevival revival;
     private final Command returnCommand;
 
@@ -70,16 +71,25 @@ public final class LobbySetup {
         BooleanSupplier isHome = features.when(Feature.LOBBY_HOME);
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
+        this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
-        for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME)) {
+        for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME, Feature.BATTERY)) {
             features.onChange(feature, on -> renovate());
         }
         this.returnCommand = new ReturnCommand(this.arrival, messages);
     }
 
     public List<Listener> listeners() {
-        return List.of(this.rules, this.falls, this.home, this.arrival, this.frames, this.bay.listener(), this.revival);
+        return List.of(
+                this.rules,
+                this.falls,
+                this.home,
+                this.arrival,
+                this.frames,
+                this.bay.listener(),
+                this.pad.listener(),
+                this.revival);
     }
 
     /** From now on {@code /spawn} and switches from other servers lead to the lobby, which gets what it is missing. */
@@ -93,6 +103,7 @@ public final class LobbySetup {
     private void renovate() {
         this.frames.removeLeft();
         this.bay.buildMissing();
+        this.pad.buildMissing();
     }
 
     /** Tells other ways to travel which world is hidden. */

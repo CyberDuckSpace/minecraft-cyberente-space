@@ -134,6 +134,15 @@
         { "item": "vehicle:battle", "price": 1100 },
         { "item": "vehicle:armored", "price": 4000 }
       ]
+    },
+    {
+      "name": "Strom",
+      "icon": "energy_cell",
+      "stations": ["lobby", "earth", "moon", "mars", "nether", "end", "verdania"],
+      "items": [
+        { "item": "energy_cell", "price": 20 },
+        { "item": "charging_pad", "price": 400 }
+      ]
     }
   ],
   "purchases": {
@@ -189,5 +198,5 @@
       }
     ]
   },
-  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining"]
+  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining", "Strom"]
 }
