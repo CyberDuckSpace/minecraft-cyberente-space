@@ -59,6 +59,7 @@ final class PlanetChecks {
             isTrue(SpaceServerTest.config().contains("\"earth\": false"), "it is on");
         });
         this.server.check("the new worlds are made and get their stations", () -> {
+            TownRoadChecks.makeEarth(this.server, "earth");
             for (String world : WORLDS) this.server.space("enable " + world);
             for (String world : WORLDS) {
                 BaseChecks.patiently(() -> find(world) != null, world + " is missing");

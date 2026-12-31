@@ -177,6 +177,17 @@ public final class PlanetStation {
                 new BlockPos(entry.site().x(), entry.floor(), entry.site().z())));
     }
 
+    /** Whether its floor has a block in this column; not before it is finished. */
+    public boolean isFloor(World world, int x, int z) {
+        Entry entry = this.finished.get(world.getUID());
+        return entry != null
+                && this.plan
+                        .base()
+                        .blocks()
+                        .containsKey(new BlockPos(
+                                x - entry.site().x(), 0, z - entry.site().z()));
+    }
+
     boolean isIn(World world) {
         return PlanetGenerator.isOf(world, planet().name());
     }

@@ -133,11 +133,7 @@ public final class TownModule implements Listener {
                         () -> this.drawing.blueprint().blocks()),
                 features.when(Feature.DUCK_TOWN),
                 new Growing());
-        this.road = new TownRoad(
-                logger,
-                scheduler,
-                TownGround::isUntouched,
-                (world, pos) -> zone.isProtected(world.getBlockAt(pos.x(), pos.y(), pos.z())));
+        this.road = new TownRoad(logger, scheduler, world -> new TownNature(biomes(world)));
     }
 
     private final class Growing implements SiteBuild.Progress {
@@ -209,11 +205,12 @@ public final class TownModule implements Listener {
                 .flatMap(id -> town.layout().spot(id).stream())
                 .map(spot -> outside(spot.feet()).plus(middle))
                 .toList();
-        Predicate<BlockPos> isTown =
-                pos -> TownBlueprint.GROUND.distance(pos.x() - middle.x(), pos.z() - middle.z()) <= 0;
+        Predicate<BlockPos> isClosed =
+                pos -> TownBlueprint.GROUND.distance(pos.x() - middle.x(), pos.z() - middle.z()) <= 0
+                        || this.station.isFloor(world, pos.x(), pos.z());
         this.station
                 .outside(world, middle.x(), middle.z())
-                .ifPresent(start -> this.road.lay(world, start, gates, isTown));
+                .ifPresent(start -> this.road.lay(world, start, gates, isClosed));
     }
 
     /** The first column behind the edge of the town in the direction of a gate. */

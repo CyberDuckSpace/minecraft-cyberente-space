@@ -25,8 +25,15 @@ Radius, dazu 8 Blöcke Übergang ins Gelände. Ein Platz zählt nur, wenn alles 
 Vor dem ersten Block prüft sie Punkt 3 noch einmal. Findet sie nichts, gibt es keine Stadt, eine Warnung im Log und beim nächsten Start einen neuen Versuch. Dörfer des
 Spiels zählen als gebaut. Der Platz steht als `quakenburg_town` in der Welt, ab da ist er geschützt; ein Neustart mitten im Bau baut dort weiter.
 
-**Straße** (`town/road/`): vom Rand der Station zum nächsten Tor, mit Abstand zu Gebautem und Holzbrücken über Wasser. Sie ändert nur die oberste Schicht des
-Bodens und ist außerhalb der Zonen nicht geschützt. Gibt es keinen Weg, bleibt der Warp `quakenburg`.
+**Straße** (`town/road/`): vom Rand der Station zum nächsten Tor, zu Fuß ohne Stufe über einen Block. Sie bleibt bis zu 56 Blöcke neben der geraden Linie,
+4 Blöcke weg von allem, was jemand gebaut haben kann, und ändert keinen Block von Station und Stadt.
+
+1. Zuerst folgt sie dem Gelände, wie es ist: Sie ändert nur die oberste Schicht des Bodens, über Wasser liegt eine Holzbrücke.
+2. Führt so kein Weg hin (Klippen), wird sie bis zu 12 Blöcke tief eingeschnitten oder auf Erde oder einer Brücke erhöht, aber nie neben Wasser, Lava oder
+   Kellern eingeschnitten.
+
+Terrakotta zählt nur in Badlands als Boden, Korallen nur im Meer (`TownNature`). Außerhalb der Zonen ist die Straße nicht geschützt. Gibt es keinen Weg, etwa
+hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`; der nächste Start versucht es wieder.
 
 **Was wo steht** (`town/build/`, Mittelpunkt 0/0, Norden oben):
 

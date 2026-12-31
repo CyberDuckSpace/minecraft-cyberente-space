@@ -219,6 +219,15 @@ class PlanetBaseTest {
         assertTrue(Base.END.all("nether_portal").isEmpty());
     }
 
+    /** The road to the town keeps off its floor, see {@link PlanetStation#isFloor}: nothing may stand beside it. */
+    @Test
+    void theStationOfTheEarthStandsOnItsFloor() {
+        Map<BlockPos, String> blocks = Base.EARTH.plan.blocks();
+        for (BlockPos pos : blocks.keySet()) {
+            assertTrue(blocks.containsKey(new BlockPos(pos.x(), 0, pos.z())), pos.toString());
+        }
+    }
+
     /** They explode in the nether and in the End. */
     @Test
     void noBedsInNetherAndEnd() {
