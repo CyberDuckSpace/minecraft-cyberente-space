@@ -34,6 +34,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.DevicePower;
+import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
@@ -77,6 +78,7 @@ public final class SuitSetup {
      * @param inStation where a suit bench works
      * @param upgradables what gets better at the bench besides suits
      * @param battery of the jetpack
+     * @param repairs of worn devices at the bench
      */
     public record Services(
             JavaPlugin plugin,
@@ -89,7 +91,8 @@ public final class SuitSetup {
             Predicate<Player> hidden,
             Predicate<Block> inStation,
             List<Upgradable> upgradables,
-            DevicePower battery) {}
+            DevicePower battery,
+            Repairs repairs) {}
 
     private final Services services;
     private final SuitItems items;
@@ -152,7 +155,8 @@ public final class SuitSetup {
                         Stream.concat(
                                         Stream.of(new SuitUpgrades(messages, this.items, rules)),
                                         services.upgradables().stream())
-                                .toList()),
+                                .toList(),
+                        services.repairs()),
                 enabled,
                 combat);
         this.bench.listeners().forEach(this::listen);
@@ -162,9 +166,11 @@ public final class SuitSetup {
             if (!on) this.bench.closeAll();
         });
         // What lies on the bench goes back
-        services.features().onChange(Feature.UPGRADES, on -> {
-            if (!on) this.bench.closeAll();
-        });
+        for (Feature feature : List.of(Feature.UPGRADES, Feature.BATTERY)) {
+            services.features().onChange(feature, on -> {
+                if (!on) this.bench.closeAll();
+            });
+        }
         this.command = command(enabled, menus);
     }
 

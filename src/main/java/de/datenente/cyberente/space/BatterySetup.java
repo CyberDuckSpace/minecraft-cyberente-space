@@ -23,41 +23,121 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.battery.Batteries;
 import de.datenente.cyberente.space.battery.BatteryConfig;
 import de.datenente.cyberente.space.battery.ChargeLook;
 import de.datenente.cyberente.space.battery.ChargeText;
 import de.datenente.cyberente.space.battery.DevicePower;
+import de.datenente.cyberente.space.battery.charging.ChargingPad;
+import de.datenente.cyberente.space.battery.charging.ChargingPadListener;
+import de.datenente.cyberente.space.battery.charging.EnergyCell;
+import de.datenente.cyberente.space.battery.charging.EnergyCellListener;
+import de.datenente.cyberente.space.battery.charging.PadCharger;
 import de.datenente.cyberente.space.battery.gear.BatteryRound;
 import de.datenente.cyberente.space.battery.gear.DeviceGuard;
 import de.datenente.cyberente.space.battery.gear.Devices;
+import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.moon.station.MainStations;
+import de.datenente.cyberente.space.moon.station.PadBuilder;
+import de.datenente.cyberente.space.moon.station.StationPads;
+import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.TownPad;
+import de.datenente.cyberente.space.town.Towns;
 import java.util.function.BooleanSupplier;
 
-/** Battery and wear of weapons, mining tools and jetpack. */
+/** Battery and wear of weapons, mining tools and jetpack, and what charges and repairs them. */
 final class BatterySetup {
 
+    private final SpaceContext context;
+    private final BooleanSupplier enabled;
+    private final BatteryConfig config;
+    private final Devices devices;
+    private final ChargeText text;
+    private final ChargeLook look;
     private final Batteries batteries;
 
     BatterySetup(SpaceContext context) {
+        this.context = context;
         Messages messages = context.messages();
-        BooleanSupplier enabled = context.features().when(Feature.BATTERY);
-        BatteryConfig config = BatteryConfig.load(context.folder(), context.logger());
-        ChargeText text = new ChargeText(messages, config.warnBelow());
-        ChargeLook look = new ChargeLook(text);
-        Devices devices = new Devices(messages);
-        this.batteries = new Batteries(config, messages, text, look, enabled);
+        this.enabled = context.features().when(Feature.BATTERY);
+        this.config = BatteryConfig.load(context.folder(), context.logger());
+        this.text = new ChargeText(messages, this.config.warnBelow());
+        this.look = new ChargeLook(this.text);
+        this.devices = new Devices(messages);
+        this.batteries = new Batteries(this.config, messages, this.text, this.look, this.enabled);
         context.listen(this.batteries);
-        context.listen(new DeviceGuard(devices, messages, enabled));
-        BatteryRound round = new BatteryRound(context.scheduler(), devices, look, enabled, player -> {});
-        context.listen(round);
-        context.features().onChange(Feature.BATTERY, on -> round.lookAtAll());
+        context.listen(new DeviceGuard(this.devices, messages, this.enabled));
+        startRound();
+        registerItems();
+    }
+
+    private void startRound() {
+        PadCharger pads = new PadCharger(
+                this.devices,
+                this.look,
+                this.text,
+                this.context.messages(),
+                this.context.cyberEnte().getVanish()::isVanished,
+                this.config.padSeconds());
+        BatteryRound round = new BatteryRound(this.context.scheduler(), this.devices, this.look, this.enabled, pads);
+        this.context.listen(round);
+        this.context.features().onChange(Feature.BATTERY, on -> round.lookAtAll());
         round.start();
+    }
+
+    /** Pad and cell. */
+    private void registerItems() {
+        Messages messages = this.context.messages();
+        this.context.listen(new ChargingPadListener(messages));
+        this.context.listen(new EnergyCellListener(
+                this.devices,
+                this.look,
+                messages,
+                this.context.core().getBedrockPlayers(),
+                this.enabled,
+                this.config.cellPercent()));
+        EnergyCell.registerRecipes(
+                this.context.plugin(),
+                messages,
+                this.context.ores().get(PlanetOre.MOON_CRYSTAL).create(1));
+        this.context.listen(new SwitchedRecipe(
+                recipe -> EnergyCell.is(recipe.getResult()) || ChargingPad.isItem(recipe.getResult()), this.enabled));
+        this.context.core().getExtraItems().add(EnergyCell.ID, this.enabled, () -> EnergyCell.item(messages));
+        this.context.core().getExtraItems().add(ChargingPad.ID, this.enabled, () -> ChargingPad.item(messages));
+    }
+
+    /** A charging pad in each main station; the lobby has its own. */
+    void stations(MainStations stations) {
+        whenSwitchedOn(new StationPads(padBuilder(), stations, this.enabled)::buildMissing);
+    }
+
+    /** One in front of the workshop. The side bases have their own, see {@code BasePads}. */
+    void town(TownModule town, Towns towns) {
+        whenSwitchedOn(new TownPad(padBuilder(), towns, town::blueprint, this.enabled)::buildMissing);
+    }
+
+    private PadBuilder padBuilder() {
+        return new PadBuilder(this.context.logger(), this.context.scheduler());
+    }
+
+    /** @param build runs on the global region */
+    private void whenSwitchedOn(Runnable build) {
+        this.context.features().onChange(Feature.BATTERY, on -> {
+            if (on) this.context.scheduler().runGlobal(build);
+        });
     }
 
     /** For the devices. */
     DevicePower power() {
         return this.batteries;
+    }
+
+    /** For the bench. */
+    Repairs repairs() {
+        return new Repairs(this.devices, this.config, this.look, this.context.messages(), this.enabled);
     }
 }

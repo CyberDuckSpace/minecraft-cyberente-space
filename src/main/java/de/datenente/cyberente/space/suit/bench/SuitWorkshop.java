@@ -177,7 +177,8 @@ final class SuitWorkshop {
                 player, item -> ModuleItems.kindOf(item).filter(kind::equals).isPresent());
     }
 
-    private static int find(Player player, Predicate<@Nullable ItemStack> wanted) {
+    /** The first slot with such an item, less than 0 without one. */
+    static int find(Player player, Predicate<@Nullable ItemStack> wanted) {
         ItemStack[] items = player.getInventory().getStorageContents();
         for (int slot = 0; slot < items.length; slot++) {
             if (wanted.test(items[slot])) return slot;

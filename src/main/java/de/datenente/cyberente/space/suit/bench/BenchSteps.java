@@ -98,7 +98,7 @@ final class BenchSteps {
     }
 
     /** @param build what comes after the delivery */
-    private static ShopTill.Answer answer(Player player, Supplier<Component> build, Done done) {
+    static ShopTill.Answer answer(Player player, Supplier<Component> build, Done done) {
         return (buyer, text, isDelivered) -> {
             // Also in the chat, where it stays
             buyer.sendMessage(text);

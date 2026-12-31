@@ -1,7 +1,7 @@
 # 🔨 Rezepte
 
 An der Werkbank. Die Rezepte stehen auch im Rezeptbuch. OPs bekommen die Items mit `/give <spieler> cyberente:<item>`
-(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_rifle`, `mining_drill`, `mining_laser`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
+(`ufo`, `ship_scout`, `ship_rescue`, `ship_freighter`, `ship_fighter`, `plane_sport`, `plane_travel`, `plane_cargo`, `plane_combat`, `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_rifle`, `mining_drill`, `mining_laser`, `energy_cell`, `charging_pad`, `vehicle`, `moon_laser`, `air_generator`, `air_duct`, `loading_crate`, `cargo_box_small`, `cargo_box_large`, `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork`, `suit_helmet`, `suit_chestplate`, `suit_leggings`, `suit_boots`, dazu `suit_leather_helmet`, `suit_iron_helmet`, `suit_diamond_helmet` … und `suit_module`, `suit_bench`).
 
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
@@ -41,6 +41,11 @@ Raketen für Jäger, Kampfflugzeug und Panzerwagen gibt es vier auf einmal. Craf
 <img src="images/recipes/mining_drill.svg" alt="Rezept: Bohrer" width="420">
 <img src="images/recipes/mining_laser.svg" alt="Rezept: Mining-Laser" width="420">
 
+**Strom:** Craften geht nur mit dem Schalter `battery`. Energiezellen gibt es zwei auf einmal.
+
+<img src="images/recipes/energy_cell.svg" alt="Rezept: Energiezelle" width="420">
+<img src="images/recipes/charging_pad.svg" alt="Rezept: Ladepad" width="420">
+
 <img src="images/recipes/moon_laser.svg" alt="Rezept: Abwehr-Laser" width="420">
 <img src="images/recipes/air_generator.svg" alt="Rezept: Lufterzeuger" width="420">
 <img src="images/recipes/air_duct.svg" alt="Rezept: Luftleitung" width="420">
@@ -53,7 +58,7 @@ Die Verladekiste ist für Abholaufträge. Craften geht nur mit dem Schalter `pic
 
 **Raumanzug:** Jedes Teil entsteht aus dem passenden Netherit-Teil, auch wenn es verzaubert oder beschädigt ist. Mit dem Schalter
 `suitModules` geht statt Netherit auch das Teil aus Leder, Eisen oder Diamant, mit `combatSuit` auch aus Kette oder Kupfer. Module gibt es nicht an der Werkbank, sondern an der
-Upgrade-Bank in den Stationen ([Preise](configuration.md#upgrade-bank)).
+Upgrade-Bank in den Hauptstationen ([Preise](configuration.md#upgrade-bank)).
 
 <img src="images/recipes/suit_helmet.svg" alt="Rezept: Raumanzug, Helm" width="400">
 <img src="images/recipes/suit_chestplate.svg" alt="Rezept: Raumanzug, Oberteil" width="400">

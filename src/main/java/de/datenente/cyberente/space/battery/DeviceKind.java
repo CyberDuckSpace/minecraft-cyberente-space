@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space.battery;
 
+import java.util.Arrays;
+import java.util.Optional;
+
 /** What has a {@link Charge}. Which items these are is up to {@code battery.gear.Devices}. */
 public enum DeviceKind {
     /** One use is a shot. */
@@ -51,6 +54,11 @@ public enum DeviceKind {
     /** In {@code battery.json}. */
     public String id() {
         return this.id;
+    }
+
+    /** The one with this {@link #id}. */
+    public static Optional<DeviceKind> find(String id) {
+        return Arrays.stream(values()).filter(kind -> kind.id.equals(id)).findFirst();
     }
 
     /** The message with its name. */

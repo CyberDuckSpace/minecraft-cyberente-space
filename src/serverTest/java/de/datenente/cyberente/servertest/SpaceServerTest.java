@@ -189,7 +189,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("planes", () -> new PlaneChecks(this).run());
         group("combat", () -> new CombatChecks(this).run());
         group("upgrades", () -> new UpgradeChecks(this).run());
-        group("battery", () -> new BatteryChecks(this).run());
+        group("battery", () -> {
+            new BatteryChecks(this).run();
+            new ChargingChecks(this).run();
+        });
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
         group("residents", () -> new TownResidentChecks(this).run());
@@ -199,12 +202,17 @@ public final class SpaceServerTest extends ServerTestPlugin {
     protected Set<String> needs(String group) {
         return switch (group) {
             case "terrain", "planets" -> Set.of("worlds");
-            case "town" -> Set.of("planets");
+            case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("terrain");
-            case "life", "station-air", "station-suit", "station-missions", "station-shops", "station-storage" ->
-                Set.of("stations");
+            case "life",
+                    "station-air",
+                    "station-suit",
+                    "station-missions",
+                    "station-shops",
+                    "station-storage",
+                    "station-pads" -> Set.of("stations");
             case "bases" -> Set.of("station-air");
             case "ufos", "ships" -> Set.of("cars");
             case "parking", "owners", "freighter" -> Set.of("ships");
@@ -382,6 +390,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
             new FlagShopChecks(this).keeper(LOBBY);
         });
+        worldGroup("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
         worldGroup("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new StationChestChecks(this).stations("test_moon");
@@ -391,10 +400,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
             PlaceChecks places = new PlaceChecks(this, bases);
             bases.stations("test_moon", "test_mars");
             places.stations("test_moon", "test_mars");
+            PadChecks pads = new PadChecks(this);
+            pads.sideBases(bases, "test_moon", "test_mars");
             bases.newWorld();
+            pads.newSideBases(bases, BaseChecks.NEW_WORLD);
             places.newWorld(BaseChecks.NEW_WORLD);
         });
         worldGroup("planets", () -> new PlanetChecks(this, bases).run());
+        worldGroup("planet-benches", () -> new SuitChecks(this).planets());
+        worldGroup("planet-pads", () -> new PadChecks(this).planets());
         worldGroup("town", () -> new TownChecks(this, bases).run());
         worldGroup("life-verdania", () -> life.verdania("test_mars"));
     }

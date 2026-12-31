@@ -179,6 +179,16 @@ final class BaseChecks {
         isTrue(type(west) == Material.IRON_DOOR, "no door in the west");
     }
 
+    /** How many side bases stand in a world. */
+    int finished(String world) throws Exception {
+        return (int) sides(world(world)).stream().filter(Side::isDone).count();
+    }
+
+    /** After something has been added to them. */
+    void stillWork(String world) throws Exception {
+        works(sides(world(world)).getFirst());
+    }
+
     /** Protected, with air, storage and loot. */
     private void works(Side base) throws Exception {
         isTrue(isProtected(base.at(0, 0, 0)) && isProtected(base.at(0, 0, 30)), "not protected");

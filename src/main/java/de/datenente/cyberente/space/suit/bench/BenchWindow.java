@@ -60,6 +60,9 @@ final class BenchWindow implements InventoryHolder {
     static final int UPGRADES = 2 * ROW + 5;
     static final int COLOR = 3 * ROW + 6;
 
+    /** For coins, and beside it for material. */
+    static final int REPAIR = COLOR + 1;
+
     /** After a purchase the next price is under the mouse: a double click must not buy that, too. */
     private static final long PAUSE_NANOS = 700_000_000L;
 

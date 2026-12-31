@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -53,6 +54,7 @@ import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.suit.SuitSetup;
+import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.utils.Shutdown;
@@ -150,14 +152,17 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this, shared, taskScheduler, messages, features, services.getTravelFade(), moon.zone());
         stations.warps(pads, planets.stations());
         TownSetup townSetup = new TownSetup(context);
-        townSetup.world(planets.stations(), moon.zone());
+        TownModule town = townSetup.world(planets.stations(), moon.zone());
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
         BaseModule bases = stations.bases(pads, planets.stations(), compass);
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
-        GearSetup gear = new GearSetup(context, moon, upgrades, batteries.power());
+        MainStations mainStations = new MainStations(moon.station(), pads, planets.stations());
+        batteries.stations(mainStations);
+        batteries.town(town, townSetup.towns());
+        GearSetup gear = new GearSetup(context, moon, upgrades, batteries);
         VehicleModule vehicleModule = new VehicleModule(
                 new VehicleModule.Services(
                         this,
@@ -178,7 +183,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car(),
                 upgrades.tractorBeam());
         this.vehicles = vehicleModule;
-        SuitSetup suitSetup = gear.suits(pads);
+        SuitSetup suitSetup = gear.suits(mainStations);
         this.suits = suitSetup;
         gear.ores();
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());

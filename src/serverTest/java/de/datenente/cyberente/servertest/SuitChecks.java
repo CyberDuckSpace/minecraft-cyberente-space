@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitMaterial;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.suit.SuitRules;
+import de.datenente.cyberente.space.suit.bench.BenchBlock;
 import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.improvements.ImprovementSet;
 import de.datenente.cyberente.space.suit.improvements.SuitUpgrades;
@@ -52,6 +53,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.DyeColor;
@@ -62,10 +64,14 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.sign.Side;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockDataMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -76,6 +82,7 @@ final class SuitChecks {
 
     private static final NamespacedKey MODULES = new NamespacedKey("cyberente", "suit_modules");
     private static final NamespacedKey BENCH = new NamespacedKey("cyberente", "station_bench");
+    private static final NamespacedKey BENCH_LOOK = new NamespacedKey("cyberente", "station_bench_look");
     private static final NamespacedKey BENCH_SIGN = new NamespacedKey("cyberente", "station_bench_sign");
 
     private final SpaceServerTest server;
@@ -425,6 +432,28 @@ final class SuitChecks {
             this.server.space("enable " + Feature.SUIT_MODULES.word());
             bench(moon, "moon_station", 31, 7);
             bench(mars, "landing_pad", -3, 27);
+            isTrue(skin(world(moon), "moon_station", 31, 7).isEmpty(), "another look on the moon");
+        });
+        this.server.check("a suit bench gets the look of its station once the pack has it", () -> {
+            World world = world(mars);
+            Block bench = place(world, "landing_pad", -3, 27);
+            Set<BlockFace> look = skin(world, "landing_pad", -3, 27);
+            isTrue(look.equals(Set.of(BlockFace.EAST)), "skin on " + look);
+            // From before
+            this.server.at(bench.getLocation(), () -> {
+                MultipleFacing faces = (MultipleFacing) bench.getBlockData();
+                faces.setFace(BlockFace.EAST, false);
+                bench.setBlockData(faces, false);
+                return true;
+            });
+            this.server.onServer(() -> {
+                world.getPersistentDataContainer().remove(BENCH_LOOK);
+                return true;
+            });
+            this.server.space("disable " + Feature.SUIT_MODULES.word());
+            this.server.space("enable " + Feature.SUIT_MODULES.word());
+            eventually(() -> skin(world, "landing_pad", -3, 27).equals(look), "still the normal one");
+            bench(mars, "landing_pad", -3, 27);
         });
         this.server.check("the sign of an old suit bench gets the new name", () -> {
             World world = world(moon);
@@ -462,6 +491,44 @@ final class SuitChecks {
         });
     }
 
+    /** All four were built before the bench was switched on. */
+    void planets() {
+        this.server.check("a suit bench comes into the stations of all planets and opens", () -> {
+            this.server.space("enable suit");
+            this.server.space("enable " + Feature.SUIT_MODULES.word());
+            // See the benches of each PlanetBase
+            try (TestPlayer guest = TestPlayer.joined(this.server, "BenchGuest")) {
+                planet(guest, "earth", 13, 0, BlockFace.NORTH);
+                planet(guest, "nether", -12, 0, BlockFace.SOUTH);
+                planet(guest, "end", -10, 0, BlockFace.WEST);
+                planet(guest, "verdania", 4, -7, BlockFace.DOWN);
+            }
+            this.server.space("disable " + Feature.SUIT_MODULES.word());
+            this.server.space("disable suit");
+        });
+    }
+
+    private void planet(TestPlayer guest, String name, int x, int z, BlockFace look) throws Exception {
+        String station = name + "_station";
+        bench(name, station, x, z);
+        Set<BlockFace> skin = skin(world(name), station, x, z);
+        isTrue(skin.equals(Set.of(look)), name + ": skin on " + skin);
+        Block bench = place(world(name), station, x, z);
+        Location front = bench.getLocation().toCenterLocation();
+        guest.teleport(front.add(0, 1, 0));
+        boolean isTaken = this.server.at(bench.getLocation(), () -> {
+            PlayerInteractEvent click = new PlayerInteractEvent(
+                    guest.player(), Action.RIGHT_CLICK_BLOCK, null, bench, BlockFace.UP, EquipmentSlot.HAND);
+            return !click.callEvent();
+        });
+        isTrue(isTaken, name + ": a click does nothing");
+    }
+
+    private Set<BlockFace> skin(World world, String building, int x, int z) throws Exception {
+        Block bench = place(world, building, x, z);
+        return this.server.at(bench.getLocation(), () -> ((MultipleFacing) bench.getBlockData()).getFaces());
+    }
+
     private World world(String name) throws Exception {
         return this.server.onServer(() -> this.server.getServer().getWorld(name));
     }
@@ -481,7 +548,7 @@ final class SuitChecks {
         Block bench = place(world, building, x, z);
         this.server.at(bench.getLocation(), () -> {
             isTrue(bench.getType() == Material.BROWN_MUSHROOM_BLOCK, name + ": the bench is " + bench.getType());
-            isTrue(((MultipleFacing) bench.getBlockData()).getFaces().isEmpty(), "looks like a mushroom");
+            isTrue(BenchBlock.isBench(bench), "looks like a mushroom");
             Sign sign = (Sign) bench.getRelative(0, 1, 0).getState();
             String text = PlainTextComponentSerializer.plainText()
                     .serialize(sign.getSide(Side.FRONT).line(1));

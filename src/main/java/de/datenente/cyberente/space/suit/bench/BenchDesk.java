@@ -78,6 +78,7 @@ final class BenchDesk {
     private final BenchTray tray;
     private final SuitWorkshop workshop;
     private final BenchSteps steps;
+    private final BenchRepairs repairs;
     private final BenchPainter painter;
     private final BenchAccess access;
     private final BooleanSupplier hasWindow;
@@ -93,6 +94,7 @@ final class BenchDesk {
             BenchTray tray,
             SuitWorkshop workshop,
             BenchSteps steps,
+            BenchRepairs repairs,
             BenchPainter painter,
             BenchAccess access,
             BooleanSupplier hasWindow) {
@@ -100,6 +102,7 @@ final class BenchDesk {
         this.tray = tray;
         this.workshop = workshop;
         this.steps = steps;
+        this.repairs = repairs;
         this.painter = painter;
         this.access = access;
         this.hasWindow = hasWindow;
@@ -210,6 +213,10 @@ final class BenchDesk {
             case BenchClick.Improve improve -> {
                 if (!window.canBuy()) return;
                 this.steps.improve(player, improve.part(), improve.upgrade(), improve.level(), bought(player, window));
+            }
+            case BenchClick.Repair repair -> {
+                if (!window.canBuy()) return;
+                this.repairs.repair(player, repair.part(), repair.way(), bought(player, window));
             }
             case BenchClick.Paint paint -> paint(player, paint.part(), isBack);
         }

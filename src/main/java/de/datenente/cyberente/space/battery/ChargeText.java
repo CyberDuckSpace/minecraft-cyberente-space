@@ -54,7 +54,7 @@ public final class ChargeText {
     }
 
     /** @param key of a text for the full part, the rest and the number */
-    Component bar(String key, int percent) {
+    public Component bar(String key, int percent) {
         int full = Math.ceilDiv(percent * BARS, Charge.FULL);
         return this.messages.text(key, "|".repeat(full), "|".repeat(BARS - full), percent);
     }

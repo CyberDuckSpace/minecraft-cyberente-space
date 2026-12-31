@@ -24,16 +24,16 @@
 package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.core.CyberEnteCore;
-import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.mining.MiningModule;
-import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationBench;
 import de.datenente.cyberente.space.ores.OreListener;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.SuitSetup;
+import de.datenente.cyberente.space.suit.bench.BenchPack;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import java.util.function.BooleanSupplier;
 import org.jspecify.annotations.Nullable;
@@ -44,29 +44,34 @@ final class GearSetup {
     private final SpaceContext context;
     private final Moon moon;
     private final GearUpgrades upgrades;
-    private final DevicePower battery;
+    private final BatterySetup battery;
 
     private @Nullable SuitSetup suits;
 
-    GearSetup(SpaceContext context, Moon moon, GearUpgrades upgrades, DevicePower battery) {
+    GearSetup(SpaceContext context, Moon moon, GearUpgrades upgrades, BatterySetup battery) {
         this.context = context;
         this.moon = moon;
         this.upgrades = upgrades;
         this.battery = battery;
     }
 
-    SuitSetup suits(LandingPads pads) {
+    SuitSetup suits(MainStations stations) {
         BooleanSupplier hasModules = this.context.features().when(Feature.SUIT_MODULES);
+        BenchPack pack = new BenchPack();
         StationBench bench = new StationBench(
                 this.context.logger(),
                 this.context.scheduler(),
-                this.moon.station(),
-                pads,
+                stations,
+                pack,
                 hasModules,
                 () -> this.context.messages().lines("suit.bench.sign"));
         this.context.features().onChange(Feature.SUIT_MODULES, on -> {
             if (on) bench.buildMissing();
         });
+        pack.ask(
+                this.context.core().getUpdaterModule(),
+                this.context.plugin().getServer().getConsoleSender(),
+                bench::buildMissing);
         this.suits = new SuitSetup(new SuitSetup.Services(
                 this.context.plugin(),
                 this.context.core(),
@@ -78,7 +83,8 @@ final class GearSetup {
                 this.context.cyberEnte().getVanish()::isVanished,
                 this.moon.zone()::isProtected,
                 this.upgrades.upgradables(),
-                this.battery));
+                this.battery.power(),
+                this.battery.repairs()));
         return this.suits;
     }
 
@@ -97,7 +103,7 @@ final class GearSetup {
                 this.context.ores().get(PlanetOre.MOON_CRYSTAL).create(1),
                 this.upgrades.miningDrill(),
                 this.upgrades.miningLaser(),
-                this.battery);
+                this.battery.power());
     }
 
     private void registerOres(MiningModule mining) {

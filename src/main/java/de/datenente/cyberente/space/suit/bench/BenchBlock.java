@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.build.SignText;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import java.util.List;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -44,8 +45,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockDataMeta;
 
 /**
- * The suit bench: a giant mushroom block without skin on any side, like the ores of the planets, so the resource pack can
- * give only this state another look. The sign on top says what it is, also without the pack.
+ * The suit bench: a giant mushroom block with skin on no side or on one, like the ores of the planets, so the resource pack can
+ * give only these states another look, see {@link BenchLook}. The sign on top says what it is, also without the pack.
  */
 public final class BenchBlock {
 
@@ -62,14 +63,18 @@ public final class BenchBlock {
     }
 
     public static boolean isBench(Block block) {
-        return block.getType() == MATERIAL
-                && block.getBlockData() instanceof MultipleFacing faces
-                && faces.getFaces().isEmpty();
+        return look(block).isPresent();
     }
 
-    private static BlockData bench() {
+    private static Optional<BenchLook> look(Block block) {
+        return block.getType() == MATERIAL && block.getBlockData() instanceof MultipleFacing faces
+                ? BenchLook.of(faces.getFaces())
+                : Optional.empty();
+    }
+
+    private static BlockData bench(BenchLook look) {
         MultipleFacing bench = (MultipleFacing) MATERIAL.createBlockData();
-        bench.getAllowedFaces().forEach(face -> bench.setFace(face, false));
+        bench.getAllowedFaces().forEach(face -> bench.setFace(face, look.skin().contains(face)));
         return bench;
     }
 
@@ -82,9 +87,9 @@ public final class BenchBlock {
                         .addString(SpaceKeys.of("suit_bench").asString()));
         item.editMeta(BlockDataMeta.class, meta -> {
             meta.itemName(messages.text("suit.bench.title"));
-            meta.lore(List.of(messages.text("suit.bench.lore").decoration(TextDecoration.ITALIC, false)));
+            meta.lore(List.of(messages.text("suit.bench.where").decoration(TextDecoration.ITALIC, false)));
             // Placed like this and not as a mushroom
-            meta.setBlockData(bench());
+            meta.setBlockData(bench(BenchLook.NORMAL));
         });
         return item;
     }
@@ -99,14 +104,19 @@ public final class BenchBlock {
      *
      * @param front where the sign looks
      */
-    public static void place(Block block, BlockFace front, List<Component> text) {
-        block.setBlockData(bench(), false);
+    public static void place(Block block, BlockFace front, BenchLook look, List<Component> text) {
+        block.setBlockData(bench(look), false);
         Rotatable rotation = (Rotatable) Material.OAK_SIGN.createBlockData();
         rotation.setRotation(front);
         Block above = block.getRelative(BlockFace.UP);
         above.setBlockData(rotation, false);
         if (!(above.getState(false) instanceof Sign sign)) return;
         SignText.write(sign, text);
+    }
+
+    /** Gives a bench another look, and leaves everything else as it is. On the thread of the block's region. */
+    public static void restyle(Block block, BenchLook look) {
+        if (isBench(block)) block.setBlockData(bench(look), false);
     }
 
     /** Gives the sign of a bench its new text if it still has the old name. On the thread of the block's region. */

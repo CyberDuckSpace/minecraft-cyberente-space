@@ -85,7 +85,8 @@ final class EarthBase {
                 new Spot(new BlockPos(0, 1, PORTAL_Z + 3), 0),
                 new Spot(new BlockPos(-STAND_X, 1, 0), -90),
                 new Spot(new BlockPos(STAND_X, 1, -1), 90),
-                new Spot(new BlockPos(STAND_X, 1, 1), 90));
+                new Spot(new BlockPos(STAND_X, 1, 1), 90),
+                Spot.row(new BlockPos(STAND_X + PAVILION, 1, 0), new BlockPos(0, 0, 1), 90));
     }
 
     /** In the south-east, its door looks to the west. */

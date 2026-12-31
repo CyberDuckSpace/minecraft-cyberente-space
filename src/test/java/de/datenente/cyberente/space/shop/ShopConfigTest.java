@@ -101,6 +101,7 @@ class ShopConfigTest {
                         "Werkzeug",
                         "Mining",
                         "Kampf",
+                        "Strom",
                         "Entenmarkt"),
                 groups.stream().map(ShopGroup::name).toList());
         Map<String, Integer> prices = offers(groups).stream()
@@ -219,7 +220,7 @@ class ShopConfigTest {
         Files.writeString(file, own);
         assertEquals(Optional.of("shop-2026-12-29_14-03-05.json"), this.config.renew(this.folder, now));
         assertEquals(own, Files.readString(this.folder.resolve("shop-2026-12-29_14-03-05.json")));
-        assertEquals(10, this.config.load(this.folder).groups().size());
+        assertEquals(11, this.config.load(this.folder).groups().size());
         assertEquals(List.of(), this.warnings);
         String renewed = Files.readString(file);
         assertThrows(IOException.class, () -> this.config.renew(this.folder, now), "would lose the copy");
@@ -257,7 +258,7 @@ class ShopConfigTest {
                 new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE),
                 groups.getFirst());
         assertEquals(
-                List.of("Obst", "Mining", "Entenmarkt"),
+                List.of("Obst", "Mining", "Strom", "Entenmarkt"),
                 groups.stream().map(ShopGroup::name).toList(),
                 "only what is new");
         assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
@@ -278,7 +279,7 @@ class ShopConfigTest {
     void aBrokenFileIsNotOverwritten() throws IOException {
         Path file = this.folder.resolve(ShopConfig.FILE_NAME);
         Files.writeString(file, "{\"groups\": [");
-        assertEquals(10, this.config.load(this.folder).groups().size());
+        assertEquals(11, this.config.load(this.folder).groups().size());
         assertEquals("{\"groups\": [", Files.readString(file));
         assertEquals(1, this.warnings.size());
     }

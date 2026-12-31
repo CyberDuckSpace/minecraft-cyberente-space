@@ -88,7 +88,7 @@ final class TownSetup {
     }
 
     /** The town with its road, its protection and its warp. */
-    void world(List<PlanetStation> planets, StationZone zone) {
+    TownModule world(List<PlanetStation> planets, StationZone zone) {
         PlanetStation earth = planets.stream()
                 .filter(station -> station.planet() == Planet.EARTH)
                 .findFirst()
@@ -104,6 +104,7 @@ final class TownSetup {
         town.addWarp(this.context.cyberEnte().getWarps(), this.context.messages());
         this.context.listen(town);
         town.start();
+        return town;
     }
 
     /** The ducks and Fridolin's tour. @return {@code /town} */

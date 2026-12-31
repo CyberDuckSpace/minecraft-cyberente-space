@@ -46,6 +46,9 @@ hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`;
 | Schornstein der Werkstatt | `WorkshopKit` | hinter der Werkstatt, sein Rauch steigt hoch |
 | Kiosk „Quakenburger Bote“, Musikbühne, Bänke, Wäscheleinen | `TownLife` | Rathausplatz -8/-19, Wiese 17/11, um Teich, Markt und Hafen, über der Südstraße und im Garten 20/31 |
 
+**Ladepad:** Mit `battery` wird ein Bodenblock vor der Werkstatt zum [Ladepad](suit-and-tools.md#akku-und-abnutzung), abseits der Wege und Orte
+(`TownBlueprint.padFloors`, `TownPad`), auch in einer schon fertigen Stadt, einmal je Welt.
+
 Briefkästen hängen an jedem Haus. `TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
 ein eigener Entwurf; nichts darf eine bekannte Entenstadt nachbauen oder darauf anspielen.
 

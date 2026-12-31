@@ -103,6 +103,16 @@ public final class PlanetStation {
         return this.plan;
     }
 
+    /** What it was built of, and where everybody has a place. */
+    public PlanetBase base() {
+        return this.plan.base();
+    }
+
+    /** Where it stands; empty until it is finished. From any thread. */
+    public Optional<Entry> building(World world) {
+        return Optional.ofNullable(this.finished.get(world.getUID()));
+    }
+
     // region Places, from any thread
     /** Where players appear; empty until the station is finished, like all the others. */
     public Optional<Location> arrival(World world) {

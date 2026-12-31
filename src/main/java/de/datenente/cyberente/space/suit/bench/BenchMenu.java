@@ -61,6 +61,7 @@ final class BenchMenu {
     private final Menus menus;
     private final SuitWorkshop workshop;
     private final BenchSteps steps;
+    private final BenchRepairs repairs;
     private final BenchCounter counter;
     private final ModuleItems modules;
     private final BenchAccess access;
@@ -70,6 +71,7 @@ final class BenchMenu {
             Menus menus,
             SuitWorkshop workshop,
             BenchSteps steps,
+            BenchRepairs repairs,
             BenchCounter counter,
             ModuleItems modules,
             BenchAccess access) {
@@ -77,6 +79,7 @@ final class BenchMenu {
         this.menus = menus;
         this.workshop = workshop;
         this.steps = steps;
+        this.repairs = repairs;
         this.counter = counter;
         this.modules = modules;
         this.access = access;
@@ -115,6 +118,7 @@ final class BenchMenu {
                     this.workshop.slotsOf(item));
         }
         List<Upgrade> upgrades = this.workshop.upgrades(item);
+        if (upgrades.isEmpty()) return item.effectiveName();
         int levels = upgrades.stream()
                 .mapToInt(upgrade -> this.workshop.level(item, upgrade))
                 .sum();
@@ -138,6 +142,7 @@ final class BenchMenu {
                 buttons.add(MenuEntry.of(
                         label, upgrade.icon(), clicker -> showUpgrade(clicker, bench, part, upgrade, null)));
             }
+            repairs(player, bench, part, item).forEach(buttons::add);
             if (this.workshop.canBeColored(item)) {
                 DyeColor color = SuitItems.colorOf(item).orElse(null);
                 buttons.add(MenuEntry.of(
@@ -156,6 +161,17 @@ final class BenchMenu {
                     buttons,
                     clicker -> showParts(clicker, bench, null));
         });
+    }
+
+    private Stream<MenuEntry> repairs(Player player, Location bench, Part part, ItemStack item) {
+        BenchSteps.Done again = (text, isTold) -> showPart(player, bench, part, text);
+        return this.repairs.offers(player, item).stream()
+                .map(offer -> step(
+                        this.messages.text("battery.repair.button", offer.label(), offer.price()),
+                        offer.icon(),
+                        bench,
+                        part,
+                        () -> this.repairs.repair(player, part, offer.way(), again)));
     }
 
     private MenuEntry moduleButton(Location bench, Part part, ItemStack item, SuitModule module) {

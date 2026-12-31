@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.battery;
 
 import com.google.gson.JsonObject;
+import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.utils.configuration.JsonPart;
 import de.datenente.cyberente.utils.configuration.TemplateFile;
 import java.nio.file.Path;
@@ -33,16 +34,19 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * {@code battery.json}: how long batteries and devices last. Read on start.
+ * {@code battery.json}: how long batteries and devices last, how they are charged and what a repair costs. Read on start.
  *
  * @param devices all of them
  * @param warnBelow percent that are left when the player is told
+ * @param padSeconds until a charging pad has filled an empty battery
+ * @param cellPercent of a battery that an energy cell charges
  */
-public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow) {
+public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow, int padSeconds, int cellPercent) {
 
     static final String FILE_NAME = "battery.json";
 
     private static final int MOST_USES = 1_000_000;
+    private static final int MOST_SECONDS = 3600;
 
     /**
      * What one use costs, see {@link DeviceKind} for what a use is.
@@ -50,8 +54,9 @@ public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow) {
      * @param perCharge uses with a full battery
      * @param untilWorn uses until it has to be repaired, for what the game gives a durability until it loses one point; 0 if
      *     this does not wear it
+     * @param repair what it costs to repair one that is completely worn, in coins or else in material
      */
-    public record Usage(int perCharge, int untilWorn) {
+    public record Usage(int perCharge, int untilWorn, Price repair) {
 
         /** In percent of the battery. */
         double drain(double uses) {
@@ -71,6 +76,11 @@ public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow) {
 
     Usage usage(DeviceKind kind) {
         return this.devices.get(kind);
+    }
+
+    /** For one that is completely worn: in coins, or else in material. */
+    public Price repair(DeviceKind kind) {
+        return usage(kind).repair();
     }
 
     /** Writes the file if there is none yet. */
@@ -96,8 +106,13 @@ public record BatteryConfig(Map<DeviceKind, Usage> devices, int warnBelow) {
                     kind,
                     new Usage(
                             device.number("usesPerCharge", 1, MOST_USES),
-                            device.number(kind.hasDurability() ? "usesPerDurability" : "usesUntilWorn", 0, MOST_USES)));
+                            device.number(kind.hasDurability() ? "usesPerDurability" : "usesUntilWorn", 0, MOST_USES),
+                            Price.read(device.part("repair"))));
         }
-        return new BatteryConfig(devices, json.number("warnBelowPercent", 0, Charge.FULL));
+        return new BatteryConfig(
+                devices,
+                json.number("warnBelowPercent", 0, Charge.FULL),
+                json.number("padSecondsForFullCharge", 1, MOST_SECONDS),
+                json.number("cellPercent", 1, Charge.FULL));
     }
 }

@@ -73,10 +73,14 @@ final class TownChecks {
             this.server.space("enable duck_town");
             BaseChecks.patiently(() -> this.bases.isDone(EARTH, MARK), "no town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isPresent(), "no warp");
-            isTrue(before.equals(station()), "the station is not the same");
+            String changes = changes(before, station());
+            isTrue(changes.isEmpty(), "the station is not the same: " + changes);
         });
         this.server.check("every block of the town is where it belongs", this::isComplete);
         this.server.check("the signs of the town are written and everything holds", this::isReadable);
+        this.server.check(
+                "a charging pad comes into the finished town",
+                () -> new PadChecks(this.server).town(earth(), this.bases.mark(EARTH, MARK)));
         this.server.check("the town is protected, the land behind it is not", () -> {
             isTrue(this.bases.isProtected(town(0, 0, 0)), "the middle");
             isTrue(this.bases.isProtected(town(0, 1, TownBlueprint.RADIUS)), "the edge");
@@ -183,13 +187,26 @@ final class TownChecks {
         return types;
     }
 
+    /** The first blocks that differ, as "part/index: before > after". */
+    private static String changes(List<String> before, List<String> after) {
+        List<String> changes = new ArrayList<>();
+        for (int part = 0; part < before.size(); part++) {
+            String[] old = before.get(part).split(" ", -1);
+            String[] now = after.get(part).split(" ", -1);
+            for (int i = 0; i < old.length; i++) {
+                if (!old[i].equals(now[i])) changes.add(part + "/" + i + ": " + old[i] + " > " + now[i]);
+            }
+        }
+        return String.join(", ", changes.subList(0, Math.min(10, changes.size())));
+    }
+
     private static String types(Location corner) {
         StringBuilder types = new StringBuilder();
         for (int i = 0; i < 16 * 16 * 24; i++) {
             Block block = corner.getBlock().getRelative(i & 15, (i >> 8) - 2, i >> 4 & 15);
-            // Grass grows and dies on its own
-            boolean isSolid = block.getType().isOccluding() && block.getType() != Material.GRASS_BLOCK;
-            types.append(isSolid ? block.getType().name() : "").append(' ');
+            // Grass grows on dirt and dies back to it on its own
+            Material type = block.getType() == Material.GRASS_BLOCK ? Material.DIRT : block.getType();
+            types.append(type.isOccluding() ? type.name() : "").append(' ');
         }
         return types.toString();
     }

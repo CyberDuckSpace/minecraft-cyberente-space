@@ -80,7 +80,8 @@ final class NetherBase {
                 arrival,
                 null,
                 new Spot(new BlockPos(SHOP_X, 1, -2), -90),
-                new Spot(new BlockPos(SHOP_X, 1, 2), -90));
+                new Spot(new BlockPos(SHOP_X, 1, 2), -90),
+                Spot.row(new BlockPos(1 - HALF, 1, 0), new BlockPos(0, 0, 1), -90));
     }
 
     private void hall() {

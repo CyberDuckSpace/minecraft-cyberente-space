@@ -1,0 +1,83 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.space.suit.bench;
+
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.updater.UpdaterModule;
+import de.datenente.cyberente.updater.Version;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import org.bukkit.command.CommandSender;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Whether the resource pack of this server has the looks of all stations. An older one shows them as plain mushrooms, so until
+ * then every bench looks like the {@linkplain BenchLook#NORMAL normal one}. Asked once: a new pack changes the benches at the
+ * next start, when Geyser has it as well.
+ */
+public final class BenchPack {
+
+    /** The first pack that has them. */
+    static final Version SINCE = Version.of(6, 3, 0);
+
+    private static final String ENTRY = "resourcepack";
+
+    /** One for each part of the pack, Java and Bedrock; a part that is not there has only a dash. */
+    private static final Pattern PART = Pattern.compile("(?:^|\\s)(\\d+\\.[^\\s,]+|-)(?=,|$)");
+
+    private volatile @Nullable Boolean hasLooks;
+
+    /**
+     * Asks Core which pack it gives to the players.
+     *
+     * @param known runs on the global region when that is known
+     */
+    public void ask(UpdaterModule updater, CommandSender console, Runnable known) {
+        updater.info(console, ENTRY, info -> {
+            boolean isSent = updater.getConfig().isEnabled();
+            this.hasLooks =
+                    isSent && info.filter(pack -> hasLooks(pack.installed())).isPresent();
+            known.run();
+        });
+    }
+
+    /** How the bench on a planet has to look; empty until the pack is known. From any thread. */
+    public Optional<BenchLook> look(Planet planet) {
+        return Optional.ofNullable(this.hasLooks).map(has -> has ? BenchLook.on(planet) : BenchLook.NORMAL);
+    }
+
+    /** @param installed like {@code "Java 6.3.0, Bedrock 6.3.0"} or only {@code "6.3.0"} */
+    static boolean hasLooks(String installed) {
+        List<Optional<Version>> parts = PART.matcher(installed)
+                .results()
+                .map((MatchResult part) -> Version.parse(part.group(1)))
+                .toList();
+        return !parts.isEmpty()
+                && parts.stream()
+                        .allMatch(part -> part.filter(version -> version.compareTo(SINCE) >= 0)
+                                .isPresent());
+    }
+}
