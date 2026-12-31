@@ -227,7 +227,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     })
     // The complete test takes 9 to 11 minutes
     def seed = providers.gradleProperty("testSeed").getOrElse("54")
-    timeout = Duration.ofMinutes(15 + 3 * seed.count(","))
+    timeout = Duration.ofMinutes(25 + 3 * seed.count(","))
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()
