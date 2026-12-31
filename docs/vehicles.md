@@ -21,6 +21,7 @@ von `/vehicle` entstehen aus dieser Liste. Alles liegt in `vehicles/`.
 | `VehicleSound` | Töne, die mitfahren (Hupe, Motor) |
 | `VehicleDye` | Umfärben mit Farbstoff |
 | `Owners`, `OwnerRules`, `OwnerTag` | Wem es gehört und wann es frei wird; `Fleet`, `VehicleDye`, `CargoHold` und `Freighters` fragen dort |
+| `VehicleBackups`, `BackupDatabase` | Sicherung eben hingestellter Fahrzeuge gegen einen Absturz, siehe unten |
 
 **Hupe und Farbe** hat jedes Fahrzeug von selbst: `VehicleTools` legt die Hupe an, gefärbt wird mit Farbstoff (`VehicleDye`). Farben stehen in `CarColors`, für jede braucht das Resource-Pack seine Modelle. Hat ein einzelnes
 Fahrzeug eine eigene Hupe (`ownHorn`, etwa aus `/give`), geht sie vor.
@@ -48,6 +49,13 @@ einen Block setzen. Fallen lassen und Klicks auf ein Bild bricht `DriverListener
 **Bedrock:** Nur ein Wechsel des Platzes kommt sicher an. Dort wirkt ein Tipp sofort, der Fahrer bleibt auf dem leeren ersten Platz.
 
 **`DriverGrip`:** Java meldet Rechtsklicks mit leerer Hand nicht, darum ist um den Fahrer etwas zum Klicken, außer mit dem eigenen Item in der Hand.
+
+**Sicherung beim Hinstellen** (`VehicleBackups`): Die Wurzel eines Fahrzeugs speichert Paper erst mit ihrem Chunk, oft Minuten später; die Spielerdatei
+ohne das Item kann früher gespeichert sein. Wird ein Item verbraucht (`Fleet#placeFrom`), kommen deshalb zuerst Ort und Item in `space_vehicle_backups`.
+Danach in einem Schritt: Wurzel mit der Nummer der Sicherung, Item aus der Hand, Nummer in die Spielerdatei, Datei speichern. Die Sicherung endet, wenn die
+Wurzel von der Platte geladen wird, das Fahrzeug seinen Chunk verlässt (`tick`), eingepackt (`packed`, beim Besitzer mit derselben Speicherung) oder
+abgebaut wird. Lädt nach einem Start der Chunk einer Sicherung ohne ihre Wurzel, stellt `Fleet#restore` das Fahrzeug wieder hin, wenn die Spielerdatei die
+Nummer hat; sonst hat der Spieler noch das Item. Ohne Datenbank wird ohne Sicherung hingestellt.
 
 **Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Tiere und Reisen.
 

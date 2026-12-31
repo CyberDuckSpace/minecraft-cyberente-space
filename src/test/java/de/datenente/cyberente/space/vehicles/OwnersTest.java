@@ -108,7 +108,7 @@ class OwnersTest {
         when(this.vehicle.owner()).thenAnswer(call -> this.saved);
         doAnswer(call -> this.saved = call.getArgument(0)).when(this.vehicle).setOwner(any());
         when(this.vehicle.riders()).thenReturn(List.of());
-        this.owners.give(this.owner, this.vehicle);
+        this.owners.give(this.owner.getUniqueId(), this.vehicle);
     }
 
     @Test

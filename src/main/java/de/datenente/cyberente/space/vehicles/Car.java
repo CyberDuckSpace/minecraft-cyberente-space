@@ -407,6 +407,7 @@ public final class Car implements ArmedVehicle, Consumer<TaskHandle> {
         }
         this.ticks++;
         this.services.vehicle().owners().tick(this);
+        this.services.vehicle().backups().tick(this);
         if (this.body.seat.getY() < this.root.marker().getWorld().getMinHeight() - VOID_DEPTH) {
             this.fleet.fellOut(this);
             return;

@@ -78,6 +78,7 @@ class ScopedTablesTest {
             Map.entry("space_cargo_boxes", DataKind.SPACE),
             Map.entry("space_orders", DataKind.SPACE),
             Map.entry("space_vehicle_controls", DataKind.SPACE),
+            Map.entry("space_vehicle_backups", DataKind.SPACE),
             Map.entry("space_race_times", DataKind.SPACE),
             Map.entry("space_auction", DataKind.BANK),
             Map.entry("space_race_stakes", DataKind.BANK),

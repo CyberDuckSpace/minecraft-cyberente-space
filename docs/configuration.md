@@ -702,7 +702,7 @@ Gruppe, teilen sie diese Daten.
 | Datenart in `sync` | Tabellen |
 |---|---|
 | `missions` | `space_missions`, `space_daily_missions`, `space_points`, `space_coin_rewards`, `space_party_missions`, `space_party_workers`, `space_party_rewards`, `space_reward_grants`, `space_sales`, `space_sale_days` (Ankauf) |
-| `space` | `flags`, `space_storage`, `space_storage_deliveries`, `space_station_chest`, `space_station_chest_log`, `space_crates`, `space_cargo_boxes`, `space_orders`, `space_vehicle_controls`, `space_race_times` |
+| `space` | `flags`, `space_storage`, `space_storage_deliveries`, `space_station_chest`, `space_station_chest_log`, `space_crates`, `space_cargo_boxes`, `space_orders`, `space_vehicle_controls`, `space_vehicle_backups`, `space_race_times` |
 | `bank` | `space_auction`, `space_race_stakes`, `space_payouts` |
 
 Standard ist nur `bank` geteilt: Auktionshaus, Einsätze und Auszahlungen gelten dann für alle Server, Missionen, Lager, Flaggen und Fracht für jeden für sich.
@@ -710,7 +710,8 @@ Standard ist nur `bank` geteilt: Auktionshaus, Einsätze und Auszahlungen gelten
 `old_<name>` um, die neuen beginnen leer.
 
 Kommt eine Datenart in eine andere Gruppe, kopiert Core beim Start, was der neuen Gruppe fehlt; die alten Zeilen bleiben als Sicherung. Nicht kopiert
-werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen, herausgegebene Belohnungen und die Angebote des Auktionshauses:
+werden der Verlauf der Stationskisten, die Missionen der Partys mit ihren noch nicht abgeholten Anteilen, herausgegebene Belohnungen, die Sicherungen eben
+hingestellter Fahrzeuge und die Angebote des Auktionshauses:
 Sie bleiben unter dem alten Schlüssel.
 
 ### Tabellen
