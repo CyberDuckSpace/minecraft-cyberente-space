@@ -157,6 +157,8 @@ final class ChargingChecks {
         isTrue(player.breakBlock(pad), "it stays");
         isTrue(!ChargingPad.isPad(pad) && pad.isEmpty(), "still there");
         List<Item> dropped = pad.getWorld().getNearbyEntitiesByType(Item.class, pad.getLocation(), 3).stream()
+                // Something else may lie around from the checks before
+                .filter(item -> item.getItemStack().getType().name().contains("MUSHROOM"))
                 .toList();
         isTrue(
                 dropped.size() == 1 && dropped.getFirst().getItemStack().equals(give(ChargingPad.ID)),

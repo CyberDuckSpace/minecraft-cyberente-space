@@ -3,7 +3,10 @@
   "battery.bar-low": "<gray>Akku</gray> <red>{0}</red><dark_gray>{1}</dark_gray> <red>{2} %</red>",
   "battery.bar-worn": " <gray>\u00B7 abgenutzt</gray> <red>{0} %</red>",
   "battery.blade-worn-out": "<red>Deine Energieklinge ist abgenutzt.</red> <gray>Repariere sie an der Upgrade-Bank oder auf dem Amboss, verloren ist nichts.</gray>",
-  "battery.cell.info": "<gray>Lädt unterwegs das leerste Gerät auf.\nRechtsklick, auf Bedrock antippen.</gray>",
+  "battery.cell.info": [
+    "<gray>Lädt unterwegs das leerste Gerät auf.</gray>",
+    "<gray>Rechtsklick, auf Bedrock antippen.</gray>"
+  ],
   "battery.cell.name": "<aqua>Energiezelle</aqua>",
   "battery.cell.not-needed": "<gray>Alle Akkus sind voll.</gray>",
   "battery.cell.used": "<green>{0} aufgeladen:</green> <white>{1} %</white>",
@@ -18,7 +21,10 @@
   "battery.off": "<gray>Akkus sind gerade ausgeschaltet.</gray>",
   "battery.pad.charging": "<aqua>Lädt</aqua> <green>{0}</green><dark_gray>{1}</dark_gray> <white>{2} %</white>",
   "battery.pad.full": "<green>Alle Akkus sind voll.</green>",
-  "battery.pad.info": "<gray>Lädt alle Geräte, solange du darauf stehst.\nIn den Boden setzen.</gray>",
+  "battery.pad.info": [
+    "<gray>Lädt alle Geräte, solange du darauf stehst.</gray>",
+    "<gray>In den Boden setzen.</gray>"
+  ],
   "battery.pad.name": "<aqua>Ladepad</aqua>",
   "battery.repair.button": "{0} \u00b7 {1}",
   "battery.repair.done": "<green>Repariert.</green>",
