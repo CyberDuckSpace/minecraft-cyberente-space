@@ -195,12 +195,7 @@ final class BedrockTapChecks {
             java.teleport(floor);
             this.server.onServer(() -> {
                 java.player().getInventory().setItemInMainHand(give(LaserGun.ID));
-                TestPlayer.call(
-                        java.listener(),
-                        "handleAnimate",
-                        TestPlayer.create(
-                                "net.minecraft.network.protocol.game.ServerboundSwingPacket",
-                                TestPlayer.constant("net.minecraft.world.InteractionHand", "MAIN_HAND")));
+                BedrockPlayer.swing(java);
                 ItemStack gun = java.player().getInventory().getItemInMainHand();
                 isTrue(!java.player().hasCooldown(gun), "a left click shoots on Java");
                 return true;

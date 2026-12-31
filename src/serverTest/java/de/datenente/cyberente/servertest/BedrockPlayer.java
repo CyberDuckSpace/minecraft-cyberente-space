@@ -211,7 +211,20 @@ final class BedrockPlayer implements AutoCloseable {
     // region Taps and windows
     /** A tap into the air: Bedrock only tells that he moves his arm. On his thread. */
     void tap() throws ReflectiveOperationException {
-        send("handleAnimate", "game.ServerboundSwingPacket", mainHand());
+        swing(this.client);
+    }
+
+    /** He moves his arm and hits nothing, also on Java. On his thread. */
+    static void swing(TestPlayer client) throws ReflectiveOperationException {
+        String packet = NETWORK + "game.Serverbound";
+        try {
+            // Its name since 26.3
+            Class.forName(packet + "PunchPacket");
+        } catch (ClassNotFoundException before) {
+            TestPlayer.call(client.listener(), "handleAnimate", TestPlayer.create(packet + "SwingPacket", mainHand()));
+            return;
+        }
+        TestPlayer.call(client.listener(), "handlePunch", TestPlayer.create(packet + "PunchPacket"));
     }
 
     /** A tap on a block: a click with what he holds, and he moves his arm. On his thread. */
