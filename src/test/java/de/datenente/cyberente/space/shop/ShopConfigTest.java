@@ -100,7 +100,8 @@ class ShopConfigTest {
                         "Flugzeuge",
                         "Werkzeug",
                         "Mining",
-                        "Kampf"),
+                        "Kampf",
+                        "Entenmarkt"),
                 groups.stream().map(ShopGroup::name).toList());
         Map<String, Integer> prices = offers(groups).stream()
                 .collect(Collectors.toMap(ShopOffer::item, ShopOffer::price, ShopConfigTest::samePrice));
@@ -218,7 +219,7 @@ class ShopConfigTest {
         Files.writeString(file, own);
         assertEquals(Optional.of("shop-2026-12-29_14-03-05.json"), this.config.renew(this.folder, now));
         assertEquals(own, Files.readString(this.folder.resolve("shop-2026-12-29_14-03-05.json")));
-        assertEquals(9, this.config.load(this.folder).groups().size());
+        assertEquals(10, this.config.load(this.folder).groups().size());
         assertEquals(List.of(), this.warnings);
         String renewed = Files.readString(file);
         assertThrows(IOException.class, () -> this.config.renew(this.folder, now), "would lose the copy");
@@ -256,7 +257,9 @@ class ShopConfigTest {
                 new ShopGroup("Obst", "apple", List.of(new ShopOffer("apple", 1, 2)), ShopGroup.EVERYWHERE),
                 groups.getFirst());
         assertEquals(
-                List.of("Obst", "Mining"), groups.stream().map(ShopGroup::name).toList(), "only what is new");
+                List.of("Obst", "Mining", "Entenmarkt"),
+                groups.stream().map(ShopGroup::name).toList(),
+                "only what is new");
         assertEquals(5, this.config.load(this.folder).buyer().groups().size(), "from before the shop bought anything");
         assertEquals(List.of(), this.warnings);
         assertEquals(
@@ -275,7 +278,7 @@ class ShopConfigTest {
     void aBrokenFileIsNotOverwritten() throws IOException {
         Path file = this.folder.resolve(ShopConfig.FILE_NAME);
         Files.writeString(file, "{\"groups\": [");
-        assertEquals(9, this.config.load(this.folder).groups().size());
+        assertEquals(10, this.config.load(this.folder).groups().size());
         assertEquals("{\"groups\": [", Files.readString(file));
         assertEquals(1, this.warnings.size());
     }

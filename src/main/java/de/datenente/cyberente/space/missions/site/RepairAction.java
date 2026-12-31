@@ -31,7 +31,6 @@ import java.util.List;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 /**
@@ -67,13 +66,8 @@ public final class RepairAction implements SiteTask.Action {
             return;
         }
         Location place = SiteBlocks.find(site, chunk).orElseThrow().getLocation();
-        this.counter.handInStep(
-                player, assignment, () -> take(inventory, material), () -> this.sites.finish(site, place));
-    }
-
-    private static List<ItemStack> take(PlayerInventory inventory, List<MissionStage.Reward> material) {
-        return material.stream()
-                .flatMap(kind -> kind.item().stacks(kind.item().take(inventory, kind.amount())).stream())
-                .toList();
+        this.counter.handInStep(player, assignment, () -> MissionStage.Reward.take(inventory, material), isCounted -> {
+            if (isCounted) this.sites.finish(site, place);
+        });
     }
 }

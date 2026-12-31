@@ -134,6 +134,20 @@
         { "item": "vehicle:battle", "price": 1100 },
         { "item": "vehicle:armored", "price": 4000 }
       ]
+    },
+    {
+      "name": "Entenmarkt",
+      "icon": "water_lily_tea",
+      "stations": ["quakenburg"],
+      "items": [
+        { "item": "water_lily_tea", "price": 3 },
+        { "item": "pond_biscuits", "price": 2 },
+        { "item": "pillow", "price": 6 },
+        { "item": "reed_basket", "price": 4 },
+        { "item": "brass_gear", "price": 4 },
+        { "item": "copper_spring", "price": 3 },
+        { "item": "clockwork", "price": 12 }
+      ]
     }
   ],
   "purchases": {
@@ -189,5 +203,5 @@
       }
     ]
   },
-  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining"]
+  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining", "Entenmarkt"]
 }

@@ -23,14 +23,57 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.missions.MissionModule;
+import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.Towns;
+import de.datenente.cyberente.space.town.goods.TownGoods;
+import de.datenente.cyberente.space.town.missions.TownMissions;
+import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import java.util.function.BooleanSupplier;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
 final class TownSetup {
 
+    private final SpaceContext context;
     private final Towns towns = new Towns();
     private final RoleActions actions = new RoleActions();
+    private final TownGoods goods;
+
+    TownSetup(SpaceContext context) {
+        this.context = context;
+        BooleanSupplier selling = context.features().when(Feature.SHOP);
+        BooleanSupplier enabled = context.features().when(Feature.DUCK_TOWN);
+        this.goods = new TownGoods(
+                context.messages(), () -> enabled.getAsBoolean() && selling.getAsBoolean() && hasMarket());
+        this.goods.addTo(context.core().getExtraItems(), enabled);
+    }
+
+    private boolean hasMarket() {
+        return this.towns
+                .first()
+                .filter(town -> !town.layout().spots(TownLayout.Kind.STALL).isEmpty())
+                .isPresent();
+    }
+
+    /** The missions of the mayor and the market. */
+    void trade(MissionModule missions, ShopModule shop) {
+        TownMissions.Services services = new TownMissions.Services(
+                this.context.plugin(), this.context.scheduler(), this.context.messages(), this.context.features());
+        new TownMissions(services, missions.missions()).register(this.towns, this.actions, missions.gear());
+        this.actions.before(ResidentRole.SHOP, player -> {
+            if (!this.context.features().isOn(Feature.SHOP)) return false;
+            shop.openMarket(player);
+            return true;
+        });
+    }
+
+    /** What the ducks sell. */
+    TownGoods goods() {
+        return this.goods;
+    }
 
     /** Where the town is, for everything that happens there. */
     Towns towns() {
