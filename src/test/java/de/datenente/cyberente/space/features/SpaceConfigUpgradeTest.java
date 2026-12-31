@@ -76,6 +76,7 @@ class SpaceConfigUpgradeTest {
         moves.put("station_shops", "stations.shops");
         moves.put("station_chest", "stations.chest");
         moves.put("bases", "stations.bases");
+        moves.put("duck_town", "stations.duckTown");
         moves.put("safe_zones", "stations.safeZones");
         moves.put("guards", "stations.guards");
         moves.put("zone_border", "stations.zoneBorder");

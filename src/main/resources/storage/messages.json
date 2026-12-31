@@ -484,6 +484,7 @@
   "feature.lobby-home": "Lobby als Heimat statt der Hauptwelt",
   "feature.mars": "Mars",
   "feature.earth": "Erde: neue, ganz geschützte Welt mit Station",
+  "feature.duck-town": "Quakenburg: Stadt der Enten neben der Erdstation (braucht earth)",
   "feature.nether": "Nether: neue Welt mit Schloss, durch das Portal auf der Erde (braucht earth)",
   "feature.end": "End: neue Welt mit Glaskuppel beim Drachen",
   "feature.mars-monsters": "Gefährlicher Mars: Plünderer mit Laserwaffen, Staubläufer und Felsbrocken (braucht mars)",
