@@ -97,6 +97,9 @@ final class TownChecks {
                             () -> earth.getPersistentDataContainer().has(ROAD)),
                     "no road");
         });
+        this.server.check(
+                "its missions can be done and paid, and the market sells",
+                () -> new TownMissionChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run());
         this.server.check("switched off the town stays and stays protected, without the warp", () -> {
             this.server.space("disable duck_town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isEmpty(), "still a warp");

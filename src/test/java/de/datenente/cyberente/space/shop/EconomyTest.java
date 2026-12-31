@@ -30,17 +30,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import de.datenente.cyberente.space.shop.Costs.Crafting;
+import de.datenente.cyberente.space.town.goods.TownGood;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 
@@ -161,7 +164,58 @@ class EconomyTest {
                 checked++;
             }
         }
-        assertEquals(12, checked);
+        assertEquals(18, checked);
+    }
+
+    /** What the ducks sell is only good for their missions. */
+    @Test
+    void theGoodsOfTheTownAreNoBusiness() throws IOException {
+        List<String> lines = lines();
+        List<Crafting> recipes = lines.stream().skip(1).map(EconomyTest::recipe).toList();
+        List<ShopOffer> goods = Arrays.stream(TownGood.values())
+                .map(good -> this.sold.stream()
+                        .filter(offer -> offer.isFor(good.id()))
+                        .findFirst()
+                        .orElseThrow())
+                .toList();
+        for (ShopOffer good : goods) {
+            assertTrue(this.bought.stream().noneMatch(offer -> offer.isFor(good.item())), "bought back: " + good);
+        }
+        // They are paper, and recipes and villagers cannot tell the difference
+        List<ShopOffer> paper = goods.stream()
+                .map(good -> new ShopOffer("paper", good.amount(), good.price()))
+                .toList();
+        Costs costs =
+                new Costs(Stream.concat(this.sold.stream(), paper.stream()).toList(), recipes);
+        assertTrue(costs.of("paper") < Double.POSITIVE_INFINITY);
+        for (ShopOffer offer : this.bought) assertTrue(costs.isSafe(offer), offer.item());
+    }
+
+    /** Buying and handing in at once is worth it, but less than any mission with a way. */
+    @Test
+    void bringingTheGoodsOfTheTownPaysOnlyALittle() {
+        Costs costs = new Costs(this.sold, List.of());
+        int checked = 0;
+        for (JsonObject mission : missions()) {
+            JsonObject task = mission.getAsJsonObject("task");
+            boolean isOfTheTown = mission.get("leader").getAsString().equals("mathilde");
+            if (!isOfTheTown || !task.get("type").getAsString().equals("deliver")) continue;
+            JsonObject parts = task.getAsJsonObject("items");
+            for (JsonObject stage : stages(mission)) {
+                double material = parts.keySet().stream()
+                        .mapToDouble(
+                                item -> cost(costs, item) * stage.get("amount").getAsInt() / parts.size())
+                        .sum();
+                double gain = reward(stage) + mission.get("coinItem").getAsInt() - material;
+                assertTrue(gain > 0 && gain <= 25, mission.get("id") + ": " + gain);
+                checked++;
+            }
+        }
+        assertEquals(6, checked);
+    }
+
+    private static double cost(Costs costs, String item) {
+        return costs.of(item.replace("cyberente:", ""));
     }
 
     /** Material for repairs may come from the shop. */
@@ -170,12 +224,12 @@ class EconomyTest {
         Costs costs = new Costs(this.sold, List.of());
         for (JsonObject mission : missions()) {
             JsonObject task = mission.getAsJsonObject("task");
-            if (!task.get("type").getAsString().equals("repair")) continue;
+            if (!task.get("type").getAsString().endsWith("repair")) continue;
             // Copper is not for sale, everybody has it
             double material = task.getAsJsonObject("items").entrySet().stream()
-                    .filter(part -> costs.of(part.getKey()) < Double.POSITIVE_INFINITY)
+                    .filter(part -> cost(costs, part.getKey()) < Double.POSITIVE_INFINITY)
                     .mapToDouble(
-                            part -> costs.of(part.getKey()) * part.getValue().getAsInt())
+                            part -> cost(costs, part.getKey()) * part.getValue().getAsInt())
                     .sum();
             for (JsonObject stage : stages(mission)) {
                 assertTrue(reward(stage) > material * stage.get("amount").getAsInt(), mission.get("id") + "");

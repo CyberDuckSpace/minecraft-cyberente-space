@@ -88,6 +88,7 @@ public final class ShopModule {
     private final ShopGuide guide;
     private final ShopStations stations;
     private final OfferMenu offers;
+    private final ShopMenu menu;
 
     /**
      * @param bases can have goods of their own
@@ -161,6 +162,7 @@ public final class ShopModule {
                         core.getResourcePackPlayers()::hasPack,
                         services.suits()));
         window.set(menu);
+        this.menu = menu;
         nova.moveIn(station, pads);
         planets.forEach(planet -> nova.moveIn(planet, planet::shopPlace));
         this.guide = new ShopGuide(
@@ -231,6 +233,11 @@ public final class ShopModule {
 
     private void listen(Listener listener) {
         this.services.plugin().getServer().getPluginManager().registerEvents(listener, this.services.plugin());
+    }
+
+    /** At a stall in the town. On the player's thread. */
+    public void openMarket(Player player) {
+        this.menu.openAt(player, ShopStation.TOWN);
     }
 
     /** For the missions. */

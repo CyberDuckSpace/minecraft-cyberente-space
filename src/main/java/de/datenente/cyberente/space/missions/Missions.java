@@ -28,8 +28,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * The missions for other plugins, from {@code CyberEnteSpace#getMissions}. The built-in kinds are registered here as well.
@@ -46,6 +50,8 @@ public final class Missions {
     private final MissionEvents events;
     private final MissionCounter counter;
     private final MissionControl control;
+    private final MissionDesk desk;
+    private final LeaderPlaces leaderPlaces;
     private final Consumer<Leader> onLeader;
 
     /** @param onLeader lets somebody new appear */
@@ -56,6 +62,7 @@ public final class Missions {
             MissionBoard board,
             MissionEvents events,
             MissionDesk desk,
+            LeaderPlaces leaderPlaces,
             Consumer<Leader> onLeader) {
         this.catalog = catalog;
         this.rules = rules;
@@ -64,6 +71,8 @@ public final class Missions {
         this.events = events;
         this.counter = desk.counter();
         this.control = desk.control();
+        this.desk = desk;
+        this.leaderPlaces = leaderPlaces;
         this.onLeader = onLeader;
     }
 
@@ -134,6 +143,23 @@ public final class Missions {
     }
     // endregion
 
+    // region Leaders with a figure of their own
+    /** Compasses lead there. A leader has one place in each world, until it is unloaded. */
+    public void standAt(Leader leader, Location place) {
+        this.leaderPlaces.put(leader, place);
+    }
+
+    /**
+     * Opens the menu of a leader. On the player's thread.
+     *
+     * @param isNear asked again for every button, on the player's thread
+     */
+    public void visit(Player player, Leader leader, BooleanSupplier isNear) {
+        this.desk.visit(player, new Talk(leader, isNear));
+    }
+
+    // endregion
+
     // region Changing
     /**
      * Counts one more for the stage, for a {@link FieldWork} or a listener. The answer is false if the player rests it, has
@@ -148,6 +174,28 @@ public final class Missions {
         if (!isGoingOn) return CompletableFuture.completedFuture(false);
         CompletableFuture<Boolean> answer = new CompletableFuture<>();
         this.counter.countSoon(player, shown, answer::complete);
+        return answer;
+    }
+
+    /**
+     * The same for what is there only once for each step: if two of a party do it at the same moment, one is too late. The
+     * answer is also false while another step of the player is being saved.
+     */
+    public CompletableFuture<Boolean> countStep(Player player, Assignment shown) {
+        CompletableFuture<Boolean> answer = new CompletableFuture<>();
+        if (!this.counter.countStep(player, shown, answer::complete)) answer.complete(false);
+        return answer;
+    }
+
+    /**
+     * The same for what costs material: it is gone if the step counts and comes back if not, also after a crash. On the player's
+     * thread.
+     *
+     * @param taken takes the material out of the inventory; not asked if the answer is false at once
+     */
+    public CompletableFuture<Boolean> handInStep(Player player, Assignment shown, Supplier<List<ItemStack>> taken) {
+        CompletableFuture<Boolean> answer = new CompletableFuture<>();
+        if (!this.counter.handInStep(player, shown, taken, answer::complete)) answer.complete(false);
         return answer;
     }
 

@@ -33,14 +33,18 @@ import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.guns.GunModule;
 import de.datenente.cyberente.space.life.LifeModule;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.moon.station.LandingPads;
+import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -72,7 +76,8 @@ final class MissionSetup {
             ToolShop tools,
             CombatConfig combat,
             GearUpgrades upgrades,
-            VehicleModule vehicles) {
+            VehicleModule vehicles,
+            TownGoods goods) {
         Predicate<Block> isProtected = block -> this.moon.isProtected(block);
         HitRules rules = this.gear.hitRules();
         GravityModule gravity = new GravityModule(
@@ -109,7 +114,7 @@ final class MissionSetup {
                         this.context.messages(),
                         this.context.features(),
                         compass,
-                        this.context.ores(),
+                        items(goods),
                         rules),
                 new MissionModule.Planets(
                         this.moon.station(),
@@ -124,6 +129,12 @@ final class MissionSetup {
                         .flatMap(List::stream)
                         .toList(),
                 tools);
+    }
+
+    private Map<String, MissionItem> items(TownGoods goods) {
+        Map<String, MissionItem> items = goods.forMissions();
+        this.context.ores().forEach((ore, item) -> items.put(OreItem.keyOf(ore), item));
+        return items;
     }
 
     /** Monsters and animals of Mars, monsters and showers of meteoroids on the this.moon. */

@@ -9,17 +9,18 @@ Die Zeiten sind geschätzt, nicht gemessen.
 
 | Wer | Rechnung | Ergebnis |
 |---|---|---|
-| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der neun Missionen ohne Bedingung (680) | rund 700 |
-| Eingespielt, je Stunde | 5 letzte Stufen zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
+| Neu, erster Abend (2 h) | 100 Startgeld, 10 am Tag, die ersten zwei Stufen der zwölf Missionen ohne Bedingung (815, davon 135 in Quakenburg) | rund 900 |
+| Eingespielt, je Stunde | 5 letzte Stufen auf den Planeten zu je rund 12 Minuten mit Flug: im Schnitt 108 Coins und ein Coin-Item zu 48 | rund 780 |
+| Quakenburg, eine Runde | die letzte Stufe aller sechs Missionen in rund 15 Minuten, ohne die 219 für Waren vom Markt | rund 220 |
 | Verkaufen, je Tag | Erze, Ernte und die Items aus Missionen (rund 75 je letzter Stufe) | höchstens 3000 |
 | Monster, je Stunde | Beute für höchstens 25 Monster zu je 0,5 bis 4 | rund 40 |
 
-Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 25 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
+Ein eingespielter Abend bringt damit rund 2000. Die 5 Minuten Pause bremsen kaum, weil es 31 Missionen gibt. Monster sind Gefahr, kein Geschäft: Bezahlt wird der Kampf
 in den Missionen.
 
 ## Regeln
 
-- **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 64 letzte Stufen, fünf Abende nur dafür.
+- **Erstes Auto** nach etwa einem Abend, das UFO nach zwei bis drei. **Jäger** als Fernziel: rund 71 letzte Stufen, fünf Abende nur dafür.
 - **Tagesgrenze:** 30 % vom teuersten Angebot, das es gerade gibt, mit dem Jäger 3000. Das sind knapp vier Stunden Missionen. Wer nur verkauft, hat den Jäger am vierten Tag. Sind
   Schiffe aus, sinkt sie mit: 2100 mit dem Kampfflugzeug, 1200 mit Panzerwagen oder Netherit-Anzug als Teuerstem.
 - **Was die Grenze füllt:** 1500 Smaragde oder Goldbarren, 3000 Eisen, 24000 Weizen oder 12000 Kohle. Eine Halle mit etwa zehn Dorfbewohnern (Stöcke, Boote, Feldfrüchte), eine Goldfarm
@@ -27,6 +28,8 @@ in den Missionen.
 - **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
   der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
 - **Abgeben lohnt mehr als verkaufen:** Kristalle, Marserz und Leuchtharz bringen beim Leiter mehr als bei Vega. 16 Leuchtharz: 130 und ein Coin-Item zu 40 statt 96.
+- **Waren der Enten sind nur für Missionen da:** Vega kauft sie nicht, Rezepte gibt es nicht, und als Papier für Dorfbewohner sind sie zu teuer. Wer sie kauft und
+  gleich abgibt, behält je Stufe höchstens 25 Coins, bei der Tagesmission rund 90 oder 125. Mehr lohnen sich die Missionen, für die man laufen muss.
 - **Rennen sind Spaß, kein Verdienst:** Einsätze wandern nur zwischen den Spielern. Vom Server kommt ein Coin je 50 Blöcke Rennen, zusammen höchstens 100
   (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
 - **Mining bringt Tempo, kein eigenes Geld:** Bohrer und Mining-Laser finden mit Glück 3 im Schnitt 2,2-mal so viel Erz, auch Mondkristall, Marserz und Leuchtharz. Verkaufen geht trotzdem nur bis zur
@@ -53,6 +56,7 @@ in den Missionen.
 | **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 7: 150, 400, 1000, 1600, 2300, 3200, 4500, zusammen 13150. Dazu 8, 12, 16, 20, 24, 28, 32 Mondkristalle und 2, 10, 20, 26, 32, 38, 44 Marserz, ab Stufe 6 noch 16, 24 Leuchtharz. Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz. Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650 |
 | **Stufen für Laser Gun, Gravity Gun, Traktorstrahl, Bohrer, Mining-Laser** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Dazu 2, 4, 12, 14, 16, 20, 24 Mondkristalle, damit auch ohne Geld keine Stufe umsonst ist, ab Stufe 3 auch 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Der Schaden von Laser Gun, Lasergewehr und Energieklinge hat 10 Stufen: 2400, 3100 und 4000 kommen dazu, zusammen 14660, mit 28, 32, 36 Mondkristallen, 34, 40, 46 Marserz und 18, 24, 30 Leuchtharz. Alles zusammen: Energieklinge 14660, Laser Gun 21880 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770. Bei ihnen kosten zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800, weil sie viel mehr bringen |
 | **Stufen für das Lasergewehr** (je Item) | wie oben. Alles zusammen 25190 (Durchschuss hat 2 Stufen) |
+| **Entenmarkt** (Quakenburg) | Seerosentee 3 · Teichkekse 2 · Daunenkissen 6 · Schilfkorb 4 · Messingzahnrad 4 · Kupferfeder 3 · Uhrwerk 12 |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
 | **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
