@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.suit.bench;
 
+import de.datenente.cyberente.space.battery.gear.Repairs.Way;
 import de.datenente.cyberente.space.suit.bench.SuitWorkshop.Part;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
@@ -42,6 +43,8 @@ sealed interface BenchClick {
     record Buy(Part part, Kind kind) implements BenchClick {}
 
     record Improve(Part part, Upgrade upgrade, int level) implements BenchClick {}
+
+    record Repair(Part part, Way way) implements BenchClick {}
 
     record Paint(Part part) implements BenchClick {}
 }

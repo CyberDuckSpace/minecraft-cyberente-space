@@ -64,6 +64,7 @@ final class BenchPainter {
     private final Messages messages;
     private final SuitWorkshop workshop;
     private final BenchCounter counter;
+    private final BenchRepairs repairs;
     private final ModuleItems modules;
     private final Predicate<Player> hasPack;
 
@@ -71,11 +72,13 @@ final class BenchPainter {
             Messages messages,
             SuitWorkshop workshop,
             BenchCounter counter,
+            BenchRepairs repairs,
             ModuleItems modules,
             Predicate<Player> hasPack) {
         this.messages = messages;
         this.workshop = workshop;
         this.counter = counter;
+        this.repairs = repairs;
         this.modules = modules;
         this.hasPack = hasPack;
     }
@@ -122,6 +125,7 @@ final class BenchPainter {
             ItemStack item = this.workshop.item(player, selected).orElseThrow();
             modules(cells, player, selected, item);
             upgrades(cells, player, selected, item);
+            repairs(cells, player, selected, item);
             if (this.workshop.canBeColored(item)) cells.put(BenchWindow.COLOR, color(selected, item));
         }
         window.show(cells);
@@ -271,6 +275,15 @@ final class BenchPainter {
         }
         ItemStack picture = named(ItemStack.of(upgrade.icon()), text, lines);
         return new Cell(picture, isMax ? null : new BenchClick.Improve(part, upgrade, next));
+    }
+
+    private void repairs(Map<Integer, Cell> cells, Player player, Part part, ItemStack item) {
+        List<BenchRepairs.Offer> offers = this.repairs.offers(player, item);
+        for (int index = 0; index < offers.size(); index++) {
+            BenchRepairs.Offer offer = offers.get(index);
+            ItemStack picture = named(ItemStack.of(offer.icon()), offer.label(), List.of(offer.price()));
+            cells.put(BenchWindow.REPAIR + index, new Cell(picture, new BenchClick.Repair(part, offer.way())));
+        }
     }
 
     private Cell color(Part part, ItemStack item) {

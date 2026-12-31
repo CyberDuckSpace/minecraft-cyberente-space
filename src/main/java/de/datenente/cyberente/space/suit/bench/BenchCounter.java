@@ -102,6 +102,12 @@ final class BenchCounter {
         return this.messages.text("suit.bench.price-item", amount, ore.name());
     }
 
+    /** Whether somebody has to give anything for it on this server. */
+    boolean asksFor(Price price) {
+        boolean takesCoins = price.coins() > 0 && this.money.get().isPresent();
+        return takesCoins || !materials(price).isEmpty();
+    }
+
     private Map<OreItem, Integer> materials(Price price) {
         Map<OreItem, Integer> materials = new LinkedHashMap<>();
         add(materials, PlanetOre.MOON_CRYSTAL, price.crystals());

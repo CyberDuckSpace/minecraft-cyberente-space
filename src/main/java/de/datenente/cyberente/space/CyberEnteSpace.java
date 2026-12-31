@@ -158,7 +158,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
         batteries.stations(moon.station(), pads, planets.stations());
-        GearSetup gear = new GearSetup(context, moon, upgrades, batteries.power());
+        GearSetup gear = new GearSetup(context, moon, upgrades, batteries);
         VehicleModule vehicleModule = new VehicleModule(
                 new VehicleModule.Services(
                         this,

@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.battery.Charge;
 import de.datenente.cyberente.space.battery.ChargeLook;
 import de.datenente.cyberente.space.battery.gear.Devices;
 import de.datenente.cyberente.space.battery.gear.Devices.Carried;
+import de.datenente.cyberente.space.battery.gear.Repairs;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.function.BooleanSupplier;
@@ -129,7 +130,7 @@ public final class EnergyCellListener implements Listener {
     }
 
     // region Crafting
-    /** The game has recipes for what cells are made of. */
+    /** The game has recipes for what cells and paid repairs are made of. */
     @EventHandler
     public void onCraft(PrepareItemCraftEvent event) {
         if (isIn(event.getInventory().getMatrix())) event.getInventory().setResult(null);
@@ -144,7 +145,8 @@ public final class EnergyCellListener implements Listener {
     }
 
     private static boolean isIn(@Nullable ItemStack[] grid) {
-        return Arrays.stream(grid).anyMatch(EnergyCell::is);
+        return Arrays.stream(grid)
+                .anyMatch(item -> EnergyCell.is(item) || Repairs.paid(item).isPresent());
     }
     // endregion
 }

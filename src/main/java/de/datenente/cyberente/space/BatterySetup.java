@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.battery.charging.PadCharger;
 import de.datenente.cyberente.space.battery.gear.BatteryRound;
 import de.datenente.cyberente.space.battery.gear.DeviceGuard;
 import de.datenente.cyberente.space.battery.gear.Devices;
+import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -120,5 +121,10 @@ final class BatterySetup {
     /** For the devices. */
     DevicePower power() {
         return this.batteries;
+    }
+
+    /** For the bench. */
+    Repairs repairs() {
+        return new Repairs(this.devices, this.config, this.look, this.context.messages(), this.enabled);
     }
 }

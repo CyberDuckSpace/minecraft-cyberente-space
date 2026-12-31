@@ -83,6 +83,7 @@ class BenchDeskTest {
             this.bench.workshop,
             mock(),
             mock(),
+            mock(),
             this.access,
             () -> true);
     private final ItemStack gun = this.bench.guns.create(2);

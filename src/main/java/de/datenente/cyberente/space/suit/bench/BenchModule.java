@@ -29,6 +29,7 @@ import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.shop.ShopTill;
@@ -44,6 +45,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
@@ -77,8 +79,10 @@ public final class BenchModule {
      * What it works with.
      *
      * @param upgradables all kinds of items it makes better
+     * @param repairs of what wears out
      */
-    public record Goods(SuitPrices prices, SuitItems suits, ModuleItems modules, List<Upgradable> upgradables) {}
+    public record Goods(
+            SuitPrices prices, SuitItems suits, ModuleItems modules, List<Upgradable> upgradables, Repairs repairs) {}
 
     /** @param hasWindow whether the window is on; else everybody gets the lists */
     public BenchModule(Services services, Goods goods, BooleanSupplier enabled, BooleanSupplier hasWindow) {
@@ -93,12 +97,14 @@ public final class BenchModule {
                 modules,
                 new ModuleUpgrades(goods.suits(), modules, goods.prices()),
                 tray,
-                goods.upgradables(),
+                Stream.concat(goods.upgradables().stream(), Stream.of(goods.repairs()))
+                        .toList(),
                 services.hasPack());
         BenchSteps steps =
                 new BenchSteps(messages, workshop, this.counter, modules, new UpgradeKits(messages), BenchModule::ring);
+        BenchRepairs repairs = new BenchRepairs(messages, workshop, this.counter, goods.repairs(), BenchModule::ring);
         BenchAccess access = new BenchAccess(messages, enabled);
-        this.menu = new BenchMenu(messages, services.menus(), workshop, steps, this.counter, modules, access);
+        this.menu = new BenchMenu(messages, services.menus(), workshop, steps, repairs, this.counter, modules, access);
         this.desk = new BenchDesk(
                 new BenchDesk.Services(
                         services.logger(),
@@ -111,7 +117,8 @@ public final class BenchModule {
                 tray,
                 workshop,
                 steps,
-                new BenchPainter(messages, workshop, this.counter, modules, services.hasPack()),
+                repairs,
+                new BenchPainter(messages, workshop, this.counter, repairs, modules, services.hasPack()),
                 access,
                 hasWindow);
         this.listeners = List.of(
