@@ -384,7 +384,8 @@ final class TownCableChecks {
         goWest();
         Location stone = place(new BlockPos(0, 10, 4));
         set(stone, Material.STONE);
-        call(CableStation.EAST.bell());
+        String blocked = call(CableStation.EAST.bell());
+        isTrue(blocked.contains("im Weg"), "said " + blocked);
         Thread.sleep(4000);
         waitsAt(WEST);
         set(stone, Material.AIR);

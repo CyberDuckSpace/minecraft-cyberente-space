@@ -120,7 +120,7 @@ final class CableTrip {
         return Math.ceilDiv(Math.max(0, left), 20);
     }
 
-    /** Right after {@link Event#LEAVES}: something is in the way, so it does not go, and nobody waits for it any longer. */
+    /** Something is in the way, so it does not go, and nobody waits for it any longer. */
     void stay() {
         begin(Phase.WAITING);
         this.called = null;

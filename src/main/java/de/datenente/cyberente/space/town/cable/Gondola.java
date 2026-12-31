@@ -258,7 +258,14 @@ final class Gondola {
     }
 
     private void answer(Player player, CableStation from) {
-        messages().send(player, this.trip.call(from) ? "town.cable.here" : "town.cable.comes");
+        if (this.trip.call(from)) {
+            messages().send(player, "town.cable.here");
+        } else if (this.trip.isWaiting() && !isWayFree()) {
+            this.trip.stay();
+            messages().send(player, "town.cable.blocked");
+        } else {
+            messages().send(player, "town.cable.comes");
+        }
     }
 
     /** Whether this entity is part of it. From any thread. */
