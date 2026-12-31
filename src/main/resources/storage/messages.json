@@ -1435,7 +1435,7 @@
   "suit.material.iron": "Eisen",
   "suit.material.leather": "Leder",
   "suit.material.netherite": "Netherit",
-  "suit.menu.no-modules": "<gray>Du trägst keine Module. Es gibt sie an der</gray> <yellow>Upgrade-Bank</yellow> <gray>in jeder Hauptstation.</gray>",
+  "suit.menu.no-modules": "<gray>Du trägst keine Module. Es gibt sie an der</gray> <yellow>Upgrade-Bank</yellow> <gray>in den Stationen auf Mond und Planeten.</gray>",
   "suit.menu.hint": "<gray>Ein Klick öffnet den Rucksack, startet den Scanner oder schaltet ein Modul an und aus.</gray>",
   "suit.menu.off": "<gray>{0}: aus</gray>",
   "suit.menu.on": "<green>{0}: an</green>",
