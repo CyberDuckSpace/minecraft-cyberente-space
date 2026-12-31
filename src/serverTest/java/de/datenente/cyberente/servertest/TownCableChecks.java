@@ -79,6 +79,9 @@ final class TownCableChecks {
     /** Of the flat world, from its lowest block. */
     private static final int SURFACE = 3;
 
+    /** The name of the player who counts as one on Bedrock. */
+    static final String ON_BEDROCK = "CableBedrock";
+
     /** The gondola waits so far from the middle of the town, at this height. */
     static final double WEST = -15.5;
 
@@ -102,7 +105,7 @@ final class TownCableChecks {
                 scheduler,
                 this.server.texts(),
                 new TownFixtures(scheduler),
-                player -> false,
+                player -> player.getName().equals(ON_BEDROCK),
                 this.enabled::get));
         this.server.check("a gondola waits at the pond, all of it is there and nothing is saved", () -> {
             build();

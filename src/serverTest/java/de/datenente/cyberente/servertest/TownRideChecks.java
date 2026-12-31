@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.cable.CableStation;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.List;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -53,6 +54,7 @@ final class TownRideChecks {
                 TestPlayer second = TestPlayer.joined(this.server, "CableSecond")) {
             ride(first, second);
             // It is in the east now
+            seesCarts(first);
             changesTheirMind(first);
             getsOutOnTheWay(first);
             losesTheGondola(first);
@@ -170,6 +172,34 @@ final class TownRideChecks {
         this.pond.waitsAt(TownCableChecks.EAST);
         boolean isEast = this.pond.offset(this.server.onServer(first::player)).getX() > 0;
         isTrue(isEast, "back where the ride began");
+    }
+
+    /** Bedrock shows no block displays: there everybody sits in a mine cart, but only there. */
+    private void seesCarts(TestPlayer java) throws Exception {
+        try (TestPlayer guest = TestPlayer.joined(this.server, TownCableChecks.ON_BEDROCK)) {
+            goTo(guest);
+            goTo(java);
+            BaseChecks.patiently(() -> carts(guest) == 4, "not all mine carts");
+            isTrue(carts(java) == 0, "mine carts on Java");
+            board(guest);
+            this.server.onServer(() -> {
+                Entity seat = guest.player().getVehicle();
+                isTrue(
+                        seat.getPassengers().stream().anyMatch(Minecart.class::isInstance),
+                        "a seat without a mine cart");
+                return null;
+            });
+            leave(guest);
+            standsOnPlatform(guest, "on Bedrock");
+        }
+    }
+
+    private long carts(TestPlayer guest) throws Exception {
+        List<Entity> parts = this.pond.parts();
+        return this.server.onServer(() -> parts.stream()
+                .filter(Minecart.class::isInstance)
+                .filter(guest.player()::canSee)
+                .count());
     }
 
     private void changesTheirMind(TestPlayer guest) throws Exception {
