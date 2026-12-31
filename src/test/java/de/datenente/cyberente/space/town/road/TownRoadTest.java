@@ -195,6 +195,16 @@ class TownRoadTest {
         }
     }
 
+    /** Too little room for a straight ramp: it gets longer, but never climbs on the spot. */
+    @Test
+    void aRampInFrontOfACliffDoesNotCrossItself() {
+        Blocks cliff = (x, y, z) -> MEADOW.at(x, x < 2 ? y : y - 20, z);
+        RoadLand land = land(cliff);
+        List<Place> road = road(land);
+        assertWalkable(road, laid(RoadPlan.of(road, land), cliff));
+        assertEquals(road.size(), road.stream().map(Place::column).distinct().count());
+    }
+
     @Test
     void aGorgeGetsABridge() {
         Blocks gorge = (x, y, z) -> x < 38 || x > 44 ? MEADOW.at(x, y, z) : MEADOW.at(x, y + 7, z);
