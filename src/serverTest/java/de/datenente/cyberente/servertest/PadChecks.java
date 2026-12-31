@@ -46,6 +46,9 @@ final class PadChecks {
     private static final NamespacedKey LOBBY_MARK = new NamespacedKey("cyberente", "lobby_charging_pad");
     private static final List<String> PLANETS = List.of("earth", "nether", "end", "verdania");
 
+    /** In this order: each needs the one before. */
+    private static final List<Feature> NEEDED = List.of(Feature.SUIT, Feature.SUIT_MODULES, Feature.BATTERY);
+
     private final SpaceServerTest server;
 
     PadChecks(SpaceServerTest server) {
@@ -53,7 +56,8 @@ final class PadChecks {
     }
 
     private void switchOn(boolean isOn) throws Exception {
-        this.server.space((isOn ? "enable " : "disable ") + Feature.BATTERY.word());
+        List<Feature> features = isOn ? NEEDED : NEEDED.reversed();
+        for (Feature feature : features) this.server.space((isOn ? "enable " : "disable ") + feature.word());
     }
 
     /** See {@code StationPads} for the places. */
