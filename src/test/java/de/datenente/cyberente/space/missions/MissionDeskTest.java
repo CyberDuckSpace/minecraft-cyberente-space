@@ -27,10 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,8 +43,10 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.waiting.PlayerData;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,8 +60,10 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 /** Buttons can be clicked long after the menu was shown and from anywhere: every click is checked again. */
 class MissionDeskTest {
@@ -152,7 +159,7 @@ class MissionDeskTest {
     private void nothingHappened() {
         verify(this.database, never()).visit(any(), any());
         verify(this.database, never()).accept(any(), any(), any(), any());
-        verify(this.database, never()).deliver(any(), any(), anyInt());
+        verify(this.database, never()).deliver(any(), any(), anyInt(), any());
         verify(this.database, never()).claimReward(any(), any(), anyInt());
         verify(this.crystal, never()).take(any(), anyInt());
         verify(this.crystal, never()).create(anyInt());
@@ -265,18 +272,33 @@ class MissionDeskTest {
         nothingHappened();
     }
 
+    /** What happens to the items then is in {@link HandInsTest}. */
     @Test
-    void handingInCountsOnceAndGivesBackIfItFails() {
+    void handingInCountsOnce() {
         saved(active(4));
+        PersistentDataContainer data = PlayerData.container(new HashMap<>());
+        when(this.player.getPersistentDataContainer()).thenReturn(data);
+        ItemStack cursor = mock();
+        when(cursor.isEmpty()).thenReturn(true);
+        when(this.player.getItemOnCursor()).thenReturn(cursor);
         Assignment shown = Assignment.of(PLAYER, this.mission, active(4));
         CompletableFuture<MissionProgress> answer = new CompletableFuture<>();
-        when(this.database.deliver(PLAYER, shown, 2)).thenReturn(answer);
-        this.desk.deliver(this.player, shown, this.talk);
-        this.desk.deliver(this.player, shown, this.talk);
-        verify(this.crystal).take(any(), anyInt());
+        when(this.database.deliver(any(), any(), anyInt(), any())).thenReturn(answer);
+        when(this.database.countedHandIns(any(), any())).thenReturn(new CompletableFuture<>());
 
-        answer.completeExceptionally(new IllegalStateException("no database"));
-        verify(this.crystal).stacks(2);
+        try (MockedStatic<ItemStack> items = mockStatic(ItemStack.class)) {
+            items.when(() -> ItemStack.serializeItemsAsBytes(anyCollection())).thenReturn(new byte[0]);
+            items.when(() -> ItemStack.deserializeItemsFromBytes(any())).thenReturn(new ItemStack[0]);
+            this.desk.deliver(this.player, shown, this.talk);
+            this.desk.deliver(this.player, shown, this.talk);
+
+            verify(this.crystal).take(any(), anyInt());
+            verify(this.database).deliver(eq(PLAYER), eq(shown), eq(2), any());
+
+            answer.completeExceptionally(new IllegalStateException("no database"));
+        }
+
+        verify(this.database).countedHandIns(eq(PLAYER), any());
         assertEquals(4, this.board.accepted(PLAYER).getFirst().progress().delivered());
     }
 

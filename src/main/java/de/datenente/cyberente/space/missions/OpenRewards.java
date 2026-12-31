@@ -27,17 +27,23 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-/** Hands out the {@link RewardGrant}s that did not arrive: the player left or the server crashed in between. */
+/**
+ * Finishes what was open when the player left or the server crashed: {@link RewardGrant}s that did not arrive and {@link
+ * HandIn}s without an answer.
+ */
 final class OpenRewards implements Listener {
 
     private final MissionRewards rewards;
+    private final HandIns handIns;
 
-    OpenRewards(MissionRewards rewards) {
+    OpenRewards(MissionRewards rewards, HandIns handIns) {
         this.rewards = rewards;
+        this.handIns = handIns;
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        this.handIns.arrive(event.getPlayer());
         this.rewards.handOutOpen(event.getPlayer());
     }
 }

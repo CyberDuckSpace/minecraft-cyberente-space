@@ -28,7 +28,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
-import de.datenente.cyberente.space.waiting.WaitingItems;
+import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * Accepting missions, handing in items and rewards. Buttons can be old and clicked from anywhere, so every step checks
  * again whether the player is still at the leader, and the database whether the step still fits.
  *
- * <p>Items leave the inventory before they are saved and come back if that fails. A finished mission is saved with
+ * <p>Items leave the inventory before they are counted and come back if that fails ({@link HandIns}). A finished mission is saved with
  * its reward still due, which is only cleared when the player gets it: nobody loses it by leaving or a crash
  * ({@link MissionRewards}). What is done
  * outside is up to the {@link MissionCounter}, and what is for a whole party to the {@link PartyDesk}.
@@ -59,6 +59,7 @@ public final class MissionDesk {
     private final MissionDatabase database;
     private final MissionRules rules;
     private final MissionRewards rewards;
+    private final HandIns handIns;
     private final MissionBoard board;
     private final GearKeeper gear;
     private final MissionTexts texts;
@@ -82,7 +83,7 @@ public final class MissionDesk {
             PartyRuns runs,
             AdminDatabase admin,
             MissionCompass compass) {
-        this.steps = new MissionSteps(logger, scheduler, messages);
+        this.steps = new MissionSteps(scheduler, messages);
         this.messages = messages;
         this.database = database;
         this.rules = rules;
@@ -91,7 +92,8 @@ public final class MissionDesk {
         this.runs = runs;
         this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
         this.rewards = new MissionRewards(logger, this.steps, messages, database, rules, wallet, board, this.texts);
-        this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards);
+        this.handIns = new HandIns(logger, scheduler, this.steps, messages, database, new WaitingRoom(scheduler));
+        this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards, this.handIns);
         PartyMenu partyMenu = new PartyMenu(menus, messages, rules, runs, this.party, this);
         this.menu = new MissionMenu(menus, messages, this.texts, rules, this, partyMenu, compass);
         this.overview = new MissionOverview(
@@ -99,12 +101,21 @@ public final class MissionDesk {
         this.control =
                 new MissionControl(this.steps, messages, database, admin, board, runs, this.rewards, this.overview);
         this.counter = new MissionCounter(
-                this.steps, scheduler, messages, database, board, runs, this.rewards, this.overview, this.control);
+                this.steps,
+                scheduler,
+                messages,
+                database,
+                board,
+                runs,
+                this.rewards,
+                this.handIns,
+                this.overview,
+                this.control);
     }
 
     /** Hands out what did not arrive before, when the player joins. */
     Listener openRewards() {
-        return new OpenRewards(this.rewards);
+        return new OpenRewards(this.rewards, this.handIns);
     }
 
     /** What works without a leader. */
@@ -313,26 +324,31 @@ public final class MissionDesk {
         }
         int amount = taken.stream().mapToInt(MissionStage.Reward::amount).sum();
         UUID uuid = player.getUniqueId();
-        Runnable giveBack = () -> player.give(stacks(taken));
+        String handIn = this.handIns.hold(player, stacks(taken));
         Consumer<Assignment> more = next -> {
             this.messages.send(
                     player, "mission.task.handed-in", MissionTexts.items(this.messages, taken), next.missing());
             this.overview.tellWays(player, next);
         };
         if (shown.isParty()) {
-            this.party.deliver(player, shown, amount, giveBack, more, () -> this.overview.tellNext(player));
+            this.party.deliver(player, shown, amount, handIn, more, () -> this.overview.tellNext(player));
             return;
         }
-        this.steps.step(player, () -> this.database.deliver(uuid, shown, amount), giveBack, progress -> {
-            // It is counted, a crash must not bring the items back
-            WaitingItems.save(player);
-            this.board.update(uuid, mission, progress);
-            if (progress.reward(mission).isPresent()) {
-                this.rewards.handOut(player, mission, progress, () -> this.overview.tellNext(player));
-                return;
-            }
-            more.accept(Assignment.of(uuid, mission, progress));
-        });
+        boolean isStarted = this.steps.step(
+                player,
+                () -> this.database.deliver(uuid, shown, amount, handIn),
+                () -> this.handIns.settle(player),
+                progress -> {
+                    this.handIns.counted(player, handIn);
+                    this.board.update(uuid, mission, progress);
+                    if (progress.reward(mission).isPresent()) {
+                        this.rewards.handOut(player, mission, progress, () -> this.overview.tellNext(player));
+                        return;
+                    }
+                    more.accept(Assignment.of(uuid, mission, progress));
+                });
+        // Something else began in the same moment
+        if (!isStarted) this.handIns.giveBack(player, handIn);
     }
 
     /** Takes what this leader gets and the player has: kind after kind, as long as each is complete. */

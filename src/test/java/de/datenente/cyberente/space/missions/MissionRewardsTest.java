@@ -88,7 +88,7 @@ class MissionRewardsTest {
             new MissionBoard(this.database, this.rules, new PartyRuns(mock(), this.rules, Optional::empty), () -> true);
     private final MissionRewards rewards = new MissionRewards(
             Logger.getAnonymousLogger(),
-            new MissionSteps(Logger.getAnonymousLogger(), this.scheduler, this.messages),
+            new MissionSteps(this.scheduler, this.messages),
             this.messages,
             this.database,
             this.rules,
