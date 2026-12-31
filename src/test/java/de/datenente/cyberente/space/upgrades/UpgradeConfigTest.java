@@ -155,7 +155,7 @@ class UpgradeConfigTest {
     void theLastLevelIsAsPlanned() {
         Levels best = Levels.single(DeviceValue.MAX_LEVEL);
         assertEquals(new GunPower(19, 80, 10), strongest(GunPower.DEVICE, best, GunPower::of));
-        assertEquals(new GunPower(30, 128, 30, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
+        assertEquals(new GunPower(30, 128, 20, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
         assertEquals(new BladePower(10), strongest(BladePower.DEVICE, best, BladePower::of));
         assertEquals(new GravityPower(32, 2, 2.5, 3), strongest(GravityPower.DEVICE, best, GravityPower::of));
         assertEquals(new BeamBoost(80, 0.7, 16), strongest(BeamBoost.DEVICE, best, BeamBoost::of));
@@ -217,7 +217,7 @@ class UpgradeConfigTest {
         level(json, "laser_gun", "damage", 1).addProperty("damage", 7.5);
         write(json);
         UpgradeConfig config = load();
-        assertEquals(new GunPower(30, 128, 30, 2), strongest(RiflePower.DEVICE, Levels.single(10), RiflePower::of));
+        assertEquals(new GunPower(30, 128, 20, 2), strongest(RiflePower.DEVICE, Levels.single(10), RiflePower::of));
         DeviceValue damage = GunPower.DEVICE.values().getFirst();
         assertEquals(
                 7.5,
@@ -241,6 +241,8 @@ class UpgradeConfigTest {
         JsonObject before = JsonFiles.resource(UpgradeConfig.class, "upgrades-seven.json", this.logger)
                 .orElseThrow();
         JsonObject json = template();
+        json.getAsJsonObject("laser_rifle")
+                .add("pause", levels(before, "laser_rifle", "pause").deepCopy());
         for (String device : before.keySet()) {
             JsonArray seven = levels(before, device, "damage");
             assertEquals(7, seven.size());
@@ -264,6 +266,7 @@ class UpgradeConfigTest {
         JsonObject own = JsonFiles.file(file, this.logger).orElseThrow();
         assertEquals(levels(json, "laser_gun", "damage"), levels(own, "laser_gun", "damage"), "own prices stay");
         assertEquals(10, levels(own, "laser_rifle", "damage").size());
+        assertEquals(10, levels(own, "laser_rifle", "pause").size());
     }
 
     /** Shorter, and a target that was just hit would take nothing: every level has to bring something. */

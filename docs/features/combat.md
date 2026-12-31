@@ -45,7 +45,7 @@ Mit eingeschaltetem `upgrades` an der Upgrade-Bank. Jeder Wert hat seine eigene 
 | | Feuertempo (Pause) | 0,75 s | 0,7 · 0,65 · 0,6 · 0,55 · 0,5 s |
 | Lasergewehr | Schaden (Herzen) | 7 | 7,8 · 8,6 · 9,4 · 10,2 · 11 · 11,8 · 12,6 · 13,4 · 14,2 · 15 |
 | | Reichweite (Blöcke) | 64 | 72 · 80 · 90 · 100 · 110 · 120 · 128 |
-| | Feuertempo (Pause) | 2,5 s | 2,35 · 2,2 · 2,05 · 1,9 · 1,75 · 1,6 · 1,5 s |
+| | Feuertempo (Pause) | 2,5 s | 2,35 · 2,2 · 2,05 · 1,9 · 1,75 · 1,6 · 1,5 · 1,35 · 1,2 · 1 s |
 | | Durchschuss (Ziele dahinter) | 0 | 1 · 2 |
 | Energieklinge | Schaden (Herzen) | 3,5 | 4 · 4,5 · 5 · 5,5 · 6 · 6,5 · 7 · 7,5 · 8 · 8,5 |
 | Gravitationslaser | Reichweite (Blöcke) | 12 | 14 · 16 · 19 · 22 · 25 · 28 · 32 |

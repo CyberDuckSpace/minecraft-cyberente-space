@@ -435,7 +435,7 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
 | `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 10 |
 | | `range` | `range`: Blöcke | 64 bis 128 | 64 | 7 |
-| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
+| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 10 |
 | | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
 | `energy_blade` | `hit` | `moreDamage`: so viel mehr als `damage` in der [`combat.json`](#kampf-sachen), 2 sind ein Herz | 0 bis 20 | 0 | 10 |
 | `gravityLaser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
@@ -455,7 +455,7 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 Der Preis steht im selben Eintrag, wie bei der [Upgrade-Bank](#upgrade-bank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
 mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
 
-**Datei aus Space 2.1 bis 2.4:** Der Schaden von Laser Gun und Lasergewehr hatte 7 Stufen. Eine unveränderte Liste bekommt beim Start die 10 von heute, eine mit eigenen Werten oder Preisen bleibt.
+**Datei aus Space 2.1 bis 2.4:** Der Schaden von Laser Gun und Lasergewehr hatte 7 Stufen, bis 2.6 auch das Feuertempo des Lasergewehrs. Eine unveränderte Liste bekommt beim Start die 10 von heute, eine mit eigenen Werten oder Preisen bleibt.
 
 **Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
 wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
