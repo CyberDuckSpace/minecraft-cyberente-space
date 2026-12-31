@@ -37,7 +37,7 @@ public final class MiningLaser extends MiningTool {
     private static final float SPEED = 8;
 
     public MiningLaser(Messages messages) {
-        super(messages, ID, "mining.laser.name", "mining.laser.about", MiningPower.LASER, SPEED);
+        super(messages, ID, "mining.laser.name", "mining.laser.info", MiningPower.LASER, SPEED);
     }
 
     @Override

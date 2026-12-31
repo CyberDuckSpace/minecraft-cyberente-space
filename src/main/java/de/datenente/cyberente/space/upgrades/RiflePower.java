@@ -36,7 +36,7 @@ public final class RiflePower {
             "guns.rifle.name",
             new DeviceValue(ValueKind.DAMAGE, DeviceValue.MAX_LEVEL, DAMAGE),
             new DeviceValue(ValueKind.RANGE, DeviceValue.USUAL_LEVELS, RANGE),
-            new DeviceValue(ValueKind.PAUSE, DeviceValue.USUAL_LEVELS, PAUSE),
+            new DeviceValue(ValueKind.PAUSE, DeviceValue.MAX_LEVEL, PAUSE),
             new DeviceValue(ValueKind.PIERCE, 2, PIERCE));
 
     /** As it is sold. */

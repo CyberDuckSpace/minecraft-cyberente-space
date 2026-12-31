@@ -170,11 +170,12 @@ public final class HeavyObjects implements Listener {
     void tellStatus(Player player, HeavyKind kind, double distance, double lasers) {
         Messages messages = this.services.messages();
         player.sendActionBar(messages.text(
-                "gravity.status",
-                messages.text(kind.nameKey()),
-                Math.round(distance),
-                Numbers.text(lasers),
-                kind.lasers()));
+                        "gravity.status",
+                        messages.text(kind.nameKey()),
+                        Math.round(distance),
+                        Numbers.text(lasers),
+                        kind.lasers())
+                .append(this.services.hands().batteryHint(player)));
     }
     // endregion
 

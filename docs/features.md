@@ -70,6 +70,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🧰 [Module für den Raumanzug](features/suit-and-tools.md#module-für-den-raumanzug) | Jetpack, Rucksack, Scanner und mehr in drei Stufen | `/suit` | `suitModules` |
 | 🛡️ [Kampfanzug](features/suit-and-tools.md#kampfanzug) | Sechs Materialien, Farbe, Verbesserungen | Upgrade-Bank | `combatSuit` |
 | ⛏️ [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) | Flächen abbauen, mit Stufen | – | `miningTools` |
+| 🔋 [Akku und Abnutzung](features/suit-and-tools.md#akku-und-abnutzung) | Geräte laden und reparieren | – | `battery` |
 
 ## [Handel](features/trade.md)
 

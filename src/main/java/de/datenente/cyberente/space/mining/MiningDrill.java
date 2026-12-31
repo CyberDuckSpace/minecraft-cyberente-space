@@ -38,7 +38,7 @@ public final class MiningDrill extends MiningTool {
     private static final float SPEED = 6;
 
     public MiningDrill(Messages messages) {
-        super(messages, ID, "mining.drill.name", "mining.drill.about", MiningPower.DRILL, SPEED);
+        super(messages, ID, "mining.drill.name", "mining.drill.info", MiningPower.DRILL, SPEED);
     }
 
     @Override

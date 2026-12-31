@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.combat.gear;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.gear.Tool;
@@ -42,14 +43,18 @@ public final class CombatGear {
     private final CombatItems items;
     private final BooleanSupplier enabled;
 
-    /** @param crystal a moon crystal, for the recipes */
+    /**
+     * @param crystal a moon crystal, for the recipes
+     * @param battery of the blade
+     */
     public CombatGear(
             JavaPlugin plugin,
             CyberEnteCore core,
             Messages messages,
             Features features,
             CombatConfig config,
-            ItemStack crystal) {
+            ItemStack crystal,
+            DevicePower battery) {
         this.items = new CombatItems(messages, config);
         this.enabled = features.when(Feature.COMBAT_GEAR);
         this.items.registerRecipes(plugin, crystal);
@@ -57,7 +62,7 @@ public final class CombatGear {
         events.registerEvents(new CombatCraftListener(this.items), plugin);
         events.registerEvents(
                 new SwitchedRecipe(recipe -> CombatItem.of(recipe.getResult()).isPresent(), this.enabled), plugin);
-        events.registerEvents(new BladeListener(config.blade().push(), this.enabled), plugin);
+        events.registerEvents(new BladeListener(config.blade().push(), battery, this.enabled), plugin);
         events.registerEvents(new MedKitListener(config.medKit(), messages, this.enabled), plugin);
         for (CombatItem kind : CombatItem.values()) {
             core.getExtraItems().add(kind.id(), this.enabled, () -> this.items.create(kind));

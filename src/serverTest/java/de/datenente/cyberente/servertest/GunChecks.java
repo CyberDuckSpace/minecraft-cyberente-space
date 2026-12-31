@@ -31,6 +31,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.Held;
@@ -142,7 +143,8 @@ final class GunChecks {
                         GravityPower.DEVICE,
                         Map.of(STRENGTH, List.of(BETTER), RANGE, List.of(FAR)),
                         () -> true,
-                        GravityPower::of));
+                        GravityPower::of),
+                DevicePower.ENDLESS);
         HeldMobs mobs = new HeldMobs(new HeldMobs.Services(
                 core.getPlatform().isFolia(),
                 scheduler,

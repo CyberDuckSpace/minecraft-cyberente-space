@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.suit.effects;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.DeviceKind;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +40,8 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -54,6 +58,7 @@ final class Jetpack {
     private static final List<Engine> ENGINES = List.of(new Engine(40, 3), new Engine(70, 4), new Engine(100, 5));
 
     private static final long STEP_TICKS = 2;
+    private static final int TICKS_PER_SECOND = 20;
 
     /** Also in weak armor. */
     private static final int MIN_TICKS = 10;
@@ -70,6 +75,7 @@ final class Jetpack {
 
     private final TaskScheduler scheduler;
     private final Messages messages;
+    private final DevicePower battery;
     private final Predicate<Player> hidden;
 
     /** Ticks of flight that were used since the tank was full. */
@@ -77,10 +83,14 @@ final class Jetpack {
 
     private final Map<UUID, TaskHandle> flying = new ConcurrentHashMap<>();
 
-    /** @param hidden whether somebody is invisible: fire and noise would give them away */
-    Jetpack(TaskScheduler scheduler, Messages messages, Predicate<Player> hidden) {
+    /**
+     * @param battery drained while it flies; the tank is only for one flight
+     * @param hidden whether somebody is invisible: fire and noise would give them away
+     */
+    Jetpack(TaskScheduler scheduler, Messages messages, DevicePower battery, Predicate<Player> hidden) {
         this.scheduler = scheduler;
         this.messages = messages;
+        this.battery = battery;
         this.hidden = hidden;
     }
 
@@ -89,6 +99,7 @@ final class Jetpack {
     void press(Player player, Worn worn) {
         int level = worn.level(SuitModule.JETPACK);
         if (level == 0 || !canFly(player) || this.flying.containsKey(player.getUniqueId())) return;
+        if (!this.battery.check(player, suit(player), DeviceKind.JETPACK)) return;
         Engine full = ENGINES.get(level - 1);
         int ticks = Math.max(MIN_TICKS, (int) Math.round(worn.scaled(SuitModule.JETPACK, full.ticks())));
         Engine engine = new Engine(ticks, full.amplifier());
@@ -117,7 +128,18 @@ final class Jetpack {
         this.used.put(player.getUniqueId(), used + (int) STEP_TICKS);
         lift(player, engine);
         player.setFallDistance(0);
+        ItemStack suit = suit(player);
+        this.battery.use(player, suit, DeviceKind.JETPACK, (double) STEP_TICKS / TICKS_PER_SECOND);
+        if (!this.battery.works(player, suit, DeviceKind.JETPACK)) {
+            stop(player);
+            return;
+        }
         if (player.getTicksLived() % 4 < STEP_TICKS) show(player, engine);
+    }
+
+    /** The part it is built into. */
+    private static ItemStack suit(Player player) {
+        return player.getInventory().getItem(EquipmentSlot.CHEST);
     }
 
     private static void lift(Player player, Engine engine) {
@@ -166,7 +188,9 @@ final class Jetpack {
     private void show(Player player, Engine engine) {
         int left = Math.max(0, engine.ticks() - used(player));
         int full = Math.ceilDiv(left * BARS, engine.ticks());
-        player.sendActionBar(this.messages.text("suit.jetpack.tank", "|".repeat(full), "|".repeat(BARS - full)));
+        player.sendActionBar(this.messages
+                .text("suit.jetpack.tank", "|".repeat(full), "|".repeat(BARS - full))
+                .append(this.battery.hint(player, suit(player), DeviceKind.JETPACK)));
         if (this.hidden.test(player)) return;
         Location back = player.getLocation();
         back.add(back.getDirection().setY(0).multiply(-0.35)).add(0, 0.7, 0);

@@ -170,6 +170,8 @@ final class MiningBeam {
         this.nextBlock = this.tick + PAUSE_TICKS;
         // What is protected is not tried again and again
         this.isRefused = !this.services.miner().mine(this.player, aim.block(), aim.face());
+        // Nobody holds the button of an empty one, and on Bedrock nobody has to switch it off
+        if (!this.services.tools().checkBattery(this.player)) stop();
     }
 
     private boolean goesOn() {

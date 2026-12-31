@@ -112,6 +112,7 @@ final class ConfigLayout {
             .add(Feature.SUIT_MODULES, "suitModules")
             .add(Feature.COMBAT_SUIT, "combatSuit")
             .add(Feature.UPGRADES, "upgrades")
+            .add(Feature.BATTERY, "battery")
             .add(Feature.GUNS, "guns")
             .add(Feature.LASERS, "lasers")
             .add(Feature.GRAVITY_LASER, "gravityLaser")

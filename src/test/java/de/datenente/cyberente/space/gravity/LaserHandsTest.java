@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.Levels;
@@ -53,7 +54,8 @@ class LaserHandsTest {
     private final GravityLaser laser = mock();
     private final LaserHands hands = new LaserHands(
             this.laser,
-            new Track<>(GravityPower.DEVICE, Map.of(RANGE, List.of(STEP)), this.enabled::get, GravityPower::of));
+            new Track<>(GravityPower.DEVICE, Map.of(RANGE, List.of(STEP)), this.enabled::get, GravityPower::of),
+            DevicePower.ENDLESS);
 
     @Test
     void theLaserInTheHandCounts() {

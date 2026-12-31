@@ -182,7 +182,8 @@ final class GravityListener implements Listener {
         Held held = this.hands.heldBy(player.getUniqueId());
         if (held != null) {
             if (held.isHere()) held.release(player.getUniqueId());
-        } else if (aimed == null)
+        } else if (!this.hands.checkBattery(player)) return;
+        else if (aimed == null)
             GravityBeam.miss(
                     player.getEyeLocation(),
                     this.hands.power(player).reach(),

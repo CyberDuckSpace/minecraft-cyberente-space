@@ -62,7 +62,7 @@ Aus Raumanzügen werden Kampfanzüge mit wuchtigen Platten und schmalem Visier.
 
 ## Bohrer und Mining-Laser
 
-Mit eingeschaltetem `miningTools`, aus dem Shop auf der Erde (300 und 2500 Coins) oder von der [Werkbank](../recipes.md). Beide gehen nie kaputt.
+Mit eingeschaltetem `miningTools`, aus dem Shop auf der Erde (300 und 2500 Coins) oder von der [Werkbank](../recipes.md). Beide zerbrechen nie, mit `battery` haben sie [Akku und Abnutzung](#akku-und-abnutzung).
 
 | | Java | Bedrock |
 |---|---|---|
@@ -89,3 +89,26 @@ Mit eingeschaltetem `miningTools`, aus dem Shop auf der Erde (300 und 2500 Coins
 - **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Upgrade-Bank, Verladekisten, Frachtboxen, Fahrzeuge.
 - **Folia:** Der Laser reicht nur bis zum Rand der eigenen Region.
 - **Ohne Resource-Pack** sieht der Bohrer aus wie eine Eisenspitzhacke, der Laser wie eine Böenrute.
+
+## Akku und Abnutzung
+
+Mit eingeschaltetem `battery` (braucht `suitModules`) hat jedes Gerät zwei Werte: einen Akku und seine Abnutzung. Ohne den Schalter ist alles wie bisher.
+
+| Gerät | Verbraucht bei | Mit einem Akku | Abgenutzt nach |
+|---|---|---|---|
+| Laser Gun | Schuss | 150 Schüsse | 3000 Schüssen |
+| Lasergewehr | Schuss | 60 Schüsse | 1200 Schüssen |
+| Bohrer | Hieb, egal wie viele Blöcke | 800 | 16000 |
+| Mining-Laser | wie beim Bohrer | 1000 | 20000 |
+| Gravitationslaser | Sekunde, in der er etwas hält | 5 Minuten | 100 Minuten |
+| Energieklinge | Treffer | 300 Treffer | normale Haltbarkeit des Schwerts |
+| Jetpack | Sekunde Flug | 2 Minuten | normale Haltbarkeit des Oberteils, 1 Punkt je 2 Sekunden |
+
+- **Leer oder ganz abgenutzt:** Das Gerät tut nichts mehr und sagt warum. Es bleibt mit allen Stufen da. Die Klinge trifft dann nur noch wie eine leere Hand, das Oberteil schützt weiter.
+- **Anzeige:** beide Werte in der Beschreibung, der Akku beim Benutzen in der Actionbar, unter 20 % rot und mit einer Meldung. Der Balken am Item zeigt den Akku; bei Klinge und Oberteil bleibt er die
+  Haltbarkeit, weil ein Item nur einen Balken hat. Bedrock zeigt Beschreibung und Actionbar.
+- **Tank des Jetpacks:** begrenzt weiter einen einzelnen Flug und füllt sich am Boden. Der Akku begrenzt alle Flüge zusammen.
+- **Nichts verbrauchen:** geliehene Geräte aus Missionen, der Kreativmodus, Fahrzeuge und Wachen.
+- **Werte im Item,** in Prozent: `cyberente:battery_used` und `cyberente:device_worn`. Fehlen sie, ist das Gerät voll und neu, also auch jedes von früher. Weniger als ein Prozent merkt sich der
+  Server nur bis zum Verlassen. So ändert sich das Item nicht bei jedem Schuss.
+- **Ausschalten:** Balken und Zeilen verschwinden von allem, was Spieler dabeihaben, von anderem beim nächsten Anmelden. Die Werte bleiben gespeichert.

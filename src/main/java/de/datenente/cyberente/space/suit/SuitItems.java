@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.suit;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.battery.Durability;
 import de.datenente.cyberente.space.suit.improvements.ImprovementSet;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
@@ -32,7 +33,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -218,9 +218,7 @@ public final class SuitItems {
 
     /** How often it can be damaged before only the last point is left. */
     static int spareDurability(ItemStack item) {
-        Integer max = item.getData(DataComponentTypes.MAX_DAMAGE);
-        if (max == null || item.hasData(DataComponentTypes.UNBREAKABLE)) return Integer.MAX_VALUE;
-        return max - 1 - Objects.requireNonNullElse(item.getData(DataComponentTypes.DAMAGE), 0);
+        return Durability.spare(item);
     }
     // endregion
 

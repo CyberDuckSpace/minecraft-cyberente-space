@@ -1,4 +1,18 @@
 {
+  "battery.bar": "<gray>Akku</gray> <green>{0}</green><dark_gray>{1}</dark_gray> <white>{2} %</white>",
+  "battery.bar-low": "<gray>Akku</gray> <red>{0}</red><dark_gray>{1}</dark_gray> <red>{2} %</red>",
+  "battery.bar-worn": " <gray>\u00B7 abgenutzt</gray> <red>{0} %</red>",
+  "battery.blade-worn-out": "<red>Deine Energieklinge ist abgenutzt.</red> <gray>Repariere sie an der Upgrade-Bank oder auf dem Amboss, verloren ist nichts.</gray>",
+  "battery.empty": "<red>Der Akku ist leer.</red> <gray>Lade ihn auf einem Ladepad oder mit einer Energiezelle.</gray>",
+  "battery.hint": " <gray>\u00B7 Akku</gray> <green>{0} %</green>",
+  "battery.hint-low": " <gray>\u00B7 Akku</gray> <red>{0} %</red>",
+  "battery.lore.charge": "<gray>Akku:</gray> <green>{0}</green><dark_gray>{1}</dark_gray> <white>{2} %</white>",
+  "battery.lore.charge-low": "<gray>Akku:</gray> <red>{0}</red><dark_gray>{1}</dark_gray> <red>{2} %</red>",
+  "battery.lore.wear": "<gray>Abnutzung:</gray> <white>{0} %</white>",
+  "battery.lore.wear-high": "<gray>Abnutzung:</gray> <red>{0} %</red>",
+  "battery.low": "<yellow>{0}:</yellow> <gray>nur noch</gray> <red>{1} %</red> <gray>Akku. Lade ihn auf einem Ladepad oder mit einer Energiezelle.</gray>",
+  "battery.wearing": "<yellow>{0}:</yellow> <gray>zu</gray> <red>{1} %</red> <gray>abgenutzt. Repariere das Gerät an der Upgrade-Bank.</gray>",
+  "battery.worn-out": "<red>Zu abgenutzt.</red> <gray>Repariere das Gerät an der Upgrade-Bank, verloren ist nichts.</gray>",
   "cargo.aimed": "<green>Ziel der Box:</green> {0} <gray>Lande dort, dann kommt alles ins Lager.</gray>",
   "cargo.aimed-nowhere": "<gray>Die Box bleibt an Bord.</gray>",
   "cargo.brought": "<green>Der Inhalt der Box liegt im Lager:</green> {0}",
@@ -50,6 +64,7 @@
   "cargo.wrong-world": "<red>Boxen kannst du nur auf Welten mit einer Station abstellen.</red>",
   "air.generator.disabled": "<gray>Die Lufterzeuger sind gerade ausgeschaltet, dichte Räume haben auch so Luft.</gray>",
   "engine.sounds.title": "Motorgeräusche",
+  "feature.battery": "Akku und Abnutzung für Waffen, Mining-Geräte und Jetpack, mit Ladepads und Energiezellen (braucht suitModules)",
   "feature.own-gear": "Werkzeug für Missionen kauft man selbst, statt es zu leihen (braucht shop)",
   "feature.selling": "Verkaufen: Vega kauft in den Stationen Sachen an (braucht shop)",
   "feature.station-shops": "Jede Station hat ihren eigenen Shop, gekauft wird nur bei Nova (braucht shop)",
@@ -605,13 +620,13 @@
   ],
   "guns.rifle.name": "<green>Lasergewehr</green>",
   "guns.off": "<gray>Die Waffen sind gerade ausgeschaltet.</gray>",
-  "mining.drill.about": [
-    "<gray>Baut ab wie eine Eisenspitzhacke, geht nie kaputt.</gray>",
+  "mining.drill.info": [
+    "<gray>Baut ab wie eine Eisenspitzhacke.</gray>",
     "<gray>Schleichen: nur ein Block</gray>"
   ],
   "mining.drill.name": "<gold>Bohrer</gold>",
-  "mining.laser.about": [
-    "<gray>Baut aus der Ferne ab, geht nie kaputt.</gray>",
+  "mining.laser.info": [
+    "<gray>Baut aus der Ferne ab.</gray>",
     "<gray>Rechtsklick halten (Bedrock: Tippen für an und aus)</gray>",
     "<gray>Schleichen: nur ein Block</gray>"
   ],

@@ -157,6 +157,10 @@ final class HeldMob implements Held {
         } else {
             follow();
             show();
+            // A short grip counts as a whole one
+            if (this.ticks % HeavyObject.CHECK_TICKS == 1) {
+                this.mobs.services().hands().drain(this.holder, HeavyObject.CHECK_TICKS);
+            }
         }
     }
 
@@ -170,7 +174,7 @@ final class HeldMob implements Held {
                 && this.holder.getWorld().equals(this.mob.getWorld())
                 && !this.holder.isInsideVehicle()
                 && this.holder.getEyeLocation().distanceSquared(middle()) <= breaking * breaking
-                && this.mobs.services().hands().isArmed(this.holder)
+                && this.mobs.services().hands().canHold(this.holder)
                 && !HeldMobs.isTooBig(this.mob.getWidth(), this.mob.getHeight(), power().size());
     }
 
@@ -210,7 +214,8 @@ final class HeldMob implements Held {
         player.sendActionBar(
                 this.refused
                         ? messages.text("gravity.mob.protected")
-                        : messages.text("gravity.mob.status", this.mob.name(), Math.round(this.distance), seconds));
+                        : messages.text("gravity.mob.status", this.mob.name(), Math.round(this.distance), seconds)
+                                .append(this.mobs.services().hands().batteryHint(player)));
     }
 
     private void tell(String message) {

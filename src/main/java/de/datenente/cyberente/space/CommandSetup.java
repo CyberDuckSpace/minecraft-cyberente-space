@@ -97,6 +97,7 @@ final class CommandSetup {
             Feature.SUIT_MODULES,
             Feature.COMBAT_SUIT,
             Feature.UPGRADES,
+            Feature.BATTERY,
             Feature.STORAGE,
             Feature.STATION_CHEST,
             Feature.PICKUP_ORDERS,

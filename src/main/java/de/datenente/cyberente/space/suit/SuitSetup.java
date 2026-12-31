@@ -33,6 +33,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
@@ -75,6 +76,7 @@ public final class SuitSetup {
      * @param hidden whether somebody is invisible for others
      * @param inStation where a suit bench works
      * @param upgradables what gets better at the bench besides suits
+     * @param battery of the jetpack
      */
     public record Services(
             JavaPlugin plugin,
@@ -86,7 +88,8 @@ public final class SuitSetup {
             Map<PlanetOre, OreItem> ores,
             Predicate<Player> hidden,
             Predicate<Block> inStation,
-            List<Upgradable> upgradables) {}
+            List<Upgradable> upgradables,
+            DevicePower battery) {}
 
     private final Services services;
     private final SuitItems items;
@@ -119,7 +122,7 @@ public final class SuitSetup {
         this.backpacks = new Backpacks(logger, scheduler, messages, enabled);
         listen(new BackpackListener(this.backpacks));
         SuitEffects.Surroundings surroundings = new SuitEffects.Surroundings(
-                WorldRules::isSpaceWorld, core.getBedrockPlayers()::isBedrock, services.hidden());
+                WorldRules::isSpaceWorld, core.getBedrockPlayers()::isBedrock, services.hidden(), services.battery());
         this.effects = new SuitEffects(services.plugin(), scheduler, messages, enabled, rules, surroundings);
         listen(new EffectsListener(this.effects));
         services.features().onChange(Feature.SUIT_MODULES, on -> {

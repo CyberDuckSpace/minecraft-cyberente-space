@@ -248,7 +248,7 @@ public final class HeavyObject implements Held {
                 && player.getWorld().equals(this.world)
                 && !player.isInsideVehicle()
                 && player.getEyeLocation().distanceSquared(middle()) <= breaking * breaking
-                && this.objects.services().hands().isArmed(player)
+                && this.objects.services().hands().canHold(player)
                 && (this.ticks % CHECK_TICKS != 0 || this.owner.mayMove(player));
     }
     // endregion
@@ -265,6 +265,7 @@ public final class HeavyObject implements Held {
         else if (!this.resting) sink();
         if (this.ticks % HeavyBody.MOVE_TICKS == 0) show();
         if (this.ticks % CHECK_TICKS != 0) return;
+        holders().forEach(player -> this.objects.services().hands().drain(player, CHECK_TICKS));
         if (!this.body.isComplete()) {
             leave();
             return;

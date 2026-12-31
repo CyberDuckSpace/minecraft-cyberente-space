@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.features.Feature;
@@ -43,13 +44,15 @@ final class GearSetup {
     private final SpaceContext context;
     private final Moon moon;
     private final GearUpgrades upgrades;
+    private final DevicePower battery;
 
     private @Nullable SuitSetup suits;
 
-    GearSetup(SpaceContext context, Moon moon, GearUpgrades upgrades) {
+    GearSetup(SpaceContext context, Moon moon, GearUpgrades upgrades, DevicePower battery) {
         this.context = context;
         this.moon = moon;
         this.upgrades = upgrades;
+        this.battery = battery;
     }
 
     SuitSetup suits(LandingPads pads) {
@@ -74,7 +77,8 @@ final class GearSetup {
                 this.context.ores(),
                 this.context.cyberEnte().getVanish()::isVanished,
                 this.moon.zone()::isProtected,
-                this.upgrades.upgradables()));
+                this.upgrades.upgradables(),
+                this.battery));
         return this.suits;
     }
 
@@ -92,7 +96,8 @@ final class GearSetup {
                 this.context.features(),
                 this.context.ores().get(PlanetOre.MOON_CRYSTAL).create(1),
                 this.upgrades.miningDrill(),
-                this.upgrades.miningLaser());
+                this.upgrades.miningLaser(),
+                this.battery);
     }
 
     private void registerOres(MiningModule mining) {

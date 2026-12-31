@@ -156,7 +156,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
         BaseModule bases = stations.bases(pads, planets.stations(), compass);
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
-        GearSetup gear = new GearSetup(context, moon, upgrades);
+        BatterySetup batteries = new BatterySetup(context);
+        GearSetup gear = new GearSetup(context, moon, upgrades, batteries.power());
         VehicleModule vehicleModule = new VehicleModule(
                 new VehicleModule.Services(
                         this,
@@ -188,7 +189,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
         this.shop = shopModule;
-        MissionSetup missionSetup = new MissionSetup(context, moon, gear);
+        MissionSetup missionSetup = new MissionSetup(context, moon, gear, batteries.power());
         MissionModule missionModule = missionSetup.missions(
                 pads,
                 planets.stations(),

@@ -27,6 +27,8 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.DeviceKind;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -53,6 +55,7 @@ public final class GunModule {
     /**
      * @param rules who may be hit where
      * @param crystal a moon crystal, for the recipe
+     * @param power their batteries
      */
     public GunModule(
             JavaPlugin plugin,
@@ -62,7 +65,8 @@ public final class GunModule {
             Features features,
             HitRules rules,
             Tracks levels,
-            ItemStack crystal) {
+            ItemStack crystal,
+            DevicePower power) {
         this.gun = new LaserGun(messages);
         this.rifle = new LaserRifle(messages);
         this.enabled = features.when(Feature.GUNS);
@@ -70,13 +74,23 @@ public final class GunModule {
         LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
         LaserShot heavyShot = new LaserShot(rules, scheduler, GunStyle.LASER_RIFLE);
         for (GunListener listener : List.of(
-                new GunListener(this.gun, shot, levels.laserGun(), messages, core.getBedrockPlayers(), this.enabled),
+                new GunListener(
+                        this.gun,
+                        shot,
+                        levels.laserGun(),
+                        messages,
+                        core.getBedrockPlayers(),
+                        DeviceKind.LASER_GUN,
+                        power,
+                        this.enabled),
                 new GunListener(
                         this.rifle,
                         heavyShot,
                         levels.laserRifle(),
                         messages,
                         core.getBedrockPlayers(),
+                        DeviceKind.LASER_RIFLE,
+                        power,
                         this.enabled))) {
             events.registerEvents(listener, plugin);
         }

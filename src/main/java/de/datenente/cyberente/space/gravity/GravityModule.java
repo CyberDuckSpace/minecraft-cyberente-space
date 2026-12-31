@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.gravity;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -47,6 +48,7 @@ public final class GravityModule {
     /**
      * @param rules which monsters it may take
      * @param levels what the levels of the laser bring
+     * @param battery of the laser
      */
     public GravityModule(
             JavaPlugin plugin,
@@ -55,11 +57,12 @@ public final class GravityModule {
             Messages messages,
             Features features,
             HitRules rules,
-            Track<GravityPower> levels) {
+            Track<GravityPower> levels,
+            DevicePower battery) {
         BooleanSupplier enabled = features.when(Feature.GRAVITY_LASER);
         CarViewers viewers = new CarViewers(core.getBedrockPlayers(), core.getResourcePackPlayers()::hasPack);
         this.laser = new GravityLaser(messages);
-        LaserHands hands = new LaserHands(this.laser, levels);
+        LaserHands hands = new LaserHands(this.laser, levels, battery);
         this.objects = new HeavyObjects(new HeavyObjects.Services(
                 plugin, core.getPlatform().isFolia(), scheduler, messages, viewers, hands, enabled));
         BooleanSupplier guns = features.when(Feature.GUNS);

@@ -13,6 +13,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 | [Missionen](#missionen) | `missions.json` | Missionen, Belohnung, Scheitern |
 | [Kampf-Sachen](#kampf-sachen) | `combat.json` | Klinge, Schild, Ration, Med-Kit, Panzerwagen |
 | [Waffen und Strahlen](#waffen-und-strahlen) | `upgrades.json` | Stufen und Preise |
+| [Akku und Abnutzung](#akku-und-abnutzung) | `battery.json` | Verbrauch |
 | [Upgrade-Bank](#upgrade-bank) | `suit.json` | Module, Verbesserungen, Kampfanzug |
 | [Shop](#shop) | `shop.json` | Angebot, NPCs, Ankauf |
 | [Lager](#lager) | `config.json` | Reihen und Seiten |
@@ -90,6 +91,7 @@ im Log, z. B. `station_building`). In Dateien mit `configVersion` unter 3 ist ei
     "suitModules": false,
     "combatSuit": false,
     "upgrades": false,
+    "battery": false,
     "guns": false,
     "lasers": true,
     "gravityLaser": false,
@@ -190,6 +192,7 @@ In den Tabellen und im Befehl heißt eine Funktion wie ihr Schlüssel in der Dat
 | `suitModules` | Standard. Es gibt nur Anzüge aus Netherit und keine Module, `/suit` und die Upgrade-Bank tun nichts. **Eingeschaltet** gibt es auch Anzüge aus Leder, Eisen und Diamant und [Module](features/suit-and-tools.md#module-für-den-raumanzug), und jede Mond- und Marsstation bekommt einmal eine Upgrade-Bank, wo Platz ist. Beim Ausschalten bleibt alles in den Anzügen, auch der Inhalt der Rucksäcke: Offene schließen sich, Module wirken nicht. Beim Einschalten ist alles wieder da |
 | `combatSuit` | Standard. Anzüge sehen aus wie bisher und wirken in jedem Material voll, es gibt keine aus Kette und Kupfer. **Eingeschaltet** werden alle Anzüge zu [Kampfanzügen](features/suit-and-tools.md#kampfanzug): neues Aussehen mit Farbe, sechs Materialien, Verbesserungen und auf Java ein Fenster an der Upgrade-Bank. Braucht `suitModules` und ein Resource Pack mit dem Kampfanzug. Beim Ausschalten bleiben Verbesserungen und Farbe im Anzug und ruhen |
 | `upgrades` | Standard. Laser Gun, Lasergewehr, Energieklinge, Gravitationslaser und Traktorstrahl haben ihre üblichen Werte. **Eingeschaltet** bekommt jeder ihrer Werte an der Upgrade-Bank [eigene Stufen](features/combat.md#waffen-und-strahlen-aufrüsten). Braucht `suitModules`. Beim Ausschalten bleiben gekaufte Stufen gespeichert und ruhen |
+| `battery` | Standard. Geräte halten unbegrenzt, nur Klinge und Raumanzug haben ihre normale Haltbarkeit. **Eingeschaltet** haben Waffen, Mining-Geräte, Gravitationslaser und Jetpack [Akku und Abnutzung](features/suit-and-tools.md#akku-und-abnutzung). Braucht `suitModules`, weil man an der Upgrade-Bank repariert. Beim Ausschalten bleiben beide Werte gespeichert und ruhen |
 | `miningTools` | Standard. [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) fehlen im Shop, lassen sich nicht craften und bauen nichts ab. Vorhandene bleiben samt Stufen |
 
 **Handel**
@@ -439,7 +442,7 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 | | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10 bis 15 | 15 | 5 |
 | `laser_rifle` | `damage` | `damage`: wie bei `laser_gun` | 14 bis 30 | 14 | 10 |
 | | `range` | `range`: Blöcke | 64 bis 128 | 64 | 7 |
-| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 7 |
+| | `pause` | `pauseTicks`: wie bei `laser_gun` | 20 bis 50 | 50 | 10 |
 | | `pierce` | `moreTargets`: so viele Ziele dahinter trifft ein Schuss auch | 0 bis 2 | 0 | 2 |
 | `energy_blade` | `hit` | `moreDamage`: so viel mehr als `damage` in der [`combat.json`](#kampf-sachen), 2 sind ein Herz | 0 bis 20 | 0 | 10 |
 | `gravityLaser` | `range` | `reach`: Blöcke; festhalten kann er bis zwei Drittel davon | 12 bis 32 | 12 | 7 |
@@ -459,10 +462,30 @@ Jeder Wert eines Geräts hat eine Liste, der erste Eintrag ist Stufe 1.
 Der Preis steht im selben Eintrag, wie bei der [Upgrade-Bank](#upgrade-bank). Eine Stufe mit einem Fehler fällt weg (Hinweis im Log), die nächsten rücken auf. Fehlt eine Liste, gilt die
 mitgelieferte. Ein Gerät, das in einer vorhandenen Datei fehlt, trägt das Plugin beim Start nach. Eine leere Liste nimmt den Wert aus der Bank. Hat ein Item mehr Stufen als die Datei, gilt die höchste.
 
-**Datei aus Space 2.1 bis 2.4:** Der Schaden von Laser Gun und Lasergewehr hatte 7 Stufen. Eine unveränderte Liste bekommt beim Start die 10 von heute, eine mit eigenen Werten oder Preisen bleibt.
+**Datei aus Space 2.1 bis 2.4:** Der Schaden von Laser Gun und Lasergewehr hatte 7 Stufen, bis 2.6 auch das Feuertempo des Lasergewehrs. Eine unveränderte Liste bekommt beim Start die 10 von heute, eine mit eigenen Werten oder Preisen bleibt.
 
 **Datei aus Space 2.0** (eine Liste `levels` je Gerät): Sie wird beim Start einmal umgeschrieben, die alte liegt daneben als `upgrades-old.json`. Eigene Werte bleiben, mit so vielen Stufen
 wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie verteilt. Unveränderte Werte und Preise bekommen die neuen.
+
+## Akku und Abnutzung
+
+`battery.json` legt fest, wie lange Geräte mit `battery` halten. Gelesen beim Start, Änderungen gelten auch für vorhandene Geräte.
+
+```json
+{
+  "devices": {
+    "laser_gun": { "usesPerCharge": 150, "usesUntilWorn": 3000 },
+    "jetpack": { "usesPerCharge": 120, "usesPerDurability": 2 }
+  },
+  "warnBelowPercent": 20
+}
+```
+
+- Geräte: `laser_gun`, `laser_rifle`, `mining_drill`, `mining_laser`, `gravity_laser`, `energy_blade`, `jetpack`.
+- `usesPerCharge`: so oft geht es mit vollem Akku, 1 bis 1000000. Einmal ist ein Schuss, Hieb oder Treffer, bei Gravitationslaser und Jetpack eine Sekunde.
+- `usesUntilWorn`: so oft, bis man es reparieren muss. 0 heißt nie.
+- `usesPerDurability` (`energy_blade`, `jetpack`): so oft, bis das Item einen Punkt seiner normalen Haltbarkeit verliert. 0 heißt nie, die Klinge verliert dann nur wie jedes Schwert einen je Treffer.
+- `warnBelowPercent`: ab hier wird der Akku rot, 0 bis 100. Für die Abnutzung gilt dasselbe von oben.
 
 ## Upgrade-Bank
 

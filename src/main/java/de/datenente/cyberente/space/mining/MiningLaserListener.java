@@ -106,7 +106,7 @@ final class MiningLaserListener implements Listener {
             player.sendActionBar(this.services.messages().text("mining.off"));
             return;
         }
-        if (!MiningBeam.canUse(player)) return;
+        if (!MiningBeam.canUse(player) || !this.services.tools().checkBattery(player)) return;
         this.services.tools().fit(player);
         UUID id = player.getUniqueId();
         MiningBeam beam = new MiningBeam(this.services, player, !isBedrock, () -> this.beams.remove(id));
