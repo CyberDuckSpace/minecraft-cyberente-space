@@ -111,11 +111,24 @@ final class PlanetChecks {
         isTrue(others.equals(this.server.onServer(this::names)), "there are other worlds now");
     }
 
-    /** Looks through one chunk away from the station. */
+    /** Looks through chunks away from the station: the seed is random, so any one of them may lie in a lake. */
     private void jungle() throws Exception {
-        Location corner = station("verdania", 160, 0, 160);
-        this.bases.isProtected(corner);
-        Set<Material> found = this.server.at(corner, () -> {
+        Set<Material> found = EnumSet.noneOf(Material.class);
+        for (int away = 160; away <= 480; away += 64) {
+            found.addAll(typesAt(station("verdania", away, 0, 160)));
+            if (found.contains(Material.PAPER) && glows(found)) return;
+        }
+        isTrue(found.contains(Material.PAPER), "no resin: " + found);
+        isTrue(glows(found), "it is dark: " + found);
+    }
+
+    private static boolean glows(Set<Material> types) {
+        return types.contains(Material.SHROOMLIGHT) || types.contains(Material.GLOW_LICHEN);
+    }
+
+    /** All blocks of a chunk; resin counts as paper. */
+    private Set<Material> typesAt(Location corner) throws Exception {
+        return this.server.at(corner, () -> {
             Set<Material> types = EnumSet.noneOf(Material.class);
             Chunk chunk = corner.getChunk();
             for (int x = 0; x < 16; x++) {
@@ -129,8 +142,6 @@ final class PlanetChecks {
             }
             return types;
         });
-        isTrue(found.contains(Material.PAPER), "no resin: " + found);
-        isTrue(found.contains(Material.SHROOMLIGHT) || found.contains(Material.GLOW_LICHEN), "it is dark: " + found);
     }
 
     private String names() {

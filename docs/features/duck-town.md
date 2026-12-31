@@ -29,6 +29,20 @@ Spiels zählen als gebaut. Der Platz steht als `quakenburg_town` in der Welt, ab
 **Straße** (`town/road/`): vom Rand der Station zum nächsten Tor, mit Abstand zu Gebautem und Holzbrücken über Wasser. Sie ändert nur die oberste Schicht des
 Bodens und ist außerhalb der Zonen nicht geschützt. Gibt es keinen Weg, bleibt der Warp `quakenburg`.
 
+**Was wo steht** (`town/build/`, Mittelpunkt 0/0, Norden oben):
+
+| Teil | Klasse | Wo |
+|---|---|---|
+| schiefe Häuser | `HouseShape`, `HouseRoof` | Häuser 2, 5, 7, 9, 10, 12 bis 15: gelehnt, spitz, einseitig oder oben breiter, mit krummem Schornstein |
+| Bäckerei, Gummistiefel, Friseur „Federschnitt“ | `Shop`, `ShopKit`, `Picture` | Häuser 1, 6 und 11, jedes mit einer großen Figur auf dem Dach |
+| Rohrpost | `TubePost` | hinter den Häusern im Süden mit Bogen über die Straße; Werkstatt – Rathaus – Häuser 11 und 14 – Kiosk |
+| Teichbahn | `CableCar` | Türme bei -20/4 und 19/4, zwei Kabinen, bewegt sich nicht |
+| Schornstein der Werkstatt | `WorkshopKit` | hinter der Werkstatt, sein Rauch steigt hoch |
+| Kiosk „Quakenburger Bote“, Musikbühne, Bänke, Wäscheleinen | `TownLife` | Rathausplatz -8/-19, Wiese 17/11, um Teich, Markt und Hafen, über der Südstraße und im Garten 20/31 |
+
+Briefkästen hängen an jedem Haus. `TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
+ein eigener Entwurf; nichts darf eine bekannte Entenstadt nachbauen oder darauf anspielen.
+
 ## Orte
 
 `town/Towns` kennt die fertigen Städte: `onReady` meldet jede einmal je Start auf der globalen Region, auch bei ausgeschaltetem Schalter. `TownPlace.at(spot)`
@@ -124,7 +138,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | Anfang | Teil |
 |---|---|
 | `feature.duck-town`, `warp.quakenburg` | Schalter und Warp |
-| `town.build.` | Stadt |
+| `town.build.` | Stadt, `town.build.sign-` für ihre Schilder (höchstens vier Zeilen), `TownSigns` schreibt sie beim Bauen |
 | `town.resident.`, `town.guide.` | Bewohner und Fridolin |
 | `town.mission.`, `town.goods.`, `town.invention.` | Missionen, Waren, Erfindungen |
 
