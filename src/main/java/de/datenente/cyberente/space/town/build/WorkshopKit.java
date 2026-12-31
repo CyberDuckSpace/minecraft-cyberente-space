@@ -1,5 +1,8 @@
 package de.datenente.cyberente.space.town.build;
 
+import de.datenente.cyberente.space.planets.PlanetBase.Spot;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import java.util.List;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
 import org.bukkit.block.BlockFace;
 
@@ -37,6 +40,15 @@ final class WorkshopKit {
     private WorkshopKit(Plot plot) {
         this.plot = plot;
     }
+
+    /**
+     * Where the upgrade bench can stand, relative to the middle of the town: between the workbench and the cauldron, then at the
+     * windows. The town is finished on some servers, so this never becomes a part of the blueprint.
+     */
+    static final List<Spot> BENCHES = List.of(
+            new Spot(new BlockPos(X - 2, 1, Z - 3), 0),
+            new Spot(new BlockPos(X - 3, 1, Z + 3), 180),
+            new Spot(new BlockPos(X - 6, 1, Z), 270));
 
     static void addTo(TownDraft town, int number) {
         WorkshopKit workshop = new WorkshopKit(new Plot(town, X, Z, BlockFace.SOUTH));

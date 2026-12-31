@@ -59,13 +59,9 @@ public final class CarItem {
     }
 
     public ItemStack create(CarData car) {
-        String model =
-                this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + car.model().id());
-        String color = this.messages.raw(CarColors.NAME_PREFIX + car.color());
         ItemStack item = ItemStack.of(MATERIAL);
         item.editMeta(meta -> {
-            meta.displayName(
-                    this.messages.text("vehicle.item.name", model, color).decoration(TextDecoration.ITALIC, false));
+            meta.displayName(name(car));
             List<Component> lore = new ArrayList<>(this.messages.lines(
                     car.model().isBoat() ? "vehicle.item.hints-menu-boat" : "vehicle.item.hints-menu"));
             if (car.hasOwnHorn()) {
@@ -81,6 +77,26 @@ public final class CarItem {
             this.tag.write(meta.getPersistentDataContainer(), car);
         });
         return item;
+    }
+
+    private Component name(CarData car) {
+        String model =
+                this.messages.raw(VehicleCommand.MODEL_NAME_PREFIX + car.model().id());
+        String color = this.messages.raw(CarColors.NAME_PREFIX + car.color());
+        return this.messages.text("vehicle.item.name", model, color).decoration(TextDecoration.ITALIC, false);
+    }
+
+    /** A name its owner gave it stays. */
+    ItemStack withColor(ItemStack item, String color) {
+        CarData before = read(item).orElseThrow();
+        CarData painted = before.withColor(color);
+        ItemStack other = item.clone();
+        other.editMeta(meta -> {
+            if (name(before).equals(meta.displayName())) meta.displayName(name(painted));
+            look(meta, painted);
+            this.tag.writeColor(meta.getPersistentDataContainer(), color);
+        });
+        return other;
     }
 
     private static void look(ItemMeta meta, CarData car) {

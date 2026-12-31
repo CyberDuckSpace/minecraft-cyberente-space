@@ -41,11 +41,11 @@ drei Stufen.
 Kauft und baut ein in einem Schritt, baut Module als Item wieder aus, [rüstet Geräte auf](tools.md#aufrüsten) und repariert sie. Im Kreativmodus kostet nichts etwas, der Preis steht
 trotzdem da.
 
-- **Wo:** in jeder Hauptstation: Mond im Labor, Mars in der Kuppel, Erde, Nether und End hinter Nova und Vega an der Wand, Verdania im Norden der Kuppel. Lobby, Quakenburg und Nebenbasen
-  haben keine. Fertige Stationen bekommen sie einmal je Welt und nur, wo noch Luft ist, sonst [von Hand](../configuration/equipment.md#upgrade-bank-von-hand).
+- **Wo:** in jeder Hauptstation: Mond im Labor, Mars in der Kuppel, Erde, Nether und End hinter Nova und Vega an der Wand, Verdania im Norden der Kuppel. Dazu eine in der
+  [Werkstatt von Quakenburg](duck-town.md#werkstatt). Lobby und Nebenbasen haben keine. Fertige Stationen und Städte bekommen sie einmal je Welt und nur, wo noch Luft ist, sonst [von Hand](../configuration/equipment.md#upgrade-bank-von-hand).
 - **Fenster auf Java:** getragene Teile, ein Platz für ein weiteres Teil, blasse Bilder für leere Modulplätze; Klick baut aus, Umschalt-Klick auf ein Modul im Inventar baut ein. Es
   kommt, wenn in `/settings` „Inventar“ gewählt ist. Alle anderen und Bedrock bekommen eine Liste.
-- **Aussehen** (`BenchLook`): je Station ein eigenes, jedes ein eigener Zustand des braunen Pilzblocks. Ein Pack vor 6.3.0 kennt nur das normale. `BenchPack` fragt deshalb beim Start Core
+- **Aussehen** (`BenchLook`): je Station ein eigenes, jedes ein eigener Zustand des braunen Pilzblocks. Ein Pack vor 6.3.0 kennt nur das normale, das von Quakenburg kam mit 6.4.0. `BenchPack` fragt deshalb beim Start Core
   nach dem installierten Pack; ist es zu alt oder fehlt der Updater, bleiben alle normal. Der erste Start danach stellt sie um.
 
 ## Kampfanzug

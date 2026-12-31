@@ -41,6 +41,8 @@
 - **Teichbahn, Bestzeiten, Bank-Ente:** Aussehen und Ruckeln der Gondel, Sitzhöhe, Loren und Antippen auf Bedrock, Platz und Lesbarkeit der Tafel am Steg, Nachrüsten auf dem Live-Server.
   Der Servertest fährt mit Spielern ohne Client, auf Folia nur ohne Spieler.
 - **Missionen in Quakenburg:** Zeitlimit im Teichrennen auf Java und Bedrock (Boot, Brücken, Seerosen), mehrere Boote am Steg, Glitzerfedern und Rauch auf Bedrock, Waren, Klick auf die Enten, Folia. Der Servertest spielt Pakete, Federn, Reparatur und eine Runde ohne Client durch.
+- **Werkstatt und Erfindungen:** Schirm und Entchen in der Hand und in der Welt auf Java und Bedrock, Stiefel am Körper (auf Java gefärbtes Leder), Entchen auf Treppen und im Wasser, Antippen auf
+  Bedrock, Tempo der Stiefel auf Bedrock, Bank zwischen Werkbank und Kessel, Folia. Der Servertest spielt die Erfindungen ohne Client durch.
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
   Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel.

@@ -12,7 +12,7 @@ Was für alle gilt, dazu Autos, Boote und Panzerwagen. Eigene Seiten: [UFO, Raum
 | Einsteigen | Rechtsklick; der Erste fährt. Shift steigt aus |
 | Menü mit „Einpacken“ | Schleichen und Rechtsklick |
 | Abbauen | zwei Schläge, es liegt dann als Item da (Panzerwagen fünf) |
-| Färben | Rechtsklick mit einem von 16 Farbstoffen, für alle, die es fahren dürfen |
+| Färben | Rechtsklick mit einem von 16 Farbstoffen, für alle, die es fahren dürfen; eingepackt bei [Professor Zahnrad](duck-town.md#werkstatt) |
 
 - Ein Fahrzeug bleibt in der Welt, auch nach einem Neustart. Nach einem Absturz steht es da oder ist noch im Inventar, nie beides.
 - **Platz belegt?** Es kommt auf den nächsten freien daneben, höchstens zehn Blöcke weiter und nie hinter eine Wand; sonst bleibt es im Inventar.

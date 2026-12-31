@@ -76,6 +76,7 @@
 | `suit_module` | `<modul> <stufe>` |
 | `suit_bench`, `charging_pad`, `energy_cell`, `air_generator`, `air_duct`, `moon_laser`, `loading_crate`, `cargo_box_small`, `cargo_box_large` | |
 | `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
+| `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | |
 | `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` | |
 
 Farben heißen wie die 16 Farbstoffe (`red`, `light_blue`, `brown` …), Modelle wie in der [`vehicle.json`](configuration/vehicles.md#vehiclejson).

@@ -186,7 +186,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat.car(),
                 upgrades.tractorBeam());
         this.vehicles = vehicleModule;
-        SuitSetup suitSetup = gear.suits(mainStations);
+        SuitSetup suitSetup = gear.suits(mainStations, town, townSetup.towns());
         this.suits = suitSetup;
         gear.ores();
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
@@ -220,7 +220,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.races = raceModule;
         PondTimes pondTimes = townSetup.times(raceModule.times());
         townSetup.trade(missionModule, shopModule, pondTimes);
-        Command townCommand = townSetup.residents(viewers, pondTimes);
+        Command townCommand = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
+        townSetup.workshop(suitSetup, vehicleModule);
         this.cableCars = townSetup.cableCars(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;
