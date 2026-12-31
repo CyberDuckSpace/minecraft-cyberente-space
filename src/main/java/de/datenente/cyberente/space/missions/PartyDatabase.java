@@ -50,6 +50,7 @@ public final class PartyDatabase implements HibernateDatabase {
     private final PluginDatabase database;
     private final MissionRules rules;
     private final MissionTables tables;
+    private final GrantRows grants;
 
     /** Key of the missions of this server or group (ADR-074). */
     private final String scope;
@@ -58,12 +59,14 @@ public final class PartyDatabase implements HibernateDatabase {
 
     /**
      * @param scope key of the missions of this server or group, from {@code DataScopes}
+     * @param server the id of this server in the database: its player files get the rewards
      * @param clock its time zone says when a day begins
      */
-    public PartyDatabase(PluginDatabase database, MissionRules rules, String scope, Clock clock) {
+    public PartyDatabase(PluginDatabase database, MissionRules rules, String scope, String server, Clock clock) {
         this.database = database;
         this.rules = rules;
         this.tables = new MissionTables(rules, scope);
+        this.grants = new GrantRows(scope, server);
         this.scope = scope;
         this.clock = clock;
     }
@@ -99,8 +102,11 @@ public final class PartyDatabase implements HibernateDatabase {
      */
     record Advance(@Nullable PartyRun run, boolean isCounted, List<UUID> finished) {}
 
-    /** @param progress the own missions of the player */
-    record Claim(List<PartyReward> rewards, Map<String, MissionProgress> progress) {}
+    /**
+     * @param grant everything that was due
+     * @param progress the own missions of the player
+     */
+    record Claim(RewardGrant grant, Map<String, MissionProgress> progress) {}
 
     @Override
     public HibernateConnection getHibernateConnection() {
@@ -414,7 +420,7 @@ public final class PartyDatabase implements HibernateDatabase {
                         .isEmpty());
     }
 
-    /** Everything that is due is handed out now: nobody gets it a second time. */
+    /** Everything that is due is handed out now, as one {@link RewardGrant} of this server: nobody gets it a second time. */
     CompletableFuture<Claim> claimRewards(UUID player) {
         return supplyAsync("save the party rewards of " + player, session -> {
             List<SQLPartyReward> due = this.tables.partyRewards(session, player, LockModeType.PESSIMISTIC_WRITE);
@@ -422,15 +428,8 @@ public final class PartyDatabase implements HibernateDatabase {
             List<PartyReward> rewards = due.stream().map(SQLPartyReward::reward).toList();
             this.tables.fetchCoinItems(
                     session, player, rewards.stream().map(PartyReward::mission).toList());
-            return new Claim(rewards, MissionTables.progress(this.tables.rows(session, player)));
-        });
-    }
-
-    /** They could not be handed out after all. */
-    CompletableFuture<Void> returnRewards(UUID player, List<PartyReward> rewards) {
-        return supplyAsync("save the party rewards of " + player, session -> {
-            rewards.forEach(reward -> session.persist(new SQLPartyReward(this.scope, player, reward)));
-            return null;
+            RewardGrant grant = this.grants.add(session, player, rewards);
+            return new Claim(grant, MissionTables.progress(this.tables.rows(session, player)));
         });
     }
     // endregion

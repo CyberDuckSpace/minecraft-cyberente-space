@@ -26,9 +26,7 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.space.waiting.WaitingItems;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.Sound;
@@ -207,37 +205,24 @@ final class PartyDesk implements Listener {
         UUID uuid = player.getUniqueId();
         if (!this.steps.begin(uuid)) return;
         this.runs.claimRewards(uuid).whenComplete((claim, error) -> {
-            Runnable gone = () -> {
-                this.steps.end(uuid);
-                if (error == null && !claim.rewards().isEmpty()) this.runs.returnRewards(uuid, claim.rewards());
-            };
-            this.steps.run(player, gone, () -> {
+            // Gone: the grant waits for the next join
+            this.steps.run(player, () -> this.steps.end(uuid), () -> {
                 this.steps.end(uuid);
                 if (error != null) {
                     this.messages.send(player, "mission.unavailable");
                     return;
                 }
                 this.board.learn(uuid, claim.progress());
-                give(player, claim.rewards());
+                this.rewards.receive(player, claim.grant());
+                claim.grant().rewards().stream()
+                        .filter(PartyReward::counted)
+                        .map(reward -> this.rules.byId(reward.mission()))
+                        .flatMap(Optional::stream)
+                        .distinct()
+                        .forEach(mission -> this.rewards.tellGain(player, mission));
                 then.run();
             });
         });
-    }
-
-    private void give(Player player, List<PartyReward> due) {
-        Set<Mission> counted = new HashSet<>();
-        for (PartyReward reward : due) {
-            Mission mission = this.rules.byId(reward.mission()).orElseThrow();
-            MissionStage share = reward.share().of(mission.stageAfter(reward.stage() - 1));
-            this.rewards.give(player, mission, share, reward.coins());
-            if (reward.share().parts() > 1) {
-                this.messages.send(
-                        player, "mission.party.shared", reward.share().parts());
-            }
-            if (reward.counted()) counted.add(mission);
-            else this.messages.send(player, "mission.party.not-counted", mission.name());
-        }
-        counted.forEach(mission -> this.rewards.tellGain(player, mission));
     }
 
     /** Reminds a player who has something to get at a leader. */

@@ -272,10 +272,6 @@ public final class PartyRuns {
         return this.database.claimRewards(player);
     }
 
-    void returnRewards(UUID player, List<PartyReward> rewards) {
-        this.database.returnRewards(player, rewards);
-    }
-
     private <T> CompletableFuture<T> learning(
             CompletableFuture<T> answer, Function<T, @Nullable PartyRun> run, @Nullable UUID informed) {
         return answer.thenApply(found -> {

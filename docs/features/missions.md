@@ -77,6 +77,9 @@ Party](#missionen-in-der-party).
   wenn der Spieler näher kommt: Dann zieht das Ziel etwa 50 bis 100 Blöcke weiter, der Spieler liest es und sein Kompass zeigt dorthin.
 - **Item mit Space Coins:** Die letzte Stufe gibt zusätzlich ein Coin-Item, im Menü steht wie viel. Jedes gibt es genau einmal, auch nach
   einem Absturz; geht es gerade nicht, kommt es beim nächsten Betreten. Sind die Coin-Items in Core aus, geht das Geld aufs Konto.
+- **Abholen und Absturz:** Gibt die Datenbank eine Belohnung heraus, steht sie dort als offen für diesen Server (`space_reward_grants`), bis
+  Items und Erfahrung zusammen mit ihrer Nummer in der Spielerdatei stehen. Geht der Spieler in diesem Moment oder stürzt der Server ab,
+  kommt sie beim nächsten Betreten dieses Servers, genau einmal.
 
 ### Ziele und Aufgaben
 

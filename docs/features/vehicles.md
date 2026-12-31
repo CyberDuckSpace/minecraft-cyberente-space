@@ -10,7 +10,8 @@ Autos, Boote, UFO, Raumschiffe und Flugzeuge. Für Entwickler: [vehicles.md](../
 
 Autos und Boote als Item: hinstellen, einsteigen, fahren, stehen lassen, wieder einpacken. Steht dort schon ein Fahrzeug (egal welcher Art), kommt es auf den
 nächsten freien Platz daneben, höchstens zehn Blöcke weiter und nie hinter eine Wand; sonst bleibt es im Inventar. Ein Fahrzeug bleibt in der Welt, auch nach
-einem Neustart. Fällt es ins Leere, steht es danach am Spawn der Welt, ein leeres UFO nach fünf Sekunden über dem Leeren auch. Admins geben es mit `/give`.
+einem Neustart. Stürzt der Server kurz nach dem Hinstellen ab, steht es danach wieder da oder ist noch im Inventar, nie beides
+([Sicherung](../vehicles.md)). Fällt es ins Leere, steht es danach am Spawn der Welt, ein leeres UFO nach fünf Sekunden über dem Leeren auch. Admins geben es mit `/give`.
 
 **Aufruf:** `/vehicle` (kurz `/vh`), `/vehicle horn [kind]`; `/menu` unter Fahrzeuge · **Einstellen:** `vehicle.json`
 

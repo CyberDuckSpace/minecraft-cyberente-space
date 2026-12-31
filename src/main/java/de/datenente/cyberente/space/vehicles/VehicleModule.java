@@ -112,6 +112,7 @@ public final class VehicleModule {
     private LentCars lentCars;
 
     private final ControlStorage controlStorage;
+    private final VehicleBackups backups;
     private final DriverControls controls;
     private final ControlStyle style;
     private final ControlMenu controlMenu;
@@ -149,6 +150,18 @@ public final class VehicleModule {
                         .openShared(
                                 core.getCoreConfig().getSharedDatabase(), services.plugin(), SQLVehicleControls.class),
                 core.getCoreConfig().getDataScopes().key(DataKind.SPACE));
+        this.backups = new VehicleBackups(
+                services.plugin().getLogger(),
+                services.scheduler(),
+                new BackupDatabase(
+                        core.getDatabases().openFor(services.plugin(), SQLVehicleBackup.class),
+                        core.getCoreConfig().getDataScopes().key(DataKind.SPACE),
+                        core.getCoreConfig().getServerId(),
+                        System::currentTimeMillis),
+                VehicleBackups::dataOf);
+        listen(this.backups);
+        // The worlds are loaded by then
+        services.scheduler().runGlobalLater(this.backups::start, 1L);
         this.style = new ControlStyle(core.getSettingStore(), services.messages());
         this.menus =
                 core.getMenus().in(core.getMenuAreas().add(SpaceMenus.tab(services.messages()), this.style.area()));
@@ -196,6 +209,7 @@ public final class VehicleModule {
     /** The vehicles of a fleet are there as long as their feature is on. */
     private void open(Fleet<?> fleet, Feature... kinds) {
         this.vehicles.add(fleet);
+        this.backups.add(fleet);
         listen(new VehicleListener<>(fleet, new VehicleDye(this.services.messages(), this.owners)));
         listen(new DriverListener(fleet));
         // The worlds are loaded by then
@@ -258,7 +272,8 @@ public final class VehicleModule {
                         new PacketBar(this.services.plugin().getLogger()),
                         this.services.compass(),
                         VehicleMenus.later(() -> this.vehicleMenus),
-                        this.owners),
+                        this.owners,
+                        this.backups),
                 guns,
                 armored,
                 tag,
@@ -502,5 +517,6 @@ public final class VehicleModule {
     public void close() {
         this.vehicles.close();
         this.controlStorage.close();
+        this.backups.close();
     }
 }

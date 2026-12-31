@@ -366,6 +366,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         }
         this.ticks++;
         this.services.vehicle().owners().tick(this);
+        this.services.vehicle().backups().tick(this);
         this.autopilot.count();
         this.ability.watch();
         this.services.cargo().tick(this);

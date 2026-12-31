@@ -168,6 +168,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("ships", this::ships);
         group("parking", () -> new PlaceChecks(this, new BaseChecks(this)).parking());
         group("owners", () -> new OwnerChecks(this).run());
+        group("backups", () -> {
+            if (DATABASE) new BackupChecks(this).run();
+        });
         RaceChecks races = new RaceChecks(this);
         worldGroup("races", () -> races.switched(LOBBY));
         group("freighter", this::freighter);
@@ -202,6 +205,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "bases" -> Set.of("station-air");
             case "ufos", "ships" -> Set.of("cars");
             case "parking", "owners", "freighter" -> Set.of("ships");
+            case "backups" -> Set.of("cars");
             default -> Set.of();
         };
     }

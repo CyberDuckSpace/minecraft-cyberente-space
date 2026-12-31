@@ -50,23 +50,33 @@ public final class MissionDatabase implements HibernateDatabase {
         SQLPartyRun.class,
         SQLPartyWorker.class,
         SQLPartyReward.class,
-        SQLCoinReward.class
+        SQLCoinReward.class,
+        SQLRewardGrant.class
     };
 
     private final PluginDatabase database;
     private final MissionRules rules;
     private final MissionTables tables;
+    private final GrantRows grants;
     private final Clock clock;
     private final MissionEvents events;
 
     /**
      * @param scope key of the missions of this server or group (ADR-074)
+     * @param server the id of this server in the database: its player files get the rewards
      * @param clock its time zone says when a day begins
      */
-    MissionDatabase(PluginDatabase database, MissionRules rules, String scope, Clock clock, MissionEvents events) {
+    MissionDatabase(
+            PluginDatabase database,
+            MissionRules rules,
+            String scope,
+            String server,
+            Clock clock,
+            MissionEvents events) {
         this.database = database;
         this.rules = rules;
         this.tables = new MissionTables(rules, scope);
+        this.grants = new GrantRows(scope, server);
         this.clock = clock;
         this.events = events;
     }
@@ -102,6 +112,14 @@ public final class MissionDatabase implements HibernateDatabase {
      * @param isDone false if that stage was not accepted any more
      */
     record Change(Map<String, MissionProgress> progress, boolean isDone) {}
+
+    /**
+     * The answer to claiming a reward.
+     *
+     * @param progress of the mission afterwards
+     * @param grant what the player gets for it
+     */
+    record Claim(MissionProgress progress, RewardGrant grant) {}
 
     @Override
     public HibernateConnection getHibernateConnection() {
@@ -262,21 +280,36 @@ public final class MissionDatabase implements HibernateDatabase {
                 progress -> progress.advance(mission, this.clock.millis()));
     }
 
-    /** The items of a finished stage are handed out now. Fails if somebody else was faster, so nobody gets them twice. */
-    CompletableFuture<MissionProgress> claimReward(UUID player, Mission mission, int stage) {
+    /**
+     * The items of a finished stage are handed out now: in the same transaction they become a {@link RewardGrant} of this
+     * server. Fails if somebody else was faster, so nobody gets them twice.
+     */
+    CompletableFuture<Claim> claimReward(UUID player, Mission mission, int stage) {
         return supplyAsync("save the reward of " + player, session -> {
+            int[] coins = new int[1];
             Step step = change(session, player, mission, progress -> {
                 if (progress.rewardDue() != stage) throw new IllegalStateException("the reward is not due any more");
+                coins[0] = progress.rewardCoins(mission);
                 return progress.withRewardDue(0);
             });
             this.tables.fetchCoinItems(session, player, List.of(mission.id()));
-            return step.after();
+            RewardGrant grant = this.grants.add(
+                    session, player, List.of(new PartyReward(mission.id(), stage, PartyShare.WHOLE, coins[0], true)));
+            return new Claim(step.after(), grant);
         });
     }
 
-    /** The items could not be handed out after all. */
-    CompletableFuture<MissionProgress> returnReward(UUID player, Mission mission, int stage) {
-        return change("save the reward of " + player, player, mission, progress -> progress.withRewardDue(stage));
+    /** The rewards this server has given away and the player may not have yet. */
+    CompletableFuture<List<RewardGrant>> openGrants(UUID player) {
+        return supplyAsync("read the rewards of " + player, session -> this.grants.open(session, player));
+    }
+
+    /** The player file has the grant now. */
+    CompletableFuture<Void> finishGrant(UUID player, String grant) {
+        return supplyAsync("save the rewards of " + player, session -> {
+            this.grants.finish(session, player, grant);
+            return null;
+        });
     }
 
     /** Progress; fails while the mission rests, e.g. because the player chose another one meanwhile. */
@@ -295,12 +328,6 @@ public final class MissionDatabase implements HibernateDatabase {
                     this.events.stepped(player, mission, step.before(), step.after());
                     return step.after();
                 });
-    }
-
-    private CompletableFuture<MissionProgress> change(
-            String action, UUID player, Mission mission, UnaryOperator<MissionProgress> change) {
-        return supplyAsync(
-                action, session -> change(session, player, mission, change).after());
     }
 
     private record Step(MissionProgress before, MissionProgress after) {}

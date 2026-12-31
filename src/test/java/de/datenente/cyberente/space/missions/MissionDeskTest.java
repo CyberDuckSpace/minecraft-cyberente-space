@@ -284,7 +284,7 @@ class MissionDeskTest {
     @Test
     void aDueRewardComesBeforeTheNextStage() {
         saved(new MissionProgress(1, false, 0, 1));
-        CompletableFuture<MissionProgress> answer = new CompletableFuture<>();
+        CompletableFuture<MissionDatabase.Claim> answer = new CompletableFuture<>();
         when(this.database.claimReward(PLAYER, this.mission, 1)).thenReturn(answer);
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);
         this.desk.accept(this.player, this.mission, this.talk, Tracking.NOW);

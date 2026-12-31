@@ -149,8 +149,8 @@ public final class VehicleListener<V extends Vehicle> implements Listener {
         this.fleet.readItem(event.getItem()).ifPresent(placement -> {
             event.setCancelled(true);
             boolean isUsedUp = player.getGameMode() != GameMode.CREATIVE || this.fleet.isLoaded(event.getItem());
-            if (!this.fleet.place(player, spot, placement)) return;
-            if (isUsedUp) player.getInventory().getItem(hand).subtract();
+            if (isUsedUp) this.fleet.placeFrom(player, hand, spot, placement);
+            else this.fleet.place(player, spot, placement);
         });
     }
 

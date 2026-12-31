@@ -174,8 +174,8 @@ final class Owners {
 
     // region Whose it is
     /** From now on it is theirs. */
-    void give(Player player, Vehicle vehicle) {
-        vehicle.setOwner(player.getUniqueId());
+    void give(UUID owner, Vehicle vehicle) {
+        vehicle.setOwner(owner);
         save(vehicle);
     }
 
@@ -186,7 +186,7 @@ final class Owners {
      */
     boolean claim(Player driver, Vehicle vehicle) {
         if (isOwner(driver, vehicle) || !isFree(vehicle)) return false;
-        give(driver, vehicle);
+        give(driver.getUniqueId(), vehicle);
         return true;
     }
 

@@ -47,4 +47,5 @@ record VehicleServices(
         VehicleBar bar,
         WayCompass compass,
         VehicleMenus menus,
-        Owners owners) {}
+        Owners owners,
+        VehicleBackups backups) {}

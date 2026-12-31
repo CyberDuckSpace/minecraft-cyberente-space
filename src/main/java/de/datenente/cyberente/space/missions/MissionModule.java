@@ -163,12 +163,13 @@ public final class MissionModule {
         MissionEvents events = new MissionEvents(tasks);
         Clock clock = Clock.systemDefaultZone();
         String scope = services.core().getCoreConfig().getDataScopes().key(DataKind.MISSIONS);
-        MissionDatabase database = new MissionDatabase(this.connection, rules, scope, clock, events);
+        String server = services.core().getCoreConfig().getServerId();
+        MissionDatabase database = new MissionDatabase(this.connection, rules, scope, server, clock, events);
         MissionWallet wallet = new MissionWallet(
                 logger, tasks, messages, database, services.core()::getMoney, services.core()::getCoins);
         listen(wallet);
         PartyRuns runs = new PartyRuns(
-                new PartyDatabase(this.connection, rules, scope, clock), rules, services.core()::getParties);
+                new PartyDatabase(this.connection, rules, scope, server, clock), rules, services.core()::getParties);
         this.board = new MissionBoard(database, rules, runs, enabled);
         listen(this.board);
         GearKeeper gear = new GearKeeper(tasks, messages, this.board, shop);
@@ -183,6 +184,7 @@ public final class MissionModule {
         MissionDesk desk = new MissionDesk(
                 logger, tasks, messages, menus, database, rules, wallet, this.board, gear, runs, admin, compass);
         listen(desk.party());
+        listen(desk.openRewards());
         parties(desk, database, runs, events);
         LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, leaderPlaces);
         this.missions = new Missions(catalog, rules, places, this.board, events, desk, posts::open);

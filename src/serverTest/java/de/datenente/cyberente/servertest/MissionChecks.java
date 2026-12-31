@@ -46,11 +46,16 @@ import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.missions.TaskSettings;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -132,6 +137,7 @@ final class MissionChecks {
         this.test.check("another plugin registers a kind, a leader and a mission", this::registers);
         if (!ServerTestPlugin.DATABASE) return;
         this.test.check("a mission of another plugin starts, ends and is told", this::playsThrough);
+        this.test.check("a claimed reward waits for the player file until it is there once", this::grants);
         this.test.check("a mission fails for each reason and has a break", this::fails);
         this.test.check("/mission admin changes missions from the console", this::admin);
         this.test.check("/mission admin asks before something is lost", this::confirms);
@@ -237,6 +243,50 @@ final class MissionChecks {
         isTrue(await(this.missions.finish(PLAYER, pong)) == MissionResult.NOT_ACCEPTED, "finished twice");
         isTrue(await(this.missions.give(PLAYER, pong)) == MissionResult.REWARD_DUE, "the reward is lost");
     }
+
+    /** The reward of pong is due. Claimed, it stays open for this server until the player file has it. */
+    private void grants() throws Exception {
+        Object database = field(field(this.missions, "control"), "database");
+        Mission pong = mission("pong");
+        Object claim = await(future(database, "claimReward", PLAYER, pong, 1));
+        Object grant = call(claim, "grant");
+        String id = (String) call(grant, "id");
+        isTrue(((List<?>) call(grant, "rewards")).size() == 1, "nothing granted: " + grant);
+        isTrue(openGrants(database).equals(List.of(id)), "not open: " + openGrants(database));
+        // Not due any more: a second claim fails
+        isTrue((int) call(call(claim, "progress"), "rewardDue") == 0, "still due: " + claim);
+        await(future(database, "finishGrant", PLAYER, id));
+        isTrue(openGrants(database).isEmpty(), "still open: " + openGrants(database));
+    }
+
+    private static List<String> openGrants(Object database) throws Exception {
+        List<String> ids = new ArrayList<>();
+        for (Object grant : (List<?>) await(future(database, "openGrants", PLAYER)))
+            ids.add((String) call(grant, "id"));
+        return ids;
+    }
+
+    // region Not public
+    private static Object field(Object target, String name) throws Exception {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(target);
+    }
+
+    private static Object call(Object target, String name, Object... values) throws Exception {
+        Method method = Arrays.stream(target.getClass().getDeclaredMethods())
+                .filter(found -> found.getName().equals(name) && found.getParameterCount() == values.length)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no method " + name));
+        method.setAccessible(true);
+        return method.invoke(target, values);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static CompletableFuture<Object> future(Object target, String name, Object... values) throws Exception {
+        return (CompletableFuture<Object>) call(target, name, values);
+    }
+    // endregion
 
     private void fails() throws Exception {
         Mission ping = mission("ping");

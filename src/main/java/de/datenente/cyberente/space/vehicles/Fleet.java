@@ -47,6 +47,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
@@ -72,7 +73,13 @@ public abstract class Fleet<V extends Vehicle> {
      * @param data writes what the root saves
      * @param shape the room it needs
      */
-    record Placement(Consumer<PersistentDataContainer> data, VehicleShape shape) {}
+    record Placement(Consumer<PersistentDataContainer> data, VehicleShape shape) {
+
+        /** The same with something more on the root. */
+        Placement marked(Consumer<PersistentDataContainer> mark) {
+            return new Placement(this.data.andThen(mark), this.shape);
+        }
+    }
 
     private final ServerPlatform platform;
     private final BooleanSupplier enabled;
@@ -84,6 +91,7 @@ public abstract class Fleet<V extends Vehicle> {
     final Messages messages;
     private final VehicleMenus menus;
     final Owners owners;
+    private final VehicleBackups backups;
 
     /** Vehicles by their root. Folia: they tick on different regions. */
     private final Map<UUID, V> vehicles = new ConcurrentHashMap<>();
@@ -115,6 +123,7 @@ public abstract class Fleet<V extends Vehicle> {
         this.texts = texts;
         this.menus = vehicle.menus();
         this.owners = vehicle.owners();
+        this.backups = vehicle.backups();
     }
 
     // region Kind of vehicle
@@ -370,43 +379,100 @@ public abstract class Fleet<V extends Vehicle> {
      * @return whether the vehicle stands there now; if not, the player knows why
      */
     boolean place(Player player, Block wanted, Placement placement) {
+        Location spot = spot(player, wanted, placement.shape());
+        return spot != null && placeAt(player, spot, wanted, placement) != null;
+    }
+
+    /**
+     * The same for an item that is used up. A crash right afterwards does not take the vehicle away
+     * ({@link VehicleBackups}). On the player's thread, the block is next to them.
+     */
+    void placeFrom(Player player, EquipmentSlot hand, Block wanted, Placement placement) {
+        Location spot = spot(player, wanted, placement.shape());
+        if (spot == null) return;
+        ItemStack item = player.getInventory().getItem(hand).clone();
+        this.backups.place(player, item, spot, mark -> {
+            // Something can have taken the place or the item meanwhile
+            ItemStack held = player.getInventory().getItem(hand);
+            if (!held.isSimilar(item)) return null;
+            Location still = spot(player, wanted, placement.shape());
+            if (still == null) return null;
+            if (!still.getBlock().equals(spot.getBlock())) {
+                this.messages.send(player, this.texts.noSpace());
+                return null;
+            }
+            Marker root = placeAt(player, spot, wanted, placement.marked(mark));
+            if (root != null) held.subtract();
+            return root;
+        });
+    }
+
+    /** Where the vehicle would stand, looking like the player; null if it cannot, then the player knows why. */
+    private @Nullable Location spot(Player player, Block wanted, VehicleShape shape) {
         if (!this.enabled.getAsBoolean()) {
             this.messages.send(player, this.texts.disabled());
-            return false;
+            return null;
         }
-        Block spot = hasRoom(wanted, placement.shape().height())
-                ? this.parking.near(wanted, player.getYaw(), placement.shape()).orElse(null)
+        Block spot = hasRoom(wanted, shape.height())
+                ? this.parking.near(wanted, player.getYaw(), shape).orElse(null)
                 : null;
         if (spot == null) {
             this.messages.send(player, this.texts.noSpace());
-            return false;
+            return null;
         }
         int max = maxPerChunk();
         if (rootsIn(spot.getChunk()) >= max) {
             this.messages.send(player, this.texts.chunkFull(), max);
-            return false;
+            return null;
         }
         Location location = spot.getLocation().add(0.5, 0, 0.5);
         location.setYaw(player.getYaw());
-        Marker root = location.getWorld().spawn(location, Marker.class, marker -> {
-            VehicleRoot.turn(marker, location);
-            placement.data().accept(marker.getPersistentDataContainer());
-        });
+        return location;
+    }
+
+    /** @return its root, null if it is not there: then the player knows why */
+    private @Nullable Marker placeAt(Player player, Location location, Block wanted, Placement placement) {
+        Marker root = spawn(location, placement);
         if (!isOn(root)) {
             root.remove();
             this.messages.send(player, this.texts.disabled());
-            return false;
+            return null;
         }
         V vehicle = load(root);
         if (vehicle == null) {
             root.remove();
             this.messages.send(player, this.texts.noSpace());
-            return false;
+            return null;
         }
-        this.owners.give(player, vehicle);
+        this.owners.give(player.getUniqueId(), vehicle);
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_PLACE, 1f, 1f);
-        if (!spot.equals(wanted)) this.messages.send(player, "vehicle.place.beside");
-        return true;
+        if (!location.getBlock().equals(wanted)) this.messages.send(player, "vehicle.place.beside");
+        return root;
+    }
+
+    private static Marker spawn(Location location, Placement placement) {
+        return location.getWorld().spawn(location, Marker.class, marker -> {
+            VehicleRoot.turn(marker, location);
+            placement.data().accept(marker.getPersistentDataContainer());
+        });
+    }
+
+    /**
+     * Puts a vehicle back that a crash took away. On the region of the place.
+     *
+     * @return its root; empty if the item is of another kind or the kind is off
+     */
+    Optional<Marker> restore(Location place, ItemStack item, UUID owner, Consumer<PersistentDataContainer> mark) {
+        Optional<Placement> placement = readItem(item);
+        if (placement.isEmpty() || !this.enabled.getAsBoolean()) return Optional.empty();
+        Marker root = spawn(place, placement.get().marked(mark));
+        V vehicle = load(root);
+        if (vehicle == null) {
+            root.remove();
+            return Optional.empty();
+        }
+        this.owners.give(owner, vehicle);
+        return Optional.of(root);
     }
 
     private static boolean hasRoom(Block spot, double height) {
@@ -434,7 +500,9 @@ public abstract class Fleet<V extends Vehicle> {
         Location location = vehicle.seat().getLocation();
         location.getWorld().playSound(location, Sound.BLOCK_NETHERITE_BLOCK_HIT, 1f, 1f);
         if (player.getGameMode() == GameMode.CREATIVE || vehicle.hit()) {
-            remove(player, vehicle).ifPresent(item -> location.getWorld().dropItemNaturally(location, item));
+            Optional<ItemStack> item = remove(player, vehicle);
+            if (!vehicle.root().isValid()) this.backups.broken(vehicle.root());
+            item.ifPresent(dropped -> location.getWorld().dropItemNaturally(location, dropped));
         } else {
             // Holding the button counts only once, unlike with blocks
             int left = vehicle.hitsLeft();
@@ -469,11 +537,12 @@ public abstract class Fleet<V extends Vehicle> {
     private void pickUp(Player player, V vehicle) {
         if (isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
-        remove(player, vehicle)
-                .ifPresent(item -> player.getInventory()
-                        .addItem(item)
-                        .values()
-                        .forEach(rest -> location.getWorld().dropItemNaturally(location, rest)));
+        Optional<ItemStack> item = remove(player, vehicle);
+        item.ifPresent(packed -> player.getInventory()
+                .addItem(packed)
+                .values()
+                .forEach(rest -> location.getWorld().dropItemNaturally(location, rest)));
+        if (!vehicle.root().isValid()) this.backups.packed(player, vehicle.root());
     }
 
     /**
