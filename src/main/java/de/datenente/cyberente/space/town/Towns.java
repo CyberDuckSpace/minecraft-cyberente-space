@@ -56,9 +56,9 @@ public final class Towns {
         return Bukkit.getWorlds().stream().flatMap(world -> in(world).stream()).findFirst();
     }
 
-    /** On the global region. */
+    /** On the global region; tells of the same town only once. */
     void ready(TownPlace town) {
-        this.finished.put(town.world(), town);
+        if (town.equals(this.finished.put(town.world(), town))) return;
         this.listeners.forEach(listener -> listener.accept(town));
     }
 

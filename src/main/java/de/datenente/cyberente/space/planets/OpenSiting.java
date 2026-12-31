@@ -41,17 +41,17 @@ import org.bukkit.block.data.BlockData;
 import org.jspecify.annotations.Nullable;
 
 /** A station under the open sky, on ground that is levelled for it. */
-final class OpenSiting implements Siting {
+public final class OpenSiting implements Siting {
 
     /** Higher differences in the ground look like a cut in a mountain. */
-    static final int MAX_SLOPE = 10;
+    public static final int MAX_SLOPE = 10;
 
     private final StationChunks chunks;
     private final Terrain terrain;
     private final Function<World, CompletableFuture<List<StationSite>>> candidates;
 
     /** @param candidates the best first */
-    OpenSiting(
+    public OpenSiting(
             StationChunks chunks, Terrain terrain, Function<World, CompletableFuture<List<StationSite>>> candidates) {
         this.chunks = chunks;
         this.terrain = terrain;

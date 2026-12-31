@@ -1,16 +1,33 @@
 # Quakenburg
 
-Die Stadt der Enten auf der Erde. **In Arbeit:** Der Schalter `duckTown` ist da, die Stadt noch nicht. Die Tabellen unten sind der Vertrag zwischen
-Resource Pack und Space und zwischen den Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
+Die Stadt der Enten auf der Erde: bunte Fachwerk- und Giebelhäuser um einen Teich, Rathaus mit Uhrturm, Markt, Werkstatt und Hafen, alles geschützt.
+**In Arbeit:** Die Stadt steht, Bewohner und Angebote fehlen noch. Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den
+Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
 
 [Alle Funktionen](../features.md)
 
-[Schalter](#schalter) · [Orte](#orte) · [Rollen](#rollen) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
+[Schalter](#schalter) · [Bauen](#bauen) · [Orte](#orte) · [Rollen](#rollen) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
 
 ## Schalter
 
 `Feature.DUCK_TOWN`: in der `config.json` `stations.duckTown`, im Befehl `duck_town` (`/space features enable duck_town`), Standard aus, braucht `earth`.
 Eine fertige Stadt bleibt beim Ausschalten stehen und geschützt, wie die Stationen. Bewohner, Warp und Angebote fragen den Schalter deshalb selbst.
+
+## Bauen
+
+Ist die Erdstation fertig und der Schalter an, sucht `TownSiting` einmal den Platz, 136 bis 520 Blöcke von der Station. Die Stadt ist rund mit 50 Blöcken
+Radius, dazu 8 Blöcke Übergang ins Gelände. Ein Platz zählt nur, wenn alles stimmt:
+
+1. Er liegt in der Weltgrenze und außerhalb jeder geschützten Zone, ohne Fluss, Meer, Strand, Sumpf oder Gebirge. Flache Biome kommen vor Wäldern.
+2. Kein Chunk davon wurde länger als eine Minute besucht (`getInhabitedTime`, alle Spieler zusammen).
+3. Von der Oberfläche bis 6 Blöcke unter dem Boden liegt nur, was dort von selbst wächst oder liegt (`TownGround`, eine Liste des Erlaubten). Ein einziger
+   anderer Block, auch eine Werkbank oder Fackel, schließt den Platz aus.
+
+Vor dem ersten Block prüft sie Punkt 3 noch einmal. Findet sie nichts, gibt es keine Stadt, eine Warnung im Log und beim nächsten Start einen neuen Versuch. Dörfer des
+Spiels zählen als gebaut. Der Platz steht als `quakenburg_town` in der Welt, ab da ist er geschützt; ein Neustart mitten im Bau baut dort weiter.
+
+**Straße** (`town/road/`): vom Rand der Station zum nächsten Tor, mit Abstand zu Gebautem und Holzbrücken über Wasser. Sie ändert nur die oberste Schicht des
+Bodens und ist außerhalb der Zonen nicht geschützt. Gibt es keinen Weg, bleibt der Warp `quakenburg`.
 
 ## Orte
 

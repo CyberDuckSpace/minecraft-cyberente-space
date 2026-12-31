@@ -25,13 +25,18 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.MissionModule;
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.town.TownLayout;
+import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.missions.TownMissions;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
@@ -73,6 +78,19 @@ final class TownSetup {
     /** What the ducks sell. */
     TownGoods goods() {
         return this.goods;
+    }
+
+    /** The town with its road, its protection and its warp. */
+    void world(List<PlanetStation> planets, StationZone zone) {
+        PlanetStation earth = planets.stream()
+                .filter(station -> station.planet() == Planet.EARTH)
+                .findFirst()
+                .orElseThrow();
+        TownModule town = new TownModule(
+                this.context.logger(), this.context.scheduler(), this.context.features(), earth, zone, this.towns);
+        town.addWarp(this.context.cyberEnte().getWarps(), this.context.messages());
+        this.context.listen(town);
+        town.start();
     }
 
     /** Where the town is, for everything that happens there. */

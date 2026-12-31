@@ -35,7 +35,7 @@ import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 
 /** Finds the place of a station in a landscape and prepares the ground. The futures end on any thread. */
-interface Siting {
+public interface Siting {
 
     /** @param floor the height of its floor */
     record Place(StationSite site, int floor) {}

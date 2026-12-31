@@ -150,6 +150,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this, shared, taskScheduler, messages, features, services.getTravelFade(), moon.zone());
         stations.warps(pads, planets.stations());
         TownSetup townSetup = new TownSetup(context);
+        townSetup.world(planets.stations(), moon.zone());
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
