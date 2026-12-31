@@ -55,6 +55,10 @@ public final class TownGoods {
         this.items.forEach((good, item) -> extras.addPlain(good.id(), enabled, () -> item.create(1)));
     }
 
+    public MissionItem get(TownGood good) {
+        return this.items.get(good);
+    }
+
     /** By their name in {@code missions.json}. */
     public Map<String, MissionItem> forMissions() {
         Map<String, MissionItem> named = new HashMap<>();

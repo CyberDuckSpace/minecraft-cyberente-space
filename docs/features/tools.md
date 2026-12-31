@@ -86,7 +86,7 @@ Mit `battery` hat jedes Gerät einen Akku und eine Abnutzung ([`battery.json`](.
   - **Ein eigenes** gibt es bei Nova oder von der [Werkbank](../recipes.md). Geschützt ist es wie jeder Block, beim Abbauen kommt es zurück; Explosionen, Kolben und Mining-Laser lassen es
     in Ruhe. Es steht nur in der Welt, nicht in der Datenbank.
 - **Energiezelle:** lädt unterwegs das leerste Gerät ganz auf und ist dann verbraucht. Rechtsklick, auf Bedrock antippen.
-- **Reparieren:** an der Upgrade-Bank für Coins oder Mondkristalle; man zahlt nur, was abgenutzt ist ([Preise](../economy.md#alle-preise)). Ist das Gerät beim Bezahlen weg, liegt die bezahlte
+- **Reparieren:** an der Upgrade-Bank oder bei [Professor Zahnrad](duck-town.md#werkstatt) für Coins oder Mondkristalle; man zahlt nur, was abgenutzt ist ([Preise](../economy.md#alle-preise)). Ist das Gerät beim Bezahlen weg, liegt die bezahlte
   Reparatur als Item im Inventar. Klinge und Oberteil gehen auch auf dem Amboss.
 - **Tank des Jetpacks:** begrenzt einen einzelnen Flug und füllt sich am Boden. Der Akku begrenzt alle Flüge zusammen.
 - **Nichts verbrauchen:** geliehene Geräte aus Missionen, der Kreativmodus, Fahrzeuge und Wachen.

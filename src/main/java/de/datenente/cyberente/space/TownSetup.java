@@ -30,21 +30,28 @@ import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.TownSigns;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
+import de.datenente.cyberente.space.town.inventions.InventionModule;
+import de.datenente.cyberente.space.town.inventions.InventionRules;
 import de.datenente.cyberente.space.town.missions.TownMissions;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import de.datenente.cyberente.space.town.workshop.WorkshopModule;
+import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import org.bukkit.command.Command;
+import org.jspecify.annotations.Nullable;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
 final class TownSetup {
@@ -53,6 +60,7 @@ final class TownSetup {
     private final Towns towns = new Towns();
     private final RoleActions actions = new RoleActions();
     private final TownGoods goods;
+    private @Nullable InventionModule inventions;
 
     TownSetup(SpaceContext context) {
         this.context = context;
@@ -107,8 +115,13 @@ final class TownSetup {
         return town;
     }
 
-    /** The ducks and Fridolin's tour. @return {@code /town} */
-    Command residents(NpcViewers viewers) {
+    /**
+     * The ducks and Fridolin's tour, and what the inventions do.
+     *
+     * @param hasModels whether the resource pack has the inventions
+     * @return {@code /town}
+     */
+    Command residents(NpcViewers viewers, BooleanSupplier hasModels) {
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
         Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
         DuckSpeech speech = new DuckSpeech(this.context.messages());
@@ -126,12 +139,44 @@ final class TownSetup {
                         this.towns::in),
                 enabled);
         this.context.listen(ducks);
+        this.inventions = inventions(ducks, viewers, hasModels);
         this.context.listen(residents);
         this.context.listen(guide.visitors());
         this.towns.onReady(residents::moveInto);
         residents.start();
         guide.start();
         return guide.command();
+    }
+
+    private InventionModule inventions(Ducks ducks, NpcViewers viewers, BooleanSupplier hasModels) {
+        InventionModule module = new InventionModule(
+                this.context.core(),
+                this.context.scheduler(),
+                this.context.messages(),
+                ducks,
+                new InventionRules(this.context.features().when(Feature.DUCK_TOWN), viewers.hidden()),
+                hasModels);
+        module.listeners().forEach(this.context::listen);
+        return module;
+    }
+
+    /** What Professor Zahnrad does for players. After {@link #trade}: his parcels come first. */
+    void workshop(SuitSetup suits, VehicleModule vehicles) {
+        WorkshopModule workshop = new WorkshopModule(
+                new WorkshopModule.Services(
+                        this.context.core(),
+                        this.context.logger(),
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features()),
+                new WorkshopModule.Offers(
+                        suits::openBench,
+                        suits::openRepairs,
+                        vehicles.paint(),
+                        this.goods,
+                        Objects.requireNonNull(this.inventions).items()));
+        workshop.listeners().forEach(this.context::listen);
+        this.actions.before(ResidentRole.WORKSHOP, workshop::visit);
     }
 
     /** Where the town is, for everything that happens there. */
