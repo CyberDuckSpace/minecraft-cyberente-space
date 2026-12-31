@@ -24,17 +24,17 @@
 package de.datenente.cyberente.space.race.times;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
-import de.datenente.cyberente.space.race.track.Course;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
-import java.util.EnumMap;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
-/** The best laps on the ready-made courses, in the database that all servers share, per server or group (ADR-074). */
+/** The best laps on courses that stay the same, in the database that all servers share, per server or group (ADR-074). */
 public final class RaceTimes implements HibernateDatabase {
 
     /** So many are shown for each course. */
@@ -73,7 +73,7 @@ public final class RaceTimes implements HibernateDatabase {
      *
      * @return whether it is
      */
-    public CompletableFuture<Boolean> add(Course course, UUID player, String name, long millis) {
+    public CompletableFuture<Boolean> add(TimedCourse course, UUID player, String name, long millis) {
         return supplyAsync("save a race time of " + player, session -> {
             Long before = session.createSelectionQuery(
                             "SELECT row.millis FROM SQLRaceTime row"
@@ -99,11 +99,11 @@ public final class RaceTimes implements HibernateDatabase {
         });
     }
 
-    /** The fastest players of every course, the best first. */
-    public CompletableFuture<Map<Course, List<BestTime>>> best() {
+    /** The fastest players of these courses, the best first. */
+    public CompletableFuture<Map<TimedCourse, List<BestTime>>> best(Collection<? extends TimedCourse> courses) {
         return supplyAsync("read the best race times", session -> {
-            Map<Course, List<BestTime>> best = new EnumMap<>(Course.class);
-            for (Course course : Course.values()) {
+            Map<TimedCourse, List<BestTime>> best = new HashMap<>();
+            for (TimedCourse course : courses) {
                 List<BestTime> times = session
                         .createSelectionQuery(
                                 "FROM SQLRaceTime row WHERE row.scope = :scope AND row.course = :course"

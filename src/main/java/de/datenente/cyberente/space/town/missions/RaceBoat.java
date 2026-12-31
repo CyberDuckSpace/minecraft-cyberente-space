@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Missions;
 import de.datenente.cyberente.space.town.missions.PondCourse.Point;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.UUID;
@@ -56,6 +57,7 @@ final class RaceBoat {
     private final UUID owner;
     private final Boat boat;
     private final RaceTask.Start start;
+    private final PondTimes times;
 
     /** Null while nobody races, for example until a finished lap is saved. */
     private @Nullable PondLap lap;
@@ -66,9 +68,10 @@ final class RaceBoat {
     private int ticks;
     private int emptyTicks;
 
-    RaceBoat(Messages messages, Missions missions, UUID owner, Boat boat, RaceTask.Start start) {
+    RaceBoat(Messages messages, Missions missions, PondTimes times, UUID owner, Boat boat, RaceTask.Start start) {
         this.messages = messages;
         this.missions = missions;
+        this.times = times;
         this.owner = owner;
         this.boat = boat;
         this.start = start;
@@ -136,6 +139,7 @@ final class RaceBoat {
                 // The next one begins when it is saved
                 this.lap = null;
                 driver.playSound(driver.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.7f, 1.4f);
+                this.times.finished(driver, running.lastMillis());
                 this.missions.countStep(driver, assignment).thenAccept(isCounted -> {
                     if (isCounted) return;
                     this.step = "";

@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.race.times.RaceTimes;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
@@ -45,6 +46,8 @@ import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import de.datenente.cyberente.space.town.times.PondBoard;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.command.Command;
@@ -77,10 +80,10 @@ final class TownSetup {
     }
 
     /** The missions of the mayor and the market. */
-    void trade(MissionModule missions, ShopModule shop) {
+    void trade(MissionModule missions, ShopModule shop, PondTimes times) {
         TownMissions.Services services = new TownMissions.Services(
                 this.context.plugin(), this.context.scheduler(), this.context.messages(), this.context.features());
-        new TownMissions(services, missions.missions()).register(this.towns, this.actions, missions.gear());
+        new TownMissions(services, missions.missions(), times).register(this.towns, this.actions, missions.gear());
         this.actions.before(ResidentRole.SHOP, player -> {
             if (!this.context.features().isOn(Feature.SHOP)) return false;
             shop.openMarket(player);
@@ -113,6 +116,19 @@ final class TownSetup {
         return cars;
     }
 
+    /** The best times of the race on the pond, with their board. */
+    PondTimes times(RaceTimes times) {
+        PondTimes pond = new PondTimes(this.context.scheduler(), this.context.messages(), times);
+        PondBoard board = new PondBoard(
+                this.context.scheduler(),
+                this.fixtures,
+                pond,
+                this.context.features().when(Feature.DUCK_TOWN));
+        this.towns.onReady(board::putInto);
+        board.start();
+        return pond;
+    }
+
     /** What the ducks sell. */
     TownGoods goods() {
         return this.goods;
@@ -139,7 +155,7 @@ final class TownSetup {
     }
 
     /** The ducks and Fridolin's tour. @return {@code /town} */
-    Command residents(NpcViewers viewers) {
+    Command residents(NpcViewers viewers, PondTimes times) {
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
         Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
         DuckSpeech speech = new DuckSpeech(this.context.messages());
@@ -154,7 +170,8 @@ final class TownSetup {
                         this.context.core().getMenus(),
                         this.context.core().getSettingStore(),
                         viewers,
-                        this.towns::in),
+                        this.towns::in,
+                        times),
                 enabled);
         this.context.listen(ducks);
         this.context.listen(residents);

@@ -217,6 +217,7 @@
         "Fridolin zeigt dir die Stadt: <yellow>/town tour</yellow> oder ein Klick auf ihn. Er watschelt voraus und wartet, wenn du zurückbleibst. Nur du siehst ihn dabei. Ein Klick beendet die Führung.",
         "Soll er dich nicht mehr grüßen? <yellow>/town guide off</yellow>, mit <yellow>on</yellow> tut er es wieder.",
         "Die <white>Teichbahn</white> fährt kostenlos über den Teich. Ein Klick auf Schild oder Glocke ruft die Gondel. Oben klickst du sie an und steigst ein.",
+        "Beim Teichrennen zählt jede Runde. Die Bestzeiten stehen am Steg und unter <yellow>/town</yellow>.",
         "Nachts sitzen die Enten vor ihren Häusern."
       ]
     },

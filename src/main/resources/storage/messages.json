@@ -1737,6 +1737,11 @@
   "upgrade.targets.effect": "{0} mehr auf einmal",
   "upgrade.targets.name": "Anzahl",
   "upgrade.tractor-beam.name": "Traktorstrahl",
+  "town.times.course": "Teichrennen",
+  "town.times.lap": "<gray>Deine Runde:</gray> <white>{0}</white>",
+  "town.times.menu": "Bestzeiten auf dem Teich",
+  "town.times.record": "<gold>Das ist deine neue Bestzeit!</gold>",
+  "town.times.refresh": "Neu laden",
   "town.build.sign-bakery": [
     "",
     "<gold><bold>Bäckerei</bold></gold>",

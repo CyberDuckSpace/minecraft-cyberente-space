@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,14 +60,16 @@ final class RaceWork implements FieldWork, Listener {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Missions missions;
+    private final PondTimes times;
 
     /** By the player, at most one for each. */
     private final Map<UUID, RaceBoat> boats = new ConcurrentHashMap<>();
 
-    RaceWork(TaskScheduler scheduler, Messages messages, Missions missions) {
+    RaceWork(TaskScheduler scheduler, Messages messages, Missions missions, PondTimes times) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.missions = missions;
+        this.times = times;
     }
 
     // region Boats
@@ -86,7 +89,7 @@ final class RaceWork implements FieldWork, Listener {
         Location water = start.water();
         if (!water.isChunkLoaded() || this.boats.containsKey(owner)) return;
         Boat boat = water.getWorld().spawn(water, OakBoat.class, made -> made.setPersistent(false));
-        RaceBoat raced = new RaceBoat(this.messages, this.missions, owner, boat, start);
+        RaceBoat raced = new RaceBoat(this.messages, this.missions, this.times, owner, boat, start);
         this.boats.put(owner, raced);
         Player player = Bukkit.getPlayer(owner);
         if (player != null) this.messages.send(player, "town.mission.race.boat");

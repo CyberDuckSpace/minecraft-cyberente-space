@@ -56,6 +56,7 @@ import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.cable.CableCars;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.utils.Shutdown;
@@ -191,7 +192,6 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
-        Command townCommand = townSetup.residents(viewers);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -207,7 +207,6 @@ public final class CyberEnteSpace extends JavaPlugin {
                 upgrades,
                 vehicleModule,
                 townSetup.goods());
-        townSetup.trade(missionModule, shopModule);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone(), gear.hitRules());
@@ -219,6 +218,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 StorageConfig.load(config, dataDirectory, getLogger()));
         RaceModule raceModule = tradeSetup.races(vehicleModule);
         this.races = raceModule;
+        PondTimes pondTimes = townSetup.times(raceModule.times());
+        townSetup.trade(missionModule, shopModule, pondTimes);
+        Command townCommand = townSetup.residents(viewers, pondTimes);
         this.cableCars = townSetup.cableCars(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;

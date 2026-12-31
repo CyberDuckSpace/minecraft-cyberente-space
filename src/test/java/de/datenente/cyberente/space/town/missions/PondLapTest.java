@@ -66,6 +66,7 @@ class PondLapTest {
         assertEquals(8_000, this.lap.leftMillis(72_000).orElseThrow());
         assertEquals(2, this.lap.nextNumber());
         assertEquals(Event.FINISHED, at(22, 1, 79_000));
+        assertEquals(9_000, this.lap.lastMillis());
         assertEquals(1, this.lap.nextNumber());
     }
 
