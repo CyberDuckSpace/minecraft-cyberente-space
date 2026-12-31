@@ -45,6 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
+import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
@@ -71,6 +72,7 @@ public final class TownModule implements Listener {
     private final PlanetStation station;
     private final StationZone zone;
     private final Towns towns;
+    private final TownSigns signs;
     private final Features features;
     private final SiteBuild build;
     private final TownRoad road;
@@ -112,12 +114,14 @@ public final class TownModule implements Listener {
             Features features,
             PlanetStation station,
             StationZone zone,
-            Towns towns) {
+            Towns towns,
+            TownSigns signs) {
         this.scheduler = scheduler;
         this.features = features;
         this.station = station;
         this.zone = zone;
         this.towns = towns;
+        this.signs = signs;
         TownSiting siting = new TownSiting(scheduler, this::stationSite, zone::isNear, TownModule::biomes);
         this.build = new SiteBuild(
                 logger,
@@ -148,6 +152,12 @@ public final class TownModule implements Listener {
         public void begun(World world, Entry entry) {
             TownModule.this.places.put(world.getUID(), entry);
             TownModule.this.zone.refresh(world);
+        }
+
+        @Override
+        public void placed(Chunk chunk, Entry entry) {
+            TownModule.this.signs.write(
+                    chunk, middle(entry), TownModule.this.drawing.blueprint().signs());
         }
 
         @Override
@@ -182,11 +192,13 @@ public final class TownModule implements Listener {
         return this.station.arrival(world).map(place -> new StationSite(place.getBlockX(), place.getBlockZ(), false));
     }
 
+    private static BlockPos middle(Entry entry) {
+        return new BlockPos(entry.site().x(), entry.floor(), entry.site().z());
+    }
+
     private void ready(World world, Entry entry) {
-        BlockPos middle =
-                new BlockPos(entry.site().x(), entry.floor(), entry.site().z());
-        TownPlace town =
-                new TownPlace(world.getUID(), middle, this.drawing.blueprint().layout());
+        TownPlace town = new TownPlace(
+                world.getUID(), middle(entry), this.drawing.blueprint().layout());
         this.towns.ready(town);
         if (this.features.isOn(Feature.DUCK_TOWN)) layRoad(world, town);
     }
