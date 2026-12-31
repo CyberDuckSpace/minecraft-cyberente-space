@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import java.util.Locale;
 import java.util.Optional;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -50,6 +51,10 @@ final class VehicleDye {
         return name.endsWith(SUFFIX)
                 ? Optional.of(name.substring(0, name.length() - SUFFIX.length()))
                 : Optional.empty();
+    }
+
+    static Material dye(String color) {
+        return Material.valueOf(color.toUpperCase(Locale.ROOT) + SUFFIX.toUpperCase(Locale.ROOT));
     }
 
     /**

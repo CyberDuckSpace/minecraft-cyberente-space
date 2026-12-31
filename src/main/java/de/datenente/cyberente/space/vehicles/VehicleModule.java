@@ -110,6 +110,7 @@ public final class VehicleModule {
     private final Menus menus;
     private VehicleMenus vehicleMenus;
     private LentCars lentCars;
+    private CarItem carItem;
 
     private final ControlStorage controlStorage;
     private final VehicleBackups backups;
@@ -298,6 +299,7 @@ public final class VehicleModule {
         Predicate<CarModel> allowed = model -> features.isOn(model.feature());
         CarModels models = car.tag().models();
         CarItem item = new CarItem(this.services.messages(), car.tag());
+        this.carItem = item;
         if (config.hasRecipes()) {
             item.registerRecipes(this.services.plugin(), models);
             for (Feature kind : CAR_KINDS) {
@@ -506,6 +508,12 @@ public final class VehicleModule {
     /** Cars for the races. */
     public LentCars lentCars() {
         return this.lentCars;
+    }
+
+    /** Another colour for packed vehicles. */
+    public VehiclePaint paint() {
+        return new VehiclePaint(
+                this.services.messages(), this.carItem, this.ships.items(), this.services.features()::isOn);
     }
 
     /** {@code /vehicle}. */
