@@ -37,7 +37,6 @@ import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
@@ -50,8 +49,6 @@ public final class InventionItems {
 
     /** Between two quacks of the same player. */
     static final int QUACK_PAUSE_SECONDS = 8;
-
-    private static final int WATER_LEVEL = 3;
 
     /** As much as boots of iron. */
     private static final int BOOTS_DURABILITY = 195;
@@ -94,16 +91,13 @@ public final class InventionItems {
         return item;
     }
 
-    /** The enchantment of the game, so they work without any task and on Bedrock as well. */
+    /** What they can do is in {@link WaterSpeed}. */
     private static void boots(ItemStack item) {
-        item.addUnsafeEnchantment(Enchantment.DEPTH_STRIDER, WATER_LEVEL);
-        item.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
         item.setData(DataComponentTypes.MAX_DAMAGE, BOOTS_DURABILITY);
         item.setData(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor(BOOTS_COLOR));
         item.setData(
                 DataComponentTypes.TOOLTIP_DISPLAY,
-                TooltipDisplay.tooltipDisplay()
-                        .addHiddenComponents(DataComponentTypes.ENCHANTMENTS, DataComponentTypes.DYED_COLOR));
+                TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.DYED_COLOR));
     }
 
     /** Without an instrument the horn itself makes no sound. */

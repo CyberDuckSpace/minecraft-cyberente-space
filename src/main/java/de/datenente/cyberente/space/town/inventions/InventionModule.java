@@ -51,7 +51,7 @@ public final class InventionModule {
         this.listeners = List.of(
                 new InventionGuard(),
                 new Umbrellas(scheduler, rules),
-                new PondBoots(scheduler),
+                new PondBoots(scheduler, rules, core.getBedrockPlayers()::isBedrock),
                 ducklings,
                 new InventionListener(
                         core.getBedrockPlayers(), new Quackophone(messages, rules, ducks.viewers()), ducklings));

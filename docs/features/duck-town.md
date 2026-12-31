@@ -161,7 +161,7 @@ Ein Klick auf Professor Zahnrad zeigt, was gerade an ist (`town/workshop/`). Ein
 
 ## Erfindungen
 
-`town/inventions/`, `/give <spieler> cyberente:<id>`. Sie gehören zu `duckTown` und gehen in allen Welten außer der Rennwelt. Ist der Schalter aus, bleiben nur die Stiefel schnell.
+`town/inventions/`, `/give <spieler> cyberente:<id>`. Sie gehören zu `duckTown` und gehen in allen Welten außer der Rennwelt.
 
 | Erfindung | `<id>` | Was sie kann | Teile |
 |---|---|---|---|
@@ -173,6 +173,8 @@ Ein Klick auf Professor Zahnrad zeigt, was gerade an ist (`town/workshop/`). Ein
 - **Benutzen:** Rechtsklick, auf Bedrock antippen. Schirm und Stiefel brauchen keinen Klick.
 - **Entchen:** ein Küken des Spiels, das auf eigenen Füßen geht; Java mit Pack 6.4.0 sieht stattdessen das Modell. Es wird nie gespeichert, ist geschützt wie die Enten und tritt auf keine Druckplatte.
   Es verschwindet, wenn der Besitzer geht, stirbt, die Welt wechselt, unsichtbar wird oder es hergibt, und auch, wenn er weit wegfliegt.
+- **Tempo der Stiefel** (`WaterSpeed`): ein Attribut, das nie gespeichert wird und nur da ist, solange man sie trägt und sie erlaubt sind. Geyser gibt dieses Attribut nicht an Bedrock weiter, nur die
+  Verzauberung. Darum haben die getragenen Stiefel dort so lange Wasserläufer III; eine eigene Verzauberung bleibt unberührt.
 - **`/vanish`:** kein Entchen, und das Quaken hört nur der Unsichtbare selbst.
 - **Keine Last ohne Benutzung:** Einen Task gibt es nur für den, der Schirm, Stiefel oder Entchen gerade benutzt.
 - **Kein Verlust:** Werkbank, Crafter, Braustand, Schleifstein und Amboss nehmen keine Erfindung als Zutat (`InventionGuard`). Die Stiefel flickt Leder am Amboss.
@@ -216,5 +218,5 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
 | Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `TownVisitChecks` |
 | Missionen und Waren | `town/missions/`, `town/goods/`, `missions/`, `shop/` |
-| Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks` |
+| Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks`, `TownWorkshopChecks` |
 | gemeinsam | `TownSetup` (je Teil eine eigene Methode), `messages.json`, `help.json` |

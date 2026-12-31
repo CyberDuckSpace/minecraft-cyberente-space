@@ -46,7 +46,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
@@ -62,7 +61,7 @@ final class InventionChecks {
     /** High above everything, on a floor of its own. */
     private static final int HEIGHT = 240;
 
-    private static final int LENGTH = 24;
+    static final int LENGTH = 24;
 
     private final SpaceServerTest server;
 
@@ -85,11 +84,21 @@ final class InventionChecks {
             on(InventionChecks::looks);
         });
         with("an umbrella lets somebody fall slowly as long as he holds it", this::floats);
-        with("the boots wear while somebody swims", this::wears);
+        BootsChecks boots = new BootsChecks(this.server);
+        with("the boots wear while somebody swims", boots::wears);
+        with("the boots are fast only while they are worn and allowed", boots::speeds);
+        with("in a race the boots are not fast", boots::races);
+        with("neither death nor quit leaves the speed on a player", boots::ends);
+        this.server.check("on Bedrock the boots have the enchantment as long as they work", boots::bedrock);
         with("a duckling follows its owner, only one and only while he is there", this::follows);
         with("a duckling gives no invisible player away", this::hides);
         with("the quackophone quacks for everybody near, with a pause", this::quacks);
-        with("no invention is used up as something else", this::guards);
+        InventionGuardChecks guard = new InventionGuardChecks(this.server);
+        with("no invention is used up on the crafting table", guard::crafts);
+        with("the anvil takes no invention, but repairs the boots", guard::forges);
+        with("the grindstone takes no invention", guard::grinds);
+        with("a crafter takes no invention", guard::automates);
+        with("a brewing stand takes no invention", guard::brews);
         this.server.check("Quakenburg is switched off again", () -> {
             this.server.space("disable duck_town");
             this.server.space("disable earth");
@@ -107,10 +116,7 @@ final class InventionChecks {
             try (TestPlayer player = TestPlayer.joined(this.server, "Erfinder")) {
                 Location place = on(() -> prepare(player.player()));
                 player.teleport(place);
-                ScheduledTask life = this.server
-                        .getServer()
-                        .getGlobalRegionScheduler()
-                        .runAtFixedRate(this.server, task -> tick(player), 1, 1);
+                ScheduledTask life = live(this.server, player);
                 try {
                     check.run(player, place);
                 } finally {
@@ -118,6 +124,11 @@ final class InventionChecks {
                 }
             }
         });
+    }
+
+    /** His body has a life until this is cancelled. */
+    static ScheduledTask live(SpaceServerTest server, TestPlayer player) {
+        return server.getServer().getGlobalRegionScheduler().runAtFixedRate(server, task -> tick(player), 1, 1);
     }
 
     private static void tick(TestPlayer player) {
@@ -133,7 +144,7 @@ final class InventionChecks {
         return this.server.onServer(action);
     }
 
-    private static Location prepare(Player player) {
+    static Location prepare(Player player) {
         player.setGameMode(GameMode.SURVIVAL);
         player.getInventory().clear();
         World world = player.getWorld();
@@ -192,26 +203,10 @@ final class InventionChecks {
             isTrue(look.equals(List.of("cyberente:" + invention.id())), invention + " looks like " + look);
         }
         ItemStack boots = BatteryChecks.give(Invention.POND_BOOTS.id());
-        isTrue(boots.getEnchantmentLevel(Enchantment.DEPTH_STRIDER) == 3, "slow boots: " + boots);
+        isTrue(boots.getEnchantments().isEmpty(), "enchanted boots: " + boots);
         ItemStack horn = BatteryChecks.give(Invention.QUACKOPHONE.id());
         isTrue(!horn.hasData(DataComponentTypes.INSTRUMENT), "it blows like a horn");
         return true;
-    }
-
-    private void guards(TestPlayer player, Location place) throws Exception {
-        on(() -> {
-            ItemStack duckling = BatteryChecks.give(Invention.WIND_UP_DUCKLING.id());
-            ItemStack[] arrow = new ItemStack[9];
-            arrow[0] = ItemStack.of(Material.FLINT);
-            arrow[3] = ItemStack.of(Material.STICK);
-            arrow[6] = duckling;
-            ItemStack made = this.server.getServer().craftItem(arrow, place.getWorld(), player.player());
-            isTrue(made.isEmpty(), "crafted " + made);
-            arrow[6] = ItemStack.of(Material.FEATHER);
-            made = this.server.getServer().craftItem(arrow, place.getWorld(), player.player());
-            isTrue(made.getType() == Material.ARROW, "no arrows: " + made);
-            return true;
-        });
     }
     // endregion
 
@@ -240,24 +235,6 @@ final class InventionChecks {
         player.join();
         Thread.sleep(1500);
         isTrue(on(() -> isSlow(player)), "not after the join");
-    }
-
-    private void wears(TestPlayer player, Location place) throws Exception {
-        Location far = place.clone().add(LENGTH - 2, 0, 0);
-        on(() -> {
-            for (Location end : List.of(place, far)) end.getBlock().setType(Material.WATER, false);
-            player.player().getInventory().setBoots(BatteryChecks.give(Invention.POND_BOOTS.id()));
-            return true;
-        });
-        Thread.sleep(2000);
-        player.teleport(far);
-        eventually(
-                () -> on(() -> player.player().getInventory().getBoots().getData(DataComponentTypes.DAMAGE) == 1),
-                "they do not wear");
-        on(() -> {
-            for (Location end : List.of(place, far)) end.getBlock().setType(Material.AIR);
-            return true;
-        });
     }
 
     /** What the player sees: he has no pack, so it is a chick. */

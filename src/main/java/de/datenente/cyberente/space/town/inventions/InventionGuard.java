@@ -71,7 +71,7 @@ final class InventionGuard implements Listener {
         if (isUsedUp || changes) event.setResult(null);
     }
 
-    /** It would take away what the boots can do. */
+    /** It makes a new item of two boots, without what is special about them. */
     @EventHandler
     public void onGrindstone(PrepareGrindstoneEvent event) {
         if (isIn(event.getInventory().getContents())) event.setResult(null);
