@@ -474,8 +474,8 @@ wie bisher. Ein eigener Preis galt für alle Werte zusammen und wird auf sie ver
 ```json
 {
   "devices": {
-    "laser_gun": { "usesPerCharge": 150, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
-    "jetpack": { "usesPerCharge": 120, "usesPerDurability": 2, "repair": { "coins": 150, "crystals": 30 } }
+    "laser_gun": { "usesPerCharge": 300, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
+    "jetpack": { "usesPerCharge": 240, "usesPerDurability": 2, "repair": { "coins": 150, "crystals": 30 } }
   },
   "warnBelowPercent": 20,
   "padSecondsForFullCharge": 60,

@@ -1,12 +1,12 @@
 {
   "devices": {
-    "laser_gun": { "usesPerCharge": 150, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
-    "laser_rifle": { "usesPerCharge": 60, "usesUntilWorn": 1200, "repair": { "coins": 150, "crystals": 30 } },
-    "mining_drill": { "usesPerCharge": 800, "usesUntilWorn": 16000, "repair": { "coins": 50, "crystals": 10 } },
-    "mining_laser": { "usesPerCharge": 1000, "usesUntilWorn": 20000, "repair": { "coins": 250, "crystals": 50 } },
-    "gravity_laser": { "usesPerCharge": 300, "usesUntilWorn": 6000, "repair": { "coins": 30, "crystals": 6 } },
-    "energy_blade": { "usesPerCharge": 300, "usesPerDurability": 0, "repair": { "coins": 25, "crystals": 5 } },
-    "jetpack": { "usesPerCharge": 120, "usesPerDurability": 2, "repair": { "coins": 150, "crystals": 30 } }
+    "laser_gun": { "usesPerCharge": 300, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
+    "laser_rifle": { "usesPerCharge": 120, "usesUntilWorn": 1200, "repair": { "coins": 150, "crystals": 30 } },
+    "mining_drill": { "usesPerCharge": 1600, "usesUntilWorn": 16000, "repair": { "coins": 50, "crystals": 10 } },
+    "mining_laser": { "usesPerCharge": 2000, "usesUntilWorn": 20000, "repair": { "coins": 250, "crystals": 50 } },
+    "gravity_laser": { "usesPerCharge": 600, "usesUntilWorn": 6000, "repair": { "coins": 30, "crystals": 6 } },
+    "energy_blade": { "usesPerCharge": 600, "usesPerDurability": 0, "repair": { "coins": 25, "crystals": 5 } },
+    "jetpack": { "usesPerCharge": 240, "usesPerDurability": 2, "repair": { "coins": 150, "crystals": 30 } }
   },
   "warnBelowPercent": 20,
   "padSecondsForFullCharge": 60,

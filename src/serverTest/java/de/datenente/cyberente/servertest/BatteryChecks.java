@@ -182,10 +182,10 @@ final class BatteryChecks {
         on(() -> hold(player, better, DeviceKind.LASER_RIFLE, new Charge(0, 0)));
         eventually(() -> on(() -> shows(held(player), "100 %")), "a full one shows nothing");
         on(() -> {
-            // 60 shots with one charge
-            for (int shot = 0; shot < 6; shot++) isTrue(shoot(player), "no shot");
+            // 120 shots with one charge
+            for (int shot = 0; shot < 12; shot++) isTrue(shoot(player), "no shot");
             Charge charge = Charge.of(held(player), DeviceKind.LASER_RIFLE);
-            isTrue(charge.equals(new Charge(10, 0)), "after six shots " + charge);
+            isTrue(charge.equals(new Charge(10, 0)), "after twelve shots " + charge);
             isTrue(shows(held(player), "90 %"), "lore " + held(player).lore());
             isTrue(held(player).getData(DataComponentTypes.DAMAGE) == 10, "no bar");
             isTrue(rifle.levels(held(player)).equals(Levels.single(2)), "the levels are lost");
@@ -215,12 +215,12 @@ final class BatteryChecks {
         on(() -> {
             Block stone = player.player().getLocation().getBlock().getRelative(1, 0, 0);
             int broken = 0;
-            // 800 blocks with one charge: with the last percent about eight
-            for (int block = 0; block < 12; block++) {
+            // 1600 blocks with one charge: with the last percent 16
+            for (int block = 0; block < 20; block++) {
                 stone.setType(Material.STONE);
                 if (player.player().breakBlock(stone)) broken++;
             }
-            isTrue(broken == 8, "blocks with the last percent: " + broken);
+            isTrue(broken == 16, "blocks with the last percent: " + broken);
             isTrue(Charge.of(held(player), DeviceKind.MINING_DRILL).equals(new Charge(100, 7)), "" + held(player));
             return true;
         });

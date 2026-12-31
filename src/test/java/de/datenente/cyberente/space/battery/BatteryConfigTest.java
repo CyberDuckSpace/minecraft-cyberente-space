@@ -89,7 +89,7 @@ class BatteryConfigTest {
     void aMistakeIsLoggedAndTheUsualValueCounts() {
         BatteryConfig config = read(
                 "{\"devices\": {\"laser_gun\": {\"usesPerCharge\": 0, \"usesUntilWorn\": 500}}, \"warnBelowPercent\": 30}");
-        assertEquals(new Usage(150, 500, new Price(40, 8, 0)), config.usage(DeviceKind.LASER_GUN));
+        assertEquals(new Usage(300, 500, new Price(40, 8, 0)), config.usage(DeviceKind.LASER_GUN));
         assertEquals(read("{}").usage(DeviceKind.JETPACK), config.usage(DeviceKind.JETPACK));
         assertEquals(30, config.warnBelow());
         verify(this.logger).warning(anyString());
