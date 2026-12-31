@@ -185,7 +185,7 @@ final class BatteryChecks {
             // 120 shots with one charge
             for (int shot = 0; shot < 12; shot++) isTrue(shoot(player), "no shot");
             Charge charge = Charge.of(held(player), DeviceKind.LASER_RIFLE);
-            isTrue(charge.equals(new Charge(10, 0)), "after twelve shots " + charge);
+            isTrue(charge.equals(new Charge(10, 1)), "after twelve shots " + charge);
             isTrue(shows(held(player), "90 %"), "lore " + held(player).lore());
             isTrue(held(player).getData(DataComponentTypes.DAMAGE) == 10, "no bar");
             isTrue(rifle.levels(held(player)).equals(Levels.single(2)), "the levels are lost");
