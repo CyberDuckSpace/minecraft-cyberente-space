@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
-import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -46,6 +45,7 @@ final class PartyDesk implements Listener {
     private final MissionBoard board;
     private final PartyRuns runs;
     private final MissionRewards rewards;
+    private final HandIns handIns;
 
     PartyDesk(
             MissionSteps steps,
@@ -53,13 +53,15 @@ final class PartyDesk implements Listener {
             MissionRules rules,
             MissionBoard board,
             PartyRuns runs,
-            MissionRewards rewards) {
+            MissionRewards rewards,
+            HandIns handIns) {
         this.steps = steps;
         this.messages = messages;
         this.rules = rules;
         this.board = board;
         this.runs = runs;
         this.rewards = rewards;
+        this.handIns = handIns;
     }
 
     /** Whether the player may accept a mission for the party, or end the one it has. */
@@ -157,30 +159,30 @@ final class PartyDesk implements Listener {
     /**
      * Counts what the player has just handed in.
      *
-     * @param giveBack if it does not count
+     * @param handIn of the items, see {@link HandIns#hold}
      * @param more what to do if the player has to bring more
      * @param finished what to do once the player has the reward
      */
     void deliver(
-            Player player,
-            Assignment shown,
-            int amount,
-            Runnable giveBack,
-            Consumer<Assignment> more,
-            Runnable finished) {
+            Player player, Assignment shown, int amount, String handIn, Consumer<Assignment> more, Runnable finished) {
         UUID uuid = player.getUniqueId();
-        this.steps.step(player, () -> this.runs.advance(shown, amount, true, uuid), giveBack, answer -> {
-            if (!answer.isCounted()) {
-                // Somebody else of the party was faster
-                giveBack.run();
-                this.messages.send(player, "mission.refused.old");
-                return;
-            }
-            // It is counted, a crash must not bring the items back
-            WaitingItems.save(player);
-            if (answer.finished().contains(uuid)) handOutDue(player, finished);
-            else answer.run().assignment(uuid, shown.mission()).ifPresent(more);
-        });
+        boolean isStarted = this.steps.step(
+                player,
+                () -> this.runs.advance(shown, amount, true, handIn, uuid),
+                () -> this.handIns.settle(player),
+                answer -> {
+                    if (!answer.isCounted()) {
+                        // Somebody else of the party was faster
+                        this.handIns.giveBack(player, handIn);
+                        this.messages.send(player, "mission.refused.old");
+                        return;
+                    }
+                    this.handIns.counted(player, handIn);
+                    if (answer.finished().contains(uuid)) handOutDue(player, finished);
+                    else answer.run().assignment(uuid, shown.mission()).ifPresent(more);
+                });
+        // Something else began in the same moment
+        if (!isStarted) this.handIns.giveBack(player, handIn);
     }
 
     /** Ends the mission of the party for everybody. */

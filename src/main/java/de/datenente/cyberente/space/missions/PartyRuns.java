@@ -220,15 +220,17 @@ public final class PartyRuns {
      * Counts what a player has done for their party.
      *
      * @param isExact see {@link PartyDatabase#advance}
+     * @param handIn the same
      * @param informed see {@link Listener}
      */
     CompletableFuture<PartyDatabase.Advance> advance(
-            Assignment shown, int amount, boolean isExact, @Nullable UUID informed) {
+            Assignment shown, int amount, boolean isExact, @Nullable String handIn, @Nullable UUID informed) {
         Party party = partyOf(shown.player()).orElse(null);
         if (party == null) {
             return CompletableFuture.completedFuture(new PartyDatabase.Advance(null, false, List.of()));
         }
-        return learning(this.database.advance(party, shown, amount, isExact), PartyDatabase.Advance::run, informed);
+        return learning(
+                this.database.advance(party, shown, amount, isExact, handIn), PartyDatabase.Advance::run, informed);
     }
 
     /** The answer is false if it was over already. */

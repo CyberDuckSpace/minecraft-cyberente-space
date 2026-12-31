@@ -841,6 +841,7 @@
   "mission.goal.rescue": "{0} Mondkühe in die Raumstation führen",
   "mission.goal.signal": "{0}\u00D7 Leuchtfeuer einschalten, abwechselnd auf Mond und Mars",
   "mission.goal.transport": "{0}\u00D7 Fracht zwischen Mondstation und Marsstation liefern",
+  "mission.hand-in.waiting": "<gray>Deine abgegebenen Items sind sicher. Zählen sie nicht, kommen sie gleich zurück.</gray>",
   "mission.leader.ares": "Ares",
   "mission.leader.at": "{0} {1}",
   "mission.leader.gaia": "Gaia",
