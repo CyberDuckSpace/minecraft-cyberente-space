@@ -1,12 +1,12 @@
 # Quakenburg
 
 Die Stadt der Enten auf der Erde: bunte Fachwerk- und Giebelhäuser um einen Teich, Rathaus mit Uhrturm, Markt, Werkstatt und Hafen, alles geschützt.
-**In Arbeit:** Die Stadt steht, Bewohner und Angebote fehlen noch. Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den
+**In Arbeit:** Die Stadt, ihre Missionen und der Markt stehen, die Bewohner fehlen noch. Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den
 Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
 
 [Alle Funktionen](../features.md)
 
-[Schalter](#schalter) · [Bauen](#bauen) · [Orte](#orte) · [Rollen](#rollen) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
+[Schalter](#schalter) · [Bauen](#bauen) · [Orte](#orte) · [Rollen](#rollen) · [Missionen](#missionen) · [Waren](#waren) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
 
 ## Schalter
 
@@ -55,7 +55,7 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 
 ## Rollen
 
-`town/residents/ResidentRole`. `RoleActions` führt aus, was ein Klick bewirkt: Jeder Teil trägt mit `set` seine Aktion ein; ohne Aktion sagt die Ente nur einen Satz.
+`town/residents/ResidentRole`. `RoleActions` führt aus, was ein Klick bewirkt: Jeder Teil trägt mit `set` seine Aktion ein. Mit `before` kommt etwas davor, das nur manche Spieler betrifft: Gibt es `false` zurück, ist das Nächste dran. Hat niemand etwas zu tun, sagt die Ente nur einen Satz.
 
 | Rolle | Wer | Zeichen über dem Kopf |
 |---|---|---|
@@ -66,6 +66,39 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 | `BANK` | Bank-Ente (zweite Version) | `town/marker/bank` |
 | `HARBOUR` | Hafenmeister | `town/marker/harbour` |
 | `GUIDE` | Fridolin | `town/marker/guide` |
+
+## Missionen
+
+Mathilde hat sechs Missionen (Stufen und Coins: [alle Missionen](missions.md#alle-missionen)), dazu wie jeder Missionsleiter die Tagesmission. Es gibt sie nur mit
+fertiger Stadt und den Schaltern `duckTown` und `missions`. Code: `town/missions/`, die Orte kommen aus dem `TownLayout`.
+
+| Mission | Was man tut | Coin-Item |
+|---|---|---|
+| Teekränzchen | Seerosentee und Teichkekse vom Markt bringen, halb und halb | 5 |
+| Gästehaus | Daunenkissen und Schilfkörbe vom Markt bringen, halb und halb | 8 |
+| Pakete für Quakenburg | Paket bei einer Ente abholen, einer anderen bringen: Markt, Hafen, Werkstatt, Rathaus. Ein Klick genügt; das Paket gilt nur für diesen Schritt | 10 |
+| Glitzerfedern suchen | Eine Feder nach der anderen finden. Über der Hotbar steht eiskalt bis heiß. Nur wer sucht, sieht sie | 15 |
+| Teichrennen | Am ersten Steg liegt ein geliehenes Boot. Die Zeit läuft ab dem ersten Tor (je zwei `BUOY`), das nächste leuchtet. Zu langsam heißt nur: noch einmal | 15 |
+| Es klemmt und klappert | Uhr, Pumpe und Kran reparieren. Rechtsklick in 5 Blöcken Umkreis, jedes Mal 2 Messingzahnräder, 1 Kupferfeder, 1 Uhrwerk | 10 |
+
+- **Zeit im Rennen:** Länge der Strecke durch 3 Blöcke je Sekunde, jede weitere Runde der Stufe 0,5 schneller, höchstens 4,5. Ein Boot schafft rund 8.
+- **Weg zum Paket:** Kompass und Seitenleiste führen zum ersten Platz der Ente (`stall_1`, `harbour_1` …), am Markt nimmt es jeder Händler.
+- Boot, Feder und Paket werden nicht gespeichert. Wer geht oder abbricht, bei dem verschwinden sie; beim Weitermachen sind sie wieder da.
+
+## Waren
+
+Gruppe „Entenmarkt“ in der [`shop.json`](../configuration.md#shop), Station `quakenburg`; ein Klick auf einen Händler (`SHOP`) öffnet sie mit dem Schalter `shop`. Ohne
+`stationShops` gibt es wie überall das ganze Angebot. Vega kauft keine Ware zurück, Rezepte gibt es nicht.
+
+| Ware | `item` | Preis |
+|---|---|---|
+| Seerosentee | `water_lily_tea` | 3 |
+| Teichkekse | `pond_biscuits` | 2 |
+| Daunenkissen | `pillow` | 6 |
+| Schilfkorb | `reed_basket` | 4 |
+| Messingzahnrad | `brass_gear` | 4 |
+| Kupferfeder | `copper_spring` | 3 |
+| Uhrwerk | `clockwork` | 12 |
 
 ## Modelle im Pack
 
@@ -78,7 +111,7 @@ Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`. Das Pack mit diese
 | `duck/fridolin`, `duck/zahnrad` | ganze eigene Modelle |
 | `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |
 | `town/gear_small`, `town/gear_large`, `town/apparatus_boiler`, `town/apparatus_telescope`, `town/apparatus_coil` | Schmuck der Werkstatt |
-| `town/<ware>` | Waren: `pillow`, `reed_basket`, `lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` |
+| `town/<ware>` | Waren: `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` |
 | `town/invention/<id>` | Erfindungen (zweite Version) |
 
 **Bilder der Bewegung** für alle Modelle unter `duck/`: `custom_model_data` `floats[0]` ist `bild / 16`. 0 steht, 1–4 watschelt, 5–6 schwimmt, 7–8 quakt, 9 sitzt.
