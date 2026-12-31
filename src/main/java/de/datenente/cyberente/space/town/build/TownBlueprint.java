@@ -2,6 +2,7 @@ package de.datenente.cyberente.space.town.build;
 
 import de.datenente.cyberente.space.moon.station.Area;
 import de.datenente.cyberente.space.moon.station.BlockPos;
+import de.datenente.cyberente.space.moon.station.PadPlaces;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.build.HouseKit.Style;
@@ -16,8 +17,11 @@ import org.bukkit.block.BlockFace;
  *
  * @param blocks relative to the middle and the ground, as block data
  * @param signs where one of the blocks is a sign, with the key of its text
+ * @param padFloors blocks of the ground that can become a charging pad, the best first: beside the workshop, on no way and not
+ *     where somebody stands
  */
-public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout, Map<BlockPos, String> signs) {
+public record TownBlueprint(
+        Map<BlockPos, String> blocks, TownLayout layout, Map<BlockPos, String> signs, List<BlockPos> padFloors) {
 
     /** Of the flat ground, everything is on it. */
     public static final int RADIUS = 50;
@@ -29,6 +33,9 @@ public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout, Map
 
     /** Where players appear: they see the pond with the town hall behind it. */
     public static final String ARRIVAL = "arrival";
+
+    /** Of the charging pad to ways and spots: the ducks pass by without stepping on it. */
+    private static final double PAD_DISTANCE = 1.5;
 
     /** @param crossing the spot of the street in front of it */
     private record House(int x, int z, BlockFace front, String crossing, Style style) {}
@@ -109,7 +116,17 @@ public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout, Map
         TownLife.addTo(town);
         TubePost.addTo(town);
         Greenery.addTo(town);
-        return new TownBlueprint(town.blocks(), inOrderOfTheTour(town.layout()), town.signs());
+        return new TownBlueprint(town.blocks(), inOrderOfTheTour(town.layout()), town.signs(), padFloors(town));
+    }
+
+    private static List<BlockPos> padFloors(TownDraft town) {
+        BlockPos workshop = town.layout().spot("workshop").orElseThrow().feet();
+        return PadPlaces.near(town.blocks(), workshop, List.of()).stream()
+                .filter(floor -> !town.isNearWay(floor.x(), floor.z(), PAD_DISTANCE))
+                // The nearest place on the street before the nearest one on the lawn
+                .sorted(Comparator.comparing(
+                        floor -> town.at(floor.x(), floor.y(), floor.z()).startsWith("grass_block")))
+                .toList();
     }
 
     // region Ways

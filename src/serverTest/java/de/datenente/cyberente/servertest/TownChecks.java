@@ -79,6 +79,9 @@ final class TownChecks {
         });
         this.server.check("every block of the town is where it belongs", this::isComplete);
         this.server.check("the signs of the town are written and everything holds", this::isReadable);
+        this.server.check(
+                "a charging pad comes into the finished town",
+                () -> new PadChecks(this.server).town(earth(), this.bases.mark(EARTH, MARK)));
         this.server.check("the town is protected, the land behind it is not", () -> {
             isTrue(this.bases.isProtected(town(0, 0, 0)), "the middle");
             isTrue(this.bases.isProtected(town(0, 1, TownBlueprint.RADIUS)), "the edge");

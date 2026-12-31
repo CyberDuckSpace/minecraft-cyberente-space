@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.PadBuilder;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -108,6 +109,13 @@ public final class BaseModule implements PlaceList {
         BaseSites sites = new BaseSites(logger, scheduler, registry, builder, zone, enabled);
         listen(services, sites);
         sites.start();
+        BooleanSupplier hasPads = features.when(Feature.BATTERY);
+        new BasePads(
+                        scheduler,
+                        registry,
+                        new PadBuilder(logger, scheduler),
+                        planet -> hasPads.getAsBoolean() && enabled.test(planet))
+                .start();
 
         BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
         this.isOn = features.when(Feature.BASES);

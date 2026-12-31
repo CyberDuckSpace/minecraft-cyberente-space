@@ -101,6 +101,7 @@ zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
   anderen wird gebaut, jede dauert etwa 3 Sekunden.
 - **Vier Grundrisse** (`BaseLayout`), jeder gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus. Alles
   liegt im Umkreis von 16 Blöcken, nur der kleine Landeplatz der Nebenbasen (Radius 6) vor der Tür nicht.
+- **Ladepad:** Mit `battery` bekommt jede Nebenbasis [eins](suit-and-tools.md#akku-und-abnutzung) (`BasePads`), auch eine von früher.
 
 **Ein Ziel für alles** (`compass/WayCompass`): Es gilt immer das zuletzt gewählte. Wer fährt, sieht es an der Nadel in Leiste und Menü, zu Fuß am Kompass im
 Inventar; beim Ein- und Aussteigen wechselt das von selbst. In einer anderen Welt ruht das Ziel, bis man dort ist: Wer ein Raumschiff fliegt, wird gefragt, ob er

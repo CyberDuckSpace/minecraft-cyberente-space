@@ -23,10 +23,7 @@
  */
 package de.datenente.cyberente.space.moon.station;
 
-import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.battery.charging.ChargingPad;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
-import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import de.datenente.cyberente.space.planets.PlanetBase;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import java.util.ArrayList;
@@ -35,30 +32,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
-import org.bukkit.ChunkSnapshot;
-import org.bukkit.Material;
 import org.bukkit.World;
 
 /**
- * Makes one block of the floor of each main station a {@link ChargingPad}, in new ones and in those from before: once per
- * world, and only where the floor is still as it was built. Nothing else about the station changes.
+ * Gives each main station a charging pad with the {@link PadBuilder}, new ones and those from before: once per world.
  */
 public final class StationPads {
 
-    private static final int ROOM = 2;
     private static final int ASIDE = 2;
 
-    private final Logger logger;
-    private final TaskScheduler scheduler;
-    private final StationChunks chunks;
+    private final PadBuilder builder;
     private final MoonStation moon;
     private final LandingPads mars;
     private final List<PlanetStation> planets;
@@ -70,15 +57,12 @@ public final class StationPads {
 
     /** @param enabled while it is off nothing is built */
     public StationPads(
-            Logger logger,
-            TaskScheduler scheduler,
+            PadBuilder builder,
             MoonStation moon,
             LandingPads mars,
             List<PlanetStation> planets,
             BooleanSupplier enabled) {
-        this.logger = logger;
-        this.scheduler = scheduler;
-        this.chunks = new StationChunks(scheduler);
+        this.builder = builder;
         this.moon = moon;
         this.mars = mars;
         this.planets = planets;
@@ -93,16 +77,13 @@ public final class StationPads {
         Bukkit.getWorlds().forEach(this::start);
     }
 
-    /**
-     * A station and where its pad can be.
-     *
-     * @param floors relative to its middle, the best first
-     */
-    private record Job(Entry building, Map<BlockPos, String> blocks, List<BlockPos> floors) {
+    /** A station and what is needed to build its pad. */
+    private record Job(Entry entry, PadBuilder.Building building) {
 
-        BlockPos inWorld(BlockPos pos) {
-            StationSite site = this.building.site();
-            return new BlockPos(site.x() + pos.x(), this.building.floor() + pos.y(), site.z() + pos.z());
+        static Job of(Entry entry, Map<BlockPos, String> blocks, List<BlockPos> floors) {
+            StationSite site = entry.site();
+            BlockPos middle = new BlockPos(site.x(), entry.floor(), site.z());
+            return new Job(entry, new PadBuilder.Building("the station", middle, blocks, floors));
         }
     }
 
@@ -156,21 +137,21 @@ public final class StationPads {
             return this.mars.entry(world).filter(Entry::done).map(entry -> {
                 Map<BlockPos, String> blocks =
                         PadBlueprint.station(entry.hasStorageRoom()).blocks();
-                return new Job(entry, blocks, onMars(blocks));
+                return Job.of(entry, blocks, onMars(blocks));
             });
         }
         Optional<Entry> moonStation = this.moon.entry(world).filter(Entry::done);
         if (moonStation.isPresent()) {
             return moonStation.map(entry -> {
                 Map<BlockPos, String> blocks = StationBlueprint.create(entry.hasStorageRoom());
-                return new Job(entry, blocks, onMoon(blocks));
+                return Job.of(entry, blocks, onMoon(blocks));
             });
         }
         return this.planets.stream()
                 .flatMap(planet ->
                         planet
                                 .building(world)
-                                .map(entry -> new Job(entry, planet.base().blocks(), onPlanet(planet.base())))
+                                .map(entry -> Job.of(entry, planet.base().blocks(), onPlanet(planet.base())))
                                 .stream())
                 .findFirst();
     }
@@ -180,60 +161,8 @@ public final class StationPads {
         if (!this.enabled.getAsBoolean() || this.marker.read(world).isPresent()) return;
         Job job = job(world).orElse(null);
         if (job == null || !this.working.add(world.getUID())) return;
-        List<ChunkPos> around = job.floors().stream()
-                .map(job::inWorld)
-                .map(ChunkPos::of)
-                .distinct()
-                .toList();
-        this.chunks
-                .snapshots(world, around)
-                .thenCompose(snapshots -> build(world, job, snapshots))
-                .whenComplete((ignored, error) -> {
-                    this.working.remove(world.getUID());
-                    if (error == null) {
-                        this.scheduler.runGlobal(() -> this.marker.write(world, job.building()));
-                    } else {
-                        this.logger.log(
-                                Level.WARNING,
-                                "The charging pad in the station in world " + world.getName()
-                                        + " could not be built, next try on the next start",
-                                error);
-                    }
-                });
-    }
-
-    private CompletableFuture<Void> build(World world, Job job, Map<ChunkPos, ChunkSnapshot> snapshots) {
-        BlockPos place = job.floors().stream()
-                // The server stopped before the mark was written
-                .filter(floor -> type(snapshots, job.inWorld(floor)) == ChargingPad.MATERIAL)
-                .findFirst()
-                .or(() -> job.floors().stream()
-                        .filter(floor -> isAsBuilt(job, floor, snapshots))
-                        .findFirst())
-                .map(job::inWorld)
-                .orElse(null);
-        if (place == null) {
-            this.logger.warning("No place for a charging pad in the station in world " + world.getName()
-                    + ": players have changed the floor. An admin can put one there with /build and"
-                    + " /give @s cyberente:charging_pad");
-            return CompletableFuture.completedFuture(null);
-        }
-        this.logger.info("Adding a charging pad to the station in world " + world.getName());
-        return this.chunks.visit(
-                world,
-                List.of(ChunkPos.of(place)),
-                chunk -> ChargingPad.place(chunk.getBlock(place.x() & 15, place.y(), place.z() & 15)));
-    }
-
-    private static boolean isAsBuilt(Job job, BlockPos floor, Map<ChunkPos, ChunkSnapshot> snapshots) {
-        BlockPos pos = job.inWorld(floor);
-        String built = job.blocks().get(floor).replaceFirst("\\[.*", "");
-        return type(snapshots, pos) == Material.matchMaterial(built)
-                && IntStream.rangeClosed(1, ROOM)
-                        .allMatch(above -> type(snapshots, pos.up(above)).isAir());
-    }
-
-    private static Material type(Map<ChunkPos, ChunkSnapshot> snapshots, BlockPos pos) {
-        return snapshots.get(ChunkPos.of(pos)).getBlockType(pos.x() & 15, pos.y(), pos.z() & 15);
+        this.builder
+                .build(world, job.building(), () -> this.marker.write(world, job.entry()))
+                .thenRun(() -> this.working.remove(world.getUID()));
     }
 }

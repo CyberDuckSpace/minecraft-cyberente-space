@@ -53,6 +53,7 @@ import de.datenente.cyberente.space.shop.FlagShop;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.suit.SuitSetup;
+import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.utils.Shutdown;
@@ -150,7 +151,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this, shared, taskScheduler, messages, features, services.getTravelFade(), moon.zone());
         stations.warps(pads, planets.stations());
         TownSetup townSetup = new TownSetup(context);
-        townSetup.world(planets.stations(), moon.zone());
+        TownModule town = townSetup.world(planets.stations(), moon.zone());
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
@@ -158,6 +159,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
         batteries.stations(moon.station(), pads, planets.stations());
+        batteries.town(town, townSetup.towns());
         GearSetup gear = new GearSetup(context, moon, upgrades, batteries);
         VehicleModule vehicleModule = new VehicleModule(
                 new VehicleModule.Services(

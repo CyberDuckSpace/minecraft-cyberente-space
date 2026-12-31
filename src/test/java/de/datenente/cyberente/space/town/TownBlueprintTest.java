@@ -85,6 +85,22 @@ class TownBlueprintTest {
     }
 
     @Test
+    void aChargingPadHasRoomBesideTheWorkshop() {
+        BlockPos workshop = spot("workshop").feet();
+        assertEquals("mud_bricks", at(TOWN.padFloors().getFirst()), "it lies on the street");
+        assertTrue(TOWN.padFloors().size() > 1, "no other place if somebody has changed the first one");
+        for (BlockPos floor : TOWN.padFloors()) {
+            assertTrue(canStand(floor.up(1)), floor.toString());
+            assertTrue(Math.hypot(floor.x() - workshop.x(), floor.z() - workshop.z()) <= 6, "far away: " + floor);
+            assertTrue(
+                    LAYOUT.spots().stream()
+                            .map(Spot::feet)
+                            .noneMatch(feet -> feet.x() == floor.x() && feet.z() == floor.z()),
+                    "somebody stands there");
+        }
+    }
+
+    @Test
     void itIsTheSameEachTime() {
         assertEquals(TOWN, TownBlueprint.create());
     }

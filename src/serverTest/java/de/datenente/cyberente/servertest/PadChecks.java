@@ -28,6 +28,8 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.space.battery.charging.ChargingPad;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import de.datenente.cyberente.space.town.build.TownBlueprint;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -112,6 +114,50 @@ final class PadChecks {
             }
             switchOn(false);
         });
+    }
+
+    /** Side bases that were there before; the batteries stay on for {@link #newSideBases}. */
+    void sideBases(BaseChecks bases, String moon, String mars) {
+        this.server.check("a charging pad comes into side bases that were there before", () -> {
+            for (String name : List.of(moon, mars)) isTrue(sidePads(world(name)).isEmpty(), name + " has one");
+            switchOn(true);
+            for (String name : List.of(moon, mars)) havePads(bases, name);
+        });
+    }
+
+    void newSideBases(BaseChecks bases, String world) {
+        this.server.check("new side bases have a charging pad", () -> {
+            havePads(bases, world);
+            switchOn(false);
+        });
+    }
+
+    private void havePads(BaseChecks bases, String name) throws Exception {
+        World world = world(name);
+        BaseChecks.patiently(() -> sidePads(world).size() >= bases.finished(name), "not in every base of " + name);
+        for (NamespacedKey base : sidePads(world)) {
+            int pads = pads(world, station(world, base));
+            isTrue(pads == 1, base + " has " + pads);
+        }
+        bases.stillWork(name);
+    }
+
+    /** The marks of the side bases that are done. */
+    private List<NamespacedKey> sidePads(World world) throws Exception {
+        return this.server.onServer(() -> world.getPersistentDataContainer().getKeys().stream()
+                .filter(key -> key.getKey().startsWith("side_base_pad_"))
+                .toList());
+    }
+
+    /** @param town the middle of the finished town */
+    void town(World earth, int[] town) throws Exception {
+        List<BlockPos> floors = TownBlueprint.create().padFloors();
+        BlockPos best = floors.getFirst();
+        Block pad = earth.getBlockAt(town[0] + best.x(), town[1] + best.y(), town[2] + best.z());
+        isTrue(!this.server.at(pad.getLocation(), () -> ChargingPad.isPad(pad)), "one without batteries");
+        switchOn(true);
+        isPad(pad);
+        switchOn(false);
     }
 
     private void isPad(Block block) throws Exception {

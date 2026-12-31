@@ -59,7 +59,7 @@ in den Missionen.
 | **Stufen für Laser Gun, Gravity Gun, Traktorstrahl, Bohrer, Mining-Laser** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Dazu 2, 4, 12, 14, 16, 20, 24 Mondkristalle, damit auch ohne Geld keine Stufe umsonst ist, ab Stufe 3 auch 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Der Schaden von Laser Gun, Lasergewehr und Energieklinge hat 10 Stufen: 2400, 3100 und 4000 kommen dazu, zusammen 14660, mit 28, 32, 36 Mondkristallen, 34, 40, 46 Marserz und 18, 24, 30 Leuchtharz. Alles zusammen: Energieklinge 14660, Laser Gun 21880 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770. Bei ihnen kosten zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800, weil sie viel mehr bringen |
 | **Stufen für das Lasergewehr** (je Item) | wie oben. Schaden und Feuertempo haben 10 Stufen, Durchschuss 2. Alles zusammen 34690 |
 | **Entenmarkt** (Quakenburg) | Seerosentee 3 · Teichkekse 2 · Daunenkissen 6 · Schilfkorb 4 · Messingzahnrad 4 · Kupferfeder 3 · Uhrwerk 12 |
-| **Strom** (`battery`, alle Stationen) | Energiezelle 20 · Ladepad 400, im Boden jeder Station ist eins kostenlos |
+| **Strom** (`battery`, alle Stationen) | Energiezelle 20 · Ladepad 400, in jeder Station, jeder Nebenbasis und in Quakenburg liegt eins kostenlos |
 | **Reparatur** (`battery`, ganz abgenutzt) | Gravity Gun 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |

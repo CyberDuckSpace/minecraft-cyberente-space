@@ -96,20 +96,21 @@ Mit eingeschaltetem `battery` (braucht `suitModules`) hat jedes Gerät zwei Wert
 
 | Gerät | Verbraucht bei | Mit einem Akku | Abgenutzt nach |
 |---|---|---|---|
-| Laser Gun | Schuss | 150 Schüsse | 3000 Schüssen |
-| Lasergewehr | Schuss | 60 Schüsse | 1200 Schüssen |
-| Bohrer | Hieb, egal wie viele Blöcke | 800 | 16000 |
-| Mining-Laser | wie beim Bohrer | 1000 | 20000 |
-| Gravitationslaser | Sekunde, in der er etwas hält | 5 Minuten | 100 Minuten |
-| Energieklinge | Treffer | 300 Treffer | normale Haltbarkeit des Schwerts |
-| Jetpack | Sekunde Flug | 2 Minuten | normale Haltbarkeit des Oberteils, 1 Punkt je 2 Sekunden |
+| Laser Gun | Schuss | 300 Schüsse | 3000 Schüssen |
+| Lasergewehr | Schuss | 120 Schüsse | 1200 Schüssen |
+| Bohrer | Hieb, egal wie viele Blöcke | 1600 | 16000 |
+| Mining-Laser | wie beim Bohrer | 2000 | 20000 |
+| Gravitationslaser | Sekunde, in der er etwas hält | 10 Minuten | 100 Minuten |
+| Energieklinge | Treffer | 600 Treffer | normale Haltbarkeit des Schwerts |
+| Jetpack | Sekunde Flug | 4 Minuten | normale Haltbarkeit des Oberteils, 1 Punkt je 2 Sekunden |
 
 - **Leer oder ganz abgenutzt:** Das Gerät tut nichts mehr und sagt warum. Es bleibt mit allen Stufen da. Die Klinge trifft dann nur noch wie eine leere Hand, das Oberteil schützt weiter.
 - **Anzeige:** beide Werte in der Beschreibung, der Akku beim Benutzen in der Actionbar, unter 20 % rot und mit einer Meldung. Der Balken am Item zeigt den Akku; bei Klinge und Oberteil bleibt er die
   Haltbarkeit, weil ein Item nur einen Balken hat. Bedrock zeigt Beschreibung und Actionbar.
 - **Ladepad:** eine leuchtende Bodenplatte. Wer darauf steht, lädt alles auf, was er dabeihat und trägt, in 60 Sekunden von leer auf voll, mit Funken und Anzeige. Unsichtbare laden ohne Funken.
-  - In jeder Hauptstation und in der Lobby liegt eins, kostenlos. Es ersetzt einen Bodenblock: Mond vor der Upgrade-Bank, Mars in der Kuppel, sonst neben Nova. Auch schon stehende Stationen bekommen es,
-    beim Start oder beim Einschalten, einmal je Welt und nur, wo der Boden noch wie gebaut ist. Nebenbasen haben keins.
+  - In jeder Hauptstation, jeder Nebenbasis, in Quakenburg und in der Lobby liegt eins, kostenlos. Es ersetzt einen Bodenblock: auf dem Mond vor der Upgrade-Bank, auf dem Mars in der Kuppel, auf den
+    anderen Planeten neben Nova, in Nebenbasen hinter der Tür, in Quakenburg vor der Werkstatt. Auch was schon steht, bekommt es beim Start oder beim Einschalten, einmal und nur, wo der Boden noch
+    wie gebaut ist (`PadBuilder`, `PadPlaces`). Kaputte Basen haben keins.
   - Ein eigenes gibt es bei Nova für 400 Coins oder von der [Werkbank](../recipes.md). Es gilt derselbe Schutz wie für jeden Block, beim Abbauen kommt es zurück. Explosionen, Kolben und Mining-Laser
     lassen es in Ruhe. Es steht nur in der Welt, nicht in der Datenbank, und gilt so je Server.
 - **Energiezelle:** lädt unterwegs das leerste Gerät ganz auf und ist dann verbraucht. Rechtsklick, auf Bedrock antippen. 20 Coins bei Nova, oder zwei von der Werkbank.

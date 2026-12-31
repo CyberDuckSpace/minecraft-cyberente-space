@@ -42,9 +42,13 @@ import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.PadBuilder;
 import de.datenente.cyberente.space.moon.station.StationPads;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.TownPad;
+import de.datenente.cyberente.space.town.Towns;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
@@ -111,10 +115,22 @@ final class BatterySetup {
 
     /** A charging pad in each main station; the lobby has its own. */
     void stations(MoonStation moon, LandingPads mars, List<PlanetStation> planets) {
-        StationPads pads =
-                new StationPads(this.context.logger(), this.context.scheduler(), moon, mars, planets, this.enabled);
+        whenSwitchedOn(new StationPads(padBuilder(), moon, mars, planets, this.enabled)::buildMissing);
+    }
+
+    /** One in front of the workshop. The side bases have their own, see {@code BasePads}. */
+    void town(TownModule town, Towns towns) {
+        whenSwitchedOn(new TownPad(padBuilder(), towns, town::blueprint, this.enabled)::buildMissing);
+    }
+
+    private PadBuilder padBuilder() {
+        return new PadBuilder(this.context.logger(), this.context.scheduler());
+    }
+
+    /** @param build runs on the global region */
+    private void whenSwitchedOn(Runnable build) {
         this.context.features().onChange(Feature.BATTERY, on -> {
-            if (on) this.context.scheduler().runGlobal(pads::buildMissing);
+            if (on) this.context.scheduler().runGlobal(build);
         });
     }
 

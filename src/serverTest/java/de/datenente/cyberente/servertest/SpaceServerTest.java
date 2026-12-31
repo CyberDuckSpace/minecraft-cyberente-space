@@ -400,7 +400,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             PlaceChecks places = new PlaceChecks(this, bases);
             bases.stations("test_moon", "test_mars");
             places.stations("test_moon", "test_mars");
+            PadChecks pads = new PadChecks(this);
+            pads.sideBases(bases, "test_moon", "test_mars");
             bases.newWorld();
+            pads.newSideBases(bases, BaseChecks.NEW_WORLD);
             places.newWorld(BaseChecks.NEW_WORLD);
         });
         worldGroup("planets", () -> new PlanetChecks(this, bases).run());

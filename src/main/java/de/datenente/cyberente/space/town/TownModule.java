@@ -167,6 +167,11 @@ public final class TownModule implements Listener {
         }
     }
 
+    /** Always the same one, drawn when it is first needed. */
+    public TownBlueprint blueprint() {
+        return this.drawing.blueprint();
+    }
+
     /** Hidden while the feature is off. */
     public void addWarp(Warps warps, Messages messages) {
         new TownWarp(this.towns, this.features.when(Feature.DUCK_TOWN)).addTo(warps, messages);
