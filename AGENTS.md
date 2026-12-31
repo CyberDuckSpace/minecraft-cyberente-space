@@ -13,7 +13,7 @@ zusammenhängt, zeigt die [Architektur](https://github.com/CyberDuckSpace/minecr
   Releases, lokal gehen `-PcoreJar=<Pfad>` und `-PcyberEnteJar=<Pfad>`. Prüfen auf einem echten Server: `./gradlew serverTest`.
 - **Neu installiert ist alles aus** (`SpaceConfig`), in einer vorhandenen Datei kommen fehlende Schalter als aus dazu.
 - **Schalter:** Jede neue Funktion bekommt einen Eintrag in `features/Feature` und einen Platz in `features/ConfigLayout` und fragt ihn bei jedem Ereignis. Doku dazu in
-  [docs/configuration.md](docs/configuration.md).
+  [docs/configuration/switches.md](docs/configuration/switches.md).
 - **Datenbank:** `core.getDatabases().openFor(this, Entity.class, …)` in `onEnable`, `close()` in `onDisable` nach dem Scheduler. Repositories
   bauen auf `HibernateDatabase`, Tabellennamen beginnen mit `space_` (Ausnahme: `flags`, aus CyberEnte). Spielerdaten von CyberEnte über dessen Repositories lesen
   (`getDatabases().getPlayerDatabase()` …).
