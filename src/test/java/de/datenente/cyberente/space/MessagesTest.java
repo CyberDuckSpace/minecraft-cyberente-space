@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.town.goods.TownGood;
+import de.datenente.cyberente.space.town.inventions.Invention;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
 import de.datenente.cyberente.space.vehicles.CarColors;
 import de.datenente.cyberente.space.vehicles.CarModels;
@@ -95,6 +96,10 @@ class MessagesTest {
         for (TownGood good : TownGood.values()) {
             keys.add(good.nameKey());
             keys.add(good.loreKey());
+        }
+        for (Invention invention : Invention.values()) {
+            keys.add(invention.nameKey());
+            keys.add(invention.loreKey());
         }
         return keys;
     }

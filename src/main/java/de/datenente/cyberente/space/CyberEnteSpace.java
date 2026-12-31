@@ -189,7 +189,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
-        Command townCommand = townSetup.residents(viewers);
+        Command townCommand = townSetup.residents(viewers, gear.pack()::hasInventions);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -206,6 +206,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 vehicleModule,
                 townSetup.goods());
         townSetup.trade(missionModule, shopModule);
+        townSetup.workshop(suitSetup, vehicleModule);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone(), gear.hitRules());

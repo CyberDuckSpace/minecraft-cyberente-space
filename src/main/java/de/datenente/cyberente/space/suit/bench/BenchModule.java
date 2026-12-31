@@ -59,6 +59,7 @@ public final class BenchModule {
     private final BenchCounter counter;
     private final BenchDesk desk;
     private final BenchMenu menu;
+    private final RepairMenu repairMenu;
     private final List<Listener> listeners;
 
     /** What the bench needs of the plugin. */
@@ -105,6 +106,7 @@ public final class BenchModule {
         BenchRepairs repairs = new BenchRepairs(messages, workshop, this.counter, goods.repairs(), BenchModule::ring);
         BenchAccess access = new BenchAccess(messages, enabled);
         this.menu = new BenchMenu(messages, services.menus(), workshop, steps, repairs, this.counter, modules, access);
+        this.repairMenu = new RepairMenu(messages, services.menus(), workshop, repairs, access);
         this.desk = new BenchDesk(
                 new BenchDesk.Services(
                         services.logger(),
@@ -130,8 +132,21 @@ public final class BenchModule {
     }
 
     private void open(Player player, Block block) {
+        openAt(player, block.getLocation().toCenterLocation());
+    }
+
+    /** @param repairs only the repairs of worn devices, else everything */
+    public void openAt(Player player, Location bench, boolean repairs) {
+        if (!repairs) {
+            openAt(player, bench);
+            return;
+        }
         this.counter.deliver(player);
-        Location bench = block.getLocation().toCenterLocation();
+        this.repairMenu.open(player, bench);
+    }
+
+    private void openAt(Player player, Location bench) {
+        this.counter.deliver(player);
         if (this.desk.isFor(player)) this.desk.open(player, bench);
         else this.menu.open(player, bench);
     }

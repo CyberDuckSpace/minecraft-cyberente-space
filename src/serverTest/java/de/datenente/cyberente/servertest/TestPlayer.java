@@ -166,6 +166,13 @@ final class TestPlayer implements AutoCloseable {
     // endregion
 
     // region What he does
+    /**
+     * One tick of his body: water, effects and what he wears. The game does that when it hears from the client. On the server.
+     */
+    void tick() throws ReflectiveOperationException {
+        call(handle(), "doTick");
+    }
+
     /** Clicks with the main hand on the top of the block. On the server. */
     void rightClick(Block block) throws ReflectiveOperationException {
         Object handle = handle();
