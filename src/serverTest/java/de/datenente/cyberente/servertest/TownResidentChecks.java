@@ -28,12 +28,10 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.npc.NpcViewers;
-import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
-import de.datenente.cyberente.space.town.TownLayout.Movement;
 import de.datenente.cyberente.space.town.TownLayout.Spot;
-import de.datenente.cyberente.space.town.TownLayout.Way;
 import de.datenente.cyberente.space.town.TownPlace;
+import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
@@ -41,10 +39,10 @@ import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
 import java.lang.reflect.Proxy;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -54,7 +52,6 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
@@ -67,25 +64,23 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
-/** The ducks of a town with little more than streets and a pond, as Folia can make no planets. Nobody is there to see them. */
+/** The ducks of Quakenburg, in a copy of the town in the main world as Folia can make no planets. Nobody is there to see them. */
 final class TownResidentChecks {
 
     /** Far away from everything else in the flat world, in the middle of a chunk. */
     private static final int MIDDLE = 2008;
 
-    private static final int RADIUS = 40;
+    private static final int RADIUS = TownBlueprint.RADIUS;
 
     /** Of the ducks in the water, from the bottom of its block. */
     private static final double AFLOAT = 0.77;
 
     private static final long NOON = 6000;
     private static final long MIDNIGHT = 18_000;
-    private static final int DOORS = 10;
 
     private final SpaceServerTest server;
     private final AtomicBoolean enabled = new AtomicBoolean(true);
-    private final Map<String, Spot> spots = new HashMap<>();
-    private final List<Way> ways = new ArrayList<>();
+    private final TownBlueprint town = TownBlueprint.create();
     private Location middle;
     private Ducks ducks;
 
@@ -94,7 +89,7 @@ final class TownResidentChecks {
     }
 
     void run() {
-        this.server.check("there is a small town", this::build);
+        this.server.check("there is a town", this::build);
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         RoleActions actions = new RoleActions();
         this.ducks =
@@ -105,9 +100,8 @@ final class TownResidentChecks {
         this.server.getServer().getPluginManager().registerEvents(residents, this.server);
         residents.start();
         this.server.check("eighteen ducks move in, each of them once", () -> {
-            TownLayout layout = new TownLayout(RADIUS, List.copyOf(this.spots.values()), this.ways);
             BlockPos floor = new BlockPos(MIDDLE, this.middle.getBlockY(), MIDDLE);
-            residents.moveInto(new TownPlace(this.middle.getWorld().getUID(), floor, layout));
+            residents.moveInto(new TownPlace(this.middle.getWorld().getUID(), floor, this.town.layout()));
             allAreThere();
         });
         this.server.check("nothing of a duck is saved, and all of it rides on it", this::isWhole);
@@ -130,7 +124,7 @@ final class TownResidentChecks {
         HandlerList.unregisterAll(this.ducks);
         HandlerList.unregisterAll(residents);
         scheduler.shutdown();
-        this.server.check("the small town is left", () -> load(false));
+        this.server.check("the town is left", () -> load(false));
     }
 
     // region Town
@@ -144,55 +138,15 @@ final class TownResidentChecks {
         load(true);
         this.server.at(this.middle, () -> {
             this.middle.setY(world.getHighestBlockYAt(MIDDLE, MIDDLE));
-            // A hill of one block with a slab before it, and the pond
-            for (int z = -1; z <= 1; z++) {
-                set(5, 1, z, Material.STONE_SLAB);
-                for (int x = 6; x <= 8; x++) set(x, 1, z, Material.STONE);
-            }
-            for (int x = 17; x <= 30; x++) {
-                for (int z = 9; z <= 20; z++) set(x, 0, z, Material.WATER);
-            }
-            set(20, 0, 9, Material.OAK_PLANKS);
+            this.town
+                    .blocks()
+                    .forEach((pos, block) -> this.middle
+                            .clone()
+                            .add(pos.x(), pos.y(), pos.z())
+                            .getBlock()
+                            .setBlockData(this.server.getServer().createBlockData(block), false));
             return null;
         });
-        plan();
-    }
-
-    private void set(int x, int y, int z, Material type) {
-        this.middle.clone().add(x, y, z).getBlock().setType(type, false);
-    }
-
-    private void plan() {
-        spot("way_1", Kind.CROSSING, 0, 1, 0);
-        spot("way_2", Kind.CROSSING, 7, 2, 0);
-        spot("way_3", Kind.CROSSING, 20, 1, 0);
-        spot("tour_pond", Kind.TOUR, 0, 1, 4);
-        spot("hall", Kind.HALL, 0, 1, -6);
-        spot("workshop", Kind.WORKSHOP, 4, 1, -6);
-        spot("harbour_1", Kind.HARBOUR, 15, 1, 5);
-        spot("harbour_2", Kind.HARBOUR, 15, 1, 8);
-        spot("jetty_1", Kind.JETTY, 20, 1, 9);
-        for (int i = 1; i <= 4; i++) spot("stall_" + i, Kind.STALL, 10 + 2 * i, 1, -6);
-        for (int i = 1; i <= DOORS; i++) {
-            spot("door_" + i, Kind.DOOR, -4 - 2 * i, 1, i % 2 == 0 ? 4 : -4);
-            way("way_1", "door_" + i, Movement.WALK);
-        }
-        for (int i = 1; i <= 4; i++) spot("swim_" + i, Kind.SWIM, 18 + 2 * i, 0, 11 + i);
-        way("way_1", "way_2", Movement.WALK);
-        way("way_2", "way_3", Movement.WALK);
-        way("way_3", "harbour_1", Movement.WALK);
-        way("harbour_1", "harbour_2", Movement.WALK);
-        way("way_3", "jetty_1", Movement.WALK);
-        way("jetty_1", "swim_1", Movement.SWIM);
-        for (int i = 1; i < 4; i++) way("swim_" + i, "swim_" + (i + 1), Movement.SWIM);
-    }
-
-    private void spot(String id, Kind kind, int x, int y, int z) {
-        this.spots.put(id, new Spot(id, kind, new BlockPos(x, y, z), 90));
-    }
-
-    private void way(String from, String to, Movement movement) {
-        this.ways.add(new Way(from, to, movement));
     }
 
     private record ChunkPos(int x, int z) {}
@@ -290,12 +244,27 @@ final class TownResidentChecks {
                     .filter(duck -> start.containsKey(duck.getKey())
                             && start.get(duck.getKey()).distance(duck.getValue()) > 1)
                     .count();
-            for (Vector place : now.values()) {
-                double height = place.getY() - this.middle.getY();
-                isTrue(height > AFLOAT - 0.1 && height < 2.1, "a duck is at a height of " + height);
-                isSwimming |= Math.abs(height - AFLOAT) < 0.02;
-            }
+            for (Vector place : now.values()) isSwimming |= Math.abs(place.getY() - this.middle.getY() - AFLOAT) < 0.02;
+            List<String> wrong = this.server.at(
+                    this.middle,
+                    () -> now.values().stream()
+                            .map(this::misplaced)
+                            .flatMap(Optional::stream)
+                            .toList());
+            isTrue(wrong.isEmpty(), wrong.toString());
         }
+    }
+
+    /** Neither inside of something nor in the air. */
+    private Optional<String> misplaced(Vector place) {
+        Location feet = place.toLocation(this.middle.getWorld());
+        boolean isInside = feet.clone().add(0, 0.6, 0).getBlock().getType().isOccluding()
+                || feet.clone().add(0, 1.3, 0).getBlock().getType().isOccluding();
+        boolean isFloating = feet.clone().subtract(0, 0.7, 0).getBlock().isEmpty()
+                && feet.getBlock().isEmpty();
+        if (!isInside && !isFloating) return Optional.empty();
+        return Optional.of((isInside ? "inside of a block at " : "in the air at ")
+                + place.clone().subtract(this.middle.toVector()));
     }
 
     private Map<UUID, Vector> places() throws Exception {
@@ -309,7 +278,7 @@ final class TownResidentChecks {
     }
 
     private Chicken at(String spot) throws Exception {
-        Location place = place(this.spots.get(spot));
+        Location place = place(this.town.layout().spot(spot).orElseThrow());
         return carriers().stream()
                 .filter(duck -> duck.getLocation().distance(place) < 0.5)
                 .findFirst()
@@ -361,15 +330,19 @@ final class TownResidentChecks {
 
     private void sleeps() throws Exception {
         time(MIDNIGHT);
-        List<Location> doors = this.spots.values().stream()
-                .filter(spot -> spot.kind() == Kind.DOOR)
-                .map(this::place)
+        long citizens = Stream.of(Townsfolk.values())
+                .filter(who -> who.role() == ResidentRole.CITIZEN)
+                .count();
+        List<Vector> doors = this.town.layout().spots(Kind.DOOR).stream()
+                .map(door -> place(door).toVector())
                 .toList();
         BaseChecks.patiently(
                 () -> {
                     List<Vector> ducks = List.copyOf(places().values());
                     return doors.stream()
-                            .allMatch(door -> ducks.stream().anyMatch(duck -> duck.distance(door.toVector()) < 0.1));
+                                    .filter(door -> ducks.stream().anyMatch(duck -> duck.distance(door) < 0.1))
+                                    .count()
+                            == citizens;
                 },
                 "somebody is still out");
         time(NOON);
@@ -401,6 +374,7 @@ final class TownResidentChecks {
     private void reloads() throws Exception {
         List<Chicken> before = carriers();
         load(false);
+        BaseChecks.patiently(() -> before.stream().noneMatch(Entity::isValid), "the ducks are not unloaded");
         load(true);
         allAreThere();
         List<Chicken> after = carriers();
@@ -413,7 +387,7 @@ final class TownResidentChecks {
                 () -> this.middle
                         .getWorld()
                         .spawn(
-                                place(this.spots.get("way_1")),
+                                place(this.town.layout().spot("tour_hall").orElseThrow()),
                                 Pig.class,
                                 pig -> pig.getPersistentDataContainer()
                                         .set(Ducks.MARK, PersistentDataType.STRING, "before")));
