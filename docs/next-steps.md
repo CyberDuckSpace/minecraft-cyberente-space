@@ -36,6 +36,8 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
 - **Erde, Nether, End:** wie lange das Anlegen den Server anhält, Lage der Stationen, Drache an der Kuppel, Portale.
 - **Quakenburg** (`duckTown`): Aussehen im Spiel, Lage auf der Erde der Live-Server, Straße bei steilem Gelände und Wasser, wie stark das Suchen und Bauen den Server
   bremst, Neustart mitten im Bau, Folia.
+- **Enten in Quakenburg:** Sitz von Körper, Kleidung und Zeichen, Gang, Ecken, Einstieg ins Wasser und Treppen der Brücken, Höhe von Name und Zeichen, Lautstärke des Quakens, Huhn als
+  Ersatz auf Bedrock und ohne Pack, Klick auf beiden, Tempo der Führung.
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
   Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel. Braucht das

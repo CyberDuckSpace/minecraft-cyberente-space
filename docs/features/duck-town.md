@@ -1,12 +1,12 @@
 # Quakenburg
 
 Die Stadt der Enten auf der Erde: bunte Fachwerk- und Giebelhäuser um einen Teich, Rathaus mit Uhrturm, Markt, Werkstatt und Hafen, alles geschützt.
-**In Arbeit:** Die Stadt steht, Bewohner und Angebote fehlen noch. Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den
+**In Arbeit:** Stadt und Bewohner stehen, Missionen und Waren fehlen noch. Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den
 Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
 
 [Alle Funktionen](../features.md)
 
-[Schalter](#schalter) · [Bauen](#bauen) · [Orte](#orte) · [Rollen](#rollen) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
+[Schalter](#schalter) · [Bauen](#bauen) · [Orte](#orte) · [Rollen](#rollen) · [Bewohner](#bewohner) · [Fridolin](#fridolin) · [Modelle im Pack](#modelle-im-pack) · [Texte](#texte) · [Wem was gehört](#wem-was-gehört)
 
 ## Schalter
 
@@ -67,14 +67,37 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 | `HARBOUR` | Hafenmeister | `town/marker/harbour` |
 | `GUIDE` | Fridolin | `town/marker/guide` |
 
+## Bewohner
+
+Achtzehn Enten, die Liste mit Rolle, Kleidung und Lieblingsorten ist `Townsfolk`. Ein bis drei Sätze je Ente stehen unter `town.resident.<name>.lines`.
+
+- **Tag und Nacht:** Wer einen Posten hat (Rathaus, Werkstatt, Hafen, Markt, Fridolin), bleibt dort, damit man ihn immer findet. Die zehn anderen laufen und
+  schwimmen tagsüber zwischen Orten ihrer Lieblingsarten, je Ort eine Ente. Nachts sitzen alle, die zehn vor ihrer Haustür. In die Häuser gehen sie erst mit der
+  zweiten Version.
+- **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Wer das Pack nicht hat oder
+  mit Bedrock spielt, sieht stattdessen ein gewöhnliches Huhn, das nur da ist, solange es so jemand sieht. Zusammen sind es 60 Entities, dazu höchstens 18
+  Hühner und 3 je Führung.
+- **Bewegung:** `DuckWalk` rechnet den Weg auf den geraden Wegen des Layouts, das Huhn folgt ihm ohne Schwerkraft und Kollision. Kein Pathfinder: Ecken und Steine halten
+  niemanden auf, und auf Folia geht es genauso. Die Bilder der Bewegung laufen nur, solange jemand die Ente sieht.
+- **Nichts bleibt übrig:** Keine Ente wird gespeichert. Jede trägt die Kennung dieses Starts (`cyberente:town_resident`); was eine andere hat, verschwindet beim Laden.
+  `Residents` sieht jede Sekunde nach, wer fehlt, etwa nach dem Laden eines Chunks.
+
+## Fridolin
+
+Er grüßt einmal je Besuch, wer zu Fuß in die Stadt kommt; ein neuer Besuch beginnt nach fünf Minuten woanders. Abschalten kann das jeder für sich in seinem Menü oder mit
+`/town guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
+
+Für eine Führung läuft eine eigene Kopie los, die nur dieser Spieler sieht; den am Teich sieht er so lange nicht. Die Halte sind die Orte der Art `TOUR` in ihrer Reihenfolge, die Texte
+stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf. Höchstens acht Führungen laufen gleichzeitig.
+
 ## Modelle im Pack
 
 Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`. Das Pack mit diesen Modellen muss vor Space erscheinen.
 
 | Modell | Was |
 |---|---|
-| `duck/body` | Körper; Farbe der Federn aus `custom_model_data` `colors[0]` |
-| `duck/outfit/<name>` | Kleidung darüber: `market`, `harbour`, `mayor`, `banker`, `straw_hat`, `kerchief`, `knit_cap` |
+| `duck/body` | Körper; aus `custom_model_data` `colors[0]` die Farbe der Federn, `colors[1]` die des Bauchs |
+| `duck/outfit/<name>` | Kleidung darüber: `market`, `harbour`, `mayor`, `banker`, `straw_hat`, `kerchief`, `knit_cap`; die letzten zwei mit der Farbe des Stoffs in `colors[0]` |
 | `duck/fridolin`, `duck/zahnrad` | ganze eigene Modelle |
 | `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |
 | `town/gear_small`, `town/gear_large`, `town/apparatus_boiler`, `town/apparatus_telescope`, `town/apparatus_coil` | Schmuck der Werkstatt |
@@ -102,6 +125,6 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | Teil | Dateien |
 |---|---|
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
-| Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers` (`seesSkin` ist noch nicht öffentlich), `TownResidentChecks` |
+| Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks` |
 | Missionen und Waren | `town/missions/`, `town/goods/`, `town/inventions/`, `missions/`, `shop/` |
 | gemeinsam | `TownSetup` (je Teil eine eigene Methode), `messages.json`, `help.json` |

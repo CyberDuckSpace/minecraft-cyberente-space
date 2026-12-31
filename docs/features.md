@@ -28,7 +28,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 👾 [Leben auf dem Mars](features/worlds.md#leben-auf-dem-mars) | Plünderer, Staubläufer, Felsbrocken, Rostschaf und Panzerling | – | `marsMonsters`, `marsAnimals` |
 | 🌿 [Verdania](features/worlds.md#verdania) | Dschungel, der nachts leuchtet, mit Station, Tieren und Leuchtharz | `/warp` | `verdania`, `verdaniaAnimals` |
 | 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
-| 🦆 [Quakenburg](features/duck-town.md) | Stadt der Enten auf der Erde, noch ohne Bewohner | `/warp` | `duckTown` |
+| 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Fridolin führt herum | `/town`, `/warp` | `duckTown` |
 | 🛰️ [Lobby](features/worlds.md#lobby) | Die Hauptstation: Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `lobby`, `lobbyHome`, `worldWarps` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte-Welt](features/worlds.md#zufallsrezepte-welt) | Jedes Rezept ergibt ein anderes Item | `/recipes` | `recipes` |
