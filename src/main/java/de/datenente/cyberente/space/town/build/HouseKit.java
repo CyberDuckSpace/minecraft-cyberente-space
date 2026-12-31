@@ -1,19 +1,24 @@
 package de.datenente.cyberente.space.town.build;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Half-timbered houses in the colours of a comic: the upper floor sticks out over the door, the gable looks at the street, and
  * over the door is a small roof like a beak.
  */
 final class HouseKit {
 
+    /** Half of the width on the ground. */
+    static final int HALF = 3;
+
     /** Half of the depth on the ground. */
     private static final int DEPTH = 3;
 
     /** The wall of the upper floor at the front. */
-    private static final int FRONT = DEPTH + 1;
+    static final int FRONT = DEPTH + 1;
 
     /** The beam between the floors. */
-    private static final int BEAM = 4;
+    static final int BEAM = 4;
 
     private static final int DOOR_STEP = FRONT + 1;
 
@@ -23,10 +28,11 @@ final class HouseKit {
      * @param wall the block between the beams
      * @param wood of beams, door and shutters
      * @param roof the name of its stairs without the ending
-     * @param half of its width
      * @param upper height of the upper floor
+     * @param shape how crooked it is
+     * @param shop what is sold there; null in a house where somebody only lives
      */
-    record Style(String wall, String wood, String roof, int half, int upper) {}
+    record Style(String wall, String wood, String roof, int upper, HouseShape shape, @Nullable Shop shop) {}
 
     private final Plot plot;
     private final Style style;
@@ -42,14 +48,12 @@ final class HouseKit {
         HouseKit house = new HouseKit(plot, style);
         house.ground();
         house.upperFloor();
-        house.roof();
+        HouseRoof roof = new HouseRoof(plot, style, house.eaves(), -DEPTH, FRONT);
+        roof.build();
         house.front();
         house.inside();
+        if (style.shop() != null) ShopKit.addTo(plot, style.shop(), roof);
         plot.home(number, 0, DOOR_STEP);
-    }
-
-    private int half() {
-        return this.style.half();
     }
 
     /** Of the lowest row of the roof. */
@@ -58,79 +62,68 @@ final class HouseKit {
     }
 
     private void ground() {
-        int half = half();
-        this.plot.fill(-DEPTH, 0, -half, DEPTH, 0, half, "stone_bricks");
-        this.plot.fill(-DEPTH + 1, 0, -half + 1, DEPTH - 1, 0, half - 1, this.style.wood() + "_planks");
-        walls(1, 1, -DEPTH, DEPTH, "stone_bricks");
-        walls(2, 3, -DEPTH, DEPTH, this.style.wall());
-        posts(1, 3, DEPTH);
-        for (int side : new int[] {-half, half}) {
+        this.plot.fill(-DEPTH, 0, -HALF, DEPTH, 0, HALF, "stone_bricks");
+        this.plot.fill(-DEPTH + 1, 0, -HALF + 1, DEPTH - 1, 0, HALF - 1, this.style.wood() + "_planks");
+        walls(1, 1, DEPTH, -HALF, HALF, "stone_bricks");
+        walls(2, 3, DEPTH, -HALF, HALF, this.style.wall());
+        posts(1, 3, DEPTH, -HALF, HALF);
+        for (int side : new int[] {-HALF, HALF}) {
             this.plot.fill(-1, 2, side, 1, 2, side, "glass_pane");
         }
     }
 
-    private void walls(int from, int to, int back, int front, String block) {
-        int half = half();
-        this.plot.fill(back, from, -half, back, to, half, block);
-        this.plot.fill(front, from, -half, front, to, half, block);
-        this.plot.fill(back, from, -half, front, to, -half, block);
-        this.plot.fill(back, from, half, front, to, half, block);
+    private void walls(int from, int to, int front, int left, int right, String block) {
+        this.plot.fill(-DEPTH, from, left, -DEPTH, to, right, block);
+        this.plot.fill(front, from, left, front, to, right, block);
+        this.plot.fill(-DEPTH, from, left, front, to, left, block);
+        this.plot.fill(-DEPTH, from, right, front, to, right, block);
     }
 
-    private void posts(int from, int to, int front) {
-        for (int side : new int[] {-half(), half()}) {
+    private void posts(int from, int to, int front, int left, int right) {
+        for (int side : new int[] {left, right}) {
             for (int x : new int[] {-DEPTH, front}) {
                 this.plot.fill(x, from, side, x, to, side, this.beam + "[axis=y]");
             }
         }
-        this.plot.fill(-DEPTH, from, 0, -DEPTH, to, 0, this.beam + "[axis=y]");
+        int middle = (left + right) / 2;
+        this.plot.fill(-DEPTH, from, middle, -DEPTH, to, middle, this.beam + "[axis=y]");
     }
 
     private void upperFloor() {
-        int half = half();
-        this.plot.fill(-DEPTH, BEAM, -half, FRONT, BEAM, half, this.style.wood() + "_planks");
-        for (int x : new int[] {-DEPTH, FRONT}) {
-            this.plot.fill(x, BEAM, -half, x, BEAM, half, this.beam + "[axis=z]");
-        }
-        for (int side : new int[] {-half, half}) {
-            this.plot.fill(-DEPTH + 1, BEAM, side, FRONT - 1, BEAM, side, this.beam + "[axis=x]");
+        HouseShape shape = this.style.shape();
+        int left = shape.lean() - HALF - shape.bulge();
+        int right = shape.lean() + HALF + shape.bulge();
+        beams(Math.min(-HALF, left), Math.max(HALF, right));
+        for (int side : new int[] {-HALF, HALF}) {
             // What carries the part over the street
-            this.plot.set(
-                    FRONT, BEAM - 1, side, this.style.wood() + "_stairs[facing=west,half=top,shape=straight]");
+            this.plot.set(FRONT, BEAM - 1, side, bracket("west"));
         }
-        walls(BEAM + 1, eaves(), -DEPTH, FRONT, this.style.wall());
-        posts(BEAM + 1, eaves(), FRONT);
-        for (int side : new int[] {-half, half}) {
+        for (int x = -DEPTH; x <= DEPTH; x += 2) {
+            if (left < -HALF) this.plot.set(x, BEAM - 1, left, bracket("south"));
+            if (right > HALF) this.plot.set(x, BEAM - 1, right, bracket("north"));
+        }
+        walls(BEAM + 1, eaves(), FRONT, left, right, this.style.wall());
+        posts(BEAM + 1, eaves(), FRONT, left, right);
+        for (int side : new int[] {left, right}) {
             this.plot.set(0, BEAM + 2, side, "glass_pane");
         }
     }
 
-    private void roof() {
-        int half = half();
-        String stairs = this.style.roof() + "_stairs[facing=%s,half=bottom,shape=straight]";
-        for (int side = -half - 1; side <= half + 1; side++) {
-            int y = eaves() + half + 1 - Math.abs(side);
-            // The gable below it
-            for (int gable = eaves() + 1; gable < y; gable++) {
-                String block = side == 0 ? this.beam + "[axis=y]" : this.style.wall();
-                this.plot.set(-DEPTH, gable, side, block);
-                this.plot.set(FRONT, gable, side, block);
-            }
-            String tile = side == 0
-                    ? this.style.roof() + "_slab[type=bottom]"
-                    : stairs.formatted(side > 0 ? "north" : "south");
-            this.plot.fill(-DEPTH - 1, y, side, FRONT + 1, y, side, tile);
+    private void beams(int left, int right) {
+        this.plot.fill(-DEPTH, BEAM, left, FRONT, BEAM, right, this.style.wood() + "_planks");
+        for (int x : new int[] {-DEPTH, FRONT}) {
+            this.plot.fill(x, BEAM, left, x, BEAM, right, this.beam + "[axis=z]");
         }
-        chimney();
+        for (int side : new int[] {left, right}) {
+            this.plot.fill(-DEPTH + 1, BEAM, side, FRONT - 1, BEAM, side, this.beam + "[axis=x]");
+        }
     }
 
-    private void chimney() {
-        int top = eaves() + half() + 2;
-        this.plot.fill(-1, BEAM + 1, 2, -1, top, 2, "bricks");
-        this.plot.set(-1, top + 1, 2, "campfire[facing=north,lit=true,signal_fire=false]");
+    private String bracket(String wall) {
+        return this.style.wood() + "_stairs[facing=" + wall + ",half=top,shape=straight]";
     }
 
-    /** Door and windows, with the beak between them and two eyes above. */
+    /** Door and windows, with the beak between them and two eyes above, and the letter box at the corner. */
     private void front() {
         this.plot.door(DEPTH, this.style.wood());
         for (int side : new int[] {-2, 2}) {
@@ -139,13 +132,16 @@ final class HouseKit {
         }
         this.plot.fill(FRONT + 1, BEAM, -1, FRONT + 1, BEAM, 1, "waxed_cut_copper_slab[type=top]");
         this.plot.set(FRONT + 2, BEAM, 0, "waxed_cut_copper_slab[type=top]");
-        int eyes = BEAM + 2;
+        int middle = this.style.shape().lean();
         for (int side : new int[] {-1, 1}) {
-            this.plot.set(FRONT, eyes, side, "glass_pane");
-            this.plot.set(FRONT + 1, eyes, 2 * side, shutter());
+            // A crooked house squints
+            int eye = BEAM + (this.style.shape().isCrooked() && side > 0 ? 3 : 2);
+            this.plot.set(FRONT, eye, middle + side, "glass_pane");
+            this.plot.set(FRONT + 1, eye, middle + 2 * side, shutter());
         }
-        this.plot.set(FRONT, eyes, 0, this.beam + "[axis=y]");
-        this.plot.set(FRONT, eaves() + half() - 1, 0, "glass");
+        this.plot.set(FRONT, BEAM + 2, middle, this.beam + "[axis=y]");
+        this.plot.set(FRONT, 1, -HALF, this.style.wood() + "_fence");
+        this.plot.set(FRONT, 2, -HALF, "beehive[facing=east,honey_level=0]");
     }
 
     private String shutter() {
@@ -154,7 +150,7 @@ final class HouseKit {
 
     /** A nest, a table and light. */
     private void inside() {
-        int wall = half() - 1;
+        int wall = HALF - 1;
         this.plot.set(-DEPTH + 1, 1, -wall, "hay_block[axis=y]");
         this.plot.set(-DEPTH + 1, 2, -wall, "yellow_carpet");
         this.plot.set(-DEPTH + 2, 1, -wall, "hay_block[axis=y]");

@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -243,6 +244,14 @@ final class TestPlayer implements AutoCloseable {
     /** Whether the server sent him such a packet since the last {@link #forgetPackets}. On the server. */
     boolean got(String packet) throws ReflectiveOperationException {
         return packets().anyMatch(sent -> sent.getClass().getSimpleName().equals(packet));
+    }
+
+    /** The content of all such packets since the last {@link #forgetPackets}, as the game prints it. On the server. */
+    String content(String packet) throws ReflectiveOperationException {
+        return packets()
+                .filter(sent -> sent.getClass().getSimpleName().equals(packet))
+                .map(Object::toString)
+                .collect(Collectors.joining("\n"));
     }
 
     /** Names of the sounds he heard since the last {@link #forgetPackets}. On the server. */

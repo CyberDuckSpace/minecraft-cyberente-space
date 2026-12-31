@@ -108,6 +108,29 @@ class ShopUpdateTest {
                 groups(own).subList(1, 3));
     }
 
+    /** As it is on the servers since 2.0: with prices of the admin and one group less. */
+    @Test
+    void theMarketComesIntoAFileFromBeforeTheTown() {
+        JsonObject bundled = JsonFiles.resource(ShopConfig.class, ShopConfig.FILE_NAME, Logger.getAnonymousLogger())
+                .orElseThrow();
+        JsonObject own = bundled.deepCopy();
+        JsonElement market = groups(own).removeLast();
+        assertEquals("Entenmarkt", market.getAsJsonObject().get("name").getAsString());
+        own.getAsJsonArray("news").asList().removeLast();
+        groups(own).remove(1);
+        groups(own).getFirst().getAsJsonObject().addProperty("name", "Meins");
+        List<JsonElement> before = List.copyOf(groups(own));
+
+        assertTrue(ShopUpdate.apply(own, bundled));
+        assertEquals(before, groups(own).subList(0, before.size()));
+        assertEquals(
+                List.of(market), groups(own).subList(before.size(), groups(own).size()));
+        assertEquals(bundled.get("purchases"), own.get("purchases"));
+
+        groups(own).removeLast();
+        assertFalse(ShopUpdate.apply(own, bundled), "taken out by the admin");
+    }
+
     /** A name with a mistake would never reach an existing file. */
     @Test
     void allNewsOfTheBundledFileAreInIt() {

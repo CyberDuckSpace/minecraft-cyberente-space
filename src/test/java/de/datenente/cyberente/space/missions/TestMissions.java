@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /** Missions for the tests. */
 public final class TestMissions {
@@ -69,6 +70,23 @@ public final class TestMissions {
                 List.of(stage(1, 2)),
                 FieldWork.NONE,
                 Failing.NEVER);
+    }
+
+    /** An accepted stage with this many to do. */
+    public static Assignment assignment(UUID player, MissionTask task, int goal, int delivered) {
+        Mission mission = new Mission(
+                "test",
+                "test",
+                "",
+                MissionType.TRANSPORT,
+                Set.of(Leader.LUNA),
+                Requirement.NONE,
+                task,
+                true,
+                List.of(stage(1, goal)),
+                FieldWork.NONE,
+                Failing.NEVER);
+        return Assignment.of(player, mission, new MissionProgress(0, true, delivered, 0));
     }
 
     public static Requirement needs(int level, Map<String, Integer> missions) {

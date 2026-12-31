@@ -15,8 +15,9 @@ import org.bukkit.block.BlockFace;
  * the north-east, and houses in between. Always the same, so a build that was interrupted can go on.
  *
  * @param blocks relative to the middle and the ground, as block data
+ * @param signs where one of the blocks is a sign, with the key of its text
  */
-public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout) {
+public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout, Map<BlockPos, String> signs) {
 
     /** Of the flat ground, everything is on it. */
     public static final int RADIUS = 50;
@@ -34,24 +35,24 @@ public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout) {
 
     private static final List<House> HOUSES = List.of(
             // South-west, along the lane to the market
-            house(-10, 21, BlockFace.NORTH, "way_sw1", "yellow_concrete", "spruce", "brick", 2),
-            house(-20, 21, BlockFace.NORTH, "way_sw2", "light_blue_concrete", "dark_oak", "deepslate_tile", 3),
-            house(-30, 21, BlockFace.NORTH, "way_sw3", "pink_concrete", "oak", "dark_prismarine", 2),
+            shop(-10, 21, BlockFace.NORTH, "way_sw1", "yellow_concrete", "spruce", "brick", 2, Shop.BAKERY),
+            house(-20, 21, BlockFace.NORTH, "way_sw2", "light_blue_concrete", "dark_oak", "deepslate_tile", 3, HouseShape.LEANING_RIGHT),
+            house(-30, 21, BlockFace.NORTH, "way_sw3", "pink_concrete", "oak", "dark_prismarine", 2, HouseShape.STRAIGHT),
             // South-east, along the lane to the harbour
-            house(10, 21, BlockFace.NORTH, "way_se1", "lime_concrete", "dark_oak", "red_nether_brick", 3),
-            house(20, 21, BlockFace.NORTH, "way_se2", "white_concrete", "mangrove", "warped", 2),
-            house(30, 21, BlockFace.NORTH, "way_se3", "orange_concrete", "spruce", "deepslate_tile", 3),
+            house(10, 21, BlockFace.NORTH, "way_se1", "lime_concrete", "dark_oak", "red_nether_brick", 3, HouseShape.STRAIGHT),
+            house(20, 21, BlockFace.NORTH, "way_se2", "white_concrete", "mangrove", "warped", 2, HouseShape.POINTED),
+            shop(30, 21, BlockFace.NORTH, "way_se3", "orange_concrete", "spruce", "deepslate_tile", 3, Shop.BOOTS),
             // Along the street to the south
-            house(-8, 31, BlockFace.EAST, "way_s2", "magenta_terracotta", "dark_oak", "purpur", 3),
-            house(8, 31, BlockFace.WEST, "way_s2", "yellow_terracotta", "oak", "prismarine_brick", 2),
-            house(-8, 42, BlockFace.EAST, "way_s3", "cyan_terracotta", "spruce", "mangrove", 2),
-            house(8, 42, BlockFace.WEST, "way_s3", "red_concrete", "birch", "deepslate_brick", 3),
+            house(-8, 31, BlockFace.EAST, "way_s2", "magenta_terracotta", "dark_oak", "purpur", 3, HouseShape.SLOPING_LEFT),
+            house(8, 31, BlockFace.WEST, "way_s2", "yellow_terracotta", "oak", "prismarine_brick", 2, HouseShape.STRAIGHT),
+            house(-8, 42, BlockFace.EAST, "way_s3", "cyan_terracotta", "spruce", "mangrove", 2, HouseShape.TOP_HEAVY),
+            house(8, 42, BlockFace.WEST, "way_s3", "red_concrete", "birch", "deepslate_brick", 3, HouseShape.POINTED),
             // North-west, between the market and the town hall
-            house(-18, -21, BlockFace.SOUTH, "way_nw1", "light_blue_terracotta", "spruce", "brick", 3),
-            house(-28, -21, BlockFace.SOUTH, "way_nw2", "yellow_concrete", "dark_oak", "dark_prismarine", 2),
-            house(-37, -21, BlockFace.SOUTH, "way_nw3", "white_concrete", "dark_oak", "crimson", 3),
-            house(-18, -32, BlockFace.SOUTH, "way_nn1", "pink_concrete", "spruce", "deepslate_tile", 2),
-            house(-28, -32, BlockFace.SOUTH, "way_nn2", "lime_terracotta", "oak", "brick", 3));
+            shop(-18, -21, BlockFace.SOUTH, "way_nw1", "light_blue_terracotta", "spruce", "brick", 3, Shop.HAIRDRESSER),
+            house(-28, -21, BlockFace.SOUTH, "way_nw2", "yellow_concrete", "dark_oak", "dark_prismarine", 2, HouseShape.LEANING_RIGHT),
+            house(-37, -21, BlockFace.SOUTH, "way_nw3", "white_concrete", "dark_oak", "crimson", 3, HouseShape.SLOPING_RIGHT),
+            house(-18, -32, BlockFace.SOUTH, "way_nn1", "pink_concrete", "spruce", "deepslate_tile", 3, HouseShape.POINTED),
+            house(-28, -32, BlockFace.SOUTH, "way_nn2", "lime_terracotta", "oak", "brick", 3, HouseShape.LEANING_LEFT));
 
     private static final int[][] HIDEOUTS = {
         {15, 27}, {-15, 27}, {-26, 30}, {-14, 38}, {15, 37}, {25, 29}, {-44, 8}, {-45, -9}, {-23, -38}, {0, -38}, {25, -37},
@@ -59,8 +60,29 @@ public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout) {
     };
 
     private static House house(
-            int x, int z, BlockFace front, String crossing, String wall, String wood, String roof, int upper) {
-        return new House(x, z, front, crossing, new Style(wall, wood, roof, 3, upper));
+            int x,
+            int z,
+            BlockFace front,
+            String crossing,
+            String wall,
+            String wood,
+            String roof,
+            int upper,
+            HouseShape shape) {
+        return new House(x, z, front, crossing, new Style(wall, wood, roof, upper, shape, null));
+    }
+
+    private static House shop(
+            int x,
+            int z,
+            BlockFace front,
+            String crossing,
+            String wall,
+            String wood,
+            String roof,
+            int upper,
+            Shop shop) {
+        return new House(x, z, front, crossing, new Style(wall, wood, roof, upper, HouseShape.STRAIGHT, shop));
     }
 
     public static TownBlueprint create() {
@@ -83,8 +105,11 @@ public record TownBlueprint(Map<BlockPos, String> blocks, TownLayout layout) {
         for (int i = 0; i < HIDEOUTS.length; i++) {
             town.spot("hide_" + (i + 1), Kind.HIDE, HIDEOUTS[i][0], 1, HIDEOUTS[i][1], BlockFace.SOUTH);
         }
+        CableCar.addTo(town);
+        TownLife.addTo(town);
+        TubePost.addTo(town);
         Greenery.addTo(town);
-        return new TownBlueprint(town.blocks(), inOrderOfTheTour(town.layout()));
+        return new TownBlueprint(town.blocks(), inOrderOfTheTour(town.layout()), town.signs());
     }
 
     // region Ways

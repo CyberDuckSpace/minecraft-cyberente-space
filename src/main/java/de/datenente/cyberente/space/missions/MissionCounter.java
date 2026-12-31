@@ -90,13 +90,14 @@ public final class MissionCounter {
      * player's thread.
      *
      * @param taken takes the material out of the inventory
-     * @param counted when it is saved, on any thread
+     * @param done whether it is saved, on any thread
      */
-    public boolean handInStep(Player player, Assignment shown, Supplier<List<ItemStack>> taken, Runnable counted) {
+    public boolean handInStep(
+            Player player, Assignment shown, Supplier<List<ItemStack>> taken, Consumer<Boolean> done) {
         if (!this.steps.begin(player.getUniqueId())) return false;
         String handIn = this.handIns.hold(player, taken.get());
         return advance(player, shown, true, handIn, isCounted -> {
-            if (isCounted) counted.run();
+            done.accept(isCounted);
             this.steps.run(player, () -> {}, () -> {
                 if (isCounted) this.handIns.counted(player, handIn);
                 else this.handIns.settle(player);
