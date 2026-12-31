@@ -56,6 +56,10 @@ final class MiningTools {
         this.battery = battery;
     }
 
+    MiningDrill drill() {
+        return this.drill;
+    }
+
     MiningLaser laser() {
         return this.laser;
     }

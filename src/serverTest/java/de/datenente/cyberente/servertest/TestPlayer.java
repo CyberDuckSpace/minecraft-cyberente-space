@@ -184,7 +184,8 @@ final class TestPlayer implements AutoCloseable {
 
     // region What he does
     /**
-     * One tick of his body: water, effects and what he wears. The game does that when it hears from the client. On the server.
+     * One tick of his body: water, effects and what he wears, and others learn what he has in the hands. The game does that
+     * when it hears from the client. On the server.
      */
     void tick() throws ReflectiveOperationException {
         call(handle(), "doTick");
@@ -306,6 +307,21 @@ final class TestPlayer implements AutoCloseable {
             names.add((String) call(call(sent, "getSound"), "getRegisteredName"));
         }
         return names;
+    }
+
+    /** What he was told somebody else has in the hands, since the last {@link #forgetPackets}. On the server. */
+    List<ItemStack> handsOf(Entity holder) throws ReflectiveOperationException {
+        List<ItemStack> items = new ArrayList<>();
+        for (Object sent : packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSetEquipmentPacket")) continue;
+            if (!call(sent, "getEntity").equals(holder.getEntityId())) continue;
+            for (Object slot : (List<?>) call(sent, "getSlots")) {
+                if (!call(slot, "getFirst").toString().equals("MAINHAND")) continue;
+                Class<?> converter = type("org.bukkit.craftbukkit.inventory.CraftItemStack");
+                items.add((ItemStack) call(converter, "asBukkitCopy", call(slot, "getSecond")));
+            }
+        }
+        return items;
     }
 
     /** A copy: other threads may send something at the same time. */

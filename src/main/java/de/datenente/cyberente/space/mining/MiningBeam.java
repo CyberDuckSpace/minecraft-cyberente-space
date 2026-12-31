@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBeam;
 import de.datenente.cyberente.space.ores.DigSpeed;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.tools.HandMotion;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.MiningPower;
 import java.util.Collection;
@@ -80,7 +81,12 @@ final class MiningBeam {
 
     /** What all beams need. */
     record Services(
-            TaskScheduler scheduler, Messages messages, MiningTools tools, BlockMiner miner, BooleanSupplier enabled) {}
+            TaskScheduler scheduler,
+            Messages messages,
+            MiningTools tools,
+            BlockMiner miner,
+            HandMotion motion,
+            BooleanSupplier enabled) {}
 
     private final Services services;
     private final Player player;
@@ -115,6 +121,7 @@ final class MiningBeam {
     }
 
     void start() {
+        this.services.motion().works(this.player);
         TaskHandle task = this.services.scheduler().runOnTimer(this.player, this::tick, this::end, 1, 1);
         if (task == null) end();
     }
@@ -133,6 +140,7 @@ final class MiningBeam {
     private void end() {
         if (this.isOff) return;
         this.isOff = true;
+        this.services.motion().stops(this.player);
         this.onEnd.run();
     }
 
@@ -170,6 +178,7 @@ final class MiningBeam {
         this.nextBlock = this.tick + PAUSE_TICKS;
         // What is protected is not tried again and again
         this.isRefused = !this.services.miner().mine(this.player, aim.block(), aim.face());
+        this.services.motion().works(this.player);
         // Nobody holds the button of an empty one, and on Bedrock nobody has to switch it off
         if (!this.services.tools().checkBattery(this.player)) stop();
     }
