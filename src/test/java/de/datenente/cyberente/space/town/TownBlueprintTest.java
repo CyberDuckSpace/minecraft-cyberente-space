@@ -100,6 +100,26 @@ class TownBlueprintTest {
         }
     }
 
+    /** In every place there is a floor to walk on in front of it, and the ducks still get by. */
+    @Test
+    void anUpgradeBenchHasRoomInTheWorkshop() {
+        assertEquals(3, TownBlueprint.benches().size());
+        for (var bench : TownBlueprint.benches()) {
+            BlockPos feet = bench.feet();
+            assertTrue(at(feet).equals("air") && at(feet.up(1)).equals("air"), feet.toString());
+            assertNotNull(TOWN.blocks().get(feet.up(-1)), "no floor");
+            BlockPos front =
+                    new BlockPos(bench.look().getModX(), 0, bench.look().getModZ()).plus(feet);
+            assertTrue(canStand(front) && onFoot().contains(front), "nobody gets to " + feet);
+            BlockPos back =
+                    new BlockPos(-bench.look().getModX(), 0, -bench.look().getModZ()).plus(feet);
+            assertTrue(!isFree(back), "no wall behind " + feet);
+            for (Spot spot : LAYOUT.spots()) {
+                assertTrue(Math.hypot(spot.feet().x() - feet.x(), spot.feet().z() - feet.z()) > 2, spot.id());
+            }
+        }
+    }
+
     @Test
     void itIsTheSameEachTime() {
         assertEquals(TOWN, TownBlueprint.create());

@@ -27,7 +27,8 @@ in den Missionen.
 - **Kein Geld aus dem Nichts:** Vega zahlt immer weniger, als Item oder Zutaten im Shop kosten, auch über Rezepte und Dorfbewohner, die Smaragde geben. Darum ist
   der Smaragd nur 2 wert: Ein geheilter Dorfbewohner gibt einen für einen Eisenbarren. Wer mit Dorfbewohnern endlos Smaragde macht, stößt an die Tagesgrenze.
 - **Abgeben lohnt mehr als verkaufen:** Kristalle, Marserz und Leuchtharz bringen beim Leiter mehr als bei Vega. 16 Leuchtharz: 130 und ein Coin-Item zu 40 statt 96.
-- **Waren der Enten sind nur für Missionen da:** Vega kauft sie nicht, Rezepte gibt es nicht, und als Papier für Dorfbewohner sind sie zu teuer. Wer sie kauft und
+- **Erfindungen kosten Teile statt Coins:** Die Waren dafür machen beim Entenmarkt 46 bis 102 Coins aus, dazu kommt etwas aus der Welt. Damit liegen sie zwischen Med-Kit und Energieklinge; Vega kauft sie nicht.
+- **Waren der Enten sind nur für Missionen und Erfindungen da:** Vega kauft sie nicht, Rezepte gibt es nicht, und als Papier für Dorfbewohner sind sie zu teuer. Wer sie kauft und
   gleich abgibt, behält je Stufe höchstens 25 Coins, bei der Tagesmission rund 90 oder 125. Mehr lohnen sich die Missionen, für die man laufen muss.
 - **Rennen sind Spaß, kein Verdienst:** Einsätze wandern nur zwischen den Spielern. Vom Server kommt ein Coin je 50 Blöcke Rennen, zusammen höchstens 100
   (kleinste Strecke mit 3 Runden etwa 16), und nur, wenn mindestens zwei ins Ziel kommen. Geteilt wird es wie der Topf.
@@ -55,6 +56,7 @@ in den Missionen.
 | **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
 | **Module** | 30 bis 400 je Stufe, alle zusammen 4370; wer ein eingebautes verbessert, zahlt nur die nächste Stufe, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
 | **Entenmarkt** (Quakenburg) | Seerosentee 3 · Teichkekse 2 · Daunenkissen 6 · Schilfkorb 4 · Messingzahnrad 4 · Kupferfeder 3 · Uhrwerk 12 |
+| **Werkstatt** (Quakenburg) | Umlackieren 10 je Fahrzeug · Reparieren wie überall · Erfindungen in Waren: Federleicht-Schirm 102 · Teichtreter-Stiefel 80 · Aufzieh-Entchen 64 · Quakophon 46 |
 | **Strom** (`battery`, alle Stationen) | Energiezelle 20 · Ladepad 400, in jeder Station, jeder Nebenbasis und in Quakenburg liegt eins kostenlos |
 | **Reparatur** (`battery`, ganz abgenutzt) | Gravitationslaser 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |

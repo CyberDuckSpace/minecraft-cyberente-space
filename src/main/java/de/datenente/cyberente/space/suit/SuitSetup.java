@@ -265,6 +265,16 @@ public final class SuitSetup {
         return this.effects.laserShare(target);
     }
 
+    /** For somebody who does the work of a bench: it is open as long as the player stays near. */
+    public void openBench(Player player) {
+        this.bench.openAt(player, player.getLocation(), false);
+    }
+
+    /** The same, only for repairs. */
+    public void openRepairs(Player player) {
+        this.bench.openAt(player, player.getLocation(), true);
+    }
+
     /** The server stops: first the items of players. */
     public void closeBench() {
         this.bench.close();

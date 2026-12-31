@@ -1,5 +1,6 @@
 package de.datenente.cyberente.space.town.build;
 
+import de.datenente.cyberente.space.planets.PlanetBase.Spot;
 import de.datenente.cyberente.space.moon.station.Area;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.PadPlaces;
@@ -117,6 +118,11 @@ public record TownBlueprint(
         TubePost.addTo(town);
         Greenery.addTo(town);
         return new TownBlueprint(town.blocks(), inOrderOfTheTour(town.layout()), town.signs(), padFloors(town));
+    }
+
+    /** Where the upgrade bench can stand in the workshop, the best place first. */
+    public static List<Spot> benches() {
+        return WorkshopKit.BENCHES;
     }
 
     private static List<BlockPos> padFloors(TownDraft town) {
