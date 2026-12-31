@@ -189,6 +189,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("planes", () -> new PlaneChecks(this).run());
         group("combat", () -> new CombatChecks(this).run());
         group("upgrades", () -> new UpgradeChecks(this).run());
+        group("battery", () -> new BatteryChecks(this).run());
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
     }
