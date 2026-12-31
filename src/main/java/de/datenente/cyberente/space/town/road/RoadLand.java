@@ -51,6 +51,7 @@ final class RoadLand implements RoadSearch.Land {
     private final Map<ChunkPos, ChunkSnapshot> chunks;
     private final Predicate<Material> natural;
     private final Predicate<Column> isOurs;
+    private final Predicate<Column> isTown;
     private final int minHeight;
     private final int maxHeight;
 
@@ -60,16 +61,19 @@ final class RoadLand implements RoadSearch.Land {
     /**
      * @param natural what lies and grows there by itself
      * @param isOurs where only the plugin builds: close to those blocks a road is fine
+     * @param isTown the ground of the town, which has its own streets: the road ends in front of it
      */
     RoadLand(
             Map<ChunkPos, ChunkSnapshot> chunks,
             Predicate<Material> natural,
             Predicate<Column> isOurs,
+            Predicate<Column> isTown,
             int minHeight,
             int maxHeight) {
         this.chunks = chunks;
         this.natural = natural;
         this.isOurs = isOurs;
+        this.isTown = isTown;
         this.minHeight = minHeight;
         this.maxHeight = maxHeight;
     }
@@ -80,7 +84,7 @@ final class RoadLand implements RoadSearch.Land {
     }
 
     private Optional<Ground> look(Column column) {
-        if (!isKnown(column) || isNearBuilt(column)) return Optional.empty();
+        if (this.isTown.test(column) || !isKnown(column) || isNearBuilt(column)) return Optional.empty();
         int y = highest(column);
         while (y > this.minHeight && isAbove(type(column, y))) y--;
         Material surface = type(column, y);
