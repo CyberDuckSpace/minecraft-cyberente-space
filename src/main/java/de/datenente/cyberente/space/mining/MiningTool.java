@@ -38,7 +38,7 @@ import org.bukkit.inventory.meta.components.ToolComponent;
 
 /**
  * A {@link HandTool} the game itself knows as a tool for stone and earth: so clients of Java and Bedrock calculate the same
- * speed, and drops are as with a pickaxe. It has no durability, so it never wears out.
+ * speed, and drops are as with a pickaxe. It has no durability of the game, so it never breaks.
  */
 public abstract class MiningTool extends HandTool {
 

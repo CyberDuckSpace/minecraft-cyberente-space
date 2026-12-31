@@ -25,6 +25,8 @@ package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.space.battery.DeviceKind;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
@@ -51,6 +53,8 @@ final class GunListener implements Listener {
     private final Track<GunPower> levels;
     private final Messages messages;
     private final BedrockPlayers bedrockPlayers;
+    private final DeviceKind kind;
+    private final DevicePower power;
     private final BooleanSupplier enabled;
 
     GunListener(
@@ -59,12 +63,16 @@ final class GunListener implements Listener {
             Track<GunPower> levels,
             Messages messages,
             BedrockPlayers bedrockPlayers,
+            DeviceKind kind,
+            DevicePower power,
             BooleanSupplier enabled) {
         this.gun = gun;
         this.shot = shot;
         this.levels = levels;
         this.messages = messages;
         this.bedrockPlayers = bedrockPlayers;
+        this.kind = kind;
+        this.power = power;
         this.enabled = enabled;
     }
 
@@ -121,9 +129,11 @@ final class GunListener implements Listener {
         }
         // The same click can arrive several times, a held button goes on clicking
         ItemStack item = player.getInventory().getItemInMainHand();
-        if (player.hasCooldown(item)) return;
-        GunPower power = this.levels.at(this.gun.levels(item));
-        player.setCooldown(item, power.pause());
-        this.shot.fire(player, player.getEyeLocation(), power);
+        if (player.hasCooldown(item) || !this.power.check(player, item, this.kind)) return;
+        GunPower strength = this.levels.at(this.gun.levels(item));
+        player.setCooldown(item, strength.pause());
+        this.shot.fire(player, player.getEyeLocation(), strength);
+        this.power.use(player, item, this.kind, 1);
+        this.power.show(player, item, this.kind);
     }
 }

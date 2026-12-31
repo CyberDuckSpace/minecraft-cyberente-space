@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.suit.effects;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.suit.improvements.Improvement;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
@@ -52,8 +53,13 @@ public final class SuitEffects {
 
     private static final int INTERVAL_TICKS = 10;
 
-    /** What the effects ask about the server and its players. */
-    public record Surroundings(Predicate<World> spaceWorld, Predicate<Player> bedrock, Predicate<Player> hidden) {}
+    /**
+     * What the effects ask about the server and its players.
+     *
+     * @param battery of the jetpack
+     */
+    public record Surroundings(
+            Predicate<World> spaceWorld, Predicate<Player> bedrock, Predicate<Player> hidden, DevicePower battery) {}
 
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
@@ -78,7 +84,7 @@ public final class SuitEffects {
         this.rules = rules;
         this.enabled = enabled;
         this.nightVision = new NightVision(surroundings.spaceWorld());
-        this.jetpack = new Jetpack(scheduler, messages, surroundings.hidden());
+        this.jetpack = new Jetpack(scheduler, messages, surroundings.battery(), surroundings.hidden());
         this.scanner = new Scanner(plugin, scheduler, messages, surroundings.bedrock());
     }
 

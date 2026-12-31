@@ -29,6 +29,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.gravity.HeavyKind;
@@ -110,7 +111,8 @@ final class GravityChecks {
                 new CarViewers(core.getBedrockPlayers(), player -> false),
                 new LaserHands(
                         new GravityLaser(messages),
-                        new Track<>(GravityPower.DEVICE, Map.of(), () -> false, GravityPower::of)),
+                        new Track<>(GravityPower.DEVICE, Map.of(), () -> false, GravityPower::of),
+                        DevicePower.ENDLESS),
                 enabled::get));
         HeavyOwner owner = new HeavyOwner() {
             @Override

@@ -70,6 +70,11 @@ final class BlockMiner {
         return isBroken;
     }
 
+    /** Whether the blocks that break right now are those around another one. */
+    boolean isTakingAlong(Player player) {
+        return this.busy.contains(player.getUniqueId());
+    }
+
     /**
      * While this block breaks and nobody is against it.
      *

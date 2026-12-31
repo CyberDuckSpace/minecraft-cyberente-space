@@ -69,6 +69,10 @@ final class MiningListener implements Listener {
             player.sendActionBar(this.messages.text(problem));
             return;
         }
+        if (!this.tools.checkBattery(player)) {
+            event.setCancelled(true);
+            return;
+        }
         this.tools.fit(player);
         this.miner.aim(player, block, event.getBlockFace());
     }
@@ -80,17 +84,18 @@ final class MiningListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        if (this.tools.isHeldBy(event.getPlayer()) && problem(event.getBlock()) != null) event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (!this.tools.isHeldBy(player)) return;
+        if (problem(event.getBlock()) != null || !this.tools.checkBattery(player)) event.setCancelled(true);
     }
 
     /** Nobody was against it. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBroken(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (this.tools.isHeldBy(player)) {
-            this.miner.takeAlong(
-                    player, event.getBlock(), this.tools.power(player).blocks());
-        }
+        if (!this.tools.isHeldBy(player) || this.miner.isTakingAlong(player)) return;
+        this.miner.takeAlong(player, event.getBlock(), this.tools.power(player).blocks());
+        this.tools.drain(player);
     }
 
     /** It would take the luck away and give experience for it, and the tool gets it back with the next click. */

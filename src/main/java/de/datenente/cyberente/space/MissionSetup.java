@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.combat.gear.CombatGear;
@@ -54,14 +55,16 @@ final class MissionSetup {
     private final SpaceContext context;
     private final Moon moon;
     private final GearSetup gear;
+    private final DevicePower battery;
 
     /** For what else is too heavy than the cargo of missions. */
     private @Nullable HeavyObjects heavyObjects;
 
-    MissionSetup(SpaceContext context, Moon moon, GearSetup gear) {
+    MissionSetup(SpaceContext context, Moon moon, GearSetup gear, DevicePower battery) {
         this.context = context;
         this.moon = moon;
         this.gear = gear;
+        this.battery = battery;
     }
 
     MissionModule missions(
@@ -82,7 +85,8 @@ final class MissionSetup {
                 this.context.messages(),
                 this.context.features(),
                 rules,
-                upgrades.gravityLaser());
+                upgrades.gravityLaser(),
+                this.battery);
         this.heavyObjects = gravity.objects();
         ItemStack crystal = this.context.ores().get(PlanetOre.MOON_CRYSTAL).create(1);
         GunModule guns = new GunModule(
@@ -93,14 +97,16 @@ final class MissionSetup {
                 this.context.features(),
                 rules,
                 new GunModule.Tracks(upgrades.laserGun(), upgrades.laserRifle()),
-                crystal);
+                crystal,
+                this.battery);
         CombatGear gear = new CombatGear(
                 this.context.plugin(),
                 this.context.core(),
                 this.context.messages(),
                 this.context.features(),
                 combat,
-                crystal);
+                crystal,
+                this.battery);
         return new MissionModule(
                 new MissionModule.Services(
                         this.context.plugin(),

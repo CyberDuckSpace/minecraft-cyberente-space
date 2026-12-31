@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.mining;
 
+import de.datenente.cyberente.space.battery.DeviceKind;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.upgrades.MiningPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.Optional;
@@ -39,12 +41,19 @@ final class MiningTools {
     private final MiningLaser laser;
     private final Track<MiningPower> drillLevels;
     private final Track<MiningPower> laserLevels;
+    private final DevicePower battery;
 
-    MiningTools(MiningDrill drill, MiningLaser laser, Track<MiningPower> drillLevels, Track<MiningPower> laserLevels) {
+    MiningTools(
+            MiningDrill drill,
+            MiningLaser laser,
+            Track<MiningPower> drillLevels,
+            Track<MiningPower> laserLevels,
+            DevicePower battery) {
         this.drill = drill;
         this.laser = laser;
         this.drillLevels = drillLevels;
         this.laserLevels = laserLevels;
+        this.battery = battery;
     }
 
     MiningLaser laser() {
@@ -79,6 +88,25 @@ final class MiningTools {
             if (!fitted.equals(held)) items.setItemInMainHand(fitted);
         });
     }
+
+    // region Battery
+    /** Whether the tool in the main hand can mine right now; if not the player reads why. */
+    boolean checkBattery(Player player) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        return this.battery.check(player, held, kind(held));
+    }
+
+    /** It mined something, one block or several at once. */
+    void drain(Player player) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        this.battery.use(player, held, kind(held), 1);
+        this.battery.show(player, held, kind(held));
+    }
+
+    private DeviceKind kind(ItemStack held) {
+        return this.laser.is(held) ? DeviceKind.MINING_LASER : DeviceKind.MINING_DRILL;
+    }
+    // endregion
 
     /** 0 for everything else: only these find more of the ores of the planets. */
     int luck(ItemStack item) {

@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.tools.HandToolListener;
@@ -47,6 +48,7 @@ public final class MiningModule {
      * @param crystal a moon crystal, for the recipes
      * @param drillLevels what the levels of the drill bring
      * @param laserLevels what the levels of the laser bring
+     * @param battery of both
      */
     public MiningModule(
             JavaPlugin plugin,
@@ -56,10 +58,11 @@ public final class MiningModule {
             Features features,
             ItemStack crystal,
             Track<MiningPower> drillLevels,
-            Track<MiningPower> laserLevels) {
+            Track<MiningPower> laserLevels,
+            DevicePower battery) {
         MiningDrill drill = new MiningDrill(messages);
         MiningLaser laser = new MiningLaser(messages);
-        this.tools = new MiningTools(drill, laser, drillLevels, laserLevels);
+        this.tools = new MiningTools(drill, laser, drillLevels, laserLevels, battery);
         BooleanSupplier enabled = features.when(Feature.MINING_TOOLS);
         BlockMiner miner = new BlockMiner();
         PluginManager events = plugin.getServer().getPluginManager();

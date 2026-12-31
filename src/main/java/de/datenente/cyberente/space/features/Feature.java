@@ -111,6 +111,8 @@ public enum Feature implements Switch<Feature> {
     COMBAT_SUIT("feature.combat-suit", SUIT_MODULES),
     /** Levels for weapons, mining tools, gravity laser and tractor beams at the suit bench; bought ones stay saved while it is off. */
     UPGRADES("feature.value-upgrades", SUIT_MODULES),
+    /** Weapons, mining tools and jetpack have a battery and wear; both stay saved in them while it is off. The bench repairs. */
+    BATTERY("feature.battery", SUIT_MODULES),
     /** Planting chickens on farmland. */
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
@@ -222,6 +224,7 @@ public enum Feature implements Switch<Feature> {
                             SUIT_MODULES,
                             COMBAT_SUIT,
                             UPGRADES,
+                            BATTERY,
                             MINING_TOOLS,
                             CHICKEN,
                             CHICKEN_REWARD,

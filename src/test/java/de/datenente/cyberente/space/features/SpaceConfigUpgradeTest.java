@@ -62,7 +62,7 @@ class SpaceConfigUpgradeTest {
     static final Map<String, String> MOVES = moves();
 
     /** Switches that came after the live file: they are off. */
-    private static final Set<String> YOUNGER = Set.of("duck_town");
+    private static final Set<String> YOUNGER = Set.of("duck_town", "battery");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
@@ -110,6 +110,7 @@ class SpaceConfigUpgradeTest {
         moves.put("suit_modules", "gear.suitModules");
         moves.put("combat_suit", "gear.combatSuit");
         moves.put("upgrades", "gear.upgrades");
+        moves.put("battery", "gear.battery");
         moves.put("guns", "gear.guns");
         moves.put("lasers", "gear.lasers");
         moves.put("gravity_laser", "gear.gravityLaser");
