@@ -34,6 +34,8 @@ Nur, was noch offen ist. Was schon geprüft ist und wie, steht im [Archiv](../ar
 - **Mond:** Zugänge der Station, Gelände und Biome, Flug, Krater und Schaden der Meteoroiden, Laser setzen und schießen, Höhe von Kuhhelm und Laser-Kopf auf Bedrock
   (`generate_cow_helmet.py`, `generate_laser_head.py` im Pack). Strukturen seit 3.10.2: `/locate structure cyberente:moon_*`, Höhe, Drehung, Beute, keine an der Station.
 - **Erde, Nether, End:** wie lange das Anlegen den Server anhält, Lage der Stationen, Drache an der Kuppel, Portale.
+- **Quakenburg** (`duckTown`): Aussehen im Spiel, Lage auf der Erde der Live-Server, Straße bei steilem Gelände und Wasser, wie stark das Suchen und Bauen den Server
+  bremst, Neustart mitten im Bau, Folia.
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
   Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel. Braucht das

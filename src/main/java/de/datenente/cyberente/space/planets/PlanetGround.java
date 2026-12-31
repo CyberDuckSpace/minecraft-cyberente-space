@@ -134,7 +134,8 @@ public final class PlanetGround {
         return GROUND.contains(type);
     }
 
-    static boolean isOpen(Material type) {
+    /** What is no {@link #isGround ground}. */
+    public static boolean isOpen(Material type) {
         return !isGround(type);
     }
 
@@ -143,7 +144,7 @@ public final class PlanetGround {
         return WILD.contains(type);
     }
 
-    static boolean isLiquid(Material type) {
+    public static boolean isLiquid(Material type) {
         return LIQUIDS.contains(type);
     }
 

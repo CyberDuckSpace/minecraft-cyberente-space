@@ -1,0 +1,171 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import de.datenente.cyberente.space.town.build.TownBlueprint;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+
+/** Quakenburg: built near the station of the earth when it is switched on, protected and with a warp. */
+final class TownChecks {
+
+    private static final String EARTH = "earth";
+    private static final String MARK = "quakenburg_town";
+    private static final String WARP = "quakenburg";
+    private static final NamespacedKey ROAD = new NamespacedKey("cyberente", "quakenburg_road");
+
+    /** Around the middle of the station of the earth. */
+    private static final int STATION = 40;
+
+    private final SpaceServerTest server;
+    private final BaseChecks bases;
+
+    TownChecks(SpaceServerTest server, BaseChecks bases) {
+        this.server = server;
+        this.bases = bases;
+    }
+
+    void run() {
+        this.server.check("without its switch there is no town", () -> {
+            this.server.space("enable earth");
+            BaseChecks.patiently(() -> this.bases.isDone(EARTH, "earth_station"), "no station");
+            isTrue(this.bases.mark(EARTH, MARK) == null, "it has a place");
+            isTrue(SpaceServerTest.warps().find(WARP).isEmpty(), "there is a warp");
+        });
+        this.server.check("the town is built and leaves the station as it is", () -> {
+            List<String> before = station();
+            this.server.space("enable duck_town");
+            BaseChecks.patiently(() -> this.bases.isDone(EARTH, MARK), "no town");
+            eventually(() -> SpaceServerTest.warps().find(WARP).isPresent(), "no warp");
+            isTrue(before.equals(station()), "the station is not the same");
+        });
+        this.server.check("every block of the town is where it belongs", this::isComplete);
+        this.server.check("the town is protected, the land behind it is not", () -> {
+            isTrue(this.bases.isProtected(town(0, 0, 0)), "the middle");
+            isTrue(this.bases.isProtected(town(0, 1, TownBlueprint.RADIUS)), "the edge");
+            int far = 3 * TownBlueprint.RADIUS;
+            int[] station = this.bases.mark(EARTH, "earth_station");
+            int[] town = this.bases.mark(EARTH, MARK);
+            // On the side that is away from the station
+            int dx = Integer.signum(town[0] - station[0]) * far;
+            int dz = Integer.signum(town[2] - station[2]) * far;
+            isTrue(!this.bases.isProtected(town(dx, 0, dz)), "far away");
+        });
+        this.server.check("a road leads to the town", () -> {
+            World earth = earth();
+            BaseChecks.patiently(
+                    () -> this.server.onServer(
+                            () -> earth.getPersistentDataContainer().has(ROAD)),
+                    "no road");
+        });
+        this.server.check("switched off the town stays and stays protected, without the warp", () -> {
+            this.server.space("disable duck_town");
+            eventually(() -> SpaceServerTest.warps().find(WARP).isEmpty(), "still a warp");
+            isTrue(this.bases.isDone(EARTH, MARK), "it is gone");
+            isTrue(this.bases.isProtected(town(0, 0, 0)), "not protected");
+            this.server.space("disable earth");
+        });
+    }
+
+    private void isComplete() throws Exception {
+        Map<Long, Map<Location, String>> chunks = new HashMap<>();
+        World earth = earth();
+        int[] mark = this.bases.mark(EARTH, MARK);
+        for (Map.Entry<BlockPos, String> block : TownBlueprint.create().blocks().entrySet()) {
+            BlockPos pos = block.getKey();
+            Location place = new Location(earth, mark[0] + pos.x(), mark[1] + pos.y(), mark[2] + pos.z());
+            chunks.computeIfAbsent(Chunk.getChunkKey(place), key -> new HashMap<>())
+                    .put(place, block.getValue());
+        }
+        List<String> wrong = new ArrayList<>();
+        for (Map<Location, String> blocks : chunks.values()) {
+            Location any = blocks.keySet().iterator().next();
+            this.bases.isProtected(any);
+            wrong.addAll(this.server.at(any, () -> differences(blocks)));
+        }
+        isTrue(
+                wrong.isEmpty(),
+                wrong.size() + " blocks: " + wrong.stream().limit(5).toList());
+    }
+
+    private List<String> differences(Map<Location, String> blocks) {
+        List<String> wrong = new ArrayList<>();
+        blocks.forEach((place, wanted) -> {
+            BlockData data = this.server.getServer().createBlockData(wanted);
+            Block block = place.getBlock();
+            // Grass spreads, leaves count their distance and water flows
+            if (data.getMaterial() == block.getType()) return;
+            wrong.add(wanted + " is " + block.getType() + " at " + place.toVector());
+        });
+        return wrong;
+    }
+
+    /** All blocks around the middle of the station. */
+    private List<String> station() throws Exception {
+        World earth = earth();
+        int[] mark = this.bases.mark(EARTH, "earth_station");
+        List<String> types = new ArrayList<>();
+        for (int x = (mark[0] - STATION) >> 4; x <= (mark[0] + STATION) >> 4; x++) {
+            for (int z = (mark[2] - STATION) >> 4; z <= (mark[2] + STATION) >> 4; z++) {
+                Location corner = new Location(earth, x << 4, mark[1], z << 4);
+                this.bases.isProtected(corner);
+                types.add(this.server.at(corner, () -> types(corner)));
+            }
+        }
+        return types;
+    }
+
+    private static String types(Location corner) {
+        StringBuilder types = new StringBuilder();
+        for (int i = 0; i < 16 * 16 * 24; i++) {
+            Block block = corner.getBlock().getRelative(i & 15, (i >> 8) - 2, i >> 4 & 15);
+            // Grass grows and dies on its own
+            boolean isSolid = block.getType().isOccluding() && block.getType() != Material.GRASS_BLOCK;
+            types.append(isSolid ? block.getType().name() : "").append(' ');
+        }
+        return types.toString();
+    }
+
+    private World earth() throws Exception {
+        return this.server.onServer(() -> this.server.getServer().getWorld(EARTH));
+    }
+
+    private Location town(int dx, int dy, int dz) throws Exception {
+        int[] mark = this.bases.mark(EARTH, MARK);
+        return new Location(earth(), mark[0] + dx, mark[1] + dy, mark[2] + dz);
+    }
+}

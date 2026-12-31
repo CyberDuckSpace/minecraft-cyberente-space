@@ -23,14 +23,37 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import java.util.List;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
 final class TownSetup {
 
+    private final SpaceContext context;
     private final Towns towns = new Towns();
     private final RoleActions actions = new RoleActions();
+
+    TownSetup(SpaceContext context) {
+        this.context = context;
+    }
+
+    /** The town with its road, its protection and its warp. */
+    void world(List<PlanetStation> planets, StationZone zone) {
+        PlanetStation earth = planets.stream()
+                .filter(station -> station.planet() == Planet.EARTH)
+                .findFirst()
+                .orElseThrow();
+        TownModule town = new TownModule(
+                this.context.logger(), this.context.scheduler(), this.context.features(), earth, zone, this.towns);
+        town.addWarp(this.context.cyberEnte().getWarps(), this.context.messages());
+        this.context.listen(town);
+        town.start();
+    }
 
     /** Where the town is, for everything that happens there. */
     Towns towns() {
