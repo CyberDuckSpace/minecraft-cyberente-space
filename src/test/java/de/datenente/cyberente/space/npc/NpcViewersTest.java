@@ -62,8 +62,7 @@ class NpcViewersTest {
                         "cyberente:entity/npc/orion",
                         "cyberente:entity/npc/nova",
                         "cyberente:entity/npc/vega",
-                        // Iris has none of her own yet
-                        "cyberente:entity/npc/gaia",
+                        "cyberente:entity/npc/iris",
                         "cyberente:entity/npc/prisoner"),
                 Arrays.stream(NpcSkin.values())
                         .map(skin -> skin.texture().asString())
