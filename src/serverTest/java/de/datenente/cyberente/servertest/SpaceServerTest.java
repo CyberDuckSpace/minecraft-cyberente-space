@@ -196,6 +196,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
         group("residents", () -> new TownResidentChecks(this).run());
+        group("cable", () -> new TownCableChecks(this).run());
     }
 
     @Override

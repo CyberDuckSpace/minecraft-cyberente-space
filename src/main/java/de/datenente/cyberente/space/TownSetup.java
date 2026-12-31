@@ -30,10 +30,13 @@ import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.shop.ShopModule;
+import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.TownRefit;
 import de.datenente.cyberente.space.town.TownSigns;
 import de.datenente.cyberente.space.town.Towns;
+import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
 import de.datenente.cyberente.space.town.missions.TownMissions;
@@ -53,9 +56,12 @@ final class TownSetup {
     private final Towns towns = new Towns();
     private final RoleActions actions = new RoleActions();
     private final TownGoods goods;
+    private final TownFixtures fixtures;
 
     TownSetup(SpaceContext context) {
         this.context = context;
+        this.fixtures = new TownFixtures(context.scheduler());
+        context.listen(this.fixtures);
         BooleanSupplier selling = context.features().when(Feature.SHOP);
         BooleanSupplier enabled = context.features().when(Feature.DUCK_TOWN);
         this.goods = new TownGoods(
@@ -80,6 +86,31 @@ final class TownSetup {
             shop.openMarket(player);
             return true;
         });
+    }
+
+    /** The cable car over the pond, also in towns from before there was one. It stops with {@link CableCars#close}. */
+    CableCars cableCars(NpcViewers viewers) {
+        BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
+        CableCars cars = new CableCars(new CableCars.Services(
+                this.context.core().getPlatform().isFolia(),
+                this.context.plugin(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.fixtures,
+                viewers.bedrock(),
+                enabled));
+        TownRefit refit = new TownRefit(
+                this.context.logger(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.towns,
+                enabled,
+                cars::open);
+        this.context.features().onChange(Feature.DUCK_TOWN, on -> {
+            if (on) this.context.scheduler().runGlobal(refit::buildMissing);
+        });
+        cars.start();
+        return cars;
     }
 
     /** What the ducks sell. */

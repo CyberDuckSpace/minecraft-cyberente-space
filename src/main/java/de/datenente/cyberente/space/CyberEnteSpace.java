@@ -55,6 +55,7 @@ import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.utils.Shutdown;
@@ -100,6 +101,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable TradeSetup trade;
 
     private @Nullable RaceModule races;
+    private @Nullable CableCars cableCars;
     private @Nullable ShopModule shop;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
@@ -217,6 +219,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 StorageConfig.load(config, dataDirectory, getLogger()));
         RaceModule raceModule = tradeSetup.races(vehicleModule);
         this.races = raceModule;
+        this.cableCars = townSetup.cableCars(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;
         extraSetup.chickens();
@@ -251,6 +254,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         // Tasks first, so none touches a vehicle that is being removed
         Shutdown end = new Shutdown(getLogger());
         if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
+        if (this.cableCars != null) end.now("cable cars", this.cableCars::close);
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
         if (this.suits != null) end.now("suit bench", this.suits::closeBench);
