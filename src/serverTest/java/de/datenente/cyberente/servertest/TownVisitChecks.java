@@ -71,6 +71,8 @@ final class TownVisitChecks {
             for (TownLayout.Spot stall : this.layout.spots(Kind.STALL).subList(0, 4)) {
                 opens(guest, stall.id(), "Entenmarkt");
             }
+            opens(guest, "bank", "Bank");
+            opens(guest, FRIDOLIN, "Bestzeiten");
             opens(guest, FRIDOLIN, "Führung starten");
             guides(guest, other);
         } finally {

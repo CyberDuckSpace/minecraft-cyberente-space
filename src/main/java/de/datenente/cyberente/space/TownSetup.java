@@ -41,6 +41,7 @@ import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
 import de.datenente.cyberente.space.town.missions.TownMissions;
+import de.datenente.cyberente.space.town.residents.BankCounter;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
@@ -156,6 +157,7 @@ final class TownSetup {
 
     /** The ducks and Fridolin's tour. @return {@code /town} */
     Command residents(NpcViewers viewers, PondTimes times) {
+        this.actions.before(ResidentRole.BANK, new BankCounter(this.context.core())::open);
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
         Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
         DuckSpeech speech = new DuckSpeech(this.context.messages());

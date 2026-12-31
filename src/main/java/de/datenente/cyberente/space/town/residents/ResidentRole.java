@@ -36,6 +36,7 @@ public enum ResidentRole {
     MISSIONS,
     /** The inventor. */
     WORKSHOP,
+    /** Opens the bank. */
     BANK,
     HARBOUR,
     /** Shows the town. */

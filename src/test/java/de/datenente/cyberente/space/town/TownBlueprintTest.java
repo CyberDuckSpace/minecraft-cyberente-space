@@ -136,7 +136,7 @@ class TownBlueprintTest {
         assertEquals(
                 Set.of("repair_clock", "repair_pump", "repair_crane"),
                 Set.copyOf(LAYOUT.spots(Kind.REPAIR).stream().map(Spot::id).toList()));
-        Stream.concat(TownBlueprint.GATES.stream(), Stream.of("hall", "workshop", TownBlueprint.ARRIVAL))
+        Stream.concat(TownBlueprint.GATES.stream(), Stream.of("hall", "bank", "workshop", TownBlueprint.ARRIVAL))
                 .forEach(TownBlueprintTest::spot);
         List<Spot> buoys = LAYOUT.spots(Kind.BUOY);
         assertEquals(8, buoys.size());

@@ -57,6 +57,8 @@ public record TownLayout(int radius, List<Spot> spots, List<Way> ways) {
         HALL,
         /** Of the inventor, in front of the workshop. */
         WORKSHOP,
+        /** Of the duck with the money, beside the town hall. */
+        BANK,
         /** A stop of the tour, in the order of the tour. */
         TOUR,
         /** In front of something that can break. */

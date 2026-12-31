@@ -243,7 +243,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
                 '{"configVersion": 14, "enabled": true, "notify": false, "checkOnStart": false, "checkIntervalMinutes": 0}'
         new File(coreData, "updater-lock.json").text = groovy.json.JsonOutput.toJson(
                 [resourcePack: [url: "https://localhost/pack.zip", sha1: "0" * 40, version: "99.0.0"]])
-        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}}'
+        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}, "money": {"enabled": true, "bank": true}}'
         // Written before missions could fail; the new ones are added to it
         def space = new File(folder, "plugins/CyberEnte-Space")
         space.mkdirs()
