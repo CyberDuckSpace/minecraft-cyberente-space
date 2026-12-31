@@ -86,6 +86,8 @@ public enum Feature implements Switch<Feature> {
     MARS_ANIMALS("feature.mars-animals", MARS),
     /** The world {@code earth} with its station; it is made once and stays. The old main world has nothing to do with it. */
     EARTH("feature.earth", null),
+    /** The town of the ducks near the station of the earth; it is built once and stays. */
+    DUCK_TOWN("feature.duck-town", EARTH),
     /** The world {@code nether}; only a portal on the new earth leads there. */
     NETHER("feature.nether", EARTH),
     /** The world {@code end}. */
@@ -196,6 +198,7 @@ public enum Feature implements Switch<Feature> {
                     case MOON,
                             MARS,
                             EARTH,
+                            DUCK_TOWN,
                             NETHER,
                             END,
                             VERDANIA,
