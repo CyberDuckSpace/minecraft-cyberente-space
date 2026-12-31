@@ -1,7 +1,6 @@
 # Preise und Verdienst
 
-Wie Verdienen und Kaufen zusammenpassen. Alle Preise in Space Coins. Ändern: [`shop.json`](configuration.md#shop), Lager in `config.json`, Module in
-`suit.json`, Waffen und Strahlen in `upgrades.json`, Lohn in `missions.json`. `EconomyTest` prüft die mitgelieferten Dateien.
+Alle mitgelieferten Preise in Space Coins, und warum sie zusammenpassen. Ändern: [Konfiguration](configuration.md). `EconomyTest` prüft die mitgelieferten Dateien.
 
 ## Was man verdient
 
@@ -44,7 +43,7 @@ in den Missionen.
 |---|---|
 | **Grundausstattung** | Leine 5 · 16 Weizen 6 · 32 Fackeln 4 · 16 Brot 8 · 16 Steaks 12 · 8 Weltraum-Rationen 20 · 8 Eisen 20 · 16 Redstone 8 · Steinspitzhacke 3 |
 | **Mining** (Erde) | Bohrer 300 · Mining-Laser 2500 |
-| **Werkzeug** | Eisenspitzhacke 15 · Gravity Gun 150 · Abwehr-Laser 250 |
+| **Werkzeug** | Eisenspitzhacke 15 · Gravitationslaser 150 · Abwehr-Laser 250 |
 | **Autos** | Kleinwagen 350 · Klassisch 450 · Limousine 550 · Bus 600 · Sportwagen 900 · Raumauto 1000 · Kampfauto 1100 · Panzerwagen 4000 |
 | **Boote** | Fischerboot 300 · Motorboot 450 · Rennboot 700 |
 | **Schiffe** | UFO 1200 · Späher 2500 · Rettungsschiff 3500 · Frachter 5000 · Jäger 10000 |
@@ -55,15 +54,41 @@ in den Missionen.
 | **Kampf ohne `combatGear` und `guns`** | Eisenschwert 12 · Schild 10 · Bogen 10 · 32 Pfeile 8 · goldener Apfel 25 |
 | **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
 | **Module** | 30 bis 400 je Stufe, alle zusammen 4370; wer ein eingebautes verbessert, zahlt nur die nächste Stufe, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
-| **Verbesserungen am Kampfanzug** (je Teil) | Stufe 1 bis 7: 150, 400, 1000, 1600, 2300, 3200, 4500, zusammen 13150. Dazu 8, 12, 16, 20, 24, 28, 32 Mondkristalle und 2, 10, 20, 26, 32, 38, 44 Marserz, ab Stufe 6 noch 16, 24 Leuchtharz. Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz. Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650 |
-| **Stufen für Laser Gun, Gravity Gun, Traktorstrahl, Bohrer, Mining-Laser** (je Wert, je Item oder Schiff) | Stufe 1 bis 7: 60, 150, 350, 600, 900, 1300, 1800, zusammen 5160. Dazu 2, 4, 12, 14, 16, 20, 24 Mondkristalle, damit auch ohne Geld keine Stufe umsonst ist, ab Stufe 3 auch 10, 14, 18, 22, 28 Marserz, ab Stufe 6 noch 6, 12 Leuchtharz. Der Schaden von Laser Gun, Lasergewehr und Energieklinge hat 10 Stufen: 2400, 3100 und 4000 kommen dazu, zusammen 14660, mit 28, 32, 36 Mondkristallen, 34, 40, 46 Marserz und 18, 24, 30 Leuchtharz. Alles zusammen: Energieklinge 14660, Laser Gun 21880 (Feuertempo hat 5 Stufen), Gravity Gun 10880 (Kraft hat 3), Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770. Bei ihnen kosten zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800, weil sie viel mehr bringen |
-| **Stufen für das Lasergewehr** (je Item) | wie oben. Schaden und Feuertempo haben 10 Stufen, Durchschuss 2. Alles zusammen 34690 |
 | **Entenmarkt** (Quakenburg) | Seerosentee 3 · Teichkekse 2 · Daunenkissen 6 · Schilfkorb 4 · Messingzahnrad 4 · Kupferfeder 3 · Uhrwerk 12 |
 | **Strom** (`battery`, alle Stationen) | Energiezelle 20 · Ladepad 400, in jeder Station, jeder Nebenbasis und in Quakenburg liegt eins kostenlos |
-| **Reparatur** (`battery`, ganz abgenutzt) | Gravity Gun 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
+| **Reparatur** (`battery`, ganz abgenutzt) | Gravitationslaser 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
-| **Vega zahlt, Hauptstation** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
+| **Vega zahlt, Hauptstation und Erde** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
 | **Vega zahlt, Mond** | Mondkristall 5 · Eisen 1 · Gold 2 |
-| **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 · Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |
+| **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 |
+| **Vega zahlt, Mars, Nether und End** | Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |
 | **Vega zahlt, Verdania** | Leuchtharz 6 |
+
+## Stufen
+
+Preis je Stufe in Coins, dazu Mondkristalle, Marserz und Leuchtharz. Material ist immer dabei, damit auch ohne Geld keine Stufe umsonst ist.
+
+**Verbesserungen am Kampfanzug,** je Teil:
+
+| Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | alle |
+|---|---|---|---|---|---|---|---|---|
+| Coins | 150 | 400 | 1000 | 1600 | 2300 | 3200 | 4500 | 13150 |
+| Mondkristalle | 8 | 12 | 16 | 20 | 24 | 28 | 32 | |
+| Marserz | 2 | 10 | 20 | 26 | 32 | 38 | 44 | |
+| Leuchtharz | – | – | – | – | – | 16 | 24 | |
+
+- Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz.
+- Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650.
+
+**Waffen, Mining und Strahlen,** je Wert, je Item oder Schiff. Stufe 8 bis 10 haben nur der Schaden von Laser Gun, Lasergewehr und Energieklinge und das Feuertempo des Lasergewehrs:
+
+| Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Coins | 60 | 150 | 350 | 600 | 900 | 1300 | 1800 | 2400 | 3100 | 4000 |
+| Mondkristalle | 2 | 4 | 12 | 14 | 16 | 20 | 24 | 28 | 32 | 36 |
+| Marserz | – | – | 10 | 14 | 18 | 22 | 28 | 34 | 40 | 46 |
+| Leuchtharz | – | – | – | – | – | 6 | 12 | 18 | 24 | 30 |
+
+- Sieben Stufen kosten zusammen 5160, zehn 14660. Teurer, weil sie viel mehr bringen: zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800.
+- Alles zusammen: Energieklinge 14660, Laser Gun 21880, Lasergewehr 34690, Gravitationslaser 10880, Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770.

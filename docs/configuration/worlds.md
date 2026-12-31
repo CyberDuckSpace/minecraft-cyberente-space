@@ -1,0 +1,52 @@
+# Welten einstellen
+
+[Konfiguration](../configuration.md) · Schalter: [`worlds`](switches.md#worlds), [`life`](switches.md#life)
+
+## Welten anlegen
+
+- **Lobby, Mond und Mars** legt ein Admin an: `/worlds generate lobby NORMAL LOBBY`, `moon NORMAL MOON`, `mars NORMAL MARS`. Station und Landeplatz entstehen dann von selbst.
+- **Erde, Nether, End und Verdania** legt das Plugin an, sobald ihr Schalter an ist, ebenso die Rennwelt.
+- **Aus der `bukkit.yml`** gehen Mond, Mars und Lobby auch: `generator: CyberEnte-Space:MOON`, `:MARS` oder `:LOBBY`. `CyberEnte:MOON` geht ebenso.
+
+## Welt-Gruppen
+
+Eine Gruppe (`/worlds group`) teilt das Inventar. **Mond, Mars und Lobby müssen für Orions Missionen in derselben sein,** sonst fehlen Fracht und Erze nach dem
+Weltwechsel. Das UFO reist als Fahrzeug mit und braucht kein Item.
+
+Erde, Nether, End und Verdania kommen beim Anlegen in die Gruppe von Mond oder Mars, wenn diese eine haben, sonst in keine.
+
+## Zufallsrezepte
+
+Die Welten mit [Zufallsrezepten](../features/worlds.md#zufallsrezepte-welt) stehen in der `worlds.json` von **Core** (`plugins/CyberEnte-Core/`), in der Liste `randomRecipes`. Jede braucht eine eigene Welt-Gruppe:
+
+```json
+{
+  "worlds": { "chaos": { "generator": null, "environment": "NORMAL", "recipeSeed": 1234 } },
+  "randomRecipes": ["chaos"],
+  "worldGroups": { "chaos": ["chaos"] }
+}
+```
+
+`recipeSeed` darf fehlen, dann zählt der Seed der Welt. Im Spiel geht es mit `/recipes reshuffle <welt>`.
+
+## `life.json`
+
+Wie gefährlich Mond und Mars sind und was ihre Bewohner hinterlassen.
+
+| Schlüssel | Standard (Mars / Mond) | Bereich | Bedeutung |
+|---|---|---|---|
+| `monsters.lootPerHour` | `25` | 0–200 | So viele Monster und Marstiere zusammen hinterlassen einem Spieler je Stunde eigene Beute, danach nichts mehr |
+| `monsters.<planet>.chancePerMinute` | `25` / `3` | 0–100 | Chance in Prozent je Spieler und Minute auf eine Gruppe; auf dem Mars nachts und jeweils weit draußen je die Hälfte mehr |
+| `monsters.<planet>.zoneDistance` | `48` / `150` | 16–1000 | Mindestabstand von Gruppe und Spieler zu geschützten Zonen (Blöcke) |
+| `monsters.<planet>.farDistance` | `400` / `800` | 0–10000 | Ab hier von der Station aus gilt es als weit draußen: mehr und größere Gruppen |
+| `monsters.<planet>.maxNearPlayer`, `maxPerWorld` | `8`, `40` / `3`, `9` | 0–200 | Höchstens so viele im Umkreis von 56 Blöcken und in der Welt |
+| `monsters.<planet>.minSquad`, `maxSquad` | `3`, `5` / `2`, `3` | 1–10 | Größe eines Trupps Plünderer mit Anführer |
+| `monsters.<planet>.strengthPercent` | `100` / `60` | 10–300 | Leben und Schaden in Prozent der Werte unter `kinds` |
+| `kinds.<art>.health`, `damage` | siehe Datei | 1–500, 0–40 | halbe Herzen für `raider`, `raider_leader`, `dust_runner`, `boulder` |
+| `kinds.<art>.loot` | siehe Datei | – | Beute: `item`, `min`, `max` (bis 64), `chance` (Prozent) |
+| `animals.chancePerMinute`, `maxNearPlayer` | `30`, `6` | 0–100, 0–200 | Tiere des Mars, `rust_sheep` und `shellback` mit eigener `loot` |
+| `verdania.chancePerMinute`, `maxNearPlayer` | `25`, `4` | 0–100, 0–200 | Tiere auf Verdania: `glow_panda`, `crystal_deer`, `glow_parrot`, `fog_cat`, ihre `loot` ist leer |
+| `moon.maxMonstersNear` | `3` | 0–200 | Die üblichen Monster auf der Nachtseite: Sind so viele im Umkreis von 48 Blöcken, kommen keine neuen |
+| `meteoroids.everyMinutes` | `3` | 1–1440 | Mit Schauern fällt je Spieler im Schnitt einer in dieser Zeit. Krater mit Erz gibt es nicht öfter als sonst |
+| `meteoroids.damage`, `radius` | `12`, `8` | 0–40, 2–12 | Schaden in der Mitte (halbe Herzen) und wie weit er reicht (Blöcke) |
+| `meteoroids.showerEveryMinutes`, `showerRocks` | `45`, `14` | 1–1440, 1–200 | Abstand der Schauer im Schnitt und Meteoroiden je Spieler (höchstens für vier) |

@@ -1,78 +1,58 @@
 # Stationen
 
-Stationen und Basen auf den Planeten: Luft, Schutz, Wachen und Lager.
-
-[Alle Funktionen](../features.md)
-
-[Luft](#luft) · [Schutz](#schutz) · [Lufterzeuger und Luftleitungen](#lufterzeuger-und-luftleitungen) · [Wachen](#wachen) · [Basen](#basen) · [Lager](#lager) · [Stationskiste](#stationskiste)
+[Alle Funktionen](../features.md) · Schalter: [`stations`](../configuration/switches.md#stations)
 
 ## Luft
 
-Ein Raum hat Luft, wenn er rundum dicht ist und eine Tür oder Falltür hat (offen oder zu), höchstens 20.000 Blöcke groß; das gilt für die Station und für
-alles, was Spieler bauen, auf Mond und Mars. Durch ein Loch entweicht die Luft mit Wolken, nach 10 Sekunden gilt drinnen die Schwerkraft des Planeten; ist es
-zu, ist die Luft zurück. Zäune, Gitter, Mauern und Blätter sind nicht dicht. Die Garage ist offen und hat keine Luft. Mit dem Schalter `airGenerator` braucht
-jeder Raum dazu einen [Lufterzeuger](#lufterzeuger-und-luftleitungen).
-
-## Schutz
-
-In Station, Landebahn und Gang und 30 Blöcke darum, auch nach oben und unten, kann niemand etwas abbauen, hinstellen, sprengen oder verschieben, auch keine
-Bilder, Rahmen, Rüstungsständer und Schilder. Türen, Knöpfe, Druckplatten, Kisten, Öfen, Komposter, Kessel und Betten lassen sich benutzen, Fahrzeuge
-hinstellen. Die Felder im Gewächshaus kann man ernten, wenn sie reif sind, sie pflanzen sich von selbst neu. Admins schalten das Bauen mit `/build` frei.
-
-**Grenze:** Mit dem Schalter `zoneBorder` zeigt eine blaue Wand aus Partikeln, auch hoch in der Luft, wo der Schutz aufhört (jeder kann sie in den
-`/settings` für sich ausblenden), dazu kommt eine Meldung beim Betreten und Verlassen (nicht in Fahrzeugen, im Zuschauermodus und mit `/build`).
+Auf Mond und Mars hat ein Raum Luft und normale Schwerkraft, wenn er rundum dicht ist und eine Tür oder Falltür hat (offen oder zu), höchstens 20.000 Blöcke groß; auch, was Spieler bauen. Durch ein
+Loch entweicht sie mit Wolken, nach 10 Sekunden gilt drinnen die Schwerkraft des Planeten. Zäune, Gitter, Mauern und Blätter sind nicht dicht. Die Garage ist offen und hat keine Luft.
 
 ## Lufterzeuger und Luftleitungen
 
-Mit dem Schalter `airGenerator`, für Mond und Mars gleich. Ein Raum hat Luft, wenn er dicht ist, eine Tür hat und einen Lufterzeuger erreicht:
+Mit `airGenerator` braucht jeder Raum auf Mond und Mars dazu einen Lufterzeuger:
 
-- **Lufterzeuger** (Block „Crafter“): steht wie der Abwehr-Laser auf 3×3 Metallblöcken, braucht aber keinen freien Himmel. Er versorgt den Raum,
-  den er berührt. Rechtsklick zeigt, ob er läuft.
-- **Luftleitung** (gewachstes oxidiertes Kupfergitter): dicht, leitet zu jedem Nachbarblock. Sie beginnt am Gerät, an dessen Metallblöcken oder
-  in einem Raum mit Luft und versorgt jeden dichten Raum, den sie berührt. Ein einzelner Block in der Wand verbindet zwei Räume, auch
-  neben einer Tür. Hat der Raum dazwischen ein Loch, gibt er nichts weiter.
-- **Sofort:** Nach dem Setzen und Abbauen gilt es spätestens nach einer Sekunde, eine Wartezeit gibt es nicht. Löcher verhalten sich wie bisher.
-- **Nur die eigenen Items zählen,** normale Crafter und Kupfergitter nicht. Beim Abbauen kommt das Item zurück. Explosionen und Kolben ändern
-  nichts daran, Abkratzen mit der Axt auch nicht. Trichter, Werfer und Redstone wirken auf den Lufterzeuger nicht, er nimmt keine Items an.
-- **Stationen:** Gerät und Leitungen kommen einmal in jede fertige Station, auch in vorhandene: auf dem Mond vom Zentrum in Gewächshaus, Labor,
-  Quartier, alle Flure und den Gang zur Landebahn, auf dem Mars nur das Gerät, dort gibt es einen Raum. Die Flügel und Nebenbasen (Schalter `bases`) haben ihre Leitungen von Anfang an. Sie liegen im Boden und ersetzen
-  nur, was noch wie gebaut ist. Für das Gerät gibt es mehrere Plätze; sind alle verändert, steht es im Log.
+- **Lufterzeuger** (Block „Crafter“): steht wie der Abwehr-Laser auf 3×3 Metallblöcken, braucht aber keinen freien Himmel. Er versorgt den Raum, den er berührt. Rechtsklick zeigt, ob er läuft.
+- **Luftleitung** (gewachstes oxidiertes Kupfergitter): dicht, leitet zu jedem Nachbarblock. Sie beginnt am Gerät, an dessen Metallblöcken oder in einem Raum mit Luft und versorgt jeden dichten Raum,
+  den sie berührt. Ein einzelner Block in der Wand verbindet zwei Räume. Hat der Raum dazwischen ein Loch, gibt er nichts weiter.
+- **Nur die eigenen Items zählen,** normale Crafter und Kupfergitter nicht. Beim Abbauen kommt das Item zurück. Explosionen, Kolben und Abkratzen ändern nichts daran, Trichter, Werfer und Redstone
+  wirken nicht.
+- **Stationen** bekommen Gerät und Leitungen einmal, auch vorhandene: auf dem Mond zu allen Räumen und zum Gang, auf dem Mars nur das Gerät. Sie ersetzen nur, was noch wie gebaut ist; sind alle Plätze
+  für das Gerät verändert, steht es im Log. Flügel und Nebenbasen haben ihre Leitungen von Anfang an.
+- **Nach einer Änderung** gilt es spätestens nach einer Sekunde.
 
-**Grenzen einer Suche:** 512 Leitungen (`AirSupply.MAX_DUCTS`) und 30.000 Blöcke Luft in anderen Räumen (`MAX_BLOCKS`), ein Raum wie bisher
-höchstens 20.000. Gesucht wird nur für Räume, in denen jemand ist, höchstens alle 2 Sekunden, nach mehr als 5.000 Blöcken alle 8, und
-sofort nach jeder Änderung an Gerät oder Leitung. Teile in nicht geladenen Chunks sind unbekannt, dann gilt das letzte Ergebnis.
+**Grenzen einer Suche:** 512 Leitungen (`AirSupply.MAX_DUCTS`) und 30.000 Blöcke Luft in anderen Räumen (`MAX_BLOCKS`). Gesucht wird nur für Räume, in denen jemand ist, höchstens alle 2 Sekunden, nach
+mehr als 5.000 Blöcken alle 8, und sofort nach jeder Änderung an Gerät oder Leitung. In nicht geladenen Chunks gilt das letzte Ergebnis.
+
+## Schutz
+
+In jeder Station samt Landebahn und Gang und 30 Blöcke darum, auch nach oben und unten, kann niemand etwas abbauen, hinstellen, sprengen oder verschieben. Türen, Knöpfe, Kisten, Öfen, Komposter, Kessel
+und Betten lassen sich benutzen, Fahrzeuge hinstellen. Reife Felder im Gewächshaus kann man ernten, sie pflanzen sich von selbst neu. Admins bauen mit `/build`.
+
+**Grenze:** Mit `zoneBorder` zeigt eine blaue Wand aus Partikeln, wo der Schutz aufhört (in den `/settings` ausblendbar), dazu eine Meldung beim Betreten und Verlassen (nicht in Fahrzeugen, im
+Zuschauermodus und mit `/build`).
 
 ## Wachen
 
-**Aufruf:** automatisch, wenn ein Spieler in der Nähe ist
+`safeZones` (kein Schaden) und `guards` (Wachen, keine neuen Monster) gelten für alle geschützten Zonen auf allen Planeten: Stationen, Landeplätze, Gang, Startbahn und Nebenbasen.
 
-Mit den Schaltern `safeZones` (kein Schaden) und `guards` (Wachen, keine neuen Monster), für alle geschützten Zonen auf allen Planeten: Stationen, Landeplätze, Gang, Startbahn und Nebenbasen. Andere Welten betrifft er nicht.
-
-- **Kein Schaden:** Spieler, Tiere, Dorfbewohner und alles andere außer Monstern nehmen in der Zone keinen Schaden: nicht durch Monster, Spieler, Stürze,
-  Meteoroiden, Explosionen, Feuer oder Hunger. Das gilt immer, auch ohne Wache und für Admins mit `/build`. `/kill` und der Sturz ins Leere wirken weiter, Fahrzeuge lassen
-  sich weiter durch Schläge einpacken.
-- **Ablauf:** Ist ein Monster in der Zone und ein Spieler höchstens 40 Blöcke entfernt, gräbt sich in seiner Nähe eine Wache in 2 Sekunden aus dem Boden, mit den
-  Geräuschen des Wärters, und schießt mit demselben Laser wie die Laser Gun (6 Schaden, alle 0,8 Sekunden), auch wenn `guns` aus ist. Durch Wände schießt sie nicht. Ist sie fertig, nimmt sie das nächste
-  Monster, nach 4 ruhigen Sekunden versinkt sie. Geht der letzte Spieler, versinkt sie sofort. Zuschauer zählen nicht.
+- **Kein Schaden:** Spieler, Tiere, Dorfbewohner und alles außer Monstern nehmen in der Zone keinen Schaden, auch nicht durch Stürze, Feuer oder Hunger. Das gilt immer, auch ohne Wache und mit `/build`.
+  `/kill` und der Sturz ins Leere wirken weiter, Fahrzeuge lassen sich weiter durch Schläge einpacken.
+- **Ablauf:** Ist ein Monster in der Zone und ein Spieler höchstens 40 Blöcke entfernt, gräbt sich in 2 Sekunden eine Wache aus dem Boden und schießt mit dem Laser der Laser Gun (6 Schaden, alle 0,8
+  Sekunden), auch wenn `guns` aus ist, nicht durch Wände. Nach 4 ruhigen Sekunden versinkt sie, geht der letzte Spieler, sofort. Zuschauer zählen nicht.
 - **Höchstens 4 Wachen** je Hauptstation (mit allem, was dazugehört) und je Nebenbasis, für jedes Monster eine.
-- **Verschont** werden Spieler, Tiere, Dorfbewohner, Gegner und Gerettete aus Missionen, Monster mit Namen oder Leine, gezähmte und stillgelegte (auch im
-  Gravitationslaser), unverwundbare und der Enderdrache. Auf Wither und Wärter schießen sie.
-- **Keine Beute:** Was eine Wache tötet, lässt weder Items noch Erfahrung fallen; ebenso, was sie nur getroffen hat, wenn danach kein Spieler es tötet. Aufgehobene
-  Items kommen zurück, sie können einem Spieler gehören.
+- **Verschont** werden Spieler, Tiere, Dorfbewohner, Gegner und Gerettete aus Missionen, Monster mit Namen oder Leine, gezähmte, stillgelegte und unverwundbare und der Enderdrache. Auf Wither und Wärter
+  schießen sie.
+- **Keine Beute:** Was eine Wache tötet oder nur getroffen hat, lässt weder Items noch Erfahrung fallen, außer ein Spieler tötet es. Aufgehobene Items kommen zurück.
 - **In der Zone entstehen keine Monster,** weder von selbst noch aus Spawnern. Missionen, Spawn-Eier, Befehle und andere Plugins dürfen es weiter.
-- **Wachen** sind unverwundbar, ändern keine Blöcke und werden nie gespeichert. Sie sehen aus wie Eisengolems, auch ohne Resource Pack und auf Bedrock, und
-  brauchen 3 Blöcke Höhe. In engeren Räumen kommt keine.
+- **Wachen** sind unverwundbar, ändern keine Blöcke und werden nie gespeichert. Sie sehen aus wie Eisengolems und brauchen 3 Blöcke Höhe. In engeren Räumen kommt keine.
 
 ## Basen
 
-**Aufruf:** Hingehen, `/bases`, `/warp base_<name>`
-
-Mit dem Schalter `bases`, für Mond und Mars. Gebaut wird nur auf natürlichem Boden: Blöcke von Spielern ersetzt nichts davon.
+Mit `bases`, für Mond und Mars. Gebaut wird nur auf natürlichem Boden: Blöcke von Spielern ersetzt nichts davon. Finden: hingehen, `/bases`, `/warp base_<name>`.
 
 ### Hauptstation
 
-Eine fertige Station mit Landeplatz bekommt einmal zwei **Flügel**, auch in vorhandenen Welten. Jeder hat hinter einer Eisentür eine
-Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), ist dicht und hängt mit Leitungen im Boden am Lufterzeuger der Station.
+Eine fertige Station bekommt einmal zwei **Flügel**, auch in vorhandenen Welten: hinter einer Eisentür eine Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), am Lufterzeuger der Station.
 
 | Welt | Flügel | Räume | Wo |
 |---|---|---|---|
@@ -81,77 +61,58 @@ Kuppel (Radius 10) mit Garten und drei Räume (innen 13×13), ist dicht und hän
 | Mars | Wohnen | Gewächshaus, Schlafraum, Küche | südlich der Kuppel |
 | Mars | Betrieb | Werkstatt, Kontrollraum, Lager | vom Wohnflügel nach Westen, sonst Osten |
 
-Auf dem Mond liegt nie ein Flügel auf der Seite des Landeplatzes oder vor der Garage im Süden. Hat jemand auf allen Plätzen eines
-Flügels gebaut oder dort die Station verändert, bleibt sie ohne ihn (das Log nennt den Block, der im Weg ist); beim nächsten Start wird wieder nachgesehen.
-Auf dem Mars stehen die Bücherregale an der Südwand der Kuppel im Weg der Tür und kommen weg.
+Danach kommt neben den Landeplatz eine **Startbahn** (61×9) mit einem kurzen Weg dorthin, auf dem Mond südlich, auf dem Mars nördlich davon, sonst auf den anderen Seiten. Geschützt ist sie wie die
+Station. Code: `BaseDirectory.airfield`.
 
-Danach kommt neben den Landeplatz eine **Start- und Landebahn** (61×9, schwarz mit weißen Streifen, Lampen am Rand und orangem Licht an den Enden) mit
-einem kurzen Weg dorthin, auf der Höhe des Landeplatzes. Auf dem Mond liegt sie südlich davon, auf dem Mars nördlich; ist dort gebaut, kommen
-die anderen Seiten dran, sonst keine (steht im Log, nächster Versuch beim nächsten Start). Geschützt ist sie wie die Station. Abstellen
-darf man Fahrzeuge weiterhin überall. Andere Teile fragen Landeplätze und Bahn einer Basis mit `BaseDirectory.airfield` ab.
+Ist auf allen Plätzen gebaut, fehlen Flügel oder Bahn. Das Log nennt den Block im Weg, der nächste Start versucht es wieder.
 
-### Nebenbasen und kaputte Basen
+### Nebenbasen
 
-Sie entstehen in neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen einer Welt sucht das Plugin selbst (höchstens
-zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
+Geschützt wie die Hauptstation, sobald der erste Block steht. Mit Betten, Werkbank, Ofen, Lufterzeuger, zwei Lagerkisten, [Stationskiste](#stationskiste), Endertruhe, einem Fass mit einmaliger Beute und
+einem kleinen Landeplatz (Radius 6). Jede hat einen Namen (Aurora auf dem Mond, Olympus auf dem Mars …). Wer als Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin (mit `warps` in
+CyberEnte), und ihr Lager steht an jeder Endertruhe.
 
-- **Abstand:** mindestens 512 Blöcke zum Welt-Spawn und 300 zur Hauptstation. Je Feld von 384×384 Blöcken gibt es höchstens eine Basis, in einem
-  von vier Feldern eine Nebenbasis, in drei Vierteln der anderen eine kaputte. Zwei Basen sind mindestens 80 Blöcke auseinander.
-- **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht (auf dem Mond stand an 13 von 16 geprüften Plätzen eine). Eine nach der
-  anderen wird gebaut, jede dauert etwa 3 Sekunden.
-- **Vier Grundrisse** (`BaseLayout`), jeder gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus. Alles
-  liegt im Umkreis von 16 Blöcken, nur der kleine Landeplatz der Nebenbasen (Radius 6) vor der Tür nicht.
-- **Ladepad:** Mit `battery` bekommt jede Nebenbasis [eins](suit-and-tools.md#akku-und-abnutzung) (`BasePads`), auch eine von früher.
+### Kaputte Basen
 
-**Ein Ziel für alles** (`compass/WayCompass`): Es gilt immer das zuletzt gewählte. Wer fährt, sieht es an der Nadel in Leiste und Menü, zu Fuß am Kompass im
-Inventar; beim Ein- und Aussteigen wechselt das von selbst. In einer anderen Welt ruht das Ziel, bis man dort ist: Wer ein Raumschiff fliegt, wird gefragt, ob er
-hinfliegen will, alle anderen lesen, wie sie hinkommen. Das gilt für Basen und Missionen.
+Derselbe Bau mit Löchern, dunklen Lampen und Spinnweben, nicht geschützt, jeder darf sie abbauen. Ein oder zwei Kisten mit Beute, manchmal steht noch der Lufterzeuger (nur mit `airGenerator`). In einer Kiste
+liegt dazu ein **Space Coin** als Item über 30 bis 120, wenn Coin-Items in Core an sind; er entsteht beim ersten Öffnen oder Abbauen, für jede Kiste einmal.
 
-**Kompass:** `/bases <base>` gibt einen Kompass zur Basis, `/mission` einen zum Ziel oder zur Abgabe der verfolgten Mission (auch zum Missionsleiter,
-am liebsten in derselben Welt). Die Meter stehen in der Actionbar, solange man ihn hält und nicht in einem Fahrzeug sitzt. Er bleibt im eigenen
-Inventar und lässt sich nirgends ablegen. Weg ist er 30 Blöcke vor der Mitte der Basis, 10 Blöcke vor dem Ort der
-Mission, sobald die Mission dort nichts mehr will, beim Wegwerfen, beim Tod, beim Verlassen
-und mit einem neuen Kompass. Bedrock-Spieler sehen einen Leitstein-Kompass, den Geyser übersetzt.
+### Wo sie entstehen
 
-**Nebenbasis:** geschützt wie die Hauptstation (auch 30 Blöcke darum), sobald der erste Block steht. Mit Betten, Werkbank, Ofen, Lufterzeuger, zwei
-Lagerkisten, einer [Stationskiste](#stationskiste), Endertruhe und einem Fass mit einmaliger Beute. Jede hat einen Namen (z. B. Aurora auf dem Mond, Olympus auf dem Mars). Wer als
-Erster hinkommt, entdeckt sie: Ab dann führt `/warp base_<name>` alle hin (mit `warps` in CyberEnte), und ihr Lager steht an jeder Endertruhe. Das
-[Lager](#lager) gehört zu Welt und Name; in einer neu erzeugten Welt mit demselben Namen ist es wieder da.
+In neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen einer Welt sucht das Plugin selbst (höchstens zwölf Plätze je Start), damit es ein Ziel für Missionen gibt.
 
-**Kaputte Basis:** derselbe Bau mit Löchern, dunklen Lampen und Spinnweben, nicht geschützt, jeder darf sie abbauen. Ein oder zwei Kisten mit
-Beute, manchmal steht noch der Lufterzeuger (nur mit dem Schalter `airGenerator`). In einer Kiste liegt dazu ein **Space Coin** als Item über 30 bis
-120, wenn Items für Geld in Core eingeschaltet sind. Er entsteht erst, wenn jemand die Kiste zum ersten Mal öffnet oder abbaut, und
-für jede Kiste nur einmal.
+- **Abstand:** mindestens 512 Blöcke zum Welt-Spawn, 300 zur Hauptstation und 80 zwischen zwei Basen. Je Feld von 384×384 Blöcken höchstens eine: in einem von vier Feldern eine Nebenbasis, in drei Vierteln
+  der anderen eine kaputte.
+- **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht. Gebaut wird eine nach der anderen, jede dauert etwa 3 Sekunden.
+- **Vier Grundrisse** (`BaseLayout`), gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus, im Umkreis von 16 Blöcken.
+
+## Ziel und Kompass
+
+Es gilt immer das zuletzt gewählte Ziel (`compass/WayCompass`), im Fahrzeug an der Nadel, zu Fuß am Kompass. `/bases <base>` führt zur Basis, `/mission` zum Ziel oder zur Abgabe der verfolgten Mission, auch
+zum Missionsleiter.
+
+- **In einer anderen Welt** ruht das Ziel, bis man dort ist: Wer ein Raumschiff fliegt, wird gefragt, ob er hinfliegen will, alle anderen lesen, wie sie hinkommen.
+- **Der Kompass** zeigt die Meter in der Actionbar, bleibt im eigenen Inventar und lässt sich nirgends ablegen. Weg ist er 30 Blöcke vor der Mitte der Basis, 10 Blöcke vor dem Ort der Mission, wenn die
+  Mission dort nichts mehr will, beim Wegwerfen, beim Tod, beim Verlassen und mit einem neuen. Bedrock sieht einen Leitstein-Kompass.
 
 ## Lager
 
-Jeder Spieler hat in jeder fertigen Station (Mond und Mars) ein eigenes Lager. Es beginnt mit 27 Plätzen, für **Space Coins** kommen Reihen zu 9 Plätzen bis
-54 dazu, danach eine zweite Seite. Wer schon mehr hat, behält es; ist das Geld in Core aus, bleibt es, wie es ist.
+Jeder Spieler hat in jeder fertigen Station und Nebenbasis ein eigenes Lager (`storage`). Es beginnt mit 27 Plätzen, für Space Coins kommen Reihen bis 54 dazu, danach eine zweite Seite
+([Preise](../configuration/storage.md#lager)). Wer schon mehr hat, behält es; ist das Geld in Core aus, wächst es nicht.
 
-**Aufruf:** Kisten und Endertruhe in den Stationen · **Einstellen:** `config.json` (`storage`), [Preise](../configuration.md#lager)
-
-- **Zugriff:** Die Kisten der Station öffnen das Lager dort, jede Endertruhe im geschützten Bereich die aller Stationen. Nebenbasen haben je ein eigenes,
-  gefundene stehen mit an der Endertruhe.
-- **Lagerraum:** Neue Stationen haben am Eingang einen Lagerraum mit Kisten und [Stationskiste](#stationskiste), die Endertruhe steht am anderen Ende. Fertige
-  Stationen von früher bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; hat jemand alle Plätze für die Endertruhe verbaut, steht es
-  im Log. Eine Kiste mit Inhalt von früher öffnet sich normal, bis sie leer ist; Kisten von Spielern bleiben Kisten.
-- In anderen Welten ändert sich nichts.
-- **Sicherheit:** Jede Änderung steht mit dem Inventar in derselben Spielerdatei und geht dann in die Datenbank, nach einem Absturz oder Ausfall wird sie
-  nachgetragen. Ohne Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer. Lager und Stationskisten gelten je Server
-  oder Gruppe von `space` ([Daten je Server](../configuration.md#daten-je-server)).
+- **Zugriff:** Die Kisten der Station öffnen das Lager dort, jede Endertruhe im geschützten Bereich die aller Stationen und gefundenen Nebenbasen.
+- **Lagerraum:** Neue Stationen haben einen am Eingang. Ältere bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; sind alle verbaut, steht es im Log. Eine Kiste mit Inhalt öffnet
+  sich normal, bis sie leer ist; Kisten von Spielern bleiben Kisten.
+- **Sicherheit:** Jede Änderung steht mit dem Inventar in derselben Spielerdatei und geht dann in die [Datenbank](../configuration/database.md#gut-zu-wissen), ein Absturz wird nachgetragen. Ohne
+  Datenbank bleibt das Lager zu. Solange es auf einem Server offen ist, öffnet es kein anderer.
 
 ## Stationskiste
 
-Mit `stationChest`: Die Redstone-Truhe im Lagerraum neuer Stationen und Nebenbasen gehört allen Spielern der Station.
+Mit `stationChest` gehört die Redstone-Truhe im Lagerraum neuer Stationen und Nebenbasen allen Spielern.
 
-- **Benutzen:** Ein Klick auf ein Item legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick nimmt die Hälfte oder legt eines hinein.
-  Mehrere sehen gleichzeitig hinein, auch von zwei Servern: Änderungen erscheinen sofort, von anderen Servern nach etwa einer Sekunde.
-  Geliehenes für Missionen und sehr große Items kommen nicht hinein.
-- **Erkennen:** Über der Truhe steht „Stationskiste – Gehört allen“. Der erste Klick öffnet ein Menü mit Erklärung, den Seiten (wie voll sie sind) und dem
-  Verlauf, der nächste eine Seite.
-- **Platz:** 324 Plätze (6 Seiten zu 54), kostenlos und fest. Dazukaufen kann man nichts (User, 2026-12-29). Kisten von früher haben den Platz auch, ihr Inhalt bleibt, wo er
-  liegt; wer mehr Seiten hat, behält sie. Früher Eingezahltes bleibt nur vermerkt. Eine Einzahlung, die beim Update noch offen war, kommt zurück.
-- **Verlauf:** Wer hat wann was hineingelegt oder genommen, mit Suche.
-- **Sicherheit:** Jeder Klick ist ein Auftrag mit eigener Nummer. Er steht mit dem Inventar in der Spielerdatei, bevor die Datenbank
-  ihn ausführt, und die führt jede Nummer nur einmal aus. Nach Absturz oder Ausfall fragt der Server mit derselben Nummer noch einmal.
-- **Alte Stationen** haben keine. Liegt in der Truhe etwas von früher, bleibt sie eine normale Kiste, bis sie leer ist.
+- **Benutzen:** Ein Klick auf ein Item legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines. Mehrere sehen gleichzeitig hinein, Änderungen von anderen Servern erscheinen nach etwa
+  einer Sekunde. Geliehenes für Missionen und sehr große Items kommen nicht hinein.
+- **Menü:** Der erste Klick auf die Truhe zeigt eine Erklärung, die Seiten und den Verlauf: wer hat wann was hineingelegt oder genommen, mit Suche.
+- **Platz:** 324 Plätze (6 Seiten zu 54), kostenlos und fest. Dazukaufen kann man nichts (User, 2026-12-29).
+- **Sicherheit:** Jeder Klick ist ein Auftrag mit eigener Nummer. Er steht mit dem Inventar in der Spielerdatei, bevor die Datenbank ihn ausführt, und die führt jede Nummer nur einmal aus.
+- **Ältere Stationen** haben keine. Liegt in der Truhe etwas, bleibt sie eine normale Kiste, bis sie leer ist.

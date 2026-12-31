@@ -30,9 +30,9 @@ env:
   SUBMODULES: 'false'                       # false, true or recursive
   NOTES_HEADER: |                           # markdown above the changelog
     ## Installation
-    CyberEnte ab 3.11.0 lädt Space von selbst. Sonst `CyberEnte-Space-paper.jar` in den `plugins/`-Ordner des Paper-/Folia-Servers legen und neu starten (Java 25). Neu installiert ist alles aus, `/space enable <funktion>` schaltet ein.
+    CyberEnte-Core lädt Space von selbst. Sonst `CyberEnte-Space-paper.jar` in den `plugins/`-Ordner des Paper-/Folia-Servers legen und neu starten (Java 25). Neu installiert ist alles aus, `/space features enable <funktion>` schaltet ein.
 
-    `CyberEnte-Space-Geyser.jar` ist nur für das [Kampfauto auf Bedrock](https://github.com/CyberDuckSpace/minecraft-cyberente-space/blob/master/docs/concepts/cars.md#eigene-entity-für-bedrock), nach `plugins/Geyser-Spigot/extensions/`, nicht nach `plugins/`.
+    `CyberEnte-Space-Geyser.jar` ist nur für das [Kampfauto auf Bedrock](https://github.com/CyberDuckSpace/minecraft-cyberente-space/blob/master/docs/configuration/vehicles.md#kampfauto-auf-bedrock), nach `plugins/Geyser-Spigot/extensions/`, nicht nach `plugins/`.
   # ---------------------------------------------------------------------------
   JAVA_VERSION: '25'
 

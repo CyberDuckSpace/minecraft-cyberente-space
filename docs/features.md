@@ -1,29 +1,28 @@
 # Funktionen
 
-Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln abschalten, siehe [Konfiguration](configuration.md#funktionen).
+Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln abschalten, siehe [Schalter](configuration/switches.md).
 
 ## [Fahrzeuge](features/vehicles.md)
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 🚗 [Autos und Boote](features/vehicles.md#autos-und-boote) | Als Item hinstellen, fahren, wieder einpacken; zehn Modelle in 16 Farben | `/vehicle` | `cars`, `boats` |
-| 🎮 [Bedienung](features/vehicles.md#bedienung-der-fahrzeuge) | Leiste, Bordmenü, Reiseziel, Färben, Hupen, Motoren | `/settings` | `vehicle` |
-| 🔑 [Besitzer](features/vehicles.md#besitzer-der-fahrzeuge) | Wem ein Fahrzeug gehört und wann es frei wird | – | – |
-| 🛸 [UFO](features/vehicles.md#ufo) | Fliegt vier Spieler zwischen den Planeten, mit Traktorstrahl und Blitz | `/vehicle` | `ufo` |
-| 🚀 [Raumschiffe](features/vehicles.md#raumschiffe) | Späher, Rettungsschiff, Frachter und Jäger | `/vehicle` | `ships` |
-| 🎯 [Raketen und Laser des Jägers](features/vehicles.md#raketen-und-laser-des-jägers) | Bordwaffen, und wen sie treffen | – | `rockets` |
-| ✈️ [Flugzeuge](features/vehicles.md#flugzeuge) | Sport-, Reise-, Fracht- und Kampfflugzeug für jede Welt | – | `planes` |
+| 🎮 [Bedienung](features/vehicles.md#bedienung) | Leiste, Bordmenü, Reiseziel, Färben, Hupen, Motoren | `/settings` | `vehicle` |
+| 🔑 [Besitzer](features/vehicles.md#besitzer) | Wem ein Fahrzeug gehört und wann es frei wird | – | – |
+| 🛸 [UFO](features/ships.md#ufo) | Fliegt vier Spieler zwischen den Planeten, mit Traktorstrahl und Blitz | `/vehicle` | `ufo` |
+| 🚀 [Raumschiffe](features/ships.md#raumschiffe) | Späher, Rettungsschiff, Frachter und Jäger | `/vehicle` | `ships` |
+| 🎯 [Bordwaffen](features/combat.md#bordwaffen) | Laser und Raketen der Fahrzeuge, und wen sie treffen | – | `rockets` |
+| ✈️ [Flugzeuge](features/ships.md#flugzeuge) | Sport-, Reise-, Fracht- und Kampfflugzeug für jede Welt | – | `planes` |
 | 🛡️ [Panzerwagen](features/vehicles.md#panzerwagen) | Auto mit Turm, Laser und Schutz | – | `armoredCar` |
-| 📦 [Frachtboxen und Traktorstrahl](features/vehicles.md#frachtboxen-und-traktorstrahl) | Boxen mit Inhalt verladen, tragen und liefern | – | `cargoBoxes`, `tractorBeam` |
-| 🏁 [Autorennen](features/vehicles.md#autorennen) | Vier fertige Strecken und eigene, mit Einsatz und Bestzeiten | `/race` | `races` |
+| 📦 [Frachtboxen und Traktorstrahl](features/ships.md#frachtboxen-und-traktorstrahl) | Boxen mit Inhalt verladen, tragen und liefern | – | `cargoBoxes`, `tractorBeam` |
+| 🏁 [Autorennen](features/races.md) | Vier fertige Strecken und eigene, mit Einsatz und Bestzeiten | `/race` | `races` |
 
 ## [Welten](features/worlds.md)
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
-| 🌙 [Mond](features/worlds.md#mond) | Survival-Welt mit Kratern, Strukturen, Station, Mondkühen, Meteoroiden und Abwehr-Laser | `/worlds` | `moon`, `station`, `cows`, `meteoroids`, `lasers` |
-| ☄️ [Gefährlicher Mond](features/worlds.md#gefährlicher-mond) | Schauer aus Meteoroiden, Monster auf der Nachtseite | – | `meteorShowers`, `moonMonsters` |
-| 🐄 [Anzug der Mondkühe](features/worlds.md#anzug-der-mondkühe) | Raumanzug für erwachsene Mondkühe | – | – |
+| 🌙 [Mond](features/worlds.md#mond) | Survival-Welt mit Kratern, Strukturen, Station, Mondkühen und Abwehr-Laser | `/worlds` | `moon`, `station`, `cows`, `lasers` |
+| ☄️ [Meteoroiden](features/worlds.md#meteoroiden) und [Monster](features/worlds.md#monster-auf-dem-mond) auf dem Mond | Einschläge, Schauer, Monster auf der Nachtseite | – | `meteoroids`, `meteorShowers`, `moonMonsters` |
 | 🔴 [Mars](features/worlds.md#mars) | Welt aus rotem Sandstein mit Station und eigenem Erz | `/worlds` | `mars` |
 | 👾 [Leben auf dem Mars](features/worlds.md#leben-auf-dem-mars) | Plünderer, Staubläufer, Felsbrocken, Rostschaf und Panzerling | – | `marsMonsters`, `marsAnimals` |
 | 🌿 [Verdania](features/worlds.md#verdania) | Dschungel, der nachts leuchtet, mit Station, Tieren und Leuchtharz | `/warp` | `verdania`, `verdaniaAnimals` |
@@ -49,28 +48,29 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
-| 💎 [Alle Missionen](features/missions.md#alle-missionen) | Fünf Missionsleiter, fünf Typen, Level, Tagesmission | `/mission` | `missions` |
+| 💎 [Alle Missionen](features/missions.md#alle-missionen) | Sechs Missionsleiter, fünf Typen, Level, Tagesmission | `/mission` | `missions` |
 | 🧲 [Schwere Fracht](features/missions.md#schwere-fracht) | Container, Triebwerk und Satellit mit dem Gravitationslaser | `/mission` | `gravityLaser` |
 | 👥 [Missionen in der Party](features/missions.md#missionen-in-der-party) | Gemeinsam oder jeder für sich | `/party` | Party in Core |
-| 🧩 [Missionen aus anderen Plugins](features/missions.md#missionen-aus-anderen-plugins) | Eigene Missionen ergänzen | – | – |
+
+Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 
 ## [Kampf](features/combat.md)
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 🔫 [Waffen](features/combat.md#waffen) | Laser Gun, Lasergewehr, Monster mit dem Gravitationslaser | – | `guns` |
-| ⬆️ [Waffen und Strahlen aufrüsten](features/combat.md#waffen-und-strahlen-aufrüsten) | Jeder Wert mit eigenen Stufen | Upgrade-Bank | `upgrades` |
+| ⬆️ [Aufrüsten](features/tools.md#aufrüsten) | Waffen, Mining-Geräte und Strahlen, jeder Wert mit eigenen Stufen | Upgrade-Bank | `upgrades` |
 | ⚔️ [Kampf-Sachen](features/combat.md#kampf-sachen) | Energieklinge, Energieschild, Ration und Med-Kit | – | `combatGear` |
 
-## [Raumanzug und Werkzeug](features/suit-and-tools.md)
+## [Raumanzug](features/suit.md) und [Werkzeug](features/tools.md)
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
-| 🧑‍🚀 [Raumanzug](features/suit-and-tools.md#raumanzug) | Anzug wie Netherit, baut schneller ab | – | `suit` |
-| 🧰 [Module für den Raumanzug](features/suit-and-tools.md#module-für-den-raumanzug) | Jetpack, Rucksack, Scanner und mehr in drei Stufen | `/suit` | `suitModules` |
-| 🛡️ [Kampfanzug](features/suit-and-tools.md#kampfanzug) | Sechs Materialien, Farbe, Verbesserungen | Upgrade-Bank | `combatSuit` |
-| ⛏️ [Bohrer und Mining-Laser](features/suit-and-tools.md#bohrer-und-mining-laser) | Flächen abbauen, mit Stufen | – | `miningTools` |
-| 🔋 [Akku und Abnutzung](features/suit-and-tools.md#akku-und-abnutzung) | Geräte laden und reparieren | – | `battery` |
+| 🧑‍🚀 [Raumanzug](features/suit.md) | Anzug wie Netherit, baut schneller ab | – | `suit` |
+| 🧰 [Module](features/suit.md#module) | Jetpack, Rucksack, Scanner und mehr in drei Stufen | `/suit` | `suitModules` |
+| 🛡️ [Kampfanzug](features/suit.md#kampfanzug) | Sechs Materialien, Farbe, Verbesserungen | Upgrade-Bank | `combatSuit` |
+| ⛏️ [Bohrer und Mining-Laser](features/tools.md#bohrer-und-mining-laser) | Flächen abbauen, mit Stufen | – | `miningTools` |
+| 🔋 [Akku und Abnutzung](features/tools.md#akku-und-abnutzung) | Geräte laden und reparieren | – | `battery` |
 
 ## [Handel](features/trade.md)
 
@@ -84,8 +84,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
-| 🚩 [Flaggen](features/more.md#flaggen) | Wehen an Mast, Säule und Wand, auf Wunsch mit Wind | `/flag` | `flags`, `flagWind` |
-| 🏳️ [Flaggen-Shop](features/more.md#flaggen) | Iris in der Hauptstation verkauft alle Flaggen in drei Größen | Iris anklicken, `/npc create flags` | `flagShop` |
-| 🐔 [Chicken anbauen](features/more.md#chicken-anbauen) | Hähnchen auf Ackerboden wird zum Huhn | – | `chicken`, `chickenReward` |
+| 🚩 [Flaggen](features/flags.md) | Wehen an Mast, Säule und Wand, auf Wunsch mit Wind | `/flag` | `flags`, `flagWind` |
+| 🏳️ [Flaggen-Shop](features/flags.md) | Iris in der Hauptstation verkauft alle Flaggen in drei Größen | Iris anklicken, `/npc create flags` | `flagShop` |
+| 🐔 [Huhn beschwören](features/more.md#huhn-beschwören) | Hähnchen auf Ackerboden wird zum Huhn | – | `chicken`, `chickenReward` |
 | 📊 [Seitenleiste](features/more.md#seitenleiste) | Welt, Space Coins und aktive Mission am Rand | `/sidebar` | `scoreboard` |
-| 🎚️ [Schalter](features/more.md#schalter) | Funktionen ohne Neustart an- und ausschalten | `/space features` | – |

@@ -30,7 +30,7 @@ import org.bukkit.entity.Player;
 /** Knows how each player sees cars. */
 public final class CarViewers {
 
-    /** A client whose mod draws cars registers this plugin channel, see docs/concepts/cars.md. */
+    /** A client whose mod draws cars registers this plugin channel, see docs/vehicles.md. */
     public static final String MOD_CHANNEL = "cyberente:cars";
 
     private final BedrockPlayers bedrockPlayers;
