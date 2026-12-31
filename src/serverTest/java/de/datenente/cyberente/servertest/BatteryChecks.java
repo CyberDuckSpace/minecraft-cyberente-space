@@ -116,7 +116,7 @@ final class BatteryChecks {
         });
     }
 
-    private static Location prepare(Player player) {
+    static Location prepare(Player player) {
         player.setGameMode(GameMode.SURVIVAL);
         player.getInventory().clear();
         Block block = player.getWorld().getBlockAt(8, HEIGHT, 8);
