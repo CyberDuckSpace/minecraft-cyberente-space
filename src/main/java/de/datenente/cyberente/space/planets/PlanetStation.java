@@ -27,8 +27,6 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.BlockPos;
-import de.datenente.cyberente.space.moon.station.MoonStation;
-import de.datenente.cyberente.space.moon.station.StationChunks;
 import de.datenente.cyberente.space.moon.station.StationMarker;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -36,41 +34,32 @@ import de.datenente.cyberente.space.planets.PlanetBase.Spot;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.data.BlockData;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Builds the station of a {@link PlanetPlan} once in each of its worlds and knows its places. The order is that of
- * {@link MoonStation}: look at the ground, mark the place, build, mark it as finished. A restart in between goes on there.
+ * Builds the station of a {@link PlanetPlan} once in each of its worlds, see {@link SiteBuild}, and knows its places.
  */
 public final class PlanetStation {
 
     /** So far from the arrival on Verdania everything belongs to the station, with its landing pads and the run (blocks). */
     public static final int VERDANIA_RADIUS = VerdaniaBase.STATION_RADIUS;
 
-    private final Logger logger;
-    private final TaskScheduler scheduler;
-    private final PlanetPlan plan;
-    private final BooleanSupplier enabled;
-    private final StationMarker marker;
-    private final StationChunks chunks;
+    /** No station is wider. */
+    private static final int MAX_EDGE = 128;
 
-    /** Worlds whose station is being planned or built. */
-    private final Set<UUID> working = ConcurrentHashMap.newKeySet();
+    private final PlanetPlan plan;
+    private final SiteBuild build;
 
     /** The finished ones, by world: unlike the marks they can be read from any thread. */
     private final Map<UUID, Entry> finished = new ConcurrentHashMap<>();
@@ -79,12 +68,23 @@ public final class PlanetStation {
 
     /** @param enabled whether something new is built at the moment */
     PlanetStation(Logger logger, TaskScheduler scheduler, PlanetPlan plan, BooleanSupplier enabled) {
-        this.logger = logger;
-        this.scheduler = scheduler;
         this.plan = plan;
-        this.enabled = enabled;
-        this.marker = new StationMarker(plan.mark());
-        this.chunks = new StationChunks(scheduler);
+        this.build = new SiteBuild(
+                logger,
+                scheduler,
+                new SiteBuild.Site("station", new StationMarker(plan.mark()), plan.siting(), plan.base()::blocks),
+                enabled,
+                new SiteBuild.Progress() {
+                    @Override
+                    public void known(World world, Entry entry) {
+                        ready(world, entry);
+                    }
+
+                    @Override
+                    public void finished(World world, Entry entry) {
+                        PlanetStation.this.finished(world, entry);
+                    }
+                });
     }
 
     public Planet planet() {
@@ -158,6 +158,25 @@ public final class PlanetStation {
                 .findFirst();
     }
 
+    /** On its floor, the first column outside of it in the direction of a place; empty until it is finished. */
+    public Optional<BlockPos> outside(World world, int towardsX, int towardsZ) {
+        Entry entry = this.finished.get(world.getUID());
+        if (entry == null) return Optional.empty();
+        double dx = towardsX - entry.site().x();
+        double dz = towardsZ - entry.site().z();
+        double length = Math.max(1, Math.hypot(dx, dz));
+        BlockPos outside = new BlockPos(0, 0, 0);
+        boolean wasBlock = true;
+        for (int away = 1; away <= MAX_EDGE; away++) {
+            BlockPos next = new BlockPos((int) Math.round(dx / length * away), 0, (int) Math.round(dz / length * away));
+            boolean isBlock = this.plan.base().blocks().containsKey(next);
+            if (wasBlock && !isBlock) outside = next;
+            wasBlock = isBlock;
+        }
+        return Optional.of(outside.plus(
+                new BlockPos(entry.site().x(), entry.floor(), entry.site().z())));
+    }
+
     boolean isIn(World world) {
         return PlanetGenerator.isOf(world, planet().name());
     }
@@ -195,73 +214,18 @@ public final class PlanetStation {
 
     void forget(World world) {
         this.finished.remove(world.getUID());
-        this.working.remove(world.getUID());
+        this.build.forget(world);
     }
 
-    // region Building
     /** Builds what is missing in this world, or tells that all is there. On the global region. */
     void start(World world) {
         // Unloaded or deleted in the meantime
         if (Bukkit.getWorld(world.getUID()) == null || !isIn(world)) return;
-        Entry entry = this.marker.read(world).orElse(null);
-        if (entry != null && entry.done()) {
-            ready(world, entry);
-            return;
-        }
-        if (!this.enabled.getAsBoolean() || !this.working.add(world.getUID())) return;
-        place(world, entry)
-                .thenCompose(place -> build(world, place))
-                .whenComplete((ignored, error) -> this.scheduler.runGlobal(() -> {
-                    this.working.remove(world.getUID());
-                    if (error != null) failed(world, error);
-                }));
+        this.build.start(world);
     }
 
-    private CompletableFuture<Siting.Place> place(World world, @Nullable Entry entry) {
-        if (entry != null) {
-            return CompletableFuture.completedFuture(new Siting.Place(entry.site(), entry.floor()));
-        }
-        return this.plan
-                .siting()
-                .find(world)
-                .thenApply(place -> place.orElseThrow(() -> new IllegalStateException("there is no place for it")));
-    }
-
-    private CompletableFuture<Void> build(World world, Siting.Place place) {
-        Map<BlockPos, BlockData> station = MoonStation.parse(this.plan.base().blocks());
-        Entry entry = new Entry(place.site(), place.floor(), false);
-        return this.plan
-                .siting()
-                .plan(world, place, station)
-                .thenCompose(placements -> onGlobal(() -> {
-                            this.marker.write(world, entry);
-                            this.logger.info(describe(world, entry) + " is being built");
-                        })
-                        .thenCompose(ignored -> this.chunks.place(world, placements, chunk -> {})))
-                .thenCompose(ignored -> onGlobal(() -> finish(world, entry)));
-    }
-
-    private CompletableFuture<Void> onGlobal(Runnable task) {
-        return CompletableFuture.runAsync(task, this.scheduler::runGlobal);
-    }
-
-    private void finish(World world, Entry entry) {
-        this.marker.write(world, entry.finished());
-        ready(world, entry.finished());
+    private void finished(World world, Entry entry) {
+        ready(world, entry);
         arrival(world).ifPresent(world::setSpawnLocation);
-        this.logger.info(describe(world, entry) + " is finished");
     }
-
-    private String describe(World world, Entry entry) {
-        return "The station in world " + world.getName() + " at " + entry.site().x() + " " + (entry.floor() + 1) + " "
-                + entry.site().z();
-    }
-
-    private void failed(World world, Throwable error) {
-        this.logger.log(
-                Level.WARNING,
-                "The station in world " + world.getName() + " could not be built, next try on the next start",
-                error);
-    }
-    // endregion
 }
