@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.TownSigns;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.residents.RoleActions;
 import java.util.List;
@@ -49,7 +50,13 @@ final class TownSetup {
                 .findFirst()
                 .orElseThrow();
         TownModule town = new TownModule(
-                this.context.logger(), this.context.scheduler(), this.context.features(), earth, zone, this.towns);
+                this.context.logger(),
+                this.context.scheduler(),
+                this.context.features(),
+                earth,
+                zone,
+                this.towns,
+                new TownSigns(this.context.messages()));
         town.addWarp(this.context.cyberEnte().getWarps(), this.context.messages());
         this.context.listen(town);
         town.start();

@@ -1533,6 +1533,45 @@
   "upgrade.targets.effect": "{0} mehr auf einmal",
   "upgrade.targets.name": "Anzahl",
   "upgrade.tractor-beam.name": "Traktorstrahl",
+  "town.build.sign-bakery": [
+    "",
+    "<gold><bold>Bäckerei</bold></gold>",
+    "<dark_gray>Krümel & Kruste</dark_gray>"
+  ],
+  "town.build.sign-boots": [
+    "",
+    "<blue><bold>Pfützenglück</bold></blue>",
+    "<dark_gray>Gummistiefel</dark_gray>"
+  ],
+  "town.build.sign-cable-car": [
+    "",
+    "<dark_red><bold>Teichbahn</bold></dark_red>",
+    "<dark_gray>Heute nur</dark_gray>",
+    "<dark_gray>zum Anschauen</dark_gray>"
+  ],
+  "town.build.sign-hairdresser": [
+    "",
+    "<dark_purple><bold>Federschnitt</bold></dark_purple>",
+    "<dark_gray>Friseur</dark_gray>"
+  ],
+  "town.build.sign-newspaper": [
+    "<dark_green><bold>Quakenburger</bold></dark_green>",
+    "<dark_green><bold>Bote</bold></dark_green>",
+    "<dark_gray>Heute: Wetter</dark_gray>",
+    "<dark_gray>wieder nass</dark_gray>"
+  ],
+  "town.build.sign-stage": [
+    "",
+    "<dark_aqua><bold>Musikbühne</bold></dark_aqua>",
+    "<dark_gray>Heute Abend:</dark_gray>",
+    "<dark_gray>die Schnatterband</dark_gray>"
+  ],
+  "town.build.sign-tubes": [
+    "",
+    "<dark_red><bold>Rohrpost</bold></dark_red>",
+    "<dark_gray>Bitte keine</dark_gray>",
+    "<dark_gray>Brötchen!</dark_gray>"
+  ],
   "travel.bases": "Basen",
   "travel.forget": "<gray>Ziel löschen</gray>",
   "travel.goal": "<gray>Ziel:</gray> <aqua>{0}</aqua><gray>,</gray> {1}",
