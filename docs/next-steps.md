@@ -44,6 +44,9 @@
   bremst, Neustart mitten im Bau, Folia.
 - **Enten in Quakenburg:** Sitz von Körper, Kleidung und Zeichen, Gang, Ecken, Einstieg ins Wasser und Treppen der Brücken, Höhe von Name und Zeichen, Lautstärke des Quakens, Huhn
   ohne Pack, Tempo der Führung. Auf Bedrock mit neuem Pack: Antippen, Höhe über dem Boden, Ruckeln beim Laufen und Drehen, Farben, Helligkeit und Drehen der Zeichen, Höhe des Namens. Klicks, Menüs und Führung spielt der Servertest mit Spielern ohne Client durch.
+- **Küken in Quakenburg** (Java und Bedrock, mit Pack 6.7.0 und ohne): ob die Reihe ruhig läuft, um Ecken, über Brückenstufen, vom Steg ins Wasser und heraus; wie es aussieht, wenn die Mutter umkehrt und
+  sie Platz machen; Abstand und Größe; ob sie nachts gut um sie herum sitzen; Auftauchen am Rand der Sicht; Treffen beim Klicken und Antippen; Höhe und Lautstärke des Piepsens; auf Bedrock
+  Ruckeln und Höhe über Boden und Wasser; ohne Pack, ob die Küken des Spiels mitkommen.
 - **Teichbahn, Bestzeiten, Bank-Ente:** Aussehen und Ruckeln der Gondel, Sitzhöhe, Loren und Antippen auf Bedrock, Platz und Lesbarkeit der Tafel am Steg, Nachrüsten auf dem Live-Server.
   Der Servertest fährt mit Spielern ohne Client.
 - **Missionen in Quakenburg:** Zeitlimit im Teichrennen auf Java und Bedrock (Boot, Brücken, Seerosen), mehrere Boote am Steg, Glitzerfedern und Rauch auf Bedrock, Waren, Klick auf die Enten. Der Servertest spielt Pakete, Federn, Reparatur und eine Runde ohne Client durch.
