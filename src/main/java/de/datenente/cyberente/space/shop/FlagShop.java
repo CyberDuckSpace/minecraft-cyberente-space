@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
@@ -78,7 +79,8 @@ public final class FlagShop {
                 messages.text("flag-shop.npc.name"),
                 messages.text("flag-shop.npc.description"),
                 player -> messages.text("flag-shop.npc.greeting", player.getName()));
-        FlagKeeper keeper = new FlagKeeper(plugin.getLogger(), scheduler, npcs.add(iris, enabled, menu::open), menu);
+        FlagKeeper keeper = new FlagKeeper(
+                new LobbyPlaces(plugin.getLogger(), scheduler), npcs.add(iris, enabled, menu::open), menu);
         npcs.offer(keeper.npc(), core.getNpcs(), FlagKeeper.KIND, keeper);
         features.onChange(Feature.FLAG_SHOP, on -> {
             // Players may have built there in the meantime

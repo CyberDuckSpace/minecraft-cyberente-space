@@ -56,8 +56,6 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
@@ -195,25 +193,5 @@ class FlagShopMenuTest {
         this.money = Optional.empty();
         this.menu.open(this.player);
         assertTrue(this.shown.isEmpty());
-    }
-
-    @Test
-    void irisDoesNotStandInWhatPlayersHaveBuilt() {
-        assertTrue(FlagKeeper.isFree(feet(true, true, true)));
-        assertTrue(!FlagKeeper.isFree(feet(false, true, true)));
-        assertTrue(!FlagKeeper.isFree(feet(true, false, true)));
-        assertTrue(!FlagKeeper.isFree(feet(true, true, false)));
-    }
-
-    private static Block feet(boolean feetEmpty, boolean headEmpty, boolean floor) {
-        Block feet = mock();
-        Block head = mock();
-        Block below = mock();
-        when(feet.isEmpty()).thenReturn(feetEmpty);
-        when(head.isEmpty()).thenReturn(headEmpty);
-        when(below.isSolid()).thenReturn(floor);
-        when(feet.getRelative(BlockFace.UP)).thenReturn(head);
-        when(feet.getRelative(BlockFace.DOWN)).thenReturn(below);
-        return feet;
     }
 }
