@@ -38,7 +38,7 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 
-/** Breads and cola: from this plugin, or from a CyberEnte that still has them, but never from both. */
+/** Breads and cola. */
 final class SnackChecks {
 
     private static final List<String> SNACKS =
@@ -51,37 +51,32 @@ final class SnackChecks {
     }
 
     void run() {
-        boolean isOld = SnackRecipes.isInCyberEnte();
-        this.server.check("every bread and the cola has one recipe, from " + (isOld ? "CyberEnte" : "Space"), () -> {
+        this.server.check("every bread and the cola has one recipe", () -> {
             List<String> keys = this.server.onServer(SnackChecks::recipes);
             isTrue(keys.size() == SNACKS.size() && keys.containsAll(SNACKS), "there are " + keys);
         });
         this.server.check("breads and cola are crafted only while they are on", () -> {
             try (TestPlayer player = TestPlayer.joined(this.server, "Baecker")) {
-                switched(player, isOld);
+                switched(player);
             }
         });
     }
 
-    private void switched(TestPlayer player, boolean isOld) throws Exception {
-        // CyberEnte has them on from the start
-        if (isOld) switchTo("disable", true);
+    private void switched(TestPlayer player) throws Exception {
         eventually(() -> !isCrafted(player), "crafted while off");
         isTrue(SpaceServerTest.extraItems().create("half_bread").isEmpty(), "given while off");
-        switchTo("enable", isOld);
+        switchTo("enable");
         eventually(() -> isCrafted(player), "not crafted");
         for (String snack : SNACKS) {
             isTrue(SpaceServerTest.extraItems().create(snack).isPresent(), snack + " cannot be given");
         }
         player.act(() -> chain(player));
-        switchTo("disable", isOld);
+        switchTo("disable");
         eventually(() -> !isCrafted(player), "still crafted");
-        if (isOld) switchTo("enable", true);
     }
 
-    private void switchTo(String action, boolean isOld) throws Exception {
-        if (isOld) this.server.answer("cyberente features " + action + " recipes");
-        else this.server.space(action + " " + Feature.SNACKS.word());
+    private void switchTo(String action) throws Exception {
+        this.server.space(action + " " + Feature.SNACKS.word());
     }
 
     private static List<String> recipes() {

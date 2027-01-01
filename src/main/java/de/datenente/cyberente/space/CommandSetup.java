@@ -164,14 +164,12 @@ final class CommandSetup {
                 .add(new VersionSubcommand("space", FEATURES_PERMISSION, messages));
     }
 
-    void help(boolean hasFlags) {
+    void help() {
         HelpTopics topics = this.context.cyberEnte().getHelpTopics();
         Features features = this.context.features();
         CyberEnteCore core = this.context.core();
         topics.add(CyberEnteSpace.class, this.context.logger());
         for (Feature feature : HELP_TOPICS) {
-            // The topic is the one of CyberEnte then
-            if (feature == Feature.FLAGS && !hasFlags) continue;
             topics.showWhile(helpTopic(feature), features.when(feature));
         }
         for (Feature feature : HELP_LINES) topics.feature(feature.id(), features.when(feature));

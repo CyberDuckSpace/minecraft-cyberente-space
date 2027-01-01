@@ -111,7 +111,6 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable CableCars cableCars;
     private @Nullable ShopModule shop;
 
-    /** Null as long as CyberEnte has them itself (up to 3.11.6). */
     private @Nullable FlagModule flags;
 
     // region Lifecycle
@@ -125,8 +124,8 @@ public final class CyberEnteSpace extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        OldCoreWarning.warn(this, shared);
         CyberEnteCore shared = JavaPlugin.getPlugin(CyberEnteCore.class);
+        OldCoreWarning.warn(this, shared);
         CyberEnteServices services = cyberEnte.getServices();
         getLogger()
                 .info("Using CyberEnte " + version + " on "
@@ -249,9 +248,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         missionSetup.life(missionModule.board());
         FlagModule flagModule = extraSetup.flags();
         this.flags = flagModule;
-        if (flagModule != null) FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
-        Command worldsCommand = worlds.management(
-                flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
+        FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
+        Command worldsCommand = worlds.management(flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
         BaseActions baseActions =
                 bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
@@ -273,7 +271,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 missionModule.oldCommand(),
                 townSetup.command(baseActions, fridolin)));
         commands.root();
-        commands.help(flagModule != null);
+        commands.help();
     }
 
     @Override

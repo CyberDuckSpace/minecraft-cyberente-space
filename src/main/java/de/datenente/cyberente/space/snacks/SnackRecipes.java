@@ -27,7 +27,6 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.utils.CustomItem;
 import de.datenente.cyberente.utils.CustomShapedRecipe;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,9 +49,6 @@ public final class SnackRecipes {
     static final List<String> IDS =
             List.of("half_bread", "quarter_bread", "rett_bread", "drill_bread", "bire_bread", "cola_potion");
 
-    /** The switch of the recipes in CyberEnte, as long as it has them. */
-    private static final String OLD_SWITCH = "recipes";
-
     private static final int COLA_TICKS = 20 * 10;
     private static final int COLA_AMPLIFIER = 2;
 
@@ -60,12 +56,6 @@ public final class SnackRecipes {
 
     public SnackRecipes(Messages messages) {
         this.messages = messages;
-    }
-
-    /** Whether CyberEnte is not updated yet and still registers them itself: then everything would be there twice. */
-    public static boolean isInCyberEnte() {
-        return Arrays.stream(de.datenente.cyberente.features.Feature.values())
-                .anyMatch(feature -> feature.id().equals(OLD_SWITCH));
     }
 
     public static boolean isSnack(NamespacedKey recipe) {

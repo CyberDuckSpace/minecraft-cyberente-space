@@ -35,7 +35,6 @@ import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,7 +73,6 @@ public final class FlagModule {
     private final FlagRegistry registry;
     private final Command command;
 
-    /** Not while {@link #isInCyberEnte}: then everything would be there twice. */
     public FlagModule(Services services) {
         JavaPlugin plugin = services.plugin();
         Logger logger = plugin.getLogger();
@@ -127,12 +125,6 @@ public final class FlagModule {
         addMenu(services, enabled);
         addItem(enabled);
         this.registry.load();
-    }
-
-    /** Up to 3.11.6 CyberEnte has the flags itself: they stay there until it is updated. */
-    public static boolean isInCyberEnte() {
-        return Arrays.stream(de.datenente.cyberente.features.Feature.values())
-                .anyMatch(feature -> feature.id().equals(Feature.FLAGS.id()));
     }
 
     private void addMenu(Services services, BooleanSupplier enabled) {
