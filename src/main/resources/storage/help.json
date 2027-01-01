@@ -242,6 +242,7 @@
       "title": "Space Station",
       "lines": [
         "Die Space Station schwebt im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring außen herum.",
+        "Was es hier gerade gibt, zeigt <yellow>/bases space_station</yellow>.",
         "Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.",
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",
         "Die Space Station kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",

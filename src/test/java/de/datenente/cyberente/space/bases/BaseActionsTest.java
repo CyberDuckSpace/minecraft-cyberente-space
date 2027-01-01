@@ -39,6 +39,7 @@ import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.warps.Warp;
 import de.datenente.cyberente.warps.Warps;
@@ -52,6 +53,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +67,7 @@ class BaseActionsTest extends BaseFixture {
     final Set<Feature> on = EnumSet.allOf(Feature.class);
     final Set<OfficialBase> shops = new HashSet<>();
     final List<String> ran = new ArrayList<>();
+    List<Component> games = List.of();
     boolean hasWarps = true;
 
     final BaseExtra extra = new BaseExtra() {
@@ -106,7 +109,8 @@ class BaseActionsTest extends BaseFixture {
                                     base -> Optional.of(base)
                                             .filter(this.shops::contains)
                                             .map(sold -> buyer -> this.ran.add("shop " + sold.id())),
-                                    area -> List.of(Component.text("Luna")))),
+                                    area -> List.of(Component.text("Luna")),
+                                    () -> this.games)),
                     new BaseMenu.Travel(this.warps, () -> this.hasWarps),
                     this.extra));
 
@@ -254,6 +258,36 @@ class BaseActionsTest extends BaseFixture {
         assertEquals(List.of("tour"), this.ran);
         open("moon");
         assertFalse(buttons().contains("Extra"));
+    }
+
+    @Test
+    void theSpaceStationComesFirstAndIsNoPlanet() {
+        World world = world(LobbyGenerator.class);
+        this.spaceStation = base("space_station", world, OfficialBase.Kind.SPACE_STATION, true);
+        assertEquals(
+                "space_station",
+                this.actions.suggestions(this.player, new String[] {""}).getFirst());
+        this.games = List.of(Component.text("Felix"), Component.text("Tilda"));
+        open("space_station");
+        assertTrue(texts().startsWith("Hier beginnt jede Reise"), texts());
+        assertTrue(texts().contains("\u00DCber der Erde \u00B7 X 700, Z -300"), texts());
+        assertTrue(texts().contains("Hier gibt es: 4 Landepl\u00E4tze"), texts());
+        assertTrue(texts().contains("Missionen bekommst du von Luna."), texts());
+        assertTrue(texts().endsWith("Zum Spielen warten hier: Felix, Tilda"), texts());
+        assertFalse(texts().contains("Luft"), texts());
+
+        this.games = List.of();
+        open("lobby");
+        assertEquals("space_station", plain(shown().title()));
+        assertFalse(texts().contains("Zum Spielen"), texts());
+
+        this.games = List.of(Component.text("Felix"));
+        open("moon");
+        assertFalse(texts().contains("Zum Spielen"), texts());
+
+        this.spaceStation = null;
+        this.actions.run(this.player, "space_station", List.of());
+        assertTrue(everything().contains("space_station"), everything());
     }
 
     @Test

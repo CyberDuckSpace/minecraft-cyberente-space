@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.bases;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 /**
@@ -74,11 +76,17 @@ final class BaseFacilities {
             all.add(this.messages.text("base.has.chest"));
         }
         if (built.stream().anyMatch(type -> type.name().endsWith(BED))) all.add(this.messages.text("base.has.beds"));
-        addAirfield(all, this.directory.airfield(base));
+        addAirfield(all, airfield(base));
         if (Planet.of(base.place().getWorld()).filter(Planet::isAirless).isPresent()) {
             all.add(this.messages.text("base.has.air"));
         }
         return List.copyOf(all);
+    }
+
+    private Airfield airfield(OfficialBase base) {
+        return base.kind() == OfficialBase.Kind.SPACE_STATION
+                ? new Airfield(LobbyGenerator.docks(base.place().getWorld()), Optional.empty())
+                : this.directory.airfield(base);
     }
 
     private void addAirfield(List<Component> all, Airfield field) {
@@ -106,9 +114,21 @@ final class BaseFacilities {
 
     /** Who has missions there. */
     List<Component> leaders(OfficialBase base) {
+        // All of its world is the station
+        if (base.kind() == OfficialBase.Kind.SPACE_STATION) {
+            World station = base.place().getWorld();
+            return this.offers.leaders().in(place -> station.equals(place.getWorld()));
+        }
         Optional<StationZone.Station> station = this.zone.stationAt(base.place().getBlock());
         if (station.isEmpty()) return List.of();
         return this.offers.leaders().in(place -> isPartOf(station.get(), place));
+    }
+
+    /** What can be played from there. */
+    List<Component> games(OfficialBase base) {
+        return base.kind() == OfficialBase.Kind.SPACE_STATION
+                ? this.offers.games().get()
+                : List.of();
     }
 
     private boolean isPartOf(StationZone.Station station, Location place) {

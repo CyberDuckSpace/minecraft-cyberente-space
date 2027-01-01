@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -36,8 +37,9 @@ import org.bukkit.entity.Player;
  *
  * @param shop what a base sells
  * @param leaders who has missions there
+ * @param games what can be played from the Space Station
  */
-public record BaseOffers(Shop shop, Leaders leaders) {
+public record BaseOffers(Shop shop, Leaders leaders, Supplier<List<Component>> games) {
 
     @FunctionalInterface
     public interface Shop {

@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.modes.SpaceMode;
@@ -42,6 +43,7 @@ import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.warps.StationWarps;
 import de.datenente.cyberente.warps.Warps;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +52,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -127,7 +130,12 @@ public final class BaseModule implements PlaceList {
                 .start();
 
         BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
-        this.known = new KnownBases(this.directory, enabled, services.town());
+        this.known = new KnownBases(
+                this.directory,
+                enabled,
+                () -> Stream.of(spaceStation(), services.town().get())
+                        .flatMap(Optional::stream)
+                        .toList());
         this.guide = new BaseGuide(
                 services.messages(),
                 SpaceMenus.travel(services.core(), services.messages()),
@@ -156,11 +164,24 @@ public final class BaseModule implements PlaceList {
         services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
     }
 
-    /** The town is among them, so its switch is enough. */
+    /** As long as it is switched on and its world is there. From any thread. */
+    private Optional<OfficialBase> spaceStation() {
+        if (!this.services.features().isOn(Feature.SPACE_STATION)) return Optional.empty();
+        return LobbyHome.lobby()
+                .map(world -> new OfficialBase(
+                        StationWarps.SPACE_STATION,
+                        this.services.messages().text("warp.space-station"),
+                        OfficialBase.Kind.SPACE_STATION,
+                        LobbyHome.spawn(world),
+                        true));
+    }
+
+    /** The Space Station and the town are among them, so one of their switches is enough. */
     @Override
     public boolean isOn() {
         Features features = this.services.features();
-        return features.isOn(Feature.BASES) || features.isOn(Feature.DUCK_TOWN);
+        return Stream.of(Feature.BASES, Feature.SPACE_STATION, Feature.DUCK_TOWN)
+                .anyMatch(features::isOn);
     }
 
     /** For somebody who chooses where to go: a click on a base sets the compass. */

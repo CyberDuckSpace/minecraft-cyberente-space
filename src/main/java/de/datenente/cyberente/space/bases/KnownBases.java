@@ -39,31 +39,35 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * The bases players can ask about at the moment: those of the planets, and the town, each with its own switch. Side bases that
+ * The bases players can ask about at the moment: the Space Station, those of the planets and the town, each with its own switch. Side bases that
  * nobody has found are only counted: where they stand is for the players to find out. From any thread.
  */
 final class KnownBases {
 
+    /** What the Space Station was called up to 2.10. */
+    private static final String OLD_STATION = "lobby";
+
     private final BaseDirectory directory;
     private final Predicate<Planet> enabled;
-    private final Supplier<Optional<OfficialBase>> town;
+    private final Supplier<List<OfficialBase>> others;
 
     /**
      * @param enabled whether the bases of a planet are shown
-     * @param town empty while there is none
+     * @param others the ones that are not in the directory, as long as they are there
      */
-    KnownBases(BaseDirectory directory, Predicate<Planet> enabled, Supplier<Optional<OfficialBase>> town) {
+    KnownBases(BaseDirectory directory, Predicate<Planet> enabled, Supplier<List<OfficialBase>> others) {
         this.directory = directory;
         this.enabled = enabled;
-        this.town = town;
+        this.others = others;
     }
 
-    /** Every id once: the one in the world of the player, if several worlds have it. */
+    /** Every id once: the one in the world of the player, if several worlds have it. The Space Station comes first. */
     Collection<OfficialBase> known(CommandSender sender) {
         World here = sender instanceof Player player ? player.getWorld() : null;
         Map<String, OfficialBase> known = new LinkedHashMap<>();
-        Stream.concat(onPlanets().filter(OfficialBase::isFound), this.town.get().stream())
-                .sorted(Comparator.comparing(base -> !base.place().getWorld().equals(here)))
+        Stream.concat(onPlanets().filter(OfficialBase::isFound), this.others.get().stream())
+                .sorted(Comparator.comparing((OfficialBase base) -> base.kind() != OfficialBase.Kind.SPACE_STATION)
+                        .thenComparing(base -> !base.place().getWorld().equals(here)))
                 .forEach(base -> known.putIfAbsent(base.id(), base));
         return known.values();
     }
@@ -89,8 +93,12 @@ final class KnownBases {
 
     /** Whether it is still there and switched on. */
     boolean isOpen(OfficialBase base) {
-        if (base.kind() == OfficialBase.Kind.TOWN) return this.town.get().isPresent();
-        return Planet.of(base.place().getWorld()).filter(this.enabled).isPresent();
+        return switch (base.kind()) {
+            case MAIN, SIDE ->
+                Planet.of(base.place().getWorld()).filter(this.enabled).isPresent();
+            case SPACE_STATION, TOWN ->
+                this.others.get().stream().anyMatch(other -> other.id().equals(base.id()));
+        };
     }
 
     // region Names
@@ -106,6 +114,7 @@ final class KnownBases {
                 Stream.concat(Stream.of(base.id()), Planet.of(base.place().getWorld()).map(Planet::id).stream())
                         .toList();
             case SIDE -> List.of(BaseDirectory.baseId(base), base.id());
+            case SPACE_STATION -> List.of(base.id(), OLD_STATION);
             case TOWN -> List.of(base.id());
         };
     }

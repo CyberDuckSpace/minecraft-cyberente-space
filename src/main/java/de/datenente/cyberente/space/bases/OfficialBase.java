@@ -45,14 +45,28 @@ public record OfficialBase(String id, Component name, Kind kind, Location place,
     public enum Kind {
         MAIN,
         SIDE,
+        /** Where everybody arrives. It is no planet and none of the {@link BaseDirectory}, so nothing but {@code /bases} knows it. */
+        SPACE_STATION,
         /** The town of the ducks. It is none of the {@link BaseDirectory}, as it has no storage and no place for ships. */
         TOWN
     }
 
     /** What the base is and why one goes there, in {@code messages.json}. */
     String aboutKey() {
-        if (this.kind == Kind.TOWN) return "base.about.quakenburg";
-        return aboutKey(this.kind, Planet.of(this.place.getWorld()).orElseThrow());
+        return switch (this.kind) {
+            case SPACE_STATION -> "base.about.space-station";
+            case TOWN -> "base.about.quakenburg";
+            case MAIN, SIDE -> aboutKey(this.kind, planet());
+        };
+    }
+
+    /** Where it is: its planet, or where else. */
+    String whereKey() {
+        return this.kind == Kind.SPACE_STATION ? "base.orbit" : planet().nameKey();
+    }
+
+    private Planet planet() {
+        return Planet.of(this.place.getWorld()).orElseThrow();
     }
 
     /** The same text for all bases of this kind on a planet. */

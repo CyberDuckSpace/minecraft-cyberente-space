@@ -41,7 +41,8 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
@@ -74,8 +75,15 @@ abstract class BaseFixture {
     /** In a world without a generator of its own, which the plugin takes for the earth. */
     OfficialBase town;
 
+    /** No planet: {@link Planet} does not know its generator. */
+    OfficialBase spaceStation;
+
     final KnownBases bases = new KnownBases(
-            this.directory, planet -> planet != Planet.MARS || this.isMarsOn, () -> Optional.ofNullable(this.town));
+            this.directory,
+            planet -> planet != Planet.MARS || this.isMarsOn,
+            () -> Stream.of(this.town, this.spaceStation)
+                    .filter(Objects::nonNull)
+                    .toList());
     final BaseGuide guide = new BaseGuide(
             TestMessages.bundled(),
             this.menus,

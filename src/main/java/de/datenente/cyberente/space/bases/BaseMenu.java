@@ -128,6 +128,8 @@ final class BaseMenu {
         if (!facilities.isEmpty()) texts.add(this.messages.text("base.menu.there", joined(facilities)));
         List<Component> leaders = this.facilities.leaders(base);
         if (!leaders.isEmpty()) texts.add(this.messages.text("base.menu.leaders", joined(leaders)));
+        List<Component> games = this.facilities.games(base);
+        if (!games.isEmpty()) texts.add(this.messages.text("base.menu.games", joined(games)));
         return texts;
     }
 

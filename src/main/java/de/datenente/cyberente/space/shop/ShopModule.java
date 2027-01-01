@@ -259,7 +259,7 @@ public final class ShopModule {
     private Optional<ShopStation> stationOf(OfficialBase base) {
         return switch (base.kind()) {
             case TOWN -> Optional.of(ShopStation.TOWN);
-            case MAIN -> {
+            case MAIN, SPACE_STATION -> {
                 ShopStation station = ShopStation.of(base.place().getWorld());
                 yield this.keepers.get().anyMatch(station::equals) ? Optional.of(station) : Optional.empty();
             }

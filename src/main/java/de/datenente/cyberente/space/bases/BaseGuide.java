@@ -31,7 +31,6 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.compass.Destination;
 import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
-import de.datenente.cyberente.space.missions.Planet;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
@@ -110,19 +109,14 @@ final class BaseGuide {
         this.menus.show(player, menu.build());
     }
 
-    /** With its name, planet and coordinates. */
+    /** With its name, where it is and its coordinates. */
     Component describe(String key, OfficialBase base) {
         return this.messages.text(
                 key,
                 base.name(),
-                planet(base),
+                this.messages.text(base.whereKey()),
                 base.place().getBlockX(),
                 base.place().getBlockZ());
-    }
-
-    private Component planet(OfficialBase base) {
-        return this.messages.text(
-                Planet.of(base.place().getWorld()).orElseThrow().nameKey());
     }
     // endregion
 
@@ -162,7 +156,7 @@ final class BaseGuide {
     }
 
     private void tellWay(Player player, OfficialBase base) {
-        player.sendMessage(describe("base.away", base));
+        player.sendMessage(describe("base.elsewhere", base));
         this.travel.byShip().tell(player, base.place().getWorld());
         if (this.travel.byWarp().getAsBoolean()) {
             String command = WARP_COMMAND + base.id();
