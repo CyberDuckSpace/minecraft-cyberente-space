@@ -72,6 +72,9 @@ public final class StationWings {
     /** Worlds in which a wing is being planned or built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
 
+    /** Those of them that are looked at once more afterwards: it was switched on again meanwhile. */
+    private final Set<UUID> again = ConcurrentHashMap.newKeySet();
+
     /**
      * @param enabled whether new wings are built at the moment
      * @param changed told when there are new rooms
@@ -226,7 +229,11 @@ public final class StationWings {
 
     /** On the global region. */
     private void start(World world) {
-        if (!this.enabled.getAsBoolean() || !this.working.add(world.getUID())) return;
+        if (!this.enabled.getAsBoolean()) return;
+        if (!this.working.add(world.getUID())) {
+            this.again.add(world.getUID());
+            return;
+        }
         base(world)
                 .ifPresentOrElse(base -> next(base, 0, new ArrayList<>()), () -> this.working.remove(world.getUID()));
     }
@@ -241,6 +248,10 @@ public final class StationWings {
         World world = base.world();
         if (index >= base.wings().size() || Bukkit.getWorld(world.getUID()) == null) {
             this.working.remove(world.getUID());
+            if (this.again.remove(world.getUID()) && this.enabled.getAsBoolean()) {
+                start(world);
+                return;
+            }
             this.doneListeners.forEach(listener -> listener.accept(world));
             return;
         }
@@ -341,6 +352,7 @@ public final class StationWings {
 
     private Void failed(World world, Throwable error) {
         this.working.remove(world.getUID());
+        this.again.remove(world.getUID());
         this.logger.log(
                 Level.WARNING,
                 "The station in world " + world.getName() + " could not be made larger, next try on the next start",

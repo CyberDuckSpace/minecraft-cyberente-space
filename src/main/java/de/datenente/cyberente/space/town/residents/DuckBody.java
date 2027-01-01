@@ -308,6 +308,8 @@ public final class DuckBody {
     // region Viewers
     /** Everybody near gets the figure he can see. Again and again: the pack may be loaded long after the join. */
     void updateViewers() {
+        // Its last step may come right after its end, and nobody would remove a figure made now
+        if (this.gone) return;
         boolean needsBedrock = false;
         boolean needsPlain = false;
         for (Player player : List.copyOf(this.carrier.getTrackedBy())) {

@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.town.residents.Townsfolk;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
@@ -70,6 +71,11 @@ final class BedrockDuckChecks {
     private final Ducks ducks;
     private final TownPlace town;
 
+    /** Steps between two looks of a duck for its viewers. */
+    private static final int PHASES = 5;
+
+    private static final int ROUNDS = 6;
+
     BedrockDuckChecks(SpaceServerTest server, Ducks ducks, TownPlace town) {
         this.server = server;
         this.ducks = ducks;
@@ -87,6 +93,7 @@ final class BedrockDuckChecks {
     void run() {
         this.server.check("each game and each pack gets its own figure of a duck", this::looks);
         this.server.check("a duck for one Bedrock player walks, and nothing of it stays", this::walks);
+        this.server.check("a duck that ends while it looks around leaves no figure behind", this::ends);
     }
 
     private Location place(String spot) {
@@ -229,6 +236,48 @@ final class BedrockDuckChecks {
             }
             eventually(() -> body.isGone() && ends.get() == 1, "it has ended " + ends + " times");
         }
+    }
+
+    /** Each of them looks for its viewers in another tick, so one of them does it in the tick it ends in. */
+    private void ends() throws Exception {
+        Location place = place(START);
+        try (BedrockPlayer guest = BedrockPlayer.joined(this.server, PACK + "Guest")) {
+            guest.client().teleport(place.clone().add(1, 0, 0));
+            for (int round = 0; round < ROUNDS; round++) {
+                List<DuckBody> bodies = this.server.at(
+                        place,
+                        () -> IntStream.range(0, PHASES)
+                                .mapToObj(this::standing)
+                                .toList());
+                eventually(
+                        () -> this.server.at(place, () -> count(parts(place), ArmorStand.class) >= 2 * PHASES),
+                        "no figures");
+                // Of two ticks only one is a step
+                Thread.sleep(50 * (round % 2));
+                bodies.forEach(DuckBody::remove);
+                eventually(() -> bodies.stream().allMatch(DuckBody::isGone), "a duck stays");
+            }
+        }
+        BaseChecks.patiently(
+                () -> this.server.at(place, () -> count(parts(place), ArmorStand.class) == 0),
+                "a figure stays without its duck");
+    }
+
+    /** @param phase steps it is ahead */
+    private DuckBody standing(int phase) {
+        Location place = place(START);
+        DuckBody.Person person = new DuckBody.Person(
+                Component.text("Guide"),
+                Townsfolk.FRIDOLIN.look(),
+                Townsfolk.FRIDOLIN.role().marker(),
+                player -> {});
+        DuckBody body = DuckBody.spawn(this.ducks, person, place, player -> true, false);
+        Spot start = this.town.layout().spot(START).orElseThrow();
+        DuckWalk walk = new DuckWalk(this.town, new Routes(this.town.layout()), start, place, SPEED);
+        DuckActor actor = new DuckActor(this.ducks, body, walk, 0);
+        for (int i = 0; i < phase; i++) actor.play(false);
+        body.live(task -> actor.play(false), () -> {});
+        return body;
     }
 
     private static void follows(BedrockPlayer guest, BedrockPlayer other, DuckBody body, AtomicBoolean mayWalk)
