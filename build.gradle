@@ -230,10 +230,10 @@ def serverTestJar = tasks.register("serverTestJar", Jar) {
 }
 
 // Folia makes no worlds while it runs, but at its start every dimension of a datapack becomes one. bukkit.yml says which of our
-// landscapes it gets; the one for races comes from the test.
+// landscapes it gets; the one for races comes from the test, the one for recipes is as in the game.
 def prepareWorlds = { File folder, String level, String seed ->
     def landscapes = [earth: "EARTH", nether: "NETHER", end: "END", verdania: "VERDANIA", lobby: "LOBBY",
-        test_moon: "MOON", test_mars: "MARS", test_bases: "MOON", test_lucky: "LUCKY_ISLANDS", test_races: ""]
+        test_moon: "MOON", test_mars: "MARS", test_bases: "MOON", test_lucky: "LUCKY_ISLANDS", test_recipes: null, test_races: ""]
     if (level != "world") landscapes.remove("lobby")
     def pack = new File(folder, "${level}/datapacks/worlds")
     def dimensions = new File(pack, "data/minecraft/dimension")
@@ -246,7 +246,9 @@ def prepareWorlds = { File folder, String level, String seed ->
         def type = like == "overworld" ? like : "the_" + like
         new File(dimensions, world + ".json").text = groovy.json.JsonOutput.toJson([type: type, generator: generator])
     }
-    new File(folder, "bukkit.yml") << (level == "world" ? "worlds:\n" : "") + landscapes.collect { world, type ->
+    new File(folder, "bukkit.yml") << (level == "world" ? "worlds:\n" : "") + landscapes.findAll {
+        it.value != null
+    }.collect { world, type ->
         def generator = type.isEmpty() ? "ServerTest" : "CyberEnte:" + type
         "  ${level}_minecraft_" + world + ":\n    generator: " + generator + "\n"
     }.join()

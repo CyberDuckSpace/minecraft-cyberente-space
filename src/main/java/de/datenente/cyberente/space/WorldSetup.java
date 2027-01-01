@@ -61,10 +61,7 @@ import de.datenente.cyberente.space.moon.station.ZoneBorder;
 import de.datenente.cyberente.space.moon.station.ZoneDecoration;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import de.datenente.cyberente.space.npc.StationNpcs;
-import de.datenente.cyberente.space.recipes.RandomRecipeListener;
-import de.datenente.cyberente.space.recipes.RandomRecipes;
-import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
-import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.recipes.RecipesModule;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
@@ -80,9 +77,6 @@ import org.bukkit.command.Command;
 final class WorldSetup {
 
     private final SpaceContext context;
-
-    /** The first tick comes after the start: all plugins have added their recipes. */
-    private static final long RECIPE_LOAD_DELAY_TICKS = 2L;
 
     WorldSetup(SpaceContext context) {
         this.context = context;
@@ -238,20 +232,19 @@ final class WorldSetup {
         types.offerWhile(type, this.context.features().when(feature));
     }
 
-    /** The worlds with random recipes; returns their command. */
-    Command recipes() {
-        RandomRecipes recipes = new RandomRecipes(
-                this.context.logger(),
-                this.context.core().getWorldsConfig(),
-                this.context.features().when(Feature.RECIPES));
-        RecipeDiscoveries discoveries = new RecipeDiscoveries();
-        this.context.listen(new RandomRecipeListener(recipes, discoveries, this.context.messages()));
-        this.context
-                .scheduler()
-                .runGlobalLater(
-                        () -> recipes.load(this.context.plugin().getServer().recipeIterator()),
-                        RECIPE_LOAD_DELAY_TICKS);
-        return new RecipesCommand(recipes, discoveries, this.context.messages());
+    /** The worlds with random recipes; returns their command from before there was {@code /game}. */
+    Command recipes(GamesModule games, BooleanSupplier isInPack) {
+        return new RecipesModule(new RecipesModule.Services(
+                        this.context.plugin(),
+                        this.context.core(),
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        this.context.cyberEnte().getTravelFade(),
+                        games,
+                        isInPack,
+                        this.context.cyberEnte().getMainSpawn()::location))
+                .command();
     }
 
     /** {@code /worlds} and its button in the quick menu. */

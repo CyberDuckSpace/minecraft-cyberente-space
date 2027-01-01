@@ -35,7 +35,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -56,6 +55,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 final class RecipeChecks {
 
+    static final String WORLD = "test_recipes";
     static final int HEIGHT = 200;
     private static final int STORAGE = 36;
     private static final int STACK = 64;
@@ -164,12 +164,20 @@ final class RecipeChecks {
         return actions;
     }
 
-    void run() {
+    void run(String lobby) {
         this.server.check("random recipes are switched on", () -> {
             this.server.space("enable recipes");
-            eventually(() -> this.server.isUsable("recipes reshuffle nowhere 1"), "still off");
-            config().setWorld(world().getName(), World.Environment.NORMAL, null);
+            eventually(() -> this.server.isUsable("game recipes admin reshuffle nowhere 1"), "still off");
+            isTrue(this.server.isUsable("recipes reshuffle nowhere 1"), "/recipes from before does not work any more");
         });
+        this.server.checkMaking("/worlds makes a usual world", () -> {
+            this.server.space("enable worlds");
+            this.server.answer("worlds generate " + WORLD + " normal none");
+            eventually(() -> this.server.onServer(() -> world()) != null, "the world is missing");
+            this.server.space("disable worlds");
+        });
+        RecipeGameChecks game = new RecipeGameChecks(this.server);
+        game.starts();
         with("crafting with random recipes is like in the game", this::likeTheGame);
         with("a shift click with results that do not stack", this::unstackable);
         with("another plugin can forbid it", this::cancelled);
@@ -183,18 +191,18 @@ final class RecipeChecks {
         RecipeWorldChecks around = new RecipeWorldChecks(this.server, this);
         with("special recipes keep what the items have", around::special);
         with("a crafter gives the other item", around::crafter);
-        with("ender chests stay closed", around::enderChest);
         with("nobody and nothing leaves through a portal", around::portals);
+        game.run(lobby);
         this.server.check("random recipes are switched off again", () -> {
-            config().removeWorld(world().getName());
             this.server.space("disable recipes");
             eventually(() -> !this.server.isUsable("recipes reshuffle nowhere 1"), "still on");
+            isTrue(!this.server.isUsable("game recipes"), "/game recipes is still there");
         });
     }
 
     // region Around it
     static World world() {
-        return Bukkit.getWorlds().getFirst();
+        return SpaceServerTest.world(WORLD);
     }
 
     static void normal() {
@@ -230,6 +238,7 @@ final class RecipeChecks {
             table.setType(Material.CRAFTING_TABLE);
             return true;
         });
+        normal();
         client.teleport(place);
         CraftingHand hand = new CraftingHand(client, table);
         try {

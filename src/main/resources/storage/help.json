@@ -312,8 +312,10 @@
       "permission": "cyberente.recipes",
       "title": "Zufallsrezepte",
       "lines": [
-        "In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. <yellow>/recipes</yellow> zeigt, was du dort schon entdeckt hast.",
-        "Endertruhen und Portale sind dort gesperrt."
+        "Überleben in einer eigenen Welt, in der jedes Rezept an Werkbank und Crafter etwas anderes ergibt. <yellow>/game recipes</yellow> oder Tilda in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
+        "Jeden Montag um 4 Uhr werden die Rezepte neu gemischt. <yellow>/game recipes list</yellow> zeigt, was du seitdem entdeckt hast. Items, Bauten und die Welt bleiben.",
+        "Kommst du wieder, stehst du dort, wo du zuletzt warst. Stirbst du, wachst du in deinem Bett von dort auf oder am Start.",
+        "Inventar, Endertruhe und Geldbeutel gehören nur zu dieser Welt, auf deine Bank kommst du überall. Portale und Shops gibt es dort nicht."
       ]
     },
     {

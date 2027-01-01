@@ -119,7 +119,7 @@ public enum Feature implements Switch<Feature> {
     CHICKEN("feature.chicken", null),
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
     /** Worlds with random recipes. */
-    RECIPES("feature.recipes", null),
+    RECIPES("feature.random-recipes", null),
     /** Crafting breads and cola; those that are there stay. */
     SNACKS("feature.snacks", null),
     /** {@code /flag} and the flags in the world; while they are off the placed ones are hidden. */

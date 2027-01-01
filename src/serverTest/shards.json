@@ -10,11 +10,11 @@
     "stations": ["world-change", "life", "station-suit", "station-missions", "station-compass", "station-storage", "bedrock"],
     "vehicles": [
       "flags", "station-shops", "cars", "turret", "ufos", "ships", "parking", "owners", "backups", "races", "freighter", "shop",
-      "storage", "auction", "trade", "lucky", "games"
+      "storage", "auction", "trade", "recipes", "lucky", "games"
     ],
     "items": [
       "sidebar", "suit", "air", "gravity", "guns", "mining", "motion", "bolts", "guards", "rockets", "planes", "combat", "upgrades",
-      "battery", "onboard", "missions", "inventions", "residents", "cable", "recipes", "snacks"
+      "battery", "onboard", "missions", "inventions", "residents", "cable", "snacks"
     ]
   }
 }

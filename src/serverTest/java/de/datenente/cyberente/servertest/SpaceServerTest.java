@@ -234,7 +234,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 () -> group("cable", () -> new TownCableChecks(this, scheduler).run())));
         // It ends all tasks of the checks
         scheduler.shutdown();
-        group("recipes", () -> new RecipeChecks(this).run());
+        group("recipes", () -> new RecipeChecks(this).run(LOBBY));
         group("snacks", () -> new SnackChecks(this).run());
         group("lucky", () -> new LuckyChecks(this).run(LOBBY));
         group("games", () -> new GameChecks(this).run(LOBBY));
@@ -243,7 +243,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     @Override
     protected Set<String> needs(String group) {
         return switch (group) {
-            case "terrain", "planets", "lucky" -> Set.of("worlds");
+            case "terrain", "planets", "lucky", "recipes" -> Set.of("worlds");
             case "games" -> Set.of("lucky");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");

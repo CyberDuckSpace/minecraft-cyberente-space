@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -39,31 +40,47 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 
 /**
- * The random recipe worlds ({@code randomRecipes} in the {@code worlds.json} of CyberEnte): crafting gives another item there, fixed per
- * world and seed. Thread-safe (Folia: worlds craft on different threads).
+ * The random recipe worlds ({@code randomRecipes} in the {@code worlds.json} of Core): crafting gives another item there, fixed for
+ * a week per world and seed. Thread-safe (Folia: worlds craft on different threads).
  */
 public final class RandomRecipes {
+
+    /** Spreads the weeks over all seeds. */
+    private static final long WEEK_STEP = 0x9E3779B97F4A7C15L;
 
     /** A mapping belongs to a world and its seed, so a new seed needs no clearing of the cache. */
     private record Key(String world, long seed) {}
 
     private final Logger logger;
     private final WorldsConfig worldsConfig;
+    private final Predicate<String> isSeparate;
+    private final RecipeCalendar calendar;
     private final BooleanSupplier enabled;
     private final Map<Key, RandomRecipeMapping> mappings = new ConcurrentHashMap<>();
 
     /** The results of all recipes; empty until {@link #load}. */
     private volatile Set<Material> pool = Set.of();
 
-    /** @param enabled while false, every world has normal recipes; its setting stays */
-    public RandomRecipes(Logger logger, WorldsConfig worldsConfig, BooleanSupplier enabled) {
+    /**
+     * @param isSeparate whether the items of this world stay there; without that the recipes are normal, or cheap items would
+     *     become valuable ones for everywhere
+     * @param enabled while false, every world has normal recipes; its setting stays
+     */
+    RandomRecipes(
+            Logger logger,
+            WorldsConfig worldsConfig,
+            Predicate<String> isSeparate,
+            RecipeCalendar calendar,
+            BooleanSupplier enabled) {
         this.logger = logger;
         this.worldsConfig = worldsConfig;
+        this.isSeparate = isSeparate;
+        this.calendar = calendar;
         this.enabled = enabled;
     }
 
-    /** Collects the results of all recipes, once all plugins have added theirs, and checks the world groups. */
-    public void load(Iterator<Recipe> recipes) {
+    /** Collects the results of all recipes, once all plugins have added theirs. */
+    void load(Iterator<Recipe> recipes) {
         Set<Material> results = ConcurrentHashMap.newKeySet();
         recipes.forEachRemaining(recipe -> {
             Material material = recipe.getResult().getType();
@@ -73,11 +90,11 @@ public final class RandomRecipes {
         this.mappings.clear();
         for (String world : this.worldsConfig.getWorlds().keySet()) {
             if (!this.worldsConfig.hasRandomRecipes(world)) continue;
-            this.logger.info("World " + world + " has random recipes (" + results.size() + " items)");
-            if (!isIsolated(world)) {
-                this.logger.warning("World " + world
-                        + " has random recipes but no world group of its own: its items can "
-                        + "be taken to other worlds. Use /worlds groups add and /worlds group <group> add " + world);
+            this.logger.info("World " + world + " has random recipes (" + results.size() + " items), of the week from "
+                    + this.calendar.monday());
+            if (!this.isSeparate.test(world)) {
+                this.logger.warning(
+                        "World " + world + " has normal recipes until it is in the mode of the random recipes");
             }
         }
     }
@@ -88,14 +105,7 @@ public final class RandomRecipes {
 
     /** Whether the recipes of this world are swapped right now. */
     boolean isRandom(String world) {
-        return isEnabled() && this.worldsConfig.hasRandomRecipes(world);
-    }
-
-    /** Whether the world is in a world group and shares it only with other random recipe worlds. */
-    boolean isIsolated(String world) {
-        String group = this.worldsConfig.getWorldGroupKey(world);
-        return group != null
-                && this.worldsConfig.getWorldGroup(group).stream().allMatch(this.worldsConfig::hasRandomRecipes);
+        return isEnabled() && this.worldsConfig.hasRandomRecipes(world) && this.isSeparate.test(world);
     }
 
     /** The mapping of a random recipe world; empty for all other worlds. */
@@ -103,7 +113,8 @@ public final class RandomRecipes {
         String name = world.getName();
         if (!isRandom(name)) return Optional.empty();
         Long configured = this.worldsConfig.getWorld(name).getRecipeSeed();
-        Key key = new Key(name, configured == null ? world.getSeed() : configured);
+        long first = configured == null ? world.getSeed() : configured;
+        Key key = new Key(name, first ^ this.calendar.monday().toEpochDay() * WEEK_STEP);
         return Optional.of(
                 this.mappings.computeIfAbsent(key, ignored -> RandomRecipeMapping.create(this.pool, key.seed(), name)));
     }
@@ -120,14 +131,9 @@ public final class RandomRecipes {
                 .map(item -> new ItemStack(item, Math.min(result.getAmount(), item.getMaxStackSize())));
     }
 
-    /** Switches random recipes on with a new mapping; false if the world is not in {@code worlds.json}. */
-    boolean shuffle(String world, long seed) {
-        return this.worldsConfig.setRandomRecipes(world, true, seed);
-    }
-
-    /** Back to normal recipes; false if the world is not in {@code worlds.json}. */
-    boolean disable(String world) {
-        return this.worldsConfig.setRandomRecipes(world, false, null);
+    /** The mappings of the last week are no longer needed. */
+    void forgetOld() {
+        this.mappings.clear();
     }
 
     /** All worlds in {@code worlds.json}, for suggestions. */

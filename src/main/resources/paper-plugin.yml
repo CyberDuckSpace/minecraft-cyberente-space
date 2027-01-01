@@ -57,10 +57,10 @@ permissions:
     description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.
     default: op
   cyberente.recipes:
-    description: Erlaubt /recipes - eigene Entdeckungen in einer Zufallsrezepte-Welt.
+    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten und eigene Entdeckungen ansehen.
     default: true
   cyberente.recipes.admin:
-    description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
+    description: Erlaubt /game recipes admin - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
   cyberente.return:
     description: Erlaubt /return - aus der Space Station an die letzte Position zurück.
