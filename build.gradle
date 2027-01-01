@@ -109,7 +109,7 @@ tasks.named("compileGeyserJava") {
 tasks.named("processGeyserResources") {
     def props = [version: version]
     inputs.properties props
-    filteringCharset "UTF-8"
+    filteringCharset = "UTF-8"
     filesMatching("extension.yml") {
         expand props
     }
@@ -162,6 +162,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    maxParallelForks = Math.max(1, Math.min(4, Runtime.runtime.availableProcessors().intdiv(2)))
 }
 
 shadowJar {
@@ -194,17 +195,32 @@ tasks.named("runFolia") {
 
 // region Server test
 // ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
+// ./gradlew serverTestShards: the same checks, split up on several servers that run at the same time; much faster.
+// ./gradlew serverTestEverywhere: the shards on Paper and on Folia, before a release.
+// Which groups run together is in src/serverTest/shards.json, a new group has to be added there.
 // -PtestFolia takes Folia instead of Paper.
 // -PtestServer=26.3 takes another version of Minecraft.
-// -PtestStation makes the Space Station the main world and runs only the checks of StationServerChecks; also with -PtestFolia.
+// -PtestStation runs only the shard main-world: the Space Station is the main world, with the checks of StationServerChecks.
 // -PtestOnly=guards,races runs only these groups and those they need, while working on them; all are in SpaceServerTest.
+// -PtestShard=town runs only this shard, as GitHub does.
 // -PtestSeed=65 takes another seed for the world of the earth, "random" any; for each further one, as in 65,1,2, the group "town"
 // makes a world more. The usual one has cliffs between the station and the town.
-// -PtestDatabase=127.0.0.1:3306 also checks the database; it has to be an empty one, user root, password "servertest".
+// -PtestDatabase=127.0.0.1:3306 also checks the database, user root, password "servertest". Each server makes one of its own in it,
+// named servertest_..., and removes the one of the last time.
+// -PtestServers=4 sets how many servers run at the same time.
 sourceSets {
     serverTest {
         compileClasspath += sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
     }
+}
+
+configurations {
+    serverTestDriver
+}
+
+dependencies {
+    // Makes the databases of the servers
+    serverTestDriver("org.mariadb.jdbc:mariadb-java-client:3.5.6")
 }
 
 def serverTestJar = tasks.register("serverTestJar", Jar) {
@@ -254,78 +270,297 @@ worlds:
     new File(folder, "config/paper-global.yml") << "misc:\n  enable-nether: false\n"
 }
 
-tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
-    group = "verification"
-    description = "Checks the plugin on a real server."
-    def folia = project.hasProperty("testFolia")
-    if (folia) downloadsApiService.set(xyz.jpenilla.runtask.service.DownloadsAPIService.@Companion.folia(project))
-    def station = project.hasProperty("testStation")
-    def folder = layout.buildDirectory.dir("server-test/${station ? "station-" : ""}${folia ? "folia" : "run"}").get().asFile
-    def database = providers.gradleProperty("testDatabase").orNull
-    runDirectory.set(folder)
-    pluginJars.from(tasks.named("shadowJar").flatMap {
-        it.archiveFile
-    }, serverTestJar.flatMap {
-        it.archiveFile
-    })
-    // The complete test takes 20 to 30 minutes
-    def seed = providers.gradleProperty("testSeed").getOrElse("54")
-    timeout = Duration.ofMinutes(40 + 3 * seed.count(","))
-    doFirst {
-        // A new server each time, on a free port
-        folder.deleteDir()
-        def data = new File(folder, "plugins/CyberEnte")
-        data.mkdirs()
-        new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
-        new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
-        // One region at a time would hide what goes wrong between two of them
-        if (folia) {
-            new File(folder, "config").mkdirs()
-            new File(folder, "config/paper-global.yml").text = "threaded-regions:\n  threads: 4\n"
-            if (station) prepareStation(folder)
-            prepareWorlds(folder, station ? "space_station" : "world", seed)
-        } else if (station) prepareStation(folder)
-        // Core reads its files only when it starts
-        def coreData = new File(folder, "plugins/CyberEnte-Core")
-        coreData.mkdirs()
-        // It never asks for updates, but knows a resource pack that has everything
-        new File(coreData, "updater.json").text =
-                '{"configVersion": 14, "enabled": true, "notify": false, "checkOnStart": false, "checkIntervalMinutes": 0}'
-        new File(coreData, "updater-lock.json").text = groovy.json.JsonOutput.toJson(
-                [resourcePack: [url: "https://localhost/pack.zip", sha1: "0" * 40, version: "99.0.0"]])
-        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}, "money": {"enabled": true, "bank": true}}'
-        // Written before missions could fail; the new ones are added to it
-        def space = new File(folder, "plugins/CyberEnte-Space")
-        space.mkdirs()
-        new File(space, "missions.json").text = file("src/serverTest/resources/old-missions.json").text
-        if (database != null) {
-            def (host, port) = database.split(":")
-            new File(data, "mysql.json").text = groovy.json.JsonOutput.toJson(
-                    [host: host, port: port as int, username: "root", password: "servertest", database: "cyberente"])
+// A new server each time, on a free port
+def prepareServer = { File folder, Boolean folia, Boolean station, String seed, String oldMissions ->
+    folder.deleteDir()
+    def data = new File(folder, "plugins/CyberEnte")
+    data.mkdirs()
+    new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
+    new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
+    // One region at a time would hide what goes wrong between two of them
+    if (folia) {
+        new File(folder, "config").mkdirs()
+        new File(folder, "config/paper-global.yml").text = "threaded-regions:\n  threads: 4\n"
+        if (station) prepareStation(folder)
+        prepareWorlds(folder, station ? "space_station" : "world", seed)
+    } else if (station) prepareStation(folder)
+    // Core reads its files only when it starts
+    def coreData = new File(folder, "plugins/CyberEnte-Core")
+    coreData.mkdirs()
+    // It never asks for updates, but knows a resource pack that has everything
+    new File(coreData, "updater.json").text =
+            '{"configVersion": 14, "enabled": true, "notify": false, "checkOnStart": false, "checkIntervalMinutes": 0}'
+    new File(coreData, "updater-lock.json").text = groovy.json.JsonOutput.toJson(
+            [resourcePack: [url: "https://localhost/pack.zip", sha1: "0" * 40, version: "99.0.0"]])
+    new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}, "money": {"enabled": true, "bank": true}}'
+    // Written before missions could fail; the new ones are added to it
+    def space = new File(folder, "plugins/CyberEnte-Space")
+    space.mkdirs()
+    new File(space, "missions.json").text = oldMissions
+}
+
+def prepareDatabase = { File folder, Set<File> driver, String address, String name ->
+    def login = new Properties()
+    login.putAll([user: "root", password: "servertest"])
+    new URLClassLoader(driver*.toURI()*.toURL() as URL[], ClassLoader.platformClassLoader).withCloseable { loader ->
+        def connection = loader.loadClass("org.mariadb.jdbc.Driver").getDeclaredConstructor().newInstance()
+                .connect("jdbc:mariadb://" + address + "/", login)
+        try {
+            def statement = connection.createStatement()
+            statement.execute("DROP DATABASE IF EXISTS " + name)
+            statement.execute("CREATE DATABASE " + name)
+        } finally {
+            connection.close()
         }
     }
-    systemProperty("servertest.database", database != null)
-    systemProperty("servertest.seed", seed == "random" ? "" : seed)
-    systemProperty("servertest.station", station)
-    systemProperty("servertest.only", providers.gradleProperty("testOnly").getOrElse(""))
-    doLast {
-        def result = new File(folder, "server-test.txt")
-        if (!result.exists()) throw new GradleException("The server stopped before the checks were done")
-        def lines = result.readLines()
-        // The server catches these itself, so no check fails: a wrong thread (Folia), a task, a listener or a step of the stop that throws
-        def caught = ~/^\[[^]]*] (?!.*\[ServerTest])(.*(Thread failed main thread check|generated an exception|Could not pass event|Error during .* on disable).*)/
-        new File(folder, "logs/latest.log").readLines().collect {
-            (it =~ caught).with { found ->
-                found.find() ? found.group(1).take(200) : null
+    def (host, port) = address.split(":")
+    new File(folder, "plugins/CyberEnte/mysql.json").text = groovy.json.JsonOutput.toJson(
+            [host: host, port: port as int, username: "root", password: "servertest", database: name])
+}
+
+// What a server has done: its failures, and for each group the number of its checks
+def readServerTest = { File folder ->
+    def file = new File(folder, "server-test.txt")
+    if (!file.exists()) return [failures: [
+                "FAIL the server stopped before the checks were done"
+            ], groups: [: ], skipped: 0, seconds: 0]
+    def lines = file.readLines()
+    // The server catches these itself, so no check fails: a wrong thread (Folia), a task, a listener or a step of the stop that throws
+    def caught = ~/^\[[^]]*] (?!.*\[ServerTest])(.*(Thread failed main thread check|generated an exception|Could not pass event|Error during .* on disable).*)/
+    def errors = new File(folder, "logs/latest.log").readLines().collect {
+        (it =~ caught).with { found ->
+            found.find() ? found.group(1).take(200) : null
+        }
+    }.findAll().unique().collect {
+        "FAIL error in the log of the server: " + it
+    }
+    def groups = lines.findAll { it.startsWith("GROUP ") }.collectEntries {
+        def (word, name, checks) = it.split(" ")
+        [name, checks as int]
+    }
+    // Everything is in the group of the checks that always run
+    def seconds = lines.findAll {
+        it.startsWith("GROUP - ")
+    }.collect {
+        it.split(" ")[3] as double
+    }.sum() ?: 0
+    [failures: lines.findAll {
+            it.startsWith("FAIL")
+        } + errors, groups: groups, skipped: lines.count {
+            it.startsWith("SKIP")
+        }, seconds: seconds]
+}
+
+def reportServerTest = { Logger log, String title, File folder ->
+    def result = readServerTest(folder)
+    def checks = result.groups.values().sum() ?: 0
+    log.lifecycle(String.format(Locale.ROOT, "%s %s: %d checks, %d failed, %d skipped, %.0f s",
+            result.failures ? "FAIL" : "OK", title, checks, result.failures.size(), result.skipped, result.seconds as double))
+    if (result.failures) {
+        result.failures.each {
+            log.lifecycle("  " + it.readLines().first().take(500))
+        }
+        log.lifecycle("  Log: " + new File(folder, "console.log"))
+    }
+    result
+}
+
+def shardFile = file("src/serverTest/shards.json")
+def sharding = new groovy.json.JsonSlurper().parse(shardFile)
+def sharded = sharding.shards.values().flatten()
+if (sharded.size() != sharded.toSet().size()) {
+    throw new GradleException("A group is in two shards: " + sharded.countBy {
+        it
+    }.findAll {
+        it.value > 1
+    }.keySet())
+}
+def testDatabase = providers.gradleProperty("testDatabase").orNull
+def testFolder = { String name ->
+    layout.buildDirectory.dir("server-test/" + name).get().asFile
+}
+
+// A server needs about one and a half cores and 3 GB of memory
+abstract class ServerSlots implements org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None> {}
+def serverSlots = gradle.sharedServices.registerIfAbsent("serverTestSlots", ServerSlots) {
+    def memory = java.lang.management.ManagementFactory.operatingSystemMXBean.totalMemorySize >> 30
+    def usual = Math.max(1, Math.min(Runtime.runtime.availableProcessors().intdiv(2), (memory - 4).intdiv(4) as int))
+    maxParallelUsages = (providers.gradleProperty("testServers").orNull ?: usual) as int
+}
+
+// Tests of other worktrees take memory too. Without this wait Linux kills whatever it likes, even the session of the user.
+def awaitMemory = { org.gradle.api.logging.Logger logger, String title ->
+    def meminfo = new File("/proc/meminfo")
+    if (!meminfo.exists()) {
+        return
+    }
+    def available = {
+        (meminfo.readLines().find {
+            it.startsWith("MemAvailable:")
+        } =~ /\d+/)[0] as long
+    }
+    def needed = 5L * 1024 * 1024
+    def end = System.nanoTime() + Duration.ofMinutes(10).toNanos()
+    if (available() < needed) logger.lifecycle("Waiting for memory: " + title)
+    while (available() < needed) {
+        if (System.nanoTime() > end) throw new GradleException("Less than 5 GB of memory available for " + title)
+        sleep(5000)
+    }
+}
+
+def useFolia = { server ->
+    server.downloadsApiService.set(xyz.jpenilla.runtask.service.DownloadsAPIService.@Companion.folia(project))
+    // Folia has no stable build for 26.2
+    server.minecraftVersion(providers.gradleProperty("testServer").getOrElse("26.3"))
+}
+
+// The server is unpacked once, all the others take it from there
+def serverJars = { String server ->
+    layout.buildDirectory.dir("server-test/jars-" + server).get().asFile
+}
+["paper", "folia"].each { String server ->
+    tasks.register("serverTest" + server.capitalize() + "Jars", xyz.jpenilla.runpaper.task.RunServer) {
+        description = "Unpacks " + server + " for the server test."
+        if (server == "folia") useFolia(it)
+        def folder = serverJars(server)
+        runDirectory.set(folder)
+        systemProperty("paperclip.patchonly", true)
+        doFirst {
+            folder.mkdirs()
+            standardOutput = new FileOutputStream(new File(folder, "console.log"))
+        }
+        doLast {
+            standardOutput.close()
+        }
+    }
+}
+
+// The shard whose server has the Space Station as its main world; it runs StationServerChecks instead of groups
+def mainWorldShard = "main-world"
+
+def serverTest = { String taskName, String folderName, String title, Boolean folia, String only, Boolean isAlone, Closure more ->
+    tasks.register(taskName, xyz.jpenilla.runpaper.task.RunServer) {
+        description = "Checks the plugin on a real server: " + title + "."
+        if (folia) useFolia(it)
+        dependsOn("serverTest" + (folia ? "Folia" : "Paper") + "Jars")
+        def folder = testFolder(folderName)
+        def isShard = folderName.contains("-")
+        def station = folderName.endsWith("-" + mainWorldShard)
+        def seed = providers.gradleProperty("testSeed").getOrElse("54")
+        def driver = configurations.serverTestDriver
+        def database = testDatabase
+        def oldMissions = file("src/serverTest/resources/old-missions.json")
+        usesService(serverSlots)
+        runDirectory.set(folder)
+        pluginJars.from(tasks.named("shadowJar").flatMap {
+            it.archiveFile
+        }, serverTestJar.flatMap {
+            it.archiveFile
+        })
+        maxHeapSize = "4g"
+        // The complete test takes 10 to 20 minutes, a shard 2 to 6
+        timeout = Duration.ofMinutes((isShard ? 20 : 40) + 3 * seed.count(","))
+        // Without a result the report says so, and where the log is
+        ignoreExitValue = true
+        systemProperty("bundlerRepoDir", serverJars(folia ? "folia" : "paper"))
+        systemProperty("servertest.database", database != null)
+        systemProperty("servertest.seed", seed == "random" ? "" : seed)
+        systemProperty("servertest.only", only)
+        systemProperty("servertest.sharded", station ? "" : sharded.join(","))
+        systemProperty("servertest.station", station)
+        doFirst {
+            awaitMemory(logger, title)
+            prepareServer(folder, folia, station, seed, oldMissions.text)
+            if (database != null) prepareDatabase(folder, driver.files, database, "servertest_" + folderName.replace("-", "_"))
+            standardOutput = new FileOutputStream(new File(folder, "console.log"))
+            errorOutput = standardOutput
+        }
+        doLast {
+            standardOutput.close()
+            def code = executionResult.get().exitValue
+            if (code != 0) new File(folder, "server-test.txt") << "FAIL the server ended with the code " + code + "\n"
+            def result = reportServerTest(logger, title, folder)
+            if (isAlone && result.failures) throw new GradleException("Server test failed")
+        }
+        configure(more)
+    }
+}
+
+def shardNames = sharding.shards.keySet()
+def testShard = project.hasProperty("testStation") ? mainWorldShard : providers.gradleProperty("testShard").orNull
+if (testShard != null && !shardNames.contains(testShard)) throw new GradleException("No shard " + testShard + ", there are " + shardNames)
+def onFolia = project.hasProperty("testFolia")
+def platform = onFolia ? "folia" : "paper"
+def testOnly = testShard != null ? sharding.shards[testShard].join(",") : providers.gradleProperty("testOnly").getOrElse("")
+serverTest("serverTest", testShard != null ? platform + "-" + testShard : onFolia ? "folia" : "run",
+        platform + (testShard != null ? " " + testShard : ""), onFolia, testOnly, true) {
+            group = "verification"
+        }
+
+def shardTasks = ["paper", "folia"].collectEntries { String server ->
+    [
+        server,
+        shardNames.collect { String shard ->
+            serverTest("serverTest" + server.capitalize() + shard.capitalize(), server + "-" + shard, server + " " + shard,
+                    server == "folia", sharding.shards[shard].join(","), false) {}
+        }
+    ]
+}
+shardTasks.each { String server, List servers ->
+    // Also for the results of GitHub, where each shard runs on its own machine
+    def total = tasks.register("serverTest" + server.capitalize() + "Total") {
+        description = "Checks that the shards on " + server + " ran everything and nothing failed."
+        // A failure would stop Gradle from starting the others
+        mustRunAfter(shardTasks.values())
+        def folders = shardNames.collectEntries {
+            [
+                it,
+                testFolder(server + "-" + it)
+            ]
+        }
+        def least = testDatabase == null ? 0 : sharding.leastChecks[server]
+        doLast {
+            def results = folders.collectEntries { shard, folder ->
+                [shard, readServerTest(folder)]
             }
-        }.findAll().unique().each {
-            lines.add("FAIL error in the log of the server: " + it)
+            def failed = results.findAll { it.value.failures }.keySet()
+            // A group that others need runs in several shards, but counts once
+            def groups = [: ]
+            results.each { shard, result ->
+                result.groups.each { group, checks ->
+                    // Its checks are in no group, but others than those that run everywhere
+                    def name = shard == mainWorldShard ? shard : group
+                    groups[name] = Math.max(groups[name] ?: 0, checks)
+                }
+            }
+            def missing = sharded.findAll { !groups.containsKey(it) }
+            def checks = groups.values().sum() ?: 0
+            def problem = failed ? "Failed: " + failed.join(", ")
+                    : missing ? "Groups that did not run: " + missing.join(", ")
+                    : checks < least ? "Only ${checks} checks instead of ${least}, see leastChecks in shards.json"
+                    : null
+            logger.lifecycle("${problem ? 'FAIL' : 'OK'} ${server}: ${checks} different checks in ${groups.size() - 1} groups on ${folders.size()} servers"
+                    + (least == 0 ? ", without a database" : ""))
+            if (problem) throw new GradleException(problem)
+            if (least > 0 && checks > least) logger.lifecycle("  More than leastChecks in shards.json (${least}): raise it")
         }
-        lines.each { logger.lifecycle(it) }
-        if (lines.any {
-                    it.startsWith("FAIL")
-                    }) throw new GradleException("Server test failed")
     }
+    tasks.register("serverTest" + server.capitalize() + "Shards") {
+        description = "Checks the plugin on several " + server + " servers at the same time."
+        dependsOn(servers, total)
+    }
+}
+
+tasks.register("serverTestShards") {
+    group = "verification"
+    description = "Checks the plugin on several servers at the same time."
+    dependsOn("serverTest" + platform.capitalize() + "Shards")
+}
+
+tasks.register("serverTestEverywhere") {
+    group = "verification"
+    description = "Checks the plugin on several servers of Paper and Folia at the same time."
+    dependsOn("serverTestPaperShards", "serverTestFoliaShards")
 }
 // endregion
 
@@ -355,9 +590,12 @@ tasks.withType(Jar).configureEach {
                 "Build-Jdk": "${System.getProperty('java.version')} (${System.getProperty('java.vendor')})",
                 "Created-By": "Gradle ${gradle.gradleVersion}",
                 "Git-Hash": gitHash.get(),
-                "Git-Branch": gitBranch.get(),
-                "Build-Time": OffsetDateTime.now().toString()
+                "Git-Branch": gitBranch.get()
         )
+    }
+    // Not before: Gradle remembers the configuration
+    doFirst {
+        manifest.attributes("Build-Time": OffsetDateTime.now().toString())
     }
 }
 
@@ -379,7 +617,7 @@ compileJava {
 processResources {
     def props = [version: version]
     inputs.properties props
-    filteringCharset "UTF-8"
+    filteringCharset = "UTF-8"
     filesMatching("paper-plugin.yml") {
         expand props
     }

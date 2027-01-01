@@ -12,31 +12,60 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Check code quality
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
     permissions:
       contents: read
-
-    services:
-      database:
-        image: mariadb:11.4
-        env:
-          MARIADB_ROOT_PASSWORD: servertest
-          MARIADB_DATABASE: cyberente
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=5s --health-timeout=5s --health-retries=20
-
+      actions: read
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+      tree: ${{ steps.tree.outputs.tree }}
+      tested: ${{ steps.tree.outputs.tested }}
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Read the shards
+        id: shards
+        run: echo "shards=$(jq -c '.shards | keys_unsorted' src/serverTest/shards.json)" >> "$GITHUB_OUTPUT"
+
+      # A merge often has exactly the files that its pull request was tested with. Only results of this repository count, not those of
+      # forks; if GitHub does not answer, everything is tested.
+      - name: Look whether these files are already tested
+        id: tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          tested=false
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tested-$tree" --jq '[.artifacts[]
+              | select(.expired | not)
+              | .workflow_run
+              | select(.head_repository_id == .repository_id)
+              | .id] | first // empty') || run=
+            if [ -n "$run" ]; then
+              tested=true
+              echo "Already tested in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          { echo "tree=$tree"; echo "tested=$tested"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and unit tests
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
@@ -44,7 +73,7 @@ jobs:
       # Configure Gradle for optimal use in GiHub Actions, including caching of downloaded dependencies.
       # See: https://github.com/gradle/actions/blob/main/setup-gradle/README.md
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -53,20 +82,24 @@ jobs:
       - name: Spotless Check
         run: ./gradlew spotlessCheck
 
+      # Also on master: it fills the cache of Gradle for the pull requests
       - name: Build and test
-        run: ./gradlew build
+        run: ./gradlew build ${{ needs.plan.outputs.tested == 'true' && '-x test' || '' }}
 
-      - name: Test on a real server
-        run: ./gradlew serverTest -PtestDatabase=127.0.0.1:3306
-
-  folia:
-    name: Test on Folia
+  server:
+    name: Test on ${{ matrix.platform }} (${{ matrix.shard }})
+    needs: plan
+    if: needs.plan.outputs.tested != 'true'
     runs-on: ubuntu-latest
-    continue-on-error: true
+    # Folia has no stable build for 26.2
+    continue-on-error: ${{ matrix.platform == 'folia' }}
     # Longer than the limit of serverTest, so its log is still kept
-    timeout-minutes: 50
-    permissions:
-      contents: read
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [paper, folia]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
 
     services:
       database:
@@ -82,30 +115,97 @@ jobs:
 
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      # Folia has no stable build for 26.2
       - name: Test on a real server
-        run: ./gradlew serverTest -PtestFolia -PtestServer=26.3 -PtestDatabase=127.0.0.1:3306
+        run: >-
+          ./gradlew serverTest -PtestShard=${{ matrix.shard }} -PtestDatabase=127.0.0.1:3306
+          ${{ matrix.platform == 'folia' && '-PtestFolia' || '' }}
 
-      # After a timeout this is all there is
-      - name: Keep the log of the server
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - name: Keep the result and the log of the server
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: folia-server-log
+          name: server-${{ matrix.platform }}-${{ matrix.shard }}
+          retention-days: 14
           path: |
-            build/server-test/folia/logs/latest.log
-            build/server-test/folia/server-test.txt
+            build/server-test/${{ matrix.platform }}-${{ matrix.shard }}/server-test.txt
+            build/server-test/${{ matrix.platform }}-${{ matrix.shard }}/console.log
+            build/server-test/${{ matrix.platform }}-${{ matrix.shard }}/logs/latest.log
+
+  # The only check that a pull request needs
+  quality:
+    name: Check code quality
+    needs: [plan, build, server]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Everything required has passed
+        env:
+          BUILD: ${{ needs.build.result }}
+          SERVER: ${{ needs.server.result }}
+          TESTED: ${{ needs.plan.outputs.tested }}
+        run: |
+          echo "build: $BUILD, server: $SERVER, already tested: $TESTED"
+          [ "$BUILD" = success ]
+          [ "$SERVER" = success ] || { [ "$SERVER" = skipped ] && [ "$TESTED" = true ]; }
+
+      - name: Checkout sources
+        if: needs.plan.outputs.tested != 'true'
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        if: needs.plan.outputs.tested != 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        if: needs.plan.outputs.tested != 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Get the results of all servers
+        if: needs.plan.outputs.tested != 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: server-*
+          path: results
+
+      # Each artifact starts at the folder of its server; the address only says that the database was tested, too
+      - name: Nothing was left out
+        if: needs.plan.outputs.tested != 'true'
+        run: |
+          mkdir -p build/server-test
+          for result in results/server-*; do mv "$result" "build/server-test/${result#results/server-}"; done
+          chmod +x ./gradlew
+          ./gradlew serverTestPaperTotal -PtestDatabase=127.0.0.1:3306
+
+      - name: Nothing was left out on Folia
+        if: needs.plan.outputs.tested != 'true'
+        continue-on-error: true
+        run: ./gradlew serverTestFoliaTotal -PtestDatabase=127.0.0.1:3306
+
+      - name: Remember that these files are tested
+        if: needs.plan.outputs.tested != 'true'
+        run: echo "$GITHUB_SHA" > tested.txt
+
+      - name: Keep that for the merge
+        if: needs.plan.outputs.tested != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tested-${{ needs.plan.outputs.tree }}
+          retention-days: 30
+          path: tested.txt

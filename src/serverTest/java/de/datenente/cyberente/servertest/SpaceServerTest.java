@@ -246,17 +246,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");
-            case "stations" -> Set.of("terrain");
+            case "stations" -> Set.of("border", "terrain");
             case "world-change" -> Set.of("worlds", "terrain");
-            case "life",
-                    "station-air",
-                    "station-suit",
-                    "station-missions",
-                    "station-shops",
-                    "station-storage",
-                    "station-pads",
-                    "bedrock" -> Set.of("stations");
-            case "bases" -> Set.of("station-air");
+            case "life", "station-air", "station-missions", "station-shops", "station-storage", "station-pads" ->
+                Set.of("stations");
+            case "bases", "station-suit", "bedrock" -> Set.of("station-air");
             case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
             case "parking", "owners", "freighter" -> Set.of("ships");

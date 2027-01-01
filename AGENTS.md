@@ -10,7 +10,9 @@ zusammenhängt, zeigt die [Architektur](https://github.com/CyberDuckSpace/minecr
   Bedrock-Erkennung nur darüber nutzen, nichts kopieren oder selbst ansprechen. Fehlt etwas, dort öffentlich machen und erst
   nach dem Release `coreVersion` oder `cyberEnteVersion` in `build.gradle` anheben.
 - **Build:** Java 25, `./gradlew build`, Jar `build/libs/CyberEnte-Space-paper.jar`. Die beiden Jars lädt Gradle aus den
-  Releases, lokal gehen `-PcoreJar=<Pfad>` und `-PcyberEnteJar=<Pfad>`. Prüfen auf einem echten Server: `./gradlew serverTest`.
+  Releases, lokal gehen `-PcoreJar=<Pfad>` und `-PcyberEnteJar=<Pfad>`. Prüfen auf echten Servern: `./gradlew serverTestShards`
+  (Paper, mit `-PtestFolia` Folia) oder `serverTestEverywhere`, beim Arbeiten `serverTest -PtestOnly=<Gruppen>`; mit `-PtestDatabase=<host:port>` samt Datenbank.
+  Jede neue Prüfgruppe gehört in `src/serverTest/shards.json`, sonst schlägt der Test fehl.
 - **Neu installiert ist alles aus** (`SpaceConfig`), in einer vorhandenen Datei kommen fehlende Schalter als aus dazu.
 - **Schalter:** Jede neue Funktion bekommt einen Eintrag in `features/Feature` und einen Platz in `features/ConfigLayout` und fragt ihn bei jedem Ereignis. Doku dazu in
   [docs/configuration/switches.md](docs/configuration/switches.md).

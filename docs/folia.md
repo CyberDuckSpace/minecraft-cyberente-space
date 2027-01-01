@@ -75,7 +75,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 
 ## Servertests
 
-`./gradlew serverTest -PtestFolia -PtestServer=26.3` spielt dieselben Prüfungen auf Folia, auch mit Spielern ohne Client. Grundlagen stehen in der
+`./gradlew serverTestShards -PtestFolia` spielt dieselben Prüfungen auf Folia, auch mit Spielern ohne Client. Grundlagen stehen in der
 [Folia-Doku von CyberEnte](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/folia.md).
 
 - **Welten:** Im Betrieb legt Folia keine an, beim Start aber jede Dimension eines Datapacks. `prepareWorlds` in `build.gradle` schreibt sie, samt Generator in der `bukkit.yml`.
