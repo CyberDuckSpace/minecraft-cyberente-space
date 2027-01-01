@@ -395,6 +395,17 @@ final class TestPlayer implements AutoCloseable {
         return items;
     }
 
+    /** The pictures of the vehicle in his hotbar, since the last {@link #forgetPackets}. On his thread. */
+    List<ItemStack> pictures() throws ReflectiveOperationException {
+        List<ItemStack> items = new ArrayList<>();
+        Class<?> converter = type("org.bukkit.craftbukkit.inventory.CraftItemStack");
+        for (Object sent : packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSetPlayerInventoryPacket")) continue;
+            items.add((ItemStack) call(converter, "asBukkitCopy", call(sent, "contents")));
+        }
+        return items;
+    }
+
     Stream<Object> packets() throws ReflectiveOperationException {
         return ((Queue<?>) call(this.channel, "outboundMessages")).stream().map(Object.class::cast);
     }

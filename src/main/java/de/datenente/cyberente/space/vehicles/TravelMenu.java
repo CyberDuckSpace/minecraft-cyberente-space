@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -83,9 +84,8 @@ final class TravelMenu {
     }
 
     /** The needle shows the way. */
-    MenuIcon icon(Player driver, Vehicle vehicle) {
-        Destination goal = this.compass.destinationHere(driver).orElse(null);
-        return MenuIcon.of(Needle.item(Needle.target(vehicle.seat().getLocation(), goal)));
+    MenuIcon icon(Player driver) {
+        return MenuIcon.of(Needle.item(this.compass.needle(driver).orElse(null)));
     }
 
     /** In words: where the player goes, how far it is and in which direction. */
@@ -153,8 +153,10 @@ final class TravelMenu {
         this.menus.show(player, menu.build());
     }
 
-    /** Without a destination the needle points ahead, so the words do as well. */
+    /** Without a destination the needle shows the main base, so the words do as well. */
     private Component heading(Player player) {
+        Location home = this.compass.home(player).orElse(null);
+        if (home != null) return this.messages.text("travel.home", this.compass.way(player, home));
         float yaw = player.getVehicle() == null
                 ? player.getYaw()
                 : player.getVehicle().getYaw();

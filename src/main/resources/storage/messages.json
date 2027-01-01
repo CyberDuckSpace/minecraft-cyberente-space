@@ -1830,6 +1830,7 @@
   "travel.goal": "<gray>Ziel:</gray> <aqua>{0}</aqua><gray>,</gray> {1}",
   "travel.goal-elsewhere": "<gray>Ziel:</gray> <aqua>{0}</aqua> <gray>auf einem anderen Planeten</gray>",
   "travel.heading": "<gray>Kein Ziel, Richtung</gray> <white>{0}</white>",
+  "travel.home": "<gray>Kein Ziel. Zur Hauptbasis:</gray> {0}",
   "travel.offer": "<aqua>{0}</aqua> liegt nicht auf diesem Planeten. Hinfliegen: {1}?",
   "travel.offer-yes": "<green>Losfliegen:</green> {0}",
   "ufo.trip.waiting": "<yellow>Landeplatz belegt</yellow> <gray>(landet, sobald er frei ist; steuern: selbst fliegen, Schleichen: aussteigen)</gray>",

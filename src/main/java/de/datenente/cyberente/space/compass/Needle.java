@@ -27,42 +27,24 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.LodestoneTracker;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/** Where the needle of a compass on board points: to the destination, or to where the vehicle goes. */
+/** Where the needle of a compass on board points: to the destination, otherwise to the main base. */
 public final class Needle {
-
-    /** So far away that the way there is the same for the next {@link #GRID} blocks. */
-    static final int AHEAD = 100_000;
-
-    /** The needle only gets a new place after this many blocks: each one is an item for the client. */
-    static final int GRID = 1000;
-
-    /** As many as a compass has pictures. */
-    static final int STEPS = 32;
 
     private Needle() {}
 
-    /** @param vehicle its place, with the yaw it goes to */
-    public static Location target(Location vehicle, @Nullable Destination destination) {
-        boolean isHere = destination != null
-                && vehicle.getWorld().equals(destination.place().getWorld());
-        return isHere ? destination.place() : ahead(vehicle);
-    }
-
-    private static Location ahead(Location vehicle) {
-        double step = 360.0 / STEPS;
-        double radians = Math.toRadians(Math.round(vehicle.getYaw() / step) * step);
-        return new Location(
-                vehicle.getWorld(),
-                grid(vehicle.getX()) - Math.round(Math.sin(radians) * AHEAD),
-                0,
-                grid(vehicle.getZ()) + Math.round(Math.cos(radians) * AHEAD));
-    }
-
-    private static double grid(double value) {
-        return (double) Math.round(value / GRID) * GRID;
+    /**
+     * It only changes with the destination and the world: each new place is an item for the client.
+     *
+     * @param home the main base of this world
+     * @return null if there is nothing to show in this world
+     */
+    static @Nullable Location target(World here, @Nullable Destination destination, @Nullable Location home) {
+        boolean isHere = destination != null && here.equals(destination.place().getWorld());
+        return isHere ? destination.place() : home;
     }
 
     /** Lets the needle of this item point there; the item has to look like a compass. */
@@ -72,9 +54,9 @@ public final class Needle {
     }
 
     /** For a button of a menu. */
-    public static ItemStack item(Location target) {
+    public static ItemStack item(@Nullable Location target) {
         ItemStack compass = ItemStack.of(Material.COMPASS);
-        point(compass, target);
+        if (target != null) point(compass, target);
         return compass;
     }
 }

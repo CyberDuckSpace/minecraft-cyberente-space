@@ -37,7 +37,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Luft | je Sekunde im Thread des Spielers, nur Chunks der eigenen Region, sonst gilt das letzte Ergebnis. Der Gang entsteht erst nach Station und Landebahn | `moon/station/RoomAir`, `AirSupply`, `StationAir`, `StationTunnel` |
 | Schutz und seine Grenze | Schutz in den Events. Grenze alle 10 Ticks je Spieler, Umrisse je Gebäude einmal berechnet, ohne Blöcke | `worlds/WorldRules`, `StationZone`, `ZoneBorder` |
 | Neben- und kaputte Basen | `ChunkLoadEvent` meldet per `runGlobal` nur den Platz, die Chunk-Erzeugung fasst nichts an; gebaut wird eine nach der anderen. Beute im `LootGenerateEvent`, der Space Coin danach per `runAt(kiste)` | `bases/` |
-| Kompass | alle 10 Ticks am Spieler; eine andere Welt fällt im Takt auf, auch ohne Event | `compass/WayCompass` |
+| Kompass | alle 10 Ticks am Spieler; eine andere Welt fällt im Takt auf, auch ohne Event. Gewöhnliche Kompasse zeigen dort erst nach dem nächsten Beitritt oder Tod zur Hauptbasis (kein `PlayerChangedWorldEvent`) | `compass/WayCompass` |
 | Lobby | Schutz in den Events; Zurückschleudern im Thread des Spielers. Der Generator baut je Chunk, ohne Tasks | `lobby/LobbyRules`, `LobbyFalls`, `LobbyGenerator` |
 | Lobby als Heimat | `AsyncPlayerSpawnLocationEvent` in einem eigenen Thread, gefragt per `runGlobal` (höchstens 5 s). `PlayerRespawnEvent` meldet Folia nicht, es kann aber auch keine Lobby neben der Hauptwelt laden | `lobby/LobbyHome`, `LobbyRevival` |
 | Warps | Orte in `ConcurrentHashMap`s, gefüllt im globalen Thread, sobald ein Bauwerk fertig ist | `warps/` |

@@ -98,7 +98,7 @@ final class BaseChecks {
         }
     }
 
-    private static NamespacedKey key(String name) {
+    static NamespacedKey key(String name) {
         return new NamespacedKey("cyberente", name);
     }
 

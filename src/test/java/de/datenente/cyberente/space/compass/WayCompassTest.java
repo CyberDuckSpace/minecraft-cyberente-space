@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,6 +47,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -150,5 +152,35 @@ class WayCompassTest {
         assertEquals(List.of(base), offered);
         this.compass.give(this.player, to(this.earth));
         assertEquals(1, offered.size(), "only for other worlds");
+    }
+
+    @Test
+    void withoutADestinationTheNeedleShowsTheMainBase() {
+        assertTrue(this.compass.needle(this.player).isEmpty());
+        Location home = new Location(this.mars, 10, 70, 20);
+        this.compass.setHome(world -> world == this.mars ? Optional.of(home) : Optional.empty());
+        assertTrue(this.compass.needle(this.player).isEmpty(), "none in this world");
+        Destination base = to(this.earth);
+        this.compass.give(this.player, base);
+        assertEquals(Optional.of(base.place()), this.compass.needle(this.player));
+        standAt(this.mars, 0);
+        assertEquals(Optional.of(home), this.compass.needle(this.player));
+        standAt(this.mars, 300);
+        assertEquals(Optional.of(home), this.compass.needle(this.player), "it moves with the vehicle");
+    }
+
+    @Test
+    void anOrdinaryCompassShowsTheMainBase() {
+        Location home = new Location(this.earth, 10, 70, 20);
+        this.compass.setHome(world -> world == this.earth ? Optional.of(home) : Optional.empty());
+        when(this.scheduler.runOnLater(any(), any(), any(), anyLong())).thenAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return null;
+        });
+        this.compass.onChangedWorld(new PlayerChangedWorldEvent(this.player, this.mars));
+        verify(this.player).setCompassTarget(home);
+        standAt(this.mars, 0);
+        this.compass.onChangedWorld(new PlayerChangedWorldEvent(this.player, this.earth));
+        verify(this.player, times(1)).setCompassTarget(any());
     }
 }

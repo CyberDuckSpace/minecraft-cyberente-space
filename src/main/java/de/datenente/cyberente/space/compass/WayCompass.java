@@ -37,11 +37,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -55,6 +57,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -63,7 +66,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The one {@link Destination} of each player, a base or the place of a mission: the last one they chose. On foot a compass in the
  * own inventory leads there, on board of a vehicle the needle there ({@link Needle}), and one goes on where the other ends. In
- * another world the destination waits.
+ * another world the destination waits. Without one the needle shows the main base, and so does any ordinary compass.
  *
  * <p>It is over when they are there, when nobody wants them to go there any more, after leaving or dying, and when the compass is
  * thrown away. The compass is {@link Gear}, so it cannot be used for anything else. Everything runs on the thread of the player.
@@ -97,6 +100,9 @@ public final class WayCompass implements Listener {
 
     private final List<Carrier> carriers = new CopyOnWriteArrayList<>();
 
+    /** The main base of a world. */
+    private volatile Function<World, Optional<Location>> home = world -> Optional.empty();
+
     /** The way of one player. Only on their thread. */
     private static final class Trip {
 
@@ -127,6 +133,11 @@ public final class WayCompass implements Listener {
     /** Asked when somebody chooses a destination in another world. */
     public void add(Carrier carrier) {
         this.carriers.add(carrier);
+    }
+
+    /** @param home the main base of a world, from any thread */
+    public void setHome(Function<World, Optional<Location>> home) {
+        this.home = home;
     }
 
     // region Destination
@@ -174,6 +185,19 @@ public final class WayCompass implements Listener {
         return destination(player).filter(destination -> isHere(player, destination));
     }
 
+    /** Where the needle on board points, empty if there is nothing to show in this world. */
+    public Optional<Location> needle(Player player) {
+        return Optional.ofNullable(Needle.target(
+                player.getWorld(),
+                destination(player).orElse(null),
+                home(player).orElse(null)));
+    }
+
+    /** The main base of the world the player is in. */
+    public Optional<Location> home(Player player) {
+        return this.home.apply(player.getWorld());
+    }
+
     /** The player does not want to go there any more. */
     public void forget(Player player) {
         end(player);
@@ -181,11 +205,14 @@ public final class WayCompass implements Listener {
 
     /** How far and in which direction, for a destination in the same world. */
     public Component way(Player player, Destination destination) {
+        return way(player, destination.place());
+    }
+
+    /** The same for a place in the same world. */
+    public Component way(Player player, Location to) {
         Location from = player.getLocation();
-        Location to = destination.place();
         Direction direction = Direction.of(to.getX() - from.getX(), to.getZ() - from.getZ());
-        return this.messages.text(
-                "compass.way", distance(player, destination), this.messages.text(direction.nameKey()));
+        return this.messages.text("compass.way", distance(player, to), this.messages.text(direction.nameKey()));
     }
 
     private static boolean isHere(Player player, Destination destination) {
@@ -273,10 +300,12 @@ public final class WayCompass implements Listener {
 
     /** Without the height, in whole blocks. */
     private static int distance(Player player, Destination destination) {
+        return distance(player, destination.place());
+    }
+
+    private static int distance(Player player, Location to) {
         Location place = player.getLocation();
-        return (int) Math.round(Math.hypot(
-                place.getX() - destination.place().getX(),
-                place.getZ() - destination.place().getZ()));
+        return (int) Math.round(Math.hypot(place.getX() - to.getX(), place.getZ() - to.getZ()));
     }
 
     private static boolean isHeld(Player player, String run) {
@@ -322,11 +351,23 @@ public final class WayCompass implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         cleanLater(event.getPlayer());
+        showHomeLater(event.getPlayer());
     }
 
     @EventHandler
     public void onChangedWorld(PlayerChangedWorldEvent event) {
         cleanLater(event.getPlayer());
+        showHomeLater(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent event) {
+        showHomeLater(event.getPlayer());
+    }
+
+    /** For an ordinary compass. The game tells the client the spawn of each world it comes to, this goes after that. */
+    private void showHomeLater(Player player) {
+        this.scheduler.runOnLater(player, () -> home(player).ifPresent(player::setCompassTarget), null, SETTLE_TICKS);
     }
 
     @EventHandler
