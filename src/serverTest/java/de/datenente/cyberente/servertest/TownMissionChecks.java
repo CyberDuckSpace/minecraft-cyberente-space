@@ -279,6 +279,10 @@ final class TownMissionChecks {
         guest.teleport(jetty);
         eventually(() -> boat(jetty).isPresent(), "no boat");
         Boat boat = boat(jetty).orElseThrow();
+        // Long enough to reach the ground if it sinks
+        Thread.sleep(2000);
+        double surface = place(this.layout.spot("swim_1").orElseThrow().feet()).getY() + 0.5;
+        isTrue(this.server.at(jetty, () -> boat.getLocation().getY()) > surface, "it sinks");
         this.server.at(jetty, () -> {
             isTrue(!boat.isPersistent(), "it is saved");
             isTrue(boat.addPassenger(guest.player()), "it is locked");
