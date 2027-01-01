@@ -202,6 +202,8 @@ final class LuckyChecks {
     private TestPlayer visitor(String name) throws Exception {
         TestPlayer player = TestPlayer.joined(this.server, name);
         player.teleport(start());
+        // Folia changes the items up to a second after the world
+        eventually(() -> modes().of(player.player()).equals(modes().of(world())), "he still has other items");
         return player;
     }
 
