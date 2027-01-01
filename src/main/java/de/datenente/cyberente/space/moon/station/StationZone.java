@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.moon.station.StationMarker.Entry;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import org.bukkit.Bukkit;
 import org.bukkit.Effect;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -253,6 +255,20 @@ public final class StationZone implements Listener {
                 .map(ProtectedZone::building)
                 .findFirst()
                 .map(building -> new Station(block.getWorld().getUID(), building.isMain() ? null : building.site()));
+    }
+
+    /** What a station was built of, all its buildings together. Its zone keeps it that way. From any thread. */
+    public Set<Material> materials(Station station) {
+        World world = Bukkit.getWorld(station.world());
+        if (world == null) return Set.of();
+        Set<Material> materials = EnumSet.noneOf(Material.class);
+        for (ProtectedZone zone : zonesOf(world)) {
+            boolean isPart = station.site() == null
+                    ? zone.building().isMain()
+                    : station.site().equals(zone.building().site());
+            if (isPart) materials.addAll(zone.materials());
+        }
+        return materials;
     }
 
     /** Whether a zone can be this close to a place, seen from above. From any thread. */

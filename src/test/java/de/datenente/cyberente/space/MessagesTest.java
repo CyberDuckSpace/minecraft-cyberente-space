@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lucky.LuckyOutcomes;
 import de.datenente.cyberente.space.missions.Planet;
@@ -88,7 +89,12 @@ class MessagesTest {
                 Feature.SPACE_STATION, Feature.MOON, Feature.MARS, Feature.EARTH, Feature.END, Feature.VERDANIA)) {
             keys.add(ShipDestinations.nameKey(space));
         }
-        for (Planet planet : Planet.values()) keys.add(planet.stationKey());
+        for (Planet planet : Planet.values()) {
+            keys.add(planet.stationKey());
+            keys.add(OfficialBase.aboutKey(OfficialBase.Kind.MAIN, planet));
+        }
+        // Side bases are only built there
+        for (Planet planet : Planet.AIRLESS) keys.add(OfficialBase.aboutKey(OfficialBase.Kind.SIDE, planet));
         for (Townsfolk who : Townsfolk.values()) keys.addAll(List.of(who.nameKey(), who.linesKey()));
         CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))

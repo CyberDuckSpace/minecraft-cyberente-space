@@ -39,6 +39,9 @@ import org.bukkit.World;
  */
 public final class Towns {
 
+    /** Of the town as a warp and in {@code /bases}. */
+    public static final String ID = "quakenburg";
+
     private final Map<UUID, TownPlace> finished = new ConcurrentHashMap<>();
     private final List<Consumer<TownPlace>> listeners = new CopyOnWriteArrayList<>();
 

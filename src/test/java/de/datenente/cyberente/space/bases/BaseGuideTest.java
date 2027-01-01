@@ -29,117 +29,43 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import de.datenente.cyberente.menu.Menu;
 import de.datenente.cyberente.menu.MenuEntry;
-import de.datenente.cyberente.menu.Menus;
-import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.compass.Destination;
-import de.datenente.cyberente.space.compass.ShipHint;
-import de.datenente.cyberente.space.compass.WayCompass;
-import de.datenente.cyberente.space.mars.MarsGenerator;
-import de.datenente.cyberente.space.missions.Planet;
-import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-import org.bukkit.generator.ChunkGenerator;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
-class BaseGuideTest {
-
-    final World moon = world(MoonGenerator.class);
-    final World secondMoon = world(MoonGenerator.class);
-    final World mars = world(MarsGenerator.class);
-    final BaseDirectory directory = mock();
-    final WayCompass compass = mock();
-    final Player player = mock();
-    final Menus menus = mock();
-    final List<String> told = new ArrayList<>();
-    boolean isMarsOn = true;
-    final BaseGuide guide = new BaseGuide(
-            TestMessages.bundled(),
-            this.menus,
-            this.directory,
-            this.compass,
-            planet -> planet != Planet.MARS || this.isMarsOn,
-            new BaseGuide.Travel(new ShipHint(TestMessages.bundled(), () -> true), () -> true));
-
-    final OfficialBase station = base("moon_station", this.moon, OfficialBase.Kind.MAIN, true);
-    final OfficialBase secondStation = base("moon_station", this.secondMoon, OfficialBase.Kind.MAIN, true);
-    final OfficialBase found = base("base_aurora", this.moon, OfficialBase.Kind.SIDE, true);
-    final OfficialBase hidden = base("base_selene", this.moon, OfficialBase.Kind.SIDE, false);
-    final OfficialBase onMars = base("mars_station", this.mars, OfficialBase.Kind.MAIN, true);
-
-    static World world(Class<? extends ChunkGenerator> generator) {
-        World world = mock();
-        ChunkGenerator terrain = mock(generator);
-        when(world.getGenerator()).thenReturn(terrain);
-        return world;
-    }
-
-    static OfficialBase base(String id, World world, OfficialBase.Kind kind, boolean isFound) {
-        return new OfficialBase(id, Component.text(id), kind, new Location(world, 700, 80, -300), isFound);
-    }
-
-    @BeforeEach
-    void bases() {
-        when(this.directory.all())
-                .thenReturn(List.of(this.station, this.found, this.hidden, this.secondStation, this.onMars));
-        when(this.player.getWorld()).thenReturn(this.moon);
-        doAnswer(call -> {
-                    this.told.add(PlainTextComponentSerializer.plainText().serialize(call.getArgument(0)));
-                    return null;
-                })
-                .when(this.player)
-                .sendMessage(any(Component.class));
-    }
-
-    String everything() {
-        return String.join("\n", this.told);
-    }
+class BaseGuideTest extends BaseFixture {
 
     @Test
     void theListGivesNothingAwayAboutHiddenBases() {
-        CommandSender console = mock();
-        doAnswer(call -> this.told.add(PlainTextComponentSerializer.plainText().serialize(call.getArgument(0))))
-                .when(console)
-                .sendMessage(any(Component.class));
-        this.guide.list(console);
+        this.guide.tell(this.console);
         assertFalse(everything().contains("selene"), everything());
         assertTrue(everything().endsWith("Nebenbasen: 1"), everything());
         assertEquals(
                 List.of("moon_station", "base_aurora", "mars_station"),
-                this.guide.known(this.player).stream().map(OfficialBase::id).toList());
+                this.bases.known(this.player).stream().map(OfficialBase::id).toList());
     }
 
     @Test
     void playersGetOneMenuWithTheirDestinationMarked() {
         when(this.compass.destination(this.player))
                 .thenReturn(Optional.of(new Destination(
-                        Component.text("x"), this.found.place(), 30, "/bases base_aurora", () -> true)));
-        ArgumentCaptor<Menu> shown = ArgumentCaptor.forClass(Menu.class);
-        this.guide.list(this.player);
-        verify(this.menus).show(eq(this.player), shown.capture());
-        List<MenuEntry> buttons = shown.getValue().buttons();
+                        Component.text("x"), this.found.place(), 30, "/bases aurora compass", () -> true)));
+        List<OfficialBase> clicked = new ArrayList<>();
+        this.guide.open(this.player, null, (clicker, base) -> clicked.add(base));
+        List<MenuEntry> buttons = shown().buttons();
         assertEquals(
                 List.of(false, true, false),
                 buttons.stream().map(MenuEntry::chosen).toList());
         buttons.getFirst().onClick().accept(this.player, null);
-        verify(this.compass).give(eq(this.player), argThat(goal -> goal.place().equals(this.station.place())));
+        assertEquals(List.of(this.station), clicked);
     }
 
     @Test
@@ -179,6 +105,6 @@ class BaseGuideTest {
     @Test
     void basesOfAPlanetThatIsOffAreNotShown() {
         this.isMarsOn = false;
-        assertTrue(this.guide.known(this.player).stream().noneMatch(base -> base.equals(this.onMars)));
+        assertTrue(this.bases.known(this.player).stream().noneMatch(base -> base.equals(this.onMars)));
     }
 }

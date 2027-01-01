@@ -48,7 +48,7 @@ permissions:
     description: Erlaubt /flag give - anderen Spielern Flaggen-Items geben.
     default: op
   cyberente.bases:
-    description: Erlaubt /bases - offizielle Basen mit Koordinaten und ein Kompass dorthin.
+    description: Erlaubt /bases (/base) - Basen mit Menü, Koordinaten und Kompass dorthin.
     default: true
   cyberente.missions:
     description: Erlaubt /mission (/mis) - eigener Fortschritt.
@@ -93,7 +93,7 @@ permissions:
     description: Erlaubt /suit und die Upgrade-Bank - Raumanzug ausbauen und seine Module benutzen.
     default: true
   cyberente.town:
-    description: Erlaubt /town - Fridolins Führung durch Quakenburg und ob er grüßt.
+    description: Erlaubt /bases quakenburg tour und guide - Fridolins Führung durch Quakenburg und ob er grüßt.
     default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.

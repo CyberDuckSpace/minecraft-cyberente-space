@@ -54,7 +54,7 @@ import org.bukkit.World;
 public final class StationWarps {
 
     /** Also the name of the world on a new server; {@code /warp lobby} from before still works, see {@code OldNames}. */
-    static final String SPACE_STATION = "space_station";
+    public static final String SPACE_STATION = "space_station";
 
     public static final String MOON_STATION = "moon_station";
     static final String MOON_PAD = "moon_pad";

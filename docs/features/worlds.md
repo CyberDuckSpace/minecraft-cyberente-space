@@ -93,6 +93,7 @@ Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden o
   Ist der Weg versperrt, wird man teleportiert.
 - **Grenze:** Wer darüber fliegt oder gleitet (64 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso zurückgestoßen, auch in Kreativ; frei sind nur Bauende und Zuschauer mit diesem Recht.
 - **Serverwechsel:** Wer von einem anderen Server kommt, landet hier; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
+- **Menü:** [`/bases space_station`](stations.md#menü-einer-basis).
 - **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Space Station · Tagseite“.
 - **Warps:** Space Station, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
   [`worldWarps`](../configuration/switches.md#worlds).

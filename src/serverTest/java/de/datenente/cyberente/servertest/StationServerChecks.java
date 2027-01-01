@@ -77,6 +77,7 @@ final class StationServerChecks {
         this.server.check("new players start in the hall", () -> startsInHall());
         this.server.check("moon and Mars are made", this::makesPlanets);
         new PlanetChecks(this.server, new BaseChecks(this.server)).run();
+        new BaseMenuChecks(this.server).spaceStation(MAIN);
         this.server.check("the races get their cars", () -> {
             for (Feature feature : List.of(Feature.VEHICLE, Feature.CARS))
                 this.server.space("enable " + feature.word());

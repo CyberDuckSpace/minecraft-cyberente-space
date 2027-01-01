@@ -61,6 +61,7 @@
 - **Space Station:** als Hauptwelt auf dem Live-Server, Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
 - **Luft:** Craften des Lufterzeugers; auf Folia ist nur ohne Spieler geprüft.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
+- **Menü der Basen** (`/bases <base>`, Java als Dialog, Kiste und Chat, Bedrock als Formular): ob die Texte umbrechen und passen, Knopf für Kompass, Warp und Angebot, Zurück zur Liste, Vorschläge beim Tippen von `/bases quakenburg …` und `/base`.
 - **Wachen** (`guards`, `safeZones`): Drehung beim Zielen, enge Räume, viele Monster zugleich, Chunk entladen, Neustart.
 - **Lager und Stationskiste:** Ziehen und Doppelklick, Kicken; Lagerräume, Reihen, Seiten und Stationskiste (`stationChest`) sind nicht mit Spielern geprüft.
 

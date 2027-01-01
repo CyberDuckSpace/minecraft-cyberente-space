@@ -31,25 +31,23 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /bases}: where the official bases are, and a compass to one of them. */
+/** {@code /bases}: where the official bases are, and everything about one of them; see {@link BaseActions}. */
 public final class BasesCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.bases";
 
     static final String NAME = "bases";
+    private static final String SHORT_NAME = "base";
     private static final String BASE = "base";
 
-    private final BaseGuide guide;
-    private final Messages messages;
+    private final BaseActions actions;
 
-    BasesCommand(BaseGuide guide, Messages messages) {
-        super(NAME, messages.raw("command.bases.description"), messages.raw("command.bases.usage"), List.of());
+    BasesCommand(BaseActions actions, Messages messages) {
+        super(NAME, messages.raw("command.bases.about"), messages.raw("command.bases.menu.usage"), List.of(SHORT_NAME));
         this.setPermission(PERMISSION);
-        this.guide = guide;
-        this.messages = messages;
+        this.actions = actions;
     }
 
     @Override
@@ -57,23 +55,18 @@ public final class BasesCommand extends Command implements TreeCommand {
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
         if (!this.testPermission(sender)) return true;
         if (args.length == 0) {
-            this.guide.list(sender);
+            this.actions.list(sender);
             return true;
         }
-        if (!(sender instanceof Player player)) {
-            this.messages.send(sender, "common.player-only");
-            return true;
-        }
-        String base = args[0];
-        this.guide.show(player, base);
+        List<String> words = List.of(args);
+        String base = words.getFirst();
+        this.actions.run(sender, base, words.subList(1, words.size()));
         return true;
     }
 
+    /** One text, as the words depend on the base before them. */
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(nodes.text(
-                BASE,
-                (sender, args) ->
-                        this.guide.known(sender).stream().map(OfficialBase::id).toList()));
+        root.then(nodes.text(BASE, this.actions::suggestions));
     }
 }

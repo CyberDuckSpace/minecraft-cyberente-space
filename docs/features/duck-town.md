@@ -3,7 +3,7 @@
 Die Stadt der Enten auf der Erde: bunte Fachwerk- und Giebelhäuser um einen Teich, Rathaus mit Uhrturm, Markt, Werkstatt und Hafen, alles geschützt.
 Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
 
-[Alle Funktionen](../features.md) · Schalter: [`duckTown`](../configuration/switches.md#stations) · Befehl: `/town`
+[Alle Funktionen](../features.md) · Schalter: [`duckTown`](../configuration/switches.md#stations) · Befehl: [`/bases quakenburg`](stations.md#menü-einer-basis)
 
 Eine fertige Stadt bleibt beim Ausschalten stehen und geschützt. Bewohner, Warp und Angebote fragen den Schalter deshalb selbst.
 
@@ -127,7 +127,7 @@ Drei Mütter, erkennbar am Strickschal: Hedda mit vier gelben, Wiebke mit drei b
 ## Fridolin
 
 Er grüßt einmal je Besuch, wer zu Fuß in die Stadt kommt; ein neuer Besuch beginnt nach fünf Minuten woanders. Abschalten kann das jeder für sich in seinem Menü oder mit
-`/town guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
+`/bases quakenburg guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
 
 Für eine Führung läuft eine eigene Kopie los, die nur dieser Spieler sieht; den am Teich sieht er so lange nicht. Die Halte sind die Orte der Art `TOUR` in ihrer Reihenfolge, die Texte
 stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf. Höchstens acht Führungen laufen gleichzeitig.
