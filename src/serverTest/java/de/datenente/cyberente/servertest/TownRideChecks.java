@@ -31,11 +31,14 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.List;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.util.Vector;
 
 /** Real players in the gondola of {@link TownCableChecks}. Paper only, as Folia has no real players without a client. */
@@ -55,7 +58,10 @@ final class TownRideChecks {
             ride(first, second);
             // It is in the east now
             seesCarts(first);
+            hitsCarts(first, second);
+            isHidden(first);
             changesTheirMind(first);
+            isSwitchedQuickly(first);
             getsOutOnTheWay(first);
             losesTheGondola(first);
             switchedOff(first);
@@ -200,6 +206,86 @@ final class TownRideChecks {
                 .filter(Minecart.class::isInstance)
                 .filter(guest.player()::canSee)
                 .count());
+    }
+
+    /** A tap on a phone may hit the cart instead of the box around the gondola. */
+    private void hitsCarts(TestPlayer first, TestPlayer second) throws Exception {
+        goTo(first);
+        goTo(second);
+        List<Minecart> carts = this.pond.parts().stream()
+                .filter(Minecart.class::isInstance)
+                .map(Minecart.class::cast)
+                .toList();
+        this.server.onServer(() -> {
+            first.rightClick(carts.getFirst());
+            isTrue(
+                    first.player().getVehicle() instanceof Pig,
+                    "waiting: in " + first.player().getVehicle());
+            isTrue(!carts.getLast().addPassenger(second.player()), "waiting: a cart takes somebody");
+            return null;
+        });
+        isOverThePond();
+        this.server.onServer(() -> {
+            Minecart cart = carts.stream()
+                    .filter(free -> free.getVehicle().getPassengers().size() == 1)
+                    .findFirst()
+                    .orElseThrow();
+            second.player().setGameMode(GameMode.CREATIVE);
+            second.player().teleport(cart.getLocation());
+            second.rightClick(cart);
+            isTrue(
+                    second.player().getVehicle() == null,
+                    "moving: in " + second.player().getVehicle());
+            isTrue(!cart.addPassenger(second.player()), "moving: a cart takes somebody");
+            second.player().attack(cart);
+            DamageSource arrow = DamageSource.builder(DamageType.ARROW).build();
+            isTrue(!new VehicleDamageEvent(cart, arrow, null, 100).callEvent(), "a cart can be damaged");
+            isTrue(cart.isValid() && second.player().getVehicle() == null, "moving: hit the cart");
+            second.player().setGameMode(GameMode.SURVIVAL);
+            return null;
+        });
+        standsOnPlatform(first, "after a click on a cart");
+        goTo(second);
+        backTo(CableStation.EAST);
+    }
+
+    private void backTo(CableStation station) throws Exception {
+        this.pond.call(station.bell());
+        this.pond.waitsAt(station == CableStation.EAST ? TownCableChecks.EAST : TownCableChecks.WEST);
+    }
+
+    /** The gondola would give them away. */
+    private void isHidden(TestPlayer guest) throws Exception {
+        goTo(guest);
+        Interaction box = this.pond.box();
+        this.pond.hide(this.server.onServer(() -> guest.player().getName()));
+        this.server.onServer(() -> {
+            guest.rightClick(box);
+            return null;
+        });
+        isTrue(!isRiding(guest), "an invisible player rides");
+        this.server.onServer(() -> {
+            guest.rightClick(this.pond.place(CableStation.WEST.bell()).getBlock());
+            return null;
+        });
+        Thread.sleep(3000);
+        this.pond.waitsAt(TownCableChecks.EAST);
+        this.pond.hide("");
+    }
+
+    /** Off and on again at once: the town tells of itself once more. */
+    private void isSwitchedQuickly(TestPlayer guest) throws Exception {
+        boardAndGo(guest);
+        this.server.onServer(() -> {
+            this.pond.enable(false);
+            this.pond.enable(true);
+            this.pond.cars().open(this.pond.town());
+            return null;
+        });
+        Thread.sleep(500);
+        isTrue(isRiding(guest), "thrown out");
+        standsOnPlatform(guest, "after switching the town off and on");
+        backTo(CableStation.EAST);
     }
 
     private void changesTheirMind(TestPlayer guest) throws Exception {

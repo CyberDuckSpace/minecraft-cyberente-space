@@ -52,6 +52,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -92,6 +93,10 @@ final class TownCableChecks {
     private final AtomicBoolean enabled = new AtomicBoolean();
     private Location middle;
     private CableCars cars;
+    private TownPlace town;
+
+    /** The name of a player who counts as invisible. */
+    private volatile String hidden = "";
 
     TownCableChecks(SpaceServerTest server) {
         this.server = server;
@@ -106,18 +111,19 @@ final class TownCableChecks {
                 this.server.texts(),
                 new TownFixtures(scheduler),
                 player -> player.getName().equals(ON_BEDROCK),
+                player -> player.getName().equals(this.hidden),
                 this.enabled::get));
         this.server.check("a gondola waits at the pond, all of it is there and nothing is saved", () -> {
             build();
             this.enabled.set(true);
             this.cars.start();
             BlockPos floor = new BlockPos(X, this.middle.getBlockY(), Z);
-            TownPlace town = new TownPlace(
+            this.town = new TownPlace(
                     this.middle.getWorld().getUID(),
                     floor,
                     TownBlueprint.create().layout());
             this.server.onServer(() -> {
-                this.cars.open(town);
+                this.cars.open(this.town);
                 return null;
             });
             waitsAt(WEST);
@@ -129,6 +135,9 @@ final class TownCableChecks {
         this.server.check("something in the way stops it", this::isBlocked);
         this.server.check("no gondola stays when its chunk is unloaded, and none comes twice", this::reloads);
         this.server.check("what an earlier start left of a gondola goes", this::sweeps);
+        this.server.check(
+                "there is never more than one board with the best times",
+                () -> new TownBoardChecks(this.server, this).run(scheduler));
         this.server.check("people ride, get out, leave and come back, and always stand on a platform", () -> {
             // Folia has no real players without a client
             if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
@@ -147,6 +156,18 @@ final class TownCableChecks {
 
     CableCars cars() {
         return this.cars;
+    }
+
+    TownPlace town() {
+        return this.town;
+    }
+
+    void hide(String name) {
+        this.hidden = name;
+    }
+
+    boolean isEnabled() {
+        return this.enabled.get();
     }
 
     void enable(boolean isOn) {
@@ -210,7 +231,8 @@ final class TownCableChecks {
                                 LENGTH * 2,
                                 LENGTH * 2,
                                 LENGTH * 2,
-                                entity -> entity.getPersistentDataContainer().has(TownFixtures.MARK))));
+                                entity -> entity.getPersistentDataContainer().has(TownFixtures.MARK)
+                                        && !(entity instanceof TextDisplay))));
     }
 
     private <T extends Entity> List<T> parts(Class<T> type) throws Exception {
@@ -333,6 +355,7 @@ final class TownCableChecks {
                 new Class<?>[] {Player.class},
                 (self, method, args) -> switch (method.getName()) {
                     case "getUniqueId" -> id;
+                    case "getName" -> "Nobody";
                     case "sendMessage" -> {
                         said.append(PlainTextComponentSerializer.plainText().serialize((Component) args[0]));
                         yield null;
