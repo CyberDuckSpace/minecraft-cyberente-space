@@ -196,11 +196,16 @@ final class StationServerChecks {
                 player.teleport(this.server.onServer(() -> SpaceServerTest.world(world)));
                 player.die();
                 player.respawn();
-                eventually(
-                        () -> isHome
-                                ? isInBay(player.player().getLocation())
-                                : isInHall(player.player().getLocation()),
-                        "he is somewhere else");
+                try {
+                    eventually(
+                            () -> isHome
+                                    ? isInBay(player.player().getLocation())
+                                    : isInHall(player.player().getLocation()),
+                            "he is somewhere else");
+                } catch (AssertionError error) {
+                    throw new AssertionError(
+                            "died in " + world + ", is at " + player.player().getLocation(), error);
+                }
             }
         }
     }

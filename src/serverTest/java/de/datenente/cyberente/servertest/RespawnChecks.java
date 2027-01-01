@@ -27,6 +27,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.modes.PlayModes;
+import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -34,6 +35,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
@@ -59,11 +61,12 @@ final class RespawnChecks {
     }
 
     private static void dies(SpaceServerTest server, World lobby, World world, boolean hasBed) throws Exception {
+        List<BlockState> before = new ArrayList<>();
         try (TestPlayer player = TestPlayer.joined(server, "Pechmarie")) {
             player.teleport(world);
             if (hasBed) {
                 player.act(() -> {
-                    Location bed = bed(player.player().getLocation());
+                    Location bed = bed(player.player().getLocation(), before);
                     player.player().setRespawnLocation(bed, false);
                     return true;
                 });
@@ -76,14 +79,25 @@ final class RespawnChecks {
             eventually(
                     () -> isInBay(player.player().getLocation(), lobby),
                     "died in " + world.getName() + (hasBed ? " with a bed" : "") + ": woke up somewhere else");
+        } finally {
+            // Or no station is built here later: somebody lives there
+            for (BlockState block : before.reversed()) {
+                server.at(block.getLocation(), () -> block.update(true, false));
+            }
         }
     }
 
-    /** A real one beside him, or the game forgets it. */
-    private static Location bed(Location near) {
+    /**
+     * A real one beside him, or the game forgets it.
+     *
+     * @param before gets what was there
+     */
+    private static Location bed(Location near, List<BlockState> before) {
         Block foot = near.getBlock().getRelative(3, 3, 0);
         Block head = foot.getRelative(BlockFace.EAST);
         for (Block block : List.of(foot, head)) {
+            for (int up = -1; up <= 1; up++)
+                before.add(block.getRelative(0, up, 0).getState());
             block.getRelative(BlockFace.DOWN).setType(Material.STONE, false);
             Bed bed = (Bed) Material.WHITE_BED.createBlockData();
             bed.setFacing(BlockFace.EAST);

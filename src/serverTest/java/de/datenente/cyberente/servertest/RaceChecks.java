@@ -99,7 +99,8 @@ final class RaceChecks {
         });
         this.server.check(BUILDS, () -> builds(world()));
         this.server.check("the lobby gets its corner with a car and the best times", () -> corner(lobby));
-        this.server.check("Turbo stands in the games corner", () -> new GameChecks(this.server).host(lobby, 2, "turbo"));
+        this.server.check(
+                "Turbo stands in the games corner", () -> new GameChecks(this.server).host(lobby, 2, "turbo"));
         this.server.check("switching cars off and on leaves one car in the corner", () -> switchesCars(lobby));
         this.server.check("the races are switched off", () -> {
             this.server.answer("space features disable races");

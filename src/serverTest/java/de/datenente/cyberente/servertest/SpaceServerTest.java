@@ -766,8 +766,16 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     }
                     return SafePlace.isSafe(place);
                 }),
-                "not safe: " + place);
+                "not safe: " + place + ", there: " + at(place, () -> around(place)));
         isTrue(at(place, () -> place.getBlock().getType().isAir()), "no air: " + place);
+    }
+
+    private static String around(Location place) {
+        List<String> found = new ArrayList<>();
+        for (int up = 2; up >= -1; up--)
+            found.add(place.getBlock().getRelative(0, up, 0).getType().name());
+        place.getNearbyEntities(1, 2, 1).forEach(entity -> found.add(entity.getType() + " " + entity.getLocation()));
+        return found.toString();
     }
 
     /** A registered world that is not loaded, as when the plugin with its generator is missing. */
