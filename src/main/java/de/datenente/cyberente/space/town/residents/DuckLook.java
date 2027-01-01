@@ -126,10 +126,6 @@ public record DuckLook(List<Layer> layers, String bedrockName) {
         return model("duck/bedrock/" + this.bedrockName);
     }
 
-    static ItemStack marker(String name) {
-        return model("town/marker/" + name);
-    }
-
     private static ItemStack model(String name) {
         ItemStack item = ItemStack.of(Material.PAPER);
         item.editMeta(meta -> meta.setItemModel(SpaceKeys.of(name)));

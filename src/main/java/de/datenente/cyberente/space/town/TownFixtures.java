@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.town;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
-import java.util.UUID;
+import de.datenente.cyberente.space.StartMark;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -38,7 +38,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.PigZapEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
-import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Entities that belong to the town like its blocks: the gondola and the board. None of them is saved, nobody can break them, and
@@ -49,28 +48,21 @@ public final class TownFixtures implements Listener {
     /** On every one of them. */
     public static final NamespacedKey MARK = SpaceKeys.of("town_fixture");
 
-    /** What the mark says; another one is from before the restart. */
-    private static final String THIS_START = UUID.randomUUID().toString();
-
-    private final TaskScheduler scheduler;
+    private final StartMark mark;
 
     public TownFixtures(TaskScheduler scheduler) {
-        this.scheduler = scheduler;
+        this.mark = new StartMark(MARK, scheduler);
     }
 
     /** Before the entity is in the world, or right after. */
     public void mark(Entity entity) {
-        entity.setPersistent(false);
-        entity.getPersistentDataContainer().set(MARK, PersistentDataType.STRING, THIS_START);
+        this.mark.put(entity);
     }
 
     /** They are never saved, but a crash, a copy of a world or another plugin may bring one back. */
     @EventHandler
     public void onAdd(EntityAddToWorldEvent event) {
-        Entity entity = event.getEntity();
-        String mark = entity.getPersistentDataContainer().get(MARK, PersistentDataType.STRING);
-        if (mark == null || mark.equals(THIS_START)) return;
-        this.scheduler.runOn(entity, entity::remove, null);
+        this.mark.sweep(event.getEntity());
     }
 
     // region Protection
@@ -98,8 +90,8 @@ public final class TownFixtures implements Listener {
         protect(event.getEntity(), event);
     }
 
-    private static void protect(Entity entity, Cancellable event) {
-        if (entity.getPersistentDataContainer().has(MARK)) event.setCancelled(true);
+    private void protect(Entity entity, Cancellable event) {
+        if (this.mark.isOn(entity)) event.setCancelled(true);
     }
     // endregion
 }

@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.town.residents;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.npc.MarkerEntities;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Activity;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Pose;
 import java.util.ArrayList;
@@ -36,7 +38,6 @@ import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Chicken;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -62,10 +63,14 @@ public final class DuckBody {
      * @param name over the head; chicks have none
      */
     public record Person(
-            Optional<Component> name, DuckLook look, Optional<String> marker, DuckSize size, Consumer<Player> onClick) {
+            Optional<Component> name,
+            DuckLook look,
+            Optional<NpcMarker> marker,
+            DuckSize size,
+            Consumer<Player> onClick) {
 
         /** A grown-up. */
-        public Person(Component name, DuckLook look, Optional<String> marker, Consumer<Player> onClick) {
+        public Person(Component name, DuckLook look, Optional<NpcMarker> marker, Consumer<Player> onClick) {
             this(Optional.of(name), look, marker, DuckSize.DUCK, onClick);
         }
 
@@ -76,10 +81,6 @@ public final class DuckBody {
 
     /** The feet of the model are half a block below its middle. */
     private static final float HALF_MODEL = 0.5f;
-
-    private static final float MARKER_HEIGHT = 2.7f;
-    private static final float MARKER_SIZE = 0.6f;
-    private static final Display.Brightness BRIGHT = new Display.Brightness(15, 15);
 
     /** Smaller turns are not worth a packet. */
     private static final float MIN_TURN = 3;
@@ -164,7 +165,11 @@ public final class DuckBody {
 
     private ItemDisplay spawnLayer(Location place, ItemStack look) {
         boolean isFirst = this.layers.isEmpty();
-        return spawnDisplay(place, look, display -> {
+        return place.getWorld().spawn(place, ItemDisplay.class, display -> {
+            this.ducks.mark(display);
+            display.setVisibleByDefault(false);
+            display.setItemStack(look);
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             display.setTransformation(transformation(this.person.size(), this.shown, this.shownYaw));
             display.setInterpolationDuration(DuckAnimation.FRAME_TICKS);
             if (isFirst) name(display, this.person);
@@ -178,26 +183,9 @@ public final class DuckBody {
         });
     }
 
-    private ItemDisplay spawnMarker(Location place, String marker) {
-        return spawnDisplay(place, DuckLook.marker(marker), display -> {
-            display.setBillboard(Display.Billboard.VERTICAL);
-            display.setBrightness(BRIGHT);
-            display.setTransformation(new Transformation(
-                    new Vector3f(0, MARKER_HEIGHT - this.person.size().seat().y(), 0),
-                    new Quaternionf(),
-                    new Vector3f(MARKER_SIZE),
-                    new Quaternionf()));
-        });
-    }
-
-    private ItemDisplay spawnDisplay(Location place, ItemStack look, Consumer<ItemDisplay> more) {
-        return place.getWorld().spawn(place, ItemDisplay.class, display -> {
-            this.ducks.mark(display);
-            display.setVisibleByDefault(false);
-            display.setItemStack(look);
-            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            more.accept(display);
-        });
+    private ItemDisplay spawnMarker(Location place, NpcMarker marker) {
+        double height = MarkerEntities.OVER_DUCKS - this.person.size().seat().y();
+        return MarkerEntities.display(place, marker, height, this.ducks::mark);
     }
 
     // region Life

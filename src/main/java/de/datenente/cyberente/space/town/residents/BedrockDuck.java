@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.town.residents;
 
+import de.datenente.cyberente.space.npc.MarkerEntities;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Activity;
 import de.datenente.cyberente.space.vehicles.BedrockStand;
 import io.papermc.paper.math.Rotations;
@@ -34,7 +35,6 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.inventory.ItemStack;
 
 /**
  * A duck for Bedrock players with the resource pack: an invisible armor stand that wears all of it, one for the marker and the name.
@@ -61,9 +61,11 @@ final class BedrockDuck implements SpareFigure.Figure {
 
     private BedrockDuck(Ducks ducks, DuckBody.Person person, Location place) {
         this.place = place;
-        this.stand = spawnStand(ducks, person.look().bedrockModel(), place);
+        this.stand = spawnStand(ducks, person, place);
         this.parts.add(this.stand);
-        person.marker().ifPresent(marker -> this.parts.add(spawnStand(ducks, DuckLook.marker(marker), place)));
+        person.marker()
+                .ifPresent(marker ->
+                        this.parts.add(MarkerEntities.stand(place, marker, MarkerEntities.OVER_DUCKS, ducks::mark)));
         person.name().ifPresent(name -> this.parts.add(spawnName(ducks, name, above(place))));
     }
 
@@ -71,8 +73,8 @@ final class BedrockDuck implements SpareFigure.Figure {
         return new BedrockDuck(ducks, person, turned(carrier, yaw));
     }
 
-    private static ArmorStand spawnStand(Ducks ducks, ItemStack model, Location place) {
-        return BedrockStand.spawn(place.getWorld(), place, model, stand -> {
+    private static ArmorStand spawnStand(Ducks ducks, DuckBody.Person person, Location place) {
+        return BedrockStand.spawn(place.getWorld(), place, person.look().bedrockModel(), stand -> {
             ducks.mark(stand);
             stand.setVisibleByDefault(false);
             stand.setLeftLegRotations(leg(Activity.STAND));
