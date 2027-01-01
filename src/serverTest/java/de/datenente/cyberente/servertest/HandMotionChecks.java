@@ -80,20 +80,18 @@ final class HandMotionChecks {
 
     /** What the game of a Bedrock player is told about the own device, and what it shows of the others. */
     void bedrock() {
-        if (JavaPlugin.getPlugin(CyberEnteCore.class).getPlatform().isFolia()) return;
         this.server.check("Bedrock is told how the devices move", () -> {
             for (Feature feature : NEEDED) this.server.space("enable " + feature.word());
             try (TestPlayer player = TestPlayer.onBedrock(this.server, "BedrockShooter");
                     TestPlayer other = TestPlayer.onBedrock(this.server, "BedrockWatcher");
                     TestPlayer java = TestPlayer.joined(this.server, "JavaShooter")) {
-                Location floor = this.server.onServer(() -> BatteryChecks.prepare(player.player()));
+                Location floor = player.act(() -> BatteryChecks.prepare(player.player()));
                 player.teleport(floor);
                 other.teleport(floor.clone().add(1, 0, 1));
                 java.teleport(floor.clone().add(-1, 0, -1));
                 eventually(
-                        () -> this.server.onServer(
-                                () -> player.player().getTrackedBy().contains(other.player())
-                                        && java.player().getTrackedBy().contains(other.player())),
+                        () -> player.act(() -> player.player().getTrackedBy().contains(other.player()))
+                                && java.act(() -> java.player().getTrackedBy().contains(other.player())),
                         "nobody sees the player");
                 hold(player, other, LaserGun.ID);
                 isTrue(shot(player, other).equals(List.of(1f, 0f)), "seen " + numbers(seen(player, other)));
@@ -110,7 +108,7 @@ final class HandMotionChecks {
     }
 
     private List<Float> shot(TestPlayer player, TestPlayer other) throws Exception {
-        this.server.onServer(() -> {
+        player.act(() -> {
             click(player.player(), Action.RIGHT_CLICK_AIR, null);
             return true;
         });
@@ -122,7 +120,7 @@ final class HandMotionChecks {
 
     private void glows(TestPlayer player, TestPlayer other) throws Exception {
         ItemStack laser = hold(player, other, MiningLaser.ID);
-        this.server.onServer(() -> {
+        player.act(() -> {
             click(player.player(), Action.RIGHT_CLICK_AIR, null);
             return true;
         });
@@ -133,12 +131,12 @@ final class HandMotionChecks {
     }
 
     private String cooldowns(TestPlayer player) throws Exception {
-        return this.server.onServer(() -> player.content("ClientboundCooldownPacket"));
+        return player.act(() -> player.content("ClientboundCooldownPacket"));
     }
 
     /** What is left of it in the game of the player, the last time the server said something; -1 if it never did. */
     private int cooldown(TestPlayer player, String name) throws Exception {
-        return this.server.onServer(() -> {
+        return player.act(() -> {
             int found = -1;
             for (Object sent : player.packets().toList()) {
                 if (!sent.getClass().getSimpleName().equals("ClientboundCooldownPacket")) continue;
