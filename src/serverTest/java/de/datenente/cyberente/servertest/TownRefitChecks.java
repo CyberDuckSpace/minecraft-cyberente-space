@@ -202,7 +202,7 @@ final class TownRefitChecks {
     }
 
     private World earth() throws Exception {
-        return this.server.onServer(() -> this.server.getServer().getWorld(EARTH));
+        return this.server.onServer(() -> SpaceServerTest.world(EARTH));
     }
     // endregion
 }

@@ -230,8 +230,7 @@ final class AirChecks {
     }
 
     private World world(String name) throws Exception {
-        return Objects.requireNonNull(
-                this.server.onServer(() -> this.server.getServer().getWorld(name)));
+        return Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(name)));
     }
 
     private int[] mark(String name, String key) throws Exception {

@@ -100,8 +100,7 @@ final class FlagShopChecks {
     void keeper(String lobby) {
         if (FlagModule.isInCyberEnte()) return;
         this.server.check("Iris stands in the lobby while the flag shop is on, never in a block", () -> {
-            World world = Objects.requireNonNull(
-                    this.server.onServer(() -> this.server.getServer().getWorld(lobby)));
+            World world = Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(lobby)));
             Location first = new Location(world, -6.5, 101, -4.5);
             Location second = new Location(world, -4.5, 101, -6.5);
             for (Location place : new Location[] {first, second}) {

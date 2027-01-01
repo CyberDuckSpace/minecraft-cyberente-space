@@ -24,6 +24,7 @@ Mit JDK 25:
 ./gradlew build        # build/libs/CyberEnte-Space-paper.jar
 ./gradlew runServer    # Testserver zum Ausprobieren
 ./gradlew serverTest   # automatische Tests auf einem echten Server
+./gradlew serverTest -PtestFolia -PtestServer=26.3   # dieselben Tests auf Folia
 ./gradlew serverTest -PtestOnly=guards,races   # nur diese Gruppen, alle stehen in SpaceServerTest
 ./gradlew serverTest -PtestOnly=town -PtestSeed=65,1   # Straße nach Quakenburg auf Erden mit diesen Seeds
 ```

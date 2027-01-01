@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.gear.Tool;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.tools.HandMotion;
 import de.datenente.cyberente.space.tools.HandToolListener;
 import de.datenente.cyberente.space.upgrades.GunPower;
@@ -73,8 +74,9 @@ public final class GunModule {
         this.enabled = features.when(Feature.GUNS);
         PluginManager events = plugin.getServer().getPluginManager();
         HandMotion motion = new HandMotion(scheduler, core.getBedrockPlayers()::isBedrock);
-        LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
-        LaserShot heavyShot = new LaserShot(rules, scheduler, GunStyle.LASER_RIFLE);
+        LaserBolts bolts = new LaserBolts(plugin, scheduler, core.getBedrockPacks());
+        LaserShot shot = new LaserShot(rules, bolts, GunStyle.LASER_GUN);
+        LaserShot heavyShot = new LaserShot(rules, bolts, GunStyle.LASER_RIFLE);
         for (GunListener listener : List.of(
                 new GunListener(
                         this.gun,

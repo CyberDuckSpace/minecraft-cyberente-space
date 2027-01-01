@@ -94,7 +94,7 @@ public final class CableCars implements Listener {
 
     public CableCars(Services services) {
         this.services = services;
-        this.exits = new RiderExits(services.scheduler());
+        this.exits = new RiderExits(services.scheduler(), services.folia());
     }
 
     Services services() {

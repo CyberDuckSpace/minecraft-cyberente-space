@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.guards.GuardRoster.Duty;
 import de.datenente.cyberente.space.guns.GunStyle;
 import de.datenente.cyberente.space.guns.LaserShot;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.StationZone.Station;
 import java.util.Comparator;
 import java.util.Map;
@@ -60,6 +61,7 @@ public final class Guards {
             TaskScheduler scheduler,
             Messages messages,
             HitRules rules,
+            LaserBolts bolts,
             Function<Block, Optional<Station>> stations,
             Predicate<Location> isWatched,
             BooleanSupplier enabled) {}
@@ -78,7 +80,7 @@ public final class Guards {
         this.look = new GuardFigure(services.messages());
         this.posts = new GuardPosts(this::isProtected);
         this.shot = new LaserShot(
-                services.rules(), (guard, entity) -> isThreat(entity), services.scheduler(), GunStyle.LASER_GUN);
+                services.rules(), (guard, entity) -> isThreat(entity), services.bolts(), GunStyle.LASER_GUN);
     }
 
     boolean isEnabled() {

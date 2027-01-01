@@ -58,3 +58,54 @@ jobs:
 
       - name: Test on a real server
         run: ./gradlew serverTest -PtestDatabase=127.0.0.1:3306
+
+  folia:
+    name: Test on Folia
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    # Longer than the limit of serverTest, so its log is still kept
+    timeout-minutes: 50
+    permissions:
+      contents: read
+
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: servertest
+          MARIADB_DATABASE: cyberente
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Folia has no stable build for 26.2
+      - name: Test on a real server
+        run: ./gradlew serverTest -PtestFolia -PtestServer=26.3 -PtestDatabase=127.0.0.1:3306
+
+      # After a timeout this is all there is
+      - name: Keep the log of the server
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: folia-server-log
+          path: |
+            build/server-test/folia/logs/latest.log
+            build/server-test/folia/server-test.txt

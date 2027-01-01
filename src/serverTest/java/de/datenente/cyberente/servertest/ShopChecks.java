@@ -227,28 +227,31 @@ final class ShopChecks {
     void stations(String lobby, String moon, String mars) {
         this.server.check("Nova and Vega stand in the lobby and in both stations while they are on", () -> {
             this.server.space("enable shop");
-            loadCalmly(List.of(
+            List<Location> novas = List.of(
                     place(lobby, world -> LOBBY_MIDDLE, -7, 5),
                     place(mars, saved("landing_pad"), -4, 17),
-                    place(moon, saved("moon_station"), -6, 6)));
+                    place(moon, saved("moon_station"), -6, 6));
+            loadCalmly(novas);
             standingNova(lobby, world -> LOBBY_MIDDLE, -7, 5);
             standingNova(mars, saved("landing_pad"), -4, 17);
             standingNova(moon, saved("moon_station"), -6, 6);
             this.server.space("enable selling");
-            loadCalmly(List.of(
+            List<Location> vegas = List.of(
                     place(lobby, world -> LOBBY_MIDDLE, -5, 7),
                     place(mars, saved("landing_pad"), -4, 19),
-                    place(moon, saved("moon_station"), -4, 8)));
+                    place(moon, saved("moon_station"), -4, 8));
+            loadCalmly(vegas);
             standing("vega", lobby, world -> LOBBY_MIDDLE, -5, 7);
             standing("vega", mars, saved("landing_pad"), -4, 19);
             standing("vega", moon, saved("moon_station"), -4, 8);
             this.server.space("disable selling");
             this.server.space("disable shop");
-            eventually(
-                    () -> this.server.onServer(() -> this.server.getServer().getWorlds().stream()
-                            .allMatch(world ->
-                                    world.getEntitiesByClass(Mannequin.class).isEmpty())),
-                    "somebody is left");
+            for (Location place : Stream.concat(novas.stream(), vegas.stream()).toList()) {
+                eventually(
+                        () -> this.server.at(
+                                place, () -> nearby(place, Mannequin.class).isEmpty()),
+                        "somebody is left");
+            }
         });
     }
 
@@ -301,8 +304,7 @@ final class ShopChecks {
     }
 
     private Location place(String name, Function<World, int[]> middle, int x, int z) throws Exception {
-        World world = Objects.requireNonNull(
-                this.server.onServer(() -> this.server.getServer().getWorld(name)));
+        World world = Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(name)));
         int[] station = this.server.onServer(() -> middle.apply(world));
         return new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5);
     }
@@ -319,10 +321,7 @@ final class ShopChecks {
 
     private void standing(String person, String name, Function<World, int[]> middle, int x, int z) throws Exception {
         Location place = place(name, middle, x, z);
-        this.server.onServer(() -> {
-            place.getChunk().setForceLoaded(true);
-            return true;
-        });
+        this.server.keepLoaded(place, true);
         figures(person, place, FIGURES);
         isTrue(this.server.at(place, () -> place.getBlock().getType()) == Material.AIR, "she stands in a block");
         isTrue(

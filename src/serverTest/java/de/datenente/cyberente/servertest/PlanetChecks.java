@@ -54,7 +54,7 @@ final class PlanetChecks {
     }
 
     void run() {
-        this.server.check("without the switches there are no new worlds", () -> {
+        this.server.checkMaking("without the switches there are no new worlds", () -> {
             for (String world : WORLDS) isTrue(find(world) == null, world + " is there");
             isTrue(SpaceServerTest.config().contains("\"earth\": false"), "it is on");
         });
@@ -63,6 +63,7 @@ final class PlanetChecks {
             for (String world : WORLDS) this.server.space("enable " + world);
             for (String world : WORLDS) {
                 BaseChecks.patiently(() -> find(world) != null, world + " is missing");
+                if (SpaceServerTest.FOLIA) continue;
                 isTrue(SpaceServerTest.worlds().contains(world), world + " is not registered");
             }
             for (String world : WORLDS) {
@@ -87,6 +88,9 @@ final class PlanetChecks {
         });
         this.server.check("Verdania has plants that glow and resin in the ground", this::jungle);
         this.server.check("the portals of the new worlds are not those of the game", this::portals);
+        this.server.check(
+                "a portal also takes somebody who rides something",
+                () -> new SeatedTravelChecks(this.server).portal(station("earth", 0, 1, -10), find("nether")));
         this.server.check("switched off no way leads there, but the worlds stay", () -> {
             for (String world : List.of("verdania", "nether", "end", "earth")) this.server.space("disable " + world);
             for (String world : WORLDS) {
@@ -150,7 +154,7 @@ final class PlanetChecks {
     }
 
     private World find(String name) throws Exception {
-        return this.server.onServer(() -> this.server.getServer().getWorld(name));
+        return this.server.onServer(() -> SpaceServerTest.world(name));
     }
 
     /** A place seen from the middle of the station. */

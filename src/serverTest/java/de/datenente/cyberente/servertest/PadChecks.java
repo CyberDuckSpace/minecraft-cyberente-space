@@ -31,7 +31,6 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import java.util.List;
-import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -198,7 +197,7 @@ final class PadChecks {
     }
 
     private World world(String name) throws Exception {
-        World world = this.server.onServer(() -> Bukkit.getWorld(name));
+        World world = this.server.onServer(() -> SpaceServerTest.world(name));
         isTrue(world != null, name + " is not loaded");
         return world;
     }

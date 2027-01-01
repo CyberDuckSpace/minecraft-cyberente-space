@@ -102,7 +102,7 @@ final class BedrockTapChecks {
     private void check(String name, String player, Scene scene) {
         this.server.check("Bedrock: " + name, () -> {
             try (BedrockPlayer bedrock = BedrockPlayer.joined(this.server, "Bed" + player)) {
-                Location floor = this.server.onServer(() -> prepare(bedrock.player()));
+                Location floor = bedrock.client().act(() -> prepare(bedrock.player()));
                 floor.setYaw(-90);
                 floor.setPitch(0);
                 bedrock.client().teleport(floor);
@@ -123,7 +123,7 @@ final class BedrockTapChecks {
     }
 
     private void tap(BedrockPlayer player) throws Exception {
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.tap();
             return true;
         });
@@ -135,7 +135,7 @@ final class BedrockTapChecks {
 
     // region Devices
     private void charges(BedrockPlayer player, Location floor) throws Exception {
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             ItemStack gun = give(LaserGun.ID);
             new Charge(100, 7).save(gun, DeviceKind.LASER_GUN);
             player.player().getInventory().setItem(5, gun);
@@ -145,7 +145,7 @@ final class BedrockTapChecks {
             player.tap(floor.getBlock().getRelative(0, -1, 0));
             return true;
         });
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             Charge charge = Charge.of(player.player().getInventory().getItem(5), DeviceKind.LASER_GUN);
             isTrue(charge.equals(new Charge(0, 7)), "the gun has " + charge);
             isTrue(held(player).getAmount() == 2, "cells left: " + held(player).getAmount());
@@ -153,12 +153,12 @@ final class BedrockTapChecks {
         });
         Thread.sleep(PAUSE_MILLIS);
         tap(player);
-        int left = this.server.onServer(() -> held(player).getAmount());
+        int left = player.client().act(() -> held(player).getAmount());
         isTrue(left == 2, "used for nothing: " + left);
     }
 
     private void shoots(BedrockPlayer player, Location floor) throws Exception {
-        Cow cow = this.server.onServer(() -> {
+        Cow cow = player.client().act(() -> {
             player.player().getInventory().setItemInMainHand(give(LaserGun.ID));
             player.tap();
             return floor.getWorld()
@@ -173,27 +173,27 @@ final class BedrockTapChecks {
             floor.setPitch(25);
             player.client().teleport(floor);
             // Nobody counts the pauses of a player without a client
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 isTrue(player.player().hasCooldown(held(player)), "no pause");
                 player.player().setCooldown(held(player), 0);
                 return true;
             });
-            double health = this.server.onServer(cow::getHealth);
-            this.server.onServer(() -> {
+            double health = player.client().act(cow::getHealth);
+            player.client().act(() -> {
                 player.tap(cow);
                 return true;
             });
             isTrue(shots(player) == 2, "shots after a tap on a cow: " + shots(player) + "; " + player.chat());
-            eventually(() -> this.server.onServer(cow::getHealth) < health, "the shot does not hit");
+            eventually(() -> player.client().act(cow::getHealth) < health, "the shot does not hit");
         } finally {
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 cow.remove();
                 return true;
             });
         }
         try (TestPlayer java = TestPlayer.joined(this.server, "JavaGun")) {
             java.teleport(floor);
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 java.player().getInventory().setItemInMainHand(give(LaserGun.ID));
                 BedrockPlayer.swing(java);
                 ItemStack gun = java.player().getInventory().getItemInMainHand();
@@ -205,7 +205,7 @@ final class BedrockTapChecks {
 
     /** Since he came; each has a sound. */
     private int shots(BedrockPlayer player) throws Exception {
-        return this.server.onServer(() -> {
+        return player.client().act(() -> {
             int found = 0;
             for (Object sent : player.client().packets().toList()) {
                 if (!sent.getClass().getSimpleName().equals("ClientboundSoundPacket")) continue;
@@ -217,24 +217,24 @@ final class BedrockTapChecks {
 
     private void mines(BedrockPlayer player, Location floor) throws Exception {
         Block near = floor.getBlock().getRelative(3, 1, 0);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             near.setType(Material.STONE);
             player.player().getInventory().setItemInMainHand(give(MiningLaser.ID));
             player.tap(near);
             return true;
         });
-        eventually(() -> this.server.onServer(near::isEmpty), "the beam mines nothing");
+        eventually(() -> player.client().act(near::isEmpty), "the beam mines nothing");
         // A held finger or a second event of the same tap must not switch it off at once
         Thread.sleep(PAUSE_MILLIS);
         tap(player);
         Thread.sleep(PAUSE_MILLIS);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             near.setType(Material.STONE);
             return true;
         });
         Thread.sleep(2 * PAUSE_MILLIS);
-        boolean isThere = this.server.onServer(() -> near.getType() == Material.STONE);
-        this.server.onServer(() -> {
+        boolean isThere = player.client().act(() -> near.getType() == Material.STONE);
+        player.client().act(() -> {
             near.setType(Material.AIR);
             return true;
         });
@@ -242,7 +242,7 @@ final class BedrockTapChecks {
     }
 
     private void throwsMonster(BedrockPlayer player, Location floor) throws Exception {
-        Husk husk = this.server.onServer(() -> {
+        Husk husk = player.client().act(() -> {
             player.player().getInventory().setItemInMainHand(give(GravityLaser.ID));
             return floor.getWorld()
                     .spawn(floor.clone().add(4, 0, 0), Husk.class, CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
@@ -252,21 +252,21 @@ final class BedrockTapChecks {
         });
         try {
             player.forget();
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 player.tap(husk);
                 return true;
             });
             player.reads("Tippen wegschleudern");
             Thread.sleep(PAUSE_MILLIS);
-            double before = this.server.onServer(() -> husk.getLocation().distance(floor));
+            double before = player.client().act(() -> husk.getLocation().distance(floor));
             isTrue(before < 8, "not held, but far away: " + before);
             tap(player);
             eventually(
-                    () -> this.server.onServer(
-                            () -> !husk.isValid() || husk.getLocation().distance(floor) > before + 4),
+                    () -> player.client()
+                            .act(() -> !husk.isValid() || husk.getLocation().distance(floor) > before + 4),
                     "not thrown");
         } finally {
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 husk.remove();
                 return true;
             });
@@ -277,7 +277,7 @@ final class BedrockTapChecks {
     // region Car
     private void drives(BedrockPlayer player, Location floor) throws Exception {
         Block ground = floor.getBlock().getRelative(0, -1, 0);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.player().getInventory().setItem(4, give("vehicle"));
             player.player().getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 3));
             player.tapSlot(4);
@@ -285,28 +285,28 @@ final class BedrockTapChecks {
             return true;
         });
         eventually(() -> this.server.roots(floor) == 1, "no car");
-        isTrue(this.server.onServer(() -> held(player).isEmpty()), "the item is still there");
+        isTrue(player.client().act(() -> held(player).isEmpty()), "the item is still there");
         Thread.sleep(500);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.client().rightClick(hitbox(floor));
             return true;
         });
-        eventually(() -> this.server.onServer(() -> player.player().isInsideVehicle()), "not in the car");
+        eventually(() -> player.client().act(() -> player.player().isInsideVehicle()), "not in the car");
         isTrue(slot(player) == 0, "rests on " + slot(player));
         Thread.sleep(PAUSE_MILLIS);
         opensBoard(player);
         // Shift gets out
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.sneak(true);
             return true;
         });
-        eventually(() -> !this.server.onServer(() -> player.player().isInsideVehicle()), "still in the car");
-        this.server.onServer(() -> {
+        eventually(() -> !player.client().act(() -> player.player().isInsideVehicle()), "still in the car");
+        player.client().act(() -> {
             player.sneak(false);
             return true;
         });
         isTrue(slot(player) == 4, "not the slot from before: " + slot(player));
-        int diamonds = this.server.onServer(() -> player.client().count(ItemStack.of(Material.DIAMOND)));
+        int diamonds = player.client().act(() -> player.client().count(ItemStack.of(Material.DIAMOND)));
         isTrue(diamonds == 3, "the real items are gone: " + diamonds);
         packs(player, floor);
     }
@@ -316,7 +316,7 @@ final class BedrockTapChecks {
         for (int slot = 1; slot < 8; slot++) {
             player.forget();
             int tapped = slot;
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 player.tapSlot(tapped);
                 return true;
             });
@@ -335,7 +335,7 @@ final class BedrockTapChecks {
     /** On foot with the menu; an old form does not give a second one. */
     private void packs(BedrockPlayer player, Location floor) throws Exception {
         player.forget();
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.useSneaking(hitbox(floor));
             return true;
         });
@@ -344,10 +344,12 @@ final class BedrockTapChecks {
         eventually(() -> this.server.roots(floor) == 0, "still there");
         menu.press("Einpacken");
         Thread.sleep(500);
-        int items = this.server.onServer(() -> {
+        int items = player.client().act(() -> {
+            // He may also have picked up what the laser mined
+            Material car = give("vehicle").getType();
             int found = 0;
             for (ItemStack item : player.player().getInventory().getContents()) {
-                if (item != null && item.getType() != Material.DIAMOND) found += item.getAmount();
+                if (item != null && item.getType() == car) found += item.getAmount();
             }
             return found;
         });
@@ -355,7 +357,7 @@ final class BedrockTapChecks {
     }
 
     private int slot(BedrockPlayer player) throws Exception {
-        return this.server.onServer(() -> player.player().getInventory().getHeldItemSlot());
+        return player.client().act(() -> player.player().getInventory().getHeldItemSlot());
     }
 
     private static Entity hitbox(Location floor) {
@@ -373,7 +375,7 @@ final class BedrockTapChecks {
             java.teleport(floor);
             try {
                 eventually(
-                        () -> this.server.onServer(() -> {
+                        () -> player.client().act(() -> {
                             mast.setType(Material.OAK_FENCE);
                             player.player().getInventory().setItemInMainHand(FlagChecks.item());
                             player.tap(mast);
@@ -382,15 +384,15 @@ final class BedrockTapChecks {
                         "");
             } catch (AssertionError none) {
                 List<Entity> around =
-                        this.server.onServer(() -> List.copyOf(world.getNearbyEntities(mast.getLocation(), 4, 4, 4)));
+                        player.client().act(() -> List.copyOf(world.getNearbyEntities(mast.getLocation(), 4, 4, 4)));
                 throw new AssertionError("no flag for Bedrock, but " + around + "; chat: " + player.chat());
             }
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 isTrue(flags(world, mast, java.player()).isEmpty(), "Java sees both");
                 return true;
             });
         } finally {
-            this.server.onServer(() -> {
+            player.client().act(() -> {
                 player.player().setGameMode(GameMode.CREATIVE);
                 return player.player().breakBlock(mast);
             });

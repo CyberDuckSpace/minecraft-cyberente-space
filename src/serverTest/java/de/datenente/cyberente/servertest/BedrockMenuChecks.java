@@ -65,10 +65,13 @@ final class BedrockMenuChecks {
     void run() {
         this.server.check("Bedrock: what has menus is switched on", () -> {
             for (Feature feature : NEEDED) this.server.space("enable " + feature.word());
-            eventually(() -> this.server.isUsable("race"), "no races");
+            String last = SpaceServerTest.FOLIA ? "worlds list" : "race";
+            eventually(() -> this.server.isUsable(last), "/" + last + " is off");
         });
         check("/space features shows each switch as it is now", "Switch", this::switches);
-        check("a race is set up click by click", "Race", this::setsUpRace);
+        String race = "a race is set up click by click";
+        if (SpaceServerTest.FOLIA) this.server.skip("Bedrock: " + race, "Folia cannot make the race world");
+        else check(race, "Race", this::setsUpRace);
         check("a horn is chosen and marked", "Horn", this::choosesHorn);
         check("every form can be read and used", "Walk", this::readsEveryForm);
         this.server.check("Bedrock: what has menus is switched off", () -> {
@@ -79,7 +82,7 @@ final class BedrockMenuChecks {
     private void check(String name, String player, Scene scene) {
         this.server.check("Bedrock: " + name, () -> {
             try (BedrockPlayer bedrock = BedrockPlayer.joined(this.server, "Bed" + player)) {
-                this.server.onServer(() -> {
+                bedrock.client().act(() -> {
                     bedrock.player().setOp(true);
                     return true;
                 });
@@ -172,14 +175,15 @@ final class BedrockMenuChecks {
             // Too little for anything
             BedrockStationChecks.pay(player, 0);
         }
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.player().setOp(false);
             return true;
         });
         FormWalk walk = new FormWalk(player, NOT);
-        List<String> commands =
-                List.of("shop", "mission", "mission level", "auction", "vehicle", "race", "cyberente help");
-        for (String command : commands) walk.from(command);
+        for (String command : List.of("shop", "mission", "mission level", "auction", "vehicle", "cyberente help")) {
+            walk.from(command);
+        }
+        if (!SpaceServerTest.FOLIA) walk.from("race");
         this.server.getLogger().info("Forms on Bedrock: " + String.join("\n", walk.seen()));
         isTrue(walk.seen().size() > 50, "only " + walk.seen());
         isTrue(walk.problems().isEmpty(), String.join("\n", walk.problems()));

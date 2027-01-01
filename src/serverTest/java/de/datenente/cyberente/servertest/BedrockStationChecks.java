@@ -119,7 +119,7 @@ final class BedrockStationChecks {
         this.server.check("Bedrock: " + name, () -> {
             for (Feature feature : features) this.server.space("enable " + feature.word());
             try (BedrockPlayer bedrock = BedrockPlayer.joined(this.server, "Bed" + player)) {
-                this.server.onServer(() -> {
+                bedrock.client().act(() -> {
                     bedrock.player().setGameMode(GameMode.SURVIVAL);
                     bedrock.player().getInventory().clear();
                     return true;
@@ -137,10 +137,14 @@ final class BedrockStationChecks {
         return JavaPlugin.getPlugin(CyberEnteCore.class).getMoney().orElseThrow();
     }
 
-    /** Sets his balance, after he has got what everybody gets for the first join and the day. */
     static void pay(BedrockPlayer player, long amount) throws Exception {
-        eventually(() -> balance(player) == GIFTS, "no money for the first join");
-        await(money().set(player.client().id(), amount, "test"));
+        pay(player.client(), amount);
+    }
+
+    /** Sets his balance, after he has got what everybody gets for the first join and the day: that comes a moment later. */
+    static void pay(TestPlayer player, long amount) throws Exception {
+        eventually(() -> balance(player.id()) == GIFTS, "no money for the first join");
+        await(money().set(player.id(), amount, "test"));
     }
 
     static long balance(BedrockPlayer player) throws Exception {
@@ -154,7 +158,7 @@ final class BedrockStationChecks {
     /** The block above the floor. */
     Location place(int[] place) throws Exception {
         return this.server.onServer(() -> {
-            World world = Objects.requireNonNull(this.server.getServer().getWorld(this.moon));
+            World world = Objects.requireNonNull(SpaceServerTest.world(this.moon));
             int[] middle = world.getPersistentDataContainer()
                     .get(new NamespacedKey("cyberente", "moon_station"), PersistentDataType.INTEGER_ARRAY);
             return new Location(world, middle[0] + place[0], middle[1] + 1, middle[2] + place[1]);
@@ -171,26 +175,26 @@ final class BedrockStationChecks {
     void tapBlock(BedrockPlayer player, int[] place) throws Exception {
         Location block = goTo(player, place);
         player.forget();
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.tap(block.getBlock());
             return true;
         });
     }
 
     boolean isOpen(BedrockPlayer player, InventoryType type) throws Exception {
-        return this.server.onServer(() -> player.player().getOpenInventory().getType() == type);
+        return player.client().act(() -> player.player().getOpenInventory().getType() == type);
     }
 
     int count(BedrockPlayer player, Material type) throws Exception {
-        return this.server.onServer(() -> player.client().count(ItemStack.of(type)));
+        return player.client().act(() -> player.client().count(ItemStack.of(type)));
     }
 
     void give(BedrockPlayer player, ItemStack... items) throws Exception {
-        this.server.onServer(() -> player.player().getInventory().addItem(items).isEmpty());
+        player.client().act(() -> player.player().getInventory().addItem(items).isEmpty());
     }
 
     int items(BedrockPlayer player) throws Exception {
-        return this.server.onServer(() -> {
+        return player.client().act(() -> {
             int amount = 0;
             for (ItemStack item : player.player().getInventory().getContents()) {
                 if (item != null) amount += item.getAmount();
@@ -250,7 +254,7 @@ final class BedrockStationChecks {
         list.press("Zurück");
         eventually(() -> isOpen(player, InventoryType.CHEST), "the window does not come back");
         put(player);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.closeWindow();
             return true;
         });
@@ -261,7 +265,7 @@ final class BedrockStationChecks {
         press(player, SELL);
         eventually(() -> balance(player) == MONEY + IRON_PRICE, "not paid");
         press(player, SELL);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.closeWindow();
             return true;
         });
@@ -278,7 +282,7 @@ final class BedrockStationChecks {
                     () -> {
                         List<Mannequin> figures = figures(player, vega);
                         if (figures.isEmpty()) return false;
-                        this.server.onServer(() -> {
+                        player.client().act(() -> {
                             player.tap(figures.getFirst());
                             return true;
                         });
@@ -294,27 +298,28 @@ final class BedrockStationChecks {
     /** Those he sees: without the pack not the ones with our skins. */
     private List<Mannequin> figures(BedrockPlayer player, Location place) throws Exception {
         Location middle = place.clone().add(0.5, 0, 0.5);
-        return this.server.onServer(() -> SpaceServerTest.nearby(middle, Mannequin.class).stream()
-                .filter(player.player()::canSee)
-                .sorted(Comparator.comparingDouble(
-                        (Entity figure) -> figure.getLocation().distanceSquared(middle)))
-                .toList());
+        return player.client()
+                .act(() -> SpaceServerTest.nearby(middle, Mannequin.class).stream()
+                        .filter(player.player()::canSee)
+                        .sorted(Comparator.comparingDouble(
+                                (Entity figure) -> figure.getLocation().distanceSquared(middle)))
+                        .toList());
     }
 
     private void put(BedrockPlayer player) throws Exception {
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.client().shiftClick(player.client().ownSlot(0));
             return true;
         });
         // The window looks at its items once a tick
         Thread.sleep(200);
-        int left = this.server.onServer(
-                () -> TestPlayer.count(player.player().getInventory(), ItemStack.of(Material.IRON_INGOT)));
+        int left = player.client()
+                .act(() -> TestPlayer.count(player.player().getInventory(), ItemStack.of(Material.IRON_INGOT)));
         is(0, left, "not in the window");
     }
 
     private void press(BedrockPlayer player, int slot) throws Exception {
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.client().click(slot);
             return true;
         });
@@ -353,7 +358,7 @@ final class BedrockStationChecks {
         player.form("Belegte Plätze: 1").close();
         BedrockForm parts = player.form("Was willst du ausbauen");
         // The helmet is somewhere else in the meantime
-        ItemStack improved = this.server.onServer(() -> {
+        ItemStack improved = player.client().act(() -> {
             ItemStack item = player.player().getInventory().getItem(0);
             player.player().getInventory().setItem(0, null);
             return item;
@@ -371,7 +376,7 @@ final class BedrockStationChecks {
     }
 
     private void repairs(BedrockPlayer player) throws Exception {
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             ItemStack gun = SpaceServerTest.extraItems().create(LaserGun.ID).orElseThrow();
             new Charge(30, 40).save(gun, DeviceKind.LASER_GUN);
             return player.player().getInventory().addItem(gun).isEmpty();
@@ -387,7 +392,7 @@ final class BedrockStationChecks {
         device.press("40 % abgenutzt");
         player.noForm();
         is(MONEY - price, balance(player), "money after the second answer");
-        Charge charge = this.server.onServer(() -> {
+        Charge charge = player.client().act(() -> {
             ItemStack gun =
                     Objects.requireNonNull(player.player().getInventory().getItem(0));
             return Charge.of(gun, DeviceKind.LASER_GUN);

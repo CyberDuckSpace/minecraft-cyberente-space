@@ -65,6 +65,7 @@ import de.datenente.cyberente.space.missions.site.SiteWork;
 import de.datenente.cyberente.space.missions.site.Sites;
 import de.datenente.cyberente.space.missions.transport.TransportTask;
 import de.datenente.cyberente.space.moon.MoonCows;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -250,9 +251,10 @@ public final class MissionModule {
         listen(sites);
         this.board.onChange(sites::tidy);
         listen(new SiteField(messages, this.board));
-        Enemies enemies = new Enemies(tasks, messages, this.board, this.services.rules());
-        listen(enemies);
         CyberEnteCore core = this.services.core();
+        LaserBolts bolts = new LaserBolts(this.services.plugin(), tasks, core.getBedrockPacks());
+        Enemies enemies = new Enemies(tasks, messages, this.board, this.services.rules(), bolts);
+        listen(enemies);
         HerdGlow glow = new HerdGlow(
                 this.services.plugin(),
                 tasks,

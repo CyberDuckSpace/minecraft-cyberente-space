@@ -86,7 +86,7 @@ final class TownRoadChecks {
 
     /** The plugin takes a world with its generator for the one it would make itself. */
     static void makeEarth(SpaceServerTest server, String name) throws Exception {
-        if (SEEDS.isEmpty()) return;
+        if (SEEDS.isEmpty() || SpaceServerTest.FOLIA) return;
         make(server, name, SEEDS.getFirst());
         server.onServer(() -> {
             JavaPlugin.getPlugin(CyberEnteCore.class).getWorldsConfig().setWorld(name, Environment.NORMAL, "EARTH");
@@ -102,7 +102,7 @@ final class TownRoadChecks {
     void otherLandscapes() {
         SEEDS.stream()
                 .skip(1)
-                .forEach(seed -> this.server.check("a road leads to the town with the seed " + seed, () -> {
+                .forEach(seed -> this.server.checkMaking("a road leads to the town with the seed " + seed, () -> {
                     String name = "road_" + seed;
                     make(this.server, name, seed);
                     BaseChecks.patiently(() -> this.bases.isDone(name, STATION), "no station");
@@ -113,7 +113,7 @@ final class TownRoadChecks {
     }
 
     void isLaid(String name) throws Exception {
-        World world = this.server.onServer(() -> this.server.getServer().getWorld(name));
+        World world = this.server.onServer(() -> SpaceServerTest.world(name));
         BaseChecks.patiently(
                 () -> this.server.onServer(
                         () -> world.getPersistentDataContainer().has(ROAD)),

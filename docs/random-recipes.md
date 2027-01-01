@@ -1,6 +1,6 @@
 # Zufallsrezepte-Welt, Technik
 
-Für Spieler: [Welten](features/worlds.md#zufallsrezepte-welt), einrichten: [Konfiguration](configuration/worlds.md#zufallsrezepte). Paket `recipes/`. **Offen:** Shift-Klick (Phase 2), Prüfung mit echten Clients.
+Für Spieler: [Welten](features/worlds.md#zufallsrezepte-welt), einrichten: [Konfiguration](configuration/worlds.md#zufallsrezepte). Paket `recipes/`. **Offen:** Prüfung mit echten Clients.
 
 ## Wie es geht
 
@@ -8,8 +8,11 @@ Für Spieler: [Welten](features/worlds.md#zufallsrezepte-welt), einrichten: [Kon
 - **Feste Vertauschung je Welt** (`RandomRecipeMapping`, `Map<Material, Material>`): jedes Ergebnis gehört zu genau einem anderen, Seed ist `recipeSeed` oder der der Welt. Fest statt bei jedem Craften neu, damit man sich
   Rezepte merken kann und nicht craftet, bis Diamanten kommen.
 - **Anzahl** wie im Original, höchstens ein Stapel.
-- **Werkbank, 2×2-Feld, Crafter:** `PrepareItemCraftEvent`, `CraftItemEvent`, `CrafterCraftEvent`.
-- **Shift-Klick** ist abgelehnt: Minecraft rechnet das Rezept dabei neu und würde das Original liefern.
+- **Werkbank und 2×2-Feld:** `PrepareItemCraftEvent` tauscht das Ergebnis im Feld. Minecraft gibt heraus, was dort liegt, und fragt nach jeder Runde neu. Deshalb laufen Shift-Klick, Strg+Q, Zifferntasten
+  und Ziehen ganz über das Spiel: Reihenfolge, Platz im Inventar, leere Eimer und Flaschen, Statistik und Fortschritte sind wie bei normalen Rezepten.
+- **Crafter:** `CrafterCraftEvent`.
+- **Entdeckt** ist ein Rezept, wenn man das Item wirklich bekommen hat (`ItemCraftedEvent`), nicht schon beim Klick mit vollem Inventar.
+- **Bedrock:** Geyser schickt für alles Klicks wie ein Java-Client, beim Craften aus dem Rezeptbuch einen Shift-Klick. Die Vorschau kann das Original zeigen, man bekommt das getauschte Item.
 - **Sonderrezepte** (`ComplexRecipe`) bleiben normal: Ihr Ergebnis übernimmt Daten der Zutaten (Shulkerkiste färben, Werkzeug reparieren, Karten kopieren, Feuerwerk, Trankpfeile).
 - **Rezeptbuch:** Der Client zeigt die Original-Ergebnisse, das lässt sich je Welt nicht ändern. Dafür merkt sich der Spieler seine Entdeckungen (`/recipes`).
 

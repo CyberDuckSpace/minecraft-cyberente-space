@@ -139,8 +139,7 @@ final class TownCableChecks {
                 "there is never more than one board with the best times",
                 () -> new TownBoardChecks(this.server, this).run(scheduler));
         this.server.check("people ride, get out, leave and come back, and always stand on a platform", () -> {
-            // Folia has no real players without a client
-            if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+            if (!ServerTestPlugin.DATABASE) return;
             goWest();
             new TownRideChecks(this.server, this).run();
         });

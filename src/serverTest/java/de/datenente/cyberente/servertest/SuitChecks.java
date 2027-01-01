@@ -530,7 +530,7 @@ final class SuitChecks {
     }
 
     private World world(String name) throws Exception {
-        return this.server.onServer(() -> this.server.getServer().getWorld(name));
+        return this.server.onServer(() -> SpaceServerTest.world(name));
     }
 
     private Block place(World world, String building, int x, int z) throws Exception {

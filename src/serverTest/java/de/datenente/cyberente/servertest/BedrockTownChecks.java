@@ -122,9 +122,9 @@ final class BedrockTownChecks {
     private void tap(BedrockPlayer guest, String spot) throws Exception {
         Location place = spot(spot);
         guest.client().teleport(place.clone().add(1, 0, 0));
-        eventually(() -> this.server.onServer(() -> !figures(guest, place).isEmpty()), "nobody is seen at " + spot);
+        eventually(() -> guest.client().act(() -> !figures(guest, place).isEmpty()), "nobody is seen at " + spot);
         guest.forget();
-        this.server.onServer(() -> {
+        guest.client().act(() -> {
             Chicken duck = figures(guest, place).getFirst();
             double health = duck.getHealth();
             guest.tap(duck);
@@ -192,7 +192,7 @@ final class BedrockTownChecks {
         sure.press("Ja, abbrechen");
         guest.noForm();
         isTrue(!accepted(guest).contains(name), "still accepted");
-        int parcels = this.server.onServer(() -> {
+        int parcels = guest.client().act(() -> {
             int found = 0;
             for (var item : guest.player().getInventory().getContents()) {
                 if (item != null && item.getType() == Material.PAPER) found++;

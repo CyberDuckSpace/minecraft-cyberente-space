@@ -70,3 +70,13 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Flaggen | Spawnen per `runAt(mast)`, Animation am Anker, Aufräumen beim Disable nur auf Paper. Der Wind hat keinen gemeinsamen Zustand und liest nur geladene Chunks der eigenen Region | `flags/` |
 | Zufallsrezepte, Huhn | Events im Thread von Spieler oder Block; Huhn 100 Schritte zu 2 Ticks, Belohnung per `runAt(target)` | `recipes/`, `chicken/` |
 | Schalter | `runGlobal`; Fahrzeuge entfernen per `runOn(seat)`. Der Zustand ist `volatile` und wird bei jedem Ereignis gefragt | `features/Features` |
+
+## Servertests
+
+`./gradlew serverTest -PtestFolia -PtestServer=26.3` spielt dieselben Prüfungen auf Folia, auch mit Spielern ohne Client. Grundlagen stehen in der
+[Folia-Doku von CyberEnte](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/folia.md).
+
+- **Welten:** Im Betrieb legt Folia keine an, beim Start aber jede Dimension eines Datapacks. `prepareWorlds` in `build.gradle` schreibt sie, samt Generator in der `bukkit.yml`.
+  Sie heißen `world_minecraft_<name>`, also immer über `SpaceServerTest.world(name)` holen.
+- **Threads:** Was ein Spieler tut, läuft in `player.act(…)`, Blöcke und Entities in `at(ort, …)`.
+- **Ausgelassen** wird, was Welten im Betrieb anlegt, löscht oder entlädt, dazu Rennen (eigene Welt je Server) und der Halt der Teichbahn beim Stopp. Jede Lücke steht mit Grund als `SKIP` im Ergebnis.

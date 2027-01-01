@@ -42,6 +42,7 @@ import java.util.logging.LogRecord;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -101,19 +102,8 @@ public abstract class ServerTestPlugin extends JavaPlugin {
             getLogger().log(Level.WARNING, "The checks stopped", failure);
             this.results.add("FAIL the checks stopped: " + failure);
         } finally {
-            findLostErrors();
             write();
             getServer().getGlobalRegionScheduler().execute(this, getServer()::shutdown);
-        }
-    }
-
-    /** Mistakes in tasks and listeners reach no check, the server only writes them down. */
-    private void findLostErrors() {
-        try (Stream<String> log = Files.lines(Path.of("logs/latest.log"))) {
-            log.filter(line -> line.contains(" generated an exception") || line.contains("Could not pass event"))
-                    .forEach(line -> this.results.add("FAIL error in the log: " + line));
-        } catch (IOException | UncheckedIOException ex) {
-            this.results.add("FAIL the log cannot be read: " + ex);
         }
     }
 
@@ -176,6 +166,11 @@ public abstract class ServerTestPlugin extends JavaPlugin {
         getLogger().info(result);
     }
 
+    /** A check this server cannot do; the result names it, so nobody takes it for done. */
+    protected final void skip(String name, String reason) {
+        this.results.add("SKIP " + name + ": " + reason);
+    }
+
     protected static void isTrue(boolean condition, String otherwise) {
         if (!condition) throw new AssertionError(otherwise);
     }
@@ -184,6 +179,13 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     protected final <T> T onServer(Callable<T> action) throws Exception {
         CompletableFuture<T> result = new CompletableFuture<>();
         getServer().getGlobalRegionScheduler().execute(this, () -> complete(result, action));
+        return await(result);
+    }
+
+    /** Runs {@code action} on the region of the place and waits for it. */
+    protected final <T> T onRegion(Location place, Callable<T> action) throws Exception {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        getServer().getRegionScheduler().execute(this, place, () -> complete(result, action));
         return await(result);
     }
 

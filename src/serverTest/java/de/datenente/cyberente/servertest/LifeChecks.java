@@ -110,11 +110,14 @@ final class LifeChecks {
     }
 
     private Location place(String name, int x) throws Exception {
-        World world = Objects.requireNonNull(this.server.onServer(() -> Bukkit.getWorld(name)));
-        return this.server.onServer(() -> {
+        World world = Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(name)));
+        this.server.onServer(() -> {
             world.setChunkForceLoaded(x >> 4, FAR >> 4, true);
-            return world.getHighestBlockAt(x + 8, FAR + 8).getLocation().add(0.5, 1, 0.5);
+            return null;
         });
+        return this.server.at(
+                new Location(world, x + 8, 0, FAR + 8),
+                () -> world.getHighestBlockAt(x + 8, FAR + 8).getLocation().add(0.5, 1, 0.5));
     }
 
     private void leave(Location place) throws Exception {
@@ -125,7 +128,7 @@ final class LifeChecks {
     }
 
     private <T extends Entity> List<T> near(Location place, Class<T> type) throws Exception {
-        return this.server.onServer(() -> List.copyOf(place.getWorld().getNearbyEntitiesByType(type, place, 8)));
+        return this.server.at(place, () -> List.copyOf(place.getWorld().getNearbyEntitiesByType(type, place, 8)));
     }
 
     private void monsters(String mars) throws Exception {
@@ -133,20 +136,20 @@ final class LifeChecks {
         eventually(() -> find("raider").isPresent(), "still off");
         Location place = place(mars);
         for (MonsterKind kind : MonsterKind.values()) {
-            List<Mob> found = this.server.onServer(() -> {
+            List<Mob> found = this.server.at(place, () -> {
                 find(kind.id()).orElseThrow().accept(place);
                 return place.getWorld().getNearbyEntitiesByType(Mob.class, place, 4, PlanetMonsters::isOne).stream()
                         .toList();
             });
             isTrue(found.size() == 1, kind + ": " + found);
             Mob mob = found.getFirst();
-            this.server.onServer(() -> {
+            this.server.at(place, () -> {
                 isTrue(!mob.isPersistent(), kind + " is saved");
                 isTrue(mob.customName() != null, kind + " has no name");
                 return null;
             });
             // Nobody is near
-            eventually(() -> this.server.onServer(() -> !mob.isValid()), kind + " stays");
+            eventually(() -> this.server.at(place, () -> !mob.isValid()), kind + " stays");
         }
         this.server.space("disable " + Feature.MARS_MONSTERS.word());
         leave(place);
@@ -169,12 +172,12 @@ final class LifeChecks {
         Location place = place(world);
         for (VerdaniaAnimal kind : VerdaniaAnimal.values()) {
             stays(kind, place);
-            this.server.onServer(() -> {
+            this.server.at(place, () -> {
                 find(kind.id()).orElseThrow().accept(place);
                 return null;
             });
             eventually(() -> !near(place, ItemDisplay.class).isEmpty(), kind + " does not glow");
-            this.server.onServer(() -> {
+            this.server.at(place, () -> {
                 place.getWorld()
                         .getNearbyEntitiesByType(Animals.class, place, 8)
                         .forEach(Entity::remove);
@@ -189,7 +192,7 @@ final class LifeChecks {
 
     private void stays(PlanetAnimal kind, Location place) throws Exception {
         NamespacedKey key = PlanetAnimal.key(kind.home());
-        this.server.onServer(() -> {
+        this.server.at(place, () -> {
             find(kind.id()).orElseThrow().accept(place);
             Animals animal = place.getWorld().getNearbyEntitiesByType(Animals.class, place, 4).stream()
                     .findFirst()
@@ -214,18 +217,20 @@ final class LifeChecks {
         this.server.space("enable cows");
         eventually(() -> find("moon_cow").isPresent(), "still off");
         Location place = place(moon);
-        Cow cow = this.server.onServer(() -> {
+        Cow cow = this.server.at(place, () -> {
             find("moon_cow").orElseThrow().accept(place);
             return place.getWorld().getNearbyEntitiesByType(Cow.class, place, 4).stream()
                     .findFirst()
                     .orElseThrow();
         });
         isTrue(
-                this.server.onServer(() -> cow.getPassengers().stream()
-                        .anyMatch(rider -> rider instanceof ItemDisplay coat
-                                && coat.getItemStack().getType() == Material.WHITE_CONCRETE)),
+                this.server.at(
+                        place,
+                        () -> cow.getPassengers().stream()
+                                .anyMatch(rider -> rider instanceof ItemDisplay coat
+                                        && coat.getItemStack().getType() == Material.WHITE_CONCRETE)),
                 "no coat");
-        this.server.onServer(() -> {
+        this.server.at(place, () -> {
             cow.remove();
             return null;
         });
@@ -237,9 +242,12 @@ final class LifeChecks {
         this.server.space("enable " + Feature.MOON_MONSTERS.word());
         Location night = place(moon);
         Location day = place(moon, DAY_SIDE);
-        this.server.onServer(() -> {
+        this.server.at(day, () -> {
             isTrue(!isThere(day, SpawnReason.NATURAL), "a creeper by day");
             isTrue(isThere(day, SpawnReason.CUSTOM), "called ones are not touched");
+            return null;
+        });
+        this.server.at(night, () -> {
             isTrue(isThere(night, SpawnReason.NATURAL), "no creeper at night");
             Zombie zombie = night.getWorld().spawn(night, Zombie.class, SpawnReason.NATURAL);
             isTrue(zombie.isValid() && zombie.getHealth() >= 20, "not as strong as usual: " + zombie.getHealth());

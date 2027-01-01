@@ -142,6 +142,11 @@ final class GondolaBody {
         return this.gone;
     }
 
+    /** Whether its seats are still there; they go a moment after it {@link #isGone}. From any thread. */
+    boolean hasSeats() {
+        return this.seats.stream().anyMatch(Entity::isValid);
+    }
+
     /** Whose thread it is on. */
     Entity carrier() {
         return this.carrier;

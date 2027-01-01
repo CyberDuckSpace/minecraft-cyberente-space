@@ -19,10 +19,12 @@ Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [
 - **Wen beide treffen:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Lobby, und niemanden aus der eigenen
   Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft keine Spieler. Der Schaden ist
   ein normaler Angriff des Schützen: PvP der Welt und Schutz-Plugins gelten.
-- **Geschosse:** Getroffen wird sofort beim Schießen, der leuchtende Bolzen ist nur die Anzeige. Bedrock sieht Partikel.
-- **Bewegung (Java mit Resource Pack):** Beim Schuss stoßen die Waffen zurück und blitzen auf, danach füllen sich ihre Leuchtstreifen bis zum nächsten Schuss. In Ruhe pulsieren die Lichter.
+- **Geschosse:** Getroffen wird sofort beim Schießen, der leuchtende Bolzen ist nur die Anzeige. Auf Bedrock fliegt er mit dem Resource Pack ab 6.5.0 genauso,
+  getragen von einem unsichtbaren Rüstungsständer (`moon/laser/BedrockBolt`), sonst ist es eine Linie aus Partikeln. Gilt auch für Fahrzeuge, Wachen und Monster.
+- **Bewegung (mit Resource Pack):** Beim Schuss stoßen die Waffen zurück und blitzen auf, danach füllen sich ihre Leuchtstreifen bis zum nächsten Schuss. In Ruhe pulsieren die Lichter.
   Den eigenen Schuss zeigt das Pack allein. Für andere Java-Spieler in Sichtweite schickt `tools/HandMotion` ein Bild des Items mit einer Zahl
   ([Vertrag](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#bewegung-der-geräte)), am Item selbst ändert sich nichts.
+  Auf Bedrock braucht das Pack ab 6.5.0 auch für den eigenen Schuss Hilfe: `BedrockSignals` startet Pausen, die zu keinem Item gehören. Von anderen sieht Bedrock nur Blitz und Rückstoß, nicht das Aufladen.
 - **Gravitationslaser:** packt mit `gravityLaser` auch Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe. Keine Bosse, Wärter, Shulker, Reiter, angeleinte oder von anderen
   stillgelegte. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 6 Herzen, und zählt für den Spieler. In oder aus geschützten Zonen kommt kein Monster. Schwere Fracht schiebt ein

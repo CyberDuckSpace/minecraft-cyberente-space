@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -67,6 +68,7 @@ final class RoamingMonsters implements Listener {
     private final LootLimit loot;
     private final Prey prey;
     private final HitRules rules;
+    private final LaserBolts bolts;
     private final Predicate<World> enabled;
 
     /** The world of each one. */
@@ -81,6 +83,7 @@ final class RoamingMonsters implements Listener {
             LootLimit loot,
             Prey prey,
             HitRules rules,
+            LaserBolts bolts,
             Predicate<World> enabled) {
         this.scheduler = scheduler;
         this.messages = messages;
@@ -88,6 +91,7 @@ final class RoamingMonsters implements Listener {
         this.loot = loot;
         this.prey = prey;
         this.rules = rules;
+        this.bolts = bolts;
         this.enabled = enabled;
     }
 
@@ -121,7 +125,7 @@ final class RoamingMonsters implements Listener {
         if (!spawned.isValid()) return spawned;
         this.alive.put(spawned.getUniqueId(), place.getWorld().getUID());
         if (kind.isShooter()) {
-            LaserAttack.teach(spawned, strength.damage(), this.rules, this.scheduler);
+            LaserAttack.teach(spawned, strength.damage(), this.rules, this.bolts);
         }
         this.scheduler.runOnTimer(spawned, task -> look(task, spawned), null, 1L, LOOK_TICKS);
         if (kind == MonsterKind.DUST_RUNNER) {

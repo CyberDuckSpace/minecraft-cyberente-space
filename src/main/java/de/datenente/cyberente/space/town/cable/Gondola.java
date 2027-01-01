@@ -108,6 +108,9 @@ final class Gondola {
     /** On the region of the station. */
     private void appear(Location dock) {
         if (present() != null || !this.cars.isOpen(this) || !TickingPlace.isOpen(dock)) return;
+        GondolaBody before = this.body;
+        // Who still sits in the old one would belong to nobody and stay in the air
+        if (before != null && before.hasSeats()) return;
         GondolaBody made = this.cars.build(dock);
         this.trip = new CableTrip(this.station, GondolaModel.SEATS.size());
         this.ticks = 0;

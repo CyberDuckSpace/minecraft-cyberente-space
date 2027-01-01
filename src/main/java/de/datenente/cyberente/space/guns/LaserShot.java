@@ -23,9 +23,9 @@
  */
 package de.datenente.cyberente.space.guns;
 
-import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import java.util.function.BiPredicate;
@@ -60,20 +60,19 @@ public final class LaserShot {
 
     private final HitRules rules;
 
-    private final TaskScheduler scheduler;
+    private final LaserBolts bolts;
 
     private final GunStyle style;
 
-    public LaserShot(HitRules rules, TaskScheduler scheduler, GunStyle style) {
-        this(rules, rules::canHit, scheduler, style);
+    public LaserShot(HitRules rules, LaserBolts bolts, GunStyle style) {
+        this(rules, rules::canHit, bolts, style);
     }
 
     /** @param canHit instead of what the rules say about it; everybody else is in nobody's way */
-    public LaserShot(
-            HitRules rules, BiPredicate<LivingEntity, Entity> canHit, TaskScheduler scheduler, GunStyle style) {
+    public LaserShot(HitRules rules, BiPredicate<LivingEntity, Entity> canHit, LaserBolts bolts, GunStyle style) {
         this.rules = rules;
         this.canHit = canHit;
-        this.scheduler = scheduler;
+        this.bolts = bolts;
         this.style = style;
     }
 
@@ -125,7 +124,7 @@ public final class LaserShot {
                         SIZE,
                         entity -> isTarget(entity) && !passed.contains(entity) && this.canHit.test(shooter, entity)),
                 target -> hurts(shooter, target, power.damage()));
-        this.style.show(HandTool.muzzle(aim).toLocation(aim.getWorld()), way.end(), this.scheduler);
+        this.style.show(HandTool.muzzle(aim).toLocation(aim.getWorld()), way.end(), this.bolts);
         aim.getWorld().spawnParticle(Particle.CRIT, way.end(), 6, 0.1, 0.1, 0.1, 0.15);
         if (way.hits() == 0) return false;
         if (shooter instanceof Player player) {

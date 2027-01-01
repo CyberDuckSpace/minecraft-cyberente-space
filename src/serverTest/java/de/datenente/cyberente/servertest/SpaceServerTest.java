@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.missions.site.Site;
 import de.datenente.cyberente.space.missions.site.SiteBlocks;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
+import de.datenente.cyberente.space.race.world.RaceGenerator;
 import de.datenente.cyberente.space.suit.SuitConfig;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.warps.Warps;
@@ -67,6 +68,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
@@ -89,6 +91,7 @@ import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -120,6 +123,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private static final int UFO_SEATS = 4;
 
     private static final NamespacedKey CAR_MODEL = new NamespacedKey("cyberente", "car_model");
+
+    /** A world for races, which the plugin only makes itself. */
+    static final String RACES = "test_races";
+
+    /** For the worlds that Folia makes at its start, see build.gradle. */
+    @Override
+    public ChunkGenerator getDefaultWorldGenerator(String world, String id) {
+        return new RaceGenerator();
+    }
 
     @Override
     protected void checks() {
@@ -172,7 +184,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             if (DATABASE) new BackupChecks(this).run();
         });
         RaceChecks races = new RaceChecks(this);
-        worldGroup("races", () -> races.switched(LOBBY));
+        group("races", () -> races.switched(LOBBY));
         group("freighter", this::freighter);
         group("shop", () -> new ShopChecks(this).placed());
         group("storage", () -> new StorageChecks(this).switched());
@@ -184,7 +196,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("gravity", () -> new GravityChecks(this).run());
         group("guns", () -> new GunChecks(this).run());
         group("mining", () -> new MiningChecks(this).run());
-        group("motion", () -> new HandMotionChecks(this).run());
+        group("motion", () -> {
+            HandMotionChecks motion = new HandMotionChecks(this);
+            motion.run();
+            motion.bedrock();
+        });
+        group("bolts", () -> new BoltChecks(this).run());
         group("guards", () -> new GuardChecks(this).run());
         group("rockets", () -> new RocketChecks(this).run());
         group("planes", () -> new PlaneChecks(this).run());
@@ -199,6 +216,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("inventions", () -> new InventionChecks(this).run());
         group("residents", () -> new TownResidentChecks(this).run());
         group("cable", () -> new TownCableChecks(this).run());
+        group("recipes", () -> new RecipeChecks(this).run());
     }
 
     @Override
@@ -369,43 +387,47 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
     // endregion
 
-    /** Folia cannot make worlds while it runs: there these groups are empty. */
-    private void worldGroup(String name, Runnable checks) {
-        group(name, () -> {
-            if (!FOLIA) checks.run();
-        });
+    /** Needs a world that comes or goes while the server runs; the others are there from its start on, see build.gradle. */
+    void checkMaking(String name, Check check) {
+        if (FOLIA) skip(name, "Folia makes and removes no worlds while it runs");
+        else check(name, check);
+    }
+
+    /** On Folia the name of a world from a datapack is a longer one. */
+    static World world(String name) {
+        return Bukkit.getWorld(NamespacedKey.minecraft(name));
     }
 
     private void checkWorlds() {
-        worldGroup("worlds", this::checkLobbies);
+        group("worlds", this::checkLobbies);
         LifeChecks life = new LifeChecks(this);
-        worldGroup("terrain", () -> {
+        group("terrain", () -> {
             for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
             check("a moon cow learns the moonwalk", this::moonwalk);
             life.withoutMars();
         });
-        worldGroup("stations", this::checkStations);
+        group("stations", this::checkStations);
         // Mars is on from here
-        worldGroup("life", () -> life.worlds("test_moon", "test_mars"));
-        worldGroup("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
-        worldGroup("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
-        worldGroup("station-missions", this::checkMissionPlaces);
-        worldGroup("station-shops", () -> {
+        group("life", () -> life.worlds("test_moon", "test_mars"));
+        group("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
+        group("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
+        group("station-missions", this::checkMissionPlaces);
+        group("station-shops", () -> {
             new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
             new FlagShopChecks(this).keeper(LOBBY);
         });
-        worldGroup("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
-        worldGroup("station-storage", () -> {
+        group("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
+        group("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new StationChestChecks(this).stations("test_moon");
         });
-        worldGroup("bedrock", () -> {
+        group("bedrock", () -> {
             new BedrockStationChecks(this, "test_moon").run();
             new BedrockMenuChecks(this).run();
             new BedrockTapChecks(this).run();
         });
         BaseChecks bases = new BaseChecks(this);
-        worldGroup("bases", () -> {
+        group("bases", () -> {
             PlaceChecks places = new PlaceChecks(this, bases);
             bases.stations("test_moon", "test_mars");
             places.stations("test_moon", "test_mars");
@@ -415,11 +437,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
             pads.newSideBases(bases, BaseChecks.NEW_WORLD);
             places.newWorld(BaseChecks.NEW_WORLD);
         });
-        worldGroup("planets", () -> new PlanetChecks(this, bases).run());
-        worldGroup("planet-benches", () -> new SuitChecks(this).planets());
-        worldGroup("planet-pads", () -> new PadChecks(this).planets());
-        worldGroup("town", () -> new TownChecks(this, bases).run());
-        worldGroup("life-verdania", () -> life.verdania("test_mars"));
+        group("planets", () -> new PlanetChecks(this, bases).run());
+        group("planet-benches", () -> new SuitChecks(this).planets());
+        group("planet-pads", () -> new PadChecks(this).planets());
+        group("town", () -> new TownChecks(this, bases).run());
+        group("life-verdania", () -> life.verdania("test_mars"));
     }
 
     private void checkLobbies() {
@@ -428,24 +450,26 @@ public final class SpaceServerTest extends ServerTestPlugin {
             answer("space features enable worlds");
             eventually(() -> isUsable("worlds list"), "still off");
         });
-        check("/worlds makes, groups and deletes a world", this::managesWorlds);
-        check("/worlds removes a world that is not loaded", () -> {
+        checkMaking("/worlds makes, groups and deletes a world", this::managesWorlds);
+        checkMaking("/worlds removes a world that is not loaded", () -> {
             Path folder = unloadedWorld();
             answer("worlds remove " + WORLD);
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
             isTrue(Files.exists(folder), "the files are gone");
             deleteFolder(folder);
         });
-        check("/worlds deletes a world without files", () -> {
+        checkMaking("/worlds deletes a world without files", () -> {
             deleteFolder(unloadedWorld());
             answer("worlds delete " + WORLD);
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
-        check("/worlds makes a lobby only while lobbies are on", this::makesLobby);
-        check("a lobby without a bay is generated", () -> {
+        checkMaking("/worlds makes a lobby only while lobbies are on", this::makesLobby);
+        check("a lobby has a hub with light and nothing around it", this::lobbyHub);
+        new SeatedTravelChecks(this).lobby(world(LOBBY));
+        checkMaking("a lobby without a bay is generated", () -> {
             isTrue(!onServer(() -> hasBay(LOBBY)), "there is a bay although the lobby is not the home");
             answer("worlds generate " + BUILT_LOBBY + " normal lobby");
-            Location built = new Location(onServer(() -> getServer().getWorld(BUILT_LOBBY)), 7, 102, -19);
+            Location built = new Location(onServer(() -> world(BUILT_LOBBY)), 7, 102, -19);
             at(built, () -> {
                 built.getBlock().setType(Material.GOLD_BLOCK);
                 return true;
@@ -454,16 +478,16 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
         check("an old lobby gets its bay", () -> bay(LOBBY));
-        check("a new lobby gets its bay", () -> {
+        checkMaking("a new lobby gets its bay", () -> {
             answer("worlds generate " + NEW_LOBBY + " normal lobby");
             bay(NEW_LOBBY);
         });
-        check("a lobby in which somebody built stays as it is", () -> {
+        checkMaking("a lobby in which somebody built stays as it is", () -> {
             isTrue(!onServer(() -> hasBay(BUILT_LOBBY)), "it has a bay");
-            Location wall = new Location(getServer().getWorld(BUILT_LOBBY), 12, 101, -19);
+            Location wall = new Location(world(BUILT_LOBBY), 12, 101, -19);
             isTrue(at(wall, () -> wall.getBlock().getType().isAir()), "blocks of the bay");
         });
-        check("the old frame on a dock is gone, other blocks stay", this::frameIsGone);
+        checkMaking("the old frame on a dock is gone, other blocks stay", this::frameIsGone);
         check("/worlds is switched off", () -> {
             answer("space features disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");
@@ -484,7 +508,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             // See PadBlueprint and StationBlueprint
             leader("test_mars", "landing_pad", 4, 25, "Ares");
             leader("test_moon", "moon_station", 5, -5, "Luna");
-            World lobby = Objects.requireNonNull(onServer(() -> getServer().getWorld(LOBBY)));
+            World lobby = Objects.requireNonNull(onServer(() -> world(LOBBY)));
             Location orion = LobbyGenerator.leaderPlace(lobby);
             standsThere(orion, "Orion");
             isTrue(at(orion, () -> orion.getBlock().isEmpty()), "in a block");
@@ -508,7 +532,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     /** {@code /worlds}: a world, its group and the end of both. */
     private void managesWorlds() throws Exception {
         answer("worlds generate " + WORLD + " normal none");
-        eventually(() -> onServer(() -> getServer().getWorld(WORLD)) != null, "the world is missing");
+        eventually(() -> onServer(() -> world(WORLD)) != null, "the world is missing");
         eventually(() -> worlds().contains(WORLD), "the world is not registered");
         isTrue(answer("worlds list").contains(WORLD), "not in the list");
         space("enable " + Feature.WORLD_WARPS.word());
@@ -523,26 +547,29 @@ public final class SpaceServerTest extends ServerTestPlugin {
         answer("worlds group " + GROUP + " remove " + WORLD);
         answer("worlds groups remove " + GROUP);
         isTrue(!answer("worlds groups").contains(GROUP), "the group is still there");
-        Path folder =
-                onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
+        Path folder = onServer(() -> world(WORLD).getWorldFolder().toPath());
         answer("worlds delete " + WORLD);
-        eventually(() -> onServer(() -> getServer().getWorld(WORLD)) == null, "the world is still loaded");
+        eventually(() -> onServer(() -> world(WORLD)) == null, "the world is still loaded");
         isTrue(warps().find(WORLD).isEmpty(), "a warp to a world that is gone");
         space("disable " + Feature.WORLD_WARPS.word());
         eventually(() -> Files.notExists(folder), "the files are still there");
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
     }
 
-    /** The station of the lobby stands around its spawn in an empty world with the biome of the datapack. */
     private void makesLobby() throws Exception {
         isTrue(config().contains("\"lobby\": false"), "the lobby is on");
         answer("worlds generate " + LOBBY + " normal lobby");
-        isTrue(onServer(() -> getServer().getWorld(LOBBY)) == null, "made while lobbies are off");
+        isTrue(onServer(() -> world(LOBBY)) == null, "made while lobbies are off");
         answer("space features enable lobby");
         eventually(() -> config().contains("\"lobby\": true"), "the lobby is still off");
         answer("worlds generate " + LOBBY + " normal lobby");
-        eventually(() -> onServer(() -> getServer().getWorld(LOBBY)) != null, "the world is missing");
-        World world = onServer(() -> getServer().getWorld(LOBBY));
+        eventually(() -> onServer(() -> world(LOBBY)) != null, "the world is missing");
+    }
+
+    /** The station of the lobby stands around its spawn in an empty world with the biome of the datapack. */
+    private void lobbyHub() throws Exception {
+        space("enable lobby");
+        World world = onServer(() -> world(LOBBY));
         Location spawn = onServer(world::getSpawnLocation);
         isTrue(spawn.getBlockX() == 0 && spawn.getBlockZ() == 0, "the spawn is at " + spawn);
         Block feet = at(spawn, spawn::getBlock);
@@ -570,12 +597,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         World main = getServer().getWorlds().getFirst();
         isTrue(onServer(spawn::location).getWorld().equals(main), "home before it is switched on");
         space("enable " + Feature.LOBBY_HOME.word());
-        eventually(
-                () -> onServer(spawn::location).getWorld().getName().equals(LOBBY), "the main world is still the home");
+        World lobby = onServer(() -> world(LOBBY));
+        eventually(() -> onServer(spawn::location).getWorld().equals(lobby), "the main world is still the home");
         space("disable lobby");
         eventually(() -> onServer(spawn::location).getWorld().equals(main), "home while lobbies are off");
         space("enable lobby");
-        eventually(() -> onServer(spawn::homeWorld).getName().equals(LOBBY), "not back");
+        eventually(() -> onServer(spawn::homeWorld).equals(lobby), "not back");
     }
 
     /** A frame as lobbies had it before, one of its blocks replaced; the world does not know that it was looked at. */
@@ -597,7 +624,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     private void frameIsGone() throws Exception {
-        World world = getServer().getWorld(BUILT_LOBBY);
+        World world = world(BUILT_LOBBY);
         eventually(() -> onServer(() -> world.getPersistentDataContainer().has(FRAMES_REMOVED)), "nobody looked");
         at(new Location(world, 0, 101, -42), () -> {
             for (int x = -2; x <= 2; x++) {
@@ -614,7 +641,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     private boolean hasBay(String name) {
-        return Boolean.TRUE.equals(Objects.requireNonNull(getServer().getWorld(name))
+        return Boolean.TRUE.equals(Objects.requireNonNull(world(name))
                 .getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));
     }
@@ -623,7 +650,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private void bay(String name) throws Exception {
         for (int attempt = 0; attempt < 10 && !onServer(() -> hasBay(name)); attempt++) Thread.sleep(1000);
         isTrue(onServer(() -> hasBay(name)), "no finished bay");
-        World world = getServer().getWorld(name);
+        World world = world(name);
         Location sign = new Location(world, 3, 104, -12);
         String text = at(
                 sign,
@@ -666,8 +693,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private Path unloadedWorld() throws Exception {
         answer("worlds generate " + WORLD + " normal none");
         eventually(() -> worlds().contains(WORLD), "the world is not registered");
-        Path folder =
-                onServer(() -> getServer().getWorld(WORLD).getWorldFolder().toPath());
+        Path folder = onServer(() -> world(WORLD).getWorldFolder().toPath());
         isTrue(onServer(() -> getServer().unloadWorld(WORLD, true)), "the world stays loaded");
         return folder;
     }
@@ -987,7 +1013,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
      * @param block something that only this building has, null for none
      */
     private void landingPad(String name, String feature, String block) throws Exception {
-        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        World world = Objects.requireNonNull(onServer(() -> world(name)));
         NamespacedKey mark = new NamespacedKey("cyberente", "landing_pad");
         isTrue(
                 onServer(() -> !world.getPersistentDataContainer().has(mark)),
@@ -1008,7 +1034,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** It starts in the wall of the lab in the east, see TunnelBlueprint. */
     private void tunnel() throws Exception {
-        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
+        World world = Objects.requireNonNull(onServer(() -> world("test_moon")));
         NamespacedKey mark = new NamespacedKey("cyberente", "station_tunnel");
         for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(1000);
         isTrue(isFinished(world, mark), "no finished tunnel");
@@ -1029,33 +1055,29 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** In some chunks away from the stations. */
     private int count(String name, PlanetOre ore) throws Exception {
-        return onServer(() -> {
-            World world = Objects.requireNonNull(getServer().getWorld(name));
-            int found = 0;
-            for (int chunk = 20; chunk < 24; chunk++) {
-                ChunkSnapshot blocks = world.getChunkAt(chunk, chunk).getChunkSnapshot();
-                for (int index = 0; index < 256; index++) {
-                    for (int y = world.getMinHeight(); y < 100; y++) {
-                        if (blocks.getBlockType(index & 15, y, index >> 4) == ore.material()) found++;
-                    }
+        World world = Objects.requireNonNull(world(name));
+        int found = 0;
+        for (int chunk = 20; chunk < 24; chunk++) {
+            Location place = new Location(world, chunk << 4, 0, chunk << 4);
+            ChunkSnapshot blocks = at(place, () -> place.getChunk().getChunkSnapshot());
+            for (int index = 0; index < 256; index++) {
+                for (int y = world.getMinHeight(); y < 100; y++) {
+                    if (blocks.getBlockType(index & 15, y, index >> 4) == ore.material()) found++;
                 }
             }
-            return found;
-        });
+        }
+        return found;
     }
 
     private void leader(String name, String mark, int x, int z, String person) throws Exception {
-        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        World world = Objects.requireNonNull(onServer(() -> world(name)));
         int[] station = onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", mark), PersistentDataType.INTEGER_ARRAY));
         standsThere(new Location(world, station[0] + x + 0.5, station[1] + 1, station[2] + z + 0.5), person);
     }
 
     private void standsThere(Location place, String person) throws Exception {
-        onServer(() -> {
-            place.getChunk().setForceLoaded(true);
-            return true;
-        });
+        keepLoaded(place, true);
         eventually(
                 () -> at(
                                 place,
@@ -1066,10 +1088,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                                         .count())
                         == 1,
                 "no " + person + " in " + place.getWorld().getName());
-        onServer(() -> {
-            place.getChunk().setForceLoaded(false);
-            return true;
-        });
+        keepLoaded(place, false);
     }
 
     /** A full inventory: things of two runs, also in a bundle and a shulker box, between own ones of the same kind. */
@@ -1121,7 +1140,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** Each one only takes air, keeps what a player has built there, and leaves everything as it was. */
     private void sites(String name) throws Exception {
-        World world = Objects.requireNonNull(onServer(() -> getServer().getWorld(name)));
+        World world = Objects.requireNonNull(onServer(() -> world(name)));
         // Beside the station, wherever it stands: its wings grow later and do not take built ground
         String mark = name.equals("test_mars") ? "landing_pad" : "moon_station";
         int[] station = onServer(() -> world.getPersistentDataContainer()
@@ -1132,7 +1151,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         // Making it can take longer than a step may
         CompletableFuture<Chunk> loading = world.getChunkAtAsync(place);
         eventually(loading::isDone, "the chunk is missing");
-        onServer(() -> {
+        at(place, () -> {
             // Something built all over the chunk, only a corner is free
             Chunk chunk = place.getChunk();
             for (int x = 0; x < 16; x++) {
@@ -1239,6 +1258,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     void space(String arguments) throws Exception {
         onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features " + arguments));
+        // Folia runs on with the players meanwhile, so wait until the tick with the switch is over
+        if (FOLIA) onServer(() -> null);
     }
 
     private int seats(Location place) throws Exception {
@@ -1247,6 +1268,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     int roots(Location place) throws Exception {
         return at(place, () -> nearby(place, Marker.class).size());
+    }
+
+    void keepLoaded(Location place, boolean isLoaded) throws Exception {
+        onServer(() -> {
+            place.getWorld().setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, isLoaded);
+            return true;
+        });
     }
 
     /** Like {@link #onServer}, on the region of a place (Folia). */
@@ -1268,14 +1296,18 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** A marked cow that is loaded in a moon world strolls no more, it has the moonwalk instead. */
     private void moonwalk() throws Exception {
-        World moon = Objects.requireNonNull(onServer(() -> getServer().getWorld("test_moon")));
+        World moon = Objects.requireNonNull(onServer(() -> world("test_moon")));
         // The namespace of everything in the worlds, see SpaceKeys
         NamespacedKey marker = new NamespacedKey("cyberente", "moon_cow");
         // Cows start by chance: with several of them one soon does
-        List<Cow> cows = onServer(() -> {
+        onServer(() -> {
             // Entities only get their tasks in chunks that tick, also where the cows glide to
             forceMoonChunks(moon, true);
-            Location place = moon.getHighestBlockAt(8, 8).getLocation().add(0.5, 1, 0.5);
+            return null;
+        });
+        Location middle = new Location(moon, 8, 0, 8);
+        List<Cow> cows = at(middle, () -> {
+            Location place = moon.getHighestBlockAt(middle).getLocation().add(0.5, 1, 0.5);
             List<Cow> spawned = new ArrayList<>();
             while (spawned.size() < 8) {
                 Cow fresh = moon.spawn(
@@ -1291,18 +1323,27 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         Cow cow = cows.getFirst();
         GoalKey<Cow> walk = GoalKey.of(Cow.class, new NamespacedKey("cyberente", "moonwalk"));
-        eventually(() -> onServer(() -> getServer().getMobGoals().hasGoal(cow, walk)), "no moonwalk");
-        List<String> goals = onServer(() -> getServer().getMobGoals().getAllGoals(cow).stream()
-                .map(goal -> goal.getKey().getNamespacedKey().getKey())
-                .toList());
+        eventually(() -> at(middle, () -> getServer().getMobGoals().hasGoal(cow, walk)), "no moonwalk");
+        List<String> goals = at(
+                middle,
+                () -> getServer().getMobGoals().getAllGoals(cow).stream()
+                        .map(goal -> goal.getKey().getNamespacedKey().getKey())
+                        .toList());
         isTrue(goals.stream().noneMatch(goal -> goal.contains("random_stroll")), "still strolls: " + goals);
         // Every cow is looked at, as that keeps it awake
         eventually(
-                () -> onServer(() ->
-                        cows.stream().filter(SpaceServerTest::glidesBackwards).count() > 0),
+                () -> at(
+                        middle,
+                        () -> cows.stream()
+                                        .filter(SpaceServerTest::glidesBackwards)
+                                        .count()
+                                > 0),
                 "does not walk backwards");
-        onServer(() -> {
+        at(middle, () -> {
             cows.forEach(Cow::remove);
+            return null;
+        });
+        onServer(() -> {
             forceMoonChunks(moon, false);
             return null;
         });
@@ -1328,10 +1369,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     private void generates(String type) throws Exception {
+        String name = "test_" + type.toLowerCase();
         World world = onServer(() ->
-                getServer().createWorld(new WorldCreator("test_" + type.toLowerCase()).generator("CyberEnte:" + type)));
+                FOLIA ? world(name) : getServer().createWorld(new WorldCreator(name).generator("CyberEnte:" + type)));
         isTrue(Objects.requireNonNull(world).getGenerator() != null, "vanilla terrain");
-        int height = onServer(() -> world.getHighestBlockYAt(0, 0));
+        int height = at(new Location(world, 0, 0, 0), () -> world.getHighestBlockYAt(0, 0));
         isTrue(height > world.getMinHeight(), "no ground");
     }
 }
