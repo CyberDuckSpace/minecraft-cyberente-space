@@ -1,6 +1,6 @@
 # Offene Prüfungen
 
-**Stand:** Space 2.7.0 ist veröffentlicht. Der Space-Server wurde am 2026-12-31 zurückgesetzt, dort ist alles eingeschaltet. Hier steht nur, was offen ist; was wie geprüft wurde, steht im
+**Stand:** Space 2.8.0 ist veröffentlicht. Der Space-Server wurde am 2026-12-31 zurückgesetzt, dort ist alles eingeschaltet. Hier steht nur, was offen ist; was wie geprüft wurde, steht im
 [Archiv](../archive/2026-12-29/notes/next-steps.md), Reihenfolge und Entscheidungen im Hauptrepo unter
 [concepts/space.md](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/concepts/space.md).
 
