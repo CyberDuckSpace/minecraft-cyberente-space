@@ -30,6 +30,7 @@ import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Map;
@@ -197,7 +198,7 @@ public final class ShopTill implements Listener {
     /** Goes on with an order that is still open; false if there is none. On the player's thread. */
     public boolean deliver(Player player) {
         ShopOrder order = ShopOrder.of(player, this.counter.order());
-        if (order == null) return false;
+        if (order == null || !PlayMode.of(player).hasTrade()) return false;
         Answer tell = (buyer, text, isDelivered) -> buyer.sendMessage(text);
         this.money.get().ifPresent(service -> pay(player, service, order, tell));
         return true;
@@ -252,7 +253,7 @@ public final class ShopTill implements Listener {
                     this.messages.text(
                             texts.notEnough(), service.format(order.price()), service.formatBoth(booking.balance())),
                     false);
-        } else if (!player.isDead()) {
+        } else if (!player.isDead() && PlayMode.of(player).hasTrade()) {
             handOut(player, service, order, booking, answer);
         }
     }

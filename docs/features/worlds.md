@@ -102,9 +102,25 @@ Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden o
 Mit `lobbyHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Lobby; ein mitgenommenes Reittier bleibt in der Hauptwelt.
 Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln.
 
+## Lucky-Block-Inseln
+
+Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/lucky` und Felix in der Lobby, zurück `/lucky leave`.
+
+- **Ablauf:** Man kommt mit leeren Händen auf die Startinsel, öffnet die vier Lucky Blocks dort und baut mit dem, was herauskommt, zur nächsten Insel. Auf jeder steht mindestens einer.
+- **Lucky Block:** leuchtet gelb (ein ockerfarbenes Froschlicht, auf Java und Bedrock gleich). Abbauen öffnet ihn: zu je einem Drittel Gutes, ein Streich oder Gefahr, dazu immer ein paar Blöcke Wolle.
+- **Startinsel:** bleibt, wie sie ist, auch bei Explosionen, Feuer und Lava. Ihre Lucky Blocks kommen eine Minute nach dem Öffnen wieder, alle anderen gibt es einmal. Lava, Falltür, Feuerbälle,
+  Lohen und Schatztruhe kommen nur weiter draußen.
+- **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort (auf Folia am üblichen Ort).
+- **Getrennt vom Rest:** eigenes Inventar und Level durch eine eigene [Welt-Gruppe](../configuration/worlds.md#lucky-block-inseln). Zu sind dort Endertruhe, Portale, Shop, Auktionshaus, Rennen,
+  Reisen mit Raumschiffen, Space-Geräte und ihre Rezepte, `/pay`, `/bank` und das Auszahlen von Coins. Ein Bett setzt keinen Spawn, und Effekte enden beim Verlassen.
+
+| Gut | Streich | Gefahr |
+|---|---|---|
+| Baumaterial, Werkstatt, Werkzeug, Rüstung, Schwert, Bogen, Essen, Schatz, Garten, Enderperlen, Tiere, drei Lucky Blocks, Heldenkräfte, Regenbogenbrücke, Schatztruhe | Hühnerregen, Abheben, Dunkelheit, Kürbis auf dem Kopf, Spinnweben, vertauschte Leiste, falsches TNT, schlechtes Essen, Fledermäuse, Zischen hinter dir, Trampolin, Schneemänner, Disco-Schafe, Schwindel, falsche Diamanten | TNT, Zombies, Creeper, geladener Creeper, Spinnenreiter, Silberfische, Höhlenspinnen, Hexe, Magmawürfel, Phantome, Gift, Ambosse, Gewitter, Sturmböe, Lohen, Lava, Falltür, Feuerbälle |
+
 ## Welten verwalten
 
-Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden: [`/worlds`](../commands.md), `/menu` (Welten). Generatoren: `MOON`, `MARS`, `LOBBY`, `LUCKY_BLOCK`, `TEST`.
+Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden: [`/worlds`](../commands.md), `/menu` (Welten). Generatoren: `MOON`, `MARS`, `LOBBY`, `LUCKY_ISLANDS`, `TEST` (`LUCKY_BLOCK` ist die alte Hügellandschaft aus Core und fällt weg).
 
 ## Zufallsrezepte-Welt
 

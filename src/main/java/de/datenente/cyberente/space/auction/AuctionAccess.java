@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.auction;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.modes.PlayMode;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -73,6 +74,10 @@ public final class AuctionAccess {
     public boolean isAllowed(Player player) {
         if (!player.hasPermission(PERMISSION)) {
             this.messages.send(player, "common.no-permission");
+            return false;
+        }
+        if (!PlayMode.of(player).hasTrade()) {
+            this.messages.send(player, "lucky.no-trade");
             return false;
         }
         if (isOpen()) return true;

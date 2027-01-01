@@ -100,6 +100,8 @@ public enum Feature implements Switch<Feature> {
     LOBBY("feature.lobby", null),
     /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
     LOBBY_HOME("feature.lobby-home", LOBBY),
+    /** The minigame on floating islands with Lucky Blocks; what keeps its items there holds also while it is off. */
+    LUCKY_ISLANDS("feature.lucky-islands", null),
     /** Crafting space suits; finished ones keep their effect. */
     SUIT("feature.suit", null),
     /** Suits of other armor, modules for them and the suit bench. What is built in stays in the suits while it is off. */
@@ -236,7 +238,7 @@ public enum Feature implements Switch<Feature> {
                             FLAG_WIND -> "features.group.items";
                     case FLAG_SHOP, SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
                         "features.group.economy";
-                    case LOBBY, LOBBY_HOME, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
+                    case LOBBY, LOBBY_HOME, LUCKY_ISLANDS, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
                 });
     }
 

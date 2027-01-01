@@ -195,6 +195,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
+        Command luckyCommand = worlds.lucky(npcs);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -258,6 +259,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 sidebarCommand,
                 townCommand,
                 lobby.returnCommand(),
+                luckyCommand,
                 new BuildCommand(this.buildMode, messages)));
         commands.root();
         commands.help(flagModule != null);

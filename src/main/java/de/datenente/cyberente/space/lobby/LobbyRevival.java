@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.warps.WarpCommand;
 import java.util.function.BooleanSupplier;
 import org.bukkit.World;
@@ -60,6 +61,8 @@ public final class LobbyRevival implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
+        // Nobody leaves a minigame by dying
+        if (PlayMode.of(event.getPlayer()) == PlayMode.LUCKY) return;
         if (event.getRespawnReason() == RespawnReason.END_PORTAL) leaveEnd(event);
         else this.home.world().ifPresent(lobby -> revive(event, lobby));
     }

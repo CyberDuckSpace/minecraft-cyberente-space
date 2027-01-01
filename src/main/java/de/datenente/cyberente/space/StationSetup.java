@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.moon.air.AirInventoryListener;
 import de.datenente.cyberente.space.moon.air.AirItem;
 import de.datenente.cyberente.space.moon.air.AirItems;
@@ -127,7 +128,10 @@ final class StationSetup {
                 warps,
                 this.context.features(),
                 // Nobody has anything to do there without a race
-                world -> stations.leadInto(world) || RaceGenerator.isRaceWorld(world));
+                world -> stations.leadInto(world)
+                        || RaceGenerator.isRaceWorld(world)
+                        // A minigame has its own way in
+                        || PlayMode.of(world) != PlayMode.SPACE);
         worlds.addAll();
         this.context.listen(worlds);
     }

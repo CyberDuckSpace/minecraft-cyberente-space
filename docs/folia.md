@@ -42,6 +42,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Lobby | Schutz in den Events; Zurückschleudern im Thread des Spielers. Der Generator baut je Chunk, ohne Tasks | `lobby/LobbyRules`, `LobbyFalls`, `LobbyGenerator` |
 | Lobby als Heimat | `AsyncPlayerSpawnLocationEvent` in einem eigenen Thread, gefragt per `runGlobal` (höchstens 5 s). `PlayerRespawnEvent` meldet Folia nicht, es kann aber auch keine Lobby neben der Hauptwelt laden | `lobby/LobbyHome`, `LobbyRevival` |
 | Warps | Orte in `ConcurrentHashMap`s, gefüllt im globalen Thread, sobald ein Bauwerk fertig ist | `warps/` |
+| Lucky-Block-Inseln | Öffnen einen Tick nach dem Abbau per `runOn(player)`; jeder Block und jedes Mob wird vorher auf die eigene Region geprüft. Startblöcke: `runGlobalTimer` alle 3 s, je Spieler, dann `runAt(platz)`. Kein `PlayerRespawnEvent`: Nach dem Tod geht es an den üblichen Ort | `lucky/` |
 | Lager | offenes Lager jeden Tick vergleichen, jede Sekunde und beim Schließen speichern; je Spieler eins nach dem anderen (`StorageQueue`) | `storage/` |
 | Stationskiste | jeder sieht Kopien, Klicks sind immer abgebrochen. Die Antwort kommt über `runGlobal`, auch wenn der Spieler neu da ist. Neues von anderen Servern: `runAsyncTimer` je Sekunde, nur offene Seiten | `stationchest/`, `waiting/` |
 

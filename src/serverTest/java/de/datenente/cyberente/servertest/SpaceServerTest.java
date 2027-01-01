@@ -231,12 +231,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
         scheduler.shutdown();
         group("recipes", () -> new RecipeChecks(this).run());
         group("snacks", () -> new SnackChecks(this).run());
+        group("lucky", () -> new LuckyChecks(this).run(LOBBY));
     }
 
     @Override
     protected Set<String> needs(String group) {
         return switch (group) {
-            case "terrain", "planets" -> Set.of("worlds");
+            case "terrain", "planets", "lucky" -> Set.of("worlds");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");

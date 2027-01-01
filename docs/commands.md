@@ -31,6 +31,9 @@
 | `/suit toggle <modul>` | – | Schaltet ein getragenes Modul aus oder wieder an | `cyberente.suit` | alle |
 | `/npc create shop\|sell [angebot]` | – | Aus [Core](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, mit `sell` Vega (Schalter `selling`). `/npc remove` entfernt sie. Die in den Stationen stehen von selbst da | `cyberente.npc` | OP |
 | `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration/shop.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, eine Station (`lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg`) oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP |
+| `/lucky` | – | Zu den [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln), mit dem Inventar von dort. Nur mit `luckyIslands` | `cyberente.lucky` | alle |
+| `/lucky leave` | – | Von den Inseln zurück zum Spawn | `cyberente.lucky` | alle |
+| `/npc create lucky` | – | Stellt einen weiteren Felix auf; ein Klick bringt zu den Inseln | `cyberente.npc` | OP |
 | `/race` | – | Öffnet die Rennen: offene Rennen, eigenes erstellen, allein auf Zeit, Bestzeiten; im Warteraum und im Rennen das passende Menü | `cyberente.race` | alle |
 | `/race join [spieler]` | – | Kommt zum Rennen, auf das dieser Spieler wartet | `cyberente.race` | alle |
 | `/race leave` | – | Verlässt den Warteraum oder das Rennen | `cyberente.race` | alle |
@@ -78,7 +81,7 @@
 | `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
 | `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | |
 | `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` | |
-| `half_bread`, `quarter_bread`, `rett_bread`, `drill_bread`, `bire_bread`, `cola_potion` | |
+| `half_bread`, `quarter_bread`, `rett_bread`, `drill_bread`, `bire_bread`, `cola_potion`, `lucky_block` | |
 
 Farben heißen wie die 16 Farbstoffe (`red`, `light_blue`, `brown` …), Modelle wie in der [`vehicle.json`](configuration/vehicles.md#vehiclejson).
 

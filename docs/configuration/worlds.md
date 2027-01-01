@@ -15,6 +15,13 @@ Weltwechsel. Das UFO reist als Fahrzeug mit und braucht kein Item.
 
 Erde, Nether, End und Verdania kommen beim Anlegen in die Gruppe von Mond oder Mars, wenn diese eine haben, sonst in keine.
 
+### Lucky-Block-Inseln
+
+`/worlds generate lucky NORMAL LUCKY_ISLANDS`, vorher `luckyIslands` einschalten. Auf Folia über die `bukkit.yml`: `generator: CyberEnte-Space:LUCKY_ISLANDS`.
+
+Die Welt bekommt beim Laden von selbst eine eigene Gruppe mit ihrem Namen. Teilt sie eine mit anderen Welten, bleiben alle Lucky Blocks zu und eine Warnung steht im Log, denn sonst käme die Beute dorthin.
+Prüfen: `/worlds groups`. Mehrere Welten mit Inseln dürfen sich eine Gruppe teilen; `/lucky` führt in die erste.
+
 ## Zufallsrezepte
 
 Die Welten mit [Zufallsrezepten](../features/worlds.md#zufallsrezepte-welt) stehen in der `worlds.json` von **Core** (`plugins/CyberEnte-Core/`), in der Liste `randomRecipes`. Jede braucht eine eigene Welt-Gruppe:

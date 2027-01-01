@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.modes.PlayMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -116,6 +117,7 @@ public final class ShipDestinations {
 
     /** What can be reached from a world. On the global region. */
     List<Destination> from(World current) {
+        if (!PlayMode.of(current).hasTrade()) return List.of();
         List<World> worlds = Bukkit.getWorlds();
         World main = worlds.getFirst();
         List<Destination> all = new ArrayList<>();

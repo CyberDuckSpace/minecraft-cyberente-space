@@ -35,6 +35,8 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.life.LifeConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbySetup;
+import de.datenente.cyberente.space.lucky.LuckyGenerator;
+import de.datenente.cyberente.space.lucky.LuckyModule;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonCows;
@@ -52,6 +54,7 @@ import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
 import de.datenente.cyberente.space.moon.station.ZoneDecoration;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
+import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
@@ -174,6 +177,22 @@ final class WorldSetup {
         lobby.connect(
                 this.context.cyberEnte().getMainSpawn(), this.context.core().getNetwork());
         return lobby;
+    }
+
+    /** The minigame with the Lucky Blocks; returns {@code /lucky}. */
+    Command lucky(StationNpcs npcs) {
+        addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(), false), Feature.LUCKY_ISLANDS);
+        return new LuckyModule(new LuckyModule.Services(
+                        this.context.plugin(),
+                        this.context.core(),
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        this.context.buildMode(),
+                        this.context.cyberEnte().getTravelFade(),
+                        npcs,
+                        this.context.cyberEnte().getMainSpawn()::location))
+                .command();
     }
 
     private void addWorldType(WorldType type, Feature feature) {

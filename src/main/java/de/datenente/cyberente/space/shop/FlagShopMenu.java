@@ -33,6 +33,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.flags.FlagDesign;
 import de.datenente.cyberente.space.flags.FlagItem;
 import de.datenente.cyberente.space.flags.FlagPrices;
+import de.datenente.cyberente.space.modes.PlayMode;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -105,6 +106,10 @@ final class FlagShopMenu {
     private boolean isAllowed(Player player) {
         if (!player.hasPermission(ShopCommand.PERMISSION)) {
             this.messages.send(player, "common.no-permission");
+            return false;
+        }
+        if (!PlayMode.of(player).hasTrade()) {
+            this.messages.send(player, "lucky.no-trade");
             return false;
         }
         if (this.enabled.getAsBoolean()) return true;

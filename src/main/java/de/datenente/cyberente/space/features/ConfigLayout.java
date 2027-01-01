@@ -74,6 +74,7 @@ final class ConfigLayout {
             .add(Feature.NETHER, "nether")
             .add(Feature.END, "end")
             .add(Feature.VERDANIA, "verdania")
+            .add(Feature.LUCKY_ISLANDS, "luckyIslands")
             .add(Feature.WORLD_WARPS, "warps")
             .add(Feature.WORLDS, "command")
             .section("stations")

@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.waiting.PlayerMarks;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
@@ -136,7 +137,8 @@ final class MissionRewards {
      * it. On the player's thread.
      */
     void receive(Player player, RewardGrant grant) {
-        if (grant.isEmpty()) return;
+        // In a minigame they have another inventory: it follows once they are back
+        if (grant.isEmpty() || !PlayMode.of(player).hasTrade()) return;
         PlayerMarks marks = marks(player);
         if (!marks.has(grant.id())) {
             if (grant.rewards().stream().anyMatch(reward -> stage(reward).isEmpty())) {
