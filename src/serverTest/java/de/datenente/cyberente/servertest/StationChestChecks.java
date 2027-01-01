@@ -302,7 +302,7 @@ final class StationChestChecks {
     }
 
     private void label(String name) throws Exception {
-        World world = this.server.onServer(() -> this.server.getServer().getWorld(name));
+        World world = this.server.onServer(() -> SpaceServerTest.world(name));
         int[] middle = this.server.onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", "moon_station"), PersistentDataType.INTEGER_ARRAY));
         Location chest = new Location(world, middle[0] + MOON_CHEST[0], middle[1] + 1, middle[2] + MOON_CHEST[1]);

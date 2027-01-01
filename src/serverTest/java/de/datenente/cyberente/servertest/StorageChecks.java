@@ -111,8 +111,7 @@ final class StorageChecks {
     }
 
     private World world(String name) throws Exception {
-        return Objects.requireNonNull(
-                this.server.onServer(() -> this.server.getServer().getWorld(name)));
+        return Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(name)));
     }
 
     private int[] mark(World world, String station) throws Exception {

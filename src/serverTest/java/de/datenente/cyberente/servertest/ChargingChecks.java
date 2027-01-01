@@ -42,11 +42,9 @@ import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
-import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.nio.file.Path;
 import java.util.List;
-import net.kyori.adventure.key.Key;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -75,7 +73,6 @@ final class ChargingChecks {
     }
 
     void run() {
-        if (ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"))) return;
         this.server.check(
                 "without batteries there are no pads and cells",
                 () -> isTrue(give(ChargingPad.ID) == null && give(EnergyCell.ID) == null, "can be given"));
@@ -119,20 +116,20 @@ final class ChargingChecks {
     // region Pads
     private void charges() throws Exception {
         try (TestPlayer player = TestPlayer.joined(this.server, "Akku")) {
-            Location floor = this.server.onServer(() -> BatteryChecks.prepare(player.player()));
+            Location floor = player.act(() -> BatteryChecks.prepare(player.player()));
             Block pad = floor.getBlock().getRelative(BlockFace.DOWN);
-            this.server.onServer(() -> place(player.player(), pad));
+            player.act(() -> place(player.player(), pad));
             player.teleport(floor);
-            this.server.onServer(() -> {
+            player.act(() -> {
                 carry(player.player(), 0, LaserGun.ID, DeviceKind.LASER_GUN, new Charge(6, 30));
                 carry(player.player(), 20, LaserRifle.ID, DeviceKind.LASER_RIFLE, new Charge(4, 0));
                 return true;
             });
             eventually(
-                    () -> this.server.onServer(() -> isAt(player.player(), 0, DeviceKind.LASER_GUN, new Charge(0, 30))
+                    () -> player.act(() -> isAt(player.player(), 0, DeviceKind.LASER_GUN, new Charge(0, 30))
                             && isAt(player.player(), 20, DeviceKind.LASER_RIFLE, new Charge(0, 0))),
                     "not charged");
-            this.server.onServer(() -> breaks(player.player(), pad));
+            player.act(() -> breaks(player.player(), pad));
         }
     }
 
@@ -182,8 +179,8 @@ final class ChargingChecks {
 
     private void usesCell() throws Exception {
         try (TestPlayer player = TestPlayer.joined(this.server, "Akku")) {
-            player.teleport(this.server.onServer(() -> BatteryChecks.prepare(player.player())));
-            this.server.onServer(() -> {
+            player.teleport(player.act(() -> BatteryChecks.prepare(player.player())));
+            player.act(() -> {
                 Player user = player.player();
                 user.getInventory().setItemInMainHand(give(EnergyCell.ID).asQuantity(3));
                 click(user);

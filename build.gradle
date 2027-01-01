@@ -212,6 +212,29 @@ def serverTestJar = tasks.register("serverTestJar", Jar) {
     from sourceSets.serverTest.output
 }
 
+// Folia makes no worlds while it runs, but at its start every dimension of a datapack becomes one. bukkit.yml says which of our
+// landscapes it gets; the one for races comes from the test.
+def prepareWorlds = { File folder, String seed ->
+    def landscapes = [earth: "EARTH", nether: "NETHER", end: "END", verdania: "VERDANIA", lobby: "LOBBY",
+        test_moon: "MOON", test_mars: "MARS", test_bases: "MOON", test_races: ""]
+    def pack = new File(folder, "world/datapacks/worlds")
+    def dimensions = new File(pack, "data/minecraft/dimension")
+    dimensions.mkdirs()
+    new File(pack, "pack.mcmeta").text = '{"pack": {"description": "Worlds", "min_format": [88, 0], "max_format": [999, 0]}}'
+    landscapes.keySet().each { world ->
+        def like = world in ["nether", "end"] ? world : "overworld"
+        def biomes = world == "end" ? [type: "the_end"] : [type: "multi_noise", preset: like]
+        def generator = [type: "noise", settings: like, biome_source: biomes]
+        def type = like == "overworld" ? like : "the_" + like
+        new File(dimensions, world + ".json").text = groovy.json.JsonOutput.toJson([type: type, generator: generator])
+    }
+    new File(folder, "bukkit.yml").text = "worlds:\n" + landscapes.collect { world, type ->
+        def generator = type.isEmpty() ? "ServerTest" : "CyberEnte:" + type
+        "  world_minecraft_" + world + ":\n    generator: " + generator + "\n"
+    }.join()
+    new File(folder, "server.properties") << "level-seed=" + (seed == "random" ? "" : seed.tokenize(",").first()) + "\n"
+}
+
 tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     group = "verification"
     description = "Checks the plugin on a real server."
@@ -235,6 +258,12 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         data.mkdirs()
         new File(folder, "server.properties").text = "server-port=0\nonline-mode=false\nlevel-type=flat\n"
         new File(data, "config.json").text = '{"configVersion": 1, "installSpace": false}'
+        // One region at a time would hide what goes wrong between two of them
+        if (folia) {
+            new File(folder, "config").mkdirs()
+            new File(folder, "config/paper-global.yml").text = "threaded-regions:\n  threads: 4\n"
+            prepareWorlds(folder, seed)
+        }
         // Core reads its files only when it starts
         def coreData = new File(folder, "plugins/CyberEnte-Core")
         coreData.mkdirs()
@@ -261,6 +290,15 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         def result = new File(folder, "server-test.txt")
         if (!result.exists()) throw new GradleException("The server stopped before the checks were done")
         def lines = result.readLines()
+        // The server catches these itself, so no check fails: a wrong thread (Folia), a task, a listener or a step of the stop that throws
+        def caught = ~/^\[[^]]*] (?!.*\[ServerTest])(.*(Thread failed main thread check|generated an exception|Could not pass event|Error during .* on disable).*)/
+        new File(folder, "logs/latest.log").readLines().collect {
+            (it =~ caught).with { found ->
+                found.find() ? found.group(1).take(200) : null
+            }
+        }.findAll().unique().each {
+            lines.add("FAIL error in the log of the server: " + it)
+        }
         lines.each { logger.lifecycle(it) }
         if (lines.any {
                     it.startsWith("FAIL")

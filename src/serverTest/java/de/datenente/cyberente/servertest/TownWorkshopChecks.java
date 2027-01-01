@@ -49,7 +49,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.Callable;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -62,7 +61,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
-/** A real player goes through all services of Professor Zahnrad and pays with money out of the database. Paper only. */
+/** A real player goes through all services of Professor Zahnrad and pays with money out of the database. */
 final class TownWorkshopChecks {
 
     private static final NamespacedKey COLOR = new NamespacedKey("cyberente", "ship_color");
@@ -107,7 +106,7 @@ final class TownWorkshopChecks {
     void run() {
         this.server.check("the services of the workshop are switched on", () -> {
             for (Feature feature : NEEDED) this.server.space("enable " + feature.word());
-            eventually(() -> on(() -> BatteryChecks.give(LaserGun.ID) != null), "no gun");
+            eventually(() -> BatteryChecks.give(LaserGun.ID) != null, "no gun");
         });
         with("a click on the bench in the workshop opens it", this::clicksBench);
         with("Professor Zahnrad opens the bench", guest -> {
@@ -129,7 +128,7 @@ final class TownWorkshopChecks {
     private void with(String name, Check check) {
         this.server.check(name, () -> {
             try (TestPlayer guest = TestPlayer.joined(this.server, "Kundin")) {
-                on(() -> {
+                guest.act(() -> {
                     guest.player().setGameMode(GameMode.SURVIVAL);
                     guest.player().getInventory().clear();
                     MenuStyle.CHEST.save(guest.player());
@@ -138,10 +137,6 @@ final class TownWorkshopChecks {
                 check.run(guest);
             }
         });
-    }
-
-    private <T> T on(Callable<T> action) throws Exception {
-        return this.server.onServer(action);
     }
 
     // region Clicks
@@ -163,7 +158,7 @@ final class TownWorkshopChecks {
     }
 
     private void opened(TestPlayer guest, String title) throws Exception {
-        eventually(() -> on(() -> title(guest).contains(title)), "no window " + title);
+        eventually(() -> guest.act(() -> title(guest).contains(title)), "no window " + title);
     }
 
     /** From the menu of the professor on, one button after the other. */
@@ -173,8 +168,8 @@ final class TownWorkshopChecks {
     }
 
     private void click(TestPlayer guest, String label) throws Exception {
-        eventually(() -> on(() -> find(guest.window(), label) >= 0), "no button " + label);
-        on(() -> {
+        eventually(() -> guest.act(() -> find(guest.window(), label) >= 0), "no button " + label);
+        guest.act(() -> {
             guest.click(find(guest.window(), label));
             return true;
         });
@@ -184,7 +179,7 @@ final class TownWorkshopChecks {
     // region Services
     /** Without anything to improve there is only a message. */
     private void hasSuit(TestPlayer guest) throws Exception {
-        on(() -> guest.player().getInventory().addItem(BatteryChecks.give("suit_chestplate")));
+        guest.act(() -> guest.player().getInventory().addItem(BatteryChecks.give("suit_chestplate")));
     }
 
     private void clicksBench(TestPlayer guest) throws Exception {
@@ -194,31 +189,31 @@ final class TownWorkshopChecks {
             BlockPos feet = spot.feet();
             Block block = this.earth.getBlockAt(
                     this.middle[0] + feet.x(), this.middle[1] + feet.y(), this.middle[2] + feet.z());
-            if (on(() -> BenchBlock.isBench(block))) bench = block;
+            if (this.server.at(block.getLocation(), () -> BenchBlock.isBench(block))) bench = block;
         }
         isTrue(bench != null, "there is none");
         Block found = bench;
         guest.teleport(found.getLocation().add(0.5, 1, 0.5));
-        on(() -> {
+        guest.act(() -> {
             guest.rightClick(found);
             return true;
         });
         opened(guest, "Upgrade-Bank");
         this.server.space("disable suit_modules");
-        on(() -> {
+        guest.act(() -> {
             guest.player().closeInventory();
             guest.rightClick(found);
             return true;
         });
         Thread.sleep(500);
-        isTrue(!on(() -> title(guest)).contains("Upgrade-Bank"), "it opens although it is off");
+        isTrue(!guest.act(() -> title(guest)).contains("Upgrade-Bank"), "it opens although it is off");
         this.server.space("enable suit_modules");
         this.server.space("enable battery");
     }
 
     private void repairs(TestPlayer guest) throws Exception {
         has(guest, 100);
-        String gun = on(() -> {
+        String gun = guest.act(() -> {
             ItemStack item = BatteryChecks.give(LaserGun.ID);
             String name = plain(item);
             new Charge(0, 50).save(item, DeviceKind.LASER_GUN);
@@ -227,7 +222,7 @@ final class TownWorkshopChecks {
         });
         choose(guest, "Geräte reparieren", gun, "Coins");
         eventually(
-                () -> on(() -> Charge.of(guest.player().getInventory().getItem(SLOT), DeviceKind.LASER_GUN)
+                () -> guest.act(() -> Charge.of(guest.player().getInventory().getItem(SLOT), DeviceKind.LASER_GUN)
                                 .worn()
                         == 0),
                 "not repaired");
@@ -236,7 +231,7 @@ final class TownWorkshopChecks {
 
     private void builds(TestPlayer guest) throws Exception {
         has(guest, 50);
-        on(() -> {
+        guest.act(() -> {
             for (Invention.Ingredient part : Invention.QUACKOPHONE.ingredients()) {
                 ItemStack item =
                         part.good() == null ? ItemStack.of(Objects.requireNonNull(part.material())) : good(part.good());
@@ -247,12 +242,13 @@ final class TownWorkshopChecks {
         });
         choose(guest, "Erfindungen bauen", "Quakophon", "Bauen lassen");
         eventually(
-                () -> on(() -> InventionItems.of(items(guest).getFirst()).equals(Optional.of(Invention.QUACKOPHONE))),
+                () -> guest.act(
+                        () -> InventionItems.of(items(guest).getFirst()).equals(Optional.of(Invention.QUACKOPHONE))),
                 "nothing built");
-        isTrue(on(() -> items(guest).size()) == 1, "parts are left: " + on(() -> items(guest)));
+        isTrue(guest.act(() -> items(guest).size()) == 1, "parts are left: " + guest.act(() -> items(guest)));
         click(guest, "Bauen lassen");
         Thread.sleep(500);
-        isTrue(on(() -> items(guest).size()) == 1, "built out of nothing: " + on(() -> items(guest)));
+        isTrue(guest.act(() -> items(guest).size()) == 1, "built out of nothing: " + guest.act(() -> items(guest)));
         isTrue(balance(guest) == 50, "it costs money");
     }
 
@@ -289,7 +285,7 @@ final class TownWorkshopChecks {
     }
 
     private String put(TestPlayer guest, ItemStack ship) throws Exception {
-        return on(() -> {
+        return guest.act(() -> {
             guest.player().getInventory().setItem(SLOT, ship.clone());
             return plain(ship);
         });
@@ -318,8 +314,8 @@ final class TownWorkshopChecks {
 
     /** Only one ship, in the slot where it was. */
     private void isPainted(TestPlayer guest, ItemStack ship) throws Exception {
-        eventually(() -> on(() -> "blue".equals(color(inSlot(guest)))), "not blue");
-        on(() -> {
+        eventually(() -> guest.act(() -> "blue".equals(color(inSlot(guest)))), "not blue");
+        guest.act(() -> {
             isKept(ship, Objects.requireNonNull(inSlot(guest)));
             isTrue(items(guest).stream().filter(item -> color(item) != null).count() == 1, "there are more ships");
             return true;
@@ -328,7 +324,7 @@ final class TownWorkshopChecks {
 
     private void paints(TestPlayer guest) throws Exception {
         has(guest, 25);
-        ItemStack ship = on(this::ship);
+        ItemStack ship = guest.act(this::ship);
         String name = put(guest, ship);
         choose(guest, PAINT, name, "Blau");
         isPainted(guest, ship);
@@ -347,11 +343,11 @@ final class TownWorkshopChecks {
 
     private void isTooPoor(TestPlayer guest) throws Exception {
         has(guest, PRICE - 1);
-        ItemStack ship = on(this::ship);
+        ItemStack ship = guest.act(this::ship);
         String name = put(guest, ship);
         choose(guest, PAINT, name, "Blau");
-        eventually(() -> on(() -> guest.chat().contains("reicht dein Geld nicht")), "he is not told");
-        isTrue(on(() -> items(guest).equals(List.of(ship))), "he has " + on(() -> items(guest)));
+        eventually(() -> guest.act(() -> guest.chat().contains("reicht dein Geld nicht")), "he is not told");
+        isTrue(guest.act(() -> items(guest).equals(List.of(ship))), "he has " + guest.act(() -> items(guest)));
         isTrue(balance(guest) == PRICE - 1, "money is gone: " + balance(guest));
     }
 
@@ -364,9 +360,9 @@ final class TownWorkshopChecks {
 
     private void paintsInFullInventory(TestPlayer guest) throws Exception {
         has(guest, PRICE);
-        ItemStack ship = on(this::ship);
+        ItemStack ship = guest.act(this::ship);
         String name = put(guest, ship);
-        on(() -> {
+        guest.act(() -> {
             fill(guest);
             return true;
         });
@@ -378,16 +374,15 @@ final class TownWorkshopChecks {
     /** Something else takes the only free slot while he pays. */
     private void waits(TestPlayer guest) throws Exception {
         has(guest, 2 * PRICE);
-        ItemStack ship = on(this::ship);
+        ItemStack ship = guest.act(this::ship);
         String name = put(guest, ship);
-        on(() -> {
+        guest.act(() -> {
             fill(guest);
             return true;
         });
         choose(guest, PAINT, name);
-        ScheduledTask filler = this.server
-                .getServer()
-                .getGlobalRegionScheduler()
+        ScheduledTask filler = guest.player()
+                .getScheduler()
                 .runAtFixedRate(
                         this.server,
                         task -> {
@@ -395,18 +390,19 @@ final class TownWorkshopChecks {
                             guest.player().getInventory().setItem(SLOT, ItemStack.of(Material.DIRT, 64));
                             task.cancel();
                         },
+                        null,
                         1,
                         1);
         try {
             click(guest, "Blau");
-            eventually(() -> on(() -> guest.chat().contains("Dein Inventar ist voll")), "he is not told");
+            eventually(() -> guest.act(() -> guest.chat().contains("Dein Inventar ist voll")), "he is not told");
         } finally {
             filler.cancel();
         }
-        isTrue(on(() -> items(guest).stream().noneMatch(item -> color(item) != null)), "a ship without room");
-        isTrue(on(() -> inSlot(guest).getType()) == Material.DIRT, "his dirt is gone");
+        isTrue(guest.act(() -> items(guest).stream().noneMatch(item -> color(item) != null)), "a ship without room");
+        isTrue(guest.act(() -> inSlot(guest).getType()) == Material.DIRT, "his dirt is gone");
         isTrue(balance(guest) == PRICE, "he has " + balance(guest));
-        on(() -> {
+        guest.act(() -> {
             guest.player().getInventory().setItem(SLOT, null);
             return true;
         });

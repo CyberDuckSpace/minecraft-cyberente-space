@@ -38,7 +38,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.Callable;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -55,7 +55,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffectType;
 
-/** The inventions of Professor Zahnrad with players who really use them. Paper only, see {@link TestPlayer}. */
+/** The inventions of Professor Zahnrad with players who really use them. */
 final class InventionChecks {
 
     /** High above everything, on a floor of its own. */
@@ -70,8 +70,8 @@ final class InventionChecks {
     }
 
     void run() {
-        this.server.check("packed vehicles get another colour and stay what they are", () -> on(this::paints));
-        if (SpaceServerTest.FOLIA) return;
+        this.server.check(
+                "packed vehicles get another colour and stay what they are", () -> this.server.onServer(this::paints));
         this.server.check("without Quakenburg there are no inventions", () -> {
             for (Invention invention : Invention.values()) {
                 isTrue(BatteryChecks.give(invention.id()) == null, invention + " can be given");
@@ -81,7 +81,7 @@ final class InventionChecks {
             this.server.space("enable earth");
             this.server.space("enable duck_town");
             eventually(() -> BatteryChecks.give(Invention.POND_BOOTS.id()) != null, "no boots");
-            on(InventionChecks::looks);
+            this.server.onServer(InventionChecks::looks);
         });
         with("an umbrella lets somebody fall slowly as long as he holds it", this::floats);
         BootsChecks boots = new BootsChecks(this.server);
@@ -114,21 +114,24 @@ final class InventionChecks {
     private void with(String name, Check check) {
         this.server.check(name, () -> {
             try (TestPlayer player = TestPlayer.joined(this.server, "Erfinder")) {
-                Location place = on(() -> prepare(player.player()));
+                Location place = player.act(() -> prepare(player.player()));
                 player.teleport(place);
-                ScheduledTask life = live(this.server, player);
+                Runnable life = live(this.server, player);
                 try {
                     check.run(player, place);
                 } finally {
-                    life.cancel();
+                    life.run();
                 }
             }
         });
     }
 
-    /** His body has a life until this is cancelled. */
-    static ScheduledTask live(SpaceServerTest server, TestPlayer player) {
-        return server.getServer().getGlobalRegionScheduler().runAtFixedRate(server, task -> tick(player), 1, 1);
+    /** His body has a life until this runs. On Folia it has one anyway, as his region looks after his connection. */
+    static Runnable live(SpaceServerTest server, TestPlayer player) {
+        if (SpaceServerTest.FOLIA) return () -> {};
+        ScheduledTask life =
+                server.getServer().getGlobalRegionScheduler().runAtFixedRate(server, task -> tick(player), 1, 1);
+        return life::cancel;
     }
 
     private static void tick(TestPlayer player) {
@@ -138,10 +141,6 @@ final class InventionChecks {
         } catch (ReflectiveOperationException failure) {
             throw new IllegalStateException(failure);
         }
-    }
-
-    private <T> T on(Callable<T> action) throws Exception {
-        return this.server.onServer(action);
     }
 
     static Location prepare(Player player) {
@@ -216,81 +215,87 @@ final class InventionChecks {
     }
 
     private void floats(TestPlayer player, Location place) throws Exception {
-        on(() -> hold(player, Invention.FEATHER_UMBRELLA));
-        eventually(() -> on(() -> isSlow(player)), "it does nothing");
+        player.act(() -> hold(player, Invention.FEATHER_UMBRELLA));
+        eventually(() -> player.act(() -> isSlow(player)), "it does nothing");
         Thread.sleep(1500);
-        isTrue(on(() -> isSlow(player)), "it ends too early");
-        on(() -> {
+        isTrue(player.act(() -> isSlow(player)), "it ends too early");
+        player.act(() -> {
             player.player()
                     .getInventory()
                     .setItemInOffHand(player.player().getInventory().getItemInMainHand());
             player.player().getInventory().setItemInMainHand(null);
             return true;
         });
-        eventually(() -> !on(() -> isSlow(player)), "it does not end");
+        eventually(() -> !player.act(() -> isSlow(player)), "it does not end");
         // Another time, also after a new start
-        on(() -> hold(player, Invention.FEATHER_UMBRELLA));
-        eventually(() -> on(() -> isSlow(player)), "only once");
+        player.act(() -> hold(player, Invention.FEATHER_UMBRELLA));
+        eventually(() -> player.act(() -> isSlow(player)), "only once");
         player.quit();
         player.join();
         Thread.sleep(1500);
-        isTrue(on(() -> isSlow(player)), "not after the join");
+        isTrue(player.act(() -> isSlow(player)), "not after the join");
+    }
+
+    /** On the floor of the checks, wherever somebody stands on it. */
+    private static Stream<Chicken> chickens(Location place) {
+        return place.getWorld().getNearbyEntitiesByType(Chicken.class, place, 2 * LENGTH, 10).stream();
     }
 
     /** What the player sees: he has no pack, so it is a chick. */
     private static List<Chicken> chicks(TestPlayer player) {
-        return player.player().getWorld().getEntitiesByClass(Chicken.class).stream()
-                .filter(chick -> !chick.isAdult() && chick.getLocation().getY() > HEIGHT)
+        return chickens(player.player().getLocation())
+                .filter(chick -> !chick.isAdult())
                 .filter(chick -> player.player().canSee(chick))
                 .toList();
     }
 
     private int count(TestPlayer player) throws Exception {
-        return on(() -> chicks(player).size());
+        return player.act(() -> chicks(player).size());
     }
 
     /** Clicks can only follow each other after a short pause. */
     private void wind(TestPlayer player) throws Exception {
         Thread.sleep(1200);
-        on(() -> use(player));
+        player.act(() -> use(player));
     }
 
     private void follows(TestPlayer player, Location place) throws Exception {
-        on(() -> hold(player, Invention.WIND_UP_DUCKLING));
+        player.act(() -> hold(player, Invention.WIND_UP_DUCKLING));
         wind(player);
         eventually(() -> count(player) == 1, "no duckling");
-        isTrue(on(() -> !chicks(player).getFirst().isPersistent()), "it would be saved");
+        isTrue(player.act(() -> !chicks(player).getFirst().isPersistent()), "it would be saved");
         Location away = place.clone().add(9, 0, 0);
         player.teleport(away);
         eventually(
-                () -> on(() -> chicks(player).getFirst().getLocation().distance(away) < 4), "it does not walk along");
+                () -> player.act(() -> chicks(player).getFirst().getLocation().distance(away) < 4),
+                "it does not walk along");
         Location far = place.clone().add(LENGTH - 1, 0, 0);
         player.teleport(place);
         Thread.sleep(500);
         player.teleport(far);
-        eventually(() -> on(() -> chicks(player).getFirst().getLocation().distance(far) < 4), "it stays behind");
+        eventually(
+                () -> player.act(() -> chicks(player).getFirst().getLocation().distance(far) < 4), "it stays behind");
         wind(player);
         eventually(() -> count(player) == 0, "the second click does nothing");
         wind(player);
         eventually(() -> count(player) == 1, "it does not come back");
-        on(() -> {
+        player.act(() -> {
             player.player().getInventory().clear();
             return true;
         });
         eventually(() -> count(player) == 0, "it stays without the item");
-        on(() -> hold(player, Invention.WIND_UP_DUCKLING));
+        player.act(() -> hold(player, Invention.WIND_UP_DUCKLING));
         wind(player);
         eventually(() -> count(player) == 1, "no other one");
-        World world = place.getWorld();
         player.quit();
         eventually(
-                () -> on(() -> world.getEntitiesByClass(Chicken.class).stream()
-                        .noneMatch(chick -> chick.getLocation().getY() > HEIGHT)),
+                () -> this.server.onRegion(
+                        place, () -> chickens(place).findAny().isEmpty()),
                 "it stays when he leaves");
     }
 
     private void hides(TestPlayer player, Location place) throws Exception {
-        on(() -> hold(player, Invention.WIND_UP_DUCKLING));
+        player.act(() -> hold(player, Invention.WIND_UP_DUCKLING));
         wind(player);
         eventually(() -> count(player) == 1, "no duckling");
         toggleVanish(player);
@@ -302,12 +307,13 @@ final class InventionChecks {
     }
 
     private void toggleVanish(TestPlayer player) throws Exception {
-        on(() -> JavaPlugin.getPlugin(CyberEnte.class).getServices().getVanish().toggle(player.player()));
+        player.act(() ->
+                JavaPlugin.getPlugin(CyberEnte.class).getServices().getVanish().toggle(player.player()));
     }
 
     /** Without the pack it is the chicken of the game. */
     private long quacks(TestPlayer player) throws Exception {
-        return on(() -> player.sounds().stream()
+        return player.act(() -> player.sounds().stream()
                 .filter(sound -> sound.contains("entity.chicken.ambient"))
                 .count());
     }
@@ -315,9 +321,9 @@ final class InventionChecks {
     private void quacks(TestPlayer player, Location place) throws Exception {
         try (TestPlayer other = TestPlayer.joined(this.server, "Zuhoerer")) {
             other.teleport(place.clone().add(5, 0, 0));
-            on(() -> hold(player, Invention.QUACKOPHONE));
+            player.act(() -> hold(player, Invention.QUACKOPHONE));
             Thread.sleep(500);
-            on(() -> {
+            player.act(() -> {
                 player.forgetPackets();
                 other.forgetPackets();
                 return use(player) && use(player);
@@ -325,7 +331,7 @@ final class InventionChecks {
             isTrue(quacks(player) == 1, "he hears " + quacks(player));
             isTrue(quacks(other) == 1, "the other one hears " + quacks(other));
             toggleVanish(player);
-            on(() -> {
+            player.act(() -> {
                 player.player().setCooldown(player.player().getInventory().getItemInMainHand(), 0);
                 return use(player);
             });

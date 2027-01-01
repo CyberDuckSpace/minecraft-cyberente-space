@@ -104,16 +104,15 @@ final class TownChecks {
                 "its missions can be done and paid, and the market sells",
                 () -> new TownMissionChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run());
         this.server.check("a visitor is greeted, guided and served by the ducks he clicks", () -> {
-            // Folia has no real players without a client
-            if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+            if (!ServerTestPlugin.DATABASE) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
         });
         this.server.check("the town is there for Bedrock", () -> {
-            if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+            if (!ServerTestPlugin.DATABASE) return;
             new BedrockTownChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
         });
         // As the visitor
-        if (ServerTestPlugin.DATABASE && !SpaceServerTest.FOLIA) workshop();
+        if (ServerTestPlugin.DATABASE) workshop();
         this.server.check("switched off the town stays and stays protected, without the warp", () -> {
             this.server.space("disable duck_town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isEmpty(), "still a warp");
@@ -231,7 +230,7 @@ final class TownChecks {
     }
 
     private World earth() throws Exception {
-        return this.server.onServer(() -> this.server.getServer().getWorld(EARTH));
+        return this.server.onServer(() -> SpaceServerTest.world(EARTH));
     }
 
     private Location town(int dx, int dy, int dz) throws Exception {

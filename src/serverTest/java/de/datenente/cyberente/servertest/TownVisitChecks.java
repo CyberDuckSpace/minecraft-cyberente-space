@@ -41,8 +41,7 @@ import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
 
 /**
- * A real player meets the ducks of the finished town: he has no pack, so he sees chickens. Paper only, as Folia has no real
- * players without a client.
+ * A real player meets the ducks of the finished town: he has no pack, so he sees chickens.
  */
 final class TownVisitChecks {
 
@@ -86,28 +85,25 @@ final class TownVisitChecks {
 
     private void greets(TestPlayer guest) throws Exception {
         guest.teleport(spot(TownBlueprint.ARRIVAL));
-        eventually(() -> this.server.onServer(() -> guest.chat()).contains("willkommen in Quakenburg"), "no greeting");
+        eventually(() -> guest.act(() -> guest.chat()).contains("willkommen in Quakenburg"), "no greeting");
         forget(guest);
         Thread.sleep(3000);
-        isTrue(!this.server.onServer(() -> guest.chat()).contains("willkommen"), "he greets twice");
+        isTrue(!guest.act(() -> guest.chat()).contains("willkommen"), "he greets twice");
     }
 
     /** What the duck at this spot offers. */
     private void opens(TestPlayer guest, String spot, String offer) throws Exception {
         forget(guest);
         click(guest, spot);
-        eventually(
-                () -> this.server.onServer(() -> guest.content(DIALOG)).contains(offer), "no " + offer + " at " + spot);
+        eventually(() -> guest.act(() -> guest.content(DIALOG)).contains(offer), "no " + offer + " at " + spot);
     }
 
     /** Walks to the duck and clicks the chicken he sees there. */
     void click(TestPlayer guest, String spot) throws Exception {
         Location place = spot(spot);
         guest.teleport(place.clone().add(1, 0, 0));
-        eventually(
-                () -> this.server.onServer(() -> figures(guest, place).findAny().isPresent()),
-                "nobody is seen at " + spot);
-        this.server.onServer(() -> {
+        eventually(() -> guest.act(() -> figures(guest, place).findAny().isPresent()), "nobody is seen at " + spot);
+        guest.act(() -> {
             guest.rightClick(figures(guest, place).findAny().orElseThrow());
             return true;
         });
@@ -131,32 +127,30 @@ final class TownVisitChecks {
         guest.teleport(pond.clone().add(1, 0, 0));
         eventually(() -> fridolins(guest, pond) == 1 && fridolins(other, pond) == 1, "Fridolin is not there");
         // The very same one: ducks on their way pass here, and a lost one would come again
-        Chicken resident = this.server.onServer(() -> carriers(pond, 1).stream()
+        Chicken resident = guest.act(() -> carriers(pond, 1).stream()
                 .min(Comparator.comparingDouble(chicken -> chicken.getLocation().distanceSquared(pond)))
                 .orElseThrow());
         int before = carriers(pond).size();
-        this.server.onServer(() -> guest.player().performCommand("town tour"));
+        guest.act(() -> guest.player().performCommand("town tour"));
         eventually(() -> carriers(pond).size() == before + 1, "no other Fridolin comes");
         eventually(() -> fridolins(guest, pond) == 1 && fridolins(other, pond) == 1, "somebody sees two or none");
         forget(guest);
         // He tells about the pond at once, then walks to the harbour and waits on the way
-        eventually(() -> this.server.onServer(() -> guest.chat()).contains("Ich warte auf dich"), "he does not wait");
+        eventually(() -> guest.act(() -> guest.chat()).contains("Ich warte auf dich"), "he does not wait");
         guest.quit();
         eventually(() -> carriers(pond).size() == before, "his Fridolin stays");
-        isTrue(
-                this.server.onServer(() -> resident.isValid() && other.player().canSee(resident)),
-                "the other one is gone, too");
+        isTrue(other.act(() -> resident.isValid() && other.player().canSee(resident)), "the other one is gone, too");
     }
 
     /** How many a player sees close to the pond; the other ducks are elsewhere. */
     private long fridolins(TestPlayer guest, Location pond) throws Exception {
-        return this.server.onServer(() -> carriers(pond, 1).stream()
+        return guest.act(() -> carriers(pond, 1).stream()
                 .filter(chicken -> guest.player().canSee(chicken))
                 .count());
     }
 
     private Collection<Chicken> carriers(Location pond) throws Exception {
-        return this.server.onServer(() -> carriers(pond, 2 * TownBlueprint.RADIUS));
+        return this.server.at(pond, () -> carriers(pond, 2 * TownBlueprint.RADIUS));
     }
 
     private static List<Chicken> carriers(Location place, double radius) {
@@ -167,7 +161,7 @@ final class TownVisitChecks {
     }
 
     private void forget(TestPlayer guest) throws Exception {
-        this.server.onServer(() -> {
+        guest.act(() -> {
             guest.forgetPackets();
             return true;
         });

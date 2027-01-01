@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.cable.CableStation;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.damage.DamageSource;
@@ -41,7 +42,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.util.Vector;
 
-/** Real players in the gondola of {@link TownCableChecks}. Paper only, as Folia has no real players without a client. */
+/** Real players in the gondola of {@link TownCableChecks}. */
 final class TownRideChecks {
 
     private final SpaceServerTest server;
@@ -84,7 +85,7 @@ final class TownRideChecks {
     private void board(TestPlayer guest) throws Exception {
         goTo(guest);
         Interaction box = this.pond.box();
-        this.server.onServer(() -> {
+        guest.act(() -> {
             guest.rightClick(box);
             return null;
         });
@@ -92,7 +93,7 @@ final class TownRideChecks {
     }
 
     private boolean isRiding(TestPlayer guest) throws Exception {
-        return this.server.onServer(() -> guest.player().getVehicle() instanceof Pig);
+        return guest.act(() -> guest.player().getVehicle() instanceof Pig);
     }
 
     /** Over the middle of the pond. */
@@ -101,8 +102,7 @@ final class TownRideChecks {
         isOverThePond();
         isTrue(isRiding(guest), "lost on the way");
         // The seat takes the player along
-        double away =
-                this.pond.offset(this.server.onServer(guest::player)).distance(this.pond.offset(this.pond.carrier()));
+        double away = this.pond.offset(guest.act(guest::player)).distance(this.pond.offset(this.pond.carrier()));
         isTrue(away < 2.5, away + " from the gondola");
     }
 
@@ -113,7 +113,7 @@ final class TownRideChecks {
 
     /** On the floor of one of the platforms, with nothing in the way. */
     private boolean isOnPlatform(TestPlayer guest) throws Exception {
-        return this.server.onServer(() -> {
+        return guest.act(() -> {
             Player player = guest.player();
             Location feet = player.getLocation();
             BlockPos west = CableStation.WEST.bell();
@@ -142,7 +142,7 @@ final class TownRideChecks {
 
     private String describe(TestPlayer guest) {
         try {
-            return this.server.onServer(() -> guest.player().getLocation().toVector() + " in "
+            return guest.act(() -> guest.player().getLocation().toVector() + " in "
                             + guest.player().getVehicle())
                     + ", middle " + this.pond.place(new BlockPos(0, 0, 0)).toVector();
         } catch (Exception e) {
@@ -155,7 +155,7 @@ final class TownRideChecks {
         goTo(first);
         goTo(second);
         Interaction box = this.pond.box();
-        this.server.onServer(() -> {
+        first.act(() -> {
             second.player().setGameMode(GameMode.SPECTATOR);
             second.rightClick(box);
             isTrue(second.player().getVehicle() == null, "a spectator sits in it");
@@ -176,7 +176,7 @@ final class TownRideChecks {
         standsOnPlatform(first, "after the ride");
         standsOnPlatform(second, "after the ride");
         this.pond.waitsAt(TownCableChecks.EAST);
-        boolean isEast = this.pond.offset(this.server.onServer(first::player)).getX() > 0;
+        boolean isEast = this.pond.offset(first.act(first::player)).getX() > 0;
         isTrue(isEast, "back where the ride began");
     }
 
@@ -188,7 +188,7 @@ final class TownRideChecks {
             BaseChecks.patiently(() -> carts(guest) == 4, "not all mine carts");
             isTrue(carts(java) == 0, "mine carts on Java");
             board(guest);
-            this.server.onServer(() -> {
+            java.act(() -> {
                 Entity seat = guest.player().getVehicle();
                 isTrue(
                         seat.getPassengers().stream().anyMatch(Minecart.class::isInstance),
@@ -202,7 +202,7 @@ final class TownRideChecks {
 
     private long carts(TestPlayer guest) throws Exception {
         List<Entity> parts = this.pond.parts();
-        return this.server.onServer(() -> parts.stream()
+        return guest.act(() -> parts.stream()
                 .filter(Minecart.class::isInstance)
                 .filter(guest.player()::canSee)
                 .count());
@@ -216,7 +216,7 @@ final class TownRideChecks {
                 .filter(Minecart.class::isInstance)
                 .map(Minecart.class::cast)
                 .toList();
-        this.server.onServer(() -> {
+        first.act(() -> {
             first.rightClick(carts.getFirst());
             isTrue(
                     first.player().getVehicle() instanceof Pig,
@@ -225,13 +225,16 @@ final class TownRideChecks {
             return null;
         });
         isOverThePond();
-        this.server.onServer(() -> {
-            Minecart cart = carts.stream()
+        Minecart cart = first.act(() -> {
+            second.player().setGameMode(GameMode.CREATIVE);
+            return carts.stream()
                     .filter(free -> free.getVehicle().getPassengers().size() == 1)
                     .findFirst()
                     .orElseThrow();
-            second.player().setGameMode(GameMode.CREATIVE);
-            second.player().teleport(cart.getLocation());
+        });
+        Location beside = first.act(cart::getLocation);
+        second.teleport(beside);
+        first.act(() -> {
             second.rightClick(cart);
             isTrue(
                     second.player().getVehicle() == null,
@@ -258,13 +261,13 @@ final class TownRideChecks {
     private void isHidden(TestPlayer guest) throws Exception {
         goTo(guest);
         Interaction box = this.pond.box();
-        this.pond.hide(this.server.onServer(() -> guest.player().getName()));
-        this.server.onServer(() -> {
+        this.pond.hide(guest.act(() -> guest.player().getName()));
+        guest.act(() -> {
             guest.rightClick(box);
             return null;
         });
         isTrue(!isRiding(guest), "an invisible player rides");
-        this.server.onServer(() -> {
+        guest.act(() -> {
             guest.rightClick(this.pond.place(CableStation.WEST.bell()).getBlock());
             return null;
         });
@@ -276,7 +279,7 @@ final class TownRideChecks {
     /** Off and on again at once: the town tells of itself once more. */
     private void isSwitchedQuickly(TestPlayer guest) throws Exception {
         boardAndGo(guest);
-        this.server.onServer(() -> {
+        guest.act(() -> {
             this.pond.enable(false);
             this.pond.enable(true);
             this.pond.cars().open(this.pond.town());
@@ -297,7 +300,7 @@ final class TownRideChecks {
     }
 
     private void leave(TestPlayer guest) throws Exception {
-        this.server.onServer(() -> guest.player().leaveVehicle());
+        guest.act(() -> guest.player().leaveVehicle());
     }
 
     private void getsOutOnTheWay(TestPlayer guest) throws Exception {
@@ -310,7 +313,7 @@ final class TownRideChecks {
     private void losesTheGondola(TestPlayer guest) throws Exception {
         boardAndGo(guest);
         Pig carrier = this.pond.carrier();
-        this.server.onServer(() -> {
+        guest.act(() -> {
             carrier.remove();
             return null;
         });
@@ -318,8 +321,8 @@ final class TownRideChecks {
         // Where it wanted to go
         this.pond.waitsAt(TownCableChecks.EAST);
         boardAndGo(guest);
-        Entity seat = this.server.onServer(() -> guest.player().getVehicle());
-        this.server.onServer(() -> {
+        Entity seat = guest.act(() -> guest.player().getVehicle());
+        guest.act(() -> {
             seat.remove();
             return null;
         });
@@ -338,8 +341,13 @@ final class TownRideChecks {
 
     /** What the plugin does when the server stops. */
     private void stops(TestPlayer guest) throws Exception {
+        if (SpaceServerTest.FOLIA) {
+            this.server.skip(
+                    "nobody is over the pond when the server stops", "Folia brings them back at the next join");
+            return;
+        }
         boardAndGo(guest);
-        this.server.onServer(() -> {
+        guest.act(() -> {
             this.pond.cars().close();
             isTrue(guest.player().getVehicle() == null, "still in it");
             return null;
@@ -351,9 +359,14 @@ final class TownRideChecks {
     private void isTeleported(TestPlayer guest) throws Exception {
         boardAndGo(guest);
         Location away = this.pond.place(new BlockPos(0, 100, 0));
-        guest.teleport(away);
+        // As our plugins do it: Folia moves nobody who rides something
+        CompletableFuture<Boolean> arrived = guest.act(() -> {
+            guest.player().leaveVehicle();
+            return guest.player().teleportAsync(away);
+        });
+        isTrue(ServerTestPlugin.await(arrived), "no teleport out of the gondola");
         Thread.sleep(1000);
-        double height = this.pond.offset(this.server.onServer(guest::player)).getY();
+        double height = this.pond.offset(guest.act(guest::player)).getY();
         isTrue(height > 50, "taken back from a teleport, at " + height);
         BaseChecks.patiently(this.pond::isThere, "it does not arrive");
     }
@@ -365,7 +378,7 @@ final class TownRideChecks {
         this.pond.load(true);
         guest.join();
         standsOnPlatform(guest, "after coming back");
-        this.server.onServer(() -> {
+        guest.act(() -> {
             isTrue(
                     guest.player().getPersistentDataContainer().getKeys().stream()
                             .noneMatch(key -> key.getKey().equals("cable_car_exit")),
@@ -376,12 +389,12 @@ final class TownRideChecks {
 
     private void dies(TestPlayer guest) throws Exception {
         boardAndGo(guest);
-        this.server.onServer(() -> {
+        guest.act(() -> {
             guest.player().setInvulnerable(false);
             return null;
         });
         guest.die();
-        isTrue(this.server.onServer(() -> guest.player().getVehicle()) == null, "the dead ride on");
+        isTrue(guest.act(() -> guest.player().getVehicle()) == null, "the dead ride on");
         guest.respawn();
         Thread.sleep(1000);
         isTrue(!isOnPlatform(guest), "at the pond instead of the spawn");

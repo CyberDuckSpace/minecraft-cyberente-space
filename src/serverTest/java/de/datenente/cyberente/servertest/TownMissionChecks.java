@@ -45,6 +45,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
@@ -54,6 +55,7 @@ import org.bukkit.entity.Boat;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -91,8 +93,7 @@ final class TownMissionChecks {
     void run() throws Exception {
         this.server.space("enable shop");
         eventually(() -> ALL.stream().allMatch(id -> mission(id).task().isOpen()), "a mission of the town is closed");
-        // Folia has no real players without a client
-        if (!ServerTestPlugin.DATABASE || SpaceServerTest.FOLIA) return;
+        if (!ServerTestPlugin.DATABASE) return;
         this.server.space("enable missions");
         this.server.space("enable station_shops");
         try (TestPlayer guest = TestPlayer.joined(this.server, "TownGuest")) {
@@ -165,13 +166,13 @@ final class TownMissionChecks {
     /** Only its own goods. */
     private void sells(TestPlayer guest) throws Exception {
         ShopModule shop = (ShopModule) field("shop");
-        this.server.onServer(() -> {
+        guest.act(() -> {
             guest.forgetPackets();
             shop.openMarket(guest.player());
             return true;
         });
         eventually(() -> dialog(guest).contains("Entenmarkt"), "no market");
-        isTrue(!this.server.onServer(() -> dialog(guest)).contains("Raumschiffe"), "the goods of a station");
+        isTrue(!guest.act(() -> dialog(guest)).contains("Raumschiffe"), "the goods of a station");
     }
 
     /** Players on Java get the menus as dialogs. */
@@ -190,21 +191,21 @@ final class TownMissionChecks {
         accept(guest, ERRANDS);
         Assignment step = step(guest);
         ResidentRole sender = clicks(guest).orElseThrow(() -> new AssertionError("nobody has a parcel"));
-        isTrue(this.server.onServer(() -> count(guest, Material.PAPER)) == 1, "no parcel");
+        isTrue(guest.act(() -> count(guest, Material.PAPER)) == 1, "no parcel");
         ResidentRole receiver = clicks(guest).orElseThrow(() -> new AssertionError("nobody takes the parcel"));
         isTrue(sender != receiver, "back to " + sender);
         counted(guest, step);
-        eventually(() -> this.server.onServer(() -> count(guest, Material.PAPER)) == 0, "the parcel stays");
+        eventually(() -> guest.act(() -> count(guest, Material.PAPER)) == 0, "the parcel stays");
     }
 
     /** Clicks all ducks with a post until one has something to do with parcels. */
     private Optional<ResidentRole> clicks(TestPlayer guest) throws Exception {
         TownVisitChecks visit = new TownVisitChecks(this.server, this.earth, this.middle);
-        int before = this.server.onServer(() -> count(guest, Material.PAPER));
+        int before = guest.act(() -> count(guest, Material.PAPER));
         for (Map.Entry<ResidentRole, String> post : POSTS.entrySet()) {
             visit.click(guest, post.getValue());
             Thread.sleep(200);
-            if (this.server.onServer(() -> count(guest, Material.PAPER)) != before) return Optional.of(post.getKey());
+            if (guest.act(() -> count(guest, Material.PAPER)) != before) return Optional.of(post.getKey());
         }
         return Optional.empty();
     }
@@ -249,13 +250,13 @@ final class TownMissionChecks {
         Assignment step = step(guest);
         Location place = step.place(this.earth).orElseThrow();
         guest.teleport(place);
-        this.server.onServer(() -> {
+        guest.act(() -> {
             guest.player().getInventory().clear();
             guest.rightClick(place.getBlock().getRelative(0, -1, 0));
             return true;
         });
         isTrue(step(guest).stepId().equals(step.stepId()), "repaired with nothing");
-        this.server.onServer(() -> {
+        guest.act(() -> {
             for (String part : List.of("brass_gear", "brass_gear", "copper_spring", "clockwork")) {
                 guest.player()
                         .getInventory()
@@ -267,7 +268,7 @@ final class TownMissionChecks {
             return true;
         });
         counted(guest, step);
-        isTrue(this.server.onServer(() -> count(guest, Material.PAPER)) == 0, "the parts are back");
+        isTrue(guest.act(() -> count(guest, Material.PAPER)) == 0, "the parts are back");
     }
 
     /** Through all gates in one go: faster than anybody can row, but the way is the same. */
@@ -289,12 +290,12 @@ final class TownMissionChecks {
                     place(buoys.get(i - 1).feet()).add(place(buoys.get(i).feet()));
             gate = new Location(this.earth, gate.getX() / 2, gate.getY() / 2 + 1, gate.getZ() / 2);
             // The way there leads past the other gates
-            for (int side : new int[] {-1, 1}) drive(boat, gate.clone().add(side * (i < 6 ? 1.5 : -1.5), 0, 0));
+            for (int side : new int[] {-1, 1}) drive(guest, boat, gate.clone().add(side * (i < 6 ? 1.5 : -1.5), 0, 0));
         }
         counted(guest, step);
         eventually(() -> !boat.isValid(), "the boat stays");
-        isTrue(this.server.onServer(() -> guest.player().getVehicle()) == null, "still in it");
-        eventually(() -> this.server.onServer(guest::chat).contains("neue Bestzeit"), "no best time");
+        isTrue(guest.act(() -> guest.player().getVehicle()) == null, "still in it");
+        eventually(() -> guest.act(guest::chat).contains("neue Bestzeit"), "no best time");
         BaseChecks.patiently(() -> board(jetty).contains("TownGuest"), "it is not on the board");
     }
 
@@ -313,11 +314,10 @@ final class TownMissionChecks {
                 place, () -> SpaceServerTest.nearby(place, Boat.class).stream().findFirst());
     }
 
-    private void drive(Boat boat, Location place) throws Exception {
-        this.server.onServer(() -> {
-            isTrue(boat.teleport(place, TeleportFlag.EntityState.RETAIN_PASSENGERS), "stuck at " + place.toVector());
-            return true;
-        });
+    private void drive(TestPlayer guest, Boat boat, Location place) throws Exception {
+        CompletableFuture<Boolean> moved = guest.act(() -> boat.teleportAsync(
+                place, PlayerTeleportEvent.TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS));
+        isTrue(await(moved), "stuck at " + place.toVector());
         // It looks where it is on every tick
         Thread.sleep(200);
     }
@@ -326,7 +326,7 @@ final class TownMissionChecks {
     private void pays(TestPlayer guest) throws Exception {
         for (Material reward : List.of(Material.BREAD, Material.REDSTONE)) {
             eventually(
-                    () -> this.server.onServer(() -> {
+                    () -> guest.act(() -> {
                         this.missions.visit(guest.player(), Leader.MATHILDE, () -> true);
                         return count(guest, reward) > 0;
                     }),

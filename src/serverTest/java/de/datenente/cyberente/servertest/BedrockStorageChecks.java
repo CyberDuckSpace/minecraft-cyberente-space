@@ -55,7 +55,7 @@ final class BedrockStorageChecks {
         pages.press("Seite 1");
         eventually(() -> this.station.isOpen(player, InventoryType.CHEST), "the page does not open");
         this.station.give(player, ItemStack.of(Material.DIAMOND, 7));
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.client().shiftClick(player.client().ownSlot(0));
             player.closeWindow();
             return true;
@@ -79,7 +79,7 @@ final class BedrockStorageChecks {
         // An old form offers the same step once more: it is there already
         pages.press("Seite 1");
         eventually(() -> this.station.isOpen(player, InventoryType.CHEST), "the page does not open");
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             is(7, TestPlayer.count(player.client().window(), ItemStack.of(Material.DIAMOND)), "in the storage");
             player.closeWindow();
             return true;
@@ -94,13 +94,13 @@ final class BedrockStorageChecks {
         player.form("Seite 1").press("Seite 1");
         eventually(() -> this.station.isOpen(player, InventoryType.CHEST), "the page does not open");
         this.station.give(player, ItemStack.of(Material.EMERALD, 5));
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.client().shiftClick(player.client().ownSlot(0));
             return true;
         });
         eventually(() -> this.station.count(player, Material.EMERALD) == 0, "not in the chest");
         Thread.sleep(1000);
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.closeWindow();
             return true;
         });
@@ -118,7 +118,7 @@ final class BedrockStorageChecks {
     void trades(BedrockPlayer player) throws Exception {
         this.station.goTo(player, CHEST);
         this.station.give(player, ItemStack.of(Material.DIAMOND, 3));
-        this.server.onServer(() -> {
+        player.client().act(() -> {
             player.player().getInventory().setHeldItemSlot(0);
             return true;
         });

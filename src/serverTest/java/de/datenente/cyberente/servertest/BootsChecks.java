@@ -29,11 +29,9 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.space.race.world.RaceGenerator;
 import de.datenente.cyberente.space.town.inventions.Invention;
 import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Callable;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -55,10 +53,6 @@ final class BootsChecks {
         this.server = server;
     }
 
-    private <T> T on(Callable<T> action) throws Exception {
-        return this.server.onServer(action);
-    }
-
     private static boolean wear(TestPlayer player, boolean isOn) {
         ItemStack boots = isOn ? BatteryChecks.give(Invention.POND_BOOTS.id()) : null;
         player.player().getInventory().setBoots(boots);
@@ -77,34 +71,35 @@ final class BootsChecks {
     }
 
     private void becomes(TestPlayer player, double speed, String otherwise) throws Exception {
-        eventually(() -> on(() -> speed(player) == speed), otherwise);
+        eventually(() -> player.act(() -> speed(player) == speed), otherwise);
     }
 
     void wears(TestPlayer player, Location place) throws Exception {
         Location far = place.clone().add(InventionChecks.LENGTH - 2, 0, 0);
-        on(() -> {
+        player.act(() -> {
             for (Location end : List.of(place, far)) end.getBlock().setType(Material.WATER, false);
             return wear(player, true);
         });
         Thread.sleep(2000);
         player.teleport(far);
         eventually(
-                () -> on(() -> player.player().getInventory().getBoots().getData(DataComponentTypes.DAMAGE) == 1),
+                () -> player.act(
+                        () -> player.player().getInventory().getBoots().getData(DataComponentTypes.DAMAGE) == 1),
                 "they do not wear");
-        on(() -> {
+        player.act(() -> {
             for (Location end : List.of(place, far)) end.getBlock().setType(Material.AIR);
             return true;
         });
     }
 
     void speeds(TestPlayer player, Location place) throws Exception {
-        isTrue(on(() -> speed(player)) == 0, "fast without them");
-        on(() -> wear(player, true));
+        isTrue(player.act(() -> speed(player)) == 0, "fast without them");
+        player.act(() -> wear(player, true));
         becomes(player, 1, "not fast");
-        isTrue(!on(() -> isEnchanted(player)), "Java needs no enchantment");
-        on(() -> wear(player, false));
+        isTrue(!player.act(() -> isEnchanted(player)), "Java needs no enchantment");
+        player.act(() -> wear(player, false));
         becomes(player, 0, "still fast without them");
-        on(() -> wear(player, true));
+        player.act(() -> wear(player, true));
         becomes(player, 1, "only once");
         this.server.space("disable duck_town");
         becomes(player, 0, "fast without Quakenburg");
@@ -115,16 +110,17 @@ final class BootsChecks {
     void races(TestPlayer player, Location place) throws Exception {
         World race = race();
         try {
-            on(() -> wear(player, true));
+            player.act(() -> wear(player, true));
             becomes(player, 1, "not fast");
             player.teleport(race.getSpawnLocation());
-            isTrue(on(() -> speed(player)) == 0, "fast in a race");
+            // Folia reports no change of the world, so there it takes half a second
+            becomes(player, 0, "fast in a race");
             // Put on there
-            on(() -> wear(player, false));
+            player.act(() -> wear(player, false));
             Thread.sleep(300);
-            on(() -> wear(player, true));
+            player.act(() -> wear(player, true));
             Thread.sleep(1000);
-            isTrue(on(() -> speed(player)) == 0, "put on in a race they are fast");
+            isTrue(player.act(() -> speed(player)) == 0, "put on in a race they are fast");
             player.teleport(place);
             becomes(player, 1, "not fast after the race");
         } finally {
@@ -134,16 +130,19 @@ final class BootsChecks {
     }
 
     private World race() throws Exception {
-        return on(() -> Objects.requireNonNull(
-                new WorldCreator("boots_race").generator(new RaceGenerator()).createWorld()));
+        if (SpaceServerTest.FOLIA) return Objects.requireNonNull(SpaceServerTest.world(SpaceServerTest.RACES));
+        return this.server.onServer(() -> Objects.requireNonNull(new WorldCreator(SpaceServerTest.RACES)
+                .generator(new RaceGenerator())
+                .createWorld()));
     }
 
     private void leave(World race) throws Exception {
-        isTrue(on(() -> Bukkit.unloadWorld(race, false)), "the race world stays");
+        if (SpaceServerTest.FOLIA) return;
+        isTrue(this.server.onServer(() -> Bukkit.unloadWorld(race, false)), "the race world stays");
     }
 
     void ends(TestPlayer player, Location place) throws Exception {
-        on(() -> wear(player, true));
+        player.act(() -> wear(player, true));
         becomes(player, 1, "not fast");
         player.quit();
         player.join();
@@ -152,25 +151,25 @@ final class BootsChecks {
         // What is in his file: without the boots he must not be fast
         this.server.space("disable duck_town");
         player.join();
-        isTrue(on(() -> speed(player)) == 0, "it was saved");
+        isTrue(player.act(() -> speed(player)) == 0, "it was saved");
         this.server.space("enable duck_town");
         becomes(player, 1, "not fast again");
         player.die();
-        isTrue(on(() -> speed(player)) == 0, "fast when dead");
+        isTrue(player.act(() -> speed(player)) == 0, "fast when dead");
         player.respawn();
         Thread.sleep(1000);
-        isTrue(on(() -> speed(player)) == 0, "fast after the death without boots");
+        isTrue(player.act(() -> speed(player)) == 0, "fast after the death without boots");
     }
 
     /** Geyser hands on the enchantment, but not the attribute. */
     void bedrock() throws Exception {
         World race = race();
         try (TestPlayer player = TestPlayer.onBedrock(this.server, "Taucher")) {
-            ScheduledTask life = InventionChecks.live(this.server, player);
+            Runnable life = InventionChecks.live(this.server, player);
             try {
                 bedrock(player, race);
             } finally {
-                life.cancel();
+                life.run();
             }
         } finally {
             leave(race);
@@ -178,27 +177,30 @@ final class BootsChecks {
     }
 
     private void bedrock(TestPlayer player, World race) throws Exception {
-        Location place = on(() -> InventionChecks.prepare(player.player()));
+        Location place = player.act(() -> InventionChecks.prepare(player.player()));
         player.teleport(place);
-        ItemStack plain = on(() -> BatteryChecks.give(Invention.POND_BOOTS.id()));
-        on(() -> wear(player, true));
-        eventually(() -> on(() -> boots(player).getEnchantmentLevel(Enchantment.DEPTH_STRIDER) == 3), "slow");
+        ItemStack plain = player.act(() -> BatteryChecks.give(Invention.POND_BOOTS.id()));
+        player.act(() -> wear(player, true));
+        eventually(() -> player.act(() -> boots(player).getEnchantmentLevel(Enchantment.DEPTH_STRIDER) == 3), "slow");
         player.teleport(race.getSpawnLocation());
-        isTrue(on(() -> boots(player).equals(plain)), "in a race they are " + on(() -> boots(player)));
+        eventually(() -> player.act(() -> boots(player).equals(plain)), "they stay enchanted in a race");
         player.teleport(place);
-        eventually(() -> on(() -> isEnchanted(player)), "slow after the race");
+        eventually(() -> player.act(() -> isEnchanted(player)), "slow after the race");
         // Taken off, into the backpack
-        on(() -> {
+        player.act(() -> {
             Player owner = player.player();
             owner.getInventory().setItem(5, boots(player));
             owner.getInventory().setBoots(null);
             return true;
         });
-        eventually(() -> on(() -> plain.equals(player.player().getInventory().getItem(5))), "the enchantment stays");
+        eventually(
+                () -> player.act(
+                        () -> plain.equals(player.player().getInventory().getItem(5))),
+                "the enchantment stays");
         // Thrown away straight from the feet, as Bedrock can
-        on(() -> wear(player, true));
-        eventually(() -> on(() -> isEnchanted(player)), "not worn again");
-        on(() -> {
+        player.act(() -> wear(player, true));
+        eventually(() -> player.act(() -> isEnchanted(player)), "not worn again");
+        player.act(() -> {
             Item thrown = place.getWorld().dropItem(player.player().getLocation(), boots(player));
             player.player().getInventory().setBoots(null);
             new PlayerDropItemEvent(player.player(), thrown).callEvent();
@@ -208,21 +210,25 @@ final class BootsChecks {
             return true;
         });
         // An own enchantment is not touched
-        on(() -> {
+        player.act(() -> {
             ItemStack own = plain.clone();
             own.addEnchantment(Enchantment.DEPTH_STRIDER, 2);
             player.player().getInventory().setBoots(own);
             return true;
         });
         becomes(player, 1, "not fast");
-        on(() -> {
+        player.act(() -> {
             player.player().getInventory().setItem(6, boots(player));
             player.player().getInventory().setBoots(null);
             return true;
         });
         becomes(player, 0, "still fast");
         isTrue(
-                on(() -> player.player().getInventory().getItem(6).getEnchantmentLevel(Enchantment.DEPTH_STRIDER)) == 2,
+                player.act(() -> player.player()
+                                .getInventory()
+                                .getItem(6)
+                                .getEnchantmentLevel(Enchantment.DEPTH_STRIDER))
+                        == 2,
                 "the own enchantment is gone");
     }
 

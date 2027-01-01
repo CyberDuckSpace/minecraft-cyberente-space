@@ -3,6 +3,8 @@ version: '1'
 main: de.datenente.cyberente.servertest.SpaceServerTest
 api-version: '26.2'
 folia-supported: true
+# Before the worlds, for its own generator
+load: STARTUP
 
 dependencies:
   server:

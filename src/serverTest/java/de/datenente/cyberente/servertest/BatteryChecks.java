@@ -35,14 +35,11 @@ import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.upgrades.Levels;
-import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Callable;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
@@ -60,7 +57,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MenuType;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Battery and wear with a player who really uses the devices. Paper only, see {@link TestPlayer}. */
+/** Battery and wear with a player who really uses the devices. */
 final class BatteryChecks {
 
     private static final List<Feature> NEEDED =
@@ -80,7 +77,6 @@ final class BatteryChecks {
             isTrue(Files.exists(Path.of("plugins/CyberEnte-Space/battery.json")), "battery.json is missing");
             isTrue(!Files.readString(Path.of("logs/latest.log")).contains("battery.json:"), "a bundled mistake");
         });
-        if (ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"))) return;
         this.server.check("the devices are switched on", () -> {
             for (Feature feature : NEEDED) this.server.space("enable " + feature.word());
             eventually(() -> give(LaserGun.ID) != null, "no gun");
@@ -109,7 +105,7 @@ final class BatteryChecks {
     private void with(String name, Check check) {
         this.server.check(name, () -> {
             try (TestPlayer player = TestPlayer.joined(this.server, "Akku")) {
-                Location floor = this.server.onServer(() -> prepare(player.player()));
+                Location floor = player.act(() -> prepare(player.player()));
                 player.teleport(floor);
                 check.run(player);
             }
@@ -151,9 +147,6 @@ final class BatteryChecks {
         return true;
     }
 
-    private <T> T on(Callable<T> action) throws Exception {
-        return this.server.onServer(action);
-    }
     // endregion
 
     // region Checks
@@ -167,7 +160,7 @@ final class BatteryChecks {
     }
 
     private void nothingWhileOff(TestPlayer player) throws Exception {
-        on(() -> {
+        player.act(() -> {
             ItemStack gun = give(LaserGun.ID);
             player.player().getInventory().setItemInMainHand(gun);
             for (int shot = 0; shot < 5; shot++) isTrue(shoot(player), "no shot");
@@ -178,10 +171,10 @@ final class BatteryChecks {
 
     private void shoots(TestPlayer player) throws Exception {
         LaserRifle rifle = new LaserRifle(this.server.texts());
-        ItemStack better = on(() -> rifle.withLevels(give(LaserRifle.ID), Levels.single(2)));
-        on(() -> hold(player, better, DeviceKind.LASER_RIFLE, new Charge(0, 0)));
-        eventually(() -> on(() -> shows(held(player), "100 %")), "a full one shows nothing");
-        on(() -> {
+        ItemStack better = player.act(() -> rifle.withLevels(give(LaserRifle.ID), Levels.single(2)));
+        player.act(() -> hold(player, better, DeviceKind.LASER_RIFLE, new Charge(0, 0)));
+        eventually(() -> player.act(() -> shows(held(player), "100 %")), "a full one shows nothing");
+        player.act(() -> {
             // 120 shots with one charge
             for (int shot = 0; shot < 12; shot++) isTrue(shoot(player), "no shot");
             Charge charge = Charge.of(held(player), DeviceKind.LASER_RIFLE);
@@ -191,13 +184,13 @@ final class BatteryChecks {
             isTrue(rifle.levels(held(player)).equals(Levels.single(2)), "the levels are lost");
             return true;
         });
-        on(() -> hold(player, better.clone(), DeviceKind.LASER_RIFLE, new Charge(100, 3)));
-        on(() -> {
+        player.act(() -> hold(player, better.clone(), DeviceKind.LASER_RIFLE, new Charge(100, 3)));
+        player.act(() -> {
             isTrue(!shoot(player), "an empty one shoots");
             isTrue(rifle.levels(held(player)).equals(Levels.single(2)), "the levels are lost");
             return hold(player, better.clone(), DeviceKind.LASER_RIFLE, new Charge(0, 100));
         });
-        on(() -> {
+        player.act(() -> {
             isTrue(!shoot(player), "a worn one shoots");
             player.player().setGameMode(GameMode.CREATIVE);
             isTrue(shoot(player), "not even in creative mode");
@@ -211,8 +204,8 @@ final class BatteryChecks {
     }
 
     private void mines(TestPlayer player) throws Exception {
-        on(() -> hold(player, give(MiningDrill.ID), DeviceKind.MINING_DRILL, new Charge(99, 7)));
-        on(() -> {
+        player.act(() -> hold(player, give(MiningDrill.ID), DeviceKind.MINING_DRILL, new Charge(99, 7)));
+        player.act(() -> {
             Block stone = player.player().getLocation().getBlock().getRelative(1, 0, 0);
             int broken = 0;
             // 1600 blocks with one charge: with the last percent 16
@@ -230,7 +223,7 @@ final class BatteryChecks {
         double full = hit(player, new Charge(0, 0));
         double empty = hit(player, new Charge(100, 0));
         isTrue(full > 4 && empty <= 1 && empty > 0, "damage " + full + ", empty " + empty);
-        on(() -> {
+        player.act(() -> {
             ItemStack blade = held(player);
             int most = blade.getData(DataComponentTypes.MAX_DAMAGE);
             blade.setData(DataComponentTypes.DAMAGE, most - 3);
@@ -242,15 +235,15 @@ final class BatteryChecks {
     }
 
     private double hit(TestPlayer player, Charge charge) throws Exception {
-        on(() -> hold(player, give("energy_blade"), DeviceKind.ENERGY_BLADE, charge));
-        return on(() -> {
+        player.act(() -> hold(player, give("energy_blade"), DeviceKind.ENERGY_BLADE, charge));
+        return player.act(() -> {
             Player attacker = player.player();
             Zombie zombie = attacker.getWorld().spawn(attacker.getLocation().add(1, 0, 0), Zombie.class, one -> {
                 one.setAI(false);
                 one.getEquipment().clear();
             });
             double before = zombie.getHealth();
-            // His attack never gets its full strength: nothing ticks him
+            // On Paper his attack never gets its full strength: nothing ticks him
             zombie.damage(7, attacker);
             double damage = before - zombie.getHealth();
             zombie.remove();
@@ -259,12 +252,12 @@ final class BatteryChecks {
     }
 
     private void keepsOnAnvil(TestPlayer player) throws Exception {
-        on(() -> {
+        player.act(() -> {
             hold(player, give(LaserGun.ID), DeviceKind.LASER_GUN, new Charge(50, 0));
             return true;
         });
-        eventually(() -> on(() -> shows(held(player), "50 %")), "no bar");
-        on(() -> {
+        eventually(() -> player.act(() -> shows(held(player), "50 %")), "no bar");
+        player.act(() -> {
             var view = MenuType.ANVIL.create(player.player(), Component.text("anvil"));
             player.player().openInventory(view);
             AnvilInventory anvil = (AnvilInventory) view.getTopInventory();
@@ -273,7 +266,7 @@ final class BatteryChecks {
             return true;
         });
         // The game looks at it in the same tick
-        on(() -> {
+        player.act(() -> {
             AnvilInventory anvil = (AnvilInventory) player.window();
             isTrue(anvil.getResult() == null || anvil.getResult().isEmpty(), "two became " + anvil.getResult());
             anvil.clear();
@@ -282,11 +275,11 @@ final class BatteryChecks {
     }
 
     private void hides(TestPlayer player) throws Exception {
-        ItemStack plain = on(() -> give(LaserGun.ID));
-        on(() -> hold(player, plain.clone(), DeviceKind.LASER_GUN, new Charge(0, 0)));
-        eventually(() -> on(() -> shows(held(player), "Akku")), "it never came");
+        ItemStack plain = player.act(() -> give(LaserGun.ID));
+        player.act(() -> hold(player, plain.clone(), DeviceKind.LASER_GUN, new Charge(0, 0)));
+        eventually(() -> player.act(() -> shows(held(player), "Akku")), "it never came");
         this.server.space("disable battery");
-        eventually(() -> on(() -> held(player).equals(plain)), "not as before");
+        eventually(() -> player.act(() -> held(player).equals(plain)), "not as before");
     }
     // endregion
 }

@@ -67,6 +67,8 @@ final class RaceChecks {
     /** See RaceWorld. */
     private static final String MARK = "cyberente-races";
 
+    private static final String BUILDS = "every course is built and removed without anything left";
+
     private static final long STAKE = 100;
 
     /** For all four tracks together: 15 seconds, on a busy machine more than 30. */
@@ -78,8 +80,12 @@ final class RaceChecks {
         this.server = server;
     }
 
-    /** Not on Folia: it cannot make worlds. */
     void switched(String lobby) {
+        if (SpaceServerTest.FOLIA) {
+            this.server.skip("races and their corner in the lobby", "Folia cannot make the race world");
+            this.server.check(BUILDS, () -> builds(SpaceServerTest.world(SpaceServerTest.RACES)));
+            return;
+        }
         this.server.check("without the switch there are no races", () -> {
             isTrue(!this.server.isUsable("race"), "/race is usable");
             isTrue(world() == null, "there is a race world");
@@ -94,7 +100,7 @@ final class RaceChecks {
             isTrue(Files.exists(folder().resolve(MARK)), "no mark");
             isTrue(!this.server.answer("worlds list").contains(WORLD), "/worlds knows it");
         });
-        this.server.check("every course is built and removed without anything left", this::builds);
+        this.server.check(BUILDS, () -> builds(world()));
         this.server.check("the lobby gets its corner with a car and the best times", () -> corner(lobby));
         this.server.check("switching cars off and on leaves one car in the corner", () -> switchesCars(lobby));
         this.server.check("the races are switched off", () -> {
@@ -102,7 +108,7 @@ final class RaceChecks {
             eventually(() -> world() == null, "the race world stays");
             eventually(() -> Files.notExists(folder()), "the folder of the race world stays");
             isTrue(!this.server.isUsable("race"), "/race is usable");
-            Location car = RaceCorner.car(this.server.getServer().getWorld(lobby));
+            Location car = RaceCorner.car(SpaceServerTest.world(lobby));
             BaseChecks.patiently(() -> this.server.at(car, () -> things(car)) == 0, "the car or a board stays");
         });
     }
@@ -133,12 +139,11 @@ final class RaceChecks {
     }
 
     private World world() throws Exception {
-        return this.server.onServer(() -> this.server.getServer().getWorld(WORLD));
+        return this.server.onServer(() -> SpaceServerTest.world(WORLD));
     }
 
     // region Tracks
-    private void builds() throws Exception {
-        World world = world();
+    private void builds(World world) throws Exception {
         TrackYard yard = new TrackYard(
                 this.server.getLogger(),
                 JavaPlugin.getPlugin(CyberEnteCore.class).getTaskScheduler(),
@@ -184,7 +189,7 @@ final class RaceChecks {
 
     // region Lobby
     private void corner(String lobby) throws Exception {
-        World world = this.server.getServer().getWorld(lobby);
+        World world = SpaceServerTest.world(lobby);
         Location car = RaceCorner.car(world);
         this.server.onServer(() -> {
             world.setChunkForceLoaded(car.getBlockX() >> 4, car.getBlockZ() >> 4, true);
@@ -207,7 +212,7 @@ final class RaceChecks {
 
     /** Off and on faster than the corner looks after its things, so the car comes back without it. */
     private void switchesCars(String lobby) throws Exception {
-        Location car = RaceCorner.car(this.server.getServer().getWorld(lobby));
+        Location car = RaceCorner.car(SpaceServerTest.world(lobby));
         int one = cars(car);
         this.server.space("disable cars");
         eventually(() -> cars(car) == 0, "still a car");

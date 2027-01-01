@@ -33,7 +33,6 @@ import de.datenente.cyberente.space.suit.bench.BenchBlock;
 import de.datenente.cyberente.space.suit.bench.BenchLook;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import java.util.Set;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -126,7 +125,7 @@ final class TownBenchChecks {
     }
 
     private static World world() {
-        return Bukkit.getWorld("earth");
+        return SpaceServerTest.world("earth");
     }
 
     private String look() throws Exception {

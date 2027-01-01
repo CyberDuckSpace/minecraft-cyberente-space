@@ -233,7 +233,7 @@ final class BaseChecks {
         });
         this.server.check("a broken base has loot and is not protected", () -> broken(false));
         if (DATABASE) this.server.check("a chest of a broken base gives a Space Coin once", () -> broken(true));
-        this.server.check("the side bases are still known when the world comes back", () -> {
+        this.server.checkMaking("the side bases are still known when the world comes back", () -> {
             List<Side> before = sides(world(NEW_WORLD));
             this.server.onServer(() -> this.server.getServer().unloadWorld(NEW_WORLD, true));
             create();
@@ -258,7 +258,9 @@ final class BaseChecks {
         });
     }
 
+    /** On Folia it is there from the start and gets everything with its switch, like the other moon. */
     private void create() throws Exception {
+        if (SpaceServerTest.FOLIA) return;
         World world = this.server.onServer(
                 () -> this.server.getServer().createWorld(new WorldCreator(NEW_WORLD).generator("CyberEnte:MOON")));
         isTrue(world != null, "no world");
@@ -368,8 +370,7 @@ final class BaseChecks {
 
     // region World
     World world(String name) throws Exception {
-        return Objects.requireNonNull(
-                this.server.onServer(() -> this.server.getServer().getWorld(name)), name);
+        return Objects.requireNonNull(this.server.onServer(() -> SpaceServerTest.world(name)), name);
     }
 
     int[] mark(String name, String key) throws Exception {
