@@ -265,7 +265,7 @@
         "Ein Minispiel auf schwebenden Inseln. <yellow>/lucky</yellow> oder Felix in der Space Station bringt dich hin, <yellow>/lucky leave</yellow> zurück.",
         "Du beginnst mit leeren Händen. Baue gelb leuchtende Blöcke ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
         "Fällst du hinunter oder stirbst du, stehst du wieder am Start. Dort kommen die Lucky Blocks nach einer Minute wieder.",
-        "Inventar, Endertruhe, Coins und Bank gehören nur zu den Inseln: Nichts kommt mit hinein oder heraus. Portale und Shops gibt es dort nicht."
+        "Inventar, Endertruhe und Tasche gehören nur zu den Inseln: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
     {
