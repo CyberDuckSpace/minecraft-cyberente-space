@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.gear.ToolShop;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.npc.NpcPerson;
@@ -120,8 +121,9 @@ public final class ShopModule {
         this.stations = new ShopStations(messages, bases);
         this.offers = new OfferMenu(messages, SpaceMenus.trade(core, messages), this.stations, ownGoods);
 
+        SpaceMode mode = SpaceMode.of(core);
         this.desk = new SaleDesk(
-                new SaleDesk.Services(logger, scheduler, messages, core::getMoney, core.getSlotPictures(), clock),
+                new SaleDesk.Services(logger, scheduler, messages, mode::money, core.getSlotPictures(), clock),
                 new SalesDatabase(database, core.getCoreConfig().getDataScopes().key(DataKind.MISSIONS)),
                 stock.buyList(),
                 new PurchaseList(
@@ -140,7 +142,7 @@ public final class ShopModule {
         vega.moveIn(station, pads);
         planets.forEach(planet -> vega.moveIn(planet, planet::buyerPlace));
 
-        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, core::getMoney);
+        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, mode);
         listen(till);
         // The menu asks whether somebody is at the shopkeeper, and she opens the menu
         AtomicReference<ShopMenu> window = new AtomicReference<>();
@@ -150,7 +152,7 @@ public final class ShopModule {
                 scheduler,
                 messages,
                 SpaceMenus.trade(core, messages),
-                core::getMoney,
+                mode,
                 stock::groups,
                 items,
                 till,
@@ -166,13 +168,7 @@ public final class ShopModule {
         nova.moveIn(station, pads);
         planets.forEach(planet -> nova.moveIn(planet, planet::shopPlace));
         this.guide = new ShopGuide(
-                messages,
-                core::getMoney,
-                stock::groups,
-                items,
-                features.when(Feature.OWN_GEAR),
-                ownGoods,
-                nova::stations);
+                messages, mode::money, stock::groups, items, features.when(Feature.OWN_GEAR), ownGoods, nova::stations);
 
         services.quickMenu()
                 .addButton(new MenuButton(

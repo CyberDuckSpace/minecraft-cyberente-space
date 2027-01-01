@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.lucky;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import java.util.Map;
 import java.util.UUID;
@@ -88,7 +87,7 @@ final class LuckyRefill {
     private void lookAround(Player player) {
         World world = player.getWorld();
         Location place = player.getLocation();
-        if (PlayMode.of(world) != PlayMode.LUCKY || Math.hypot(place.getX(), place.getZ()) > VIEW) return;
+        if (!LuckyGenerator.hasIslands(world) || Math.hypot(place.getX(), place.getZ()) > VIEW) return;
         for (BlockPos pos : StartIsland.SPOTS) {
             if (!isDue(world.getUID(), pos)) continue;
             Location spot = new Location(world, pos.x(), pos.y(), pos.z());

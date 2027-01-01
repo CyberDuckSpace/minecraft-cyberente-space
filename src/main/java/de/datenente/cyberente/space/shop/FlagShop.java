@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -65,12 +66,13 @@ public final class FlagShop {
             StationNpcs npcs,
             FlagModule flags) {
         BooleanSupplier enabled = features.when(Feature.FLAG_SHOP);
-        ShopTill till = new ShopTill(COUNTER, plugin.getLogger(), scheduler, messages, core::getMoney);
+        SpaceMode mode = SpaceMode.of(core);
+        ShopTill till = new ShopTill(COUNTER, plugin.getLogger(), scheduler, messages, mode);
         FlagShopMenu menu = new FlagShopMenu(
                 scheduler,
                 messages,
                 SpaceMenus.trade(core, messages),
-                core::getMoney,
+                mode,
                 new FlagShopMenu.Goods(flags.designs()::all, flags.designs()::get, flags.item(), flags.prices()),
                 till,
                 enabled);

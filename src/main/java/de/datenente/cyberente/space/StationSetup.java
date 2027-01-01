@@ -29,7 +29,7 @@ import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.space.modes.PlayMode;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.air.AirInventoryListener;
 import de.datenente.cyberente.space.moon.air.AirItem;
 import de.datenente.cyberente.space.moon.air.AirItems;
@@ -124,6 +124,7 @@ final class StationSetup {
         StationWarps stations = new StationWarps(this.context.messages(), warps, this.context.features());
         stations.add(this.moon.station(), pads);
         planets.forEach(stations::add);
+        SpaceMode space = SpaceMode.of(this.context.core());
         WorldWarps worlds = new WorldWarps(
                 warps,
                 this.context.features(),
@@ -131,7 +132,7 @@ final class StationSetup {
                 world -> stations.leadInto(world)
                         || RaceGenerator.isRaceWorld(world)
                         // A minigame has its own way in
-                        || PlayMode.of(world) != PlayMode.SPACE);
+                        || !space.hasTrade(world));
         worlds.addAll();
         this.context.listen(worlds);
     }

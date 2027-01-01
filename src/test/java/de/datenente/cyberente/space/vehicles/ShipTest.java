@@ -317,13 +317,15 @@ class ShipTest {
         World mars = world("mars", new MarsGenerator());
         boolean[] marsOn = {false};
         Location pad = new Location(moon, 75.5, 81, 0.5);
-        ShipDestinations destinations = new ShipDestinations(List.of(
-                new Kind(
-                        Feature.MOON,
-                        world -> world.getGenerator() instanceof MoonGenerator,
-                        () -> true,
-                        world -> world == moon ? List.of(pad) : List.of()),
-                new Kind(Feature.MARS, LandingPads::isMars, () -> marsOn[0], world -> List.of())));
+        ShipDestinations destinations = new ShipDestinations(
+                List.of(
+                        new Kind(
+                                Feature.MOON,
+                                world -> world.getGenerator() instanceof MoonGenerator,
+                                () -> true,
+                                world -> world == moon ? List.of(pad) : List.of()),
+                        new Kind(Feature.MARS, LandingPads::isMars, () -> marsOn[0], world -> List.of())),
+                world -> true);
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(Bukkit::getWorlds).thenReturn(List.of(earth, moon, second, mars));
 

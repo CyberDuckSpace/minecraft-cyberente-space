@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.lucky;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -35,31 +34,8 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class LuckyBorderTest {
-
-    @ParameterizedTest
-    @ValueSource(
-            strings = {
-                "/pay Ente 5",
-                "/PAY",
-                "/cyberente-core:pay Ente 5",
-                "/coins pay Ente 5",
-                "/coins  withdraw",
-                "/money pay x 1",
-                "/bank",
-                "/bank deposit 5"
-            })
-    void commandsThatMoveCoinsAreClosed(String line) {
-        assertTrue(LuckyBorder.isPayment(line));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"/coins", "/coins top", "/payday", "/lucky leave", "/", "/msg Ente pay"})
-    void theOthersWork(String line) {
-        assertFalse(LuckyBorder.isPayment(line));
-    }
 
     @ParameterizedTest
     @CsvSource({

@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
-import de.datenente.cyberente.space.modes.PlayMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -48,10 +47,15 @@ public final class ShipDestinations {
     private static final String EARTH_KEY = "ufo.destination.earth";
 
     private final List<Kind> kinds;
+    private final Predicate<World> hasTrade;
 
-    /** @param kinds the kinds of space worlds, in the order they are offered */
-    public ShipDestinations(List<Kind> kinds) {
+    /**
+     * @param kinds the kinds of space worlds, in the order they are offered
+     * @param hasTrade whether ships leave this world: not out of a minigame
+     */
+    public ShipDestinations(List<Kind> kinds, Predicate<World> hasTrade) {
         this.kinds = List.copyOf(kinds);
+        this.hasTrade = hasTrade;
     }
 
     /**
@@ -117,7 +121,7 @@ public final class ShipDestinations {
 
     /** What can be reached from a world. On the global region. */
     List<Destination> from(World current) {
-        if (!PlayMode.of(current).hasTrade()) return List.of();
+        if (!this.hasTrade.test(current)) return List.of();
         List<World> worlds = Bukkit.getWorlds();
         World main = worlds.getFirst();
         List<Destination> all = new ArrayList<>();

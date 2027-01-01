@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.RaceCorner;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.race.money.StakeDatabase;
 import de.datenente.cyberente.space.race.money.Stakes;
@@ -143,6 +144,7 @@ public final class RaceModule {
                 this.races,
                 player -> core.getParties().flatMap(parties -> parties.of(player)),
                 cashier,
+                SpaceMode.of(core),
                 Clock.systemUTC());
         listen(this.waiting);
         this.waiting.start();

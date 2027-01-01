@@ -64,6 +64,7 @@ import de.datenente.cyberente.space.missions.site.SiteField;
 import de.datenente.cyberente.space.missions.site.SiteWork;
 import de.datenente.cyberente.space.missions.site.Sites;
 import de.datenente.cyberente.space.missions.transport.TransportTask;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
@@ -169,8 +170,8 @@ public final class MissionModule {
         String scope = services.core().getCoreConfig().getDataScopes().key(DataKind.MISSIONS);
         String server = services.core().getCoreConfig().getServerId();
         MissionDatabase database = new MissionDatabase(this.connection, rules, scope, server, clock, events);
-        MissionWallet wallet = new MissionWallet(
-                logger, tasks, messages, database, services.core()::getMoney, services.core()::getCoins);
+        SpaceMode mode = SpaceMode.of(services.core());
+        MissionWallet wallet = new MissionWallet(logger, tasks, messages, database, mode::money, mode::coins);
         listen(wallet);
         PartyRuns runs = new PartyRuns(
                 new PartyDatabase(this.connection, rules, scope, server, clock), rules, services.core()::getParties);
@@ -186,7 +187,7 @@ public final class MissionModule {
                 services.compass(), messages, ShipHint.of(messages, services.features()), this.board, leaderPlaces);
         Menus menus = SpaceMenus.missions(services.core(), messages);
         MissionDesk desk = new MissionDesk(
-                logger, tasks, messages, menus, database, rules, wallet, this.board, gear, runs, admin, compass);
+                logger, tasks, messages, menus, database, rules, wallet, mode, this.board, gear, runs, admin, compass);
         listen(desk.party());
         listen(desk.openRewards());
         parties(desk, database, runs, events);

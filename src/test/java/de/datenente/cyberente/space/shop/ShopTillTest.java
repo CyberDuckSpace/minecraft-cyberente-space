@@ -44,6 +44,7 @@ import de.datenente.cyberente.money.Balance;
 import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.TestModes;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -112,7 +113,7 @@ class ShopTillTest {
             mock(Logger.class),
             this.scheduler,
             mock(Messages.class),
-            () -> Optional.of(this.money));
+            TestModes.space(() -> Optional.of(this.money)));
 
     /** Every slot is taken by something else. */
     private void fill() {

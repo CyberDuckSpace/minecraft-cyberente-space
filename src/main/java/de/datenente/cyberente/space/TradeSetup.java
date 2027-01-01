@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.freight.FreightModule;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -135,7 +136,7 @@ final class TradeSetup {
             StorageModule storage, StationBases bases, VehicleModule vehicles, HeavyObjects heavyObjects) {
         CyberEnteCore core = this.context.core();
         AuctionConfig config = AuctionConfig.load(this.context.folder(), this.context.logger());
-        Cashier cashier = new Cashier(payouts(storage), core::getMoney);
+        Cashier cashier = new Cashier(payouts(storage), SpaceMode.of(core)::money);
         this.stationChest = new StationChestModule(
                 new StationChestModule.Services(
                         this.context.plugin(), core, this.context.scheduler(), this.context.messages(), bases),
@@ -202,7 +203,7 @@ final class TradeSetup {
                         cyberEnte.getTravelFade(),
                         cyberEnte.getMainSpawn()::location),
                 database,
-                new Cashier(payouts(database), core::getMoney),
+                new Cashier(payouts(database), SpaceMode.of(core)::money),
                 cars.lentCars());
     }
 

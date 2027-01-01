@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
@@ -84,7 +85,8 @@ public final class AuctionModule {
         BooleanSupplier hasOffers = services.features().when(Feature.AUCTION);
         BooleanSupplier enabled = () -> hasOffers.getAsBoolean() || hasOrders.getAsBoolean();
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(services.core(), messages));
-        AuctionAccess access = new AuctionAccess(messages, windows, cashier::money, hasOffers);
+        AuctionAccess access =
+                new AuctionAccess(messages, windows, cashier::money, SpaceMode.of(services.core()), hasOffers);
         SellerMenu seller = new SellerMenu(messages, windows, database, desk, services.bases(), limits, access, clock);
         AuctionMenu menu = new AuctionMenu(
                 messages, windows, database, house, services.bases(), seller, access, hasOrders, orders);

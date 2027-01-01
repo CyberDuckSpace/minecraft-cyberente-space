@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.lucky;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -43,7 +42,7 @@ final class LuckyJourney {
     private final Messages messages;
     private final TravelFade fade;
     private final BooleanSupplier enabled;
-    private final LuckyGroup group;
+    private final LuckyMode mode;
     private final Supplier<Location> home;
 
     /** @param home where players go who leave, asked on the global region */
@@ -52,13 +51,13 @@ final class LuckyJourney {
             Messages messages,
             TravelFade fade,
             BooleanSupplier enabled,
-            LuckyGroup group,
+            LuckyMode mode,
             Supplier<Location> home) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.fade = fade;
         this.enabled = enabled;
-        this.group = group;
+        this.mode = mode;
         this.home = home;
     }
 
@@ -66,14 +65,13 @@ final class LuckyJourney {
     Optional<World> world() {
         if (!this.enabled.getAsBoolean()) return Optional.empty();
         return Bukkit.getWorlds().stream()
-                .filter(world -> PlayMode.of(world) == PlayMode.LUCKY)
-                .filter(world -> this.group.isSeparate(world.getName()))
+                .filter(world -> LuckyGenerator.hasIslands(world) && this.mode.isIn(world))
                 .findFirst();
     }
 
     /** On the player's thread. */
     void enter(Player player) {
-        if (PlayMode.of(player) == PlayMode.LUCKY) {
+        if (LuckyGenerator.hasIslands(player.getWorld())) {
             this.messages.send(player, "lucky.already-here");
             return;
         }
@@ -82,7 +80,7 @@ final class LuckyJourney {
 
     /** On the player's thread. */
     void leave(Player player) {
-        if (PlayMode.of(player) == PlayMode.LUCKY) travel(player, this.home);
+        if (LuckyGenerator.hasIslands(player.getWorld())) travel(player, this.home);
         else this.messages.send(player, "lucky.not-there");
     }
 

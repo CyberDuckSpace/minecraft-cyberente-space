@@ -33,7 +33,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.flags.FlagDesign;
 import de.datenente.cyberente.space.flags.FlagItem;
 import de.datenente.cyberente.space.flags.FlagPrices;
-import de.datenente.cyberente.space.modes.PlayMode;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -72,24 +72,23 @@ final class FlagShopMenu {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Menus menus;
-    private final Supplier<Optional<MoneyService>> money;
+    private final SpaceMode mode;
     private final Goods goods;
     private final ShopTill till;
     private final BooleanSupplier enabled;
 
-    /** @param money empty while the money is switched off */
     FlagShopMenu(
             TaskScheduler scheduler,
             Messages messages,
             Menus menus,
-            Supplier<Optional<MoneyService>> money,
+            SpaceMode mode,
             Goods goods,
             ShopTill till,
             BooleanSupplier enabled) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.menus = menus;
-        this.money = money;
+        this.mode = mode;
         this.goods = goods;
         this.till = till;
         this.enabled = enabled;
@@ -108,8 +107,8 @@ final class FlagShopMenu {
             this.messages.send(player, "common.no-permission");
             return false;
         }
-        if (!PlayMode.of(player).hasTrade()) {
-            this.messages.send(player, "lucky.no-trade");
+        if (!this.mode.hasTrade(player)) {
+            this.messages.send(player, "mode.only-space");
             return false;
         }
         if (this.enabled.getAsBoolean()) return true;
@@ -119,7 +118,7 @@ final class FlagShopMenu {
 
     /** With the balance of this moment. */
     private void withMoney(Player player, BiConsumer<MoneyService, Long> next) {
-        Optional<MoneyService> service = this.money.get();
+        Optional<MoneyService> service = this.mode.money();
         if (service.isEmpty()) {
             this.messages.send(player, "shop.no-money");
             return;

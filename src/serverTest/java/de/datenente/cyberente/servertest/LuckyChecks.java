@@ -23,11 +23,15 @@
  */
 package de.datenente.cyberente.servertest;
 
+import static de.datenente.cyberente.servertest.ServerTestPlugin.await;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.configuration.WorldsConfig;
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.modes.PlayMode;
+import de.datenente.cyberente.modes.PlayModes;
+import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lucky.LuckyItem;
@@ -37,6 +41,7 @@ import de.datenente.cyberente.space.lucky.Opening;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -47,7 +52,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -57,6 +61,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class LuckyChecks {
 
     private static final String WORLD = "test_lucky";
+    private static final PlayMode MODE = new PlayMode("lucky_block");
     private static final String SWITCH = Feature.LUCKY_ISLANDS.word();
     private static final NamespacedKey NPC = new NamespacedKey("cyberente", "station_npc");
 
@@ -94,9 +99,10 @@ final class LuckyChecks {
             this.server.space("disable worlds");
         });
         this.server.check("the start island has four Lucky Blocks, and other islands follow", this::islands);
-        this.server.check("the islands have a world group of their own", () -> {
+        this.server.check("the islands are a mode of their own", () -> {
             String name = world().getName();
-            String group = this.server.onServer(() -> worlds().getWorldGroupKey(name));
+            isTrue(this.server.onServer(() -> MODE.equals(modes().ofWorld(name))), "in no mode");
+            String group = worlds().getWorldGroupKey(name);
             isTrue(group != null && worlds().getWorldGroup(group).equals(List.of(name)), "in " + group);
         });
         this.server.check("Felix stands in the lobby", () -> felix(lobby));
@@ -106,8 +112,8 @@ final class LuckyChecks {
         this.server.check("who falls comes back to the start", this::falls);
         if (SpaceServerTest.FOLIA) this.server.skip("who dies comes back to the start", "Folia reports no respawns");
         else this.server.check("who dies comes back to the start", this::dies);
-        this.server.check("ender chest, coins and trade are closed there", this::closed);
-        this.server.check("nothing opens while other worlds share the inventories", this::shared);
+        this.server.check("there is nothing of Space, but coins of their own", this::closed);
+        this.server.check("nothing opens while the islands are in no mode", this::withoutMode);
         this.server.check("nothing opens after switching it off", () -> {
             this.server.space("disable " + SWITCH);
             eventually(() -> !this.server.isUsable("lucky"), "still on");
@@ -123,6 +129,10 @@ final class LuckyChecks {
 
     private static WorldsConfig worlds() {
         return JavaPlugin.getPlugin(CyberEnteCore.class).getWorldsConfig();
+    }
+
+    private static PlayModes modes() {
+        return JavaPlugin.getPlugin(CyberEnteCore.class).getPlayModes();
     }
 
     private static Location start() {
@@ -330,19 +340,18 @@ final class LuckyChecks {
         });
     }
 
-    private void shared() throws Exception {
+    private void withoutMode() throws Exception {
         String lucky = world().getName();
         String group = worlds().getWorldGroupKey(lucky);
-        String main = this.server.getServer().getWorlds().getFirst().getName();
         this.server.onServer(() -> {
-            worlds().addWorldGroup(group, main);
+            worlds().removeWorldGroup(group, lucky);
             return true;
         });
         try (TestPlayer player = visitor("Teiler")) {
             staysShut(player);
         } finally {
             this.server.onServer(() -> {
-                worlds().removeWorldGroup(group, main);
+                worlds().addWorldGroup(group, lucky);
                 return true;
             });
         }
@@ -362,18 +371,27 @@ final class LuckyChecks {
         this.server.space("enable shop");
         eventually(() -> this.server.isUsable("shop"), "no /shop");
         try (TestPlayer player = visitor("Haendler")) {
+            eventually(() -> MODE.equals(modes().of(player.player())), "not in the mode");
             player.act(() -> {
-                Player bukkit = player.player();
-                isTrue(bukkit.openInventory(bukkit.getEnderChest()) == null, "the ender chest opens");
-                for (String line : List.of("/pay Haendler 1", "/bank", "/coins withdraw 1")) {
-                    isTrue(!new PlayerCommandPreprocessEvent(bukkit, line).callEvent(), line + " works");
-                }
                 player.forgetPackets();
-                return bukkit.performCommand("shop");
+                return player.player().performCommand("shop");
             });
-            eventually(() -> player.act(player::chat).contains("keinen Handel"), "/shop is open");
+            eventually(() -> player.act(player::chat).contains("nur in Space"), "/shop is open");
+            if (SpaceServerTest.DATABASE) ownCoins(player.player().getUniqueId());
         } finally {
             this.server.space("disable shop");
         }
+    }
+
+    private static void ownCoins(UUID player) throws Exception {
+        MoneyService space =
+                JavaPlugin.getPlugin(CyberEnteCore.class).getMoney().orElseThrow();
+        MoneyService here = space.of(player);
+        isTrue(here.mode().equals(MODE), "the purse is that of " + here.mode());
+        long before = await(space.balance(player));
+        long own = await(here.balance(player));
+        await(here.deposit(player, 7, "test"));
+        isTrue(await(here.balance(player)) == own + 7, "nothing paid");
+        isTrue(await(space.balance(player)) == before, "the coins came to Space");
     }
 }

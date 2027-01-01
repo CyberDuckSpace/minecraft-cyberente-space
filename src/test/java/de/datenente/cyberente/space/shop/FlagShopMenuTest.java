@@ -43,6 +43,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.space.flags.FlagDesign;
 import de.datenente.cyberente.space.flags.FlagItem;
 import de.datenente.cyberente.space.flags.FlagPrices;
@@ -105,7 +106,7 @@ class FlagShopMenuTest {
                 scheduler,
                 TestMessages.bundled(),
                 menus,
-                () -> this.money,
+                TestModes.space(() -> this.money),
                 new FlagShopMenu.Goods(
                         () -> this.designs,
                         id -> this.designs.stream()

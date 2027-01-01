@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -84,7 +85,8 @@ public final class StorageModule {
         this.database = new StorageDatabase(this.connection, this.server, scope, this.deliveries);
         this.desk = new StorageDesk(logger, scheduler, messages, this.database, enabled);
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
-        StorageTill till = new StorageTill(logger, scheduler, messages, this.database, config.own(), core::getMoney);
+        StorageTill till =
+                new StorageTill(logger, scheduler, messages, this.database, config.own(), SpaceMode.of(core)::money);
         StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
         listen(plugin, new StorageListener(messages, new ChestClicks(messages, bases), menu, this.desk, enabled));
         // Also while it is off: something may be left from before

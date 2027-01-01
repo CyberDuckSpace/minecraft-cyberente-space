@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.lucky;
 
 import de.datenente.cyberente.space.build.BuildMode;
-import de.datenente.cyberente.space.modes.PlayMode;
 import java.util.List;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -61,7 +60,7 @@ final class StartGuard implements Listener {
     }
 
     private static boolean isLucky(Block block) {
-        return PlayMode.of(block.getWorld()) == PlayMode.LUCKY;
+        return LuckyGenerator.hasIslands(block.getWorld());
     }
 
     private static boolean isPart(Block block) {

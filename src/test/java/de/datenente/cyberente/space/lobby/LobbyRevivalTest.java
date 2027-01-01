@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.warps.WarpCommand;
 import java.util.List;
 import java.util.Optional;
@@ -66,7 +67,7 @@ class LobbyRevivalTest {
     private boolean warps = true;
     private final LobbyHome home = new LobbyHome(this.plugin, this.scheduler, () -> this.isHome);
     private final LobbyRevival revival =
-            new LobbyRevival(this.scheduler, this.messages, this.home, this.bay, () -> this.warps);
+            new LobbyRevival(this.scheduler, this.messages, this.home, this.bay, TestModes.space(), () -> this.warps);
     private MockedStatic<Bukkit> bukkit;
 
     @BeforeEach
@@ -74,6 +75,8 @@ class LobbyRevivalTest {
         this.bukkit = mockStatic(Bukkit.class);
         this.bukkit.when(Bukkit::getWorlds).thenReturn(List.of(this.main, this.moon, this.lobby));
         when(this.lobby.getGenerator()).thenReturn(new LobbyGenerator(block -> null));
+        when(this.player.getWorld()).thenReturn(this.moon);
+        when(this.moon.getName()).thenReturn("moon");
         when(this.lobby.getSpawnLocation()).thenAnswer(call -> new Location(this.lobby, 0, 101, 0));
         when(this.bay.arrival(this.lobby)).thenReturn(Optional.of(this.capsule));
         when(this.player.hasPermission(WarpCommand.PERMISSION)).thenReturn(true);

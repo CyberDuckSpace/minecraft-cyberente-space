@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.lucky.LuckyGenerator;
 import de.datenente.cyberente.space.lucky.LuckyModule;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
@@ -171,6 +172,7 @@ final class WorldSetup {
                 this.context.messages(),
                 this.context.features(),
                 this.context.buildMode(),
+                SpaceMode.of(this.context.core()),
                 warps,
                 this.context.cyberEnte().getTravelFade());
         lobby.listeners().forEach(this.context::listen);

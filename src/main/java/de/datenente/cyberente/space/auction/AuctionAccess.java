@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.auction;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.menus.Windows;
-import de.datenente.cyberente.space.modes.PlayMode;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -47,14 +47,20 @@ public final class AuctionAccess {
     private final Messages messages;
     private final Windows windows;
     private final Supplier<Optional<MoneyService>> money;
+    private final SpaceMode mode;
     private final BooleanSupplier enabled;
 
     /** @param money empty while the money is switched off */
     public AuctionAccess(
-            Messages messages, Windows windows, Supplier<Optional<MoneyService>> money, BooleanSupplier enabled) {
+            Messages messages,
+            Windows windows,
+            Supplier<Optional<MoneyService>> money,
+            SpaceMode mode,
+            BooleanSupplier enabled) {
         this.messages = messages;
         this.windows = windows;
         this.money = money;
+        this.mode = mode;
         this.enabled = enabled;
     }
 
@@ -76,8 +82,8 @@ public final class AuctionAccess {
             this.messages.send(player, "common.no-permission");
             return false;
         }
-        if (!PlayMode.of(player).hasTrade()) {
-            this.messages.send(player, "lucky.no-trade");
+        if (!this.mode.hasTrade(player)) {
+            this.messages.send(player, "mode.only-space");
             return false;
         }
         if (isOpen()) return true;

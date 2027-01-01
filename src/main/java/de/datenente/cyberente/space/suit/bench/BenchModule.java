@@ -27,9 +27,9 @@ import de.datenente.cyberente.menu.MenuArea;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.menu.SlotPictures;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.gear.Repairs;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.shop.ShopTill;
@@ -40,10 +40,8 @@ import de.datenente.cyberente.space.upgrades.UpgradeKits;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import org.bukkit.Location;
@@ -70,7 +68,7 @@ public final class BenchModule {
             Menus menus,
             MenuArea area,
             SlotPictures pictures,
-            Supplier<Optional<MoneyService>> money,
+            SpaceMode mode,
             Map<PlanetOre, OreItem> ores,
             Predicate<Player> bedrock,
             Predicate<Player> hasPack,
@@ -90,8 +88,8 @@ public final class BenchModule {
         Messages messages = services.messages();
         ModuleItems modules = goods.modules();
         ShopTill till =
-                new ShopTill(BenchCounter.COUNTER, services.logger(), services.scheduler(), messages, services.money());
-        this.counter = new BenchCounter(messages, goods.prices(), services.ores(), services.money(), till);
+                new ShopTill(BenchCounter.COUNTER, services.logger(), services.scheduler(), messages, services.mode());
+        this.counter = new BenchCounter(messages, goods.prices(), services.ores(), services.mode()::money, till);
         BenchTray tray = new BenchTray(new WaitingRoom(services.scheduler()));
         SuitWorkshop workshop = new SuitWorkshop(
                 goods.suits(),

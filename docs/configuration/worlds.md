@@ -19,8 +19,8 @@ Erde, Nether, End und Verdania kommen beim Anlegen in die Gruppe von Mond oder M
 
 `/worlds generate lucky NORMAL LUCKY_ISLANDS`, vorher `luckyIslands` einschalten. Auf Folia über die `bukkit.yml`: `generator: CyberEnte-Space:LUCKY_ISLANDS`.
 
-Die Welt bekommt beim Laden von selbst eine eigene Gruppe mit ihrem Namen. Teilt sie eine mit anderen Welten, bleiben alle Lucky Blocks zu und eine Warnung steht im Log, denn sonst käme die Beute dorthin.
-Prüfen: `/worlds groups`. Mehrere Welten mit Inseln dürfen sich eine Gruppe teilen; `/lucky` führt in die erste.
+Die Welt kommt beim Laden von selbst in den Spielmodus `lucky_block` und seine gleichnamige Gruppe (`modes` und `worldGroups` in der `worlds.json` von Core), auch wenn sie vorher in einer anderen war.
+Nimmt man sie im Betrieb heraus, bleiben alle Lucky Blocks zu, denn sonst käme die Beute in andere Welten. Prüfen: `/worlds groups`. Mehrere Welten mit Inseln teilen sich den Modus; `/lucky` führt in die erste.
 
 ## Zufallsrezepte
 

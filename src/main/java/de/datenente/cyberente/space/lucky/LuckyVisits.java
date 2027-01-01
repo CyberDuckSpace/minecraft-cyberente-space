@@ -25,7 +25,6 @@ package de.datenente.cyberente.space.lucky;
 
 import com.destroystokyo.paper.event.player.PlayerSetSpawnEvent;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.List;
@@ -60,14 +59,14 @@ final class LuckyVisits implements Listener {
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         if (event.getTo().getY() >= FALL_Y || player.isFlying() || player.isDead()) return;
-        if (PlayMode.of(player) == PlayMode.LUCKY) back(player);
+        if (LuckyGenerator.hasIslands(player.getWorld())) back(player);
     }
 
     /** Who rides something, does not move for the server. */
     @EventHandler(ignoreCancelled = true)
     public void onVoid(EntityDamageEvent event) {
         if (event.getCause() != DamageCause.VOID || !(event.getEntity() instanceof Player player)) return;
-        if (PlayMode.of(player) != PlayMode.LUCKY) return;
+        if (!LuckyGenerator.hasIslands(player.getWorld())) return;
         event.setCancelled(true);
         back(player);
     }
@@ -80,22 +79,22 @@ final class LuckyVisits implements Listener {
     /** After everybody who decides for the other worlds. Folia reports no respawns: there it goes on as usual. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onRespawn(PlayerRespawnEvent event) {
-        if (PlayMode.of(event.getPlayer()) != PlayMode.LUCKY) return;
+        if (!LuckyGenerator.hasIslands(event.getPlayer().getWorld())) return;
         event.setRespawnLocation(StartIsland.arrival(event.getPlayer().getWorld()));
     }
 
     /** A bed here would be the one for all other worlds as well. */
     @EventHandler(ignoreCancelled = true)
     public void onSetSpawn(PlayerSetSpawnEvent event) {
-        if (PlayMode.of(event.getPlayer()) == PlayMode.LUCKY) event.setCancelled(true);
+        if (LuckyGenerator.hasIslands(event.getPlayer().getWorld())) event.setCancelled(true);
     }
 
     @EventHandler
     public void onChangedWorld(WorldChangedEvent event) {
         Player player = event.getPlayer();
-        if (PlayMode.of(player) == PlayMode.LUCKY) {
+        if (LuckyGenerator.hasIslands(player.getWorld())) {
             this.messages.send(player, "lucky.welcome");
-        } else if (PlayMode.of(event.getFrom()) == PlayMode.LUCKY) {
+        } else if (LuckyGenerator.hasIslands(event.getFrom())) {
             List.copyOf(player.getActivePotionEffects()).stream()
                     .filter(effect -> !effect.isInfinite())
                     .map(PotionEffect::getType)

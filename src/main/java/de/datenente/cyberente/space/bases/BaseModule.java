@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.PadBuilder;
@@ -97,7 +98,7 @@ public final class BaseModule implements PlaceList {
         this.directory = new BaseDirectory(services.messages(), registry, station, pads, planets, runways);
         services.compass().setHome(this.directory::mainStation);
 
-        BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
+        BaseLoot loot = new BaseLoot(logger, scheduler, SpaceMode.of(services.core())::coins);
         listen(services, loot);
         BaseBuilder builder = new BaseBuilder(
                 logger,

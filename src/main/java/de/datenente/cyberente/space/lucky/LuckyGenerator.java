@@ -45,6 +45,11 @@ public final class LuckyGenerator extends ChunkGenerator {
     private static final int CHUNK_BITS = 4;
     private static final int CHUNK_MASK = 15;
 
+    /** Whether a world has the islands. */
+    public static boolean hasIslands(World world) {
+        return world.getGenerator() instanceof LuckyGenerator;
+    }
+
     @Override
     public void generateSurface(
             @NotNull WorldInfo worldInfo,

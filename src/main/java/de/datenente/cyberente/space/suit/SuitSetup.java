@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.suit.backpack.BackpackListener;
@@ -143,7 +144,7 @@ public final class SuitSetup {
                         menus,
                         area,
                         core.getSlotPictures(),
-                        core::getMoney,
+                        SpaceMode.of(core),
                         services.ores(),
                         core.getBedrockPlayers()::isBedrock,
                         core.getResourcePackPlayers()::hasPack,

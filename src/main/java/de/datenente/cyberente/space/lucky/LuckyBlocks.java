@@ -62,7 +62,7 @@ final class LuckyBlocks implements Listener {
     private final Messages messages;
     private final BuildMode buildMode;
     private final BooleanSupplier enabled;
-    private final LuckyGroup group;
+    private final LuckyMode mode;
     private final LuckyRefill refill;
     private final LuckyItem item;
     private final LuckyDraw draw = new LuckyDraw(LuckyOutcomes.all());
@@ -72,14 +72,14 @@ final class LuckyBlocks implements Listener {
             Messages messages,
             BuildMode buildMode,
             BooleanSupplier enabled,
-            LuckyGroup group,
+            LuckyMode mode,
             LuckyRefill refill,
             LuckyItem item) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.buildMode = buildMode;
         this.enabled = enabled;
-        this.group = group;
+        this.mode = mode;
         this.refill = refill;
         this.item = item;
     }
@@ -89,8 +89,7 @@ final class LuckyBlocks implements Listener {
         Block block = event.getBlock();
         Player player = event.getPlayer();
         if (!LuckyItem.isLuckyBlock(block) || this.buildMode.isOn(player)) return;
-        if (!this.enabled.getAsBoolean()
-                || !this.group.isSeparate(block.getWorld().getName())) {
+        if (!this.enabled.getAsBoolean() || !this.mode.isIn(block.getWorld()) || !this.mode.isIn(player)) {
             event.setCancelled(true);
             player.sendActionBar(this.messages.text("lucky.shut"));
             return;

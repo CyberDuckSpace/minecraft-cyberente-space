@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyPlaces;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -49,7 +50,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class LuckyModule {
 
     /** The worlds of {@code worlds.json} are there by then; those that come later are noticed anyway. */
-    private static final long GROUP_DELAY_TICKS = 2;
+    private static final long MODE_DELAY_TICKS = 2;
 
     /** @param home where players go who leave, asked on the global region */
     public record Services(
@@ -69,21 +70,23 @@ public final class LuckyModule {
         TaskScheduler scheduler = services.scheduler();
         Messages messages = services.messages();
         BooleanSupplier enabled = services.features().when(Feature.LUCKY_ISLANDS);
-        LuckyGroup group =
-                new LuckyGroup(services.plugin().getLogger(), services.core().getWorldsConfig());
+        CyberEnteCore core = services.core();
+        LuckyMode mode = new LuckyMode(
+                services.plugin().getLogger(), core.getPlayModes(), core.getWorldsConfig(), messages.raw("lucky.mode"));
+        mode.start();
         LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis);
         LuckyItem item = new LuckyItem(messages);
-        services.core().getExtraItems().add("lucky_block", enabled, item::create);
-        LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, group, services.home());
+        core.getExtraItems().add("lucky_block", enabled, item::create);
+        LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, mode, services.home());
         List.of(
-                        group,
-                        new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, group, refill, item),
+                        mode,
+                        new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, mode, refill, item),
                         new StartGuard(services.buildMode()),
                         new LuckyVisits(messages, new SpawnReturn(scheduler)),
-                        new LuckyBorder(messages),
+                        new LuckyBorder(messages, SpaceMode.of(core)),
                         guide(services, journey))
                 .forEach(listener -> listen(services.plugin(), listener));
-        scheduler.runGlobalLater(group::ensureAll, GROUP_DELAY_TICKS);
+        scheduler.runGlobalLater(mode::addLoaded, MODE_DELAY_TICKS);
         refill.start();
         this.command = new SwitchedCommand(new LuckyCommand(messages, journey), enabled);
     }

@@ -24,7 +24,6 @@
 package de.datenente.cyberente.space.lucky;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.modes.PlayMode;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -53,6 +52,6 @@ public final class LuckyItem {
 
     /** On the region of the block. */
     public static boolean isLuckyBlock(Block block) {
-        return block.getType() == BLOCK && PlayMode.of(block.getWorld()) == PlayMode.LUCKY;
+        return block.getType() == BLOCK && LuckyGenerator.hasIslands(block.getWorld());
     }
 }

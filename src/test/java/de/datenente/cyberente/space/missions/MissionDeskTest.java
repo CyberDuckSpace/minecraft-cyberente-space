@@ -42,6 +42,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.waiting.PlayerData;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -105,6 +106,7 @@ class MissionDeskTest {
             this.database,
             this.rules,
             this.wallet,
+            TestModes.space(),
             this.board,
             this.gear,
             this.runs,

@@ -30,6 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -61,6 +62,7 @@ public final class LobbySetup {
             Messages messages,
             Features features,
             BuildMode buildMode,
+            SpaceMode mode,
             BooleanSupplier warps,
             TravelFade fade) {
         Logger logger = plugin.getLogger();
@@ -72,7 +74,7 @@ public final class LobbySetup {
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
-        this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, warps);
+        this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
         for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME, Feature.BATTERY)) {
             features.onChange(feature, on -> renovate());
