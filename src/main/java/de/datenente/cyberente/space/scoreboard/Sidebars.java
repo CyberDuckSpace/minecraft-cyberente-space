@@ -30,6 +30,8 @@ import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.scoreboard.ObjectiveCopy;
+import de.datenente.cyberente.scoreboard.TeamCopy;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import java.util.Arrays;
