@@ -51,7 +51,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-/** The menus of {@code /race}: open races, the settings of an own one, and the waiting room. On the player's thread. */
+/** The menus of {@code /game race}: open races, the settings of an own one, and the waiting room. On the player's thread. */
 final class RaceMenu {
 
     private final Messages messages;

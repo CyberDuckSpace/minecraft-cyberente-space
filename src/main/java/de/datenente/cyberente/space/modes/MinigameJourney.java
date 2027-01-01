@@ -21,75 +21,89 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.lucky;
+package de.datenente.cyberente.space.modes;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import org.bukkit.Bukkit;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.jspecify.annotations.Nullable;
 
-/** The way into the minigame and back. */
-final class LuckyJourney {
+/** The way into a minigame and back. */
+public final class MinigameJourney {
+
+    /** Where the minigame is. */
+    public interface Destination {
+
+        Component name();
+
+        /** Whether the world belongs to the minigame, also while it is closed. From any thread. */
+        boolean isHere(World world);
+
+        /** The world players come to; empty while the minigame is closed. From any thread. */
+        Optional<World> world();
+
+        /** Where this player arrives, asked on his thread. */
+        CompletableFuture<Location> arrival(Player player, World world);
+    }
 
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final TravelFade fade;
-    private final BooleanSupplier enabled;
-    private final LuckyMode mode;
     private final Supplier<Location> home;
+    private final Destination destination;
 
     /** @param home where players go who leave, asked on the global region */
-    LuckyJourney(
+    public MinigameJourney(
             TaskScheduler scheduler,
             Messages messages,
             TravelFade fade,
-            BooleanSupplier enabled,
-            LuckyMode mode,
-            Supplier<Location> home) {
+            Supplier<Location> home,
+            Destination destination) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.fade = fade;
-        this.enabled = enabled;
-        this.mode = mode;
         this.home = home;
+        this.destination = destination;
     }
 
-    /** The first world with islands and inventories of its own, if they are switched on. From any thread. */
-    Optional<World> world() {
-        if (!this.enabled.getAsBoolean()) return Optional.empty();
-        return Bukkit.getWorlds().stream()
-                .filter(world -> LuckyGenerator.hasIslands(world) && this.mode.isIn(world))
-                .findFirst();
+    /** Whether there is somewhere to go. From any thread. */
+    public boolean isOpen() {
+        return this.destination.world().isPresent();
     }
 
     /** On the player's thread. */
-    void enter(Player player) {
-        if (LuckyGenerator.hasIslands(player.getWorld())) {
-            this.messages.send(player, "lucky.already-here");
+    public void enter(Player player) {
+        if (this.destination.isHere(player.getWorld())) {
+            this.messages.send(player, "game.already-here");
             return;
         }
-        travel(player, () -> world().map(StartIsland::arrival).orElse(null));
+        this.destination
+                .world()
+                .ifPresentOrElse(
+                        world -> this.destination
+                                .arrival(player, world)
+                                .thenAccept(place -> this.scheduler.runOn(player, () -> depart(player, place), null)),
+                        () -> this.messages.send(player, "game.closed", this.destination.name()));
     }
 
-    /** On the player's thread. */
-    void leave(Player player) {
-        if (LuckyGenerator.hasIslands(player.getWorld())) travel(player, this.home);
-        else this.messages.send(player, "lucky.not-there");
-    }
-
-    private void travel(Player player, Supplier<@Nullable Location> place) {
+    /**
+     * On the player's thread.
+     *
+     * @return false if he is somewhere else
+     */
+    public boolean leave(Player player) {
+        if (!this.destination.isHere(player.getWorld())) return false;
         this.scheduler.runGlobal(() -> {
-            Location target = place.get();
-            if (target == null) this.messages.send(player, "lucky.no-world");
-            else this.scheduler.runOn(player, () -> depart(player, target), null);
+            Location target = this.home.get();
+            this.scheduler.runOn(player, () -> depart(player, target), null);
         });
+        return true;
     }
 
     private void depart(Player player, Location target) {

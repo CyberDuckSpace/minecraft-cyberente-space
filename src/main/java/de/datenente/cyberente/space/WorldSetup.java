@@ -32,6 +32,7 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.life.LifeConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyHome;
@@ -42,6 +43,7 @@ import de.datenente.cyberente.space.lucky.LuckyLook;
 import de.datenente.cyberente.space.lucky.LuckyModule;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.MinigameBorder;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
@@ -199,26 +201,35 @@ final class WorldSetup {
     }
 
     /**
-     * The minigame with the Lucky Blocks; returns {@code /lucky}.
+     * The games; the Lucky Block islands are there already.
      *
-     * @param isInPack whether the players get a pack with its models
+     * @param isInPack whether the players get a pack with what belongs to the games
      */
-    Command lucky(StationNpcs npcs, BooleanSupplier isInPack) {
+    GamesModule games(StationNpcs npcs, BooleanSupplier isInPack) {
+        this.context.listen(new MinigameBorder(this.context.messages(), SpaceMode.of(this.context.core())));
+        GamesModule games = new GamesModule(new GamesModule.Services(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.cyberEnte().getQuickMenu(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                npcs));
         LuckyLook look = new LuckyLook(isInPack);
         addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(look), false), Feature.LUCKY_ISLANDS);
-        return new LuckyModule(new LuckyModule.Services(
-                        this.context.plugin(),
-                        this.context.core(),
-                        this.context.scheduler(),
-                        this.context.messages(),
-                        this.context.features(),
-                        this.context.buildMode(),
-                        this.context.cyberEnte().getTravelFade(),
-                        npcs,
-                        look,
-                        isInPack,
-                        this.context.cyberEnte().getMainSpawn()::location))
-                .command();
+        LuckyModule.start(new LuckyModule.Services(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                this.context.buildMode(),
+                this.context.cyberEnte().getTravelFade(),
+                games,
+                look,
+                isInPack,
+                this.context.cyberEnte().getMainSpawn()::location));
+        return games;
     }
 
     private void addWorldType(WorldType type, Feature feature) {

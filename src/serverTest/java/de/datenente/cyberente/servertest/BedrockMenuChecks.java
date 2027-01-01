@@ -188,7 +188,8 @@ final class BedrockMenuChecks {
                 .map(Walk::new);
         Stream<Walk> races = SpaceServerTest.FOLIA
                 ? Stream.empty()
-                : Stream.of(new Walk("race", "Rennen erstellen"), new Walk("race", "Allein auf Zeit", "Bestzeiten"));
+                : Stream.of(
+                        new Walk("game", "Rennen erstellen"), new Walk("game race", "Allein auf Zeit", "Bestzeiten"));
         return Stream.concat(walks, races).toList();
     }
 

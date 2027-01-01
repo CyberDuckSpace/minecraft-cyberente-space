@@ -27,27 +27,20 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
-import de.datenente.cyberente.space.build.SignText;
 import de.datenente.cyberente.space.moon.station.BlockPos;
-import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.block.Sign;
 import org.bukkit.event.Listener;
 
 /** The {@link BayBlueprint} in the lobby worlds: players who died arrive there. */
 public final class LobbyBay {
-
-    private static final int CHUNK_MASK = 15;
 
     private final Messages messages;
     private final LobbyExtension room;
@@ -88,25 +81,13 @@ public final class LobbyBay {
 
     // region Signs
     private void label(Chunk chunk) {
-        write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("space-station.bay.title")));
-        write(
+        LobbySigns.write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("space-station.bay.title")));
+        LobbySigns.write(
                 chunk,
                 BayBlueprint.EXIT_SIGN,
                 List.of(
                         this.messages.text("space-station.bay.exit"),
                         this.messages.text("space-station.bay.exit-spawn")));
-    }
-
-    /** Below an empty line, if the sign is in this chunk. */
-    private static void write(Chunk chunk, BlockPos relative, List<Component> lines) {
-        BlockPos pos = LobbyExtension.inWorld(relative);
-        if (!ChunkPos.of(pos).equals(new ChunkPos(chunk.getX(), chunk.getZ()))) return;
-        if (!(chunk.getBlock(pos.x() & CHUNK_MASK, pos.y(), pos.z() & CHUNK_MASK)
-                        .getState()
-                instanceof Sign sign)) return;
-        List<Component> text = new ArrayList<>(List.of(Component.empty()));
-        text.addAll(lines);
-        SignText.write(sign, text);
     }
     // endregion
 }

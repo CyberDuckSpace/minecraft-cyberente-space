@@ -40,7 +40,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /race [join <player>|leave|reset]}. */
+/** {@code /game race [join <player>|leave|reset]}; {@code /race} from before does the same. */
 final class RaceCommand extends Command implements TreeCommand {
 
     static final String PERMISSION = "cyberente.race";
@@ -55,7 +55,7 @@ final class RaceCommand extends Command implements TreeCommand {
     private final Messages messages;
 
     RaceCommand(RaceMenu menu, WaitingRoom waiting, Races races, Messages messages) {
-        super("race", messages.raw("command.race.description"), messages.raw("command.race.usage"), List.of());
+        super("race", messages.raw("command.race.description"), messages.raw("command.game-race.usage"), List.of());
         this.setPermission(PERMISSION);
         this.menu = menu;
         this.waiting = waiting;
@@ -78,7 +78,7 @@ final class RaceCommand extends Command implements TreeCommand {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case JOIN -> join(player, args);
             case LEAVE -> {
-                if (!this.races.leave(player) && !this.waiting.leave(player)) none(player);
+                if (!leave(player)) none(player);
             }
             case RESET -> {
                 if (!this.races.reset(player)) none(player);
@@ -86,6 +86,11 @@ final class RaceCommand extends Command implements TreeCommand {
             default -> this.messages.send(player, "common.usage", this.getUsage());
         }
         return true;
+    }
+
+    /** Out of the race or the waiting room; false if the player is in neither. On the player's thread. */
+    boolean leave(Player player) {
+        return this.races.leave(player) || this.waiting.leave(player);
     }
 
     private void none(Player player) {

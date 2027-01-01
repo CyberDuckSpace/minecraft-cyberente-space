@@ -48,7 +48,7 @@ public final class BenchPack {
     static final Version TOWN = Version.of(6, 4, 0);
 
     /** The first one that has the Lucky Block and the skin of Felix. */
-    static final Version LUCKY = Version.of(6, 7, 0);
+    static final Version GAMES = Version.of(6, 7, 0);
 
     private static final String ENTRY = "resourcepack";
 
@@ -91,9 +91,9 @@ public final class BenchPack {
         return has(TOWN);
     }
 
-    /** The same for the Lucky Block and Felix. */
-    public boolean hasLuckyBlocks() {
-        return has(LUCKY);
+    /** The same for the Lucky Block and those who lead to the games. */
+    public boolean hasGames() {
+        return has(GAMES);
     }
 
     private boolean has(Version since) {

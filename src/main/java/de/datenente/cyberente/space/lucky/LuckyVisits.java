@@ -27,7 +27,6 @@ import com.destroystokyo.paper.event.player.PlayerSetSpawnEvent;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
-import java.util.List;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -37,11 +36,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.potion.PotionEffect;
 
 /**
- * Coming, falling, dying and leaving: all ways lead to the start island, and no effect of a Lucky Block goes along into
- * another world.
+ * Coming, falling and dying: all ways lead to the start island.
  */
 final class LuckyVisits implements Listener {
 
@@ -98,13 +95,6 @@ final class LuckyVisits implements Listener {
     @EventHandler
     public void onChangedWorld(WorldChangedEvent event) {
         Player player = event.getPlayer();
-        if (LuckyGenerator.hasIslands(player.getWorld())) {
-            this.messages.send(player, "lucky.welcome");
-        } else if (LuckyGenerator.hasIslands(event.getFrom())) {
-            List.copyOf(player.getActivePotionEffects()).stream()
-                    .filter(effect -> !effect.isInfinite())
-                    .map(PotionEffect::getType)
-                    .forEach(player::removePotionEffect);
-        }
+        if (LuckyGenerator.hasIslands(player.getWorld())) this.messages.send(player, "lucky.welcome-game");
     }
 }

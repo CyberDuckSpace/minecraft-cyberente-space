@@ -39,7 +39,7 @@ public enum Feature implements Switch<Feature> {
     BEDROCK_CARS("feature.bedrock-cars", CARS),
     BOATS("feature.boats", VEHICLE),
     /** Races against others and the clock, in a world of their own. */
-    RACES("feature.races", CARS),
+    RACES("feature.car-races", CARS),
     UFO("feature.ufo", VEHICLE),
     /** Scout, rescue ship, freighter and fighter. */
     SHIPS("feature.ships", VEHICLE),
@@ -101,7 +101,7 @@ public enum Feature implements Switch<Feature> {
     /** The station takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
     SPACE_STATION_HOME("feature.space-station-home", SPACE_STATION),
     /** The minigame on floating islands with Lucky Blocks; what keeps its items there holds also while it is off. */
-    LUCKY_ISLANDS("feature.lucky-islands", null),
+    LUCKY_ISLANDS("feature.lucky-block", null),
     /** Crafting space suits; finished ones keep their effect. */
     SUIT("feature.suit", null),
     /** Suits of other armor, modules for them and the suit bench. What is built in stays in the suits while it is off. */

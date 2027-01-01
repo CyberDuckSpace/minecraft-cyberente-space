@@ -33,6 +33,7 @@ import de.datenente.cyberente.configuration.WorldsConfig;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.modes.PlayMode;
 import de.datenente.cyberente.modes.PlayModes;
+import de.datenente.cyberente.space.modes.MinigameMode;
 import de.datenente.cyberente.utils.worlds.WorldType;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
 import java.nio.file.Path;
@@ -52,7 +53,7 @@ class LuckyModeTest {
 
     private WorldsConfig worlds;
     private PlayModes modes;
-    private LuckyMode mode;
+    private MinigameMode mode;
 
     @BeforeEach
     void load() {
@@ -62,7 +63,7 @@ class LuckyModeTest {
         this.worlds = new WorldsConfig(logger, this.folder, types);
         this.modes = new PlayModes(logger, mock(Messages.class));
         this.modes.start(this.worlds);
-        this.mode = new LuckyMode(logger, this.modes, this.worlds, "Lucky Block");
+        this.mode = LuckyMode.create(logger, this.modes, this.worlds, "Lucky Block");
     }
 
     private static World world(String name, ChunkGenerator generator) {

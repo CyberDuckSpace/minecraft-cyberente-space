@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.lucky;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.modes.MinigameMode;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
@@ -62,7 +63,7 @@ final class LuckyBlocks implements Listener {
     private final Messages messages;
     private final BuildMode buildMode;
     private final BooleanSupplier enabled;
-    private final LuckyMode mode;
+    private final MinigameMode mode;
     private final LuckyRefill refill;
     private final LuckyItem item;
     private final LuckyDraw draw = new LuckyDraw(LuckyOutcomes.all());
@@ -72,7 +73,7 @@ final class LuckyBlocks implements Listener {
             Messages messages,
             BuildMode buildMode,
             BooleanSupplier enabled,
-            LuckyMode mode,
+            MinigameMode mode,
             LuckyRefill refill,
             LuckyItem item) {
         this.scheduler = scheduler;

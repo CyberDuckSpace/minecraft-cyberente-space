@@ -150,8 +150,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases",
-                "suit", "auction", "town")) {
+                "space", "vehicle", "mission", "game", "race", "recipes", "worlds", "sidebar", "return",
+                "build", "shop", "bases", "suit", "auction", "town")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -237,12 +237,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("recipes", () -> new RecipeChecks(this).run());
         group("snacks", () -> new SnackChecks(this).run());
         group("lucky", () -> new LuckyChecks(this).run(LOBBY));
+        group("games", () -> new GameChecks(this).run(LOBBY));
     }
 
     @Override
     protected Set<String> needs(String group) {
         return switch (group) {
             case "terrain", "planets", "lucky" -> Set.of("worlds");
+            case "games" -> Set.of("lucky");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");

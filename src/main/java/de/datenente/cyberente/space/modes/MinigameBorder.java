@@ -21,11 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.lucky;
+package de.datenente.cyberente.space.modes;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.snacks.SnackRecipes;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
+import java.util.List;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -42,25 +43,26 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
+import org.bukkit.potion.PotionEffect;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Keeps the things of Space out of the islands and the items of the islands in: no portal, and none of the vehicles and boxes that
- * carry something into another world. Inventory, ender chest and coins are separated by Core; shops, auction house and races ask
- * {@link SpaceMode#hasTrade} themselves. All of this also holds while the islands are switched off.
+ * Keeps the things of Space out of all minigames and their items in: no portal, and none of the vehicles and boxes that carry
+ * something into another world. Inventory, ender chest and purse are separated by Core; shops, auction house and races ask
+ * {@link SpaceMode#hasTrade} themselves. All of this also holds while a minigame is switched off.
  */
-final class LuckyBorder implements Listener {
+public final class MinigameBorder implements Listener {
 
     /** Of Core, CyberEnte and this plugin. */
     private static final String OWN_NAMESPACE = "cyberente";
 
-    /** Money of Core: every mode has its own, and Core knows which item is from where. */
+    /** Money of Core, which knows which item is from where. */
     private static final NamespacedKey COIN = new NamespacedKey(OWN_NAMESPACE, "space_coin");
 
     private final Messages messages;
     private final SpaceMode space;
 
-    LuckyBorder(Messages messages, SpaceMode space) {
+    public MinigameBorder(Messages messages, SpaceMode space) {
         this.messages = messages;
         this.space = space;
     }
@@ -76,7 +78,7 @@ final class LuckyBorder implements Listener {
     // region Ways out
     /**
      * What is on the cursor or in the crafting grid and has no room in the inventory falls down here and not in the other
-     * world. Folia has no such event, there {@link LuckyJourney} does it.
+     * world. Folia has no such event, there {@link MinigameJourney} does it.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onLeave(PlayerTeleportEvent event) {
@@ -88,7 +90,9 @@ final class LuckyBorder implements Listener {
     /** Called every tick for players, items and mobs inside one. */
     @EventHandler(ignoreCancelled = true)
     public void onPortal(EntityPortalEnterEvent event) {
-        if (!this.space.hasTrade(event.getEntity().getWorld())) event.setCancelled(true);
+        if (this.space.hasTrade(event.getEntity().getWorld())) return;
+        event.setCancelled(true);
+        if (event.getEntity() instanceof Player player) tell(player, "mode.no-portal");
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -96,6 +100,17 @@ final class LuckyBorder implements Listener {
         if (!this.space.hasTrade(event.getWorld())) event.setCancelled(true);
     }
     // endregion
+
+    /** No effect of a minigame goes along into another world. */
+    @EventHandler
+    public void onChangedWorld(WorldChangedEvent event) {
+        Player player = event.getPlayer();
+        if (this.space.hasTrade(event.getFrom()) || this.space.isSameMode(event.getFrom(), player.getWorld())) return;
+        List.copyOf(player.getActivePotionEffects()).stream()
+                .filter(effect -> !effect.isInfinite())
+                .map(PotionEffect::getType)
+                .forEach(player::removePotionEffect);
+    }
 
     // region Things of this plugin
     /** Vehicles, boxes and devices, if an admin has brought some: they belong to space. */
@@ -105,7 +120,7 @@ final class LuckyBorder implements Listener {
         if (item == null || !isClosed(event.getPlayer()) || !isOwnDevice(item)) return;
         event.setCancelled(true);
         event.setUseItemInHand(Result.DENY);
-        tell(event.getPlayer(), "lucky.no-space-item");
+        tell(event.getPlayer(), "mode.no-space-item");
     }
 
     private static boolean isOwnDevice(ItemStack item) {

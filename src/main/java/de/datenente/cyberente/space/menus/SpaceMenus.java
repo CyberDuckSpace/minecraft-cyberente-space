@@ -37,7 +37,9 @@ public final class SpaceMenus {
     private static final String ID = "space";
     private static final String MISSIONS = "missions";
     private static final String SUIT = "suit";
-    private static final String RACES = "races";
+
+    /** Never change it, the settings of the players are saved with it. There were only the races at first. */
+    private static final String GAMES = "races";
 
     /** All plugins put their destinations there. */
     private static final String TRAVEL = "travel";
@@ -61,9 +63,9 @@ public final class SpaceMenus {
         return area(core, messages, SUIT, "settings.area.suit", Material.NETHERITE_CHESTPLATE);
     }
 
-    /** For {@code /race}. */
-    public static Menus races(CyberEnteCore core, Messages messages) {
-        return share(core, messages, RACES, "settings.area.races", Material.CLOCK);
+    /** For {@code /game} and everything below it. */
+    public static Menus games(CyberEnteCore core, Messages messages) {
+        return share(core, messages, GAMES, "settings.area.games", Material.CLOCK);
     }
 
     private static Menus share(CyberEnteCore core, Messages messages, String id, String nameKey, Material icon) {

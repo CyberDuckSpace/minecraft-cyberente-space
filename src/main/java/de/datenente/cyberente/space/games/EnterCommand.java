@@ -21,34 +21,27 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.lucky;
+package de.datenente.cyberente.space.games;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import de.datenente.cyberente.commands.brigadier.Nodes;
-import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
+import java.util.function.Consumer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /lucky}: to the Lucky Block islands, {@code /lucky leave}: back. */
-public final class LuckyCommand extends Command implements TreeCommand {
-
-    public static final String PERMISSION = "cyberente.lucky";
-
-    private static final String LEAVE = "leave";
+/** {@code /game <word>} of a game that can do nothing else but let players in. */
+public final class EnterCommand extends Command {
 
     private final Messages messages;
-    private final LuckyJourney journey;
+    private final Consumer<Player> entrance;
 
-    LuckyCommand(Messages messages, LuckyJourney journey) {
-        super("lucky", messages.raw("command.lucky.description"), messages.raw("command.lucky.usage"), List.of());
-        this.setPermission(PERMISSION);
+    public EnterCommand(String word, String permission, Messages messages, Consumer<Player> entrance) {
+        super(word, "", "/game " + word, List.of());
+        this.setPermission(permission);
         this.messages = messages;
-        this.journey = journey;
+        this.entrance = entrance;
     }
 
     @Override
@@ -56,14 +49,8 @@ public final class LuckyCommand extends Command implements TreeCommand {
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
         if (!this.testPermission(sender)) return true;
         if (!(sender instanceof Player player)) this.messages.send(sender, "common.player-only");
-        else if (args.length == 0) this.journey.enter(player);
-        else if (args[0].equalsIgnoreCase(LEAVE)) this.journey.leave(player);
+        else if (args.length == 0) this.entrance.accept(player);
         else this.messages.send(player, "common.usage", this.getUsage());
         return true;
-    }
-
-    @Override
-    public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(nodes.literal(LEAVE));
     }
 }

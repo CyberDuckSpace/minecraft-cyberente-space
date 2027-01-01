@@ -104,7 +104,7 @@ public final class WaitingRoom implements Listener {
             return true;
         }
         if (!this.races.isRacing(player.getUniqueId())) return false;
-        this.messages.send(player, "race.busy");
+        this.messages.send(player, "race.still-driving");
         return true;
     }
 
@@ -114,7 +114,7 @@ public final class WaitingRoom implements Listener {
         if (isBusy(host)) return;
         RaceSettings settings = this.cashier.money().isPresent() ? wanted : wanted.withoutStake();
         if (this.rooms.open(member(host), settings, this.clock.instant()).isEmpty()) {
-            this.messages.send(host, "race.room.elsewhere");
+            this.messages.send(host, "race.room.already-waiting");
             return;
         }
         this.partyOf
@@ -132,7 +132,7 @@ public final class WaitingRoom implements Listener {
             Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), other.id());
             if (room.isEmpty()) continue;
             if (isFree && this.rooms.join(room.get().id(), member(player)) == Joining.JOINED) {
-                this.messages.send(player, "race.room.party", host.getName());
+                this.messages.send(player, "race.room.with-party", host.getName());
             } else {
                 sendInvitation(player, room.get());
             }
@@ -166,7 +166,7 @@ public final class WaitingRoom implements Listener {
             case GONE -> this.messages.send(player, "race.room.gone");
             case FULL -> this.messages.send(player, "race.room.full");
             case NOT_INVITED -> this.messages.send(player, "race.room.not-invited");
-            case ELSEWHERE -> this.messages.send(player, "race.room.elsewhere");
+            case ELSEWHERE -> this.messages.send(player, "race.room.already-waiting");
         }
         return joining == Joining.JOINED;
     }
@@ -220,9 +220,9 @@ public final class WaitingRoom implements Listener {
         Component text = this.cashier
                 .money()
                 .filter(money -> stake > 0)
-                .map(money -> this.messages.text("race.room.invitation-stake", host, money.format(stake)))
-                .orElseGet(() -> this.messages.text("race.room.invitation", host));
-        guest.sendMessage(text.clickEvent(ClickEvent.runCommand("/race join " + host)));
+                .map(money -> this.messages.text("race.room.invited-stake", host, money.format(stake)))
+                .orElseGet(() -> this.messages.text("race.room.invited", host));
+        guest.sendMessage(text.clickEvent(ClickEvent.runCommand("/game race join " + host)));
     }
 
     public void kick(Player host, Member guest) {

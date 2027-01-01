@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
+import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
@@ -196,7 +197,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
-        Command luckyCommand = worlds.lucky(npcs, gear.pack()::hasLuckyBlocks);
+        GamesModule games = worlds.games(npcs, gear.pack()::hasGames);
+        Command recipesCommand = worlds.recipes();
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -228,8 +230,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 vehicleModule,
                 missionSetup.heavyObjects(),
                 StorageConfig.load(config, dataDirectory, getLogger()));
-        RaceModule raceModule = tradeSetup.races(vehicleModule);
+        RaceModule raceModule = tradeSetup.races(vehicleModule, games, gear.pack()::hasGames);
         this.races = raceModule;
+        games.start();
         PondTimes pondTimes = townSetup.times(raceModule.times());
         townSetup.trade(missionModule, shopModule, pondTimes);
         Command townCommand = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
@@ -240,7 +243,6 @@ public final class CyberEnteSpace extends JavaPlugin {
         extraSetup.chickens();
         extraSetup.snacks();
         missionSetup.life(missionModule.board());
-        Command recipesCommand = worlds.recipes();
         FlagModule flagModule = extraSetup.flags();
         this.flags = flagModule;
         if (flagModule != null) FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
@@ -254,14 +256,14 @@ public final class CyberEnteSpace extends JavaPlugin {
                 shopModule.command(),
                 suitSetup.command(),
                 auctionCommand,
-                raceModule.command(),
-                recipesCommand,
                 worldsCommand,
                 sidebarCommand,
                 townCommand,
                 lobby.returnCommand(),
-                luckyCommand,
+                recipesCommand,
+                games.command(),
                 new BuildCommand(this.buildMode, messages)));
+        commands.offer(List.of(raceModule.command()));
         commands.root();
         commands.help(flagModule != null);
     }

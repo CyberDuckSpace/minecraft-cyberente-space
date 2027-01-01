@@ -122,6 +122,11 @@ final class CommandSetup {
 
     void register(List<Command> commands) {
         this.context.cyberEnte().getHelp().addCommands(commands);
+        offer(commands);
+    }
+
+    /** Without the help: commands from before that are somewhere else by now still work, but nothing names them. */
+    void offer(List<Command> commands) {
         this.context
                 .plugin()
                 .getLifecycleManager()
