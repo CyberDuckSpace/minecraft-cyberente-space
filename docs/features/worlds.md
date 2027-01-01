@@ -108,6 +108,6 @@ Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bi
 
 ## Zufallsrezepte-Welt
 
-In einer eigenen Welt ergibt jedes Rezept an Werkbank und Crafter ein anderes Item, fest pro Welt und Seed. `/recipes` zeigt, was man schon entdeckt hat. Nur einzeln craften (kein Shift-Klick),
-Endertruhen und Portale sind gesperrt; Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …) bleiben normal. [Einrichten](../configuration/worlds.md#zufallsrezepte),
+In einer eigenen Welt ergibt jedes Rezept an Werkbank und Crafter ein anderes Item, fest pro Welt und Seed. `/recipes` zeigt, was man schon entdeckt hat. Endertruhen und Portale
+sind gesperrt; Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …) bleiben normal. [Einrichten](../configuration/worlds.md#zufallsrezepte),
 [Technik](../random-recipes.md).

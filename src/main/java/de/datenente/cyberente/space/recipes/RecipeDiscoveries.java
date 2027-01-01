@@ -64,16 +64,16 @@ public final class RecipeDiscoveries {
 
     /** What the player found out in this world, oldest first; without outdated entries. */
     List<Discovery> of(Player player, String world, RandomRecipeMapping mapping) {
-        return read(player).stream()
+        return parse(stored(player)).stream()
                 .filter(discovery -> discovery.world().equals(world) && discovery.fits(mapping))
                 .toList();
     }
 
     /** Remembers a craft; outdated entries of the same world are dropped. */
     void add(Player player, Discovery discovery, RandomRecipeMapping mapping) {
-        List<Discovery> known = read(player);
-        if (known.contains(discovery)) return;
-        List<String> updated = with(known, discovery, mapping).stream()
+        List<String> stored = stored(player);
+        if (stored.contains(discovery.serialize())) return;
+        List<String> updated = with(parse(stored), discovery, mapping).stream()
                 .map(Discovery::serialize)
                 .toList();
         player.getPersistentDataContainer().set(this.key, PersistentDataType.LIST.strings(), updated);
@@ -86,9 +86,11 @@ public final class RecipeDiscoveries {
         return updated;
     }
 
-    private List<Discovery> read(Player player) {
-        List<String> stored = player.getPersistentDataContainer()
-                .getOrDefault(this.key, PersistentDataType.LIST.strings(), List.of());
+    private List<String> stored(Player player) {
+        return player.getPersistentDataContainer().getOrDefault(this.key, PersistentDataType.LIST.strings(), List.of());
+    }
+
+    private static List<Discovery> parse(List<String> stored) {
         return stored.stream().map(Discovery::parse).flatMap(Optional::stream).toList();
     }
 }

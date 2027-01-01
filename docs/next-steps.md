@@ -83,7 +83,8 @@
 - **Flaggen:** Modell auf Bedrock, Abbauen per Tippen, ob es sich mit `flagWind` weich dreht.
 - **Seitenleiste:** Bedrock.
 - **Schalter:** Menüknopf beim Umschalten.
-- **Zufallsrezepte:** Shift-Klick nachbauen ([Phase 2](random-recipes.md)). Prüfen: Crafter, 2×2-Feld, Strg+Q, Portale (Spieler, Items, Mobs), Shulkerkiste färben, Werkzeug reparieren. Welt anlegen: `/worlds generate chaos NORMAL NONE`,
+- **Zufallsrezepte:** nur mit echten Clients: Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping. Alles andere spielt der
+  Servertest ohne Client durch. Welt anlegen: `/worlds generate chaos NORMAL NONE`,
   `/worlds groups add chaos`, `/worlds group chaos add chaos`, `/recipes reshuffle chaos`.
 
 ## Bekannte Grenzen

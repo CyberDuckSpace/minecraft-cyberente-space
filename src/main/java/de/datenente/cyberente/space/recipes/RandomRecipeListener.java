@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.recipes;
 
 import de.datenente.cyberente.messages.Messages;
-import org.bukkit.Material;
+import io.papermc.paper.event.inventory.ItemCraftedEvent;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -32,10 +32,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.entity.EntityPortalEnterEvent;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
+import org.bukkit.inventory.ComplexRecipe;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
@@ -57,7 +56,7 @@ public final class RandomRecipeListener implements Listener {
     }
 
     // region Crafting
-    /** Shows the swapped result. */
+    /** Shows the swapped result. The game hands out what is shown, also with a shift click. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onPrepare(PrepareItemCraftEvent event) {
         CraftingInventory inventory = event.getInventory();
@@ -68,24 +67,24 @@ public final class RandomRecipeListener implements Listener {
         this.recipes.replace(world, recipe, result).ifPresent(inventory::setResult);
     }
 
-    /** Taking the result; crafting several at once is refused, the server would hand out the normal result again. */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onCraft(CraftItemEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)) return;
+    /**
+     * Remembers what came out. The game calls this only for what the player really got, for each round of a shift click and
+     * before it takes the ingredients; it asks {@link #onPrepare} again before the next round.
+     */
+    @EventHandler
+    public void onCrafted(ItemCraftedEvent event) {
+        Player player = event.getPlayer();
         World world = player.getWorld();
-        ItemStack original = event.getRecipe().getResult();
-        ItemStack swapped =
-                this.recipes.replace(world, event.getRecipe(), original).orElse(null);
-        if (swapped == null) return;
-        if (event.isShiftClick() || event.getClick() == ClickType.CONTROL_DROP) {
-            event.setCancelled(true);
-            this.messages.send(player, "recipes.no-shift");
-            return;
-        }
-        Material result = swapped.getType();
-        RecipeDiscoveries.Discovery discovery =
-                new RecipeDiscoveries.Discovery(world.getName(), original.getType(), result);
-        this.recipes.mapping(world).ifPresent(mapping -> this.discoveries.add(player, discovery, mapping));
+        RandomRecipeMapping mapping = this.recipes.mapping(world).orElse(null);
+        if (mapping == null) return;
+        if (!(player.getOpenInventory().getTopInventory() instanceof CraftingInventory grid)) return;
+        Recipe recipe = grid.getRecipe();
+        if (recipe == null || recipe instanceof ComplexRecipe) return;
+        RecipeDiscoveries.Discovery discovery = new RecipeDiscoveries.Discovery(
+                world.getName(),
+                recipe.getResult().getType(),
+                event.getCraftedItem().getType());
+        if (discovery.fits(mapping)) this.discoveries.add(player, discovery, mapping);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
