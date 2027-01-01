@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +45,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -180,7 +180,7 @@ public final class LobbyArrival implements Listener {
     // region Saved place
     /** Whoever leaves the lobby in another way has decided where to go. */
     @EventHandler
-    public void onChangedWorld(PlayerChangedWorldEvent event) {
+    public void onChangedWorld(WorldChangedEvent event) {
         if (!LobbyGenerator.isLobby(event.getFrom())) return;
         PersistentDataContainer data = event.getPlayer().getPersistentDataContainer();
         data.remove(WORLD_KEY);

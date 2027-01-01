@@ -60,6 +60,7 @@ import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
+import de.datenente.cyberente.space.worlds.WorldChanges;
 import de.datenente.cyberente.utils.Shutdown;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -146,6 +147,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new StationRooms());
 
         context.listen(this.buildMode);
+        context.listen(new WorldChanges(taskScheduler));
         CommandSetup commands = new CommandSetup(context);
         WorldSetup worlds = new WorldSetup(context);
         Moon moon = worlds.moon();

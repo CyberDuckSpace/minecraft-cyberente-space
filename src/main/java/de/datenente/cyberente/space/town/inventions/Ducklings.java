@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.town.inventions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.town.residents.Ducks;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,7 +35,6 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -101,7 +101,7 @@ final class Ducklings implements Listener {
     }
 
     @EventHandler
-    public void onWorld(PlayerChangedWorldEvent event) {
+    public void onWorld(WorldChangedEvent event) {
         putAway(event.getPlayer());
     }
 }

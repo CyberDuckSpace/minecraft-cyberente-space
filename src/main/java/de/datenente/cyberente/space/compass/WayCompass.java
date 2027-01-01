@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.gear.GearSweep;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -325,7 +325,7 @@ public final class WayCompass implements Listener {
     }
 
     @EventHandler
-    public void onChangedWorld(PlayerChangedWorldEvent event) {
+    public void onChangedWorld(WorldChangedEvent event) {
         cleanLater(event.getPlayer());
     }
 

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.town.inventions;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import java.util.Map;
 import java.util.UUID;
@@ -37,7 +38,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -98,7 +98,7 @@ final class PondBoots implements Listener {
 
     /** Into a race and out of it. */
     @EventHandler
-    public void onWorld(PlayerChangedWorldEvent event) {
+    public void onWorld(WorldChangedEvent event) {
         look(event.getPlayer());
     }
 
