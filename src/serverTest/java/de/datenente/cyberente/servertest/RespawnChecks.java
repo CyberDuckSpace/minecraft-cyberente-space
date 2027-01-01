@@ -71,6 +71,13 @@ final class RespawnChecks {
                     return true;
                 });
             }
+            player.act(() -> {
+                // His items stay in a head where he dies
+                Block feet = player.player().getLocation().getBlock();
+                for (int up = 0; up <= 2; up++)
+                    before.add(feet.getRelative(0, up, 0).getState());
+                return true;
+            });
             player.die();
             // Usually nobody is in the lobby, and the game has forgotten it
             if (!world.equals(lobby) && !SpaceServerTest.FOLIA)
@@ -80,7 +87,7 @@ final class RespawnChecks {
                     () -> isInBay(player.player().getLocation(), lobby),
                     "died in " + world.getName() + (hasBed ? " with a bed" : "") + ": woke up somewhere else");
         } finally {
-            // Or no station is built here later: somebody lives there
+            // Or no station is built here later: somebody lives there. And nobody arrives in a head
             for (BlockState block : before.reversed()) {
                 server.at(block.getLocation(), () -> block.update(true, false));
             }

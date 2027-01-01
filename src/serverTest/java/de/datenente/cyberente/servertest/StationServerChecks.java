@@ -164,9 +164,13 @@ final class StationServerChecks {
     }
 
     private static boolean isInHall(Location place) {
+        return isInHall(place, 5);
+    }
+
+    private static boolean isInHall(Location place, int reach) {
         return place.getWorld().equals(main())
                 && place.getY() < HALL_HEIGHT
-                && Math.hypot(place.getX(), place.getZ()) < 5;
+                && Math.hypot(place.getX(), place.getZ()) < reach;
     }
 
     private void travels() throws Exception {
@@ -191,6 +195,8 @@ final class StationServerChecks {
     }
 
     private void dies(boolean isHome) throws Exception {
+        // Folia asks nobody where he wakes up: the game takes a place up to ten blocks away in both directions
+        int reach = SpaceServerTest.FOLIA ? 16 : 5;
         for (String world : List.of(MOON, MARS)) {
             try (TestPlayer player = TestPlayer.joined(this.server, "Pechvogel")) {
                 player.teleport(this.server.onServer(() -> SpaceServerTest.world(world)));
@@ -200,7 +206,7 @@ final class StationServerChecks {
                     eventually(
                             () -> isHome
                                     ? isInBay(player.player().getLocation())
-                                    : isInHall(player.player().getLocation()),
+                                    : isInHall(player.player().getLocation(), reach),
                             "he is somewhere else");
                 } catch (AssertionError error) {
                     throw new AssertionError(
