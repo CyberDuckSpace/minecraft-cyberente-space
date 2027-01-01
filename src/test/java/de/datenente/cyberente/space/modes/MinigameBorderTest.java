@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.lucky;
+package de.datenente.cyberente.space.modes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class LuckyBorderTest {
+class MinigameBorderTest {
 
     @ParameterizedTest
     @CsvSource({
@@ -48,11 +48,11 @@ class LuckyBorderTest {
     void vehiclesAreNotCraftedButBreadIs(String namespace, String key, boolean isDevice) {
         ShapedRecipe recipe = mock(ShapedRecipe.class);
         when(recipe.getKey()).thenReturn(new NamespacedKey(namespace, key));
-        assertEquals(isDevice, LuckyBorder.isOwnDevice(recipe));
+        assertEquals(isDevice, MinigameBorder.isOwnDevice(recipe));
     }
 
     @Test
     void noRecipeIsNone() {
-        assertFalse(LuckyBorder.isOwnDevice((Recipe) null));
+        assertFalse(MinigameBorder.isOwnDevice((Recipe) null));
     }
 }

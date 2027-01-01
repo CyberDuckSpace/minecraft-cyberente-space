@@ -21,37 +21,17 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.lucky;
+package de.datenente.cyberente.space.games;
 
-import de.datenente.cyberente.space.lobby.LobbyGenerator;
-import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.npc.NpcJob;
-import de.datenente.cyberente.space.npc.StationNpc;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.world.WorldLoadEvent;
 
-/** Felix brings players from the lobby to the islands; admins place more of him with {@code /npc create lucky}. */
-record LuckyGuide(LobbyPlaces places, StationNpc npc, LuckyJourney journey) implements Listener, NpcJob {
+/** Who leads to a game does it in the same way where an admin has placed him with {@code /npc create}. */
+record GameHost(Game game) implements NpcJob {
 
-    /** Never change it: placed NPCs would lose what they do. */
-    static final String KIND = "lucky";
-
-    @EventHandler
-    public void onWorldLoad(WorldLoadEvent event) {
-        if (LobbyGenerator.isLobby(event.getWorld())) moveIn(event.getWorld());
-    }
-
-    void moveIn(World lobby) {
-        this.places.find(lobby, LobbyGenerator.luckyGuidePlaces(lobby), this.npc::standAt, KIND);
-    }
-
-    // region Job
     @Override
     public List<String> targets() {
         return List.of();
@@ -64,17 +44,12 @@ record LuckyGuide(LobbyPlaces places, StationNpc npc, LuckyJourney journey) impl
 
     @Override
     public void click(Player player, String target) {
-        enter(player);
+        this.game.enter(player);
     }
 
     /** There is nothing to choose. */
     @Override
     public void choose(Player player, String target, BiPredicate<Player, String> change) {
-        enter(player);
+        this.game.enter(player);
     }
-
-    private void enter(Player player) {
-        if (player.hasPermission(LuckyCommand.PERMISSION)) this.journey.enter(player);
-    }
-    // endregion
 }

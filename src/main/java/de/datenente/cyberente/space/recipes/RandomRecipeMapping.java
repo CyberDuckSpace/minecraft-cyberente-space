@@ -40,9 +40,11 @@ import org.jspecify.annotations.Nullable;
  */
 final class RandomRecipeMapping {
 
+    private final long seed;
     private final Map<Material, Material> results;
 
-    private RandomRecipeMapping(Map<Material, Material> results) {
+    private RandomRecipeMapping(long seed, Map<Material, Material> results) {
+        this.seed = seed;
         this.results = results;
     }
 
@@ -56,17 +58,22 @@ final class RandomRecipeMapping {
                 .sorted(Comparator.comparing(Material::name))
                 .toList());
         Map<Material, Material> results = new EnumMap<>(Material.class);
-        if (shuffled.size() < 2) return new RandomRecipeMapping(results);
+        if (shuffled.size() < 2) return new RandomRecipeMapping(seed, results);
         Collections.shuffle(shuffled, new Random(seed ^ world.hashCode()));
         for (int i = 0; i < shuffled.size(); i++) {
             results.put(shuffled.get(i), shuffled.get((i + 1) % shuffled.size()));
         }
-        return new RandomRecipeMapping(results);
+        return new RandomRecipeMapping(seed, results);
     }
 
     /** The item given instead of {@code original}; null if it is not in the pool. */
     @Nullable Material result(Material original) {
         return this.results.get(original);
+    }
+
+    /** Tells the mappings of a world apart. */
+    long seed() {
+        return this.seed;
     }
 
     int size() {

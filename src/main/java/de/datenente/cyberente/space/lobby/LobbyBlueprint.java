@@ -89,9 +89,6 @@ final class LobbyBlueprint {
     static final List<BlockPos> FLAG_SHOP =
             List.of(new BlockPos(-7, 1, -5), new BlockPos(-5, 1, -7), new BlockPos(7, 1, -5), new BlockPos(5, 1, -7));
 
-    /** On the side where the flags usually are not. */
-    static final List<BlockPos> LUCKY_GUIDE = List.of(new BlockPos(7, 1, -5), new BlockPos(5, 1, -7));
-
     /** The mission leader stands on the ring around the spawn, beside the walkways, and looks at the spawn. */
     static final BlockPos LEADER = new BlockPos(5, 1, 5);
 

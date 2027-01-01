@@ -219,7 +219,8 @@ final class BaseMenuChecks {
             names(this::spaceStation, "4 Landepl", "vehicle", "ships");
             names(this::spaceStation, "Shop", "shop");
             names(this::spaceStation, "Missionen bekommst du von Orion", "missions");
-            names(this::spaceStation, "Felix", "lucky_islands");
+            // Folia cannot make the race world
+            if (!SpaceServerTest.FOLIA) names(this::spaceStation, "Rico (Autorennen)", "vehicle", "cars", "races");
             this.off(off);
         });
         check("the menu of the space station is there in the station", "Hub", guest -> {
@@ -237,6 +238,13 @@ final class BaseMenuChecks {
             isTrue(guest.form("Hier beginnt jede Reise").has("Kompass dorthin"), "no compass");
             this.off(off);
         });
+    }
+
+    /** @param host of a game that is open, as the menu of the space station names him */
+    void waits(String host) throws Exception {
+        List<String> off = this.on("space_station");
+        eventually(() -> spaceStation().contains(host), "no " + host + ": " + spaceStation());
+        this.off(off);
     }
 
     /** Not where it is the main world. */

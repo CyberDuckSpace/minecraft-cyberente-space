@@ -139,7 +139,7 @@ public final class MissionModule {
     private final PluginDatabase connection;
     private final MissionBoard board;
     private final LeaderPlaces leaderPlaces = new LeaderPlaces();
-    private final Command command;
+    private final MissionCommand command;
     private final Missions missions;
     private final FailWatch failWatch;
     private final List<RescueShips.Guests> rescued;
@@ -348,6 +348,11 @@ public final class MissionModule {
     /** {@code /mission}. */
     public Command command() {
         return this.command;
+    }
+
+    /** {@code /miss}, which the help does not name. */
+    public Command oldCommand() {
+        return this.command.fromBefore();
     }
 
     /** The names of those who have missions in this area now. From any thread. */

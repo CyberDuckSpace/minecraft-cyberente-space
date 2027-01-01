@@ -23,16 +23,16 @@
     },
     {
       "name": "races",
-      "commands": ["race"],
+      "commands": ["game"],
       "aliases": ["rennen"],
       "permission": "cyberente.race",
       "title": "Autorennen",
       "lines": [
-        "<yellow>/race</yellow> öffnet die Rennen, ein Klick auf das Auto in der Rennecke der Space Station auch. Dort siehst du, welche Rennen auf Fahrer warten.",
+        "<yellow>/game race</yellow> öffnet die Rennen, ein Klick auf Rico oder sein Auto in der Spielecke der Space Station auch. Dort siehst du, welche Rennen auf Fahrer warten.",
         "<white>Allein auf Zeit</white> fährst du sofort los. Für ein <white>Rennen gegen andere</white> erstellst du eins, lädst ein und startest es. Bis zu 8 fahren mit, deine Party kommt mit, wenn du sie leitest.",
         "Länge, Aussehen und Runden wählst du aus. Fertige Strecken sind immer gleich, nur dort zählt die beste Runde für die Bestenliste. Zufällige haben jedes Mal andere Kurven.",
         "Das Auto ist geliehen, für alle gleich schnell und danach wieder weg. Du brauchst also kein eigenes. Steig vor dem Start aus deinem Fahrzeug aus.",
-        "Die Lampen am Rand sind Tore: Alle zählen, der Reihe nach. Hängst du fest, bringt dich <yellow>/race reset</yellow> zum letzten Tor. Mit <yellow>/race leave</yellow> steigst du aus.",
+        "Die Lampen am Rand sind Tore: Alle zählen, der Reihe nach. Hängst du fest, bringt dich <yellow>/game race reset</yellow> zum letzten Tor. Mit <yellow>/game leave</yellow> steigst du aus.",
         "<white>Einsatz:</white> Wer das Rennen erstellt, legt ihn fest, auch keiner ist möglich. Den Topf teilen sich die ersten drei: 60, 30 und 10 %, bei zwei Fahrern 70 und 30 %. Fällt das Rennen aus, bekommst du ihn zurück. Wer unterwegs aussteigt, verliert ihn.",
         "Kommen mindestens zwei ins Ziel, gibt es etwas Preisgeld dazu. Nach dem Rennen bist du wieder dort, wo du vorher warst, auch nach einem Verbindungsabbruch. Deine Items bleiben bei dir."
       ]
@@ -263,8 +263,8 @@
       "permission": "cyberente.lucky",
       "title": "Lucky-Block-Inseln",
       "lines": [
-        "Ein Minispiel auf schwebenden Inseln. <yellow>/lucky</yellow> oder Felix in der Space Station bringt dich hin, <yellow>/lucky leave</yellow> zurück.",
-        "Du beginnst mit leeren Händen. Baue gelb leuchtende Blöcke ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
+        "Ein Minispiel auf schwebenden Inseln. <yellow>/game lucky</yellow> oder Felix in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
+        "Du beginnst mit leeren Händen. Baue die leuchtenden Blöcke mit Fragezeichen ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
         "Fällst du hinunter oder stirbst du, stehst du wieder am Start. Dort kommen die Lucky Blocks nach einer Minute wieder.",
         "Inventar, Endertruhe und Tasche gehören nur zu den Inseln: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
@@ -312,8 +312,10 @@
       "permission": "cyberente.recipes",
       "title": "Zufallsrezepte",
       "lines": [
-        "In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. <yellow>/recipes</yellow> zeigt, was du dort schon entdeckt hast.",
-        "Endertruhen und Portale sind dort gesperrt."
+        "Überleben in einer eigenen Welt, in der jedes Rezept an Werkbank und Crafter etwas anderes ergibt. <yellow>/game recipes</yellow> oder Tilda in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
+        "Jeden Montag um 4 Uhr werden die Rezepte neu gemischt. <yellow>/game recipes list</yellow> zeigt, was du seitdem entdeckt hast. Items, Bauten und die Welt bleiben.",
+        "Kommst du wieder, stehst du dort, wo du zuletzt warst. Stirbst du, wachst du in deinem Bett von dort auf oder am Start.",
+        "Inventar, Endertruhe und Tasche gehören nur zu dieser Welt: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
     {

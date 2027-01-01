@@ -46,17 +46,14 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
-import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** The Lucky Block islands: way in and out, opening, falling, and that nothing leaves them. */
@@ -65,7 +62,6 @@ final class LuckyChecks {
     private static final String WORLD = "test_lucky";
     private static final PlayMode MODE = new PlayMode("lucky_block");
     private static final String SWITCH = Feature.LUCKY_ISLANDS.word();
-    private static final NamespacedKey NPC = new NamespacedKey("cyberente", "station_npc");
 
     /** Around the start island, see StartIsland. */
     private static final int START = 9;
@@ -88,12 +84,12 @@ final class LuckyChecks {
 
     void run(String lobby) {
         this.server.check("the Lucky Block islands are off", () -> {
-            isTrue(!this.server.isUsable("lucky"), "/lucky is there");
+            isTrue(!this.server.isUsable("game lucky"), "/game lucky is there");
             isTrue(SpaceServerTest.extraItems().create("lucky_block").isEmpty(), "can be given");
         });
         this.server.check("the Lucky Block islands are switched on", () -> {
             this.server.space("enable " + SWITCH);
-            eventually(() -> this.server.isUsable("lucky"), "no /lucky");
+            eventually(() -> this.server.isUsable("game lucky"), "no /game lucky");
             isTrue(SpaceServerTest.extraItems().create("lucky_block").isPresent(), "cannot be given");
         });
         this.server.checkMaking("/worlds makes the Lucky Block islands", () -> {
@@ -109,18 +105,19 @@ final class LuckyChecks {
             String group = worlds().getWorldGroupKey(name);
             isTrue(group != null && worlds().getWorldGroup(group).equals(List.of(name)), "in " + group);
         });
-        this.server.check("Felix stands in the lobby", () -> felix(lobby));
+        this.server.check(
+                "Felix stands in the games corner", () -> new GameChecks(this.server).host(lobby, 0, "felix"));
         this.server.check("players come with empty hands and leave without the loot", this::visit);
         this.server.check("Lucky Blocks keep look and light beside each other, nothing else becomes one", this::places);
         this.server.check("a Lucky Block opens, the start island stays", this::opens);
         this.server.check("every outcome happens without an error", this::outcomes);
         this.server.check("who falls comes back to the start", this::falls);
         this.server.check("who dies comes back to the start", this::dies);
-        this.server.check("there is nothing of Space, but coins of their own", this::closed);
+        this.server.check("there is nothing of Space, and the purse is another one", this::closed);
         this.server.check("nothing opens while the islands are in no mode", this::withoutMode);
         this.server.check("nothing opens after switching it off", () -> {
             this.server.space("disable " + SWITCH);
-            eventually(() -> !this.server.isUsable("lucky"), "still on");
+            eventually(() -> !this.server.isUsable("game lucky"), "still on");
             try (TestPlayer player = visitor("Spaeter")) {
                 staysShut(player);
             }
@@ -177,21 +174,6 @@ final class LuckyChecks {
         });
     }
 
-    private void felix(String lobby) throws Exception {
-        World world = this.server.onServer(() -> SpaceServerTest.world(lobby));
-        Location place = new Location(world, 7.5, 101, -4.5);
-        world.getChunkAtAsync(place).get();
-        this.server.keepLoaded(place, true);
-        eventually(
-                () -> this.server.at(
-                        place,
-                        () -> place.getNearbyEntitiesByType(Mannequin.class, 2).stream()
-                                .anyMatch(figure -> figure.getPersistentDataContainer()
-                                        .getOrDefault(NPC, PersistentDataType.STRING, "")
-                                        .startsWith("felix"))),
-                "he is not there");
-    }
-
     /** All blocks of the start island except the Lucky Blocks. */
     private List<Material> startIsland() throws Exception {
         return this.server.at(start(), () -> {
@@ -222,15 +204,15 @@ final class LuckyChecks {
             give(player, own);
             player.act(() -> {
                 player.forgetPackets();
-                return player.player().performCommand("lucky");
+                return player.player().performCommand("game lucky");
             });
-            eventually(() -> player.player().getWorld().equals(world()), "/lucky leads nowhere");
+            eventually(() -> player.player().getWorld().equals(world()), "/game lucky leads nowhere");
             player.teleport(start());
             eventually(() -> has(player, own) == 0, "the own items came along");
             eventually(() -> player.act(player::chat).contains("Lucky-Block-Inseln"), "no welcome");
             give(player, loot);
-            player.act(() -> player.player().performCommand("lucky leave"));
-            eventually(() -> !player.player().getWorld().equals(world()), "/lucky leave leads nowhere");
+            player.act(() -> player.player().performCommand("game leave"));
+            eventually(() -> !player.player().getWorld().equals(world()), "/game leave leads nowhere");
             player.teleport(player.player().getLocation());
             eventually(() -> has(player, own) == 1, "the own items are gone");
             isTrue(has(player, loot) == 0, "the loot came along");

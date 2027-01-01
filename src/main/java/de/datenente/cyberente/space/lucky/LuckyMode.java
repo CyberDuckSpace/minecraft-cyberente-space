@@ -26,81 +26,28 @@ package de.datenente.cyberente.space.lucky;
 import de.datenente.cyberente.configuration.WorldsConfig;
 import de.datenente.cyberente.modes.PlayMode;
 import de.datenente.cyberente.modes.PlayModes;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.logging.Level;
+import de.datenente.cyberente.space.modes.MinigameMode;
 import java.util.logging.Logger;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.world.WorldLoadEvent;
 
-/**
- * The islands as a mode of Core: inventory, ender chest, purse, bank and rewards of their own. Every world with islands is
- * brought into it; which worlds and players are in it is then only asked of {@link PlayModes}.
- */
-public final class LuckyMode implements Listener {
+/** The islands as a mode of Core: every world with islands is in it. */
+final class LuckyMode {
 
     /** Never change it: inventories and money are saved with it. */
     static final PlayMode MODE = new PlayMode("lucky_block");
 
-    private final Logger logger;
-    private final PlayModes modes;
-    private final WorldsConfig worlds;
-    private final String name;
+    private LuckyMode() {}
 
     /** @param name for players */
-    LuckyMode(Logger logger, PlayModes modes, WorldsConfig worlds, String name) {
-        this.logger = logger;
-        this.modes = modes;
-        this.worlds = worlds;
-        this.name = name;
-    }
-
-    /** For the worlds Core knows already. Without any there is no mode, most servers never have one. */
-    void start() {
-        List<String> known = this.worlds.getWorlds().entrySet().stream()
-                .filter(world ->
-                        LuckyGenerator.TYPE.equalsIgnoreCase(world.getValue().getGenerator()))
-                .map(Map.Entry::getKey)
-                .toList();
-        // Also if all of them are gone: the money is still there, and it needs its name
-        if (!known.isEmpty() || this.modes.all().contains(MODE)) register(known);
-    }
-
-    /** For the worlds of {@code bukkit.yml}. On the global region. */
-    void addLoaded() {
-        Bukkit.getWorlds().forEach(this::add);
-    }
-
-    @EventHandler
-    public void onLoad(WorldLoadEvent event) {
-        add(event.getWorld());
-    }
-
-    private void add(World world) {
-        if (LuckyGenerator.hasIslands(world) && !isIn(world)) register(List.of(world.getName()));
-    }
-
-    private void register(Collection<String> worlds) {
-        try {
-            this.modes.register(MODE.id(), this.name, worlds);
-        } catch (IllegalStateException mistake) {
-            this.logger.log(
-                    Level.WARNING, "The Lucky Blocks stay closed, the islands have no mode of their own", mistake);
-        }
-    }
-
-    /** Whether nobody gets the items of this world anywhere else. From any thread. */
-    boolean isIn(World world) {
-        return this.modes.of(world).equals(MODE);
-    }
-
-    /** Whether he has the items of the islands already; on Folia that is up to a second after he came. */
-    boolean isIn(Player player) {
-        return this.modes.of(player).equals(MODE);
+    static MinigameMode create(Logger logger, PlayModes modes, WorldsConfig worlds, String name) {
+        return new MinigameMode(
+                logger,
+                modes,
+                worlds,
+                new MinigameMode.Kind(
+                        MODE,
+                        name,
+                        world -> LuckyGenerator.TYPE.equalsIgnoreCase(
+                                worlds.getWorld(world).getGenerator()),
+                        LuckyGenerator::hasIslands));
     }
 }

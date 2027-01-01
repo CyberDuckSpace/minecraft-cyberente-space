@@ -51,25 +51,28 @@ permissions:
     description: Erlaubt /bases (/base) - Basen mit Menü, Koordinaten und Kompass dorthin.
     default: true
   cyberente.missions:
-    description: Erlaubt /mission (/miss) - eigener Fortschritt.
+    description: Erlaubt /mission (/mis) - eigener Fortschritt.
     default: true
   cyberente.missions.admin:
     description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.
     default: op
   cyberente.recipes:
-    description: Erlaubt /recipes - eigene Entdeckungen in einer Zufallsrezepte-Welt.
+    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten und eigene Entdeckungen ansehen.
     default: true
   cyberente.recipes.admin:
-    description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
+    description: Erlaubt /game recipes admin - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
   cyberente.return:
     description: Erlaubt /return - aus der Space Station an die letzte Position zurück.
     default: true
+  cyberente.game:
+    description: Erlaubt /game - alle Spiele ansehen und verlassen. Jedes Spiel hat dazu seine eigene Permission.
+    default: true
   cyberente.lucky:
-    description: Erlaubt /lucky - zu den Lucky-Block-Inseln und zurück.
+    description: Erlaubt /game lucky - zu den Lucky-Block-Inseln.
     default: true
   cyberente.race:
-    description: Erlaubt /race - Autorennen erstellen und mitfahren.
+    description: Erlaubt /game race - Autorennen erstellen und mitfahren.
     default: true
   cyberente.auction:
     description: Erlaubt /auction - im Auktionshaus kaufen und verkaufen, Abholaufträge aufgeben und annehmen.

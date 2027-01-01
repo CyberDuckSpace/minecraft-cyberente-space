@@ -74,6 +74,11 @@ public final class SpaceMode {
         return this.modes.of(world).isMain();
     }
 
+    /** Whether the items of players go along from one world into the other. */
+    boolean isSameMode(World one, World other) {
+        return this.modes.of(one).equals(this.modes.of(other));
+    }
+
     /** What players have in Space, also while they are in a minigame. Empty while the money is switched off. */
     public Optional<MoneyService> money() {
         return this.money.get();

@@ -150,8 +150,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "recipes", "worlds", "sidebar", "return", "build", "shop", "bases",
-                "suit", "auction", "town")) {
+                "space", "vehicle", "mission", "mis", "miss", "game", "race", "recipes", "worlds", "sidebar", "return",
+                "build", "shop", "bases", "suit", "auction", "town")) {
             check(
                     "/" + command + " exists",
                     () -> isTrue(
@@ -234,15 +234,17 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 () -> group("cable", () -> new TownCableChecks(this, scheduler).run())));
         // It ends all tasks of the checks
         scheduler.shutdown();
-        group("recipes", () -> new RecipeChecks(this).run());
+        group("recipes", () -> new RecipeChecks(this).run(LOBBY));
         group("snacks", () -> new SnackChecks(this).run());
         group("lucky", () -> new LuckyChecks(this).run(LOBBY));
+        group("games", () -> new GameChecks(this).run(LOBBY));
     }
 
     @Override
     protected Set<String> needs(String group) {
         return switch (group) {
-            case "terrain", "planets", "lucky" -> Set.of("worlds");
+            case "terrain", "planets", "lucky", "recipes" -> Set.of("worlds");
+            case "games" -> Set.of("lucky");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");

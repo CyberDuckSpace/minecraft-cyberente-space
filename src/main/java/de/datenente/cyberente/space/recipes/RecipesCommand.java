@@ -30,23 +30,33 @@ import de.datenente.cyberente.messages.ChatList;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.utils.Message;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.OptionalLong;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 
-/** {@code /recipes}: the player's discoveries in a random recipe world; OPs switch random recipes on and off. */
+/**
+ * {@code /game recipes}: to the world with random recipes, {@code list}: what the player has found out there. Below {@code admin} OPs
+ * switch random recipes on and off. {@code /recipes} from before shows the list at once and knows the words of the admins without
+ * {@code admin}.
+ */
 public final class RecipesCommand extends Command implements TreeCommand {
 
     public static final String PERMISSION = "cyberente.recipes";
 
     public static final String ADMIN_PERMISSION = "cyberente.recipes.admin";
 
+    private static final String NAME = "recipes";
+    private static final String LIST = "list";
+    private static final String ADMIN = "admin";
     static final String RESHUFFLE = "reshuffle";
     static final String DISABLE = "disable";
 
@@ -57,14 +67,44 @@ public final class RecipesCommand extends Command implements TreeCommand {
 
     private final RandomRecipes recipes;
     private final RecipeDiscoveries discoveries;
+    private final RecipeShuffle shuffle;
     private final Messages messages;
 
-    public RecipesCommand(RandomRecipes recipes, RecipeDiscoveries discoveries, Messages messages) {
-        super("recipes", messages.raw("command.recipes.description"), messages.raw("command.recipes.usage"), List.of());
+    /** What the command does without a word; null for the one from before. */
+    private final @Nullable Consumer<Player> entrance;
+
+    private RecipesCommand(
+            RandomRecipes recipes,
+            RecipeDiscoveries discoveries,
+            RecipeShuffle shuffle,
+            Messages messages,
+            @Nullable Consumer<Player> entrance) {
+        super(
+                NAME,
+                messages.raw("command.game-recipes.description"),
+                messages.raw("command.game-recipes.usage"),
+                List.of());
         this.setPermission(PERMISSION);
         this.recipes = recipes;
         this.discoveries = discoveries;
+        this.shuffle = shuffle;
         this.messages = messages;
+        this.entrance = entrance;
+    }
+
+    /** {@code /game recipes}. */
+    static RecipesCommand of(
+            RandomRecipes recipes,
+            RecipeDiscoveries discoveries,
+            RecipeShuffle shuffle,
+            Messages messages,
+            Consumer<Player> entrance) {
+        return new RecipesCommand(recipes, discoveries, shuffle, messages, entrance);
+    }
+
+    /** {@code /recipes}. */
+    RecipesCommand fromBefore() {
+        return new RecipesCommand(this.recipes, this.discoveries, this.shuffle, this.messages, null);
     }
 
     /** Nobody sees the command while random recipes are switched off. */
@@ -81,13 +121,39 @@ public final class RecipesCommand extends Command implements TreeCommand {
             return true;
         }
         if (!this.testPermission(sender)) return true;
-        String action = args.length == 0 ? "1" : args[0].toLowerCase(Locale.ROOT);
-        switch (action) {
-            case RESHUFFLE -> reshuffle(sender, args);
-            case DISABLE -> disable(sender, args);
-            default -> list(sender, action);
+        String word = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (this.entrance == null) {
+            if (!admin(sender, args)) list(sender, word.isEmpty() ? "1" : word);
+        } else if (word.isEmpty()) {
+            enter(sender, this.entrance);
+        } else if (word.equals(LIST)) {
+            list(sender, args.length == 1 ? "1" : args[1]);
+        } else if (!word.equals(ADMIN) || !admin(sender, rest(args))) {
+            usage(sender);
         }
         return true;
+    }
+
+    private void enter(CommandSender sender, Consumer<Player> entrance) {
+        if (sender instanceof Player player) entrance.accept(player);
+        else this.messages.send(sender, "common.player-only");
+    }
+
+    /** @return false if it is no word of the admins */
+    private boolean admin(CommandSender sender, String[] args) {
+        String word = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        switch (word) {
+            case RESHUFFLE -> reshuffle(sender, args);
+            case DISABLE -> disable(sender, args);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String[] rest(String[] args) {
+        return Arrays.copyOfRange(args, 1, args.length);
     }
 
     private void usage(CommandSender sender) {
@@ -129,7 +195,7 @@ public final class RecipesCommand extends Command implements TreeCommand {
                     Component result = Component.translatable(discovery.result().translationKey());
                     this.messages.send(player, "recipes.entry", original, result);
                 });
-        if (page < pages) this.messages.send(player, "recipes.more", page + 1);
+        if (page < pages) this.messages.send(player, "recipes.more-list", page + 1);
     }
 
     static int pages(int entries) {
@@ -149,7 +215,7 @@ public final class RecipesCommand extends Command implements TreeCommand {
     private void reshuffle(CommandSender sender, String[] args) {
         if (denyAdmin(sender)) return;
         if (args.length < 2 || args.length > 3) {
-            usage(sender);
+            this.messages.send(sender, "common.usage", this.messages.raw("command.game-recipes.usage-admin"));
             return;
         }
         String world = args[1].toLowerCase(Locale.ROOT);
@@ -157,25 +223,27 @@ public final class RecipesCommand extends Command implements TreeCommand {
                 ? number(args[2])
                 : OptionalLong.of(ThreadLocalRandom.current().nextLong());
         if (seed.isEmpty()) {
-            usage(sender);
+            this.messages.send(sender, "common.usage", this.messages.raw("command.game-recipes.usage-admin"));
             return;
         }
-        if (!this.recipes.shuffle(world, seed.getAsLong())) {
-            this.messages.send(sender, "recipes.unknown-world", world);
-            return;
-        }
-        this.messages.send(sender, "recipes.shuffled", world);
-        if (!this.recipes.isIsolated(world)) this.messages.send(sender, "recipes.not-isolated", world);
+        String key = switch (this.shuffle.shuffle(world, seed.getAsLong())) {
+            case DONE -> "recipes.shuffled";
+            case UNKNOWN_WORLD -> "recipes.no-such-world";
+            case TAKEN_WORLD -> "recipes.taken-world";
+            case NOT_SEPARATE -> "recipes.not-separate";
+        };
+        this.messages.send(sender, key, world);
     }
 
     private void disable(CommandSender sender, String[] args) {
         if (denyAdmin(sender)) return;
         if (args.length != 2) {
-            usage(sender);
+            this.messages.send(sender, "common.usage", this.messages.raw("command.game-recipes.usage-admin"));
             return;
         }
         String world = args[1].toLowerCase(Locale.ROOT);
-        String key = this.recipes.disable(world) ? "recipes.disabled" : "recipes.unknown-world";
+        boolean isDone = this.shuffle.disable(world) == RecipeShuffle.Result.DONE;
+        String key = isDone ? "recipes.disabled" : "recipes.no-such-world";
         this.messages.send(sender, key, world);
     }
 
@@ -189,14 +257,28 @@ public final class RecipesCommand extends Command implements TreeCommand {
     @Override
     public @NotNull List<String> tabComplete(
             @NotNull CommandSender sender, @NotNull String alias, @NotNull String @NotNull [] args) {
-        if (args.length != 2 || !sender.hasPermission(ADMIN_PERMISSION)) return List.of();
-        return Message.filter(this.recipes.worlds(), args[1]);
+        // Everything else is suggested word by word; the world is the last one
+        boolean isBelowAdmin = args.length > 0 && args[0].equalsIgnoreCase(ADMIN);
+        String[] words = isBelowAdmin ? rest(args) : args;
+        if (words.length != 2 || !sender.hasPermission(ADMIN_PERMISSION)) return List.of();
+        return Message.filter(this.recipes.worlds(), words[1]);
     }
 
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(nodes.integer("seite", 1, MAX_PAGE));
-        root.then(nodes.literal(RESHUFFLE, ADMIN_PERMISSION).then(nodes.rest("argumente")));
-        root.then(nodes.literal(DISABLE, ADMIN_PERMISSION).then(nodes.rest("welt")));
+        if (this.entrance == null) {
+            root.then(nodes.integer("seite", 1, MAX_PAGE));
+            addAdmin(root, nodes);
+            return;
+        }
+        root.then(nodes.literal(LIST).then(nodes.integer("seite", 1, MAX_PAGE)));
+        LiteralArgumentBuilder<CommandSourceStack> admin = nodes.literal(ADMIN, ADMIN_PERMISSION);
+        addAdmin(admin, nodes);
+        root.then(admin);
+    }
+
+    private static void addAdmin(LiteralArgumentBuilder<CommandSourceStack> parent, Nodes nodes) {
+        parent.then(nodes.literal(RESHUFFLE, ADMIN_PERMISSION).then(nodes.rest("argumente")));
+        parent.then(nodes.literal(DISABLE, ADMIN_PERMISSION).then(nodes.rest("welt")));
     }
 }

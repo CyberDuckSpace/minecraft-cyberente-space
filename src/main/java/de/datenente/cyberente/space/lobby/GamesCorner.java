@@ -23,18 +23,29 @@
  */
 package de.datenente.cyberente.space.lobby;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.event.Listener;
 
-/** The {@link RaceCornerBlueprint} in the lobby worlds, and where the car and the boards of the races belong there. */
-public final class RaceCorner {
+/**
+ * The corner for the games in the lobby worlds: the {@link GamesCornerBlueprint} with those who lead to the games, and beside it
+ * the {@link RaceCornerBlueprint} with the car and the best times of the races, which was there first.
+ */
+public final class GamesCorner {
+
+    /** Near the spawn, for lobbies where players have built in the corner; the last one has no other place. */
+    private static final List<List<BlockPos>> OTHERWISE =
+            List.of(List.of(new BlockPos(7, 1, -5)), List.of(new BlockPos(5, 1, -7)), List.of());
 
     /** The car looks at whoever comes from the ring. */
     private static final float CAR_YAW = 135f;
@@ -48,29 +59,72 @@ public final class RaceCorner {
     /** Away from the center of the lobby. */
     private static final int OUTWARD = 45;
 
-    private final LobbyExtension platform;
+    private final Messages messages;
+    private final LobbyExtension races;
+    private final LobbyExtension terrace;
 
-    public RaceCorner(Logger logger, TaskScheduler scheduler, BooleanSupplier enabled) {
-        this.platform = new LobbyExtension(
+    /**
+     * @param enabled whether there is any game
+     * @param settled gets a lobby as soon as the hosts can move in, also one where there is no corner; again after each start
+     */
+    public GamesCorner(
+            Logger logger,
+            TaskScheduler scheduler,
+            Messages messages,
+            BooleanSupplier enabled,
+            Consumer<World> settled) {
+        this.messages = messages;
+        this.terrace = new LobbyExtension(
                 logger,
                 scheduler,
                 enabled,
+                new LobbyExtension.Plan(
+                        "games corner",
+                        SpaceKeys.of("lobby_games"),
+                        GamesCornerBlueprint.create(),
+                        GamesCornerBlueprint.before()),
+                chunk -> LobbySigns.write(
+                        chunk, GamesCornerBlueprint.SIGN, List.of(this.messages.text("space-station.games.title"))),
+                (lobby, isThere) -> settled.accept(lobby));
+        this.races = new LobbyExtension(
+                logger,
+                scheduler,
+                enabled,
+                // The key of the time when there were only the races
                 new LobbyExtension.Plan("race corner", SpaceKeys.of("lobby_races"), RaceCornerBlueprint.create()),
-                chunk -> {});
+                chunk -> {},
+                (lobby, isThere) -> {
+                    if (isThere) scheduler.runGlobal(() -> this.terrace.start(lobby));
+                    else settled.accept(lobby);
+                });
     }
 
     public Listener listener() {
-        return this.platform;
+        return this.races;
     }
 
-    /** For lobbies that are loaded already. */
+    /** For lobbies that are loaded already, and after something was switched on. */
     public void buildMissing() {
-        this.platform.buildMissing();
+        this.races.buildMissing();
     }
 
-    /** Whether it is there. From any thread. */
-    public boolean isIn(World world) {
-        return this.platform.isFinished(world);
+    /** Whether the corner of the races is there. From any thread. */
+    public boolean hasRaces(World world) {
+        return this.races.isFinished(world);
+    }
+
+    /**
+     * Where somebody who leads to a game can stand, the best place first.
+     *
+     * @param host from the west to the east
+     */
+    public static List<Location> places(World lobby, int host) {
+        Location place = LobbyGenerator.standing(lobby, GamesCornerBlueprint.HOSTS.get(host));
+        // At the ring, where people come from
+        place.setYaw(180f);
+        List<Location> places = new ArrayList<>(List.of(place));
+        places.addAll(LobbyGenerator.facingSpawn(lobby, OTHERWISE.get(host)));
+        return places;
     }
 
     public static Location car(World lobby) {

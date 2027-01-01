@@ -37,10 +37,10 @@ import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
-import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
+import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
@@ -67,12 +67,10 @@ import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.worlds.WorldChanges;
 import de.datenente.cyberente.utils.Shutdown;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -202,7 +200,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
-        Command luckyCommand = worlds.lucky(npcs, gear.pack()::hasLuckyBlocks);
+        GamesModule games = worlds.games(npcs, gear.pack()::hasGames);
+        Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -234,8 +233,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 vehicleModule,
                 missionSetup.heavyObjects(),
                 StorageConfig.load(config, dataDirectory, getLogger()));
-        RaceModule raceModule = tradeSetup.races(vehicleModule);
+        RaceModule raceModule = tradeSetup.races(vehicleModule, games, gear.pack()::hasGames);
         this.races = raceModule;
+        games.start();
         PondTimes pondTimes = townSetup.times(raceModule.times());
         townSetup.trade(missionModule, shopModule, pondTimes);
         BaseExtra fridolin = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
@@ -246,16 +246,14 @@ public final class CyberEnteSpace extends JavaPlugin {
         extraSetup.chickens();
         extraSetup.snacks();
         missionSetup.life(missionModule.board());
-        Command recipesCommand = worlds.recipes();
         FlagModule flagModule = extraSetup.flags();
         this.flags = flagModule;
         if (flagModule != null) FlagShop.open(this, shared, taskScheduler, messages, features, npcs, flagModule);
         Command worldsCommand = worlds.management(
                 flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
-        BaseActions baseActions = bases.actions(
-                new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, () -> games(messages, features)),
-                fridolin);
+        BaseActions baseActions =
+                bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
@@ -263,14 +261,16 @@ public final class CyberEnteSpace extends JavaPlugin {
                 shopModule.command(),
                 suitSetup.command(),
                 auctionCommand,
-                raceModule.command(),
-                recipesCommand,
                 worldsCommand,
                 sidebarCommand,
                 lobby.returnCommand(),
-                luckyCommand,
+                games.command(),
                 new BuildCommand(this.buildMode, messages)));
-        commands.registerQuietly(townSetup.command(baseActions, fridolin));
+        commands.registerQuietly(List.of(
+                raceModule.command(),
+                recipesCommand,
+                missionModule.oldCommand(),
+                townSetup.command(baseActions, fridolin)));
         commands.root();
         commands.help(flagModule != null);
     }
@@ -308,14 +308,6 @@ public final class CyberEnteSpace extends JavaPlugin {
         return this.core == null ? null : JavaPlugin.getPlugin(CyberEnte.class).getDefaultWorldGenerator(worldName, id);
     }
     // endregion
-
-    /** What can be played from the Space Station, for its menu. */
-    private static List<Component> games(Messages messages, Features features) {
-        List<Component> games = new ArrayList<>();
-        if (features.isOn(Feature.LUCKY_ISLANDS)) games.add(messages.text("base.game.lucky"));
-        if (features.isOn(Feature.RACES)) games.add(messages.text("base.game.races"));
-        return games;
-    }
 
     private static Map<PlanetOre, OreItem> ores(Messages messages, Features features) {
         Map<PlanetOre, OreItem> ores = new EnumMap<>(PlanetOre.class);

@@ -223,6 +223,14 @@ final class TestPlayer implements AutoCloseable {
         });
     }
 
+    /** After a way somebody else sent him: his client has the new world. */
+    void arrived() throws Exception {
+        act(() -> {
+            loaded();
+            return true;
+        });
+    }
+
     /** With everything a real death does. */
     void die() throws Exception {
         act(() -> {

@@ -47,6 +47,10 @@ public enum NpcSkin {
     IRIS(0x3F9BD8),
     /** Leads to the Lucky Block islands: yellow vest and a hat with a clover (pack 6.7.0 and later). */
     FELIX(0xF2C230),
+    /** Leads to the random recipes: a blue work shirt with splashes of paint and a tool belt (pack 6.7.0 and later). */
+    TILDA(0x4F7FB8),
+    /** Leads to the races: a red racing suit with a checkered stripe (pack 6.7.0 and later). */
+    RICO(0xC8302B),
     /** Torn orange clothes. */
     PRISONER(0xEB7B1B);
 

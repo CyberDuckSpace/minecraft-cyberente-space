@@ -30,20 +30,27 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.space.lobby.LobbyGenerator;
-import de.datenente.cyberente.space.lobby.LobbyPlaces;
-import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.games.EnterCommand;
+import de.datenente.cyberente.space.games.Game;
+import de.datenente.cyberente.space.games.GamesModule;
+import de.datenente.cyberente.space.modes.MinigameJourney;
+import de.datenente.cyberente.space.modes.MinigameMode;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
-import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.command.Command;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -66,25 +73,33 @@ public final class LuckyModule {
             Features features,
             BuildMode buildMode,
             TravelFade fade,
-            StationNpcs npcs,
+            GamesModule games,
             LuckyLook look,
             BooleanSupplier isInPack,
             Supplier<Location> home) {}
 
-    private final Command command;
+    /** Never change it: placed NPCs would lose what they do. */
+    private static final String WORD = "lucky";
 
-    public LuckyModule(Services services) {
+    private static final String PERMISSION = "cyberente.lucky";
+
+    /** Felix stands in front of the violet panel. */
+    private static final int PLACE = 0;
+
+    private LuckyModule() {}
+
+    /** Adds the islands to the games. */
+    public static void start(Services services) {
         TaskScheduler scheduler = services.scheduler();
         Messages messages = services.messages();
         BooleanSupplier enabled = services.features().when(Feature.LUCKY_ISLANDS);
         CyberEnteCore core = services.core();
-        LuckyMode mode = new LuckyMode(
+        MinigameMode mode = LuckyMode.create(
                 services.plugin().getLogger(), core.getPlayModes(), core.getWorldsConfig(), messages.raw("lucky.mode"));
         mode.start();
         LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis, services.look());
         LuckyItem item = new LuckyItem(messages, services.look());
         core.getExtraItems().add("lucky_block", enabled, item::create);
-        LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, mode, services.home());
         LuckyVisits visits = new LuckyVisits(messages, new SpawnReturn(scheduler));
         if (core.getPlatform().isFolia()) listen(services.plugin(), new FoliaRespawns(scheduler, visits::follow));
         LuckyPhysics.Start physics = new LuckyPhysics.Start(services.plugin());
@@ -94,46 +109,58 @@ public final class LuckyModule {
                         new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, mode, refill, item),
                         new LuckyPlacing(services.buildMode()),
                         new StartGuard(services.buildMode()),
-                        visits,
-                        new LuckyBorder(messages, SpaceMode.of(core)),
-                        guide(services, journey))
+                        visits)
                 .forEach(listener -> listen(services.plugin(), listener));
         scheduler.runGlobalLater(mode::addLoaded, MODE_DELAY_TICKS);
         scheduler.runGlobalLater(physics::lookAtAll, MODE_DELAY_TICKS);
         refill.start();
-        this.command = new SwitchedCommand(new LuckyCommand(messages, journey), enabled);
-    }
-
-    private static void listen(JavaPlugin plugin, Listener listener) {
-        plugin.getServer().getPluginManager().registerEvents(listener, plugin);
-    }
-
-    /** He is only there while there are islands to go to. */
-    private static LuckyGuide guide(Services services, LuckyJourney journey) {
-        Messages messages = services.messages();
+        MinigameJourney journey = new MinigameJourney(
+                scheduler,
+                messages,
+                services.fade(),
+                services.home(),
+                new Islands(messages.text("lucky.name"), enabled, mode));
+        Game game = new Game(
+                new SwitchedCommand(new EnterCommand(WORD, PERMISSION, messages, journey::enter), enabled),
+                messages.text("lucky.name"),
+                messages.text("lucky.hint"),
+                Material.MAGENTA_GLAZED_TERRACOTTA,
+                journey::isOpen,
+                journey::enter,
+                journey::leave);
         NpcPerson felix = new NpcPerson(
                 NpcSkin.FELIX,
                 messages.text("lucky.npc.name"),
                 messages.text("lucky.npc.description"),
                 player -> messages.text("lucky.npc.greeting", player.getName()),
                 services.isInPack());
-        LuckyGuide guide = new LuckyGuide(
-                new LobbyPlaces(services.plugin().getLogger(), services.scheduler()),
-                services.npcs().add(felix, () -> journey.world().isPresent(), journey::enter),
-                journey);
-        services.npcs().offer(guide.npc(), services.core().getNpcs(), LuckyGuide.KIND, guide);
-        services.features().onChange(Feature.LUCKY_ISLANDS, on -> {
-            // Players may have built there in the meantime
-            if (on)
-                services.plugin().getServer().getWorlds().stream()
-                        .filter(LobbyGenerator::isLobby)
-                        .forEach(guide::moveIn);
-        });
-        return guide;
+        services.games().add(game, felix, PLACE);
     }
 
-    /** {@code /lucky}. */
-    public Command command() {
-        return this.command;
+    private static void listen(JavaPlugin plugin, Listener listener) {
+        plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+    }
+
+    /** The first world with islands and inventories of its own, if they are switched on. */
+    private record Islands(Component name, BooleanSupplier enabled, MinigameMode mode)
+            implements MinigameJourney.Destination {
+
+        @Override
+        public boolean isHere(World world) {
+            return LuckyGenerator.hasIslands(world);
+        }
+
+        @Override
+        public Optional<World> world() {
+            if (!this.enabled.getAsBoolean()) return Optional.empty();
+            return Bukkit.getWorlds().stream()
+                    .filter(world -> LuckyGenerator.hasIslands(world) && this.mode.isIn(world))
+                    .findFirst();
+        }
+
+        @Override
+        public CompletableFuture<Location> arrival(Player player, World world) {
+            return CompletableFuture.completedFuture(StartIsland.arrival(world));
+        }
     }
 }

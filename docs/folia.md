@@ -70,7 +70,9 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Upgrade-Bank | Fenster mit einem Task je Tick am Spieler, Klicks wirken einen Tick später. Das Teil auf der Bank steht in den Daten des Spielers | `suit/bench/BenchDesk` |
 | Auktionshaus, Abholaufträge | alle 30 s `runAsyncTimer` für Abgelaufenes und Unterbrochenes. Unterwegs je Sekunde je Fahrer den Frachter in der Nähe suchen | `auction/`, `freight/`, `payments/` |
 | Flaggen | Spawnen per `runAt(mast)`, Animation am Anker, Aufräumen beim Disable nur auf Paper. Der Wind hat keinen gemeinsamen Zustand und liest nur geladene Chunks der eigenen Region | `flags/` |
-| Zufallsrezepte, Huhn | Events im Thread von Spieler oder Block; Huhn 100 Schritte zu 2 Ticks, Belohnung per `runAt(target)` | `recipes/`, `chicken/` |
+| Spielecke | Erst die Rennecke, dann die Terrasse über `LobbyExtension` (Snapshots, `runAt(chunk)`), danach bekommt jede Figur ihren Platz; gestartet per `runGlobal` | `lobby/GamesCorner`, `games/` |
+| Zufallsrezepte | Craften im Thread von Spieler oder Block. Ein `runGlobalTimer` je Sekunde sieht nach der Woche und sagt es jedem Spieler per `runOn(player)`. Letzter Platz im `EntityRemoveFromWorldEvent`, Ankunft per `getChunkAtAsync` und `runAt(platz)`. Nach dem Tod weiter über `FoliaRespawns` | `recipes/` |
+| Huhn | Huhn 100 Schritte zu 2 Ticks, Belohnung per `runAt(target)` | `chicken/` |
 | Schalter | `runGlobal`; Fahrzeuge entfernen per `runOn(seat)`. Der Zustand ist `volatile` und wird bei jedem Ereignis gefragt | `features/Features` |
 
 ## Servertests

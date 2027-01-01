@@ -66,14 +66,28 @@ final class LobbyExtension implements Listener {
      * @param name for the log
      * @param key on the world: whether it is finished; there is none as long as this is missing
      * @param blocks relative to the center of the lobby like {@link LobbyBlueprint}
+     * @param before what has to be there, otherwise somebody has changed it
      */
-    record Plan(String name, NamespacedKey key, Map<BlockPos, String> blocks) {}
+    record Plan(String name, NamespacedKey key, Map<BlockPos, String> blocks, Map<BlockPos, String> before) {
+
+        /** Onto a lobby as its generator makes it. */
+        Plan(String name, NamespacedKey key, Map<BlockPos, String> blocks) {
+            this(name, key, blocks, LobbyBlueprint.create());
+        }
+    }
+
+    /** Learns that it is there, or that there will be none because players have built there. */
+    @FunctionalInterface
+    interface Settled {
+        void accept(World lobby, boolean isThere);
+    }
 
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
     private final Plan plan;
     private final Consumer<Chunk> finish;
+    private final Settled settled;
     private final StationChunks chunks;
 
     /** Worlds where it is being built. */
@@ -84,11 +98,26 @@ final class LobbyExtension implements Listener {
 
     /** @param finish runs for every chunk after its blocks */
     LobbyExtension(Logger logger, TaskScheduler scheduler, BooleanSupplier enabled, Plan plan, Consumer<Chunk> finish) {
+        this(logger, scheduler, enabled, plan, finish, (lobby, isThere) -> {});
+    }
+
+    /**
+     * @param finish runs for every chunk after its blocks
+     * @param settled also told for a lobby that has it already, on the global region or a thread of its own
+     */
+    LobbyExtension(
+            Logger logger,
+            TaskScheduler scheduler,
+            BooleanSupplier enabled,
+            Plan plan,
+            Consumer<Chunk> finish,
+            Settled settled) {
         this.logger = logger;
         this.scheduler = scheduler;
         this.enabled = enabled;
         this.plan = plan;
         this.finish = finish;
+        this.settled = settled;
         this.chunks = new StationChunks(scheduler);
     }
 
@@ -106,12 +135,13 @@ final class LobbyExtension implements Listener {
         this.scheduler.runGlobal(() -> Bukkit.getWorlds().forEach(this::start));
     }
 
-    /** On the global region. */
-    private void start(World world) {
+    /** If it is missing in this world. On the global region. */
+    void start(World world) {
         if (!this.enabled.getAsBoolean() || !LobbyGenerator.isLobby(world)) return;
         Boolean built = world.getPersistentDataContainer().get(this.plan.key(), PersistentDataType.BOOLEAN);
         if (Boolean.TRUE.equals(built)) {
             this.finished.add(world.getUID());
+            this.settled.accept(world, true);
             return;
         }
         if (!this.working.add(world.getUID())) return;
@@ -126,6 +156,7 @@ final class LobbyExtension implements Listener {
                 this.working.remove(world.getUID());
                 this.logger.info("No " + this.plan.name() + " in the space station " + world.getName()
                         + ": something was built there");
+                this.settled.accept(world, false);
                 return;
             }
             this.scheduler.runGlobal(() -> build(world, placements));
@@ -142,9 +173,9 @@ final class LobbyExtension implements Listener {
                 .collect(Collectors.groupingBy(placement -> ChunkPos.of(placement.pos())));
     }
 
-    /** Whether the place looks as it was generated. */
+    /** Whether nobody has changed the place. */
     private boolean isFree(Map<ChunkPos, ChunkSnapshot> snapshots) {
-        Map<BlockPos, BlockData> lobby = MoonStation.parse(LobbyBlueprint.create());
+        Map<BlockPos, BlockData> lobby = MoonStation.parse(this.plan.before());
         return this.plan.blocks().keySet().stream().allMatch(relative -> {
             BlockPos pos = inWorld(relative);
             Material type =
@@ -168,6 +199,7 @@ final class LobbyExtension implements Listener {
                 this.working.remove(world.getUID());
                 this.logger.info(
                         "The " + this.plan.name() + " in the space station " + world.getName() + " is finished");
+                this.settled.accept(world, true);
             });
         });
     }

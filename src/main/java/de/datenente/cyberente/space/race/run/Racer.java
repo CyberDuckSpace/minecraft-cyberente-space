@@ -291,7 +291,7 @@ final class Racer implements Consumer<TaskHandle> {
             leave(Exit.IDLE);
         } else if (this.progress.idleTicks() > IDLE_WARNING && !this.isWarned) {
             this.isWarned = true;
-            this.services.messages().send(this.player, "race.idle-warning");
+            this.services.messages().send(this.player, "race.idle");
         }
     }
 

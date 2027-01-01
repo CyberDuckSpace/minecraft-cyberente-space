@@ -25,12 +25,8 @@ package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The corner for the races as block data strings, relative to the center of the lobby like {@link LobbyBlueprint}: a round
@@ -53,32 +49,17 @@ final class RaceCornerBlueprint {
     private static final String LIGHT = "white_concrete";
     private static final String DARK = "black_concrete";
 
-    private static final Set<BlockPos> SIDES =
-            Set.of(new BlockPos(1, 0, 0), new BlockPos(-1, 0, 0), new BlockPos(0, 0, 1), new BlockPos(0, 0, -1));
-
     private RaceCornerBlueprint() {}
 
     /** Only what the lobby does not have already; air takes away the rail of the ring. */
     static Map<BlockPos, String> create() {
-        Map<BlockPos, String> lobby = LobbyBlueprint.create();
-        Map<BlockPos, String> blocks = new LinkedHashMap<>();
+        Map<BlockPos, String> floor = new LinkedHashMap<>();
         for (int x = CENTER - RADIUS - WAY; x <= CENTER + RADIUS; x++) {
             for (int z = CENTER - RADIUS - WAY; z <= CENTER + RADIUS; z++) {
-                BlockPos floor = new BlockPos(x, 0, z);
-                if (isFloor(x, z) && !lobby.containsKey(floor)) blocks.put(floor, floor(x, z));
+                if (isFloor(x, z)) floor.put(new BlockPos(x, 0, z), floor(x, z));
             }
         }
-        Set<BlockPos> all = new HashSet<>(blocks.keySet());
-        lobby.keySet().stream().filter(pos -> pos.y() == 0).forEach(all::add);
-        for (BlockPos floor : List.copyOf(blocks.keySet())) {
-            if (isEdge(floor, all)) blocks.put(floor.up(1), LobbyBlueprint.RAIL);
-            for (BlockPos side : SIDES) {
-                BlockPos beside = floor.plus(side);
-                boolean hasRail = LobbyBlueprint.RAIL.equals(lobby.get(beside.up(1)));
-                if (hasRail && !isEdge(beside, all)) blocks.put(beside.up(1), StationCanvas.AIR);
-            }
-        }
-        return Collections.unmodifiableMap(blocks);
+        return LobbyAnnex.join(LobbyBlueprint.create(), floor);
     }
 
     private static boolean isFloor(int x, int z) {
@@ -92,9 +73,5 @@ final class RaceCornerBlueprint {
         boolean isPad = Math.abs(x - CENTER) <= PAD && Math.abs(z - CENTER) <= PAD;
         if (!isPad) return StationCanvas.withLamps(x, z, FLOOR);
         return Math.floorMod(x + z, 2) == 0 ? LIGHT : DARK;
-    }
-
-    private static boolean isEdge(BlockPos floor, Set<BlockPos> all) {
-        return SIDES.stream().anyMatch(side -> !all.contains(floor.plus(side)));
     }
 }
