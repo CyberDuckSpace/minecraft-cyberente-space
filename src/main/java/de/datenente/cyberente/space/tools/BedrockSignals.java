@@ -36,8 +36,8 @@ final class BedrockSignals {
 
     private static final Key WORKS = Key.key("cyberente", "works");
 
-    /** Longer than a tool works without saying so again; it is stopped before. */
-    private static final int LONG_TICKS = 60 * 20;
+    /** Longer than any block takes. It is stopped before, but if that is ever missed, it must not glow for long. */
+    private static final int LONG_TICKS = 15 * 20;
 
     private BedrockSignals() {}
 
