@@ -39,6 +39,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
@@ -62,17 +63,24 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     private static final long TIMEOUT_SECONDS = 30L;
     private static final long POLL_MILLIS = 50L;
 
+    /** For the checks that always run. */
+    private static final String NO_GROUP = "-";
+
     /** Only these groups, for working on them; everything if it is empty. */
-    private static final Set<String> CHOSEN = Stream.of(
-                    System.getProperty("servertest.only", "").split(","))
-            .map(String::strip)
-            .filter(name -> !name.isEmpty())
-            .collect(Collectors.toUnmodifiableSet());
+    private static final Set<String> CHOSEN = names("servertest.only");
+
+    /** The groups of all shards together, see shards.json; empty if this project has none. */
+    private static final Set<String> SHARDED = names("servertest.sharded");
 
     private final List<String> results = new CopyOnWriteArrayList<>();
 
-    /** Every group that could be chosen. */
+    /** Every group there is, also those that do not run. */
     private final Set<String> groups = Collections.synchronizedSet(new LinkedHashSet<>());
+
+    /** The group whose checks run, also on the threads that it starts. */
+    private final ThreadLocal<Group> current = new InheritableThreadLocal<>();
+
+    private record Group(String name, AtomicInteger checks) {}
 
     /** A check; everything it throws is a failure. */
     @FunctionalInterface
@@ -96,9 +104,16 @@ public abstract class ServerTestPlugin extends JavaPlugin {
                         START_DELAY_TICKS);
     }
 
+    private static Set<String> names(String property) {
+        return Stream.of(System.getProperty(property, "").split(","))
+                .map(String::strip)
+                .filter(name -> !name.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
     private void runChecks() {
         try {
-            checks();
+            counted(NO_GROUP, this::checks);
             finishGroups();
         } catch (Throwable failure) {
             // Outside of a check: without this the checks after it would be missing and nobody would notice
@@ -135,7 +150,26 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     /** Checks that can be chosen with {@code -PtestOnly}; without it all groups run. */
     protected final void group(String name, Runnable checks) {
         this.groups.add(name);
-        if (CHOSEN.isEmpty() || CHOSEN.stream().anyMatch(chosen -> isNeeded(name, chosen))) checks.run();
+        if (CHOSEN.isEmpty() || CHOSEN.stream().anyMatch(chosen -> isNeeded(name, chosen))) counted(name, checks);
+    }
+
+    /** Adds how many checks it were and how long they took: the sum of all shards must not be less than everything. */
+    private void counted(String name, Runnable checks) {
+        long start = System.nanoTime();
+        Group outer = this.current.get();
+        Group group = new Group(name, new AtomicInteger());
+        this.current.set(group);
+        try {
+            checks.run();
+        } finally {
+            this.current.set(outer);
+            this.results.add(String.format(
+                    Locale.ROOT, "GROUP %s %d %.1f", name, group.checks().get(), seconds(start)));
+        }
+    }
+
+    private static double seconds(long start) {
+        return (System.nanoTime() - start) / 1e9;
     }
 
     private boolean isNeeded(String name, String chosen) {
@@ -144,6 +178,15 @@ public abstract class ServerTestPlugin extends JavaPlugin {
 
     /** A typing error must not look like a passed test, and a part not like everything. */
     private void finishGroups() {
+        if (!SHARDED.isEmpty()) {
+            for (String group : this.groups) {
+                if (!SHARDED.contains(group))
+                    this.results.add("FAIL no shard runs the group " + group + ", see shards.json");
+            }
+            for (String group : SHARDED) {
+                if (!this.groups.contains(group)) this.results.add("FAIL shards.json has an unknown group " + group);
+            }
+        }
         if (CHOSEN.isEmpty()) return;
         this.results.add("ONLY " + String.join(", ", new TreeSet<>(CHOSEN)) + ", not the complete test");
         for (String chosen : CHOSEN) {
@@ -177,7 +220,8 @@ public abstract class ServerTestPlugin extends JavaPlugin {
             getLogger().log(Level.WARNING, name, failure);
             result = "FAIL " + name + ": " + failure;
         }
-        result += String.format(Locale.ROOT, " (%.1f s)", (System.nanoTime() - start) / 1e9);
+        result += String.format(Locale.ROOT, " (%.1f s)", seconds(start));
+        this.current.get().checks().incrementAndGet();
         this.results.add(result);
         // Also there if the time runs out
         getLogger().info(result);
