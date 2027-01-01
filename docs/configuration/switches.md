@@ -31,14 +31,14 @@
 
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|
-| `lobby` | – | neue [Lobby-Welten](../features/worlds.md#lobby) und Schutz in vorhandenen, Flug zur Hauptstation. Wer den Server wechselt, kommt dort an | Schutz ruht (Schaden, Hunger, Bauen, Mobs, Zurückschleudern) |
-| `lobbyHome` | `lobby` | Beitritt, Tod und `/spawn` führen in die [Lobby](../features/worlds.md#heimat-und-krankenstation), sobald eine geladen ist | sie führen wie in Minecraft in die Hauptwelt oder zum Bett |
+| `spaceStation` | – | neue Welten mit der [Space Station](../features/worlds.md#space-station) und Schutz in vorhandenen, Flug dorthin. Wer den Server wechselt, kommt dort an | Schutz ruht (Schaden, Hunger, Bauen, Mobs, Zurückschleudern) |
+| `spaceStationHome` | `spaceStation` | Beitritt, Tod und `/spawn` führen in die [Space Station](../features/worlds.md#heimat-und-krankenstation), sobald eine geladen ist | sie führen wie in Minecraft in die Hauptwelt oder zum Bett |
 | `moon` | – | [Mond](../features/worlds.md#mond) mit Schwerkraft und Flug dorthin | keine neuen Mondwelten; zurückfliegen geht |
 | `mars` | – | [Mars](../features/worlds.md#mars) mit Station, hohen Sprüngen, Flug und Missionen | wer dort ist, wechselt in den Survival-Modus |
 | `earth`, `end` | – | legt die [Welt](../features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station | die Station bleibt geschützt, ohne Warp, Reiseziel und Missionen |
 | `nether` | `earth` | ebenso | ebenso |
 | `verdania` | – | ebenso für [Verdania](../features/worlds.md#verdania) | ebenso |
-| `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/lucky` und Felix in der Lobby. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, `/lucky` und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
+| `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/lucky` und Felix in der Space Station. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, `/lucky` und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
 | `worldWarps` (`warps`) | – | jede geladene Welt bekommt einen Warp mit ihrem Namen zu ihrem Spawn. Ausgenommen sind die Hauptwelt mit Nether und End und Welten, in die schon ein Warp zu einer Station führt. Ein gleichnamiger Warp aus `/setwarp` ist solange verdeckt. Warps selbst schaltet CyberEnte (`warps`) | nur Warps zu Stationen |
 | `worlds` (`command`) | – | `/worlds` | CyberEnte lädt vorhandene Welten trotzdem |
 
@@ -122,7 +122,7 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 |---|---|---|---|
 | `flags` (`enabled`) | – | [Flaggen](../features/flags.md) und `/flag` | gesetzte sind nicht zu sehen |
 | `flagWind` (`wind`) | `flags` | [Wind](../features/flags.md#wind) mit wechselnder Richtung | Flaggen drehen sich langsam zurück |
-| `flagShop` (`shop`) | `flags`, Geld in Core | Iris verkauft Flaggen in der Hauptstation | nur `/flag item` |
+| `flagShop` (`shop`) | `flags`, Geld in Core | Iris verkauft Flaggen in der Space Station | nur `/flag item` |
 
 ## `storage`
 

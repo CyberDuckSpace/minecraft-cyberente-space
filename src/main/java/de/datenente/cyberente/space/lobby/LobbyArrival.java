@@ -105,7 +105,7 @@ public final class LobbyArrival implements Listener {
         Location place = read(player);
         player.sendMessage(
                 place == null
-                        ? this.messages.text("lobby.arrived")
+                        ? this.messages.text("space-station.arrived")
                         : wayBack(this.messages, place, Bukkit.getWorlds().getFirst()));
     }
 
@@ -114,8 +114,8 @@ public final class LobbyArrival implements Listener {
         World world = place.getWorld();
         String name = Planet.of(world)
                 .map(planet -> messages.raw(planet.nameKey()))
-                .orElseGet(() -> world.equals(mainWorld) ? messages.raw("lobby.main-world") : world.getName());
-        return messages.text("lobby.arrived-return", name, place.getBlockX(), place.getBlockZ());
+                .orElseGet(() -> world.equals(mainWorld) ? messages.raw("space-station.main-world") : world.getName());
+        return messages.text("space-station.arrived-return", name, place.getBlockX(), place.getBlockZ());
     }
     // endregion
 
@@ -127,12 +127,12 @@ public final class LobbyArrival implements Listener {
     /** For {@code /return}, on the player's thread. */
     void goBack(Player player) {
         if (!LobbyGenerator.isLobby(player.getWorld())) {
-            this.messages.send(player, "lobby.return.only-in-station");
+            this.messages.send(player, "space-station.return.only-in-station");
             return;
         }
         Location last = read(player);
         if (last == null) {
-            this.messages.send(player, "lobby.return.nothing");
+            this.messages.send(player, "space-station.return.nothing");
             return;
         }
         last.getWorld()
@@ -145,12 +145,13 @@ public final class LobbyArrival implements Listener {
 
     private void goBack(Player player, Optional<Location> ground) {
         if (ground.isEmpty()) {
-            this.messages.send(player, "lobby.return.unsafe");
+            this.messages.send(player, "space-station.return.unsafe");
             return;
         }
         player.leaveVehicle();
         travel(player, ground.get()).thenAccept(moved -> {
-            if (moved) this.scheduler.runOn(player, () -> this.messages.send(player, "lobby.return.done"), null);
+            if (moved)
+                this.scheduler.runOn(player, () -> this.messages.send(player, "space-station.return.done"), null);
         });
     }
 

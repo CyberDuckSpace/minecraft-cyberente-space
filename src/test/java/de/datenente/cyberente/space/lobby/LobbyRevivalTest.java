@@ -113,7 +113,7 @@ class LobbyRevivalTest {
     void withoutABayTheySpawnInTheHall() {
         when(this.bay.arrival(this.lobby)).thenReturn(Optional.empty());
         assertEquals(this.spawn, respawns(this.moon, true, false, RespawnReason.DEATH));
-        verify(this.messages).send(this.player, "lobby.revived-warp");
+        verify(this.messages).send(this.player, "space-station.revived-warp");
     }
 
     @Test
@@ -131,10 +131,10 @@ class LobbyRevivalTest {
     @Test
     void theGreetingNamesWarpsOnlyToThoseWhoHaveThem() {
         respawns(this.moon, false, false, RespawnReason.DEATH);
-        verify(this.messages).send(this.player, "lobby.revived-warp");
+        verify(this.messages).send(this.player, "space-station.revived-warp");
         this.warps = false;
         respawns(this.moon, false, false, RespawnReason.DEATH);
-        verify(this.messages).send(this.player, "lobby.revived");
+        verify(this.messages).send(this.player, "space-station.revived");
     }
 
     @Test
@@ -159,7 +159,7 @@ class LobbyRevivalTest {
         when(this.player.teleportAsync(this.capsule)).thenReturn(CompletableFuture.completedFuture(true));
         this.revival.follow(this.player, this.moon);
         verify(this.player).teleportAsync(this.capsule);
-        verify(this.messages).send(this.player, "lobby.revived-warp");
+        verify(this.messages).send(this.player, "space-station.revived-warp");
     }
 
     @Test

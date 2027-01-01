@@ -45,7 +45,8 @@ public final class SpaceConfig extends BoundedConfig<JsonObject> implements Swit
 
     /*
      * Layout of the file. 1: first version (0.1.1). 2: the feature "car" is called "vehicle" (0.2.6). 3: "vehicle" is for
-     * all kinds, also UFOs (0.2.9). 4: sections by topic, names in camelCase, see ConfigLayout.
+     * all kinds, also UFOs (0.2.9). 4: sections by topic, names in camelCase, see ConfigLayout. 5: "lobby" and
+     * "lobbyHome" are called "spaceStation" and "spaceStationHome".
      */
 
     /** 30 days. */
@@ -85,8 +86,8 @@ public final class SpaceConfig extends BoundedConfig<JsonObject> implements Swit
         } else {
             this.storage = SpaceConfigUpgrade.upgrade(written, this::warn);
             this.getPluginLogger()
-                    .info("Moved the switches of " + FILE_NAME + " into sections (layout " + version + " to "
-                            + ConfigLayout.VERSION + ")");
+                    .info("Brought the switches of " + FILE_NAME + " from layout " + version + " to "
+                            + ConfigLayout.VERSION);
         }
         this.save();
     }

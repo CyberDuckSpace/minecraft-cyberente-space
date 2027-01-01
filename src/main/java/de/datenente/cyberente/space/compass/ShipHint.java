@@ -62,7 +62,7 @@ public final class ShipHint {
     }
 
     private static Optional<String> word(World target) {
-        if (target.getGenerator() instanceof LobbyGenerator) return Optional.of("lobby");
+        if (target.getGenerator() instanceof LobbyGenerator) return Optional.of(Feature.SPACE_STATION.word());
         return Planet.of(target).map(Planet::id);
     }
 }

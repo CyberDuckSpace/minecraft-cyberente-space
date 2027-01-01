@@ -54,7 +54,8 @@ public final class MoonSides {
         this.day = BossBar.bossBar(messages.text("moon.side.day"), 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
         this.night =
                 BossBar.bossBar(messages.text("moon.side.night"), 1f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
-        this.station = BossBar.bossBar(messages.text("lobby.sky"), 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
+        this.station =
+                BossBar.bossBar(messages.text("space-station.sky"), 1f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
         this.moon = moon;
         this.lobby = lobby;
     }

@@ -36,13 +36,13 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The layout of {@code config.json} since version 4: where each {@link Feature} is and in which order the file lists
- * them. A few switches are on the top level, the others in sections by topic. A section with values of its own has the
+ * The layout of {@code config.json} since version 4, with the names of today: where each {@link Feature} is and in which
+ * order the file lists them. A few switches are on the top level, the others in sections by topic. A section with values of its own has the
  * switch {@value #ENABLED}.
  */
 final class ConfigLayout {
 
-    static final int VERSION = 4;
+    static final int VERSION = 5;
 
     static final String CONFIG_VERSION = "configVersion";
     static final String VEHICLES = "vehicles";
@@ -66,8 +66,8 @@ final class ConfigLayout {
             .add(Feature.SNACKS, "snacks")
             .add(Feature.SCOREBOARD, "scoreboard")
             .section("worlds")
-            .add(Feature.LOBBY, "lobby")
-            .add(Feature.LOBBY_HOME, "lobbyHome")
+            .add(Feature.SPACE_STATION, "spaceStation")
+            .add(Feature.SPACE_STATION_HOME, "spaceStationHome")
             .add(Feature.MOON, "moon")
             .add(Feature.MARS, "mars")
             .add(Feature.EARTH, "earth")
@@ -176,7 +176,7 @@ final class ConfigLayout {
     }
 
     /**
-     * The file of layout 4 in its order, with every switch (off if missing) and the times of the owners. What this
+     * The file in the order of this layout, with every switch (off if missing) and the times of the owners. What this
      * version does not know stays.
      *
      * @param problems gets a message for each part that had to be replaced

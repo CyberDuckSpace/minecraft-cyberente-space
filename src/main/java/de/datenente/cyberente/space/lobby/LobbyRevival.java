@@ -114,6 +114,6 @@ public final class LobbyRevival implements Listener {
 
     private void greet(Player player) {
         boolean travels = this.warps.getAsBoolean() && player.hasPermission(WarpCommand.PERMISSION);
-        this.messages.send(player, travels ? "lobby.revived-warp" : "lobby.revived");
+        this.messages.send(player, travels ? "space-station.revived-warp" : "space-station.revived");
     }
 }

@@ -17,7 +17,7 @@ Beim Einschalten des Plugins, nach jedem Start neu. Der Fortschritt der Spieler 
 Missions missions = JavaPlugin.getPlugin(CyberEnteSpace.class).getMissions();
 
 missions.registerKind(new MissionKind("ping", settings -> new PingTask(settings.target()), pingWork));
-missions.registerLeader(Leader.of("lyra", Component.text("Lyra"), Leader.Home.LOBBY, 3));
+missions.registerLeader(Leader.of("lyra", Component.text("Lyra"), Leader.Home.LOBBY, 3)); // LOBBY: the Space Station
 missions.registerMission(json); // wie ein Eintrag in missions.json
 ```
 

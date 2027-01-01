@@ -39,7 +39,7 @@ permissions:
     description: Erlaubt, die Fahrzeuge anderer zu fahren, zu färben, einzupacken und ihren Laderaum zu öffnen.
     default: op
   cyberente.build:
-    description: Erlaubt /build - in geschützten Zonen (Lobby, Stationen, Landeplätze) bauen und abbauen.
+    description: Erlaubt /build - in geschützten Zonen (Space Station, Stationen, Landeplätze) bauen und abbauen.
     default: op
   cyberente.flag:
     description: Erlaubt /flag (/flags) und das Setzen, Entfernen und Abholen von Flaggen-Items (/flag item).
@@ -63,7 +63,7 @@ permissions:
     description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
   cyberente.return:
-    description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
+    description: Erlaubt /return - aus der Space Station an die letzte Position zurück.
     default: true
   cyberente.lucky:
     description: Erlaubt /lucky - zu den Lucky-Block-Inseln und zurück.

@@ -28,7 +28,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🌿 [Verdania](features/worlds.md#verdania) | Dschungel, der nachts leuchtet, mit Station, Tieren und Leuchtharz | `/warp` | `verdania`, `verdaniaAnimals` |
 | 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
 | 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/town`, `/warp` | `duckTown` |
-| 🛰️ [Lobby](features/worlds.md#lobby) | Die Hauptstation: Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `lobby`, `lobbyHome`, `worldWarps` |
+| 🛰️ [Space Station](features/worlds.md#space-station) | Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `spaceStation`, `spaceStationHome`, `worldWarps` |
 | 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/lucky` | `luckyIslands` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte-Welt](features/worlds.md#zufallsrezepte-welt) | Jedes Rezept ergibt ein anderes Item | `/recipes` | `recipes` |
@@ -87,6 +87,6 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 🚩 [Flaggen](features/flags.md) | Wehen an Mast, Säule und Wand, auf Wunsch mit Wind | `/flag` | `flags`, `flagWind` |
-| 🏳️ [Flaggen-Shop](features/flags.md) | Iris in der Hauptstation verkauft alle Flaggen in drei Größen | Iris anklicken, `/npc create flags` | `flagShop` |
+| 🏳️ [Flaggen-Shop](features/flags.md) | Iris in der Space Station verkauft alle Flaggen in drei Größen | Iris anklicken, `/npc create flags` | `flagShop` |
 | 🐔 [Huhn beschwören](features/more.md#huhn-beschwören) | Hähnchen auf Ackerboden wird zum Huhn | – | `chicken`, `chickenReward` |
 | 📊 [Seitenleiste](features/more.md#seitenleiste) | Welt, Space Coins und aktive Mission am Rand | `/sidebar` | `scoreboard` |

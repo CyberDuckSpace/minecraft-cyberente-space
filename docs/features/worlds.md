@@ -53,7 +53,7 @@ Mit `verdania`, angelegt wie [Erde, Nether und End](#erde-nether-und-end). Hin: 
 
 - **Landschaft:** Hügel, Seen und zwei Biome: Dschungel mit leuchtenden Bäumen, Hain aus Moos mit riesigen leuchtenden Pilzen. Normale Schwerkraft, überall Luft, von selbst keine Monster.
 - **Station:** Kuppel mit Silva, Nova und Vega, Schlafraum, Lager mit Stationskiste, drei Landeplätze und ein Gehege für gerettete Tiere. Nur sie ist geschützt.
-- **Portale** auf Verdania führen nirgendwohin. Nach dem Tod geht es ohne Bett zur Station von Verdania; ist die Lobby die Heimat, dorthin.
+- **Portale** auf Verdania führen nirgendwohin. Nach dem Tod geht es ohne Bett zur Station von Verdania; ist die Space Station die Heimat, dorthin.
 - **Leuchtharz** (`glow_resin`): in Klumpen im Boden, selten schaut einer heraus. Vega kauft es, höhere Stufen an der Upgrade-Bank brauchen es, solange `verdania` an ist.
 - **Tiere** (`verdaniaAnimals`): friedlich, wenige, mit eigenen Rufen. Körper und Zucht sind die der Verwandten. Ohne Resource Pack leuchten Blöcke und Pflanzen des Spiels auf ihnen. Junge leuchten
   erst, wenn sie groß sind, ein Papagei auf der Schulter nicht.
@@ -77,40 +77,41 @@ Mit `earth`, `nether` und `end` legt das Plugin die Welten einmal an und baut da
 
 - **Schutz:** nur die [Stationen und 30 Blöcke darum](stations.md#schutz). Überall sonst kann man abbauen und bauen (User, 2026-12-30). Den Drachen lassen die Wachen in Ruhe.
 - **Portale:** Erde und Nether führen zueinander, Endportale auf der Erde ins neue End, das Portal der Dracheninsel zur Erde. Tiere und Items gehen nicht hindurch. Die alten Welten bleiben unter sich.
-- **Tod:** Zurück geht es ins Bett, wenn es nicht in einer alten Welt steht, sonst zur Erdstation. Ist die Lobby die Heimat, dorthin.
+- **Tod:** Zurück geht es ins Bett, wenn es nicht in einer alten Welt steht, sonst zur Erdstation. Ist die Space Station die Heimat, dorthin.
 - **Reiseziel „Erde“:** Bis die neue Erde fertig ist, ist es die alte Hauptwelt, danach nur noch die neue.
 - **Ladezeit:** Beim Anlegen steht der Server still wie bei `/worlds generate`; wie lange, steht im Log. Zwischen zwei Welten liegen 5 Sekunden.
 - **Weiterer Planet:** `Planet`, ein Bauplan und ein Eintrag in `PlanetPlan.all`, der Rest folgt daraus.
 
-## Lobby
+## Space Station
 
-Die Hauptstation: leere Welt (`LOBBY`) mit einer schwebenden Raumstation: Glaskuppel (Radius 14) mit dem Spawn bei 0/101/0, vier Wege mit farbiger Linie, ein Ring (Radius 32) und vier Plattformen als
+Früher „Lobby“: eine leere Welt (`SPACE_STATION`) mit einer schwebenden Station: Glaskuppel (Radius 14) mit dem Spawn bei 0/101/0, vier Wege mit farbiger Linie, ein Ring (Radius 32) und vier Plattformen als
 Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden orange, Westen magenta). Alles liegt im Umkreis von 44 Blöcken.
 
-- **Anlegen und Bauen:** `/worlds generate lobby NORMAL LOBBY`, betreten mit `/worlds tp lobby`. Bauen dürfen Admins mit `/build`.
+- **Anlegen und Bauen:** `/worlds generate space_station NORMAL SPACE_STATION`, betreten mit `/worlds tp space_station`, oder gleich als [Hauptwelt](../configuration/worlds.md#space-station-als-hauptwelt). Bauen dürfen Admins mit `/build`.
 - **Schutz:** kein Schaden, kein Hunger, kein Bauen, keine Explosionen, kein Feuer, keine Mobs von selbst. Fahrzeuge gehen auf den Plattformen trotzdem.
 - **Hinunterfallen** (unter Höhe 76): Man wird im Bogen dorthin zurückgeschleudert, wo man zuletzt sicher stand, beim dritten Mal in Folge zum Spawn gebracht (nach 30 s auf der Station zählt es neu).
   Ist der Weg versperrt, wird man teleportiert.
 - **Grenze:** Wer darüber fliegt oder gleitet (64 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso zurückgestoßen, auch in Kreativ; frei sind nur Bauende und Zuschauer mit diesem Recht.
 - **Serverwechsel:** Wer von einem anderen Server kommt, landet hier; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
-- **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Raumstation · Tagseite“.
-- **Warps:** Hauptstation, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
+- **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Space Station · Tagseite“.
+- **Warps:** Space Station, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
   [`worldWarps`](../configuration/switches.md#worlds).
 
 ### Heimat und Krankenstation
 
-Mit `lobbyHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Lobby; ein mitgenommenes Reittier bleibt in der Hauptwelt.
-Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln.
+Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Space Station; ein mitgenommenes Reittier bleibt in der Hauptwelt.
+Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
+Krankenstation aufwacht, auch mit Bett.
 
 ## Lucky-Block-Inseln
 
-Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/lucky` und Felix in der Lobby, zurück `/lucky leave`.
+Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/lucky` und Felix in der Space Station, zurück `/lucky leave`.
 
 - **Ablauf:** Man kommt mit leeren Händen auf die Startinsel, öffnet die vier Lucky Blocks dort und baut mit dem, was herauskommt, zur nächsten Insel. Auf jeder steht mindestens einer.
 - **Lucky Block:** leuchtet gelb (ein ockerfarbenes Froschlicht, auf Java und Bedrock gleich). Abbauen öffnet ihn: zu je einem Drittel Gutes, ein Streich oder Gefahr, dazu immer ein paar Blöcke Wolle.
 - **Startinsel:** bleibt, wie sie ist, auch bei Explosionen, Feuer und Lava. Ihre Lucky Blocks kommen eine Minute nach dem Öffnen wieder, alle anderen gibt es einmal. Lava, Falltür, Feuerbälle,
   Lohen und Schatztruhe kommen nur weiter draußen.
-- **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort (auf Folia am üblichen Ort).
+- **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort.
 - **Getrennt vom Rest:** ein eigener [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe, eigenen Coins, eigener Bank, eigenem Startgeld und
   eigenen Belohnungen. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Ein Bett setzt keinen Spawn, und
   Effekte enden beim Verlassen.
@@ -121,7 +122,7 @@ Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte In
 
 ## Welten verwalten
 
-Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden: [`/worlds`](../commands.md), `/menu` (Welten). Generatoren: `MOON`, `MARS`, `LOBBY`, `LUCKY_ISLANDS`, `TEST` (`LUCKY_BLOCK` ist die alte Hügellandschaft aus Core und fällt weg).
+Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden: [`/worlds`](../commands.md), `/menu` (Welten). Generatoren: `MOON`, `MARS`, `SPACE_STATION`, `LUCKY_ISLANDS`. `LOBBY` gilt für vorhandene Welten weiter.
 
 ## Zufallsrezepte-Welt
 

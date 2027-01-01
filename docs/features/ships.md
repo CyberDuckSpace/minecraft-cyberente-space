@@ -34,19 +34,19 @@ vorne ist.
 ## UFO
 
 - **Blitz:** Linksklick des Piloten, höchstens zweimal pro Sekunde. Nimmt allen direkt darunter (32 Blöcke tief, Radius 3,5) drei Herzen; Spielern nur, wenn PvP erlaubt ist, und
-  niemandem in der Lobby.
+  niemandem in der Space Station.
 - **Strahl halten** zieht alle darunter hoch (gleiche Fläche, 5 Blöcke pro Sekunde; der Name in der Leiste zeigt, wie viele): Spieler auf einen freien Platz, bis zu sechs Tiere und
-  andere Mobs (`maxAnimalsInUfo`) in den Platz für Tiere, zahme nur vom Besitzer und nicht in der Lobby. Ohne freien Platz hängen sie direkt darunter. Mit `tractorBeam` sind es [weniger](#frachtboxen-und-traktorstrahl).
+  andere Mobs (`maxAnimalsInUfo`) in den Platz für Tiere, zahme nur vom Besitzer und nicht in der Space Station. Ohne freien Platz hängen sie direkt darunter. Mit `tractorBeam` sind es [weniger](#frachtboxen-und-traktorstrahl).
 - **Loslassen** hält alle auf ihrer Höhe fest, sie fliegen mit. **Kurz klicken** lässt sie los, sie sinken ohne Schaden. **Bedrock:** jedes Tippen zieht hoch, hält fest, lässt los.
 - **Tiere absetzen:** in der Leiste das letzte, im Bordmenü jedes einzeln, dort auch als Item. Nicht aus mehr als 32 Blöcken Höhe, in Wände, Lava, Feuer oder die Leere und nicht in
-  der Lobby. Ein Tier behält Name, Farbe, Alter, Besitzer und Leben; das Item setzt es genau einmal wieder ab.
+  der Space Station. Ein Tier behält Name, Farbe, Alter, Besitzer und Leben; das Item setzt es genau einmal wieder ab.
 - **Verschont** von Blitz und Strahl: Mitflieger, Zuschauer, Unsichtbare (`/vanish`), fliegende Spieler, Unverwundbare, Missionsleiter und Bosse.
 
 ## Raumschiffe
 
 - **Rettungsschiff:** Rechtsklick des Piloten nimmt Tiere unter dem Schiff mit (aus der Luft 3,5 Blöcke um die Mitte und bis 10 Blöcke tief, am Boden 6 Blöcke rundum), zahme nur vom
   Besitzer, dazu Gerettete aus Missionen. Ist das Schiff mehr als 16 Blöcke weiter gelandet, lässt der nächste Rechtsklick alle heraus, das Bordmenü auch einzeln oder als Item
-  (Gerettete nicht). In der Lobby steigen keine Tiere ein.
+  (Gerettete nicht). In der Space Station steigen keine Tiere ein.
 - **Frachter:** Den Laderaum öffnen Rechtsklick des Piloten, `/vehicle cargo` auf jedem Platz und von außen das Menü.
 - **Ladung** steht im Schiff oder im eingepackten Item, nie in beiden, und übersteht Neustart, Reise und Einpacken. Ein beladenes Schiff als Item verschwindet, verbrennt und
   explodiert nicht. Über 32 KB (viele volle Shulkerkisten) muss vor dem Einpacken etwas heraus, und beladene Schiffe passen nicht in einen Laderaum.
@@ -64,7 +64,7 @@ vorne ist.
 ## Frachtboxen und Traktorstrahl
 
 Kisten mit eigenem Inhalt: aufstellen, öffnen, mit dem Gravitationslaser bewegen, leer wieder einpacken; nur für den Besitzer und seine Party. Zwei Schalter: `cargoBoxes` und
-`tractorBeam`. Beide Größen gibt es bei Nova in der Hauptstation, klein mit 27, groß mit 54 Plätzen.
+`tractorBeam`. Beide Größen gibt es bei Nova in der Space Station, klein mit 27, groß mit 54 Plätzen.
 
 | | UFO | Rettungsschiff | Frachter | Frachtflugzeug |
 |---|---|---|---|---|

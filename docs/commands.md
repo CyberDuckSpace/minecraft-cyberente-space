@@ -9,7 +9,7 @@
 | `/vehicle` | `/vh` | Im Fahrzeug das [Bordmenü](features/vehicles.md#bedienung), zu Fuß Hupen und Steuerung. Fahrzeuge kommen aus dem Shop, von der Werkbank oder mit [`/give`](#items-mit-give) | `cyberente.vehicle` | alle |
 | `/vehicle horn [kind]` | – | Wählt eine Hupe und spielt sie dir vor; ohne Art kommt das Menü. Autos: `classic`, `melody`, `bell`, `siren`. Bus: `truck`, `bus`, `door_chime`. Boote: `boat`, `foghorn`, `ship_bell`. Raumschiffe: `ufo`, `pulse`, `red_alert`. Flugzeuge: `air_horn`, `cabin_chime`, `propeller`. Gilt je Server oder Gruppe von `settings`, auch in Fahrzeugen mit eigener Hupe | `cyberente.vehicle` | alle |
 | `/vehicle beam\|flash\|rocket\|laser\|animals\|bite\|honk` | – | Wie die Taste im Fahrzeug, das du fährst: Strahl weiterschalten, Blitz des UFOs, Rakete, Laser, Tier absetzen (UFO) oder aufnehmen (Rettungsschiff), Zubeißen des Kampfautos, Hupe. Vorgeschlagen wird nur, was es kann | `cyberente.vehicle` | alle |
-| `/vehicle fly [earth\|lobby\|moon\|mars\|end\|verdania]` | – | Reiseziel wählen oder direkt hinfliegen; vor dem Abflug bricht `/vehicle fly` den Start ab | `cyberente.vehicle` | alle |
+| `/vehicle fly [earth\|space_station\|moon\|mars\|end\|verdania]` | – | Reiseziel wählen oder direkt hinfliegen; vor dem Abflug bricht `/vehicle fly` den Start ab | `cyberente.vehicle` | alle |
 | `/vehicle cargo` | – | Öffnet den Laderaum deines Frachters oder Frachtflugzeugs, mit `cargoBoxes` auch die Boxen in UFO und Rettungsschiff, egal auf welchem Platz du sitzt | `cyberente.vehicle` | alle |
 | `/mission` | `/miss` | Fenster mit deinen angenommenen Missionen: Stand, Ziel und Abgabe, Kompass dorthin, verfolgen, abbrechen, Level | `cyberente.missions` | alle |
 | `/mission track <Mission>` | `/miss track` | Diese angenommene Mission verfolgen, z. B. `rescue_cows`; die bisherige ruht und behält ihren Stand | `cyberente.missions` | alle |
@@ -30,7 +30,7 @@
 | `/suit scan` | – | Zeigt mit dem Scanner im Helm die Erze um dich herum | `cyberente.suit` | alle |
 | `/suit toggle <modul>` | – | Schaltet ein getragenes Modul aus oder wieder an | `cyberente.suit` | alle |
 | `/npc create shop\|sell [angebot]` | – | Aus [Core](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, mit `sell` Vega (Schalter `selling`). `/npc remove` entfernt sie. Die in den Stationen stehen von selbst da | `cyberente.npc` | OP |
-| `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration/shop.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, eine Station (`lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg`) oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP |
+| `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration/shop.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, eine Station (`space_station`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg`) oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP |
 | `/lucky` | – | Zu den [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln), mit dem Inventar von dort. Nur mit `luckyIslands` | `cyberente.lucky` | alle |
 | `/lucky leave` | – | Von den Inseln zurück zum Spawn | `cyberente.lucky` | alle |
 | `/npc create lucky` | – | Stellt einen weiteren Felix auf; ein Klick bringt zu den Inseln | `cyberente.npc` | OP |
@@ -39,13 +39,13 @@
 | `/race leave` | – | Verlässt den Warteraum oder das Rennen | `cyberente.race` | alle |
 | `/race reset` | – | Bringt dich mit dem Auto zum letzten Tor | `cyberente.race` | alle |
 | `/auction` | – | Öffnet das Auktionshaus: alle Angebote, nach Sorte, suchen, verkaufen, eigene Angebote, Abholaufträge. Ist nur `pickupOrders` an, öffnet es die Aufträge | `cyberente.auction` | alle |
-| `/auction sell [preis]` | – | Bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Nur in der Lobby und auf Welten mit einer Station | `cyberente.auction` | alle |
+| `/auction sell [preis]` | – | Bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Nur in der Space Station und auf Welten mit einer Station | `cyberente.auction` | alle |
 | `/auction search [name]` | – | Sucht im englischen Namen (`diamond`) und im eigenen Namen vom Amboss | `cyberente.auction` | alle |
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags` | – | Stellt einen Auktionator (wie `/auction`) oder Iris mit dem Flaggen-Shop auf | `cyberente.npc` | OP |
-| `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Lobby, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
-| `/return` | – | Aus der Lobby an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
+| `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Space Station, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
+| `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/bases [base]` | – | Stationen und entdeckte Nebenbasen auf Mond und Mars mit Koordinaten, von den anderen nur die Anzahl. Mit Name oder im Menü ist es dein [Ziel](features/stations.md#ziel-und-kompass). Nur mit `bases` | `cyberente.bases` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
 | `/town` | – | Fridolins Menü in Quakenburg: Führung starten oder beenden, Bestzeiten auf dem Teich, ob er dich grüßt. Nur mit dem Schalter `duckTown` | `cyberente.town` | alle |

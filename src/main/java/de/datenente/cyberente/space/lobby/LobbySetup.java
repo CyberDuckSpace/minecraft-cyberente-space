@@ -66,17 +66,17 @@ public final class LobbySetup {
             BooleanSupplier warps,
             TravelFade fade) {
         Logger logger = plugin.getLogger();
-        BooleanSupplier enabled = features.when(Feature.LOBBY);
+        BooleanSupplier enabled = features.when(Feature.SPACE_STATION);
         this.rules = new LobbyRules(scheduler, buildMode, enabled);
         this.falls = new LobbyFalls(scheduler, buildMode, enabled, this.rules::rescue);
         this.frames = new LobbyFrames(logger, scheduler, enabled);
-        BooleanSupplier isHome = features.when(Feature.LOBBY_HOME);
+        BooleanSupplier isHome = features.when(Feature.SPACE_STATION_HOME);
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps);
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
-        for (Feature feature : List.of(Feature.LOBBY, Feature.LOBBY_HOME, Feature.BATTERY)) {
+        for (Feature feature : List.of(Feature.SPACE_STATION, Feature.SPACE_STATION_HOME, Feature.BATTERY)) {
             features.onChange(feature, on -> renovate());
         }
         this.returnCommand = new ReturnCommand(this.arrival, messages);

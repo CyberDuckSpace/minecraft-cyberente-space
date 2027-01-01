@@ -150,7 +150,9 @@ final class ShopConfig {
                         "stations",
                         name -> station(name).isPresent(),
                         "is none of "
-                                + ShopStation.MAIN.stream().map(ShopStation::id).toList()
+                                + ShopStation.MAIN.stream()
+                                        .map(ShopStation::word)
+                                        .toList()
                                 + " and no name of a side base")
                 .stream()
                 .map(name -> station(name).orElseThrow())

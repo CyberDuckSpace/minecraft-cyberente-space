@@ -218,7 +218,7 @@ final class BeamAbility {
     /** @return the key of the message that says why an animal stays below the UFO, null if it may come in */
     private @Nullable String problem(LivingEntity animal, Player pilot) {
         // It could not be let down there again
-        if (LobbyGenerator.isLobby(animal.getWorld())) return "ship.animals.not-here";
+        if (LobbyGenerator.isLobby(animal.getWorld())) return "ship.animals.not-at-station";
         if (AnimalBoxes.belongsToOther(animal, pilot)) return "ship.animals.not-yours";
         return this.boxes.hasRoom() ? null : "ship.animals.none-fits";
     }

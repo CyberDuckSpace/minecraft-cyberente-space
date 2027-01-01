@@ -96,10 +96,10 @@ public enum Feature implements Switch<Feature> {
     VERDANIA("feature.verdania", null),
     /** The peaceful animals of Verdania; those that are there stay. Missions bring their own. */
     VERDANIA_ANIMALS("feature.verdania-animals", VERDANIA),
-    /** New lobby worlds and the protection of the existing ones. */
-    LOBBY("feature.lobby", null),
-    /** The lobby takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
-    LOBBY_HOME("feature.lobby-home", LOBBY),
+    /** New worlds with the Space Station, in the code still the lobby, and the protection of the existing ones. */
+    SPACE_STATION("feature.space-station", null),
+    /** The station takes the place of the main world: joins, deaths and {@code /spawn} lead there. */
+    SPACE_STATION_HOME("feature.space-station-home", SPACE_STATION),
     /** The minigame on floating islands with Lucky Blocks; what keeps its items there holds also while it is off. */
     LUCKY_ISLANDS("feature.lucky-islands", null),
     /** Crafting space suits; finished ones keep their effect. */
@@ -127,7 +127,7 @@ public enum Feature implements Switch<Feature> {
     /** Every world has a wind that slowly changes its direction; flags on free-standing masts turn with it. */
     FLAG_WIND("feature.flag-wind", FLAGS),
     /** Iris sells flags in the main station; needs the money of Core. */
-    FLAG_SHOP("feature.flag-shop", FLAGS),
+    FLAG_SHOP("feature.flag-shop-station", FLAGS),
     /** {@code /worlds}; CyberEnte loads the worlds in any case. */
     WORLDS("feature.worlds", null),
     /** The sidebar with server, world, coordinates and money. */
@@ -172,7 +172,7 @@ public enum Feature implements Switch<Feature> {
         return this.id;
     }
 
-    private static String camelCase(String constant) {
+    static String camelCase(String constant) {
         StringBuilder id = new StringBuilder();
         for (String word : constant.toLowerCase(Locale.ROOT).split("_")) {
             id.append(id.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1));
@@ -238,7 +238,8 @@ public enum Feature implements Switch<Feature> {
                             FLAG_WIND -> "features.group.items";
                     case FLAG_SHOP, SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->
                         "features.group.economy";
-                    case LOBBY, LOBBY_HOME, LUCKY_ISLANDS, WORLDS, WORLD_WARPS, SCOREBOARD -> "features.group.worlds";
+                    case SPACE_STATION, SPACE_STATION_HOME, LUCKY_ISLANDS, WORLDS, WORLD_WARPS, SCOREBOARD ->
+                        "features.group.worlds-and-station";
                 });
     }
 

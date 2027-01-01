@@ -70,7 +70,7 @@ public final class Leader implements Comparable<Leader> {
         MARS_STATION("mission.leader.place.mars", Planet.MARS),
         EARTH_STATION("mission.leader.place.earth", Planet.EARTH),
         VERDANIA_STATION("mission.leader.place.verdania", Planet.VERDANIA),
-        LOBBY("mission.leader.place.lobby", null),
+        LOBBY("mission.leader.place.space-station", null),
         /** On the earth, but not in its station. */
         QUAKENBURG("mission.leader.place.quakenburg", null);
 

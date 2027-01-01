@@ -148,7 +148,7 @@ public final class LobbyHome implements Listener {
         try {
             return answer.get(WAIT_SECONDS, TimeUnit.SECONDS);
         } catch (TimeoutException | ExecutionException ex) {
-            this.logger.log(Level.WARNING, "Could not ask for the lobby, a player joins where he was", ex);
+            this.logger.log(Level.WARNING, "Could not ask for the space station, a player joins where he was", ex);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
         }
@@ -211,7 +211,8 @@ public final class LobbyHome implements Listener {
                                         before, TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS)
                                 .thenAccept(moved -> {
                                     if (!moved)
-                                        this.logger.warning("A vehicle stays in the lobby at " + here.toVector());
+                                        this.logger.warning(
+                                                "A vehicle stays in the space station at " + here.toVector());
                                     release(before);
                                     release(here);
                                 })));

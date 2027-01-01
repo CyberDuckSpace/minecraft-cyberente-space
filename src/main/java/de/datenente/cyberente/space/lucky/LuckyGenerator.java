@@ -39,7 +39,7 @@ import org.jetbrains.annotations.NotNull;
 /** The world of the Lucky Block islands: an empty sky with the {@link StartIsland} and the islands of {@link IslandPlan}. */
 public final class LuckyGenerator extends ChunkGenerator {
 
-    /** Of the type in {@code worlds.json} and {@code bukkit.yml}; Core still has an old LUCKY_BLOCK. */
+    /** Of the type in {@code worlds.json} and {@code bukkit.yml}. */
     public static final String TYPE = "LUCKY_ISLANDS";
 
     private static final int CHUNK_BITS = 4;

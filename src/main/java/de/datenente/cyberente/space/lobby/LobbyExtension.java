@@ -124,8 +124,8 @@ final class LobbyExtension implements Listener {
             // After a restart the blocks there are the unfinished part
             if (built == null && !isFree(snapshots)) {
                 this.working.remove(world.getUID());
-                this.logger.info(
-                        "No " + this.plan.name() + " in the lobby " + world.getName() + ": something was built there");
+                this.logger.info("No " + this.plan.name() + " in the space station " + world.getName()
+                        + ": something was built there");
                 return;
             }
             this.scheduler.runGlobal(() -> build(world, placements));
@@ -166,7 +166,8 @@ final class LobbyExtension implements Listener {
                 mark(world, true);
                 this.finished.add(world.getUID());
                 this.working.remove(world.getUID());
-                this.logger.info("The " + this.plan.name() + " in the lobby " + world.getName() + " is finished");
+                this.logger.info(
+                        "The " + this.plan.name() + " in the space station " + world.getName() + " is finished");
             });
         });
     }
@@ -179,7 +180,7 @@ final class LobbyExtension implements Listener {
         this.working.remove(world.getUID());
         this.logger.log(
                 Level.WARNING,
-                "The " + this.plan.name() + " in the lobby " + world.getName()
+                "The " + this.plan.name() + " in the space station " + world.getName()
                         + " could not be built, next try on the next start",
                 error);
     }

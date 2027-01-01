@@ -61,7 +61,7 @@ in den Missionen.
 | **Reparatur** (`battery`, ganz abgenutzt) | Gravitationslaser 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
-| **Vega zahlt, Hauptstation und Erde** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
+| **Vega zahlt, Space Station und Erde** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
 | **Vega zahlt, Mond** | Mondkristall 5 · Eisen 1 · Gold 2 |
 | **Vega zahlt, Mars** | Diamant 8 · Marserz 6 · Smaragd 2 |
 | **Vega zahlt, Mars, Nether und End** | Panzerschuppe 1 · 4 Kupfer, Quarz oder Fäden 1 · 2 Spinnenaugen 1 |

@@ -27,7 +27,7 @@ auch dort.
 | Schlüssel | Bedeutung |
 |---|---|
 | `id` | Darunter ist der Fortschritt gespeichert, also nicht mehr ändern. `a-z`, `0-9`, `_`, höchstens 64 Zeichen |
-| `leader` | `luna` (Mond), `ares` (Mars), `gaia` (Erde), `silva` (Verdania), `orion` (Lobby), `mathilde` (Quakenburg) oder die `id` eines Leiters aus der [API](../missions-api.md). Fehlt er: Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden |
+| `leader` | `luna` (Mond), `ares` (Mars), `gaia` (Erde), `silva` (Verdania), `orion` (Space Station), `mathilde` (Quakenburg) oder die `id` eines Leiters aus der [API](../missions-api.md). Fehlt er: Mondkristalle, Kühe und Sonden bei Luna, Marserz bei Ares, andere Items bei beiden |
 | `type` | für welches Level sie zählt: `mining`, `rescue`, `salvage`, `transport`, `combat`. Fehlt er, passt er zur Aufgabe |
 | `requires` | darf fehlen. `level` im Typ der Mission (1 bis 10), `missions`: so viele Stufen anderer Missionen. Gibt es eine davon nicht mehr, zählt sie nicht |
 | `task` | was zu tun ist, siehe [Aufgaben](#aufgaben) |

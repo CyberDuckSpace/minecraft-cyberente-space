@@ -19,7 +19,7 @@ Mit `miningTools`, aus dem Shop oder von der [Werkbank](../recipes.md). Beide ze
 - **Fläche:** liegt in der Ebene der getroffenen Seite. Mit weg kommen nur Gestein und Erde, die nicht härter sind als der getroffene Block und etwas fallen lassen; Erze der Planeten
   zählen als so hart wie Eisenerz in Tiefenschiefer.
 - **Glück** wirkt auch bei Mondkristall, Marserz und Leuchtharz, anders als die Verzauberung auf Spitzhacken.
-- **Schutz:** Jeder einzelne Block läuft durch ein eigenes `BlockBreakEvent` des Spielers. Geschützte Zonen, Lobby, Rennwelt, Ziele von Missionen, Schutz-Plugins, Spawn-Schutz und Weltgrenze
+- **Schutz:** Jeder einzelne Block läuft durch ein eigenes `BlockBreakEvent` des Spielers. Geschützte Zonen, Space Station, Rennwelt, Ziele von Missionen, Schutz-Plugins, Spawn-Schutz und Weltgrenze
   gelten wie von Hand.
 - **Nie:** Bedrock und anderes Unzerstörbares, Kisten und alle Blöcke mit eigenen Daten (Öfen, Schilder, Banner …), Luftleitungen, Ladepads, Upgrade-Bank, Verladekisten, Frachtboxen,
   Fahrzeuge.
@@ -80,7 +80,7 @@ Mit `battery` hat jedes Gerät einen Akku und eine Abnutzung ([`battery.json`](.
 - **Anzeige:** beide Werte in der Beschreibung, der Akku beim Benutzen in der Actionbar, unter 20 % rot und mit einer Meldung. Der Balken am Item zeigt den Akku; bei Klinge und Oberteil
   bleibt er die Haltbarkeit.
 - **Ladepad:** eine leuchtende Bodenplatte. Wer darauf steht, lädt alles auf, was er dabeihat und trägt, in 60 Sekunden von leer auf voll. Unsichtbare laden ohne Funken.
-  - **Kostenlos** eins in jeder Hauptstation, jeder Nebenbasis, in Quakenburg und in der Lobby: auf dem Mond vor der Upgrade-Bank, auf dem Mars in der Kuppel, auf den anderen Planeten neben
+  - **Kostenlos** eins in jeder Hauptstation, jeder Nebenbasis, in Quakenburg und in der Space Station: auf dem Mond vor der Upgrade-Bank, auf dem Mars in der Kuppel, auf den anderen Planeten neben
     Nova, in Nebenbasen hinter der Tür, in Quakenburg vor der Werkstatt. Es ersetzt einen Bodenblock, auch wo schon alles steht, einmal und nur, wo der Boden noch wie gebaut ist.
     Kaputte Basen haben keins.
   - **Ein eigenes** gibt es bei Nova oder von der [Werkbank](../recipes.md). Geschützt ist es wie jeder Block, beim Abbauen kommt es zurück; Explosionen, Kolben und Mining-Laser lassen es

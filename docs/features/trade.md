@@ -6,7 +6,7 @@
 
 Gruppe wählen, Item, Menge: `/shop`, Klick auf Nova oder `/menu`. Einstellen: [`shop.json`](../configuration/shop.md).
 
-- **Nova** steht in jeder Lobby und in den fertigen Stationen; Admins stellen mit `/npc create shop` weitere auf
+- **Nova** steht in der Space Station und in den fertigen Stationen; Admins stellen mit `/npc create shop` weitere auf
   ([NPCs](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/npc.md)). Sie grüßt höchstens alle fünf Minuten. Java mit Pack sieht ihren eigenen Skin, alle anderen eine
   Figur aus dem Spiel in grüner Kleidung.
 - **Je Station:** Mit `stationShops` hat jede Station ihr eigenes Angebot, mit `ownGear` kauft man das Werkzeug für Missionen selbst. Was ausgeschaltet ist, steht nicht da. Raumanzüge sind nach
@@ -25,7 +25,7 @@ Spieler verkaufen sich gegenseitig ganze Stapel zum festen Preis, ohne Gebote: `
 
 - **Kaufen:** sortiert nach neu, billig, Stückpreis oder teuer, nach Sorte oder mit Suche. Vor dem Bezahlen steht alles da: echter Typ neben einem eigenen Namen, Verzauberungen, Haltbarkeit,
   Inhalt von Shulkerkisten. Gekauftes liegt im Lager der Station oder Nebenbasis, die man auswählt.
-- **Verkaufen** geht in der Lobby und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht.
+- **Verkaufen** geht in der Space Station und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht.
 - **Sicherheit:** Jedes Item ist immer an genau einer Stelle: am Spieler, im Angebot oder im Lager. Nach Absturz oder Ausfall geht ein Kauf dort weiter, wo er war.
 
 ## Abholaufträge

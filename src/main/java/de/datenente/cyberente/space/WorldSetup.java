@@ -34,7 +34,9 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.life.LifeConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.space.lobby.LobbySetup;
+import de.datenente.cyberente.space.lobby.OldNames;
 import de.datenente.cyberente.space.lucky.LuckyGenerator;
 import de.datenente.cyberente.space.lucky.LuckyModule;
 import de.datenente.cyberente.space.mars.MarsGenerator;
@@ -118,8 +120,11 @@ final class WorldSetup {
         this.context
                 .cyberEnte()
                 .getDayNight()
-                .addSky(new MoonSides(
-                        this.context.messages(), features.when(Feature.MOON), features.when(Feature.LOBBY))::bar);
+                .addSky(
+                        new MoonSides(
+                                this.context.messages(),
+                                features.when(Feature.MOON),
+                                features.when(Feature.SPACE_STATION))::bar);
         MoonCows cows =
                 new MoonCows(this.context.plugin(), tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
         this.context.listen(cows);
@@ -162,9 +167,17 @@ final class WorldSetup {
         return new Moon(station, zone, air, cows, meteoroids, life);
     }
 
-    /** The floating lobby with everything around it. */
+    /** The Space Station with everything around it; in the code it is the lobby, as it was called before. */
     LobbySetup lobby() {
-        addWorldType(new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
+        LobbyGenerator generator = new LobbyGenerator();
+        addWorldType(new WorldType(LobbyGenerator.TYPE, generator, false), Feature.SPACE_STATION);
+        // Worlds from before have it in worlds.json and bukkit.yml
+        WorldTypes types = this.context.core().getWorldTypes();
+        WorldType old = new WorldType(LobbyGenerator.OLD_TYPE, generator, false);
+        types.register(old);
+        types.offerWhile(old, () -> false);
+        this.context.listen(new OldNames(() -> this.context.features().isOn(Feature.SPACE_STATION)
+                && LobbyHome.lobby().isPresent()));
         BooleanSupplier warps =
                 this.context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
         LobbySetup lobby = new LobbySetup(

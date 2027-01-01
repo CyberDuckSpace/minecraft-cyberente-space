@@ -4,7 +4,7 @@
 
 Die 27 EU-Staaten, Schweiz, Regenbogen und eigene Entwürfe wehen an selbst gebauten Masten, Säulen und Wänden, stärker bei Regen und Gewitter.
 
-**Aufruf:** Rechtsklick mit dem Flaggen-Item, [`/flag`](../commands.md). Das Item gibt es frei mit `/flag item` oder mit `flagShop` bei Iris in der Hauptstation; ein Rezept gibt es nicht.
+**Aufruf:** Rechtsklick mit dem Flaggen-Item, [`/flag`](../commands.md). Das Item gibt es frei mit `/flag item` oder mit `flagShop` bei Iris in der Space Station; ein Rezept gibt es nicht.
 Weitere Verkäufer: `/npc create flags`.
 
 ## Setzen und entfernen

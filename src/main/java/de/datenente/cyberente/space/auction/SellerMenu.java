@@ -110,7 +110,7 @@ final class SellerMenu {
 
     private boolean canSell(Player player, ItemStack item) {
         Optional<String> problem = this.desk.basesFor(player).isEmpty()
-                ? Optional.of("auction.sell.wrong-place")
+                ? Optional.of("auction.sell.not-here")
                 : this.desk.problem(player, item);
         problem.ifPresent(key -> this.messages.send(player, key));
         return problem.isEmpty();

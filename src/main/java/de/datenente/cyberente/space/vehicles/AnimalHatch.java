@@ -89,7 +89,7 @@ final class AnimalHatch {
             tell(pilot, "ship.animals.over-reach", Numbers.text(reach));
             return false;
         }
-        String problem = LobbyGenerator.isLobby(world) ? "ship.animals.not-here" : problem(animal, spot);
+        String problem = LobbyGenerator.isLobby(world) ? "ship.animals.not-at-station" : problem(animal, spot);
         if (problem != null) {
             tell(pilot, problem);
             return false;

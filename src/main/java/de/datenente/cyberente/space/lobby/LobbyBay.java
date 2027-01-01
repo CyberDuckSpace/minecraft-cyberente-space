@@ -88,11 +88,13 @@ public final class LobbyBay {
 
     // region Signs
     private void label(Chunk chunk) {
-        write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("lobby.bay.title")));
+        write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("space-station.bay.title")));
         write(
                 chunk,
                 BayBlueprint.EXIT_SIGN,
-                List.of(this.messages.text("lobby.bay.exit"), this.messages.text("lobby.bay.exit-spawn")));
+                List.of(
+                        this.messages.text("space-station.bay.exit"),
+                        this.messages.text("space-station.bay.exit-spawn")));
     }
 
     /** Below an empty line, if the sign is in this chunk. */

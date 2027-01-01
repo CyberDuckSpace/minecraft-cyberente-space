@@ -91,6 +91,7 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Villager;
+import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.EquipmentSlot;
@@ -507,11 +508,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
         checkMaking("/worlds makes a lobby only while lobbies are on", this::makesLobby);
+        check("commands with the old name of the station still work", this::oldNames);
         check("a lobby has a hub with light and nothing around it", this::lobbyHub);
         new SeatedTravelChecks(this).lobby(world(LOBBY));
         checkMaking("a lobby without a bay is generated", () -> {
             isTrue(!onServer(() -> hasBay(LOBBY)), "there is a bay although the lobby is not the home");
-            answer("worlds generate " + BUILT_LOBBY + " normal lobby");
+            answer("worlds generate " + BUILT_LOBBY + " normal space_station");
             Location built = new Location(onServer(() -> world(BUILT_LOBBY)), 7, 102, -19);
             at(built, () -> {
                 built.getBlock().setType(Material.GOLD_BLOCK);
@@ -522,7 +524,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
         check("an old lobby gets its bay", () -> bay(LOBBY));
         checkMaking("a new lobby gets its bay", () -> {
-            answer("worlds generate " + NEW_LOBBY + " normal lobby");
+            answer("worlds generate " + NEW_LOBBY + " normal space_station");
             bay(NEW_LOBBY);
         });
         checkMaking("a lobby in which somebody built stays as it is", () -> {
@@ -560,7 +562,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         for (String world : List.of("test_moon", "test_mars")) {
             check("the sites of missions come and go in " + world, () -> sites(world));
         }
-        for (String warp : List.of("lobby", "moon_station", "moon_pad", "mars_station")) {
+        for (String warp : List.of("space_station", "moon_station", "moon_pad", "mars_station")) {
             check("the warp " + warp + " leads to a free place", () -> warp(warp));
         }
         check("without the moon its warps are gone", () -> {
@@ -599,20 +601,50 @@ public final class SpaceServerTest extends ServerTestPlugin {
         eventually(() -> !worlds().contains(WORLD), "the world is still registered");
     }
 
+    /** Typed in the console or by a player; {@code dispatchCommand} itself asks no listener. */
+    private void oldNames() throws Exception {
+        typed("space features enable lobby");
+        eventually(() -> config().contains("\"spaceStation\": true"), "the switch does not know its old name");
+        checkOld("worlds generate again normal LOBBY", "worlds generate again normal space_station");
+        checkOld("warp lobby", "warp space_station");
+        String old = answer("cyberente help lobby");
+        isTrue(old.contains("Space Station"), "no help with the old name: " + old);
+    }
+
+    private void checkOld(String command, String today) throws Exception {
+        String read = onServer(() -> {
+            ServerCommandEvent event = new ServerCommandEvent(getServer().getConsoleSender(), command);
+            event.callEvent();
+            return event.getCommand();
+        });
+        isTrue(read.equals(today), command + " is read as " + read);
+    }
+
+    private void typed(String command) throws Exception {
+        onServer(() -> {
+            ServerCommandEvent event = new ServerCommandEvent(getServer().getConsoleSender(), command);
+            event.callEvent();
+            return getServer().dispatchCommand(event.getSender(), event.getCommand());
+        });
+    }
+
     private void makesLobby() throws Exception {
-        isTrue(config().contains("\"lobby\": false"), "the lobby is on");
-        answer("worlds generate " + LOBBY + " normal lobby");
+        isTrue(config().contains("\"spaceStation\": false"), "the lobby is on");
+        answer("worlds generate " + LOBBY + " normal space_station");
         isTrue(onServer(() -> world(LOBBY)) == null, "made while lobbies are off");
-        answer("space features enable lobby");
-        eventually(() -> config().contains("\"lobby\": true"), "the lobby is still off");
-        answer("worlds generate " + LOBBY + " normal lobby");
+        answer("space features enable space_station");
+        eventually(() -> config().contains("\"spaceStation\": true"), "the lobby is still off");
+        answer("worlds generate " + LOBBY + " normal space_station");
         eventually(() -> onServer(() -> world(LOBBY)) != null, "the world is missing");
     }
 
     /** The station of the lobby stands around its spawn in an empty world with the biome of the datapack. */
     private void lobbyHub() throws Exception {
-        space("enable lobby");
-        World world = onServer(() -> world(LOBBY));
+        space("enable space_station");
+        hub(onServer(() -> world(LOBBY)));
+    }
+
+    void hub(World world) throws Exception {
         Location spawn = onServer(world::getSpawnLocation);
         isTrue(spawn.getBlockX() == 0 && spawn.getBlockZ() == 0, "the spawn is at " + spawn);
         Block feet = at(spawn, spawn::getBlock);
@@ -639,12 +671,12 @@ public final class SpaceServerTest extends ServerTestPlugin {
         MainSpawn spawn = getPlugin(CyberEnte.class).getServices().getMainSpawn();
         World main = getServer().getWorlds().getFirst();
         isTrue(onServer(spawn::location).getWorld().equals(main), "home before it is switched on");
-        space("enable " + Feature.LOBBY_HOME.word());
+        space("enable " + Feature.SPACE_STATION_HOME.word());
         World lobby = onServer(() -> world(LOBBY));
         eventually(() -> onServer(spawn::location).getWorld().equals(lobby), "the main world is still the home");
-        space("disable lobby");
+        space("disable space_station");
         eventually(() -> onServer(spawn::location).getWorld().equals(main), "home while lobbies are off");
-        space("enable lobby");
+        space("enable space_station");
         eventually(() -> onServer(spawn::homeWorld).equals(lobby), "not back");
     }
 
@@ -683,7 +715,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
     }
 
-    private boolean hasBay(String name) {
+    boolean hasBay(String name) {
         return Boolean.TRUE.equals(Objects.requireNonNull(world(name))
                 .getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));

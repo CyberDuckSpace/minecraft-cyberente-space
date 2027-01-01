@@ -4,13 +4,13 @@
 
 ## Welten anlegen
 
-- **Lobby, Mond und Mars** legt ein Admin an: `/worlds generate lobby NORMAL LOBBY`, `moon NORMAL MOON`, `mars NORMAL MARS`. Station und Landeplatz entstehen dann von selbst.
+- **Space Station, Mond und Mars** legt ein Admin an: `/worlds generate space_station NORMAL SPACE_STATION`, `moon NORMAL MOON`, `mars NORMAL MARS`. Station und Landeplatz entstehen dann von selbst.
 - **Erde, Nether, End und Verdania** legt das Plugin an, sobald ihr Schalter an ist, ebenso die Rennwelt.
-- **Aus der `bukkit.yml`** gehen Mond, Mars und Lobby auch: `generator: CyberEnte-Space:MOON`, `:MARS` oder `:LOBBY`. `CyberEnte:MOON` geht ebenso.
+- **Aus der `bukkit.yml`** gehen Mond, Mars und Space Station auch: `generator: CyberEnte-Space:MOON`, `:MARS` oder `:SPACE_STATION` (früher `:LOBBY`, gilt weiter). `CyberEnte:MOON` geht ebenso.
 
 ## Welt-Gruppen
 
-Eine Gruppe (`/worlds group`) teilt das Inventar. **Mond, Mars und Lobby müssen für Orions Missionen in derselben sein,** sonst fehlen Fracht und Erze nach dem
+Eine Gruppe (`/worlds group`) teilt das Inventar. **Mond, Mars und Space Station müssen für Orions Missionen in derselben sein,** sonst fehlen Fracht und Erze nach dem
 Weltwechsel. Das UFO reist als Fahrzeug mit und braucht kein Item.
 
 Erde, Nether, End und Verdania kommen beim Anlegen in die Gruppe von Mond oder Mars, wenn diese eine haben, sonst in keine.

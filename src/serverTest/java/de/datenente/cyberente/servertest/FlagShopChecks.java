@@ -49,7 +49,7 @@ final class FlagShopChecks {
 
     private static final NamespacedKey NPC = new NamespacedKey("cyberente", "station_npc");
     private static final Path SETTINGS = Path.of("plugins", "CyberEnte-Space", "flag-settings.json");
-    private static final String HELP = "Iris in der Hauptstation";
+    private static final String HELP = "Iris in der Space Station";
 
     /** One for players with the pack and one for the others. */
     private static final int FIGURES = 2;

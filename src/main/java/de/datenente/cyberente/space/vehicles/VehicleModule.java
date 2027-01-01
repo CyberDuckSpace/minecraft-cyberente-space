@@ -463,7 +463,11 @@ public final class VehicleModule {
     private List<Kind> destinations(MoonStation station, LandingPads pads, List<PlanetStation> planets) {
         Features features = this.services.features();
         List<Kind> kinds = new ArrayList<>(List.of(
-                new Kind(Feature.LOBBY, LobbyGenerator::isLobby, features.when(Feature.LOBBY), LobbyGenerator::docks),
+                new Kind(
+                        Feature.SPACE_STATION,
+                        LobbyGenerator::isLobby,
+                        features.when(Feature.SPACE_STATION),
+                        LobbyGenerator::docks),
                 new Kind(
                         Feature.MOON,
                         MoonRules::isMoon,

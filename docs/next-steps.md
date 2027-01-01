@@ -55,10 +55,10 @@
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
   Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel.
-- **Lucky-Block-Inseln** (`luckyIslands`): Aussehen und Abstand der Inseln, ob der Lucky Block auf Java und Bedrock auffällt, Felix in der Lobby
+- **Lucky-Block-Inseln** (`luckyIslands`): Aussehen und Abstand der Inseln, ob der Lucky Block auf Java und Bedrock auffällt, Felix in der Space Station
   (Platz, Aussehen von Orion), jedes Ergebnis einmal auf seine Stärke, ob man mit dem Material wirklich zur nächsten Insel kommt, Fallen mit echtem Client, Bett, Endertruhe und Portal, mehrere
   Spieler auf einer Insel. Folia: Tod und Rückkehr.
-- **Lobby:** Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
+- **Space Station:** als Hauptwelt auf dem Live-Server, Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
 - **Luft:** Craften des Lufterzeugers; auf Folia ist nur ohne Spieler geprüft.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
 - **Wachen** (`guards`, `safeZones`): Drehung beim Zielen, enge Räume, viele Monster zugleich, Chunk entladen, Neustart.

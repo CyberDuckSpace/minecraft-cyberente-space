@@ -66,7 +66,7 @@ final class ShopStations {
     List<String> targets() {
         return Stream.of(
                         Stream.of(ShopStation.EVERYWHERE.id()),
-                        ShopStation.MAIN.stream().map(ShopStation::id),
+                        ShopStation.MAIN.stream().map(ShopStation::word),
                         sideBases().stream().map(base -> BaseDirectory.shortName(base.id())))
                 .flatMap(names -> names)
                 .toList();
@@ -93,8 +93,8 @@ final class ShopStations {
         return Stream.concat(
                         Stream.concat(Stream.of(ShopStation.EVERYWHERE), ShopStation.MAIN.stream()),
                         sideBases().stream())
+                .filter(station -> station.isCalled(id))
                 .map(ShopStation::id)
-                .filter(id::equals)
                 .findFirst();
     }
     // endregion

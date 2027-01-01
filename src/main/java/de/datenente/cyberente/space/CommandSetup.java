@@ -59,7 +59,7 @@ final class CommandSetup {
             Feature.EARTH,
             Feature.DUCK_TOWN,
             Feature.VERDANIA,
-            Feature.LOBBY,
+            Feature.SPACE_STATION,
             Feature.LUCKY_ISLANDS,
             Feature.SUIT,
             Feature.CHICKEN,

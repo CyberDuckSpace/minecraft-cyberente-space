@@ -9,7 +9,7 @@
 - **Rückweg:** Nach Ende, Absturz, Abbruch oder Tod geht es an den alten Platz zurück.
 - **Einsatz:** Jeder landet genau einmal im Topf oder beim Spieler. Offene Einsätze eines Absturzes gehen beim nächsten Start zurück. Was man verdient: [Preise und
   Verdienst](../economy.md#regeln).
-- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs (`TimedCourse`; auch das [Teichrennen](duck-town.md#bestzeiten) ist einer). In der Lobby hängen sie in der Rennecke im Südosten, die nur entsteht, wo niemand etwas gebaut hat.
+- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs (`TimedCourse`; auch das [Teichrennen](duck-town.md#bestzeiten) ist einer). In der Space Station hängen sie in der Rennecke im Südosten, die nur entsteht, wo niemand etwas gebaut hat.
 
 ## Technik
 

@@ -119,7 +119,7 @@ public final class LobbyFrames implements Listener {
                     }
                     this.logger.log(
                             Level.WARNING,
-                            "The old frames in the lobby " + world.getName()
+                            "The old frames in the space station " + world.getName()
                                     + " are still there, next try on the next start",
                             error);
                 });

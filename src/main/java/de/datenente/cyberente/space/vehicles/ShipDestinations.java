@@ -61,7 +61,7 @@ public final class ShipDestinations {
     /**
      * A kind of space world.
      *
-     * @param feature its name is in {@code ufo.destination.<id>}
+     * @param feature its name is in {@code ufo.destination.<word>}
      * @param open whether it is switched on
      * @param pads the landing places built in such a world, the best first; empty if there are none. On the global
      *     region
@@ -88,7 +88,7 @@ public final class ShipDestinations {
             return switch (word()) {
                 case "moon" -> Material.END_STONE;
                 case "mars" -> Material.RED_SAND;
-                case "lobby" -> Material.QUARTZ_BLOCK;
+                case "space_station" -> Material.QUARTZ_BLOCK;
                 case "end" -> Material.PURPUR_BLOCK;
                 case "verdania" -> Material.MOSS_BLOCK;
                 default -> Material.GRASS_BLOCK;
@@ -139,7 +139,7 @@ public final class ShipDestinations {
     }
 
     public static String nameKey(Feature feature) {
-        return KEY_PREFIX + feature.id();
+        return KEY_PREFIX + feature.word();
     }
 
     /** Where a ship belongs in this world: the landing places, or around the spawn. On the global region. */
