@@ -134,13 +134,17 @@ final class BedrockForm {
         return problems;
     }
 
-    /** What a button says to Java when the mouse is on it, and to nobody here: Core puts only a short line on the button. */
+    /**
+     * What a button says to Java when the mouse is on it, and to nobody here. Core puts a short line on the button, a
+     * long one above the buttons or behind a button for all of them.
+     */
     List<String> lostHints() throws ReflectiveOperationException {
         List<String> lost = new ArrayList<>();
         for (Object button : all()) {
             String hint = tooltip(button);
             // Several lines are a list of what comes behind the button
             if (hint == null || hint.contains("\n") || label(button).contains(hint)) continue;
+            if (text().contains(hint) || has("Erkl\u00E4rungen")) continue;
             lost.add("the hint of \"" + label(button) + "\" is lost: " + hint);
         }
         return lost;

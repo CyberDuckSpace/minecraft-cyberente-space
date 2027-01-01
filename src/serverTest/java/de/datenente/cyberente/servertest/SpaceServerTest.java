@@ -176,6 +176,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("air", () -> new AirChecks(this).devices());
         checkWorlds();
         group("cars", this::cars);
+        group("turret", () -> new TurretChecks(this).run());
         group("ufos", this::ufos);
         group("ships", this::ships);
         group("parking", () -> new PlaceChecks(this, new BaseChecks(this)).parking());
@@ -1208,7 +1209,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return pad != null && pad[4] != 0;
     }
 
-    private static Marker spawnRoot(Location place, String model) {
+    static Marker spawnRoot(Location place, String model) {
         return place.getWorld()
                 .spawn(
                         place,
@@ -1239,7 +1240,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                         .orElse(Double.NEGATIVE_INFINITY));
     }
 
-    private void removeCar(Location place) throws Exception {
+    void removeCar(Location place) throws Exception {
         at(place, () -> {
             nearby(place, Marker.class).forEach(Entity::remove);
             return true;
