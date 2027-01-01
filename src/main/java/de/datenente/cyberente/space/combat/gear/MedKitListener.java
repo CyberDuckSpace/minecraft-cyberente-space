@@ -24,14 +24,13 @@
 package de.datenente.cyberente.space.combat.gear;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.tools.ItemUse;
 import java.util.function.BooleanSupplier;
 import org.bukkit.GameMode;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -62,13 +61,8 @@ final class MedKitListener implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onUse(PlayerInteractEvent event) {
         EquipmentSlot hand = event.getHand();
-        if (hand == null || !event.getAction().isRightClick() || !CombatItem.MED_KIT.is(event.getItem())) return;
+        if (hand == null || !CombatItem.MED_KIT.is(event.getItem()) || !ItemUse.byRightClick(event)) return;
         Player player = event.getPlayer();
-        // Doors and chests open as with any other item
-        Block block = event.getClickedBlock();
-        if (block != null && block.getType().isInteractable() && !player.isSneaking()) return;
-        event.setUseInteractedBlock(Event.Result.DENY);
-        event.setUseItemInHand(Event.Result.DENY);
         if (player.getGameMode() == GameMode.SPECTATOR || player.isDead()) return;
         use(player, hand);
     }

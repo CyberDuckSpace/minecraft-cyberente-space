@@ -29,14 +29,13 @@ import de.datenente.cyberente.space.battery.Charge;
 import de.datenente.cyberente.space.battery.ChargeLook;
 import de.datenente.cyberente.space.battery.gear.Devices;
 import de.datenente.cyberente.space.battery.gear.Devices.Carried;
+import de.datenente.cyberente.space.tools.ItemUse;
 import java.util.Comparator;
 import java.util.function.BooleanSupplier;
 import org.bukkit.GameMode;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -44,10 +43,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-/**
- * A right click with an energy cell charges the emptiest device somebody has with them. On Bedrock a right click into the air
- * does not arrive: there a tap does it.
- */
+/** A right click with an energy cell charges the emptiest device somebody has with them, on Bedrock also a tap. */
 public final class EnergyCellListener implements Listener {
 
     private final Devices devices;
@@ -78,17 +74,8 @@ public final class EnergyCellListener implements Listener {
     public void onUse(PlayerInteractEvent event) {
         EquipmentSlot hand = event.getHand();
         if (hand == null || !EnergyCell.is(event.getItem())) return;
+        if (!ItemUse.byRightClickOrTap(event, this.bedrockPlayers)) return;
         Player player = event.getPlayer();
-        if (event.getAction().isLeftClick()
-                ? !this.bedrockPlayers.isBedrock(player)
-                : !event.getAction().isRightClick()) {
-            return;
-        }
-        // Doors and chests open as with any other item
-        Block block = event.getClickedBlock();
-        if (block != null && block.getType().isInteractable() && !player.isSneaking()) return;
-        event.setUseInteractedBlock(Event.Result.DENY);
-        event.setUseItemInHand(Event.Result.DENY);
         if (player.getGameMode() == GameMode.SPECTATOR || player.isDead()) return;
         use(player, hand);
     }
