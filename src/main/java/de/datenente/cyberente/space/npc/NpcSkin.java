@@ -26,7 +26,6 @@ package de.datenente.cyberente.space.npc;
 import java.util.Locale;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Color;
-import org.jspecify.annotations.Nullable;
 
 /** The skins in the resource pack ({@code scripts/generate_npcs.py} there), and the clothes for players without it. */
 public enum NpcSkin {
@@ -46,24 +45,17 @@ public enum NpcSkin {
     VEGA(0x8A4FD0),
     /** Sells flags: light blue jacket with flag badges (pack 5.2.0 and later). */
     IRIS(0x3F9BD8),
-    /** Leads to the Lucky Block islands: yellow. Looks like Orion until the pack has a skin for him. */
-    FELIX(0xF2C230, "orion"),
+    /** Leads to the Lucky Block islands: yellow vest and a hat with a clover (pack 6.7.0 and later). */
+    FELIX(0xF2C230),
     /** Torn orange clothes. */
     PRISONER(0xEB7B1B);
 
     private static final String FOLDER = "entity/npc/";
 
     private final Color clothes;
-    private final @Nullable String borrowed;
 
     NpcSkin(int clothes) {
-        this(clothes, null);
-    }
-
-    /** @param borrowed the skin of somebody else, as long as the pack has none of its own */
-    NpcSkin(int clothes, @Nullable String borrowed) {
         this.clothes = Color.fromRGB(clothes);
-        this.borrowed = borrowed;
     }
 
     public String id() {
@@ -72,7 +64,7 @@ public enum NpcSkin {
 
     /** The client looks for it in {@code assets/cyberente/textures/<path>.png}. */
     Key texture() {
-        return Key.key("cyberente", FOLDER + (this.borrowed == null ? id() : this.borrowed));
+        return Key.key("cyberente", FOLDER + id());
     }
 
     /** The color of the figure of the game. */

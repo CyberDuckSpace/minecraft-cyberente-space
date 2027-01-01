@@ -47,6 +47,9 @@ public final class BenchPack {
     /** The first one that has the bench of Quakenburg, and with it the inventions made there. */
     static final Version TOWN = Version.of(6, 4, 0);
 
+    /** The first one that has the Lucky Block and the skin of Felix. */
+    static final Version LUCKY = Version.of(6, 7, 0);
+
     private static final String ENTRY = "resourcepack";
 
     /** One for each part of the pack, Java and Bedrock; a part that is not there has only a dash. */
@@ -85,8 +88,17 @@ public final class BenchPack {
 
     /** Whether players with the pack see the models of the inventions. From any thread. */
     public boolean hasInventions() {
+        return has(TOWN);
+    }
+
+    /** The same for the Lucky Block and Felix. */
+    public boolean hasLuckyBlocks() {
+        return has(LUCKY);
+    }
+
+    private boolean has(Version since) {
         String pack = this.installed;
-        return pack != null && isAtLeast(TOWN, pack);
+        return pack != null && isAtLeast(since, pack);
     }
 
     /** @param installed like {@code "Java 6.3.0, Bedrock 6.3.0"} or only {@code "6.3.0"} */

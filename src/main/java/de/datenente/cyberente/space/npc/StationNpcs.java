@@ -148,7 +148,7 @@ public final class StationNpcs implements Listener, NpcRole {
 
     /** @param role what the second figure is */
     void addPackFigure(Mannequin figure, NpcPerson person, PackFigure.Role role) {
-        PackFigure second = new PackFigure(this.plugin, this.scheduler, this.viewers, figure, person.skin(), role);
+        PackFigure second = new PackFigure(this.plugin, this.scheduler, this.viewers, figure, person, role);
         this.scheduler.runOnTimer(figure, second, null, 1, PackFigure.PERIOD_TICKS);
     }
 

@@ -45,6 +45,12 @@ public final class LuckyGenerator extends ChunkGenerator {
     private static final int CHUNK_BITS = 4;
     private static final int CHUNK_MASK = 15;
 
+    private final LuckyLook look;
+
+    public LuckyGenerator(LuckyLook look) {
+        this.look = look;
+    }
+
     /** Whether a world has the islands. */
     public static boolean hasIslands(World world) {
         return world.getGenerator() instanceof LuckyGenerator;
@@ -64,10 +70,14 @@ public final class LuckyGenerator extends ChunkGenerator {
         for (BlockPos spot : StartIsland.SPOTS) draw(Map.of(spot, LuckyItem.BLOCK), chunkX, chunkZ, chunkData);
     }
 
-    private static void draw(Map<BlockPos, Material> blocks, int chunkX, int chunkZ, ChunkData chunk) {
+    private void draw(Map<BlockPos, Material> blocks, int chunkX, int chunkZ, ChunkData chunk) {
         blocks.forEach((pos, material) -> {
             if (pos.x() >> CHUNK_BITS != chunkX || pos.z() >> CHUNK_BITS != chunkZ) return;
-            chunk.setBlock(pos.x() & CHUNK_MASK, pos.y(), pos.z() & CHUNK_MASK, material);
+            int x = pos.x() & CHUNK_MASK;
+            int z = pos.z() & CHUNK_MASK;
+            // Nothing is ever above one, so the order does not matter
+            if (material == LuckyItem.BLOCK) this.look.draw(chunk, x, pos.y(), z);
+            else chunk.setBlock(x, pos.y(), z, material);
         });
     }
 

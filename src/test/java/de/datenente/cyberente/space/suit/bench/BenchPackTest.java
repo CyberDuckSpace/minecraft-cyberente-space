@@ -111,6 +111,19 @@ class BenchPackTest {
     }
 
     @Test
+    void theLuckyBlockNeedsAnEvenYoungerOne() {
+        assertFalse(this.pack.hasLuckyBlocks());
+        ask(true, Optional.of("Java 6.7.0, Bedrock 6.6.0"));
+        assertFalse(this.pack.hasLuckyBlocks());
+    }
+
+    @Test
+    void withItLuckyBlocksHaveTheirOwnLook() {
+        ask(true, Optional.of("Java 6.7.0, Bedrock 6.7.0"));
+        assertTrue(this.pack.hasLuckyBlocks());
+    }
+
+    @Test
     void whoGetsNoPackSeesTheNormalOne() {
         ask(false, Optional.of("6.3.0"));
         assertEquals(Optional.of(BenchLook.NORMAL), this.pack.look(Planet.END));

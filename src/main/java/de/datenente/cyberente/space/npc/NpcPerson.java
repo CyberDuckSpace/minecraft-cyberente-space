@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.npc;
 
 import de.datenente.cyberente.npc.NpcLook;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -34,8 +35,19 @@ import org.bukkit.entity.Player;
  * @param name above the head
  * @param description the line below the name
  * @param greeting what it says to a player who comes close, at most every five minutes
+ * @param isInPack whether the pack of the server has the skin, asked again and again; until then everybody sees the figure of the game
  */
-public record NpcPerson(NpcSkin skin, Component name, Component description, Function<Player, Component> greeting) {
+public record NpcPerson(
+        NpcSkin skin,
+        Component name,
+        Component description,
+        Function<Player, Component> greeting,
+        BooleanSupplier isInPack) {
+
+    /** Somebody whose skin has been in the pack for long. */
+    public NpcPerson(NpcSkin skin, Component name, Component description, Function<Player, Component> greeting) {
+        this(skin, name, description, greeting, () -> true);
+    }
 
     /** For players without the pack. */
     NpcLook look() {

@@ -63,8 +63,7 @@ class NpcViewersTest {
                         "cyberente:entity/npc/nova",
                         "cyberente:entity/npc/vega",
                         "cyberente:entity/npc/iris",
-                        // Felix, until the pack has a skin for him
-                        "cyberente:entity/npc/orion",
+                        "cyberente:entity/npc/felix",
                         "cyberente:entity/npc/prisoner"),
                 Arrays.stream(NpcSkin.values())
                         .map(skin -> skin.texture().asString())

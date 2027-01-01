@@ -49,16 +49,18 @@ final class LuckyRefill {
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
     private final LongSupplier clock;
+    private final LuckyLook look;
 
     private record Spot(UUID world, BlockPos pos) {}
 
     /** When they were opened; not after a restart, then they come back at once. */
     private final Map<Spot, Long> opened = new ConcurrentHashMap<>();
 
-    LuckyRefill(TaskScheduler scheduler, BooleanSupplier enabled, LongSupplier clock) {
+    LuckyRefill(TaskScheduler scheduler, BooleanSupplier enabled, LongSupplier clock, LuckyLook look) {
         this.scheduler = scheduler;
         this.enabled = enabled;
         this.clock = clock;
+        this.look = look;
     }
 
     void start() {
@@ -97,7 +99,7 @@ final class LuckyRefill {
 
     private void fill(Block spot) {
         if (!spot.isEmpty()) return;
-        spot.setType(LuckyItem.BLOCK);
+        this.look.place(spot);
         this.opened.remove(new Spot(spot.getWorld().getUID(), StartIsland.pos(spot)));
     }
 }

@@ -53,7 +53,11 @@ public final class LuckyModule {
     /** The worlds of {@code worlds.json} are there by then; those that come later are noticed anyway. */
     private static final long MODE_DELAY_TICKS = 2;
 
-    /** @param home where players go who leave, asked on the global region */
+    /**
+     * @param look of the blocks, the same as in the generator
+     * @param isInPack whether the players get a pack with the skin of Felix
+     * @param home where players go who leave, asked on the global region
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
@@ -63,6 +67,8 @@ public final class LuckyModule {
             BuildMode buildMode,
             TravelFade fade,
             StationNpcs npcs,
+            LuckyLook look,
+            BooleanSupplier isInPack,
             Supplier<Location> home) {}
 
     private final Command command;
@@ -75,21 +81,25 @@ public final class LuckyModule {
         LuckyMode mode = new LuckyMode(
                 services.plugin().getLogger(), core.getPlayModes(), core.getWorldsConfig(), messages.raw("lucky.mode"));
         mode.start();
-        LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis);
-        LuckyItem item = new LuckyItem(messages);
+        LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis, services.look());
+        LuckyItem item = new LuckyItem(messages, services.look());
         core.getExtraItems().add("lucky_block", enabled, item::create);
         LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, mode, services.home());
         LuckyVisits visits = new LuckyVisits(messages, new SpawnReturn(scheduler));
         if (core.getPlatform().isFolia()) listen(services.plugin(), new FoliaRespawns(scheduler, visits::follow));
+        LuckyPhysics.Start physics = new LuckyPhysics.Start(services.plugin());
         List.of(
                         mode,
+                        physics,
                         new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, mode, refill, item),
+                        new LuckyPlacing(services.buildMode()),
                         new StartGuard(services.buildMode()),
                         visits,
                         new LuckyBorder(messages, SpaceMode.of(core)),
                         guide(services, journey))
                 .forEach(listener -> listen(services.plugin(), listener));
         scheduler.runGlobalLater(mode::addLoaded, MODE_DELAY_TICKS);
+        scheduler.runGlobalLater(physics::lookAtAll, MODE_DELAY_TICKS);
         refill.start();
         this.command = new SwitchedCommand(new LuckyCommand(messages, journey), enabled);
     }
@@ -105,7 +115,8 @@ public final class LuckyModule {
                 NpcSkin.FELIX,
                 messages.text("lucky.npc.name"),
                 messages.text("lucky.npc.description"),
-                player -> messages.text("lucky.npc.greeting", player.getName()));
+                player -> messages.text("lucky.npc.greeting", player.getName()),
+                services.isInPack());
         LuckyGuide guide = new LuckyGuide(
                 new LobbyPlaces(services.plugin().getLogger(), services.scheduler()),
                 services.npcs().add(felix, () -> journey.world().isPresent(), journey::enter),

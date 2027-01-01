@@ -41,7 +41,7 @@ class LuckyRefillTest {
     @Test
     void aSpotComesBackAfterAMinuteAndAtOnceAfterARestart() {
         AtomicLong clock = new AtomicLong(1000);
-        LuckyRefill refill = new LuckyRefill(mock(TaskScheduler.class), () -> true, clock::get);
+        LuckyRefill refill = new LuckyRefill(mock(TaskScheduler.class), () -> true, clock::get, mock(LuckyLook.class));
         World world = mock(World.class);
         UUID id = UUID.randomUUID();
         when(world.getUID()).thenReturn(id);

@@ -58,7 +58,7 @@ class LuckyModeTest {
     void load() {
         Logger logger = Logger.getLogger(LuckyModeTest.class.getName());
         WorldTypes types = new WorldTypes();
-        types.register(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(), false));
+        types.register(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(new LuckyLook(() -> false)), false));
         this.worlds = new WorldsConfig(logger, this.folder, types);
         this.modes = new PlayModes(logger, mock(Messages.class));
         this.modes.start(this.worlds);
@@ -95,7 +95,7 @@ class LuckyModeTest {
     /** Also if an admin has put it into the group of Space: nobody may bring the loot there. */
     @Test
     void aNewWorldWithIslandsIsTakenIntoTheMode() {
-        World lucky = world("lucky", new LuckyGenerator());
+        World lucky = world("lucky", new LuckyGenerator(new LuckyLook(() -> false)));
         this.worlds.addWorldGroup("space", "moon");
         this.worlds.addWorldGroup("space", "lucky");
         assertFalse(this.mode.isIn(lucky));
@@ -106,7 +106,7 @@ class LuckyModeTest {
 
     @Test
     void theIslandsStayClosedIfTheGroupIsTaken() {
-        World lucky = world("lucky", new LuckyGenerator());
+        World lucky = world("lucky", new LuckyGenerator(new LuckyLook(() -> false)));
         this.worlds.addMode("other", LuckyMode.MODE.id());
         this.modes.start(this.worlds);
         this.mode.onLoad(new WorldLoadEvent(lucky));

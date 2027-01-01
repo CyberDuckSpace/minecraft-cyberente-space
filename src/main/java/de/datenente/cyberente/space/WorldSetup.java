@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.lobby.OldNames;
 import de.datenente.cyberente.space.lucky.LuckyGenerator;
+import de.datenente.cyberente.space.lucky.LuckyLook;
 import de.datenente.cyberente.space.lucky.LuckyModule;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
@@ -197,9 +198,14 @@ final class WorldSetup {
         return lobby;
     }
 
-    /** The minigame with the Lucky Blocks; returns {@code /lucky}. */
-    Command lucky(StationNpcs npcs) {
-        addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(), false), Feature.LUCKY_ISLANDS);
+    /**
+     * The minigame with the Lucky Blocks; returns {@code /lucky}.
+     *
+     * @param isInPack whether the players get a pack with its models
+     */
+    Command lucky(StationNpcs npcs, BooleanSupplier isInPack) {
+        LuckyLook look = new LuckyLook(isInPack);
+        addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(look), false), Feature.LUCKY_ISLANDS);
         return new LuckyModule(new LuckyModule.Services(
                         this.context.plugin(),
                         this.context.core(),
@@ -209,6 +215,8 @@ final class WorldSetup {
                         this.context.buildMode(),
                         this.context.cyberEnte().getTravelFade(),
                         npcs,
+                        look,
+                        isInPack,
                         this.context.cyberEnte().getMainSpawn()::location))
                 .command();
     }
