@@ -185,6 +185,8 @@ final class TownChecks {
             Block block = place.getBlock();
             // Grass spreads, leaves count their distance and water flows
             if (data.getMaterial() == block.getType()) return;
+            // A sheep has been here
+            if (data.getMaterial() == Material.GRASS_BLOCK && block.getType() == Material.DIRT) return;
             wrong.add(wanted + " is " + block.getType() + " at " + place.toVector());
         });
         return wrong;

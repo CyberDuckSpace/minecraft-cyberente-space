@@ -265,7 +265,7 @@ final class TownWorkshopChecks {
 
     // region Painting
     private void has(TestPlayer guest, long coins) throws Exception {
-        await(this.money.set(guest.id(), coins, "test"));
+        BedrockStationChecks.pay(guest, coins);
     }
 
     private long balance(TestPlayer guest) throws Exception {

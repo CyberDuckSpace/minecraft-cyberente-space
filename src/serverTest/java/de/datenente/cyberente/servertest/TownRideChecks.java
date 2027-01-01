@@ -399,6 +399,13 @@ final class TownRideChecks {
         Thread.sleep(1000);
         isTrue(!isOnPlatform(guest), "at the pond instead of the spawn");
         BaseChecks.patiently(
-                () -> this.pond.seats().allMatch(seat -> seat.getPassengers().size() == 1), "seat taken");
+                () -> {
+                    List<Pig> seats = this.pond.seats().toList();
+                    return this.server.at(
+                            this.pond.carrier().getLocation(),
+                            () -> seats.stream()
+                                    .allMatch(seat -> seat.getPassengers().size() == 1));
+                },
+                "seat taken");
     }
 }

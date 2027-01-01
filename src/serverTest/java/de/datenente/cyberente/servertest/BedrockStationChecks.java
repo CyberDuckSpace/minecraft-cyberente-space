@@ -137,10 +137,14 @@ final class BedrockStationChecks {
         return JavaPlugin.getPlugin(CyberEnteCore.class).getMoney().orElseThrow();
     }
 
-    /** Sets his balance, after he has got what everybody gets for the first join and the day. */
     static void pay(BedrockPlayer player, long amount) throws Exception {
-        eventually(() -> balance(player) == GIFTS, "no money for the first join");
-        await(money().set(player.client().id(), amount, "test"));
+        pay(player.client(), amount);
+    }
+
+    /** Sets his balance, after he has got what everybody gets for the first join and the day: that comes a moment later. */
+    static void pay(TestPlayer player, long amount) throws Exception {
+        eventually(() -> balance(player.id()) == GIFTS, "no money for the first join");
+        await(money().set(player.id(), amount, "test"));
     }
 
     static long balance(BedrockPlayer player) throws Exception {
