@@ -89,6 +89,8 @@ final class GravityChecks {
         World world =
                 this.server.onServer(() -> this.server.getServer().getWorlds().getFirst());
         Location floor = new Location(world, 40.5, HEIGHT, 40.5);
+        // In a chunk that goes again there is no way down
+        this.server.keepLoaded(floor, true);
         world.getChunkAtAsync(floor).get(30, TimeUnit.SECONDS);
         this.server.at(floor, () -> {
             for (int x = -2; x <= 2; x++) {
@@ -149,6 +151,7 @@ final class GravityChecks {
         eventually(() -> this.server.at(floor, () -> parts(floor).isEmpty()), "parts of it stay");
         isTrue(object.isRemoved() && gone.get() == 1, "gone " + gone.get() + " times");
         scheduler.shutdown();
+        this.server.keepLoaded(floor, false);
     }
 
     private static List<Entity> parts(Location place) {
