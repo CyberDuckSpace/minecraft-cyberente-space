@@ -20,6 +20,9 @@ Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [
   Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft keine Spieler. Der Schaden ist
   ein normaler Angriff des Schützen: PvP der Welt und Schutz-Plugins gelten.
 - **Geschosse:** Getroffen wird sofort beim Schießen, der leuchtende Bolzen ist nur die Anzeige. Bedrock sieht Partikel.
+- **Bewegung (Java mit Resource Pack):** Beim Schuss stoßen die Waffen zurück und blitzen auf, danach füllen sich ihre Leuchtstreifen bis zum nächsten Schuss. In Ruhe pulsieren die Lichter.
+  Den eigenen Schuss zeigt das Pack allein. Für andere Java-Spieler in Sichtweite schickt `tools/HandMotion` ein Bild des Items mit einer Zahl
+  ([Vertrag](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#bewegung-der-geräte)), am Item selbst ändert sich nichts.
 - **Gravitationslaser:** packt mit `gravityLaser` auch Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe. Keine Bosse, Wärter, Shulker, Reiter, angeleinte oder von anderen
   stillgelegte. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 6 Herzen, und zählt für den Spieler. In oder aus geschützten Zonen kommt kein Monster. Schwere Fracht schiebt ein

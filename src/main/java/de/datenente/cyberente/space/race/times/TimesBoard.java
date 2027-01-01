@@ -26,37 +26,39 @@ package de.datenente.cyberente.space.race.times;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.race.run.RaceClock;
 import de.datenente.cyberente.space.race.times.RaceTimes.BestTime;
-import de.datenente.cyberente.space.race.track.Course;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 
-/** The best times as text, for the boards in the lobby and the menu. From any thread. */
+/** The best times as text, for the boards and the menus. From any thread. */
 public final class TimesBoard {
 
     private final Messages messages;
     private final RaceTimes times;
+    private final List<TimedCourse> courses;
 
     /** As they were read last. */
-    private volatile Map<Course, List<BestTime>> best = Map.of();
+    private volatile Map<TimedCourse, List<BestTime>> best = Map.of();
 
-    public TimesBoard(Messages messages, RaceTimes times) {
+    /** @param courses that it knows */
+    public TimesBoard(Messages messages, RaceTimes times, List<? extends TimedCourse> courses) {
         this.messages = messages;
         this.times = times;
+        this.courses = List.copyOf(courses);
     }
 
     /** Reads them anew, also those of the other servers. Without a database the last ones stay. */
     public CompletableFuture<Void> refresh() {
         if (!this.times.isAvailable()) return CompletableFuture.completedFuture(null);
         return this.times
-                .best()
+                .best(this.courses)
                 .thenAccept(found -> this.best = Map.copyOf(found))
                 .exceptionally(error -> null);
     }
 
     /** The name of the course with its best times below. */
-    public Component text(Course course) {
+    public Component text(TimedCourse course) {
         Component text = this.messages.text("race.times.course", this.messages.text(course.messageKey()));
         List<BestTime> found = this.best.getOrDefault(course, List.of());
         if (found.isEmpty()) return text.appendNewline().append(this.messages.text("race.times.none"));

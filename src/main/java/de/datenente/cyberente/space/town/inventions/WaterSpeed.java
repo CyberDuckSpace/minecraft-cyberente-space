@@ -77,8 +77,15 @@ final class WaterSpeed {
         boots.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
     }
 
+    /** Whether it has the enchantment from here. */
+    static boolean isLent(@Nullable ItemStack item) {
+        return item != null
+                && !item.isEmpty()
+                && item.getPersistentDataContainer().has(LENT);
+    }
+
     static void clean(@Nullable ItemStack item) {
-        if (item == null || item.isEmpty() || !item.getPersistentDataContainer().has(LENT)) return;
+        if (!isLent(item)) return;
         item.removeEnchantment(Enchantment.DEPTH_STRIDER);
         item.resetData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
         item.editPersistentDataContainer(data -> data.remove(LENT));

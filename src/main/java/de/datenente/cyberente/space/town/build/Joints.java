@@ -53,6 +53,7 @@ final class Joints {
             "lever",
             "cake",
             "ladder",
+            "bell",
             "sign");
 
     private Joints() {}

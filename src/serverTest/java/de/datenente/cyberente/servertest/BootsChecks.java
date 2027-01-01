@@ -41,7 +41,9 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 
 /** The Teichtreter-Stiefel on players of Java and Bedrock. */
@@ -193,6 +195,18 @@ final class BootsChecks {
             return true;
         });
         eventually(() -> on(() -> plain.equals(player.player().getInventory().getItem(5))), "the enchantment stays");
+        // Thrown away straight from the feet, as Bedrock can
+        on(() -> wear(player, true));
+        eventually(() -> on(() -> isEnchanted(player)), "not worn again");
+        on(() -> {
+            Item thrown = place.getWorld().dropItem(player.player().getLocation(), boots(player));
+            player.player().getInventory().setBoots(null);
+            new PlayerDropItemEvent(player.player(), thrown).callEvent();
+            ItemStack found = thrown.getItemStack();
+            thrown.remove();
+            isTrue(found.equals(plain), "thrown away they are " + found);
+            return true;
+        });
         // An own enchantment is not touched
         on(() -> {
             ItemStack own = plain.clone();

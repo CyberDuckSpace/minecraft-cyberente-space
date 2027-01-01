@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
 final class ShipBody {
 
     /** The displays ride this high above the feet of the seat; the model is moved down by it. */
-    static final double RIDE_HEIGHT = CarBody.PASSENGER_HEIGHT;
+    static final double RIDE_HEIGHT = SeatPig.PASSENGER_HEIGHT;
 
     /** The underside of the UFO in the resource pack. */
     private static final String RING_ITEM = "cyberente:ufo_ring";
@@ -128,7 +128,7 @@ final class ShipBody {
 
     /** A seat like the one of a car, but it hovers. */
     private static Pig spawnSeat(World world, Location location) {
-        Pig seat = CarBody.spawnSeat(world, location, CarBody.STEP_HEIGHT);
+        Pig seat = SeatPig.spawn(world, location, CarBody.STEP_HEIGHT);
         seat.setGravity(false);
         return seat;
     }

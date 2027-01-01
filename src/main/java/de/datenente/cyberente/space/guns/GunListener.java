@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.space.battery.DeviceKind;
 import de.datenente.cyberente.space.battery.DevicePower;
+import de.datenente.cyberente.space.tools.HandMotion;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
@@ -55,6 +56,7 @@ final class GunListener implements Listener {
     private final BedrockPlayers bedrockPlayers;
     private final DeviceKind kind;
     private final DevicePower power;
+    private final HandMotion motion;
     private final BooleanSupplier enabled;
 
     GunListener(
@@ -65,6 +67,7 @@ final class GunListener implements Listener {
             BedrockPlayers bedrockPlayers,
             DeviceKind kind,
             DevicePower power,
+            HandMotion motion,
             BooleanSupplier enabled) {
         this.gun = gun;
         this.shot = shot;
@@ -73,6 +76,7 @@ final class GunListener implements Listener {
         this.bedrockPlayers = bedrockPlayers;
         this.kind = kind;
         this.power = power;
+        this.motion = motion;
         this.enabled = enabled;
     }
 
@@ -133,6 +137,7 @@ final class GunListener implements Listener {
         GunPower strength = this.levels.at(this.gun.levels(item));
         player.setCooldown(item, strength.pause());
         this.shot.fire(player, player.getEyeLocation(), strength);
+        this.motion.shoots(player, strength.pause());
         this.power.use(player, item, this.kind, 1);
         this.power.show(player, item, this.kind);
     }

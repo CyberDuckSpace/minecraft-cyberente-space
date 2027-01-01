@@ -37,6 +37,7 @@ import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -53,10 +54,12 @@ public final class TownMissions {
 
     private final Services services;
     private final Missions missions;
+    private final PondTimes times;
 
-    public TownMissions(Services services, Missions missions) {
+    public TownMissions(Services services, Missions missions, PondTimes times) {
         this.services = services;
         this.missions = missions;
+        this.times = times;
     }
 
     /** While the plugins are enabled: {@code missions.json} names these kinds. */
@@ -72,7 +75,7 @@ public final class TownMissions {
         kind(
                 RaceTask.TYPE,
                 TaskSettings.Factory.always(new RaceTask(messages, spots)),
-                new RaceWork(this.services.scheduler(), messages, this.missions));
+                new RaceWork(this.services.scheduler(), messages, this.missions, this.times));
         kind(
                 TownRepairTask.TYPE,
                 TownRepairTask.factory(messages, spots),

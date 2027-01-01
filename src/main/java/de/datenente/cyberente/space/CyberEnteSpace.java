@@ -55,6 +55,8 @@ import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.storage.StorageConfig;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.cable.CableCars;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.utils.Shutdown;
@@ -100,6 +102,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable TradeSetup trade;
 
     private @Nullable RaceModule races;
+    private @Nullable CableCars cableCars;
     private @Nullable ShopModule shop;
 
     /** Null as long as CyberEnte has them itself (up to 3.11.6). */
@@ -189,7 +192,6 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
         npcs.start();
-        Command townCommand = townSetup.residents(viewers, gear.pack()::hasInventions);
         TradeSetup tradeSetup = new TradeSetup(context, moon);
         this.trade = tradeSetup;
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
@@ -205,8 +207,6 @@ public final class CyberEnteSpace extends JavaPlugin {
                 upgrades,
                 vehicleModule,
                 townSetup.goods());
-        townSetup.trade(missionModule, shopModule);
-        townSetup.workshop(suitSetup, vehicleModule);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone(), gear.hitRules());
@@ -218,6 +218,11 @@ public final class CyberEnteSpace extends JavaPlugin {
                 StorageConfig.load(config, dataDirectory, getLogger()));
         RaceModule raceModule = tradeSetup.races(vehicleModule);
         this.races = raceModule;
+        PondTimes pondTimes = townSetup.times(raceModule.times());
+        townSetup.trade(missionModule, shopModule, pondTimes);
+        Command townCommand = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
+        townSetup.workshop(suitSetup, vehicleModule);
+        this.cableCars = townSetup.cableCars(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;
         extraSetup.chickens();
@@ -252,6 +257,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         // Tasks first, so none touches a vehicle that is being removed
         Shutdown end = new Shutdown(getLogger());
         if (this.scheduler != null) end.now("tasks", this.scheduler::shutdown);
+        if (this.cableCars != null) end.now("cable cars", this.cableCars::close);
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
         if (this.suits != null) end.now("suit bench", this.suits::closeBench);

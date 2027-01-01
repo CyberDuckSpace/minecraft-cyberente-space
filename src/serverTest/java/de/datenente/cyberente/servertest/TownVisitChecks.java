@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import org.bukkit.Location;
@@ -71,6 +72,8 @@ final class TownVisitChecks {
             for (TownLayout.Spot stall : this.layout.spots(Kind.STALL).subList(0, 4)) {
                 opens(guest, stall.id(), "Entenmarkt");
             }
+            opens(guest, "bank", "Bank");
+            opens(guest, FRIDOLIN, "Bestzeiten");
             opens(guest, "workshop", "Erfindungen bauen");
             opens(guest, FRIDOLIN, "Führung starten");
             guides(guest, other);
@@ -127,6 +130,10 @@ final class TownVisitChecks {
         other.teleport(pond.clone().add(2, 0, 0));
         guest.teleport(pond.clone().add(1, 0, 0));
         eventually(() -> fridolins(guest, pond) == 1 && fridolins(other, pond) == 1, "Fridolin is not there");
+        // The very same one: ducks on their way pass here, and a lost one would come again
+        Chicken resident = this.server.onServer(() -> carriers(pond, 1).stream()
+                .min(Comparator.comparingDouble(chicken -> chicken.getLocation().distanceSquared(pond)))
+                .orElseThrow());
         int before = carriers(pond).size();
         this.server.onServer(() -> guest.player().performCommand("town tour"));
         eventually(() -> carriers(pond).size() == before + 1, "no other Fridolin comes");
@@ -136,7 +143,9 @@ final class TownVisitChecks {
         eventually(() -> this.server.onServer(() -> guest.chat()).contains("Ich warte auf dich"), "he does not wait");
         guest.quit();
         eventually(() -> carriers(pond).size() == before, "his Fridolin stays");
-        isTrue(fridolins(other, pond) == 1, "the other one is gone, too");
+        isTrue(
+                this.server.onServer(() -> resident.isValid() && other.player().canSee(resident)),
+                "the other one is gone, too");
     }
 
     /** How many a player sees close to the pond; the other ducks are elsewhere. */

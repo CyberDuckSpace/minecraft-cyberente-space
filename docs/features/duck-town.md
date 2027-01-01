@@ -37,7 +37,7 @@ hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`;
 | schiefe Häuser | `HouseShape`, `HouseRoof` | Häuser 2, 5, 7, 9, 10, 12 bis 15: gelehnt, spitz, einseitig oder oben breiter, mit krummem Schornstein |
 | Bäckerei, Gummistiefel, Friseur „Federschnitt“ | `Shop`, `ShopKit`, `Picture` | Häuser 1, 6 und 11, jedes mit einer großen Figur auf dem Dach |
 | Rohrpost | `TubePost` | hinter den Häusern im Süden mit Bogen über die Straße; Werkstatt – Rathaus – Häuser 11 und 14 – Kiosk |
-| Teichbahn | `CableCar` | Türme bei -20/4 und 19/4, zwei Kabinen, bewegt sich nicht |
+| Teichbahn | `CableCar` | Türme bei -20/4 und 19/4 mit Leiter und Glocke, siehe [Teichbahn](#teichbahn) |
 | Schornstein der Werkstatt | `WorkshopKit` | hinter der Werkstatt, sein Rauch steigt hoch |
 | Kiosk „Quakenburger Bote“, Musikbühne, Bänke, Wäscheleinen | `TownLife` | Rathausplatz -8/-19, Wiese 17/11, um Teich, Markt und Hafen, über der Südstraße und im Garten 20/31 |
 
@@ -46,6 +46,10 @@ hinter einer langen Mauer, steht es im Log, und es bleibt der Warp `quakenburg`;
 
 **Upgrade-Bank:** Mit `suitModules` kommt sie in die Werkstatt, zwischen Werkbank und Kessel oder an eines der Fenster (`TownBlueprint.benches`, `TownBench`), einmal
 je Welt und auch in eine schon fertige Stadt: nur wo der Boden wie gebaut ist und darüber Luft. Ihr eigenes Aussehen braucht Pack 6.4.0, vorher sieht sie aus wie auf dem Mond.
+
+**Nachrüsten:** Fertige Städte aus 2.7.0 bekommen die Teichbahn einmal nach (`TownRefit`, Merker `quakenburg_cable_car` an der Welt). `CableCar.refits` nennt die Teile:
+zwei Kabinen aus Blöcken weg, je Station Leiter, Glocke und Zäune dazu. Ein Teil wird nur im Ganzen geändert und nur, wenn jeder Block noch wie gebaut ist; sonst bleibt es, und im Log
+steht eine Warnung. Hängt noch eine alte Kabine im Weg, fährt die Gondel nicht, bis ein Admin sie mit `/build` abbaut.
 
 Briefkästen hängen an jedem Haus. `TownDraft.add` setzt nur, wo noch nichts ist, und bricht sonst ab: So schneidet nichts Neues in etwas Altes. Alles ist
 ein eigener Entwurf; nichts darf eine bekannte Entenstadt nachbauen oder darauf anspielen.
@@ -65,6 +69,7 @@ macht aus einem Ort des `TownLayout` eine Stelle in der Welt. Mittelpunkt und Bo
 | `HARBOUR` | am Kai | `harbour_<n>` | ja |
 | `HALL` | vor dem Rathaus, Platz der Bürgermeisterin | `hall` | ja |
 | `WORKSHOP` | vor der Werkstatt, Platz des Erfinders | `workshop` | ja |
+| `BANK` | auf dem Rathausplatz, Platz der Bank-Ente | `bank` | ja |
 | `TOUR` | Halt der Führung, in ihrer Reihenfolge | `tour_<ort>` | ja |
 | `REPAIR` | vor etwas, das kaputtgehen kann | `repair_clock`, `repair_pump`, `repair_crane` | ja |
 | `HIDE` | Versteck, für Spieler zu Fuß erreichbar | `hide_<n>` | nein |
@@ -84,7 +89,7 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 | `SHOP` | Händler am Markt | `town/marker/shop` |
 | `MISSIONS` | Bürgermeisterin Mathilde | `town/marker/missions` |
 | `WORKSHOP` | Professor Zahnrad | `town/marker/workshop` |
-| `BANK` | Bank-Ente (zweite Version) | `town/marker/bank` |
+| `BANK` | Kasimir. Er öffnet, was `/bank` von Core öffnet; ohne Geld, Bank oder Recht sagt er nur einen Satz (`BankCounter`) | `town/marker/bank` |
 | `HARBOUR` | Hafenmeister | `town/marker/harbour` |
 | `GUIDE` | Fridolin | `town/marker/guide` |
 
@@ -92,11 +97,11 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 
 Achtzehn Enten, die Liste mit Rolle, Kleidung und Lieblingsorten ist `Townsfolk`. Ein bis drei Sätze je Ente stehen unter `town.resident.<name>.lines`.
 
-- **Tag und Nacht:** Wer einen Posten hat (Rathaus, Werkstatt, Hafen, Markt, Fridolin), bleibt dort, damit man ihn immer findet. Die zehn anderen laufen und
-  schwimmen tagsüber zwischen Orten ihrer Lieblingsarten, je Ort eine Ente. Nachts sitzen alle, die zehn vor ihrer Haustür. In die Häuser gehen sie erst mit der
+- **Tag und Nacht:** Wer einen Posten hat (Rathaus, Bank, Werkstatt, Hafen, Markt, Fridolin), bleibt dort, damit man ihn immer findet. Die neun anderen laufen und
+  schwimmen tagsüber zwischen Orten ihrer Lieblingsarten, je Ort eine Ente. Nachts sitzen alle, die neun vor ihrer Haustür. In die Häuser gehen sie erst mit der
   zweiten Version.
 - **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Wer das Pack nicht hat oder
-  mit Bedrock spielt, sieht stattdessen ein gewöhnliches Huhn, das nur da ist, solange es so jemand sieht. Zusammen sind es 60 Entities, dazu höchstens 18
+  mit Bedrock spielt, sieht stattdessen ein gewöhnliches Huhn, das nur da ist, solange es so jemand sieht. Zusammen sind es 61 Entities, dazu höchstens 18
   Hühner und 3 je Führung.
 - **Bewegung:** `DuckWalk` rechnet den Weg auf den geraden Wegen des Layouts, das Huhn folgt ihm ohne Schwerkraft und Kollision. Kein Pathfinder: Ecken und Steine halten
   niemanden auf, und auf Folia geht es genauso. Die Bilder der Bewegung laufen nur, solange jemand die Ente sieht.
@@ -110,6 +115,26 @@ Er grüßt einmal je Besuch, wer zu Fuß in die Stadt kommt; ein neuer Besuch be
 
 Für eine Führung läuft eine eigene Kopie los, die nur dieser Spieler sieht; den am Teich sieht er so lange nicht. Die Halte sind die Orte der Art `TOUR` in ihrer Reihenfolge, die Texte
 stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf. Höchstens acht Führungen laufen gleichzeitig.
+
+## Teichbahn
+
+Kostenlos über den Teich, 32 Blöcke in 12 Sekunden. Code: `town/cable/`.
+
+- **Rufen:** Rechtsklick auf ein Schild unten am Turm oder auf die Glocke oben. Ist die Gondel unterwegs, merkt sie es sich und kommt danach.
+- **Fahren:** Klick auf die Gondel, vier Plätze. 4 Sekunden nach dem Ersten geht es los, voll nach einer. Drüben steigen alle auf den Bahnsteig aus.
+- **Nie im Wasser:** Wer unterwegs aussteigt oder sie verliert (`/kill`, Schalter aus), steht auf dem näheren Bahnsteig. Wer dabei den Server verlässt oder beim Stopp darin sitzt,
+  merkt sich seinen Bahnsteig (`cable_car_exit` am Spieler) und steht beim Wiederkommen dort. Tote und Teleportierte bleiben, wo sie sind (`RiderExits`).
+- **Aufbau:** Ein unsichtbares Schwein ohne Schwerkraft trägt die Gondel aus `BlockDisplay`s (`GondolaModel`, ohne Pack), vier weitere sind die Sitze, eine `Interaction` nimmt die Klicks an.
+  Bedrock zeigt keine `BlockDisplay`s: Dort sitzt jeder in einer eigenen Lore, die nur Bedrock sieht.
+- **Unsichtbare** (`/vanish`) können weder rufen noch einsteigen: Die Gondel würde sie verraten.
+- **Takt:** `CableTrip` und `CableMotion` rechnen ohne Server. Die Gondel gibt es nur, solange ihre Station geladen ist. Steht etwas im Weg, bleibt sie stehen und lässt alle aussteigen.
+- **Nichts bleibt übrig:** Gondel und Tafel werden nicht gespeichert und tragen die Kennung dieses Starts (`TownFixtures`, `cyberente:town_fixture`).
+
+## Bestzeiten
+
+Jede Runde der Mission „Teichrennen“ zählt, je Spieler die beste. Sie stehen neben der [Strecke der Autorennen](races.md) in `space_race_times`, unter der Kennung `quakenburg_pond_1`
+(`town/times/PondTimes`). Wer eine Boje versetzt, zählt sie hoch, dann beginnen die Zeiten von vorn. Die fünf besten zeigt eine Tafel am Steg des Rennens und der Knopf „Bestzeiten auf dem
+Teich“ in Fridolins Menü. Der Schalter `races` ist dafür egal.
 
 ## Missionen
 
@@ -206,6 +231,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | `feature.duck-town`, `warp.quakenburg` | Schalter und Warp |
 | `town.build.` | Stadt, `town.build.sign-` für ihre Schilder (höchstens vier Zeilen), `TownSigns` schreibt sie beim Bauen |
 | `town.resident.`, `town.guide.` | Bewohner und Fridolin |
+| `town.cable.`, `town.times.` | Teichbahn, Bestzeiten |
 | `town.mission.`, `town.goods.` | Missionen, Waren |
 | `town.workshop.`, `town.invention.` | Werkstatt, Erfindungen |
 
@@ -217,6 +243,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 |---|---|
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
 | Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `TownVisitChecks` |
+| Teichbahn und Bestzeiten | `town/cable/`, `town/times/`, `TownRefit`, `TownFixtures`, `TownCableChecks`, `TownRideChecks`, `TownRefitChecks` |
 | Missionen und Waren | `town/missions/`, `town/goods/`, `missions/`, `shop/` |
 | Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks`, `TownWorkshopChecks` |
 | gemeinsam | `TownSetup` (je Teil eine eigene Methode), `messages.json`, `help.json` |

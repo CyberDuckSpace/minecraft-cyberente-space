@@ -49,6 +49,7 @@ final class PondLap {
 
     private int next;
     private long startedAt;
+    private long lastMillis;
 
     PondLap(PondCourse course, long limitMillis) {
         this.course = course;
@@ -70,8 +71,14 @@ final class PondLap {
             return Event.STARTED;
         }
         if (this.next < this.course.gates().size()) return Event.GATE;
+        this.lastMillis = millis - this.startedAt;
         restart();
         return Event.FINISHED;
+    }
+
+    /** How long the last finished lap took. */
+    long lastMillis() {
+        return this.lastMillis;
     }
 
     void restart() {

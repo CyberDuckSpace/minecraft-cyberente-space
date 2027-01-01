@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.race.track;
 
+import de.datenente.cyberente.space.race.times.TimedCourse;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -31,7 +32,7 @@ import java.util.stream.IntStream;
  * The ready-made courses, one for each length. They never change, so times on them can be compared: whoever changes one gives
  * it a new {@link #id}, and its times start again.
  */
-public enum Course {
+public enum Course implements TimedCourse {
     SPRINT("sprint_1", "race.course.sprint", TrackLength.SMALL, TrackVariant.LEVEL, new double[][] {
         {-48, -30, 18}, {34, -30, 18}, {52, 6, 18}, {20, 34, 16}, {-8, 18, 20}, {-46, 32, 16}
     }),
@@ -96,11 +97,12 @@ public enum Course {
         this.corners = corners;
     }
 
-    /** In the database. */
+    @Override
     public String id() {
         return this.id;
     }
 
+    @Override
     public String messageKey() {
         return this.messageKey;
     }

@@ -47,6 +47,7 @@ import de.datenente.cyberente.space.race.times.RaceTimes;
 import de.datenente.cyberente.space.race.times.SQLRaceTime;
 import de.datenente.cyberente.space.race.times.TimesBoard;
 import de.datenente.cyberente.space.race.times.TimesCorner;
+import de.datenente.cyberente.space.race.track.Course;
 import de.datenente.cyberente.space.race.world.RaceGenerator;
 import de.datenente.cyberente.space.race.world.RaceRules;
 import de.datenente.cyberente.space.race.world.RaceWorld;
@@ -145,7 +146,7 @@ public final class RaceModule {
                 Clock.systemUTC());
         listen(this.waiting);
         this.waiting.start();
-        TimesBoard board = new TimesBoard(messages, this.times);
+        TimesBoard board = new TimesBoard(messages, this.times, List.of(Course.values()));
         Menus menus = SpaceMenus.races(core, messages);
         RaceMenu menu = new RaceMenu(messages, menus, this.waiting, this.races, board, cashier);
         RaceCorner corner = corner(cars, board, menu);
@@ -219,6 +220,11 @@ public final class RaceModule {
     /** {@code /race}. */
     public Command command() {
         return this.command;
+    }
+
+    /** Of these races and of everything else with laps, also while the races are switched off. */
+    public RaceTimes times() {
+        return this.times;
     }
 
     /** The server stops: stakes that are still in a pot go back at the next start, and everybody comes home when they join. */

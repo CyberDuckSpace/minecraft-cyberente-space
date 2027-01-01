@@ -65,8 +65,7 @@ class TownsfolkTest {
         assertEquals(18, Townsfolk.values().length);
         Set<ResidentRole> roles = new HashSet<>();
         for (Townsfolk who : Townsfolk.values()) roles.add(who.role());
-        // The bank comes with the second release
-        assertEquals(Set.of(ResidentRole.values()).size() - 1, roles.size());
+        assertEquals(Set.of(ResidentRole.values()), roles);
     }
 
     @ParameterizedTest
@@ -106,6 +105,8 @@ class TownsfolkTest {
                 Kind.HALL,
                 1,
                 Kind.WORKSHOP,
+                1,
+                Kind.BANK,
                 1,
                 Kind.TOUR,
                 5,

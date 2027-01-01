@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -58,7 +59,8 @@ public final class GuideModule {
             Menus menus,
             SettingStore settings,
             NpcViewers viewers,
-            Function<World, Optional<TownPlace>> towns) {}
+            Function<World, Optional<TownPlace>> towns,
+            PondTimes times) {}
 
     private final TownVisitors visitors;
     private final Command command;
@@ -70,8 +72,8 @@ public final class GuideModule {
         TourGuide tours =
                 new TourGuide(services.ducks(), services.residents(), messages, speech, services.towns(), enabled);
         services.settings().add(GuideMenu.GREETS);
-        GuideMenu menu =
-                new GuideMenu(services.menus(), messages, services.settings(), services.viewers(), speech, tours);
+        GuideMenu menu = new GuideMenu(
+                services.menus(), messages, services.settings(), services.viewers(), speech, tours, services.times());
         services.actions().set(ResidentRole.GUIDE, menu::open);
         this.visitors =
                 new TownVisitors(services.ducks().scheduler(), services.towns(), enabled, menu::greet, tours::forget);

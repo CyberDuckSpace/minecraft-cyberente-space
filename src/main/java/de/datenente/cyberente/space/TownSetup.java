@@ -29,22 +29,29 @@ import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.race.times.RaceTimes;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.suit.SuitSetup;
+import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownModule;
+import de.datenente.cyberente.space.town.TownRefit;
 import de.datenente.cyberente.space.town.TownSigns;
 import de.datenente.cyberente.space.town.Towns;
+import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
 import de.datenente.cyberente.space.town.inventions.InventionModule;
 import de.datenente.cyberente.space.town.inventions.InventionRules;
 import de.datenente.cyberente.space.town.missions.TownMissions;
+import de.datenente.cyberente.space.town.residents.BankCounter;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
 import de.datenente.cyberente.space.town.residents.Residents;
 import de.datenente.cyberente.space.town.residents.RoleActions;
+import de.datenente.cyberente.space.town.times.PondBoard;
+import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.town.workshop.WorkshopModule;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
@@ -60,10 +67,13 @@ final class TownSetup {
     private final Towns towns = new Towns();
     private final RoleActions actions = new RoleActions();
     private final TownGoods goods;
+    private final TownFixtures fixtures;
     private @Nullable InventionModule inventions;
 
     TownSetup(SpaceContext context) {
         this.context = context;
+        this.fixtures = new TownFixtures(context.scheduler());
+        context.listen(this.fixtures);
         BooleanSupplier selling = context.features().when(Feature.SHOP);
         BooleanSupplier enabled = context.features().when(Feature.DUCK_TOWN);
         this.goods = new TownGoods(
@@ -79,15 +89,54 @@ final class TownSetup {
     }
 
     /** The missions of the mayor and the market. */
-    void trade(MissionModule missions, ShopModule shop) {
+    void trade(MissionModule missions, ShopModule shop, PondTimes times) {
         TownMissions.Services services = new TownMissions.Services(
                 this.context.plugin(), this.context.scheduler(), this.context.messages(), this.context.features());
-        new TownMissions(services, missions.missions()).register(this.towns, this.actions, missions.gear());
+        new TownMissions(services, missions.missions(), times).register(this.towns, this.actions, missions.gear());
         this.actions.before(ResidentRole.SHOP, player -> {
             if (!this.context.features().isOn(Feature.SHOP)) return false;
             shop.openMarket(player);
             return true;
         });
+    }
+
+    /** The cable car over the pond, also in towns from before there was one. It stops with {@link CableCars#close}. */
+    CableCars cableCars(NpcViewers viewers) {
+        BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
+        CableCars cars = new CableCars(new CableCars.Services(
+                this.context.core().getPlatform().isFolia(),
+                this.context.plugin(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.fixtures,
+                viewers.bedrock(),
+                viewers.hidden(),
+                enabled));
+        TownRefit refit = new TownRefit(
+                this.context.logger(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.towns,
+                enabled,
+                cars::open);
+        this.context.features().onChange(Feature.DUCK_TOWN, on -> {
+            if (on) this.context.scheduler().runGlobal(refit::buildMissing);
+        });
+        cars.start();
+        return cars;
+    }
+
+    /** The best times of the race on the pond, with their board. */
+    PondTimes times(RaceTimes times) {
+        PondTimes pond = new PondTimes(this.context.scheduler(), this.context.messages(), times);
+        PondBoard board = new PondBoard(
+                this.context.scheduler(),
+                this.fixtures,
+                pond,
+                this.context.features().when(Feature.DUCK_TOWN));
+        this.towns.onReady(board::putInto);
+        board.start();
+        return pond;
     }
 
     /** What the ducks sell. */
@@ -121,7 +170,8 @@ final class TownSetup {
      * @param hasModels whether the resource pack has the inventions
      * @return {@code /town}
      */
-    Command residents(NpcViewers viewers, BooleanSupplier hasModels) {
+    Command residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels) {
+        this.actions.before(ResidentRole.BANK, new BankCounter(this.context.core())::open);
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
         Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
         DuckSpeech speech = new DuckSpeech(this.context.messages());
@@ -136,7 +186,8 @@ final class TownSetup {
                         this.context.core().getMenus(),
                         this.context.core().getSettingStore(),
                         viewers,
-                        this.towns::in),
+                        this.towns::in,
+                        times),
                 enabled);
         this.context.listen(ducks);
         this.inventions = inventions(ducks, viewers, hasModels);

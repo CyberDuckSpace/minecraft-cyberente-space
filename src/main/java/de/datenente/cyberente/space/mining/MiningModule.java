@@ -30,6 +30,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.tools.HandMotion;
 import de.datenente.cyberente.space.tools.HandToolListener;
 import de.datenente.cyberente.space.upgrades.MiningPower;
 import de.datenente.cyberente.space.upgrades.Track;
@@ -65,11 +66,12 @@ public final class MiningModule {
         this.tools = new MiningTools(drill, laser, drillLevels, laserLevels, battery);
         BooleanSupplier enabled = features.when(Feature.MINING_TOOLS);
         BlockMiner miner = new BlockMiner();
+        HandMotion motion = new HandMotion(scheduler, core.getBedrockPlayers()::isBedrock);
         PluginManager events = plugin.getServer().getPluginManager();
-        events.registerEvents(new MiningListener(this.tools, miner, messages, enabled), plugin);
+        events.registerEvents(new MiningListener(this.tools, miner, motion, messages, enabled), plugin);
         events.registerEvents(
                 new MiningLaserListener(
-                        new MiningBeam.Services(scheduler, messages, this.tools, miner, enabled),
+                        new MiningBeam.Services(scheduler, messages, this.tools, miner, motion, enabled),
                         core.getBedrockPlayers()),
                 plugin);
         MiningRecipes.register(plugin, drill, laser, crystal);

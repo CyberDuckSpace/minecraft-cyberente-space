@@ -14,7 +14,7 @@ version = project.property("version")
 def serverVersion = "26.2"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
 def cyberEnteVersion = "5.3.3"
-def coreVersion = "6.0.7"
+def coreVersion = "6.0.8"
 // -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
 def localCore = providers.gradleProperty("coreJar").orNull
@@ -225,9 +225,9 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }, serverTestJar.flatMap {
         it.archiveFile
     })
-    // The complete test takes 9 to 11 minutes
+    // The complete test takes 20 to 30 minutes
     def seed = providers.gradleProperty("testSeed").getOrElse("54")
-    timeout = Duration.ofMinutes(25 + 3 * seed.count(","))
+    timeout = Duration.ofMinutes(40 + 3 * seed.count(","))
     doFirst {
         // A new server each time, on a free port
         folder.deleteDir()
@@ -243,7 +243,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
                 '{"configVersion": 14, "enabled": true, "notify": false, "checkOnStart": false, "checkIntervalMinutes": 0}'
         new File(coreData, "updater-lock.json").text = groovy.json.JsonOutput.toJson(
                 [resourcePack: [url: "https://localhost/pack.zip", sha1: "0" * 40, version: "99.0.0"]])
-        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}}'
+        new File(coreData, "config.json").text = '{"configVersion": 1, "coins": {"enabled": true}, "money": {"enabled": true, "bank": true}}'
         // Written before missions could fail; the new ones are added to it
         def space = new File(folder, "plugins/CyberEnte-Space")
         space.mkdirs()
