@@ -23,8 +23,6 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.space.compass.Destination;
-import de.datenente.cyberente.space.compass.Needle;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -131,7 +129,7 @@ final class VehicleTools {
 
     private boolean hasWay() {
         Player player = this.vehicle.driver();
-        return player != null && this.services.compass().destinationHere(player).isPresent();
+        return player != null && this.services.compass().needle(player).isPresent();
     }
 
     ControlGroup group() {
@@ -402,8 +400,7 @@ final class VehicleTools {
 
     private @Nullable Location needle(Player player, VehicleTool tool) {
         if (!tool.action().isCompass()) return null;
-        Destination goal = this.services.compass().destinationHere(player).orElse(null);
-        return Needle.target(this.vehicle.seat().getLocation(), goal);
+        return this.services.compass().needle(player).orElse(null);
     }
 
     private Component name(VehicleTool tool) {

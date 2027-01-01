@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -35,8 +36,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.space.TestMessages;
-import de.datenente.cyberente.space.compass.Destination;
-import de.datenente.cyberente.space.compass.Needle;
 import de.datenente.cyberente.space.compass.WayCompass;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +43,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Pig;
@@ -317,29 +315,23 @@ class VehicleToolsTest {
     }
 
     @Test
-    void aCarOnlyHasACompassWithADestination() {
+    void aCarOnlyHasACompassIfThereIsSomethingToShow() {
         Location base = new Location(this.world, 500, 0, 0);
-        when(this.compass.destinationHere(this.driver))
-                .thenReturn(Optional.of(new Destination(Component.text("Base"), base, 30, "/bases x", () -> true)));
+        when(this.compass.needle(this.driver)).thenReturn(Optional.of(base));
         VehicleTools car = car();
         assertEquals(List.of("Hupe", "Bordmenü", "Reiseziel"), this.shown);
         assertEquals(base, this.needle);
-        when(this.compass.destinationHere(this.driver)).thenReturn(Optional.empty());
+        when(this.compass.needle(this.driver)).thenReturn(Optional.empty());
         car.refresh();
         assertEquals(List.of("Hupe", "Bordmenü"), this.shown);
     }
 
+    /** It is the button for the trip as well. */
     @Test
-    void theNeedleOfAShipPointsAheadWithoutADestination() {
+    void aShipAlwaysHasACompass() {
         ship();
-        assertEquals(
-                new Location(
-                        this.world,
-                        0,
-                        0,
-                        Needle.target(this.seat.getLocation(), null).getZ()),
-                this.needle);
-        assertTrue(this.needle.getZ() > 10_000);
+        assertEquals(List.of("Strahl", "Hupe", "Reiseziel", "Bordmenü"), this.shown);
+        assertNull(this.needle);
     }
 
     @Test

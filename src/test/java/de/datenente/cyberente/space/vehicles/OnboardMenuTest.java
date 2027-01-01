@@ -106,7 +106,7 @@ class OnboardMenuTest {
     @Test
     void theWayAndPassengersAreThereIfThereAreAny() {
         when(this.travel.hasChoice(this.driver)).thenReturn(true);
-        when(this.travel.icon(any(), any())).thenReturn(MenuIcon.of(Material.COMPASS));
+        when(this.travel.icon(any())).thenReturn(MenuIcon.of(Material.COMPASS));
         when(this.travel.goal(this.driver)).thenReturn(Optional.empty());
         when(this.vehicle.riders()).thenReturn(List.of(this.driver, this.passenger));
         this.menu.aboard(this.driver);

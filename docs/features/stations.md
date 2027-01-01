@@ -91,6 +91,8 @@ In neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen 
 Es gilt immer das zuletzt gewählte Ziel (`compass/WayCompass`), im Fahrzeug an der Nadel, zu Fuß am Kompass. `/bases <base>` führt zur Basis, `/mission` zum Ziel oder zur Abgabe der verfolgten Mission, auch
 zum Missionsleiter.
 
+- **Ohne Ziel** zeigen die Nadel im Fahrzeug und jeder gewöhnliche Kompass zur Hauptbasis der Welt (User, 2027-01-01). Die Nadel folgt nie der Fahrtrichtung: Jede neue Stelle wäre ein
+  neues Item für den Client, und der Kompass spränge bei jeder Kurve.
 - **In einer anderen Welt** ruht das Ziel, bis man dort ist: Wer ein Raumschiff fliegt, wird gefragt, ob er hinfliegen will, alle anderen lesen, wie sie hinkommen.
 - **Der Kompass** zeigt die Meter in der Actionbar, bleibt im eigenen Inventar und lässt sich nirgends ablegen. Weg ist er 30 Blöcke vor der Mitte der Basis, 10 Blöcke vor dem Ort der Mission, wenn die
   Mission dort nichts mehr will, beim Wegwerfen, beim Tod, beim Verlassen und mit einem neuen. Bedrock sieht einen Leitstein-Kompass.

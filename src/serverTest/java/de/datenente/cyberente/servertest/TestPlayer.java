@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.servertest;
 
-import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
@@ -162,9 +161,11 @@ final class TestPlayer implements AutoCloseable {
 
     private void enter(Object handle) throws ReflectiveOperationException {
         this.connection = create(NETWORK + "Connection", constant(NETWORK + "protocol.PacketFlow", "SERVERBOUND"));
-        Object handlers = Array.newInstance(type("io.netty.channel.ChannelHandler"), 1);
-        Array.set(handlers, 0, this.connection);
-        this.channel = create("io.netty.channel.embedded.EmbeddedChannel", handlers);
+        this.channel = create("io.netty.channel.embedded.EmbeddedChannel");
+        // Under the name it has in the game: the bar of the vehicles puts something in front of it
+        Object pipeline = call(this.channel, "pipeline");
+        call(pipeline, "addLast", "packet_handler", this.connection);
+        call(pipeline, "fireChannelActive");
         Field received = this.channel.getClass().getDeclaredField("outboundMessages");
         received.setAccessible(true);
         received.set(this.channel, new Received());
@@ -389,6 +390,17 @@ final class TestPlayer implements AutoCloseable {
                 Class<?> converter = type("org.bukkit.craftbukkit.inventory.CraftItemStack");
                 items.add((ItemStack) call(converter, "asBukkitCopy", call(slot, "getSecond")));
             }
+        }
+        return items;
+    }
+
+    /** The pictures of the vehicle in his hotbar, since the last {@link #forgetPackets}. On his thread. */
+    List<ItemStack> pictures() throws ReflectiveOperationException {
+        List<ItemStack> items = new ArrayList<>();
+        Class<?> converter = type("org.bukkit.craftbukkit.inventory.CraftItemStack");
+        for (Object sent : packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSetPlayerInventoryPacket")) continue;
+            items.add((ItemStack) call(converter, "asBukkitCopy", call(sent, "contents")));
         }
         return items;
     }

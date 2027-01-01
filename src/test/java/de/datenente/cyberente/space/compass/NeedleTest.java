@@ -24,8 +24,7 @@
 package de.datenente.cyberente.space.compass;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 
 import net.kyori.adventure.text.Component;
@@ -37,9 +36,7 @@ class NeedleTest {
 
     private final World world = mock(World.class);
 
-    private Location at(double x, double z, float yaw) {
-        return new Location(this.world, x, 70, z, yaw, 0f);
-    }
+    private final Location home = new Location(this.world, -40, 70, 12);
 
     private static Destination to(Location place) {
         return new Destination(Component.text("x"), place, 10, "/x", () -> true);
@@ -47,27 +44,21 @@ class NeedleTest {
 
     @Test
     void itPointsToTheDestinationInTheSameWorld() {
-        Location base = at(300, -20, 0);
-        assertEquals(base, Needle.target(at(0, 0, 90), to(base)));
+        Location base = new Location(this.world, 300, 70, -20);
+        assertEquals(base, Needle.target(this.world, to(base), this.home));
+        assertEquals(base, Needle.target(this.world, to(base), null));
     }
 
     @Test
-    void otherwiseItPointsWhereTheVehicleGoes() {
+    void otherwiseItPointsToTheMainBase() {
         Location elsewhere = new Location(mock(World.class), 300, 0, 0);
-        // Yaw 90 is west
-        Location west = Needle.target(at(0, 0, 90), to(elsewhere));
-        assertEquals(this.world, west.getWorld());
-        assertEquals(-Needle.AHEAD, west.getX(), 1);
-        assertEquals(0, west.getZ(), 1);
-        assertTrue(Needle.target(at(0, 0, 180), null).getZ() < 0, "north");
+        assertEquals(this.home, Needle.target(this.world, to(elsewhere), this.home));
+        assertEquals(this.home, Needle.target(this.world, null, this.home));
     }
 
-    /** Every new place is an item for the client. */
     @Test
-    void itOnlyMovesWhenTheDriverCanSeeIt() {
-        Location before = Needle.target(at(100, 100, 45), null);
-        assertEquals(before, Needle.target(at(180, 40, 47), null));
-        assertNotEquals(before, Needle.target(at(100, 100, 60), null));
+    void withoutBothThereIsNothingToShow() {
+        assertNull(Needle.target(this.world, null, null));
     }
 
     @Test

@@ -237,6 +237,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     "station-pads",
                     "bedrock" -> Set.of("stations");
             case "bases" -> Set.of("station-air");
+            case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
             case "parking", "owners", "freighter" -> Set.of("ships");
             case "backups" -> Set.of("cars");
@@ -418,6 +419,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
             new FlagShopChecks(this).keeper(LOBBY);
         });
+        group("station-compass", () -> new CompassChecks(this).station("test_moon"));
         group("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
         group("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
@@ -1210,7 +1212,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return pad != null && pad[4] != 0;
     }
 
-    private static Marker spawnRoot(Location place, String model) {
+    static Marker spawnRoot(Location place, String model) {
         return place.getWorld()
                 .spawn(
                         place,
@@ -1241,7 +1243,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                         .orElse(Double.NEGATIVE_INFINITY));
     }
 
-    private void removeCar(Location place) throws Exception {
+    void removeCar(Location place) throws Exception {
         at(place, () -> {
             nearby(place, Marker.class).forEach(Entity::remove);
             return true;
@@ -1264,7 +1266,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         if (FOLIA) onServer(() -> null);
     }
 
-    private int seats(Location place) throws Exception {
+    int seats(Location place) throws Exception {
         return at(place, () -> nearby(place, Pig.class).size());
     }
 
