@@ -82,10 +82,20 @@ final class ChickActor {
         return this.ticks < this.peepUntil ? Activity.QUACK : rest;
     }
 
+    /** Somebody has clicked it. */
     void peep() {
-        // A second one right after it would only stutter
-        if (this.ticks < this.peepUntil) return;
+        if (opensBill()) this.ducks.voice().peep(this.body);
+    }
+
+    /** By itself, quietly. */
+    void murmur() {
+        if (this.body.isSeen() && opensBill()) this.ducks.voice().murmur(this.body);
+    }
+
+    /** False while it is open: a second peep right after the first would only stutter. */
+    private boolean opensBill() {
+        if (this.ticks < this.peepUntil) return false;
         this.peepUntil = this.ticks + DuckAnimation.QUACK_TICKS;
-        this.ducks.voice().peep(this.body);
+        return true;
     }
 }

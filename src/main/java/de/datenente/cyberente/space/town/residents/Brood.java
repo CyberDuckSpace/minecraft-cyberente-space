@@ -26,6 +26,9 @@ package de.datenente.cyberente.space.town.residents;
 import de.datenente.cyberente.space.town.residents.ChickRow.Place;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Activity;
 import java.util.List;
+import java.util.SplittableRandom;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -67,6 +70,9 @@ final class Brood {
     private volatile boolean isNeeded;
     private int unseen = PATIENCE;
 
+    /** On the region of the mother. */
+    private final PeepTimer timer = new PeepTimer(new SplittableRandom());
+
     /** @param onPeep when somebody clicks a chick; on the thread of the player */
     Brood(Ducks ducks, Townsfolk.Chicks chicks, ChickRow row, Runnable onPeep) {
         this.ducks = ducks;
@@ -90,6 +96,9 @@ final class Brood {
         if (sleeps) this.row.gather(yaw);
         this.row.follow(mother.position(), mother.swims());
         this.orders = new Orders(this.row.places(), rest);
+        if (this.unseen > 0 || sleeps || !this.timer.isTime()) return;
+        Nest nest = this.nests.get(ThreadLocalRandom.current().nextInt(this.nests.size()));
+        peep(nest, ChickActor::murmur);
     }
 
     /** Whether the chicks are needed, again and again. */
@@ -152,10 +161,14 @@ final class Brood {
     }
 
     private void peep(Nest nest) {
+        if (peep(nest, ChickActor::peep)) this.onPeep.run();
+    }
+
+    private boolean peep(Nest nest, Consumer<ChickActor> how) {
         ChickActor chick = nest.chick;
-        if (chick == null) return;
-        this.ducks.scheduler().runOn(chick.body().carrier(), chick::peep, null);
-        this.onPeep.run();
+        if (chick == null) return false;
+        this.ducks.scheduler().runOn(chick.body().carrier(), () -> how.accept(chick), null);
+        return true;
     }
     // endregion
 }

@@ -83,6 +83,7 @@ final class ChickChecks {
         this.server.check("each game and each pack gets its own figure of a chick", this::looks);
         this.server.check("chicks walk behind their mother and never leave the ground", this::walk);
         this.server.check("a click makes a chick peep, and nothing harms it or is pressed by it", this::peep);
+        this.server.check("now and then a chick peeps by itself", this::murmurs);
         this.server.check("at night the chicks sit beside their mother", this::sleep);
     }
 
@@ -333,6 +334,35 @@ final class ChickChecks {
             });
             plate(chick);
         }
+    }
+
+    /** By day. Ducks quack lower, and a click is louder. */
+    private void murmurs() throws Exception {
+        this.clock.set(NOON);
+        try (TestPlayer guest = TestPlayer.joined(this.server, PACK + "Java")) {
+            goTo(guest);
+            guest.act(() -> {
+                guest.forgetPackets();
+                return true;
+            });
+            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(150);
+            Chicken mother = mother();
+            while (!guest.act(() -> hasHeardAMurmur(guest))) {
+                isTrue(System.nanoTime() < end, "nothing to hear");
+                Thread.sleep(500);
+                if (at(() -> mother.getLocation().distance(guest.player().getLocation())) > 10) goTo(guest);
+            }
+        }
+    }
+
+    private static boolean hasHeardAMurmur(TestPlayer guest) throws ReflectiveOperationException {
+        for (Object sent : guest.packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSoundPacket")) continue;
+            float volume = (float) TestPlayer.call(sent, "getVolume");
+            float pitch = (float) TestPlayer.call(sent, "getPitch");
+            if (volume < 0.3 && pitch >= 1.7) return true;
+        }
+        return false;
     }
 
     /** A plate below it stays up. */

@@ -51,6 +51,11 @@ final class DuckVoice {
         play(body, 0.5f, 1.7f, 2);
     }
 
+    /** Of a chick nobody has clicked. */
+    void murmur(DuckBody body) {
+        play(body, 0.2f, 1.7f, 2);
+    }
+
     private void play(DuckBody body, float volume, float lowest, float highest) {
         Location place = body.place();
         float pitch = ThreadLocalRandom.current().nextFloat(lowest, highest);

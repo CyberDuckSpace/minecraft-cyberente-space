@@ -119,6 +119,7 @@ Drei Mütter, erkennbar am Strickschal: Hedda mit vier gelben, Wiebke mit drei b
 - **Kehrt sie um,** warten sie, treten zur Seite, wo Platz ist, und reihen sich ein, wenn sie vorbei ist. Auf schmalen Stellen läuft sie zwischen ihnen durch.
 - **Nachts** sitzen sie um sie herum vor der Haustür. So fangen sie auch an.
 - **Klick:** Das Küken piepst (der Quak-Laut, viel höher; ohne Pack das Huhn), die Mutter wartet so lange. Im Gehen und Schwimmen hört man es nur.
+- **Von selbst** piepst tagsüber alle 40 bis 100 Sekunden eins aus der Reihe (`PeepTimer`), deutlich leiser als nach einem Klick.
 - **Entities:** Körper gibt es nur, solange jemand die Mutter sieht, und 10 Sekunden länger (`Brood`): je Küken ein unsichtbares Huhn und ein `ItemDisplay`, dazu ein Rüstungsständer, wenn ein
   Bedrock-Spieler mit Pack da ist, und ein Küken des Spiels, wenn jemand ohne Pack da ist. Mit vier Küken sind das 8 bis 16, mit dreien 6 bis 12, ohne Zuschauer keins.
 - **Folia:** Die Mutter rechnet auf ihrer Region die Plätze aus, jedes Küken geht auf seiner eigenen dorthin. Geht die Mutter verloren, verschwinden sie von selbst.
