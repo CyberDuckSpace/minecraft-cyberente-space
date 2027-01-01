@@ -130,6 +130,11 @@ final class RecipeGameChecks {
         this.server.check("who was away hears of the new recipes when he comes, once", this::hearsLater);
     }
 
+    /** Folia changes the items up to a second after the world. What he picks up before that is gone. */
+    static void hasItemsOfThere(TestPlayer player) throws Exception {
+        eventually(() -> MODE.equals(modes().of(player.player())), "he still has other items");
+    }
+
     private static void command(TestPlayer player, String command) throws Exception {
         player.act(() -> {
             player.forgetPackets();

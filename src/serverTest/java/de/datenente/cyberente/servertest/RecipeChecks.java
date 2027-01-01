@@ -243,6 +243,7 @@ final class RecipeChecks {
         });
         normal();
         client.teleport(place);
+        RecipeGameChecks.hasItemsOfThere(client);
         CraftingHand hand = new CraftingHand(client, table);
         try {
             client.act(() -> {
