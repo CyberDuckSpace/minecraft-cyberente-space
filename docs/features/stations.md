@@ -86,9 +86,24 @@ In neuen Chunks; erkundetes Land bleibt, wie es ist. Die ersten drei Nebenbasen 
 - **Boden:** höchstens 10 Blöcke Höhenunterschied, sonst bis zu 24 Blöcke daneben oder gar nicht. Gebaut wird eine nach der anderen, jede dauert etwa 3 Sekunden.
 - **Vier Grundrisse** (`BaseLayout`), gedreht und gespiegelt: ein Raum, Kuppel, Kuppel mit Arbeitsraum, Raum mit Gewächshaus, im Umkreis von 16 Blöcken.
 
+### Menü einer Basis
+
+`/bases` listet alle bekannten Basen, `/bases <base>` öffnet das Menü einer einzelnen (`bases/BaseMenu`), auf Bedrock als Formular, in der Konsole als Text. Die Space Station (`spaceStation`, immer
+zuerst) und Quakenburg (`duckTown`) gehören dazu, auch ohne `bases`; nur `/bases` kennt sie als Basis, für alles andere sind sie keine. Namen: `space_station` oder `lobby`, `moon_station` oder `moon`,
+Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
+
+- **Einführung:** ein Text je Hauptstation, je Planet für alle Nebenbasen, für die Space Station und für Quakenburg (`base.about.*` in `messages.json`). Neue Nebenbasen brauchen keinen eigenen.
+- **Hier gibt es:** kommt aus den Blöcken, aus denen die Basis gebaut ist, und aus den Schaltern (`BaseFacilities`): Shop, Lager, Stationskiste, Betten, Landeplätze, Startbahn, Luft, dazu, wer dort Missionen
+  hat. Eine Nebenbasis hat einen Shop, sobald `shop.json` eine Warengruppe für sie nennt und `stationShops` an ist: Wo Admins Händler aufstellen, weiß das Plugin nicht.
+- **Zum Spielen:** nur in der Space Station, mit den Spielmodi, die an sind (`BaseOffers.games`).
+- **Warp:** der Knopf erscheint nur, wenn der Warp offen ist, sonst steht dort, was fehlt.
+- **Angebot:** zeigt die Waren zum Ansehen wie `/shop base <basis>`.
+- **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, Bestzeiten und Begrüßung.
+- **Nicht entdeckte Nebenbasen** bleiben geheim: keine Vorschläge, dieselbe Antwort wie bei einem erfundenen Namen.
+
 ## Ziel und Kompass
 
-Es gilt immer das zuletzt gewählte Ziel (`compass/WayCompass`), im Fahrzeug an der Nadel, zu Fuß am Kompass. `/bases <base>` führt zur Basis, `/mission` zum Ziel oder zur Abgabe der verfolgten Mission, auch
+Es gilt immer das zuletzt gewählte Ziel (`compass/WayCompass`), im Fahrzeug an der Nadel, zu Fuß am Kompass. Der Kompass im Menü der Basis und `/bases <base> compass` führen zur Basis, `/mission` zum Ziel oder zur Abgabe der verfolgten Mission, auch
 zum Missionsleiter.
 
 - **Ohne Ziel** zeigen die Nadel im Fahrzeug und jeder gewöhnliche Kompass zur Hauptbasis der Welt (User, 2027-01-01). Die Nadel folgt nie der Fahrtrichtung: Jede neue Stelle wäre ein

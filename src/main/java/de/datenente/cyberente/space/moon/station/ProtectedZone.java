@@ -25,6 +25,8 @@ package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.space.moon.station.StationZone.Building;
 import java.util.List;
+import java.util.Set;
+import org.bukkit.Material;
 
 /** A building with the ground around it, in its world. */
 final class ProtectedZone {
@@ -33,6 +35,7 @@ final class ProtectedZone {
     private final ZoneShape shape;
     private final List<BorderEdge> border;
     private final List<BlockPos> chests;
+    private final Set<Material> materials;
 
     /** @param shape of its blocks */
     ProtectedZone(Building building, ZoneShape shape) {
@@ -42,6 +45,7 @@ final class ProtectedZone {
                 .map(edge -> edge.moved(building.site().x(), building.site().z()))
                 .toList();
         this.chests = building.chests();
+        this.materials = Set.copyOf(building.blocks().values());
     }
 
     Building building() {
@@ -66,6 +70,11 @@ final class ProtectedZone {
     /** See {@link Building#chests}. */
     List<BlockPos> chests() {
         return this.chests;
+    }
+
+    /** Everything it was built of. */
+    Set<Material> materials() {
+        return this.materials;
     }
 
     /** Inside of the building or around it. */

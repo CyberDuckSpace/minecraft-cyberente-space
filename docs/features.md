@@ -27,7 +27,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 👾 [Leben auf dem Mars](features/worlds.md#leben-auf-dem-mars) | Plünderer, Staubläufer, Felsbrocken, Rostschaf und Panzerling | – | `marsMonsters`, `marsAnimals` |
 | 🌿 [Verdania](features/worlds.md#verdania) | Dschungel, der nachts leuchtet, mit Station, Tieren und Leuchtharz | `/warp` | `verdania`, `verdaniaAnimals` |
 | 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
-| 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/town`, `/warp` | `duckTown` |
+| 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/bases quakenburg`, `/warp` | `duckTown` |
 | 🛰️ [Space Station](features/worlds.md#space-station) | Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `spaceStation`, `spaceStationHome`, `worldWarps` |
 | 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/lucky` | `luckyIslands` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
@@ -42,7 +42,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🚧 [Schutz](features/stations.md#schutz) | Was in und um Stationen fest ist, sichtbare Grenze | `/build` | `zoneBorder` |
 | 🌬️ [Lufterzeuger und Luftleitungen](features/stations.md#lufterzeuger-und-luftleitungen) | Räume brauchen ein Gerät für Luft | – | `airGenerator` |
 | 💂 [Wachen](features/stations.md#wachen) | Schießen Monster in den geschützten Zonen ab | – | `guards`, `safeZones` |
-| 🏕️ [Basen](features/stations.md#basen) | Flügel, Startbahn, Nebenbasen und kaputte Basen, Kompass | `/bases` | `bases` |
+| 🏕️ [Basen](features/stations.md#basen) | Flügel, Startbahn, Nebenbasen und kaputte Basen, für jede Basis ein Menü mit Kompass und Warp | `/bases` | `bases` |
 | 📦 [Lager](features/stations.md#lager) | Eigenes Lager je Station, mit Space Coins erweiterbar | – | `storage` |
 | 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle, mit Verlauf | – | `stationChest` |
 

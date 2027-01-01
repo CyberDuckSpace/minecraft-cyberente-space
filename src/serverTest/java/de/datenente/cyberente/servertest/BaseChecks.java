@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.moon.station.RoomAir.Breath;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -173,6 +174,34 @@ final class BaseChecks {
                         SpaceServerTest.warps().find("base_aurora").isEmpty()
                                 && SpaceServerTest.warps().find("base_olympus").isEmpty(),
                         "it is there already"));
+    }
+
+    /** After {@link #stations}: the menus of the moon station and of a side base that nobody has visited. */
+    void menus(String moon) {
+        new BaseMenuChecks(this.server).stations(new BaseMenuChecks.Moon() {
+            @Override
+            public Location station() throws Exception {
+                int[] middle = mark(moon, "moon_station");
+                return new Location(world(moon), middle[0] + 0.5, middle[1] + 1, middle[2] + 0.5);
+            }
+
+            @Override
+            public String sideName() throws Exception {
+                return side().name().toLowerCase(Locale.ROOT);
+            }
+
+            @Override
+            public Location sideBase() throws Exception {
+                return side().at(0, 1, 0).add(0.5, 0, 0.5);
+            }
+
+            private Side side() throws Exception {
+                return sides(world(moon)).stream()
+                        .filter(Side::isDone)
+                        .findFirst()
+                        .orElseThrow();
+            }
+        });
     }
 
     private void wings(String moon) throws Exception {

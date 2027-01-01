@@ -81,7 +81,9 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
@@ -136,6 +138,7 @@ public final class MissionModule {
     private final DefeatTask.Weapons weapons;
     private final PluginDatabase connection;
     private final MissionBoard board;
+    private final LeaderPlaces leaderPlaces = new LeaderPlaces();
     private final Command command;
     private final Missions missions;
     private final FailWatch failWatch;
@@ -182,18 +185,21 @@ public final class MissionModule {
         listen(new GearListener(gear));
 
         AdminDatabase admin = new AdminDatabase(this.connection, rules, scope, clock, events);
-        LeaderPlaces leaderPlaces = new LeaderPlaces();
         MissionCompass compass = new MissionCompass(
-                services.compass(), messages, ShipHint.of(messages, services.features()), this.board, leaderPlaces);
+                services.compass(),
+                messages,
+                ShipHint.of(messages, services.features()),
+                this.board,
+                this.leaderPlaces);
         Menus menus = SpaceMenus.missions(services.core(), messages);
         MissionDesk desk = new MissionDesk(
                 logger, tasks, messages, menus, database, rules, wallet, mode, this.board, gear, runs, admin, compass);
         listen(desk.party());
         listen(desk.openRewards());
         parties(desk, database, runs, events);
-        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, leaderPlaces);
+        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, this.leaderPlaces);
         this.gear = gear;
-        this.missions = new Missions(catalog, rules, places, this.board, events, desk, leaderPlaces, posts::open);
+        this.missions = new Missions(catalog, rules, places, this.board, events, desk, this.leaderPlaces, posts::open);
         this.rescued = kinds(planets, places, desk.counter(), gear);
         catalog.load(plugin.getDataFolder().toPath());
         // The other plugins are enabled by then
@@ -342,6 +348,14 @@ public final class MissionModule {
     /** {@code /mission}. */
     public Command command() {
         return this.command;
+    }
+
+    /** The names of those who have missions in this area now. From any thread. */
+    public List<Component> leadersIn(Predicate<Location> area) {
+        if (!this.services.features().isOn(Feature.MISSIONS)) return List.of();
+        return this.leaderPlaces.in(area).stream()
+                .map(leader -> leader.name(this.services.messages()))
+                .toList();
     }
 
     /** For other plugins. */
