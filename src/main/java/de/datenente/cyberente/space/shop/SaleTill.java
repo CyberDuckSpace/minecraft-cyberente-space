@@ -182,8 +182,8 @@ final class SaleTill {
                         order.items().stream()
                                 .mapToInt(item -> item.getAmount())
                                 .sum(),
-                        service.format(order.price()),
-                        service.formatShort(outcome.balance())));
+                        service.text(order.price()),
+                        service.textShort(outcome.balance())));
             }
             case OVER_LIMIT -> giveBack(seller, order, "sell.over-limit");
             case ACCOUNT_FULL -> giveBack(seller, order, "sell.account-full");

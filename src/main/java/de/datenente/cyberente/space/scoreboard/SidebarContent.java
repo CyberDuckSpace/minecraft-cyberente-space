@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.Way;
 import java.util.List;
 import java.util.Objects;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  */
 record SidebarContent(
         String world,
-        @Nullable String money,
+        @Nullable Component money,
         List<MissionBoard.Active> missions,
         @Nullable Position position) {
 

@@ -56,7 +56,8 @@ import org.junit.jupiter.api.Test;
 class SidebarTest {
 
     private static final SidebarTexts TEXTS = new SidebarTexts(TestMessages.bundled(), "space", "0.2.3", "3.1.1");
-    private static final SidebarContent MOON = new SidebarContent("moon", "1.234 Space Coins", List.of(), null);
+    private static final Component MONEY = Component.text("1.234 Space Coins");
+    private static final SidebarContent MOON = new SidebarContent("moon", MONEY, List.of(), null);
     private static final String LOGO = "\uE001";
 
     private final Scoreboard board = mock();
@@ -202,10 +203,10 @@ class SidebarTest {
         verify(world).setScore(-3);
         this.scores.values().forEach(score -> clearInvocations(score));
 
-        this.sidebar.show(new SidebarContent("moon", "1.234 Space Coins", List.of(), null), TEXTS);
+        this.sidebar.show(new SidebarContent("moon", MONEY, List.of(), null), TEXTS);
         this.scores.values().forEach(score -> verifyNoInteractions(score));
 
-        this.sidebar.show(new SidebarContent("mars", "1.234 Space Coins", List.of(), null), TEXTS);
+        this.sidebar.show(new SidebarContent("mars", MONEY, List.of(), null), TEXTS);
         verify(world).customName(any());
         verify(world, never()).setScore(anyInt());
         verifyNoInteractions(this.scores.get("line2"), this.scores.get("line4"));

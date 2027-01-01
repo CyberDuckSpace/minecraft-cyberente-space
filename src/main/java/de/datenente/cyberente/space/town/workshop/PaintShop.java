@@ -102,9 +102,9 @@ final class PaintShop {
     }
 
     /** As text. */
-    String priceOf(Vehicle vehicle) {
+    Component priceOf(Vehicle vehicle) {
         long price = price(vehicle.item());
-        return this.money.get().map(service -> service.format(price)).orElse("");
+        return this.money.get().map(service -> service.text(price)).orElse(Component.empty());
     }
 
     VehiclePaint colors() {

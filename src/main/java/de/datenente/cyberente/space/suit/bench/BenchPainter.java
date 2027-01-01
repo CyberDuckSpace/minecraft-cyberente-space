@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.ModuleSet;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
+import de.datenente.cyberente.space.upgrades.Price;
 import de.datenente.cyberente.space.upgrades.Upgrade;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -201,7 +202,7 @@ final class BenchPainter {
             if (level < SuitModule.MAX_LEVEL && hasPlace) {
                 cells.put(
                         BenchWindow.NEXT_LEVELS + index,
-                        level == 0 ? buy(part, new Kind(module, 1)) : improve(player, part, item, module));
+                        level == 0 ? buy(player, part, new Kind(module, 1)) : improve(player, part, item, module));
             }
         }
     }
@@ -227,11 +228,9 @@ final class BenchPainter {
         return new Cell(named(picture, this.messages.text(module.nameKey()), List.of(text)), null);
     }
 
-    private Cell buy(Part part, Kind kind) {
+    private Cell buy(Player player, Part part, Kind kind) {
         Component text = this.messages.text("suit.bench.buy", SuitModule.numeral(kind.level()));
-        List<Component> lines = List.of(
-                this.modules.effect(kind),
-                this.messages.text("suit.window.price", this.counter.text(this.counter.price(kind))));
+        List<Component> lines = List.of(this.modules.effect(kind), price(player, this.counter.price(kind)));
         return new Cell(named(ItemStack.of(Material.EMERALD), text, lines), new BenchClick.Buy(part, kind));
     }
     /** Of what is built in: it stays there. */
@@ -244,10 +243,14 @@ final class BenchPainter {
                 named(ItemStack.of(Material.EMERALD), text, lines), new BenchClick.Improve(part, upgrade, next));
     }
 
+    private Component price(Player player, Price price) {
+        return this.messages.shownTo(player, this.messages.text("suit.window.price", this.counter.text(price)));
+    }
+
     private Component price(Player player, Upgrade upgrade, int level) {
         return this.workshop.hasKit(player, upgrade, level)
                 ? this.messages.text("suit.window.kit")
-                : this.messages.text("suit.window.price", this.counter.text(upgrade.price(level)));
+                : price(player, upgrade.price(level));
     }
     // endregion
 

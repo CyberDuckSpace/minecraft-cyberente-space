@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.kyori.adventure.text.Component;
 import org.bukkit.DyeColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -86,7 +87,7 @@ class FlagShopMenuTest {
         MoneyService service = this.money.orElseThrow();
         when(service.balance(any())).thenReturn(CompletableFuture.completedFuture(1000L));
         when(service.format(anyLong())).thenAnswer(call -> call.getArgument(0) + " Coins");
-        when(service.formatBoth(anyLong())).thenReturn("1000 Coins");
+        when(service.textBoth(anyLong())).thenReturn(Component.text("1000 Coins"));
         TaskScheduler scheduler = mock();
         when(scheduler.runOn(any(), any(), any())).thenAnswer(call -> {
             call.<Runnable>getArgument(1).run();

@@ -247,7 +247,7 @@ final class SaleWindow implements InventoryHolder {
     }
 
     /** Puts the labels on and the sum on the button, if they are not there yet. */
-    void label(LocalDate today, String price) {
+    void label(LocalDate today, Component price) {
         if (this.isLabelled) return;
         this.isLabelled = true;
         for (int slot = 0; slot < TRAY; slot++) {
@@ -298,7 +298,7 @@ final class SaleWindow implements InventoryHolder {
         return button;
     }
 
-    private ItemStack button(Quote quote, long left, String price) {
+    private ItemStack button(Quote quote, long left, Component price) {
         ItemStack button = ItemStack.of(quote.total() > 0 ? Material.EMERALD : Material.GRAY_DYE);
         List<Component> lore = new ArrayList<>();
         if (quote.isLimited()) lore.add(plain(this.messages.text("sell.window.limited")));

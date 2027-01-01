@@ -222,7 +222,7 @@ final class FreightTrips implements Listener {
                 .ifPresent(service -> this.messages.send(
                         player,
                         "freight.delivered",
-                        service.format(order.wage()),
+                        service.text(order.wage()),
                         order.crate().ownerName()));
         this.scheduler.runGlobal(() -> {
             Player owner = Bukkit.getPlayer(order.crate().owner());

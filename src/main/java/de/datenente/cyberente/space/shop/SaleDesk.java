@@ -40,6 +40,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -103,7 +104,7 @@ final class SaleDesk {
         this.limit = limit;
         this.enabled = enabled;
         this.ownGoods = ownGoods;
-        this.sellers = new OnlineSellers(services.scheduler());
+        this.sellers = new OnlineSellers(services.scheduler(), services.messages());
         this.till = new SaleTill(
                 services.logger(), services.messages(), services.money(), book, this.sellers, limit, this::earned);
     }
@@ -212,7 +213,11 @@ final class SaleDesk {
         } else {
             window.save(player, seller);
             LocalDate today = today();
-            window.label(today, price(window.quote(today).total()));
+            window.label(
+                    today,
+                    this.services
+                            .messages()
+                            .shownTo(player, price(window.quote(today).total())));
         }
     }
 
@@ -238,8 +243,8 @@ final class SaleDesk {
         else player.closeInventory();
     }
 
-    private String price(long total) {
-        return this.services.money().get().map(service -> service.format(total)).orElseGet(() -> String.valueOf(total));
+    private Component price(long total) {
+        return this.services.money().get().map(service -> service.text(total)).orElseGet(() -> Component.text(total));
     }
 
     private void earned(UUID player, LocalDate day, long earned) {

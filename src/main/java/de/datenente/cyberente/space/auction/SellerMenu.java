@@ -98,7 +98,7 @@ final class SellerMenu {
             ItemStack item = player.getInventory().getItemInMainHand().clone();
             if (!canSell(player, item)) return;
             if (!this.limits.isPrice(price)) {
-                player.sendMessage(range(visit.service()));
+                player.sendMessage(this.messages.shownTo(player, range(visit.service())));
                 return;
             }
             this.windows.load(player, this.database.of(player.getUniqueId()), own -> {
@@ -118,15 +118,15 @@ final class SellerMenu {
 
     private Component range(MoneyService service) {
         return this.messages.text(
-                "auction.sell.range", service.format(this.limits.minPrice()), service.format(this.limits.maxPrice()));
+                "auction.sell.range", service.text(this.limits.minPrice()), service.text(this.limits.maxPrice()));
     }
 
     private void confirm(Player player, ItemStack item, long price, MoneyService service, Consumer<Player> back) {
         List<Component> text = new ArrayList<>(this.facts.describe(item));
-        text.add(this.messages.text("auction.confirm.price", service.format(price)));
+        text.add(this.messages.text("auction.confirm.price", service.text(price)));
         long fee = this.limits.fee(price);
         if (fee > 0) {
-            text.add(this.messages.text("auction.sell.fee", service.format(fee), service.format(price - fee)));
+            text.add(this.messages.text("auction.sell.fee", service.text(fee), service.text(price - fee)));
         }
         text.add(this.messages.text(
                 "auction.sell.duration", this.limits.duration().toHours()));
@@ -154,7 +154,7 @@ final class SellerMenu {
                                     this.messages.text(
                                             "auction.own.entry",
                                             this.facts.label(offer.item()),
-                                            visit.service().format(offer.price()),
+                                            visit.service().text(offer.price()),
                                             hoursLeft(offer)),
                                     MenuIcon.of(offer.item()),
                                     clicker -> showOwn(clicker, offer, back)))
