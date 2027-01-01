@@ -45,7 +45,7 @@ final class TurretChecks {
     private static final String EQUIPMENT = "ClientboundSetEquipmentPacket";
     private static final String ROTATION = "net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Rot";
 
-    private static final int PLACE_X = 104;
+    private static final int PLACE_X = 136;
     private static final int PLACE_Y = 230;
     private static final int SIZE = 5;
 
@@ -72,7 +72,7 @@ final class TurretChecks {
             try (TestPlayer driver = TestPlayer.onBedrock(this.server, "TurretDriver");
                     TestPlayer bedrock = TestPlayer.onBedrock(this.server, "TurretBedrock");
                     TestPlayer java = TestPlayer.joined(this.server, "TurretJava")) {
-                this.server.at(place, () -> prepare(place));
+                this.server.at(place, () -> floor(place, Material.OBSIDIAN));
                 for (TestPlayer player : List.of(driver, bedrock, java))
                     player.teleport(place.clone().add(2, 0, 2));
                 this.server.at(place, () -> SpaceServerTest.spawnRoot(place, "armored"));
@@ -80,15 +80,16 @@ final class TurretChecks {
                 follows(place, driver, bedrock, java);
             } finally {
                 this.server.removeCar(place);
+                this.server.at(place, () -> floor(place, Material.AIR));
                 this.server.keepLoaded(place, false);
             }
         });
     }
 
-    private static boolean prepare(Location place) {
+    private static boolean floor(Location place, Material material) {
         for (int x = -SIZE; x <= SIZE; x++) {
             for (int z = -SIZE; z <= SIZE; z++) {
-                place.getBlock().getRelative(x, -1, z).setType(Material.OBSIDIAN);
+                place.getBlock().getRelative(x, -1, z).setType(material);
             }
         }
         return true;
