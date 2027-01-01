@@ -8,6 +8,41 @@
 - **Erde, Nether, End und Verdania** legt das Plugin an, sobald ihr Schalter an ist, ebenso die Rennwelt.
 - **Aus der `bukkit.yml`** gehen Mond, Mars und Space Station auch: `generator: CyberEnte-Space:MOON`, `:MARS` oder `:SPACE_STATION` (früher `:LOBBY`, gilt weiter). `CyberEnte:MOON` geht ebenso.
 
+## Space Station als Hauptwelt
+
+Für einen Server, auf dem es nur Space gibt: Die Station ist die Hauptwelt, das normale Gelände, der Nether und das End des Spiels entstehen nicht. Nur für einen **neuen** Weltordner und vor dem
+ersten Start einstellen, auf Paper und Folia gleich:
+
+```properties
+# server.properties
+level-name=space_station
+level-type=minecraft:flat
+generator-settings={"layers":[],"biome":"minecraft:the_void"}
+generate-structures=false
+```
+
+```yaml
+# bukkit.yml
+settings:
+  allow-end: false
+worlds:
+  space_station:
+    generator: CyberEnte-Space:SPACE_STATION
+```
+
+```yaml
+# config/paper-global.yml
+misc:
+  enable-nether: false
+```
+
+- **Der Generator** baut die Station. Die leere Flachwelt ist nur die Absicherung: Fehlt Space einmal beim Start, bleiben neue Chunks leer und bekommen kein Gelände. Die Station entsteht dort aber auch
+  später nicht mehr, dann den Weltordner löschen.
+- **Danach** `spaceStation` einschalten, sonst ruht der Schutz. `spaceStationHome` ist nicht nötig: Ohne den Schalter wacht man nach dem Tod am Bett oder in der Halle auf, mit ihm in der Krankenstation.
+- **Alle anderen Welten** liegen im selben Ordner, unter `space_station/dimensions/minecraft/`. Auf Folia heißen sie in der `bukkit.yml` `space_station_minecraft_<name>`.
+- **Welt-Gruppe:** Unter `worlds` in der `worlds.json` steht die Hauptwelt nicht. Haben Mond und Mars eine [Gruppe](#welt-gruppen), gehört `space_station` trotzdem hinein.
+- **Spieler ohne Platz** (neu, ohne Bett, ihre Welt ist weg) kommen in die Halle, nicht aufs Dach.
+
 ## Welt-Gruppen
 
 Eine Gruppe (`/worlds group`) teilt das Inventar. **Mond, Mars und Space Station müssen für Orions Missionen in derselben sein,** sonst fehlen Fracht und Erze nach dem

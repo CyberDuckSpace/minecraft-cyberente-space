@@ -11,7 +11,7 @@
 
 ```json
 {
-  "configVersion": 4,
+  "configVersion": 5,
   "missions": true,
   "worlds": { "moon": true, "warps": false },
   "vehicles": { "enabled": true, "cars": true, "owner": { "unusedMinutes": 30, "awayMinutes": 30 } }
