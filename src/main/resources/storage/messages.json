@@ -1131,6 +1131,7 @@
   "lucky.already-here": "<gray>Du bist schon auf den Inseln. Zurück geht es mit</gray> <yellow>/lucky leave</yellow>",
   "lucky.not-there": "<gray>Du bist nicht auf den Lucky-Block-Inseln. Hin geht es mit</gray> <yellow>/lucky</yellow>",
   "lucky.mode": "Lucky Block",
+  "mode.main": "Space",
   "mode.only-space": "<red>Das gibt es nur in Space, nicht in einem Minispiel.</red>",
   "lucky.no-space-item": "<red>Das funktioniert auf den Inseln nicht.</red>",
   "lucky.npc.name": "<gold>Felix</gold>",

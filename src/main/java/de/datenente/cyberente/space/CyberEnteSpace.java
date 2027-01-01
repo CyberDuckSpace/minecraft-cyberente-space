@@ -133,6 +133,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.scheduler = taskScheduler;
         Messages messages = new Messages(CyberEnteSpace.class, getLogger(), dataDirectory, shared.getMessages());
         messages.load();
+        shared.getPlayModes().nameMain(messages.raw("mode.main"));
         SpaceConfig config = new SpaceConfig(getLogger(), dataDirectory);
         Features features = new Features(config);
         SpaceContext context = new SpaceContext(
