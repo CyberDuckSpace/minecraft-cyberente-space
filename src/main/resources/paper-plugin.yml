@@ -51,7 +51,7 @@ permissions:
     description: Erlaubt /bases - offizielle Basen mit Koordinaten und ein Kompass dorthin.
     default: true
   cyberente.missions:
-    description: Erlaubt /mission (/miss) - eigener Fortschritt.
+    description: Erlaubt /mission (/mis) - eigener Fortschritt.
     default: true
   cyberente.missions.admin:
     description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.

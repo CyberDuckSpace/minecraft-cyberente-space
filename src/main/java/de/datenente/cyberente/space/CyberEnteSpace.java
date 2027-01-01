@@ -262,7 +262,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 lobby.returnCommand(),
                 games.command(),
                 new BuildCommand(this.buildMode, messages)));
-        commands.offer(List.of(raceModule.command(), recipesCommand));
+        commands.offer(List.of(raceModule.command(), recipesCommand, missionModule.oldCommand()));
         commands.root();
         commands.help(flagModule != null);
     }

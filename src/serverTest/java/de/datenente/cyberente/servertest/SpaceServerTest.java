@@ -150,7 +150,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
         for (String command : List.of(
-                "space", "vehicle", "mission", "game", "race", "recipes", "worlds", "sidebar", "return",
+                "space", "vehicle", "mission", "mis", "miss", "game", "race", "recipes", "worlds", "sidebar", "return",
                 "build", "shop", "bases", "suit", "auction", "town")) {
             check(
                     "/" + command + " exists",
