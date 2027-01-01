@@ -13,7 +13,7 @@ version = project.property("version")
 // Versions shared by compileOnly and the test server (runServer/runFolia)
 def serverVersion = "26.2"
 // Releases of the plugins this one needs; CyberEnte is also the library it is compiled against
-def cyberEnteVersion = "5.3.3"
+def cyberEnteVersion = "5.3.4"
 def coreVersion = "6.0.8"
 // -PcyberEnteJar=<path> -PcoreJar=<path>: local jars instead of the releases, for changes that are not released yet
 def localCyberEnte = providers.gradleProperty("cyberEnteJar").orNull
