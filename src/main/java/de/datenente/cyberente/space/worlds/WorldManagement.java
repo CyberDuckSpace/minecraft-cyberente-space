@@ -36,7 +36,9 @@ import de.datenente.cyberente.utils.worlds.WorldUnloader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
@@ -103,7 +105,12 @@ final class WorldManagement {
             return;
         }
         Location spawn = target.getSpawnLocation();
-        this.fade.depart(player, spawn, () -> player.teleportAsync(spawn)).whenComplete((success, error) -> {
+        Supplier<CompletableFuture<Boolean>> journey = () -> {
+            // Folia moves nobody who rides something
+            player.leaveVehicle();
+            return player.teleportAsync(spawn);
+        };
+        this.fade.depart(player, spawn, journey).whenComplete((success, error) -> {
             if (error == null && Boolean.TRUE.equals(success)) return;
             if (error != null) this.logger.log(Level.WARNING, "Teleport to world " + world + " failed", error);
             this.reply(player, () -> this.messages.send(player, "worlds.teleport-failed"));

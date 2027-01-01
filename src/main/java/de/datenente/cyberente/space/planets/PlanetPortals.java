@@ -111,7 +111,11 @@ final class PlanetPortals implements Listener {
         }
         Location place = target.get();
         this.fade
-                .depart(player, place, () -> player.teleportAsync(place, TeleportCause.PLUGIN))
+                .depart(player, place, () -> {
+                    // Folia moves nobody who rides something
+                    player.leaveVehicle();
+                    return player.teleportAsync(place, TeleportCause.PLUGIN);
+                })
                 .whenComplete((arrived, error) -> this.busy.remove(id));
     }
     // endregion

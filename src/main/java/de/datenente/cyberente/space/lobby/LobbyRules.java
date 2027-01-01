@@ -135,6 +135,8 @@ public final class LobbyRules implements Listener {
             Location spawn = world.getSpawnLocation().add(0.5, 0, 0.5);
             Runnable teleport = () -> {
                 player.setFallDistance(0);
+                // Folia moves nobody who rides something
+                player.leaveVehicle();
                 player.teleportAsync(spawn).whenComplete((arrived, error) -> done.run());
             };
             if (this.scheduler.runOn(player, teleport, done) == null) done.run();

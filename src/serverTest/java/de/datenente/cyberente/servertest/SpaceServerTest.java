@@ -459,6 +459,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         checkMaking("/worlds makes a lobby only while lobbies are on", this::makesLobby);
         check("a lobby has a hub with light and nothing around it", this::lobbyHub);
+        new SeatedTravelChecks(this).lobby(world(LOBBY));
         checkMaking("a lobby without a bay is generated", () -> {
             isTrue(!onServer(() -> hasBay(LOBBY)), "there is a bay although the lobby is not the home");
             answer("worlds generate " + BUILT_LOBBY + " normal lobby");

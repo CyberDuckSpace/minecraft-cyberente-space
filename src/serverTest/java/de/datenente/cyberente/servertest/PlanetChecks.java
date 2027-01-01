@@ -88,6 +88,9 @@ final class PlanetChecks {
         });
         this.server.check("Verdania has plants that glow and resin in the ground", this::jungle);
         this.server.check("the portals of the new worlds are not those of the game", this::portals);
+        this.server.check(
+                "a portal also takes somebody who rides something",
+                () -> new SeatedTravelChecks(this.server).portal(station("earth", 0, 1, -10), find("nether")));
         this.server.check("switched off no way leads there, but the worlds stay", () -> {
             for (String world : List.of("verdania", "nether", "end", "earth")) this.server.space("disable " + world);
             for (String world : WORLDS) {
