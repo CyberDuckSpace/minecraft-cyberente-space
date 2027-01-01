@@ -103,18 +103,26 @@ Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Be
 Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
 Krankenstation aufwacht, auch mit Bett.
 
+## Spielecke
+
+Im Südosten der Space Station steht für jedes Spiel jemand vor seiner Wand, nur solange es offen ist: **Felix** (Lucky Block), **Tilda** (Zufallsrezepte) und **Rico** (Autorennen), daneben die Rennecke mit Auto und Bestzeiten.
+Ein Klick führt hin, ebenso `/game` (Übersicht), `/menu` unter Spiele und `/game <spiel>`. Heraus geht es überall mit `/game leave`.
+
+- **Nachrüsten:** Die Ecke entsteht auch in Stationen, die es schon gibt, sobald eines der Spiele an ist (`lobby/GamesCorner`). Hat dort jemand gebaut, bleibt alles, wie es ist, und Felix und Tilda stehen nahe am Spawn.
+- **Eigener Spielmodus:** Lucky Block und Zufallsrezepte sind je ein [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe und eigener Tasche für Coins. **Die Bank ist überall dieselbe.** Startgeld, tägliche
+  Belohnung und Spielzeit gibt es je Spieler einmal, nicht je Modus. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Effekte
+  enden beim Verlassen. Beim Autorennen behält man, was man hat.
+
 ## Lucky-Block-Inseln
 
-Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/lucky` und Felix in der Space Station, zurück `/lucky leave`.
+Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/game lucky` und Felix in der [Spielecke](#spielecke), zurück `/game leave`.
 
 - **Ablauf:** Man kommt mit leeren Händen auf die Startinsel, öffnet die vier Lucky Blocks dort und baut mit dem, was herauskommt, zur nächsten Insel. Auf jeder steht mindestens einer.
 - **Lucky Block:** violett mit Regenbogenrand und Fragezeichen, er leuchtet ([Aussehen](#aussehen-im-pack)). Abbauen öffnet ihn: zu je einem Drittel Gutes, ein Streich oder Gefahr, dazu immer ein paar Blöcke Wolle.
 - **Startinsel:** bleibt, wie sie ist, auch bei Explosionen, Feuer und Lava. Ihre Lucky Blocks kommen eine Minute nach dem Öffnen wieder, alle anderen gibt es einmal. Lava, Falltür, Feuerbälle,
   Lohen und Schatztruhe kommen nur weiter draußen.
 - **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort.
-- **Getrennt vom Rest:** ein eigener [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe, eigenen Coins, eigener Bank, eigenem Startgeld und
-  eigenen Belohnungen. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Ein Bett setzt keinen Spawn, und
-  Effekte enden beim Verlassen.
+- **Getrennt vom Rest:** ein [eigener Spielmodus](#spielecke). Ein Bett setzt keinen Spawn.
 
 | Gut | Streich | Gefahr |
 |---|---|---|
@@ -129,6 +137,7 @@ Der Vertrag mit dem [Resource Pack](https://github.com/CyberDuckSpace/minecraft-
 | Block (`LuckyLook`) | roter Pilzblock mit Haut oben, im Norden, Süden und Westen; darüber ein unsichtbarer Lichtblock | ockerfarbenes Froschlicht |
 | Item (`LuckyItem`) | roter Pilzblock mit `cyberente:lucky_block` in `custom_model_data` | Froschlicht mit demselben Eintrag |
 | Felix (`NpcSkin`) | Skin `cyberente:entity/npc/felix` | Figur des Spiels in Gelb |
+| Tilda, Rico | Skins `cyberente:entity/npc/tilda` und `rico` | Figuren in Blau und Rot |
 
 - **Welches Pack:** `BenchPack` fragt beim Start Core. Schon gesetzte Froschlichter bleiben Lucky Blocks, neue bekommen das neue Aussehen. Nach dem Wechsel zurück auf ein älteres Pack bleiben die neuen stehen und sehen dort aus wie ein Pilz.
 - **Wer das Pack ablehnt,** sieht einen roten Pilzblock mit weißen Punkten, auch er leuchtet.
@@ -141,6 +150,13 @@ Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bi
 
 ## Zufallsrezepte-Welt
 
-In einer eigenen Welt ergibt jedes Rezept an Werkbank und Crafter ein anderes Item, fest pro Welt und Seed. `/recipes` zeigt, was man schon entdeckt hat. Endertruhen und Portale
-sind gesperrt; Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …) bleiben normal. [Einrichten](../configuration/worlds.md#zufallsrezepte),
-[Technik](../random-recipes.md).
+Ein Spielmodus (`recipes`): eine normale Überlebenswelt, in der jedes Rezept an Werkbank und Crafter ein anderes Item ergibt. Hin führen `/game recipes` und Tilda in der [Spielecke](#spielecke), zurück `/game leave`.
+
+- **Jeden Montag um 4 Uhr** (Zeit des Servers) sind die Rezepte neu gemischt, auch wenn der Server da aus war. Wer dort ist, erfährt es sofort, alle anderen beim nächsten Besuch. Welt, Bauten und Items bleiben, nur die
+  Entdeckungen beginnen von vorn. Wer gerade craftet, behält seine Zutaten und sieht das neue Ergebnis.
+- **Entdeckungen:** `/game recipes list` zeigt, was man diese Woche herausgefunden hat.
+- **Platz:** Wer wiederkommt, steht dort, wo er zuletzt war. Wer stirbt, wacht in seinem Bett von dort auf, sonst am Spawn der Welt. Das Bett in Space bleibt davon unberührt.
+- **Getrennt vom Rest:** ein [eigener Spielmodus](#spielecke).
+- **Normal bleiben** Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …), Ofen, Steinsäge, Schmiedetisch und Brauen.
+
+[Einrichten](../configuration/worlds.md#zufallsrezepte), [Technik](../random-recipes.md).

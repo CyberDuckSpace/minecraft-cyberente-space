@@ -15,7 +15,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | ✈️ [Flugzeuge](features/ships.md#flugzeuge) | Sport-, Reise-, Fracht- und Kampfflugzeug für jede Welt | – | `planes` |
 | 🛡️ [Panzerwagen](features/vehicles.md#panzerwagen) | Auto mit Turm, Laser und Schutz | – | `armoredCar` |
 | 📦 [Frachtboxen und Traktorstrahl](features/ships.md#frachtboxen-und-traktorstrahl) | Boxen mit Inhalt verladen, tragen und liefern | – | `cargoBoxes`, `tractorBeam` |
-| 🏁 [Autorennen](features/races.md) | Vier fertige Strecken und eigene, mit Einsatz und Bestzeiten | `/race` | `races` |
+| 🏁 [Autorennen](features/races.md) | Vier fertige Strecken und eigene, mit Einsatz und Bestzeiten | `/game race` | `races` |
 
 ## [Welten](features/worlds.md)
 
@@ -29,9 +29,9 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
 | 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/town`, `/warp` | `duckTown` |
 | 🛰️ [Space Station](features/worlds.md#space-station) | Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `spaceStation`, `spaceStationHome`, `worldWarps` |
-| 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/lucky` | `luckyIslands` |
+| 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/game lucky` | `luckyIslands` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
-| 🎲 [Zufallsrezepte-Welt](features/worlds.md#zufallsrezepte-welt) | Jedes Rezept ergibt ein anderes Item | `/recipes` | `recipes` |
+| 🎲 [Zufallsrezepte](features/worlds.md#zufallsrezepte-welt) | Überleben in eigener Welt, jedes Rezept ergibt ein anderes Item, jede Woche neu | `/game recipes` | `recipes` |
 | 🍞 [Brote und Cola](recipes.md) | Fünf Brote und ein Trank, der schnell macht | – | `snacks` |
 
 ## [Stationen](features/stations.md)

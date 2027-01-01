@@ -32,8 +32,8 @@
 - **Lichter auf Bedrock:** ob das Modell den Zustand liest (`q.skin_id`, [Lichter](vehicles.md#lichter-auf-bedrock)), Lichtkegel, Schein, Bremslichter am Tag, Auspuff, Flamme, Felgen von außen.
 - **Kampfauto als eigene Entity** (`bedrockCars`, [Anleitung](configuration/vehicles.md#kampfauto-auf-bedrock)): nur am Gerät: Höhe, Sitz, Lenkung, Räder, Lichter, Auspuff, Antippen, Ruckeln. Danach
   entscheiden, ob die anderen Fahrzeuge folgen.
-- **Autorennen** (`races`), nichts davon mit Fahrern geprüft: Einschalten im Betrieb und nach Neustart (Rennwelt, Rennecke), allein und zu zweit, Countdown, Tore, rückwärts, Aussteigen,
-  `/race reset`, Rückweg, alle vier Strecken; Einsatz mit Absage, Verlassen und Serverstopp mitten im Rennen; nach Trennen, `/kill` und Teleport sind Platz, Items und Fahrzeug wie vorher.
+- **Autorennen** (`races`), nichts davon mit Fahrern geprüft: Einschalten im Betrieb und nach Neustart (Rennwelt, Rico und die Rennecke), allein und zu zweit, Countdown, Tore, rückwärts, Aussteigen,
+  `/game race reset`, Rückweg, alle vier Strecken; Einsatz mit Absage, Verlassen und Serverstopp mitten im Rennen; nach Trennen, `/kill` und Teleport sind Platz, Items und Fahrzeug wie vorher.
 
 ## Welten und Stationen
 
@@ -55,7 +55,7 @@
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
   Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel.
-- **Lucky-Block-Inseln** (`luckyIslands`): Aussehen und Abstand der Inseln, Aussehen und Licht des Lucky Blocks auf Java und Bedrock (Pack 6.7.0), Symbol und Setzen auf Bedrock, Felix in der Space Station
+- **Lucky-Block-Inseln** (`luckyIslands`): Aussehen und Abstand der Inseln, Aussehen und Licht des Lucky Blocks auf Java und Bedrock (Pack 6.7.0), Symbol und Setzen auf Bedrock, Felix in der Spielecke
   (Platz, Skin), jedes Ergebnis einmal auf seine Stärke, ob man mit dem Material wirklich zur nächsten Insel kommt, Fallen mit echtem Client, Bett, Endertruhe und Portal, mehrere
   Spieler auf einer Insel. Folia: Tod und Rückkehr.
 - **Space Station:** als Hauptwelt auf dem Live-Server, Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
@@ -96,9 +96,9 @@
 - **Seitenleiste:** Bedrock.
 - **Schalter:** Menüknopf beim Umschalten.
 - **Brote und Cola** (`snacks`): alte Items aus der Zeit von CyberEnte stapeln mit neuen und lassen sich weiter verarbeiten.
-- **Zufallsrezepte:** nur mit echten Clients: Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping. Alles andere spielt der
-  Servertest ohne Client durch. Welt anlegen: `/worlds generate chaos NORMAL NONE`,
-  `/worlds groups add chaos`, `/worlds group chaos add chaos`, `/recipes reshuffle chaos`.
+- **Spielecke:** Aussehen, Abstand der drei Figuren und Schild auf Java und Bedrock, Skins von Tilda und Rico (Pack 6.7.0), `/game` als Fenster auf Bedrock, Nachrüsten in der Station des Live-Servers.
+- **Zufallsrezepte:** Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping; ein offenes Fenster am Montag um 4 Uhr; Bett von Hand setzen und darin schlafen, auch auf
+  Folia; erster Spawn in neuem Gelände. Alles andere spielt der Servertest mit Spielern ohne Client durch.
 
 ## Bekannte Grenzen
 

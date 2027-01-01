@@ -1,6 +1,6 @@
 # Autorennen
 
-[Alle Funktionen](../features.md) · Schalter: `races` · Befehl: [`/race`](../commands.md)
+[Alle Funktionen](../features.md) · Schalter: `races` · Befehl: [`/game race`](../commands.md)
 
 - **Strecken:** vier fertige Kurse und eigene aus einer Zufallszahl. Jede Kurve hat mindestens 16 Blöcke Radius, damit auch 100 km/h passen. Bis zu 8 stehen gleichzeitig.
 - **Autos:** geliehene Sportwagen mit festen 80 km/h, damit Zeiten vergleichbar sind. Niemand kann sie färben, einpacken oder mitnehmen, auch kein Admin.
@@ -9,7 +9,7 @@
 - **Rückweg:** Nach Ende, Absturz, Abbruch oder Tod geht es an den alten Platz zurück.
 - **Einsatz:** Jeder landet genau einmal im Topf oder beim Spieler. Offene Einsätze eines Absturzes gehen beim nächsten Start zurück. Was man verdient: [Preise und
   Verdienst](../economy.md#regeln).
-- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs (`TimedCourse`; auch das [Teichrennen](duck-town.md#bestzeiten) ist einer). In der Space Station hängen sie in der Rennecke im Südosten, die nur entsteht, wo niemand etwas gebaut hat.
+- **Bestzeiten:** beste Runde je Spieler und fertigem Kurs (`TimedCourse`; auch das [Teichrennen](duck-town.md#bestzeiten) ist einer). In der Space Station hängen sie in der Rennecke im Südosten, gleich neben der [Spielecke](worlds.md#spielecke) mit Rico. Beide entstehen nur, wo niemand etwas gebaut hat.
 
 ## Technik
 

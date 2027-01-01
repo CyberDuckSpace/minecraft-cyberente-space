@@ -23,7 +23,7 @@
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|
 | `missions` | `moon` | [Missionsleiter](../features/missions.md) und `/mission` | Kühe in Not, Gefangene und Gegner verschwinden. Kristalle und Erze lassen sich weiter abbauen |
-| `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt) und `/recipes` | überall normale Rezepte, Endertruhen und Portale gehen auf |
+| `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt), `/game recipes` und Tilda in der Space Station. Die Welt legt ein [Admin](worlds.md#zufallsrezepte) an | überall normale Rezepte, Befehl und Tilda sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
 | `snacks` | – | [Brote und Cola](../recipes.md) an der Werkbank. Hat ein älteres CyberEnte sie noch selbst, entscheidet dessen Schalter `recipes` | keine Rezepte, vorhandene Items bleiben |
 | `scoreboard` | – | [Seitenleiste](../features/more.md#seitenleiste) und `/sidebar` | wer sie ausgeblendet hat, bei dem bleibt sie es |
 
@@ -38,7 +38,7 @@
 | `earth`, `end` | – | legt die [Welt](../features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station | die Station bleibt geschützt, ohne Warp, Reiseziel und Missionen |
 | `nether` | `earth` | ebenso | ebenso |
 | `verdania` | – | ebenso für [Verdania](../features/worlds.md#verdania) | ebenso |
-| `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/lucky` und Felix in der Space Station. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, `/lucky` und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
+| `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/game lucky` und Felix in der Space Station. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, Befehl und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
 | `worldWarps` (`warps`) | – | jede geladene Welt bekommt einen Warp mit ihrem Namen zu ihrem Spawn. Ausgenommen sind die Hauptwelt mit Nether und End und Welten, in die schon ein Warp zu einer Station führt. Ein gleichnamiger Warp aus `/setwarp` ist solange verdeckt. Warps selbst schaltet CyberEnte (`warps`) | nur Warps zu Stationen |
 | `worlds` (`command`) | – | `/worlds` | CyberEnte lädt vorhandene Welten trotzdem |
 
@@ -85,7 +85,7 @@ Werte dazu in der [`life.json`](worlds.md#lifejson).
 | `ufo`, `ships`, `planes` | `vehicle` | [UFO](../features/ships.md#ufo), [Raumschiffe](../features/ships.md#raumschiffe), [Flugzeuge](../features/ships.md#flugzeuge) | siehe unten |
 | `rockets` | `vehicle` | Jäger, Kampfflugzeug und Panzerwagen schießen [Raketen](../features/combat.md#bordwaffen), auch auf Spieler | nur Laser; Raketen bleiben im Inventar |
 | `tractorBeam` | `vehicle` | [Strahl](../features/ships.md#frachtboxen-und-traktorstrahl) auch für Rettungsschiff, Frachter und Frachtflugzeug | Rettungsschiff nimmt Tiere per Klick mit, Frachter keine. Das UFO hat seinen immer |
-| `races` | `cars` | [Autorennen](../features/races.md) und `/race`; braucht einen Server, der Welten erzeugen kann (nicht Folia) | laufende fallen aus, Einsätze kommen zurück, alle stehen wieder an ihrem Platz. Bestzeiten bleiben |
+| `races` | `cars` | [Autorennen](../features/races.md), `/game race` und Rico in der Space Station; braucht einen Server, der Welten erzeugen kann (nicht Folia) | laufende fallen aus, Einsätze kommen zurück, alle stehen wieder an ihrem Platz. Bestzeiten bleiben |
 
 **Ausgeschaltete Fahrzeuge** verschwinden aus der Welt, wer drin sitzt, steigt aus (aus der Luft sinkt er langsam). Ihr Platz bleibt mit Ladung und Tieren gespeichert, beim Einschalten
 stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craften.

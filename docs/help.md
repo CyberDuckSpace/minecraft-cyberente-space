@@ -6,7 +6,7 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | Thema | Auch | Worum es geht |
 |---|---|---|
 | `vehicle` | `fahrzeug`, `boot` | Autos und Boote: hinstellen, fahren, Besitzer, Farbe, Hupe, Panzerwagen |
-| `races` | `rennen` | Autorennen, `/race` |
+| `races` | `rennen` | Autorennen, `/game race` |
 | `ufo` | `raumschiff` | fliegen, reisen, Strahl und Blitz |
 | `ships` | `raumschiffe` | Späher, Rettungsschiff, Frachter, Jäger |
 | `planes` | `flugzeug`, `flugzeuge` | Flugzeuge und die Startbahn |
@@ -16,11 +16,11 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `duck_town` | `quakenburg`, `enten`, `fridolin` | Quakenburg, `/town` |
 | `verdania` | – | Verdania, Leuchtharz und Tiere |
 | `space_station` | `lobby` | Space Station, `/return` |
-| `lucky_islands` | `lucky`, `inseln` | Lucky-Block-Inseln, `/lucky` |
+| `lucky_islands` | `lucky`, `inseln` | Lucky-Block-Inseln, `/game lucky` |
 | `missions` | `mission`, `missionen` | Missionen, Level, Party |
 | `suit` | `raumanzug` | Raumanzug, Module, Upgrade-Bank |
 | `chicken` | `huhn` | Huhn beschwören |
-| `recipes` | `rezepte` | Zufallsrezepte |
+| `recipes` | `rezepte` | Zufallsrezepte, `/game recipes` |
 | `snacks` | `brot`, `cola` | Brote und Cola |
 | `flags` | `flaggen` | Flaggen, `/flag` |
 | `worlds` | `welten` | Welten verwalten |
