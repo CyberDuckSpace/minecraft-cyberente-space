@@ -14,7 +14,7 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 | `config.json` (`storage`), `auction.json` | Lager, Auktionshaus, Abholaufträge, Frachtboxen | [Lager und Auktionshaus](configuration/storage.md) |
 | `flag-settings.json`, `flags.json` | Grenzen, Preise und eigene Flaggen | [Flaggen](configuration/flags.md) |
 | `messages.json`, `help.json` | Texte und Hilfe | – |
-| `mysql.json`, `config.json` von **Core** | Datenbank, Daten je Server | [Datenbank](configuration/database.md) |
+| `database.json`, `config.json` von **Core** | Datenbank, Daten je Server | [Datenbank](configuration/database.md) |
 
 ## Gilt für alle Dateien
 

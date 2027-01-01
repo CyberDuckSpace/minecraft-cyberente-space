@@ -95,7 +95,7 @@ final class RaceChecks {
             World world = world();
             isTrue(world.getDifficulty() == Difficulty.PEACEFUL, "monsters");
             isTrue(Files.exists(folder().resolve(MARK)), "no mark");
-            isTrue(!this.server.answer("worlds list").contains(WORLD), "/worlds knows it");
+            isTrue(!SpaceServerTest.worlds().contains(WORLD), "it is in worlds.json");
         });
         this.server.check(BUILDS, () -> builds(world()));
         this.server.check("the lobby gets its corner with a car and the best times", () -> corner(lobby));

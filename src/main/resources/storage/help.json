@@ -266,7 +266,7 @@
         "Ein Minispiel auf schwebenden Inseln. <yellow>/game lucky</yellow> oder Felix in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
         "Du beginnst mit leeren Händen. Baue die leuchtenden Blöcke mit Fragezeichen ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
         "Fällst du hinunter oder stirbst du, stehst du wieder am Start. Dort kommen die Lucky Blocks nach einer Minute wieder.",
-        "Inventar, Endertruhe und Geldbeutel gehören nur zu den Inseln, auf deine Bank kommst du überall. Portale und Shops gibt es dort nicht."
+        "Inventar, Endertruhe und Tasche gehören nur zu den Inseln: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
     {
@@ -315,7 +315,7 @@
         "Überleben in einer eigenen Welt, in der jedes Rezept an Werkbank und Crafter etwas anderes ergibt. <yellow>/game recipes</yellow> oder Tilda in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
         "Jeden Montag um 4 Uhr werden die Rezepte neu gemischt. <yellow>/game recipes list</yellow> zeigt, was du seitdem entdeckt hast. Items, Bauten und die Welt bleiben.",
         "Kommst du wieder, stehst du dort, wo du zuletzt warst. Stirbst du, wachst du in deinem Bett von dort auf oder am Start.",
-        "Inventar, Endertruhe und Geldbeutel gehören nur zu dieser Welt, auf deine Bank kommst du überall. Portale und Shops gibt es dort nicht."
+        "Inventar, Endertruhe und Tasche gehören nur zu dieser Welt: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
     {

@@ -192,6 +192,8 @@ final class LuckyChecks {
     private TestPlayer visitor(String name) throws Exception {
         TestPlayer player = TestPlayer.joined(this.server, name);
         player.teleport(start());
+        // Folia changes the items up to a second after the world
+        eventually(() -> modes().of(player.player()).equals(modes().of(world())), "he still has other items");
         return player;
     }
 
@@ -337,8 +339,6 @@ final class LuckyChecks {
     private void opens() throws Exception {
         List<Material> before = startIsland();
         try (TestPlayer player = visitor("Oeffner")) {
-            // On Folia he has the items of the islands up to a second later, and until then nothing opens
-            eventually(() -> MODE.equals(modes().of(player.player())), "not in the mode");
             fillStart();
             player.act(() -> {
                 isTrue(!player.player().breakBlock(world().getBlockAt(0, 100, 0)), "the ground breaks");
