@@ -39,8 +39,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * The bases players can ask about at the moment: the Space Station, those of the planets and the town, each with its own switch. Side bases that
- * nobody has found are only counted: where they stand is for the players to find out. From any thread.
+ * The bases players can ask about at the moment: the Space Station, those of the planets and the town, each with its own switch.
+ * Side bases that nobody has found are only counted: where they stand is for the players to find out. From any thread.
  */
 final class KnownBases {
 
@@ -102,7 +102,7 @@ final class KnownBases {
     }
 
     // region Names
-    /** What players read and type: {@code moon_station}, {@code aurora} or {@code quakenburg}. */
+    /** What players read and type: {@code space_station}, {@code moon_station}, {@code aurora} or {@code quakenburg}. */
     static String word(OfficialBase base) {
         return names(base).getFirst();
     }
