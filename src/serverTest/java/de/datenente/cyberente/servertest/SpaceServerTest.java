@@ -227,6 +227,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("terrain");
+            case "world-change" -> Set.of("worlds", "terrain");
             case "life",
                     "station-air",
                     "station-suit",
@@ -406,6 +407,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             check("a moon cow learns the moonwalk", this::moonwalk);
             life.withoutMars();
         });
+        group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));
         group("stations", this::checkStations);
         // Mars is on from here
         group("life", () -> life.worlds("test_moon", "test_mars"));
