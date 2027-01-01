@@ -30,7 +30,9 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -64,12 +66,13 @@ public final class FlagShop {
             StationNpcs npcs,
             FlagModule flags) {
         BooleanSupplier enabled = features.when(Feature.FLAG_SHOP);
-        ShopTill till = new ShopTill(COUNTER, plugin.getLogger(), scheduler, messages, core::getMoney);
+        SpaceMode mode = SpaceMode.of(core);
+        ShopTill till = new ShopTill(COUNTER, plugin.getLogger(), scheduler, messages, mode);
         FlagShopMenu menu = new FlagShopMenu(
                 scheduler,
                 messages,
                 SpaceMenus.trade(core, messages),
-                core::getMoney,
+                mode,
                 new FlagShopMenu.Goods(flags.designs()::all, flags.designs()::get, flags.item(), flags.prices()),
                 till,
                 enabled);
@@ -78,7 +81,8 @@ public final class FlagShop {
                 messages.text("flag-shop.npc.name"),
                 messages.text("flag-shop.npc.description"),
                 player -> messages.text("flag-shop.npc.greeting", player.getName()));
-        FlagKeeper keeper = new FlagKeeper(plugin.getLogger(), scheduler, npcs.add(iris, enabled, menu::open), menu);
+        FlagKeeper keeper = new FlagKeeper(
+                new LobbyPlaces(plugin.getLogger(), scheduler), npcs.add(iris, enabled, menu::open), menu);
         npcs.offer(keeper.npc(), core.getNpcs(), FlagKeeper.KIND, keeper);
         features.onChange(Feature.FLAG_SHOP, on -> {
             // Players may have built there in the meantime

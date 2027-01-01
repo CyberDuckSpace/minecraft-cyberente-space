@@ -53,7 +53,9 @@ import org.bukkit.World;
  */
 public final class StationWarps {
 
-    static final String LOBBY = "lobby";
+    /** Also the name of the world on a new server; {@code /warp lobby} from before still works, see {@code OldNames}. */
+    public static final String SPACE_STATION = "space_station";
+
     public static final String MOON_STATION = "moon_station";
     static final String MOON_PAD = "moon_pad";
     public static final String MARS_STATION = "mars_station";
@@ -85,10 +87,10 @@ public final class StationWarps {
             pads.arrival(world).ifPresent(place -> remember(places, place));
         });
         add(
-                LOBBY,
-                "warp.lobby",
+                SPACE_STATION,
+                "warp.space-station",
                 Material.NETHER_STAR,
-                Feature.LOBBY,
+                Feature.SPACE_STATION,
                 () -> LobbyHome.lobby().map(LobbyHome::spawn));
         add(MOON_STATION, "warp.moon-station", Material.END_STONE, Feature.MOON, () -> first(this.moonStations));
         add(MOON_PAD, "warp.moon-pad", Material.YELLOW_CONCRETE, Feature.MOON, () -> first(this.moonPads));

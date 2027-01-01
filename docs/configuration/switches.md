@@ -11,7 +11,7 @@
 
 ```json
 {
-  "configVersion": 4,
+  "configVersion": 5,
   "missions": true,
   "worlds": { "moon": true, "warps": false },
   "vehicles": { "enabled": true, "cars": true, "owner": { "unusedMinutes": 30, "awayMinutes": 30 } }
@@ -23,20 +23,22 @@
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|
 | `missions` | `moon` | [Missionsleiter](../features/missions.md) und `/mission` | Kühe in Not, Gefangene und Gegner verschwinden. Kristalle und Erze lassen sich weiter abbauen |
-| `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt) und `/recipes` | überall normale Rezepte, Endertruhen und Portale gehen auf |
+| `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt), `/game recipes` und Tilda in der Space Station. Die Welt legt ein [Admin](worlds.md#zufallsrezepte) an | überall normale Rezepte, Befehl und Tilda sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
+| `snacks` | – | [Brote und Cola](../recipes.md) an der Werkbank. Hat ein älteres CyberEnte sie noch selbst, entscheidet dessen Schalter `recipes` | keine Rezepte, vorhandene Items bleiben |
 | `scoreboard` | – | [Seitenleiste](../features/more.md#seitenleiste) und `/sidebar` | wer sie ausgeblendet hat, bei dem bleibt sie es |
 
 ## `worlds`
 
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|
-| `lobby` | – | neue [Lobby-Welten](../features/worlds.md#lobby) und Schutz in vorhandenen, Flug zur Hauptstation. Wer den Server wechselt, kommt dort an | Schutz ruht (Schaden, Hunger, Bauen, Mobs, Zurückschleudern) |
-| `lobbyHome` | `lobby` | Beitritt, Tod und `/spawn` führen in die [Lobby](../features/worlds.md#heimat-und-krankenstation), sobald eine geladen ist | sie führen wie in Minecraft in die Hauptwelt oder zum Bett |
+| `spaceStation` | – | neue Welten mit der [Space Station](../features/worlds.md#space-station) und Schutz in vorhandenen, Flug dorthin. Wer den Server wechselt, kommt dort an | Schutz ruht (Schaden, Hunger, Bauen, Mobs, Zurückschleudern) |
+| `spaceStationHome` | `spaceStation` | Beitritt, Tod und `/spawn` führen in die [Space Station](../features/worlds.md#heimat-und-krankenstation), sobald eine geladen ist | sie führen wie in Minecraft in die Hauptwelt oder zum Bett |
 | `moon` | – | [Mond](../features/worlds.md#mond) mit Schwerkraft und Flug dorthin | keine neuen Mondwelten; zurückfliegen geht |
 | `mars` | – | [Mars](../features/worlds.md#mars) mit Station, hohen Sprüngen, Flug und Missionen | wer dort ist, wechselt in den Survival-Modus |
 | `earth`, `end` | – | legt die [Welt](../features/worlds.md#erde-nether-und-end) dieses Namens einmal an und baut ihre Station | die Station bleibt geschützt, ohne Warp, Reiseziel und Missionen |
 | `nether` | `earth` | ebenso | ebenso |
 | `verdania` | – | ebenso für [Verdania](../features/worlds.md#verdania) | ebenso |
+| `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/game lucky` und Felix in der Space Station. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, Befehl und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
 | `worldWarps` (`warps`) | – | jede geladene Welt bekommt einen Warp mit ihrem Namen zu ihrem Spawn. Ausgenommen sind die Hauptwelt mit Nether und End und Welten, in die schon ein Warp zu einer Station führt. Ein gleichnamiger Warp aus `/setwarp` ist solange verdeckt. Warps selbst schaltet CyberEnte (`warps`) | nur Warps zu Stationen |
 | `worlds` (`command`) | – | `/worlds` | CyberEnte lädt vorhandene Welten trotzdem |
 
@@ -50,7 +52,7 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `stationShops` (`shops`) | `shop` | jede Station hat ihr [eigenes Angebot](shop.md), auch beim Ankauf. Gekauft wird nur bei Nova, `/shop` zeigt, was es wo gibt | Nova und `/shop` verkaufen überall alles |
 | `stationChest` (`chest`) | `storage` | Redstone-Truhen öffnen die [Stationskiste](../features/stations.md#stationskiste) | sie sind normale Kisten, offene schließen sich |
 | `bases` | – | Flügel und Startbahn für die Stationen auf Mond und Mars, auch vorhandene; [Nebenbasen und kaputte Basen](../features/stations.md#basen) in neuen Chunks | Nebenbasen behalten Schutz und Lager, ohne Warp und Missionen. Land, das jetzt erkundet wird, bekommt nie welche |
-| `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/town` und Warp. Missionen brauchen `missions`, der Markt und die [Erfindungen](../features/duck-town.md#erfindungen) `shop` | die Stadt bleibt geschützt, ohne Enten |
+| `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/bases quakenburg` und Warp. Missionen brauchen `missions`, der Markt und die [Erfindungen](../features/duck-town.md#erfindungen) `shop` | die Stadt bleibt geschützt, ohne Enten |
 | `safeZones` | – | in den geschützten Zonen nehmen nur [Monster Schaden](../features/stations.md#wachen) | Schaden wie überall |
 | `guards` | – | [Wachen](../features/stations.md#wachen) halten die Zonen frei | sie verschwinden sofort |
 | `zoneBorder` | – | blaue Wand und Meldung an der [Grenze der Zonen](../features/stations.md#schutz) | am Schutz ändert sich nichts |
@@ -83,7 +85,7 @@ Werte dazu in der [`life.json`](worlds.md#lifejson).
 | `ufo`, `ships`, `planes` | `vehicle` | [UFO](../features/ships.md#ufo), [Raumschiffe](../features/ships.md#raumschiffe), [Flugzeuge](../features/ships.md#flugzeuge) | siehe unten |
 | `rockets` | `vehicle` | Jäger, Kampfflugzeug und Panzerwagen schießen [Raketen](../features/combat.md#bordwaffen), auch auf Spieler | nur Laser; Raketen bleiben im Inventar |
 | `tractorBeam` | `vehicle` | [Strahl](../features/ships.md#frachtboxen-und-traktorstrahl) auch für Rettungsschiff, Frachter und Frachtflugzeug | Rettungsschiff nimmt Tiere per Klick mit, Frachter keine. Das UFO hat seinen immer |
-| `races` | `cars` | [Autorennen](../features/races.md) und `/race`; braucht einen Server, der Welten erzeugen kann (nicht Folia) | laufende fallen aus, Einsätze kommen zurück, alle stehen wieder an ihrem Platz. Bestzeiten bleiben |
+| `races` | `cars` | [Autorennen](../features/races.md), `/game race` und Turbo in der Space Station; braucht einen Server, der Welten erzeugen kann (nicht Folia) | laufende fallen aus, Einsätze kommen zurück, alle stehen wieder an ihrem Platz. Bestzeiten bleiben |
 
 **Ausgeschaltete Fahrzeuge** verschwinden aus der Welt, wer drin sitzt, steigt aus (aus der Luft sinkt er langsam). Ihr Platz bleibt mit Ladung und Tieren gespeichert, beim Einschalten
 stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craften.
@@ -120,7 +122,7 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 |---|---|---|---|
 | `flags` (`enabled`) | – | [Flaggen](../features/flags.md) und `/flag` | gesetzte sind nicht zu sehen |
 | `flagWind` (`wind`) | `flags` | [Wind](../features/flags.md#wind) mit wechselnder Richtung | Flaggen drehen sich langsam zurück |
-| `flagShop` (`shop`) | `flags`, Geld in Core | Iris verkauft Flaggen in der Hauptstation | nur `/flag item` |
+| `flagShop` (`shop`) | `flags`, Geld in Core | Iris verkauft Flaggen in der Space Station | nur `/flag item` |
 
 ## `storage`
 

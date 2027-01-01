@@ -2,7 +2,7 @@
 
 [Alle Funktionen](../features.md) · Schalter: `missions` · Einstellen: [`missions.json`](../configuration/missions.md) · Für Plugins: [API](../missions-api.md)
 
-**Missionsleiter:** Luna (Mondstation), Gaia (Erdstation), Ares (Marsstation), Silva ([Verdania](worlds.md#verdania)), Orion (Lobby, neben dem Spawn), Mathilde (vor dem Rathaus von
+**Missionsleiter:** Luna (Mondstation), Gaia (Erdstation), Ares (Marsstation), Silva ([Verdania](worlds.md#verdania)), Orion (Space Station, neben dem Spawn), Mathilde (vor dem Rathaus von
 [Quakenburg](duck-town.md#missionen)). Rechtsklick öffnet ihre Missionen, `/mission` die angenommenen.
 
 Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items, Erfahrung und Space Coins; auszahlen kann sie jeder Missionsleiter. Fortschritt gilt

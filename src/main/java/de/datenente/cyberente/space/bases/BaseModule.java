@@ -32,8 +32,10 @@ import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.PadBuilder;
@@ -41,12 +43,16 @@ import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.warps.StationWarps;
 import de.datenente.cyberente.warps.Warps;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -58,14 +64,16 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class BaseModule implements PlaceList {
 
+    private final Services services;
+    private final StationZone zone;
     private final BaseDirectory directory;
+    private final KnownBases known;
     private final BaseGuide guide;
-    private final BooleanSupplier isOn;
-    private final Command command;
 
     /**
      * What the bases need.
      *
+     * @param town the one of the ducks, empty while there is none
      * @param canWarp whether players have {@code /warp}
      * @param airChanged told when there are new rooms
      */
@@ -77,11 +85,14 @@ public final class BaseModule implements PlaceList {
             Messages messages,
             Features features,
             WayCompass compass,
+            Supplier<Optional<OfficialBase>> town,
             BooleanSupplier canWarp,
             Runnable airChanged) {}
 
     public BaseModule(
             Services services, MoonStation station, LandingPads pads, List<PlanetStation> planets, StationZone zone) {
+        this.services = services;
+        this.zone = zone;
         Logger logger = services.plugin().getLogger();
         TaskScheduler scheduler = services.scheduler();
         Features features = services.features();
@@ -97,7 +108,7 @@ public final class BaseModule implements PlaceList {
         this.directory = new BaseDirectory(services.messages(), registry, station, pads, planets, runways);
         services.compass().setHome(this.directory::mainStation);
 
-        BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
+        BaseLoot loot = new BaseLoot(logger, scheduler, SpaceMode.of(services.core())::coins);
         listen(services, loot);
         BaseBuilder builder = new BaseBuilder(
                 logger,
@@ -119,21 +130,19 @@ public final class BaseModule implements PlaceList {
                 .start();
 
         BaseWarps warps = new BaseWarps(services.warps(), this.directory, registry, enabled);
-        this.isOn = features.when(Feature.BASES);
-        this.guide = guide(services, enabled);
-        this.command = new SwitchedCommand(new BasesCommand(this.guide, services.messages()), this.isOn);
-        new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
-    }
-
-    private BaseGuide guide(Services services, Predicate<Planet> enabled) {
-        Features features = services.features();
-        return new BaseGuide(
+        this.known = new KnownBases(
+                this.directory,
+                enabled,
+                () -> Stream.of(spaceStation(), services.town().get())
+                        .flatMap(Optional::stream)
+                        .toList());
+        this.guide = new BaseGuide(
                 services.messages(),
                 SpaceMenus.travel(services.core(), services.messages()),
-                this.directory,
+                this.known,
                 services.compass(),
-                enabled,
                 new BaseGuide.Travel(ShipHint.of(services.messages(), features), services.canWarp()));
+        new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
     }
 
     /** The main stations get wings, and a runway after that. */
@@ -155,19 +164,52 @@ public final class BaseModule implements PlaceList {
         services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
     }
 
-    @Override
-    public boolean isOn() {
-        return this.isOn.getAsBoolean();
+    /** As long as it is switched on and its world is there. From any thread. */
+    private Optional<OfficialBase> spaceStation() {
+        if (!this.services.features().isOn(Feature.SPACE_STATION)) return Optional.empty();
+        return LobbyHome.lobby()
+                .map(world -> new OfficialBase(
+                        StationWarps.SPACE_STATION,
+                        this.services.messages().text("warp.space-station"),
+                        OfficialBase.Kind.SPACE_STATION,
+                        LobbyHome.spawn(world),
+                        true));
     }
 
+    /** The Space Station and the town are among them, so one of their switches is enough. */
+    @Override
+    public boolean isOn() {
+        Features features = this.services.features();
+        return Stream.of(Feature.BASES, Feature.SPACE_STATION, Feature.DUCK_TOWN)
+                .anyMatch(features::isOn);
+    }
+
+    /** For somebody who chooses where to go: a click on a base sets the compass. */
     @Override
     public void open(Player player, Consumer<Player> back) {
-        this.guide.open(player, back);
+        this.guide.open(player, back, (clicker, base) -> this.guide.show(clicker, base.id()));
+    }
+
+    /**
+     * What players can do with the bases, once everything that is in them is there.
+     *
+     * @param extra what one of them has beyond the others
+     */
+    public BaseActions actions(BaseOffers offers, BaseExtra extra) {
+        Messages messages = this.services.messages();
+        BaseMenu menu = new BaseMenu(
+                messages,
+                SpaceMenus.travel(this.services.core(), messages),
+                this.guide,
+                new BaseFacilities(messages, this.services.features(), this.zone, this.directory, offers),
+                new BaseMenu.Travel(this.services.warps(), this.services.canWarp()),
+                extra);
+        return new BaseActions(messages, this.known, this.guide, menu);
     }
 
     /** {@code /bases}. */
-    public Command command() {
-        return this.command;
+    public Command command(BaseActions actions) {
+        return new SwitchedCommand(new BasesCommand(actions, this.services.messages()), this::isOn);
     }
 
     /** All protected bases, with the main stations. */

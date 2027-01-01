@@ -42,8 +42,6 @@ import org.bukkit.block.Crafter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Pig;
-import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
@@ -132,26 +130,7 @@ final class RecipeWorldChecks {
         return ((Crafter) crafter.getBlock().getState(false)).getInventory();
     }
 
-    void enderChest(TestPlayer client, CraftingHand hand) throws Exception {
-        Block chest = new Location(world(), 40.5, HEIGHT + 1, 6.5).getBlock();
-        this.server.at(chest.getLocation(), () -> {
-            chest.setType(Material.ENDER_CHEST);
-            return true;
-        });
-        client.act(() -> {
-            Player player = client.player();
-            client.rightClick(chest);
-            isTrue(player.getOpenInventory().getType() == InventoryType.ENDER_CHEST, "never opens");
-            player.closeInventory();
-            this.recipes.shuffle(hand, true);
-            client.rightClick(chest);
-            isTrue(player.getOpenInventory().getType() != InventoryType.ENDER_CHEST, "it opens");
-            chest.setType(Material.AIR);
-            return true;
-        });
-    }
-
-    /** He, an animal and an item stand in one; with normal recipes it takes them along. */
+    /** He, an animal and an item stand in one; without the mode it takes them along. */
     void portals(TestPlayer client, CraftingHand hand) throws Exception {
         Block portal = new Location(world(), 38, HEIGHT + 1, 8).getBlock();
         Location inside = portal.getLocation().add(0.5, 0, 0.5);
@@ -184,11 +163,12 @@ final class RecipeWorldChecks {
                 for (Entity other : others) isTrue(isThere(other), other.getType() + " is gone");
                 return true;
             });
-            RecipeChecks.normal();
+            RecipeGameChecks.inMode(this.server, false);
             for (Entity other : others) {
                 eventually(() -> client.act(() -> !isThere(other)), other.getType() + " stays, so this checks nothing");
             }
         } finally {
+            RecipeGameChecks.inMode(this.server, true);
             this.server.at(inside, () -> {
                 portal.setType(Material.AIR, false);
                 return true;

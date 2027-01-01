@@ -4,30 +4,89 @@
 
 ## Welten anlegen
 
-- **Lobby, Mond und Mars** legt ein Admin an: `/worlds generate lobby NORMAL LOBBY`, `moon NORMAL MOON`, `mars NORMAL MARS`. Station und Landeplatz entstehen dann von selbst.
+- **Space Station, Mond und Mars** legt ein Admin an: `/worlds generate space_station NORMAL SPACE_STATION`, `moon NORMAL MOON`, `mars NORMAL MARS`. Station und Landeplatz entstehen dann von selbst.
 - **Erde, Nether, End und Verdania** legt das Plugin an, sobald ihr Schalter an ist, ebenso die Rennwelt.
-- **Aus der `bukkit.yml`** gehen Mond, Mars und Lobby auch: `generator: CyberEnte-Space:MOON`, `:MARS` oder `:LOBBY`. `CyberEnte:MOON` geht ebenso.
+- **Aus der `bukkit.yml`** gehen Mond, Mars und Space Station auch: `generator: CyberEnte-Space:MOON`, `:MARS` oder `:SPACE_STATION` (früher `:LOBBY`, gilt weiter). `CyberEnte:MOON` geht ebenso.
+
+## Space Station als Hauptwelt
+
+Für einen Server, auf dem es nur Space gibt: Die Station ist die Hauptwelt, das normale Gelände, der Nether und das End des Spiels entstehen nicht. Nur für einen **neuen** Weltordner und vor dem
+ersten Start einstellen, auf Paper und Folia gleich:
+
+```properties
+# server.properties
+level-name=space_station
+level-type=minecraft:flat
+generator-settings={"layers":[],"biome":"minecraft:the_void"}
+generate-structures=false
+```
+
+```yaml
+# bukkit.yml
+settings:
+  allow-end: false
+worlds:
+  space_station:
+    generator: CyberEnte-Space:SPACE_STATION
+```
+
+```yaml
+# config/paper-global.yml
+misc:
+  enable-nether: false
+```
+
+- **Der Generator** baut die Station. Die leere Flachwelt ist nur die Absicherung: Fehlt Space einmal beim Start, bleiben neue Chunks leer und bekommen kein Gelände. Die Station entsteht dort aber auch
+  später nicht mehr, dann den Weltordner löschen.
+- **Danach** `spaceStation` einschalten, sonst ruht der Schutz. `spaceStationHome` ist nicht nötig: Ohne den Schalter wacht man nach dem Tod am Bett oder in der Halle auf, mit ihm in der Krankenstation.
+- **Alle anderen Welten** liegen im selben Ordner, unter `space_station/dimensions/minecraft/`. Auf Folia heißen sie in der `bukkit.yml` `space_station_minecraft_<name>`.
+- **Welt-Gruppe:** Unter `worlds` in der `worlds.json` steht die Hauptwelt nicht. Haben Mond und Mars eine [Gruppe](#welt-gruppen), gehört `space_station` trotzdem hinein.
+- **Spieler ohne Platz** (neu, ohne Bett, ihre Welt ist weg) kommen in die Halle, nicht aufs Dach.
 
 ## Welt-Gruppen
 
-Eine Gruppe (`/worlds group`) teilt das Inventar. **Mond, Mars und Lobby müssen für Orions Missionen in derselben sein,** sonst fehlen Fracht und Erze nach dem
+Eine Gruppe (`/worlds group`) teilt das Inventar. **Mond, Mars und Space Station müssen für Orions Missionen in derselben sein,** sonst fehlen Fracht und Erze nach dem
 Weltwechsel. Das UFO reist als Fahrzeug mit und braucht kein Item.
 
 Erde, Nether, End und Verdania kommen beim Anlegen in die Gruppe von Mond oder Mars, wenn diese eine haben, sonst in keine.
 
+### Lucky-Block-Inseln
+
+`/worlds generate lucky NORMAL LUCKY_ISLANDS`, vorher `luckyIslands` einschalten. Auf Folia über die `bukkit.yml`: `generator: CyberEnte-Space:LUCKY_ISLANDS`.
+
+Die Welt kommt beim Laden von selbst in den Spielmodus `lucky_block` und seine gleichnamige Gruppe (`modes` und `worldGroups` in der `worlds.json` von Core), auch wenn sie vorher in einer anderen war.
+Nimmt man sie im Betrieb heraus, bleiben alle Lucky Blocks zu, denn sonst käme die Beute in andere Welten. Prüfen: `/worlds groups`. Mehrere Welten mit Inseln teilen sich den Modus; `/game lucky` führt in die erste.
+
 ## Zufallsrezepte
 
-Die Welten mit [Zufallsrezepten](../features/worlds.md#zufallsrezepte-welt) stehen in der `worlds.json` von **Core** (`plugins/CyberEnte-Core/`), in der Liste `randomRecipes`. Jede braucht eine eigene Welt-Gruppe:
+Eine normale Welt, die zum Spielmodus [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt) wird. Auf **Paper**:
+
+```
+space features enable recipes
+worlds generate chaos NORMAL NONE
+game recipes admin reshuffle chaos
+```
+
+Auf **Folia** kommt die Welt aus einem Datapack (`data/minecraft/dimension/chaos.json`, wie die Oberwelt) und braucht keinen Eintrag in der `bukkit.yml`. Nach dem Start genügt
+`game recipes admin reshuffle world_minecraft_chaos`; vorn steht der Name der Hauptwelt.
+
+- **Der Modus** `random_recipes` und seine Gruppe entstehen dabei in der `worlds.json` von **Core** (`plugins/CyberEnte-Core/`). Hatte eine Welt von früher schon eine Gruppe für sich allein, bleibt deren Name, und die Inventare
+  darin auch. War sie mit anderen Welten in einer Gruppe, kommt sie heraus.
+- **Nicht möglich** mit Hauptwelt, Nether, End und Welten mit Generator: Dort verlöre jeder seine Items.
+- **Nimmt man die Welt im Betrieb aus dem Modus,** sind die Rezepte normal, denn sonst würden billige Items überall zu wertvollen.
+- **Mehrere Welten** teilen sich den Modus; `/game recipes` führt in die, in der man zuletzt war, sonst in die erste.
+- **`recipeSeed`** ist der Anfang, aus dem jede Woche ihre Mischung bekommt: Derselbe Wert ergibt in derselben Woche immer dasselbe. Er darf fehlen, dann zählt der Seed der Welt. Bis Space 2.10 galt seine Mischung für immer;
+  der Wert bleibt in der Datei stehen, die Rezepte ändern sich mit dem Update einmal und dann jede Woche.
+- **Zwischendurch neu mischen:** `/game recipes admin reshuffle <welt> [seed]` setzt einen neuen `recipeSeed`. **Abschalten:** `/game recipes admin disable <welt>`, die Welt bleibt im Modus.
 
 ```json
 {
-  "worlds": { "chaos": { "generator": null, "environment": "NORMAL", "recipeSeed": 1234 } },
+  "worlds": { "chaos": { "generator": "NONE", "environment": "NORMAL", "recipeSeed": 1234 } },
   "randomRecipes": ["chaos"],
-  "worldGroups": { "chaos": ["chaos"] }
+  "worldGroups": { "random_recipes": ["chaos"] },
+  "modes": { "random_recipes": ["random_recipes"] }
 }
 ```
-
-`recipeSeed` darf fehlen, dann zählt der Seed der Welt. Im Spiel geht es mit `/recipes reshuffle <welt>`.
 
 ## `life.json`
 

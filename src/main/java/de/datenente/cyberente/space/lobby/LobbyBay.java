@@ -27,27 +27,20 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
-import de.datenente.cyberente.space.build.SignText;
 import de.datenente.cyberente.space.moon.station.BlockPos;
-import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.block.Sign;
 import org.bukkit.event.Listener;
 
 /** The {@link BayBlueprint} in the lobby worlds: players who died arrive there. */
 public final class LobbyBay {
-
-    private static final int CHUNK_MASK = 15;
 
     private final Messages messages;
     private final LobbyExtension room;
@@ -74,10 +67,17 @@ public final class LobbyBay {
         this.room.buildMissing();
     }
 
+    /** One of the places, free or not: to get to the region of the bay. */
+    static Location entrance(World lobby) {
+        return LobbyGenerator.standing(lobby, BayBlueprint.ARRIVALS.getFirst());
+    }
+
     /** A free place in front of a capsule, empty without a finished room. On the thread of the region. */
     public Optional<Location> arrival(World lobby) {
         if (!this.room.isFinished(lobby)) return Optional.empty();
         List<BlockPos> places = BayBlueprint.ARRIVALS;
+        // Usually nobody is in the lobby, and without its chunk no place would count as free; all are in the same one
+        entrance(lobby).getChunk();
         int first = this.next.getAndIncrement();
         return IntStream.range(0, places.size())
                 .mapToObj(index -> places.get(Math.floorMod(first + index, places.size())))
@@ -88,23 +88,13 @@ public final class LobbyBay {
 
     // region Signs
     private void label(Chunk chunk) {
-        write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("lobby.bay.title")));
-        write(
+        LobbySigns.write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("space-station.bay.title")));
+        LobbySigns.write(
                 chunk,
                 BayBlueprint.EXIT_SIGN,
-                List.of(this.messages.text("lobby.bay.exit"), this.messages.text("lobby.bay.exit-spawn")));
-    }
-
-    /** Below an empty line, if the sign is in this chunk. */
-    private static void write(Chunk chunk, BlockPos relative, List<Component> lines) {
-        BlockPos pos = LobbyExtension.inWorld(relative);
-        if (!ChunkPos.of(pos).equals(new ChunkPos(chunk.getX(), chunk.getZ()))) return;
-        if (!(chunk.getBlock(pos.x() & CHUNK_MASK, pos.y(), pos.z() & CHUNK_MASK)
-                        .getState()
-                instanceof Sign sign)) return;
-        List<Component> text = new ArrayList<>(List.of(Component.empty()));
-        text.addAll(lines);
-        SignText.write(sign, text);
+                List.of(
+                        this.messages.text("space-station.bay.exit"),
+                        this.messages.text("space-station.bay.exit-spawn")));
     }
     // endregion
 }

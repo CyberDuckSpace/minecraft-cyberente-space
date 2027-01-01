@@ -38,6 +38,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.TestModes;
 import io.papermc.paper.entity.PlayerGiveResult;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.ArrayList;
@@ -94,7 +95,8 @@ class MissionRewardsTest {
             this.rules,
             mock(),
             this.board,
-            new MissionTexts(this.messages, mock(), mock(), mock()));
+            new MissionTexts(this.messages, mock(), mock(), mock()),
+            TestModes.space());
 
     /** What the player holds, and what was in his file at the last save. */
     private final List<ItemStack> inventory = new ArrayList<>();

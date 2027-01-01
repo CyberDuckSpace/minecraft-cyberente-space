@@ -28,6 +28,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +79,7 @@ public final class MissionDesk {
             MissionDatabase database,
             MissionRules rules,
             MissionWallet wallet,
+            SpaceMode mode,
             MissionBoard board,
             GearKeeper gear,
             PartyRuns runs,
@@ -91,7 +93,8 @@ public final class MissionDesk {
         this.gear = gear;
         this.runs = runs;
         this.texts = new MissionTexts(messages, wallet, board.timers(), gear);
-        this.rewards = new MissionRewards(logger, this.steps, messages, database, rules, wallet, board, this.texts);
+        this.rewards =
+                new MissionRewards(logger, this.steps, messages, database, rules, wallet, board, this.texts, mode);
         this.handIns = new HandIns(logger, scheduler, this.steps, messages, database, new WaitingRoom(scheduler));
         this.party = new PartyDesk(this.steps, messages, rules, board, runs, this.rewards, this.handIns);
         PartyMenu partyMenu = new PartyMenu(menus, messages, rules, runs, this.party, this);

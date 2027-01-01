@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.town.residents;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
+import de.datenente.cyberente.space.town.residents.DuckAnimation.Activity;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Pose;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,26 +45,34 @@ import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The entities of a duck. An invisible chicken as large as the model carries everything and takes the clicks. Java players with the
- * pack see the displays on it, everybody else a {@link PlainDuck} at the same place, which is only there while somebody needs
- * it. Nothing is saved with the world.
+ * pack see the displays on it, Bedrock players with the pack a {@link BedrockDuck} and everybody else a {@link PlainDuck} at the same
+ * place, which are only there while somebody needs them. Nothing is saved with the world.
  *
  * <p>The carrier goes through everything and does not fall: it is always exactly where its {@link DuckWalk} wants it. Everything
  * here runs on its region.
  */
 public final class DuckBody {
 
-    /** Who the duck is. */
-    public record Person(Component name, DuckLook look, Optional<String> marker, Consumer<Player> onClick) {}
+    /**
+     * Who the duck is.
+     *
+     * @param name over the head; chicks have none
+     */
+    public record Person(
+            Optional<Component> name, DuckLook look, Optional<String> marker, DuckSize size, Consumer<Player> onClick) {
 
-    /** The chicken has 0.7 blocks, the model 1.5. */
-    private static final double CARRIER_SCALE = 2;
+        /** A grown-up. */
+        public Person(Component name, DuckLook look, Optional<String> marker, Consumer<Player> onClick) {
+            this(Optional.of(name), look, marker, DuckSize.DUCK, onClick);
+        }
 
-    /** From the feet to where the displays ride: on a chicken a little behind its middle. */
-    private static final Vector3f SEAT = new Vector3f(0, 1.4f, -0.2f);
+        static Person chick(DuckLook look, Consumer<Player> onClick) {
+            return new Person(Optional.empty(), look, Optional.empty(), DuckSize.CHICK, onClick);
+        }
+    }
 
     /** The feet of the model are half a block below its middle. */
     private static final float HALF_MODEL = 0.5f;
@@ -91,7 +100,10 @@ public final class DuckBody {
     private final List<List<ItemStack>> frames;
     private final List<ItemDisplay> displays = new ArrayList<>();
 
-    private @Nullable PlainDuck plain;
+    /** For Bedrock players with the pack, and for those without it. */
+    private final SpareFigure bedrock;
+
+    private final SpareFigure plain;
     private Pose shown;
     private float shownYaw;
     private boolean isStill;
@@ -114,13 +126,13 @@ public final class DuckBody {
         this.person = person;
         this.audience = audience;
         this.frames = person.look().layers().stream().map(DuckLook::frames).toList();
-        this.shown = DuckAnimation.at(DuckAnimation.Activity.STAND, 0);
+        this.shown = DuckAnimation.at(Activity.STAND, 0);
         this.shownYaw = place.getYaw();
         Location start = place.clone();
         start.setYaw(0);
         start.setPitch(0);
         this.carrier = start.getWorld().spawn(start, Chicken.class, chicken -> {
-            prepare(ducks, chicken, CARRIER_SCALE);
+            prepare(ducks, chicken, person.size().carrier());
             chicken.setVisibleByDefault(!isPrivate);
             chicken.setInvisible(true);
             chicken.setGravity(false);
@@ -131,6 +143,8 @@ public final class DuckBody {
         this.displays.addAll(this.layers);
         person.marker().ifPresent(marker -> this.displays.add(spawnMarker(start, marker)));
         this.displays.forEach(this.carrier::addPassenger);
+        this.bedrock = new SpareFigure(ducks, this, () -> BedrockDuck.spawn(ducks, person, place(), this.shownYaw));
+        this.plain = new SpareFigure(ducks, this, () -> PlainDuck.spawn(ducks, person, place(), this.shownYaw));
     }
 
     /** A chicken that does nothing by itself. */
@@ -151,11 +165,16 @@ public final class DuckBody {
     private ItemDisplay spawnLayer(Location place, ItemStack look) {
         boolean isFirst = this.layers.isEmpty();
         return spawnDisplay(place, look, display -> {
-            display.setTransformation(transformation(this.shown, this.shownYaw));
+            display.setTransformation(transformation(this.person.size(), this.shown, this.shownYaw));
             display.setInterpolationDuration(DuckAnimation.FRAME_TICKS);
-            if (!isFirst) return;
-            display.customName(this.person.name());
-            display.setCustomNameVisible(true);
+            if (isFirst) name(display, this.person);
+        });
+    }
+
+    static void name(Entity entity, Person person) {
+        person.name().ifPresent(name -> {
+            entity.customName(name);
+            entity.setCustomNameVisible(true);
         });
     }
 
@@ -164,7 +183,7 @@ public final class DuckBody {
             display.setBillboard(Display.Billboard.VERTICAL);
             display.setBrightness(BRIGHT);
             display.setTransformation(new Transformation(
-                    new Vector3f(0, MARKER_HEIGHT - SEAT.y(), 0),
+                    new Vector3f(0, MARKER_HEIGHT - this.person.size().seat().y(), 0),
                     new Quaternionf(),
                     new Vector3f(MARKER_SIZE),
                     new Quaternionf()));
@@ -220,14 +239,11 @@ public final class DuckBody {
         if (this.gone) return;
         this.gone = true;
         this.ducks.forget(this.carrier);
-        this.displays.forEach(this::remove);
-        remove(this.carrier);
-        dropPlain();
+        this.displays.forEach(this.ducks::remove);
+        this.ducks.remove(this.carrier);
+        this.bedrock.drop();
+        this.plain.drop();
         this.onGone.run();
-    }
-
-    private void remove(Entity part) {
-        this.ducks.scheduler().runOn(part, part::remove, null);
     }
 
     /** Somebody may have removed a part of it with a command. */
@@ -249,7 +265,8 @@ public final class DuckBody {
             this.carrier.setVelocity(isThere ? new Vector() : way.multiply(1 / (swims ? WATER : AIR)));
         }
         this.isStill = isThere;
-        if (this.plain != null) this.plain.follow(this.carrier.getLocation(), swims, yaw);
+        this.bedrock.follow(place(), swims, yaw);
+        this.plain.follow(place(), swims, yaw);
     }
     // endregion
 
@@ -268,14 +285,19 @@ public final class DuckBody {
         return this.ducks.viewers().hidden().test(player) || !this.audience.test(player);
     }
 
-    /** @param yaw where it looks: 0 is south, 90 is west */
-    void show(Pose pose, float yaw) {
+    /**
+     * @param activity what it does; Bedrock moves by itself then
+     * @param pose how it looks right now
+     * @param yaw where it looks: 0 is south, 90 is west
+     */
+    void show(Activity activity, Pose pose, float yaw) {
+        this.bedrock.show(activity);
         boolean isTurned = Math.abs(Location.normalizeYaw(yaw - this.shownYaw)) >= MIN_TURN;
         if (pose.equals(this.shown) && !isTurned) return;
         boolean isNewFrame = pose.frame() != this.shown.frame();
         this.shown = pose;
         this.shownYaw = yaw;
-        Transformation transformation = transformation(pose, yaw);
+        Transformation transformation = transformation(this.person.size(), pose, yaw);
         for (int i = 0; i < this.layers.size(); i++) {
             ItemDisplay layer = this.layers.get(i);
             if (isNewFrame) layer.setItemStack(this.frames.get(i).get(pose.frame()));
@@ -285,43 +307,37 @@ public final class DuckBody {
     }
 
     /** Turns and leans around the feet. */
-    static Transformation transformation(Pose pose, float yaw) {
+    static Transformation transformation(DuckSize size, Pose pose, float yaw) {
         Quaternionf rotation = new Quaternionf()
                 .rotationY((float) Math.toRadians(-yaw))
                 .rotateX((float) Math.toRadians(pose.pitch()))
                 .rotateZ((float) Math.toRadians(pose.roll()));
         Vector3f middle = rotation.transform(new Vector3f(0, HALF_MODEL, 0)).add(0, pose.lift(), 0);
-        return new Transformation(middle.sub(SEAT), rotation, new Vector3f(1), new Quaternionf());
+        return new Transformation(middle.sub(size.seat()), rotation, new Vector3f(1), new Quaternionf());
     }
     // endregion
 
     // region Viewers
     /** Everybody near gets the figure he can see. Again and again: the pack may be loaded long after the join. */
     void updateViewers() {
+        // Its last step may come right after its end, and nobody would remove a figure made now
+        if (this.gone) return;
+        boolean needsBedrock = false;
         boolean needsPlain = false;
         for (Player player : List.copyOf(this.carrier.getTrackedBy())) {
             boolean isWelcome = this.audience.test(player);
             boolean seesModel = this.ducks.viewers().seesSkin(player);
-            needsPlain |= isWelcome && !seesModel;
+            boolean seesBedrock = !seesModel && this.ducks.seesBedrockModel(player);
+            boolean seesPlain = !seesModel && !seesBedrock;
+            needsBedrock |= isWelcome && seesBedrock;
+            needsPlain |= isWelcome && seesPlain;
             for (ItemDisplay display : this.displays) set(player, display, isWelcome && seesModel);
-            if (this.plain != null) set(player, this.plain.figure(), isWelcome && !seesModel);
+            for (Entity part : this.bedrock.parts()) set(player, part, isWelcome && seesBedrock);
+            for (Entity part : this.plain.parts()) set(player, part, isWelcome && seesPlain);
             set(player, this.carrier, isWelcome);
         }
-        if (this.plain != null && !this.plain.isThere()) dropPlain();
-        if (this.plain == null && needsPlain) {
-            this.plain = PlainDuck.spawn(this.ducks, this.person.name(), this.carrier.getLocation(), this.shownYaw);
-            this.ducks.add(this.plain.figure(), this);
-        } else if (this.plain != null && !this.plain.isNeeded(needsPlain)) {
-            dropPlain();
-        }
-    }
-
-    private void dropPlain() {
-        PlainDuck figure = this.plain;
-        if (figure == null) return;
-        this.plain = null;
-        this.ducks.forget(figure.figure());
-        remove(figure.figure());
+        this.bedrock.update(needsBedrock);
+        this.plain.update(needsPlain);
     }
 
     private void set(Player player, Entity part, boolean isVisible) {

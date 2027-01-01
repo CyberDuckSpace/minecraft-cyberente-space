@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -143,6 +144,45 @@ class LobbyHomeTest {
     }
 
     @Test
+    void newPlayersOfAMainWorldWithTheStationStartInsideTheHall() {
+        this.bukkit.when(Bukkit::getWorlds).thenReturn(List.of(this.lobby, this.moon));
+        for (boolean home : List.of(true, false)) {
+            this.enabled = home;
+            assertEquals(this.spawn, joins(new Location(this.lobby, 3, 115, -4), true), "the game has found the roof");
+            Location ring = new Location(this.lobby, 32, 101, 0);
+            assertEquals(ring, joins(ring, false), "who was here before stays where he was");
+        }
+    }
+
+    @Test
+    void whoStandsOnTheDomeIsBroughtDown() {
+        for (Location roof : List.of(new Location(this.lobby, 0.5, 115, 0.5), new Location(this.lobby, 8, 113, 8))) {
+            assertTrue(isBroughtDown(roof), roof.toString());
+        }
+        for (Location fine : List.of(
+                this.spawn,
+                new Location(this.lobby, 5, 106, 5),
+                new Location(this.lobby, 32, 101, 0),
+                new Location(this.moon, 0.5, 115, 0.5))) {
+            assertFalse(isBroughtDown(fine), fine.toString());
+        }
+    }
+
+    private boolean isBroughtDown(Location place) {
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(this.id);
+        when(player.getLocation()).thenReturn(place);
+        when(player.getWorld()).thenReturn(place.getWorld());
+        PlayerJoinEvent join = mock(PlayerJoinEvent.class);
+        when(join.getPlayer()).thenReturn(player);
+        this.home.onJoin(join);
+        return !mockingDetails(player).getInvocations().stream()
+                .filter(call -> call.getMethod().getName().equals("teleportAsync"))
+                .toList()
+                .isEmpty();
+    }
+
+    @Test
     void theHorseGoesBackToTheMainWorldAndItsRiderToTheLobby() {
         Location last = new Location(this.main, 500, 64, 500);
         joins(last, false);
@@ -184,6 +224,7 @@ class LobbyHomeTest {
     void whoComesFromTheMoonKeepsTheHorse() {
         joins(new Location(this.moon, 5, 64, 5), false);
         Player player = mock(Player.class);
+        when(player.getLocation()).thenReturn(new Location(this.moon, 5, 64, 5));
         when(player.getUniqueId()).thenReturn(this.id);
         PlayerJoinEvent join = mock(PlayerJoinEvent.class);
         when(join.getPlayer()).thenReturn(player);

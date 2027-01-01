@@ -48,7 +48,7 @@ final class DuckAnimation {
 
     private DuckAnimation() {}
 
-    /** What a duck is doing. */
+    /** What a duck is doing. The resource pack for Bedrock knows them by their number, see {@link BedrockDuck}. */
     enum Activity {
         STAND,
         WALK,

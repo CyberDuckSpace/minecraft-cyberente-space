@@ -39,7 +39,7 @@ permissions:
     description: Erlaubt, die Fahrzeuge anderer zu fahren, zu färben, einzupacken und ihren Laderaum zu öffnen.
     default: op
   cyberente.build:
-    description: Erlaubt /build - in geschützten Zonen (Lobby, Stationen, Landeplätze) bauen und abbauen.
+    description: Erlaubt /build - in geschützten Zonen (Space Station, Stationen, Landeplätze) bauen und abbauen.
     default: op
   cyberente.flag:
     description: Erlaubt /flag (/flags) und das Setzen, Entfernen und Abholen von Flaggen-Items (/flag item).
@@ -48,25 +48,31 @@ permissions:
     description: Erlaubt /flag give - anderen Spielern Flaggen-Items geben.
     default: op
   cyberente.bases:
-    description: Erlaubt /bases - offizielle Basen mit Koordinaten und ein Kompass dorthin.
+    description: Erlaubt /bases (/base) - Basen mit Menü, Koordinaten und Kompass dorthin.
     default: true
   cyberente.missions:
-    description: Erlaubt /mission (/miss) - eigener Fortschritt.
+    description: Erlaubt /mission (/mis) - eigener Fortschritt.
     default: true
   cyberente.missions.admin:
     description: Erlaubt /mission admin - Missionen, Level und Pausen aller Spieler ändern.
     default: op
   cyberente.recipes:
-    description: Erlaubt /recipes - eigene Entdeckungen in einer Zufallsrezepte-Welt.
+    description: Erlaubt /game recipes - in die Welt mit Zufallsrezepten und eigene Entdeckungen ansehen.
     default: true
   cyberente.recipes.admin:
-    description: Erlaubt /recipes reshuffle und /recipes disable - Zufallsrezepte einer Welt mischen oder abschalten.
+    description: Erlaubt /game recipes admin - Zufallsrezepte einer Welt mischen oder abschalten.
     default: op
   cyberente.return:
-    description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
+    description: Erlaubt /return - aus der Space Station an die letzte Position zurück.
+    default: true
+  cyberente.game:
+    description: Erlaubt /game - alle Spiele ansehen und verlassen. Jedes Spiel hat dazu seine eigene Permission.
+    default: true
+  cyberente.lucky:
+    description: Erlaubt /game lucky - zu den Lucky-Block-Inseln.
     default: true
   cyberente.race:
-    description: Erlaubt /race - Autorennen erstellen und mitfahren.
+    description: Erlaubt /game race - Autorennen erstellen und mitfahren.
     default: true
   cyberente.auction:
     description: Erlaubt /auction - im Auktionshaus kaufen und verkaufen, Abholaufträge aufgeben und annehmen.
@@ -87,7 +93,7 @@ permissions:
     description: Erlaubt /suit und die Upgrade-Bank - Raumanzug ausbauen und seine Module benutzen.
     default: true
   cyberente.town:
-    description: Erlaubt /town - Fridolins Führung durch Quakenburg und ob er grüßt.
+    description: Erlaubt /bases quakenburg tour und guide - Fridolins Führung durch Quakenburg und ob er grüßt.
     default: true
   cyberente.worlds:
     description: Erlaubt /worlds (/w) - Welten verwalten und teleportieren.

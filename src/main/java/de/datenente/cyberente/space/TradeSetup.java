@@ -33,7 +33,9 @@ import de.datenente.cyberente.space.cargo.CargoModule;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.freight.FreightModule;
+import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -52,6 +54,7 @@ import de.datenente.cyberente.space.suit.SuitRules;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import org.bukkit.command.Command;
 import org.jspecify.annotations.Nullable;
@@ -135,7 +138,7 @@ final class TradeSetup {
             StorageModule storage, StationBases bases, VehicleModule vehicles, HeavyObjects heavyObjects) {
         CyberEnteCore core = this.context.core();
         AuctionConfig config = AuctionConfig.load(this.context.folder(), this.context.logger());
-        Cashier cashier = new Cashier(payouts(storage), core::getMoney);
+        Cashier cashier = new Cashier(payouts(storage), SpaceMode.of(core)::money);
         this.stationChest = new StationChestModule(
                 new StationChestModule.Services(
                         this.context.plugin(), core, this.context.scheduler(), this.context.messages(), bases),
@@ -186,7 +189,7 @@ final class TradeSetup {
     }
 
     /** The stakes are in the database of the storage. */
-    RaceModule races(VehicleModule cars) {
+    RaceModule races(VehicleModule cars, GamesModule games, BooleanSupplier isInPack) {
         CyberEnteCore core = this.context.core();
         CyberEnteServices cyberEnte = this.context.cyberEnte();
         StorageModule database = Objects.requireNonNull(this.storage);
@@ -194,15 +197,16 @@ final class TradeSetup {
                 new RaceModule.Services(
                         this.context.plugin(),
                         core,
-                        cyberEnte.getQuickMenu(),
+                        games,
                         this.context.scheduler(),
                         this.context.messages(),
                         this.context.features(),
                         this.context.buildMode(),
                         cyberEnte.getTravelFade(),
+                        isInPack,
                         cyberEnte.getMainSpawn()::location),
                 database,
-                new Cashier(payouts(database), core::getMoney),
+                new Cashier(payouts(database), SpaceMode.of(core)::money),
                 cars.lentCars());
     }
 

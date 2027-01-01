@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.features;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -62,19 +63,20 @@ class SpaceConfigUpgradeTest {
     static final Map<String, String> MOVES = moves();
 
     /** Switches that came after the live file: they are off. */
-    private static final Set<String> YOUNGER = Set.of("duck_town", "battery");
+    private static final Set<String> YOUNGER = Set.of("duck_town", "battery", "lucky_islands", "snacks");
 
     private static Map<String, String> moves() {
         Map<String, String> moves = new LinkedHashMap<>();
-        for (String top : List.of("missions", "recipes", "scoreboard")) moves.put(top, top);
-        moves.put("lobby", "worlds.lobby");
-        moves.put("lobby_home", "worlds.lobbyHome");
+        for (String top : List.of("missions", "recipes", "snacks", "scoreboard")) moves.put(top, top);
+        moves.put("lobby", "worlds.spaceStation");
+        moves.put("lobby_home", "worlds.spaceStationHome");
         moves.put("moon", "worlds.moon");
         moves.put("mars", "worlds.mars");
         moves.put("earth", "worlds.earth");
         moves.put("nether", "worlds.nether");
         moves.put("end", "worlds.end");
         moves.put("verdania", "worlds.verdania");
+        moves.put("lucky_islands", "worlds.luckyIslands");
         moves.put("world_warps", "worlds.warps");
         moves.put("worlds", "worlds.command");
         moves.put("station", "stations.moon");
@@ -158,7 +160,7 @@ class SpaceConfigUpgradeTest {
         JsonObject features = old.getAsJsonObject("features");
         JsonObject upgraded = upgrade(LIVE);
 
-        assertEquals(4, upgraded.get("configVersion").getAsInt());
+        assertEquals(5, upgraded.get("configVersion").getAsInt());
         MOVES.forEach((name, path) -> {
             JsonElement expected = YOUNGER.contains(name) ? new JsonPrimitive(false) : features.get(name);
             assertEquals(expected, at(upgraded, path), name + " -> " + path);
@@ -172,6 +174,7 @@ class SpaceConfigUpgradeTest {
                         "configVersion",
                         "missions",
                         "recipes",
+                        "snacks",
                         "scoreboard",
                         "worlds",
                         "stations",
@@ -188,6 +191,26 @@ class SpaceConfigUpgradeTest {
         assertEquals(
                 "owner",
                 List.copyOf(upgraded.getAsJsonObject("vehicles").keySet()).getLast());
+    }
+
+    @Test
+    void layoutFourKeepsTheSwitchesOfTheLobbyUnderTheirNewNames() {
+        JsonObject upgraded = upgrade("""
+                {"configVersion": 4, "worlds": {"lobby": true, "lobbyHome": true, "mine": 7}, "trade": {"shop": true}}""");
+
+        assertEquals(5, upgraded.get("configVersion").getAsInt());
+        JsonObject worlds = upgraded.getAsJsonObject("worlds");
+        assertTrue(worlds.get("spaceStation").getAsBoolean());
+        assertTrue(worlds.get("spaceStationHome").getAsBoolean());
+        assertFalse(worlds.has("lobby") || worlds.has("lobbyHome"), worlds.toString());
+        assertEquals(7, worlds.get("mine").getAsInt(), "what somebody has added stays");
+        assertTrue(at(upgraded, "trade.shop").getAsBoolean());
+    }
+
+    @Test
+    void theNameOfTodayWinsOverTheOldOne() {
+        JsonObject upgraded = upgrade("{\"configVersion\": 4, \"worlds\": {\"lobby\": true, \"spaceStation\": false}}");
+        assertFalse(at(upgraded, "worlds.spaceStation").getAsBoolean());
     }
 
     /** It was removed with 39f25ce: the zones are always protected. */

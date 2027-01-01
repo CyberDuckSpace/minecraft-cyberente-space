@@ -163,6 +163,14 @@ class LobbyFallsTest {
         assertEquals(1, this.atSpawn.size());
     }
 
+    /** Where he was before the station became the main world there is nothing now. */
+    @Test
+    void whoJoinsFarAwayFromTheStationComesToTheSpawn() {
+        moves(at(812.5, 70, -340.5), at(812.5, 69.9, -340.5));
+        assertEquals(List.of(this.player), this.atSpawn);
+        verify(this.player, never()).setVelocity(any());
+    }
+
     @Test
     void belowTheStationThereIsNoFreeArc() {
         moves(at(2.5, 101, 0.5), at(3.5, 101, 0.5));

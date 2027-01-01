@@ -53,7 +53,7 @@ Mit `verdania`, angelegt wie [Erde, Nether und End](#erde-nether-und-end). Hin: 
 
 - **Landschaft:** Hügel, Seen und zwei Biome: Dschungel mit leuchtenden Bäumen, Hain aus Moos mit riesigen leuchtenden Pilzen. Normale Schwerkraft, überall Luft, von selbst keine Monster.
 - **Station:** Kuppel mit Silva, Nova und Vega, Schlafraum, Lager mit Stationskiste, drei Landeplätze und ein Gehege für gerettete Tiere. Nur sie ist geschützt.
-- **Portale** auf Verdania führen nirgendwohin. Nach dem Tod geht es ohne Bett zur Station von Verdania; ist die Lobby die Heimat, dorthin.
+- **Portale** auf Verdania führen nirgendwohin. Nach dem Tod geht es ohne Bett zur Station von Verdania; ist die Space Station die Heimat, dorthin.
 - **Leuchtharz** (`glow_resin`): in Klumpen im Boden, selten schaut einer heraus. Vega kauft es, höhere Stufen an der Upgrade-Bank brauchen es, solange `verdania` an ist.
 - **Tiere** (`verdaniaAnimals`): friedlich, wenige, mit eigenen Rufen. Körper und Zucht sind die der Verwandten. Ohne Resource Pack leuchten Blöcke und Pflanzen des Spiels auf ihnen. Junge leuchten
   erst, wenn sie groß sind, ein Papagei auf der Schulter nicht.
@@ -77,37 +77,87 @@ Mit `earth`, `nether` und `end` legt das Plugin die Welten einmal an und baut da
 
 - **Schutz:** nur die [Stationen und 30 Blöcke darum](stations.md#schutz). Überall sonst kann man abbauen und bauen (User, 2026-12-30). Den Drachen lassen die Wachen in Ruhe.
 - **Portale:** Erde und Nether führen zueinander, Endportale auf der Erde ins neue End, das Portal der Dracheninsel zur Erde. Tiere und Items gehen nicht hindurch. Die alten Welten bleiben unter sich.
-- **Tod:** Zurück geht es ins Bett, wenn es nicht in einer alten Welt steht, sonst zur Erdstation. Ist die Lobby die Heimat, dorthin.
+- **Tod:** Zurück geht es ins Bett, wenn es nicht in einer alten Welt steht, sonst zur Erdstation. Ist die Space Station die Heimat, dorthin.
 - **Reiseziel „Erde“:** Bis die neue Erde fertig ist, ist es die alte Hauptwelt, danach nur noch die neue.
 - **Ladezeit:** Beim Anlegen steht der Server still wie bei `/worlds generate`; wie lange, steht im Log. Zwischen zwei Welten liegen 5 Sekunden.
 - **Weiterer Planet:** `Planet`, ein Bauplan und ein Eintrag in `PlanetPlan.all`, der Rest folgt daraus.
 
-## Lobby
+## Space Station
 
-Die Hauptstation: leere Welt (`LOBBY`) mit einer schwebenden Raumstation: Glaskuppel (Radius 14) mit dem Spawn bei 0/101/0, vier Wege mit farbiger Linie, ein Ring (Radius 32) und vier Plattformen als
+Früher „Lobby“: eine leere Welt (`SPACE_STATION`) mit einer schwebenden Station: Glaskuppel (Radius 14) mit dem Spawn bei 0/101/0, vier Wege mit farbiger Linie, ein Ring (Radius 32) und vier Plattformen als
 Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden orange, Westen magenta). Alles liegt im Umkreis von 44 Blöcken.
 
-- **Anlegen und Bauen:** `/worlds generate lobby NORMAL LOBBY`, betreten mit `/worlds tp lobby`. Bauen dürfen Admins mit `/build`.
+- **Anlegen und Bauen:** `/worlds generate space_station NORMAL SPACE_STATION`, betreten mit `/worlds tp space_station`, oder gleich als [Hauptwelt](../configuration/worlds.md#space-station-als-hauptwelt). Bauen dürfen Admins mit `/build`.
 - **Schutz:** kein Schaden, kein Hunger, kein Bauen, keine Explosionen, kein Feuer, keine Mobs von selbst. Fahrzeuge gehen auf den Plattformen trotzdem.
 - **Hinunterfallen** (unter Höhe 76): Man wird im Bogen dorthin zurückgeschleudert, wo man zuletzt sicher stand, beim dritten Mal in Folge zum Spawn gebracht (nach 30 s auf der Station zählt es neu).
   Ist der Weg versperrt, wird man teleportiert.
 - **Grenze:** Wer darüber fliegt oder gleitet (64 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso zurückgestoßen, auch in Kreativ; frei sind nur Bauende und Zuschauer mit diesem Recht.
 - **Serverwechsel:** Wer von einem anderen Server kommt, landet hier; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
-- **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Raumstation · Tagseite“.
-- **Warps:** Hauptstation, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
+- **Menü:** [`/bases space_station`](stations.md#menü-einer-basis).
+- **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Space Station · Tagseite“.
+- **Warps:** Space Station, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
   [`worldWarps`](../configuration/switches.md#worlds).
 
 ### Heimat und Krankenstation
 
-Mit `lobbyHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Lobby; ein mitgenommenes Reittier bleibt in der Hauptwelt.
-Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln.
+Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Space Station; ein mitgenommenes Reittier bleibt in der Hauptwelt.
+Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
+Krankenstation aufwacht, auch mit Bett.
+
+## Spielecke
+
+Im Südosten der Space Station steht für jedes Spiel jemand vor seiner Wand, nur solange es offen ist: **Felix** (Lucky Block), **Tilda** (Zufallsrezepte) und **Turbo** (Autorennen), daneben die Rennecke mit Auto und Bestzeiten.
+Ein Klick führt hin, ebenso `/game` (Übersicht), `/menu` unter Spiele und `/game <spiel>`. Heraus geht es überall mit `/game leave`.
+
+- **Nachrüsten:** Die Ecke entsteht auch in Stationen, die es schon gibt, sobald eines der Spiele an ist (`lobby/GamesCorner`). Hat dort jemand gebaut, bleibt alles, wie es ist, und Felix und Tilda stehen nahe am Spawn.
+- **Eigener Spielmodus:** Lucky Block und Zufallsrezepte sind je ein [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe und eigener Tasche für Coins. **Die Bank ist überall dieselbe:** in einem Modus einzahlen, im anderen abheben. Startgeld, tägliche
+  Belohnung und Spielzeit gibt es je Spieler einmal, nicht je Modus. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Effekte
+  enden beim Verlassen. Beim Autorennen behält man, was man hat.
+
+## Lucky-Block-Inseln
+
+Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/game lucky` und Felix in der [Spielecke](#spielecke), zurück `/game leave`.
+
+- **Ablauf:** Man kommt mit leeren Händen auf die Startinsel, öffnet die vier Lucky Blocks dort und baut mit dem, was herauskommt, zur nächsten Insel. Auf jeder steht mindestens einer.
+- **Lucky Block:** violett mit Regenbogenrand und Fragezeichen, er leuchtet ([Aussehen](#aussehen-im-pack)). Abbauen öffnet ihn: zu je einem Drittel Gutes, ein Streich oder Gefahr, dazu immer ein paar Blöcke Wolle.
+- **Startinsel:** bleibt, wie sie ist, auch bei Explosionen, Feuer und Lava. Ihre Lucky Blocks kommen eine Minute nach dem Öffnen wieder, alle anderen gibt es einmal. Lava, Falltür, Feuerbälle,
+  Lohen und Schatztruhe kommen nur weiter draußen.
+- **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort.
+- **Getrennt vom Rest:** ein [eigener Spielmodus](#spielecke). Ein Bett setzt keinen Spawn.
+
+| Gut | Streich | Gefahr |
+|---|---|---|
+| Baumaterial, Werkstatt, Werkzeug, Rüstung, Schwert, Bogen, Essen, Schatz, Garten, Enderperlen, Tiere, drei Lucky Blocks, Heldenkräfte, Regenbogenbrücke, Schatztruhe | Hühnerregen, Abheben, Dunkelheit, Kürbis auf dem Kopf, Spinnweben, vertauschte Leiste, falsches TNT, schlechtes Essen, Fledermäuse, Zischen hinter dir, Trampolin, Schneemänner, Disco-Schafe, Schwindel, falsche Diamanten | TNT, Zombies, Creeper, geladener Creeper, Spinnenreiter, Silberfische, Höhlenspinnen, Hexe, Magmawürfel, Phantome, Gift, Ambosse, Gewitter, Sturmböe, Lohen, Lava, Falltür, Feuerbälle |
+
+### Aussehen im Pack
+
+Der Vertrag mit dem [Resource Pack](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#-lucky-block); wer etwas daran ändert, ändert beide Seiten.
+
+| Was | Wie | Ohne Pack ab 7.0.0 auf dem Server |
+|---|---|---|
+| Block (`LuckyLook`) | roter Pilzblock mit Haut oben, im Norden, Süden und Westen; darüber ein unsichtbarer Lichtblock | ockerfarbenes Froschlicht |
+| Item (`LuckyItem`) | roter Pilzblock mit `cyberente:lucky_block` in `custom_model_data` | Froschlicht mit demselben Eintrag |
+| Felix (`NpcSkin`) | Skin `cyberente:entity/npc/felix` | Figur des Spiels in Gelb |
+| Tilda, Turbo | Skins `cyberente:entity/npc/tilda` und `turbo` | Figuren in Blau und Rot |
+
+- **Welches Pack:** `BenchPack` fragt beim Start Core. Schon gesetzte Froschlichter bleiben Lucky Blocks, neue bekommen das neue Aussehen. Nach dem Wechsel zurück auf ein älteres Pack bleiben die neuen stehen und sehen dort aus wie ein Pilz.
+- **Wer das Pack ablehnt,** sieht einen roten Pilzblock mit weißen Punkten, auch er leuchtet.
+- **Verwechslung** (`LuckyPlacing`): In der Welt der Inseln setzt niemand gewöhnliche rote Pilzblöcke oder Froschlichter, und rote Riesenpilze wachsen dort nicht. Nur `/build` darf es. Anderswo ist der Block bloß Schmuck, ohne Licht.
+- **Nachbarn:** Ein neuer Pilzblock nimmt allen, die zusammenhängen, die Haut, nicht nur denen direkt daneben. Deshalb bricht `LuckyPhysics` das `BlockPhysicsEvent` des neuen ab, auch bei Befehlen und `/build`. Paper löst das Event für alle Welten aus, sobald jemand zuhört: Angemeldet wird es erst mit der ersten Lucky-Welt. Wird der Platz über einem Lucky Block wieder frei, kommt das Licht zurück. Kolben schieben Lucky Blocks nicht.
 
 ## Welten verwalten
 
-Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden: [`/worlds`](../commands.md), `/menu` (Welten). Generatoren: `MOON`, `MARS`, `LOBBY`, `LUCKY_BLOCK`, `TEST`.
+Welten anlegen, entladen, löschen und betreten, Gruppen mit eigenem Inventar bilden: [`/worlds`](../commands.md), `/menu` (Welten). Generatoren: `MOON`, `MARS`, `SPACE_STATION`, `LUCKY_ISLANDS`. `LOBBY` gilt für vorhandene Welten weiter.
 
 ## Zufallsrezepte-Welt
 
-In einer eigenen Welt ergibt jedes Rezept an Werkbank und Crafter ein anderes Item, fest pro Welt und Seed. `/recipes` zeigt, was man schon entdeckt hat. Endertruhen und Portale
-sind gesperrt; Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …) bleiben normal. [Einrichten](../configuration/worlds.md#zufallsrezepte),
-[Technik](../random-recipes.md).
+Ein Spielmodus (`recipes`): eine normale Überlebenswelt, in der jedes Rezept an Werkbank und Crafter ein anderes Item ergibt. Hin führen `/game recipes` und Tilda in der [Spielecke](#spielecke), zurück `/game leave`.
+
+- **Jeden Montag um 4 Uhr** (Zeit des Servers) sind die Rezepte neu gemischt, auch wenn der Server da aus war. Wer dort ist, erfährt es sofort, alle anderen beim nächsten Besuch. Welt, Bauten und Items bleiben, nur die
+  Entdeckungen beginnen von vorn. Wer gerade craftet, behält seine Zutaten und sieht das neue Ergebnis.
+- **Entdeckungen:** `/game recipes list` zeigt, was man diese Woche herausgefunden hat.
+- **Platz:** Wer wiederkommt, steht dort, wo er zuletzt war. Wer stirbt, wacht in seinem Bett von dort auf, sonst am Spawn der Welt. Das Bett in Space bleibt davon unberührt.
+- **Getrennt vom Rest:** ein [eigener Spielmodus](#spielecke).
+- **Normal bleiben** Sonderrezepte (Färben, Reparieren, Karten kopieren, Feuerwerk …), Ofen, Steinsäge, Schmiedetisch und Brauen.
+
+[Einrichten](../configuration/worlds.md#zufallsrezepte), [Technik](../random-recipes.md).

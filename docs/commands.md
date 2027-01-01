@@ -9,14 +9,14 @@
 | `/vehicle` | `/vh` | Im Fahrzeug das [Bordmenü](features/vehicles.md#bedienung), zu Fuß Hupen und Steuerung. Fahrzeuge kommen aus dem Shop, von der Werkbank oder mit [`/give`](#items-mit-give) | `cyberente.vehicle` | alle |
 | `/vehicle horn [kind]` | – | Wählt eine Hupe und spielt sie dir vor; ohne Art kommt das Menü. Autos: `classic`, `melody`, `bell`, `siren`. Bus: `truck`, `bus`, `door_chime`. Boote: `boat`, `foghorn`, `ship_bell`. Raumschiffe: `ufo`, `pulse`, `red_alert`. Flugzeuge: `air_horn`, `cabin_chime`, `propeller`. Gilt je Server oder Gruppe von `settings`, auch in Fahrzeugen mit eigener Hupe | `cyberente.vehicle` | alle |
 | `/vehicle beam\|flash\|rocket\|laser\|animals\|bite\|honk` | – | Wie die Taste im Fahrzeug, das du fährst: Strahl weiterschalten, Blitz des UFOs, Rakete, Laser, Tier absetzen (UFO) oder aufnehmen (Rettungsschiff), Zubeißen des Kampfautos, Hupe. Vorgeschlagen wird nur, was es kann | `cyberente.vehicle` | alle |
-| `/vehicle fly [earth\|lobby\|moon\|mars\|end\|verdania]` | – | Reiseziel wählen oder direkt hinfliegen; vor dem Abflug bricht `/vehicle fly` den Start ab | `cyberente.vehicle` | alle |
+| `/vehicle fly [earth\|space_station\|moon\|mars\|end\|verdania]` | – | Reiseziel wählen oder direkt hinfliegen; vor dem Abflug bricht `/vehicle fly` den Start ab | `cyberente.vehicle` | alle |
 | `/vehicle cargo` | – | Öffnet den Laderaum deines Frachters oder Frachtflugzeugs, mit `cargoBoxes` auch die Boxen in UFO und Rettungsschiff, egal auf welchem Platz du sitzt | `cyberente.vehicle` | alle |
-| `/mission` | `/miss` | Fenster mit deinen angenommenen Missionen: Stand, Ziel und Abgabe, Kompass dorthin, verfolgen, abbrechen, Level | `cyberente.missions` | alle |
-| `/mission track <Mission>` | `/miss track` | Diese angenommene Mission verfolgen, z. B. `rescue_cows`; die bisherige ruht und behält ihren Stand | `cyberente.missions` | alle |
-| `/mission cancel [Mission]` | `/miss cancel` | Eine Mission kostenlos abbrechen, ohne Angabe die aktive; vorher kommt eine Rückfrage. Die Mission der Party endet damit für alle | `cyberente.missions` | alle |
-| `/mission share [Mission]` | `/miss share` | Eine eigene laufende Mission mit der Party teilen, ohne Angabe die aktive; gemeinsam oder jeder für sich. Der Stand bleibt ([Regeln](features/missions.md#missionen-in-der-party)) | `cyberente.missions` | alle |
-| `/mission level` | `/miss level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
-| `/mission admin show <Spieler>` | `/miss admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
+| `/mission` | `/mis` | Fenster mit deinen angenommenen Missionen: Stand, Ziel und Abgabe, Kompass dorthin, verfolgen, abbrechen, Level | `cyberente.missions` | alle |
+| `/mission track <Mission>` | `/mis track` | Diese angenommene Mission verfolgen, z. B. `rescue_cows`; die bisherige ruht und behält ihren Stand | `cyberente.missions` | alle |
+| `/mission cancel [Mission]` | `/mis cancel` | Eine Mission kostenlos abbrechen, ohne Angabe die aktive; vorher kommt eine Rückfrage. Die Mission der Party endet damit für alle | `cyberente.missions` | alle |
+| `/mission share [Mission]` | `/mis share` | Eine eigene laufende Mission mit der Party teilen, ohne Angabe die aktive; gemeinsam oder jeder für sich. Der Stand bleibt ([Regeln](features/missions.md#missionen-in-der-party)) | `cyberente.missions` | alle |
+| `/mission level` | `/mis level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
+| `/mission admin show <Spieler>` | `/mis admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
 | `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es wie immer beim Missionsleiter | `cyberente.missions.admin` | OP |
 | `/mission admin cancel\|fail <Spieler> <Mission> [confirm]` | – | Abbrechen (ohne Pause) oder scheitern lassen (mit Pause), bei der Mission der Party für alle. Ohne `confirm` steht nur da, was verloren geht | `cyberente.missions.admin` | OP |
 | `/mission admin unlock\|lock <Spieler> <Mission>` | – | Mission ohne ihre Bedingungen freischalten oder das zurücknehmen | `cyberente.missions.admin` | OP |
@@ -30,27 +30,32 @@
 | `/suit scan` | – | Zeigt mit dem Scanner im Helm die Erze um dich herum | `cyberente.suit` | alle |
 | `/suit toggle <modul>` | – | Schaltet ein getragenes Modul aus oder wieder an | `cyberente.suit` | alle |
 | `/npc create shop\|sell [angebot]` | – | Aus [Core](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/npc.md): stellt dort, wo du stehst, eine weitere Nova auf, mit `sell` Vega (Schalter `selling`). `/npc remove` entfernt sie. Die in den Stationen stehen von selbst da | `cyberente.npc` | OP |
-| `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration/shop.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, eine Station (`lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg`) oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP |
-| `/race` | – | Öffnet die Rennen: offene Rennen, eigenes erstellen, allein auf Zeit, Bestzeiten; im Warteraum und im Rennen das passende Menü | `cyberente.race` | alle |
-| `/race join [spieler]` | – | Kommt zum Rennen, auf das dieser Spieler wartet | `cyberente.race` | alle |
-| `/race leave` | – | Verlässt den Warteraum oder das Rennen | `cyberente.race` | alle |
-| `/race reset` | – | Bringt dich mit dem Auto zum letzten Tor | `cyberente.race` | alle |
+| `/npc set shop\|sell [angebot]` | – | Ändert das [Angebot](configuration/shop.md#angebot-eines-npcs) des NPCs, den du ansiehst: `all`, eine Station (`space_station`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg`) oder eine Nebenbasis. Schleichen und Anklicken öffnet ein Menü dafür | `cyberente.npc` | OP |
+| `/game` | – | Übersicht aller offenen [Spiele](features/worlds.md#spielecke), ein Klick führt hin | `cyberente.game` | alle |
+| `/game leave` | – | Aus dem Spiel, in dem man ist: von den Inseln und aus der Welt der Zufallsrezepte zum Spawn, aus Warteraum oder Rennen heraus | `cyberente.game` | alle |
+| `/game lucky` | – | Zu den [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln), mit dem Inventar von dort. Nur mit `luckyIslands` | `cyberente.lucky` | alle |
+| `/game recipes` | – | In die Welt der [Zufallsrezepte](features/worlds.md#zufallsrezepte-welt), an den Platz vom letzten Mal. Nur mit `recipes` | `cyberente.recipes` | alle |
+| `/game recipes list [seite]` | – | In dieser Welt: was du diese Woche schon entdeckt hast (Rezept → Ergebnis), 10 je Seite | `cyberente.recipes` | alle |
+| `/game recipes admin reshuffle <welt> [seed]` | – | Macht eine normale Welt zur Welt der Zufallsrezepte oder mischt sie neu, ohne Seed zufällig | `cyberente.recipes.admin` | OP |
+| `/game recipes admin disable <welt>` | – | In der Welt gelten wieder die normalen Rezepte | `cyberente.recipes.admin` | OP |
+| `/game race` | – | Öffnet die Rennen: offene Rennen, eigenes erstellen, allein auf Zeit, Bestzeiten; im Warteraum und im Rennen das passende Menü | `cyberente.race` | alle |
+| `/game race join [spieler]` | – | Kommt zum Rennen, auf das dieser Spieler wartet | `cyberente.race` | alle |
+| `/game race reset` | – | Bringt dich mit dem Auto zum letzten Tor | `cyberente.race` | alle |
+| `/npc create <lucky\|recipes\|race>` | – | Stellt einen weiteren Felix, eine Tilda oder einen Turbo auf; ein Klick führt zum Spiel | `cyberente.npc` | OP |
 | `/auction` | – | Öffnet das Auktionshaus: alle Angebote, nach Sorte, suchen, verkaufen, eigene Angebote, Abholaufträge. Ist nur `pickupOrders` an, öffnet es die Aufträge | `cyberente.auction` | alle |
-| `/auction sell [preis]` | – | Bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Nur in der Lobby und auf Welten mit einer Station | `cyberente.auction` | alle |
+| `/auction sell [preis]` | – | Bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Nur in der Space Station und auf Welten mit einer Station | `cyberente.auction` | alle |
 | `/auction search [name]` | – | Sucht im englischen Namen (`diamond`) und im eigenen Namen vom Amboss | `cyberente.auction` | alle |
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags` | – | Stellt einen Auktionator (wie `/auction`) oder Iris mit dem Flaggen-Shop auf | `cyberente.npc` | OP |
-| `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Lobby, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
-| `/return` | – | Aus der Lobby an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
-| `/bases [base]` | – | Stationen und entdeckte Nebenbasen auf Mond und Mars mit Koordinaten, von den anderen nur die Anzahl. Mit Name oder im Menü ist es dein [Ziel](features/stations.md#ziel-und-kompass). Nur mit `bases` | `cyberente.bases` | alle |
+| `/build` | – | Schaltet für dich das Bauen in geschützten Zonen an und aus (Space Station, Stationen, Landeplätze, Gang); endet, wenn du den Server verlässt | `cyberente.build` | OP |
+| `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
+| `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |
+| `/bases <base>` | `/base <base>` | Menü der Basis, z. B. `space_station`, `moon_station`, `aurora` oder `quakenburg`: was sie ist, Kompass, Warp und was es dort gibt. Die Konsole liest es als Text | `cyberente.bases` | alle |
+| `/bases <base> compass` | `/base <base> compass` | Macht die Basis ohne Menü zu deinem [Ziel](features/stations.md#ziel-und-kompass) | `cyberente.bases` | alle |
+| `/bases quakenburg tour` | `/base quakenburg tour` | Startet Fridolins Führung, nur in der Stadt. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
+| `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
-| `/town` | – | Fridolins Menü in Quakenburg: Führung starten oder beenden, Bestzeiten auf dem Teich, ob er dich grüßt. Nur mit dem Schalter `duckTown` | `cyberente.town` | alle |
-| `/town tour` | – | Startet die Führung durch Quakenburg, nur dort | `cyberente.town` | alle |
-| `/town guide on\|off` | – | Ob Fridolin dich grüßt, wenn du in die Stadt kommst | `cyberente.town` | alle |
-| `/recipes [seite]` | – | In einer Zufallsrezepte-Welt: was du dort schon entdeckt hast (Rezept → Ergebnis), 10 je Seite | `cyberente.recipes` | alle |
-| `/recipes reshuffle <welt> [seed]` | – | Schaltet Zufallsrezepte in der Welt ein und mischt sie neu, ohne Seed zufällig (Welt aus `worlds.json`); warnt ohne eigene Welt-Gruppe | `cyberente.recipes.admin` | OP |
-| `/recipes disable <welt>` | – | In der Welt gelten wieder die normalen Rezepte | `cyberente.recipes.admin` | OP |
 | `/flag item <design> [größe] [anzahl]` | `/flags` | Gibt dir Flaggen-Items. Größe: `klein`, `mittel` (Standard), `gross`, eine Länge in Blöcken (`4`, `2,5`) oder Länge × Höhe (`4x2`), siehe [Flaggen](features/flags.md#setzen-und-entfernen) | `cyberente.flag` | alle |
 | `/flag remove\|list\|designs` | `/flags` | Angeschaute Flagge entfernen, Flaggen in der Welt, verfügbare Flaggen | `cyberente.flag` | alle |
 | `/flag give <spieler> <design> [größe] [anzahl]` | `/flags` | Gibt einem anderen Spieler Flaggen-Items | `cyberente.flag.give` | OP |
@@ -78,6 +83,7 @@
 | `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
 | `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | |
 | `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` | |
+| `half_bread`, `quarter_bread`, `rett_bread`, `drill_bread`, `bire_bread`, `cola_potion`, `lucky_block` | |
 
 Farben heißen wie die 16 Farbstoffe (`red`, `light_blue`, `brown` …), Modelle wie in der [`vehicle.json`](configuration/vehicles.md#vehiclejson).
 

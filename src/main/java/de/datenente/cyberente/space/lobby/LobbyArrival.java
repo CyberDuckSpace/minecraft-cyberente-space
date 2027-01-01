@@ -27,18 +27,16 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.worlds.SavedPlace;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import de.datenente.cyberente.travel.TravelFade;
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -46,8 +44,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -57,12 +53,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LobbyArrival implements Listener {
 
-    private static final NamespacedKey WORLD_KEY = SpaceKeys.of("last_world");
-
-    /** x, y, z, yaw and pitch. */
-    private static final NamespacedKey PLACE_KEY = SpaceKeys.of("last_place");
-
-    private static final int PLACE_SIZE = 5;
+    private static final SavedPlace LAST = new SavedPlace(SpaceKeys.of("last_world"), SpaceKeys.of("last_place"));
 
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
@@ -101,11 +92,11 @@ public final class LobbyArrival implements Listener {
 
     private void arrived(Player player, Location last) {
         // Who left from the lobby may still have a place to go back to
-        if (!LobbyGenerator.isLobby(last.getWorld())) save(player, last);
+        if (!LobbyGenerator.isLobby(last.getWorld())) LAST.save(player, last);
         Location place = read(player);
         player.sendMessage(
                 place == null
-                        ? this.messages.text("lobby.arrived")
+                        ? this.messages.text("space-station.arrived")
                         : wayBack(this.messages, place, Bukkit.getWorlds().getFirst()));
     }
 
@@ -114,8 +105,8 @@ public final class LobbyArrival implements Listener {
         World world = place.getWorld();
         String name = Planet.of(world)
                 .map(planet -> messages.raw(planet.nameKey()))
-                .orElseGet(() -> world.equals(mainWorld) ? messages.raw("lobby.main-world") : world.getName());
-        return messages.text("lobby.arrived-return", name, place.getBlockX(), place.getBlockZ());
+                .orElseGet(() -> world.equals(mainWorld) ? messages.raw("space-station.main-world") : world.getName());
+        return messages.text("space-station.arrived-return", name, place.getBlockX(), place.getBlockZ());
     }
     // endregion
 
@@ -127,12 +118,12 @@ public final class LobbyArrival implements Listener {
     /** For {@code /return}, on the player's thread. */
     void goBack(Player player) {
         if (!LobbyGenerator.isLobby(player.getWorld())) {
-            this.messages.send(player, "lobby.return.only-in-station");
+            this.messages.send(player, "space-station.return.only-in-station");
             return;
         }
         Location last = read(player);
         if (last == null) {
-            this.messages.send(player, "lobby.return.nothing");
+            this.messages.send(player, "space-station.return.nothing");
             return;
         }
         last.getWorld()
@@ -145,12 +136,13 @@ public final class LobbyArrival implements Listener {
 
     private void goBack(Player player, Optional<Location> ground) {
         if (ground.isEmpty()) {
-            this.messages.send(player, "lobby.return.unsafe");
+            this.messages.send(player, "space-station.return.unsafe");
             return;
         }
         player.leaveVehicle();
         travel(player, ground.get()).thenAccept(moved -> {
-            if (moved) this.scheduler.runOn(player, () -> this.messages.send(player, "lobby.return.done"), null);
+            if (moved)
+                this.scheduler.runOn(player, () -> this.messages.send(player, "space-station.return.done"), null);
         });
     }
 
@@ -182,35 +174,14 @@ public final class LobbyArrival implements Listener {
     @EventHandler
     public void onChangedWorld(WorldChangedEvent event) {
         if (!LobbyGenerator.isLobby(event.getFrom())) return;
-        PersistentDataContainer data = event.getPlayer().getPersistentDataContainer();
-        data.remove(WORLD_KEY);
-        data.remove(PLACE_KEY);
-    }
-
-    private static void save(Player player, Location last) {
-        PersistentDataContainer data = player.getPersistentDataContainer();
-        data.set(WORLD_KEY, PersistentDataType.STRING, last.getWorld().getUID().toString());
-        data.set(
-                PLACE_KEY,
-                PersistentDataType.LIST.doubles(),
-                List.of(last.x(), last.y(), last.z(), (double) last.getYaw(), (double) last.getPitch()));
+        LAST.forget(event.getPlayer());
     }
 
     /** Null without one, or if its world is gone or hidden. */
     private @Nullable Location read(Player player) {
-        PersistentDataContainer data = player.getPersistentDataContainer();
-        String id = data.get(WORLD_KEY, PersistentDataType.STRING);
-        List<Double> place = data.get(PLACE_KEY, PersistentDataType.LIST.doubles());
-        if (id == null || place == null || place.size() != PLACE_SIZE) return null;
-        World world = Bukkit.getWorld(UUID.fromString(id));
-        if (world == null || this.home.isHidden(world)) return null;
-        return new Location(
-                world,
-                place.get(0),
-                place.get(1),
-                place.get(2),
-                place.get(3).floatValue(),
-                place.get(4).floatValue());
+        return LAST.read(player)
+                .filter(place -> !this.home.isHidden(place.getWorld()))
+                .orElse(null);
     }
     // endregion
 }

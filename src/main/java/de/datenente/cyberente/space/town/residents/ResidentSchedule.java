@@ -39,7 +39,7 @@ final class ResidentSchedule {
     private static final int MORNING = 23_000;
 
     /** They do not all leave at once. */
-    private static final int ONE_AFTER_THE_OTHER = 50;
+    private static final int ONE_AFTER_THE_OTHER = 45;
 
     /** Until they look at the clock again. */
     private static final int NIGHT_STAY = 200;

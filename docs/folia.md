@@ -39,9 +39,10 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Schutz und seine Grenze | Schutz in den Events. Grenze alle 10 Ticks je Spieler, Umrisse je Gebäude einmal berechnet, ohne Blöcke | `worlds/WorldRules`, `StationZone`, `ZoneBorder` |
 | Neben- und kaputte Basen | `ChunkLoadEvent` meldet per `runGlobal` nur den Platz, die Chunk-Erzeugung fasst nichts an; gebaut wird eine nach der anderen. Beute im `LootGenerateEvent`, der Space Coin danach per `runAt(kiste)` | `bases/` |
 | Kompass | alle 10 Ticks am Spieler; eine andere Welt fällt im Takt auf. Nach einem Tod zeigen gewöhnliche Kompasse erst nach dem nächsten Weltwechsel oder Beitritt zur Hauptbasis (kein `PlayerRespawnEvent`) | `compass/WayCompass` |
-| Lobby | Schutz in den Events; Zurückschleudern im Thread des Spielers. Der Generator baut je Chunk, ohne Tasks | `lobby/LobbyRules`, `LobbyFalls`, `LobbyGenerator` |
-| Lobby als Heimat | `AsyncPlayerSpawnLocationEvent` in einem eigenen Thread, gefragt per `runGlobal` (höchstens 5 s). `PlayerRespawnEvent` meldet Folia nicht, es kann aber auch keine Lobby neben der Hauptwelt laden | `lobby/LobbyHome`, `LobbyRevival` |
+| Space Station | Schutz in den Events; Zurückschleudern im Thread des Spielers. Der Generator baut je Chunk, ohne Tasks | `lobby/LobbyRules`, `LobbyFalls`, `LobbyGenerator` |
+| Space Station als Heimat | `AsyncPlayerSpawnLocationEvent` in einem eigenen Thread, gefragt per `runGlobal` (höchstens 5 s). `PlayerRespawnEvent` meldet Folia nicht: nach jedem Tod wartet ein Timer am Spieler auf die Rückkehr, dann geht es per `teleportAsync` weiter | `lobby/LobbyHome`, `LobbyRevival`, `worlds/FoliaRespawns` |
 | Warps | Orte in `ConcurrentHashMap`s, gefüllt im globalen Thread, sobald ein Bauwerk fertig ist | `warps/` |
+| Lucky-Block-Inseln | Öffnen einen Tick nach dem Abbau per `runOn(player)`; jeder Block und jedes Mob wird vorher auf die eigene Region geprüft. Startblöcke: `runGlobalTimer` alle 3 s, je Spieler, dann `runAt(platz)`. Aussehen und Licht der Lucky Blocks: nur im `BlockPhysicsEvent`, ohne Tasks. Nach dem Tod zurück zum Start über `FoliaRespawns` | `lucky/` |
 | Lager | offenes Lager jeden Tick vergleichen, jede Sekunde und beim Schließen speichern; je Spieler eins nach dem anderen (`StorageQueue`) | `storage/` |
 | Stationskiste | jeder sieht Kopien, Klicks sind immer abgebrochen. Die Antwort kommt über `runGlobal`, auch wenn der Spieler neu da ist. Neues von anderen Servern: `runAsyncTimer` je Sekunde, nur offene Seiten | `stationchest/`, `waiting/` |
 
@@ -69,16 +70,19 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Upgrade-Bank | Fenster mit einem Task je Tick am Spieler, Klicks wirken einen Tick später. Das Teil auf der Bank steht in den Daten des Spielers | `suit/bench/BenchDesk` |
 | Auktionshaus, Abholaufträge | alle 30 s `runAsyncTimer` für Abgelaufenes und Unterbrochenes. Unterwegs je Sekunde je Fahrer den Frachter in der Nähe suchen | `auction/`, `freight/`, `payments/` |
 | Flaggen | Spawnen per `runAt(mast)`, Animation am Anker, Aufräumen beim Disable nur auf Paper. Der Wind hat keinen gemeinsamen Zustand und liest nur geladene Chunks der eigenen Region | `flags/` |
-| Zufallsrezepte, Huhn | Events im Thread von Spieler oder Block; Huhn 100 Schritte zu 2 Ticks, Belohnung per `runAt(target)` | `recipes/`, `chicken/` |
+| Spielecke | Erst die Rennecke, dann die Terrasse über `LobbyExtension` (Snapshots, `runAt(chunk)`), danach bekommt jede Figur ihren Platz; gestartet per `runGlobal` | `lobby/GamesCorner`, `games/` |
+| Zufallsrezepte | Craften im Thread von Spieler oder Block. Ein `runGlobalTimer` je Sekunde sieht nach der Woche und sagt es jedem Spieler per `runOn(player)`. Letzter Platz im `EntityRemoveFromWorldEvent`, Ankunft per `getChunkAtAsync` und `runAt(platz)`. Nach dem Tod weiter über `FoliaRespawns` | `recipes/` |
+| Huhn | Huhn 100 Schritte zu 2 Ticks, Belohnung per `runAt(target)` | `chicken/` |
 | Schalter | `runGlobal`; Fahrzeuge entfernen per `runOn(seat)`. Der Zustand ist `volatile` und wird bei jedem Ereignis gefragt | `features/Features` |
 
 ## Servertests
 
-`./gradlew serverTest -PtestFolia -PtestServer=26.3` spielt dieselben Prüfungen auf Folia, auch mit Spielern ohne Client. Grundlagen stehen in der
+`./gradlew serverTestShards -PtestFolia` spielt dieselben Prüfungen auf Folia, auch mit Spielern ohne Client. Grundlagen stehen in der
 [Folia-Doku von CyberEnte](https://github.com/CyberDuckSpace/minecraft-cyberente/blob/master/docs/folia.md).
 
 - **Welten:** Im Betrieb legt Folia keine an, beim Start aber jede Dimension eines Datapacks. `prepareWorlds` in `build.gradle` schreibt sie, samt Generator in der `bukkit.yml`.
   Sie heißen `world_minecraft_<name>`, also immer über `SpaceServerTest.world(name)` holen.
+- **Station als Hauptwelt:** `-PtestStation` startet einen Server ohne normale Welt und prüft nur `StationServerChecks`, auch auf Paper. Die Welten heißen dort `space_station_minecraft_<name>`.
 - **Threads:** Was ein Spieler tut, läuft in `player.act(…)`, Blöcke und Entities in `at(ort, …)`.
 - **Gleichzeitig** läuft, was sich nicht stört: `together(…)` gibt jeder Reihe einen eigenen Ort und eigene Spieler, geschaltet wird darin nichts. So hat jede Reihe der Teichbahn
   ihren eigenen Teich (`CablePond`).

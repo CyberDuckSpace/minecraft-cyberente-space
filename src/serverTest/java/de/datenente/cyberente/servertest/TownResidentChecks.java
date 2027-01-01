@@ -27,7 +27,6 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.moon.station.BlockPos;
-import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.TownLayout.Spot;
 import de.datenente.cyberente.space.town.TownPlace;
@@ -100,27 +99,36 @@ final class TownResidentChecks {
     void run() {
         this.server.check("there is a town", this::build);
         RoleActions actions = new RoleActions();
-        this.ducks = new Ducks(
-                this.server, this.scheduler, new NpcViewers(player -> false, player -> false, player -> false));
+        this.ducks = new Ducks(this.server, this.scheduler, BedrockDuckChecks.VIEWERS, BedrockDuckChecks::hasModels);
         Residents residents =
                 new Residents(this.ducks, actions, new DuckSpeech(this.server.texts()), this.enabled::get);
         this.server.getServer().getPluginManager().registerEvents(this.ducks, this.server);
         this.server.getServer().getPluginManager().registerEvents(residents, this.server);
         residents.start();
-        this.server.check("eighteen ducks move in, each of them once", () -> {
-            BlockPos floor = new BlockPos(MIDDLE, this.middle.getBlockY(), MIDDLE);
-            residents.moveInto(new TownPlace(this.middle.getWorld().getUID(), floor, this.town.layout()));
+        this.server.check("all ducks move in, each of them once", () -> {
+            residents.moveInto(new TownPlace(this.middle.getWorld().getUID(), floor(), this.town.layout()));
             allAreThere();
         });
         this.server.check("nothing of a duck is saved, and all of it rides on it", this::isWhole);
         this.server.check("ducks walk and swim, and never leave the ground", this::moves);
         this.server.check("a click gets a sentence or what the role does", () -> clicks(actions));
+        new BedrockDuckChecks(
+                        this.server,
+                        this.ducks,
+                        new TownPlace(this.middle.getWorld().getUID(), floor(), this.town.layout()))
+                .run();
+        ChickChecks chicks = new ChickChecks(
+                this.server, new TownPlace(this.middle.getWorld().getUID(), floor(), this.town.layout()), this::time);
+        chicks.run();
         this.server.check("at night everybody is at home", this::sleeps);
         this.server.check("a duck that was removed comes back", this::comesBack);
         this.server.check("no duck stays when its chunk is unloaded, and none comes twice", this::reloads);
         this.server.check("what an earlier start left behind goes", this::sweeps);
-        this.server.check("switched off everybody is gone", () -> {
-            this.enabled.set(false);
+        this.server.check("switched off everybody is gone, the chicks too", () -> {
+            chicks.whileSeen(() -> {
+                this.enabled.set(false);
+                BaseChecks.patiently(() -> marked().isEmpty(), "somebody stays");
+            });
             BaseChecks.patiently(() -> marked().isEmpty(), "somebody stays");
             Thread.sleep(2000);
             isTrue(marked().isEmpty(), "somebody comes back");
@@ -168,6 +176,10 @@ final class TownResidentChecks {
                 world.getBlockAt(x, ground, z).setType(Material.GRASS_BLOCK, false);
             }
         }
+    }
+
+    private BlockPos floor() {
+        return new BlockPos(MIDDLE, this.middle.getBlockY(), MIDDLE);
     }
 
     private record ChunkPos(int x, int z) {}
@@ -399,7 +411,7 @@ final class TownResidentChecks {
         return doors.stream().anyMatch(door -> door.distance(duck.toVector()) < 0.1);
     }
 
-    private void time(long time) throws Exception {
+    void time(long time) throws Exception {
         this.server.onServer(() -> {
             // No monsters for the players of other checks
             this.middle.getWorld().setSpawnFlags(false, true);

@@ -59,10 +59,12 @@ final class CommandSetup {
             Feature.EARTH,
             Feature.DUCK_TOWN,
             Feature.VERDANIA,
-            Feature.LOBBY,
+            Feature.SPACE_STATION,
+            Feature.LUCKY_ISLANDS,
             Feature.SUIT,
             Feature.CHICKEN,
             Feature.RECIPES,
+            Feature.SNACKS,
             Feature.FLAGS,
             Feature.WORLDS,
             Feature.SCOREBOARD,
@@ -120,6 +122,11 @@ final class CommandSetup {
 
     void register(List<Command> commands) {
         this.context.cyberEnte().getHelp().addCommands(commands);
+        registerQuietly(commands);
+    }
+
+    /** For commands of before that still work: the help does not list them. */
+    void registerQuietly(List<Command> commands) {
         this.context
                 .plugin()
                 .getLifecycleManager()

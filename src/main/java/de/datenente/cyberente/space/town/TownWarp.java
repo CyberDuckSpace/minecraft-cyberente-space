@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.town;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.warps.FixedWarp;
 import de.datenente.cyberente.warps.Warps;
@@ -35,8 +36,6 @@ import org.bukkit.Material;
 /** The warp into the town, as long as there is one and it is switched on. */
 final class TownWarp {
 
-    static final String ID = "quakenburg";
-
     private final Towns towns;
     private final BooleanSupplier enabled;
 
@@ -46,7 +45,14 @@ final class TownWarp {
     }
 
     void addTo(Warps warps, Messages messages) {
-        warps.add(new FixedWarp(ID, messages.text("warp.quakenburg"), Material.LILY_PAD, this::arrival));
+        warps.add(new FixedWarp(Towns.ID, messages.text("warp.quakenburg"), Material.LILY_PAD, this::arrival));
+    }
+
+    /** The town as a base for {@code /bases}, as long as the warp is there. From any thread. */
+    Optional<OfficialBase> base(Messages messages) {
+        return arrival()
+                .map(place -> new OfficialBase(
+                        Towns.ID, messages.text("warp.quakenburg"), OfficialBase.Kind.TOWN, place, true));
     }
 
     /** From any thread. */

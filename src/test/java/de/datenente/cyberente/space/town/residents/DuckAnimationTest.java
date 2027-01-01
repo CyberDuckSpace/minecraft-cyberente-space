@@ -69,7 +69,7 @@ class DuckAnimationTest {
     @Test
     void theFeetStayWhereTheDuckIs() {
         for (float yaw : new float[] {0, 90, -135}) {
-            Transformation look = DuckBody.transformation(new Pose(1, 5, 3, 0), yaw);
+            Transformation look = DuckBody.transformation(DuckSize.DUCK, new Pose(1, 5, 3, 0), yaw);
             Vector3f feet = look.getLeftRotation()
                     .transform(new Vector3f(0, -0.5f, 0))
                     .add(look.getTranslation())
@@ -81,7 +81,7 @@ class DuckAnimationTest {
     /** An item looks forward with its north side, which a display turns to the south. West is 90 degrees. */
     @Test
     void theDuckLooksWhereItGoes() {
-        Vector3f front = DuckBody.transformation(new Pose(0, 0, 0, 0), 90)
+        Vector3f front = DuckBody.transformation(DuckSize.DUCK, new Pose(0, 0, 0, 0), 90)
                 .getLeftRotation()
                 .transform(new Vector3f(0, 0, 1));
         assertTrue(front.distance(-1, 0, 0) < 0.001, front.toString());

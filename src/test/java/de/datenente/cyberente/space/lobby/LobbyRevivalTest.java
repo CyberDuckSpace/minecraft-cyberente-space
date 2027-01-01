@@ -35,9 +35,11 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.warps.WarpCommand;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -66,7 +68,7 @@ class LobbyRevivalTest {
     private boolean warps = true;
     private final LobbyHome home = new LobbyHome(this.plugin, this.scheduler, () -> this.isHome);
     private final LobbyRevival revival =
-            new LobbyRevival(this.scheduler, this.messages, this.home, this.bay, () -> this.warps);
+            new LobbyRevival(this.scheduler, this.messages, this.home, this.bay, TestModes.space(), () -> this.warps);
     private MockedStatic<Bukkit> bukkit;
 
     @BeforeEach
@@ -74,6 +76,8 @@ class LobbyRevivalTest {
         this.bukkit = mockStatic(Bukkit.class);
         this.bukkit.when(Bukkit::getWorlds).thenReturn(List.of(this.main, this.moon, this.lobby));
         when(this.lobby.getGenerator()).thenReturn(new LobbyGenerator(block -> null));
+        when(this.player.getWorld()).thenReturn(this.moon);
+        when(this.moon.getName()).thenReturn("moon");
         when(this.lobby.getSpawnLocation()).thenAnswer(call -> new Location(this.lobby, 0, 101, 0));
         when(this.bay.arrival(this.lobby)).thenReturn(Optional.of(this.capsule));
         when(this.player.hasPermission(WarpCommand.PERMISSION)).thenReturn(true);
@@ -109,7 +113,7 @@ class LobbyRevivalTest {
     void withoutABayTheySpawnInTheHall() {
         when(this.bay.arrival(this.lobby)).thenReturn(Optional.empty());
         assertEquals(this.spawn, respawns(this.moon, true, false, RespawnReason.DEATH));
-        verify(this.messages).send(this.player, "lobby.revived-warp");
+        verify(this.messages).send(this.player, "space-station.revived-warp");
     }
 
     @Test
@@ -127,10 +131,35 @@ class LobbyRevivalTest {
     @Test
     void theGreetingNamesWarpsOnlyToThoseWhoHaveThem() {
         respawns(this.moon, false, false, RespawnReason.DEATH);
-        verify(this.messages).send(this.player, "lobby.revived-warp");
+        verify(this.messages).send(this.player, "space-station.revived-warp");
         this.warps = false;
         respawns(this.moon, false, false, RespawnReason.DEATH);
-        verify(this.messages).send(this.player, "lobby.revived");
+        verify(this.messages).send(this.player, "space-station.revived");
+    }
+
+    @Test
+    void inAMainWorldWithTheStationNobodyWakesUpOnItsRoof() {
+        this.isHome = false;
+        assertEquals(this.spawn, respawns(this.lobby, false, false, RespawnReason.DEATH));
+        Location bed = new Location(this.lobby, 5, 64, 5);
+        assertEquals(bed, respawns(this.lobby, true, false, RespawnReason.DEATH));
+        verify(this.messages, never()).send(any(), any());
+    }
+
+    @Test
+    void onFoliaTheyFollowIntoTheBay() {
+        when(this.scheduler.runAt(any(), any())).thenAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return mock(TaskHandle.class);
+        });
+        when(this.scheduler.runOn(any(), any(), any())).thenAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return mock(TaskHandle.class);
+        });
+        when(this.player.teleportAsync(this.capsule)).thenReturn(CompletableFuture.completedFuture(true));
+        this.revival.follow(this.player, this.moon);
+        verify(this.player).teleportAsync(this.capsule);
+        verify(this.messages).send(this.player, "space-station.revived-warp");
     }
 
     @Test

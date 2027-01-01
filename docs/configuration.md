@@ -7,14 +7,14 @@ Alle Dateien liegen in `plugins/CyberEnte-Space/`.
 | `config.json` | Funktionen an und aus | [Schalter](configuration/switches.md) |
 | `config.json` (`vehicles.owner`), `vehicle.json` | wann ein Fahrzeug frei wird, Tempo, Grenzen, Rezepte, Hupen | [Fahrzeuge](configuration/vehicles.md) |
 | Geyser-Erweiterung | Kampfauto als eigene Entity auf Bedrock | [Fahrzeuge](configuration/vehicles.md#kampfauto-auf-bedrock) |
-| `life.json`, `bukkit.yml`, `worlds.json` von **Core** | Monster, Tiere, Meteoroiden, Welten anlegen, Generatoren (`MOON`, `MARS`, `LOBBY`), Welt-Gruppen, Zufallsrezepte | [Welten](configuration/worlds.md) |
+| `life.json`, `bukkit.yml`, `worlds.json` von **Core** | Monster, Tiere, Meteoroiden, Welten anlegen, Generatoren (`MOON`, `MARS`, `SPACE_STATION`), Welt-Gruppen, Zufallsrezepte | [Welten](configuration/worlds.md) |
 | `missions.json` | Missionen, Belohnung, Scheitern | [Missionen](configuration/missions.md) |
 | `combat.json`, `upgrades.json`, `battery.json`, `suit.json` | Kampf-Sachen, Stufen, Akku, Raumanzug | [Ausrüstung](configuration/equipment.md) |
 | `shop.json` | Angebot, Preise, Ankauf | [Shop](configuration/shop.md) |
 | `config.json` (`storage`), `auction.json` | Lager, Auktionshaus, Abholaufträge, Frachtboxen | [Lager und Auktionshaus](configuration/storage.md) |
 | `flag-settings.json`, `flags.json` | Grenzen, Preise und eigene Flaggen | [Flaggen](configuration/flags.md) |
 | `messages.json`, `help.json` | Texte und Hilfe | – |
-| `mysql.json`, `config.json` von **Core** | Datenbank, Daten je Server | [Datenbank](configuration/database.md) |
+| `database.json`, `config.json` von **Core** | Datenbank, Daten je Server | [Datenbank](configuration/database.md) |
 
 ## Gilt für alle Dateien
 

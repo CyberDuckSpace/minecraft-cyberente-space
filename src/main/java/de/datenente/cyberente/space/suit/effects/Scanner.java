@@ -72,8 +72,9 @@ public final class Scanner {
     private static final Color GLOW = Color.fromRGB(0x55, 0xFF, 0xFF);
     private static final Particle.DustOptions TRAIL = new Particle.DustOptions(GLOW, 0.8f);
 
+    // Asked for a block, an old material starts the support for old versions, which takes the server five seconds
     private static final Set<Material> ORES = EnumSet.copyOf(Arrays.stream(Material.values())
-            .filter(type -> type.isBlock() && !type.isLegacy())
+            .filter(type -> !type.isLegacy() && type.isBlock())
             .filter(type -> type.name().endsWith("_ORE") || type == Material.ANCIENT_DEBRIS)
             .toList());
 

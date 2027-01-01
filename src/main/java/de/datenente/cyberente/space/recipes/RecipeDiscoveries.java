@@ -62,21 +62,43 @@ public final class RecipeDiscoveries {
 
     private final NamespacedKey key = SpaceKeys.of("recipe_discoveries");
 
+    /** Which recipes of each world the player knows: its name and the seed of the mapping. */
+    private final NamespacedKey shufflesKey = SpaceKeys.of("recipe_shuffles");
+
+    /**
+     * Forgets what the player found out with other recipes of this world.
+     *
+     * @return whether the recipes have changed since he was here
+     */
+    boolean begin(Player player, String world, RandomRecipeMapping mapping) {
+        String prefix = world + SEPARATOR;
+        String current = prefix + mapping.seed();
+        List<String> shuffles = new ArrayList<>(stored(player, this.shufflesKey));
+        if (shuffles.contains(current)) return false;
+        boolean wasHere = shuffles.removeIf(shuffle -> shuffle.startsWith(prefix));
+        shuffles.add(current);
+        store(player, this.shufflesKey, shuffles);
+        List<String> known = new ArrayList<>(stored(player, this.key));
+        boolean hadFound = known.removeIf(discovery -> discovery.startsWith(prefix));
+        if (hadFound) store(player, this.key, known);
+        return wasHere || hadFound;
+    }
+
     /** What the player found out in this world, oldest first; without outdated entries. */
     List<Discovery> of(Player player, String world, RandomRecipeMapping mapping) {
-        return parse(stored(player)).stream()
+        return parse(stored(player, this.key)).stream()
                 .filter(discovery -> discovery.world().equals(world) && discovery.fits(mapping))
                 .toList();
     }
 
     /** Remembers a craft; outdated entries of the same world are dropped. */
     void add(Player player, Discovery discovery, RandomRecipeMapping mapping) {
-        List<String> stored = stored(player);
+        List<String> stored = stored(player, this.key);
         if (stored.contains(discovery.serialize())) return;
         List<String> updated = with(parse(stored), discovery, mapping).stream()
                 .map(Discovery::serialize)
                 .toList();
-        player.getPersistentDataContainer().set(this.key, PersistentDataType.LIST.strings(), updated);
+        store(player, this.key, updated);
     }
 
     static List<Discovery> with(List<Discovery> known, Discovery discovery, RandomRecipeMapping mapping) {
@@ -86,8 +108,12 @@ public final class RecipeDiscoveries {
         return updated;
     }
 
-    private List<String> stored(Player player) {
-        return player.getPersistentDataContainer().getOrDefault(this.key, PersistentDataType.LIST.strings(), List.of());
+    private static List<String> stored(Player player, NamespacedKey key) {
+        return player.getPersistentDataContainer().getOrDefault(key, PersistentDataType.LIST.strings(), List.of());
+    }
+
+    private static void store(Player player, NamespacedKey key, List<String> texts) {
+        player.getPersistentDataContainer().set(key, PersistentDataType.LIST.strings(), texts);
     }
 
     private static List<Discovery> parse(List<String> stored) {

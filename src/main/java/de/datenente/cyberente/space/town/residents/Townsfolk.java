@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.residents.DuckLook.Outfit;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Everybody who lives in Quakenburg. Names and sentences are in the texts, {@code town.resident.<id>.name} and {@code .lines}.
@@ -61,26 +62,45 @@ public enum Townsfolk {
     IDA(DuckLook.dressed(Plumage.SLATE, Outfit.STRAW_HAT), HARBOUR, JETTY, CROSSING),
     BRUNO(DuckLook.dressed(Plumage.OLIVE, Outfit.KNIT_CAP, 0x4E9A57), CROSSING, HARBOUR, DOOR),
     SMILLA(DuckLook.dressed(Plumage.LILAC, Outfit.KERCHIEF, 0xE56FA5), SWIM, SWIM, CROSSING),
-    ANTON(DuckLook.dressed(Plumage.SLATE, Outfit.KERCHIEF), CROSSING, SWIM, DOOR);
+    ANTON(DuckLook.dressed(Plumage.SLATE, Outfit.KERCHIEF), CROSSING, SWIM, DOOR),
+    HEDDA(new Chicks(4, Down.LEMON), DuckLook.dressed(Plumage.BROWN, Outfit.SHAWL), SWIM, CROSSING, CROSSING, JETTY),
+    WIEBKE(
+            new Chicks(3, Down.COCOA),
+            DuckLook.dressed(Plumage.OLIVE, Outfit.SHAWL, 0xD9A441),
+            CROSSING,
+            CROSSING,
+            SWIM,
+            HARBOUR),
+    GRETA(new Chicks(4, Down.APRICOT), DuckLook.dressed(Plumage.SLATE, Outfit.SHAWL, 0x8A6BB8), SWIM, CROSSING, DOOR);
+
+    /** @param count how many walk behind their mother */
+    record Chicks(int count, Down down) {}
 
     private final ResidentRole role;
     private final DuckLook look;
     private final List<Kind> places;
+    private final Optional<Chicks> chicks;
 
     /** With a post. */
     Townsfolk(ResidentRole role, DuckLook look, Kind post) {
-        this(role, look, List.of(post));
+        this(role, look, List.of(post), Optional.empty());
     }
 
     /** @param likes where they go by day; what is there twice, they like twice as much */
     Townsfolk(DuckLook look, Kind... likes) {
-        this(ResidentRole.CITIZEN, look, List.of(likes));
+        this(ResidentRole.CITIZEN, look, List.of(likes), Optional.empty());
     }
 
-    Townsfolk(ResidentRole role, DuckLook look, List<Kind> places) {
+    /** A mother. */
+    Townsfolk(Chicks chicks, DuckLook look, Kind... likes) {
+        this(ResidentRole.CITIZEN, look, List.of(likes), Optional.of(chicks));
+    }
+
+    Townsfolk(ResidentRole role, DuckLook look, List<Kind> places, Optional<Chicks> chicks) {
         this.role = role;
         this.look = look;
         this.places = places;
+        this.chicks = chicks;
     }
 
     public ResidentRole role() {
@@ -89,6 +109,10 @@ public enum Townsfolk {
 
     public DuckLook look() {
         return this.look;
+    }
+
+    Optional<Chicks> chicks() {
+        return this.chicks;
     }
 
     boolean hasPost() {

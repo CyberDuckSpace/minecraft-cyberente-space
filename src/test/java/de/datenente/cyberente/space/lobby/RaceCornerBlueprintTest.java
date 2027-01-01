@@ -93,9 +93,9 @@ class RaceCornerBlueprintTest {
 
     @Test
     void thereIsABoardForEveryCourseInsideTheRail() {
-        List<Location> boards = RaceCorner.boards(null);
+        List<Location> boards = GamesCorner.boards(null);
         assertEquals(Course.values().length, boards.size());
-        Location car = RaceCorner.car(null);
+        Location car = GamesCorner.car(null);
         for (Location board : boards) {
             double distance = Math.hypot(board.getX() - car.getX(), board.getZ() - car.getZ());
             assertTrue(distance < RaceCornerBlueprint.RADIUS);

@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.race.times;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.lobby.RaceCorner;
+import de.datenente.cyberente.space.lobby.GamesCorner;
 import de.datenente.cyberente.space.race.track.Course;
 import de.datenente.cyberente.space.vehicles.LentCar;
 import de.datenente.cyberente.space.vehicles.LentCars;
@@ -45,7 +45,7 @@ import org.bukkit.entity.TextDisplay;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What stands in the {@link RaceCorner} of a lobby: a car that opens the menu of the races, and a board with the best times
+ * What stands in the {@link GamesCorner} of a lobby: a car that opens the menu of the races, and a board with the best times
  * for each course. None of it is saved; what is missing is put there again.
  */
 public final class TimesCorner {
@@ -69,7 +69,7 @@ public final class TimesCorner {
     }
 
     private final TaskScheduler scheduler;
-    private final RaceCorner corner;
+    private final GamesCorner corner;
     private final LentCars cars;
     private final TimesBoard board;
     private final BooleanSupplier enabled;
@@ -80,7 +80,7 @@ public final class TimesCorner {
     /** @param onClick when somebody clicks the car */
     public TimesCorner(
             TaskScheduler scheduler,
-            RaceCorner corner,
+            GamesCorner corner,
             LentCars cars,
             TimesBoard board,
             BooleanSupplier enabled,
@@ -102,8 +102,8 @@ public final class TimesCorner {
         boolean isOn = this.enabled.getAsBoolean();
         if (isOn && this.checks++ % READ_EVERY == 0) this.board.refresh();
         for (World world : Bukkit.getWorlds()) {
-            if (!this.corner.isIn(world)) continue;
-            Location place = RaceCorner.car(world);
+            if (!this.corner.hasRaces(world)) continue;
+            Location place = GamesCorner.car(world);
             if (!world.isChunkLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4)) continue;
             Things things = this.lobbies.computeIfAbsent(world.getUID(), id -> new Things());
             this.scheduler.runAt(place, () -> {
@@ -120,7 +120,7 @@ public final class TimesCorner {
             things.car = this.cars.lend(place, CAR_COLOR, CAR_KMH, this.onClick).orElse(null);
             if (things.car != null) things.car.hold(true);
         }
-        List<Location> places = RaceCorner.boards(place.getWorld());
+        List<Location> places = GamesCorner.boards(place.getWorld());
         for (Course course : Course.values()) {
             Location spot = places.get(course.ordinal());
             if (!TickingPlace.isOpen(spot)) continue;

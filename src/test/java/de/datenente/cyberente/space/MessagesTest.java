@@ -29,7 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.lucky.LuckyOutcomes;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.town.goods.TownGood;
@@ -83,16 +85,22 @@ class MessagesTest {
         }
         // Keys that are put together in code
         for (SuitPiece piece : SuitPiece.values()) keys.add("suit.item." + piece.id());
-        for (Feature space :
-                List.of(Feature.LOBBY, Feature.MOON, Feature.MARS, Feature.EARTH, Feature.END, Feature.VERDANIA)) {
+        for (Feature space : List.of(
+                Feature.SPACE_STATION, Feature.MOON, Feature.MARS, Feature.EARTH, Feature.END, Feature.VERDANIA)) {
             keys.add(ShipDestinations.nameKey(space));
         }
-        for (Planet planet : Planet.values()) keys.add(planet.stationKey());
+        for (Planet planet : Planet.values()) {
+            keys.add(planet.stationKey());
+            keys.add(OfficialBase.aboutKey(OfficialBase.Kind.MAIN, planet));
+        }
+        // Side bases are only built there
+        for (Planet planet : Planet.AIRLESS) keys.add(OfficialBase.aboutKey(OfficialBase.Kind.SIDE, planet));
         for (Townsfolk who : Townsfolk.values()) keys.addAll(List.of(who.nameKey(), who.linesKey()));
         CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))
                 .ids()
                 .forEach(id -> keys.add(VehicleCommand.MODEL_NAME_PREFIX + id));
+        LuckyOutcomes.all().forEach(outcome -> keys.add(outcome.textKey()));
         for (TownGood good : TownGood.values()) {
             keys.add(good.nameKey());
             keys.add(good.loreKey());

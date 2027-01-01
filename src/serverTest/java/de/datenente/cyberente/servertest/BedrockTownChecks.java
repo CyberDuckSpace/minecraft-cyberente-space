@@ -91,31 +91,38 @@ final class BedrockTownChecks {
     private void greets(BedrockPlayer guest) throws Exception {
         guest.client().teleport(spot(TownBlueprint.ARRIVAL));
         guest.reads("willkommen in Quakenburg");
-        guest.reads("/town tour startet die Führung");
+        guest.reads("/bases quakenburg tour startet die Führung");
         isTrue(!guest.chat().contains("[Führung"), "buttons in the chat: " + guest.chat());
     }
 
     private void asksForTour(BedrockPlayer guest) throws Exception {
-        guest.command("town");
+        menu(guest);
         guest.form("Grüßen: an").press("Grüßen");
         guest.reads("nicht mehr an");
-        guest.command("town");
+        menu(guest);
         guest.form("Grüßen: aus").press("Grüßen");
         guest.reads("grüßt dich wieder");
-        guest.command("town");
+        menu(guest);
         BedrockForm menu = guest.form("Führung starten");
         menu.close();
+        guest.form("Stadt der Enten").close();
         guest.noForm();
         tap(guest, "tour_pond");
         guest.form("Führung starten").press("Führung starten");
         guest.reads("Mir nach");
         // Again from the form of before: no second guide
         menu.press("Führung starten");
-        guest.command("town");
+        menu(guest);
         guest.form("Führung beenden").press("Führung beenden");
         guest.reads("zu Ende");
-        guest.command("town");
+        menu(guest);
         guest.form("Führung starten");
+    }
+
+    /** What Fridolin offers, from the menu of the town. */
+    private static void menu(BedrockPlayer guest) throws Exception {
+        guest.command("bases quakenburg");
+        guest.form("Stadt der Enten").press("Bestzeiten und Begr\u00FC\u00DFung");
     }
 
     /** A tap comes as an attack, and nobody is hurt by it. */

@@ -23,6 +23,9 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.features.SwitchedCommand;
+import de.datenente.cyberente.space.bases.BaseActions;
+import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Planet;
@@ -41,6 +44,7 @@ import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.town.guide.GuideModule;
+import de.datenente.cyberente.space.town.guide.TownCommand;
 import de.datenente.cyberente.space.town.inventions.InventionModule;
 import de.datenente.cyberente.space.town.inventions.InventionRules;
 import de.datenente.cyberente.space.town.missions.TownMissions;
@@ -139,6 +143,13 @@ final class TownSetup {
         return pond;
     }
 
+    /** {@code /town}, which means the same as {@code /bases quakenburg}. */
+    Command command(BaseActions bases, BaseExtra extra) {
+        return new SwitchedCommand(
+                new TownCommand(this.context.messages(), bases, extra),
+                this.context.features().when(Feature.DUCK_TOWN));
+    }
+
     /** What the ducks sell. */
     TownGoods goods() {
         return this.goods;
@@ -168,12 +179,16 @@ final class TownSetup {
      * The ducks and Fridolin's tour, and what the inventions do.
      *
      * @param hasModels whether the resource pack has the inventions
-     * @return {@code /town}
+     * @return what Fridolin adds to the menu of the town
      */
-    Command residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels) {
+    BaseExtra residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels) {
         this.actions.before(ResidentRole.BANK, new BankCounter(this.context.core())::open);
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
-        Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
+        Ducks ducks = new Ducks(
+                this.context.plugin(),
+                this.context.scheduler(),
+                viewers,
+                this.context.core().getBedrockPacks());
         DuckSpeech speech = new DuckSpeech(this.context.messages());
         Residents residents = new Residents(ducks, this.actions, speech, enabled);
         GuideModule guide = new GuideModule(
@@ -196,7 +211,7 @@ final class TownSetup {
         this.towns.onReady(residents::moveInto);
         residents.start();
         guide.start();
-        return guide.command();
+        return guide.extra();
     }
 
     private InventionModule inventions(Ducks ducks, NpcViewers viewers, BooleanSupplier hasModels) {

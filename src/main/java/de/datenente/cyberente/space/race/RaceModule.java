@@ -25,17 +25,19 @@ package de.datenente.cyberente.space.race;
 
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
-import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.space.lobby.RaceCorner;
+import de.datenente.cyberente.space.games.Game;
+import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.NpcPerson;
+import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.race.money.StakeDatabase;
 import de.datenente.cyberente.space.race.money.Stakes;
@@ -68,7 +70,7 @@ import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Puts the races together: their world, the waiting room, the money, the best times and {@code /race}. */
+/** Puts the races together: their world, the waiting room, the money, the best times and {@code /game race}. */
 public final class RaceModule {
 
     /** Tables it needs in the database of the storage. */
@@ -80,18 +82,23 @@ public final class RaceModule {
     /**
      * What it needs of the plugins.
      *
+     * @param isInPack whether the players get a pack with the skin of Turbo
      * @param spawn for players whose way home is lost, asked on the global region
      */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
-            QuickMenu quickMenu,
+            GamesModule games,
             TaskScheduler scheduler,
             Messages messages,
             Features features,
             BuildMode buildMode,
             TravelFade fade,
+            BooleanSupplier isInPack,
             Supplier<Location> spawn) {}
+
+    /** Turbo stands in front of the checkered panel, beside the car. */
+    private static final int PLACE = 2;
 
     private final Services services;
     private final BooleanSupplier enabled;
@@ -143,21 +150,18 @@ public final class RaceModule {
                 this.races,
                 player -> core.getParties().flatMap(parties -> parties.of(player)),
                 cashier,
+                SpaceMode.of(core),
                 Clock.systemUTC());
         listen(this.waiting);
         this.waiting.start();
         TimesBoard board = new TimesBoard(messages, this.times, List.of(Course.values()));
-        Menus menus = SpaceMenus.races(core, messages);
+        Menus menus = SpaceMenus.games(core, messages);
         RaceMenu menu = new RaceMenu(messages, menus, this.waiting, this.races, board, cashier);
-        RaceCorner corner = corner(cars, board, menu);
+        corner(cars, board, menu);
         this.command = command(menu);
         services.features().onChange(Feature.RACES, on -> {
-            if (on) {
-                this.world.open();
-                corner.buildMissing();
-            } else {
-                close(this.world);
-            }
+            if (on) this.world.open();
+            else close(this.world);
         });
         // The worlds are loaded by then
         if (this.enabled.getAsBoolean()) scheduler.runGlobal(this.world::open);
@@ -182,29 +186,42 @@ public final class RaceModule {
         return stakes;
     }
 
-    private RaceCorner corner(LentCars cars, TimesBoard board, RaceMenu menu) {
-        RaceCorner corner = new RaceCorner(this.services.plugin().getLogger(), this.services.scheduler(), this.enabled);
-        listen(corner.listener());
-        corner.buildMissing();
-        new TimesCorner(this.services.scheduler(), corner, cars, board, this.enabled, player -> {
-                    if (player.hasPermission(RaceCommand.PERMISSION)) menu.open(player);
-                })
+    private void corner(LentCars cars, TimesBoard board, RaceMenu menu) {
+        new TimesCorner(
+                        this.services.scheduler(),
+                        this.services.games().corner(),
+                        cars,
+                        board,
+                        this.enabled,
+                        player -> {
+                            if (player.hasPermission(RaceCommand.PERMISSION)) menu.open(player);
+                        })
                 .start();
-        return corner;
     }
 
+    /** Adds the races to the games; returns their command. */
     private Command command(RaceMenu menu) {
+        Messages messages = this.services.messages();
         BooleanSupplier isOpen = () -> this.enabled.getAsBoolean()
                 && this.services.core().getPlatform().supportsWorldManagement();
-        this.services
-                .quickMenu()
-                .addButton(new MenuButton(
-                        this.services.messages().text("menu.races"),
-                        RaceCommand.PERMISSION,
-                        isOpen,
-                        Material.CLOCK,
-                        menu::open));
-        return new SwitchedCommand(new RaceCommand(menu, this.waiting, this.races, this.services.messages()), isOpen);
+        RaceCommand race = new RaceCommand(menu, this.waiting, this.races, messages);
+        Command switched = new SwitchedCommand(race, isOpen);
+        NpcPerson turbo = new NpcPerson(
+                NpcSkin.TURBO,
+                messages.text("race.npc.name"),
+                messages.text("race.npc.description"),
+                player -> messages.text("race.npc.greeting", player.getName()),
+                this.services.isInPack());
+        Game game = new Game(
+                switched,
+                messages.text("race.name"),
+                messages.text("race.hint"),
+                Material.MINECART,
+                isOpen,
+                menu::open,
+                race::leave);
+        this.services.games().add(game, turbo, PLACE);
+        return switched;
     }
 
     /** The world goes when the last track is gone, unless the races are on again by then. */
@@ -217,7 +234,7 @@ public final class RaceModule {
                 }));
     }
 
-    /** {@code /race}. */
+    /** {@code /race}, as it was before there was {@code /game race}. */
     public Command command() {
         return this.command;
     }

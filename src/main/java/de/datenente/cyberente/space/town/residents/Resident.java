@@ -52,15 +52,30 @@ final class Resident implements Consumer<TaskHandle> {
     private final FreeSpots spots;
     private final Predicate<Spot> isOpen;
     private final DuckActor actor;
+    private final Optional<Brood> brood;
 
     private Stay stay = new Stay(Activity.STAND, 0);
     private Spot goal;
     private int ticks;
     private int stayUntil;
     private int chatUntil;
+    private int waitUntil;
 
-    /** @param isOpen whether one can go to a spot right now */
-    Resident(Townsfolk who, Spot home, FreeSpots spots, Predicate<Spot> isOpen, DuckActor actor) {
+    /** Sits at home for the night. */
+    private boolean sleeps;
+
+    /**
+     * @param isOpen whether one can go to a spot right now
+     * @param ground for the chicks, if it has some
+     */
+    Resident(
+            Townsfolk who,
+            Spot home,
+            FreeSpots spots,
+            Predicate<Spot> isOpen,
+            Ducks ducks,
+            DuckActor actor,
+            ChickRow.Ground ground) {
         this.who = who;
         this.home = home;
         this.goal = home;
@@ -69,6 +84,13 @@ final class Resident implements Consumer<TaskHandle> {
         this.actor = actor;
         // They do not all leave at once
         this.stayUntil = ThreadLocalRandom.current().nextInt(20, 300);
+        DuckWalk walk = actor.walk();
+        this.brood = who.chicks()
+                .map(chicks -> new Brood(
+                        ducks,
+                        chicks,
+                        new ChickRow(chicks.count(), walk.position(), walk.swims(), home.yaw(), ground),
+                        () -> ducks.scheduler().runOn(body().carrier(), this::waitForPeep, null)));
     }
 
     DuckBody body() {
@@ -85,9 +107,24 @@ final class Resident implements Consumer<TaskHandle> {
                 return;
             }
             think();
+            this.brood.ifPresent(chicks -> chicks.look(body()));
         }
         boolean chats = this.ticks < this.chatUntil;
-        this.actor.play(!chats, chats ? Activity.STAND : this.stay.activity());
+        boolean waits = chats || this.ticks < this.waitUntil;
+        this.actor.play(!waits, chats ? Activity.STAND : this.stay.activity());
+        this.brood.ifPresent(
+                chicks -> chicks.follow(this.actor.walk(), this.sleeps, this.home.yaw(), this.stay.activity()));
+    }
+
+    /** It is no longer there. From any thread. */
+    void end() {
+        this.spots.leave(this.who);
+        this.brood.ifPresent(Brood::end);
+    }
+
+    /** One of its chicks stands still to peep. */
+    private void waitForPeep() {
+        this.waitUntil = this.ticks + DuckAnimation.QUACK_TICKS;
     }
 
     /** Somebody clicked it. */
@@ -107,6 +144,7 @@ final class Resident implements Consumer<TaskHandle> {
             else if (isNight && !this.goal.equals(this.home)) walk.stopSoon();
             this.stay = new Stay(Activity.STAND, 0);
             this.stayUntil = 0;
+            this.sleeps = false;
             return;
         }
         if (this.stayUntil == 0) arrive(isNight);
@@ -123,6 +161,7 @@ final class Resident implements Consumer<TaskHandle> {
         Kind where = isHome ? this.home.kind() : this.goal.kind();
         this.stay = ResidentSchedule.stay(where, isNight, ThreadLocalRandom.current());
         this.stayUntil = this.ticks + this.stay.ticks();
+        this.sleeps = isNight;
         if (isHome) this.actor.face(this.home.yaw());
         else if (where != Kind.CROSSING) this.actor.face(this.goal.yaw());
     }

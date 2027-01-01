@@ -26,9 +26,11 @@ package de.datenente.cyberente.space;
 import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.air.AirInventoryListener;
 import de.datenente.cyberente.space.moon.air.AirItem;
 import de.datenente.cyberente.space.moon.air.AirItems;
@@ -44,7 +46,9 @@ import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.warps.Warps;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /** The stations: landing pads, air, bases and warps. */
 final class StationSetup {
@@ -103,7 +107,8 @@ final class StationSetup {
     }
 
     /** Larger main stations, side bases and broken bases out in the worlds. */
-    BaseModule bases(LandingPads pads, List<PlanetStation> planets, WayCompass compass) {
+    BaseModule bases(
+            LandingPads pads, List<PlanetStation> planets, WayCompass compass, Supplier<Optional<OfficialBase>> town) {
         CyberEnteServices cyberEnte = this.context.cyberEnte();
         BaseModule.Services services = new BaseModule.Services(
                 this.context.plugin(),
@@ -113,6 +118,7 @@ final class StationSetup {
                 this.context.messages(),
                 this.context.features(),
                 compass,
+                town,
                 cyberEnte.getFeatures().when(de.datenente.cyberente.features.Feature.WARPS),
                 this.moon.air()::changed);
         return new BaseModule(services, this.moon.station(), pads, planets, this.moon.zone());
@@ -123,11 +129,15 @@ final class StationSetup {
         StationWarps stations = new StationWarps(this.context.messages(), warps, this.context.features());
         stations.add(this.moon.station(), pads);
         planets.forEach(stations::add);
+        SpaceMode space = SpaceMode.of(this.context.core());
         WorldWarps worlds = new WorldWarps(
                 warps,
                 this.context.features(),
                 // Nobody has anything to do there without a race
-                world -> stations.leadInto(world) || RaceGenerator.isRaceWorld(world));
+                world -> stations.leadInto(world)
+                        || RaceGenerator.isRaceWorld(world)
+                        // A minigame has its own way in
+                        || !space.hasTrade(world));
         worlds.addAll();
         this.context.listen(worlds);
     }

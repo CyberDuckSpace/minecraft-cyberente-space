@@ -63,7 +63,7 @@ final class AnimalItemListener implements Listener {
         if (clicked.getType().isInteractable() && !player.isSneaking()) return;
         event.setCancelled(true);
         if (LobbyGenerator.isLobby(player.getWorld())) {
-            this.messages.send(player, "ship.animals.not-here");
+            this.messages.send(player, "ship.animals.not-at-station");
             return;
         }
         Location place = clicked.getRelative(event.getBlockFace()).getLocation().add(0.5, 0, 0.5);

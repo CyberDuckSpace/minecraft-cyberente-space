@@ -28,7 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.core.CyberEnteCore;
-import de.datenente.cyberente.space.lobby.RaceCorner;
+import de.datenente.cyberente.space.lobby.GamesCorner;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
 import de.datenente.cyberente.space.race.money.StakeDatabase;
@@ -83,28 +83,31 @@ final class RaceChecks {
             return;
         }
         this.server.check("without the switch there are no races", () -> {
-            isTrue(!this.server.isUsable("race"), "/race is usable");
+            isTrue(!this.server.isUsable("race") && !this.server.isUsable("game race"), "the command is usable");
             isTrue(world() == null, "there is a race world");
         });
         this.server.check("a folder with the name of the race world that is not ours stays", this::sparesOthers);
         this.server.check("the races are switched on", () -> {
             this.server.answer("space features enable races");
             eventually(() -> world() != null, "no race world");
-            isTrue(this.server.isUsable("race"), "/race is not usable");
+            isTrue(this.server.isUsable("game race"), "/game race is not usable");
+            isTrue(this.server.isUsable("race"), "/race from before does not work any more");
             World world = world();
             isTrue(world.getDifficulty() == Difficulty.PEACEFUL, "monsters");
             isTrue(Files.exists(folder().resolve(MARK)), "no mark");
-            isTrue(!this.server.answer("worlds list").contains(WORLD), "/worlds knows it");
+            isTrue(!SpaceServerTest.worlds().contains(WORLD), "it is in worlds.json");
         });
         this.server.check(BUILDS, () -> builds(world()));
         this.server.check("the lobby gets its corner with a car and the best times", () -> corner(lobby));
+        this.server.check(
+                "Turbo stands in the games corner", () -> new GameChecks(this.server).host(lobby, 2, "turbo"));
         this.server.check("switching cars off and on leaves one car in the corner", () -> switchesCars(lobby));
         this.server.check("the races are switched off", () -> {
             this.server.answer("space features disable races");
             eventually(() -> world() == null, "the race world stays");
             eventually(() -> Files.notExists(folder()), "the folder of the race world stays");
-            isTrue(!this.server.isUsable("race"), "/race is usable");
-            Location car = RaceCorner.car(SpaceServerTest.world(lobby));
+            isTrue(!this.server.isUsable("race") && !this.server.isUsable("game race"), "the command is usable");
+            Location car = GamesCorner.car(SpaceServerTest.world(lobby));
             BaseChecks.patiently(() -> this.server.at(car, () -> things(car)) == 0, "the car or a board stays");
         });
     }
@@ -191,11 +194,11 @@ final class RaceChecks {
     // region Lobby
     private void corner(String lobby) throws Exception {
         World world = SpaceServerTest.world(lobby);
-        Location car = RaceCorner.car(world);
+        Location car = GamesCorner.car(world);
         this.server.onServer(() -> {
             world.setChunkForceLoaded(car.getBlockX() >> 4, car.getBlockZ() >> 4, true);
             // They are not put at the edge of the loaded chunks
-            for (Location board : RaceCorner.boards(world)) {
+            for (Location board : GamesCorner.boards(world)) {
                 world.setChunkForceLoaded(board.getBlockX() >> 4, board.getBlockZ() >> 4, true);
             }
             return true;
@@ -213,7 +216,7 @@ final class RaceChecks {
 
     /** Off and on faster than the corner looks after its things, so the car comes back without it. */
     private void switchesCars(String lobby) throws Exception {
-        Location car = RaceCorner.car(SpaceServerTest.world(lobby));
+        Location car = GamesCorner.car(SpaceServerTest.world(lobby));
         int one = cars(car);
         this.server.space("disable cars");
         eventually(() -> cars(car) == 0, "still a car");

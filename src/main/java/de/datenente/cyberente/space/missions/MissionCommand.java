@@ -53,16 +53,27 @@ public final class MissionCommand extends Command implements TreeCommand {
     private final BooleanSupplier enabled;
 
     MissionCommand(MissionOverview overview, MissionAdmin admin, Messages messages, BooleanSupplier enabled) {
-        super(
-                "mission",
-                messages.raw("command.mission.description"),
-                messages.raw("command.mission.usage-all"),
-                List.of("miss"));
+        this("mission", List.of("mis"), overview, admin, messages, enabled);
+    }
+
+    private MissionCommand(
+            String name,
+            List<String> aliases,
+            MissionOverview overview,
+            MissionAdmin admin,
+            Messages messages,
+            BooleanSupplier enabled) {
+        super(name, messages.raw("command.mission.description"), messages.raw("command.mission.usage-all"), aliases);
         this.setPermission(PERMISSION);
         this.overview = overview;
         this.admin = admin;
         this.messages = messages;
         this.enabled = enabled;
+    }
+
+    /** {@code /miss}, the short form from before there was {@code /mis}. */
+    MissionCommand fromBefore() {
+        return new MissionCommand("miss", List.of(), this.overview, this.admin, this.messages, this.enabled);
     }
 
     /** Nobody sees the command while missions are switched off. */

@@ -2,6 +2,17 @@
 
 An der Werkbank, auch im Rezeptbuch. Admins bekommen die Items mit [`/give`](commands.md#items-mit-give). Ist der Schalter einer Funktion aus, gibt es ihre Rezepte nicht.
 
+**Brote und Cola:** Schalter `snacks`. Die Cola macht zehn Sekunden lang schnell.
+
+<img src="images/recipes/half_bread.svg" alt="Rezept: half bread" width="420">
+<img src="images/recipes/quarter_bread.svg" alt="Rezept: quarter bread" width="420">
+<img src="images/recipes/rett_bread.svg" alt="Rezept: rett bread" width="420">
+<img src="images/recipes/drill_bread.svg" alt="Rezept: drill" width="420">
+<img src="images/recipes/bire_bread.svg" alt="Rezept: bire bread" width="420">
+<img src="images/recipes/cola_potion.svg" alt="Rezept: cola potion" width="420">
+
+**UFO:** Schalter `ufo`.
+
 <img src="images/recipes/ufo.svg" alt="Rezept: UFO" width="420">
 
 Oben nur **ein** Glas in der Mitte, unten einzelne Diamanten, keine Diamantblöcke.

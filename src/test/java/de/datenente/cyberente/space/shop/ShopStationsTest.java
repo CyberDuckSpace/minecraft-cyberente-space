@@ -85,7 +85,7 @@ class ShopStationsTest {
         assertEquals(
                 List.of(
                         "all",
-                        "lobby",
+                        "space_station",
                         "moon",
                         "mars",
                         "earth",
@@ -98,6 +98,9 @@ class ShopStationsTest {
                 this.stations.targets());
         for (String target : this.stations.targets()) {
             assertTrue(this.stations.findTarget(target).isPresent(), target);
+        }
+        for (String name : List.of("space_station", "Space_Station", "lobby")) {
+            assertEquals(Optional.of("lobby"), this.stations.findTarget(name), "the saved id stays: " + name);
         }
         assertEquals(Optional.of("tycho_2"), this.stations.findTarget("tycho 2"));
         assertEquals(Optional.of("moon"), this.stations.findTarget("MOON"));

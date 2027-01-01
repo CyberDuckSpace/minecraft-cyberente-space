@@ -32,11 +32,13 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.gear.ToolShop;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.npc.NpcPerson;
@@ -46,11 +48,14 @@ import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.suit.SuitRules;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
@@ -89,6 +94,10 @@ public final class ShopModule {
     private final ShopStations stations;
     private final OfferMenu offers;
     private final ShopMenu menu;
+    private final ShopStock stock;
+
+    /** The stations in which Nova has a place. */
+    private final Supplier<Stream<ShopStation>> keepers;
 
     /**
      * @param bases can have goods of their own
@@ -115,13 +124,15 @@ public final class ShopModule {
         Clock clock = Clock.systemDefaultZone();
         ShopStock stock = new ShopStock(
                 logger, scheduler, messages, services.plugin().getDataFolder().toPath(), items, clock);
+        this.stock = stock;
         // All plugins have added their items and recipes by then
         scheduler.runGlobalLater(stock::check, 1L);
         this.stations = new ShopStations(messages, bases);
         this.offers = new OfferMenu(messages, SpaceMenus.trade(core, messages), this.stations, ownGoods);
 
+        SpaceMode mode = SpaceMode.of(core);
         this.desk = new SaleDesk(
-                new SaleDesk.Services(logger, scheduler, messages, core::getMoney, core.getSlotPictures(), clock),
+                new SaleDesk.Services(logger, scheduler, messages, mode::money, core.getSlotPictures(), clock),
                 new SalesDatabase(database, core.getCoreConfig().getDataScopes().key(DataKind.MISSIONS)),
                 stock.buyList(),
                 new PurchaseList(
@@ -140,7 +151,7 @@ public final class ShopModule {
         vega.moveIn(station, pads);
         planets.forEach(planet -> vega.moveIn(planet, planet::buyerPlace));
 
-        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, core::getMoney);
+        ShopTill till = new ShopTill(COUNTER, logger, scheduler, messages, mode);
         listen(till);
         // The menu asks whether somebody is at the shopkeeper, and she opens the menu
         AtomicReference<ShopMenu> window = new AtomicReference<>();
@@ -150,7 +161,7 @@ public final class ShopModule {
                 scheduler,
                 messages,
                 SpaceMenus.trade(core, messages),
-                core::getMoney,
+                mode,
                 stock::groups,
                 items,
                 till,
@@ -165,14 +176,9 @@ public final class ShopModule {
         this.menu = menu;
         nova.moveIn(station, pads);
         planets.forEach(planet -> nova.moveIn(planet, planet::shopPlace));
+        this.keepers = nova::stations;
         this.guide = new ShopGuide(
-                messages,
-                core::getMoney,
-                stock::groups,
-                items,
-                features.when(Feature.OWN_GEAR),
-                ownGoods,
-                nova::stations);
+                messages, mode::money, stock::groups, items, features.when(Feature.OWN_GEAR), ownGoods, this.keepers);
 
         services.quickMenu()
                 .addButton(new MenuButton(
@@ -238,6 +244,31 @@ public final class ShopModule {
     /** At a stall in the town. On the player's thread. */
     public void openMarket(Player player) {
         this.menu.openAt(player, ShopStation.TOWN);
+    }
+
+    /**
+     * Shows what this base sells, as {@code /shop base} does; empty if nobody sells there now. Nova only stands in the main
+     * stations by herself: a side base counts as soon as it has goods of its own, as an admin then has placed somebody there.
+     * From any thread.
+     */
+    public Optional<Consumer<Player>> goodsIn(OfficialBase base) {
+        if (!this.services.features().isOn(Feature.SHOP)) return Optional.empty();
+        return stationOf(base).map(station -> player -> this.menu.lookAt(player, station));
+    }
+
+    private Optional<ShopStation> stationOf(OfficialBase base) {
+        return switch (base.kind()) {
+            case TOWN -> Optional.of(ShopStation.TOWN);
+            case MAIN, SPACE_STATION -> {
+                ShopStation station = ShopStation.of(base.place().getWorld());
+                yield this.keepers.get().anyMatch(station::equals) ? Optional.of(station) : Optional.empty();
+            }
+            case SIDE ->
+                Optional.of(new ShopStation(BaseDirectory.baseId(base)))
+                        .filter(station -> this.services.features().isOn(Feature.STATION_SHOPS)
+                                && this.stock.groups().stream()
+                                        .anyMatch(group -> group.stations().contains(station)));
+        };
     }
 
     /** For the missions. */

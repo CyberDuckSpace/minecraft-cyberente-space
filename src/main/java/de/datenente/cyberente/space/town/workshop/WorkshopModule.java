@@ -30,6 +30,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.shop.ShopTill;
 import de.datenente.cyberente.space.suit.bench.BenchBlock;
 import de.datenente.cyberente.space.town.goods.TownGoods;
@@ -79,9 +80,9 @@ public final class WorkshopModule {
         Messages messages = services.messages();
         Features features = services.features();
         Menus menus = services.core().getMenus();
-        this.till = new ShopTill(
-                PaintShop.COUNTER, services.logger(), services.scheduler(), messages, services.core()::getMoney);
-        PaintShop paint = new PaintShop(messages, offers.paint(), services.core()::getMoney, this.till);
+        SpaceMode mode = SpaceMode.of(services.core());
+        this.till = new ShopTill(PaintShop.COUNTER, services.logger(), services.scheduler(), messages, mode);
+        PaintShop paint = new PaintShop(messages, offers.paint(), mode::money, this.till);
         PaintMenu paintMenu = new PaintMenu(messages, menus, paint);
         InventionBench inventions = new InventionBench(messages, offers.goods(), offers.inventions());
         InventionMenu inventionMenu = new InventionMenu(messages, menus, inventions);

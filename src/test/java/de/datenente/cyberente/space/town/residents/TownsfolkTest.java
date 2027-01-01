@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -56,13 +57,41 @@ class TownsfolkTest {
             "duck/outfit/banker",
             "duck/outfit/straw_hat",
             "duck/outfit/kerchief",
-            "duck/outfit/knit_cap");
+            "duck/outfit/knit_cap",
+            "duck/outfit/shawl");
+
+    /** As in {@code scripts/test_bedrock_ducks.py} of the resource pack. */
+    private static final Set<String> BEDROCK_MODELS = Set.of(
+            "fridolin",
+            "zahnrad",
+            "mayor_cream",
+            "harbour_brown",
+            "market_rust",
+            "market_brown",
+            "market_lilac",
+            "market_cream",
+            "banker_lilac",
+            "knit_cap_brown",
+            "knit_cap_slate_9a9aa5",
+            "knit_cap_olive_4e9a57",
+            "straw_hat_olive",
+            "straw_hat_slate",
+            "kerchief_slate",
+            "kerchief_rust_5cb8a0",
+            "kerchief_cream_4f86d9",
+            "kerchief_lilac_e56fa5",
+            "shawl_brown",
+            "shawl_olive_d9a441",
+            "shawl_slate_8a6bb8",
+            "chick_lemon",
+            "chick_cocoa",
+            "chick_apricot");
 
     private static final int LONGEST = 100;
 
     @Test
-    void eighteenLiveThereAndEveryRoleIsTaken() {
-        assertEquals(18, Townsfolk.values().length);
+    void twentyOneLiveThereAndEveryRoleIsTaken() {
+        assertEquals(21, Townsfolk.values().length);
         Set<ResidentRole> roles = new HashSet<>();
         for (Townsfolk who : Townsfolk.values()) roles.add(who.role());
         assertEquals(Set.of(ResidentRole.values()), roles);
@@ -73,6 +102,38 @@ class TownsfolkTest {
     void theyWearWhatThePackHas(Townsfolk who) {
         List<String> models = who.look().layers().stream().map(Layer::model).toList();
         assertTrue(MODELS.containsAll(models), models.toString());
+    }
+
+    @Test
+    void bedrockHasAModelForEachOfThem() {
+        Set<String> models = new HashSet<>();
+        for (Townsfolk who : Townsfolk.values()) {
+            models.add(who.look().bedrockName());
+            who.chicks()
+                    .ifPresent(
+                            chicks -> models.add(DuckLook.chick(chicks.down()).bedrockName()));
+        }
+        assertEquals(BEDROCK_MODELS, models);
+    }
+
+    @Test
+    void threeMothersHaveThreeOrFourChicksOfTheirOwnColor() {
+        List<Townsfolk> mothers = Stream.of(Townsfolk.values())
+                .filter(who -> who.chicks().isPresent())
+                .toList();
+        assertEquals(3, mothers.size());
+        Set<Down> colors = new HashSet<>();
+        for (Townsfolk mother : mothers) {
+            Townsfolk.Chicks chicks = mother.chicks().orElseThrow();
+            assertTrue(chicks.count() == 3 || chicks.count() == 4, mother.id());
+            assertTrue(colors.add(chicks.down()), mother.id());
+            assertTrue(mother.swims() && !mother.hasPost(), mother.id());
+            assertEquals(
+                    List.of("duck/chick"),
+                    DuckLook.chick(chicks.down()).layers().stream()
+                            .map(Layer::model)
+                            .toList());
+        }
     }
 
     @Test
@@ -120,7 +181,7 @@ class TownsfolkTest {
                 1));
         Map<Townsfolk, Spot> homes = Homes.of(town);
         assertEquals(Set.of(Townsfolk.values()), homes.keySet());
-        assertEquals(18, new HashSet<>(homes.values()).size());
+        assertEquals(21, new HashSet<>(homes.values()).size());
         homes.forEach((who, home) -> assertEquals(who.base(), home.kind()));
         assertEquals("TOUR_1", homes.get(Townsfolk.FRIDOLIN).id());
     }

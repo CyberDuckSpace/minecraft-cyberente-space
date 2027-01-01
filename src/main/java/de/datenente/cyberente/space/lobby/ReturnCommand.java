@@ -43,7 +43,7 @@ public final class ReturnCommand extends Command implements TreeCommand {
     private final Messages messages;
 
     public ReturnCommand(LobbyArrival arrival, Messages messages) {
-        super("return", messages.raw("command.return.info"), messages.raw("command.return.usage"), List.of());
+        super("return", messages.raw("command.return.about"), messages.raw("command.return.usage"), List.of());
         this.setPermission(PERMISSION);
         this.arrival = arrival;
         this.messages = messages;

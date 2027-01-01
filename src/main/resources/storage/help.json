@@ -23,16 +23,16 @@
     },
     {
       "name": "races",
-      "commands": ["race"],
+      "commands": ["game"],
       "aliases": ["rennen"],
       "permission": "cyberente.race",
       "title": "Autorennen",
       "lines": [
-        "<yellow>/race</yellow> öffnet die Rennen, ein Klick auf das Auto in der Rennecke der Hauptstation auch. Dort siehst du, welche Rennen auf Fahrer warten.",
+        "<yellow>/game race</yellow> öffnet die Rennen, ein Klick auf Turbo oder sein Auto in der Spielecke der Space Station auch. Dort siehst du, welche Rennen auf Fahrer warten.",
         "<white>Allein auf Zeit</white> fährst du sofort los. Für ein <white>Rennen gegen andere</white> erstellst du eins, lädst ein und startest es. Bis zu 8 fahren mit, deine Party kommt mit, wenn du sie leitest.",
         "Länge, Aussehen und Runden wählst du aus. Fertige Strecken sind immer gleich, nur dort zählt die beste Runde für die Bestenliste. Zufällige haben jedes Mal andere Kurven.",
         "Das Auto ist geliehen, für alle gleich schnell und danach wieder weg. Du brauchst also kein eigenes. Steig vor dem Start aus deinem Fahrzeug aus.",
-        "Die Lampen am Rand sind Tore: Alle zählen, der Reihe nach. Hängst du fest, bringt dich <yellow>/race reset</yellow> zum letzten Tor. Mit <yellow>/race leave</yellow> steigst du aus.",
+        "Die Lampen am Rand sind Tore: Alle zählen, der Reihe nach. Hängst du fest, bringt dich <yellow>/game race reset</yellow> zum letzten Tor. Mit <yellow>/game leave</yellow> steigst du aus.",
         "<white>Einsatz:</white> Wer das Rennen erstellt, legt ihn fest, auch keiner ist möglich. Den Topf teilen sich die ersten drei: 60, 30 und 10 %, bei zwei Fahrern 70 und 30 %. Fällt das Rennen aus, bekommst du ihn zurück. Wer unterwegs aussteigt, verliert ihn.",
         "Kommen mindestens zwei ins Ziel, gibt es etwas Preisgeld dazu. Nach dem Rennen bist du wieder dort, wo du vorher warst, auch nach einem Verbindungsabbruch. Deine Items bleiben bei dir."
       ]
@@ -46,11 +46,11 @@
         "Das UFO craftest du: oben in der Mitte ein Glas, mittlere Reihe Eisenblock, Enderperle, Eisenblock, untere Reihe Diamant, Redstoneblock, Diamant (einzelne Diamanten, keine Blöcke). Das Rezept steht auch im Rezeptbuch.",
         "Rechtsklick bzw. Benutzen auf den Boden stellt es hin, auf das UFO steigt ein: Der Erste fliegt, drei weitere fliegen mit. Das UFO bleibt stehen, bis es jemand einpackt: im Bordmenü, von außen mit <white>Schleichen</white> und Rechtsklick, oder zweimal schlagen, dann liegt es als Item da.",
         "<white>Springen</white> steigt, <white>Sprinten</white> sinkt: So kommst du wieder herunter. <white>Schleichen</white> steigt aus. Hoch oben fällst du dann schnell und wirst kurz vor dem Boden abgefangen, das leere UFO auch. Über dem Leeren kommt das leere UFO nach kurzer Zeit an den Spawn zurück.",
-        "Mit <white>Reiseziel</white> in der Leiste wählst du, wohin es geht: Erde, Hauptstation, Mond oder Mars. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal <white>Reiseziel</white> bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung. Die Nadel von <white>Reiseziel</white> zeigt zu deinem Ziel, zum Beispiel einer Basis oder Mission, sonst dorthin, wohin du fliegst.",
+        "Mit <white>Reiseziel</white> in der Leiste wählst du, wohin es geht: Erde, Space Station, Mond oder Mars. Die Auswahl kommt auch, wenn du über den Himmel hinausfliegst. Das UFO fliegt von selbst hin und landet auf der Landebahn, auf der Erde am Spawn. Noch einmal <white>Reiseziel</white> bricht den Start ab. Ist der Landeplatz belegt, wartet das UFO 5 Blöcke darüber und landet, sobald er frei ist. Jede Flugtaste gibt dir vorher die Steuerung. Die Nadel von <white>Reiseziel</white> zeigt zu deinem Ziel, zum Beispiel einer Basis oder Mission, sonst dorthin, wohin du fliegst.",
         "<white>Linksklick</white> schießt einen Blitz nach unten: Wer direkt unter dem UFO steht, verliert drei Herzen.",
         "Beim Fahren zeigt deine Leiste Bilder von allem, was dein Fahrzeug kann. <white>Mausrad</white> oder Zahlentaste wählt, <white>Rechtsklick</white> benutzt es. Auf Platz <white>9</white> bleibt dein eigenes Item, zum Beispiel Essen. <white>F</white> öffnet das Bordmenü. Deine Items sind nur verdeckt und beim Aussteigen wieder da.",
         "<white>Strahl:</white> Rechtsklick halten zieht alle unter dem UFO hoch, bis 32 Blöcke tief. Lange genug gehalten, sitzen Spieler auf einem freien Platz und Tiere sind an Bord (sechs passen hinein, zahme nur deine eigenen). Ist kein Platz mehr, bleiben sie unter dem UFO hängen.",
-        "Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. <white>Kurz rechtsklicken</white> lässt alle los, dann sinken sie sanft zu Boden. In der Hauptstation tut der Blitz niemandem etwas.",
+        "Lässt du vorher los, bleiben sie auf ihrer Höhe hängen und fliegen mit. <white>Kurz rechtsklicken</white> lässt alle los, dann sinken sie sanft zu Boden. In der Space Station tut der Blitz niemandem etwas.",
         "<white>Bedrock:</white> Tippe in der Leiste auf ein Bild, das wirkt sofort. Der Strahl zieht erst hoch, dann hält er fest, dann lässt er los.",
         "<white>Tiere absetzen:</white> Jeder Rechtsklick lässt ein Tier sanft hinunter, das letzte zuerst. Im Bordmenü siehst du alle Tiere an Bord und kannst jedes einzeln absetzen oder als Item ins Inventar nehmen. Rechtsklick mit dem Item auf den Boden setzt es wieder ab.",
         "<white>Hupe:</white> Welche es ist, wählst du im Bordmenü unter Einstellen oder mit <yellow>/vehicle horn</yellow>."
@@ -66,7 +66,7 @@
         "<aqua>Späher</aqua>: ein Platz, mit 117 km/h das schnellste.",
         "<aqua>Rettungsschiff</aqua>: sechs Plätze, dazu vier für Tiere. <white>Rechtsklick</white> nimmt Tiere mit, die unter dem Schiff stehen, zahme nur vom Besitzer. Am Ziel lässt ein Rechtsklick auf dem Boden alle wieder heraus, im Bordmenü auch einzeln. Sie bleiben an Bord, auch wenn du das Schiff einpackst. <white>Linksklick</white> schießt mit einem schwachen Laser.",
         "<aqua>Frachter</aqua>: zwei Plätze, langsam, mit einem Laderaum für 54 Stapel. Der Pilot öffnet ihn mit <white>Rechtsklick</white>, auf jedem Platz geht <yellow>/vehicle cargo</yellow>, von außen <white>Schleichen</white> und Rechtsklick. Einpacken geht im selben Menü, die Ladung bleibt drin. <white>Linksklick</white> schießt mit einem schwachen Laser.",
-        "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Hauptstation, Stationen, Landeplätze und der Spawn.",
+        "<aqua>Jäger</aqua>: zwei Plätze, 84 km/h. <white>Linksklick</white> schießt mit Lasern nach vorne, wohin du schaust. Er trifft alle, auch Spieler und Tiere. Sicher sind deine Party und ihre Tiere, solange sie Schaden nicht erlaubt, deine eigenen Tiere und alle in geschützten Gebieten: Space Station, Stationen, Landeplätze und der Spawn.",
         {
           "feature": "tractorBeam",
           "text": "<white>Traktorstrahl:</white> Auch Rettungsschiff und Frachter ziehen Tiere und Spieler hoch, wie das UFO: Rechtsklick halten zieht, Loslassen hält fest, kurz klicken lässt los. Ins Rettungsschiff passen acht, in den Frachter zwölf, Sitze eingerechnet. Spieler dürfen jederzeit aussteigen, zahme Tiere von anderen bleiben unten."
@@ -114,7 +114,7 @@
         { "feature": "airGenerator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." },
         { "feature": "bases", "text": "Weit draußen auf Mond und Mars stehen <white>Nebenbasen</white>: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin." },
         { "feature": "bases", "text": "Neben den Landeplätzen der Stationen liegt eine <white>Start- und Landebahn</white>, vor jeder Nebenbasis ein kleiner Landeplatz." },
-        { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. <yellow>/bases \\<base></yellow> gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
+        { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. Ein Klick oder <yellow>/bases \\<base></yellow> öffnet ihr Menü: was es dort gibt, der Warp und ein Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
         { "feature": "bases", "text": "<white>Kaputte Basen</white> gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst." },
         { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]
@@ -125,7 +125,7 @@
       "permission": null,
       "title": "Missionen",
       "lines": [
-        "In jeder Station steht jemand mit Missionen: Luna auf dem Mond, Ares auf dem Mars und Orion in der Lobby neben dem Spawn. Rechtsklick bzw. Benutzen öffnet die Missionen. Jeder hat andere, bei Orion geht es über mehrere Planeten.",
+        "In jeder Station steht jemand mit Missionen: Luna auf dem Mond, Ares auf dem Mars und Orion in der Space Station neben dem Spawn. Rechtsklick bzw. Benutzen öffnet die Missionen. Jeder hat andere, bei Orion geht es über mehrere Planeten.",
         "Eine Mission hat drei Stufen, die letzte kannst du beliebig oft wiederholen. Du bekommst Items, Erfahrung und Space Coins. Danach macht diese Mission 5 Minuten Pause, die anderen kannst du gleich annehmen.",
         "Die erste Stufe ist nah an der Station. Spätere sind oft 300 bis 1000 Blöcke weit weg, nimm dafür ein Raumschiff. Ein Zeitlimit ist dann länger. Die letzte Stufe gibt extra ein Item mit Space Coins. Ist am Ziel gebaut, bekommst du ein neues daneben.",
         "Du kannst bis zu 5 Missionen annehmen, aber nur bei einer geht es voran. Mit <yellow>/mission</yellow> oder bei jedem Missionsleiter wechselst du: Die anderen ruhen und behalten ihren Stand. Abbrechen kostet nichts, nur der Stand in dieser Stufe und die Items der Mission sind weg.",
@@ -178,7 +178,7 @@
       "permission": null,
       "title": "Erde, Nether und End",
       "lines": [
-        "Die Erde ist eine eigene Welt mit einer Station: Landeplätze, Shop, Betten, Lager und <white>Gaia</white> mit ihren Missionen. Bauen und Abbauen geht dort nirgends.",
+        "Die Erde ist eine eigene Welt mit einer Station: Landeplätze, Shop, Betten, Lager und <white>Gaia</white> mit ihren Missionen. Bauen und Abbauen geht überall, nur nicht in der Station und 30 Blöcke darum.",
         "Mit der alten Hauptwelt hat sie nichts zu tun: Portale führen nie dorthin. Stirbst du, wachst du in der Erdstation auf oder in deinem Bett, wenn es nicht in der alten Welt steht.",
         {
           "feature": "nether",
@@ -209,15 +209,14 @@
     {
       "name": "duck_town",
       "aliases": ["quakenburg", "enten", "fridolin"],
-      "commands": ["town"],
       "permission": null,
       "title": "Quakenburg, die Stadt der Enten",
       "lines": [
         "In Quakenburg leben achtzehn Enten. Ein Klick, und sie sagen etwas. Die mit einem Zeichen über dem Kopf tun mehr: Markt, Rathaus, Bank, Werkstatt, Hafen und <white>Fridolin</white> am Teich.",
-        "Fridolin zeigt dir die Stadt: <yellow>/town tour</yellow> oder ein Klick auf ihn. Er watschelt voraus und wartet, wenn du zurückbleibst. Nur du siehst ihn dabei. Ein Klick beendet die Führung.",
-        "Soll er dich nicht mehr grüßen? <yellow>/town guide off</yellow>, mit <yellow>on</yellow> tut er es wieder.",
+        "Fridolin zeigt dir die Stadt: <yellow>/bases quakenburg tour</yellow> oder ein Klick auf ihn. Er watschelt voraus und wartet, wenn du zurückbleibst. Nur du siehst ihn dabei. Ein Klick beendet die Führung.",
+        "Soll er dich nicht mehr grüßen? <yellow>/bases quakenburg guide off</yellow>, mit <yellow>on</yellow> tut er es wieder.",
         "Die <white>Teichbahn</white> fährt kostenlos über den Teich. Ein Klick auf Schild oder Glocke ruft die Gondel. Oben klickst du sie an und steigst ein.",
-        "Beim Teichrennen zählt jede Runde. Die Bestzeiten stehen am Steg und unter <yellow>/town</yellow>.",
+        "Beim Teichrennen zählt jede Runde. Die Bestzeiten stehen am Steg und unter <yellow>/bases quakenburg</yellow>.",
         "Nachts sitzen die Enten vor ihren Häusern.",
         "<white>Professor Zahnrad</white> vor der Werkstatt hat, was gerade offen ist: Upgrade-Bank, Reparaturen, neue Farben für eingepackte Fahrzeuge (je 10 Coins) und Erfindungen. Die Teile dafür verkauft der Markt, den Rest bringst du mit.",
         "<white>Erfindungen:</white> Mit dem Federleicht-Schirm in der Hand fällst du langsam, die Teichtreter-Stiefel machen dich im Wasser schnell. Aufzieh-Entchen und Quakophon benutzt du mit Rechtsklick, auf Bedrock mit Antippen. In Rennen gehen sie nicht."
@@ -237,17 +236,37 @@
       ]
     },
     {
-      "name": "lobby",
-      "aliases": [],
+      "name": "space_station",
+      "aliases": ["lobby", "hauptstation"],
       "permission": null,
-      "title": "Hauptstation",
+      "title": "Space Station",
       "lines": [
-        "Die Hauptstation ist eine Raumstation im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring außen herum.",
+        "Die Space Station schwebt im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring außen herum.",
+        "Was es hier gerade gibt, zeigt <yellow>/bases space_station</yellow>.",
         "Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.",
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",
-        "Die Hauptstation kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",
-        "Sind Warps an, bringt dich <yellow>/warp</yellow> auch ohne UFO zur Hauptstation, zur Mondstation, zum Landeplatz auf dem Mond und zur Marsstation.",
+        "Die Space Station kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",
+        "Sind Warps an, bringt dich <yellow>/warp</yellow> auch ohne UFO zur Space Station, zur Mondstation, zum Landeplatz auf dem Mond und zur Marsstation.",
         { "feature": "worldWarps", "text": "In jede andere Welt kommst du mit <yellow>/warp \\<welt></yellow>." }
+      ]
+    },
+    {
+      "name": "lucky_islands",
+      "aliases": [
+        "lucky",
+        "lucky_block",
+        "inseln"
+      ],
+      "commands": [
+        "lucky"
+      ],
+      "permission": "cyberente.lucky",
+      "title": "Lucky-Block-Inseln",
+      "lines": [
+        "Ein Minispiel auf schwebenden Inseln. <yellow>/game lucky</yellow> oder Felix in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
+        "Du beginnst mit leeren Händen. Baue die leuchtenden Blöcke mit Fragezeichen ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
+        "Fällst du hinunter oder stirbst du, stehst du wieder am Start. Dort kommen die Lucky Blocks nach einer Minute wieder.",
+        "Inventar, Endertruhe und Tasche gehören nur zu den Inseln: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
       ]
     },
     {
@@ -293,8 +312,23 @@
       "permission": "cyberente.recipes",
       "title": "Zufallsrezepte",
       "lines": [
-        "In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. <yellow>/recipes</yellow> zeigt, was du dort schon entdeckt hast.",
-        "Endertruhen und Portale sind dort gesperrt."
+        "Überleben in einer eigenen Welt, in der jedes Rezept an Werkbank und Crafter etwas anderes ergibt. <yellow>/game recipes</yellow> oder Tilda in der Spielecke der Space Station bringt dich hin, <yellow>/game leave</yellow> zurück.",
+        "Jeden Montag um 4 Uhr werden die Rezepte neu gemischt. <yellow>/game recipes list</yellow> zeigt, was du seitdem entdeckt hast. Items, Bauten und die Welt bleiben.",
+        "Kommst du wieder, stehst du dort, wo du zuletzt warst. Stirbst du, wachst du in deinem Bett von dort auf oder am Start.",
+        "Inventar, Endertruhe und Tasche gehören nur zu dieser Welt: Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall. Portale und Shops gibt es dort nicht."
+      ]
+    },
+    {
+      "name": "snacks",
+      "aliases": [
+        "brot",
+        "cola"
+      ],
+      "permission": null,
+      "title": "Brote und Cola",
+      "lines": [
+        "An der Werkbank wird aus Brot ein halbes, ein viertel und ein rett bread. Mit Zucker darüber wird es ein drill, mit einem Apfel ein bire bread.",
+        "Zucker über einer Wasserflasche ergibt Cola: Sie macht dich zehn Sekunden lang schnell."
       ]
     },
     {
@@ -311,7 +345,7 @@
         "Rechtsklick bzw. Benutzen mit dem Item setzt die Flagge \u2013 am Mast auch weiter unten statt an der Spitze; am Mast und auf der Säule hängt sie rechts, beim <white>Schleichen</white> links.",
         "Mit der Hand abschlagen oder <yellow>/flag remove</yellow> entfernt sie, das Item bekommst du zurück.",
         "Rechtsklick bzw. Benutzen auf die Flagge zeigt Infos. In geschützten Gebieten hängt man Flaggen nur im Baumodus auf und ab.",
-        { "feature": "flagShop", "text": "Kaufen: Iris in der Hauptstation verkauft alle Flaggen für Space Coins. Klick sie an, wähl Flagge und Größe." },
+        { "feature": "flagShop", "text": "Kaufen: Iris in der Space Station verkauft alle Flaggen für Space Coins. Klick sie an, wähl Flagge und Größe." },
         { "feature": "flagWind", "text": "Steht der Mast frei, also ohne Blöcke rundherum in Reichweite des Tuchs, dreht sich die Flagge mit dem Wind." },
         "Größe: klein, mittel, gross, Länge in Blöcken (4) oder Länge \u00D7 Höhe (4x2)."
       ]
@@ -342,7 +376,7 @@
       "permission": "cyberente.shop",
       "title": "Shop",
       "lines": [
-        "<yellow>/shop</yellow> öffnet den Shop. Oder klick Nova an: Sie steht in der Hauptstation, in der Raumstation auf dem Mond und in der Station auf dem Mars.",
+        "<yellow>/shop</yellow> öffnet den Shop. Oder klick Nova an: Sie steht in der Space Station, in der Raumstation auf dem Mond und in der Station auf dem Mars.",
         "Dort gibt es Autos, Boote, Raumschiffe, Sachen für die Missionen, Waffen und den Raumanzug. Bezahlt wird mit Space Coins, die bekommst du für Missionen.",
         "Wähl eine Gruppe, dann was du willst und wie viel davon. Reicht dein Geld nicht oder ist dein Inventar voll, bezahlst du nichts.",
         { "feature": "stationShops", "text": "Jede Station hat ihre eigenen Sachen, kaufen kannst du sie nur dort bei Nova. <yellow>/shop</yellow> zeigt dir unterwegs, was es wo gibt, <yellow>/shop base \\<basis></yellow> das Angebot einer bestimmten Basis." },
@@ -371,7 +405,7 @@
       "title": "Auktionshaus",
       "lines": [
         "<yellow>/auction</yellow> öffnet das Auktionshaus: Dort verkaufen sich Spieler gegenseitig Items zum festen Preis.",
-        "Verkaufen: Nimm den Stapel in die Hand und gib <yellow>/auction sell \\<preis></yellow> ein. Das geht in der Lobby und auf Welten mit einer Station.",
+        "Verkaufen: Nimm den Stapel in die Hand und gib <yellow>/auction sell \\<preis></yellow> ein. Das geht in der Space Station und auf Welten mit einer Station.",
         "Suchen: <yellow>/auction search \\<name></yellow>, mit dem englischen Namen wie diamond.",
         "Was du kaufst, liegt in deinem Lager in der Station, die du auswählst. Was niemand kauft, kommt in dein Lager zurück.",
         "Deine Angebote zeigt <yellow>/auction own</yellow>. Dort nimmst du sie auch zurück."
@@ -404,7 +438,7 @@
       "permission": null,
       "title": "Frachtboxen",
       "lines": [
-        "Frachtboxen gibt es bei Nova in der Hauptstation: klein mit 27 Plätzen, groß mit 54. Rechtsklick auf den Boden stellt sie hin, ein Klick öffnet sie. Das geht auf Welten mit einer Station.",
+        "Frachtboxen gibt es bei Nova in der Space Station: klein mit 27 Plätzen, groß mit 54. Rechtsklick auf den Boden stellt sie hin, ein Klick öffnet sie. Das geht auf Welten mit einer Station.",
         "Nur du und deine Party könnt sie öffnen und bewegen. Zum Tragen brauchst du den <white>Gravitationslaser</white>. Explosionen machen ihr nichts.",
         "<white>In ein Schiff:</white> Halt die Box kurz ruhig hinten an Frachter oder Rettungsschiff, oder zieh sie mit dem Traktorstrahl hoch. In den Frachter passen vier, ins Rettungsschiff zwei kleine, ins UFO eine kleine.",
         "Im Laderaum siehst du alle Boxen, öffnest sie, lädst sie aus oder wählst ein Ziel. Landest du an der Station, kommt der Inhalt in das Lager des Besitzers.",

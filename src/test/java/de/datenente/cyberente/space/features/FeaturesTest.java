@@ -234,13 +234,13 @@ class FeaturesTest {
         assertEquals(30, config.getVehicleAwayMinutes(), "no number");
     }
 
-    // region Layout 4
+    // region Layout of today
     @Test
     void aNewFileHasTheSectionsAndTheUsualTimes() throws IOException {
         Files.delete(this.folder.resolve(SpaceConfig.FILE_NAME));
         load();
         JsonObject file = JsonParser.parseString(written()).getAsJsonObject();
-        assertEquals(4, file.get("configVersion").getAsInt());
+        assertEquals(5, file.get("configVersion").getAsInt());
         assertEquals(
                 30,
                 SpaceConfigUpgradeTest.at(file, "vehicles.owner.unusedMinutes").getAsInt());
@@ -255,8 +255,8 @@ class FeaturesTest {
     void theLiveFileIsMovedOnceAndThenStaysAsItIs() throws IOException {
         write(SpaceConfigUpgradeTest.LIVE);
         String moved = written();
-        assertTrue(moved.contains("\"configVersion\": 4"), moved);
-        assertTrue(this.features.isOn(Feature.LOBBY));
+        assertTrue(moved.contains("\"configVersion\": 5"), moved);
+        assertTrue(this.features.isOn(Feature.SPACE_STATION));
         assertTrue(this.features.isOn(Feature.CHICKEN_REWARD));
         assertFalse(this.features.isOn(Feature.MOON));
         assertEquals(
@@ -265,7 +265,7 @@ class FeaturesTest {
                         .getAsJsonArray()
                         .get(4));
         load();
-        assertEquals(moved, written(), "a file of layout 4 stays as it is");
+        assertEquals(moved, written(), "a file of this layout stays as it is");
     }
 
     @Test

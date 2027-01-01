@@ -32,11 +32,19 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.life.LifeConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.space.lobby.LobbySetup;
+import de.datenente.cyberente.space.lobby.OldNames;
+import de.datenente.cyberente.space.lucky.LuckyGenerator;
+import de.datenente.cyberente.space.lucky.LuckyLook;
+import de.datenente.cyberente.space.lucky.LuckyModule;
 import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.modes.MinigameBorder;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.MoonRules;
 import de.datenente.cyberente.space.moon.MoonSides;
@@ -52,10 +60,9 @@ import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.ZoneBorder;
 import de.datenente.cyberente.space.moon.station.ZoneDecoration;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
-import de.datenente.cyberente.space.recipes.RandomRecipeListener;
-import de.datenente.cyberente.space.recipes.RandomRecipes;
-import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
-import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.recipes.RecipesModule;
+import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
@@ -70,9 +77,6 @@ import org.bukkit.command.Command;
 final class WorldSetup {
 
     private final SpaceContext context;
-
-    /** The first tick comes after the start: all plugins have added their recipes. */
-    private static final long RECIPE_LOAD_DELAY_TICKS = 2L;
 
     WorldSetup(SpaceContext context) {
         this.context = context;
@@ -113,8 +117,11 @@ final class WorldSetup {
         this.context
                 .cyberEnte()
                 .getDayNight()
-                .addSky(new MoonSides(
-                        this.context.messages(), features.when(Feature.MOON), features.when(Feature.LOBBY))::bar);
+                .addSky(
+                        new MoonSides(
+                                this.context.messages(),
+                                features.when(Feature.MOON),
+                                features.when(Feature.SPACE_STATION))::bar);
         MoonCows cows =
                 new MoonCows(this.context.plugin(), tasks, core.getBedrockPlayers(), features.when(Feature.COWS));
         this.context.listen(cows);
@@ -157,9 +164,17 @@ final class WorldSetup {
         return new Moon(station, zone, air, cows, meteoroids, life);
     }
 
-    /** The floating lobby with everything around it. */
+    /** The Space Station with everything around it; in the code it is the lobby, as it was called before. */
     LobbySetup lobby() {
-        addWorldType(new WorldType("LOBBY", new LobbyGenerator(), false), Feature.LOBBY);
+        LobbyGenerator generator = new LobbyGenerator();
+        addWorldType(new WorldType(LobbyGenerator.TYPE, generator, false), Feature.SPACE_STATION);
+        // Worlds from before have it in worlds.json and bukkit.yml
+        WorldTypes types = this.context.core().getWorldTypes();
+        WorldType old = new WorldType(LobbyGenerator.OLD_TYPE, generator, false);
+        types.register(old);
+        types.offerWhile(old, () -> false);
+        this.context.listen(new OldNames(() -> this.context.features().isOn(Feature.SPACE_STATION)
+                && LobbyHome.lobby().isPresent()));
         BooleanSupplier warps =
                 this.context.cyberEnte().getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
         LobbySetup lobby = new LobbySetup(
@@ -168,12 +183,47 @@ final class WorldSetup {
                 this.context.messages(),
                 this.context.features(),
                 this.context.buildMode(),
+                SpaceMode.of(this.context.core()),
                 warps,
                 this.context.cyberEnte().getTravelFade());
         lobby.listeners().forEach(this.context::listen);
+        if (this.context.core().getPlatform().isFolia())
+            this.context.listen(new FoliaRespawns(this.context.scheduler(), lobby.revival()::follow));
         lobby.connect(
                 this.context.cyberEnte().getMainSpawn(), this.context.core().getNetwork());
         return lobby;
+    }
+
+    /**
+     * The games; the Lucky Block islands are there already.
+     *
+     * @param isInPack whether the players get a pack with what belongs to the games
+     */
+    GamesModule games(StationNpcs npcs, BooleanSupplier isInPack) {
+        this.context.listen(new MinigameBorder(this.context.messages(), SpaceMode.of(this.context.core())));
+        GamesModule games = new GamesModule(new GamesModule.Services(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.cyberEnte().getQuickMenu(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                npcs));
+        LuckyLook look = new LuckyLook(isInPack);
+        addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(look), false), Feature.LUCKY_ISLANDS);
+        LuckyModule.start(new LuckyModule.Services(
+                this.context.plugin(),
+                this.context.core(),
+                this.context.scheduler(),
+                this.context.messages(),
+                this.context.features(),
+                this.context.buildMode(),
+                this.context.cyberEnte().getTravelFade(),
+                games,
+                look,
+                isInPack,
+                this.context.cyberEnte().getMainSpawn()::location));
+        return games;
     }
 
     private void addWorldType(WorldType type, Feature feature) {
@@ -182,20 +232,19 @@ final class WorldSetup {
         types.offerWhile(type, this.context.features().when(feature));
     }
 
-    /** The worlds with random recipes; returns their command. */
-    Command recipes() {
-        RandomRecipes recipes = new RandomRecipes(
-                this.context.logger(),
-                this.context.core().getWorldsConfig(),
-                this.context.features().when(Feature.RECIPES));
-        RecipeDiscoveries discoveries = new RecipeDiscoveries();
-        this.context.listen(new RandomRecipeListener(recipes, discoveries, this.context.messages()));
-        this.context
-                .scheduler()
-                .runGlobalLater(
-                        () -> recipes.load(this.context.plugin().getServer().recipeIterator()),
-                        RECIPE_LOAD_DELAY_TICKS);
-        return new RecipesCommand(recipes, discoveries, this.context.messages());
+    /** The worlds with random recipes; returns their command from before there was {@code /game}. */
+    Command recipes(GamesModule games, BooleanSupplier isInPack) {
+        return new RecipesModule(new RecipesModule.Services(
+                        this.context.plugin(),
+                        this.context.core(),
+                        this.context.scheduler(),
+                        this.context.messages(),
+                        this.context.features(),
+                        this.context.cyberEnte().getTravelFade(),
+                        games,
+                        isInPack,
+                        this.context.cyberEnte().getMainSpawn()::location))
+                .command();
     }
 
     /** {@code /worlds} and its button in the quick menu. */

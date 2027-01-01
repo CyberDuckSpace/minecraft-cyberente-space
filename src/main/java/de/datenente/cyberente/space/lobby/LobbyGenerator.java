@@ -51,10 +51,16 @@ import org.jetbrains.annotations.NotNull;
  */
 public class LobbyGenerator extends ChunkGenerator {
 
+    /** Of the type in {@code worlds.json} and {@code bukkit.yml}. */
+    public static final String TYPE = "SPACE_STATION";
+
+    /** The same up to 2.10. */
+    public static final String OLD_TYPE = "LOBBY";
+
     /** Height of the floor in the world. */
     static final int FLOOR_Y = 100;
 
-    /** The biome of the datapack: black sky with stars, no mobs. */
+    /** The biome of the datapack: black sky with stars, no mobs. Its name is saved in every chunk, so it stays. */
     static final NamespacedKey BIOME = SpaceKeys.of("lobby");
 
     private static final int CHUNK_BITS = 4;
@@ -105,8 +111,12 @@ public class LobbyGenerator extends ChunkGenerator {
 
     /** Where the one who sells flags can stand in a lobby, the best place first, looking at the spawn. */
     public static List<Location> flagShopPlaces(World world) {
+        return facingSpawn(world, LobbyBlueprint.FLAG_SHOP);
+    }
+
+    static List<Location> facingSpawn(World world, List<BlockPos> places) {
         Location spawn = standing(world, LobbyBlueprint.SPAWN);
-        return LobbyBlueprint.FLAG_SHOP.stream()
+        return places.stream()
                 .map(feet -> standing(world, feet))
                 .map(place -> place.setDirection(spawn.toVector().subtract(place.toVector())))
                 .toList();

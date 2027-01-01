@@ -26,10 +26,12 @@ package de.datenente.cyberente.space.shop;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.modes.PlayModeChangeEvent;
 import de.datenente.cyberente.money.Booking;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Map;
@@ -128,7 +130,7 @@ public final class ShopTill implements Listener {
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final Messages messages;
-    private final Supplier<Optional<MoneyService>> money;
+    private final SpaceMode mode;
 
     /** Orders that are being paid. */
     private final Set<UUID> paying = ConcurrentHashMap.newKeySet();
@@ -136,18 +138,12 @@ public final class ShopTill implements Listener {
     /** Of the open order of each player: it can go on with another click before the first one has ended it. */
     private final Map<UUID, Destination> destinations = new ConcurrentHashMap<>();
 
-    /** @param money empty while the money is switched off */
-    public ShopTill(
-            Counter counter,
-            Logger logger,
-            TaskScheduler scheduler,
-            Messages messages,
-            Supplier<Optional<MoneyService>> money) {
+    public ShopTill(Counter counter, Logger logger, TaskScheduler scheduler, Messages messages, SpaceMode mode) {
         this.counter = counter;
         this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
-        this.money = money;
+        this.mode = mode;
     }
 
     /** Only for money. */
@@ -172,7 +168,7 @@ public final class ShopTill implements Listener {
             Destination destination,
             Answer answer) {
         Texts texts = this.counter.texts();
-        Optional<MoneyService> service = this.money.get();
+        Optional<MoneyService> service = this.mode.money();
         if (service.isEmpty()) {
             answer.accept(player, this.messages.text(texts.noMoney()), false);
         } else if (!service.get().isAvailable()) {
@@ -197,14 +193,20 @@ public final class ShopTill implements Listener {
     /** Goes on with an order that is still open; false if there is none. On the player's thread. */
     public boolean deliver(Player player) {
         ShopOrder order = ShopOrder.of(player, this.counter.order());
-        if (order == null) return false;
+        if (order == null || !this.mode.hasTrade(player)) return false;
         Answer tell = (buyer, text, isDelivered) -> buyer.sendMessage(text);
-        this.money.get().ifPresent(service -> pay(player, service, order, tell));
+        this.mode.money().ifPresent(service -> pay(player, service, order, tell));
         return true;
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        deliver(event.getPlayer());
+    }
+
+    /** It waits while the player is in a minigame: the goods belong into the inventory of Space. */
+    @EventHandler
+    public void onChangedMode(PlayModeChangeEvent event) {
         deliver(event.getPlayer());
     }
 
@@ -252,7 +254,7 @@ public final class ShopTill implements Listener {
                     this.messages.text(
                             texts.notEnough(), service.format(order.price()), service.formatBoth(booking.balance())),
                     false);
-        } else if (!player.isDead()) {
+        } else if (!player.isDead() && this.mode.hasTrade(player)) {
             handOut(player, service, order, booking, answer);
         }
     }

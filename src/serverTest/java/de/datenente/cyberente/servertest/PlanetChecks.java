@@ -26,6 +26,7 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import java.util.EnumSet;
 import java.util.List;
@@ -84,7 +85,9 @@ final class PlanetChecks {
             }
             World main = this.server.onServer(
                     () -> this.server.getServer().getWorlds().getFirst());
-            isTrue(!this.bases.isProtected(new Location(main, 400, 64, 400)), "the main world");
+            // As the main world the Space Station is protected everywhere
+            boolean isProtected = this.bases.isProtected(new Location(main, 400, 64, 400));
+            isTrue(isProtected == LobbyGenerator.isLobby(main), "the main world");
         });
         this.server.check("Verdania has plants that glow and resin in the ground", this::jungle);
         this.server.check("the portals of the new worlds are not those of the game", this::portals);

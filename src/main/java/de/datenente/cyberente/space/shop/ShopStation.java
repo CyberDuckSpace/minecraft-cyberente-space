@@ -43,7 +43,13 @@ record ShopStation(String id) {
     /** For a group: at every station. For somebody of the shop: everything there is. */
     static final ShopStation EVERYWHERE = new ShopStation("all");
 
+    /**
+     * The Space Station. Its id stays as it was: it is in every {@code shop.json} and on the NPCs that admins have placed. People
+     * read and type {@link #word}.
+     */
     static final ShopStation LOBBY = new ShopStation("lobby");
+
+    private static final String LOBBY_WORD = "space_station";
 
     /** Only for groups: files up to 1.3 had it for shopkeepers in other worlds. Those have everything now. */
     static final ShopStation OTHER = new ShopStation("other");
@@ -67,12 +73,22 @@ record ShopStation(String id) {
         return Planet.of(world).map(ShopStation::of).orElse(EVERYWHERE);
     }
 
-    /** The one with this id, also a side base that is not built, by the names there are. */
+    /** The one with this id or word, also a side base that is not built, by the names there are. */
     static Optional<ShopStation> byId(String id) {
         return Stream.concat(MAIN.stream(), Stream.of(EVERYWHERE, OTHER))
-                .filter(station -> station.id.equals(id))
+                .filter(station -> station.isCalled(id))
                 .findFirst()
                 .or(() -> BaseDirectory.planetOf(id).map(planet -> new ShopStation(id)));
+    }
+
+    /** What admins read and type, in commands and in the file. */
+    String word() {
+        return equals(LOBBY) ? LOBBY_WORD : this.id;
+    }
+
+    /** Whether somebody means this one: by its word, or by its id as before. */
+    boolean isCalled(String name) {
+        return this.id.equals(name) || word().equals(name);
     }
 
     /** The planet of a side base. */
@@ -84,6 +100,6 @@ record ShopStation(String id) {
         if (equals(EVERYWHERE)) return "shop.station.all";
         if (equals(OTHER)) return "shop.station.other";
         if (equals(TOWN)) return "town.goods.place";
-        return equals(LOBBY) ? "warp.lobby" : "warp." + this.id + "-station";
+        return equals(LOBBY) ? "warp.space-station" : "warp." + this.id + "-station";
     }
 }

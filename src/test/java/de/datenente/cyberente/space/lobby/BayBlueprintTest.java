@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
+import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -143,6 +144,9 @@ class BayBlueprintTest {
     @Test
     void severalPlayersArriveFreeInFrontOfTheirCapsuleAndReachTheSpawn() {
         assertEquals(4, new HashSet<>(BayBlueprint.ARRIVALS).size());
+        // LobbyBay loads only the chunk of the first
+        assertEquals(
+                1, BayBlueprint.ARRIVALS.stream().map(ChunkPos::of).distinct().count());
         Set<BlockPos> reached = walkable(LobbyBlueprint.SPAWN);
         for (BlockPos place : BayBlueprint.ARRIVALS) {
             assertTrue(isInside(place) && isStandable(place), place.toString());

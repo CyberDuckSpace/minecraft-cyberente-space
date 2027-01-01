@@ -23,47 +23,86 @@
  */
 package de.datenente.cyberente.space.recipes;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.configuration.WorldsConfig;
 import de.datenente.cyberente.utils.worlds.WorldTypes;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.logging.Logger;
+import org.bukkit.World;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class RandomRecipesTest {
 
-    static final Logger LOGGER = Logger.getLogger(RandomRecipesTest.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(RandomRecipesTest.class.getName());
 
-    boolean enabled = true;
+    private static final Instant WEDNESDAY = Instant.parse("2026-09-30T12:00:00Z");
+    private static final int DAY_SECONDS = 24 * 60 * 60;
+
+    @TempDir
+    Path folder;
+
+    private WorldsConfig worlds;
+    private boolean enabled = true;
+
+    @BeforeEach
+    void load() {
+        this.worlds = new WorldsConfig(LOGGER, this.folder, WorldTypes.bundled());
+        for (String world : Set.of("alone", "other", "mixed", "moon")) {
+            this.worlds.setWorld(world, World.Environment.NORMAL, null);
+        }
+        this.worlds.setRandomRecipes("alone", true, 5L);
+        this.worlds.setRandomRecipes("other", true, 6L);
+        this.worlds.setRandomRecipes("mixed", true, null);
+    }
+
+    private RandomRecipes recipes(Instant now) {
+        RecipeCalendar calendar = new RecipeCalendar(Clock.fixed(now, ZoneOffset.UTC));
+        return new RandomRecipes(LOGGER, this.worlds, world -> !world.equals("mixed"), calendar, () -> this.enabled);
+    }
+
+    private static World world(String name) {
+        World world = mock(World.class);
+        when(world.getName()).thenReturn(name);
+        when(world.getSeed()).thenReturn(77L);
+        return world;
+    }
 
     @Test
-    void onlyAGroupOfRandomWorldsKeepsTheItems(@TempDir Path folder) throws IOException {
-        String json = "{\"worlds\": {\"alone\": {\"randomRecipes\": true}, \"mixed\": {\"randomRecipes\": true},"
-                + " \"free\": {\"randomRecipes\": true}, \"moon\": {}},"
-                + " \"worldGroups\": {\"chaos\": [\"alone\"], \"space\": [\"moon\", \"mixed\"]}}";
-        Files.writeString(folder.resolve(WorldsConfig.FILE_NAME), json, StandardCharsets.UTF_8);
-        RandomRecipes recipes =
-                new RandomRecipes(LOGGER, new WorldsConfig(LOGGER, folder, WorldTypes.bundled()), () -> this.enabled);
-
-        assertTrue(recipes.isIsolated("alone"));
-        assertFalse(recipes.isIsolated("mixed"));
-        assertFalse(recipes.isIsolated("free"));
+    void onlyWorldsThatKeepTheirItemsAreRandom() {
+        RandomRecipes recipes = recipes(WEDNESDAY);
+        assertTrue(recipes.isRandom("alone"));
+        assertFalse(recipes.isRandom("mixed"));
         assertFalse(recipes.isRandom("moon"));
-
         this.enabled = false;
         assertFalse(recipes.isRandom("alone"));
-        assertTrue(recipes.isIsolated("alone"), "the world keeps its setting");
-        this.enabled = true;
-        assertTrue(recipes.isRandom("alone"));
+        assertTrue(recipes.mapping(world("alone")).isEmpty());
+    }
 
-        assertTrue(recipes.disable("alone"));
-        assertFalse(recipes.isRandom("alone"));
-        assertFalse(recipes.shuffle("unknown", 1));
+    private long seed(String world, Instant now) {
+        return recipes(now).mapping(world(world)).orElseThrow().seed();
+    }
+
+    /** Nothing is saved: after a restart the week alone tells which recipes there are. */
+    @Test
+    void theRecipesFollowFromTheWorldAndTheWeek() {
+        long now = seed("alone", WEDNESDAY);
+        assertEquals(now, seed("alone", WEDNESDAY.plusSeconds(DAY_SECONDS)));
+        assertNotEquals(now, seed("alone", WEDNESDAY.plusSeconds(7 * DAY_SECONDS)));
+        assertNotEquals(now, seed("other", WEDNESDAY));
+        assertEquals(5L, this.worlds.getWorld("alone").getRecipeSeed(), "the seed of the admin stays");
+        this.worlds.setRandomRecipes("alone", true, null);
+        assertNotEquals(now, seed("alone", WEDNESDAY), "the seed of the world");
     }
 }

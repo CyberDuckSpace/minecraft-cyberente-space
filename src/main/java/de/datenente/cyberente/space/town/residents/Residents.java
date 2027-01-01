@@ -150,17 +150,19 @@ public final class Residents implements Listener {
                 place.home,
                 town.spots(),
                 spot -> town.place().at(spot).filter(Residents::isOpen).isPresent(),
-                new DuckActor(this.ducks, body, walk, home.getYaw()));
+                this.ducks,
+                new DuckActor(this.ducks, body, walk, home.getYaw()),
+                (x, near, z) -> Footing.at(home.getWorld(), x, near, z));
         place.present = resident;
-        body.live(resident, () -> town.spots().leave(who));
+        body.live(resident, resident::end);
     }
 
-    private static boolean isLoaded(Location place) {
+    static boolean isLoaded(Location place) {
         return place.getWorld().isChunkLoaded(place.getBlockX() >> CHUNK_BITS, place.getBlockZ() >> CHUNK_BITS);
     }
 
     /** Whether something can be there: at the edge of the loaded chunks a new entity would not be valid. */
-    private static boolean isOpen(Location place) {
+    static boolean isOpen(Location place) {
         return isLoaded(place)
                 && Bukkit.isOwnedByCurrentRegion(place)
                 && place.getChunk().getLoadLevel() == Chunk.LoadLevel.ENTITY_TICKING;

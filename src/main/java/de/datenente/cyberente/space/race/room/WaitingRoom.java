@@ -24,9 +24,11 @@
 package de.datenente.cyberente.space.race.room;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.modes.PlayModeChangeEvent;
 import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.party.PartyMember;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.race.room.RaceRoom.Member;
 import de.datenente.cyberente.space.race.room.RaceRooms.Joining;
@@ -59,6 +61,7 @@ public final class WaitingRoom implements Listener {
     private final Races races;
     private final Function<UUID, Optional<Party>> partyOf;
     private final Cashier cashier;
+    private final SpaceMode mode;
     private final Clock clock;
 
     public WaitingRoom(
@@ -67,12 +70,14 @@ public final class WaitingRoom implements Listener {
             Races races,
             Function<UUID, Optional<Party>> partyOf,
             Cashier cashier,
+            SpaceMode mode,
             Clock clock) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.races = races;
         this.partyOf = partyOf;
         this.cashier = cashier;
+        this.mode = mode;
         this.clock = clock;
     }
 
@@ -92,10 +97,14 @@ public final class WaitingRoom implements Listener {
         return new Member(player.getUniqueId(), player.getName());
     }
 
-    /** Whether somebody drives already; they get to know it. */
+    /** Whether somebody cannot race: in a minigame, or they drive already; they get to know it. */
     private boolean isBusy(Player player) {
+        if (!this.mode.hasTrade(player)) {
+            this.messages.send(player, "mode.only-space");
+            return true;
+        }
         if (!this.races.isRacing(player.getUniqueId())) return false;
-        this.messages.send(player, "race.busy");
+        this.messages.send(player, "race.still-driving");
         return true;
     }
 
@@ -105,7 +114,7 @@ public final class WaitingRoom implements Listener {
         if (isBusy(host)) return;
         RaceSettings settings = this.cashier.money().isPresent() ? wanted : wanted.withoutStake();
         if (this.rooms.open(member(host), settings, this.clock.instant()).isEmpty()) {
-            this.messages.send(host, "race.room.elsewhere");
+            this.messages.send(host, "race.room.already-waiting");
             return;
         }
         this.partyOf
@@ -118,11 +127,12 @@ public final class WaitingRoom implements Listener {
     private void bringParty(Player host, Party party, boolean isFree) {
         for (PartyMember other : party.members()) {
             Player player = Bukkit.getPlayer(other.id());
-            if (player == null || player.equals(host) || this.races.isRacing(other.id())) continue;
+            if (player == null || player.equals(host) || !this.mode.hasTrade(player) || this.races.isRacing(other.id()))
+                continue;
             Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), other.id());
             if (room.isEmpty()) continue;
             if (isFree && this.rooms.join(room.get().id(), member(player)) == Joining.JOINED) {
-                this.messages.send(player, "race.room.party", host.getName());
+                this.messages.send(player, "race.room.with-party", host.getName());
             } else {
                 sendInvitation(player, room.get());
             }
@@ -156,7 +166,7 @@ public final class WaitingRoom implements Listener {
             case GONE -> this.messages.send(player, "race.room.gone");
             case FULL -> this.messages.send(player, "race.room.full");
             case NOT_INVITED -> this.messages.send(player, "race.room.not-invited");
-            case ELSEWHERE -> this.messages.send(player, "race.room.elsewhere");
+            case ELSEWHERE -> this.messages.send(player, "race.room.already-waiting");
         }
         return joining == Joining.JOINED;
     }
@@ -178,6 +188,12 @@ public final class WaitingRoom implements Listener {
             else tell(rest, "race.room.someone-left", player.getName());
         });
         return leaving.isPresent();
+    }
+
+    /** Somebody else may start the race, and nobody pays a stake from within a minigame. */
+    @EventHandler
+    public void onChangedMode(PlayModeChangeEvent event) {
+        if (!this.mode.hasTrade(event.getPlayer())) leave(event.getPlayer());
     }
 
     @EventHandler
@@ -204,9 +220,9 @@ public final class WaitingRoom implements Listener {
         Component text = this.cashier
                 .money()
                 .filter(money -> stake > 0)
-                .map(money -> this.messages.text("race.room.invitation-stake", host, money.format(stake)))
-                .orElseGet(() -> this.messages.text("race.room.invitation", host));
-        guest.sendMessage(text.clickEvent(ClickEvent.runCommand("/race join " + host)));
+                .map(money -> this.messages.text("race.room.invited-stake", host, money.format(stake)))
+                .orElseGet(() -> this.messages.text("race.room.invited", host));
+        guest.sendMessage(text.clickEvent(ClickEvent.runCommand("/game race join " + host)));
     }
 
     public void kick(Player host, Member guest) {

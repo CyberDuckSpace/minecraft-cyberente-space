@@ -23,7 +23,7 @@
 | Schlüssel | Bedeutung |
 |---|---|
 | `name`, `icon` | Knopf der Gruppe; das Symbol ist ein Item wie bei `item`, auch eins von uns (`suit_helmet`). Ohne Resource Pack und auf Bedrock im Formular sieht man das eigene Bild nicht |
-| `stations` | wo es die Gruppe mit `stationShops` gibt: `lobby`, `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg` (Markt der Enten) oder eine Nebenbasis mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall |
+| `stations` | wo es die Gruppe mit `stationShops` gibt: `lobby` (die Space Station, `space_station` geht auch), `moon`, `mars`, `earth`, `nether`, `end`, `verdania`, `quakenburg` (Markt der Enten) oder eine Nebenbasis mit ihrem Namen (`Aurora`, `Tycho 2`). Ohne Angabe überall |
 | `item` | ein Item wie bei `/give <spieler> cyberente:…` (`ufo`, `suit_helmet` …), eine Variante davon (`vehicle:rover`, Modelle wie bei [`/vehicle model`](../commands.md)) oder ein Minecraft-Item. Was es nicht gibt oder ausgeschaltet ist, fehlt im Shop; unbekannte Namen nennt das Log |
 | `amount` | wie viele auf einmal, 1 bis 2304, ohne Angabe 1. Bei stapelbaren Items gibt es auch die doppelte, vierfache und achtfache Menge |
 | `price` | Preis dafür in Space Coins, 1 bis 1.000.000 |

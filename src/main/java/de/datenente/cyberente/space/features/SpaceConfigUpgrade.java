@@ -35,8 +35,8 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * From the layouts 1 to 3 of {@code config.json}, with all switches in {@value #FEATURES}, to the sections of
- * {@link ConfigLayout}. Every value is kept; only names of switches this version does not know are left out (reported).
+ * Brings {@code config.json} to the layout of today: from the layouts 1 to 3, with all switches in {@value #FEATURES}, to
+ * the sections of {@link ConfigLayout}, and from layout 4 to the new names. Every value is kept; only names of switches this version does not know are left out (reported).
  */
 final class SpaceConfigUpgrade {
 
@@ -53,13 +53,21 @@ final class SpaceConfigUpgrade {
     /** Up to layout 2 a missing switch was on. */
     private static final int MISSING_IS_OFF_SINCE = 3;
 
+    /** The first layout with sections. */
+    private static final int SECTIONS_SINCE = 4;
+
+    /** What switches were called before, by their name of today; the old ones in the style of the constants. */
+    private static final Map<Feature, String> OLD_NAMES =
+            Map.of(Feature.SPACE_STATION, "LOBBY", Feature.SPACE_STATION_HOME, "LOBBY_HOME");
+
     private SpaceConfigUpgrade() {}
 
     /**
-     * @param old a file of layout 1 to 3
+     * @param old a file of an older layout
      * @param problems gets a message for each part that is left out or replaced
      */
     static JsonObject upgrade(JsonObject old, Consumer<String> problems) {
+        if (ConfigLayout.version(old) >= SECTIONS_SINCE) return ConfigLayout.complete(renamed(old), problems);
         JsonObject moved = new JsonObject();
         moved.addProperty(ConfigLayout.CONFIG_VERSION, ConfigLayout.VERSION);
         Map<String, JsonElement> written = new LinkedHashMap<>(
@@ -84,6 +92,18 @@ final class SpaceConfigUpgrade {
                 moved.add(entry.getKey(), entry.getValue());
         });
         return ConfigLayout.complete(moved, problems);
+    }
+
+    /** Layout 4: the switches are where they belong, some with an old name. The value of today wins if a file has both. */
+    private static JsonObject renamed(JsonObject old) {
+        JsonObject config = old.deepCopy();
+        OLD_NAMES.forEach((feature, before) -> {
+            ConfigLayout.Place place = ConfigLayout.place(feature);
+            if (!(config.get(place.section()) instanceof JsonObject section)) return;
+            JsonElement value = section.remove(Feature.camelCase(before));
+            if (value != null && !section.has(place.key())) section.add(place.key(), value);
+        });
+        return config;
     }
 
     /**
@@ -117,7 +137,7 @@ final class SpaceConfigUpgrade {
 
     /** The name up to layout 3, for example {@code armored_car}. */
     static String oldName(Feature feature) {
-        return feature.name().toLowerCase(Locale.ROOT);
+        return OLD_NAMES.getOrDefault(feature, feature.name()).toLowerCase(Locale.ROOT);
     }
 
     /** As Gson read a switch up to layout 3; null if it is missing. */

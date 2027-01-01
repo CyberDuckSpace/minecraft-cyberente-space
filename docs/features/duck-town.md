@@ -3,7 +3,7 @@
 Die Stadt der Enten auf der Erde: bunte Fachwerk- und Giebelhäuser um einen Teich, Rathaus mit Uhrturm, Markt, Werkstatt und Hafen, alles geschützt.
 Die Tabellen unten sind der Vertrag zwischen Resource Pack und Space und zwischen den Teilen der Stadt; wer etwas daran ändert, ändert sie hier zuerst.
 
-[Alle Funktionen](../features.md) · Schalter: [`duckTown`](../configuration/switches.md#stations) · Befehl: `/town`
+[Alle Funktionen](../features.md) · Schalter: [`duckTown`](../configuration/switches.md#stations) · Befehl: [`/bases quakenburg`](stations.md#menü-einer-basis)
 
 Eine fertige Stadt bleibt beim Ausschalten stehen und geschützt. Bewohner, Warp und Angebote fragen den Schalter deshalb selbst.
 
@@ -95,23 +95,39 @@ Namen von Orten haben `_` und keinen Punkt, sonst hält `MessagesTest` sie für 
 
 ## Bewohner
 
-Achtzehn Enten, die Liste mit Rolle, Kleidung und Lieblingsorten ist `Townsfolk`. Ein bis drei Sätze je Ente stehen unter `town.resident.<name>.lines`.
+Einundzwanzig Enten, drei davon mit [Küken](#küken). Die Liste mit Rolle, Kleidung und Lieblingsorten ist `Townsfolk`. Ein bis drei Sätze je Ente stehen unter `town.resident.<name>.lines`.
 
-- **Tag und Nacht:** Wer einen Posten hat (Rathaus, Bank, Werkstatt, Hafen, Markt, Fridolin), bleibt dort, damit man ihn immer findet. Die neun anderen laufen und
-  schwimmen tagsüber zwischen Orten ihrer Lieblingsarten, je Ort eine Ente. Nachts sitzen alle, die neun vor ihrer Haustür. In die Häuser gehen sie erst mit der
+- **Tag und Nacht:** Wer einen Posten hat (Rathaus, Bank, Werkstatt, Hafen, Markt, Fridolin), bleibt dort, damit man ihn immer findet. Die zwölf anderen laufen und
+  schwimmen tagsüber zwischen Orten ihrer Lieblingsarten, je Ort eine Ente. Nachts sitzen alle, die zwölf vor ihrer Haustür. In die Häuser gehen sie erst mit der
   zweiten Version.
-- **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Wer das Pack nicht hat oder
-  mit Bedrock spielt, sieht stattdessen ein gewöhnliches Huhn, das nur da ist, solange es so jemand sieht. Zusammen sind es 61 Entities, dazu höchstens 18
-  Hühner und 3 je Führung.
+- **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Zusammen sind es
+  70 Entities, 3 je Führung und [die Küken](#küken), solange jemand in der Nähe ist.
+- **Bedrock** zeigt keine `ItemDisplay`s. Mit dem Bedrock-Pack ab 7.0.0 steht an den Füßen der Ente ein unsichtbarer Rüstungsständer, der die ganze Ente als Modell trägt, dazu einer mit dem
+  Zeichen und ein `TextDisplay` mit dem Namen (`BedrockDuck`). Die Version weiß Core von Geyser auf demselben Server. Wer das Laden des Packs ablehnt, sieht nur den Namen: Das sagt Geyser nicht.
+- **Ohne passendes Pack** ist die Ente auf Java und Bedrock ein gewöhnliches Huhn mit Namen (`PlainDuck`). Huhn und Bedrock-Ente gibt es nur, solange jemand in der Nähe sie braucht (`SpareFigure`).
 - **Bewegung:** `DuckWalk` rechnet den Weg auf den geraden Wegen des Layouts, das Huhn folgt ihm ohne Schwerkraft und Kollision. Kein Pathfinder: Ecken und Steine halten
   niemanden auf, und auf Folia geht es genauso. Die Bilder der Bewegung laufen nur, solange jemand die Ente sieht.
 - **Nichts bleibt übrig:** Keine Ente wird gespeichert. Jede trägt die Kennung dieses Starts (`cyberente:town_resident`); was eine andere hat, verschwindet beim Laden.
   `Residents` sieht jede Sekunde nach, wer fehlt, etwa nach dem Laden eines Chunks.
 
+## Küken
+
+Drei Mütter, erkennbar am Strickschal: Hedda mit vier gelben, Wiebke mit drei braunen und Greta mit vier aprikosenfarbenen Küken. Sie wachsen nicht und vermehren sich nicht.
+
+- **In der Reihe:** Die Mutter merkt sich die letzten Blöcke ihres Wegs (`Trail`), jedes Küken geht genau dort, das erste 1 Block hinter ihr, die anderen je 0,62 weiter. So kommen sie um
+  Ecken, über Brücken und ins Wasser, ohne etwas zu suchen. `ChickRow` rechnet das ohne Server.
+- **Kehrt sie um,** warten sie, treten zur Seite, wo Platz ist, und reihen sich ein, wenn sie vorbei ist. Auf schmalen Stellen läuft sie zwischen ihnen durch.
+- **Nachts** sitzen sie um sie herum vor der Haustür. So fangen sie auch an.
+- **Klick:** Das Küken piepst (der Quak-Laut, viel höher; ohne Pack das Huhn), die Mutter wartet so lange. Im Gehen und Schwimmen hört man es nur.
+- **Von selbst** piepst tagsüber alle 40 bis 100 Sekunden eins aus der Reihe (`PeepTimer`), deutlich leiser als nach einem Klick.
+- **Entities:** Körper gibt es nur, solange jemand die Mutter sieht, und 10 Sekunden länger (`Brood`): je Küken ein unsichtbares Huhn und ein `ItemDisplay`, dazu ein Rüstungsständer, wenn ein
+  Bedrock-Spieler mit Pack da ist, und ein Küken des Spiels, wenn jemand ohne Pack da ist. Mit vier Küken sind das 8 bis 16, mit dreien 6 bis 12, ohne Zuschauer keins.
+- **Folia:** Die Mutter rechnet auf ihrer Region die Plätze aus, jedes Küken geht auf seiner eigenen dorthin. Geht die Mutter verloren, verschwinden sie von selbst.
+
 ## Fridolin
 
 Er grüßt einmal je Besuch, wer zu Fuß in die Stadt kommt; ein neuer Besuch beginnt nach fünf Minuten woanders. Abschalten kann das jeder für sich in seinem Menü oder mit
-`/town guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
+`/bases quakenburg guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
 
 Für eine Führung läuft eine eigene Kopie los, die nur dieser Spieler sieht; den am Teich sieht er so lange nicht. Die Halte sind die Orte der Art `TOUR` in ihrer Reihenfolge, die Texte
 stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf. Höchstens acht Führungen laufen gleichzeitig.
@@ -211,8 +227,10 @@ Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`; nur die Erfindunge
 | Modell | Was |
 |---|---|
 | `duck/body` | Körper; aus `custom_model_data` `colors[0]` die Farbe der Federn, `colors[1]` die des Bauchs |
-| `duck/outfit/<name>` | Kleidung darüber: `market`, `harbour`, `mayor`, `banker`, `straw_hat`, `kerchief`, `knit_cap`; die letzten zwei mit der Farbe des Stoffs in `colors[0]` |
+| `duck/outfit/<name>` | Kleidung darüber: `market`, `harbour`, `mayor`, `banker`, `straw_hat`, `kerchief`, `knit_cap`, `shawl`; die letzten drei mit der Farbe des Stoffs in `colors[0]` |
+| `duck/chick` | Küken; `colors[0]` der Flaum, `colors[1]` der Bauch (`Down`). Mit `shawl` ab Pack 7.0.0 |
 | `duck/fridolin`, `duck/zahnrad` | ganze eigene Modelle |
+| `duck/bedrock/<aussehen>` | nur für Bedrock, die ganze Ente in ihren Farben: `fridolin`, `zahnrad` oder `<kleidung>_<gefieder>`, mit eigenem Stoff dahinter `_<farbe>` (`rrggbb`, klein); Küken `chick_<farbe>` mit `lemon`, `cocoa`, `apricot`. Was die Ente tut, steht im linken Bein des Ständers: 0 steht, 1 läuft, 2 schwimmt, 3 quakt, 4 sitzt; ab 1 mal 10 plus 5 Grad um Z. Ein neues Aussehen in `Townsfolk` braucht ein neues Modell im Pack |
 | `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |
 | `town/gear_small`, `town/gear_large`, `town/apparatus_boiler`, `town/apparatus_telescope`, `town/apparatus_coil` | Schmuck der Werkstatt |
 | `town/<ware>` | Waren: `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` |
@@ -242,7 +260,7 @@ Nur Deutsch, alle in `storage/messages.json` (eine englische Datei gibt es nicht
 | Teil | Dateien |
 |---|---|
 | Stadt | `town/*`, `town/build/`, `planets/SiteBuild`, `TownChecks` im Servertest |
-| Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `TownVisitChecks` |
+| Bewohner | `town/residents/`, `town/guide/`, `npc/NpcViewers.seesSkin`, `TownResidentChecks`, `ChickChecks`, `TownVisitChecks` |
 | Teichbahn und Bestzeiten | `town/cable/`, `town/times/`, `TownRefit`, `TownFixtures`, `TownCableChecks`, `TownRideChecks`, `TownRefitChecks` |
 | Missionen und Waren | `town/missions/`, `town/goods/`, `missions/`, `shop/` |
 | Werkstatt und Erfindungen | `town/workshop/`, `town/inventions/`, `TownBench`, `suit/bench/`, `vehicles/VehiclePaint`, `InventionChecks`, `TownBenchChecks`, `TownWorkshopChecks` |

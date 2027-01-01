@@ -13,7 +13,7 @@ final class MarketKit {
     private static final int PUMP_Z = -4;
     private static final int ROOF = 4;
 
-    /** Of the awning, and what lies on the counter. */
+    /** Of the awning, and what lies beside the counter. */
     private enum Stall {
         BREAD("red", "hay_block[axis=y]", "brown_mushroom_block"),
         FRUIT("green", "melon", "pumpkin"),
@@ -45,14 +45,14 @@ final class MarketKit {
         ways(town);
     }
 
-    /** Whoever sells stands in the middle, the counter is towards the front. */
+    /** Whoever sells stands in the middle, the counter is towards the front: low, a duck has to look over it. */
     private static void stall(Plot plot, Stall stall, int number) {
         for (int x : new int[] {-1, 1}) {
             for (int z : new int[] {-2, 2}) plot.fill(x, 1, z, x, ROOF - 1, z, "spruce_fence");
         }
-        plot.fill(1, 1, -1, 1, 1, 1, "spruce_planks");
-        plot.set(1, 2, -1, stall.left);
-        plot.set(1, 2, 1, stall.right);
+        plot.set(1, 1, 0, "spruce_slab[type=bottom]");
+        plot.set(1, 1, -1, stall.left);
+        plot.set(1, 1, 1, stall.right);
         for (int z = -2; z <= 2; z++) {
             String wool = (z % 2 == 0 ? stall.color : "white") + "_wool";
             plot.fill(-1, ROOF, z, 1, ROOF, z, wool);

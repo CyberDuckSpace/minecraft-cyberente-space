@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.recipes;
 
-import de.datenente.cyberente.messages.Messages;
 import io.papermc.paper.event.inventory.ItemCraftedEvent;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -31,8 +30,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.CrafterCraftEvent;
-import org.bukkit.event.entity.EntityPortalEnterEvent;
-import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.ComplexRecipe;
 import org.bukkit.inventory.CraftingInventory;
@@ -40,22 +37,21 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 
 /**
- * Swaps the results of crafting tables, the inventory grid and crafters in random recipe worlds, and keeps the items in
- * those worlds: ender chests and portals are closed there. All events come on the thread of the player or block.
+ * Swaps the results of crafting tables, the inventory grid and crafters in random recipe worlds. All events come on the thread of
+ * the player or block.
  */
 public final class RandomRecipeListener implements Listener {
 
     private final RandomRecipes recipes;
     private final RecipeDiscoveries discoveries;
-    private final Messages messages;
+    private final RecipeNews news;
 
-    public RandomRecipeListener(RandomRecipes recipes, RecipeDiscoveries discoveries, Messages messages) {
+    RandomRecipeListener(RandomRecipes recipes, RecipeDiscoveries discoveries, RecipeNews news) {
         this.recipes = recipes;
         this.discoveries = discoveries;
-        this.messages = messages;
+        this.news = news;
     }
 
-    // region Crafting
     /** Shows the swapped result. The game hands out what is shown, also with a shift click. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onPrepare(PrepareItemCraftEvent event) {
@@ -80,6 +76,8 @@ public final class RandomRecipeListener implements Listener {
         if (!(player.getOpenInventory().getTopInventory() instanceof CraftingInventory grid)) return;
         Recipe recipe = grid.getRecipe();
         if (recipe == null || recipe instanceof ComplexRecipe) return;
+        // They can have changed a moment ago
+        this.news.look(player);
         RecipeDiscoveries.Discovery discovery = new RecipeDiscoveries.Discovery(
                 world.getName(),
                 recipe.getResult().getType(),
@@ -92,27 +90,4 @@ public final class RandomRecipeListener implements Listener {
         World world = event.getBlock().getWorld();
         this.recipes.replace(world, event.getRecipe(), event.getResult()).ifPresent(event::setResult);
     }
-    // endregion
-
-    // region Keeping the items in the world
-    /** The own ender chest is the same in all worlds. */
-    @EventHandler(ignoreCancelled = true)
-    public void onEnderChest(InventoryOpenEvent event) {
-        if (!(event.getPlayer() instanceof Player player)) return;
-        if (!this.recipes.isRandom(player.getWorld().getName())) return;
-        if (!event.getInventory().equals(player.getEnderChest())) return;
-        event.setCancelled(true);
-        this.messages.send(player, "recipes.no-ender-chest");
-    }
-
-    /** Portals lead to the normal nether and end; called every tick for players, items and mobs inside one. */
-    @EventHandler(ignoreCancelled = true)
-    public void onPortal(EntityPortalEnterEvent event) {
-        if (!this.recipes.isRandom(event.getEntity().getWorld().getName())) return;
-        event.setCancelled(true);
-        if (event.getEntity() instanceof Player player) {
-            player.sendActionBar(this.messages.text("recipes.no-portal"));
-        }
-    }
-    // endregion
 }

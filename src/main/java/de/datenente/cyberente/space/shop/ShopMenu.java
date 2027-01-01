@@ -30,6 +30,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.suit.SuitMaterial;
 import de.datenente.cyberente.space.suit.SuitRules;
 import java.util.List;
@@ -77,7 +78,7 @@ final class ShopMenu {
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final Menus menus;
-    private final Supplier<Optional<MoneyService>> money;
+    private final SpaceMode mode;
     private final Supplier<List<ShopGroup>> groups;
     private final ShopItems items;
     private final ShopTill till;
@@ -87,7 +88,7 @@ final class ShopMenu {
             TaskScheduler scheduler,
             Messages messages,
             Menus menus,
-            Supplier<Optional<MoneyService>> money,
+            SpaceMode mode,
             Supplier<List<ShopGroup>> groups,
             ShopItems items,
             ShopTill till,
@@ -95,7 +96,7 @@ final class ShopMenu {
         this.scheduler = scheduler;
         this.messages = messages;
         this.menus = menus;
-        this.money = money;
+        this.mode = mode;
         this.groups = groups;
         this.items = items;
         this.till = till;
@@ -132,14 +133,15 @@ final class ShopMenu {
     }
 
     private void open(Player player, Counter counter) {
-        if (isAllowed(player)) this.till.deliver(player);
+        if (!isAllowed(player)) return;
+        this.till.deliver(player);
         visit(player, counter, visit -> showGroups(player, visit));
     }
 
     /** Only while the player may shop, with the balance of this moment. */
     private void visit(Player player, Counter counter, Consumer<Visit> next) {
         if (!isAllowed(player)) return;
-        Optional<MoneyService> service = this.money.get();
+        Optional<MoneyService> service = this.mode.money();
         if (service.isEmpty()) {
             this.messages.send(player, "shop.no-money");
             return;
@@ -153,6 +155,10 @@ final class ShopMenu {
     private boolean isAllowed(Player player) {
         if (!player.hasPermission(ShopCommand.PERMISSION)) {
             this.messages.send(player, "common.no-permission");
+            return false;
+        }
+        if (!this.mode.hasTrade(player)) {
+            this.messages.send(player, "mode.only-space");
             return false;
         }
         if (this.rules.enabled().getAsBoolean()) return true;

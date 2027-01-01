@@ -34,6 +34,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
@@ -121,7 +122,7 @@ public final class FreightModule {
         OrderMenu.Parts parts = new OrderMenu.Parts(
                 messages,
                 windows,
-                new AuctionAccess(messages, windows, cashier::money, enabled),
+                new AuctionAccess(messages, windows, cashier::money, SpaceMode.of(services.core()), enabled),
                 crates,
                 trips,
                 this.running,
