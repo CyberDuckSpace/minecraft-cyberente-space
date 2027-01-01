@@ -42,6 +42,7 @@ import org.bukkit.plugin.Plugin;
  * @param parking finds the place for a vehicle that is placed
  * @param traffic who is in the way of a landing
  * @param queue which ship lands where
+ * @param places where the parking help lands
  * @param vehicle for the {@link VehicleTools}
  * @param guns for the ships with weapons
  * @param cargo the cargo boxes in the ships
@@ -63,6 +64,7 @@ public record ShipServices(
         ParkingSpace parking,
         ShipTraffic traffic,
         LandingQueue queue,
+        ParkingPlaces places,
         VehicleServices vehicle,
         GunServices guns,
         ShipCargo cargo,

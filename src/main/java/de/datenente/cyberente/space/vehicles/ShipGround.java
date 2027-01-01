@@ -45,6 +45,11 @@ final class ShipGround {
         this.height = height;
     }
 
+    /** Where the ship is. */
+    Location place() {
+        return this.seat.getLocation();
+    }
+
     /** Whether there is nothing below, only the void. */
     boolean isOverVoid() {
         Location location = this.seat.getLocation();

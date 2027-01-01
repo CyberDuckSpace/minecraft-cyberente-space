@@ -70,6 +70,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
     private final ShipAutopilot autopilot;
     private final ShipAbility ability;
     private final ShipHelm helm;
+    private final ShipParking parking;
     private final VehicleTools tools;
     private final Engine engine;
     private final BedrockSignal bedrockSignal;
@@ -112,6 +113,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         this.autopilot = new ShipAutopilot(this, this.flight, this.ground, this.effects);
         this.ability = data.kind().ability(this);
         this.helm = new ShipHelm(this, this.flight, this.ground);
+        this.parking = new ShipParking(this, this.flight, this.ground);
         this.tools = new VehicleTools(
                 this,
                 services.vehicle(),
@@ -122,10 +124,12 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
                 isPlane ? EngineKind.PLANE : EngineKind.SHIP, services.vehicle().engines());
     }
 
-    /** Every ship can travel, planes stay in their world. */
+    /** Every ship can travel and knows where to land; planes stay in their world and have their runways. */
     private List<VehicleTool> actions() {
         List<VehicleTool> actions = new ArrayList<>(this.ability.tools());
-        if (!this.data.kind().isPlane()) actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
+        if (this.data.kind().isPlane()) return actions;
+        actions.add(VehicleTool.of(VehicleAction.FLY, this::chooseOrCallOff));
+        actions.add(VehicleTool.of(VehicleAction.PARK, this.parking::confirm).when(this.parking::isOffered));
         return actions;
     }
 
@@ -396,11 +400,14 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
      */
     private boolean steer(@Nullable Player pilot) {
         if (pilot == null || this.autopilot.departure() == null) stayHere();
-        if (pilot == null && this.autopilot.phase() != ShipTrip.Phase.DESCENT) {
+        boolean isByHand = pilot != null && this.autopilot.isManual();
+        if (!isByHand) this.parking.close();
+        else if (!this.data.kind().isPlane()) this.parking.tick();
+        if (pilot == null && !this.autopilot.isOnItsWayDown()) {
             this.autopilot.rest();
             return false;
         }
-        if (pilot != null && this.autopilot.yieldsToKeys() && ShipHelm.isSteering(pilot)) this.autopilot.takeOver();
+        if (pilot != null && this.autopilot.yieldsToKeys() && this.helm.isTakingOver(pilot)) this.autopilot.takeOver();
         if (this.autopilot.isManual()) {
             this.helm.steer(pilot);
             return false;
@@ -482,7 +489,7 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         switch (this.autopilot.phase()) {
             case MANUAL -> this.fleet.choose(this, pilot);
             case WARMUP, ASCENT -> this.autopilot.callOff(pilot, "ufo.trip.aborted");
-            case DESCENT, WAITING -> {
+            case PARKING, DESCENT, WAITING -> {
                 if (!this.autopilot.yieldsToKeys()) return;
                 this.autopilot.takeOver();
                 this.fleet.choose(this, pilot);
@@ -495,6 +502,18 @@ public final class Ship implements ArmedVehicle, Consumer<TaskHandle> {
         if (!this.autopilot.start()) return false;
         this.ability.stop();
         return true;
+    }
+
+    /** The pilot has confirmed it: from here on the ship lands by itself, until they press another key. */
+    void park(Player pilot, LandingQueue.Berth berth) {
+        this.ability.stop();
+        this.helm.handOver(pilot);
+        this.autopilot.park(berth);
+        sound(Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.7f);
+    }
+
+    ShipParking parking() {
+        return this.parking;
     }
 
     ShipAutopilot autopilot() {
