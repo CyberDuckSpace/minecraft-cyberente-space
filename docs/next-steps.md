@@ -19,6 +19,12 @@
 - **Flugzeuge** (`planes`): beide Steuerungen, Stufen und Startbahn, Wände, Weltgrenze, 130 km/h in neuem Gelände, Aussteigen in der Luft, Fracht und Boxen, Treffer in geschützten Gebieten.
 - **Raketen:** Neigung auf Bedrock, Treffer aus schneller Fahrt und mit Verzögerung, geschützte Gebiete auf Mond und Mars, Schutz-Plugins, Kauf im Shop, `/vanish`.
 - **Panzerwagen** (`armoredCar`): Blick, Drehen des Turms (mit Pack, ohne, mit Mod), Zielen und Raketen während der Fahrt.
+- **Turm auf Bedrock** ([Technik](vehicles.md#turm-auf-bedrock)), am Gerät mit neuem Pack:
+  1. Im Stand einmal rundum schauen: Turm folgt in die richtige Richtung, auch hinten herum, ohne Ruckeln oder Flackern.
+  2. Hoch und runter schauen: Nur die Kanone hebt und senkt sich. Der Laser kommt aus der Mündung.
+  3. Beim Fahren durch Kurven: Turm bleibt auf dem Ziel, zittert nicht gegen das Auto.
+  4. Ein zweiter Bedrock-Spieler sieht dasselbe, auch wenn er erst später dazukommt. Nach dem Aussteigen bleibt der Turm stehen.
+  5. Mit dem alten Pack zeigt er nach vorne.
 - **Frachtboxen und Strahl** (`cargoBoxes`, `tractorBeam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn und mit abgelaufener Zeit,
   alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer Box, Schiff mit Boxen auf dem anderen Server, `kill -9` beim Einladen, Ausschalten mit stehenden Boxen.
 - **Autos und Boote:** Klickflächen, Sitz des Fahrers und schräge Teile auf Bedrock, Maul des Kampfautos, Fahren und Zubeißen auf Folia; Boote in Kurven, Wasserfällen und Strömung;
