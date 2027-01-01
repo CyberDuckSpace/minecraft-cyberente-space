@@ -178,7 +178,7 @@
       "permission": null,
       "title": "Erde, Nether und End",
       "lines": [
-        "Die Erde ist eine eigene Welt mit einer Station: Landeplätze, Shop, Betten, Lager und <white>Gaia</white> mit ihren Missionen. Bauen und Abbauen geht dort nirgends.",
+        "Die Erde ist eine eigene Welt mit einer Station: Landeplätze, Shop, Betten, Lager und <white>Gaia</white> mit ihren Missionen. Bauen und Abbauen geht überall, nur nicht in der Station und 30 Blöcke darum.",
         "Mit der alten Hauptwelt hat sie nichts zu tun: Portale führen nie dorthin. Stirbst du, wachst du in der Erdstation auf oder in deinem Bett, wenn es nicht in der alten Welt steht.",
         {
           "feature": "nether",
