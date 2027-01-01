@@ -101,6 +101,11 @@ public final class BaseDirectory {
         return List.copyOf(all);
     }
 
+    /** Where the main station of this world is. */
+    public Optional<Location> mainStation(World world) {
+        return Optional.ofNullable(this.stations.get(world.getUID())).map(OfficialBase::place);
+    }
+
     /** The finished side bases of a world, in the order they were built. */
     public List<OfficialBase> sideBases(World world) {
         Planet planet = Planet.of(world).orElse(null);

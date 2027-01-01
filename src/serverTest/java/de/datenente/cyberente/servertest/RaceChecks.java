@@ -48,7 +48,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -70,9 +69,6 @@ final class RaceChecks {
     private static final String BUILDS = "every course is built and removed without anything left";
 
     private static final long STAKE = 100;
-
-    /** For all four tracks together: 15 seconds, on a busy machine more than 30. */
-    private static final long BUILD_SECONDS = 120;
 
     private final SpaceServerTest server;
 
@@ -155,15 +151,15 @@ final class RaceChecks {
             TrackSite site = yard.take().orElseThrow();
             all.add(new Built(length, site, track, yard.build(site, track)));
         }
+        ready(all.stream().map(Built::done).toList(), "the courses are not built");
         for (Built built : all) {
-            built.done().get(BUILD_SECONDS, TimeUnit.SECONDS);
             Location start = built.start();
             isTrue(this.server.at(start, () -> isRoad(start)), "no road at the start of " + built.length());
         }
         List<CompletableFuture<Void>> removed = all.stream()
                 .map(built -> yard.remove(built.site(), built.track()))
                 .toList();
-        for (CompletableFuture<Void> done : removed) done.get(BUILD_SECONDS, TimeUnit.SECONDS);
+        ready(removed, "the courses are not removed");
         for (Built built : all) {
             Location start = built.start();
             isTrue(
@@ -172,6 +168,11 @@ final class RaceChecks {
                             () -> start.clone().subtract(0, 1, 0).getBlock().getType() == Material.AIR),
                     "blocks of " + built.length() + " stay");
         }
+    }
+
+    private void ready(List<CompletableFuture<Void>> work, String otherwise) throws Exception {
+        this.server.built(() -> work.stream().allMatch(CompletableFuture::isDone), otherwise);
+        for (CompletableFuture<Void> done : work) await(done);
     }
 
     private record Built(TrackLength length, TrackSite site, Track track, CompletableFuture<Void> done) {

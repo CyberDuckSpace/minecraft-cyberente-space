@@ -92,7 +92,7 @@ final class OnboardMenu implements VehicleMenus {
         if (this.travel.hasChoice(driver)) {
             menu.button(MenuEntry.of(
                             this.messages.text("vehicle.tool.trip"),
-                            this.travel.icon(driver, vehicle),
+                            this.travel.icon(driver),
                             driving(vehicle, clicker -> this.travel.open(clicker, this::aboard)))
                     .withHint(this.travel.goal(driver).orElse(null)));
         }

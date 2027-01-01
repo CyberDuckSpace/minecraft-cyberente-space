@@ -30,6 +30,7 @@ import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.MainSpawn;
 import de.datenente.cyberente.places.SafePlace;
+import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -105,6 +106,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
     /** East and south of a station: further away than its pad and its wings, not yet at a side base. */
     private static final int SITES_DISTANCE = 176;
 
+    /** Ticks in a second. */
+    private static final float USUAL_RATE = 20;
+
+    private static final float BUILDING_RATE = 200;
+
     private static final String WORLD = "zwei";
     private static final String LOBBY = "lobby";
     private static final String NEW_LOBBY = "lobby_new";
@@ -176,6 +182,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("air", () -> new AirChecks(this).devices());
         checkWorlds();
         group("cars", this::cars);
+        group("turret", () -> new TurretChecks(this).run());
         group("ufos", this::ufos);
         group("ships", this::ships);
         group("parking", () -> new PlaceChecks(this, new BaseChecks(this)).parking());
@@ -213,9 +220,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
-        group("inventions", () -> new InventionChecks(this).run());
-        group("residents", () -> new TownResidentChecks(this).run());
-        group("cable", () -> new TownCableChecks(this).run());
+        // Far away from each other, and the ducks and gondolas are not those of the plugin: its switches do not matter
+        // to them
+        PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this);
+        together(List.of(
+                () -> group("inventions", () -> new InventionChecks(this).run()),
+                () -> group("residents", () -> new TownResidentChecks(this, scheduler).run()),
+                () -> group("cable", () -> new TownCableChecks(this, scheduler).run())));
+        // It ends all tasks of the checks
+        scheduler.shutdown();
         group("recipes", () -> new RecipeChecks(this).run());
     }
 
@@ -227,6 +240,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "life-verdania" -> Set.of("terrain", "planets");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("terrain");
+            case "world-change" -> Set.of("worlds", "terrain");
             case "life",
                     "station-air",
                     "station-suit",
@@ -236,6 +250,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                     "station-pads",
                     "bedrock" -> Set.of("stations");
             case "bases" -> Set.of("station-air");
+            case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
             case "parking", "owners", "freighter" -> Set.of("ships");
             case "backups" -> Set.of("cars");
@@ -387,6 +402,30 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
     // endregion
 
+    /**
+     * Waits for a building. It gets its parts one after the other, a few ticks apart: meanwhile the ticks go faster. Folia has only
+     * one speed.
+     */
+    void built(Callable<Boolean> isDone, String otherwise) throws Exception {
+        if (FOLIA) {
+            BaseChecks.patiently(isDone, otherwise);
+            return;
+        }
+        tickRate(BUILDING_RATE);
+        try {
+            BaseChecks.patiently(isDone, otherwise);
+        } finally {
+            tickRate(USUAL_RATE);
+        }
+    }
+
+    private void tickRate(float rate) throws Exception {
+        onServer(() -> {
+            getServer().getServerTickManager().setTickRate(rate);
+            return null;
+        });
+    }
+
     /** Needs a world that comes or goes while the server runs; the others are there from its start on, see build.gradle. */
     void checkMaking(String name, Check check) {
         if (FOLIA) skip(name, "Folia makes and removes no worlds while it runs");
@@ -406,6 +445,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             check("a moon cow learns the moonwalk", this::moonwalk);
             life.withoutMars();
         });
+        group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));
         group("stations", this::checkStations);
         // Mars is on from here
         group("life", () -> life.worlds("test_moon", "test_mars"));
@@ -416,6 +456,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new ShopChecks(this).stations(LOBBY, "test_moon", "test_mars");
             new FlagShopChecks(this).keeper(LOBBY);
         });
+        group("station-compass", () -> new CompassChecks(this).station("test_moon"));
         group("station-pads", () -> new PadChecks(this).stations(LOBBY, "test_moon", "test_mars"));
         group("station-storage", () -> {
             new StorageChecks(this).stations("test_moon", "test_mars");
@@ -648,8 +689,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** Finished, with a sign over the door and free places in front of the capsules. */
     private void bay(String name) throws Exception {
-        for (int attempt = 0; attempt < 10 && !onServer(() -> hasBay(name)); attempt++) Thread.sleep(1000);
-        isTrue(onServer(() -> hasBay(name)), "no finished bay");
+        built(() -> onServer(() -> hasBay(name)), "no finished bay");
         World world = world(name);
         Location sign = new Location(world, 3, 104, -12);
         String text = at(
@@ -1019,8 +1059,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 onServer(() -> !world.getPersistentDataContainer().has(mark)),
                 "there is a pad although " + feature + " was off");
         space("enable " + feature);
-        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(2000);
-        isTrue(isFinished(world, mark), "no finished pad");
+        built(() -> isFinished(world, mark), "no finished pad");
         int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
         // The pad of Mars lies north of the middle of its station
         Location middle = new Location(world, pad[0], pad[1], pad[2] - (block == null ? 0 : 10));
@@ -1036,8 +1075,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private void tunnel() throws Exception {
         World world = Objects.requireNonNull(onServer(() -> world("test_moon")));
         NamespacedKey mark = new NamespacedKey("cyberente", "station_tunnel");
-        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(1000);
-        isTrue(isFinished(world, mark), "no finished tunnel");
+        built(() -> isFinished(world, mark), "no finished tunnel");
         int[] station = onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", "moon_station"), PersistentDataType.INTEGER_ARRAY));
         Location door = new Location(world, station[0] + 39, station[1] + 1, station[2]);
@@ -1208,7 +1246,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         return pad != null && pad[4] != 0;
     }
 
-    private static Marker spawnRoot(Location place, String model) {
+    static Marker spawnRoot(Location place, String model) {
         return place.getWorld()
                 .spawn(
                         place,
@@ -1239,7 +1277,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                         .orElse(Double.NEGATIVE_INFINITY));
     }
 
-    private void removeCar(Location place) throws Exception {
+    void removeCar(Location place) throws Exception {
         at(place, () -> {
             nearby(place, Marker.class).forEach(Entity::remove);
             return true;
@@ -1262,7 +1300,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         if (FOLIA) onServer(() -> null);
     }
 
-    private int seats(Location place) throws Exception {
+    int seats(Location place) throws Exception {
         return at(place, () -> nearby(place, Pig.class).size());
     }
 

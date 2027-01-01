@@ -360,7 +360,7 @@ final class BedrockTapChecks {
         return player.client().act(() -> player.player().getInventory().getHeldItemSlot());
     }
 
-    private static Entity hitbox(Location floor) {
+    static Entity hitbox(Location floor) {
         return floor.getNearbyEntitiesByType(Interaction.class, 6).stream()
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("nothing to click"));

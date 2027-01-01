@@ -95,6 +95,7 @@ public final class BaseModule implements PlaceList {
                         registry.load(world).stream().filter(SmallBase::isSide).map(base -> base.building(planet))));
         Runways runways = growStations(services, station, pads, zone);
         this.directory = new BaseDirectory(services.messages(), registry, station, pads, planets, runways);
+        services.compass().setHome(this.directory::mainStation);
 
         BaseLoot loot = new BaseLoot(logger, scheduler, services.core()::getCoins);
         listen(services, loot);

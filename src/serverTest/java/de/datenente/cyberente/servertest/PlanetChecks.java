@@ -62,12 +62,12 @@ final class PlanetChecks {
             TownRoadChecks.makeEarth(this.server, "earth");
             for (String world : WORLDS) this.server.space("enable " + world);
             for (String world : WORLDS) {
-                BaseChecks.patiently(() -> find(world) != null, world + " is missing");
+                this.server.built(() -> find(world) != null, world + " is missing");
                 if (SpaceServerTest.FOLIA) continue;
                 isTrue(SpaceServerTest.worlds().contains(world), world + " is not registered");
             }
             for (String world : WORLDS) {
-                BaseChecks.patiently(() -> this.bases.isDone(world, world + "_station"), "no station in " + world);
+                this.server.built(() -> this.bases.isDone(world, world + "_station"), "no station in " + world);
                 eventually(
                         () -> SpaceServerTest.warps().find(world + "_station").isPresent(), "no warp to " + world);
             }

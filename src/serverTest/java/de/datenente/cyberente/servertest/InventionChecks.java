@@ -45,6 +45,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Player;
@@ -63,10 +64,20 @@ final class InventionChecks {
 
     static final int LENGTH = 24;
 
+    /** Nobody hears or sees from one floor what happens on the next. */
+    private static final int APART = 256;
+
     private final SpaceServerTest server;
+    private final int row;
 
     InventionChecks(SpaceServerTest server) {
+        this(server, 0);
+    }
+
+    /** @param row of checks at the same time, each has its own floor */
+    private InventionChecks(SpaceServerTest server, int row) {
         this.server = server;
+        this.row = row;
     }
 
     void run() {
@@ -90,15 +101,20 @@ final class InventionChecks {
         with("in a race the boots are not fast", boots::races);
         with("neither death nor quit leaves the speed on a player", boots::ends);
         this.server.check("on Bedrock the boots have the enchantment as long as they work", boots::bedrock);
-        with("a duckling follows its owner, only one and only while he is there", this::follows);
-        with("a duckling gives no invisible player away", this::hides);
-        with("the quackophone quacks for everybody near, with a pause", this::quacks);
+        // None of these switches anything
         InventionGuardChecks guard = new InventionGuardChecks(this.server);
-        with("no invention is used up on the crafting table", guard::crafts);
-        with("the anvil takes no invention, but repairs the boots", guard::forges);
-        with("the grindstone takes no invention", guard::grinds);
-        with("a crafter takes no invention", guard::automates);
-        with("a brewing stand takes no invention", guard::brews);
+        InventionChecks beside = new InventionChecks(this.server, 1);
+        this.server.together(List.of(
+                () -> {
+                    with("a duckling follows its owner, only one and only while he is there", this::follows);
+                    with("a duckling gives no invisible player away", this::hides);
+                    with("the quackophone quacks for everybody near, with a pause", this::quacks);
+                    with("no invention is used up on the crafting table", guard::crafts);
+                    with("the anvil takes no invention, but repairs the boots", guard::forges);
+                    with("the grindstone takes no invention", guard::grinds);
+                    with("a crafter takes no invention", guard::automates);
+                },
+                () -> beside.with("a brewing stand takes no invention", guard::brews)));
         this.server.check("Quakenburg is switched off again", () -> {
             this.server.space("disable duck_town");
             this.server.space("disable earth");
@@ -113,8 +129,8 @@ final class InventionChecks {
 
     private void with(String name, Check check) {
         this.server.check(name, () -> {
-            try (TestPlayer player = TestPlayer.joined(this.server, "Erfinder")) {
-                Location place = player.act(() -> prepare(player.player()));
+            try (TestPlayer player = TestPlayer.joined(this.server, "Erfinder" + this.row)) {
+                Location place = floor(player);
                 player.teleport(place);
                 Runnable life = live(this.server, player);
                 try {
@@ -143,14 +159,38 @@ final class InventionChecks {
         }
     }
 
+    /** Also far away from where he joins. */
+    private Location floor(TestPlayer player) throws Exception {
+        World world = this.server.getServer().getWorlds().getFirst();
+        Location place = new Location(world, 0.5, HEIGHT + 1, 0.5 + this.row * APART);
+        this.server.at(place, () -> {
+            layFloor(place);
+            return true;
+        });
+        player.act(() -> {
+            getReady(player.player());
+            return true;
+        });
+        return place;
+    }
+
     static Location prepare(Player player) {
+        getReady(player);
+        Location place = new Location(player.getWorld(), 0.5, HEIGHT + 1, 0.5);
+        layFloor(place);
+        return place;
+    }
+
+    private static void getReady(Player player) {
         player.setGameMode(GameMode.SURVIVAL);
         player.getInventory().clear();
-        World world = player.getWorld();
+    }
+
+    private static void layFloor(Location place) {
+        Block below = place.getBlock().getRelative(BlockFace.DOWN);
         for (int x = -2; x <= LENGTH; x++) {
-            for (int z = -2; z <= 2; z++) world.getBlockAt(x, HEIGHT, z).setType(Material.OBSIDIAN);
+            for (int z = -2; z <= 2; z++) below.getRelative(x, 0, z).setType(Material.OBSIDIAN);
         }
-        return new Location(world, 0.5, HEIGHT + 1, 0.5);
     }
 
     private static boolean hold(TestPlayer player, Invention invention) {

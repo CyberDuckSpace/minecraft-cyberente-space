@@ -27,7 +27,11 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.space.features.Feature;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The menus of Space as the forms a Bedrock player gets. A form is gone after each click: whatever can be switched in one has to
@@ -73,7 +77,7 @@ final class BedrockMenuChecks {
         if (SpaceServerTest.FOLIA) this.server.skip("Bedrock: " + race, "Folia cannot make the race world");
         else check(race, "Race", this::setsUpRace);
         check("a horn is chosen and marked", "Horn", this::choosesHorn);
-        check("every form can be read and used", "Walk", this::readsEveryForm);
+        this.server.check("Bedrock: every form can be read and used", this::readsEveryForm);
         this.server.check("Bedrock: what has menus is switched off", () -> {
             for (Feature feature : NEEDED.reversed()) this.server.space("disable " + feature.word());
         });
@@ -170,22 +174,63 @@ final class BedrockMenuChecks {
     }
     // endregion
 
-    private void readsEveryForm(BedrockPlayer player) throws Exception {
-        if (ServerTestPlugin.DATABASE) {
-            // Too little for anything
-            BedrockStationChecks.pay(player, 0);
-        }
-        player.client().act(() -> {
-            player.player().setOp(false);
-            return true;
-        });
-        FormWalk walk = new FormWalk(player, NOT);
-        for (String command : List.of("shop", "mission", "mission level", "auction", "vehicle", "cyberente help")) {
-            walk.from(command);
-        }
-        if (!SpaceServerTest.FOLIA) walk.from("race");
-        this.server.getLogger().info("Forms on Bedrock: " + String.join("\n", walk.seen()));
-        isTrue(walk.seen().size() > 50, "only " + walk.seen());
-        isTrue(walk.problems().isEmpty(), String.join("\n", walk.problems()));
+    // region Every form
+    /**
+     * Where one player goes.
+     *
+     * @param not a button at the start that another player presses
+     */
+    private record Walk(String command, String... not) {}
+
+    /** The menu of races has the most forms. */
+    private static List<Walk> walks() {
+        Stream<Walk> walks = Stream.of("shop", "mission", "mission level", "auction", "vehicle", "cyberente help")
+                .map(Walk::new);
+        Stream<Walk> races = SpaceServerTest.FOLIA
+                ? Stream.empty()
+                : Stream.of(new Walk("race", "Rennen erstellen"), new Walk("race", "Allein auf Zeit", "Bestzeiten"));
+        return Stream.concat(walks, races).toList();
     }
+
+    /** One player for each walk, all at the same time. Nobody comes or goes meanwhile: the others would read that. */
+    private void readsEveryForm() throws Exception {
+        List<Walk> walks = walks();
+        List<BedrockPlayer> players = new ArrayList<>();
+        List<String> seen = new CopyOnWriteArrayList<>();
+        List<String> problems = new CopyOnWriteArrayList<>();
+        try {
+            for (Walk walk : walks) players.add(walker("BedWalk" + walks.indexOf(walk)));
+            this.server.together(IntStream.range(0, walks.size())
+                    .<Runnable>mapToObj(i -> () -> {
+                        FormWalk walk = walk(players.get(i), walks.get(i), problems);
+                        seen.addAll(walk.seen());
+                        problems.addAll(walk.problems());
+                    })
+                    .toList());
+        } finally {
+            for (BedrockPlayer player : players) player.close();
+        }
+        this.server.getLogger().info("Forms on Bedrock: " + String.join("\n", seen));
+        isTrue(seen.size() > 50, "only " + seen);
+        isTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    private BedrockPlayer walker(String name) throws Exception {
+        BedrockPlayer player = BedrockPlayer.joined(this.server, name);
+        // Too little for anything
+        if (ServerTestPlugin.DATABASE) BedrockStationChecks.pay(player, 0);
+        return player;
+    }
+
+    private static FormWalk walk(BedrockPlayer player, Walk walk, List<String> problems) {
+        FormWalk forms = new FormWalk(
+                player, Stream.concat(Stream.of(NOT), Stream.of(walk.not())).toArray(String[]::new));
+        try {
+            forms.from(walk.command());
+        } catch (Exception | AssertionError failure) {
+            problems.add("/" + walk.command() + ": " + failure);
+        }
+        return forms;
+    }
+    // endregion
 }

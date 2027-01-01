@@ -143,6 +143,14 @@ sagt der Client nicht.
   aus der Drehung. Die Namen stehen in Erweiterung, `BedrockCar`, Pack und Addon gleich.
 - **Geyser 3** lädt die Erweiterung nicht mehr (`api` in `extension.yml`).
 
+### Turm auf Bedrock
+
+Der Turm des Panzerwagens ist Teil des Modells am Rüstungsständer. Wohin er zeigt, sagt `BedrockSignal` mit demselben linken Bein wie bei den Lichtern.
+
+- Winkel um X = Drehung nach rechts ÷ 2 (0 bis 179), um Y = Neigung nach unten + 46 (1 bis 66), beides + 0,5. Beides 0: Turm zeigt nach vorne. Um Z steht weiter der Zustand.
+- Beim Drehen ein Paket alle zwei Ticks (`AIM_TICKS`), im Stand keins, nur für Bedrock-Spieler in der Nähe. Dazwischen dreht das Pack weiter. Das Item wird nie neu geschickt.
+- Der Turm steht auf 2 Grad genau, der Schuss fliegt genau. Ein altes Pack beachtet die Winkel nicht und zeigt ihn nach vorne. Zahlen nur zusammen mit `scripts/bedrock_turret.py` im Pack ändern.
+
 ### Lichter auf Bedrock
 
 Das Modell am Rüstungsständer weiß nicht, ob jemand fährt, bremst oder wie dunkel es ist. `BedrockSignal` sagt es ihm mit dem linken Bein des Ständers, das niemand sieht. Geyser macht aus dessen Winkel `q.skin_id`, das

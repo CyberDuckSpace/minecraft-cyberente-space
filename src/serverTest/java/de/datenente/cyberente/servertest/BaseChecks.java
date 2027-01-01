@@ -98,7 +98,7 @@ final class BaseChecks {
         }
     }
 
-    private static NamespacedKey key(String name) {
+    static NamespacedKey key(String name) {
         return new NamespacedKey("cyberente", name);
     }
 
@@ -131,8 +131,8 @@ final class BaseChecks {
                 return true;
             });
             this.server.space("enable bases");
-            patiently(() -> isDone(moon, "wing_supply"), "no first wing on the moon");
-            patiently(() -> isDone(mars, "wing_living") && isDone(mars, "wing_operations"), "no wings on Mars");
+            this.server.built(() -> isDone(moon, "wing_supply"), "no first wing on the moon");
+            this.server.built(() -> isDone(mars, "wing_living") && isDone(mars, "wing_operations"), "no wings on Mars");
             Location gate = new Location(world(moon), station[0], station[1] + 1, station[2] + NORTH_GATE);
             isTrue(mark(moon, "wing_science") == null, "a wing on the house");
             isTrue(type(house) == Material.BRICKS, "the house is gone");
@@ -144,7 +144,7 @@ final class BaseChecks {
             });
             this.server.space("disable bases");
             this.server.space("enable bases");
-            patiently(() -> isDone(moon, "wing_science"), "no second wing");
+            this.server.built(() -> isDone(moon, "wing_science"), "no second wing");
             isTrue(type(gate) == Material.IRON_DOOR, "no door");
         });
         this.server.check("every room of the wings has air", () -> {
@@ -162,7 +162,7 @@ final class BaseChecks {
         });
         this.server.check("side bases are built on moon and Mars", () -> {
             for (String world : List.of(moon, mars)) {
-                patiently(() -> sides(world(world)).stream().anyMatch(Side::isDone), "none in " + world);
+                this.server.built(() -> sides(world(world)).stream().anyMatch(Side::isDone), "none in " + world);
                 works(sides(world(world)).getFirst());
             }
             isTrue(!names(world(moon)).equals(names(world(mars))), "the same names");
@@ -224,10 +224,10 @@ final class BaseChecks {
         this.server.check("a new moon gets its station with wings and side bases", () -> {
             create();
             for (String part : List.of("moon_station", "landing_pad", "wing_supply", "wing_science")) {
-                patiently(() -> isDone(NEW_WORLD, part), "no " + part);
+                this.server.built(() -> isDone(NEW_WORLD, part), "no " + part);
             }
             wings(NEW_WORLD);
-            patiently(
+            this.server.built(
                     () -> sides(world(NEW_WORLD)).stream().filter(Side::isDone).count() >= 3,
                     "only " + sides(world(NEW_WORLD)));
         });

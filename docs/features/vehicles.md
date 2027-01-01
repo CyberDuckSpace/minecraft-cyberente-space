@@ -37,7 +37,8 @@ Mit `armoredCar`: ein Auto mit zwei Plätzen, langsamer als alle anderen, aus de
 
 - **Linksklick** schießt einen Laser aus dem Turm, **Rechtsklick** eine Rakete ([Werte und Regeln](combat.md#bordwaffen)). Auf Bedrock tippt man in der Leiste.
 - **Turm:** folgt dem Blick des Fahrers rundum, höchstens 180 Grad pro Sekunde, die Kanone je 45 Grad hoch und runter. Geschossen wird dorthin, wohin er gerade zeigt. Ohne
-  Fahrer bleibt er stehen. Auf Java dreht er sich auch ohne Resource Pack; auf Bedrock zeigt das Modell immer nach vorne, nur der Schuss folgt.
+  Fahrer bleibt er stehen. Auf Java dreht er sich auch ohne Resource Pack, auf Bedrock mit einem aktuellen; ein älteres zeigt ihn dort
+  immer nach vorne, nur der Schuss folgt.
 - **Schutz:** Bei allen, die drin sitzen, kommt nur die Hälfte des Schadens an. Hunger, Ertrinken, Gift und der Sturz ins Leere wirken ganz.
 - Schutz, Schläge zum Abbauen und Schaden des Lasers: [`combat.json`](../configuration/equipment.md#kampf-sachen).
 
@@ -58,7 +59,7 @@ Fliegen auch die Höhe.
 - **Einstellen:** In `/settings` unter Fahrzeug-Steuerung wählt jeder die Leiste (Standard) oder ein einziges Bild, das das Bordmenü als Inventar, Formular oder im Chat öffnet,
   dazu die Belegung je Fahrzeugart. Dasselbe steht im Bordmenü unter „Einstellen“. Es gilt je Server oder Gruppe von `space`.
 - **Bordmenü:** nur, was auf keiner Taste liegt: Reiseziel, Laderaum, Tiere, Mitfahrer (ein Klick lässt sie aussteigen), Einpacken. Von außen: Laderaum und Einpacken.
-- **Reiseziel:** Die Nadel zeigt zum Ziel, wenn es in dieser Welt liegt, sonst in Fahrtrichtung. Autos, Boote und Flugzeuge haben sie nur mit einem Ziel. Zur Wahl stehen
+- **Reiseziel:** Die Nadel zeigt zum Ziel, wenn es in dieser Welt liegt, sonst zur Hauptbasis. Autos, Boote und Flugzeuge haben sie nur, wo es eins von beiden gibt. Zur Wahl stehen
   Welten (nur Raumschiffe) und Basen, das Ziel steht auch in Worten da, etwa „230 m nach Nordosten“.
 - **Hupen:** je Fahrzeugart eigene ([Befehle](../commands.md)). Eine gewählte gilt überall, bis man eine andere nimmt.
 - **Motoren** brummen leise, solange jemand fährt, und nach fünf Sekunden im Stand nicht mehr. Zu hören bis 16 Blöcke, nur die drei nächsten. Jeder schaltet sie für sich ab:

@@ -7,6 +7,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 - Was einem Spieler gehört, läuft per `runOn(player)`, was an einem Ort steht, per `runAt(ort)`. Merker an der Welt setzt `runGlobal`.
 - Was sich bewegt, hat seinen eigenen Takt (`runOnTimer(entity)`), bewegt sich per `teleportAsync` und fasst nur Entities und Blöcke der eigenen Region an (`isOwnedByCurrentRegion`). Was dort nicht hingehört, gilt als weit weg.
 - Was mehrere Threads lesen, steht in einer `ConcurrentHashMap` oder hinter einem Schloss.
+- **Weltwechsel:** Folia kennt kein `PlayerChangedWorldEvent`. Darum hört jeder auf unser `WorldChangedEvent`: auf Paper im selben Moment, auf Folia einen Tick nach der Ankunft, immer einmal (`worlds/WorldChanges`).
 - **Nachrüsten an Stationen** (Flügel, Bank, Kisten, Luft, Krankenstation …) liest und setzt je Chunk in seiner Region (`StationChunks`); die Flügel plant `runAsync`.
 - Die **Datenbank** läuft immer async. Bei Items erst `saveData()`, dann die Datenbank, die Antwort per `runOn(player)`.
 
@@ -37,7 +38,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Luft | je Sekunde im Thread des Spielers, nur Chunks der eigenen Region, sonst gilt das letzte Ergebnis. Der Gang entsteht erst nach Station und Landebahn | `moon/station/RoomAir`, `AirSupply`, `StationAir`, `StationTunnel` |
 | Schutz und seine Grenze | Schutz in den Events. Grenze alle 10 Ticks je Spieler, Umrisse je Gebäude einmal berechnet, ohne Blöcke | `worlds/WorldRules`, `StationZone`, `ZoneBorder` |
 | Neben- und kaputte Basen | `ChunkLoadEvent` meldet per `runGlobal` nur den Platz, die Chunk-Erzeugung fasst nichts an; gebaut wird eine nach der anderen. Beute im `LootGenerateEvent`, der Space Coin danach per `runAt(kiste)` | `bases/` |
-| Kompass | alle 10 Ticks am Spieler; eine andere Welt fällt im Takt auf, auch ohne Event | `compass/WayCompass` |
+| Kompass | alle 10 Ticks am Spieler; eine andere Welt fällt im Takt auf. Nach einem Tod zeigen gewöhnliche Kompasse erst nach dem nächsten Weltwechsel oder Beitritt zur Hauptbasis (kein `PlayerRespawnEvent`) | `compass/WayCompass` |
 | Lobby | Schutz in den Events; Zurückschleudern im Thread des Spielers. Der Generator baut je Chunk, ohne Tasks | `lobby/LobbyRules`, `LobbyFalls`, `LobbyGenerator` |
 | Lobby als Heimat | `AsyncPlayerSpawnLocationEvent` in einem eigenen Thread, gefragt per `runGlobal` (höchstens 5 s). `PlayerRespawnEvent` meldet Folia nicht, es kann aber auch keine Lobby neben der Hauptwelt laden | `lobby/LobbyHome`, `LobbyRevival` |
 | Warps | Orte in `ConcurrentHashMap`s, gefüllt im globalen Thread, sobald ein Bauwerk fertig ist | `warps/` |
@@ -79,4 +80,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 - **Welten:** Im Betrieb legt Folia keine an, beim Start aber jede Dimension eines Datapacks. `prepareWorlds` in `build.gradle` schreibt sie, samt Generator in der `bukkit.yml`.
   Sie heißen `world_minecraft_<name>`, also immer über `SpaceServerTest.world(name)` holen.
 - **Threads:** Was ein Spieler tut, läuft in `player.act(…)`, Blöcke und Entities in `at(ort, …)`.
+- **Gleichzeitig** läuft, was sich nicht stört: `together(…)` gibt jeder Reihe einen eigenen Ort und eigene Spieler, geschaltet wird darin nichts. So hat jede Reihe der Teichbahn
+  ihren eigenen Teich (`CablePond`).
+- **Warten:** immer auf das Ereignis (`eventually`), nie eine feste Zeit, außer wenn nichts passieren darf. Auf ein Bauwerk wartet `built(…)`, auf Paper laufen die Ticks solange schneller.
 - **Ausgelassen** wird, was Welten im Betrieb anlegt, löscht oder entlädt, dazu Rennen (eigene Welt je Server) und der Halt der Teichbahn beim Stopp. Jede Lücke steht mit Grund als `SKIP` im Ergebnis.

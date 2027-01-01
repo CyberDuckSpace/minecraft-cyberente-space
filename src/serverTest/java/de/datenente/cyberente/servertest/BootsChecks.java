@@ -113,7 +113,7 @@ final class BootsChecks {
             player.act(() -> wear(player, true));
             becomes(player, 1, "not fast");
             player.teleport(race.getSpawnLocation());
-            // Folia reports no change of the world, so there it takes half a second
+            // On Folia a tick after the arrival
             becomes(player, 0, "fast in a race");
             // Put on there
             player.act(() -> wear(player, false));

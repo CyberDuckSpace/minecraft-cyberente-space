@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -35,6 +36,8 @@ import java.util.TreeSet;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Handler;
 import java.util.logging.Level;
@@ -69,7 +72,7 @@ public abstract class ServerTestPlugin extends JavaPlugin {
     private final List<String> results = new CopyOnWriteArrayList<>();
 
     /** Every group that could be chosen. */
-    private final Set<String> groups = new LinkedHashSet<>();
+    private final Set<String> groups = Collections.synchronizedSet(new LinkedHashSet<>());
 
     /** A check; everything it throws is a failure. */
     @FunctionalInterface
@@ -148,6 +151,20 @@ public abstract class ServerTestPlugin extends JavaPlugin {
                 this.results.add("FAIL no group " + chosen + ", there are " + this.groups);
             }
         }
+    }
+
+    /**
+     * Runs rows of checks at the same time, and waits for all of them. Only for what has nothing to do with each other: other
+     * places, other players, and no switch of the server.
+     */
+    protected final void together(List<Runnable> rows) {
+        List<CompletableFuture<Void>> running;
+        try (ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor()) {
+            running = rows.stream()
+                    .map(row -> CompletableFuture.runAsync(row, threads))
+                    .toList();
+        }
+        running.forEach(CompletableFuture::join);
     }
 
     protected final void check(String name, Check check) {

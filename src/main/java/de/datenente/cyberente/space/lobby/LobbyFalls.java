@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,7 +41,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
@@ -161,7 +161,7 @@ public final class LobbyFalls implements Listener {
     }
 
     @EventHandler
-    public void onChangedWorld(PlayerChangedWorldEvent event) {
+    public void onChangedWorld(WorldChangedEvent event) {
         this.visits.remove(event.getPlayer().getUniqueId());
     }
 

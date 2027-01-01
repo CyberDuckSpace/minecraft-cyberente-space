@@ -44,7 +44,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -94,7 +93,7 @@ public final class WorldRules implements Listener {
         features.onChange(Feature.MARS, on -> updateAll());
     }
 
-    /** Folia reports no world changes: there the rules follow within a second. */
+    /** Rooms with air, finished buildings and a switch: nothing reports them. */
     public void start() {
         this.scheduler.runGlobalTimer(
                 task -> {
@@ -106,7 +105,7 @@ public final class WorldRules implements Listener {
     }
 
     @EventHandler
-    public void onWorldChange(PlayerChangedWorldEvent event) {
+    public void onWorldChange(WorldChangedEvent event) {
         Player player = event.getPlayer();
         // Somebody who was there before the rules were saved on the player
         if (current(player) == null && rulesOf(event.getFrom()) != null) leave(player);

@@ -1,6 +1,7 @@
 # Release on tag or on a new version: builds the jars, writes release notes
 # from the conventional commits since the previous tag (git-cliff) and creates
-# the GitHub release with the files, a SHA-1 table and a SHA256SUMS.txt.
+# the GitHub release with the files, a SHA-1 table and a SHA256SUMS.txt, signed
+# if there is the secret UPDATE_SIGNING_KEY.
 #
 # Triggers:
 # - pushing a tag v* (by hand)
@@ -146,6 +147,28 @@ jobs:
           } > "$RUNNER_TEMP/CHECKSUMS.md"
           sha256sum -- * > SHA256SUMS.txt
           ls -l
+
+      - name: Sign the checksums
+        # CyberEnte-Core checks this (updater/signature/ReleaseSignatures): repository, tag and SHA256SUMS.txt
+        # in one signature. The key stays in memory, it is never in a file or in the log.
+        env:
+          SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::warning title=Release is not signed::The secret UPDATE_SIGNING_KEY is missing. Servers with requireSignature will not install $TAG."
+            exit 0
+          fi
+          key() { printf '%s\n' "$SIGNING_KEY"; }
+          public="$RUNNER_TEMP/signing.pub"; statement="$RUNNER_TEMP/statement"; signature="$RUNNER_TEMP/signature"
+          openssl pkey -in <(key) -pubout -outform DER -out "$public"
+          if [ "$(stat -c %s "$public")" != 44 ]; then echo "::error::UPDATE_SIGNING_KEY is not an Ed25519 key"; exit 1; fi
+          { printf 'CyberEnte release 1\n%s\n%s\n' "${GITHUB_REPOSITORY,,}" "$TAG"; cat dist/SHA256SUMS.txt; } > "$statement"
+          openssl pkeyutl -sign -rawin -inkey <(key) -in "$statement" -out "$signature"
+          openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey "$public" -in "$statement" -sigfile "$signature"
+          id=$(sha256sum "$public" | cut -c1-16)
+          echo "$id $(base64 -w0 "$signature")" > dist/SHA256SUMS.txt.sig
+          echo "Signed $TAG with key $id"
 
       - name: Write git-cliff config
         env:

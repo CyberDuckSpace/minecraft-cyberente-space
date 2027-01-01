@@ -65,14 +65,14 @@ final class TownChecks {
     void run() {
         this.server.check("without its switch there is no town", () -> {
             this.server.space("enable earth");
-            BaseChecks.patiently(() -> this.bases.isDone(EARTH, "earth_station"), "no station");
+            this.server.built(() -> this.bases.isDone(EARTH, "earth_station"), "no station");
             isTrue(this.bases.mark(EARTH, MARK) == null, "it has a place");
             isTrue(SpaceServerTest.warps().find(WARP).isEmpty(), "there is a warp");
         });
         this.server.check("the town is built and leaves the station as it is", () -> {
             List<String> before = station();
             this.server.space("enable duck_town");
-            BaseChecks.patiently(() -> this.bases.isDone(EARTH, MARK), "no town");
+            this.server.built(() -> this.bases.isDone(EARTH, MARK), "no town");
             eventually(() -> SpaceServerTest.warps().find(WARP).isPresent(), "no warp");
             String changes = changes(before, station());
             isTrue(changes.isEmpty(), "the station is not the same: " + changes);
