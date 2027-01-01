@@ -114,7 +114,7 @@
         { "feature": "airGenerator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." },
         { "feature": "bases", "text": "Weit draußen auf Mond und Mars stehen <white>Nebenbasen</white>: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin." },
         { "feature": "bases", "text": "Neben den Landeplätzen der Stationen liegt eine <white>Start- und Landebahn</white>, vor jeder Nebenbasis ein kleiner Landeplatz." },
-        { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. <yellow>/bases \\<base></yellow> gibt dir einen Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
+        { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. Ein Klick oder <yellow>/bases \\<base></yellow> öffnet ihr Menü: was es dort gibt, der Warp und ein Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
         { "feature": "bases", "text": "<white>Kaputte Basen</white> gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst." },
         { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]
@@ -209,15 +209,14 @@
     {
       "name": "duck_town",
       "aliases": ["quakenburg", "enten", "fridolin"],
-      "commands": ["town"],
       "permission": null,
       "title": "Quakenburg, die Stadt der Enten",
       "lines": [
         "In Quakenburg leben achtzehn Enten. Ein Klick, und sie sagen etwas. Die mit einem Zeichen über dem Kopf tun mehr: Markt, Rathaus, Bank, Werkstatt, Hafen und <white>Fridolin</white> am Teich.",
-        "Fridolin zeigt dir die Stadt: <yellow>/town tour</yellow> oder ein Klick auf ihn. Er watschelt voraus und wartet, wenn du zurückbleibst. Nur du siehst ihn dabei. Ein Klick beendet die Führung.",
-        "Soll er dich nicht mehr grüßen? <yellow>/town guide off</yellow>, mit <yellow>on</yellow> tut er es wieder.",
+        "Fridolin zeigt dir die Stadt: <yellow>/bases quakenburg tour</yellow> oder ein Klick auf ihn. Er watschelt voraus und wartet, wenn du zurückbleibst. Nur du siehst ihn dabei. Ein Klick beendet die Führung.",
+        "Soll er dich nicht mehr grüßen? <yellow>/bases quakenburg guide off</yellow>, mit <yellow>on</yellow> tut er es wieder.",
         "Die <white>Teichbahn</white> fährt kostenlos über den Teich. Ein Klick auf Schild oder Glocke ruft die Gondel. Oben klickst du sie an und steigst ein.",
-        "Beim Teichrennen zählt jede Runde. Die Bestzeiten stehen am Steg und unter <yellow>/town</yellow>.",
+        "Beim Teichrennen zählt jede Runde. Die Bestzeiten stehen am Steg und unter <yellow>/bases quakenburg</yellow>.",
         "Nachts sitzen die Enten vor ihren Häusern.",
         "<white>Professor Zahnrad</white> vor der Werkstatt hat, was gerade offen ist: Upgrade-Bank, Reparaturen, neue Farben für eingepackte Fahrzeuge (je 10 Coins) und Erfindungen. Die Teile dafür verkauft der Markt, den Rest bringst du mit.",
         "<white>Erfindungen:</white> Mit dem Federleicht-Schirm in der Hand fällst du langsam, die Teichtreter-Stiefel machen dich im Wasser schnell. Aufzieh-Entchen und Quakophon benutzt du mit Rechtsklick, auf Bedrock mit Antippen. In Rennen gehen sie nicht."

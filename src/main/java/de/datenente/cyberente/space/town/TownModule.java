@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.town;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.moon.station.BlockPos;
@@ -76,6 +77,7 @@ public final class TownModule implements Listener {
     private final Features features;
     private final SiteBuild build;
     private final TownRoad road;
+    private final TownWarp warp;
 
     /** Also the unfinished ones: nobody may build where the town is still growing. */
     private final Map<UUID, Entry> places = new ConcurrentHashMap<>();
@@ -122,6 +124,7 @@ public final class TownModule implements Listener {
         this.zone = zone;
         this.towns = towns;
         this.signs = signs;
+        this.warp = new TownWarp(towns, features.when(Feature.DUCK_TOWN));
         TownSiting siting = new TownSiting(scheduler, this::stationSite, zone::isNear, TownModule::biomes);
         this.build = new SiteBuild(
                 logger,
@@ -170,7 +173,12 @@ public final class TownModule implements Listener {
 
     /** Hidden while the feature is off. */
     public void addWarp(Warps warps, Messages messages) {
-        new TownWarp(this.towns, this.features.when(Feature.DUCK_TOWN)).addTo(warps, messages);
+        this.warp.addTo(warps, messages);
+    }
+
+    /** The town for {@code /bases}: empty while it is switched off or not finished. From any thread. */
+    public Optional<OfficialBase> base(Messages messages) {
+        return this.warp.base(messages);
     }
 
     /** From now on it follows the station and the switch. */

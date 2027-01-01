@@ -29,7 +29,10 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.bases.BaseActions;
+import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.bases.BaseOffers;
 import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
@@ -163,7 +166,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
-        BaseModule bases = stations.bases(pads, planets.stations(), compass);
+        BaseModule bases = stations.bases(pads, planets.stations(), compass, () -> town.base(messages));
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
         MainStations mainStations = new MainStations(moon.station(), pads, planets.stations());
@@ -232,7 +235,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.races = raceModule;
         PondTimes pondTimes = townSetup.times(raceModule.times());
         townSetup.trade(missionModule, shopModule, pondTimes);
-        Command townCommand = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
+        BaseExtra fridolin = townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions);
         townSetup.workshop(suitSetup, vehicleModule);
         this.cableCars = townSetup.cableCars(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
@@ -247,10 +250,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command worldsCommand = worlds.management(
                 flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
+        BaseActions baseActions =
+                bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn), fridolin);
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
-                bases.command(),
+                bases.command(baseActions),
                 shopModule.command(),
                 suitSetup.command(),
                 auctionCommand,
@@ -258,10 +263,10 @@ public final class CyberEnteSpace extends JavaPlugin {
                 recipesCommand,
                 worldsCommand,
                 sidebarCommand,
-                townCommand,
                 lobby.returnCommand(),
                 luckyCommand,
                 new BuildCommand(this.buildMode, messages)));
+        commands.registerQuietly(townSetup.command(baseActions, fridolin));
         commands.root();
         commands.help(flagModule != null);
     }

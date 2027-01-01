@@ -23,10 +23,10 @@
  */
 package de.datenente.cyberente.space.town.guide;
 
-import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.preferences.SettingStore;
+import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.TownPlace;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
@@ -39,7 +39,6 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import org.bukkit.World;
-import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 
 /** Fridolin: greets visitors, shows the town and can be told to be quiet. */
@@ -63,7 +62,7 @@ public final class GuideModule {
             PondTimes times) {}
 
     private final TownVisitors visitors;
-    private final Command command;
+    private final BaseExtra extra;
 
     /** While the plugin is being enabled. */
     public GuideModule(Services services, BooleanSupplier enabled) {
@@ -77,7 +76,7 @@ public final class GuideModule {
         services.actions().set(ResidentRole.GUIDE, menu::open);
         this.visitors =
                 new TownVisitors(services.ducks().scheduler(), services.towns(), enabled, menu::greet, tours::forget);
-        this.command = new SwitchedCommand(new TownCommand(messages, menu, tours), enabled);
+        this.extra = new TownExtra(messages, menu, tours);
     }
 
     public void start() {
@@ -88,8 +87,8 @@ public final class GuideModule {
         return this.visitors;
     }
 
-    /** {@code /town}, only known while the feature is on. */
-    public Command command() {
-        return this.command;
+    /** What he adds to the menu of the town and to its command. */
+    public BaseExtra extra() {
+        return this.extra;
     }
 }

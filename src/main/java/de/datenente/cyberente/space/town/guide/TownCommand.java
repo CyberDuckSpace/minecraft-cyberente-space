@@ -27,54 +27,42 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.BaseActions;
+import de.datenente.cyberente.space.bases.BaseExtra;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** {@code /town}: Fridolin's menu; {@code tour} starts the tour, {@code guide on|off} is about his greeting. */
-final class TownCommand extends Command implements TreeCommand {
+/**
+ * {@code /town} from before the bases had menus: the same as {@code /bases quakenburg}, with the same words behind it. It only works
+ * on for those who know it, no text names it any more.
+ */
+public final class TownCommand extends Command implements TreeCommand {
 
-    private static final String PERMISSION = "cyberente.town";
-    private static final String TOUR = "tour";
-    private static final String GUIDE = "guide";
-    private static final String ON = "on";
-    private static final String OFF = "off";
+    static final String PERMISSION = "cyberente.town";
 
-    private final Messages messages;
-    private final GuideMenu menu;
-    private final TourGuide tours;
+    private final BaseActions bases;
+    private final BaseExtra town;
 
-    TownCommand(Messages messages, GuideMenu menu, TourGuide tours) {
-        super("town", messages.raw("command.town.description"), messages.raw("command.town.usage"), List.of());
+    /** @param town whose words it takes */
+    public TownCommand(Messages messages, BaseActions bases, BaseExtra town) {
+        super("town", messages.raw("command.bases.about"), messages.raw("command.bases.quakenburg.usage"), List.of());
         this.setPermission(PERMISSION);
-        this.messages = messages;
-        this.menu = menu;
-        this.tours = tours;
+        this.bases = bases;
+        this.town = town;
     }
 
     @Override
     public boolean execute(
             @NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
-        if (!this.testPermission(sender)) return true;
-        if (!(sender instanceof Player player)) {
-            this.messages.send(sender, "common.player-only");
-            return true;
-        }
-        String part = args.length > 0 ? args[0] : "";
-        String choice = args.length > 1 ? args[1] : "";
-        if (part.equals(TOUR)) this.tours.start(player);
-        else if (part.equals(GUIDE) && choice.equals(ON)) this.menu.choose(player, true);
-        else if (part.equals(GUIDE) && choice.equals(OFF)) this.menu.choose(player, false);
-        else this.menu.open(player);
+        if (this.testPermission(sender)) this.bases.run(sender, this.town.base(), List.of(args));
         return true;
     }
 
     @Override
     public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
-        root.then(nodes.literal(TOUR));
-        root.then(nodes.choices(nodes.literal(GUIDE), List.of(ON, OFF), null));
+        root.then(nodes.text("part", (sender, typed) -> this.town.words(sender)));
     }
 }

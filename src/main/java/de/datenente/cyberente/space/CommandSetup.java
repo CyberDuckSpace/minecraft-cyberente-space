@@ -122,6 +122,15 @@ final class CommandSetup {
 
     void register(List<Command> commands) {
         this.context.cyberEnte().getHelp().addCommands(commands);
+        add(commands);
+    }
+
+    /** For a command of before that still works: the help does not list it. */
+    void registerQuietly(Command command) {
+        add(List.of(command));
+    }
+
+    private void add(List<Command> commands) {
         this.context
                 .plugin()
                 .getLifecycleManager()

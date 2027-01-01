@@ -93,13 +93,19 @@ final class TourGuide {
         return this.guests.containsKey(player.getUniqueId());
     }
 
+    /** Whether a tour can start where he is. On his thread. */
+    boolean isInTown(Player player) {
+        return townAt(player.getLocation()).isPresent();
+    }
+
+    private Optional<TownPlace> townAt(Location place) {
+        return this.towns.apply(place.getWorld()).filter(town -> town.isInside(place));
+    }
+
     /** On the thread of the player. */
     void start(Player player) {
         Location from = player.getLocation();
-        TownPlace town = this.towns
-                .apply(player.getWorld())
-                .filter(place -> place.isInside(from))
-                .orElse(null);
+        TownPlace town = townAt(from).orElse(null);
         if (town == null) {
             this.messages.send(player, "town.guide.away");
             return;

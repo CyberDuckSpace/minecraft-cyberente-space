@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.bases;
 
+import de.datenente.cyberente.space.missions.Planet;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 
@@ -36,8 +37,26 @@ import org.bukkit.Location;
  */
 public record OfficialBase(String id, Component name, Kind kind, Location place, boolean isFound) {
 
+    private static final String ABOUT = "base.about.";
+
+    /** Before the planet: new side bases need no text of their own. */
+    private static final String ABOUT_SIDE = ABOUT + "side-";
+
     public enum Kind {
         MAIN,
-        SIDE
+        SIDE,
+        /** The town of the ducks. It is none of the {@link BaseDirectory}, as it has no storage and no place for ships. */
+        TOWN
+    }
+
+    /** What the base is and why one goes there, in {@code messages.json}. */
+    String aboutKey() {
+        if (this.kind == Kind.TOWN) return "base.about.quakenburg";
+        return aboutKey(this.kind, Planet.of(this.place.getWorld()).orElseThrow());
+    }
+
+    /** The same text for all bases of this kind on a planet. */
+    public static String aboutKey(Kind kind, Planet planet) {
+        return (kind == Kind.SIDE ? ABOUT_SIDE : ABOUT) + planet.id();
     }
 }

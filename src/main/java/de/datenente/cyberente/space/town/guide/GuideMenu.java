@@ -33,8 +33,10 @@ import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.residents.DuckSpeech;
 import de.datenente.cyberente.space.town.residents.Townsfolk;
 import de.datenente.cyberente.space.town.times.PondTimes;
+import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 /** What Fridolin offers: the tour, and that he leaves somebody alone. On the thread of the player. */
 final class GuideMenu {
@@ -73,50 +75,55 @@ final class GuideMenu {
         this.speech.say(player, Townsfolk.FRIDOLIN, this.messages.text("town.guide.greeting", player.getName()));
         // Bedrock has nothing to click in the chat
         boolean isBedrock = this.viewers.bedrock().test(player);
-        this.messages.send(player, isBedrock ? "town.guide.offer.bedrock" : "town.guide.offer.java");
+        this.messages.send(player, isBedrock ? "town.guide.invite.bedrock" : "town.guide.invite.java");
     }
 
+    /** A click on him. */
     void open(Player player) {
-        boolean isGuiding = this.tours.isGuiding(player);
+        open(player, null);
+    }
+
+    void open(Player player, @Nullable Consumer<Player> back) {
         boolean greets = GREETS.of(player);
-        this.menus.show(
-                player,
-                Menu.list(this.speech.name(Townsfolk.FRIDOLIN))
-                        .text(this.messages.text("town.guide.menu.text"))
-                        .button(
-                                isGuiding
-                                        ? MenuEntry.of(
-                                                this.messages.text("town.guide.menu.stop"),
-                                                Material.BARRIER,
-                                                this.tours::stop)
-                                        : MenuEntry.of(
-                                                this.messages.text("town.guide.menu.start"),
-                                                Material.COMPASS,
-                                                this.tours::start))
-                        .button(MenuEntry.of(
-                                this.messages.text("town.times.menu"), Material.GOLD_BLOCK, this::openTimes))
-                        .button(MenuEntry.of(
-                                        this.messages.text(
-                                                greets ? "town.guide.menu.greets" : "town.guide.menu.silent"),
-                                        Material.BELL,
-                                        clicker -> choose(clicker, !greets))
-                                .withHint(this.messages.text("town.guide.menu.greets-hint")))
-                        .oneColumn()
-                        .build());
+        Menu.Builder menu = Menu.list(this.speech.name(Townsfolk.FRIDOLIN))
+                .text(this.messages.text("town.guide.menu.text"))
+                .button(tour(player))
+                .button(MenuEntry.of(
+                        this.messages.text("town.times.menu"),
+                        Material.GOLD_BLOCK,
+                        clicker -> openTimes(clicker, back)))
+                .button(MenuEntry.of(
+                                this.messages.text(greets ? "town.guide.menu.greets" : "town.guide.menu.silent"),
+                                Material.BELL,
+                                clicker -> choose(clicker, !greets))
+                        .withHint(this.messages.text("town.guide.menu.greets-hint")))
+                .oneColumn();
+        if (back != null) menu.back(back);
+        this.menus.show(player, menu.build());
     }
 
-    private void openTimes(Player player) {
-        this.times.refreshFor(player, () -> showTimes(player));
+    /** Starts the tour, or ends the one he is on. */
+    MenuEntry tour(Player player) {
+        return this.tours.isGuiding(player)
+                ? MenuEntry.of(this.messages.text("town.guide.menu.stop"), Material.BARRIER, this.tours::stop)
+                : MenuEntry.of(this.messages.text("town.guide.menu.start"), Material.FEATHER, this.tours::start);
     }
 
-    private void showTimes(Player player) {
+    private void openTimes(Player player, @Nullable Consumer<Player> back) {
+        this.times.refreshFor(player, () -> showTimes(player, back));
+    }
+
+    private void showTimes(Player player, @Nullable Consumer<Player> back) {
         this.menus.show(
                 player,
                 Menu.list(this.messages.text("town.times.menu"))
                         .text(this.times.text())
-                        .back(this::open)
+                        .back(clicker -> open(clicker, back))
                         // A list needs a button
-                        .button(MenuEntry.of(this.messages.text("town.times.refresh"), Material.CLOCK, this::openTimes))
+                        .button(MenuEntry.of(
+                                this.messages.text("town.times.refresh"),
+                                Material.CLOCK,
+                                clicker -> openTimes(clicker, back)))
                         .build());
     }
 

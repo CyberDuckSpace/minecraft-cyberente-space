@@ -33,96 +33,49 @@ import de.datenente.cyberente.space.compass.ShipHint;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.missions.Planet;
 import java.util.Collection;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Shows the official bases and the way to them. Side bases that nobody has found are only counted: where they stand is for the
- * players to find out.
- */
+/** Lists the {@link KnownBases} and shows the way to them. */
 final class BaseGuide {
 
     /** Blocks to the middle of the base where the compass has done its job. */
     static final double ARRIVAL_DISTANCE = 30;
+
+    /** Behind the name of a base in the command: sets the compass at once. */
+    static final String COMPASS = "compass";
 
     private static final String COMMAND = "/" + BasesCommand.NAME + " ";
     private static final String WARP_COMMAND = "/warp ";
 
     private final Messages messages;
     private final Menus menus;
-    private final BaseDirectory directory;
+    private final KnownBases bases;
     private final WayCompass compass;
-    private final Predicate<Planet> enabled;
     private final Travel travel;
 
     /** How players get to other planets at the moment. */
     record Travel(ShipHint byShip, BooleanSupplier byWarp) {}
 
-    /** @param enabled whether the bases of a planet are shown */
-    BaseGuide(
-            Messages messages,
-            Menus menus,
-            BaseDirectory directory,
-            WayCompass compass,
-            Predicate<Planet> enabled,
-            Travel travel) {
+    BaseGuide(Messages messages, Menus menus, KnownBases bases, WayCompass compass, Travel travel) {
         this.messages = messages;
         this.menus = menus;
-        this.directory = directory;
+        this.bases = bases;
         this.compass = compass;
-        this.enabled = enabled;
         this.travel = travel;
     }
 
-    // region Known bases
-    /** Every id once: the one in the world of the player, if several worlds have it. */
-    Collection<OfficialBase> known(CommandSender sender) {
-        World here = sender instanceof Player player ? player.getWorld() : null;
-        Map<String, OfficialBase> known = new LinkedHashMap<>();
-        all().filter(OfficialBase::isFound)
-                .sorted(Comparator.comparing(base -> !base.place().getWorld().equals(here)))
-                .forEach(base -> known.putIfAbsent(base.id(), base));
-        return known.values();
-    }
-
-    private Stream<OfficialBase> all() {
-        return this.directory.all().stream()
-                .filter(base ->
-                        Planet.of(base.place().getWorld()).filter(this.enabled).isPresent());
-    }
-
-    private long hidden() {
-        return all().filter(base -> !base.isFound()).count();
-    }
-
-    private Optional<OfficialBase> find(CommandSender sender, String id) {
-        String wanted = id.toLowerCase(Locale.ROOT);
-        return known(sender).stream().filter(base -> base.id().equals(wanted)).findFirst();
-    }
-    // endregion
-
     // region List
-    /** Players choose one, the console only reads them. */
-    void list(CommandSender sender) {
-        if (sender instanceof Player player) {
-            open(player, null);
-            return;
-        }
-        Collection<OfficialBase> known = known(sender);
+    /** For the console. */
+    void tell(CommandSender sender) {
+        Collection<OfficialBase> known = this.bases.known(sender);
         if (known.isEmpty()) {
             this.messages.send(sender, "base.list.empty");
             return;
@@ -130,30 +83,35 @@ final class BaseGuide {
         ChatList list = new ChatList(this.messages);
         sender.sendMessage(list.title(this.messages.text("base.list.title")));
         known.forEach(base -> sender.sendMessage(list.row(describe("base.list.row", base))));
-        if (hidden() > 0) this.messages.send(sender, "base.list.hidden", hidden());
+        if (this.bases.hidden() > 0) this.messages.send(sender, "base.list.hidden", this.bases.hidden());
     }
 
-    /** On the thread of the player. */
-    void open(Player player, @Nullable Consumer<Player> back) {
-        Collection<OfficialBase> known = known(player);
+    /**
+     * On the thread of the player.
+     *
+     * @param onClick what a click on a base does
+     */
+    void open(Player player, @Nullable Consumer<Player> back, BiConsumer<Player, OfficialBase> onClick) {
+        Collection<OfficialBase> known = this.bases.known(player);
         if (known.isEmpty()) {
             this.messages.send(player, "base.list.empty");
             return;
         }
-        String goal = this.compass.destination(player).map(Destination::command).orElse("");
         Menu.Builder menu = Menu.list(this.messages.text("base.list.title")).oneColumn();
-        if (hidden() > 0) menu.text(this.messages.text("base.list.hidden", hidden()));
+        if (this.bases.hidden() > 0) menu.text(this.messages.text("base.list.hidden", this.bases.hidden()));
         for (OfficialBase base : known) {
             menu.button(MenuEntry.of(
-                            describe("base.list.button", base), Material.COMPASS, clicker -> show(clicker, base.id()))
-                    .withChosen(goal.equals(COMMAND + base.id())));
+                            describe("base.list.button", base),
+                            Material.COMPASS,
+                            clicker -> onClick.accept(clicker, base))
+                    .withChosen(isGoal(player, base)));
         }
         if (back != null) menu.back(back);
         this.menus.show(player, menu.build());
     }
 
     /** With its name, planet and coordinates. */
-    private Component describe(String key, OfficialBase base) {
+    Component describe(String key, OfficialBase base) {
         return this.messages.text(
                 key,
                 base.name(),
@@ -169,24 +127,38 @@ final class BaseGuide {
     // endregion
 
     // region Way
+    /** Whether this is where the player goes. */
+    boolean isGoal(Player player, OfficialBase base) {
+        return this.compass
+                .destination(player)
+                .map(Destination::command)
+                .filter(command(base)::equals)
+                .isPresent();
+    }
+
     /** From now on the player goes there. In another world a spaceship offers the trip, all others read how to get there. On the player's thread. */
     void show(Player player, String id) {
-        OfficialBase base = find(player, id).orElse(null);
+        OfficialBase base = this.bases.find(player, id).orElse(null);
         if (base == null) {
-            // Says nothing about bases that nobody has found yet
-            this.messages.send(player, "base.unknown", id);
+            tellUnknown(player, id);
         } else if (!this.compass.give(player, destination(base))) {
             tellWay(player, base);
         }
     }
 
+    /** The same for a base that nobody has found yet and one that does not exist. */
+    void tellUnknown(CommandSender sender, String id) {
+        this.messages.send(sender, "base.unknown", id);
+    }
+
     private Destination destination(OfficialBase base) {
         return new Destination(
-                base.name(),
-                base.place(),
-                ARRIVAL_DISTANCE,
-                COMMAND + base.id(),
-                () -> Planet.of(base.place().getWorld()).filter(this.enabled).isPresent());
+                base.name(), base.place(), ARRIVAL_DISTANCE, command(base), () -> this.bases.isOpen(base));
+    }
+
+    /** Gives the compass once more, without a menu. */
+    private static String command(OfficialBase base) {
+        return COMMAND + KnownBases.word(base) + " " + COMPASS;
     }
 
     private void tellWay(Player player, OfficialBase base) {
