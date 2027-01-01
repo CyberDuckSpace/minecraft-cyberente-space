@@ -95,6 +95,16 @@ public final class ShipLanding {
                 choices -> found.accept(this.queue.reserveFree(ship, choices).orElse(null)));
     }
 
+    /** Like {@link #reserveFree}, but only looks and takes nothing. */
+    void findFree(UUID ship, List<Location> spots, int ground, Consumer<@Nullable Location> found) {
+        look(
+                ship,
+                spots,
+                ground,
+                choices ->
+                        found.accept(this.queue.free(choices).map(Choice::place).orElse(null)));
+    }
+
     /** Finds the level places among these. */
     private void look(UUID ship, List<Location> spots, int ground, Consumer<List<Choice>> found) {
         double sky = spots.getFirst().getWorld().getMaxHeight() + 2.0 * ShipTrip.LEAVE_ABOVE_TOP;

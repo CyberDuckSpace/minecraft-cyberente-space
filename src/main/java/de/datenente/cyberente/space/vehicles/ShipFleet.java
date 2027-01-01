@@ -103,6 +103,10 @@ public final class ShipFleet extends Fleet<Ship> {
         this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
+    ShipLanding landing() {
+        return this.landing;
+    }
+
     ShipTexts shipTexts() {
         return this.shipTexts;
     }
@@ -327,7 +331,8 @@ public final class ShipFleet extends Fleet<Ship> {
         });
     }
 
-    private void runOn(Entity entity, Runnable task, Runnable otherwise) {
+    /** @param otherwise if the entity is gone */
+    void runOn(Entity entity, Runnable task, Runnable otherwise) {
         if (this.scheduler.runOn(entity, task, otherwise) == null) otherwise.run();
     }
 

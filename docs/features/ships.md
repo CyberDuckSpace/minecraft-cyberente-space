@@ -30,6 +30,13 @@ vorne ist.
   steigt aus, bleibt das Schiff mit den anderen hier. Das Dunkel gehört zu CyberEnte.
 - **Landeplatz belegt:** Das Schiff nimmt einen freien daneben. Ist keiner frei, bleibt es 5 Blöcke darüber, mehrere mit Abstand übereinander, und landet, sobald frei ist; jede
   Flugtaste gibt dem Piloten die Steuerung.
+- **Parkhilfe** (nicht für Flugzeuge): Fliegt der Pilot bis 48 Blöcke neben einem freien Landeplatz, steht es unten neben Tempo und Höhe. **Taste 8** (Bedrock: Bild 8 in der
+  Leiste antippen) landet dort von selbst, ohne diese Taste passiert nichts. Ist das letzte Fach der Leiste belegt, steht „Landen“ nur im Bordmenü.
+  - **Wohin:** Landeplätze der Stationen, Nebenbasen und Space Station, der nächste freie zuerst. Gibt es keinen, der ebene, freie Boden unter dem Schiff oder direkt daneben,
+    wenn es langsam und höchstens 40 Blöcke hoch fliegt. Nie Boden in geschützten Gebieten (Stationen, Stadt, Space Station, Spawn) oder hinter der Weltgrenze.
+  - **Reserviert:** Ab der Bestätigung nimmt kein anderes Schiff diesen Platz. Kam jemand zuvor, fliegt es zum nächsten.
+  - **Abbrechen:** Jede neu gedrückte Flugtaste gibt sofort die Steuerung zurück. Wer beim Bestätigen noch eine hält, bricht damit nicht ab. Steigt der Pilot unterwegs aus, landet
+    das Schiff trotzdem dort.
 
 ## UFO
 

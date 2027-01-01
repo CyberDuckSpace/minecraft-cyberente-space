@@ -70,7 +70,7 @@ final class ShipEffects {
         Location below = this.seat.getLocation().add(0, 0.2, 0);
         World world = below.getWorld();
         switch (phase) {
-            case MANUAL, WAITING -> {
+            case MANUAL, PARKING, WAITING -> {
                 if (!isFlown) return;
                 if (ticks % 2 == 0 && flight.speed() > flight.maxSpeed() * FIRE_SPEED) fire(flight);
             }

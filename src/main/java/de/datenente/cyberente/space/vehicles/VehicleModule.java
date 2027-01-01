@@ -93,6 +93,7 @@ public final class VehicleModule {
             WayCompass compass,
             PlaceList bases,
             Function<World, Optional<Runway>> runways,
+            Function<World, List<Location>> pads,
             TravelFade fade,
             SpaceConfig config) {}
 
@@ -405,6 +406,7 @@ public final class VehicleModule {
                 car.parking(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,
+                new ParkingPlaces(this.services.pads(), car.guns().hits()::isProtected),
                 car.vehicle(),
                 car.guns(),
                 this.cargo,

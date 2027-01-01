@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.bases;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
@@ -120,6 +121,18 @@ public final class BaseDirectory {
     /** The one at the main station of this world. From any thread. */
     public Optional<Runway> runway(World world) {
         return this.runways.runway(world);
+    }
+
+    /** Every finished landing pad of a world, also those of side bases and the Space Station. From any thread. */
+    public List<Location> pads(World world) {
+        if (LobbyGenerator.isLobby(world)) return LobbyGenerator.docks(world);
+        List<Location> all = new ArrayList<>(this.pads.getOrDefault(world.getUID(), List.of()));
+        this.registry
+                .sideBases(world)
+                .filter(SmallBase::isDone)
+                .flatMap(base -> base.pad(world).stream())
+                .forEach(all::add);
+        return all;
     }
 
     /** The landing pads and the runway of a base. */

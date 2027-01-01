@@ -62,10 +62,12 @@ final class LandingQueue {
 
     /** Takes the first place that is free and nobody flies to. */
     synchronized Optional<Berth> reserveFree(UUID ship, List<Choice> choices) {
-        return choices.stream()
-                .filter(choice -> ahead(choice) == 0)
-                .findFirst()
-                .map(choice -> add(ship, choice, choices));
+        return free(choices).map(choice -> add(ship, choice, choices));
+    }
+
+    /** The first place that is free and nobody flies to, without taking it. */
+    synchronized Optional<Choice> free(List<Choice> choices) {
+        return choices.stream().filter(choice -> ahead(choice) == 0).findFirst();
     }
 
     private Berth add(UUID ship, Choice choice, List<Choice> choices) {

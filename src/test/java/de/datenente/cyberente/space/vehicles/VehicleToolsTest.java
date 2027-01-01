@@ -249,6 +249,66 @@ class VehicleToolsTest {
         assertEquals(List.of("beam", "laser", "horn"), this.done);
     }
 
+    // region Offer
+    private boolean isOffered;
+
+    private VehicleTools parkingShip() {
+        return tools(
+                ControlGroup.SHIP,
+                tool(VehicleAction.BEAM),
+                tool(VehicleAction.FLY),
+                tool(VehicleAction.PARK).when(() -> this.isOffered));
+    }
+
+    @Test
+    void anOfferHasTheLastPlaceOfTheBarAndItsKeyTakesItAtOnce() {
+        VehicleTools ship = parkingShip();
+        List<String> usual = List.of("Strahl", "Hupe", "Reiseziel", "Bordmenü");
+        assertEquals(usual, this.shown);
+        assertEquals(0, ship.turn(this.driver, 7));
+        assertEquals(List.of(), this.done);
+        this.isOffered = true;
+        ship.refresh();
+        assertEquals(List.of("Strahl", "Hupe", "Reiseziel", "Bordmenü", "-", "-", "-", "Landen"), this.shown);
+        assertEquals(0, ship.turn(this.driver, 7), "the tool in the hand changes");
+        assertEquals(List.of("park"), this.done);
+        this.isOffered = false;
+        ship.refresh();
+        assertEquals(usual, this.shown);
+    }
+
+    /** From the last tool to the own item and back. */
+    @Test
+    void theMouseWheelNeverTakesAnOffer() {
+        VehicleTools ship = parkingShip();
+        this.isOffered = true;
+        for (int slot : new int[] {1, 2, 3, 4}) ship.turn(this.driver, slot);
+        assertTrue(ship.isOwnItemInHand());
+        assertEquals(3, ship.turn(this.driver, 7));
+        assertFalse(ship.isOwnItemInHand());
+        assertEquals(List.of(), this.done);
+    }
+
+    @Test
+    void onBedrockATapOnItIsEnough() {
+        when(this.viewers.isBedrock(this.driver)).thenReturn(true);
+        VehicleTools ship = parkingShip();
+        this.isOffered = true;
+        ship.refresh();
+        assertEquals("Landen", this.shown.get(7));
+        assertEquals(0, ship.turn(this.driver, 7));
+        assertEquals(List.of("park"), this.done);
+    }
+
+    @Test
+    void theMenuHasItAsLongAsItIsOffered() {
+        VehicleTools ship = parkingShip();
+        assertTrue(ship.listed(true).stream().noneMatch(tool -> tool.action() == VehicleAction.PARK));
+        this.isOffered = true;
+        assertTrue(ship.listed(false).stream().anyMatch(tool -> tool.action() == VehicleAction.PARK));
+    }
+    // endregion
+
     @Test
     void theOwnItemWorksAsUsual() {
         VehicleTools ship = ship();
