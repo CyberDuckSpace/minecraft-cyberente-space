@@ -207,7 +207,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         group("gravity", () -> new GravityChecks(this).run());
         group("guns", () -> new GunChecks(this).run());
-        group("mining", () -> new MiningChecks(this).run());
+        group("mining", () -> {
+            new MiningChecks(this).run();
+            new ToolRecipeChecks(this).run();
+        });
         group("motion", () -> {
             HandMotionChecks motion = new HandMotionChecks(this);
             motion.run();

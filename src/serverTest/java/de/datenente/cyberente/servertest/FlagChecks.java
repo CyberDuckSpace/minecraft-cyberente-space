@@ -29,7 +29,6 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import static de.datenente.cyberente.servertest.SpaceServerTest.nearby;
 
 import de.datenente.cyberente.core.CyberEnteCore;
-import de.datenente.cyberente.space.flags.FlagModule;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
@@ -70,13 +69,6 @@ final class FlagChecks {
     }
 
     void run() {
-        if (FlagModule.isInCyberEnte()) {
-            this.server.check("the flags are left to CyberEnte", () -> {
-                isTrue(this.server.isUsable("flag designs"), "/flag is gone");
-                isTrue(Files.notExists(SETTINGS), "taken over too early");
-            });
-            return;
-        }
         this.server.check("/flag is off", () -> {
             isTrue(!this.server.isUsable("flag designs"), "usable");
             isTrue(Files.exists(SETTINGS), "no " + SETTINGS);

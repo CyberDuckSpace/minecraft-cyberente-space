@@ -42,10 +42,12 @@ import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
 import de.datenente.cyberente.space.storage.StoredItems;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.vehicles.CargoShips;
 import de.datenente.cyberente.space.vehicles.ShipCargo;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
@@ -53,6 +55,7 @@ import java.util.function.Function;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Puts the cargo boxes together: as items, in the world and in the ships. Where each one is, {@link BoxDatabase} says. */
@@ -133,12 +136,12 @@ public final class CargoModule {
         standing[0] = new StandingBox.Services(yard, database, access, menu, this.decks, messages);
         freight.connect(world(services.ships(), yard, menu, enabled));
         yard.start(this.decks::changed);
-        services.plugin()
-                .getServer()
-                .getPluginManager()
-                .registerEvents(
-                        new BoxListener(messages, services.heavy(), bases, trades, traders, enabled),
-                        services.plugin());
+        PluginManager events = services.plugin().getServer().getPluginManager();
+        events.registerEvents(
+                new BoxListener(messages, services.heavy(), bases, trades, traders, enabled), services.plugin());
+        // They are paper: no book and no map
+        events.registerEvents(
+                new CraftingGuard(List.of(stack -> BoxItem.size(stack).isPresent())), services.plugin());
     }
 
     /** An empty box as {@link StoredItems#write} makes it, for the storage of a player. */

@@ -24,14 +24,14 @@
 package de.datenente.cyberente.space.combat.gear;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.space.tools.ItemUse;
 import java.util.function.BooleanSupplier;
 import org.bukkit.GameMode;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -40,7 +40,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-/** A right click with a med kit heals at once. */
+/** A right click with a med kit heals at once, on Bedrock also a tap into the air. */
 final class MedKitListener implements Listener {
 
     private static final int TICKS_PER_SECOND = 20;
@@ -50,11 +50,14 @@ final class MedKitListener implements Listener {
 
     private final CombatConfig.MedKit values;
     private final Messages messages;
+    private final BedrockPlayers bedrockPlayers;
     private final BooleanSupplier enabled;
 
-    MedKitListener(CombatConfig.MedKit values, Messages messages, BooleanSupplier enabled) {
+    MedKitListener(
+            CombatConfig.MedKit values, Messages messages, BedrockPlayers bedrockPlayers, BooleanSupplier enabled) {
         this.values = values;
         this.messages = messages;
+        this.bedrockPlayers = bedrockPlayers;
         this.enabled = enabled;
     }
 
@@ -62,13 +65,9 @@ final class MedKitListener implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onUse(PlayerInteractEvent event) {
         EquipmentSlot hand = event.getHand();
-        if (hand == null || !event.getAction().isRightClick() || !CombatItem.MED_KIT.is(event.getItem())) return;
+        if (hand == null || !CombatItem.MED_KIT.is(event.getItem())) return;
+        if (!ItemUse.byRightClickOrTap(event, this.bedrockPlayers)) return;
         Player player = event.getPlayer();
-        // Doors and chests open as with any other item
-        Block block = event.getClickedBlock();
-        if (block != null && block.getType().isInteractable() && !player.isSneaking()) return;
-        event.setUseInteractedBlock(Event.Result.DENY);
-        event.setUseItemInHand(Event.Result.DENY);
         if (player.getGameMode() == GameMode.SPECTATOR || player.isDead()) return;
         use(player, hand);
     }

@@ -63,7 +63,8 @@ public final class CombatGear {
         events.registerEvents(
                 new SwitchedRecipe(recipe -> CombatItem.of(recipe.getResult()).isPresent(), this.enabled), plugin);
         events.registerEvents(new BladeListener(config.blade().push(), battery, this.enabled), plugin);
-        events.registerEvents(new MedKitListener(config.medKit(), messages, this.enabled), plugin);
+        events.registerEvents(
+                new MedKitListener(config.medKit(), messages, core.getBedrockPlayers(), this.enabled), plugin);
         for (CombatItem kind : CombatItem.values()) {
             core.getExtraItems().add(kind.id(), this.enabled, () -> this.items.create(kind));
         }

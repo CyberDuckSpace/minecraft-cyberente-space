@@ -71,14 +71,8 @@ final class ExtraSetup {
                 this.context.features().when(Feature.CHICKEN)));
     }
 
-    /** Breads and cola, unless CyberEnte still has them. */
+    /** Breads and cola. */
     void snacks() {
-        if (SnackRecipes.isInCyberEnte()) {
-            this.context
-                    .logger()
-                    .info("CyberEnte still has the bread and cola recipes, its switch decides until its update");
-            return;
-        }
         BooleanSupplier enabled = this.context.features().when(Feature.SNACKS);
         new SnackRecipes(this.context.messages())
                 .register(JavaPlugin.getPlugin(CyberEnte.class))
@@ -87,12 +81,7 @@ final class ExtraSetup {
                 recipe -> recipe instanceof Keyed keyed && SnackRecipes.isSnack(keyed.getKey()), enabled));
     }
 
-    /** Null if CyberEnte is not updated yet and still has the flags. */
-    @Nullable FlagModule flags() {
-        if (FlagModule.isInCyberEnte()) {
-            this.context.logger().info("CyberEnte still has the flags, they move here with its next update");
-            return null;
-        }
+    FlagModule flags() {
         FlagModule module = new FlagModule(new FlagModule.Services(
                 this.context.plugin(),
                 this.context.core(),

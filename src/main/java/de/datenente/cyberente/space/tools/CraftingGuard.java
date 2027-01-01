@@ -24,35 +24,40 @@
 package de.datenente.cyberente.space.tools;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
 import org.bukkit.block.Container;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
-import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
 
-/** A {@link HandTool} is no ingredient. */
-public final class HandToolListener implements Listener {
+/** Our items are no ingredients for the recipes of what they are made of, neither by hand nor in a crafter. */
+public final class CraftingGuard implements Listener {
 
-    private final HandTool tool;
+    private final List<Predicate<@Nullable ItemStack>> ours;
 
-    public HandToolListener(HandTool tool) {
-        this.tool = tool;
+    /** @param ours each finds some of the items; empty slots are null */
+    public CraftingGuard(List<Predicate<@Nullable ItemStack>> ours) {
+        this.ours = List.copyOf(ours);
     }
 
     @EventHandler
     public void onCraft(PrepareItemCraftEvent event) {
-        if (isIn(event.getInventory())) event.getInventory().setResult(null);
+        if (holdsOurs(event.getInventory().getMatrix())) event.getInventory().setResult(null);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onCrafter(CrafterCraftEvent event) {
-        if (event.getBlock().getState(false) instanceof Container crafter && isIn(crafter.getInventory())) {
+        if (event.getBlock().getState(false) instanceof Container crafter
+                && holdsOurs(crafter.getInventory().getContents())) {
             event.setCancelled(true);
         }
     }
 
-    private boolean isIn(Inventory inventory) {
-        return Arrays.stream(inventory.getContents()).anyMatch(this.tool::is);
+    private boolean holdsOurs(@Nullable ItemStack[] grid) {
+        return Arrays.stream(grid).anyMatch(item -> this.ours.stream().anyMatch(rule -> rule.test(item)));
     }
 }

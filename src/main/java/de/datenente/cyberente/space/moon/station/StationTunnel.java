@@ -123,20 +123,19 @@ public final class StationTunnel {
         Map<BlockPos, BlockData> blocks = MoonStation.parse(plan.blocks());
         Set<ChunkPos> places = ConcurrentHashMap.newKeySet();
         blocks.keySet().forEach(pos -> places.add(ChunkPos.of(inWorld(plan, pos))));
-        this.chunks.snapshots(world, List.copyOf(places)).whenComplete((snapshots, error) -> {
-            if (error != null) {
-                failed(world, error);
-                return;
-            }
-            // After a restart the blocks there are the unfinished tunnel
-            if (entry == null && !isFree(plan, snapshots)) {
-                this.working.remove(world.getUID());
-                this.logger.info("No tunnel to the landing pad in world " + world.getName()
-                        + ": there are player-built blocks on the way");
-                return;
-            }
-            build(world, plan, placements(world, plan, blocks, snapshots));
-        });
+        this.chunks
+                .snapshots(world, List.copyOf(places))
+                .thenAccept(snapshots -> {
+                    // After a restart the blocks there are the unfinished tunnel
+                    if (entry == null && !isFree(plan, snapshots)) {
+                        this.working.remove(world.getUID());
+                        this.logger.info("No tunnel to the landing pad in world " + world.getName()
+                                + ": there are player-built blocks on the way");
+                        return;
+                    }
+                    build(world, plan, placements(world, plan, blocks, snapshots));
+                })
+                .exceptionally(error -> failed(world, error));
     }
 
     /** Changes what is different in a tunnel from before; blocks of players stay. On the global region. */
@@ -262,11 +261,12 @@ public final class StationTunnel {
         });
     }
 
-    private void failed(World world, Throwable error) {
+    private Void failed(World world, Throwable error) {
         this.working.remove(world.getUID());
         this.logger.log(
                 Level.WARNING,
                 "The tunnel in world " + world.getName() + " could not be built, next try on the next start",
                 error);
+        return null;
     }
 }

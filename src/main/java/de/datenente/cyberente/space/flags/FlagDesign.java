@@ -56,10 +56,6 @@ public record FlagDesign(
         return Material.valueOf(this.bannerBase.name() + "_BANNER");
     }
 
-    public Material wallBannerMaterial() {
-        return Material.valueOf(this.bannerBase.name() + "_WALL_BANNER");
-    }
-
     public Material particleMaterial() {
         return Material.valueOf(this.bannerBase.name() + "_WOOL");
     }

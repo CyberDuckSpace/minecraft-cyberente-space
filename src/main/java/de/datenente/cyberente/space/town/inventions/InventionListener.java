@@ -24,9 +24,8 @@
 package de.datenente.cyberente.space.town.inventions;
 
 import de.datenente.cyberente.platform.BedrockPlayers;
-import org.bukkit.block.Block;
+import de.datenente.cyberente.space.tools.ItemUse;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -34,10 +33,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-/**
- * A right click with quackophone or duckling uses it. On Bedrock a right click into the air does not arrive: there a tap does
- * it.
- */
+/** A right click with quackophone or duckling uses it, on Bedrock also a tap. */
 final class InventionListener implements Listener {
 
     private final BedrockPlayers bedrockPlayers;
@@ -58,17 +54,8 @@ final class InventionListener implements Listener {
         Invention invention = InventionItems.of(item).orElse(null);
         if (hand == null || invention == null) return;
         if (invention != Invention.QUACKOPHONE && invention != Invention.WIND_UP_DUCKLING) return;
+        if (!ItemUse.byRightClickOrTap(event, this.bedrockPlayers)) return;
         Player player = event.getPlayer();
-        if (event.getAction().isLeftClick()
-                ? !this.bedrockPlayers.isBedrock(player)
-                : !event.getAction().isRightClick()) {
-            return;
-        }
-        // Doors and chests open as with any other item
-        Block block = event.getClickedBlock();
-        if (block != null && block.getType().isInteractable() && !player.isSneaking()) return;
-        event.setUseInteractedBlock(Event.Result.DENY);
-        event.setUseItemInHand(Event.Result.DENY);
         if (invention == Invention.QUACKOPHONE) this.quackophone.use(player, item);
         else this.ducklings.use(player, item);
     }
