@@ -23,8 +23,10 @@
  */
 package de.datenente.cyberente.space;
 
+import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
+import de.datenente.cyberente.features.SwitchedRecipe;
 import de.datenente.cyberente.space.chicken.ChickenPlantListener;
 import de.datenente.cyberente.space.chicken.ChickenReward;
 import de.datenente.cyberente.space.chicken.RandomChickenReward;
@@ -33,9 +35,12 @@ import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
+import de.datenente.cyberente.space.snacks.SnackRecipes;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import org.bukkit.Keyed;
 import org.bukkit.command.Command;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
 /** What stands on its own: chickens, flags and the sidebar. */
@@ -64,6 +69,22 @@ final class ExtraSetup {
                 reward,
                 this.context.messages(),
                 this.context.features().when(Feature.CHICKEN)));
+    }
+
+    /** Breads and cola, unless CyberEnte still has them. */
+    void snacks() {
+        if (SnackRecipes.isInCyberEnte()) {
+            this.context
+                    .logger()
+                    .info("CyberEnte still has the bread and cola recipes, its switch decides until its update");
+            return;
+        }
+        BooleanSupplier enabled = this.context.features().when(Feature.SNACKS);
+        new SnackRecipes(this.context.messages())
+                .register(JavaPlugin.getPlugin(CyberEnte.class))
+                .forEach((id, item) -> this.context.core().getExtraItems().add(id, enabled, item::clone));
+        this.context.listen(new SwitchedRecipe(
+                recipe -> recipe instanceof Keyed keyed && SnackRecipes.isSnack(keyed.getKey()), enabled));
     }
 
     /** Null if CyberEnte is not updated yet and still has the flags. */

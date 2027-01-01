@@ -216,7 +216,7 @@ def serverTestJar = tasks.register("serverTestJar", Jar) {
 // landscapes it gets; the one for races comes from the test.
 def prepareWorlds = { File folder, String seed ->
     def landscapes = [earth: "EARTH", nether: "NETHER", end: "END", verdania: "VERDANIA", lobby: "LOBBY",
-        test_moon: "MOON", test_mars: "MARS", test_bases: "MOON", test_races: ""]
+        test_moon: "MOON", test_mars: "MARS", test_bases: "MOON", test_lucky: "LUCKY_ISLANDS", test_races: ""]
     def pack = new File(folder, "world/datapacks/worlds")
     def dimensions = new File(pack, "data/minecraft/dimension")
     dimensions.mkdirs()

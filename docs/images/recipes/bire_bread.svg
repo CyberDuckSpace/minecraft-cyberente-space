@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 578 238" width="578" height="238" font-family="sans-serif" role="img" aria-label="Rezept: bire bread">
+<rect width="578" height="238" rx="12" fill="#2b2f36"/>
+<text x="16" y="28" font-size="16" font-weight="bold" fill="#fff">bire bread</text>
+<rect x="16" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="78" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 46)"><path d="M24 15C34 8 43 16 40 28 37 40 29 43 24 40 19 43 11 40 8 28 5 16 14 8 24 15Z" fill="#df2a26"/><path d="M23 15 26 5" stroke="#6b3f1f" stroke-width="3"/><ellipse cx="16" cy="22" rx="3" ry="5" fill="#ff8b83"/></g>
+<rect x="140" y="42" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="16" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="78" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(82 108)"><rect x="5.0" y="15" width="38" height="20" rx="9" fill="#b9772f"/><rect x="7.0" y="17" width="34" height="8" rx="4" fill="#e0a551"/></g>
+<rect x="140" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="16" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="78" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<rect x="140" y="166" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<path d="M208 127.0h20v-9l16 14-16 14v-9h-20Z" fill="#c9d1da"/>
+<rect x="256" y="104" width="56" height="56" rx="4" fill="#4a505a" stroke="#1b1e23" stroke-width="2"/>
+<g transform="translate(260 108)"><rect x="5.0" y="15" width="38" height="20" rx="9" fill="#b9772f"/><rect x="7.0" y="17" width="34" height="8" rx="4" fill="#e0a551"/><circle cx="24" cy="25" r="6" fill="#df2a26"/></g>
+<g transform="translate(332 42) scale(.55)"><path d="M24 15C34 8 43 16 40 28 37 40 29 43 24 40 19 43 11 40 8 28 5 16 14 8 24 15Z" fill="#df2a26"/><path d="M23 15 26 5" stroke="#6b3f1f" stroke-width="3"/><ellipse cx="16" cy="22" rx="3" ry="5" fill="#ff8b83"/></g>
+<text x="368" y="61" font-size="15" fill="#e6ebf0">1× Apfel</text>
+<g transform="translate(332 76) scale(.55)"><rect x="5.0" y="15" width="38" height="20" rx="9" fill="#b9772f"/><rect x="7.0" y="17" width="34" height="8" rx="4" fill="#e0a551"/></g>
+<text x="368" y="95" font-size="15" fill="#e6ebf0">1× Brot</text>
+</svg>

@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.missions;
 
+import de.datenente.cyberente.space.modes.PlayMode;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -45,5 +47,11 @@ final class OpenRewards implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         this.handIns.arrive(event.getPlayer());
         this.rewards.handOutOpen(event.getPlayer());
+    }
+
+    /** What the party has earned meanwhile. */
+    @EventHandler
+    public void onChangedWorld(WorldChangedEvent event) {
+        if (!PlayMode.of(event.getFrom()).hasTrade()) this.rewards.handOutOpen(event.getPlayer());
     }
 }

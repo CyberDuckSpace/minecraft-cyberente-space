@@ -105,8 +105,17 @@ public class LobbyGenerator extends ChunkGenerator {
 
     /** Where the one who sells flags can stand in a lobby, the best place first, looking at the spawn. */
     public static List<Location> flagShopPlaces(World world) {
+        return facingSpawn(world, LobbyBlueprint.FLAG_SHOP);
+    }
+
+    /** Where the one who leads to the Lucky Block islands can stand in a lobby, the best place first, looking at the spawn. */
+    public static List<Location> luckyGuidePlaces(World world) {
+        return facingSpawn(world, LobbyBlueprint.LUCKY_GUIDE);
+    }
+
+    private static List<Location> facingSpawn(World world, List<BlockPos> places) {
         Location spawn = standing(world, LobbyBlueprint.SPAWN);
-        return LobbyBlueprint.FLAG_SHOP.stream()
+        return places.stream()
                 .map(feet -> standing(world, feet))
                 .map(place -> place.setDirection(spawn.toVector().subtract(place.toVector())))
                 .toList();

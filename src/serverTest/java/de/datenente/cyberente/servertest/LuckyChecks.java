@@ -1,0 +1,379 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
+
+import de.datenente.cyberente.configuration.WorldsConfig;
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
+import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.lucky.LuckyItem;
+import de.datenente.cyberente.space.lucky.LuckyOutcome;
+import de.datenente.cyberente.space.lucky.LuckyOutcomes;
+import de.datenente.cyberente.space.lucky.Opening;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** The Lucky Block islands: way in and out, opening, falling, and that nothing leaves them. */
+final class LuckyChecks {
+
+    private static final String WORLD = "test_lucky";
+    private static final String SWITCH = Feature.LUCKY_ISLANDS.word();
+    private static final NamespacedKey NPC = new NamespacedKey("cyberente", "station_npc");
+
+    /** Around the start island, see StartIsland. */
+    private static final int START = 9;
+
+    /** Far away from the start, where the outcomes can rage. */
+    private static final int FIELD = 200;
+
+    private static final int FIELD_RADIUS = 6;
+
+    /** The last anvils and lightnings fall after four seconds. */
+    private static final long LAST_TASKS_SECONDS = 6;
+
+    private final SpaceServerTest server;
+
+    LuckyChecks(SpaceServerTest server) {
+        this.server = server;
+    }
+
+    void run(String lobby) {
+        this.server.check("the Lucky Block islands are off", () -> {
+            isTrue(!this.server.isUsable("lucky"), "/lucky is there");
+            isTrue(SpaceServerTest.extraItems().create("lucky_block").isEmpty(), "can be given");
+        });
+        this.server.check("the Lucky Block islands are switched on", () -> {
+            this.server.space("enable " + SWITCH);
+            eventually(() -> this.server.isUsable("lucky"), "no /lucky");
+            isTrue(SpaceServerTest.extraItems().create("lucky_block").isPresent(), "cannot be given");
+        });
+        this.server.checkMaking("/worlds makes the Lucky Block islands", () -> {
+            this.server.space("enable worlds");
+            this.server.answer("worlds generate " + WORLD + " normal LUCKY_ISLANDS");
+            eventually(() -> this.server.onServer(() -> world()) != null, "the world is missing");
+            this.server.space("disable worlds");
+        });
+        this.server.check("the start island has four Lucky Blocks, and other islands follow", this::islands);
+        this.server.check("the islands have a world group of their own", () -> {
+            String name = world().getName();
+            String group = this.server.onServer(() -> worlds().getWorldGroupKey(name));
+            isTrue(group != null && worlds().getWorldGroup(group).equals(List.of(name)), "in " + group);
+        });
+        this.server.check("Felix stands in the lobby", () -> felix(lobby));
+        this.server.check("players come with empty hands and leave without the loot", this::visit);
+        this.server.check("a Lucky Block opens, the start island stays", this::opens);
+        this.server.check("every outcome happens without an error", this::outcomes);
+        this.server.check("who falls comes back to the start", this::falls);
+        if (SpaceServerTest.FOLIA) this.server.skip("who dies comes back to the start", "Folia reports no respawns");
+        else this.server.check("who dies comes back to the start", this::dies);
+        this.server.check("ender chest, coins and trade are closed there", this::closed);
+        this.server.check("nothing opens while other worlds share the inventories", this::shared);
+        this.server.check("nothing opens after switching it off", () -> {
+            this.server.space("disable " + SWITCH);
+            eventually(() -> !this.server.isUsable("lucky"), "still on");
+            try (TestPlayer player = visitor("Spaeter")) {
+                staysShut(player);
+            }
+        });
+    }
+
+    private static World world() {
+        return SpaceServerTest.world(WORLD);
+    }
+
+    private static WorldsConfig worlds() {
+        return JavaPlugin.getPlugin(CyberEnteCore.class).getWorldsConfig();
+    }
+
+    private static Location start() {
+        return new Location(world(), 0.5, 101, 0.5);
+    }
+
+    // region World
+    private void islands() throws Exception {
+        int lucky = this.server.at(start(), () -> {
+            int count = 0;
+            for (int x = -START; x <= START; x++) {
+                for (int z = -START; z <= START; z++) {
+                    if (LuckyItem.isLuckyBlock(world().getBlockAt(x, 101, z))) count++;
+                }
+            }
+            return count;
+        });
+        isTrue(lucky == 4, lucky + " at the start");
+        Location east = new Location(world(), 20, 100, 0);
+        isTrue(count(east, 8) > 0, "no Lucky Block on the next island");
+        isTrue(this.server.at(start(), () -> world().getBlockAt(0, 50, 0).isEmpty()), "ground below the islands");
+    }
+
+    private int count(Location middle, int radius) throws Exception {
+        return this.server.at(middle, () -> {
+            int count = 0;
+            for (int x = -radius; x <= radius; x++) {
+                for (int y = -radius; y <= radius; y++) {
+                    for (int z = -radius; z <= radius; z++) {
+                        if (LuckyItem.isLuckyBlock(middle.getBlock().getRelative(x, y, z))) count++;
+                    }
+                }
+            }
+            return count;
+        });
+    }
+
+    private void felix(String lobby) throws Exception {
+        World world = this.server.onServer(() -> SpaceServerTest.world(lobby));
+        Location place = new Location(world, 7.5, 101, -4.5);
+        world.getChunkAtAsync(place).get();
+        this.server.keepLoaded(place, true);
+        eventually(
+                () -> this.server.at(
+                        place,
+                        () -> place.getNearbyEntitiesByType(Mannequin.class, 2).stream()
+                                .anyMatch(figure -> figure.getPersistentDataContainer()
+                                        .getOrDefault(NPC, PersistentDataType.STRING, "")
+                                        .startsWith("felix"))),
+                "he is not there");
+    }
+
+    /** All blocks of the start island except the Lucky Blocks. */
+    private List<Material> startIsland() throws Exception {
+        return this.server.at(start(), () -> {
+            List<Material> types = new ArrayList<>();
+            for (int x = -START; x <= START; x++) {
+                for (int y = 85; y <= 100; y++) {
+                    for (int z = -START; z <= START; z++) types.add(world().getType(x, y, z));
+                }
+            }
+            return types;
+        });
+    }
+    // endregion
+
+    // region Coming and going
+    private TestPlayer visitor(String name) throws Exception {
+        TestPlayer player = TestPlayer.joined(this.server, name);
+        player.teleport(start());
+        return player;
+    }
+
+    private void visit() throws Exception {
+        ItemStack own = ItemStack.of(Material.NETHER_STAR);
+        ItemStack loot = ItemStack.of(Material.DIAMOND);
+        try (TestPlayer player = TestPlayer.joined(this.server, "Glueckspilz")) {
+            give(player, own);
+            player.act(() -> {
+                player.forgetPackets();
+                return player.player().performCommand("lucky");
+            });
+            eventually(() -> player.player().getWorld().equals(world()), "/lucky leads nowhere");
+            player.teleport(start());
+            eventually(() -> has(player, own) == 0, "the own items came along");
+            eventually(() -> player.act(player::chat).contains("Lucky-Block-Inseln"), "no welcome");
+            give(player, loot);
+            player.act(() -> player.player().performCommand("lucky leave"));
+            eventually(() -> !player.player().getWorld().equals(world()), "/lucky leave leads nowhere");
+            player.teleport(player.player().getLocation());
+            eventually(() -> has(player, own) == 1, "the own items are gone");
+            isTrue(has(player, loot) == 0, "the loot came along");
+            player.teleport(start());
+            eventually(() -> has(player, loot) == 1, "the loot is gone");
+            isTrue(has(player, own) == 0, "the own items came along the second time");
+        }
+    }
+
+    private static void give(TestPlayer player, ItemStack item) throws Exception {
+        player.act(() -> player.player().getInventory().addItem(item));
+    }
+
+    private static int has(TestPlayer player, ItemStack item) throws Exception {
+        return player.act(() -> player.count(item));
+    }
+
+    private void falls() throws Exception {
+        try (TestPlayer player = visitor("Faller")) {
+            Location edge = start().add(15, 0, 0);
+            player.teleport(edge);
+            player.act(() ->
+                    new PlayerMoveEvent(player.player(), edge, edge.clone().subtract(0, 45, 0)).callEvent());
+            eventually(() -> isAtStart(player), "he falls on");
+        }
+    }
+
+    private void dies() throws Exception {
+        try (TestPlayer player = visitor("Pechvogel")) {
+            player.die();
+            player.respawn();
+            eventually(() -> isAtStart(player), "he is in another place");
+        }
+    }
+
+    private static boolean isAtStart(TestPlayer player) throws Exception {
+        return player.act(() -> player.player().getWorld().equals(world())
+                && player.player().getLocation().distance(start()) < 3);
+    }
+    // endregion
+
+    // region Opening
+    private static Block startBlock() {
+        return world().getBlockAt(5, 101, 0);
+    }
+
+    private void opens() throws Exception {
+        List<Material> before = startIsland();
+        try (TestPlayer player = visitor("Oeffner")) {
+            fillStart();
+            player.act(() -> {
+                isTrue(!player.player().breakBlock(world().getBlockAt(0, 100, 0)), "the ground breaks");
+                isTrue(player.player().breakBlock(startBlock()), "it does not open");
+                return true;
+            });
+            isTrue(player.act(() -> startBlock().isEmpty()), "it is still there");
+            eventually(
+                    () -> player.act(() -> !startBlock()
+                                    .getLocation()
+                                    .getNearbyEntitiesByType(Item.class, 8)
+                                    .isEmpty()
+                            || !player.player().getInventory().isEmpty()),
+                    "nothing to build with");
+            player.act(() -> world().createExplosion(start().add(0, 0, 4), 6, true, true));
+            isTrue(startIsland().equals(before), "the start island is damaged");
+        }
+        clean(start());
+    }
+
+    private void fillStart() throws Exception {
+        this.server.at(start(), () -> {
+            startBlock().setType(LuckyItem.BLOCK);
+            return true;
+        });
+    }
+
+    private void outcomes() throws Exception {
+        List<Material> before = startIsland();
+        PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
+        LuckyItem item = new LuckyItem(this.server.texts());
+        Location field = new Location(world(), FIELD + 0.5, 101, FIELD + 0.5);
+        try (TestPlayer player = visitor("Tester")) {
+            for (LuckyOutcome outcome : LuckyOutcomes.all()) {
+                this.server.at(field, () -> ground(field.getBlock()));
+                player.teleport(field);
+                player.act(() -> {
+                    Block block = field.getBlock().getRelative(2, 0, 0);
+                    outcome.effect().apply(new Opening(player.player(), block, new Random(1), item, scheduler));
+                    return true;
+                });
+            }
+            TimeUnit.SECONDS.sleep(LAST_TASKS_SECONDS);
+        } finally {
+            clean(field);
+            scheduler.shutdown();
+        }
+        isTrue(startIsland().equals(before), "the start island is damaged");
+    }
+
+    private static boolean ground(Block middle) {
+        for (int x = -FIELD_RADIUS; x <= FIELD_RADIUS; x++) {
+            for (int z = -FIELD_RADIUS; z <= FIELD_RADIUS; z++) {
+                middle.getRelative(x, -1, z).setType(Material.STONE);
+                for (int y = 0; y < 3; y++) middle.getRelative(x, y, z).setType(Material.AIR);
+            }
+        }
+        return true;
+    }
+
+    private void clean(Location place) throws Exception {
+        this.server.at(place, () -> {
+            place.getNearbyEntities(40, 60, 40).stream()
+                    .filter(entity -> !(entity instanceof Player))
+                    .forEach(Entity::remove);
+            return true;
+        });
+    }
+
+    private void shared() throws Exception {
+        String lucky = world().getName();
+        String group = worlds().getWorldGroupKey(lucky);
+        String main = this.server.getServer().getWorlds().getFirst().getName();
+        this.server.onServer(() -> {
+            worlds().addWorldGroup(group, main);
+            return true;
+        });
+        try (TestPlayer player = visitor("Teiler")) {
+            staysShut(player);
+        } finally {
+            this.server.onServer(() -> {
+                worlds().removeWorldGroup(group, main);
+                return true;
+            });
+        }
+    }
+
+    private void staysShut(TestPlayer player) throws Exception {
+        fillStart();
+        player.act(() -> {
+            isTrue(!player.player().breakBlock(startBlock()), "it opens");
+            isTrue(LuckyItem.isLuckyBlock(startBlock()), "it is gone");
+            return true;
+        });
+    }
+    // endregion
+
+    private void closed() throws Exception {
+        this.server.space("enable shop");
+        eventually(() -> this.server.isUsable("shop"), "no /shop");
+        try (TestPlayer player = visitor("Haendler")) {
+            player.act(() -> {
+                Player bukkit = player.player();
+                isTrue(bukkit.openInventory(bukkit.getEnderChest()) == null, "the ender chest opens");
+                for (String line : List.of("/pay Haendler 1", "/bank", "/coins withdraw 1")) {
+                    isTrue(!new PlayerCommandPreprocessEvent(bukkit, line).callEvent(), line + " works");
+                }
+                player.forgetPackets();
+                return bukkit.performCommand("shop");
+            });
+            eventually(() -> player.act(player::chat).contains("keinen Handel"), "/shop is open");
+        } finally {
+            this.server.space("disable shop");
+        }
+    }
+}

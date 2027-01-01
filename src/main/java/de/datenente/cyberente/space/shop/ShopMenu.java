@@ -30,6 +30,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.suit.SuitMaterial;
 import de.datenente.cyberente.space.suit.SuitRules;
 import java.util.List;
@@ -132,7 +133,8 @@ final class ShopMenu {
     }
 
     private void open(Player player, Counter counter) {
-        if (isAllowed(player)) this.till.deliver(player);
+        if (!isAllowed(player)) return;
+        this.till.deliver(player);
         visit(player, counter, visit -> showGroups(player, visit));
     }
 
@@ -153,6 +155,10 @@ final class ShopMenu {
     private boolean isAllowed(Player player) {
         if (!player.hasPermission(ShopCommand.PERMISSION)) {
             this.messages.send(player, "common.no-permission");
+            return false;
+        }
+        if (!PlayMode.of(player).hasTrade()) {
+            this.messages.send(player, "lucky.no-trade");
             return false;
         }
         if (this.rules.enabled().getAsBoolean()) return true;

@@ -65,6 +65,9 @@ permissions:
   cyberente.return:
     description: Erlaubt /return - aus der Lobby an die letzte Position zurück.
     default: true
+  cyberente.lucky:
+    description: Erlaubt /lucky - zu den Lucky-Block-Inseln und zurück.
+    default: true
   cyberente.race:
     description: Erlaubt /race - Autorennen erstellen und mitfahren.
     default: true

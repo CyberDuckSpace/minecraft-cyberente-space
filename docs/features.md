@@ -29,8 +29,10 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🌍 [Erde, Nether und End](features/worlds.md#erde-nether-und-end) | Drei Welten mit je einer geschützten Station | `/warp`, `/bases` | `earth`, `nether`, `end` |
 | 🦆 [Quakenburg](features/duck-town.md) | Stadt mit achtzehn Enten auf der Erde, Missionen, Markt und Bank, Werkstatt mit Erfindungen, eine Seilbahn über den Teich, Fridolin führt herum | `/town`, `/warp` | `duckTown` |
 | 🛰️ [Lobby](features/worlds.md#lobby) | Die Hauptstation: Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `lobby`, `lobbyHome`, `worldWarps` |
+| 🍀 [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln) | Minispiel auf schwebenden Inseln: Blöcke öffnen, weiterbauen, eigenes Inventar | `/lucky` | `luckyIslands` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte-Welt](features/worlds.md#zufallsrezepte-welt) | Jedes Rezept ergibt ein anderes Item | `/recipes` | `recipes` |
+| 🍞 [Brote und Cola](recipes.md) | Fünf Brote und ein Trank, der schnell macht | – | `snacks` |
 
 ## [Stationen](features/stations.md)
 

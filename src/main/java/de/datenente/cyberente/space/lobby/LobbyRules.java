@@ -25,12 +25,10 @@ package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.worlds.SpawnReturn;
 import java.util.EnumSet;
 import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
-import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -73,18 +71,15 @@ public final class LobbyRules implements Listener {
             SpawnReason.TRAP,
             SpawnReason.VILLAGE_INVASION);
 
-    private final TaskScheduler scheduler;
-
     private final BuildMode buildMode;
 
     /** Whether lobbies are protected at the moment. */
     private final BooleanSupplier enabled;
 
-    /** Players on their way back to the spawn; events come from several threads on Folia. */
-    private final Set<UUID> rescued = ConcurrentHashMap.newKeySet();
+    private final SpawnReturn spawnReturn;
 
     public LobbyRules(TaskScheduler scheduler, BuildMode buildMode, BooleanSupplier enabled) {
-        this.scheduler = scheduler;
+        this.spawnReturn = new SpawnReturn(scheduler);
         this.buildMode = buildMode;
         this.enabled = enabled;
     }
@@ -125,22 +120,8 @@ public final class LobbyRules implements Listener {
         if (event.getFoodLevel() < player.getFoodLevel()) event.setCancelled(true);
     }
 
-    /** Back to the spawn of the world: read on the global region, the teleport on the thread of the player. */
     void rescue(Player player) {
-        UUID id = player.getUniqueId();
-        if (!this.rescued.add(id)) return;
-        World world = player.getWorld();
-        Runnable done = () -> this.rescued.remove(id);
-        this.scheduler.runGlobal(() -> {
-            Location spawn = world.getSpawnLocation().add(0.5, 0, 0.5);
-            Runnable teleport = () -> {
-                player.setFallDistance(0);
-                // Folia moves nobody who rides something
-                player.leaveVehicle();
-                player.teleportAsync(spawn).whenComplete((arrived, error) -> done.run());
-            };
-            if (this.scheduler.runOn(player, teleport, done) == null) done.run();
-        });
+        this.spawnReturn.rescue(player);
     }
     // endregion
 

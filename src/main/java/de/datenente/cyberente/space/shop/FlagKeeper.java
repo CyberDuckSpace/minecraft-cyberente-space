@@ -23,26 +23,21 @@
  */
 package de.datenente.cyberente.space.shop;
 
-import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.npc.NpcJob;
 import de.datenente.cyberente.space.npc.StationNpc;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
-import java.util.logging.Logger;
-import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
 
 /** Iris sells flags: one in every lobby, and those admins place with {@code /npc create flags}. */
-record FlagKeeper(Logger logger, TaskScheduler scheduler, StationNpc npc, FlagShopMenu menu)
-        implements Listener, NpcJob {
+record FlagKeeper(LobbyPlaces places, StationNpc npc, FlagShopMenu menu) implements Listener, NpcJob {
 
     /** Never change it: placed NPCs would lose what they do. */
     static final String KIND = "flags";
@@ -55,27 +50,7 @@ record FlagKeeper(Logger logger, TaskScheduler scheduler, StationNpc npc, FlagSh
 
     /** Takes the first place of a lobby in which players have built nothing. */
     void moveIn(World lobby) {
-        tryNext(lobby, LobbyGenerator.flagShopPlaces(lobby));
-    }
-
-    private void tryNext(World lobby, List<Location> places) {
-        if (places.isEmpty()) {
-            this.logger.warning("No free place for the flag shop in " + lobby.getName() + ", use /npc create " + KIND);
-            return;
-        }
-        Location place = places.getFirst();
-        lobby.getChunkAtAsync(place)
-                .thenRun(() -> this.scheduler.runAt(place, () -> {
-                    if (isFree(place.getBlock())) this.npc.standAt(place);
-                    else tryNext(lobby, places.subList(1, places.size()));
-                }));
-    }
-
-    /** Floor below, nothing at feet and head. On the region of the block. */
-    static boolean isFree(Block feet) {
-        return feet.isEmpty()
-                && feet.getRelative(BlockFace.UP).isEmpty()
-                && feet.getRelative(BlockFace.DOWN).isSolid();
+        this.places.find(lobby, LobbyGenerator.flagShopPlaces(lobby), this.npc::standAt, KIND);
     }
     // endregion
 

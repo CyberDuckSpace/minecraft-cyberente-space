@@ -30,6 +30,7 @@ import com.google.gson.JsonParser;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.lucky.LuckyOutcomes;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.suit.SuitPiece;
 import de.datenente.cyberente.space.town.goods.TownGood;
@@ -93,6 +94,7 @@ class MessagesTest {
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))
                 .ids()
                 .forEach(id -> keys.add(VehicleCommand.MODEL_NAME_PREFIX + id));
+        LuckyOutcomes.all().forEach(outcome -> keys.add(outcome.textKey()));
         for (TownGood good : TownGood.values()) {
             keys.add(good.nameKey());
             keys.add(good.loreKey());

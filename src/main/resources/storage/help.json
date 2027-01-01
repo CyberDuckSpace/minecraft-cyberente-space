@@ -251,6 +251,25 @@
       ]
     },
     {
+      "name": "lucky_islands",
+      "aliases": [
+        "lucky",
+        "lucky_block",
+        "inseln"
+      ],
+      "commands": [
+        "lucky"
+      ],
+      "permission": "cyberente.lucky",
+      "title": "Lucky-Block-Inseln",
+      "lines": [
+        "Ein Minispiel auf schwebenden Inseln. <yellow>/lucky</yellow> oder Felix in der Hauptstation bringt dich hin, <yellow>/lucky leave</yellow> zurück.",
+        "Du beginnst mit leeren Händen. Baue gelb leuchtende Blöcke ab: Darin steckt Gutes, ein Streich oder Gefahr, und immer etwas zum Bauen. Damit kommst du zur nächsten Insel.",
+        "Fällst du hinunter oder stirbst du, stehst du wieder am Start. Dort kommen die Lucky Blocks nach einer Minute wieder.",
+        "Dein Inventar gehört nur zu den Inseln: Nichts kommt mit hinein oder heraus. Endertruhen, Portale, Handel und Space Coins gibt es dort nicht."
+      ]
+    },
+    {
       "name": "suit",
       "aliases": ["raumanzug"],
       "permission": null,
@@ -295,6 +314,19 @@
       "lines": [
         "In einer Zufallsrezepte-Welt ergibt jedes Rezept an Werkbank und Crafter etwas anderes. <yellow>/recipes</yellow> zeigt, was du dort schon entdeckt hast.",
         "Endertruhen und Portale sind dort gesperrt."
+      ]
+    },
+    {
+      "name": "snacks",
+      "aliases": [
+        "brot",
+        "cola"
+      ],
+      "permission": null,
+      "title": "Brote und Cola",
+      "lines": [
+        "An der Werkbank wird aus Brot ein halbes, ein viertel und ein rett bread. Mit Zucker darüber wird es ein drill, mit einem Apfel ein bire bread.",
+        "Zucker über einer Wasserflasche ergibt Cola: Sie macht dich zehn Sekunden lang schnell."
       ]
     },
     {

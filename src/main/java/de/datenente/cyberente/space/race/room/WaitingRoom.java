@@ -27,10 +27,12 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.party.PartyMember;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.modes.PlayMode;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.race.room.RaceRoom.Member;
 import de.datenente.cyberente.space.race.room.RaceRooms.Joining;
 import de.datenente.cyberente.space.race.run.Races;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -92,8 +94,12 @@ public final class WaitingRoom implements Listener {
         return new Member(player.getUniqueId(), player.getName());
     }
 
-    /** Whether somebody drives already; they get to know it. */
+    /** Whether somebody cannot race: in a minigame, or they drive already; they get to know it. */
     private boolean isBusy(Player player) {
+        if (!PlayMode.of(player).hasTrade()) {
+            this.messages.send(player, "lucky.no-trade");
+            return true;
+        }
         if (!this.races.isRacing(player.getUniqueId())) return false;
         this.messages.send(player, "race.busy");
         return true;
@@ -118,7 +124,10 @@ public final class WaitingRoom implements Listener {
     private void bringParty(Player host, Party party, boolean isFree) {
         for (PartyMember other : party.members()) {
             Player player = Bukkit.getPlayer(other.id());
-            if (player == null || player.equals(host) || this.races.isRacing(other.id())) continue;
+            if (player == null
+                    || player.equals(host)
+                    || !PlayMode.of(player).hasTrade()
+                    || this.races.isRacing(other.id())) continue;
             Optional<RaceRoom> room = this.rooms.invite(host.getUniqueId(), other.id());
             if (room.isEmpty()) continue;
             if (isFree && this.rooms.join(room.get().id(), member(player)) == Joining.JOINED) {
@@ -178,6 +187,12 @@ public final class WaitingRoom implements Listener {
             else tell(rest, "race.room.someone-left", player.getName());
         });
         return leaving.isPresent();
+    }
+
+    /** Somebody else may start the race, and nobody pays a stake from within a minigame. */
+    @EventHandler
+    public void onChangedWorld(WorldChangedEvent event) {
+        if (!PlayMode.of(event.getPlayer()).hasTrade()) leave(event.getPlayer());
     }
 
     @EventHandler
