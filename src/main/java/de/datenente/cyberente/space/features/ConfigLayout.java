@@ -63,6 +63,7 @@ final class ConfigLayout {
             .section(TOP)
             .add(Feature.MISSIONS, "missions")
             .add(Feature.RECIPES, "recipes")
+            .add(Feature.SNACKS, "snacks")
             .add(Feature.SCOREBOARD, "scoreboard")
             .section("worlds")
             .add(Feature.LOBBY, "lobby")

@@ -63,6 +63,7 @@ final class CommandSetup {
             Feature.SUIT,
             Feature.CHICKEN,
             Feature.RECIPES,
+            Feature.SNACKS,
             Feature.FLAGS,
             Feature.WORLDS,
             Feature.SCOREBOARD,

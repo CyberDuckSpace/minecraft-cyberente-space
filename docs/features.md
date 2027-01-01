@@ -31,6 +31,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🛰️ [Lobby](features/worlds.md#lobby) | Die Hauptstation: Ankunft, Krankenstation, Landeplätze, Warps | `/return`, `/warp` | `lobby`, `lobbyHome`, `worldWarps` |
 | 🗺️ [Welten verwalten](features/worlds.md#welten-verwalten) | Welten anlegen, entladen, löschen, Gruppen mit eigenem Inventar | `/worlds` | `worlds` |
 | 🎲 [Zufallsrezepte-Welt](features/worlds.md#zufallsrezepte-welt) | Jedes Rezept ergibt ein anderes Item | `/recipes` | `recipes` |
+| 🍞 [Brote und Cola](recipes.md) | Fünf Brote und ein Trank, der schnell macht | – | `snacks` |
 
 ## [Stationen](features/stations.md)
 

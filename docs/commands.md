@@ -78,6 +78,7 @@
 | `ship_rocket`, `energy_blade`, `energy_shield`, `space_ration`, `med_kit`, `laser_gun`, `laser_rifle`, `gravity_laser`, `mining_drill`, `mining_laser` | |
 | `feather_umbrella`, `pond_boots`, `wind_up_duckling`, `quackophone` | |
 | `moon_crystal`, `mars_ore`, `glow_resin`, `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` | |
+| `half_bread`, `quarter_bread`, `rett_bread`, `drill_bread`, `bire_bread`, `cola_potion` | |
 
 Farben heißen wie die 16 Farbstoffe (`red`, `light_blue`, `brown` …), Modelle wie in der [`vehicle.json`](configuration/vehicles.md#vehiclejson).
 

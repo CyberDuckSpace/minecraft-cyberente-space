@@ -20,6 +20,7 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `suit` | `raumanzug` | Raumanzug, Module, Upgrade-Bank |
 | `chicken` | `huhn` | Huhn beschwören |
 | `recipes` | `rezepte` | Zufallsrezepte |
+| `snacks` | `brot`, `cola` | Brote und Cola |
 | `flags` | `flaggen` | Flaggen, `/flag` |
 | `worlds` | `welten` | Welten verwalten |
 | `scoreboard` | `sidebar`, `seitenleiste` | Seitenleiste |

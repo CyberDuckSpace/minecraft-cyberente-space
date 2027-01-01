@@ -24,6 +24,7 @@
 |---|---|---|---|
 | `missions` | `moon` | [Missionsleiter](../features/missions.md) und `/mission` | Kühe in Not, Gefangene und Gegner verschwinden. Kristalle und Erze lassen sich weiter abbauen |
 | `recipes` | – | [Zufallsrezepte](../features/worlds.md#zufallsrezepte-welt) und `/recipes` | überall normale Rezepte, Endertruhen und Portale gehen auf |
+| `snacks` | – | [Brote und Cola](../recipes.md) an der Werkbank. Hat ein älteres CyberEnte sie noch selbst, entscheidet dessen Schalter `recipes` | keine Rezepte, vorhandene Items bleiben |
 | `scoreboard` | – | [Seitenleiste](../features/more.md#seitenleiste) und `/sidebar` | wer sie ausgeblendet hat, bei dem bleibt sie es |
 
 ## `worlds`

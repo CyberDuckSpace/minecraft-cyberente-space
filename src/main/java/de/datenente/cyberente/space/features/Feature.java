@@ -118,6 +118,8 @@ public enum Feature implements Switch<Feature> {
     CHICKEN_REWARD("feature.chicken-reward", CHICKEN),
     /** Worlds with random recipes. */
     RECIPES("feature.recipes", null),
+    /** Crafting breads and cola; those that are there stay. */
+    SNACKS("feature.snacks", null),
     /** {@code /flag} and the flags in the world; while they are off the placed ones are hidden. */
     FLAGS("feature.flags", null),
     /** Every world has a wind that slowly changes its direction; flags on free-standing masts turn with it. */
@@ -229,6 +231,7 @@ public enum Feature implements Switch<Feature> {
                             CHICKEN,
                             CHICKEN_REWARD,
                             RECIPES,
+                            SNACKS,
                             FLAGS,
                             FLAG_WIND -> "features.group.items";
                     case FLAG_SHOP, SHOP, SELLING, STATION_SHOPS, OWN_GEAR, STORAGE, STATION_CHEST, AUCTION ->

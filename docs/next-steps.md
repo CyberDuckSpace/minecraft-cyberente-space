@@ -89,6 +89,7 @@
 - **Flaggen:** Modell auf Bedrock, Abbauen per Tippen, ob es sich mit `flagWind` weich dreht.
 - **Seitenleiste:** Bedrock.
 - **Schalter:** Menüknopf beim Umschalten.
+- **Brote und Cola** (`snacks`): alte Items aus der Zeit von CyberEnte stapeln mit neuen und lassen sich weiter verarbeiten.
 - **Zufallsrezepte:** nur mit echten Clients: Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping. Alles andere spielt der
   Servertest ohne Client durch. Welt anlegen: `/worlds generate chaos NORMAL NONE`,
   `/worlds groups add chaos`, `/worlds group chaos add chaos`, `/recipes reshuffle chaos`.

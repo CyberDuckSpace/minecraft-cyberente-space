@@ -236,6 +236,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;
         extraSetup.chickens();
+        extraSetup.snacks();
         missionSetup.life(missionModule.board());
         Command recipesCommand = worlds.recipes();
         FlagModule flagModule = extraSetup.flags();

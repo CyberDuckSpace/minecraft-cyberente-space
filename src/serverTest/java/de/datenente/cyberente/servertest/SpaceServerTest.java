@@ -230,6 +230,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         // It ends all tasks of the checks
         scheduler.shutdown();
         group("recipes", () -> new RecipeChecks(this).run());
+        group("snacks", () -> new SnackChecks(this).run());
     }
 
     @Override

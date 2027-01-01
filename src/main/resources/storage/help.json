@@ -298,6 +298,19 @@
       ]
     },
     {
+      "name": "snacks",
+      "aliases": [
+        "brot",
+        "cola"
+      ],
+      "permission": null,
+      "title": "Brote und Cola",
+      "lines": [
+        "An der Werkbank wird aus Brot ein halbes, ein viertel und ein rett bread. Mit Zucker darüber wird es ein drill, mit einem Apfel ein bire bread.",
+        "Zucker über einer Wasserflasche ergibt Cola: Sie macht dich zehn Sekunden lang schnell."
+      ]
+    },
+    {
       "name": "flags",
       "group": "building",
       "commands": ["flag"],
