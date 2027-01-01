@@ -148,6 +148,10 @@ class TrackBlueprintTest {
     @MethodSource("plans")
     void nobodyGetsOverTheKerb(TrackPlan plan) {
         Track track = TrackBlueprint.create(plan);
+        // Asked for every block, so it is only worked out once
+        List<Point> line = IntStream.range(0, (int) track.line().length())
+                .mapToObj(place -> track.line().at(place))
+                .toList();
         Point start = track.grid().getFirst().at();
         BlockPos first = new BlockPos((int) Math.floor(start.x()), 0, (int) Math.floor(start.z()));
         Set<BlockPos> reached = new HashSet<>(Set.of(first));
@@ -161,7 +165,7 @@ class TrackBlueprintTest {
                 BlockPos next = at.plus(side);
                 double there = top(track, center(next));
                 if (there - height > 1 || !reached.add(next)) continue;
-                assertTrue(isOnRoad(track, next), "left the road at " + next + " of " + plan);
+                assertTrue(isOnRoad(track, line, next), "left the road at " + next + " of " + plan);
                 open.add(next);
             }
         }
@@ -176,11 +180,10 @@ class TrackBlueprintTest {
         return new Point(at.x() + 0.5, at.z() + 0.5);
     }
 
-    private static boolean isOnRoad(Track track, BlockPos at) {
-        double closest = IntStream.range(0, (int) track.line().length())
-                .mapToDouble(place -> track.line().at(place).distance(center(at)))
-                .min()
-                .orElseThrow();
+    private static boolean isOnRoad(Track track, List<Point> line, BlockPos at) {
+        Point center = center(at);
+        double closest =
+                line.stream().mapToDouble(place -> place.distance(center)).min().orElseThrow();
         return closest <= track.halfWidth() + 0.5;
     }
 

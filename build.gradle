@@ -162,6 +162,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    maxParallelForks = Math.max(1, Math.min(4, Runtime.runtime.availableProcessors().intdiv(2)))
 }
 
 shadowJar {
