@@ -49,14 +49,21 @@ class LobbyBoundsTest {
         }
     }
 
+    /** Ships come from outside, and the outer docks are 75 blocks away. */
+    @Test
+    void thereIsRoomAroundTheOuterRing() {
+        assertEquals(95, LobbyBounds.RADIUS);
+        assertTrue(LobbyBounds.contains(place(67, 110, 67)));
+    }
+
     @Test
     void theWayBackLeadsInsideFromEverySide() {
         for (Location out : new Location[] {
             place(LobbyBounds.RADIUS + 1, 110, 0),
-            place(-50, 110, -50),
+            place(-70, 110, -70),
             place(0, LobbyBounds.TOP + 1, 0),
             place(3, LobbyBounds.BOTTOM - 1, 3),
-            place(70, LobbyBounds.TOP + 9, 70)
+            place(90, LobbyBounds.TOP + 9, 90)
         }) {
             assertFalse(LobbyBounds.contains(out), out.toString());
             Vector back = LobbyBounds.back(out);

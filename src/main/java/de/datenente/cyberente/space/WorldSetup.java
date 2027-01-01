@@ -30,10 +30,13 @@ import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.auction.AuctionModule;
+import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.life.LifeConfig;
+import de.datenente.cyberente.space.lobby.LobbyClerks;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyHome;
 import de.datenente.cyberente.space.lobby.LobbySetup;
@@ -183,6 +186,7 @@ final class WorldSetup {
                 this.context.messages(),
                 this.context.features(),
                 this.context.buildMode(),
+                clerks(),
                 SpaceMode.of(this.context.core()),
                 warps,
                 this.context.cyberEnte().getTravelFade());
@@ -194,12 +198,28 @@ final class WorldSetup {
         return lobby;
     }
 
+    private LobbyClerks clerks() {
+        CyberEnteCore core = this.context.core();
+        Features features = this.context.features();
+        return new LobbyClerks(
+                this.context.logger(),
+                this.context.scheduler(),
+                core.getNpcs(),
+                () -> core.getMoney()
+                        .filter(money -> money.getSettings().bank())
+                        .isPresent(),
+                AuctionModule.NPC_KIND,
+                () -> features.isOn(Feature.AUCTION) || features.isOn(Feature.PICKUP_ORDERS),
+                BaseModule.NPC_KIND);
+    }
+
     /**
      * The games; the Lucky Block islands are there already.
      *
+     * @param station gets the places for the games
      * @param isInPack whether the players get a pack with what belongs to the games
      */
-    GamesModule games(StationNpcs npcs, BooleanSupplier isInPack) {
+    GamesModule games(LobbySetup station, StationNpcs npcs, BooleanSupplier isInPack) {
         this.context.listen(new MinigameBorder(this.context.messages(), SpaceMode.of(this.context.core())));
         GamesModule games = new GamesModule(new GamesModule.Services(
                 this.context.plugin(),
@@ -208,6 +228,7 @@ final class WorldSetup {
                 this.context.scheduler(),
                 this.context.messages(),
                 this.context.features(),
+                station.expansion(),
                 npcs));
         LuckyLook look = new LuckyLook(isInPack);
         addWorldType(new WorldType(LuckyGenerator.TYPE, new LuckyGenerator(look), false), Feature.LUCKY_ISLANDS);

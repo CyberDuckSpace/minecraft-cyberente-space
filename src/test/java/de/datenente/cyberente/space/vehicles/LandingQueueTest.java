@@ -160,6 +160,26 @@ class LandingQueueTest {
         assertEquals(0, waiting.position());
     }
 
+    /** The way from there is shorter. */
+    @Test
+    void shipsTakeTheInnerDocksFirst() {
+        List<Choice> docks = new ArrayList<>();
+        for (int distance : new int[] {38, 69}) {
+            for (int[] side : new int[][] {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}) {
+                Location place = new Location(this.world, side[0] * distance + 0.5, 101, side[1] * distance + 0.5);
+                docks.add(new Choice(place, true));
+            }
+        }
+        List<Long> distances = new ArrayList<>();
+        for (int i = 0; i < docks.size(); i++) {
+            Berth berth = this.queue.reserve(UUID.randomUUID(), docks);
+            assertEquals(0, berth.position());
+            distances.add(Math.round(
+                    Math.hypot(berth.place().getX() - 0.5, berth.place().getZ() - 0.5)));
+        }
+        assertEquals(List.of(38L, 38L, 38L, 38L, 69L, 69L, 69L, 69L), distances);
+    }
+
     @Test
     void waitingShipsAreAboveEachOther() {
         assertEquals(69, ShipTrip.hoverHeight(64, 0, 4));

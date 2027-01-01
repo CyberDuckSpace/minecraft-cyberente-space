@@ -241,7 +241,8 @@
       "permission": null,
       "title": "Space Station",
       "lines": [
-        "Die Space Station schwebt im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und ein Ring außen herum.",
+        "Die Space Station schwebt im Nichts: eine Kuppel in der Mitte, vier Wege zu den Landeplätzen und zwei Ringe außen herum.",
+        "Dazwischen liegen die Handelshalle (gelb), die Halle der Basen (blau), in der du alle Basen siehst, und die Ausbildungshalle (türkis). Auf dem äußeren Ring gibt es Aussichtsplätze und weitere Landeplätze.",
         "Was es hier gerade gibt, zeigt <yellow>/bases space_station</yellow>.",
         "Dort passiert dir nichts und du wirst nicht hungrig. Bauen und Abbauen geht nicht. Fällst oder fliegst du hinaus, wirst du zurückgeschleudert, beim dritten Mal in Folge stehst du wieder in der Mitte.",
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",
