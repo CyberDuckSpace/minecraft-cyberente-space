@@ -1252,6 +1252,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     void space(String arguments) throws Exception {
         onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features " + arguments));
+        // Folia runs on with the players meanwhile, so wait until the tick with the switch is over
+        if (FOLIA) onServer(() -> null);
     }
 
     private int seats(Location place) throws Exception {
