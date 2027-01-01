@@ -30,8 +30,8 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.tools.HandMotion;
-import de.datenente.cyberente.space.tools.HandToolListener;
 import de.datenente.cyberente.space.upgrades.MiningPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.List;
@@ -77,9 +77,7 @@ public final class MiningModule {
         MiningRecipes.register(plugin, drill, laser, crystal);
         events.registerEvents(
                 new SwitchedRecipe(recipe -> this.tools.of(recipe.getResult()).isPresent(), enabled), plugin);
-        for (MiningTool tool : List.of(drill, laser)) {
-            events.registerEvents(new HandToolListener(tool), plugin);
-        }
+        events.registerEvents(new CraftingGuard(List.of(drill::is, laser::is)), plugin);
         core.getExtraItems().add(MiningDrill.ID, enabled, drill::create);
         core.getExtraItems().add(MiningLaser.ID, enabled, laser::create);
     }

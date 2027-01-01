@@ -34,8 +34,8 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.gear.Tool;
 import de.datenente.cyberente.space.moon.laser.LaserBolts;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.tools.HandMotion;
-import de.datenente.cyberente.space.tools.HandToolListener;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.List;
@@ -100,7 +100,7 @@ public final class GunModule {
                         this.enabled))) {
             events.registerEvents(listener, plugin);
         }
-        for (Gun kind : List.of(this.gun, this.rifle)) events.registerEvents(new HandToolListener(kind), plugin);
+        events.registerEvents(new CraftingGuard(List.of(this.gun::is, this.rifle::is)), plugin);
         core.getExtraItems().add(LaserGun.ID, this.enabled, this.gun::create);
         core.getExtraItems().add(LaserRifle.ID, this.enabled, this.rifle::create);
         this.rifle.registerRecipe(plugin, crystal);

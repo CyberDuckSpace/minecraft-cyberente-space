@@ -30,10 +30,11 @@ import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
-import de.datenente.cyberente.space.tools.HandToolListener;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.CarViewers;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -78,7 +79,7 @@ public final class GravityModule {
         events.registerEvents(this.objects, plugin);
         events.registerEvents(mobs, plugin);
         events.registerEvents(new GravityListener(this.objects, mobs, hands, messages, viewers), plugin);
-        events.registerEvents(new HandToolListener(this.laser), plugin);
+        events.registerEvents(new CraftingGuard(List.of(this.laser::is)), plugin);
         core.getExtraItems().add(GravityLaser.ID, enabled, this.laser::create);
     }
 
