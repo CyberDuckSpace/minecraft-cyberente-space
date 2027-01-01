@@ -40,6 +40,7 @@ import de.datenente.cyberente.space.gravity.LaserHands;
 import de.datenente.cyberente.space.guns.GunStyle;
 import de.datenente.cyberente.space.guns.LaserRifle;
 import de.datenente.cyberente.space.guns.LaserShot;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.upgrades.DeviceValue;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
@@ -127,11 +128,11 @@ final class GunChecks {
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         HitRules rules = new HitRules(place -> place.getX() >= this.border, player -> Optional.empty());
         this.server.check("a shot hurts monsters and cows, and stops at walls and zones", () -> {
-            LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
+            LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_GUN);
             this.server.at(this.floor, () -> shoots(shot));
         });
         this.server.check("a rifle shoots through targets, but not through walls and into zones", () -> {
-            LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_RIFLE);
+            LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_RIFLE);
             this.server.at(this.floor, () -> pierces(shot));
         });
         CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
@@ -407,7 +408,7 @@ final class GunChecks {
             });
         }
         Location above = this.floor.clone().add(0, 12, 0);
-        LaserShot shot = new LaserShot(rules, scheduler, GunStyle.LASER_GUN);
+        LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_GUN);
         // A chunk that was just loaded takes a moment until its monsters can be found
         eventually(() -> this.server.at(above, () -> hitsFarAway(shot, above)), "nothing is hit 60 blocks away");
         Pair pair = this.server.at(above, () -> {
@@ -427,6 +428,11 @@ final class GunChecks {
         });
         eventually(() -> isItself(pair.monster()), "it stays calm");
         remove(pair);
+    }
+
+    /** Nobody is there to see them. */
+    private LaserBolts bolts(PaperFoliaTaskScheduler scheduler) {
+        return new LaserBolts(this.server, scheduler, player -> false);
     }
 
     private Husk floating(Location place, double distance) {

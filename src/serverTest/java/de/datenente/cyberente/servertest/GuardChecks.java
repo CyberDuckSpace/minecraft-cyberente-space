@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.guards.GuardListener;
 import de.datenente.cyberente.space.guards.Guards;
 import de.datenente.cyberente.space.guards.ZonePeace;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.StationZone.Station;
 import java.util.Collection;
 import java.util.List;
@@ -88,6 +89,7 @@ final class GuardChecks {
                 scheduler,
                 this.server.texts(),
                 new HitRules(place -> false, player -> Optional.empty()),
+                new LaserBolts(this.server, scheduler, player -> false),
                 block -> isPlatform(block)
                         ? Optional.of(new Station(block.getWorld().getUID(), null))
                         : Optional.empty(),
