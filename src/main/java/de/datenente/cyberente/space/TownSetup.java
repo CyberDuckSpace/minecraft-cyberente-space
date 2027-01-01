@@ -173,7 +173,11 @@ final class TownSetup {
     Command residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels) {
         this.actions.before(ResidentRole.BANK, new BankCounter(this.context.core())::open);
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
-        Ducks ducks = new Ducks(this.context.plugin(), this.context.scheduler(), viewers);
+        Ducks ducks = new Ducks(
+                this.context.plugin(),
+                this.context.scheduler(),
+                viewers,
+                this.context.core().getBedrockPacks());
         DuckSpeech speech = new DuckSpeech(this.context.messages());
         Residents residents = new Residents(ducks, this.actions, speech, enabled);
         GuideModule guide = new GuideModule(

@@ -25,14 +25,17 @@ package de.datenente.cyberente.space.town.residents;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import de.datenente.cyberente.platform.BedrockPacks;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.npc.NpcViewers;
+import de.datenente.cyberente.updater.Version;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -60,17 +63,37 @@ public final class Ducks implements Listener {
     /** What the mark says; another one is from before the restart. */
     private static final String THIS_START = UUID.randomUUID().toString();
 
+    /** The first resource pack with ducks for Bedrock; with an older one they would be invisible. */
+    static final Version FIRST_BEDROCK_PACK = Version.of(6, 7, 0);
+
     private final Plugin plugin;
     private final TaskScheduler scheduler;
     private final NpcViewers viewers;
+    private final Predicate<Player> hasBedrockModels;
 
     /** By the entities one can click. */
     private final Map<UUID, DuckBody> bodies = new ConcurrentHashMap<>();
 
-    public Ducks(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers) {
+    public Ducks(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, BedrockPacks packs) {
+        this(
+                plugin,
+                scheduler,
+                viewers,
+                player -> packs.version(player.getUniqueId(), BedrockPacks.CYBERENTE)
+                        .filter(Ducks::isIn)
+                        .isPresent());
+    }
+
+    /** @param hasBedrockModels whether the game of a Bedrock player has the ducks */
+    public Ducks(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, Predicate<Player> hasBedrockModels) {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.viewers = viewers;
+        this.hasBedrockModels = hasBedrockModels;
+    }
+
+    static boolean isIn(Version pack) {
+        return !FIRST_BEDROCK_PACK.isNewerThan(pack);
     }
 
     public Plugin plugin() {
@@ -83,6 +106,10 @@ public final class Ducks implements Listener {
 
     public NpcViewers viewers() {
         return this.viewers;
+    }
+
+    boolean seesBedrockModel(Player player) {
+        return this.viewers.bedrock().test(player) && this.hasBedrockModels.test(player);
     }
 
     // region Entities
@@ -101,6 +128,11 @@ public final class Ducks implements Listener {
         this.bodies.remove(entity.getUniqueId());
     }
 
+    /** From any thread. */
+    void remove(Entity entity) {
+        this.scheduler.runOn(entity, entity::remove, null);
+    }
+
     private static Optional<String> markOf(Entity entity) {
         return Optional.ofNullable(entity.getPersistentDataContainer().get(MARK, PersistentDataType.STRING));
     }
@@ -110,7 +142,7 @@ public final class Ducks implements Listener {
     public void onAdd(EntityAddToWorldEvent event) {
         Entity entity = event.getEntity();
         if (markOf(entity).filter(mark -> !mark.equals(THIS_START)).isEmpty()) return;
-        this.scheduler.runOn(entity, entity::remove, null);
+        remove(entity);
     }
 
     /** Folia does not end the tasks of an entity whose chunk is unloaded, so its duck would never be gone. */

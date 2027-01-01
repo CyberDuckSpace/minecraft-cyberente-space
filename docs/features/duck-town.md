@@ -100,9 +100,11 @@ Achtzehn Enten, die Liste mit Rolle, Kleidung und Lieblingsorten ist `Townsfolk`
 - **Tag und Nacht:** Wer einen Posten hat (Rathaus, Bank, Werkstatt, Hafen, Markt, Fridolin), bleibt dort, damit man ihn immer findet. Die neun anderen laufen und
   schwimmen tagsüber zwischen Orten ihrer Lieblingsarten, je Ort eine Ente. Nachts sitzen alle, die neun vor ihrer Haustür. In die Häuser gehen sie erst mit der
   zweiten Version.
-- **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Wer das Pack nicht hat oder
-  mit Bedrock spielt, sieht stattdessen ein gewöhnliches Huhn, das nur da ist, solange es so jemand sieht. Zusammen sind es 61 Entities, dazu höchstens 18
-  Hühner und 3 je Führung.
+- **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Zusammen sind es
+  61 Entities und 3 je Führung.
+- **Bedrock** zeigt keine `ItemDisplay`s. Mit dem Bedrock-Pack ab 6.7.0 steht an den Füßen der Ente ein unsichtbarer Rüstungsständer, der die ganze Ente als Modell trägt, dazu einer mit dem
+  Zeichen und ein `TextDisplay` mit dem Namen (`BedrockDuck`). Die Version weiß Core von Geyser auf demselben Server. Wer das Laden des Packs ablehnt, sieht nur den Namen: Das sagt Geyser nicht.
+- **Ohne passendes Pack** ist die Ente auf Java und Bedrock ein gewöhnliches Huhn mit Namen (`PlainDuck`). Huhn und Bedrock-Ente gibt es nur, solange jemand in der Nähe sie braucht (`SpareFigure`).
 - **Bewegung:** `DuckWalk` rechnet den Weg auf den geraden Wegen des Layouts, das Huhn folgt ihm ohne Schwerkraft und Kollision. Kein Pathfinder: Ecken und Steine halten
   niemanden auf, und auf Folia geht es genauso. Die Bilder der Bewegung laufen nur, solange jemand die Ente sieht.
 - **Nichts bleibt übrig:** Keine Ente wird gespeichert. Jede trägt die Kennung dieses Starts (`cyberente:town_resident`); was eine andere hat, verschwindet beim Laden.
@@ -213,6 +215,7 @@ Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`; nur die Erfindunge
 | `duck/body` | Körper; aus `custom_model_data` `colors[0]` die Farbe der Federn, `colors[1]` die des Bauchs |
 | `duck/outfit/<name>` | Kleidung darüber: `market`, `harbour`, `mayor`, `banker`, `straw_hat`, `kerchief`, `knit_cap`; die letzten zwei mit der Farbe des Stoffs in `colors[0]` |
 | `duck/fridolin`, `duck/zahnrad` | ganze eigene Modelle |
+| `duck/bedrock/<aussehen>` | nur für Bedrock, die ganze Ente in ihren Farben: `fridolin`, `zahnrad` oder `<kleidung>_<gefieder>`, mit eigenem Stoff dahinter `_<farbe>` (`rrggbb`, klein). Was die Ente tut, steht im linken Bein des Ständers: 0 steht, 1 läuft, 2 schwimmt, 3 quakt, 4 sitzt; ab 1 mal 10 plus 5 Grad um Z. Ein neues Aussehen in `Townsfolk` braucht ein neues Modell im Pack |
 | `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |
 | `town/gear_small`, `town/gear_large`, `town/apparatus_boiler`, `town/apparatus_telescope`, `town/apparatus_coil` | Schmuck der Werkstatt |
 | `town/<ware>` | Waren: `pillow`, `reed_basket`, `water_lily_tea`, `pond_biscuits`, `brass_gear`, `copper_spring`, `clockwork` |

@@ -112,7 +112,7 @@ public final class DuckActor {
         if (this.ticks % LOOK_AROUND_TICKS == 0) this.body.updateViewers();
         if (!this.body.isSeen()) return;
         begin(now(walks, rest));
-        this.body.show(DuckAnimation.at(this.activity, this.ticks - this.since), this.yaw);
+        this.body.show(this.activity, DuckAnimation.at(this.activity, this.ticks - this.since), this.yaw);
         if (this.ticks >= this.nextQuack) quack();
     }
 

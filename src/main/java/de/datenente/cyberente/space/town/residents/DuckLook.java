@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.town.residents;
 import de.datenente.cyberente.space.SpaceKeys;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -34,8 +35,10 @@ import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 /**
  * What a duck looks like: models of the resource pack at the same place, all in the same frame. The names are in {@code
  * docs/features/duck-town.md}.
+ *
+ * @param bedrockName of the model that has all of it at once, in its colors: Bedrock can not color items
  */
-public record DuckLook(List<Layer> layers) {
+public record DuckLook(List<Layer> layers, String bedrockName) {
 
     /** Clothes over the body. */
     public enum Outfit {
@@ -50,7 +53,15 @@ public record DuckLook(List<Layer> layers) {
         private final String model;
 
         Outfit(String model) {
-            this.model = "duck/outfit/" + model;
+            this.model = model;
+        }
+
+        private Layer layer(List<Color> colors) {
+            return new Layer("duck/outfit/" + this.model, colors);
+        }
+
+        private String with(Plumage plumage) {
+            return this.model + "_" + plumage.name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -68,18 +79,19 @@ public record DuckLook(List<Layer> layers) {
 
     /** A figure with a model of its own. */
     static DuckLook whole(String model) {
-        return new DuckLook(List.of(new Layer("duck/" + model, List.of())));
+        return new DuckLook(List.of(new Layer("duck/" + model, List.of())), model);
     }
 
     /** With the usual color of the clothes. */
     static DuckLook dressed(Plumage plumage, Outfit outfit) {
-        return new DuckLook(List.of(new Layer(BODY, plumage.colors()), new Layer(outfit.model, List.of())));
+        return new DuckLook(List.of(new Layer(BODY, plumage.colors()), outfit.layer(List.of())), outfit.with(plumage));
     }
 
     /** @param cloth color of the kerchief or the cap */
     static DuckLook dressed(Plumage plumage, Outfit outfit, int cloth) {
         return new DuckLook(
-                List.of(new Layer(BODY, plumage.colors()), new Layer(outfit.model, List.of(Color.fromRGB(cloth)))));
+                List.of(new Layer(BODY, plumage.colors()), outfit.layer(List.of(Color.fromRGB(cloth)))),
+                "%s_%06x".formatted(outfit.with(plumage), cloth));
     }
 
     /** The items of a layer, by frame. Not shared: the server changes nothing on them, but copies them for each display. */
@@ -98,6 +110,11 @@ public record DuckLook(List<Layer> layers) {
             meta.setCustomModelDataComponent(data);
         });
         return item;
+    }
+
+    /** For an armor stand that Bedrock players see. */
+    ItemStack bedrockModel() {
+        return model("duck/bedrock/" + this.bedrockName);
     }
 
     static ItemStack marker(String name) {

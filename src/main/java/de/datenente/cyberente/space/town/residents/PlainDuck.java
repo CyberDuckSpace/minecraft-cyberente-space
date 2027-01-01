@@ -23,18 +23,20 @@
  */
 package de.datenente.cyberente.space.town.residents;
 
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Chicken;
+import org.bukkit.entity.Entity;
 import org.bukkit.util.Vector;
 
 /**
- * A duck for Bedrock players and those without the pack: a chicken of the game with a name. It walks behind the carrier of the
+ * A duck for those without the pack: a chicken of the game with a name. It walks behind the carrier of the
  * {@link DuckBody} on its own feet, as one that rides would sit far too high. On the region of the duck.
  */
-final class PlainDuck {
+final class PlainDuck implements SpareFigure.Figure {
 
     private static final double SIZE = 1.5;
 
@@ -55,11 +57,7 @@ final class PlainDuck {
 
     private static final double CLIMB = 0.3;
 
-    /** Looks without anybody who needs it, before it goes (10 s). */
-    private static final int PATIENCE = 20;
-
     private final Chicken chicken;
-    private int unneeded;
 
     private PlainDuck(Chicken chicken) {
         this.chicken = chicken;
@@ -78,21 +76,13 @@ final class PlainDuck {
         }));
     }
 
-    Chicken figure() {
-        return this.chicken;
+    @Override
+    public List<Entity> parts() {
+        return List.of(this.chicken);
     }
 
-    boolean isThere() {
-        return this.chicken.isValid();
-    }
-
-    /** @return false once nobody has needed it for a while */
-    boolean isNeeded(boolean now) {
-        this.unneeded = now ? 0 : this.unneeded + 1;
-        return this.unneeded < PATIENCE;
-    }
-
-    void follow(Location carrier, boolean swims, float yaw) {
+    @Override
+    public void follow(Location carrier, boolean swims, float yaw) {
         Location here = this.chicken.getLocation();
         Vector way = carrier.toVector().subtract(here.toVector());
         if (swims) way.setY(way.getY() - DRAUGHT);

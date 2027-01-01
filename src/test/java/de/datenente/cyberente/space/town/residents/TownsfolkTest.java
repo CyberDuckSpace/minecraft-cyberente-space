@@ -58,6 +58,27 @@ class TownsfolkTest {
             "duck/outfit/kerchief",
             "duck/outfit/knit_cap");
 
+    /** As in {@code scripts/test_bedrock_ducks.py} of the resource pack. */
+    private static final Set<String> BEDROCK_MODELS = Set.of(
+            "fridolin",
+            "zahnrad",
+            "mayor_cream",
+            "harbour_brown",
+            "market_rust",
+            "market_brown",
+            "market_lilac",
+            "market_cream",
+            "banker_lilac",
+            "knit_cap_brown",
+            "knit_cap_slate_9a9aa5",
+            "knit_cap_olive_4e9a57",
+            "straw_hat_olive",
+            "straw_hat_slate",
+            "kerchief_slate",
+            "kerchief_rust_5cb8a0",
+            "kerchief_cream_4f86d9",
+            "kerchief_lilac_e56fa5");
+
     private static final int LONGEST = 100;
 
     @Test
@@ -73,6 +94,13 @@ class TownsfolkTest {
     void theyWearWhatThePackHas(Townsfolk who) {
         List<String> models = who.look().layers().stream().map(Layer::model).toList();
         assertTrue(MODELS.containsAll(models), models.toString());
+    }
+
+    @Test
+    void bedrockHasAModelForEachOfThem() {
+        Set<String> models = new HashSet<>();
+        for (Townsfolk who : Townsfolk.values()) models.add(who.look().bedrockName());
+        assertEquals(BEDROCK_MODELS, models);
     }
 
     @Test

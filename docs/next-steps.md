@@ -42,8 +42,8 @@
 - **Erde, Nether, End:** wie lange das Anlegen den Server anhält, Lage der Stationen, Drache an der Kuppel, Portale.
 - **Quakenburg** (`duckTown`): Aussehen im Spiel, Lage auf der Erde der Live-Server, Straße bei steilem Gelände und Wasser, wie stark das Suchen und Bauen den Server
   bremst, Neustart mitten im Bau, Folia.
-- **Enten in Quakenburg:** Sitz von Körper, Kleidung und Zeichen, Gang, Ecken, Einstieg ins Wasser und Treppen der Brücken, Höhe von Name und Zeichen, Lautstärke des Quakens, Huhn als
-  Ersatz auf Bedrock und ohne Pack, Tippen auf Bedrock, Tempo der Führung. Klicks, Menüs und Führung spielt der Servertest mit Spielern ohne Client durch.
+- **Enten in Quakenburg:** Sitz von Körper, Kleidung und Zeichen, Gang, Ecken, Einstieg ins Wasser und Treppen der Brücken, Höhe von Name und Zeichen, Lautstärke des Quakens, Huhn
+  ohne Pack, Tempo der Führung. Auf Bedrock mit neuem Pack: Antippen, Höhe über dem Boden, Ruckeln beim Laufen und Drehen, Farben, Helligkeit und Drehen der Zeichen, Höhe des Namens. Klicks, Menüs und Führung spielt der Servertest mit Spielern ohne Client durch.
 - **Teichbahn, Bestzeiten, Bank-Ente:** Aussehen und Ruckeln der Gondel, Sitzhöhe, Loren und Antippen auf Bedrock, Platz und Lesbarkeit der Tafel am Steg, Nachrüsten auf dem Live-Server.
   Der Servertest fährt mit Spielern ohne Client.
 - **Missionen in Quakenburg:** Zeitlimit im Teichrennen auf Java und Bedrock (Boot, Brücken, Seerosen), mehrere Boote am Steg, Glitzerfedern und Rauch auf Bedrock, Waren, Klick auf die Enten. Der Servertest spielt Pakete, Federn, Reparatur und eine Runde ohne Client durch.
