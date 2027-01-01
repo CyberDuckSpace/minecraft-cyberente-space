@@ -52,7 +52,7 @@ import org.bukkit.inventory.EquipmentSlot;
 final class BedrockDuckChecks {
 
     /** Who has the pack says so with his name: there is no client and no Geyser. */
-    private static final String PACK = "Pack";
+    static final String PACK = "Pack";
 
     static final NpcViewers VIEWERS =
             new NpcViewers(player -> isOnBedrock(player), BedrockDuckChecks::hasModels, player -> false);

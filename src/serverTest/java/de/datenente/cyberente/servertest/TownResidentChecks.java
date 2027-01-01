@@ -105,7 +105,7 @@ final class TownResidentChecks {
         this.server.getServer().getPluginManager().registerEvents(this.ducks, this.server);
         this.server.getServer().getPluginManager().registerEvents(residents, this.server);
         residents.start();
-        this.server.check("eighteen ducks move in, each of them once", () -> {
+        this.server.check("all ducks move in, each of them once", () -> {
             residents.moveInto(new TownPlace(this.middle.getWorld().getUID(), floor(), this.town.layout()));
             allAreThere();
         });
@@ -117,12 +117,18 @@ final class TownResidentChecks {
                         this.ducks,
                         new TownPlace(this.middle.getWorld().getUID(), floor(), this.town.layout()))
                 .run();
+        ChickChecks chicks = new ChickChecks(
+                this.server, new TownPlace(this.middle.getWorld().getUID(), floor(), this.town.layout()), this::time);
+        chicks.run();
         this.server.check("at night everybody is at home", this::sleeps);
         this.server.check("a duck that was removed comes back", this::comesBack);
         this.server.check("no duck stays when its chunk is unloaded, and none comes twice", this::reloads);
         this.server.check("what an earlier start left behind goes", this::sweeps);
-        this.server.check("switched off everybody is gone", () -> {
-            this.enabled.set(false);
+        this.server.check("switched off everybody is gone, the chicks too", () -> {
+            chicks.whileSeen(() -> {
+                this.enabled.set(false);
+                BaseChecks.patiently(() -> marked().isEmpty(), "somebody stays");
+            });
             BaseChecks.patiently(() -> marked().isEmpty(), "somebody stays");
             Thread.sleep(2000);
             isTrue(marked().isEmpty(), "somebody comes back");
@@ -405,7 +411,7 @@ final class TownResidentChecks {
         return doors.stream().anyMatch(door -> door.distance(duck.toVector()) < 0.1);
     }
 
-    private void time(long time) throws Exception {
+    void time(long time) throws Exception {
         this.server.onServer(() -> {
             // No monsters for the players of other checks
             this.middle.getWorld().setSpawnFlags(false, true);
