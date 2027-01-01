@@ -110,6 +110,7 @@ final class TownSetup {
                 this.context.messages(),
                 this.fixtures,
                 viewers.bedrock(),
+                viewers.hidden(),
                 enabled));
         TownRefit refit = new TownRefit(
                 this.context.logger(),

@@ -126,6 +126,7 @@ Kostenlos über den Teich, 32 Blöcke in 12 Sekunden. Code: `town/cable/`.
   merkt sich seinen Bahnsteig (`cable_car_exit` am Spieler) und steht beim Wiederkommen dort. Tote und Teleportierte bleiben, wo sie sind (`RiderExits`).
 - **Aufbau:** Ein unsichtbares Schwein ohne Schwerkraft trägt die Gondel aus `BlockDisplay`s (`GondolaModel`, ohne Pack), vier weitere sind die Sitze, eine `Interaction` nimmt die Klicks an.
   Bedrock zeigt keine `BlockDisplay`s: Dort sitzt jeder in einer eigenen Lore, die nur Bedrock sieht.
+- **Unsichtbare** (`/vanish`) können weder rufen noch einsteigen: Die Gondel würde sie verraten.
 - **Takt:** `CableTrip` und `CableMotion` rechnen ohne Server. Die Gondel gibt es nur, solange ihre Station geladen ist. Steht etwas im Weg, bleibt sie stehen und lässt alle aussteigen.
 - **Nichts bleibt übrig:** Gondel und Tafel werden nicht gespeichert und tragen die Kennung dieses Starts (`TownFixtures`, `cyberente:town_fixture`).
 

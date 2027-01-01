@@ -1631,6 +1631,7 @@
   "town.cable.departure": "<yellow>Abfahrt in {0}</yellow>",
   "town.cable.full": "<gray>Alle vier Plätze sind besetzt. Gleich kommt die Gondel wieder.</gray>",
   "town.cable.here": "<green>Die Gondel ist da.</green> <gray>Klick sie oben an, dann steigst du ein.</gray>",
+  "town.cable.hidden": "<gray>Unsichtbar geht das nicht, die Gondel würde dich verraten</gray>",
   "town.cable.ride": "<green>Gute Fahrt!</green>",
   "town.guide.away": "<gray>Die Führung gibt es nur in Quakenburg.</gray>",
   "town.guide.busy": "Ich kann gerade nicht. Frag mich gleich noch einmal.",

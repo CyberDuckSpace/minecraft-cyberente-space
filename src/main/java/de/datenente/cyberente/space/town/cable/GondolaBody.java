@@ -227,9 +227,12 @@ final class GondolaBody {
         this.box = null;
     }
 
-    /** From any thread. */
+    /** With the mine carts: on Bedrock one may hit them instead of the box. From any thread. */
     boolean has(Entity entity) {
-        return this.seats.contains(entity) || entity.equals(this.carrier) || entity.equals(this.box);
+        return this.seats.contains(entity)
+                || this.carts.contains(entity)
+                || entity.equals(this.carrier)
+                || entity.equals(this.box);
     }
     // endregion
 

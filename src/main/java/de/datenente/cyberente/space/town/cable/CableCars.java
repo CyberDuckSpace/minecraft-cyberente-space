@@ -70,6 +70,7 @@ public final class CableCars implements Listener {
      * What they need.
      *
      * @param bedrock whether somebody plays on Bedrock
+     * @param hidden whether somebody is invisible: nothing may give them away
      * @param enabled whether they are there at the moment; asked again and again
      */
     public record Services(
@@ -79,6 +80,7 @@ public final class CableCars implements Listener {
             Messages messages,
             TownFixtures fixtures,
             Predicate<Player> bedrock,
+            Predicate<Player> hidden,
             BooleanSupplier enabled) {}
 
     private final Services services;
@@ -111,9 +113,12 @@ public final class CableCars implements Listener {
         this.services.scheduler().runGlobalTimer(task -> keep(), KEEP_TICKS, KEEP_TICKS);
     }
 
-    /** A town whose cable car is ready for it. */
+    /** A town whose cable car is ready for it; again each time the town is switched on. On the global region. */
     public void open(TownPlace town) {
-        Gondola before = this.gondolas.put(town.world(), new Gondola(this, town));
+        Gondola before = this.gondolas.get(town.world());
+        // People may still be in it
+        if (before != null && before.town().equals(town)) return;
+        this.gondolas.put(town.world(), new Gondola(this, town));
         if (before != null) before.remove();
     }
 
@@ -176,8 +181,15 @@ public final class CableCars implements Listener {
     private void click(Cancellable event, boolean counts, Player player, Entity clicked) {
         with(clicked, gondola -> {
             event.setCancelled(true);
-            if (counts) gondola.enter(player);
+            if (counts && !refuses(player)) gondola.enter(player);
         });
+    }
+
+    /** The moving gondola, a taken seat and the bell would give an invisible player away. */
+    private boolean refuses(Player player) {
+        if (!this.services.hidden().test(player)) return false;
+        player.sendActionBar(this.services.messages().text("town.cable.hidden"));
+        return true;
     }
 
     /** A sign at the bottom or a bell on the platform. */
@@ -194,9 +206,10 @@ public final class CableCars implements Listener {
         Optional<CableStation> station = CableStation.withCallAt(
                 new BlockPos(block.getX() - middle.x(), block.getY() - middle.y(), block.getZ() - middle.z()));
         station.ifPresent(from -> {
+            boolean isRefused = refuses(event.getPlayer());
             // The bell rings
-            if (isSign) event.setCancelled(true);
-            gondola.call(event.getPlayer(), from);
+            if (isSign || isRefused) event.setCancelled(true);
+            if (!isRefused) gondola.call(event.getPlayer(), from);
         });
     }
     // endregion

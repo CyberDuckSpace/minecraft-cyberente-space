@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.town.times;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownPlace;
+import de.datenente.cyberente.space.worlds.TickingPlace;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -116,7 +117,7 @@ public final class PondBoard {
     }
 
     private void show(Board board, Location place) {
-        if (!place.isChunkLoaded()) return;
+        if (!TickingPlace.isOpen(place)) return;
         TextDisplay display = board.display;
         if (display != null && display.isValid()) {
             display.text(this.times.text());

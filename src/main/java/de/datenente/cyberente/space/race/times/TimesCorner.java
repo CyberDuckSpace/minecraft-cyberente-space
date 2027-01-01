@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.lobby.RaceCorner;
 import de.datenente.cyberente.space.race.track.Course;
 import de.datenente.cyberente.space.vehicles.LentCar;
 import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.worlds.TickingPlace;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -113,6 +114,7 @@ public final class TimesCorner {
     }
 
     private void furnish(Location place, Things things) {
+        if (!TickingPlace.isOpen(place)) return;
         if (things.car == null || things.car.isGone()) {
             if (things.car != null) things.car.takeBack();
             things.car = this.cars.lend(place, CAR_COLOR, CAR_KMH, this.onClick).orElse(null);
@@ -121,7 +123,7 @@ public final class TimesCorner {
         List<Location> places = RaceCorner.boards(place.getWorld());
         for (Course course : Course.values()) {
             Location spot = places.get(course.ordinal());
-            if (!spot.isChunkLoaded() || !Bukkit.isOwnedByCurrentRegion(spot)) continue;
+            if (!TickingPlace.isOpen(spot)) continue;
             TextDisplay display = things.boards.get(course);
             if (display == null || !display.isValid()) things.boards.put(course, spawn(spot, course));
             else display.text(this.board.text(course));

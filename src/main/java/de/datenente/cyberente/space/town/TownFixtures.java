@@ -37,6 +37,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.PigZapEvent;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
@@ -78,6 +79,12 @@ public final class TownFixtures implements Listener {
     public void onDamage(EntityDamageEvent event) {
         boolean isKilled = event.getCause() == EntityDamageEvent.DamageCause.KILL;
         if (!isKilled && !(event.getEntity() instanceof Interaction)) protect(event.getEntity(), event);
+    }
+
+    /** A mine cart, which breaks at once in creative mode. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onVehicleDamage(VehicleDamageEvent event) {
+        protect(event.getVehicle(), event);
     }
 
     /** A seat is a pig: lightning would turn it into a piglin. */
