@@ -81,8 +81,10 @@ public final class LuckyModule {
         LuckyItem item = new LuckyItem(messages, services.look());
         services.core().getExtraItems().add("lucky_block", enabled, item::create);
         LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, group, services.home());
+        LuckyPhysics.Start physics = new LuckyPhysics.Start(services.plugin());
         List.of(
                         group,
+                        physics,
                         new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, group, refill, item),
                         new LuckyPlacing(services.buildMode()),
                         new StartGuard(services.buildMode()),
@@ -91,6 +93,7 @@ public final class LuckyModule {
                         guide(services, journey))
                 .forEach(listener -> listen(services.plugin(), listener));
         scheduler.runGlobalLater(group::ensureAll, GROUP_DELAY_TICKS);
+        scheduler.runGlobalLater(physics::lookAtAll, GROUP_DELAY_TICKS);
         refill.start();
         this.command = new SwitchedCommand(new LuckyCommand(messages, journey), enabled);
     }

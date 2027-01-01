@@ -25,31 +25,21 @@ package de.datenente.cyberente.space.lucky;
 
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.modes.PlayMode;
-import java.util.List;
 import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.TreeType;
 import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 
-/**
- * Keeps Lucky Blocks as they are and everything else from becoming one. A mushroom block takes the skin off every other one that
- * touches it, and that goes on through all of them that hang together; here this never starts.
- */
+/** Keeps everything else from becoming a Lucky Block and takes its light away with it. */
 record LuckyPlacing(BuildMode buildMode) implements Listener {
 
     private static final Set<Material> LOOKALIKES = Set.of(LuckyLook.LAMP, LuckyLook.MUSHROOM);
-
-    private static final List<BlockFace> SIDES =
-            List.of(BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST);
 
     private static boolean isHere(World world) {
         return PlayMode.of(world) == PlayMode.LUCKY;
@@ -62,21 +52,6 @@ record LuckyPlacing(BuildMode buildMode) implements Listener {
                 && LOOKALIKES.contains(event.getBlockPlaced().getType())
                 && !LuckyItem.isItem(event.getItemInHand())
                 && !this.buildMode.isOn(event.getPlayer())) event.setCancelled(true);
-    }
-
-    /**
-     * Comes for the new block itself before those beside it react to it, whoever put it there, and for a Lucky Block whenever one
-     * beside it changes. Very often in all worlds, so the kind of block is asked first.
-     */
-    @EventHandler(ignoreCancelled = true)
-    public void onPhysics(BlockPhysicsEvent event) {
-        Block block = event.getBlock();
-        if (block.getType() != LuckyLook.MUSHROOM || !isHere(block.getWorld())) return;
-        LuckyLook.light(block);
-        if (event.getSourceBlock().equals(block)
-                && SIDES.stream().anyMatch(side -> block.getRelative(side).getType() == LuckyLook.MUSHROOM)) {
-            event.setCancelled(true);
-        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

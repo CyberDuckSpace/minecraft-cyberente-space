@@ -131,7 +131,7 @@ Der Vertrag mit dem [Resource Pack](https://github.com/CyberDuckSpace/minecraft-
 - **Welches Pack:** `BenchPack` fragt beim Start Core. Schon gesetzte Froschlichter bleiben Lucky Blocks, neue bekommen das neue Aussehen. Nach dem Wechsel zurück auf ein älteres Pack bleiben die neuen stehen und sehen dort aus wie ein Pilz.
 - **Wer das Pack ablehnt,** sieht einen roten Pilzblock mit weißen Punkten, auch er leuchtet.
 - **Verwechslung** (`LuckyPlacing`): In der Welt der Inseln setzt niemand gewöhnliche rote Pilzblöcke oder Froschlichter, und rote Riesenpilze wachsen dort nicht. Nur `/build` darf es. Anderswo ist der Block bloß Schmuck, ohne Licht.
-- **Nachbarn:** Ein neuer Pilzblock nimmt allen, die zusammenhängen, die Haut, nicht nur denen direkt daneben. Deshalb bricht `LuckyPlacing` das `BlockPhysicsEvent` des neuen ab, auch bei Befehlen und `/build`. Wird der Platz über einem Lucky Block wieder frei, kommt das Licht zurück. Kolben schieben Lucky Blocks nicht.
+- **Nachbarn:** Ein neuer Pilzblock nimmt allen, die zusammenhängen, die Haut, nicht nur denen direkt daneben. Deshalb bricht `LuckyPhysics` das `BlockPhysicsEvent` des neuen ab, auch bei Befehlen und `/build`. Paper löst das Event für alle Welten aus, sobald jemand zuhört: Angemeldet wird es erst mit der ersten Lucky-Welt. Wird der Platz über einem Lucky Block wieder frei, kommt das Licht zurück. Kolben schieben Lucky Blocks nicht.
 
 ## Welten verwalten
 
