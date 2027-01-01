@@ -93,6 +93,7 @@ final class StationServerChecks {
         this.server.check("with the station as home who dies wakes up in the bay", () -> {
             this.server.built(() -> this.server.onServer(() -> this.server.hasBay(MAIN)), "no bay");
             dies(true);
+            RespawnChecks.everywhere(this.server, main());
         });
         this.server.check("the nether and the End of the game have not come", this::noOldWorlds);
     }

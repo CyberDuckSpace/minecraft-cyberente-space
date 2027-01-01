@@ -74,10 +74,17 @@ public final class LobbyBay {
         this.room.buildMissing();
     }
 
+    /** One of the places, free or not: to get to the region of the bay. */
+    static Location entrance(World lobby) {
+        return LobbyGenerator.standing(lobby, BayBlueprint.ARRIVALS.getFirst());
+    }
+
     /** A free place in front of a capsule, empty without a finished room. On the thread of the region. */
     public Optional<Location> arrival(World lobby) {
         if (!this.room.isFinished(lobby)) return Optional.empty();
         List<BlockPos> places = BayBlueprint.ARRIVALS;
+        // Usually nobody is in the lobby, and without its chunk no place would count as free; all are in the same one
+        entrance(lobby).getChunk();
         int first = this.next.getAndIncrement();
         return IntStream.range(0, places.size())
                 .mapToObj(index -> places.get(Math.floorMod(first + index, places.size())))

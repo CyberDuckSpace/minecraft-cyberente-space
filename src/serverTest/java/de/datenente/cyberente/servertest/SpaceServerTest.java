@@ -525,6 +525,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         check("the lobby becomes the home when it is switched on", this::lobbyIsHome);
         check("an old lobby gets its bay", () -> bay(LOBBY));
+        check(
+                "who dies in any world wakes up in the bay, also with a bed",
+                () -> RespawnChecks.everywhere(this, world(LOBBY)));
         checkMaking("a new lobby gets its bay", () -> {
             answer("worlds generate " + NEW_LOBBY + " normal space_station");
             bay(NEW_LOBBY);

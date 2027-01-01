@@ -99,13 +99,16 @@ public final class LobbyRevival implements Listener {
     }
 
     private void follow(Player player, World lobby, Runnable arrived) {
-        this.scheduler.runAt(LobbyGenerator.standing(lobby, LobbyBlueprint.SPAWN), () -> {
-            Location place = place(lobby);
-            this.scheduler.runOn(
-                    player,
-                    () -> player.teleportAsync(place).thenRun(() -> this.scheduler.runOn(player, arrived, null)),
-                    null);
-        });
+        Location bay = LobbyBay.entrance(lobby);
+        lobby.getChunkAtAsync(bay)
+                .thenRun(() -> this.scheduler.runAt(bay, () -> {
+                    Location place = place(lobby);
+                    this.scheduler.runOn(
+                            player,
+                            () -> player.teleportAsync(place)
+                                    .thenRun(() -> this.scheduler.runOn(player, arrived, null)),
+                            null);
+                }));
     }
 
     private Location place(World lobby) {

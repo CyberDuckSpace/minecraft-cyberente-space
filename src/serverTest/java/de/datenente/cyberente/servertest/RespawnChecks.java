@@ -1,0 +1,108 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025 - 2026 KeksGauner, CyberEnte
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package de.datenente.cyberente.servertest;
+
+import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
+
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.modes.PlayModes;
+import java.util.List;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.Bed;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
+
+/** Where players wake up who died, with the lobby as home. */
+final class RespawnChecks {
+
+    /** In front of a capsule. */
+    private static final Vector BAY = new Vector(4.5, 101, -20.5);
+
+    private RespawnChecks() {}
+
+    /** From every loaded world, without a bed and with one in the world where he dies. */
+    static void everywhere(SpaceServerTest server, World lobby) throws Exception {
+        PlayModes modes = JavaPlugin.getPlugin(CyberEnteCore.class).getPlayModes();
+        // Nobody leaves a minigame by dying
+        List<World> worlds = server.onServer(() -> Bukkit.getWorlds().stream()
+                .filter(world -> modes.of(world).isMain())
+                .toList());
+        for (World world : worlds) {
+            for (boolean hasBed : new boolean[] {false, true}) dies(server, lobby, world, hasBed);
+        }
+    }
+
+    private static void dies(SpaceServerTest server, World lobby, World world, boolean hasBed) throws Exception {
+        try (TestPlayer player = TestPlayer.joined(server, "Pechmarie")) {
+            player.teleport(world);
+            if (hasBed) {
+                player.act(() -> {
+                    Location bed = bed(player.player().getLocation());
+                    player.player().setRespawnLocation(bed, false);
+                    return true;
+                });
+            }
+            player.die();
+            // Usually nobody is in the lobby, and the game has forgotten it
+            if (!world.equals(lobby) && !SpaceServerTest.FOLIA)
+                eventually(() -> server.onServer(() -> isUnloaded(lobby)), "the lobby stays loaded");
+            player.respawn();
+            eventually(
+                    () -> isInBay(player.player().getLocation(), lobby),
+                    "died in " + world.getName() + (hasBed ? " with a bed" : "") + ": woke up somewhere else");
+        }
+    }
+
+    /** A real one beside him, or the game forgets it. */
+    private static Location bed(Location near) {
+        Block foot = near.getBlock().getRelative(3, 3, 0);
+        Block head = foot.getRelative(BlockFace.EAST);
+        for (Block block : List.of(foot, head)) {
+            block.getRelative(BlockFace.DOWN).setType(Material.STONE, false);
+            Bed bed = (Bed) Material.WHITE_BED.createBlockData();
+            bed.setFacing(BlockFace.EAST);
+            bed.setPart(block.equals(head) ? Bed.Part.HEAD : Bed.Part.FOOT);
+            block.setBlockData(bed, false);
+            block.getRelative(BlockFace.UP).setType(Material.AIR, false);
+        }
+        return head.getLocation();
+    }
+
+    /** The chunk of the bay; as main world the lobby keeps others. */
+    private static boolean isUnloaded(World lobby) {
+        int x = (int) BAY.getX() >> 4;
+        int z = (int) BAY.getZ() >> 4;
+        return !lobby.isChunkLoaded(x, z) || lobby.unloadChunk(x, z);
+    }
+
+    /** See {@code LobbyBay}: north of the hall. */
+    private static boolean isInBay(Location place, World lobby) {
+        return place.getWorld().equals(lobby) && place.getZ() < -12 && place.getX() > 2;
+    }
+}
