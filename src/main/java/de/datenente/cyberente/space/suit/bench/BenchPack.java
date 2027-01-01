@@ -88,15 +88,16 @@ public final class BenchPack {
 
     /** Whether players with the pack see the models of the inventions. From any thread. */
     public boolean hasInventions() {
-        return has(TOWN);
+        return isAtLeast(TOWN);
     }
 
     /** The same for the Lucky Block and those who lead to the games. */
     public boolean hasGames() {
-        return has(GAMES);
+        return isAtLeast(GAMES);
     }
 
-    private boolean has(Version since) {
+    /** Whether the players get at least this version, on Java and Bedrock. From any thread. */
+    public boolean isAtLeast(Version since) {
         String pack = this.installed;
         return pack != null && isAtLeast(since, pack);
     }

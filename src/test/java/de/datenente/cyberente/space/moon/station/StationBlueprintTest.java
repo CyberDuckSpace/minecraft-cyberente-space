@@ -181,6 +181,13 @@ class StationBlueprintTest {
         }
     }
 
+    @Test
+    void thereIsRoomForTheMarkersOverTheHeads() {
+        for (BlockPos person : List.of(StationBlueprint.LEADER, StationBlueprint.SHOP, StationBlueprint.BUYER)) {
+            assertEquals(StationCanvas.AIR, STATION.get(person.up(2)), person.toString());
+        }
+    }
+
     static long count(String property) {
         return STATION.values().stream()
                 .filter(block -> block.contains(property))

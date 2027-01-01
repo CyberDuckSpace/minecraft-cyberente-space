@@ -29,6 +29,7 @@ import de.datenente.cyberente.npc.NpcLook;
 import de.datenente.cyberente.npc.Npcs;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -57,6 +58,7 @@ final class PlacedPerson implements NpcKind, Listener {
     private final String id;
     private final StationNpc npc;
     private final NpcJob job;
+    private final Set<Entity> lookedAfter = StationNpcs.figures();
 
     PlacedPerson(StationNpcs people, Npcs npcs, String id, StationNpc npc, NpcJob job) {
         this.people = people;
@@ -137,7 +139,9 @@ final class PlacedPerson implements NpcKind, Listener {
             data.remove(StationNpcs.MARK_KEY);
             this.npcs.adopt(figure, this);
         }
-        if (this.npcs.isNpc(figure)) this.people.addPackFigure(figure, this.npc.person(), new InPlaceOf(figure));
+        if (!this.npcs.isNpc(figure) || !this.lookedAfter.add(figure)) return;
+        this.people.addPackFigure(figure, this.npc.person(), new InPlaceOf(figure));
+        this.people.addMarker(figure, this.npc, () -> isOne(figure));
     }
 
     /** The figure of the pack for an NPC of Core. */

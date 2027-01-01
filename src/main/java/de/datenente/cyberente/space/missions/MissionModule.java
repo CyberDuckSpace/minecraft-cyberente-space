@@ -71,6 +71,7 @@ import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.vehicles.Freighters;
 import de.datenente.cyberente.space.vehicles.RescueShips;
@@ -109,7 +110,8 @@ public final class MissionModule {
             Features features,
             WayCompass compass,
             Map<String, MissionItem> items,
-            HitRules rules) {}
+            HitRules rules,
+            NpcMarkers markers) {}
 
     /**
      * What the missions need of the planets.
@@ -197,7 +199,7 @@ public final class MissionModule {
         listen(desk.party());
         listen(desk.openRewards());
         parties(desk, database, runs, events);
-        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, this.leaderPlaces);
+        LeaderPosts posts = new LeaderPosts(tasks, messages, desk, enabled, services.markers(), this.leaderPlaces);
         this.gear = gear;
         this.missions = new Missions(catalog, rules, places, this.board, events, desk, this.leaderPlaces, posts::open);
         this.rescued = kinds(planets, places, desk.counter(), gear);

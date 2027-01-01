@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.missions;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -78,6 +80,7 @@ public final class LeaderPosts implements Listener {
     private final LeaderFigure figure;
     private final MissionDesk desk;
     private final BooleanSupplier enabled;
+    private final NpcMarkers markers;
     private final LeaderPlaces places;
 
     private final Set<Building> buildings = ConcurrentHashMap.newKeySet();
@@ -89,11 +92,13 @@ public final class LeaderPosts implements Listener {
             Messages messages,
             MissionDesk desk,
             BooleanSupplier enabled,
+            NpcMarkers markers,
             LeaderPlaces places) {
         this.scheduler = scheduler;
         this.figure = new LeaderFigure(messages);
         this.desk = desk;
         this.enabled = enabled;
+        this.markers = markers;
         this.places = places;
     }
 
@@ -164,7 +169,9 @@ public final class LeaderPosts implements Listener {
         if (!this.enabled.getAsBoolean() || !post.place().isChunkLoaded()) return;
         Entity present = this.figures.get(post.spot());
         if (present != null && present.isValid()) return;
-        this.figures.put(post.spot(), this.figure.spawn(post.leader(), post.place()));
+        Entity spawned = this.figure.spawn(post.leader(), post.place());
+        this.figures.put(post.spot(), spawned);
+        this.markers.above(spawned, NpcMarker.MISSIONS, this.enabled);
     }
     // endregion
 

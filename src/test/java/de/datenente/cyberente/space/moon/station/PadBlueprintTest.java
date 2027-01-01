@@ -127,6 +127,14 @@ class PadBlueprintTest {
     }
 
     @Test
+    void thereIsRoomForTheMarkersOverTheHeads() {
+        for (BlockPos person :
+                List.of(PadBlueprint.STATION_LEADER, PadBlueprint.STATION_SHOP, PadBlueprint.STATION_BUYER)) {
+            assertEquals(StationCanvas.AIR, STATION.blocks().get(person.up(2)), person.toString());
+        }
+    }
+
+    @Test
     void theDomeHasRoomForTheSpawnAndADoor() {
         BlockPos spawn = PadBlueprint.STATION_SPAWN;
         assertEquals(StationCanvas.AIR, STATION.blocks().get(spawn));

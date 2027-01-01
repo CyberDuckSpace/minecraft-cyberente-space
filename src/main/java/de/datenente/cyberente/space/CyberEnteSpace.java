@@ -49,6 +49,7 @@ import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
@@ -198,7 +199,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.suits = suitSetup;
         gear.ores();
         NpcViewers viewers = NpcViewers.of(shared, services.getVanish());
-        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers);
+        NpcMarkers markers =
+                new NpcMarkers(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
+        context.listen(markers);
+        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
         GamesModule games = worlds.games(npcs, gear.pack()::hasGames);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
@@ -216,7 +220,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 combat,
                 upgrades,
                 vehicleModule,
-                townSetup.goods());
+                townSetup.goods(),
+                markers);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(

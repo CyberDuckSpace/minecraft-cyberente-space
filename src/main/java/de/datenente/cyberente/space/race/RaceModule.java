@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.games.Game;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.payments.Cashier;
@@ -208,6 +209,7 @@ public final class RaceModule {
         Command switched = new SwitchedCommand(race, isOpen);
         NpcPerson turbo = new NpcPerson(
                 NpcSkin.TURBO,
+                NpcMarker.RACES,
                 messages.text("race.npc.name"),
                 messages.text("race.npc.description"),
                 player -> messages.text("race.npc.greeting", player.getName()),

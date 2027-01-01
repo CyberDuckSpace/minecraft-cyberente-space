@@ -103,6 +103,7 @@ class LobbyBlueprintTest {
             assertTrue(walkable().contains(shop));
             assertTrue(Math.hypot(shop.x(), shop.z()) < LobbyBlueprint.HUB_RADIUS - 3, "in the shell");
             assertTrue(Math.min(Math.abs(shop.x()), Math.abs(shop.z())) > LobbyBlueprint.WALK_HALF_WIDTH);
+            assertFalse(LOBBY.containsKey(shop.up(2)), "no room for the marker");
         }
         double apart = Math.hypot(
                 LobbyBlueprint.SHOP.x() - LobbyBlueprint.BUYER.x(), LobbyBlueprint.SHOP.z() - LobbyBlueprint.BUYER.z());

@@ -225,12 +225,16 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
-        // Far away from each other, and the ducks and gondolas are not those of the plugin: its switches do not matter
+        // Far away from each other, and the people, ducks and gondolas are not those of the plugin: its switches do not
+        // matter
         // to them
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this);
         together(List.of(
                 () -> group("inventions", () -> new InventionChecks(this).run()),
-                () -> group("residents", () -> new TownResidentChecks(this, scheduler).run()),
+                () -> group("residents", () -> {
+                    new NpcMarkerChecks(this, scheduler).run();
+                    new TownResidentChecks(this, scheduler).run();
+                }),
                 () -> group("cable", () -> new TownCableChecks(this, scheduler).run())));
         // It ends all tasks of the checks
         scheduler.shutdown();

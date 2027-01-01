@@ -32,6 +32,7 @@ import org.bukkit.entity.Player;
 /**
  * Who a {@link StationNpc} is.
  *
+ * @param marker above the name: what it does for players
  * @param name above the head
  * @param description the line below the name
  * @param greeting what it says to a player who comes close, at most every five minutes
@@ -39,14 +40,20 @@ import org.bukkit.entity.Player;
  */
 public record NpcPerson(
         NpcSkin skin,
+        NpcMarker marker,
         Component name,
         Component description,
         Function<Player, Component> greeting,
         BooleanSupplier isInPack) {
 
     /** Somebody whose skin has been in the pack for long. */
-    public NpcPerson(NpcSkin skin, Component name, Component description, Function<Player, Component> greeting) {
-        this(skin, name, description, greeting, () -> true);
+    public NpcPerson(
+            NpcSkin skin,
+            NpcMarker marker,
+            Component name,
+            Component description,
+            Function<Player, Component> greeting) {
+        this(skin, marker, name, description, greeting, () -> true);
     }
 
     /** For players without the pack. */

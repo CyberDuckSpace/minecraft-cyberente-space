@@ -97,6 +97,7 @@
 - **Seitenleiste:** Bedrock.
 - **Schalter:** Menüknopf beim Umschalten.
 - **Brote und Cola** (`snacks`): alte Items aus der Zeit von CyberEnte stapeln mit neuen und lassen sich weiter verarbeiten.
+- **Zeichen über den NPCs** (Pack 7.1.0): Höhe über Name und Beschreibung, Helligkeit und Größe auf Java und Bedrock, Abstand zum Dach der Pavillons auf der Erde.
 - **Spielecke:** Aussehen, Abstand der drei Figuren und Schild auf Java und Bedrock, Skins von Tilda und Turbo (Pack 7.0.0), `/game` als Fenster auf Bedrock, Nachrüsten in der Station des Live-Servers.
 - **Zufallsrezepte:** Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping; ein offenes Fenster am Montag um 4 Uhr; Bett von Hand setzen und darin schlafen, auch auf
   Folia; erster Spawn in neuem Gelände. Alles andere spielt der Servertest mit Spielern ohne Client durch.

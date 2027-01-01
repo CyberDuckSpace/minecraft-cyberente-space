@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
@@ -78,6 +79,7 @@ public final class FlagShop {
                 enabled);
         NpcPerson iris = new NpcPerson(
                 NpcSkin.IRIS,
+                NpcMarker.FLAGS,
                 messages.text("flag-shop.npc.name"),
                 messages.text("flag-shop.npc.description"),
                 player -> messages.text("flag-shop.npc.greeting", player.getName()));

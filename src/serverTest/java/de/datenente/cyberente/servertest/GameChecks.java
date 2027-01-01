@@ -45,6 +45,9 @@ final class GameChecks {
     private static final int FELIX = 0;
     private static final int TILDA = 1;
 
+    /** Long enough for a marker to appear. */
+    private static final long MARKER_MILLIS = 1500;
+
     private final SpaceServerTest server;
 
     GameChecks(SpaceServerTest server) {
@@ -77,6 +80,7 @@ final class GameChecks {
                             "tilda"),
                     "Tilda is there");
         });
+        this.server.check("without the resource pack there is no marker over Felix", () -> noMarker(lobby));
         this.server.checkMaking("where somebody has built there is no corner, and Felix stands near the spawn", () -> {
             Location near =
                     GamesCorner.places(SpaceServerTest.world(BUILT), FELIX).getLast();
@@ -122,6 +126,16 @@ final class GameChecks {
                 return player.player().performCommand("game leave");
             });
             eventually(() -> player.act(player::chat).contains("in keinem Spiel"), "he can leave");
+        }
+    }
+
+    /** The plugin knows of no pack here. */
+    private void noMarker(String lobby) throws Exception {
+        Location place = GamesCorner.places(SpaceServerTest.world(lobby), FELIX).getFirst();
+        try (TestPlayer player = TestPlayer.joined(this.server, "Gast")) {
+            player.teleport(place.clone().subtract(0, 0, 2));
+            Thread.sleep(MARKER_MILLIS);
+            isTrue(NpcMarkerChecks.parts(player, place).isEmpty(), "a broken model");
         }
     }
 
