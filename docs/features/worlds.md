@@ -106,7 +106,7 @@ Krankenstation aufwacht, auch mit Bett.
 
 ## Spielecke
 
-Im Südosten der Space Station steht für jedes Spiel jemand vor seiner Wand, nur solange es offen ist: **Felix** (Lucky Block), **Tilda** (Zufallsrezepte) und **Rico** (Autorennen), daneben die Rennecke mit Auto und Bestzeiten.
+Im Südosten der Space Station steht für jedes Spiel jemand vor seiner Wand, nur solange es offen ist: **Felix** (Lucky Block), **Tilda** (Zufallsrezepte) und **Turbo** (Autorennen), daneben die Rennecke mit Auto und Bestzeiten.
 Ein Klick führt hin, ebenso `/game` (Übersicht), `/menu` unter Spiele und `/game <spiel>`. Heraus geht es überall mit `/game leave`.
 
 - **Nachrüsten:** Die Ecke entsteht auch in Stationen, die es schon gibt, sobald eines der Spiele an ist (`lobby/GamesCorner`). Hat dort jemand gebaut, bleibt alles, wie es ist, und Felix und Tilda stehen nahe am Spawn.
@@ -133,12 +133,12 @@ Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte In
 
 Der Vertrag mit dem [Resource Pack](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#-lucky-block); wer etwas daran ändert, ändert beide Seiten.
 
-| Was | Wie | Ohne Pack ab 6.7.0 auf dem Server |
+| Was | Wie | Ohne Pack ab 7.0.0 auf dem Server |
 |---|---|---|
 | Block (`LuckyLook`) | roter Pilzblock mit Haut oben, im Norden, Süden und Westen; darüber ein unsichtbarer Lichtblock | ockerfarbenes Froschlicht |
 | Item (`LuckyItem`) | roter Pilzblock mit `cyberente:lucky_block` in `custom_model_data` | Froschlicht mit demselben Eintrag |
 | Felix (`NpcSkin`) | Skin `cyberente:entity/npc/felix` | Figur des Spiels in Gelb |
-| Tilda, Rico | Skins `cyberente:entity/npc/tilda` und `rico` | Figuren in Blau und Rot |
+| Tilda, Turbo | Skins `cyberente:entity/npc/tilda` und `turbo` | Figuren in Blau und Rot |
 
 - **Welches Pack:** `BenchPack` fragt beim Start Core. Schon gesetzte Froschlichter bleiben Lucky Blocks, neue bekommen das neue Aussehen. Nach dem Wechsel zurück auf ein älteres Pack bleiben die neuen stehen und sehen dort aus wie ein Pilz.
 - **Wer das Pack ablehnt,** sieht einen roten Pilzblock mit weißen Punkten, auch er leuchtet.

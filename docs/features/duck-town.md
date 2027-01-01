@@ -102,7 +102,7 @@ Einundzwanzig Enten, drei davon mit [Küken](#küken). Die Liste mit Rolle, Klei
   zweiten Version.
 - **Aufbau:** Ein unsichtbares Huhn trägt Körper, Kleidung und Zeichen als `ItemDisplay` und ist zugleich das, was man anklickt. Zusammen sind es
   70 Entities, 3 je Führung und [die Küken](#küken), solange jemand in der Nähe ist.
-- **Bedrock** zeigt keine `ItemDisplay`s. Mit dem Bedrock-Pack ab 6.7.0 steht an den Füßen der Ente ein unsichtbarer Rüstungsständer, der die ganze Ente als Modell trägt, dazu einer mit dem
+- **Bedrock** zeigt keine `ItemDisplay`s. Mit dem Bedrock-Pack ab 7.0.0 steht an den Füßen der Ente ein unsichtbarer Rüstungsständer, der die ganze Ente als Modell trägt, dazu einer mit dem
   Zeichen und ein `TextDisplay` mit dem Namen (`BedrockDuck`). Die Version weiß Core von Geyser auf demselben Server. Wer das Laden des Packs ablehnt, sieht nur den Namen: Das sagt Geyser nicht.
 - **Ohne passendes Pack** ist die Ente auf Java und Bedrock ein gewöhnliches Huhn mit Namen (`PlainDuck`). Huhn und Bedrock-Ente gibt es nur, solange jemand in der Nähe sie braucht (`SpareFigure`).
 - **Bewegung:** `DuckWalk` rechnet den Weg auf den geraden Wegen des Layouts, das Huhn folgt ihm ohne Schwerkraft und Kollision. Kein Pathfinder: Ecken und Steine halten
@@ -228,7 +228,7 @@ Alle im Namensraum `cyberente`, zu setzen mit `setItemModel`; nur die Erfindunge
 |---|---|
 | `duck/body` | Körper; aus `custom_model_data` `colors[0]` die Farbe der Federn, `colors[1]` die des Bauchs |
 | `duck/outfit/<name>` | Kleidung darüber: `market`, `harbour`, `mayor`, `banker`, `straw_hat`, `kerchief`, `knit_cap`, `shawl`; die letzten drei mit der Farbe des Stoffs in `colors[0]` |
-| `duck/chick` | Küken; `colors[0]` der Flaum, `colors[1]` der Bauch (`Down`). Mit `shawl` ab Pack 6.7.0 |
+| `duck/chick` | Küken; `colors[0]` der Flaum, `colors[1]` der Bauch (`Down`). Mit `shawl` ab Pack 7.0.0 |
 | `duck/fridolin`, `duck/zahnrad` | ganze eigene Modelle |
 | `duck/bedrock/<aussehen>` | nur für Bedrock, die ganze Ente in ihren Farben: `fridolin`, `zahnrad` oder `<kleidung>_<gefieder>`, mit eigenem Stoff dahinter `_<farbe>` (`rrggbb`, klein); Küken `chick_<farbe>` mit `lemon`, `cocoa`, `apricot`. Was die Ente tut, steht im linken Bein des Ständers: 0 steht, 1 läuft, 2 schwimmt, 3 quakt, 4 sitzt; ab 1 mal 10 plus 5 Grad um Z. Ein neues Aussehen in `Townsfolk` braucht ein neues Modell im Pack |
 | `town/marker/<zeichen>` | Zeichen über dem Kopf, siehe [Rollen](#rollen) |

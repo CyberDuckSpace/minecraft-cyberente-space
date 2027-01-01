@@ -28,7 +28,7 @@
       "permission": "cyberente.race",
       "title": "Autorennen",
       "lines": [
-        "<yellow>/game race</yellow> öffnet die Rennen, ein Klick auf Rico oder sein Auto in der Spielecke der Space Station auch. Dort siehst du, welche Rennen auf Fahrer warten.",
+        "<yellow>/game race</yellow> öffnet die Rennen, ein Klick auf Turbo oder sein Auto in der Spielecke der Space Station auch. Dort siehst du, welche Rennen auf Fahrer warten.",
         "<white>Allein auf Zeit</white> fährst du sofort los. Für ein <white>Rennen gegen andere</white> erstellst du eins, lädst ein und startest es. Bis zu 8 fahren mit, deine Party kommt mit, wenn du sie leitest.",
         "Länge, Aussehen und Runden wählst du aus. Fertige Strecken sind immer gleich, nur dort zählt die beste Runde für die Bestenliste. Zufällige haben jedes Mal andere Kurven.",
         "Das Auto ist geliehen, für alle gleich schnell und danach wieder weg. Du brauchst also kein eigenes. Steig vor dem Start aus deinem Fahrzeug aus.",

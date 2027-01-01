@@ -85,7 +85,7 @@ Werte dazu in der [`life.json`](worlds.md#lifejson).
 | `ufo`, `ships`, `planes` | `vehicle` | [UFO](../features/ships.md#ufo), [Raumschiffe](../features/ships.md#raumschiffe), [Flugzeuge](../features/ships.md#flugzeuge) | siehe unten |
 | `rockets` | `vehicle` | Jäger, Kampfflugzeug und Panzerwagen schießen [Raketen](../features/combat.md#bordwaffen), auch auf Spieler | nur Laser; Raketen bleiben im Inventar |
 | `tractorBeam` | `vehicle` | [Strahl](../features/ships.md#frachtboxen-und-traktorstrahl) auch für Rettungsschiff, Frachter und Frachtflugzeug | Rettungsschiff nimmt Tiere per Klick mit, Frachter keine. Das UFO hat seinen immer |
-| `races` | `cars` | [Autorennen](../features/races.md), `/game race` und Rico in der Space Station; braucht einen Server, der Welten erzeugen kann (nicht Folia) | laufende fallen aus, Einsätze kommen zurück, alle stehen wieder an ihrem Platz. Bestzeiten bleiben |
+| `races` | `cars` | [Autorennen](../features/races.md), `/game race` und Turbo in der Space Station; braucht einen Server, der Welten erzeugen kann (nicht Folia) | laufende fallen aus, Einsätze kommen zurück, alle stehen wieder an ihrem Platz. Bestzeiten bleiben |
 
 **Ausgeschaltete Fahrzeuge** verschwinden aus der Welt, wer drin sitzt, steigt aus (aus der Luft sinkt er langsam). Ihr Platz bleibt mit Ladung und Tieren gespeichert, beim Einschalten
 stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craften.

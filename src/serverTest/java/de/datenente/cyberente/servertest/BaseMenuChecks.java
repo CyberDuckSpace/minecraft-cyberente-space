@@ -220,7 +220,7 @@ final class BaseMenuChecks {
             names(this::spaceStation, "Shop", "shop");
             names(this::spaceStation, "Missionen bekommst du von Orion", "missions");
             // Folia cannot make the race world
-            if (!SpaceServerTest.FOLIA) names(this::spaceStation, "Rico (Autorennen)", "vehicle", "cars", "races");
+            if (!SpaceServerTest.FOLIA) names(this::spaceStation, "Turbo (Autorennen)", "vehicle", "cars", "races");
             this.off(off);
         });
         check("the menu of the space station is there in the station", "Hub", guest -> {

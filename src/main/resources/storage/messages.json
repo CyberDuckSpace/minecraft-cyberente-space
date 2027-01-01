@@ -1162,9 +1162,9 @@
   "mode.no-portal": "<red>Portale funktionieren in diesem Spiel nicht.</red>",
   "race.name": "<gold>Autorennen</gold>",
   "race.hint": "<gray>Allein auf Zeit oder gegen andere</gray>",
-  "race.npc.name": "<gold>Rico</gold>",
+  "race.npc.name": "<gold>Turbo</gold>",
   "race.npc.description": "<gray>Autorennen</gray>",
-  "race.npc.greeting": "<gold>Rico:</gold> <white>Startklar, {0}? Klick mich an, der Motor läuft schon!</white>",
+  "race.npc.greeting": "<gold>Turbo:</gold> <white>Startklar, {0}? Klick mich an, der Motor läuft schon!</white>",
   "lucky.name": "<gold>Lucky Block</gold>",
   "lucky.hint": "<gray>Inseln voller Überraschungen</gray>",
   "lucky.welcome-game": [

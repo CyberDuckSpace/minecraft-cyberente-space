@@ -82,7 +82,7 @@ public final class RaceModule {
     /**
      * What it needs of the plugins.
      *
-     * @param isInPack whether the players get a pack with the skin of Rico
+     * @param isInPack whether the players get a pack with the skin of Turbo
      * @param spawn for players whose way home is lost, asked on the global region
      */
     public record Services(
@@ -97,7 +97,7 @@ public final class RaceModule {
             BooleanSupplier isInPack,
             Supplier<Location> spawn) {}
 
-    /** Rico stands in front of the checkered panel, beside the car. */
+    /** Turbo stands in front of the checkered panel, beside the car. */
     private static final int PLACE = 2;
 
     private final Services services;
@@ -206,8 +206,8 @@ public final class RaceModule {
                 && this.services.core().getPlatform().supportsWorldManagement();
         RaceCommand race = new RaceCommand(menu, this.waiting, this.races, messages);
         Command switched = new SwitchedCommand(race, isOpen);
-        NpcPerson rico = new NpcPerson(
-                NpcSkin.RICO,
+        NpcPerson turbo = new NpcPerson(
+                NpcSkin.TURBO,
                 messages.text("race.npc.name"),
                 messages.text("race.npc.description"),
                 player -> messages.text("race.npc.greeting", player.getName()),
@@ -220,7 +220,7 @@ public final class RaceModule {
                 isOpen,
                 menu::open,
                 race::leave);
-        this.services.games().add(game, rico, PLACE);
+        this.services.games().add(game, turbo, PLACE);
         return switched;
     }
 
