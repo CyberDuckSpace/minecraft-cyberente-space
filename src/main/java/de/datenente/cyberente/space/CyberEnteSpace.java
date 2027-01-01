@@ -125,6 +125,7 @@ public final class CyberEnteSpace extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        OldCoreWarning.warn(this, shared);
         CyberEnteCore shared = JavaPlugin.getPlugin(CyberEnteCore.class);
         CyberEnteServices services = cyberEnte.getServices();
         getLogger()
