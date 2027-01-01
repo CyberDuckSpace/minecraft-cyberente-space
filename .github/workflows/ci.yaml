@@ -63,7 +63,8 @@ jobs:
     name: Test on Folia
     runs-on: ubuntu-latest
     continue-on-error: true
-    timeout-minutes: 35
+    # Longer than the limit of serverTest, so its log is still kept
+    timeout-minutes: 50
     permissions:
       contents: read
 
