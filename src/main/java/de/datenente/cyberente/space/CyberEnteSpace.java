@@ -37,7 +37,6 @@ import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
-import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
@@ -68,12 +67,10 @@ import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.worlds.WorldChanges;
 import de.datenente.cyberente.utils.Shutdown;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -255,9 +252,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command worldsCommand = worlds.management(
                 flagModule == null ? services.getFlagRegistry()::removeWorld : flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
-        BaseActions baseActions = bases.actions(
-                new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, () -> games(messages, features)),
-                fridolin);
+        BaseActions baseActions =
+                bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
@@ -312,14 +308,6 @@ public final class CyberEnteSpace extends JavaPlugin {
         return this.core == null ? null : JavaPlugin.getPlugin(CyberEnte.class).getDefaultWorldGenerator(worldName, id);
     }
     // endregion
-
-    /** What can be played from the Space Station, for its menu. */
-    private static List<Component> games(Messages messages, Features features) {
-        List<Component> games = new ArrayList<>();
-        if (features.isOn(Feature.LUCKY_ISLANDS)) games.add(messages.text("base.game.lucky"));
-        if (features.isOn(Feature.RACES)) games.add(messages.text("base.game.races"));
-        return games;
-    }
 
     private static Map<PlanetOre, OreItem> ores(Messages messages, Features features) {
         Map<PlanetOre, OreItem> ores = new EnumMap<>(PlanetOre.class);

@@ -119,8 +119,10 @@ final class RecipeGameChecks {
             }
             this.server.answer("recipes reshuffle " + world().getName() + " 7");
         });
-        this.server.check(
-                "Tilda stands in the games corner", () -> new GameChecks(this.server).host(lobby, 1, "tilda"));
+        this.server.check("Tilda stands in the games corner", () -> {
+            new GameChecks(this.server).host(lobby, 1, "tilda");
+            new BaseMenuChecks(this.server).waits("Tilda (Zufallsrezepte)");
+        });
         this.server.check("players come with empty hands, and stand where they were when they come back", this::visit);
         this.server.check("who dies wakes up at the spawn or in the bed of there", this::dies);
         this.server.check("there is nothing of Space, and the purse is another one", this::closed);

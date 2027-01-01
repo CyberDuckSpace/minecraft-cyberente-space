@@ -69,6 +69,7 @@ final class GameChecks {
             this.server.space("enable " + Feature.LUCKY_ISLANDS.word());
             eventually(() -> this.server.isUsable("game"), "no /game");
             host(lobby, FELIX, "felix");
+            new BaseMenuChecks(this.server).waits("Felix (Lucky Block)");
             isTrue(
                     !isHost(
                             GamesCorner.places(SpaceServerTest.world(lobby), TILDA)

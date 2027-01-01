@@ -95,7 +95,7 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 - **Einführung:** ein Text je Hauptstation, je Planet für alle Nebenbasen, für die Space Station und für Quakenburg (`base.about.*` in `messages.json`). Neue Nebenbasen brauchen keinen eigenen.
 - **Hier gibt es:** kommt aus den Blöcken, aus denen die Basis gebaut ist, und aus den Schaltern (`BaseFacilities`): Shop, Lager, Stationskiste, Betten, Landeplätze, Startbahn, Luft, dazu, wer dort Missionen
   hat. Eine Nebenbasis hat einen Shop, sobald `shop.json` eine Warengruppe für sie nennt und `stationShops` an ist: Wo Admins Händler aufstellen, weiß das Plugin nicht.
-- **Zum Spielen:** nur in der Space Station, mit den Spielmodi, die an sind (`BaseOffers.games`).
+- **Zum Spielen:** nur in der Space Station, mit den Spielen, die offen sind, und wer hinführt (`GamesModule.waiting`).
 - **Warp:** der Knopf erscheint nur, wenn der Warp offen ist, sonst steht dort, was fehlt.
 - **Angebot:** zeigt die Waren zum Ansehen wie `/shop base <basis>`.
 - **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, Bestzeiten und Begrüßung.

@@ -38,6 +38,7 @@ import de.datenente.cyberente.space.npc.StationNpc;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -64,7 +65,7 @@ public final class GamesModule {
      *
      * @param place in the corner, from the west to the east
      */
-    private record Host(Game game, StationNpc npc, int place) {}
+    private record Host(Game game, Component name, StationNpc npc, int place) {}
 
     private final Services services;
     private final List<Game> games = new CopyOnWriteArrayList<>();
@@ -106,7 +107,7 @@ public final class GamesModule {
         this.games.add(game);
         StationNpc npc = this.services.npcs().add(host, game.isOpen(), game::enter);
         this.services.npcs().offer(npc, this.services.core().getNpcs(), game.word(), new GameHost(game));
-        this.hosts.add(new Host(game, npc, place));
+        this.hosts.add(new Host(game, host.name(), npc, place));
     }
 
     /** Once all games are added. */
@@ -126,6 +127,16 @@ public final class GamesModule {
                     host.npc()::standAt,
                     host.game().word());
         }
+    }
+
+    /** Who waits in the corner now, each with the game. */
+    public List<Component> waiting() {
+        return this.hosts.stream()
+                .filter(host -> host.game().isOpen().getAsBoolean())
+                .map(host -> this.services
+                        .messages()
+                        .text("game.host", host.name(), host.game().name()))
+                .toList();
     }
 
     /** With the car and the best times of the races. */
