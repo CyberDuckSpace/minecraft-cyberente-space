@@ -24,8 +24,6 @@
 package de.datenente.cyberente.space.tools;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -79,9 +77,6 @@ class ItemUseTest {
     void aRightClickUsesIt() {
         assertUse(true, click(Action.RIGHT_CLICK_AIR, null));
         assertUse(true, click(Action.RIGHT_CLICK_BLOCK, false));
-        PlayerInteractEvent event = click(Action.RIGHT_CLICK_AIR, null);
-        assertTrue(ItemUse.byRightClick(event));
-        assertTaken(true, event);
     }
 
     @Test
@@ -92,13 +87,10 @@ class ItemUseTest {
     }
 
     @Test
-    void aTapCountsOnlyOnBedrockAndWhereItIsWanted() {
+    void aTapCountsOnlyOnBedrock() {
         assertUse(false, click(Action.LEFT_CLICK_AIR, null));
         when(this.bedrockPlayers.isBedrock(this.player)).thenReturn(true);
         assertUse(true, click(Action.LEFT_CLICK_AIR, null));
-        PlayerInteractEvent event = click(Action.LEFT_CLICK_AIR, null);
-        assertFalse(ItemUse.byRightClick(event));
-        assertTaken(false, event);
     }
 
     @Test

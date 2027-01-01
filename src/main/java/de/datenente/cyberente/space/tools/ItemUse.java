@@ -36,20 +36,12 @@ public final class ItemUse {
 
     private ItemUse() {}
 
-    /** On Bedrock a right click into the air does not arrive, so the item only works on a block there. */
-    public static boolean byRightClick(PlayerInteractEvent event) {
-        return event.getAction().isRightClick() && takesClick(event);
-    }
-
     /** On Bedrock a right click into the air does not arrive: there a tap does it as well. */
     public static boolean byRightClickOrTap(PlayerInteractEvent event, BedrockPlayers bedrockPlayers) {
         boolean isUse = event.getAction().isLeftClick()
                 ? bedrockPlayers.isBedrock(event.getPlayer())
                 : event.getAction().isRightClick();
-        return isUse && takesClick(event);
-    }
-
-    private static boolean takesClick(PlayerInteractEvent event) {
+        if (!isUse) return false;
         // Doors and chests open as with any other item
         Block block = event.getClickedBlock();
         if (block != null
