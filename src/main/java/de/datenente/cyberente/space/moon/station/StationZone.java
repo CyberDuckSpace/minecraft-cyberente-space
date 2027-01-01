@@ -309,6 +309,11 @@ public final class StationZone implements Listener {
         if (isProtected(block)) refuse(event, cause);
     }
 
+    /** The same without a word, for what players do by the way. */
+    void protectQuietly(Cancellable event, Block block, Player player) {
+        if (isProtected(block) && !this.buildMode.isOn(player)) event.setCancelled(true);
+    }
+
     void refuse(Cancellable event, @Nullable Entity cause) {
         if (this.buildMode.isOn(cause)) return;
         event.setCancelled(true);
