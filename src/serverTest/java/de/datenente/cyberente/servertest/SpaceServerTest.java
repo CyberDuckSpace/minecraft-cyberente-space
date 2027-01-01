@@ -474,6 +474,9 @@ public final class SpaceServerTest extends ServerTestPlugin {
             bases.stations("test_moon", "test_mars");
             places.stations("test_moon", "test_mars");
             bases.menus("test_moon");
+            BaseMenuChecks menus = new BaseMenuChecks(this);
+            menus.spaceStation(LOBBY);
+            menus.withoutSpaceStation();
             PadChecks pads = new PadChecks(this);
             pads.sideBases(bases, "test_moon", "test_mars");
             bases.newWorld();

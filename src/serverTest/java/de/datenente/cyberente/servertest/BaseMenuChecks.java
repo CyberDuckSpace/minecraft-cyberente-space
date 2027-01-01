@@ -30,6 +30,7 @@ import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.features.Feature;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -155,32 +156,103 @@ final class BaseMenuChecks {
     }
 
     private void switches() throws Exception {
-        names("dein Lager", "storage");
-        names("Missionen bekommst du von", "missions");
-        names("Startbahn", "vehicle", "ships");
-        names("Landepl", "vehicle", "ships");
-        names("Shop", "shop");
+        names(this::station, "dein Lager", "storage");
+        names(this::station, "Missionen bekommst du von", "missions");
+        names(this::station, "Startbahn", "vehicle", "ships");
+        names(this::station, "Landepl", "vehicle", "ships");
+        names(this::station, "Shop", "shop");
     }
 
     /**
-     * Afterwards the switches are as they were before.
+     * Switches them on for a while.
      *
-     * @param switches the ones above it first
+     * @param switches the ones above the others first
+     * @return which were off, for {@link #off}
      */
-    private void names(String text, String... switches) throws Exception {
+    private List<String> on(String... switches) throws Exception {
         List<String> off = new ArrayList<>();
         for (String word : switches) if (!isOn(word)) off.addFirst(word);
         for (String word : switches) this.server.space("enable " + word);
-        eventually(() -> station().contains(text), "no " + text + ": " + station());
+        return off;
+    }
+
+    private void off(List<String> switches) throws Exception {
+        for (String word : switches) this.server.space("disable " + word);
+    }
+
+    /**
+     * Whether a menu only has this text while the last switch is on. Afterwards they are as they were before.
+     *
+     * @param switches the ones above the others first
+     */
+    private void names(Callable<String> menu, String text, String... switches) throws Exception {
+        List<String> off = on(switches);
+        eventually(() -> menu.call().contains(text), "no " + text + ": " + menu.call());
         String last = switches[switches.length - 1];
         this.server.space("disable " + last);
-        eventually(() -> !station().contains(text), text + " although it is off: " + station());
-        if (!off.contains(last)) this.server.space("enable " + last);
-        for (String word : off) this.server.space("disable " + word);
+        eventually(() -> !menu.call().contains(text), text + " although it is off: " + menu.call());
+        this.server.space("enable " + last);
+        off(off);
     }
 
     private String station() throws Exception {
         return this.server.answer("bases moon_station");
+    }
+    // endregion
+
+    // region Space Station
+    /**
+     * It is there without any other base, and on a server on which it is the main world.
+     *
+     * @param world its name
+     */
+    void spaceStation(String world) {
+        this.server.check("the space station is the first of the bases and has a menu", () -> {
+            List<String> off = this.on("space_station");
+            eventually(() -> spaceStation().contains("Hier beginnt jede Reise"), spaceStation());
+            String text = spaceStation();
+            isTrue(text.contains("\u00DCber der Erde \u00B7 X 0, Z 0"), text);
+            isTrue(!text.contains("Lager") && !text.contains("Betten") && !text.contains("Luft"), text);
+            isTrue(text.equals(this.server.answer("bases lobby")), "its old name means something else");
+            String[] list = this.server.answer("bases").strip().split("\n");
+            isTrue(list[1].contains("Space Station"), "first is " + list[1]);
+            names(this::spaceStation, "4 Landepl", "vehicle", "ships");
+            names(this::spaceStation, "Shop", "shop");
+            names(this::spaceStation, "Missionen bekommst du von Orion", "missions");
+            names(this::spaceStation, "Felix", "lucky_islands");
+            this.off(off);
+        });
+        check("the menu of the space station is there in the station", "Hub", guest -> {
+            List<String> off = this.on("space_station");
+            guest.teleport(
+                    this.server.onServer(() -> SpaceServerTest.world(world).getSpawnLocation()));
+            open(guest, "bases space_station", "Hier beginnt jede Reise");
+            says(guest, "bases space_station compass", "Space Station");
+            this.off(off);
+        });
+        onBedrock("Bedrock: the menu of the space station is a form", "Hub", guest -> {
+            List<String> off = this.on("space_station");
+            guest.command("bases");
+            guest.form("Space Station").press("Space Station");
+            isTrue(guest.form("Hier beginnt jede Reise").has("Kompass dorthin"), "no compass");
+            this.off(off);
+        });
+    }
+
+    /** Not where it is the main world. */
+    void withoutSpaceStation() {
+        this.server.check("without its switch the space station is no base", () -> {
+            List<String> off = this.on("space_station", "bases");
+            this.server.space("disable space_station");
+            eventually(() -> spaceStation().contains("kennt niemand"), "still known: " + spaceStation());
+            isTrue(!this.server.answer("bases").contains("Space Station"), "it is in the list");
+            this.server.space("enable space_station");
+            this.off(off);
+        });
+    }
+
+    private String spaceStation() throws Exception {
+        return this.server.answer("bases space_station");
     }
     // endregion
 
@@ -226,11 +298,14 @@ final class BaseMenuChecks {
     }
     // endregion
 
-    private static boolean isOn(String feature) throws Exception {
+    private static boolean isOn(String word) throws Exception {
+        StringBuilder key = new StringBuilder();
+        for (String part : word.split("_")) {
+            key.append(key.isEmpty() ? part : Character.toUpperCase(part.charAt(0)) + part.substring(1));
+        }
         String config = SpaceServerTest.config().replaceAll("\\s", "");
         // The switch of all vehicles has others below it
-        return config.contains(
-                feature.equals("vehicle") ? "\"vehicles\":{\"enabled\":true" : "\"" + feature + "\":true");
+        return config.contains(word.equals("vehicle") ? "\"vehicles\":{\"enabled\":true" : "\"" + key + "\":true");
     }
 
     private static List<String> names(Player player) {
