@@ -27,12 +27,14 @@ import java.util.Arrays;
 import java.util.function.Predicate;
 import org.bukkit.block.Container;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareGrindstoneEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -68,7 +70,18 @@ final class InventionGuard implements Listener {
         boolean isBoots = InventionItems.is(first, Invention.POND_BOOTS);
         boolean isUsedUp = isInvention(second) && !(isBoots && InventionItems.is(second, Invention.POND_BOOTS));
         boolean changes = isInvention(first) && !isBoots && second != null && !second.isEmpty();
-        if (isUsedUp || changes) event.setResult(null);
+        // Straight from the feet into the anvil: the lent enchantment would become a real one
+        boolean isLent = WaterSpeed.isLent(first) || WaterSpeed.isLent(second);
+        if (isUsedUp || changes || isLent) event.setResult(null);
+    }
+
+    /** On Bedrock the boots can be thrown away straight from the feet. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent event) {
+        ItemStack item = event.getItemDrop().getItemStack();
+        if (!WaterSpeed.isLent(item)) return;
+        WaterSpeed.clean(item);
+        event.getItemDrop().setItemStack(item);
     }
 
     /** It makes a new item of two boots, without what is special about them. */
