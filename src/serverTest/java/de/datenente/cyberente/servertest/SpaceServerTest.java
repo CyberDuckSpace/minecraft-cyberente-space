@@ -176,6 +176,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("air", () -> new AirChecks(this).devices());
         checkWorlds();
         group("cars", this::cars);
+        group("turret", () -> new TurretChecks(this).run());
         group("ufos", this::ufos);
         group("ships", this::ships);
         group("parking", () -> new PlaceChecks(this, new BaseChecks(this)).parking());

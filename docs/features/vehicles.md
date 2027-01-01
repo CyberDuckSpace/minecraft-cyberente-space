@@ -37,7 +37,8 @@ Mit `armoredCar`: ein Auto mit zwei Plätzen, langsamer als alle anderen, aus de
 
 - **Linksklick** schießt einen Laser aus dem Turm, **Rechtsklick** eine Rakete ([Werte und Regeln](combat.md#bordwaffen)). Auf Bedrock tippt man in der Leiste.
 - **Turm:** folgt dem Blick des Fahrers rundum, höchstens 180 Grad pro Sekunde, die Kanone je 45 Grad hoch und runter. Geschossen wird dorthin, wohin er gerade zeigt. Ohne
-  Fahrer bleibt er stehen. Auf Java dreht er sich auch ohne Resource Pack; auf Bedrock zeigt das Modell immer nach vorne, nur der Schuss folgt.
+  Fahrer bleibt er stehen. Auf Java dreht er sich auch ohne Resource Pack, auf Bedrock mit einem aktuellen; ein älteres zeigt ihn dort
+  immer nach vorne, nur der Schuss folgt.
 - **Schutz:** Bei allen, die drin sitzen, kommt nur die Hälfte des Schadens an. Hunger, Ertrinken, Gift und der Sturz ins Leere wirken ganz.
 - Schutz, Schläge zum Abbauen und Schaden des Lasers: [`combat.json`](../configuration/equipment.md#kampf-sachen).
 

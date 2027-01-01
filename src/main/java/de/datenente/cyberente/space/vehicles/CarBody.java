@@ -351,6 +351,7 @@ final class CarBody {
             this.shownBite = bite;
         }
         this.bedrockBody.setRotation(yaw, 0f);
+        if (this.model.isArmored()) this.bedrockSignal.aim(turret);
         if (this.bedrockCar != null) this.bedrockCar.move(yaw, speed, !bite.equals(BitePose.REST));
     }
 
