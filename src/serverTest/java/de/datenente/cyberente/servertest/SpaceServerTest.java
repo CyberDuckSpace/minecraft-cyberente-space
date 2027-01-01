@@ -216,10 +216,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("inventions", () -> new InventionChecks(this).run());
         group("residents", () -> new TownResidentChecks(this).run());
         group("cable", () -> new TownCableChecks(this).run());
-        group("recipes", () -> {
-            // See TestPlayer
-            if (!FOLIA) new RecipeChecks(this).run();
-        });
+        group("recipes", () -> new RecipeChecks(this).run());
     }
 
     @Override
