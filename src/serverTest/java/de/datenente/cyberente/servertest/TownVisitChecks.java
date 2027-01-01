@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
+import de.datenente.cyberente.space.town.cable.CableStation;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import java.util.Collection;
 import java.util.Comparator;
@@ -102,6 +103,9 @@ final class TownVisitChecks {
         BlockPos pos = TownBlueprint.create().blocks().entrySet().stream()
                 .filter(block -> block.getValue().contains("_wall_sign"))
                 .map(Map.Entry::getKey)
+                // Those call the gondola
+                .filter(sign -> Stream.of(CableStation.values())
+                        .noneMatch(station -> station.signs().contains(sign)))
                 .findFirst()
                 .orElseThrow();
         Location place =
