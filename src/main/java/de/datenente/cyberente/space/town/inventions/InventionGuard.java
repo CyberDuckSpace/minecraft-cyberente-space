@@ -23,43 +23,29 @@
  */
 package de.datenente.cyberente.space.town.inventions;
 
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import java.util.Arrays;
 import java.util.function.Predicate;
-import org.bukkit.block.Container;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareGrindstoneEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/** No invention gets used up as what it is made of: feather, membrane, boots and horn all have a use in the game. */
+/** No invention gets used up as what it is made of: feather, membrane, boots and horn all have a use in the game. For crafting see
+ * {@link CraftingGuard}. */
 final class InventionGuard implements Listener {
 
-    private static boolean isInvention(@Nullable ItemStack item) {
+    static boolean isInvention(@Nullable ItemStack item) {
         return InventionItems.of(item).isPresent();
     }
 
     private static boolean isIn(@Nullable ItemStack[] items) {
         return Arrays.stream(items).anyMatch((Predicate<@Nullable ItemStack>) InventionGuard::isInvention);
-    }
-
-    @EventHandler
-    public void onCraft(PrepareItemCraftEvent event) {
-        if (isIn(event.getInventory().getMatrix())) event.getInventory().setResult(null);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onCrafter(CrafterCraftEvent event) {
-        if (event.getBlock().getState(false) instanceof Container crafter
-                && isIn(crafter.getInventory().getContents())) {
-            event.setCancelled(true);
-        }
     }
 
     /** The boots can be repaired and enchanted like others, everything can get a name. */

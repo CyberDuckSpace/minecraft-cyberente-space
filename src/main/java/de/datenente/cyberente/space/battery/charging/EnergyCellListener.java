@@ -29,26 +29,20 @@ import de.datenente.cyberente.space.battery.Charge;
 import de.datenente.cyberente.space.battery.ChargeLook;
 import de.datenente.cyberente.space.battery.gear.Devices;
 import de.datenente.cyberente.space.battery.gear.Devices.Carried;
-import de.datenente.cyberente.space.battery.gear.Repairs;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.function.BooleanSupplier;
 import org.bukkit.GameMode;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
-import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.CrafterCraftEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A right click with an energy cell charges the emptiest device somebody has with them. On Bedrock a right click into the air
@@ -128,25 +122,4 @@ public final class EnergyCellListener implements Listener {
     private static Charge charge(Carried device) {
         return Charge.of(device.item(), device.kind());
     }
-
-    // region Crafting
-    /** The game has recipes for what cells and paid repairs are made of. */
-    @EventHandler
-    public void onCraft(PrepareItemCraftEvent event) {
-        if (isIn(event.getInventory().getMatrix())) event.getInventory().setResult(null);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onCrafter(CrafterCraftEvent event) {
-        if (event.getBlock().getState(false) instanceof Container crafter
-                && isIn(crafter.getInventory().getContents())) {
-            event.setCancelled(true);
-        }
-    }
-
-    private static boolean isIn(@Nullable ItemStack[] grid) {
-        return Arrays.stream(grid)
-                .anyMatch(item -> EnergyCell.is(item) || Repairs.paid(item).isPresent());
-    }
-    // endregion
 }

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.town.inventions;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -49,6 +50,7 @@ public final class InventionModule {
         this.items.addTo(core.getExtraItems(), rules.enabled());
         Ducklings ducklings = new Ducklings(ducks, messages, rules, hasModels);
         this.listeners = List.of(
+                new CraftingGuard(List.of(InventionGuard::isInvention)),
                 new InventionGuard(),
                 new Umbrellas(scheduler, rules),
                 new PondBoots(scheduler, rules, core.getBedrockPlayers()::isBedrock),
