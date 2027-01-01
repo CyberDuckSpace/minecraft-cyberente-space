@@ -60,6 +60,7 @@ import de.datenente.cyberente.space.recipes.RandomRecipeListener;
 import de.datenente.cyberente.space.recipes.RandomRecipes;
 import de.datenente.cyberente.space.recipes.RecipeDiscoveries;
 import de.datenente.cyberente.space.recipes.RecipesCommand;
+import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.space.worlds.WorldsCommand;
 import de.datenente.cyberente.space.worlds.WorldsMenu;
@@ -176,6 +177,8 @@ final class WorldSetup {
                 warps,
                 this.context.cyberEnte().getTravelFade());
         lobby.listeners().forEach(this.context::listen);
+        if (this.context.core().getPlatform().isFolia())
+            this.context.listen(new FoliaRespawns(this.context.scheduler(), lobby.revival()::follow));
         lobby.connect(
                 this.context.cyberEnte().getMainSpawn(), this.context.core().getNetwork());
         return lobby;

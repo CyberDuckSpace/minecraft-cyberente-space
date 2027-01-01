@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.TestModes;
 import de.datenente.cyberente.warps.WarpCommand;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -134,6 +135,31 @@ class LobbyRevivalTest {
         this.warps = false;
         respawns(this.moon, false, false, RespawnReason.DEATH);
         verify(this.messages).send(this.player, "lobby.revived");
+    }
+
+    @Test
+    void inAMainWorldWithTheStationNobodyWakesUpOnItsRoof() {
+        this.isHome = false;
+        assertEquals(this.spawn, respawns(this.lobby, false, false, RespawnReason.DEATH));
+        Location bed = new Location(this.lobby, 5, 64, 5);
+        assertEquals(bed, respawns(this.lobby, true, false, RespawnReason.DEATH));
+        verify(this.messages, never()).send(any(), any());
+    }
+
+    @Test
+    void onFoliaTheyFollowIntoTheBay() {
+        when(this.scheduler.runAt(any(), any())).thenAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return mock(TaskHandle.class);
+        });
+        when(this.scheduler.runOn(any(), any(), any())).thenAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return mock(TaskHandle.class);
+        });
+        when(this.player.teleportAsync(this.capsule)).thenReturn(CompletableFuture.completedFuture(true));
+        this.revival.follow(this.player, this.moon);
+        verify(this.player).teleportAsync(this.capsule);
+        verify(this.messages).send(this.player, "lobby.revived-warp");
     }
 
     @Test

@@ -35,6 +35,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
@@ -64,6 +65,9 @@ public final class LobbyHome implements Listener {
     private final Logger logger;
     private final TaskScheduler scheduler;
     private final BooleanSupplier enabled;
+
+    /** The dome is above the doors. */
+    private static final int ROOF_FROM = 4;
 
     /** Players who are joining in the lobby instead of the main world, and their place there. */
     private final Map<UUID, Location> moved = new ConcurrentHashMap<>();
@@ -100,8 +104,26 @@ public final class LobbyHome implements Listener {
     }
 
     /** Where to go instead of this world, empty if it is fine. On the global region. */
-    Optional<Location> insteadOf(World world) {
+    private Optional<Location> insteadOf(World world) {
         return isHidden(world) ? world().map(LobbyHome::spawn) : Optional.empty();
+    }
+
+    /**
+     * Where somebody without a place of his own comes to, whom the game would put at the spawn of this world. It looks for the
+     * ground from above: in the lobby that is the roof of the hall. Empty if it may decide itself. On the global region.
+     */
+    Optional<Location> arrival(World world) {
+        return LobbyGenerator.isLobby(world) ? Optional.of(spawn(world)) : insteadOf(world);
+    }
+
+    /** Whether the place is on the dome of a lobby. */
+    private static boolean isOnRoof(Location place) {
+        if (!LobbyGenerator.isLobby(place.getWorld())) return false;
+        double height = place.getY() - LobbyGenerator.FLOOR_Y;
+        double beside = Math.hypot(place.getX(), place.getZ());
+        return height > ROOF_FROM
+                && beside <= LobbyBlueprint.HUB_RADIUS
+                && Math.hypot(height, beside) >= LobbyBlueprint.HUB_RADIUS - 1;
     }
     // endregion
 
@@ -112,16 +134,17 @@ public final class LobbyHome implements Listener {
         UUID player = event.getConnection().getProfile().getId();
         if (player != null) this.moved.remove(player);
         Location place = event.getSpawnLocation();
-        ask(place.getWorld()).ifPresent(lobby -> {
+        World world = place.getWorld();
+        ask(() -> event.isNewPlayer() ? arrival(world) : insteadOf(world)).ifPresent(lobby -> {
             event.setSpawnLocation(lobby);
             // Nobody rides on the first join
             if (player != null && !event.isNewPlayer()) this.moved.put(player, place);
         });
     }
 
-    private Optional<Location> ask(World world) {
+    private Optional<Location> ask(Supplier<Optional<Location>> question) {
         CompletableFuture<Optional<Location>> answer = new CompletableFuture<>();
-        this.scheduler.runGlobal(() -> answer.complete(insteadOf(world)));
+        this.scheduler.runGlobal(() -> answer.complete(question.get()));
         try {
             return answer.get(WAIT_SECONDS, TimeUnit.SECONDS);
         } catch (TimeoutException | ExecutionException ex) {
@@ -141,6 +164,8 @@ public final class LobbyHome implements Listener {
         Player player = event.getPlayer();
         Location before = this.moved.remove(player.getUniqueId());
         if (before != null) this.scheduler.runOnLater(player, () -> dismount(player, before), null, 1);
+        // The world where he was is gone, and the game has looked for a place
+        else leaveRoof(player);
     }
 
     @EventHandler
@@ -154,6 +179,16 @@ public final class LobbyHome implements Listener {
         while (vehicle.getVehicle() != null) vehicle = vehicle.getVehicle();
         player.leaveVehicle();
         sendBack(vehicle, before);
+        toSpawn(player);
+    }
+
+    /** On the player's thread: brings down whom the game has put onto the dome of a lobby. */
+    void leaveRoof(Player player) {
+        if (!player.isInsideVehicle() && isOnRoof(player.getLocation())) toSpawn(player);
+    }
+
+    /** Of the lobby he is in. */
+    private void toSpawn(Player player) {
         World lobby = player.getWorld();
         this.scheduler.runGlobal(() -> {
             Location spawn = spawn(lobby);

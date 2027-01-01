@@ -28,6 +28,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.List;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -76,11 +77,16 @@ final class LuckyVisits implements Listener {
         this.spawnReturn.rescue(player);
     }
 
-    /** After everybody who decides for the other worlds. Folia reports no respawns: there it goes on as usual. */
+    /** After everybody who decides for the other worlds. Folia reports no respawns, see {@link #follow}. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onRespawn(PlayerRespawnEvent event) {
         if (!LuckyGenerator.hasIslands(event.getPlayer().getWorld())) return;
         event.setRespawnLocation(StartIsland.arrival(event.getPlayer().getWorld()));
+    }
+
+    /** On Folia, on his thread. */
+    void follow(Player player, World diedIn) {
+        if (LuckyGenerator.hasIslands(diedIn)) player.teleportAsync(StartIsland.arrival(diedIn));
     }
 
     /** A bed here would be the one for all other worlds as well. */

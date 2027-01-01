@@ -113,6 +113,11 @@ public final class LobbySetup {
         return this.home;
     }
 
+    /** For {@code FoliaRespawns}. */
+    public LobbyRevival revival() {
+        return this.revival;
+    }
+
     public Command returnCommand() {
         return this.returnCommand;
     }

@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.space.worlds.SpawnReturn;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
@@ -78,11 +79,13 @@ public final class LuckyModule {
         LuckyItem item = new LuckyItem(messages);
         core.getExtraItems().add("lucky_block", enabled, item::create);
         LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, mode, services.home());
+        LuckyVisits visits = new LuckyVisits(messages, new SpawnReturn(scheduler));
+        if (core.getPlatform().isFolia()) listen(services.plugin(), new FoliaRespawns(scheduler, visits::follow));
         List.of(
                         mode,
                         new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, mode, refill, item),
                         new StartGuard(services.buildMode()),
-                        new LuckyVisits(messages, new SpawnReturn(scheduler)),
+                        visits,
                         new LuckyBorder(messages, SpaceMode.of(core)),
                         guide(services, journey))
                 .forEach(listener -> listen(services.plugin(), listener));

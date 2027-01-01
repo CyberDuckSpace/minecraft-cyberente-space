@@ -26,8 +26,10 @@ package de.datenente.cyberente.space.lobby;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.worlds.FoliaRespawns;
 import de.datenente.cyberente.warps.WarpCommand;
 import java.util.function.BooleanSupplier;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -39,7 +41,7 @@ import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
  * With the lobby as home whoever died comes back in its {@link LobbyBay}, from every world and also with a bed or an
  * anchor. Until there is a bay they come back at the spawn of the lobby.
  *
- * <p>Folia reports no respawns, but it cannot load a lobby beside the main world either.
+ * <p>Folia reports no respawns: there they follow once they are back, see {@link FoliaRespawns}.
  */
 public final class LobbyRevival implements Listener {
 
@@ -70,21 +72,44 @@ public final class LobbyRevival implements Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         // Nobody leaves a minigame by dying
         if (!this.mode.hasTrade(event.getPlayer().getWorld())) return;
-        if (event.getRespawnReason() == RespawnReason.END_PORTAL) leaveEnd(event);
-        else this.home.world().ifPresent(lobby -> revive(event, lobby));
+        if (event.getRespawnReason() == RespawnReason.END_PORTAL) toSpawn(event);
+        else this.home.world().ifPresentOrElse(lobby -> revive(event, lobby), () -> toSpawn(event));
     }
 
-    /** The way back from the End is no death: a bed or an anchor counts, also one in the main world. */
-    private void leaveEnd(PlayerRespawnEvent event) {
+    /** A bed or an anchor counts, also one in the main world: the lobby is not the home, or the way back from the End is no death. */
+    private void toSpawn(PlayerRespawnEvent event) {
         if (event.isBedSpawn() || event.isAnchorSpawn()) return;
-        this.home.insteadOf(event.getRespawnLocation().getWorld()).ifPresent(event::setRespawnLocation);
+        this.home.arrival(event.getRespawnLocation().getWorld()).ifPresent(event::setRespawnLocation);
     }
 
     private void revive(PlayerRespawnEvent event, World lobby) {
-        event.setRespawnLocation(this.bay.arrival(lobby).orElseGet(() -> LobbyHome.spawn(lobby)));
+        event.setRespawnLocation(place(lobby));
         // The player is not back yet
         Player player = event.getPlayer();
         this.scheduler.runOnLater(player, () -> greet(player), null, 1);
+    }
+
+    /** On Folia, on his thread. */
+    public void follow(Player player, World diedIn) {
+        if (!this.mode.hasTrade(diedIn)) return;
+        this.home
+                .world()
+                .ifPresentOrElse(
+                        lobby -> follow(player, lobby, () -> greet(player)), () -> this.home.leaveRoof(player));
+    }
+
+    private void follow(Player player, World lobby, Runnable arrived) {
+        this.scheduler.runAt(LobbyGenerator.standing(lobby, LobbyBlueprint.SPAWN), () -> {
+            Location place = place(lobby);
+            this.scheduler.runOn(
+                    player,
+                    () -> player.teleportAsync(place).thenRun(() -> this.scheduler.runOn(player, arrived, null)),
+                    null);
+        });
+    }
+
+    private Location place(World lobby) {
+        return this.bay.arrival(lobby).orElseGet(() -> LobbyHome.spawn(lobby));
     }
 
     private void greet(Player player) {
