@@ -242,6 +242,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("snacks", () -> new SnackChecks(this).run());
         group("lucky", () -> new LuckyChecks(this).run(LOBBY));
         group("games", () -> new GameChecks(this).run(LOBBY));
+        group("large-station", () -> {
+            LargeStationChecks large = new LargeStationChecks(this);
+            large.update(LOBBY);
+            large.complete(LOBBY);
+            large.clerks(LOBBY);
+            large.landing(LOBBY, getServer().getWorlds().getFirst());
+        });
     }
 
     @Override
@@ -251,6 +258,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "games" -> Set.of("lucky");
             case "town", "planet-pads" -> Set.of("planets");
             case "life-verdania" -> Set.of("terrain", "planets");
+            case "large-station" -> Set.of("games");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("border", "terrain");
             case "world-change" -> Set.of("worlds", "terrain");
@@ -516,6 +524,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> !worlds().contains(WORLD), "the world is still registered");
         });
         checkMaking("/worlds makes a lobby only while lobbies are on", this::makesLobby);
+        LargeStationChecks large = new LargeStationChecks(this);
+        large.build(LOBBY);
         check("commands with the old name of the station still work", this::oldNames);
         check("a lobby has a hub with light and nothing around it", this::lobbyHub);
         new SeatedTravelChecks(this).lobby(world(LOBBY));
@@ -544,6 +554,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             isTrue(at(wall, () -> wall.getBlock().getType().isAir()), "blocks of the bay");
         });
         checkMaking("the old frame on a dock is gone, other blocks stay", this::frameIsGone);
+        large.spared(LOBBY);
         check("/worlds is switched off", () -> {
             answer("space features disable worlds");
             eventually(() -> !isUsable("worlds list"), "still on");

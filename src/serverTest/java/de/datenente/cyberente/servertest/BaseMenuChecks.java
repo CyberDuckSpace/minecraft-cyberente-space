@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.features.Feature;
+import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -216,7 +217,10 @@ final class BaseMenuChecks {
             isTrue(text.equals(this.server.answer("bases lobby")), "its old name means something else");
             String[] list = this.server.answer("bases").strip().split("\n");
             isTrue(list[1].contains("Space Station"), "first is " + list[1]);
-            names(this::spaceStation, "4 Landepl", "vehicle", "ships");
+            // More than four once the outer ring is there
+            int docks = this.server.onServer(
+                    () -> LobbyGenerator.docks(SpaceServerTest.world(world)).size());
+            names(this::spaceStation, docks + " Landepl", "vehicle", "ships");
             names(this::spaceStation, "Shop", "shop");
             names(this::spaceStation, "Missionen bekommst du von Orion", "missions");
             // Folia cannot make the race world
