@@ -215,13 +215,11 @@ final class TestPlayer implements AutoCloseable {
                 ? ServerTestPlugin.await(player().teleportAsync(place))
                 : this.test.onServer(() -> player().teleport(place));
         ServerTestPlugin.isTrue(arrived, "no teleport to " + place);
-        // Folia waits for the client after each change of the world
-        if (FOLIA) {
-            act(() -> {
-                loaded();
-                return true;
-            });
-        }
+        // The game waits for the client after each change of the world: Folia always does, Paper since 26.3
+        act(() -> {
+            loaded();
+            return true;
+        });
     }
 
     /** With everything a real death does. */
