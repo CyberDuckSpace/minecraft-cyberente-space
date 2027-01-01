@@ -397,6 +397,8 @@ final class ChickChecks {
     }
 
     private void sleep() throws Exception {
+        this.clock.set(MIDNIGHT);
+        isAtHome();
         whileSeen(() -> BaseChecks.patiently(() -> isAsleep(), "they are not beside her"));
         this.clock.set(NOON);
         BaseChecks.patiently(
