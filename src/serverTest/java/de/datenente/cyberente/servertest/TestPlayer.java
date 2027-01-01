@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.servertest;
 
-import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
@@ -162,9 +161,11 @@ final class TestPlayer implements AutoCloseable {
 
     private void enter(Object handle) throws ReflectiveOperationException {
         this.connection = create(NETWORK + "Connection", constant(NETWORK + "protocol.PacketFlow", "SERVERBOUND"));
-        Object handlers = Array.newInstance(type("io.netty.channel.ChannelHandler"), 1);
-        Array.set(handlers, 0, this.connection);
-        this.channel = create("io.netty.channel.embedded.EmbeddedChannel", handlers);
+        this.channel = create("io.netty.channel.embedded.EmbeddedChannel");
+        // Under the name it has in the game: the bar of the vehicles puts something in front of it
+        Object pipeline = call(this.channel, "pipeline");
+        call(pipeline, "addLast", "packet_handler", this.connection);
+        call(pipeline, "fireChannelActive");
         Field received = this.channel.getClass().getDeclaredField("outboundMessages");
         received.setAccessible(true);
         received.set(this.channel, new Received());
