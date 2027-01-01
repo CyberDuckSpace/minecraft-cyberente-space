@@ -24,8 +24,6 @@
 package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.hibernate.PluginDatabase;
-import de.datenente.cyberente.hibernate.Transactions;
-import de.datenente.cyberente.utils.hibernate.DatabaseUnavailableException;
 import de.datenente.cyberente.utils.hibernate.HibernateConnection;
 import de.datenente.cyberente.utils.hibernate.HibernateDatabase;
 import java.time.Clock;
@@ -35,9 +33,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.function.Function;
-import java.util.logging.Level;
 import java.util.stream.Collectors;
 import org.hibernate.Session;
 import org.jspecify.annotations.Nullable;
@@ -45,7 +40,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The cargo boxes. The database alone decides where a box is; what players see in the world or in a hold only follows. Every
  * step is one transaction that locks crate, box, order and content in this order and can be done again: it then changes
- * nothing more.
+ * nothing more. Several who want the same box or ship can block each other in the database; it then stops one, who tries
+ * again.
  */
 public final class BoxDatabase implements HibernateDatabase {
 
@@ -102,7 +98,7 @@ public final class BoxDatabase implements HibernateDatabase {
 
     // region Looking
     public CompletableFuture<Optional<CargoBox>> look(UUID id) {
-        return supply(
+        return supplyRepeatedly(
                 "look at a cargo box",
                 session -> Optional.ofNullable(this.rows.boxes().find(session, id.toString()))
                         .map(row -> box(session, row)));
@@ -123,7 +119,7 @@ public final class BoxDatabase implements HibernateDatabase {
     }
 
     private CompletableFuture<List<CargoBox>> list(String condition, String value, BoxState state) {
-        return supply(
+        return supplyRepeatedly(
                 "look for cargo boxes",
                 session -> session
                         .createSelectionQuery(
@@ -379,7 +375,7 @@ public final class BoxDatabase implements HibernateDatabase {
     // region Old loading crates
     /** Those of this server that are still blocks and can become boxes: nobody is on the way with them. */
     public CompletableFuture<List<Crate>> blocks() {
-        return supply(
+        return supplyRepeatedly(
                 "look for old loading crates",
                 session -> session
                         .createSelectionQuery(
@@ -432,29 +428,13 @@ public final class BoxDatabase implements HibernateDatabase {
 
     /** Locks the box, does the work and tells how the box is afterwards, also if nothing was done. */
     private CompletableFuture<Step> step(String action, UUID id, Work work) {
-        return supply(action, session -> {
+        return supplyRepeatedly(action, session -> {
             Result result =
                     work.run(session, this.rows.boxes().lock(session, id).orElse(null));
             session.flush();
             SQLCargoBox row = this.rows.boxes().find(session, id.toString());
             return new Step(result, row == null ? null : box(session, row));
         });
-    }
-
-    /** Several who want the same box or ship can block each other in the database; it then stops one, who tries again. */
-    private <T> CompletableFuture<T> supply(String action, Function<Session, T> work) {
-        Transactions transactions = new Transactions(getHibernateConnection());
-        try {
-            return CompletableFuture.supplyAsync(() -> transactions.run(work), getExecutor())
-                    .whenComplete((result, failure) -> {
-                        if (failure == null) return;
-                        getHibernateConnection()
-                                .getLogger()
-                                .log(Level.WARNING, "Could not " + action, HibernateDatabase.unwrap(failure));
-                    });
-        } catch (RejectedExecutionException ex) {
-            return CompletableFuture.failedFuture(new DatabaseUnavailableException("Database is closed.", ex));
-        }
     }
     // endregion
 }
