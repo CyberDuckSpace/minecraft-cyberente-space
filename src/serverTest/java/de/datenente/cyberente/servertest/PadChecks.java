@@ -133,7 +133,7 @@ final class PadChecks {
 
     private void havePads(BaseChecks bases, String name) throws Exception {
         World world = world(name);
-        BaseChecks.patiently(() -> sidePads(world).size() >= bases.finished(name), "not in every base of " + name);
+        this.server.built(() -> sidePads(world).size() >= bases.finished(name), "not in every base of " + name);
         for (NamespacedKey base : sidePads(world)) {
             int pads = pads(world, station(world, base));
             isTrue(pads == 1, base + " has " + pads);

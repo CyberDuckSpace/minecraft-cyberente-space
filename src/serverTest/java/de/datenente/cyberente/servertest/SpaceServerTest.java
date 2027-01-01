@@ -30,6 +30,7 @@ import de.datenente.cyberente.items.ExtraItems;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.MainSpawn;
 import de.datenente.cyberente.places.SafePlace;
+import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -104,6 +105,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** East and south of a station: further away than its pad and its wings, not yet at a side base. */
     private static final int SITES_DISTANCE = 176;
+
+    /** Ticks in a second. */
+    private static final float USUAL_RATE = 20;
+
+    private static final float BUILDING_RATE = 200;
 
     private static final String WORLD = "zwei";
     private static final String LOBBY = "lobby";
@@ -214,9 +220,15 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         group("onboard", () -> new OnboardChecks(this).run());
         group("missions", () -> new MissionChecks(this).run());
-        group("inventions", () -> new InventionChecks(this).run());
-        group("residents", () -> new TownResidentChecks(this).run());
-        group("cable", () -> new TownCableChecks(this).run());
+        // Far away from each other, and the ducks and gondolas are not those of the plugin: its switches do not matter
+        // to them
+        PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this);
+        together(List.of(
+                () -> group("inventions", () -> new InventionChecks(this).run()),
+                () -> group("residents", () -> new TownResidentChecks(this, scheduler).run()),
+                () -> group("cable", () -> new TownCableChecks(this, scheduler).run())));
+        // It ends all tasks of the checks
+        scheduler.shutdown();
         group("recipes", () -> new RecipeChecks(this).run());
     }
 
@@ -389,6 +401,30 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 name + ": " + modifiers + " instead of " + normal);
     }
     // endregion
+
+    /**
+     * Waits for a building. It gets its parts one after the other, a few ticks apart: meanwhile the ticks go faster. Folia has only
+     * one speed.
+     */
+    void built(Callable<Boolean> isDone, String otherwise) throws Exception {
+        if (FOLIA) {
+            BaseChecks.patiently(isDone, otherwise);
+            return;
+        }
+        tickRate(BUILDING_RATE);
+        try {
+            BaseChecks.patiently(isDone, otherwise);
+        } finally {
+            tickRate(USUAL_RATE);
+        }
+    }
+
+    private void tickRate(float rate) throws Exception {
+        onServer(() -> {
+            getServer().getServerTickManager().setTickRate(rate);
+            return null;
+        });
+    }
 
     /** Needs a world that comes or goes while the server runs; the others are there from its start on, see build.gradle. */
     void checkMaking(String name, Check check) {
@@ -653,8 +689,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     /** Finished, with a sign over the door and free places in front of the capsules. */
     private void bay(String name) throws Exception {
-        for (int attempt = 0; attempt < 10 && !onServer(() -> hasBay(name)); attempt++) Thread.sleep(1000);
-        isTrue(onServer(() -> hasBay(name)), "no finished bay");
+        built(() -> onServer(() -> hasBay(name)), "no finished bay");
         World world = world(name);
         Location sign = new Location(world, 3, 104, -12);
         String text = at(
@@ -1024,8 +1059,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 onServer(() -> !world.getPersistentDataContainer().has(mark)),
                 "there is a pad although " + feature + " was off");
         space("enable " + feature);
-        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(2000);
-        isTrue(isFinished(world, mark), "no finished pad");
+        built(() -> isFinished(world, mark), "no finished pad");
         int[] pad = onServer(() -> world.getPersistentDataContainer().get(mark, PersistentDataType.INTEGER_ARRAY));
         // The pad of Mars lies north of the middle of its station
         Location middle = new Location(world, pad[0], pad[1], pad[2] - (block == null ? 0 : 10));
@@ -1041,8 +1075,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
     private void tunnel() throws Exception {
         World world = Objects.requireNonNull(onServer(() -> world("test_moon")));
         NamespacedKey mark = new NamespacedKey("cyberente", "station_tunnel");
-        for (int attempt = 0; attempt < 10 && !isFinished(world, mark); attempt++) Thread.sleep(1000);
-        isTrue(isFinished(world, mark), "no finished tunnel");
+        built(() -> isFinished(world, mark), "no finished tunnel");
         int[] station = onServer(() -> world.getPersistentDataContainer()
                 .get(new NamespacedKey("cyberente", "moon_station"), PersistentDataType.INTEGER_ARRAY));
         Location door = new Location(world, station[0] + 39, station[1] + 1, station[2]);

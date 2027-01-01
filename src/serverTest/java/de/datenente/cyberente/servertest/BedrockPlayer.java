@@ -45,6 +45,9 @@ final class BedrockPlayer implements AutoCloseable {
     private static final String DIALOG = "ClientboundShowDialogPacket";
     private static final String CHAT = "ClientboundSystemChatPacket";
 
+    /** In a hint that comes some time after the join: it is no answer to what he does. */
+    private static final String ADDON = "CyberEnte-Addon";
+
     /** After the zeros of Floodgate, the number of the Xbox account. */
     private static final long XUID = 0x0009_0000_0000_0000L;
 
@@ -112,8 +115,11 @@ final class BedrockPlayer implements AutoCloseable {
     // region Forms and chat
     /** Runs the command as if he had typed it. */
     void command(String command) throws Exception {
-        forget();
-        this.client.act(() -> player().performCommand(command));
+        this.back = null;
+        this.client.act(() -> {
+            this.client.forgetPackets();
+            return player().performCommand(command);
+        });
     }
 
     /** Waits for a form with this text, that can be used on Bedrock; only a newer one than his last answer. */
@@ -153,10 +159,13 @@ final class BedrockPlayer implements AutoCloseable {
     @Nullable BedrockForm newest() throws Exception {
         long end = System.nanoTime() + QUIET_MILLIS * 1_000_000;
         while (System.nanoTime() < end) {
-            BedrockForm form = this.client.act(this::last);
+            boolean[] isTold = new boolean[1];
+            BedrockForm form = this.client.act(() -> {
+                isTold[0] = !lines().isEmpty();
+                return last();
+            });
             if (form != null) return form;
-            if (!chat().isEmpty()) return null;
-            Thread.sleep(20);
+            if (isTold[0]) return null;
         }
         return null;
     }
@@ -173,10 +182,10 @@ final class BedrockPlayer implements AutoCloseable {
      * @param back what Geyser shows again until the server sends something newer
      */
     void answer(@Nullable Object click, @Nullable BedrockForm back) throws Exception {
-        forget();
         this.back = back;
-        if (click == null) return;
         this.client.act(() -> {
+            this.client.forgetPackets();
+            if (click == null) return true;
             send(
                     "handleCustomClickAction",
                     "common.ServerboundCustomClickActionPacket",
@@ -188,14 +197,17 @@ final class BedrockPlayer implements AutoCloseable {
 
     /** Since his last answer or command. */
     String chat() throws Exception {
-        return this.client.act(() -> {
-            List<String> lines = new ArrayList<>();
-            for (Object sent : this.client.packets().toList()) {
-                if (!sent.getClass().getSimpleName().equals(CHAT)) continue;
-                lines.add((String) TestPlayer.call(TestPlayer.call(sent, "content"), "getString"));
-            }
-            return String.join("\n", lines);
-        });
+        return this.client.act(this::lines);
+    }
+
+    private String lines() throws ReflectiveOperationException {
+        List<String> lines = new ArrayList<>();
+        for (Object sent : this.client.packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals(CHAT)) continue;
+            String line = (String) TestPlayer.call(TestPlayer.call(sent, "content"), "getString");
+            if (!line.contains(ADDON)) lines.add(line);
+        }
+        return String.join("\n", lines);
     }
 
     void reads(String text) throws Exception {

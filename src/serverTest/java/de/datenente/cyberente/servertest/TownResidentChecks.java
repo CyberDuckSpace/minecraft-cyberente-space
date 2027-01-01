@@ -85,21 +85,23 @@ final class TownResidentChecks {
     private static final long MIDNIGHT = 18_000;
 
     private final SpaceServerTest server;
+    private final PaperFoliaTaskScheduler scheduler;
     private final AtomicBoolean enabled = new AtomicBoolean(true);
     private final TownBlueprint town = TownBlueprint.create();
     private Location middle;
     private Ducks ducks;
 
-    TownResidentChecks(SpaceServerTest server) {
+    /** @param scheduler for the ducks; who made it ends it */
+    TownResidentChecks(SpaceServerTest server, PaperFoliaTaskScheduler scheduler) {
         this.server = server;
+        this.scheduler = scheduler;
     }
 
     void run() {
         this.server.check("there is a town", this::build);
-        PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         RoleActions actions = new RoleActions();
-        this.ducks =
-                new Ducks(this.server, scheduler, new NpcViewers(player -> false, player -> false, player -> false));
+        this.ducks = new Ducks(
+                this.server, this.scheduler, new NpcViewers(player -> false, player -> false, player -> false));
         Residents residents =
                 new Residents(this.ducks, actions, new DuckSpeech(this.server.texts()), this.enabled::get);
         this.server.getServer().getPluginManager().registerEvents(this.ducks, this.server);
@@ -129,7 +131,6 @@ final class TownResidentChecks {
         });
         HandlerList.unregisterAll(this.ducks);
         HandlerList.unregisterAll(residents);
-        scheduler.shutdown();
         this.server.check("the town is left", () -> load(false));
     }
 
@@ -400,6 +401,8 @@ final class TownResidentChecks {
 
     private void time(long time) throws Exception {
         this.server.onServer(() -> {
+            // No monsters for the players of other checks
+            this.middle.getWorld().setSpawnFlags(false, true);
             this.middle.getWorld().setTime(time);
             return null;
         });

@@ -39,16 +39,16 @@ import org.bukkit.World;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** The board with the best times at the pond of {@link TownCableChecks}. */
+/** The board with the best times at the pond of a {@link CablePond}. */
 final class TownBoardChecks {
 
     /** Around the middle of the pond. */
     private static final int RADIUS = 40;
 
     private final SpaceServerTest server;
-    private final TownCableChecks pond;
+    private final CablePond pond;
 
-    TownBoardChecks(SpaceServerTest server, TownCableChecks pond) {
+    TownBoardChecks(SpaceServerTest server, CablePond pond) {
         this.server = server;
         this.pond = pond;
     }

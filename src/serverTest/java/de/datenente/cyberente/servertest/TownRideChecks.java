@@ -30,6 +30,8 @@ import de.datenente.cyberente.space.town.cable.CableStation;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.damage.DamageSource;
@@ -42,44 +44,105 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.util.Vector;
 
-/** Real players in the gondola of {@link TownCableChecks}. */
+/** Real players in the gondolas of {@link TownCableChecks}: wherever they get out, they always stand on a platform. */
 final class TownRideChecks {
 
     private final SpaceServerTest server;
-    private final TownCableChecks pond;
+    private final CablePond pond;
 
-    TownRideChecks(SpaceServerTest server, TownCableChecks pond) {
+    private TownRideChecks(SpaceServerTest server, CablePond pond) {
         this.server = server;
         this.pond = pond;
     }
 
-    void run() throws Exception {
-        try (TestPlayer first = TestPlayer.joined(this.server, "CableFirst");
-                TestPlayer second = TestPlayer.joined(this.server, "CableSecond")) {
-            ride(first, second);
-            // It is in the east now
-            seesCarts(first);
-            hitsCarts(first, second);
-            isHidden(first);
-            changesTheirMind(first);
-            isSwitchedQuickly(first);
-            getsOutOnTheWay(first);
-            losesTheGondola(first);
-            switchedOff(first);
-            stops(first);
-            isTeleported(first);
-            quits(first);
-            dies(first);
+    @FunctionalInterface
+    private interface Trip {
+        void make(TestPlayer guest) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface TripOfTwo {
+        void make(TestPlayer first, TestPlayer second) throws Exception;
+    }
+
+    /** What may happen at the same time, each at a pond of its own. */
+    static List<Consumer<CablePond>> rows(SpaceServerTest server) {
+        return Stream.<Consumer<TownRideChecks>>of(
+                        TownRideChecks::rideTogether,
+                        TownRideChecks::waiting,
+                        TownRideChecks::getOut,
+                        TownRideChecks::loseIt,
+                        TownRideChecks::goAway)
+                .<Consumer<CablePond>>map(row -> pond -> row.accept(new TownRideChecks(server, pond)))
+                .toList();
+    }
+
+    private void rideTogether() {
+        checkTwo("ride together", this::ride);
+        check("see mine carts only on Bedrock", this::seesCarts);
+        checkTwo("click on the mine carts", this::hitsCarts);
+    }
+
+    private void waiting() {
+        check("are invisible and do not give themselves away", this::isHidden);
+        check("get out before it goes", this::changesTheirMind);
+        check("are on the way when the town is switched off and on", this::isSwitchedQuickly);
+    }
+
+    private void getOut() {
+        check("get out on the way", this::getsOutOnTheWay);
+        check("are teleported on the way", this::isTeleported);
+        check("leave the server on the way and come back", this::quits);
+    }
+
+    private void loseIt() {
+        check("are on the way when the gondola goes", this::losesTheGondola);
+        check("are on the way when their seat goes", this::losesTheSeat);
+    }
+
+    private void goAway() {
+        check("are on the way when the town is switched off", this::switchedOff);
+        if (SpaceServerTest.FOLIA) {
+            this.server.skip(
+                    "people ride: they are on the way when the server stops",
+                    "Folia brings them back at the next join");
+        } else {
+            check("are on the way when the server stops", this::stops);
         }
-        BaseChecks.patiently(this.pond::isThere, "no gondola after all this");
+        check("die on the way", this::dies);
+    }
+
+    private void check(String what, Trip trip) {
+        this.server.check("people ride: they " + what, () -> {
+            try (TestPlayer guest = joined("First")) {
+                trip.make(guest);
+            }
+            BaseChecks.patiently(this.pond::isThere, "no gondola after this");
+        });
+    }
+
+    private void checkTwo(String what, TripOfTwo trip) {
+        check(what, first -> {
+            try (TestPlayer second = joined("Second")) {
+                trip.make(first, second);
+            }
+        });
+    }
+
+    private TestPlayer joined(String name) throws Exception {
+        return TestPlayer.joined(this.server, "Cable" + name + this.pond.number());
     }
 
     // region What they do
     /** Next to the gondola, wherever it waits. */
     private void goTo(TestPlayer guest) throws Exception {
         BaseChecks.patiently(this.pond::isThere, "no gondola to get in");
-        CableStation station = this.pond.offset(this.pond.carrier()).getX() < 0 ? CableStation.WEST : CableStation.EAST;
-        guest.teleport(this.pond.place(station.bell().up(0)).add(0.5, 0, -0.5));
+        guest.teleport(this.pond.place(side().bell().up(0)).add(0.5, 0, -0.5));
+    }
+
+    /** Where the gondola is. */
+    private CableStation side() throws Exception {
+        return this.pond.offset(this.pond.carrier()).getX() < 0 ? CableStation.WEST : CableStation.EAST;
     }
 
     private void board(TestPlayer guest) throws Exception {
@@ -152,6 +215,7 @@ final class TownRideChecks {
     // endregion
 
     private void ride(TestPlayer first, TestPlayer second) throws Exception {
+        CableStation from = side();
         goTo(first);
         goTo(second);
         Interaction box = this.pond.box();
@@ -175,14 +239,14 @@ final class TownRideChecks {
         isTrue(isRiding(first) && isRiding(second), "somebody is lost");
         standsOnPlatform(first, "after the ride");
         standsOnPlatform(second, "after the ride");
-        this.pond.waitsAt(TownCableChecks.EAST);
+        this.pond.waitsAt(from.other());
         boolean isEast = this.pond.offset(first.act(first::player)).getX() > 0;
-        isTrue(isEast, "back where the ride began");
+        isTrue(isEast == (from == CableStation.WEST), "back where the ride began");
     }
 
     /** Bedrock shows no block displays: there everybody sits in a mine cart, but only there. */
     private void seesCarts(TestPlayer java) throws Exception {
-        try (TestPlayer guest = TestPlayer.joined(this.server, TownCableChecks.ON_BEDROCK)) {
+        try (TestPlayer guest = TestPlayer.joined(this.server, CablePond.ON_BEDROCK)) {
             goTo(guest);
             goTo(java);
             BaseChecks.patiently(() -> carts(guest) == 4, "not all mine carts");
@@ -248,17 +312,11 @@ final class TownRideChecks {
             return null;
         });
         standsOnPlatform(first, "after a click on a cart");
-        goTo(second);
-        backTo(CableStation.EAST);
-    }
-
-    private void backTo(CableStation station) throws Exception {
-        this.pond.call(station.bell());
-        this.pond.waitsAt(station == CableStation.EAST ? TownCableChecks.EAST : TownCableChecks.WEST);
     }
 
     /** The gondola would give them away. */
     private void isHidden(TestPlayer guest) throws Exception {
+        CableStation from = side();
         goTo(guest);
         Interaction box = this.pond.box();
         this.pond.hide(guest.act(() -> guest.player().getName()));
@@ -268,16 +326,17 @@ final class TownRideChecks {
         });
         isTrue(!isRiding(guest), "an invisible player rides");
         guest.act(() -> {
-            guest.rightClick(this.pond.place(CableStation.WEST.bell()).getBlock());
+            guest.rightClick(this.pond.place(from.other().bell()).getBlock());
             return null;
         });
         Thread.sleep(3000);
-        this.pond.waitsAt(TownCableChecks.EAST);
+        this.pond.waitsAt(from);
         this.pond.hide("");
     }
 
     /** Off and on again at once: the town tells of itself once more. */
     private void isSwitchedQuickly(TestPlayer guest) throws Exception {
+        CableStation from = side();
         boardAndGo(guest);
         guest.act(() -> {
             this.pond.enable(false);
@@ -288,15 +347,18 @@ final class TownRideChecks {
         Thread.sleep(500);
         isTrue(isRiding(guest), "thrown out");
         standsOnPlatform(guest, "after switching the town off and on");
-        backTo(CableStation.EAST);
+        // It still comes when somebody calls
+        this.pond.call(from.bell());
+        this.pond.waitsAt(from);
     }
 
     private void changesTheirMind(TestPlayer guest) throws Exception {
+        CableStation from = side();
         board(guest);
         leave(guest);
         standsOnPlatform(guest, "before the ride");
         Thread.sleep(5000);
-        this.pond.waitsAt(TownCableChecks.EAST);
+        this.pond.waitsAt(from);
     }
 
     private void leave(TestPlayer guest) throws Exception {
@@ -304,13 +366,15 @@ final class TownRideChecks {
     }
 
     private void getsOutOnTheWay(TestPlayer guest) throws Exception {
+        CableStation from = side();
         boardAndGo(guest);
         leave(guest);
         standsOnPlatform(guest, "after getting out over the pond");
-        this.pond.waitsAt(TownCableChecks.WEST);
+        this.pond.waitsAt(from.other());
     }
 
     private void losesTheGondola(TestPlayer guest) throws Exception {
+        CableStation from = side();
         boardAndGo(guest);
         Pig carrier = this.pond.carrier();
         guest.act(() -> {
@@ -319,7 +383,11 @@ final class TownRideChecks {
         });
         standsOnPlatform(guest, "after the gondola was removed");
         // Where it wanted to go
-        this.pond.waitsAt(TownCableChecks.EAST);
+        this.pond.waitsAt(from.other());
+    }
+
+    private void losesTheSeat(TestPlayer guest) throws Exception {
+        CableStation from = side();
         boardAndGo(guest);
         Entity seat = guest.act(() -> guest.player().getVehicle());
         guest.act(() -> {
@@ -327,7 +395,7 @@ final class TownRideChecks {
             return null;
         });
         standsOnPlatform(guest, "after the seat was removed");
-        this.pond.waitsAt(TownCableChecks.WEST);
+        this.pond.waitsAt(from.other());
     }
 
     private void switchedOff(TestPlayer guest) throws Exception {
@@ -341,11 +409,6 @@ final class TownRideChecks {
 
     /** What the plugin does when the server stops. */
     private void stops(TestPlayer guest) throws Exception {
-        if (SpaceServerTest.FOLIA) {
-            this.server.skip(
-                    "nobody is over the pond when the server stops", "Folia brings them back at the next join");
-            return;
-        }
         boardAndGo(guest);
         guest.act(() -> {
             this.pond.cars().close();

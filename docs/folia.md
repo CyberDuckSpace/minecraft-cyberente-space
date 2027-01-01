@@ -80,4 +80,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 - **Welten:** Im Betrieb legt Folia keine an, beim Start aber jede Dimension eines Datapacks. `prepareWorlds` in `build.gradle` schreibt sie, samt Generator in der `bukkit.yml`.
   Sie heißen `world_minecraft_<name>`, also immer über `SpaceServerTest.world(name)` holen.
 - **Threads:** Was ein Spieler tut, läuft in `player.act(…)`, Blöcke und Entities in `at(ort, …)`.
+- **Gleichzeitig** läuft, was sich nicht stört: `together(…)` gibt jeder Reihe einen eigenen Ort und eigene Spieler, geschaltet wird darin nichts. So hat jede Reihe der Teichbahn
+  ihren eigenen Teich (`CablePond`).
+- **Warten:** immer auf das Ereignis (`eventually`), nie eine feste Zeit, außer wenn nichts passieren darf. Auf ein Bauwerk wartet `built(…)`, auf Paper laufen die Ticks solange schneller.
 - **Ausgelassen** wird, was Welten im Betrieb anlegt, löscht oder entlädt, dazu Rennen (eigene Welt je Server) und der Halt der Teichbahn beim Stopp. Jede Lücke steht mit Grund als `SKIP` im Ergebnis.

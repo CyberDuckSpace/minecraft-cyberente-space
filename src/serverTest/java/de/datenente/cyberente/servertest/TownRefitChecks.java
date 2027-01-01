@@ -32,7 +32,10 @@ import de.datenente.cyberente.space.town.build.Refit;
 import de.datenente.cyberente.space.town.build.Refit.Change;
 import de.datenente.cyberente.space.town.cable.CableStation;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -40,6 +43,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.sign.Side;
@@ -67,7 +71,7 @@ final class TownRefitChecks {
     }
 
     void run() throws Exception {
-        BaseChecks.patiently(this::isMarked, "a new town has no cable car");
+        this.server.built(this::isMarked, "a new town has no cable car");
         goBack();
         Change touched = touched().changes().getFirst();
         set(touched, Material.DIAMOND_BLOCK.createBlockData());
@@ -75,10 +79,10 @@ final class TownRefitChecks {
         switchOn();
         for (Refit refit : this.refits) {
             boolean isTouched = refit.equals(touched());
-            for (Change change : refit.changes()) {
-                if (change.equals(touched)) continue;
-                is(change, isTouched ? change.before() : change.now());
-            }
+            List<Change> untouched = refit.changes().stream()
+                    .filter(change -> !change.equals(touched))
+                    .toList();
+            are(untouched, isTouched ? Change::before : Change::now);
         }
         isTrue(type(touched) == Material.DIAMOND_BLOCK, "what a player has built is gone");
         for (BlockPos sign : signs().toList()) {
@@ -90,7 +94,7 @@ final class TownRefitChecks {
         set(touched, data(touched.before()));
         unmark();
         switchOn();
-        for (Refit refit : this.refits) for (Change change : refit.changes()) is(change, change.now());
+        for (Refit refit : this.refits) are(refit.changes(), Change::now);
         Location dock = place(new BlockPos(-15, 9, 4));
         // As if somebody was near
         load(dock, true);
@@ -108,7 +112,9 @@ final class TownRefitChecks {
     /** To what 2.7.0 has built. */
     private void goBack() throws Exception {
         this.server.space("disable duck_town");
-        for (Refit refit : this.refits) for (Change change : refit.changes()) set(change, data(change.before()));
+        for (Refit refit : this.refits) {
+            each(refit.changes(), (change, block) -> block.setBlockData(data(change.before()), false));
+        }
         for (BlockPos sign : signs().toList()) {
             at(sign, place -> {
                 Sign state = (Sign) place.getBlock().getState();
@@ -124,7 +130,7 @@ final class TownRefitChecks {
     private void switchOn() throws Exception {
         this.server.space("disable duck_town");
         this.server.space("enable duck_town");
-        BaseChecks.patiently(this::isMarked, "the cable car is not built");
+        this.server.built(this::isMarked, "the cable car is not built");
     }
 
     // region World
@@ -155,9 +161,32 @@ final class TownRefitChecks {
                                 .toList());
     }
 
-    private void is(Change change, String wanted) throws Exception {
-        BlockData present = at(change.pos(), place -> place.getBlock().getBlockData());
-        isTrue(present.equals(data(wanted)), wanted + " is " + present.getAsString() + " at " + change.pos());
+    private void are(List<Change> changes, Function<Change, String> wanted) throws Exception {
+        each(changes, (change, block) -> {
+            BlockData present = block.getBlockData();
+            String right = wanted.apply(change);
+            isTrue(present.equals(data(right)), right + " is " + present.getAsString() + " at " + change.pos());
+        });
+    }
+
+    /** All blocks of a chunk in one tick. */
+    private void each(List<Change> changes, BiConsumer<Change, Block> action) throws Exception {
+        Location middle = place(new BlockPos(0, 0, 0));
+        Map<List<Integer>, List<Change>> chunks = changes.stream().collect(Collectors.groupingBy(change -> {
+            Location place = at(middle, change.pos());
+            return List.of(place.getBlockX() >> 4, place.getBlockZ() >> 4);
+        }));
+        for (List<Change> chunk : chunks.values()) {
+            at(chunk.getFirst().pos(), first -> {
+                chunk.forEach(
+                        change -> action.accept(change, at(middle, change.pos()).getBlock()));
+                return null;
+            });
+        }
+    }
+
+    private static Location at(Location middle, BlockPos pos) {
+        return middle.clone().add(pos.x(), pos.y(), pos.z());
     }
 
     private Material type(Change change) throws Exception {
