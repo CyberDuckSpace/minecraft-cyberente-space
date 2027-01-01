@@ -116,13 +116,6 @@ public enum ShipKind {
         this.ability = ability;
     }
 
-    /** From {@code /vehicle}: the short word, or the id. */
-    static Optional<ShipKind> byWord(String word) {
-        return Arrays.stream(values())
-                .filter(kind -> kind.word().equals(word) || kind.id.equals(word))
-                .findFirst();
-    }
-
     static Optional<ShipKind> parse(String id) {
         for (ShipKind kind : values()) {
             if (kind.id.equals(id)) return Optional.of(kind);
@@ -157,11 +150,6 @@ public enum ShipKind {
     /** The name of its item in {@code /give} as {@code cyberente:<id>}, of its recipe and, with the colour, of its item model. */
     public String id() {
         return this.id;
-    }
-
-    /** The id without its prefix, for {@code /vehicle}. */
-    String word() {
-        return this.id.substring(this.id.indexOf('_') + 1);
     }
 
     /** The colour of a new one; null for the UFO, which has none until somebody paints it. */
