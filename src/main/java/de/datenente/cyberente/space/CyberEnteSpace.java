@@ -186,6 +186,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                         compass,
                         bases,
                         bases.directory()::runway,
+                        bases.directory()::pads,
                         services.getTravelFade(),
                         config),
                 moon.station(),

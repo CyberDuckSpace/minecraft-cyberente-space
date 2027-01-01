@@ -29,6 +29,8 @@ Alle Fahrzeuge (Autos, Boote, UFO, Raumschiffe, Flugzeuge) sagen auf dieselbe We
 VehicleTool.of(VehicleAction.ROCKET, this::count, this::fire).when(this.rockets::isEnabled)
 ```
 
+**Angebot auf Zeit:** `PARK` hat keinen Platz in `ControlGroup`. `VehicleTools` zeigt es auf dem achten Platz der Leiste, solange es da ist, und dessen Taste löst es sofort aus.
+
 **Neues Fahrzeug:** `Vehicle` und `Fleet` umsetzen, im Konstruktor `VehicleTools` mit seiner `ControlGroup` und seinen Aktionen anlegen und die Flotte in `VehicleModule#open` anmelden.
 
 **Mit Absicht nicht vereinheitlicht:** Licht (geht von selbst an), Rammen und Schwimmen und `ShipAbility`, also was nur Raumschiffe brauchen, etwa Laderaum, Tiere und Reisen.

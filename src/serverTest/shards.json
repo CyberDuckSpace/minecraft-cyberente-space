@@ -1,5 +1,5 @@
 {
-  "leastChecks": {"paper": 590, "folia": 556},
+  "leastChecks": {"paper": 596, "folia": 562},
   "shards": {
     "main-world": [],
     "town": ["town"],
@@ -9,7 +9,7 @@
     ],
     "stations": ["world-change", "life", "station-suit", "station-missions", "station-compass", "station-storage", "bedrock"],
     "vehicles": [
-      "flags", "station-shops", "cars", "turret", "ufos", "ships", "parking", "owners", "backups", "races", "freighter", "shop",
+      "flags", "station-shops", "cars", "turret", "ufos", "ships", "parking", "parking-help", "owners", "backups", "races", "freighter", "shop",
       "storage", "auction", "trade", "recipes", "lucky", "games"
     ],
     "items": [

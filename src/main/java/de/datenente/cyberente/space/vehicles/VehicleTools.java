@@ -66,6 +66,12 @@ final class VehicleTools {
     /** The slot with the own item of the driver. */
     static final int OWN_SLOT = VehicleBar.SLOTS;
 
+    /**
+     * What is only offered for a moment has the last place of the bar. Its key or a tap uses it at once, and the mouse wheel does
+     * not get there: it stays within the others.
+     */
+    private static final int OFFER_SLOT = VehicleBar.SLOTS - 1;
+
     /** Where Bedrock drivers rest. */
     private static final int REST_SLOT = 0;
 
@@ -178,6 +184,30 @@ final class VehicleTools {
         return places.stream().limit(VehicleBar.SLOTS - 1L).map(this.tools::get).toList();
     }
 
+    /**
+     * What is offered at the moment, if its slot is free. The one before has to be empty for Java, or the wheel would use it on the
+     * way to the own item.
+     */
+    private Optional<VehicleTool> offer() {
+        return hasOfferSlot() && has(VehicleAction.PARK)
+                ? Optional.of(this.tools.get(VehicleAction.PARK))
+                : Optional.empty();
+    }
+
+    /** Whether the driver can use an offer with a single key; if not, it is only in the menu. */
+    boolean hasOfferSlot() {
+        return (this.bedrock ? places() : slots()).size() < OFFER_SLOT;
+    }
+
+    /** @return whether this slot was an offer and not one of the others */
+    private boolean takeOffer(Player player, int slot) {
+        // From the own item the wheel gets there as well
+        if (slot != OFFER_SLOT || this.ownItem || hasJustGotIn()) return false;
+        Optional<VehicleTool> offer = offer();
+        offer.ifPresent(tool -> use(player, tool, true));
+        return offer.isPresent();
+    }
+
     /** The tool in the hand. Fewer than before if one was switched off. */
     private @Nullable VehicleTool chosenTool() {
         List<VehicleTool> slots = slots();
@@ -246,6 +276,7 @@ final class VehicleTools {
      * @return the slot where they are now
      */
     int turn(Player player, int slot) {
+        if (takeOffer(player, slot)) return isBedrock(player) ? REST_SLOT : this.chosen;
         if (isBedrock(player)) return tap(player, slot);
         VehicleTool old = chosenTool();
         int before = this.ownItem ? OWN_SLOT : this.chosen;
@@ -393,6 +424,10 @@ final class VehicleTools {
         for (VehicleTool tool : bedrock ? places() : slots()) {
             pictures.add(new VehicleBar.Picture(tool.action().icon(), name(tool), needle(player, tool)));
         }
+        offer().ifPresent(tool -> {
+            while (pictures.size() < OFFER_SLOT) pictures.add(null);
+            pictures.add(new VehicleBar.Picture(tool.action().icon(), name(tool), null));
+        });
         if (pictures.equals(this.drawn)) return;
         this.drawn = pictures;
         this.withoutBar = !this.services.bar().show(player, pictures, bedrock);
@@ -421,6 +456,8 @@ final class VehicleTools {
             String key = tool == inHand ? "ship.tools.chosen" : "ship.tools.other";
             names.add(this.services.messages().text(key, number++, name(tool)));
         }
+        offer().ifPresent(tool ->
+                names.add(this.services.messages().text("ship.tools.other", OFFER_SLOT + 1, name(tool))));
         return Component.join(JoinConfiguration.separator(Component.text("   ")), names);
     }
     // endregion
