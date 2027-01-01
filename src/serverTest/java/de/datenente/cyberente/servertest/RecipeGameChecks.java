@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -85,11 +86,14 @@ final class RecipeGameChecks {
     }
 
     /** The other checks need it. */
-    void starts() {
+    void starts(String lobby) {
         this.server.check("admins cannot take worlds that belong to something else", () -> {
             World main = this.server.onServer(() -> Bukkit.getWorlds().getFirst());
-            for (String taken :
-                    List.of(main.getName(), SpaceServerTest.world("lobby").getName())) {
+            // The lobby can be the main world
+            for (String taken : Stream.of(main, SpaceServerTest.world(lobby))
+                    .distinct()
+                    .map(World::getName)
+                    .toList()) {
                 String answer = this.server.answer("game recipes admin reshuffle " + taken + " 1");
                 isTrue(answer.contains("gehört schon"), taken + ": " + answer);
                 isTrue(!worlds().hasRandomRecipes(taken), taken + " has random recipes");

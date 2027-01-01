@@ -83,6 +83,7 @@ final class StationServerChecks {
         });
         new RaceChecks(this.server).switched(MAIN);
         new LuckyChecks(this.server).run(MAIN);
+        new RecipeChecks(this.server).run(MAIN);
         this.server.check("/spawn leads into the hall from every world, /back returns", this::travels);
         this.server.check("who dies without a bed wakes up in the hall", () -> dies(false));
         this.server.check("with the station as home new players start in the hall, too", () -> {

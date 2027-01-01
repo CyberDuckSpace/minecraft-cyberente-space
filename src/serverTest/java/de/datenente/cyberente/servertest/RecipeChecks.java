@@ -35,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -177,7 +178,7 @@ final class RecipeChecks {
             this.server.space("disable worlds");
         });
         RecipeGameChecks game = new RecipeGameChecks(this.server);
-        game.starts();
+        game.starts(lobby);
         with("crafting with random recipes is like in the game", this::likeTheGame);
         with("a shift click with results that do not stack", this::unstackable);
         with("another plugin can forbid it", this::cancelled);
@@ -191,7 +192,9 @@ final class RecipeChecks {
         RecipeWorldChecks around = new RecipeWorldChecks(this.server, this);
         with("special recipes keep what the items have", around::special);
         with("a crafter gives the other item", around::crafter);
-        with("nobody and nothing leaves through a portal", around::portals);
+        String portals = "nobody and nothing leaves through a portal";
+        if (Bukkit.getAllowNether()) with(portals, around::portals);
+        else this.server.skip(portals, "no portal of the game leads anywhere here");
         game.run(lobby);
         this.server.check("random recipes are switched off again", () -> {
             this.server.space("disable recipes");
