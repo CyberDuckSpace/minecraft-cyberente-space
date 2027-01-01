@@ -102,6 +102,8 @@ final class RecipeStay implements Listener {
     private static Location ground(Location spawn) {
         Location middle = spawn.toCenterLocation();
         middle.setY(spawn.getBlockY());
+        // After a death far away: without its chunk no place would count as free
+        middle.getChunk();
         return SafePlace.near(middle).orElseGet(() -> {
             middle.setY(spawn.getWorld().getHighestBlockYAt(middle) + 1.0);
             return middle;
