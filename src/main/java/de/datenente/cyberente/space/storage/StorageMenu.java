@@ -206,7 +206,7 @@ final class StorageMenu {
                         visit.place()));
     }
 
-    private void confirm(Visit visit, StationBase base, Step step, String price) {
+    private void confirm(Visit visit, StationBase base, Step step, Component price) {
         this.windows.show(
                 visit.player(),
                 this.messages.text("storage.menu.title", base.name()),
@@ -223,7 +223,7 @@ final class StorageMenu {
         Player player = visit.player();
         this.till.buy(player, base.id(), step, result -> {
             // Also in the chat, where it stays
-            player.sendMessage(result);
+            player.sendMessage(this.messages.shownTo(player, result));
             if (this.desk.canReach(player, visit.place())) show(visit, base, result);
         });
     }

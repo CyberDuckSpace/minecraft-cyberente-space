@@ -69,7 +69,7 @@ final class OrderTexts {
     List<Component> describe(Order order, List<ItemStack> goods, MoneyService service) {
         List<Component> text = new ArrayList<>();
         text.add(this.messages.text("freight.order.customer", order.crate().ownerName()));
-        text.add(this.messages.text("freight.order.wage", service.format(order.wage())));
+        text.add(this.messages.text("freight.order.wage", service.text(order.wage())));
         text.add(this.messages.text("freight.order.from", place(order.crate())));
         text.add(this.messages.text(
                 "freight.order.to", this.bases.find(order.base()).name()));

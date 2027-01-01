@@ -147,13 +147,13 @@ final class FlagShopMenu {
         if (design == null) return;
         withMoney(player, (service, balance) -> {
             Menu.Builder menu = Menu.list(Component.text(design.name()))
-                    .text(this.messages.text("shop.menu.balance", service.formatBoth(balance)))
+                    .text(this.messages.text("shop.menu.balance", service.textBoth(balance)))
                     .back(clicker -> showFlags(clicker, counter));
             for (FlagItem.Size size : FlagItem.Size.values()) {
                 Component label = this.messages.text(
                         "shop.menu.one",
                         name(size),
-                        service.format(this.goods.prices().of(size)));
+                        service.text(this.goods.prices().of(size)));
                 menu.button(MenuEntry.of(
                                 label,
                                 MenuIcon.of(this.goods.create(design, size)),
@@ -173,11 +173,11 @@ final class FlagShopMenu {
             Menu.Builder menu = Menu.list(Component.text(design.name()));
             if (result != null) menu.text(result);
             menu.text(this.messages.text("flag-shop.size", name(size), blocks(design, size)))
-                    .text(this.messages.text("shop.menu.balance", service.formatBoth(balance)))
+                    .text(this.messages.text("shop.menu.balance", service.textBoth(balance)))
                     .button(MenuEntry.of(
                             this.messages.text(
                                     "shop.menu.buy-one",
-                                    service.format(this.goods.prices().of(size))),
+                                    service.text(this.goods.prices().of(size))),
                             MenuIcon.of(this.goods.create(design, size)),
                             clicker -> buy(clicker, counter, id, size)))
                     .back(clicker -> showSizes(clicker, counter, id));

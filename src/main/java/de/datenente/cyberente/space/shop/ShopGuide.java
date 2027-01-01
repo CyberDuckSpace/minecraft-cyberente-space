@@ -83,7 +83,7 @@ final class ShopGuide implements ToolShop {
             return offers(this.groups.get(), item)
                     .min(cheapest)
                     .map(offer -> this.messages.text(
-                            "shop.where.anywhere", service.get().format(offer.price())));
+                            "shop.where.anywhere", service.get().text(offer.price())));
         }
         ShopStation here = ShopStation.of(player.getWorld());
         Set<ShopStation> open = this.stations.get().collect(Collectors.toSet());
@@ -96,7 +96,7 @@ final class ShopGuide implements ToolShop {
                 .map(found -> this.messages.text(
                         "shop.where.station",
                         this.messages.text(found.station().nameKey()),
-                        service.get().format(found.offer().price())));
+                        service.get().text(found.offer().price())));
     }
 
     private Stream<ShopOffer> offers(List<ShopGroup> groups, String item) {

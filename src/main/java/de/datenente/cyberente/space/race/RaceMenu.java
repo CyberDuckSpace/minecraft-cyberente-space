@@ -174,7 +174,7 @@ final class RaceMenu {
                             "race.menu.stake",
                             settings.stake() == 0
                                     ? this.messages.text("race.menu.stake-none")
-                                    : Component.text(money.format(settings.stake())),
+                                    : money.text(settings.stake()),
                             Material.GOLD_NUGGET,
                             settings.withNextStake()));
             changes.add(
@@ -248,7 +248,7 @@ final class RaceMenu {
                 this.messages.text("race.menu.laps-short", settings.laps()));
         Stream<Component> stake = this.cashier.money().stream()
                 .filter(money -> settings.stake() > 0)
-                .map(money -> this.messages.text("race.menu.stake", money.format(settings.stake())));
+                .map(money -> this.messages.text("race.menu.stake", money.text(settings.stake())));
         List<Component> all =
                 Stream.of(course, rest, stake).flatMap(parts -> parts).toList();
         return Component.join(JoinConfiguration.commas(true), all);

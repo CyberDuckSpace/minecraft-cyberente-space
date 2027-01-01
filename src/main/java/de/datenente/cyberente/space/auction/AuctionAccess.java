@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 /**
@@ -67,8 +68,8 @@ public final class AuctionAccess {
     /** What a player has at this moment. */
     public record Visit(MoneyService service, long balance) {
 
-        public String money() {
-            return this.service.formatBoth(this.balance);
+        public Component money() {
+            return this.service.textBoth(this.balance);
         }
     }
 

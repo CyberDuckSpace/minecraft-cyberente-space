@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import java.util.UUID;
@@ -33,13 +34,15 @@ import org.bukkit.entity.Player;
 final class OnlineSellers implements SaleTill.Sellers {
 
     private final WaitingRoom room;
+    private final Messages messages;
 
-    OnlineSellers(TaskScheduler scheduler) {
+    OnlineSellers(TaskScheduler scheduler, Messages messages) {
+        this.messages = messages;
         this.room = new WaitingRoom(scheduler);
     }
 
     PlayerSeller of(Player player) {
-        return new PlayerSeller(player, this.room.of(player));
+        return new PlayerSeller(player, this.room.of(player), this.messages);
     }
 
     @Override

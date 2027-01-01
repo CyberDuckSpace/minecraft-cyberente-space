@@ -76,8 +76,8 @@ final class StorageTill {
     }
 
     /** Empty while the money is switched off. */
-    Optional<String> price(Step step) {
-        return this.money.get().map(service -> service.format(step.price()));
+    Optional<Component> price(Step step) {
+        return this.money.get().map(service -> service.text(step.price()));
     }
 
     /** @param answer what happened, on the player's thread */
@@ -116,8 +116,8 @@ final class StorageTill {
                     if (!booking.isDone()) {
                         return CompletableFuture.completedFuture(this.messages.text(
                                 "storage.buy.not-enough",
-                                service.format(step.price()),
-                                service.formatBoth(booking.balance())));
+                                service.text(step.price()),
+                                service.textBoth(booking.balance())));
                     }
                     return this.database
                             .finishPurchase(order.player(), order.base(), step, order.key())
@@ -128,7 +128,7 @@ final class StorageTill {
                                         "storage.grow.done",
                                         step.page(),
                                         step.slots(),
-                                        service.formatShort(booking.balance()));
+                                        service.textShort(booking.balance()));
                             });
                 });
     }
