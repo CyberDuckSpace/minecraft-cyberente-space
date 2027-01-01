@@ -56,6 +56,9 @@ public final class AuctionModule {
     /** Tables it needs in the database of the storage. */
     public static final List<Class<?>> ENTITIES = List.of(SQLOffer.class);
 
+    /** Word for {@code /npc create}. */
+    public static final String NPC_KIND = Auctioneer.KIND;
+
     /** What it needs of the plugins. */
     public record Services(
             JavaPlugin plugin,

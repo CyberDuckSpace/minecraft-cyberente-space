@@ -30,9 +30,12 @@ import io.papermc.paper.registry.RegistryKey;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -77,6 +80,9 @@ public class LobbyGenerator extends ChunkGenerator {
     /** Chunks are generated on several threads. */
     private final Map<String, BlockData> parsed = new ConcurrentHashMap<>();
 
+    /** Worlds whose outer ring is finished. */
+    private final Set<UUID> withOuterDocks = ConcurrentHashMap.newKeySet();
+
     public LobbyGenerator() {
         this(Bukkit::createBlockData);
     }
@@ -91,12 +97,26 @@ public class LobbyGenerator extends ChunkGenerator {
         return world.getGenerator() instanceof LobbyGenerator;
     }
 
-    /** The landing places of a lobby, the best one first: standing in the middle of each dock. */
+    /**
+     * The landing places of a lobby, the best one first: standing in the middle of each dock. Those of the outer ring come last, as
+     * the way from there is longer. From any thread.
+     */
     public static List<Location> docks(World world) {
-        return LobbyBlueprint.DOCKS.stream()
-                .map(LobbyBlueprint.Dock::center)
-                .map(dock -> standing(world, new BlockPos(dock.x(), 1, dock.z())))
-                .toList();
+        Stream<BlockPos> docks =
+                LobbyBlueprint.DOCKS.stream().map(dock -> dock.center().up(1));
+        if (world.getGenerator() instanceof LobbyGenerator lobby && lobby.hasOuterDocks(world)) {
+            docks = Stream.concat(docks, OuterRingBlueprint.docks().stream());
+        }
+        return docks.map(dock -> standing(world, dock)).toList();
+    }
+
+    boolean hasOuterDocks(World world) {
+        return this.withOuterDocks.contains(world.getUID());
+    }
+
+    /** From now on ships also land on the outer ring of this lobby. */
+    static void openOuterDocks(World world) {
+        if (world.getGenerator() instanceof LobbyGenerator lobby) lobby.withOuterDocks.add(world.getUID());
     }
 
     /** Where the shopkeeper of a lobby stands. */

@@ -205,7 +205,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         context.listen(markers);
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
-        GamesModule games = worlds.games(npcs, gear.pack()::hasGames);
+        GamesModule games = worlds.games(lobby, npcs, gear.pack()::hasGames);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
         TradeSetup tradeSetup = new TradeSetup(context, moon, markers);
         this.trade = tradeSetup;
@@ -260,6 +260,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
         BaseActions baseActions =
                 bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
+        bases.clerk(baseActions, markers);
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),

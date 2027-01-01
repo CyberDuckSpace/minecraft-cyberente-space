@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.bases;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.compass.PlaceList;
 import de.datenente.cyberente.space.compass.ShipHint;
@@ -42,6 +43,9 @@ import de.datenente.cyberente.space.moon.station.PadBuilder;
 import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.moon.station.StationWings;
 import de.datenente.cyberente.space.moon.station.StationZone;
+import de.datenente.cyberente.space.npc.KindMarker;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.warps.StationWarps;
 import de.datenente.cyberente.warps.Warps;
@@ -63,6 +67,9 @@ import org.bukkit.plugin.java.JavaPlugin;
  * new is built and the warps are hidden; what stands there stays, except for broken bases with its protection.
  */
 public final class BaseModule implements PlaceList {
+
+    /** Word of the NPC for {@code /npc create}. */
+    public static final String NPC_KIND = BaseClerk.KIND;
 
     private final Services services;
     private final StationZone zone;
@@ -205,6 +212,13 @@ public final class BaseModule implements PlaceList {
                 new BaseMenu.Travel(this.services.warps(), this.services.canWarp()),
                 extra);
         return new BaseActions(messages, this.known, this.guide, menu);
+    }
+
+    /** From now on there are NPCs that open the list. */
+    public void clerk(BaseActions actions, NpcMarkers markers) {
+        Npcs npcs = this.services.core().getNpcs();
+        npcs.register(new BaseClerk(this.services.messages(), actions));
+        listen(this.services, new KindMarker(npcs, markers, BaseClerk.KIND, NpcMarker.GUIDE, this::isOn));
     }
 
     /** {@code /bases}. */

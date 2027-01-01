@@ -29,7 +29,7 @@ import org.bukkit.util.Vector;
 /** The space around the station of a lobby that nobody should leave: a cylinder with room for ships at the docks. */
 public final class LobbyBounds {
 
-    static final int RADIUS = LobbyBlueprint.RADIUS + 20;
+    static final int RADIUS = OuterRingBlueprint.RADIUS + 20;
     static final int TOP = LobbyGenerator.FLOOR_Y + 50;
 
     /** Below the station, long before the void would hurt. */

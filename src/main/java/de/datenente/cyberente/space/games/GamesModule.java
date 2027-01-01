@@ -31,6 +31,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.GamesCorner;
+import de.datenente.cyberente.space.lobby.LobbyExpansion;
 import de.datenente.cyberente.space.lobby.LobbyPlaces;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.npc.NpcPerson;
@@ -58,6 +59,7 @@ public final class GamesModule {
             TaskScheduler scheduler,
             Messages messages,
             Features features,
+            LobbyExpansion station,
             StationNpcs npcs) {}
 
     /**
@@ -120,6 +122,7 @@ public final class GamesModule {
     }
 
     private void moveIn(World lobby) {
+        this.services.station().joinGames(lobby);
         for (Host host : this.hosts) {
             this.places.find(
                     lobby,

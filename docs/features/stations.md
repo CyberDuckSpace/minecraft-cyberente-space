@@ -116,6 +116,7 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 | Zielflagge `races` | Turbo | 7.1.0 |
 | Münze `bank` | Bank-NPC von Core (`/npc create bank`), solange die Bank an ist | 6.7.0 |
 | Hammer `auction` | Auktionator (`/npc create auction`), solange Auktionshaus oder Abholaufträge an sind | 7.1.0 |
+| Wimpel `guide` | „Basen“ in der Space Station (`/npc create bases`) | 6.7.0 |
 
 - **Auch aufgestellte** (`/npc create shop`, `sell`, `flags`, `lucky`, `recipes`, `race`) haben es, aber nur, solange ihre Funktion an ist. Gefangene der Missionen haben keins.
 - **Java** mit Pack sieht ein `ItemDisplay`, das zum Spieler schaut. **Bedrock** mit Pack sieht einen unsichtbaren Rüstungsständer mit dem Zeichen; es dreht sich langsam, denn das Pack weiß

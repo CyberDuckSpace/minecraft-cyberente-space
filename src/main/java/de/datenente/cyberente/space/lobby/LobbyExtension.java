@@ -31,11 +31,13 @@ import de.datenente.cyberente.space.moon.station.StationChunks.Placement;
 import de.datenente.cyberente.space.moon.station.StationSite.ChunkPos;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -50,6 +52,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Builds something onto the lobby that its generator does not know, once per lobby world, in new ones and in those from
@@ -65,10 +68,13 @@ final class LobbyExtension implements Listener {
      *
      * @param name for the log
      * @param key on the world: whether it is finished; there is none as long as this is missing
-     * @param blocks relative to the center of the lobby like {@link LobbyBlueprint}
-     * @param before what has to be there, otherwise somebody has changed it
+     * @param layout for a world, only asked while it is not finished there
      */
-    record Plan(String name, NamespacedKey key, Map<BlockPos, String> blocks, Map<BlockPos, String> before) {
+    record Plan(String name, NamespacedKey key, Function<World, Layout> layout) {
+
+        Plan(String name, NamespacedKey key, Map<BlockPos, String> blocks, Map<BlockPos, String> before) {
+            this(name, key, lobby -> new Layout(blocks, before));
+        }
 
         /** Onto a lobby as its generator makes it. */
         Plan(String name, NamespacedKey key, Map<BlockPos, String> blocks) {
@@ -76,7 +82,17 @@ final class LobbyExtension implements Listener {
         }
     }
 
-    /** Learns that it is there, or that there will be none because players have built there. */
+    /**
+     * Both relative to the center of the lobby like {@link LobbyBlueprint}.
+     *
+     * @param before what has to be there, otherwise somebody has changed it
+     */
+    record Layout(Map<BlockPos, String> blocks, Map<BlockPos, String> before) {}
+
+    /**
+     * Learns that it is there, or that it is not: because players have built there, or something went wrong and the next start tries
+     * it again.
+     */
     @FunctionalInterface
     interface Settled {
         void accept(World lobby, boolean isThere);
@@ -125,6 +141,11 @@ final class LobbyExtension implements Listener {
         return this.finished.contains(lobby.getUID());
     }
 
+    /** Whether something with this key is finished in a world, also before {@link #start}. On the global region. */
+    static boolean isFinished(World lobby, NamespacedKey key) {
+        return Boolean.TRUE.equals(lobby.getPersistentDataContainer().get(key, PersistentDataType.BOOLEAN));
+    }
+
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
         this.scheduler.runGlobalLater(() -> start(event.getWorld()), START_DELAY_TICKS);
@@ -145,17 +166,20 @@ final class LobbyExtension implements Listener {
             return;
         }
         if (!this.working.add(world.getUID())) return;
-        Map<ChunkPos, List<Placement>> placements = placements(MoonStation.parse(this.plan.blocks()));
+        Layout layout = this.plan.layout().apply(world);
+        Map<ChunkPos, List<Placement>> placements = placements(MoonStation.parse(layout.blocks()));
         this.chunks.snapshots(world, List.copyOf(placements.keySet())).whenComplete((snapshots, error) -> {
             if (error != null) {
                 failed(world, error);
                 return;
             }
             // After a restart the blocks there are the unfinished part
-            if (built == null && !isFree(snapshots)) {
+            Optional<BlockPos> changed = built == null ? changed(layout, snapshots) : Optional.empty();
+            if (changed.isPresent()) {
                 this.working.remove(world.getUID());
+                BlockPos pos = changed.get();
                 this.logger.info("No " + this.plan.name() + " in the space station " + world.getName()
-                        + ": something was built there");
+                        + ": something was built there, at " + pos.x() + "/" + pos.y() + "/" + pos.z());
                 this.settled.accept(world, false);
                 return;
             }
@@ -173,16 +197,20 @@ final class LobbyExtension implements Listener {
                 .collect(Collectors.groupingBy(placement -> ChunkPos.of(placement.pos())));
     }
 
-    /** Whether nobody has changed the place. */
-    private boolean isFree(Map<ChunkPos, ChunkSnapshot> snapshots) {
-        Map<BlockPos, BlockData> lobby = MoonStation.parse(this.plan.before());
-        return this.plan.blocks().keySet().stream().allMatch(relative -> {
-            BlockPos pos = inWorld(relative);
-            Material type =
-                    snapshots.get(ChunkPos.of(pos)).getBlockType(pos.x() & CHUNK_MASK, pos.y(), pos.z() & CHUNK_MASK);
-            BlockData generated = lobby.get(relative);
-            return generated == null ? type.isAir() : type == generated.getMaterial();
-        });
+    /** A block that is not as it was, if somebody has changed the place. */
+    private static Optional<BlockPos> changed(Layout layout, Map<ChunkPos, ChunkSnapshot> snapshots) {
+        Map<BlockPos, BlockData> lobby = MoonStation.parse(layout.before());
+        return layout.blocks().keySet().stream()
+                .filter(relative -> isChanged(lobby.get(relative), inWorld(relative), snapshots))
+                .findFirst()
+                .map(LobbyExtension::inWorld);
+    }
+
+    private static boolean isChanged(
+            @Nullable BlockData generated, BlockPos pos, Map<ChunkPos, ChunkSnapshot> snapshots) {
+        Material type =
+                snapshots.get(ChunkPos.of(pos)).getBlockType(pos.x() & CHUNK_MASK, pos.y(), pos.z() & CHUNK_MASK);
+        return generated == null ? !type.isAir() : type != generated.getMaterial();
     }
 
     /** On the global region. */
@@ -215,5 +243,6 @@ final class LobbyExtension implements Listener {
                 "The " + this.plan.name() + " in the space station " + world.getName()
                         + " could not be built, next try on the next start",
                 error);
+        this.settled.accept(world, false);
     }
 }

@@ -85,18 +85,35 @@ Mit `earth`, `nether` und `end` legt das Plugin die Welten einmal an und baut da
 ## Space Station
 
 Früher „Lobby“: eine leere Welt (`SPACE_STATION`) mit einer schwebenden Station: Glaskuppel (Radius 14) mit dem Spawn bei 0/101/0, vier Wege mit farbiger Linie, ein Ring (Radius 32) und vier Plattformen als
-Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden orange, Westen magenta). Alles liegt im Umkreis von 44 Blöcken.
+Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden orange, Westen magenta). Dazu kommen [Hallen und ein äußerer Ring](#hallen-und-äußerer-ring); alles liegt im Umkreis von 75 Blöcken.
 
 - **Anlegen und Bauen:** `/worlds generate space_station NORMAL SPACE_STATION`, betreten mit `/worlds tp space_station`, oder gleich als [Hauptwelt](../configuration/worlds.md#space-station-als-hauptwelt). Bauen dürfen Admins mit `/build`.
 - **Schutz:** kein Schaden, kein Hunger, kein Bauen, keine Explosionen, kein Feuer, keine Mobs von selbst. Fahrzeuge gehen auf den Plattformen trotzdem.
 - **Hinunterfallen** (unter Höhe 76): Man wird im Bogen dorthin zurückgeschleudert, wo man zuletzt sicher stand, beim dritten Mal in Folge zum Spawn gebracht (nach 30 s auf der Station zählt es neu).
   Ist der Weg versperrt, wird man teleportiert.
-- **Grenze:** Wer darüber fliegt oder gleitet (64 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso zurückgestoßen, auch in Kreativ; frei sind nur Bauende und Zuschauer mit diesem Recht.
+- **Grenze:** Wer darüber fliegt oder gleitet (95 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso zurückgestoßen, auch in Kreativ; frei sind nur Bauende und Zuschauer mit diesem Recht.
 - **Serverwechsel:** Wer von einem anderen Server kommt, landet hier; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
 - **Menü:** [`/bases space_station`](stations.md#menü-einer-basis).
 - **Himmel:** schwarz mit Sternen (Biom aus dem Datapack, nach einem Update den Server ganz neu starten). Die Leiste oben zeigt „Space Station · Tagseite“.
 - **Warps:** Space Station, Mondstation, Landeplatz auf dem Mond und Marsstation sind feste Warps, sobald sie stehen (`/warp` von CyberEnte, dort einzuschalten). Für die übrigen Welten gibt es
   [`worldWarps`](../configuration/switches.md#worlds).
+
+### Hallen und äußerer Ring
+
+Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `spaceStation` entstehen die Teile nach dem Laden der Welt von selbst, einer nach dem anderen (`lobby/LobbyExpansion`).
+
+| Teil | Wo | Was dort ist |
+|---|---|---|
+| Handelshalle, gelb | Südwesten (-32/32) | Stände für die Bank (mit Tresor) und den Auktionator (mit Waren) |
+| Halle der Basen, blau | Nordwesten (-32/-32) | Erdkugel und Modelle der Planeten; am Tisch in der Mitte öffnet „Basen“ die Liste von [`/bases`](stations.md#menü-einer-basis) |
+| Ausbildungshalle, türkis | Nordosten (32/-32) | Bildschirme, Sitze und Bodenproben; noch nur der Raum, das Tutorial kommt später |
+| Äußerer Ring | Radius 63 | acht Aussichtsplätze mit Bänken und vier weitere Landeplätze (Mitte 69 Blöcke vom Spawn) |
+| Terrasse für Runden | Osten, zwischen Rennecke und Landeplatz | noch nur der Platz, „Bald: Runden mit Einsatz“; kommt mit der [Spielecke](#spielecke) |
+
+- **Landen:** Raumschiffe nehmen zuerst die inneren Plätze, dann die äußeren. Erst wenn alle acht besetzt sind, warten sie in der Luft.
+- **Gebautes bleibt:** Steht dort schon etwas von Spielern, fehlt nur dieser Teil, das Log nennt die Stelle (`No trade hall in the space station …`). Ist sie wieder frei, kommt er beim nächsten Start.
+- **NPCs:** Bank, Auktionator und „Basen“ kommen je Welt einmal, Bank und Auktionator erst, wenn ihre Funktion an ist. Steht in der Station schon einer dieser Art, kommt keiner dazu. Es sind gewöhnliche NPCs:
+  Wer sie mit `/npc` versetzt oder entfernt, hat seine Ruhe.
 
 ### Heimat und Krankenstation
 

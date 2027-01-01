@@ -34,6 +34,7 @@ import java.util.function.Consumer;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.event.Listener;
 
@@ -42,6 +43,11 @@ import org.bukkit.event.Listener;
  * the {@link RaceCornerBlueprint} with the car and the best times of the races, which was there first.
  */
 public final class GamesCorner {
+
+    /** On the worlds that have it. The key of the races is from the time when there were only those. */
+    static final NamespacedKey RACES = SpaceKeys.of("lobby_races");
+
+    static final NamespacedKey TERRACE = SpaceKeys.of("lobby_games");
 
     /** Near the spawn, for lobbies where players have built in the corner; the last one has no other place. */
     private static final List<List<BlockPos>> OTHERWISE =
@@ -79,10 +85,7 @@ public final class GamesCorner {
                 scheduler,
                 enabled,
                 new LobbyExtension.Plan(
-                        "games corner",
-                        SpaceKeys.of("lobby_games"),
-                        GamesCornerBlueprint.create(),
-                        GamesCornerBlueprint.before()),
+                        "games corner", TERRACE, GamesCornerBlueprint.create(), GamesCornerBlueprint.before()),
                 chunk -> LobbySigns.write(
                         chunk, GamesCornerBlueprint.SIGN, List.of(this.messages.text("space-station.games.title"))),
                 (lobby, isThere) -> settled.accept(lobby));
@@ -90,8 +93,7 @@ public final class GamesCorner {
                 logger,
                 scheduler,
                 enabled,
-                // The key of the time when there were only the races
-                new LobbyExtension.Plan("race corner", SpaceKeys.of("lobby_races"), RaceCornerBlueprint.create()),
+                new LobbyExtension.Plan("race corner", RACES, RaceCornerBlueprint.create()),
                 chunk -> {},
                 (lobby, isThere) -> {
                     if (isThere) scheduler.runGlobal(() -> this.terrace.start(lobby));
