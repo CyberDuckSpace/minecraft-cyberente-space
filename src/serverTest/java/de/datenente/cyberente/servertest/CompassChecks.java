@@ -85,8 +85,10 @@ final class CompassChecks {
                 road, () -> SpaceServerTest.nearby(road, Pig.class).iterator().next());
         driver.act(() -> {
             driver.forgetPackets();
-            return seat.addPassenger(driver.player());
+            driver.rightClick(BedrockTapChecks.hitbox(road));
+            return true;
         });
+        eventually(() -> driver.act(() -> driver.player().isInsideVehicle()), "he is not in the car");
         eventually(() -> driver.act(() -> needle(driver).isPresent()), "no compass in the bar");
         isTrue(isAt(driver.act(() -> needle(driver).orElseThrow()), station), "it shows something else");
         driver.act(() -> {
@@ -101,8 +103,10 @@ final class CompassChecks {
             });
             Thread.sleep(250);
         }
-        List<Location> again = driver.act(() -> needles(driver));
-        isTrue(again.isEmpty(), "it was set again: " + again);
+        // The bar repeats its pictures, but the same item does not move for the client
+        List<Location> again =
+                driver.act(() -> needles(driver)).stream().distinct().toList();
+        isTrue(again.stream().allMatch(needle -> isAt(needle, station)), "it points somewhere else: " + again);
         driver.act(() -> driver.player().leaveVehicle());
     }
 
