@@ -56,14 +56,23 @@ import org.joml.Vector3f;
  */
 public final class DuckBody {
 
-    /** Who the duck is. */
-    public record Person(Component name, DuckLook look, Optional<String> marker, Consumer<Player> onClick) {}
+    /**
+     * Who the duck is.
+     *
+     * @param name over the head; chicks have none
+     */
+    public record Person(
+            Optional<Component> name, DuckLook look, Optional<String> marker, DuckSize size, Consumer<Player> onClick) {
 
-    /** The chicken has 0.7 blocks, the model 1.5. */
-    private static final double CARRIER_SCALE = 2;
+        /** A grown-up. */
+        public Person(Component name, DuckLook look, Optional<String> marker, Consumer<Player> onClick) {
+            this(Optional.of(name), look, marker, DuckSize.DUCK, onClick);
+        }
 
-    /** From the feet to where the displays ride: on a chicken a little behind its middle. */
-    private static final Vector3f SEAT = new Vector3f(0, 1.4f, -0.2f);
+        static Person chick(DuckLook look, Consumer<Player> onClick) {
+            return new Person(Optional.empty(), look, Optional.empty(), DuckSize.CHICK, onClick);
+        }
+    }
 
     /** The feet of the model are half a block below its middle. */
     private static final float HALF_MODEL = 0.5f;
@@ -123,7 +132,7 @@ public final class DuckBody {
         start.setYaw(0);
         start.setPitch(0);
         this.carrier = start.getWorld().spawn(start, Chicken.class, chicken -> {
-            prepare(ducks, chicken, CARRIER_SCALE);
+            prepare(ducks, chicken, person.size().carrier());
             chicken.setVisibleByDefault(!isPrivate);
             chicken.setInvisible(true);
             chicken.setGravity(false);
@@ -135,7 +144,7 @@ public final class DuckBody {
         person.marker().ifPresent(marker -> this.displays.add(spawnMarker(start, marker)));
         this.displays.forEach(this.carrier::addPassenger);
         this.bedrock = new SpareFigure(ducks, this, () -> BedrockDuck.spawn(ducks, person, place(), this.shownYaw));
-        this.plain = new SpareFigure(ducks, this, () -> PlainDuck.spawn(ducks, person.name(), place(), this.shownYaw));
+        this.plain = new SpareFigure(ducks, this, () -> PlainDuck.spawn(ducks, person, place(), this.shownYaw));
     }
 
     /** A chicken that does nothing by itself. */
@@ -156,11 +165,16 @@ public final class DuckBody {
     private ItemDisplay spawnLayer(Location place, ItemStack look) {
         boolean isFirst = this.layers.isEmpty();
         return spawnDisplay(place, look, display -> {
-            display.setTransformation(transformation(this.shown, this.shownYaw));
+            display.setTransformation(transformation(this.person.size(), this.shown, this.shownYaw));
             display.setInterpolationDuration(DuckAnimation.FRAME_TICKS);
-            if (!isFirst) return;
-            display.customName(this.person.name());
-            display.setCustomNameVisible(true);
+            if (isFirst) name(display, this.person);
+        });
+    }
+
+    static void name(Entity entity, Person person) {
+        person.name().ifPresent(name -> {
+            entity.customName(name);
+            entity.setCustomNameVisible(true);
         });
     }
 
@@ -169,7 +183,7 @@ public final class DuckBody {
             display.setBillboard(Display.Billboard.VERTICAL);
             display.setBrightness(BRIGHT);
             display.setTransformation(new Transformation(
-                    new Vector3f(0, MARKER_HEIGHT - SEAT.y(), 0),
+                    new Vector3f(0, MARKER_HEIGHT - this.person.size().seat().y(), 0),
                     new Quaternionf(),
                     new Vector3f(MARKER_SIZE),
                     new Quaternionf()));
@@ -283,7 +297,7 @@ public final class DuckBody {
         boolean isNewFrame = pose.frame() != this.shown.frame();
         this.shown = pose;
         this.shownYaw = yaw;
-        Transformation transformation = transformation(pose, yaw);
+        Transformation transformation = transformation(this.person.size(), pose, yaw);
         for (int i = 0; i < this.layers.size(); i++) {
             ItemDisplay layer = this.layers.get(i);
             if (isNewFrame) layer.setItemStack(this.frames.get(i).get(pose.frame()));
@@ -293,13 +307,13 @@ public final class DuckBody {
     }
 
     /** Turns and leans around the feet. */
-    static Transformation transformation(Pose pose, float yaw) {
+    static Transformation transformation(DuckSize size, Pose pose, float yaw) {
         Quaternionf rotation = new Quaternionf()
                 .rotationY((float) Math.toRadians(-yaw))
                 .rotateX((float) Math.toRadians(pose.pitch()))
                 .rotateZ((float) Math.toRadians(pose.roll()));
         Vector3f middle = rotation.transform(new Vector3f(0, HALF_MODEL, 0)).add(0, pose.lift(), 0);
-        return new Transformation(middle.sub(SEAT), rotation, new Vector3f(1), new Quaternionf());
+        return new Transformation(middle.sub(size.seat()), rotation, new Vector3f(1), new Quaternionf());
     }
     // endregion
 

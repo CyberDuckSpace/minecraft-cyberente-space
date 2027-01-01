@@ -70,6 +70,7 @@ public final class Ducks implements Listener {
     private final TaskScheduler scheduler;
     private final NpcViewers viewers;
     private final Predicate<Player> hasBedrockModels;
+    private final DuckVoice voice;
 
     /** By the entities one can click. */
     private final Map<UUID, DuckBody> bodies = new ConcurrentHashMap<>();
@@ -90,6 +91,7 @@ public final class Ducks implements Listener {
         this.scheduler = scheduler;
         this.viewers = viewers;
         this.hasBedrockModels = hasBedrockModels;
+        this.voice = new DuckVoice(viewers);
     }
 
     static boolean isIn(Version pack) {
@@ -106,6 +108,10 @@ public final class Ducks implements Listener {
 
     public NpcViewers viewers() {
         return this.viewers;
+    }
+
+    DuckVoice voice() {
+        return this.voice;
     }
 
     boolean seesBedrockModel(Player player) {

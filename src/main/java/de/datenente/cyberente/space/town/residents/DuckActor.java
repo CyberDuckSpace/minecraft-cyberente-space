@@ -23,13 +23,9 @@
  */
 package de.datenente.cyberente.space.town.residents;
 
-import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.town.residents.DuckAnimation.Activity;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /**
@@ -46,8 +42,6 @@ public final class DuckActor {
 
     private static final int MAX_SILENCE = 800;
 
-    private static final double HEARD = 20;
-    private static final String VOICE = "cyberente:duck.quack";
     private static final double MOVES = 1e-4;
 
     /** How often it looks who is there. */
@@ -165,17 +159,7 @@ public final class DuckActor {
         // A second one right after it would only stutter
         if (isQuacking()) return;
         this.quackUntil = this.ticks + DuckAnimation.QUACK_TICKS;
-        Location place = this.body.place();
-        NpcViewers viewers = this.ducks.viewers();
-        for (Player player : this.body.watchers()) {
-            if (player.getLocation().distanceSquared(place) > HEARD * HEARD) continue;
-            if (viewers.pack().test(player)) player.playSound(place, VOICE, SoundCategory.NEUTRAL, 0.7f, pitch());
-            else player.playSound(place, Sound.ENTITY_CHICKEN_AMBIENT, SoundCategory.NEUTRAL, 0.7f, pitch());
-        }
-    }
-
-    private static float pitch() {
-        return ThreadLocalRandom.current().nextFloat(0.9f, 1.15f);
+        this.ducks.voice().quack(this.body);
     }
     // endregion
 }

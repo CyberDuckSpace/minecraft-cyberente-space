@@ -48,7 +48,8 @@ public record DuckLook(List<Layer> layers, String bedrockName) {
         BANKER("banker"),
         STRAW_HAT("straw_hat"),
         KERCHIEF("kerchief"),
-        KNIT_CAP("knit_cap");
+        KNIT_CAP("knit_cap"),
+        SHAWL("shawl");
 
         private final String model;
 
@@ -68,6 +69,7 @@ public record DuckLook(List<Layer> layers, String bedrockName) {
     /** @param colors for {@code custom_model_data} */
     public record Layer(String model, List<Color> colors) {}
 
+    private static final String CHICK = "chick";
     private static final String BODY = "duck/body";
 
     /** The pack divides by it to find the frame. */
@@ -87,11 +89,18 @@ public record DuckLook(List<Layer> layers, String bedrockName) {
         return new DuckLook(List.of(new Layer(BODY, plumage.colors()), outfit.layer(List.of())), outfit.with(plumage));
     }
 
-    /** @param cloth color of the kerchief or the cap */
+    /** @param cloth color of the kerchief, the cap or the shawl */
     static DuckLook dressed(Plumage plumage, Outfit outfit, int cloth) {
         return new DuckLook(
                 List.of(new Layer(BODY, plumage.colors()), outfit.layer(List.of(Color.fromRGB(cloth)))),
                 "%s_%06x".formatted(outfit.with(plumage), cloth));
+    }
+
+    /** Small, without clothes. */
+    static DuckLook chick(Down down) {
+        return new DuckLook(
+                List.of(new Layer("duck/" + CHICK, down.colors())),
+                CHICK + "_" + down.name().toLowerCase(Locale.ROOT));
     }
 
     /** The items of a layer, by frame. Not shared: the server changes nothing on them, but copies them for each display. */

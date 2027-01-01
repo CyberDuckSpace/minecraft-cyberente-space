@@ -64,7 +64,7 @@ final class BedrockDuck implements SpareFigure.Figure {
         this.stand = spawnStand(ducks, person.look().bedrockModel(), place);
         this.parts.add(this.stand);
         person.marker().ifPresent(marker -> this.parts.add(spawnStand(ducks, DuckLook.marker(marker), place)));
-        this.parts.add(spawnName(ducks, person.name(), above(place)));
+        person.name().ifPresent(name -> this.parts.add(spawnName(ducks, name, above(place))));
     }
 
     static BedrockDuck spawn(Ducks ducks, DuckBody.Person person, Location carrier, float yaw) {

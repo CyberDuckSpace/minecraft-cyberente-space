@@ -1681,6 +1681,17 @@
     "Das Fähnchen ist zum Wiederfinden. Meistens finde ich damit mich."
   ],
   "town.resident.fridolin.name": "Fridolin",
+  "town.resident.greta.lines": [
+    "Schön in der Reihe bleiben! Ich meine die Küken. Du darfst vorgehen.",
+    "Jeden Abend zähle ich nach. Jeden Abend sind es vier. Ein Glück!"
+  ],
+  "town.resident.greta.name": "Mama Greta",
+  "town.resident.hedda.lines": [
+    "Eins, zwei, drei, vier. Alle da! Und du bist Nummer fünf.",
+    "Meine Kleinen laufen mir überall nach. Sogar im Kreis.",
+    "Den Schal habe ich selbst gestrickt. Er sollte eine Socke werden."
+  ],
+  "town.resident.hedda.name": "Mama Hedda",
   "town.resident.ida.lines": [
     "Ich male am liebsten Enten. Stillhalten kann leider keine.",
     "Blau und Gelb gibt Grün. Und grüne Füße."
@@ -1692,7 +1703,7 @@
   ],
   "town.resident.jule.name": "Keks-Jule",
   "town.resident.kasimir.lines": [
-    "Ich zähle gern Enten. Bei achtzehn schlafe ich immer ein.",
+    "Ich zähle gern Enten. Bei einundzwanzig schlafe ich immer ein.",
     "Ordnung im Gefieder, Ordnung im Kopf. Am Kopf arbeite ich noch."
   ],
   "town.resident.kasimir.name": "Kasimir",
@@ -1746,6 +1757,11 @@
     "Ich angle nicht. Ich warte nur, bis der Fisch aufgibt."
   ],
   "town.resident.theo.name": "Opa Theo",
+  "town.resident.wiebke.lines": [
+    "Drei Küken, sechs nasse Füße. Und alle auf meinem Teppich.",
+    "Tippe ruhig eins an. Aber dann piepst es bis zum Abendbrot."
+  ],
+  "town.resident.wiebke.name": "Mama Wiebke",
   "town.resident.zahnrad.lines": [
     "Bitte nichts anfassen! Das meiste funktioniert nämlich. Glaube ich.",
     "Gestern habe ich das Rad erfunden. Zum dritten Mal.",
