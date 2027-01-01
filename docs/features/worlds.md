@@ -112,8 +112,8 @@ Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte In
 - **Startinsel:** bleibt, wie sie ist, auch bei Explosionen, Feuer und Lava. Ihre Lucky Blocks kommen eine Minute nach dem Öffnen wieder, alle anderen gibt es einmal. Lava, Falltür, Feuerbälle,
   Lohen und Schatztruhe kommen nur weiter draußen.
 - **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort.
-- **Getrennt vom Rest:** ein eigener [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe, eigenen Coins, eigener Bank, eigenem Startgeld und
-  eigenen Belohnungen. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Ein Bett setzt keinen Spawn, und
+- **Getrennt vom Rest:** ein eigener [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe und eigener Tasche für Coins. Die Bank ist
+  dieselbe wie in Space: in einem Modus einzahlen, im anderen abheben. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Ein Bett setzt keinen Spawn, und
   Effekte enden beim Verlassen.
 
 | Gut | Streich | Gefahr |

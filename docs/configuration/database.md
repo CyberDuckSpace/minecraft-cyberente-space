@@ -2,7 +2,7 @@
 
 [Konfiguration](../configuration.md)
 
-Space nutzt die Datenbank aus der `mysql.json` von Core, legt seine Tabellen selbst an und ergänzt neue Spalten.
+Space nutzt die Datenbank aus der `database.json` von Core, legt seine Tabellen selbst an und ergänzt neue Spalten.
 
 ## Daten je Server
 
