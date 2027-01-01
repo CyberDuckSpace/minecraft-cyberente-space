@@ -7,7 +7,7 @@
 ## Gilt für alles
 
 - **Echte Clients:** Aussehen, Klang und Gefühl prüft der User beim Spielen, Java und Bedrock, mit und ohne Pack. Unten stehen nur die besonderen Stellen.
-- **Folia:** Geprüft sind meist nur Start, Schalter und Servertests, mit Spielern fast nichts.
+- **Folia:** Die Servertests laufen dort auch mit simulierten Spielern ([was fehlt](folia.md#servertests)). Offen ist alles mit echten Clients.
 - **Zwei Server** mit derselben Datenbank und ein Wechsel zwischen ihnen: offen bei Missionen, Party, schwerer Fracht, Lager, Auktionshaus, Ankauf und Aufrüsten.
   Dazu [Daten je Server](configuration/database.md#daten-je-server) (ADR-074): getrennt und in einer Gruppe, Wechsel der Gruppe mit Kopie, ein abgelaufenes Angebot aus einer geteilten Bank kommt ins Lager seines Servers.
 - Preise, Stärken und Zeitlimits (20 und 30 Minuten) sind Vorschläge.
@@ -37,17 +37,17 @@
 - **Quakenburg** (`duckTown`): Aussehen im Spiel, Lage auf der Erde der Live-Server, Straße bei steilem Gelände und Wasser, wie stark das Suchen und Bauen den Server
   bremst, Neustart mitten im Bau, Folia.
 - **Enten in Quakenburg:** Sitz von Körper, Kleidung und Zeichen, Gang, Ecken, Einstieg ins Wasser und Treppen der Brücken, Höhe von Name und Zeichen, Lautstärke des Quakens, Huhn als
-  Ersatz auf Bedrock und ohne Pack, Tippen auf Bedrock, Tempo der Führung. Klicks, Menüs und Führung spielt der Servertest mit Spielern ohne Client durch, auf Folia nur ohne Spieler.
+  Ersatz auf Bedrock und ohne Pack, Tippen auf Bedrock, Tempo der Führung. Klicks, Menüs und Führung spielt der Servertest mit Spielern ohne Client durch.
 - **Teichbahn, Bestzeiten, Bank-Ente:** Aussehen und Ruckeln der Gondel, Sitzhöhe, Loren und Antippen auf Bedrock, Platz und Lesbarkeit der Tafel am Steg, Nachrüsten auf dem Live-Server.
-  Der Servertest fährt mit Spielern ohne Client, auf Folia nur ohne Spieler.
-- **Missionen in Quakenburg:** Zeitlimit im Teichrennen auf Java und Bedrock (Boot, Brücken, Seerosen), mehrere Boote am Steg, Glitzerfedern und Rauch auf Bedrock, Waren, Klick auf die Enten, Folia. Der Servertest spielt Pakete, Federn, Reparatur und eine Runde ohne Client durch.
+  Der Servertest fährt mit Spielern ohne Client.
+- **Missionen in Quakenburg:** Zeitlimit im Teichrennen auf Java und Bedrock (Boot, Brücken, Seerosen), mehrere Boote am Steg, Glitzerfedern und Rauch auf Bedrock, Waren, Klick auf die Enten. Der Servertest spielt Pakete, Federn, Reparatur und eine Runde ohne Client durch.
 - **Werkstatt und Erfindungen:** Schirm und Entchen in der Hand und in der Welt auf Java und Bedrock, Stiefel am Körper (auf Java gefärbtes Leder), Entchen auf Treppen und im Wasser, Antippen auf
-  Bedrock, Tempo der Stiefel auf Bedrock, Bank zwischen Werkbank und Kessel, Folia. Der Servertest spielt die Erfindungen ohne Client durch.
+  Bedrock, Tempo der Stiefel auf Bedrock, Bank zwischen Werkbank und Kessel. Der Servertest spielt die Erfindungen ohne Client durch.
 - **Leben auf Mond und Mars:** Laser der Plünderer (ausweichen, Deckung), Schwierigkeit allein und zu mehreren, Schauer, Zucht, Tiere und Kühe im Rettungsschiff,
   Rettungsmission mit `meteorShowers` und `moonMonsters`.
 - **Verdania:** Dauer des Anlegens, Sitz der leuchtenden Teile auf Bedrock (Hirsch, liegende Tiere), Laser der Wilderer, Tiere zu Fuß und im Rettungsschiff, Lager im dichten Dschungel.
 - **Lobby:** Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
-- **Luft:** Craften des Lufterzeugers; auf Folia ist nur ein Raum ohne Spieler geprüft, keine Station.
+- **Luft:** Craften des Lufterzeugers; auf Folia ist nur ohne Spieler geprüft.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
 - **Wachen** (`guards`, `safeZones`): Drehung beim Zielen, enge Räume, viele Monster zugleich, Chunk entladen, Neustart.
 - **Lager und Stationskiste:** Ziehen und Doppelklick, Kicken; Lagerräume, Reihen, Seiten und Stationskiste (`stationChest`) sind nicht mit Spielern geprüft.
