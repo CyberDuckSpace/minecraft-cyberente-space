@@ -351,6 +351,8 @@
   "base.menu.warp": "Warp dorthin",
   "base.menu.warp-closed": "<gray>Kein Warp: Der Weg dorthin ist gerade nicht offen.</gray>",
   "base.orbit": "Über der Erde",
+  "base.npc.name": "<aqua>Basen</aqua>",
+  "base.npc.description": "<gray>Alle Basen im Überblick</gray>",
   "base.side": "Nebenbasis {0}",
   "base.found": "<green>Du hast die Nebenbasis</green> <aqua>{0}</aqua> <green>entdeckt.</green>",
   "base.found-warp": "<gray>Ab jetzt führt</gray> <yellow>/warp {0}</yellow> <gray>für alle hierher.</gray>",

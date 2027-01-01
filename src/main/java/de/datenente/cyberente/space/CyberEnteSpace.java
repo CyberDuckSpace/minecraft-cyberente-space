@@ -260,6 +260,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
         BaseActions baseActions =
                 bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
+        bases.clerk(baseActions, markers);
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
