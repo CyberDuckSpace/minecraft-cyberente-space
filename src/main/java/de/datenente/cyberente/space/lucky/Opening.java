@@ -156,9 +156,9 @@ public record Opening(Player player, Block block, Random random, LuckyItem lucky
     // endregion
 
     // region Blocks
-    /** Only where nothing is. */
+    /** Only where nothing is, or only light. */
     void place(Block place, Material material) {
-        if (isHere(place.getLocation()) && place.isEmpty() && !StartIsland.isReserved(StartIsland.pos(place))) {
+        if (isHere(place.getLocation()) && LuckyLook.isFree(place) && !StartIsland.isReserved(StartIsland.pos(place))) {
             place.setType(material);
         }
     }

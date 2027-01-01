@@ -50,7 +50,7 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 /**
  * Keeps the {@link StartIsland} as it is and the place where players arrive free. Around it there are no liquids and no fire.
- * Explosions also leave closed Lucky Blocks alone, everywhere in the world. Players may build beside and on top of it.
+ * Explosions and pistons also leave closed Lucky Blocks alone, everywhere in the world. Players may build beside and on top of it.
  */
 final class StartGuard implements Listener {
 
@@ -154,7 +154,10 @@ final class StartGuard implements Listener {
 
     private static boolean moves(List<Block> blocks, BlockFace direction) {
         return blocks.stream()
-                .anyMatch(block -> isPart(block) || isReserved(block) || isReserved(block.getRelative(direction)));
+                .anyMatch(block -> isPart(block)
+                        || LuckyItem.isLuckyBlock(block)
+                        || isReserved(block)
+                        || isReserved(block.getRelative(direction)));
     }
 
     @EventHandler(ignoreCancelled = true)

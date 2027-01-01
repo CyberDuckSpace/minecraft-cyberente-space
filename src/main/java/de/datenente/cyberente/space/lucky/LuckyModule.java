@@ -51,7 +51,11 @@ public final class LuckyModule {
     /** The worlds of {@code worlds.json} are there by then; those that come later are noticed anyway. */
     private static final long GROUP_DELAY_TICKS = 2;
 
-    /** @param home where players go who leave, asked on the global region */
+    /**
+     * @param look of the blocks, the same as in the generator
+     * @param isInPack whether the players get a pack with the skin of Felix
+     * @param home where players go who leave, asked on the global region
+     */
     public record Services(
             JavaPlugin plugin,
             CyberEnteCore core,
@@ -61,6 +65,8 @@ public final class LuckyModule {
             BuildMode buildMode,
             TravelFade fade,
             StationNpcs npcs,
+            LuckyLook look,
+            BooleanSupplier isInPack,
             Supplier<Location> home) {}
 
     private final Command command;
@@ -71,13 +77,14 @@ public final class LuckyModule {
         BooleanSupplier enabled = services.features().when(Feature.LUCKY_ISLANDS);
         LuckyGroup group =
                 new LuckyGroup(services.plugin().getLogger(), services.core().getWorldsConfig());
-        LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis);
-        LuckyItem item = new LuckyItem(messages);
+        LuckyRefill refill = new LuckyRefill(scheduler, enabled, System::currentTimeMillis, services.look());
+        LuckyItem item = new LuckyItem(messages, services.look());
         services.core().getExtraItems().add("lucky_block", enabled, item::create);
         LuckyJourney journey = new LuckyJourney(scheduler, messages, services.fade(), enabled, group, services.home());
         List.of(
                         group,
                         new LuckyBlocks(scheduler, messages, services.buildMode(), enabled, group, refill, item),
+                        new LuckyPlacing(services.buildMode()),
                         new StartGuard(services.buildMode()),
                         new LuckyVisits(messages, new SpawnReturn(scheduler)),
                         new LuckyBorder(messages),
@@ -99,7 +106,8 @@ public final class LuckyModule {
                 NpcSkin.FELIX,
                 messages.text("lucky.npc.name"),
                 messages.text("lucky.npc.description"),
-                player -> messages.text("lucky.npc.greeting", player.getName()));
+                player -> messages.text("lucky.npc.greeting", player.getName()),
+                services.isInPack());
         LuckyGuide guide = new LuckyGuide(
                 new LobbyPlaces(services.plugin().getLogger(), services.scheduler()),
                 services.npcs().add(felix, () -> journey.world().isPresent(), journey::enter),

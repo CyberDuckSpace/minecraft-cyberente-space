@@ -107,7 +107,7 @@ Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: e
 Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte Inseln im leeren Himmel. Hin führen `/lucky` und Felix in der Lobby, zurück `/lucky leave`.
 
 - **Ablauf:** Man kommt mit leeren Händen auf die Startinsel, öffnet die vier Lucky Blocks dort und baut mit dem, was herauskommt, zur nächsten Insel. Auf jeder steht mindestens einer.
-- **Lucky Block:** leuchtet gelb (ein ockerfarbenes Froschlicht, auf Java und Bedrock gleich). Abbauen öffnet ihn: zu je einem Drittel Gutes, ein Streich oder Gefahr, dazu immer ein paar Blöcke Wolle.
+- **Lucky Block:** violett mit Regenbogenrand und Fragezeichen, er leuchtet ([Aussehen](#aussehen-im-pack)). Abbauen öffnet ihn: zu je einem Drittel Gutes, ein Streich oder Gefahr, dazu immer ein paar Blöcke Wolle.
 - **Startinsel:** bleibt, wie sie ist, auch bei Explosionen, Feuer und Lava. Ihre Lucky Blocks kommen eine Minute nach dem Öffnen wieder, alle anderen gibt es einmal. Lava, Falltür, Feuerbälle,
   Lohen und Schatztruhe kommen nur weiter draußen.
 - **Hinunterfallen:** zurück zum Start, mit allen Sachen. Wer stirbt, verliert sie und steht wieder dort (auf Folia am üblichen Ort).
@@ -117,6 +117,21 @@ Ein Minispiel (`luckyIslands`) in einer eigenen Welt (`LUCKY_ISLANDS`): bunte In
 | Gut | Streich | Gefahr |
 |---|---|---|
 | Baumaterial, Werkstatt, Werkzeug, Rüstung, Schwert, Bogen, Essen, Schatz, Garten, Enderperlen, Tiere, drei Lucky Blocks, Heldenkräfte, Regenbogenbrücke, Schatztruhe | Hühnerregen, Abheben, Dunkelheit, Kürbis auf dem Kopf, Spinnweben, vertauschte Leiste, falsches TNT, schlechtes Essen, Fledermäuse, Zischen hinter dir, Trampolin, Schneemänner, Disco-Schafe, Schwindel, falsche Diamanten | TNT, Zombies, Creeper, geladener Creeper, Spinnenreiter, Silberfische, Höhlenspinnen, Hexe, Magmawürfel, Phantome, Gift, Ambosse, Gewitter, Sturmböe, Lohen, Lava, Falltür, Feuerbälle |
+
+### Aussehen im Pack
+
+Der Vertrag mit dem [Resource Pack](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#-lucky-block); wer etwas daran ändert, ändert beide Seiten.
+
+| Was | Wie | Ohne Pack ab 6.7.0 auf dem Server |
+|---|---|---|
+| Block (`LuckyLook`) | roter Pilzblock mit Haut oben, im Norden, Süden und Westen; darüber ein unsichtbarer Lichtblock | ockerfarbenes Froschlicht |
+| Item (`LuckyItem`) | roter Pilzblock mit `cyberente:lucky_block` in `custom_model_data` | Froschlicht mit demselben Eintrag |
+| Felix (`NpcSkin`) | Skin `cyberente:entity/npc/felix` | Figur des Spiels in Gelb |
+
+- **Welches Pack:** `BenchPack` fragt beim Start Core. Schon gesetzte Froschlichter bleiben Lucky Blocks, neue bekommen das neue Aussehen. Nach dem Wechsel zurück auf ein älteres Pack bleiben die neuen stehen und sehen dort aus wie ein Pilz.
+- **Wer das Pack ablehnt,** sieht einen roten Pilzblock mit weißen Punkten, auch er leuchtet.
+- **Verwechslung** (`LuckyPlacing`): In der Welt der Inseln setzt niemand gewöhnliche rote Pilzblöcke oder Froschlichter, und rote Riesenpilze wachsen dort nicht. Nur `/build` darf es. Anderswo ist der Block bloß Schmuck, ohne Licht.
+- **Nachbarn:** Ein neuer Pilzblock nimmt allen, die zusammenhängen, die Haut, nicht nur denen direkt daneben. Deshalb bricht `LuckyPlacing` das `BlockPhysicsEvent` des neuen ab, auch bei Befehlen und `/build`. Wird der Platz über einem Lucky Block wieder frei, kommt das Licht zurück. Kolben schieben Lucky Blocks nicht.
 
 ## Welten verwalten
 

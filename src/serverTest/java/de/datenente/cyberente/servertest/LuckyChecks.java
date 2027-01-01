@@ -31,6 +31,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lucky.LuckyItem;
+import de.datenente.cyberente.space.lucky.LuckyLook;
 import de.datenente.cyberente.space.lucky.LuckyOutcome;
 import de.datenente.cyberente.space.lucky.LuckyOutcomes;
 import de.datenente.cyberente.space.lucky.Opening;
@@ -43,6 +44,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Mannequin;
@@ -67,6 +69,8 @@ final class LuckyChecks {
     private static final int FIELD = 200;
 
     private static final int FIELD_RADIUS = 6;
+
+    private static final int BRIGHTEST = 15;
 
     /** The last anvils and lightnings fall after four seconds. */
     private static final long LAST_TASKS_SECONDS = 6;
@@ -101,6 +105,7 @@ final class LuckyChecks {
         });
         this.server.check("Felix stands in the lobby", () -> felix(lobby));
         this.server.check("players come with empty hands and leave without the loot", this::visit);
+        this.server.check("Lucky Blocks keep look and light beside each other, nothing else becomes one", this::places);
         this.server.check("a Lucky Block opens, the start island stays", this::opens);
         this.server.check("every outcome happens without an error", this::outcomes);
         this.server.check("who falls comes back to the start", this::falls);
@@ -141,6 +146,9 @@ final class LuckyChecks {
             return count;
         });
         isTrue(lucky == 4, lucky + " at the start");
+        // The test server has a pack with everything
+        eventually(
+                () -> this.server.at(start(), () -> isShining(startBlock())), "no light or not the look of the pack");
         Location east = new Location(world(), 20, 100, 0);
         isTrue(count(east, 8) > 0, "no Lucky Block on the next island");
         isTrue(this.server.at(start(), () -> world().getBlockAt(0, 50, 0).isEmpty()), "ground below the islands");
@@ -253,6 +261,83 @@ final class LuckyChecks {
     }
     // endregion
 
+    // region Placing
+    /** With the look of the pack and the light above it, which another block may have taken. */
+    private static boolean isShining(Block block) {
+        return block.getType() == Material.RED_MUSHROOM_BLOCK
+                && LuckyItem.isLuckyBlock(block)
+                && block.getRelative(BlockFace.UP).getLightFromBlocks() == BRIGHTEST;
+    }
+
+    private void places() throws Exception {
+        Location field = new Location(world(), FIELD + 0.5, 101, FIELD + 0.5);
+        ItemStack lucky = new LuckyItem(this.server.texts(), new LuckyLook(() -> true)).create();
+        try (TestPlayer player = visitor("Setzer")) {
+            this.server.at(field, () -> ground(field.getBlock()));
+            player.teleport(field);
+            Block first = field.clone().add(2, 0, 0).getBlock();
+            Block east = first.getRelative(BlockFace.EAST);
+            Block north = first.getRelative(BlockFace.NORTH);
+            Block second = first.getRelative(BlockFace.UP);
+            Block third = second.getRelative(BlockFace.UP);
+            List<Block> all = List.of(first, east, north, second, third);
+            for (Block place : all) {
+                use(player, lucky, place.getRelative(BlockFace.DOWN));
+                eventually(() -> player.act(() -> LuckyItem.isLuckyBlock(place)), "not placed: " + place.getLocation());
+            }
+            keepLook(player, all);
+            for (Block place : List.of(east, north, third)) {
+                eventually(() -> player.act(() -> isShining(place)), "no light above " + place.getLocation());
+            }
+            // Later changes beside them, as by a command or in the build mode
+            Block beside = first.getRelative(BlockFace.WEST);
+            for (Material material : List.of(Material.RED_MUSHROOM_BLOCK, Material.STONE, Material.AIR)) {
+                player.act(() -> {
+                    beside.setType(material);
+                    return true;
+                });
+                keepLook(player, all);
+            }
+            Block lid = east.getRelative(BlockFace.UP);
+            use(player, ItemStack.of(Material.STONE), east);
+            isTrue(player.act(() -> lid.getType() == Material.STONE), "nothing can be put on one");
+            player.act(() -> player.player().breakBlock(lid));
+            eventually(() -> player.act(() -> isShining(east)), "its light does not come back");
+            Block other = first.getRelative(-1, 0, 2);
+            for (Material ordinary : List.of(Material.RED_MUSHROOM_BLOCK, Material.OCHRE_FROGLIGHT)) {
+                use(player, ItemStack.of(ordinary), other.getRelative(BlockFace.DOWN));
+                isTrue(player.act(other::isEmpty), ordinary + " can be placed");
+            }
+            player.act(() -> player.player().breakBlock(third));
+            isTrue(player.act(() -> third.getRelative(BlockFace.UP).isEmpty()), "its light stays");
+            eventually(() -> player.act(() -> isShining(second)), "no light above the one below");
+            keepLook(player, List.of(first, east, north, second));
+        } finally {
+            TimeUnit.SECONDS.sleep(LAST_TASKS_SECONDS);
+            this.server.at(field, () -> ground(field.getBlock()));
+            clean(field);
+        }
+    }
+
+    /** What takes the look away does so at once, so there is nothing to wait for. */
+    private static void keepLook(TestPlayer player, List<Block> blocks) throws Exception {
+        List<String> lost = player.act(() -> blocks.stream()
+                .filter(block -> !LuckyItem.isLuckyBlock(block))
+                .map(block -> block.getLocation().toVector() + " "
+                        + block.getBlockData().getAsString())
+                .toList());
+        isTrue(lost.isEmpty(), "they lost their look: " + lost);
+    }
+
+    private static void use(TestPlayer player, ItemStack item, Block ground) throws Exception {
+        player.act(() -> {
+            player.player().getInventory().setItemInMainHand(item.clone());
+            player.rightClick(ground);
+            return true;
+        });
+    }
+    // endregion
+
     // region Opening
     private static Block startBlock() {
         return world().getBlockAt(5, 101, 0);
@@ -291,7 +376,7 @@ final class LuckyChecks {
     private void outcomes() throws Exception {
         List<Material> before = startIsland();
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
-        LuckyItem item = new LuckyItem(this.server.texts());
+        LuckyItem item = new LuckyItem(this.server.texts(), new LuckyLook(() -> true));
         Location field = new Location(world(), FIELD + 0.5, 101, FIELD + 0.5);
         try (TestPlayer player = visitor("Tester")) {
             for (LuckyOutcome outcome : LuckyOutcomes.all()) {
@@ -315,7 +400,7 @@ final class LuckyChecks {
         for (int x = -FIELD_RADIUS; x <= FIELD_RADIUS; x++) {
             for (int z = -FIELD_RADIUS; z <= FIELD_RADIUS; z++) {
                 middle.getRelative(x, -1, z).setType(Material.STONE);
-                for (int y = 0; y < 3; y++) middle.getRelative(x, y, z).setType(Material.AIR);
+                for (int y = 0; y < 5; y++) middle.getRelative(x, y, z).setType(Material.AIR);
             }
         }
         return true;

@@ -64,18 +64,19 @@ final class PackFigure implements Consumer<TaskHandle> {
     private final TaskScheduler scheduler;
     private final NpcViewers viewers;
     private final Mannequin plain;
-    private final NpcSkin skin;
+    private final NpcPerson person;
     private final Role role;
 
     private @Nullable Mannequin figure;
     private int runs;
 
-    PackFigure(Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, Mannequin plain, NpcSkin skin, Role role) {
+    PackFigure(
+            Plugin plugin, TaskScheduler scheduler, NpcViewers viewers, Mannequin plain, NpcPerson person, Role role) {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.viewers = viewers;
         this.plain = plain;
-        this.skin = skin;
+        this.person = person;
         this.role = role;
     }
 
@@ -83,7 +84,7 @@ final class PackFigure implements Consumer<TaskHandle> {
     public void accept(TaskHandle task) {
         // Its chunk is at the edge of the loaded ones: nobody is there, and a new figure would not be valid either
         if (!this.plain.isValid()) return;
-        NpcLook look = this.role.look().orElse(null);
+        NpcLook look = this.person.isInPack().getAsBoolean() ? this.role.look().orElse(null) : null;
         if (look == null) {
             leave();
             return;
@@ -119,7 +120,8 @@ final class PackFigure implements Consumer<TaskHandle> {
             npc.setCustomNameVisible(true);
             npc.setDescription(look.description());
             npc.setProfile(ResolvableProfile.resolvableProfile()
-                    .skinPatch(patch -> patch.body(this.skin.texture()).model(PlayerTextures.SkinModel.CLASSIC))
+                    .skinPatch(
+                            patch -> patch.body(this.person.skin().texture()).model(PlayerTextures.SkinModel.CLASSIC))
                     .build());
         });
         // On its own timer: that of the plain figure ends with it
