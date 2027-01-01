@@ -27,9 +27,9 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.town.TownPlace;
+import de.datenente.cyberente.space.worlds.TickingPlace;
 import java.util.List;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -90,7 +90,7 @@ final class Gondola {
     void keep() {
         if (present() != null) return;
         Location dock = place(this.station.dock());
-        if (dock == null || !isLoaded(dock)) return;
+        if (dock == null || !dock.isChunkLoaded()) return;
         scheduler().runAt(dock, () -> appear(dock));
     }
 
@@ -105,20 +105,9 @@ final class Gondola {
                 this.town.middle().z() + CableStation.MIDDLE + 0.5);
     }
 
-    private static boolean isLoaded(Location place) {
-        return place.getWorld().isChunkLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4);
-    }
-
-    /** At the edge of the loaded chunks a new entity would not be valid. */
-    private static boolean isTicking(Location place) {
-        return isLoaded(place)
-                && Bukkit.isOwnedByCurrentRegion(place)
-                && place.getChunk().getLoadLevel() == Chunk.LoadLevel.ENTITY_TICKING;
-    }
-
     /** On the region of the station. */
     private void appear(Location dock) {
-        if (present() != null || !this.cars.isOpen(this) || !isTicking(dock)) return;
+        if (present() != null || !this.cars.isOpen(this) || !TickingPlace.isOpen(dock)) return;
         GondolaBody made = this.cars.build(dock);
         this.trip = new CableTrip(this.station, GondolaModel.SEATS.size());
         this.ticks = 0;

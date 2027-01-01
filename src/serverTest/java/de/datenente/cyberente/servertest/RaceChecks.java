@@ -188,6 +188,10 @@ final class RaceChecks {
         Location car = RaceCorner.car(world);
         this.server.onServer(() -> {
             world.setChunkForceLoaded(car.getBlockX() >> 4, car.getBlockZ() >> 4, true);
+            // They are not put at the edge of the loaded chunks
+            for (Location board : RaceCorner.boards(world)) {
+                world.setChunkForceLoaded(board.getBlockX() >> 4, board.getBlockZ() >> 4, true);
+            }
             return true;
         });
         BaseChecks.patiently(
