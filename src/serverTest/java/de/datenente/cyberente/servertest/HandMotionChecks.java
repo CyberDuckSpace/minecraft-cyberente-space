@@ -39,6 +39,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageAbortEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -191,6 +192,19 @@ final class HandMotionChecks {
         isTrue(numbers(seen(player, other)).stream().allMatch(number -> number == 1), "it stops in between");
         this.server.onServer(() -> new BlockDamageAbortEvent(player.player(), floor, drill).callEvent());
         eventually(() -> drill.equals(last(player, other)), "it does not stop");
+        // Somebody is against it, and the button goes up before the next block
+        forget(player, other);
+        this.server.onServer(() -> {
+            click(player.player(), Action.LEFT_CLICK_BLOCK, floor);
+            return true;
+        });
+        eventually(() -> numbers(seen(player, other)).contains(1f), "it does not turn again");
+        this.server.onServer(() -> {
+            BlockBreakEvent refused = new BlockBreakEvent(floor, player.player());
+            refused.setCancelled(true);
+            return refused.callEvent();
+        });
+        eventually(() -> drill.equals(last(player, other)), "it turns for ever after a refused block");
         this.server.onServer(() -> {
             floor.setType(Material.OBSIDIAN);
             return true;

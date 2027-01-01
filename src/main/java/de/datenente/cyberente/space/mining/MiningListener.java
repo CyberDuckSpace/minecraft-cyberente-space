@@ -111,6 +111,15 @@ final class MiningListener implements Listener {
         if (this.tools.drill().isHeldBy(player)) this.motion.worksOnce(player);
     }
 
+    /** The client does not say that the button is up if it happens before the next block. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRefused(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        if (event.isCancelled() && this.tools.drill().isHeldBy(player) && !this.miner.isTakingAlong(player)) {
+            this.motion.pauses(player);
+        }
+    }
+
     /** It would take the luck away and give experience for it, and the tool gets it back with the next click. */
     @EventHandler
     public void onGrindstone(PrepareGrindstoneEvent event) {
