@@ -41,6 +41,7 @@ import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
@@ -209,7 +210,14 @@ public final class CyberEnteSpace extends JavaPlugin {
                 townSetup.goods());
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
-        this.guards = new GuardModule(this, taskScheduler, messages, features, moon.zone(), gear.hitRules());
+        this.guards = new GuardModule(
+                this,
+                taskScheduler,
+                messages,
+                features,
+                moon.zone(),
+                gear.hitRules(),
+                new LaserBolts(this, taskScheduler, shared.getBedrockPacks()));
         Command auctionCommand = tradeSetup.storage(
                 pads,
                 bases,

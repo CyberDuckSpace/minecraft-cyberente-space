@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import java.util.function.Consumer;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
@@ -36,6 +37,12 @@ public final class BedrockStand {
 
     /** Everybody sees it at first. On the region of the place. */
     public static ArmorStand spawn(World world, Location location, ItemStack bedrockModel) {
+        return spawn(world, location, bedrockModel, stand -> {});
+    }
+
+    /** @param before anybody gets to know of it */
+    public static ArmorStand spawn(
+            World world, Location location, ItemStack bedrockModel, Consumer<ArmorStand> before) {
         return world.spawn(location, ArmorStand.class, stand -> {
             // Bedrock still draws the equipment of invisible armor stands
             stand.setInvisible(true);
@@ -56,6 +63,7 @@ public final class BedrockStand {
                     stand.addEquipmentLock(slot, ArmorStand.LockType.REMOVING_OR_CHANGING);
                 }
             }
+            before.accept(stand);
         });
     }
 }

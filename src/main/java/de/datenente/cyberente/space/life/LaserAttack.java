@@ -26,11 +26,11 @@ package de.datenente.cyberente.space.life;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
-import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.tools.HandTool;
 import java.util.EnumSet;
 import java.util.Objects;
@@ -73,6 +73,7 @@ public final class LaserAttack implements Goal<Mob> {
             Material.RED_STAINED_GLASS,
             0.15f,
             1.3f,
+            "laser_bolt_enemy",
             new Particle.DustOptions(Color.fromRGB(0xFF3030), 0.7f),
             0.7);
 
@@ -81,22 +82,22 @@ public final class LaserAttack implements Goal<Mob> {
     private final Mob mob;
     private final double damage;
     private final HitRules rules;
-    private final TaskScheduler scheduler;
+    private final LaserBolts bolts;
     private AimTimer timer;
 
     /** Where it will shoot, once that is fixed. */
     private @Nullable Vector aim;
 
     /** From now on this one shoots at its target. On its region, once it is in the world. */
-    public static void teach(Mob mob, double damage, HitRules rules, TaskScheduler scheduler) {
-        Bukkit.getMobGoals().addGoal(mob, PRIORITY, new LaserAttack(mob, damage, rules, scheduler));
+    public static void teach(Mob mob, double damage, HitRules rules, LaserBolts bolts) {
+        Bukkit.getMobGoals().addGoal(mob, PRIORITY, new LaserAttack(mob, damage, rules, bolts));
     }
 
-    private LaserAttack(Mob mob, double damage, HitRules rules, TaskScheduler scheduler) {
+    private LaserAttack(Mob mob, double damage, HitRules rules, LaserBolts bolts) {
         this.mob = mob;
         this.damage = damage;
         this.rules = rules;
-        this.scheduler = scheduler;
+        this.bolts = bolts;
         this.timer = new AimTimer(mob.getTicksLived());
     }
 
@@ -153,7 +154,7 @@ public final class LaserAttack implements Goal<Mob> {
         Location eye = this.mob.getEyeLocation().setDirection(way);
         RegionRay ray = RegionRay.cast(
                 eye, way, RANGE, SIZE, entity -> entity instanceof Player && this.rules.canHit(this.mob, entity));
-        LaserBolt.show(HandTool.muzzle(eye).toLocation(eye.getWorld()), ray.end(), LOOK, this.scheduler);
+        this.bolts.show(HandTool.muzzle(eye).toLocation(eye.getWorld()), ray.end(), LOOK);
         sound(Sound.ENTITY_BLAZE_SHOOT, 1.6f);
         if (ray.target() != null) this.rules.hurtByLaser(this.mob, ray.target(), this.damage);
     }

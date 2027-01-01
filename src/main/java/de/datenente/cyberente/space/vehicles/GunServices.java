@@ -27,10 +27,11 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.Rockets;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 
 /**
  * What the weapons of every {@link ArmedVehicle} need.
  *
  * @param hits who can be shot at
  */
-record GunServices(TaskScheduler scheduler, Messages messages, HitRules hits, Rockets rockets) {}
+record GunServices(TaskScheduler scheduler, Messages messages, HitRules hits, Rockets rockets, LaserBolts bolts) {}

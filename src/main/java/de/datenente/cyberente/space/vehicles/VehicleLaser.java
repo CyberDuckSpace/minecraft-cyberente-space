@@ -71,6 +71,7 @@ final class VehicleLaser {
             Material.RED_STAINED_GLASS,
             0.26f,
             2.2f,
+            "laser_bolt_vehicle",
             new Particle.DustOptions(Color.fromRGB(0xFF2A1E), 1.1f),
             0.8);
 
@@ -111,8 +112,7 @@ final class VehicleLaser {
         boolean isSingle = muzzle.getX() == 0;
         for (int side = isSingle ? 1 : -1; side <= 1; side += 2) {
             Location from = this.vehicle.mount(muzzle.clone().setX(side * muzzle.getX()));
-            LaserBolt.show(
-                    from, end.toLocation(world), LOOK, this.vehicle.guns().scheduler());
+            this.vehicle.guns().bolts().show(from, end.toLocation(world), LOOK);
         }
         world.spawnParticle(Particle.CRIT, end.toLocation(world), 8, 0.2, 0.2, 0.2, 0.2);
         world.playSound(place, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.9f);

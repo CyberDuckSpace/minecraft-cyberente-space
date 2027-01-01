@@ -46,6 +46,7 @@ import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.moon.MoonRules;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runway;
@@ -185,7 +186,8 @@ public final class VehicleModule {
                                         Stream.of(ControlGroup.values()).anyMatch(this::isOn)));
         VehicleConfig config = config();
         ShipModels shipModels = ShipModels.bundled(services.plugin().getLogger());
-        GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits));
+        LaserBolts bolts = new LaserBolts(services.plugin(), services.scheduler(), core.getBedrockPacks());
+        GunServices guns = new GunServices(services.scheduler(), services.messages(), hits, rockets(hits), bolts);
         CarServices car = carServices(config, shipModels, guns, armored);
         ShipDestinations destinations = new ShipDestinations(destinations(station, pads, planets));
         this.ships = ships(car, shipModels, config, destinations);

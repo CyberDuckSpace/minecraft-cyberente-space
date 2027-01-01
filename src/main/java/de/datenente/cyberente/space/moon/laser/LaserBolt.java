@@ -23,13 +23,11 @@
  */
 package de.datenente.cyberente.space.moon.laser;
 
-import de.datenente.cyberente.platform.BedrockPlayers;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.World;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
@@ -40,7 +38,7 @@ import org.joml.Vector3f;
 
 /**
  * A shot that flies: a short bright bolt for Java players. Only the look; who is hit is decided when it is fired. Bedrock knows
- * no displays, there it is a line of particles.
+ * no displays, see {@link LaserBolts}.
  */
 public final class LaserBolt {
 
@@ -52,16 +50,14 @@ public final class LaserBolt {
 
     private static final float VIEW_RANGE = 4f;
 
-    /** Without a length it has no direction. */
-    private static final double SHORTEST = 0.01;
-
     /**
      * How it looks.
      *
      * @param core the bright middle
      * @param glow what is around it
      * @param length of the bolt (blocks)
-     * @param dust for Bedrock
+     * @param bedrockModel the item of the resource pack for Bedrock
+     * @param dust for Bedrock without it
      * @param spacing between two particles (blocks)
      */
     public record Look(
@@ -70,19 +66,16 @@ public final class LaserBolt {
             Material glow,
             float glowWidth,
             float length,
+            String bedrockModel,
             Particle.DustOptions dust,
             double spacing) {}
 
     private LaserBolt() {}
 
     /** On the region of {@code from}. */
-    public static void show(Location from, Location to, Look look, TaskScheduler scheduler) {
-        Vector way = to.toVector().subtract(from.toVector());
-        double distance = way.length();
-        if (distance < SHORTEST) return;
+    static void fly(Location from, Vector way, Look look, TaskScheduler scheduler) {
         spawn(from, way, look.core(), look.coreWidth(), look.length() * 0.8f, scheduler);
         spawn(from, way, look.glow(), look.glowWidth(), look.length(), scheduler);
-        trail(from, way, look);
     }
 
     /** How long it flies. */
@@ -131,11 +124,8 @@ public final class LaserBolt {
         scheduler.runOnLater(bolt, bolt::remove, null, START_TICKS + ticks);
     }
 
-    private static void trail(Location from, Vector way, Look look) {
-        World world = from.getWorld();
-        List<Player> viewers = world.getPlayersSeeingChunk(from.getBlockX() >> 4, from.getBlockZ() >> 4).stream()
-                .filter(BedrockPlayers::hasBedrockClient)
-                .toList();
+    /** A line of particles. */
+    static void trail(Location from, Vector way, Look look, List<Player> viewers) {
         if (viewers.isEmpty()) return;
         Vector step = way.clone().normalize().multiply(look.spacing());
         Location point = from.clone();

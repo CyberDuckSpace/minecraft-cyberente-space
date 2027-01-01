@@ -23,8 +23,8 @@
  */
 package de.datenente.cyberente.space.guns;
 
-import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.moon.laser.LaserBolt;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import java.util.List;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -41,6 +41,7 @@ public enum GunStyle {
                     Material.LIME_STAINED_GLASS,
                     0.15f,
                     1.3f,
+                    "laser_bolt",
                     new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.7f),
                     0.7),
             new Noise("minecraft:entity.blaze.shoot", 0.6f, 2f)),
@@ -52,6 +53,7 @@ public enum GunStyle {
                     Material.LIME_STAINED_GLASS,
                     0.28f,
                     2.4f,
+                    "laser_bolt_rifle",
                     new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 1.1f),
                     1.2),
             new Noise("minecraft:entity.blaze.shoot", 0.5f, 1.1f),
@@ -69,8 +71,8 @@ public enum GunStyle {
     }
 
     /** On the region of the muzzle. */
-    void show(Location muzzle, Location end, TaskScheduler scheduler) {
-        LaserBolt.show(muzzle, end, this.bolt, scheduler);
+    void show(Location muzzle, Location end, LaserBolts bolts) {
+        bolts.show(muzzle, end, this.bolt);
         for (Noise noise : this.noises) {
             muzzle.getWorld().playSound(muzzle, noise.sound(), SoundCategory.PLAYERS, noise.volume(), noise.pitch());
         }

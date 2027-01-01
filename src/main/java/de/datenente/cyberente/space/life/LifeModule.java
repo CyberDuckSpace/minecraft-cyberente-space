@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.meteor.MeteorShowers;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -79,7 +80,14 @@ public final class LifeModule {
                 })
                 .getAsBoolean();
         RoamingMonsters monsters = new RoamingMonsters(
-                scheduler, messages, config, loot, new Prey(services.zone()), services.rules(), hasMonsters);
+                scheduler,
+                messages,
+                config,
+                loot,
+                new Prey(services.zone()),
+                services.rules(),
+                new LaserBolts(services.plugin(), scheduler, services.core().getBedrockPacks()),
+                hasMonsters);
         MonsterSpawner spawner = new MonsterSpawner(
                 scheduler,
                 messages,

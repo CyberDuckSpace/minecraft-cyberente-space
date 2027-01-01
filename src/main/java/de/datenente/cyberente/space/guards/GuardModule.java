@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.StationZone.Station;
 import java.util.Optional;
@@ -48,11 +49,13 @@ public final class GuardModule {
             Messages messages,
             Features features,
             StationZone zone,
-            HitRules rules) {
+            HitRules rules,
+            LaserBolts bolts) {
         this.guards = new Guards(new Guards.Services(
                 scheduler,
                 messages,
                 rules,
+                bolts,
                 block -> stationAt(zone, block),
                 GuardPatrol::isWatched,
                 features.when(Feature.GUARDS)));

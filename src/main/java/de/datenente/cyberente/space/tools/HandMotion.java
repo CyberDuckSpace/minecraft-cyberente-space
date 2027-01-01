@@ -28,6 +28,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,8 +40,11 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * How a {@link HandTool} moves in the hand of somebody else. Who holds it sees that without the plugin: their client knows the
- * cooldown and the buttons. Others get a number with what they see in the hand, and the resource pack has a look for it;
- * without the pack it looks as ever. Only packets are sent, the item itself stays as it is. Bedrock has pictures.
+ * cooldown and the buttons; only Bedrock has to be told more, see {@link BedrockSignals}. Others get a number with what they see in
+ * the hand, and the resource pack has a look for it; without the pack it looks as ever. Only packets are sent, the item itself
+ * stays as it is.
+ *
+ * <p>On Bedrock others only see the shot and whether a tool works, not how a gun charges: each look is another item there.
  *
  * <p>On the player's thread.
  */
@@ -69,7 +73,7 @@ public final class HandMotion {
     /** The last thing somebody did; it ends everything before. */
     private final Map<UUID, Object> turns = new ConcurrentHashMap<>();
 
-    /** @param isBedrock who only sees pictures */
+    /** @param isBedrock who plays on Bedrock */
     public HandMotion(TaskScheduler scheduler, Predicate<Player> isBedrock) {
         this.scheduler = scheduler;
         this.isBedrock = isBedrock;
@@ -77,25 +81,32 @@ public final class HandMotion {
 
     /** @param pause until the next shot (ticks) */
     public void shoots(Player player, int pause) {
+        List<String> look = look(player.getInventory().getItemInMainHand());
+        if (!look.isEmpty() && this.isBedrock.test(player)) BedrockSignals.shoots(player, look.getFirst(), pause);
         play(player, shot(pause));
     }
 
     /** Until something else is said. Also when the item has changed meanwhile: then others have got it as it is. */
     public void works(Player player) {
+        if (this.isBedrock.test(player)) BedrockSignals.works(player);
         play(player, List.of(new Step(FIRST_TICK, WORKS)));
     }
 
     /** It has done something, and stops if nothing follows soon. */
     public void worksOnce(Player player) {
+        if (this.isBedrock.test(player)) BedrockSignals.worksOnce(player, STOP_TICKS);
         play(player, List.of(new Step(FIRST_TICK, WORKS), new Step(STOP_TICKS, REST)));
     }
 
     /** It stops if nothing follows soon. */
     public void pauses(Player player) {
+        if (this.isBedrock.test(player)) BedrockSignals.stops(player, STOP_TICKS);
         play(player, List.of(new Step(STOP_TICKS, REST)));
     }
 
+    /** From any thread if the player has left. */
     public void stops(Player player) {
+        if (player.isConnected() && this.isBedrock.test(player)) BedrockSignals.stops(player, 1);
         play(player, List.of(new Step(FIRST_TICK, REST)));
     }
 
@@ -122,13 +133,18 @@ public final class HandMotion {
         Object turn = new Object();
         this.turns.put(id, turn);
         Runnable end = () -> this.turns.remove(id, turn);
+        boolean isFirst = true;
+        float before = REST;
         for (Step step : steps) {
+            boolean isForBedrock = isFirst || before == WORKS;
+            isFirst = false;
+            before = step.number();
             TaskHandle task = this.scheduler.runOnLater(
                     player,
                     () -> {
                         if (this.turns.get(id) != turn) return;
                         if (step.number() == REST) end.run();
-                        show(player, look, step.number());
+                        show(player, look, step.number(), isForBedrock);
                     },
                     end,
                     step.delay());
@@ -138,15 +154,19 @@ public final class HandMotion {
     }
 
     /** @param look of the item it was about; who has another one in the hand by now has shown it already */
-    private void show(Player player, List<String> look, float number) {
+    private void show(Player player, List<String> look, float number, boolean isForBedrock) {
         ItemStack held = player.getInventory().getItemInMainHand();
         if (!look(held).equals(look)) return;
-        List<Player> others = player.getTrackedBy().stream()
-                .filter(other -> !this.isBedrock.test(other))
-                .toList();
+        Collection<Player> others = player.getTrackedBy();
         if (others.isEmpty()) return;
         ItemStack shown = number == REST ? held : moving(held, look, number);
-        for (Player other : others) other.sendEquipmentChange(player, EquipmentSlot.HAND, shown);
+        // Everything between a shot and the end looks the same on Bedrock
+        ItemStack onBedrock = number == WORKS ? shown : held;
+        for (Player other : others) {
+            boolean isOnBedrock = this.isBedrock.test(other);
+            if (!isOnBedrock) other.sendEquipmentChange(player, EquipmentSlot.HAND, shown);
+            else if (isForBedrock) other.sendEquipmentChange(player, EquipmentSlot.HAND, onBedrock);
+        }
     }
 
     private static List<String> look(ItemStack item) {
