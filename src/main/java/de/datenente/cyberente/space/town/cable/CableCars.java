@@ -111,9 +111,12 @@ public final class CableCars implements Listener {
         this.services.scheduler().runGlobalTimer(task -> keep(), KEEP_TICKS, KEEP_TICKS);
     }
 
-    /** A town whose cable car is ready for it. */
+    /** A town whose cable car is ready for it; again each time the town is switched on. On the global region. */
     public void open(TownPlace town) {
-        Gondola before = this.gondolas.put(town.world(), new Gondola(this, town));
+        Gondola before = this.gondolas.get(town.world());
+        // People may still be in it
+        if (before != null && before.town().equals(town)) return;
+        this.gondolas.put(town.world(), new Gondola(this, town));
         if (before != null) before.remove();
     }
 
