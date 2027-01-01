@@ -196,6 +196,7 @@ tasks.named("runFolia") {
 // ./gradlew serverTest: starts a new Paper server with the plugin, runs the checks of src/serverTest on it and stops it.
 // -PtestFolia takes Folia instead of Paper.
 // -PtestServer=26.3 takes another version of Minecraft.
+// -PtestStation makes the Space Station the main world and runs only the checks of StationServerChecks; also with -PtestFolia.
 // -PtestOnly=guards,races runs only these groups and those they need, while working on them; all are in SpaceServerTest.
 // -PtestSeed=65 takes another seed for the world of the earth, "random" any; for each further one, as in 65,1,2, the group "town"
 // makes a world more. The usual one has cliffs between the station and the town.
@@ -214,10 +215,11 @@ def serverTestJar = tasks.register("serverTestJar", Jar) {
 
 // Folia makes no worlds while it runs, but at its start every dimension of a datapack becomes one. bukkit.yml says which of our
 // landscapes it gets; the one for races comes from the test.
-def prepareWorlds = { File folder, String seed ->
+def prepareWorlds = { File folder, String level, String seed ->
     def landscapes = [earth: "EARTH", nether: "NETHER", end: "END", verdania: "VERDANIA", lobby: "LOBBY",
         test_moon: "MOON", test_mars: "MARS", test_bases: "MOON", test_lucky: "LUCKY_ISLANDS", test_races: ""]
-    def pack = new File(folder, "world/datapacks/worlds")
+    if (level != "world") landscapes.remove("lobby")
+    def pack = new File(folder, "${level}/datapacks/worlds")
     def dimensions = new File(pack, "data/minecraft/dimension")
     dimensions.mkdirs()
     new File(pack, "pack.mcmeta").text = '{"pack": {"description": "Worlds", "min_format": [88, 0], "max_format": [999, 0]}}'
@@ -228,11 +230,28 @@ def prepareWorlds = { File folder, String seed ->
         def type = like == "overworld" ? like : "the_" + like
         new File(dimensions, world + ".json").text = groovy.json.JsonOutput.toJson([type: type, generator: generator])
     }
-    new File(folder, "bukkit.yml").text = "worlds:\n" + landscapes.collect { world, type ->
+    new File(folder, "bukkit.yml") << (level == "world" ? "worlds:\n" : "") + landscapes.collect { world, type ->
         def generator = type.isEmpty() ? "ServerTest" : "CyberEnte:" + type
-        "  world_minecraft_" + world + ":\n    generator: " + generator + "\n"
+        "  ${level}_minecraft_" + world + ":\n    generator: " + generator + "\n"
     }.join()
     new File(folder, "server.properties") << "level-seed=" + (seed == "random" ? "" : seed.tokenize(",").first()) + "\n"
+}
+
+// The settings for a server of its own, see docs/configuration/worlds.md
+def prepareStation = { File folder ->
+    new File(folder, "server.properties") << """level-name=space_station
+level-type=minecraft:flat
+generator-settings={"layers":[],"biome":"minecraft:the_void"}
+generate-structures=false
+"""
+    new File(folder, "bukkit.yml").text = """settings:
+  allow-end: false
+worlds:
+  space_station:
+    generator: CyberEnte-Space:SPACE_STATION
+"""
+    new File(folder, "config").mkdirs()
+    new File(folder, "config/paper-global.yml") << "misc:\n  enable-nether: false\n"
 }
 
 tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
@@ -240,7 +259,8 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     description = "Checks the plugin on a real server."
     def folia = project.hasProperty("testFolia")
     if (folia) downloadsApiService.set(xyz.jpenilla.runtask.service.DownloadsAPIService.@Companion.folia(project))
-    def folder = layout.buildDirectory.dir("server-test/${folia ? "folia" : "run"}").get().asFile
+    def station = project.hasProperty("testStation")
+    def folder = layout.buildDirectory.dir("server-test/${station ? "station-" : ""}${folia ? "folia" : "run"}").get().asFile
     def database = providers.gradleProperty("testDatabase").orNull
     runDirectory.set(folder)
     pluginJars.from(tasks.named("shadowJar").flatMap {
@@ -262,8 +282,9 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
         if (folia) {
             new File(folder, "config").mkdirs()
             new File(folder, "config/paper-global.yml").text = "threaded-regions:\n  threads: 4\n"
-            prepareWorlds(folder, seed)
-        }
+            if (station) prepareStation(folder)
+            prepareWorlds(folder, station ? "space_station" : "world", seed)
+        } else if (station) prepareStation(folder)
         // Core reads its files only when it starts
         def coreData = new File(folder, "plugins/CyberEnte-Core")
         coreData.mkdirs()
@@ -285,6 +306,7 @@ tasks.register("serverTest", xyz.jpenilla.runpaper.task.RunServer) {
     }
     systemProperty("servertest.database", database != null)
     systemProperty("servertest.seed", seed == "random" ? "" : seed)
+    systemProperty("servertest.station", station)
     systemProperty("servertest.only", providers.gradleProperty("testOnly").getOrElse(""))
     doLast {
         def result = new File(folder, "server-test.txt")

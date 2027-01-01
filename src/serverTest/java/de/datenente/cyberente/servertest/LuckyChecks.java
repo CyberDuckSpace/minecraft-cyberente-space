@@ -110,8 +110,7 @@ final class LuckyChecks {
         this.server.check("a Lucky Block opens, the start island stays", this::opens);
         this.server.check("every outcome happens without an error", this::outcomes);
         this.server.check("who falls comes back to the start", this::falls);
-        if (SpaceServerTest.FOLIA) this.server.skip("who dies comes back to the start", "Folia reports no respawns");
-        else this.server.check("who dies comes back to the start", this::dies);
+        this.server.check("who dies comes back to the start", this::dies);
         this.server.check("there is nothing of Space, but coins of their own", this::closed);
         this.server.check("nothing opens while the islands are in no mode", this::withoutMode);
         this.server.check("nothing opens after switching it off", () -> {

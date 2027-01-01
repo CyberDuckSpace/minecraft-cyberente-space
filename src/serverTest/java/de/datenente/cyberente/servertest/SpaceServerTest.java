@@ -142,6 +142,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     @Override
     protected void checks() {
+        if (StationServerChecks.CHOSEN) {
+            new StationServerChecks(this).run();
+            return;
+        }
         check("the core runs", () -> isEnabled("CyberEnte-Core"));
         check("CyberEnte runs", () -> isEnabled("CyberEnte"));
         check("Space runs", () -> isEnabled("CyberEnte-Space"));
