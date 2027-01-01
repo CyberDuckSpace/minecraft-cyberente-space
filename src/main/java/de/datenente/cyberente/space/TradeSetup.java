@@ -25,6 +25,7 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnteServices;
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.auction.AuctionModule;
@@ -38,6 +39,9 @@ import de.datenente.cyberente.space.gravity.HeavyObjects;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.StationStorage;
+import de.datenente.cyberente.space.npc.KindMarker;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Payouts;
@@ -64,13 +68,28 @@ final class TradeSetup {
 
     private final SpaceContext context;
     private final Moon moon;
+    private final NpcMarkers markers;
 
     private @Nullable StorageModule storage;
     private @Nullable StationChestModule stationChest;
 
-    TradeSetup(SpaceContext context, Moon moon) {
+    TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers) {
         this.context = context;
         this.moon = moon;
+        this.markers = markers;
+    }
+
+    /** The bank and its NPCs are those of Core. */
+    void bank() {
+        CyberEnteCore core = this.context.core();
+        this.context.listen(new KindMarker(
+                core.getNpcs(),
+                this.markers,
+                Npcs.BANK_KIND,
+                NpcMarker.BANK,
+                () -> core.getMoney()
+                        .filter(money -> money.getSettings().bank())
+                        .isPresent()));
     }
 
     ShopModule shop(
@@ -180,7 +199,8 @@ final class TradeSetup {
                         this.context.scheduler(),
                         this.context.messages(),
                         this.context.features(),
-                        bases),
+                        bases,
+                        this.markers),
                 storage,
                 cashier,
                 config.offers(),

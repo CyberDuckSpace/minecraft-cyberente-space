@@ -114,6 +114,8 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 | Lucky Block `lucky` | Felix | 7.1.0 |
 | bunte Werkbank `recipes` | Tilda | 7.1.0 |
 | Zielflagge `races` | Turbo | 7.1.0 |
+| Münze `bank` | Bank-NPC von Core (`/npc create bank`), solange die Bank an ist | 6.7.0 |
+| Hammer `auction` | Auktionator (`/npc create auction`), solange Auktionshaus oder Abholaufträge an sind | 7.1.0 |
 
 - **Auch aufgestellte** (`/npc create shop`, `sell`, `flags`, `lucky`, `recipes`, `race`) haben es, aber nur, solange ihre Funktion an ist. Gefangene der Missionen haben keins.
 - **Java** mit Pack sieht ein `ItemDisplay`, das zum Spieler schaut. **Bedrock** mit Pack sieht einen unsichtbaren Rüstungsständer mit dem Zeichen; es dreht sich langsam, denn das Pack weiß
@@ -124,7 +126,8 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 - **Nichts bleibt übrig:** Es gibt ein Zeichen nur, solange jemand in der Welt es sieht, und es geht mit der Figur. Gespeichert wird keins; was die Kennung eines anderen Starts trägt
   (`cyberente:npc_marker`), verschwindet beim Laden.
 
-Code: `npc/NpcMarker` (welche es gibt), `MarkerEntities` (auch für die Enten), `NpcMarkers` und `MarkerPost`. Eine neue Figur nennt ihr Zeichen in `NpcPerson`.
+Code: `npc/NpcMarker` (welche es gibt), `MarkerEntities` (auch für die Enten), `NpcMarkers` und `MarkerPost`. Eine neue Figur nennt ihr Zeichen in `NpcPerson`. Für NPCs ohne eigene Figur im Pack,
+auch die von Core, reicht ein `KindMarker` mit ihrer Art (`/npc create <art>`).
 
 ## Ziel und Kompass
 

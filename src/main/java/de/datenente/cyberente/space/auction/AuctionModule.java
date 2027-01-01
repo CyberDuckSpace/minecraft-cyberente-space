@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
@@ -34,6 +35,9 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.KindMarker;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
 import de.datenente.cyberente.space.storage.StorageModule;
@@ -60,7 +64,8 @@ public final class AuctionModule {
             TaskScheduler scheduler,
             Messages messages,
             Features features,
-            StationBases bases) {}
+            StationBases bases,
+            NpcMarkers markers) {}
 
     private final Command command;
 
@@ -97,7 +102,14 @@ public final class AuctionModule {
                         enabled,
                         Material.GOLD_INGOT,
                         menu::open));
-        services.core().getNpcs().register(new Auctioneer(messages, menu::open));
+        Npcs npcs = services.core().getNpcs();
+        npcs.register(new Auctioneer(messages, menu::open));
+        services.plugin()
+                .getServer()
+                .getPluginManager()
+                .registerEvents(
+                        new KindMarker(npcs, services.markers(), Auctioneer.KIND, NpcMarker.AUCTION, enabled),
+                        services.plugin());
         this.command = new SwitchedCommand(new AuctionCommand(menu, seller, orders, messages), enabled);
     }
 

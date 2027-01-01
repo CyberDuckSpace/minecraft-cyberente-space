@@ -55,7 +55,9 @@ public enum NpcMarker {
     /** Leads to the random recipes: a colorful crafting table. */
     RECIPES(Since.STATIONS),
     /** Leads to the races: a checkered flag. */
-    RACES(Since.STATIONS);
+    RACES(Since.STATIONS),
+    /** Opens the auction house: a hammer. */
+    AUCTION(Since.STATIONS);
 
     /** The first packs that have them on Java and on Bedrock. */
     private static final class Since {

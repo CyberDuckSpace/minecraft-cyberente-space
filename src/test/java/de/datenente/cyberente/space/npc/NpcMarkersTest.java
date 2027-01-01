@@ -128,7 +128,8 @@ class NpcMarkersTest {
                         "flags",
                         "lucky",
                         "recipes",
-                        "races"),
+                        "races",
+                        "auction"),
                 Arrays.stream(NpcMarker.values())
                         .map(marker -> marker.model().substring("town/marker/".length()))
                         .toList());

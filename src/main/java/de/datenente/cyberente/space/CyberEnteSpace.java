@@ -206,8 +206,9 @@ public final class CyberEnteSpace extends JavaPlugin {
         npcs.start();
         GamesModule games = worlds.games(npcs, gear.pack()::hasGames);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
-        TradeSetup tradeSetup = new TradeSetup(context, moon);
+        TradeSetup tradeSetup = new TradeSetup(context, moon, markers);
         this.trade = tradeSetup;
+        tradeSetup.bank();
         ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
         this.shop = shopModule;
         MissionSetup missionSetup = new MissionSetup(context, moon, gear, batteries.power());

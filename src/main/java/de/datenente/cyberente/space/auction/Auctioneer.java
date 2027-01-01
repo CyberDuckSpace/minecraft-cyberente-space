@@ -36,7 +36,7 @@ import org.bukkit.entity.Player;
 final class Auctioneer implements NpcKind {
 
     /** Never change it: placed NPCs would lose what they do. */
-    private static final String KIND = "auction";
+    static final String KIND = "auction";
 
     private static final Color CLOTHES = Color.fromRGB(0xC9_8A_2B);
 

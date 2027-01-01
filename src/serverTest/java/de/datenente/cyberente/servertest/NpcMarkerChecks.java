@@ -26,7 +26,10 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
+import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.npc.KindMarker;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcPerson;
@@ -51,6 +54,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /** What floats over the people in the stations, with one of our own far away: who sees it, and that nothing of it stays. */
 final class NpcMarkerChecks {
@@ -63,6 +67,9 @@ final class NpcMarkerChecks {
 
     /** Here players do not keep the chunk of the people loaded. */
     private static final int AWAY = 400;
+
+    /** Of {@code /npc create}. */
+    private static final String AUCTION_KIND = "auction";
 
     private static final double NEAR = 0.7;
     private static final double TALL = 4;
@@ -127,8 +134,50 @@ final class NpcMarkerChecks {
         this.server.check("an older pack shows only the markers it has", () -> oldPack(markers));
         this.server.check("what an earlier start left of a marker goes", this::sweeps);
         this.server.check("markers come back alone, and go with their people", this::stays);
+        kinds(markers);
         HandlerList.unregisterAll(markers);
         HandlerList.unregisterAll(people);
+    }
+
+    /** NPCs of {@code /npc} without a figure in the pack. */
+    private void kinds(NpcMarkers markers) {
+        Npcs npcs = JavaPlugin.getPlugin(CyberEnteCore.class).getNpcs();
+        AtomicBoolean isOpen = new AtomicBoolean(true);
+        List<KindMarker> listeners = List.of(
+                new KindMarker(npcs, markers, AUCTION_KIND, NpcMarker.AUCTION, isOpen::get),
+                new KindMarker(npcs, markers, Npcs.BANK_KIND, NpcMarker.BANK, isOpen::get));
+        listeners.forEach(listener -> this.server.getServer().getPluginManager().registerEvents(listener, this.server));
+        this.server.check("an auctioneer gets a hammer", () -> placed(AUCTION_KIND, "auction", isOpen));
+        // Without money nobody knows what a bank is
+        if (SpaceServerTest.DATABASE) {
+            this.server.check("the bank of Core gets a coin", () -> placed(Npcs.BANK_KIND, "bank", isOpen));
+        }
+        listeners.forEach(HandlerList::unregisterAll);
+    }
+
+    private void placed(String kind, String model, AtomicBoolean isOpen) throws Exception {
+        this.server.keepLoaded(this.leaderPlace, true);
+        try (TestPlayer java = TestPlayer.joined(this.server, BedrockDuckChecks.PACK + "Jav")) {
+            java.teleport(this.leaderPlace);
+            java.act(() -> {
+                java.player().addAttachment(this.server, Npcs.PERMISSION, true);
+                return java.player().performCommand("npc create " + kind);
+            });
+            eventually(() -> isOne(parts(java, this.leaderPlace), ItemDisplay.class), "there is none");
+            this.server.at(this.leaderPlace, () -> {
+                for (Entity part : parts(this.leaderPlace)) shows(((ItemDisplay) part).getItemStack(), model);
+                return true;
+            });
+            isOpen.set(false);
+            eventually(() -> count(this.leaderPlace) == 0, "it stays while it is off");
+            isOpen.set(true);
+            eventually(() -> count(this.leaderPlace) == 1, "it does not come back");
+            this.server.at(this.leaderPlace, () -> {
+                this.leaderPlace.getNearbyEntitiesByType(Mannequin.class, 1).forEach(Entity::remove);
+                return true;
+            });
+            eventually(() -> count(this.leaderPlace) == 0, "it stays without the NPC");
+        }
     }
 
     private static boolean isOne(List<Entity> parts, Class<? extends Entity> type) {
