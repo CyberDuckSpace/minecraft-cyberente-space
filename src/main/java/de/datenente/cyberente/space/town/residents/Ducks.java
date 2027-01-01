@@ -154,7 +154,7 @@ public final class Ducks implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onInteract(PlayerInteractEntityEvent event) {
         if (!protect(event.getRightClicked(), event)) return;
-        if (event.getHand() == EquipmentSlot.HAND) click(event.getPlayer(), event.getRightClicked());
+        if (event.getHand() == EquipmentSlot.HAND) click(event.getPlayer(), event.getRightClicked(), false);
     }
 
     /** The same click again, with the position. */
@@ -166,12 +166,12 @@ public final class Ducks implements Listener {
     /** Tapping on a phone is an attack. */
     @EventHandler(priority = EventPriority.LOW)
     public void onAttack(PrePlayerAttackEntityEvent event) {
-        if (protect(event.getAttacked(), event)) click(event.getPlayer(), event.getAttacked());
+        if (protect(event.getAttacked(), event)) click(event.getPlayer(), event.getAttacked(), true);
     }
 
-    private void click(Player player, Entity entity) {
+    private void click(Player player, Entity entity, boolean isHit) {
         DuckBody body = this.bodies.get(entity.getUniqueId());
-        if (body != null) body.click(player);
+        if (body != null) body.click(player, isHit);
     }
     // endregion
 

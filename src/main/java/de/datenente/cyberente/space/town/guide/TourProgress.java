@@ -93,7 +93,11 @@ final class TourProgress {
             return Action.TELL;
         }
         this.looking -= PERIOD_TICKS;
-        if (this.looking > 0) return Action.WAIT;
+        return this.looking > 0 ? Action.WAIT : skip();
+    }
+
+    /** Leaves the stop he goes to or is at. */
+    Action skip() {
         this.isTold = false;
         this.stop++;
         return this.stop < this.stops ? Action.GO_ON : Action.FINISH;

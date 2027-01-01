@@ -299,6 +299,14 @@ final class TestPlayer implements AutoCloseable {
         call(listener(), "handleInteract", packet);
     }
 
+    /** Left click on somebody. On his thread. */
+    void hit(Entity entity) throws ReflectiveOperationException {
+        call(
+                listener(),
+                "handleAttack",
+                create(NETWORK + "protocol.game.ServerboundAttackPacket", entity.getEntityId()));
+    }
+
     /** Left click on a slot of the open window. On his thread. */
     void click(int slot) throws ReflectiveOperationException {
         click(slot, "PICKUP");
@@ -383,6 +391,16 @@ final class TestPlayer implements AutoCloseable {
         for (Object sent : packets().toList()) {
             if (!sent.getClass().getSimpleName().equals("ClientboundSystemChatPacket")) continue;
             lines.add((String) call(call(sent, "content"), "getString"));
+        }
+        return String.join("\n", lines);
+    }
+
+    /** The text of everything over his hotbar since the last {@link #forgetPackets}. On his thread. */
+    String actionBar() throws ReflectiveOperationException {
+        List<String> lines = new ArrayList<>();
+        for (Object sent : packets().toList()) {
+            if (!sent.getClass().getSimpleName().equals("ClientboundSetActionBarTextPacket")) continue;
+            lines.add((String) call(call(sent, "text"), "getString"));
         }
         return String.join("\n", lines);
     }

@@ -61,21 +61,33 @@ public final class DuckBody {
      * Who the duck is.
      *
      * @param name over the head; chicks have none
+     * @param onHit for a left click; on phones every tap is one
      */
     public record Person(
             Optional<Component> name,
             DuckLook look,
             Optional<NpcMarker> marker,
             DuckSize size,
-            Consumer<Player> onClick) {
+            Consumer<Player> onClick,
+            Consumer<Player> onHit) {
+
+        /** A grown-up for whom every click is the same. */
+        public Person(Component name, DuckLook look, Optional<NpcMarker> marker, Consumer<Player> onClick) {
+            this(name, look, marker, onClick, onClick);
+        }
 
         /** A grown-up. */
-        public Person(Component name, DuckLook look, Optional<NpcMarker> marker, Consumer<Player> onClick) {
-            this(Optional.of(name), look, marker, DuckSize.DUCK, onClick);
+        public Person(
+                Component name,
+                DuckLook look,
+                Optional<NpcMarker> marker,
+                Consumer<Player> onClick,
+                Consumer<Player> onHit) {
+            this(Optional.of(name), look, marker, DuckSize.DUCK, onClick, onHit);
         }
 
         static Person chick(DuckLook look, Consumer<Player> onClick) {
-            return new Person(Optional.empty(), look, Optional.empty(), DuckSize.CHICK, onClick);
+            return new Person(Optional.empty(), look, Optional.empty(), DuckSize.CHICK, onClick, onClick);
         }
     }
 
@@ -341,7 +353,7 @@ public final class DuckBody {
     // endregion
 
     /** On the thread of the player. */
-    void click(Player player) {
-        if (this.audience.test(player)) this.person.onClick().accept(player);
+    void click(Player player, boolean isHit) {
+        if (this.audience.test(player)) (isHit ? this.person.onHit() : this.person.onClick()).accept(player);
     }
 }

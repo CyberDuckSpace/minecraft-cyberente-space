@@ -247,7 +247,7 @@ final class BedrockPlayer implements AutoCloseable {
 
     /** A tap on somebody is an attack. On his thread. */
     void tap(Entity entity) throws ReflectiveOperationException {
-        send("handleAttack", "game.ServerboundAttackPacket", entity.getEntityId());
+        this.client.hit(entity);
         tap();
     }
 
