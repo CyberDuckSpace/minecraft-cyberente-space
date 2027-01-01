@@ -28,18 +28,28 @@ import java.util.Optional;
 
 /** What Fridolin tells about at a stop of the tour. */
 enum TourStop {
-    POND("tour_pond", "town.guide.stop.pond"),
-    HARBOUR("tour_harbour", "town.guide.stop.harbour"),
-    WORKSHOP("tour_workshop", "town.guide.stop.workshop"),
-    HALL("tour_hall", "town.guide.stop.hall"),
-    MARKET("tour_market", "town.guide.stop.market");
+    POND("tour_pond", "town.guide.stop.pond", "town.guide.place.pond"),
+    HARBOUR("tour_harbour", "town.guide.stop.harbour", "town.guide.place.harbour"),
+    WORKSHOP("tour_workshop", "town.guide.stop.workshop", "town.guide.place.workshop"),
+    HALL("tour_hall", "town.guide.stop.hall", "town.guide.place.hall"),
+    MARKET("tour_market", "town.guide.stop.market", "town.guide.place.market");
 
     private final String spot;
     private final String textKey;
+    private final String nameKey;
 
-    TourStop(String spot, String textKey) {
+    TourStop(String spot, String textKey, String nameKey) {
         this.spot = spot;
         this.textKey = textKey;
+        this.nameKey = nameKey;
+    }
+
+    String spot() {
+        return this.spot;
+    }
+
+    String nameKey() {
+        return this.nameKey;
     }
 
     String textKey() {

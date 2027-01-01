@@ -48,10 +48,22 @@ final class Tour implements Consumer<TaskHandle> {
     private final List<Spot> stops;
     private final DuckActor actor;
     private final BooleanSupplier isWanted;
+    private final Wishes wishes;
     private final TourProgress progress;
 
     private int ticks;
     private boolean walks = true;
+
+    /** What the player wants, and how far he is. On the region of the duck. */
+    interface Wishes {
+
+        /** Whether he wants to skip this stop, asked again and again. */
+        boolean skips(Spot stop);
+
+        void setsOutFor(Spot stop);
+
+        void finishes();
+    }
 
     /**
      * @param stops at least one
@@ -63,13 +75,15 @@ final class Tour implements Consumer<TaskHandle> {
             Player guest,
             List<Spot> stops,
             DuckActor actor,
-            BooleanSupplier isWanted) {
+            BooleanSupplier isWanted,
+            Wishes wishes) {
         this.messages = messages;
         this.speech = speech;
         this.guest = guest;
         this.stops = stops;
         this.actor = actor;
         this.isWanted = isWanted;
+        this.wishes = wishes;
         this.progress = new TourProgress(stops.size());
         goOn();
     }
@@ -91,7 +105,8 @@ final class Tour implements Consumer<TaskHandle> {
     /** @return false at the end */
     private boolean goesOn() {
         boolean isAtStop = !this.actor.walk().isOnTheWay();
-        TourProgress.Action action = this.progress.next(isAtStop, distance());
+        boolean isSkipped = this.wishes.skips(this.stops.get(this.progress.stop()));
+        TourProgress.Action action = isSkipped ? this.progress.skip() : this.progress.next(isAtStop, distance());
         this.walks = action == TourProgress.Action.WALK || action == TourProgress.Action.GO_ON;
         switch (action) {
             case WALK -> {}
@@ -105,14 +120,19 @@ final class Tour implements Consumer<TaskHandle> {
                 TourStop.at(this.stops.get(this.progress.stop()).id()).ifPresent(stop -> say(stop.textKey()));
             }
             case GO_ON -> goOn();
-            case FINISH -> say("town.guide.end");
+            case FINISH -> {
+                this.wishes.finishes();
+                say("town.guide.end");
+            }
             case GIVE_UP -> say("town.guide.lost");
         }
         return action != TourProgress.Action.FINISH && action != TourProgress.Action.GIVE_UP;
     }
 
     private void goOn() {
-        this.actor.walk().goTo(this.stops.get(this.progress.stop()), Routes.ON_FOOT);
+        Spot stop = this.stops.get(this.progress.stop());
+        this.wishes.setsOutFor(stop);
+        this.actor.walk().goTo(stop, Routes.ON_FOOT);
     }
 
     /** Somebody on another region (Folia) is far away. */

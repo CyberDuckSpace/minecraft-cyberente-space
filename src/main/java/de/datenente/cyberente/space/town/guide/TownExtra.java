@@ -87,7 +87,7 @@ final class TownExtra implements BaseExtra {
     }
 
     private @Nullable Runnable action(Player player, List<String> words) {
-        if (words.equals(List.of(TOUR))) return () -> this.tours.start(player);
+        if (words.equals(List.of(TOUR))) return () -> this.menu.startTour(player);
         if (words.equals(List.of(GUIDE, ON))) return () -> this.menu.choose(player, true);
         if (words.equals(List.of(GUIDE, OFF))) return () -> this.menu.choose(player, false);
         return null;

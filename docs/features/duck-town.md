@@ -130,7 +130,9 @@ Er grüßt einmal je Besuch, wer zu Fuß in die Stadt kommt; ein neuer Besuch be
 `/bases quakenburg guide off` (`Setting` `town-guide`). Bedrock bekommt den Befehl geschrieben statt eines Knopfs im Chat.
 
 Für eine Führung läuft eine eigene Kopie los, die nur dieser Spieler sieht; den am Teich sieht er so lange nicht. Die Halte sind die Orte der Art `TOUR` in ihrer Reihenfolge, die Texte
-stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf. Höchstens acht Führungen laufen gleichzeitig.
+stehen in `TourStop`. Ab 6 Blöcken Abstand wartet er, ruft alle 8 Sekunden und gibt nach einer Minute auf.
+Ein Rechtsklick auf ihn überspringt den Halt, ein Schlag bricht ab (Bedrock: Tippen zeigt beides zur Auswahl). Vor beidem fragt er nach. Den nächsten Halt merkt sich `TourMemory` am Spieler (`town_tour`): Ab der zweiten Führung wählt man, ob es dort weitergeht, von vorn oder bei einem
+anderen Halt. Höchstens acht Führungen laufen gleichzeitig.
 
 ## Teichbahn
 

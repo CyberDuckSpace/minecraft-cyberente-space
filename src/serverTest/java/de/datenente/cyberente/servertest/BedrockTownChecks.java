@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -107,16 +108,32 @@ final class BedrockTownChecks {
         menu.close();
         guest.form("Stadt der Enten").close();
         guest.noForm();
-        tap(guest, "tour_pond");
+        Chicken resident = tap(guest, "tour_pond");
         guest.form("Führung starten").press("Führung starten");
         guest.reads("Mir nach");
+        eventually(() -> guest.client().act(() -> !guest.player().canSee(resident)), "he is there twice");
+        // A tap on him asks first; the stop at the pond is not needed
+        tap(guest, "tour_pond");
+        guest.form("Diesen Halt überspringen").press("Diesen Halt überspringen");
+        guest.form("Halt überspringen: Teich").press("Überspringen");
+        guest.reads("dann weiter");
         // Again from the form of before: no second guide
         menu.press("Führung starten");
         menu(guest);
         guest.form("Führung beenden").press("Führung beenden");
-        guest.reads("zu Ende");
+        guest.form("wirklich abbrechen").press("Weiter mit");
         menu(guest);
-        guest.form("Führung starten");
+        guest.form("Führung beenden").press("Führung beenden");
+        guest.form("wirklich abbrechen").press("Abbrechen");
+        guest.reads("zu Ende");
+        // Now he knows the tour: it goes on at the stop he wants
+        guest.command("bases quakenburg tour");
+        guest.form("Weitermachen: Hafen").press("Markt");
+        guest.reads("Mir nach");
+        menu(guest);
+        guest.form("Führung beenden").press("Führung beenden");
+        guest.form("Nächster Halt: Markt").press("Abbrechen");
+        guest.reads("zu Ende");
     }
 
     /** What Fridolin offers, from the menu of the town. */
@@ -125,19 +142,29 @@ final class BedrockTownChecks {
         guest.form("Stadt der Enten").press("Bestzeiten und Begr\u00FC\u00DFung");
     }
 
-    /** A tap comes as an attack, and nobody is hurt by it. */
-    private void tap(BedrockPlayer guest, String spot) throws Exception {
+    /**
+     * A tap comes as an attack, and nobody is hurt by it.
+     *
+     * @return who was tapped
+     */
+    private Chicken tap(BedrockPlayer guest, String spot) throws Exception {
         Location place = spot(spot);
         guest.client().teleport(place.clone().add(1, 0, 0));
-        eventually(() -> guest.client().act(() -> !figures(guest, place).isEmpty()), "nobody is seen at " + spot);
         guest.forget();
-        guest.client().act(() -> {
-            Chicken duck = figures(guest, place).getFirst();
-            double health = duck.getHealth();
-            guest.tap(duck);
-            isTrue(duck.isValid() && duck.getHealth() == health, "the duck is hurt");
-            return true;
-        });
+        AtomicReference<Chicken> tapped = new AtomicReference<>();
+        // Found and tapped in one go: a guide walks on
+        eventually(
+                () -> guest.client().act(() -> {
+                    Chicken duck = figures(guest, place).stream().findFirst().orElse(null);
+                    if (duck == null) return false;
+                    double health = duck.getHealth();
+                    guest.tap(duck);
+                    isTrue(duck.isValid() && duck.getHealth() == health, "the duck is hurt");
+                    tapped.set(duck);
+                    return true;
+                }),
+                "nobody is seen at " + spot);
+        return tapped.get();
     }
 
     private static List<Chicken> figures(BedrockPlayer guest, Location place) {

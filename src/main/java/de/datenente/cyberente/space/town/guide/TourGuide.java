@@ -42,10 +42,12 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 /** Starts and stops the {@link Tour}s, one for each player. */
 final class TourGuide {
@@ -64,7 +66,11 @@ final class TourGuide {
     private final BooleanSupplier enabled;
 
     /** One walk with one player; the next one is another. */
-    private static final class Walk {}
+    private static final class Walk {
+
+        /** The stop he does not want to see; from any thread. */
+        private volatile @Nullable String skipped;
+    }
 
     /** Who is on a tour; whoever is taken out has had enough. */
     private final Map<UUID, Walk> guests = new ConcurrentHashMap<>();
@@ -102,8 +108,14 @@ final class TourGuide {
         return this.towns.apply(place.getWorld()).filter(town -> town.isInside(place));
     }
 
-    /** On the thread of the player. */
-    void start(Player player) {
+    /**
+     * On the thread of the player.
+     *
+     * @param first where it begins; null for the whole tour
+     * @param onClick when he clicks the Fridolin who guides him
+     * @param onHit when he hits him
+     */
+    void start(Player player, @Nullable TourStop first, Consumer<Player> onClick, Consumer<Player> onHit) {
         Location from = player.getLocation();
         TownPlace town = townAt(from).orElse(null);
         if (town == null) {
@@ -115,9 +127,11 @@ final class TourGuide {
         Spot start = nearest(town, from);
         List<Spot> stops = start == null
                 ? List.of()
-                : town.layout().spots(Kind.TOUR).stream()
-                        .filter(stop -> routes.isReachable(start.id(), stop.id(), Routes.ON_FOOT))
-                        .toList();
+                : from(
+                        first,
+                        town.layout().spots(Kind.TOUR).stream()
+                                .filter(stop -> routes.isReachable(start.id(), stop.id(), Routes.ON_FOOT))
+                                .toList());
         if (stops.isEmpty() || this.guests.size() >= MOST) {
             say(player, "town.guide.busy");
             return;
@@ -126,12 +140,30 @@ final class TourGuide {
         this.guests.put(player.getUniqueId(), walk);
         say(player, "town.guide.started");
         Location place = town.at(start).orElse(from);
-        this.ducks.scheduler().runAt(place, () -> begin(player, walk, town, routes, start, stops, place));
+        this.ducks
+                .scheduler()
+                .runAt(place, () -> begin(player, walk, town, routes, start, stops, place, onClick, onHit));
+    }
+
+    /** All of them if the first one is not among them. */
+    static List<Spot> from(@Nullable TourStop first, List<Spot> stops) {
+        for (int i = 0; first != null && i < stops.size(); i++) {
+            if (stops.get(i).id().equals(first.spot())) return stops.subList(i, stops.size());
+        }
+        return stops;
     }
 
     /** On the region of the first spot. */
     private void begin(
-            Player player, Walk walk, TownPlace town, Routes routes, Spot start, List<Spot> stops, Location place) {
+            Player player,
+            Walk walk,
+            TownPlace town,
+            Routes routes,
+            Spot start,
+            List<Spot> stops,
+            Location place,
+            Consumer<Player> onClick,
+            Consumer<Player> onHit) {
         UUID id = player.getUniqueId();
         // Before anybody can see two of them
         this.residents.sendGuideWith(id);
@@ -139,20 +171,54 @@ final class TourGuide {
                 this.speech.name(Townsfolk.FRIDOLIN),
                 Townsfolk.FRIDOLIN.look(),
                 Townsfolk.FRIDOLIN.role().marker(),
-                this::stop);
+                onClick,
+                onHit);
         DuckBody body = DuckBody.spawn(
                 this.ducks, person, place, viewer -> viewer.getUniqueId().equals(id), true);
         body.appearTo(player);
         DuckWalk way = new DuckWalk(town, routes, start, place, SPEED);
         DuckActor actor = new DuckActor(this.ducks, body, way, place.getYaw());
         BooleanSupplier isWanted = () -> this.enabled.getAsBoolean() && this.guests.get(id) == walk;
-        body.live(new Tour(this.messages, this.speech, player, stops, actor, isWanted), () -> end(id, walk));
+        body.live(
+                new Tour(this.messages, this.speech, player, stops, actor, isWanted, wishes(player, walk)),
+                () -> end(id, walk));
+    }
+
+    private Tour.Wishes wishes(Player player, Walk walk) {
+        return new Tour.Wishes() {
+            @Override
+            public boolean skips(Spot stop) {
+                return stop.id().equals(walk.skipped);
+            }
+
+            @Override
+            public void setsOutFor(Spot stop) {
+                onHisThread(() -> TourMemory.setNext(player, stop.id()));
+            }
+
+            @Override
+            public void finishes() {
+                onHisThread(() -> TourMemory.finish(player));
+            }
+
+            private void onHisThread(Runnable write) {
+                TourGuide.this.ducks.scheduler().runOn(player, write, null);
+            }
+        };
     }
 
     private void end(UUID player, Walk walk) {
         this.guests.remove(player, walk);
         // He may already be on the next tour
         if (!this.guests.containsKey(player)) this.residents.bringGuideBack(player);
+    }
+
+    /** He goes on with the next stop, unless he has left this one in the meantime. On the thread of the player. */
+    void skip(Player player, TourStop stop) {
+        Walk walk = this.guests.get(player.getUniqueId());
+        if (walk == null || TourMemory.next(player).filter(stop::equals).isEmpty()) return;
+        walk.skipped = stop.spot();
+        say(player, "town.guide.skipped");
     }
 
     /** On the thread of the player; he disappears a moment later. */
