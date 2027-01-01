@@ -116,14 +116,19 @@ final class TownVisitChecks {
         isTrue(clicksSign(guest, place, ItemStack.of(Material.RED_DYE)).contains("geschützt"), "nothing with a dye");
     }
 
+    /** @return what is over his hotbar then */
     private static String clicksSign(TestPlayer guest, Location place, @Nullable ItemStack item) throws Exception {
-        return guest.act(() -> {
+        guest.act(() -> {
             guest.player().getInventory().setItemInMainHand(item);
             guest.forgetPackets();
             guest.rightClick(place.getBlock());
-            String told = guest.actionBar();
+            return true;
+        });
+        // Paper sends it at the end of the tick
+        Thread.sleep(300);
+        return guest.act(() -> {
             guest.player().getInventory().setItemInMainHand(null);
-            return told;
+            return guest.actionBar();
         });
     }
 
