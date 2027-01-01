@@ -368,6 +368,26 @@ def serverSlots = gradle.sharedServices.registerIfAbsent("serverTestSlots", Serv
     maxParallelUsages = (providers.gradleProperty("testServers").orNull ?: usual) as int
 }
 
+// Tests of other worktrees take memory too. Without this wait Linux kills whatever it likes, even the session of the user.
+def awaitMemory = { org.gradle.api.logging.Logger logger, String title ->
+    def meminfo = new File("/proc/meminfo")
+    if (!meminfo.exists()) {
+        return
+    }
+    def available = {
+        (meminfo.readLines().find {
+            it.startsWith("MemAvailable:")
+        } =~ /\d+/)[0] as long
+    }
+    def needed = 5L * 1024 * 1024
+    def end = System.nanoTime() + Duration.ofMinutes(10).toNanos()
+    if (available() < needed) logger.lifecycle("Waiting for memory: " + title)
+    while (available() < needed) {
+        if (System.nanoTime() > end) throw new GradleException("Less than 5 GB of memory available for " + title)
+        sleep(5000)
+    }
+}
+
 def useFolia = { server ->
     server.downloadsApiService.set(xyz.jpenilla.runtask.service.DownloadsAPIService.@Companion.folia(project))
     // Folia has no stable build for 26.2
@@ -424,6 +444,7 @@ def serverTest = { String taskName, String folderName, String title, Boolean fol
         systemProperty("servertest.only", only)
         systemProperty("servertest.sharded", sharded.join(","))
         doFirst {
+            awaitMemory(logger, title)
             prepareServer(folder, folia, seed, oldMissions.text)
             if (database != null) prepareDatabase(folder, driver.files, database, "servertest_" + folderName.replace("-", "_"))
             standardOutput = new FileOutputStream(new File(folder, "console.log"))
