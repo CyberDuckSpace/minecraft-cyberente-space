@@ -61,9 +61,11 @@ final class RiderExits implements Listener {
     private static final double MAX_LINE = 48;
 
     private final TaskScheduler scheduler;
+    private final boolean folia;
 
-    RiderExits(TaskScheduler scheduler) {
+    RiderExits(TaskScheduler scheduler, boolean folia) {
         this.scheduler = scheduler;
+        this.folia = folia;
     }
 
     /**
@@ -126,7 +128,10 @@ final class RiderExits implements Listener {
                     if (player.isInsideVehicle()) return;
                     forget(player);
                     if (player.isDead() || !isOnLine(player.getLocation(), town)) return;
-                    put(player, choose(places(town, player.getWorld(), station, seat)));
+                    Location exit = choose(places(town, player.getWorld(), station, seat));
+                    // Somebody else may be taking them away right now, and that one has to win: nothing in between
+                    if (this.folia) put(player, exit);
+                    else player.teleport(facing(player, exit));
                 },
                 null);
     }
@@ -144,9 +149,12 @@ final class RiderExits implements Listener {
     }
 
     private static void put(Player player, Location exit) {
-        exit.setDirection(player.getLocation().getDirection());
+        player.teleportAsync(facing(player, exit));
+    }
+
+    private static Location facing(Player player, Location exit) {
         player.setFallDistance(0);
-        player.teleportAsync(exit);
+        return exit.setDirection(player.getLocation().getDirection());
     }
 
     /** The server stops, and nothing runs later any more. Paper only. */
