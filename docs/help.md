@@ -13,7 +13,7 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `moon` | `mond` | Mond, Luft, Meteoroiden, Abwehr-Laser |
 | `mars` | – | Mars, sein Erz und seine Bewohner |
 | `earth` | `erde`, `nether`, `end` | Erde, Nether und End |
-| `duck_town` | `quakenburg`, `enten`, `fridolin` | Quakenburg, `/town` |
+| `duck_town` | `quakenburg`, `enten`, `fridolin` | Quakenburg, `/bases quakenburg` |
 | `verdania` | – | Verdania, Leuchtharz und Tiere |
 | `space_station` | `lobby` | Space Station, `/return` |
 | `lucky_islands` | `lucky`, `inseln` | Lucky-Block-Inseln, `/lucky` |
