@@ -38,6 +38,7 @@ import static org.mockito.Mockito.when;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.TestMessages;
+import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -177,10 +177,10 @@ class WayCompassTest {
             call.<Runnable>getArgument(1).run();
             return null;
         });
-        this.compass.onChangedWorld(new PlayerChangedWorldEvent(this.player, this.mars));
+        this.compass.onChangedWorld(new WorldChangedEvent(this.player, this.mars));
         verify(this.player).setCompassTarget(home);
         standAt(this.mars, 0);
-        this.compass.onChangedWorld(new PlayerChangedWorldEvent(this.player, this.earth));
+        this.compass.onChangedWorld(new WorldChangedEvent(this.player, this.earth));
         verify(this.player, times(1)).setCompassTarget(any());
     }
 }
