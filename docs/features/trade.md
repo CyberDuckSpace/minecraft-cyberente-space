@@ -36,8 +36,11 @@ Spieler verkaufen sich gegenseitig ganze Stapel zum festen Preis, ohne Gebote: `
 Eine **Verladekiste** (54 Plätze) steht dort, wo jemand abbaut: auf Welten mit Station, außerhalb des geschützten Bereichs. Mit `cargoBoxes` übernehmen das [Frachtboxen](ships.md#frachtboxen-und-traktorstrahl).
 
 - **Auftrag:** Nur der Besitzer öffnet sie; Explosionen und Trichter können ihr nichts. Er wählt Station oder gefundene Nebenbasis und die Zeit (1 bis 24 Stunden) und hinterlegt den Lohn: Je mehr
-  Zeit, desto niedriger der Mindestlohn. Dann ist die Kiste versiegelt.
-- **Fahren:** Ein anderer nimmt ihn an (höchstens einen, ab da läuft die Zeit), landet mit einem Frachter höchstens 12 Blöcke daneben, lädt ein und landet mit demselben Frachter in der Station: Die
+  Zeit, desto niedriger der Mindestlohn. Dann ist die Kiste für alle versiegelt, auch für ihn und den Fahrer.
+- **Zeit:** Sie läuft ab dem Aufgeben. Ist sie um, liegt die Fracht von selbst im Lager des Kunden, egal ob niemand angenommen hat oder der Fahrer zu langsam war. Der Kunde bekommt dann die
+  Hälfte des Lohns zurück, bei Express (1 und 2 Stunden) ein Drittel; der Rest ist die Gebühr und verschwindet. War er nicht da, liest er es beim nächsten Betreten.
+- **Fahren:** Ein anderer nimmt ihn an (höchstens einen, er hat den Rest der Zeit), landet mit einem Frachter höchstens 12 Blöcke daneben, lädt ein und landet mit demselben Frachter in der Station: Die
   Fracht liegt dann im Lager des Kunden, der Lohn auf dem Konto des Fahrers.
-- **Unterwegs** bleibt die Fracht in der Datenbank, niemand kann sie stehlen. Geht der Frachter kaputt, wird er eingepackt oder ist die Zeit um, liegt sie wieder in der Kiste.
-- **Zurückziehen** geht, solange niemand angenommen hat. Ist die Kiste ohne Abbauen verschwunden (Welt neu), holt der Besitzer den Inhalt über „Meine Verladekisten“ ins Lager.
+- **Unterwegs** bleibt die Fracht in der Datenbank, niemand kann sie stehlen. Geht der Frachter kaputt oder wird er eingepackt, liegt sie wieder in der Kiste. Gibt der
+  Fahrer auf, können andere den Auftrag in der restlichen Zeit annehmen. Kommt er zu spät, bekommt er nichts.
+- **Zurückziehen** geht, solange niemand angenommen hat und die Zeit läuft; der ganze Lohn kommt zurück. Ist die Kiste ohne Abbauen verschwunden (Welt neu), holt der Besitzer den Inhalt über „Meine Verladekisten“ ins Lager.

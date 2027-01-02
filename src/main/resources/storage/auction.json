@@ -10,12 +10,13 @@
     "maxCrates": 3,
     "hours": 2,
     "times": [
-      { "hours": 1, "factor": 3 },
-      { "hours": 2, "factor": 2 },
-      { "hours": 6, "factor": 1.5 },
-      { "hours": 12, "factor": 1.2 },
-      { "hours": 24, "factor": 1 }
+      { "hours": 1, "factor": 3, "express": true },
+      { "hours": 2, "factor": 2, "express": true },
+      { "hours": 6, "factor": 1.5, "express": false },
+      { "hours": 12, "factor": 1.2, "express": false },
+      { "hours": 24, "factor": 1, "express": false }
     ],
+    "refund": { "normal": "1/2", "express": "1/3" },
     "minWage": 1,
     "maxWage": 1000000
   },

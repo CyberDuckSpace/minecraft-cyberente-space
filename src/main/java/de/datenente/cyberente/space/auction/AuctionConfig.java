@@ -29,7 +29,10 @@ import de.datenente.cyberente.utils.configuration.TemplateFile;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,6 +54,8 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
 
     private static final long PERCENT = 100;
 
+    private static final Pattern SHARE = Pattern.compile("(\\d{1,3})/(\\d{1,3})");
+
     /**
      * @param maxPerPlayer how many a player can have at the same time
      * @param duration how long an offer stands
@@ -70,10 +75,11 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
 
     /**
      * @param maxCrates how many crates a player can have at the same time
-     * @param duration how long whoever has accepted an order without a time of its own has for it
+     * @param duration after which the goods of an order without a time of its own arrive by themselves
      * @param times to choose from; without any there is only {@code duration}
      */
-    public record Orders(int maxCrates, Duration duration, List<TimeLimit> times, long minWage, long maxWage) {
+    public record Orders(
+            int maxCrates, Duration duration, List<TimeLimit> times, long minWage, long maxWage, Refunds refunds) {
 
         /** For each of these the lowest wage is one coin higher. */
         private static final double BLOCKS_PER_COIN = 100;
@@ -82,7 +88,7 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
         private static final double ROUNDING_ERROR = 1e-6;
 
         public Orders {
-            times = times.isEmpty() ? List.of(new TimeLimit((int) duration.toHours(), 1)) : List.copyOf(times);
+            times = times.isEmpty() ? List.of(TimeLimit.of((int) duration.toHours(), 1)) : List.copyOf(times);
         }
 
         /** The lowest wage for bringing something so far in this time. Rounded up. */
@@ -95,21 +101,81 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
         public Duration duration(@Nullable Integer hours) {
             return hours == null ? this.duration : Duration.ofHours(hours);
         }
+
+        /**
+         * What the customer gets back of the wage if nobody brings the goods in time. Rounded down.
+         *
+         * @param hours null for an order from before customers chose the time
+         */
+        public long refund(@Nullable Integer hours, long wage) {
+            int wanted = (int) duration(hours).toHours();
+            boolean isExpress = this.times.stream()
+                    .filter(time -> time.hours() == wanted)
+                    .findFirst()
+                    .orElseGet(() -> TimeLimit.of(wanted, 1))
+                    .isExpress();
+            return (isExpress ? this.refunds.express() : this.refunds.normal()).of(wage);
+        }
+    }
+
+    /** What the customer gets back of the wage if the goods arrive by themselves. */
+    public record Refunds(Share normal, Share express) {
+
+        private static Refunds read(JsonPart json) {
+            return new Refunds(Share.read(json, "normal"), Share.read(json, "express"));
+        }
+    }
+
+    /** A part of something, in the file as {@code "1/3"}. */
+    public record Share(int part, int whole) {
+
+        public Share {
+            if (part < 0 || whole < 1 || part > whole) throw new IllegalArgumentException("This is no part of 1");
+        }
+
+        /** Rounded down. */
+        public long of(long amount) {
+            return amount * this.part / this.whole;
+        }
+
+        private static Share read(JsonPart json, String key) {
+            return parse(json.text(
+                            key, text -> parse(text).isPresent(), "has to be a part of the wage like 1/2, at most 1/1"))
+                    .orElseThrow();
+        }
+
+        private static Optional<Share> parse(String text) {
+            Matcher found = SHARE.matcher(text);
+            if (!found.matches()) return Optional.empty();
+            int part = Integer.parseInt(found.group(1));
+            int whole = Integer.parseInt(found.group(2));
+            return whole > 0 && part <= whole ? Optional.of(new Share(part, whole)) : Optional.empty();
+        }
     }
 
     /**
-     * How long a carrier has for an order.
+     * After which time the goods of an order arrive by themselves. A carrier has to be faster.
      *
      * @param factor of the lowest wage: less time costs more
+     * @param isExpress whether the customer gets the smaller refund
      */
-    public record TimeLimit(int hours, double factor) {
+    public record TimeLimit(int hours, double factor, boolean isExpress) {
+
+        /** Up to this an order is express if the file does not say it. */
+        private static final int EXPRESS_HOURS = 2;
+
+        static TimeLimit of(int hours, double factor) {
+            return new TimeLimit(hours, factor, hours <= EXPRESS_HOURS);
+        }
 
         public Duration duration() {
             return Duration.ofHours(this.hours);
         }
 
         private static TimeLimit read(JsonPart json) {
-            return new TimeLimit(json.number("hours", 1, MAX_HOURS), json.decimal("factor", 0, MAX_FACTOR));
+            TimeLimit usual = of(json.number("hours", 1, MAX_HOURS), json.decimal("factor", 0, MAX_FACTOR));
+            // Files from before express orders do not have it
+            return json.has("express") ? new TimeLimit(usual.hours, usual.factor, json.flag("express")) : usual;
         }
     }
 
@@ -144,7 +210,8 @@ public record AuctionConfig(Offers offers, Orders orders, int maxBoxes) {
                         Duration.ofHours(orders.number("hours", 1, MAX_HOURS)),
                         orders.list("times", TimeLimit::read),
                         minWage,
-                        Math.max(minWage, orders.number("maxWage", 1, MAX_PRICE))),
+                        Math.max(minWage, orders.number("maxWage", 1, MAX_PRICE)),
+                        Refunds.read(orders.part("refund"))),
                 json.part("cargoBoxes").number("maxPerPlayer", 1, MAX_COUNT));
     }
 }

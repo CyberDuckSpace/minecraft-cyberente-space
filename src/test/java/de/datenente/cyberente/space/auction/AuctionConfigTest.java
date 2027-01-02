@@ -111,9 +111,51 @@ class AuctionConfigTest {
     void withoutTimesToChooseThereIsTheOneFromBefore() {
         AuctionConfig.Orders orders =
                 read("{\"pickupOrders\": {\"hours\": 5, \"times\": []}}").orders();
-        assertEquals(List.of(new TimeLimit(5, 1)), orders.times());
+        assertEquals(List.of(new TimeLimit(5, 1, false)), orders.times());
         assertEquals(Duration.ofHours(5), orders.duration(null), "an order from before");
         assertEquals(Duration.ofHours(12), orders.duration(12));
+    }
+
+    @Test
+    void ofAnOrderNobodyBroughtAPartComesBack() {
+        AuctionConfig.Orders orders = read("{}").orders();
+        assertEquals(List.of(33L, 33L, 50L, 50L, 50L), refunds(orders, 100));
+        assertEquals(List.of(0L, 0L, 0L, 0L, 0L), refunds(orders, 1), "rounded down");
+        assertEquals(List.of(1L, 1L, 1L, 1L, 1L), refunds(orders, 3));
+        assertEquals(333_333_333, orders.refund(1, 1_000_000_000));
+        assertEquals(33, orders.refund(null, 100), "an order from before has two hours");
+        assertEquals(50, orders.refund(3, 100), "a time that is not in the file any more");
+    }
+
+    private static List<Long> refunds(AuctionConfig.Orders orders, long wage) {
+        return orders.times().stream()
+                .map(time -> orders.refund(time.hours(), wage))
+                .toList();
+    }
+
+    /** As it was written before there were express orders. */
+    @Test
+    void anOldFileHasExpressOrdersToo() {
+        AuctionConfig.Orders orders = read("""
+                {"pickupOrders": {"times": [
+                  {"hours": 1, "factor": 3}, {"hours": 2, "factor": 2}, {"hours": 6, "factor": 1.5}]}}""").orders();
+        assertEquals(
+                List.of(true, true, false),
+                orders.times().stream().map(TimeLimit::isExpress).toList());
+        assertEquals(List.of(33L, 33L, 50L), refunds(orders, 100));
+    }
+
+    @Test
+    void expressAndRefundCanBeSet() {
+        AuctionConfig.Orders orders = read("""
+                {"pickupOrders": {"refund": {"normal": "3/4", "express": "0/1"}, "times": [
+                  {"hours": 1, "factor": 3, "express": false}, {"hours": 6, "factor": 1, "express": true}]}}""").orders();
+        assertEquals(List.of(75L, 0L), refunds(orders, 100));
+        for (String wrong : List.of("\"4/3\"", "\"1/0\"", "\"half\"", "0.5", "\"-1/2\"")) {
+            AuctionConfig.Orders usual = read("{\"pickupOrders\": {\"refund\": {\"normal\": " + wrong + "}}}")
+                    .orders();
+            assertEquals(50, usual.refund(6, 100), wrong);
+        }
     }
 
     @Test

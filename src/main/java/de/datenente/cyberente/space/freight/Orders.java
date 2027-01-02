@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.space.payments.Payouts;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.Session;
@@ -84,6 +85,17 @@ final class Orders {
                 .uniqueResultOptional();
     }
 
+    /** Everybody can accept it, and its time begins. */
+    static void open(SQLOrder row, Instant deadline) {
+        row.setState(OrderState.OPEN);
+        row.setDeadline(deadline);
+    }
+
+    /** From then on no carrier can bring the goods any more, and the customer cannot take the order back: they arrive. */
+    static boolean isOver(SQLOrder row, Instant now) {
+        return row.getDeadline() != null && !row.getDeadline().isAfter(now);
+    }
+
     /** The crate and the carrier are free for the next one. */
     static void end(SQLOrder row, OrderState state) {
         row.setState(state);
@@ -93,14 +105,19 @@ final class Orders {
 
     /** Ends an order whose wage is paid; the customer gets it back. */
     void refund(Session session, SQLOrder row) {
+        refund(session, row, row.getWage());
+        end(row, OrderState.CANCELLED);
+    }
+
+    /** Once for each order, all of the wage or a part of it. */
+    void refund(Session session, SQLOrder row, long amount) {
         pay(
                 session,
                 UUID.fromString(row.getOwner()),
-                row.getWage(),
+                amount,
                 "pickup order refund",
                 "space:freight:refund:" + row.getId(),
                 row.getServer());
-        end(row, OrderState.CANCELLED);
     }
 
     /** Money of an order for a player, see {@link Payouts#add}. */
@@ -108,13 +125,12 @@ final class Orders {
         this.payouts.add(session, player, amount, reason, key, server);
     }
 
-    /** Others can accept it again. */
+    /** Others can accept it again, in the time that is left. */
     static void free(SQLOrder row) {
         row.setState(OrderState.OPEN);
         row.setCarrier(null);
         row.setCarrierName(null);
         row.setActiveCarrier(null);
-        row.setDeadline(null);
         row.setShip(null);
     }
 }

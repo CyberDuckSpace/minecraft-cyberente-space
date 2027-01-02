@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param id new for every try, also of the order: a refused one must not be paid later
  * @param base the station where the goods go
- * @param hours how long the carrier has; null in an unfinished one from before customers chose it
+ * @param hours after which the goods arrive by themselves; null in an unfinished one from before customers chose it
  */
 public record Posting(
         UUID id,

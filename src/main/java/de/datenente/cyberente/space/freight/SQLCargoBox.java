@@ -99,7 +99,7 @@ public class SQLCargoBox implements Scoped {
     @Column(nullable = false, length = 250)
     private String place;
 
-    /** Where it stood before a carrier took it: there it is again if the order fails. */
+    /** Where it stood before a carrier took it: there it is again if they give up. */
     @Column(length = 250)
     private @Nullable String home;
 

@@ -254,6 +254,7 @@ public final class FreightDatabase implements HibernateDatabase {
             row.setBase(posting.base());
             row.setWage(posting.wage());
             row.setHours(posting.hours());
+            row.setRefund(this.limits.refund(posting.hours(), posting.wage()));
             row.setStacks(this.storage.stacks(session, posting.owner(), posting.crate()));
             row.setState(OrderState.POSTING);
             row.setCreated(this.clock.instant());
@@ -268,10 +269,12 @@ public final class FreightDatabase implements HibernateDatabase {
                 "look for an order", session -> posting(session, posting).isPresent());
     }
 
-    /** The wage is paid. */
+    /** The wage is paid: from now on the time counts. */
     public CompletableFuture<Void> finish(Posting posting) {
         return supplyAsync("finish an order", session -> {
-            posting(session, posting).ifPresent(row -> row.setState(OrderState.OPEN));
+            posting(session, posting)
+                    .ifPresent(
+                            row -> Orders.open(row, this.clock.instant().plus(this.limits.duration(row.getHours()))));
             return null;
         });
     }
@@ -315,12 +318,12 @@ public final class FreightDatabase implements HibernateDatabase {
                         .toList());
     }
 
-    /** @return false if somebody is on the way already or it is over */
+    /** @return false if somebody is on the way already, or it is over or its time is */
     public CompletableFuture<Boolean> cancel(UUID order, UUID owner) {
         return supplyAsync("cancel an order of " + owner, session -> {
             Optional<SQLOrder> row = this.orders
                     .lock(session, order)
-                    .filter(found -> found.getState() == OrderState.OPEN)
+                    .filter(found -> found.getState() == OrderState.OPEN && !Orders.isOver(found, this.clock.instant()))
                     .filter(found -> found.getOwner().equals(owner.toString()));
             row.ifPresent(found -> {
                 this.orders.refund(session, found);

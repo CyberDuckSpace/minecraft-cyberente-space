@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @param base the station where the goods go
  * @param stacks how many slots of the crate are used
- * @param hours how long the carrier has; {@code null} for an order from before customers chose it
+ * @param hours after which the goods arrive by themselves; {@code null} for an order from before customers chose it
+ * @param arrival when they do; {@code null} before the wage is paid
  * @param trip {@code null} as long as nobody has accepted it
  */
 public record Order(
@@ -42,15 +43,13 @@ public record Order(
         long wage,
         int stacks,
         @Nullable Integer hours,
+        @Nullable Instant arrival,
         OrderState state,
         @Nullable Trip trip) {
 
     /** @param ship the freighter with the goods; {@code null} before they are loaded */
     public record Trip(
-            UUID carrier,
-            String carrierName,
-            Instant deadline,
-            @Nullable UUID ship) {}
+            UUID carrier, String carrierName, @Nullable UUID ship) {}
 
     static Order of(SQLOrder row, Crate crate) {
         return new Order(
@@ -60,6 +59,7 @@ public record Order(
                 row.getWage(),
                 row.getStacks(),
                 row.getHours(),
+                row.getDeadline(),
                 row.getState(),
                 trip(row));
     }
@@ -69,7 +69,6 @@ public record Order(
         return new Trip(
                 UUID.fromString(row.getCarrier()),
                 row.getCarrierName(),
-                row.getDeadline(),
                 row.getShip() == null ? null : UUID.fromString(row.getShip()));
     }
 

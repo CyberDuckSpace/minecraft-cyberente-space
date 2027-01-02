@@ -31,7 +31,7 @@ public enum OrderState {
     OPEN,
     /** Somebody is on the way. */
     ACCEPTED,
-    /** The customer has the goods in the storage and the carrier the wage. */
+    /** The customer has the goods in the storage and the carrier the wage; without a carrier they came by themselves. */
     DELIVERED,
     /** The customer has the wage back, or never paid it. */
     CANCELLED

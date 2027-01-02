@@ -73,34 +73,36 @@ final class OrderTexts {
         text.add(this.messages.text("freight.order.from", place(order.crate())));
         text.add(this.messages.text(
                 "freight.order.to", this.bases.find(order.base()).name()));
-        if (order.trip() == null) text.add(this.messages.text("freight.order.time", time(order)));
+        if (order.trip() == null) text.add(this.messages.text("freight.order.time-left", timeLeft(order)));
         this.facts.contents(goods, text);
         state(order).ifPresent(text::add);
         return text;
     }
 
+    /** For the customer. */
+    Component stateForOwner(Order order) {
+        return state(order).orElseGet(() -> this.messages.text("freight.state.waiting", timeLeft(order)));
+    }
+
     /** Empty while everybody can accept it. */
-    Optional<Component> state(Order order) {
+    private Optional<Component> state(Order order) {
         Trip trip = order.trip();
         if (order.state() == OrderState.POSTING) return Optional.of(this.messages.text("freight.state.posting"));
         if (trip == null) return Optional.empty();
         return Optional.of(this.messages.text(
                 trip.ship() == null ? "freight.state.on-the-way" : "freight.state.on-board",
                 trip.carrierName(),
-                timeLeft(trip)));
-    }
-
-    /** How long a carrier has for it. */
-    Component time(Order order) {
-        return hours(this.limits.duration(order.hours()));
+                timeLeft(order)));
     }
 
     Component hours(Duration time) {
         return this.messages.text("freight.time.hours", time.toHours());
     }
 
-    private Component timeLeft(Trip trip) {
-        Duration left = Duration.between(this.clock.instant(), trip.deadline());
+    /** Until the goods arrive by themselves; before the wage is paid all of the time. */
+    Component timeLeft(Order order) {
+        if (order.arrival() == null) return hours(this.limits.duration(order.hours()));
+        Duration left = Duration.between(this.clock.instant(), order.arrival());
         if (left.compareTo(LONG) >= 0) return hours(left);
         return this.messages.text("freight.time.minutes", Math.max(0, left.toMinutes()));
     }

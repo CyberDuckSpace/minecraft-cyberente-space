@@ -120,10 +120,10 @@ final class OrderMenu {
                 this::crates);
         for (Order order : listing.page().orders()) {
             Component label = this.messages.text(
-                    "freight.list.entry-time",
+                    "freight.list.entry-left",
                     visit.service().text(order.wage()),
                     order.stacks(),
-                    this.texts.time(order),
+                    this.texts.timeLeft(order),
                     this.texts.place(order.crate()));
             add(buttons, label, Material.PAPER, clicker -> order(clicker, order));
         }
@@ -211,7 +211,7 @@ final class OrderMenu {
         tell(
                 player,
                 this.trips.giveUp(order, player.getUniqueId()),
-                this.boxes.isOn() ? "cargo.order.given-up" : "freight.given-up");
+                this.boxes.isOn() ? "cargo.order.handed-back" : "freight.handed-back");
     }
 
     /** Also from the window of the crate, while the orders are switched off. */

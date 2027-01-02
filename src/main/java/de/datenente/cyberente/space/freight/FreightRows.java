@@ -30,7 +30,7 @@ import de.datenente.cyberente.space.storage.Deliveries;
 /**
  * Crates, orders and cargo boxes under the key of {@code space} of this server or group (ADR-074), with their content in
  * the storage and the wages under the key of the bank. For the transactions of {@link FreightDatabase},
- * {@link TripDatabase} and {@link BoxDatabase}.
+ * {@link TripDatabase}, {@link ArrivalDatabase} and {@link BoxDatabase}.
  */
 public final class FreightRows {
 

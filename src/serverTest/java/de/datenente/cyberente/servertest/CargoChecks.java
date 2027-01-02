@@ -31,6 +31,8 @@ import static de.datenente.cyberente.servertest.TradeWorld.count;
 import static de.datenente.cyberente.servertest.TradeWorld.is;
 
 import de.datenente.cyberente.space.auction.AuctionConfig;
+import de.datenente.cyberente.space.freight.ArrivalDatabase;
+import de.datenente.cyberente.space.freight.ArrivalDatabase.Arrival;
 import de.datenente.cyberente.space.freight.BoxDatabase;
 import de.datenente.cyberente.space.freight.BoxDatabase.Placing;
 import de.datenente.cyberente.space.freight.BoxDatabase.Result;
@@ -50,8 +52,10 @@ import de.datenente.cyberente.space.freight.TripDatabase.Acceptance;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StoredItems;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -67,8 +71,12 @@ final class CargoChecks {
     private static final int GOODS = 100;
     private static final long WAGE = 50;
     private static final Duration DURATION = Duration.ofHours(2);
+
+    /** What an express order brings back if nobody delivers it. */
+    private static final long REFUND = 16;
+
     private static final AuctionConfig.Orders LIMITS =
-            new AuctionConfig.Orders(MAX_BOXES, DURATION, List.of(), 1, 10_000);
+            new AuctionConfig.Orders(MAX_BOXES, DURATION, List.of(), 1, 10_000, TradeWorld.REFUNDS);
 
     /** One item, so that a box in the storage can be counted. */
     private static final Function<BoxSize, byte[]> BOX_ITEM =
@@ -81,7 +89,8 @@ final class CargoChecks {
     }
 
     /** What a server has. */
-    private record Yard(BoxDatabase boxes, FreightDatabase crates, TripDatabase trips, Cashier cashier) {
+    private record Yard(
+            BoxDatabase boxes, FreightDatabase crates, TripDatabase trips, ArrivalDatabase arrivals, Cashier cashier) {
 
         static Yard of(TradeWorld world, String server) {
             Cashier cashier = world.cashier(server);
@@ -90,6 +99,7 @@ final class CargoChecks {
                     new BoxDatabase(world.database, server, rows, MAX_BOXES, world.clock),
                     new FreightDatabase(world.database, server, rows, LIMITS, world.clock),
                     new TripDatabase(world.database, server, rows, LIMITS, world.clock, BOX_ITEM),
+                    new ArrivalDatabase(world.database, server, rows, LIMITS, world.clock, BOX_ITEM),
                     cashier);
         }
 
@@ -119,7 +129,10 @@ final class CargoChecks {
         this.server.check("the content of a box reaches the storage once", () -> brings(world));
         this.server.check("a sealed box belongs to its carrier", () -> seals(world));
         this.server.check("a delivered box is paid once and comes back empty", () -> delivers(world));
-        this.server.check("a failed order brings box, goods and wage back", () -> fails(world));
+        this.server.check("a box whose carrier gives up waits for the next one", () -> givesUp(world));
+        this.server.check("a box nobody brings arrives by itself, wherever it is", () -> arrives(world));
+        this.server.check("a box whose order was removed is back at its customer", () -> removes(world));
+        this.server.check("bringing a box when the time is over has one winner", () -> arrivalRaces(world));
         this.server.check("a loading crate becomes a box with its order", () -> converts(world));
         this.server.check("everything at once with a cargo box", () -> races(world));
     }
@@ -263,7 +276,13 @@ final class CargoChecks {
         is(Result.DONE, await(yard.boxes().move(box, at(3), carrier)).result());
         is(Result.DONE, await(yard.boxes().load(box, ship, 4, carrier)).result());
         is(Result.SEALED, await(yard.boxes().unload(box, ship, at(4))).result());
+        // The same in a ship that is packed up or broken: only its name is left, and nobody can do more with that
         is(Result.SEALED, await(yard.boxes().bring(box, TradeWorld.BASE)).result());
+        is(Result.GONE, await(yard.boxes().pack(box, UUID.randomUUID())).result());
+        is(
+                Result.GONE,
+                await(yard.boxes().load(box, UUID.randomUUID(), 4, carrier)).result());
+        is("sealed!", world.lock(owner, box));
         is(ship, await(yard.trips().of(carrier)).orElseThrow().trip().ship());
     }
 
@@ -287,32 +306,133 @@ final class CargoChecks {
         isTrue(await(yard.boxes().aboard(ship)).isEmpty(), "still in the ship");
     }
 
-    private void fails(TradeWorld world) throws Exception {
+    private void givesUp(TradeWorld world) throws Exception {
         Yard yard = Yard.of(world, TradeWorld.SERVER_A);
-        for (boolean isLate : new boolean[] {true, false}) {
+        UUID owner = world.player(0);
+        UUID carrier = world.player(0);
+        UUID next = world.player(0);
+        UUID box = full(world, yard, owner);
+        BoxPlace home = yard.look(box).place();
+        UUID order = yard.post(box, owner);
+        Instant arrival = yard.look(box).order().arrival();
+        UUID ship = UUID.randomUUID();
+        await(yard.trips().accept(order, carrier, "Carrier"));
+        await(yard.boxes().move(box, at(9), carrier));
+        await(yard.boxes().load(box, ship, 4, carrier));
+        world.clock.forward(DURATION.dividedBy(2));
+        isTrue(await(yard.trips().giveUp(order, carrier)), "not given up");
+        CargoBox back = yard.look(box);
+        is(BoxState.STANDING, back.state());
+        is(home, back.place());
+        is(arrival, back.order().arrival());
+        is("sealed!", world.lock(owner, box));
+        isTrue(await(yard.boxes().aboard(ship)).isEmpty(), "still in the ship");
+        is(Result.SEALED, await(yard.boxes().move(box, at(3), carrier)).result());
+        is(Acceptance.ACCEPTED, await(yard.trips().accept(order, next, "Next")));
+        is(Result.DONE, await(yard.boxes().load(box, ship, 4, next)).result());
+        isTrue(await(yard.trips().deliver(order, next, ship)), "not delivered");
+        await(yard.cashier().payOut());
+        eventually(() -> world.balance(next) == WAGE, "no wage");
+        is(0, world.balance(owner) + world.balance(carrier), "money of the others");
+    }
+
+    /** At its place, taken away, and in a ship that is packed up, broken or on another server. */
+    private void arrives(TradeWorld world) throws Exception {
+        Yard yard = Yard.of(world, TradeWorld.SERVER_A);
+        for (int way = 0; way < 3; way++) {
             UUID owner = world.player(0);
             UUID carrier = world.player(0);
             UUID box = full(world, yard, owner);
-            BoxPlace home = yard.look(box).place();
+            UUID order = yard.post(box, owner);
+            UUID ship = UUID.randomUUID();
+            if (way > 0) await(yard.trips().accept(order, carrier, "Carrier"));
+            if (way > 0) await(yard.boxes().move(box, at(9), carrier));
+            if (way > 1) await(yard.boxes().load(box, ship, 4, carrier));
+            world.clock.forward(DURATION);
+            isTrue(!await(yard.trips().deliver(order, carrier, way > 1 ? ship : null)), "delivered too late");
+            is(Result.SEALED.name(), refusal(yard, box, way, carrier));
+            List<CompletableFuture<Optional<Arrival>>> tries = new ArrayList<>();
+            for (int i = 0; i < RACERS; i++) tries.add(yard.arrivals().arrive(order));
+            is(1, awaitAll(tries).stream().flatMap(Optional::stream).count(), "arrivals");
+            await(yard.cashier().payOut());
+            eventually(() -> world.balance(owner) == REFUND, "no refund");
+            is(0, world.balance(carrier), "money of the carrier");
+            is(GOODS + 1, world.items(owner), "goods and the empty box");
+            is(BoxState.GONE, yard.look(box).state());
+            isTrue(await(yard.boxes().aboard(ship)).isEmpty(), "still in the ship");
+            isTrue(
+                    await(Yard.of(world, TradeWorld.SERVER_B).boxes().aboard(ship))
+                            .isEmpty(),
+                    "still in the ship on the other server");
+            is(1, await(yard.arrivals().news(owner)).size(), "news");
+        }
+    }
+
+    /** What a late carrier hears who still wants to take the box. */
+    private static String refusal(Yard yard, UUID box, int way, UUID carrier) throws Exception {
+        CompletableFuture<Step> step = way > 1
+                ? yard.boxes().bring(box, TradeWorld.BASE)
+                : yard.boxes().move(box, at(3), carrier);
+        return await(step).result().name();
+    }
+
+    private void removes(TradeWorld world) throws Exception {
+        Yard yard = Yard.of(world, TradeWorld.SERVER_A);
+        UUID owner = world.player(0);
+        UUID carrier = world.player(0);
+        UUID box = full(world, yard, owner);
+        BoxPlace home = yard.look(box).place();
+        UUID order = yard.post(box, owner);
+        UUID ship = UUID.randomUUID();
+        await(yard.trips().accept(order, carrier, "Carrier"));
+        await(yard.boxes().load(box, ship, 4, carrier));
+        isTrue(await(yard.crates().remove(yard.look(box).order())), "not removed");
+        await(yard.cashier().payOut());
+        eventually(() -> world.balance(owner) == WAGE, "no refund");
+        CargoBox back = yard.look(box);
+        is(home, back.place());
+        isTrue(!back.isSealed(), "still sealed");
+        is("null", world.lock(owner, box));
+        is(GOODS, world.inCrate(owner, box), "goods in the box");
+    }
+
+    private void arrivalRaces(TradeWorld world) throws Exception {
+        Yard yard = Yard.of(world, TradeWorld.SERVER_A);
+        for (int seed = 0; seed < 20; seed++) {
+            Random random = new Random(seed);
+            UUID owner = world.player(0);
+            UUID carrier = world.player(0);
+            UUID box = full(world, yard, owner);
             UUID order = yard.post(box, owner);
             UUID ship = UUID.randomUUID();
             await(yard.trips().accept(order, carrier, "Carrier"));
-            await(yard.boxes().move(box, at(9), carrier));
-            await(yard.boxes().load(box, ship, 4, carrier));
-            if (isLate) {
-                world.clock.forward(DURATION);
-                isTrue(!await(yard.trips().deliver(order, carrier, ship)), "delivered too late");
-                awaitAll(List.of(yard.trips().freeLate(), yard.trips().freeLate()));
-            } else isTrue(await(yard.trips().giveUp(order, carrier)), "not given up");
+            await(yard.boxes().load(box, ship, 2, carrier));
+            world.clock.forward(DURATION.minusSeconds(1));
+            int end = random.nextInt(12);
+            List<CompletableFuture<?>> all = new ArrayList<>();
+            for (int step = 0; step < 12; step++) {
+                if (step == end) world.clock.forward(Duration.ofSeconds(1));
+                all.add(
+                        switch (random.nextInt(8)) {
+                            case 0, 1 -> yard.trips().deliver(order, carrier, ship);
+                            case 2 -> yard.trips().giveUp(order, carrier);
+                            case 3 -> yard.boxes().load(box, ship, 2, carrier);
+                            case 4 -> yard.crates().cancel(order, owner);
+                            case 5 -> yard.boxes().unload(box, ship, at(2));
+                            default -> yard.arrivals().arrive(order);
+                        });
+            }
+            for (CompletableFuture<?> one : all) await(one);
+            await(yard.arrivals().arrive(order));
             await(yard.cashier().payOut());
-            eventually(() -> world.balance(owner) == WAGE, "no refund");
-            CargoBox back = yard.look(box);
-            is(BoxState.STANDING, back.state());
-            is(home, back.place());
-            isTrue(!back.isSealed(), "still sealed");
-            is("null", world.lock(owner, box));
-            is(GOODS, world.inCrate(owner, box), "goods in the box");
-            isTrue(await(yard.boxes().aboard(ship)).isEmpty(), "still in the ship");
+            boolean isGone = yard.look(box).state() == BoxState.GONE;
+            is(GOODS + (isGone ? 1 : 0), world.items(owner) + world.inCrate(owner, box), "goods and box, seed " + seed);
+            isTrue(!yard.look(box).isSealed(), "still sealed, seed " + seed);
+            long wage = world.balance(carrier);
+            long back = world.balance(owner);
+            // Brought, arrived by itself, or taken back after the carrier had given up in time
+            boolean isRight = isGone ? wage == WAGE && back == 0 || wage == 0 && back == REFUND : back == WAGE;
+            isTrue(isRight, "wage " + wage + ", refund " + back + ", seed " + seed);
         }
     }
 

@@ -72,7 +72,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Bohrer, Mining-Laser | Bohrer und Fläche im `BlockBreakEvent`. Der Laser hat je Spieler einen Task, solange er an ist, höchstens ein Block mit Fläche je Tick, nur in der eigenen Region | `mining/` |
 | Raumanzug, Module | Attribute am Item, ohne Tasks; Crafter im Thread des Blocks. Nur wer Nachtsicht, Schild, Magnet oder Jetpack trägt, hat einen Task (alle 10 Ticks, im Flug alle 2). Scanner und Magnet lesen nur die eigene Region | `suit/` |
 | Upgrade-Bank | Fenster mit einem Task je Tick am Spieler, Klicks wirken einen Tick später. Das Teil auf der Bank steht in den Daten des Spielers | `suit/bench/BenchDesk` |
-| Auktionshaus, Abholaufträge | alle 30 s `runAsyncTimer` für Abgelaufenes und Unterbrochenes. Unterwegs je Sekunde je Fahrer den Frachter in der Nähe suchen | `auction/`, `freight/`, `payments/` |
+| Auktionshaus, Abholaufträge | alle 30 s `runAsyncTimer` für Abgelaufenes und Unterbrochenes; Fracht kommt allein in der Datenbank an, ohne Welt. Unterwegs je Sekunde je Fahrer den Frachter in der Nähe suchen | `auction/`, `freight/`, `payments/` |
 | Flaggen | Spawnen per `runAt(mast)`, Animation am Anker, Aufräumen beim Disable nur auf Paper. Der Wind hat keinen gemeinsamen Zustand und liest nur geladene Chunks der eigenen Region | `flags/` |
 | Schrift in der Space Station | Ein `runGlobalTimer` alle 2 s für alle Texte, `runAt(platz)` setzt die fehlenden und nimmt das alte Schild weg, das im selben Chunk hängt | `lobby/LobbyTexts` |
 | Spielecke | Erst die Rennecke, dann die Terrasse über `LobbyExtension` (Snapshots, `runAt(chunk)`), danach bekommt jede Figur ihren Platz; gestartet per `runGlobal` | `lobby/GamesCorner`, `games/` |

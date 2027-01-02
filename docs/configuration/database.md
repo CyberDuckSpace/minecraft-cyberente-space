@@ -30,7 +30,7 @@ unter dem alten Schlüssel.
 | `space_station_chest_log` | `space` | – | ihr Verlauf. Er wird nie gelöscht, im Spiel stehen die letzten 200 Einträge |
 | `space_crates` | `space` | ja | Verladekisten und Frachtboxen |
 | `space_cargo_boxes` | `space` | ja | wo eine Frachtbox ist |
-| `space_orders` | `space` | ja | Abholaufträge mit hinterlegtem Lohn; er steht auf keinem Konto. Sie gelten nur auf dem Server, auf dem die Kiste steht |
+| `space_orders` | `space` | ja | Abholaufträge mit hinterlegtem Lohn; er steht auf keinem Konto. Sie gelten nur auf dem Server, auf dem die Kiste steht; er lässt die Fracht auch von selbst ankommen. `unheardBy` ist der Kunde, solange er das noch nicht gelesen hat |
 | `space_vehicle_controls` | `space` | ja | [Steuerung](../features/vehicles.md) je Spieler |
 | `space_vehicle_backups` | `space` | – | Sicherungen eben hingestellter Fahrzeuge |
 | `space_race_times` | `space` | ja | Bestzeiten |

@@ -125,7 +125,7 @@ final class CrateMenu {
                         clicker -> this.posting.open(clicker, contents)));
             }
         } else {
-            text.add(this.texts.state(order).orElseGet(() -> this.messages.text("freight.state.open")));
+            text.add(this.texts.stateForOwner(order));
             if (order.isOpen()) {
                 buttons.add(this.windows.button(
                         this.messages.text("freight.order.cancel"),

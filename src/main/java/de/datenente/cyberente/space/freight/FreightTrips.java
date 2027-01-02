@@ -144,8 +144,6 @@ final class FreightTrips implements Listener {
         return this.database.giveUp(order.id(), carrier).thenApply(isDone -> {
             forget(carrier);
             this.boxes.changed(order.crate().id());
-            // The wage of a cargo box that was on the way
-            this.cashier.payOut();
             return isDone;
         });
     }
