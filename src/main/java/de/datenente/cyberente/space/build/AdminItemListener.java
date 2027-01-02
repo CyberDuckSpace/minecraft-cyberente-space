@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.build;
 
 import de.datenente.cyberente.space.waiting.PutAway;
+import de.datenente.cyberente.space.waiting.PutAway.Reason;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -64,7 +65,7 @@ public final class AdminItemListener implements Listener {
         Block block = event.getClickedBlock();
         if (kind == null || block == null) {
             event.setCancelled(true);
-            if (!PutAway.isOn(player)) remove(player, event.getHand());
+            if (!PutAway.isOn(player, Reason.BUILD)) remove(player, event.getHand());
             return;
         }
         if (event.getHand() != EquipmentSlot.HAND) {
@@ -84,7 +85,7 @@ public final class AdminItemListener implements Listener {
     }
 
     private @Nullable AdminItem usable(ItemStack item, Player player) {
-        return this.mode.isOn(player) && PutAway.isOn(player)
+        return this.mode.isOn(player) && PutAway.isOn(player, Reason.BUILD)
                 ? this.items.of(item, player).orElse(null)
                 : null;
     }

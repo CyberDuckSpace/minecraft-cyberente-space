@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.lucky;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.rounds.CountingGoal;
 import de.datenente.cyberente.space.rounds.RoundGoal;
+import de.datenente.cyberente.space.rounds.RoundHands;
 import de.datenente.cyberente.space.rounds.RoundRule;
 import java.util.List;
 import org.bukkit.Material;
@@ -47,12 +48,18 @@ final class LuckyRounds {
                         "lucky.round.survivor-hint",
                         Material.TOTEM_OF_UNDYING,
                         RoundRule.LAST,
+                        RoundHands.EMPTY,
                         15),
                 (score, player) -> messages.text("lucky.round.survivor-bar", score.left()));
         this.blocks = new CountingGoal(
                 messages,
                 new RoundGoal.About(
-                        "lucky.round.blocks", "lucky.round.blocks-hint", Material.GOLD_BLOCK, RoundRule.MOST, 10),
+                        "lucky.round.blocks",
+                        "lucky.round.blocks-hint",
+                        Material.GOLD_BLOCK,
+                        RoundRule.MOST,
+                        RoundHands.OWN,
+                        10),
                 (score, player) -> messages.text("lucky.round.blocks-bar", score.points(player)));
     }
 

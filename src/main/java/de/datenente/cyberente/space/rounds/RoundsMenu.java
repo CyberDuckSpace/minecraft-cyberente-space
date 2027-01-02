@@ -155,7 +155,10 @@ final class RoundsMenu {
                             text(about.nameKey()),
                             about.icon(),
                             clicker -> stake(clicker, mode, goal, again -> goals(again, mode, back)))
-                    .withHint(text(about.hintKey())));
+                    .withHint(text(
+                            "rounds.menu.goal-hint",
+                            text(about.hintKey()),
+                            text(about.hands().hintKey()))));
         }
         this.menus.show(player, menu.build());
     }
@@ -209,6 +212,7 @@ final class RoundsMenu {
         Menu.Builder menu = Menu.list(text("rounds.menu.waiting"))
                 .text(describe(room.settings()))
                 .text(text(room.settings().goal().about().hintKey()))
+                .text(text(room.settings().goal().about().hands().hintKey()))
                 .text(text(
                         "rounds.menu.members",
                         names.size(),

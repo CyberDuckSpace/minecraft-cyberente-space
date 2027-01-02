@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.rounds.CountingGoal;
 import de.datenente.cyberente.space.rounds.RoundGoal;
+import de.datenente.cyberente.space.rounds.RoundHands;
 import de.datenente.cyberente.space.rounds.RoundRule;
 import java.util.List;
 import org.bukkit.Material;
@@ -47,6 +48,7 @@ final class RecipeRounds {
                         "recipes.round.discoveries-hint",
                         Material.KNOWLEDGE_BOOK,
                         RoundRule.MOST,
+                        RoundHands.OWN,
                         15),
                 (score, player) -> messages.text("recipes.round.discoveries-bar", score.points(player)));
     }

@@ -148,7 +148,7 @@ gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial�
 - **Kameraflug:** Zuschauermodus durch eine unsichtbare Anzeige (`CameraFlight`), ohne Mod. Schleichen beendet ihn. Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
 - **Zurück wie vorher:** Ort, Spielmodus und Fliegen stehen am Spieler (`BeforeTutorial`), auch nach Abmelden, Absturz oder Serverstopp spätestens beim nächsten Beitritt. Wer stirbt, weggeht oder in eine andere Welt
   kommt, bleibt dort.
-- **Startpaket**, einmal je Spieler (`StarterPack`): Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
+- **Startpaket**, einmal je Spieler, der alle Halte mitgemacht hat (`StarterPack`, `SeenStops`). Übersprungene und nicht erledigte Aufgaben holt man mit `/tutorial` nach. Darin: Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
 - Höchstens acht Spieler gleichzeitig; wer dann beitritt, startet es später mit `/tutorial`.
 
 ## Spielecke
@@ -178,6 +178,8 @@ Mit `rounds` in Lucky Block und Zufallsrezepten: Alle zahlen ein, wer gewinnt, b
 - **Bezahlt wird beim Start,** aus der Tasche von Space. Wer zu wenig hat, spielt nicht mit.
 - **Mindestens zwei** müssen bezahlt haben und da sein, sonst fällt die Runde aus. Wer nach 20 Sekunden nicht da ist, tot ist oder in einem Fahrzeug sitzt, bleibt draußen und bekommt seinen Einsatz zurück.
 - **Gehen:** Bis zum „LOS!“ kommt der Einsatz zurück, danach bleibt er im Topf. Die Welt verlassen und ausloggen zählt als Gehen. Ist nur noch einer übrig, gewinnt er.
+- **Sachen** (`RoundHands` je Ziel): Gegeneinander („Wer zuletzt übrig bleibt“) beginnen alle mit leeren Händen. Das Eigene liegt sicher weg und kommt nach der Runde zurück, auch nach Ausloggen oder Absturz, das
+  Gefundene verschwindet. Bei allen anderen Zielen spielt jeder für sich, mit seinen Sachen, und behält, was er findet.
 - **Gleichstand:** Wer es in derselben Sekunde schafft oder gleich viele Punkte hat, teilt den Topf zu gleichen Teilen. Übrige Coins bekommt, wer zuerst beigetreten ist. Sind beim Überleben nach der Zeit noch mehrere da, teilen sie.
 - **Niemand gewinnt,** die Runde wird abgeschaltet oder der Server stoppt: Alle bekommen ihren Einsatz zurück, nach einem Absturz beim nächsten Start.
 - **Technik:** `rounds/` kennt nur den Ablauf. Ein Spiel meldet sich mit einem `RoundMode` an (`RoundsModule.add`) und bringt je Ziel ein `RoundGoal` mit, zum Beispiel ein `CountingGoal`. Das Geld führt `stakes/`, dasselbe wie bei den [Rennen](races.md).
