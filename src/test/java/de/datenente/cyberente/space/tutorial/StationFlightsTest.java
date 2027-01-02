@@ -26,8 +26,8 @@ package de.datenente.cyberente.space.tutorial;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.camera.CameraPath;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.bukkit.Location;
@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class CameraPathTest {
+class StationFlightsTest {
 
     private static Stream<TutorialStop> flights() {
         return Arrays.stream(TutorialStop.values()).filter(stop -> stop.flight().isPresent());
@@ -50,7 +50,8 @@ class CameraPathTest {
         Location end = path.at(null, path.ticks());
         Location guest = stop.spot().guest(null);
         assertEquals(0, end.toVector().distance(stop.spot().eyes()), 0.001);
-        assertEquals(guest.getYaw(), end.getYaw(), 0.1);
+        // 180 and -180 are the same
+        assertEquals(0, Math.IEEEremainder(guest.getYaw() - end.getYaw(), 360), 0.1);
         assertEquals(guest.getPitch(), end.getPitch(), 0.1);
     }
 
@@ -94,20 +95,6 @@ class CameraPathTest {
             assertTrue(Math.hypot(now.getX(), now.getZ()) < 95);
             assertTrue(now.getY() > 101 && now.getY() < 150);
         }
-    }
-
-    @Test
-    void itIsInEveryFrameAtItsTime() {
-        CameraPath path = new CameraPath(List.of(
-                new CameraPath.Frame(0, new Vector(0, 0, 0), 170, 0),
-                new CameraPath.Frame(10, new Vector(5, 3, 0), -170, 10),
-                new CameraPath.Frame(30, new Vector(10, 0, 0), -150, 0)));
-        assertEquals(40, path.ticks());
-        assertEquals(0, path.at(null, 0).toVector().distance(new Vector(0, 0, 0)), 0.001);
-        assertEquals(0, path.at(null, 10).toVector().distance(new Vector(5, 3, 0)), 0.001);
-        assertEquals(0, path.at(null, 40).toVector().distance(new Vector(10, 0, 0)), 0.001);
-        // The short way around
-        assertTrue(Math.abs(Location.normalizeYaw(path.at(null, 5).getYaw())) > 165);
     }
 
     /** The end of the one part is as fast as the start of the next one. */

@@ -49,8 +49,6 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -153,14 +151,6 @@ final class TutorialListener implements Listener {
         this.tutorials.interrupt(player);
         this.tutorials.release(player);
         this.messages.send(player, "tutorial.stopped");
-    }
-
-    /** During a flight nobody jumps to other players, as spectators can. */
-    @EventHandler(ignoreCancelled = true)
-    public void onTeleport(PlayerTeleportEvent event) {
-        if (event.getCause() == TeleportCause.SPECTATE && this.tutorials.isGuiding(event.getPlayer())) {
-            event.setCancelled(true);
-        }
     }
     // endregion
 

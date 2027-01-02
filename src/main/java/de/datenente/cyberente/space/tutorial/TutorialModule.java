@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
+import de.datenente.cyberente.camera.CameraFlights;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.Menus;
@@ -73,6 +74,7 @@ public final class TutorialModule {
             Menus menus,
             QuickMenu quickMenu,
             TravelFade fade,
+            CameraFlights flights,
             Predicate<Player> isBedrock,
             SpaceMode mode,
             SuitItems suits,
@@ -110,6 +112,7 @@ public final class TutorialModule {
                 services.scheduler(),
                 messages,
                 services.fade(),
+                services.flights(),
                 new Guides(
                         services.plugin(),
                         services.scheduler(),

@@ -33,37 +33,42 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
-/** A player who sees himself stand where a {@link CameraFlight} brings him, with his skin and what he wears. Nobody else sees it. */
+/** A player who sees himself stand where a flight of the camera brings him, with his skin and what he wears. Nobody else sees it. */
 final class OwnFigure {
 
+    private final Plugin plugin;
     private final TaskScheduler scheduler;
+    private final Player guest;
+    private final Location place;
     private @Nullable Mannequin figure;
     private boolean isGone;
 
-    private OwnFigure(TaskScheduler scheduler) {
+    OwnFigure(Plugin plugin, TaskScheduler scheduler, Player guest, Location place) {
+        this.plugin = plugin;
         this.scheduler = scheduler;
+        this.guest = guest;
+        this.place = place;
     }
 
     /** On the thread of the player. */
-    static OwnFigure stand(Plugin plugin, TaskScheduler scheduler, Player guest, Location place) {
-        ResolvableProfile profile = ResolvableProfile.resolvableProfile(guest.getPlayerProfile());
-        ItemStack[] armor = guest.getInventory().getArmorContents();
-        OwnFigure own = new OwnFigure(scheduler);
-        scheduler.runAt(place, () -> {
-            Mannequin figure = place.getWorld().spawn(place, Mannequin.class, body -> {
+    void stand() {
+        ResolvableProfile profile = ResolvableProfile.resolvableProfile(this.guest.getPlayerProfile());
+        ItemStack[] armor = this.guest.getInventory().getArmorContents();
+        this.scheduler.runAt(this.place, () -> {
+            Mannequin spawned = this.place.getWorld().spawn(this.place, Mannequin.class, body -> {
                 PackFigure.prepare(body);
                 body.setVisibleByDefault(false);
                 body.setProfile(profile);
                 body.setDescription(null);
                 body.getEquipment().setArmorContents(armor);
             });
-            if (!own.keep(figure)) {
-                figure.remove();
-                return;
-            }
-            scheduler.runOn(guest, () -> guest.showEntity(plugin, figure), own::remove);
+            if (keep(spawned)) this.scheduler.runOn(this.guest, () -> show(spawned), this::remove);
+            else spawned.remove();
         });
-        return own;
+    }
+
+    private void show(Mannequin spawned) {
+        this.guest.showEntity(this.plugin, spawned);
     }
 
     /** @return false if it has to go again already */

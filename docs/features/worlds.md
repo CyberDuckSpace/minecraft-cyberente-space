@@ -158,7 +158,7 @@ Die Plätze stehen in `lobby/TutorialPlaces`. Kristall, Ziele, Ente und Blumen s
   weiter oder zeigt alle zur Auswahl.
 - **Was fehlt, fällt aus:** Halte ohne fertige Halle, mit verbautem Platz oder abgeschalteter Funktion. Steht der Leiter schon dort, spricht er, sonst eine Figur, die nur dieser Spieler sieht.
 - **Aufgaben** warten höchstens zwei Minuten, dann geht es weiter.
-- **Kameraflug:** Zuschauermodus durch eine unsichtbare Anzeige (`CameraFlight`), ohne Mod. Schleichen beendet ihn. Am Ziel steht man schon selbst, mit eigenem Skin und eigener Rüstung, und die Kamera fliegt von hinten in einen hinein (`OwnFigure`, sonst sieht sie niemand). Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
+- **Kameraflug:** Zuschauermodus mit der [Kamera aus Core](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/camera.md), die Wege stehen in `StationFlights`. Schleichen beendet ihn. Am Ziel steht man schon selbst, mit eigenem Skin und eigener Rüstung, und die Kamera fliegt von hinten in einen hinein (`OwnFigure`, sonst sieht sie niemand). Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
 - **Zurück wie vorher:** Ort, Spielmodus und Fliegen stehen am Spieler (`BeforeTutorial`), auch nach Abmelden, Absturz oder Serverstopp spätestens beim nächsten Beitritt. Wer stirbt, weggeht oder in eine andere Welt
   kommt, bleibt dort.
 - **Startpaket**, einmal je Spieler, der alle Halte des Haupttutorials mitgemacht hat (`StarterPack`, `SeenStops`). Übersprungene und nicht erledigte Aufgaben holt man mit `/tutorial` nach. Darin: Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.

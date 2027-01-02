@@ -23,6 +23,11 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
+import de.datenente.cyberente.camera.CameraFlight;
+import de.datenente.cyberente.camera.CameraFlights;
+import de.datenente.cyberente.camera.CameraPath;
+import de.datenente.cyberente.camera.FlightEnd;
+import de.datenente.cyberente.camera.FlightPlan;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
@@ -34,6 +39,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
@@ -43,6 +49,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /** One player goes from stop to stop. Runs on his timer, and everything here on his thread. */
@@ -58,6 +65,7 @@ final class TutorialRun implements Consumer<TaskHandle> {
             TaskScheduler scheduler,
             Messages messages,
             TravelFade fade,
+            CameraFlights flights,
             Guides guides,
             TutorialTasks tasks,
             TourMemory<TutorialStop> memory,
@@ -78,6 +86,12 @@ final class TutorialRun implements Consumer<TaskHandle> {
         LEFT
     }
 
+    /** Nearer the camera would be inside his head. */
+    private static final double INSIDE = 0.7;
+
+    /** Who has something to do may look around in the whole hall for it (blocks from the guide). */
+    private static final double HALL = 20;
+
     private final Services services;
     private final Player guest;
     private final World lobby;
@@ -96,9 +110,18 @@ final class TutorialRun implements Consumer<TaskHandle> {
     /** He was asked to do something at this stop, and has not. */
     private boolean isLeftUndone;
 
+    /** He had something to do at this stop: then he does not have to come back to the guide. */
+    private boolean hadTask;
+
     private Guides.@Nullable Guide guide;
     private @Nullable Talk talk;
     private @Nullable CameraFlight flight;
+
+    /** He sees himself stand where the flight ends. */
+    private @Nullable OwnFigure figure;
+
+    /** What comes as soon as he is back from the flight. */
+    private @Nullable Runnable afterFlight;
 
     /**
      * @param stops at least one
@@ -183,21 +206,24 @@ final class TutorialRun implements Consumer<TaskHandle> {
     private void tell() {
         TutorialStop stop = stop();
         Messages messages = this.services.messages();
-        Talk begun = new Talk(
-                messages,
-                this.guest,
-                stop.guide(),
-                messages.lines(stop.linesKey()),
-                () -> stop.task().flatMap(kind -> this.services.tasks().begin(kind, this.guest, this.lobby)));
+        Talk begun = new Talk(messages, this.guest, stop.guide(), messages.lines(stop.linesKey()), () -> begin(stop));
         begun.goOn(0);
         this.talk = begun;
     }
 
-    /** From the guide; who flies is with him. */
+    private Optional<TutorialTask> begin(TutorialStop stop) {
+        Optional<TutorialTask> task =
+                stop.task().flatMap(kind -> this.services.tasks().begin(kind, this.guest, this.lobby));
+        this.hadTask = task.isPresent();
+        return task;
+    }
+
+    /** From the guide; who flies is with him, and so is who does a task in the hall. */
     private double distance() {
         if (this.flight != null) return 0;
         if (!this.guest.getWorld().equals(this.lobby)) return Double.POSITIVE_INFINITY;
-        return this.guest.getLocation().distance(stop().spot().guide(this.lobby));
+        double distance = this.guest.getLocation().distance(stop().spot().guide(this.lobby));
+        return this.hadTask && distance < HALL ? 0 : distance;
     }
 
     private void lookAtGuest() {
@@ -225,6 +251,11 @@ final class TutorialRun implements Consumer<TaskHandle> {
         this.services.memory().setNext(this.guest, stop.id());
         this.isTravelling = true;
         this.isLeftUndone = false;
+        this.hadTask = false;
+        endFlight(() -> call(stop));
+    }
+
+    private void call(TutorialStop stop) {
         this.services.guides().call(stop, this.lobby).whenComplete((called, error) -> {
             if (error != null)
                 this.services.logger().log(Level.WARNING, "No stop " + stop.id() + " in the tutorial", error);
@@ -249,32 +280,32 @@ final class TutorialRun implements Consumer<TaskHandle> {
         }
         this.guide = called.get();
         CameraPath path = this.hasFlights ? stop.flight().orElse(null) : null;
-        boolean isThere = path == null && isAt(stop) && !this.guest.isInsideVehicle();
-        if (isThere) {
-            arrive(stop, null);
-            return;
-        }
-        Location target = path == null ? stop.spot().guest(this.lobby) : path.at(this.lobby, 0);
+        if (path != null && this.services.flights().problem(this.guest).isEmpty()) fly(stop, path);
+        else if (isAt(stop) && !this.guest.isInsideVehicle()) arrive();
+        else walk(stop);
+    }
+
+    private void walk(TutorialStop stop) {
+        Location target = stop.spot().guest(this.lobby);
         this.services
                 .fade()
-                .depart(this.guest, target, () -> move(target, path != null))
-                .whenComplete((isThereNow, error) -> this.services
+                .depart(this.guest, target, () -> move(target))
+                .whenComplete((isThere, error) -> this.services
                         .scheduler()
                         .runOn(
                                 this.guest,
                                 () -> {
                                     if (this.isOver) return;
                                     if (hasLeft()) end(End.LEFT);
-                                    else if (Boolean.TRUE.equals(isThereNow)) arrive(stop, path);
+                                    else if (Boolean.TRUE.equals(isThere)) arrive();
                                     else end(End.STOPPED);
                                 },
                                 null));
     }
 
-    private CompletableFuture<Boolean> move(Location target, boolean isFlight) {
+    private CompletableFuture<Boolean> move(Location target) {
         if (this.isOver || hasLeft()) return CompletableFuture.completedFuture(false);
         this.guest.leaveVehicle();
-        if (isFlight) BeforeTutorial.takeOff(this.guest);
         return this.guest.teleportAsync(target, TeleportCause.PLUGIN);
     }
 
@@ -284,49 +315,92 @@ final class TutorialRun implements Consumer<TaskHandle> {
                 && this.guest.getLocation().distanceSquared(place) < 4;
     }
 
-    private void arrive(TutorialStop stop, @Nullable CameraPath path) {
+    private void arrive() {
         this.isTravelling = false;
         this.hasArrived = true;
         if (this.guide != null) this.services.guides().show(this.guest, this.guide);
-        if (path == null) {
-            BeforeTutorial.land(this.guest);
+    }
+    // endregion
+
+    // region Flight
+    private void fly(TutorialStop stop, CameraPath path) {
+        Location stand = stop.spot().guest(this.lobby);
+        Vector eyes = stop.spot().eyes();
+        OwnFigure own = new OwnFigure(this.services.plugin(), this.services.scheduler(), this.guest, stand);
+        this.figure = own;
+        this.flight = this.services
+                .flights()
+                .start(
+                        this.guest,
+                        FlightPlan.of(this.lobby, path)
+                                .landingAt(stand)
+                                .homeAt(BeforeTutorial.place(this.guest).orElseGet(this.guest::getLocation))
+                                .departing((player, start, journey) -> depart(start, journey))
+                                .moving(camera -> {
+                                    if (camera.toVector().distance(eyes) < INSIDE) own.remove();
+                                })
+                                .ending(how -> touchDown(stop, how)));
+    }
+
+    /** From then on he can skip it. */
+    private CompletableFuture<Boolean> depart(Location start, Supplier<CompletableFuture<Boolean>> journey) {
+        CompletableFuture<Boolean> arrival = this.services.fade().depart(this.guest, start, journey);
+        arrival.whenComplete((isThere, error) -> this.services
+                .scheduler()
+                .runOn(
+                        this.guest,
+                        () -> {
+                            if (this.isOver || this.flight == null || this.afterFlight != null) return;
+                            if (!Boolean.TRUE.equals(isThere)
+                                    || !this.guest.getWorld().equals(this.lobby)) return;
+                            arrive();
+                            if (this.figure != null) this.figure.stand();
+                        },
+                        null));
+        return arrival;
+    }
+
+    /** He is back from the flight, at the stop. */
+    private void touchDown(TutorialStop stop, FlightEnd how) {
+        this.flight = null;
+        if (this.figure != null) this.figure.remove();
+        this.figure = null;
+        Runnable next = this.afterFlight;
+        this.afterFlight = null;
+        // The listener ends the run, and he comes back with the next join or respawn
+        if (how == FlightEnd.DIED || how == FlightEnd.QUIT) return;
+        if (this.isOver) {
+            if (next != null) next.run();
+        } else if (how == FlightEnd.TAKEN_AWAY || hasLeft()) {
+            end(End.LEFT);
+        } else if (next != null) {
+            next.run();
+        } else if (isAt(stop)) {
+            arrive();
+        } else {
+            end(End.STOPPED);
+        }
+    }
+
+    /** @param next when he is back; at once if he does not fly */
+    private void endFlight(Runnable next) {
+        if (this.flight == null) {
+            next.run();
             return;
         }
-        // The rules of the world he comes from may have given him another game mode
-        BeforeTutorial.takeOff(this.guest);
-        this.flight = CameraFlight.start(
-                this.services.plugin(), this.services.scheduler(), this.guest, path, () -> touchDown(stop));
+        this.afterFlight = next;
+        this.flight.cancel();
     }
+    // endregion
 
-    /** At the end of a flight. */
-    private void touchDown(TutorialStop stop) {
-        // On Folia somebody may have taken him away a moment ago: nobody brings him back
-        if (this.isOver || this.flight == null || hasLeft()) return;
-        this.isTravelling = true;
-        this.flight = null;
-        this.guest
-                .teleportAsync(stop.spot().guest(this.lobby), TeleportCause.PLUGIN)
-                .whenComplete((isThere, error) -> this.services
-                        .scheduler()
-                        .runOn(
-                                this.guest,
-                                () -> {
-                                    if (this.isOver) return;
-                                    BeforeTutorial.land(this.guest);
-                                    this.isTravelling = false;
-                                },
-                                null));
-    }
-
+    /** Who flies is still in the air then, see {@link #endFlight}. */
     private void leaveStop() {
-        if (this.flight != null) this.flight.cancel();
+        if (this.figure != null) this.figure.remove();
         if (this.talk != null) this.talk.end();
         if (this.guide != null) this.services.guides().dismiss(this.guide);
-        this.flight = null;
         this.talk = null;
         this.guide = null;
     }
-    // endregion
 
     // region From outside
     /** What he has to do right now. */
@@ -359,14 +433,16 @@ final class TutorialRun implements Consumer<TaskHandle> {
 
     void end(End how) {
         if (this.isOver) return;
-        abandon();
-        this.onEnd.accept(how);
+        this.isOver = true;
+        leaveStop();
+        endFlight(() -> this.onEnd.accept(how));
     }
 
     /** Without {@code onEnd}. */
     void abandon() {
         this.isOver = true;
         leaveStop();
+        endFlight(() -> {});
     }
     // endregion
 }

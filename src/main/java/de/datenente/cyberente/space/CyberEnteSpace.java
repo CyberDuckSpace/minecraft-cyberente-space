@@ -327,6 +327,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 SpaceMenus.travel(shared, messages),
                 services.getQuickMenu(),
                 services.getTravelFade(),
+                shared.getCameraFlights(),
                 viewers.bedrock(),
                 SpaceMode.of(shared),
                 new SuitItems(messages, suitSetup.rules()),

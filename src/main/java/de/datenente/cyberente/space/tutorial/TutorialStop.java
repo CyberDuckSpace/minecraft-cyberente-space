@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
+import de.datenente.cyberente.camera.CameraPath;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lobby.TutorialSpot;
 import de.datenente.cyberente.space.missions.Leader;
@@ -50,7 +51,7 @@ enum TutorialStop implements TourStep {
             Leader.ORION,
             TutorialSpot.ORION,
             null,
-            CameraPath.AROUND_THE_STATION,
+            StationFlights.AROUND_THE_STATION,
             null),
     MENU(
             Part.MAIN,
@@ -70,7 +71,7 @@ enum TutorialStop implements TourStep {
             Leader.LUNA,
             TutorialSpot.MOON_GROUND,
             Feature.SUIT,
-            CameraPath.INTO_THE_TRAINING,
+            StationFlights.INTO_THE_TRAINING,
             TaskKind.SUIT),
     VEHICLE(
             Part.MAIN,
@@ -90,7 +91,7 @@ enum TutorialStop implements TourStep {
             Leader.LUNA,
             TutorialSpot.MOON_MODEL,
             Feature.MOON,
-            CameraPath.INTO_THE_BASES,
+            StationFlights.INTO_THE_BASES,
             TaskKind.CRYSTAL),
     MARS(
             Part.SIDE,

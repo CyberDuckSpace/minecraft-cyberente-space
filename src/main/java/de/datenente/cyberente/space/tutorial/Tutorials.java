@@ -278,6 +278,8 @@ final class Tutorials implements Tours<TutorialStop> {
             if (!BeforeTutorial.isAway(player)) continue;
             interrupt(player);
             player.leaveVehicle();
+            // From a flight, Core lets him play as before when it stops
+            if (player.getGameMode() == GameMode.SPECTATOR) player.setSpectatorTarget(null);
             BeforeTutorial.place(player).ifPresent(home -> {
                 if (player.teleport(home, TeleportCause.PLUGIN)) BeforeTutorial.forgetPlace(player);
             });

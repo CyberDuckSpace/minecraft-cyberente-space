@@ -106,6 +106,7 @@ final class TutorialChecks {
         check("/tutorial cancel ends it at once, and its menu has a button for it", this::cancels);
         check("who leaves in the middle of a flight is back as he was", this::leavesInFlight);
         check("who is taken to another world stays there and can play", this::goesAway);
+        check("who cancels it in a flight is back where he was", this::cancelsInFlight);
         check("who dies in a flight can play again and loses nothing", this::dies);
         check("stops that are not there are left out", this::leavesOut);
         check("on Bedrock nobody flies, and a tap offers both", this::bedrock);
@@ -442,6 +443,7 @@ final class TutorialChecks {
         work.run();
         eventually(() -> chat(guest).contains("Sehr gut"), world + ": it does not count");
         BaseChecks.patiently(() -> chat(guest).contains("noch mehr zu lernen"), world + ": it does not end");
+        isTrue(!chat(guest).contains("Ich warte auf dich"), world + ": he may not look around");
         eventually(() -> isFree(guest), world + ": he is not released");
         isTrue(guest.act(() -> lent(guest)) == 0, world + ": he keeps what was lent");
         for (TutorialPlaces places : TutorialPlaces.values()) {
@@ -625,13 +627,8 @@ final class TutorialChecks {
         try (TestPlayer guest = inFlight("TutorialGone", GameMode.CREATIVE)) {
             guest.quit();
             guest.join();
-            guest.act(() -> {
-                isTrue(
-                        guest.player().getGameMode() == GameMode.CREATIVE,
-                        "he is " + guest.player().getGameMode());
-                isTrue(guest.player().getAllowFlight(), "he cannot fly");
-                return true;
-            });
+            eventually(() -> plays(guest, GameMode.CREATIVE), "he does not play as before");
+            isTrue(guest.act(() -> guest.player().getAllowFlight()), "he cannot fly");
             eventually(() -> isFree(guest), "he is not released");
             isBack(guest, START);
             eventually(() -> chat(guest).contains("geht weiter mit: Rundflug"), "no hint");
@@ -665,6 +662,22 @@ final class TutorialChecks {
         }
     }
 
+    private static boolean plays(TestPlayer guest, GameMode mode) throws Exception {
+        return guest.act(() -> guest.player().getGameMode() == mode);
+    }
+
+    /** The way back from the flight comes first, then the way home. */
+    private void cancelsInFlight() throws Exception {
+        try (TestPlayer guest = inFlight("TutorialCancel", GameMode.SURVIVAL)) {
+            command(guest, "tutorial cancel");
+            eventually(() -> isFree(guest), "he is not released");
+            isBack(guest, START);
+            eventually(() -> plays(guest, GameMode.SURVIVAL), "he is still a spectator");
+            Thread.sleep(1500);
+            isBack(guest, START);
+        }
+    }
+
     private void goesAway() throws Exception {
         try (TestPlayer guest = inFlight("TutorialAway", GameMode.SURVIVAL)) {
             Location away = START.clone().add(0.3, 0, 0.3);
@@ -691,9 +704,7 @@ final class TutorialChecks {
             guest.die();
             guest.respawn();
             eventually(() -> isFree(guest), "he is not released");
-            isTrue(
-                    guest.act(() -> guest.player().getGameMode() == GameMode.SURVIVAL),
-                    "he is " + guest.player().getGameMode());
+            eventually(() -> plays(guest, GameMode.SURVIVAL), "he is still a spectator");
             isTrue(guest.act(() -> lent(guest)) == 0, "he has lent things");
         }
     }
@@ -704,12 +715,12 @@ final class TutorialChecks {
                 Field module = CyberEnteSpace.class.getDeclaredField("tutorial");
                 module.setAccessible(true);
                 TestPlayer.call(module.get(JavaPlugin.getPlugin(CyberEnteSpace.class)), "close", false);
-                isTrue(
-                        guest.player().getGameMode() == GameMode.CREATIVE,
-                        "he is " + guest.player().getGameMode());
                 isTrue(guest.player().getLocation().distance(START) < 0.5, "he is not back");
                 return true;
             });
+            // Core still runs here, so it ends the flight a moment later
+            eventually(() -> plays(guest, GameMode.CREATIVE), "he is still a spectator");
+            isTrue(place(guest).distance(START) < 0.5, "the flight has taken him away again");
             isTrue(isFree(guest), "he is not released");
         }
     }
@@ -724,6 +735,7 @@ final class TutorialChecks {
             moon.getBlock().setType(Material.STONE);
             return true;
         });
+        this.server.space("disable " + Feature.MARS.word());
         try (TestPlayer guest = knowing("TutorialHole")) {
             command(guest, "tutorial");
             eventually(() -> dialog(guest).contains("Nebentutorial Mond"), "no choice");
@@ -733,6 +745,7 @@ final class TutorialChecks {
             eventually(() -> chat(guest).contains("noch mehr zu lernen"), "it does not go on");
             isTrue(!chat(guest).contains("Das ist mein Mond"), "Luna is in the stone");
         } finally {
+            this.server.space("enable " + Feature.MARS.word());
             mark(lobby, training, true);
             this.server.at(moon, () -> {
                 moon.getBlock().setType(Material.AIR);

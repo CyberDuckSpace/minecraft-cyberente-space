@@ -487,7 +487,6 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private void checkWorlds() {
         group("worlds", this::checkLobbies);
-        group("tutorial", () -> new TutorialChecks(this).run());
         LifeChecks life = new LifeChecks(this);
         group("terrain", () -> {
             for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
@@ -501,6 +500,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         group("stations", this::checkStations);
         // Mars is on from here
+        // Switches it on as well, so not before the checks without it
+        group("tutorial", () -> new TutorialChecks(this).run());
         group("life", () -> life.worlds("test_moon", "test_mars"));
         group("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
         group("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
