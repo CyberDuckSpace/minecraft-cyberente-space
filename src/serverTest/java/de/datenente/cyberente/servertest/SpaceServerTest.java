@@ -952,6 +952,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> Math.abs(seatHeight(place) - height) < 0.05, "it does not float");
             Thread.sleep(1500);
             isTrue(Math.abs(seatHeight(place) - height) < 0.05, "it left the surface");
+            // Under water the game takes living things off their seat, and an armor stand is one
+            isTrue(
+                    at(place, () -> nearby(place, ArmorStand.class).stream().anyMatch(Entity::isInsideVehicle)),
+                    "the model for Bedrock has left the boat");
             removeCar(place);
         });
     }

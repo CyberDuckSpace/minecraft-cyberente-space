@@ -55,6 +55,9 @@ public final class BedrockStand {
             // the blocks in front of the car. Geyser seats a marker 0.3375 blocks above the ground,
             // the resource pack moves the model down by that much (BEDROCK_Y_OFFSET)
             stand.setMarker(true);
+            // Nothing to do on its own. And while it ticks, the game takes it off its seat under water: the model of a
+            // boat would stay behind
+            stand.setCanTick(false);
             stand.setRotation(location.getYaw(), 0f);
             stand.getEquipment().setItem(EquipmentSlot.HEAD, bedrockModel);
             for (EquipmentSlot slot : EquipmentSlot.values()) {
