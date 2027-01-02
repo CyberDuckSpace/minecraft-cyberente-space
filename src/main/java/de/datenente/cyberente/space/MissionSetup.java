@@ -89,7 +89,7 @@ final class MissionSetup {
             NpcPlaces npcs,
             RewardStorage storage,
             GuardBodies guards) {
-        Predicate<Block> isProtected = block -> this.moon.isProtected(block);
+        Predicate<Block> isProtected = this.moon::isClosed;
         HitRules rules = this.gear.hitRules();
         GravityModule gravity = new GravityModule(
                 this.context.plugin(),

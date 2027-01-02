@@ -291,6 +291,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "world-change", "build-mode" -> Set.of("worlds", "terrain");
             case "life",
                     "station-air",
+                    "outer-ring",
                     "station-missions",
                     "station-shops",
                     "station-storage",
@@ -506,6 +507,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("life", () -> life.worlds("test_moon", "test_mars"));
         group("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
         group("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
+        group("outer-ring", () -> new RingChecks(this, world("test_moon")).run());
         group("vacuum", () -> new VacuumChecks(this, world("test_moon"), world(LOBBY)).run());
         group("station-missions", this::checkMissionPlaces);
         group("station-shops", () -> {

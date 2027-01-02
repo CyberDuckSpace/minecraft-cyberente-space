@@ -29,6 +29,7 @@ import de.datenente.cyberente.settings.PlayerSetting;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.build.BuildMode;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -58,20 +59,24 @@ public final class ZoneBorder implements Listener {
     private final Messages messages;
     private final BuildMode buildMode;
     private final StationZone zone;
+    private final OuterRing ring;
     private final BooleanSupplier enabled;
 
     private final ZoneVisits visits = new ZoneVisits();
+    private final ZoneVisits ringVisits = new ZoneVisits();
 
     public ZoneBorder(
             TaskScheduler scheduler,
             Messages messages,
             BuildMode buildMode,
             StationZone zone,
+            OuterRing ring,
             BooleanSupplier enabled) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.buildMode = buildMode;
         this.zone = zone;
+        this.ring = ring;
         this.enabled = enabled;
     }
 
@@ -104,6 +109,7 @@ public final class ZoneBorder implements Listener {
     private void updateAll() {
         if (!this.enabled.getAsBoolean()) {
             this.visits.clear();
+            this.ringVisits.clear();
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -113,7 +119,7 @@ public final class ZoneBorder implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.visits.forget(event.getPlayer().getUniqueId());
+        forget(event.getPlayer().getUniqueId());
     }
 
     /** On the thread of the player. */
@@ -121,23 +127,49 @@ public final class ZoneBorder implements Listener {
         if (!this.enabled.getAsBoolean() || player.isDead()) return;
         List<ProtectedZone> zones = this.zone.zonesOf(player.getWorld());
         if (zones.isEmpty() || player.getGameMode() == GameMode.SPECTATOR) {
-            this.visits.forget(player.getUniqueId());
+            forget(player.getUniqueId());
             return;
         }
         // The driver sees the speed there, and builders may do everything: told once that is over
-        if (!player.isInsideVehicle() && !this.buildMode.isOn(player)) tell(player, zones);
-        if (!isHidden(player)) BorderWall.show(player, zones);
+        List<ProtectedZone> rings = this.ring.ringsOf(player.getWorld());
+        if (!player.isInsideVehicle() && !this.buildMode.isOn(player)) tell(player, zones, rings);
+        if (isHidden(player)) return;
+        BorderWall.show(player, zones);
+        if (!rings.isEmpty()) BorderWall.showRings(player, rings);
     }
 
-    private void tell(Player player, List<ProtectedZone> zones) {
+    private void forget(UUID player) {
+        this.visits.forget(player);
+        this.ringVisits.forget(player);
+    }
+
+    private void tell(Player player, List<ProtectedZone> zones, List<ProtectedZone> rings) {
+        ZoneVisits.Step zoneStep = move(this.visits, player, zones);
+        ZoneVisits.Step ringStep = move(this.ringVisits, player, rings);
         Location place = player.getLocation();
-        boolean inside = BorderWall.contains(zones, place.getBlockX(), place.getBlockY(), place.getBlockZ());
-        boolean close = inside || isClose(zones, place);
-        switch (this.visits.move(player.getUniqueId(), player.getWorld().getUID(), inside, close)) {
-            case ENTERED -> player.sendActionBar(this.messages.text("zone.entered"));
-            case LEFT -> player.sendActionBar(this.messages.text("zone.left"));
-            case NONE -> {}
+        boolean isInRing = contains(rings, place);
+        switch (zoneStep) {
+            case ENTERED -> say(player, "zone.entered");
+            case LEFT -> say(player, isInRing ? "zone.ring" : "zone.left");
+            case NONE -> {
+                if (ringStep == ZoneVisits.Step.ENTERED && !contains(zones, place)) say(player, "zone.ring");
+                if (ringStep == ZoneVisits.Step.LEFT) say(player, "zone.left");
+            }
         }
+    }
+
+    private void say(Player player, String key) {
+        player.sendActionBar(this.messages.text(key));
+    }
+
+    private static ZoneVisits.Step move(ZoneVisits visits, Player player, List<ProtectedZone> zones) {
+        boolean inside = contains(zones, player.getLocation());
+        boolean close = inside || isClose(zones, player.getLocation());
+        return visits.move(player.getUniqueId(), player.getWorld().getUID(), inside, close);
+    }
+
+    private static boolean contains(List<ProtectedZone> zones, Location place) {
+        return BorderWall.contains(zones, place.getBlockX(), place.getBlockY(), place.getBlockZ());
     }
 
     private static boolean isClose(List<ProtectedZone> zones, Location place) {

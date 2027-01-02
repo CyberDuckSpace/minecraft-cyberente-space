@@ -129,6 +129,11 @@ public final class SpaceConfig extends BoundedConfig<JsonObject> implements Swit
         return value.usual();
     }
 
+    /** Of the ring around the protected zones (blocks). */
+    public int getRingWidth() {
+        return number(ConfigLayout.Value.RING_WIDTH);
+    }
+
     /** Until the air of somebody without a suit has run out. */
     public int getAirSeconds() {
         return number(ConfigLayout.Value.AIR_SECONDS);

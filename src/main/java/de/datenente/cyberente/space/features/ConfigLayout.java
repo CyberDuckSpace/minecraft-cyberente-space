@@ -49,6 +49,8 @@ final class ConfigLayout {
     static final String STORAGE = "storage";
     static final String ENABLED = "enabled";
 
+    static final String OUTER_RING = "outerRing";
+
     static final String VACUUM = "vacuum";
 
     /** In {@value #VEHICLES}: when a vehicle is free for everybody. */
@@ -93,6 +95,8 @@ final class ConfigLayout {
             .add(Feature.GUARDS, "guards")
             .add(Feature.ZONE_BORDER, "zoneBorder")
             .add(Feature.AIR_GENERATOR, "airGenerator")
+            .section(OUTER_RING)
+            .add(Feature.OUTER_RING, ENABLED)
             .section(VACUUM)
             .add(Feature.VACUUM, ENABLED)
             .section("life")
@@ -153,6 +157,7 @@ final class ConfigLayout {
      * @param usual is written if there is none
      */
     enum Value {
+        RING_WIDTH(OUTER_RING, "width", 15, 1, 60),
         AIR_SECONDS(VACUUM, "airSeconds", 30, 5, 600),
         GRACE_SECONDS(VACUUM, "graceSeconds", 60, 20, 600);
 

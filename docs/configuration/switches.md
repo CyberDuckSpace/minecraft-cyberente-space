@@ -62,6 +62,13 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `zoneBorder` | – | blaue Wand und Meldung an der [Grenze der Zonen](../features/stations.md#schutz) | am Schutz ändert sich nichts |
 | `airGenerator` | – | auf Mond und Mars brauchen Räume einen [Lufterzeuger](../features/stations.md#lufterzeuger-und-luftleitungen), auch schon gebaute. Fertige Stationen bekommen ihn nach wenigen Sekunden | jeder dichte Raum mit Tür hat Luft; Geräte bleiben stehen, craften geht nicht |
 
+## `outerRing`
+
+| Schlüssel | Standard | Was er schaltet | Was beim Ausschalten bleibt |
+|---|---|---|---|
+| `enabled` | `false` | ein [zweiter Ring](../features/stations.md#schutz) um alle geschützten Zonen: nicht bauen, aber Schaden | dort geht Bauen wieder |
+| `width` | `15` | seine Breite in Blöcken (1 bis 60) | – |
+
 ## `vacuum`
 
 | Schlüssel | Standard | Was er schaltet | Was beim Ausschalten bleibt |

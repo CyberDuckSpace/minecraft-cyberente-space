@@ -80,6 +80,7 @@ class ConfigLayoutTest {
                         "",
                         "worlds",
                         "stations",
+                        "outerRing",
                         "vacuum",
                         "life",
                         "vehicles",

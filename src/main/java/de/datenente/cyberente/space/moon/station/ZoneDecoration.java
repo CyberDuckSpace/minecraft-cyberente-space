@@ -123,7 +123,7 @@ public final class ZoneDecoration implements Listener {
                 || type == Material.HONEYCOMB;
     }
 
-    private static boolean isDecoration(Entity entity) {
+    static boolean isDecoration(Entity entity) {
         return entity instanceof Hanging || entity instanceof ArmorStand || entity instanceof EnderCrystal;
     }
 }

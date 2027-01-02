@@ -32,7 +32,7 @@ import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.util.NumberConversions;
 
-/** The blue wall where the zones end, only the part close to a player. */
+/** The wall where the zones end, blue, and where the rings around them end, orange. Only the part close to a player. */
 final class BorderWall {
 
     /** The closest ones: with {@link ParticleWall#POINTS_PER_COLUMN} this limits the particles of a player. */
@@ -45,13 +45,25 @@ final class BorderWall {
     private static final Particle.DustOptions BLUE =
             new Particle.DustOptions(Color.fromRGB(0x2F7BFF), ParticleWall.DUST_SIZE);
 
+    private static final Particle.DustOptions ORANGE =
+            new Particle.DustOptions(Color.fromRGB(0xFF9A2F), ParticleWall.DUST_SIZE);
+
     private BorderWall() {}
 
     /** On the thread of the player; sent to nobody else. */
     static void show(Player player, List<ProtectedZone> zones) {
+        show(player, zones, BLUE);
+    }
+
+    /** The same for the {@link OuterRing}. */
+    static void showRings(Player player, List<ProtectedZone> rings) {
+        show(player, rings, ORANGE);
+    }
+
+    private static void show(Player player, List<ProtectedZone> zones, Particle.DustOptions dust) {
         Location place = player.getLocation();
         for (BorderEdge edge : columns(zones, place.getX(), place.getZ())) {
-            ParticleWall.column(player, edge.middleX(), edge.middleZ(), BLUE, height -> isBorder(zones, edge, height));
+            ParticleWall.column(player, edge.middleX(), edge.middleZ(), dust, height -> isBorder(zones, edge, height));
         }
     }
 

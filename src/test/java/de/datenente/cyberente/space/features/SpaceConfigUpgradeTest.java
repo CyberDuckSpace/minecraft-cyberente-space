@@ -73,6 +73,7 @@ class SpaceConfigUpgradeTest {
             "free_items",
             "free_missions",
             "trash_cans",
+            "outer_ring",
             "vacuum",
             "floating_text",
             "tutorial");
@@ -104,6 +105,7 @@ class SpaceConfigUpgradeTest {
         moves.put("guards", "stations.guards");
         moves.put("zone_border", "stations.zoneBorder");
         moves.put("air_generator", "stations.airGenerator");
+        moves.put("outer_ring", "outerRing.enabled");
         moves.put("vacuum", "vacuum.enabled");
         moves.put("cows", "life.cows");
         moves.put("moon_monsters", "life.moonMonsters");
@@ -199,6 +201,7 @@ class SpaceConfigUpgradeTest {
                         "floatingText",
                         "worlds",
                         "stations",
+                        "outerRing",
                         "vacuum",
                         "life",
                         "vehicles",

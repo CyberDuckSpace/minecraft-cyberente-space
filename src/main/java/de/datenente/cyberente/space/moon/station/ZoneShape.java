@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.moon.station;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.IntSummaryStatistics;
@@ -44,12 +45,6 @@ final class ZoneShape {
         Column next(int[] step) {
             return new Column(this.x + step[0], this.z + step[1]);
         }
-
-        boolean isClose(int toX, int toZ) {
-            int dx = this.x - toX;
-            int dz = this.z - toZ;
-            return dx * dx + dz * dz <= MARGIN * MARGIN;
-        }
     }
 
     private final Set<Column> columns = new HashSet<>();
@@ -64,11 +59,16 @@ final class ZoneShape {
     private int south;
 
     ZoneShape(Collection<BlockPos> blocks) {
+        this(blocks, MARGIN);
+    }
+
+    /** @param margin blocks around them, also above and below */
+    ZoneShape(Collection<BlockPos> blocks, int margin) {
         for (BlockPos block : blocks) this.columns.add(new Column(block.x(), block.z()));
         IntSummaryStatistics height = blocks.stream().mapToInt(BlockPos::y).summaryStatistics();
-        this.bottom = height.getMin() - MARGIN;
-        this.top = height.getMax() + MARGIN;
-        addMargin();
+        this.bottom = height.getMin() - margin;
+        this.top = height.getMax() + margin;
+        addMargin(margin);
     }
 
     /** A box without a margin, from 0 to this corner. */
@@ -82,23 +82,30 @@ final class ZoneShape {
         this.south = corner.z();
     }
 
-    private void addMargin() {
+    private void addMargin(int margin) {
         // What is close to the others is close to the edge
         List<Column> edge = this.columns.stream()
                 .filter(column -> Arrays.stream(STEPS).anyMatch(step -> !this.columns.contains(column.next(step))))
                 .toList();
         IntSummaryStatistics wide = edge.stream().mapToInt(Column::x).summaryStatistics();
         IntSummaryStatistics deep = edge.stream().mapToInt(Column::z).summaryStatistics();
-        this.west = wide.getMin() - MARGIN;
-        this.east = wide.getMax() + MARGIN;
-        this.north = deep.getMin() - MARGIN;
-        this.south = deep.getMax() + MARGIN;
-        for (int x = this.west; x <= this.east; x++) {
-            for (int z = this.north; z <= this.south; z++) {
-                int toX = x;
-                int toZ = z;
-                if (edge.stream().anyMatch(column -> column.isClose(toX, toZ))) this.columns.add(new Column(x, z));
+        this.west = wide.getMin() - margin;
+        this.east = wide.getMax() + margin;
+        this.north = deep.getMin() - margin;
+        this.south = deep.getMax() + margin;
+        // A disc around each of them, row by row: a town has far too many columns to compare them with each other
+        BitSet[] rows = new BitSet[this.south - this.north + 1];
+        Arrays.setAll(rows, row -> new BitSet());
+        for (int dz = -margin; dz <= margin; dz++) {
+            int reach = (int) Math.sqrt((double) margin * margin - dz * dz);
+            for (Column column : edge) {
+                int middle = column.x() - this.west;
+                rows[column.z() + dz - this.north].set(middle - reach, middle + reach + 1);
             }
+        }
+        for (int row = 0; row < rows.length; row++) {
+            int z = this.north + row;
+            rows[row].stream().forEach(x -> this.columns.add(new Column(this.west + x, z)));
         }
     }
 

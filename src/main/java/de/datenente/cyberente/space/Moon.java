@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.MoonCows;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.OuterRing;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.vacuum.Vacuum;
@@ -37,6 +38,7 @@ import org.bukkit.block.Block;
 record Moon(
         MoonStation station,
         StationZone zone,
+        OuterRing ring,
         RoomAir air,
         Vacuum vacuum,
         MoonCows cows,
@@ -46,5 +48,10 @@ record Moon(
     /** At the stations and in the lobby. */
     boolean isProtected(Block block) {
         return this.zone.isProtected(block) || LobbyGenerator.isLobby(block.getWorld());
+    }
+
+    /** Where nobody builds: also in the ring around the stations. */
+    boolean isClosed(Block block) {
+        return isProtected(block) || this.ring.isIn(block);
     }
 }

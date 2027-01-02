@@ -42,6 +42,13 @@ und Betten lassen sich benutzen, Fahrzeuge hinstellen. Reife Felder im Gewächsh
 **Grenze:** Mit `zoneBorder` zeigt eine blaue Wand aus Partikeln, wo der Schutz aufhört (in den `/settings` ausblendbar), dazu eine Meldung beim Betreten und Verlassen (nicht in Fahrzeugen, im
 Zuschauermodus und mit `/build`).
 
+**Zweiter Ring:** Mit `outerRing` gilt um jede Station, jeden Landeplatz und die Stadt noch ein Ring, 15 Blöcke breit (`width`): Bauen und Abbauen geht dort auch nicht, Schaden gibt es aber. Bei
+`zoneBorder` zeigt ihn eine orange Wand. Selbst gewählte [Basis-Bereiche](#admin-modus) haben keinen.
+
+- **Was dort schon steht, bleibt** und funktioniert: Kisten, Türen, Rahmen, Kolben und Wasser. Felder lassen sich ernten und bepflanzen. Explosionen und Feuer zerstören nichts.
+- **Abbauen** können es nur Admins mit `/build`, oder alle, solange der Schalter aus ist.
+- Missionen und Meteoroiden meiden ihn.
+
 ### Admin-Modus
 
 `/build` schaltet ihn an und aus (`cyberente.build`, Paket `build`). Die eigenen Sachen sind solange weggelegt, in der Leiste liegen Admin-Items, der Spielmodus ist Kreativ: Normale Blöcke kommen aus dem

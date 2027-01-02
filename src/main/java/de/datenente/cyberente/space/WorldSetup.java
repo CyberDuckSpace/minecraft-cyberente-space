@@ -58,6 +58,7 @@ import de.datenente.cyberente.space.moon.laser.MoonLasers;
 import de.datenente.cyberente.space.moon.meteor.MeteorWeather;
 import de.datenente.cyberente.space.moon.meteor.Meteoroids;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.moon.station.OuterRing;
 import de.datenente.cyberente.space.moon.station.RoomAir;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.moon.station.StationZone;
@@ -105,8 +106,20 @@ final class WorldSetup {
         StationZone zone = new StationZone(tasks, this.context.messages(), this.context.buildMode());
         this.context.listen(zone);
         this.context.listen(new ZoneDecoration(zone));
+        OuterRing ring = new OuterRing(
+                this.context.messages(),
+                this.context.buildMode(),
+                zone,
+                features.when(Feature.OUTER_RING),
+                this.context.config().getRingWidth());
+        this.context.listen(ring);
         ZoneBorder border = new ZoneBorder(
-                tasks, this.context.messages(), this.context.buildMode(), zone, features.when(Feature.ZONE_BORDER));
+                tasks,
+                this.context.messages(),
+                this.context.buildMode(),
+                zone,
+                ring,
+                features.when(Feature.ZONE_BORDER));
         this.context.listen(border);
         border.start();
         core.getPlayerSettings().add(border.setting());
@@ -168,7 +181,7 @@ final class WorldSetup {
                 lasers,
                 features.when(Feature.METEOROIDS),
                 () -> isStormy.getAsBoolean() ? life.weather() : MeteorWeather.CALM,
-                zone::isNear);
+                (place, range) -> zone.isNear(place, range + ring.width()));
         meteoroids.start();
         core.getSummonables().add("moon_cow", features.when(Feature.COWS), cows::spawn);
         core.getSummonables().add("meteoroid", features.when(Feature.METEOROIDS), meteoroids::summon);
@@ -180,7 +193,7 @@ final class WorldSetup {
         features.onChange(Feature.STATION, on -> {
             if (on) station.buildMissing();
         });
-        return new Moon(station, zone, air, vacuum, cows, meteoroids, life);
+        return new Moon(station, zone, ring, air, vacuum, cows, meteoroids, life);
     }
 
     /** The Space Station with everything around it; in the code it is the lobby, as it was called before. */

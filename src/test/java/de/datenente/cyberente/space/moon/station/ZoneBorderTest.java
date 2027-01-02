@@ -68,8 +68,10 @@ class ZoneBorderTest {
     final PersistentDataContainer data = mock(PersistentDataContainer.class);
     boolean enabled = true;
     final StationZone zone = new StationZone(this.scheduler, this.messages, this.buildMode);
+    boolean isRingOn;
+    final OuterRing ring = new OuterRing(this.messages, this.buildMode, this.zone, () -> this.isRingOn, 15);
     final ZoneBorder border =
-            new ZoneBorder(this.scheduler, this.messages, this.buildMode, this.zone, () -> this.enabled);
+            new ZoneBorder(this.scheduler, this.messages, this.buildMode, this.zone, this.ring, () -> this.enabled);
 
     @BeforeEach
     void station() {
@@ -115,6 +117,28 @@ class ZoneBorderTest {
         told(LEFT, 1);
         inside();
         told(ENTERED, 2);
+    }
+
+    /** Just behind the border to the east, where the station is as wide as at its middle. */
+    private void inTheRing() {
+        at(StationZoneTest.beside(ZoneShape.MARGIN + 8).x(), 1);
+    }
+
+    @Test
+    void theRingHasWordsOfItsOwn() {
+        Component ringed = Component.text("ring");
+        when(this.messages.text("zone.ring")).thenReturn(ringed);
+        this.isRingOn = true;
+        outside();
+        inTheRing();
+        told(ringed, 1);
+        inside();
+        told(ENTERED, 1);
+        inTheRing();
+        told(ringed, 2);
+        told(LEFT, 0);
+        outside();
+        told(LEFT, 1);
     }
 
     @Test

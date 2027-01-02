@@ -91,6 +91,7 @@
   "air.generator.disabled": "<gray>Die Lufterzeuger sind gerade ausgeschaltet, dichte Räume haben auch so Luft.</gray>",
   "engine.sounds.title": "Motorgeräusche",
   "feature.battery": "Akku und Abnutzung für Waffen, Mining-Geräte und Jetpack, mit Ladepads und Energiezellen (braucht suitModules)",
+  "feature.outer-ring": "Zweiter Ring um geschützte Zonen: dort baut auch niemand, aber es gibt Schaden",
   "feature.own-gear": "Werkzeug für Missionen kauft man selbst, statt es zu leihen (braucht shop)",
   "feature.selling": "Verkaufen: Vega kauft in den Stationen Sachen an (braucht shop)",
   "feature.station-shops": "Jede Station hat ihren eigenen Shop, gekauft wird nur bei Nova (braucht shop)",
@@ -447,6 +448,8 @@
   "build.pad.no-room": "<red>Hier ist zu wenig Platz.</red> <gray>Rundherum braucht es 6 Blöcke freien Boden.</gray>",
   "build.pad.placed": "<green>Hier können jetzt Schiffe landen.</green>",
   "build.protected": "<red>Hier ist alles geschützt.</red>",
+  "build.ring": "<red>So nah an der Station darf niemand bauen.</red>",
+  "build.ring-admin": "<red>So nah an der Station darf niemand bauen.</red> <yellow>/build</yellow> <gray>schaltet das Bauen frei.</gray>",
   "build.started": "<green>Du baust jetzt auch in geschützten Zonen.</green> <gray>Deine Sachen sind sicher verwahrt. Noch einmal <yellow>/build</yellow> bringt sie zurück.</gray>",
   "build.unripe": "<yellow>Das ist noch nicht reif.</yellow>",
   "build.protected-admin": "<red>Hier ist alles geschützt.</red> <yellow>/build</yellow> <gray>schaltet das Bauen frei.</gray>",
@@ -2502,5 +2505,6 @@
   "worlds.welcome-mars": "Erfolgreich in <rainbow> mars </rainbow> teleportiert!",
   "worlds.welcome-moon": "Erfolgreich in <rainbow> moon </rainbow> teleportiert!",
   "zone.entered": "<aqua>Ab hier ist alles geschützt.</aqua> <gray>Abbauen und Bauen geht nicht.</gray>",
-  "zone.left": "<aqua>Hier ist nichts mehr geschützt.</aqua>"
+  "zone.left": "<aqua>Hier ist nichts mehr geschützt.</aqua>",
+  "zone.ring": "<gold>Hier kann niemand bauen.</gold> <gray>Schaden bekommst du trotzdem.</gray>"
 }
