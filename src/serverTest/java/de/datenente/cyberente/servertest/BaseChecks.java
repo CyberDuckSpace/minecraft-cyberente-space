@@ -233,6 +233,9 @@ final class BaseChecks {
                         && count(base, Material.TRAPPED_CHEST) == 1
                         && count(base, Material.ENDER_CHEST) == 1,
                 "no storage");
+        for (Material type : List.of(Material.CHEST, Material.ENDER_CHEST)) {
+            BaseStorageChecks.isAssigned(this.server, only(base, type).getLocation());
+        }
         Block barrel = only(base, Material.BARREL);
         isTrue(this.server.at(barrel.getLocation(), () -> ((Barrel) barrel.getState(false)).hasLootTable()), "no loot");
         this.server.at(generator.getLocation(), () -> {

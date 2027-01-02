@@ -1,5 +1,5 @@
 {
-  "leastChecks": {"paper": 610, "folia": 576},
+  "leastChecks": {"paper": 616, "folia": 582},
   "shards": {
     "main-world": [],
     "town": ["town"],
