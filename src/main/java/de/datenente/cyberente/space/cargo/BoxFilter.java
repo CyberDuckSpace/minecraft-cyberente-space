@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.cargo;
 
 import de.datenente.cyberente.space.suit.backpack.BackpackContents;
-import de.datenente.cyberente.space.vehicles.CargoShips;
+import de.datenente.cyberente.space.vehicles.ship.cargo.CargoShips;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.function.Predicate;
 import org.bukkit.inventory.ItemStack;

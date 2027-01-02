@@ -30,7 +30,7 @@ import de.datenente.cyberente.space.missions.FieldWork;
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.MissionCounter;
 import de.datenente.cyberente.space.missions.Trip;
-import de.datenente.cyberente.space.vehicles.RescueShips;
+import de.datenente.cyberente.space.vehicles.ship.animals.RescueShips;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;

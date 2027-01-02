@@ -29,7 +29,7 @@ import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.race.times.RaceTimes;
 import de.datenente.cyberente.space.race.world.WayHome;
 import de.datenente.cyberente.space.stakes.Stakes;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.logging.Logger;
 

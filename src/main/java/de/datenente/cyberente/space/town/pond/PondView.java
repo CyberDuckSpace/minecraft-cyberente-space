@@ -28,7 +28,7 @@ import de.datenente.cyberente.space.race.run.RaceProgress;
 import de.datenente.cyberente.space.race.run.RaceView;
 import de.datenente.cyberente.space.race.track.Gate;
 import de.datenente.cyberente.space.race.track.Point;
-import de.datenente.cyberente.space.vehicles.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;

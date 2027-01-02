@@ -35,6 +35,7 @@ import static org.mockito.Mockito.withSettings;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.vehicles.controls.VehicleInput;
 import java.util.function.BooleanSupplier;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;

@@ -28,7 +28,7 @@ import de.datenente.cyberente.space.race.times.TimedCourse;
 import de.datenente.cyberente.space.race.track.Point;
 import de.datenente.cyberente.space.race.track.Spot;
 import de.datenente.cyberente.space.race.track.Track;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.bukkit.Location;

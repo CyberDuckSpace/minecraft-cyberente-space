@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.vehicles.ship.ShipLanding;
+import de.datenente.cyberente.space.vehicles.ship.flight.ShipTrip;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

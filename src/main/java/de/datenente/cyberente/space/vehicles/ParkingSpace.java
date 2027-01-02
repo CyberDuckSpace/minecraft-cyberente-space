@@ -23,7 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
-import de.datenente.cyberente.space.vehicles.VehicleShape.Footprint;
+import de.datenente.cyberente.space.vehicles.model.VehicleShape;
+import de.datenente.cyberente.space.vehicles.model.VehicleShape.Footprint;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

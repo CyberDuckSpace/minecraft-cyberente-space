@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.race.run;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.space.race.run.RaceProgress.Step;
 import de.datenente.cyberente.space.race.track.Spot;
-import de.datenente.cyberente.space.vehicles.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;

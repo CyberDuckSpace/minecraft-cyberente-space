@@ -24,8 +24,8 @@
 package de.datenente.cyberente.space.cargo;
 
 import de.datenente.cyberente.space.freight.CargoBox;
-import de.datenente.cyberente.space.vehicles.Ship;
-import de.datenente.cyberente.space.vehicles.ShipCargo;
+import de.datenente.cyberente.space.vehicles.ship.Ship;
+import de.datenente.cyberente.space.vehicles.ship.ShipCargo;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

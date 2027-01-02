@@ -24,8 +24,8 @@
 package de.datenente.cyberente.space.combat;
 
 import de.datenente.cyberente.space.SpaceKeys;
-import de.datenente.cyberente.space.vehicles.BedrockStand;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.bedrock.BedrockStand;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import de.datenente.cyberente.utils.CustomItem;
 import io.papermc.paper.math.Rotations;
 import java.util.stream.Stream;

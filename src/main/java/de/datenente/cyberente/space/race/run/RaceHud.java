@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.race.run;
 
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.vehicles.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;

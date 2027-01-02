@@ -32,7 +32,7 @@ import de.datenente.cyberente.space.race.run.RaceProgress;
 import de.datenente.cyberente.space.race.run.RaceView;
 import de.datenente.cyberente.space.sounds.SoundGroup;
 import de.datenente.cyberente.space.town.pond.PondCourse;
-import de.datenente.cyberente.space.vehicles.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
 import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.Bukkit;

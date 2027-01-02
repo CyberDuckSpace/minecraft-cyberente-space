@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.npc;
 
-import de.datenente.cyberente.space.vehicles.BedrockStand;
+import de.datenente.cyberente.space.vehicles.bedrock.BedrockStand;
 import java.util.function.Consumer;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;

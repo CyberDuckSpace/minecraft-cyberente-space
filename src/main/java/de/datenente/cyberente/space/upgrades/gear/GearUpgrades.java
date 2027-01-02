@@ -50,7 +50,7 @@ import de.datenente.cyberente.space.upgrades.Strength;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.UpgradeConfig;
-import de.datenente.cyberente.space.vehicles.ShipItems;
+import de.datenente.cyberente.space.vehicles.ship.ShipItems;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BooleanSupplier;

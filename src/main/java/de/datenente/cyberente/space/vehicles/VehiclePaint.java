@@ -25,6 +25,10 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.vehicles.car.CarData;
+import de.datenente.cyberente.space.vehicles.car.CarItem;
+import de.datenente.cyberente.space.vehicles.model.CarColors;
+import de.datenente.cyberente.space.vehicles.ship.ShipItems;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;

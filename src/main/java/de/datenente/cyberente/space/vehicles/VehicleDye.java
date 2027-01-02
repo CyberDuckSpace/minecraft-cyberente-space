@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.vehicles.model.CarColors;
+import de.datenente.cyberente.space.vehicles.owners.Owners;
 import java.util.Locale;
 import java.util.Optional;
 import org.bukkit.GameMode;

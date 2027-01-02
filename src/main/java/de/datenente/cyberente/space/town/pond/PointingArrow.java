@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.town.pond;
 
-import de.datenente.cyberente.space.vehicles.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;

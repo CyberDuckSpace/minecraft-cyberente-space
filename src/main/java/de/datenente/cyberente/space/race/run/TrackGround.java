@@ -34,7 +34,7 @@ import de.datenente.cyberente.space.race.track.TrackBlueprint;
 import de.datenente.cyberente.space.race.track.TrackPlan;
 import de.datenente.cyberente.space.race.world.TrackSite;
 import de.datenente.cyberente.space.race.world.TrackYard;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;

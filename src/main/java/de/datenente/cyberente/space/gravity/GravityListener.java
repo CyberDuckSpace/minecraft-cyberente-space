@@ -25,8 +25,8 @@ package de.datenente.cyberente.space.gravity;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.combat.RegionRay;
-import de.datenente.cyberente.space.vehicles.CarViewers;
-import de.datenente.cyberente.space.vehicles.HeldButton;
+import de.datenente.cyberente.space.vehicles.controls.HeldButton;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.Map;
 import java.util.UUID;

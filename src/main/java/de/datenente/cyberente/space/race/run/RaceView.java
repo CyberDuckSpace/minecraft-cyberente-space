@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.race.run;
 
-import de.datenente.cyberente.space.vehicles.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
 import org.jspecify.annotations.Nullable;
 
 /** What one driver sees of the race while they are in it. On their thread. */

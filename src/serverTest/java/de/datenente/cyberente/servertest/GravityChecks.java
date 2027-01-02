@@ -39,7 +39,7 @@ import de.datenente.cyberente.space.gravity.HeavyOwner;
 import de.datenente.cyberente.space.gravity.LaserHands;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.Track;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;

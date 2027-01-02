@@ -28,7 +28,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.combat.RegionRay;
 import de.datenente.cyberente.space.upgrades.Numbers;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

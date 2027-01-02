@@ -38,7 +38,7 @@ import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.tour.TourMemory;
 import de.datenente.cyberente.space.tour.TourQuestions;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.UUID;
