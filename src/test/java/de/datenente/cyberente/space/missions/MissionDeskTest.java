@@ -124,6 +124,7 @@ class MissionDeskTest {
     void everythingRunsAtOnce() {
         when(this.player.getUniqueId()).thenReturn(PLAYER);
         when(this.storage.baseAt(any())).thenReturn(BASE);
+        when(this.storage.baseForAccepted(any())).thenReturn(BASE);
         PlayerInventory inventory = mock();
         when(inventory.getContents()).thenReturn(new ItemStack[0]);
         when(this.player.getInventory()).thenReturn(inventory);

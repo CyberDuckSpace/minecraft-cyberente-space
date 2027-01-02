@@ -173,7 +173,7 @@ public final class MissionDatabase implements HibernateDatabase {
      * Accepts a mission if the player may do that now: checked here again, the menu can be old. Without another one it is
      * tracked in any case.
      *
-     * @param base where the player is, see {@link RewardStorage#baseAt}
+     * @param base where the reward goes, see {@link RewardStorage#baseForAccepted}
      */
     CompletableFuture<Acceptance> accept(UUID player, Mission mission, Leader leader, Tracking tracking, String base) {
         return supplyAsync("accept a mission of " + player, session -> {

@@ -97,7 +97,7 @@ final class PartyDesk {
             this.messages.send(player, "mission.party.not-allowed");
             return;
         }
-        String base = this.storage.baseAt(player.getLocation());
+        String base = this.storage.baseForAccepted(player.getLocation());
         this.steps.step(
                 player,
                 () -> this.runs.accept(party, uuid, mission, leader, mode, expected, base),

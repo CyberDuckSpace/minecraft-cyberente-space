@@ -23,11 +23,13 @@
  */
 package de.datenente.cyberente.space.storage;
 
+import de.datenente.cyberente.space.missions.Planet;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.hibernate.Session;
@@ -54,6 +56,21 @@ public final class RewardStorage {
     /** The {@link StationBase#id} of the base this place is in, or {@link #NOWHERE}. */
     public String baseAt(Location place) {
         return this.bases.around(place.getBlock()).map(StationBase::id).orElse(NOWHERE);
+    }
+
+    /**
+     * Where the reward of a mission goes that is accepted here. The leaders in the space station and in the town have no
+     * storage, for them it is the moon station; {@link #NOWHERE} without one.
+     */
+    public String baseForAccepted(Location place) {
+        String here = baseAt(place);
+        if (!here.equals(NOWHERE)) return here;
+        return Bukkit.getWorlds().stream()
+                .filter(world -> Planet.of(world).filter(Planet.MOON::equals).isPresent())
+                .flatMap(world -> this.bases.of(world).stream())
+                .map(StationBase::id)
+                .findFirst()
+                .orElse(NOWHERE);
     }
 
     /** Whether players have a storage there at the moment: it is switched on and the base is on this server. */

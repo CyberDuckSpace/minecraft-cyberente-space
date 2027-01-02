@@ -266,7 +266,7 @@ public final class MissionDesk {
             return;
         }
         if (handOutDue(player, this.board.progress(uuid))) return;
-        String base = this.storage.baseAt(player.getLocation());
+        String base = this.storage.baseForAccepted(player.getLocation());
         this.steps.step(
                 player, () -> this.database.accept(uuid, mission, talk.leader(), tracking, base), () -> {}, answer -> {
                     if (answer.isRefused()) {

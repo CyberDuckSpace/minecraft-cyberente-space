@@ -274,6 +274,8 @@ final class BaseStorageChecks {
             String base = baseAt(station);
             isTrue(base.equals(station.getWorld().getKey().asString()), "the base is " + base);
             isTrue(baseAt(outside).isEmpty(), "a base out there: " + baseAt(outside));
+            String fromOutside = (String) call(field(database(), "storage"), "baseForAccepted", outside);
+            isTrue(fromOutside.equals(base), "accepted outside it goes to " + fromOutside);
             Object accepted = await(
                     future(database(), "accept", guest.id(), mission, Leader.LUNA, constant("Tracking", "NOW"), base));
             isTrue(!(boolean) call(accepted, "isRefused"), "not accepted: " + accepted);

@@ -158,7 +158,7 @@ public final class PartyDatabase implements HibernateDatabase {
      * Accepts a mission for the party. The one before ends.
      *
      * @param expected the run the player knows about, null for none
-     * @param base where the player is, see {@link RewardStorage#baseAt}: everybody gets their reward there
+     * @param base see {@link RewardStorage#baseForAccepted}: everybody gets their reward there
      */
     CompletableFuture<Acceptance> accept(
             Party party,

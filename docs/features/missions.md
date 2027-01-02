@@ -66,11 +66,11 @@ Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items
 
 Mit `storage` gibt es die Belohnung sofort, ohne Rückweg:
 
-- **Items** liegen im eigenen [Lager](stations.md#lager): bei einer Abgabe in der Basis, in der man abgibt, sonst dort, wo man angenommen hat. Der Chat nennt die Basis.
+- **Items** liegen im eigenen [Lager](stations.md#lager): bei einer Abgabe in der Basis, in der man abgibt, sonst dort, wo man angenommen hat. Orion und Mathilde haben kein Lager, für sie gilt die Mondstation. Der Chat nennt die Basis.
 - **Coins und Erfahrung** kommen direkt, das Coin-Item der letzten Stufe wie immer ins Inventar.
 - **Lager voll:** Der Rest wartet dort und rückt nach, sobald Platz ist.
 - **Party:** Jeder findet seinen Anteil im eigenen Lager. Wer offline ist, bekommt ihn beim nächsten Betreten.
-- **Ohne Lager** zahlt jeder Missionsleiter aus: wenn `storage` aus oder die Datenbank weg ist, in Quakenburg und in der Space Station, bei Missionen von Admins und bei vor dem Update angenommenen.
+- **Ohne Lager** zahlt jeder Missionsleiter aus: wenn `storage` aus oder die Datenbank weg ist, ohne Mondstation bei Orion und Mathilde, bei Missionen von Admins und bei vor dem Update angenommenen.
 
 ### Scheitern
 
