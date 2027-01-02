@@ -34,6 +34,7 @@
 | `/game` | – | Übersicht aller offenen [Spiele](features/worlds.md#spielecke), ein Klick führt hin | `cyberente.game` | alle |
 | `/game leave` | – | Aus dem Spiel, in dem man ist: von den Inseln und aus der Welt der Zufallsrezepte zum Spawn, aus Warteraum oder Rennen heraus | `cyberente.game` | alle |
 | `/game lucky` | – | Zu den [Lucky-Block-Inseln](features/worlds.md#lucky-block-inseln), mit dem Inventar von dort. Nur mit `luckyIslands` | `cyberente.lucky` | alle |
+| `/game lucky round`, `/game recipes round` | – | [Runden mit Einsatz](features/worlds.md#runden-mit-einsatz): öffnen, mitspielen, starten, aufgeben. Nur mit `rounds` | wie das Spiel | alle |
 | `/game recipes` | – | In die Welt der [Zufallsrezepte](features/worlds.md#zufallsrezepte-welt), an den Platz vom letzten Mal. Nur mit `recipes` | `cyberente.recipes` | alle |
 | `/game recipes list [seite]` | – | In dieser Welt: was du diese Woche schon entdeckt hast (Rezept → Ergebnis), 10 je Seite | `cyberente.recipes` | alle |
 | `/game recipes admin reshuffle <welt> [seed]` | – | Macht eine normale Welt zur Welt der Zufallsrezepte oder mischt sie neu, ohne Seed zufällig | `cyberente.recipes.admin` | OP |

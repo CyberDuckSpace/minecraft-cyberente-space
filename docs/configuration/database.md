@@ -35,7 +35,7 @@ unter dem alten Schlüssel.
 | `space_vehicle_backups` | `space` | – | Sicherungen eben hingestellter Fahrzeuge |
 | `space_race_times` | `space` | ja | Bestzeiten |
 | `space_auction` | `bank` | – | eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item. Abgelaufene gibt der Server zurück, auf dem sie eingestellt wurden |
-| `space_race_stakes` | `bank` | ja | Einsätze |
+| `space_race_stakes` | `bank` | ja | Einsätze von Rennen und Runden; `kind` sagt, wovon, leer heißt Rennen |
 | `space_payouts` | `bank` | ja | Geld, das Spieler noch bekommen |
 
 `space_station_chest_payments` hat keinen Schlüssel: Einzahlungen aus älteren Versionen. Was dort noch `OPEN` ist, gibt der Server beim Start zurück und setzt es auf `REFUSED`.

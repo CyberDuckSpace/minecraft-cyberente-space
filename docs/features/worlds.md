@@ -104,16 +104,18 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
 
 | Teil | Wo | Was dort ist |
 |---|---|---|
-| Handelshalle, gelb | Südwesten (-32/32) | Stände für die Bank (mit Tresor) und den Auktionator (mit Waren) |
+| Handelshalle, gelb | Südwesten (-32/32) | Stände für die Bank (mit Tresor) und den Auktionator (mit Waren), daneben die Tafel mit den [neuesten Angeboten](trade.md#auktionshaus) |
 | Halle der Basen, blau | Nordwesten (-32/-32) | Erdkugel und Modelle der Planeten; am Tisch in der Mitte öffnet „Basen“ die Liste von [`/bases`](stations.md#menü-einer-basis) |
 | Ausbildungshalle, türkis | Nordosten (32/-32) | Bildschirme, Sitze und Bodenproben; noch nur der Raum, das Tutorial kommt später |
 | Äußerer Ring | Radius 63 | acht Aussichtsplätze mit Bänken und vier weitere Landeplätze (Mitte 69 Blöcke vom Spawn) |
-| Terrasse für Runden | Osten, zwischen Rennecke und Landeplatz | noch nur der Platz, „Bald: Runden mit Einsatz“; kommt mit der [Spielecke](#spielecke) |
+| Terrasse für Runden | Osten, zwischen Rennecke und Landeplatz | Tafel mit den offenen [Runden mit Einsatz](#runden-mit-einsatz), ohne `rounds` steht dort „Bald“; kommt mit der [Spielecke](#spielecke) |
 
 - **Landen:** Raumschiffe nehmen zuerst die inneren Plätze, dann die äußeren. Erst wenn alle acht besetzt sind, warten sie in der Luft.
 - **Gebautes bleibt:** Steht dort schon etwas von Spielern, fehlt nur dieser Teil, das Log nennt die Stelle (`No trade hall in the space station …`). Ist sie wieder frei, kommt er beim nächsten Start.
 - **NPCs:** Bank, Auktionator und „Basen“ kommen je Welt einmal, Bank und Auktionator erst, wenn ihre Funktion an ist. Steht in der Station schon einer dieser Art, kommt keiner dazu. Es sind gewöhnliche NPCs:
   Wer sie mit `/npc` versetzt oder entfernt, hat seine Ruhe.
+
+- **Tafeln** (`lobby/StationBoard`): kommen auch in Stationen, die schon stehen, sobald ihr Teil fertig und ihre Funktion an ist. Ein Klick öffnet das Menü, auf Bedrock reicht Antippen. Gespeichert wird keine.
 
 ### Heimat und Krankenstation
 
@@ -130,6 +132,27 @@ Ein Klick führt hin, ebenso `/game` (Übersicht), `/menu` unter Spiele und `/ga
 - **Eigener Spielmodus:** Lucky Block und Zufallsrezepte sind je ein [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe und eigener Tasche für Coins. **Die Bank ist überall dieselbe:** in einem Modus einzahlen, im anderen abheben. Startgeld, tägliche
   Belohnung und Spielzeit gibt es je Spieler einmal, nicht je Modus. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Effekte
   enden beim Verlassen. Beim Autorennen behält man, was man hat.
+
+## Runden mit Einsatz
+
+Mit `rounds` in Lucky Block und Zufallsrezepten: Alle zahlen ein, wer gewinnt, bekommt den Topf. Frei spielen ohne Runde geht immer.
+
+| Spiel | Ziel | Gewinnt | Höchstens |
+|---|---|---|---|
+| Lucky Block | Zuerst auf der Zielinsel | wer zuerst auf einer Insel etwa 100 Blöcke vom Start steht | 15 min |
+| Lucky Block | Wer zuletzt übrig bleibt | wer als Letzter weder gefallen noch gestorben ist | 15 min |
+| Lucky Block | Die meisten Lucky Blocks | wer in der Zeit die meisten öffnet | 10 min |
+| Zufallsrezepte | Zuerst den Gegenstand craften | wer das angesagte Item zuerst craftet; es geht im Feld des Inventars und ohne Werkzeug | 15 min |
+| Zufallsrezepte | Die meisten Entdeckungen | wer in der Zeit die meisten neuen Rezepte findet | 15 min |
+
+- **Öffnen und mitspielen:** `/game lucky round`, `/game recipes round`, `/game` oder die Tafel auf der Terrasse. Wer öffnet, wählt Ziel und Einsatz (auch 0, keine Obergrenze). Bis zu 16 spielen mit. Nach 10 Minuten ohne Start
+  schließt die Runde.
+- **Bezahlt wird beim Start,** aus der Tasche von Space. Wer zu wenig hat, spielt nicht mit.
+- **Mindestens zwei** müssen bezahlt haben und da sein, sonst fällt die Runde aus. Wer nach 20 Sekunden nicht da ist, tot ist oder in einem Fahrzeug sitzt, bleibt draußen und bekommt seinen Einsatz zurück.
+- **Gehen:** Bis zum „LOS!“ kommt der Einsatz zurück, danach bleibt er im Topf. Die Welt verlassen und ausloggen zählt als Gehen. Ist nur noch einer übrig, gewinnt er.
+- **Gleichstand:** Wer es in derselben Sekunde schafft oder gleich viele Punkte hat, teilt den Topf zu gleichen Teilen. Übrige Coins bekommt, wer zuerst beigetreten ist. Sind beim Überleben nach der Zeit noch mehrere da, teilen sie.
+- **Niemand gewinnt,** die Runde wird abgeschaltet oder der Server stoppt: Alle bekommen ihren Einsatz zurück, nach einem Absturz beim nächsten Start.
+- **Technik:** `rounds/` kennt nur den Ablauf. Ein Spiel meldet sich mit einem `RoundMode` an (`RoundsModule.add`) und bringt je Ziel ein `RoundGoal` mit, zum Beispiel ein `CountingGoal`. Das Geld führt `stakes/`, dasselbe wie bei den [Rennen](races.md).
 
 ## Lucky-Block-Inseln
 

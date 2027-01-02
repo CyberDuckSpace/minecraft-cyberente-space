@@ -39,6 +39,7 @@
 | `nether` | `earth` | ebenso | ebenso |
 | `verdania` | – | ebenso für [Verdania](../features/worlds.md#verdania) | ebenso |
 | `luckyIslands` | – | [Lucky-Block-Inseln](../features/worlds.md#lucky-block-inseln), `/game lucky` und Felix in der Space Station. Die Welt legt ein [Admin](worlds.md#lucky-block-inseln) an | die Blöcke bleiben zu, Befehl und Felix sind weg. Wer dort ist, kommt mit `/spawn` heraus; die Trennung bleibt |
+| `rounds` | – | [Runden mit Einsatz](../features/worlds.md#runden-mit-einsatz) in den Spielen, die an sind, und ihre Tafel in der Space Station | laufende Runden enden, alle bekommen ihren Einsatz zurück |
 | `worldWarps` (`warps`) | – | jede geladene Welt bekommt einen Warp mit ihrem Namen zu ihrem Spawn. Ausgenommen sind die Hauptwelt mit Nether und End und Welten, in die schon ein Warp zu einer Station führt. Ein gleichnamiger Warp aus `/setwarp` ist solange verdeckt. Warps selbst schaltet CyberEnte (`warps`) | nur Warps zu Stationen |
 | `worlds` (`command`) | – | `/worlds` | CyberEnte lädt vorhandene Welten trotzdem |
 
