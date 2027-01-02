@@ -110,7 +110,7 @@ final class TrainingHallBlueprint {
         hall.set(0, 1, 0, Hall.PILLAR);
         hall.set(0, SIGN_Y, 0, Hall.PILLAR);
         hall.set(0, SIGN_Y + 1, 0, StationCanvas.LAMP);
-        String[] lines = {"space-station.training.soon", "space-station.training.for-whom"};
+        String[] lines = {"space-station.training.sign", "space-station.training.for-whom"};
         hall.sign(hall.at(-1, SIGN_Y, 0), -1, 0, lines);
         hall.sign(hall.at(0, SIGN_Y, -1), 0, -1, lines);
     }

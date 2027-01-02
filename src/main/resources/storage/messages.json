@@ -780,7 +780,7 @@
   "space-station.trade.auction": "<dark_aqua><bold>Auktionshaus</bold></dark_aqua>",
   "space-station.bases.title": "<dark_aqua><bold>Basen</bold></dark_aqua>",
   "space-station.training.title": "<dark_aqua><bold>Ausbildung</bold></dark_aqua>",
-  "space-station.training.soon": "<dark_blue><bold>Bald: Ausbildung</bold></dark_blue>",
+  "space-station.training.sign": "<dark_blue><bold>Ausbildung</bold></dark_blue>",
   "space-station.training.for-whom": "<dark_blue>für neue Piloten</dark_blue>",
   "space-station.rounds.soon": "<dark_blue><bold>Bald:</bold></dark_blue>",
   "space-station.rounds.title": "<dark_blue>Runden mit Einsatz</dark_blue>",
