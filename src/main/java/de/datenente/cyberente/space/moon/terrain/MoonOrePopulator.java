@@ -23,65 +23,28 @@
  */
 package de.datenente.cyberente.space.moon.terrain;
 
-import de.datenente.cyberente.space.ores.OreVeins;
+import de.datenente.cyberente.space.ores.OreLayer;
+import de.datenente.cyberente.space.ores.OreLayer.Spread;
+import de.datenente.cyberente.space.ores.OrePopulator;
 import de.datenente.cyberente.space.ores.PlanetOre;
-import java.util.Random;
+import java.util.List;
 import org.bukkit.Material;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.generator.BlockPopulator;
-import org.bukkit.generator.LimitedRegion;
-import org.bukkit.generator.WorldInfo;
-import org.jetbrains.annotations.NotNull;
 
-/** Ore veins in the deepslate of the moon. Only replaces deepslate, so nothing built is touched. */
-public class MoonOrePopulator extends BlockPopulator {
+/** The ores in the deepslate of the moon: what is worth more lies deeper. */
+public class MoonOrePopulator extends OrePopulator {
 
-    /** The ores of the moon. */
-    enum Ore {
-        COAL(Material.DEEPSLATE_COAL_ORE, 14, 12, 0, 110),
-        COPPER(Material.DEEPSLATE_COPPER_ORE, 10, 9, -16, 96),
-        IRON(Material.DEEPSLATE_IRON_ORE, 14, 8, -56, 100),
-        GOLD(Material.DEEPSLATE_GOLD_ORE, 5, 7, -56, 32),
-        REDSTONE(Material.DEEPSLATE_REDSTONE_ORE, 6, 7, -56, 16),
-        LAPIS(Material.DEEPSLATE_LAPIS_ORE, 3, 6, -56, 48),
-        DIAMOND(Material.DEEPSLATE_DIAMOND_ORE, 3, 5, -56, 8),
-        EMERALD(Material.DEEPSLATE_EMERALD_ORE, 1, 3, 0, 90),
-        /** Last, so the other ores stay where they are for a seed. */
-        CRYSTAL(PlanetOre.MOON_CRYSTAL.material(), 4, 4, -40, 80);
+    private static final List<OreLayer> ORES = List.of(
+            OreLayer.of(Material.DEEPSLATE_COAL_ORE, 30, 12, 0, 110, Spread.EVEN),
+            OreLayer.of(Material.DEEPSLATE_COPPER_ORE, 26, 10, -16, 96, Spread.EVEN),
+            OreLayer.of(Material.DEEPSLATE_IRON_ORE, 36, 9, -56, 100, Spread.EVEN),
+            OreLayer.of(Material.DEEPSLATE_GOLD_ORE, 16, 8, -56, 56, Spread.DEEP),
+            OreLayer.of(Material.DEEPSLATE_REDSTONE_ORE, 18, 8, -56, 48, Spread.DEEP),
+            OreLayer.of(Material.DEEPSLATE_LAPIS_ORE, 12, 7, -56, 64, Spread.DEEP),
+            OreLayer.of(Material.DEEPSLATE_DIAMOND_ORE, 9, 6, -56, 32, Spread.DEEP),
+            OreLayer.of(Material.DEEPSLATE_EMERALD_ORE, 6, 4, -56, 90, Spread.DEEP),
+            OreLayer.of(PlanetOre.MOON_CRYSTAL, 20, 5, -56, 90, Spread.DEEP));
 
-        private final Material material;
-        private final int veinsPerChunk;
-        private final int veinSize;
-        private final int minY;
-        private final int maxY;
-
-        Ore(Material material, int veinsPerChunk, int veinSize, int minY, int maxY) {
-            this.material = material;
-            this.veinsPerChunk = veinsPerChunk;
-            this.veinSize = veinSize;
-            this.minY = minY;
-            this.maxY = maxY;
-        }
-
-        BlockData block() {
-            return this == CRYSTAL ? PlanetOre.MOON_CRYSTAL.block() : this.material.createBlockData();
-        }
-    }
-
-    @Override
-    public void populate(
-            @NotNull WorldInfo worldInfo,
-            @NotNull Random random,
-            int chunkX,
-            int chunkZ,
-            @NotNull LimitedRegion region) {
-        for (Ore ore : Ore.values()) {
-            for (int vein = 0; vein < ore.veinsPerChunk; vein++) {
-                int x = chunkX * 16 + random.nextInt(16);
-                int y = random.nextInt(ore.minY, ore.maxY);
-                int z = chunkZ * 16 + random.nextInt(16);
-                OreVeins.vein(region, random, ore.block(), Material.DEEPSLATE, ore.veinSize, x, y, z);
-            }
-        }
+    public MoonOrePopulator() {
+        super(Material.DEEPSLATE, ORES);
     }
 }

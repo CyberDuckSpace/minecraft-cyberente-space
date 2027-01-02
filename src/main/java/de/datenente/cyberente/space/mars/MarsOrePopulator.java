@@ -23,37 +23,32 @@
  */
 package de.datenente.cyberente.space.mars;
 
-import de.datenente.cyberente.space.ores.OreVeins;
+import de.datenente.cyberente.space.ores.OreLayer;
+import de.datenente.cyberente.space.ores.OreLayer.Spread;
+import de.datenente.cyberente.space.ores.OrePopulator;
 import de.datenente.cyberente.space.ores.PlanetOre;
-import java.util.Random;
+import java.util.List;
 import org.bukkit.Material;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.generator.BlockPopulator;
-import org.bukkit.generator.LimitedRegion;
-import org.bukkit.generator.WorldInfo;
-import org.jetbrains.annotations.NotNull;
 
-/** The ore of Mars in its sandstone, from deep down up to the hills: some of it can be seen from outside. */
-final class MarsOrePopulator extends BlockPopulator {
+/**
+ * The ores in the sandstone of Mars, above all iron. Its ground is lower than that of the moon. What is worth more lies deeper;
+ * of the others some can be seen from outside.
+ */
+public final class MarsOrePopulator extends OrePopulator {
 
-    private static final int VEINS_PER_CHUNK = 6;
-    private static final int VEIN_SIZE = 5;
-    private static final int MIN_Y = -50;
-    private static final int MAX_Y = 40;
+    private static final List<OreLayer> ORES = List.of(
+            OreLayer.of(Material.COAL_ORE, 14, 10, -40, 40, Spread.EVEN),
+            OreLayer.of(Material.COPPER_ORE, 18, 10, -50, 40, Spread.EVEN),
+            OreLayer.of(Material.IRON_ORE, 36, 9, -58, 40, Spread.EVEN),
+            OreLayer.of(Material.NETHER_QUARTZ_ORE, 12, 8, -50, 30, Spread.EVEN),
+            OreLayer.of(Material.GOLD_ORE, 14, 8, -58, 10, Spread.DEEP),
+            OreLayer.of(Material.REDSTONE_ORE, 16, 8, -58, 0, Spread.DEEP),
+            OreLayer.of(Material.LAPIS_ORE, 9, 7, -58, 0, Spread.DEEP),
+            OreLayer.of(Material.DIAMOND_ORE, 8, 6, -58, -10, Spread.DEEP),
+            OreLayer.of(Material.EMERALD_ORE, 5, 4, -58, 0, Spread.DEEP),
+            OreLayer.of(PlanetOre.MARS_ORE, 28, 6, -58, 40, Spread.DEEP));
 
-    @Override
-    public void populate(
-            @NotNull WorldInfo worldInfo,
-            @NotNull Random random,
-            int chunkX,
-            int chunkZ,
-            @NotNull LimitedRegion region) {
-        BlockData ore = PlanetOre.MARS_ORE.block();
-        for (int vein = 0; vein < VEINS_PER_CHUNK; vein++) {
-            int x = chunkX * 16 + random.nextInt(16);
-            int y = random.nextInt(MIN_Y, MAX_Y);
-            int z = chunkZ * 16 + random.nextInt(16);
-            OreVeins.vein(region, random, ore, Material.RED_SANDSTONE, VEIN_SIZE, x, y, z);
-        }
+    public MarsOrePopulator() {
+        super(Material.RED_SANDSTONE, ORES);
     }
 }

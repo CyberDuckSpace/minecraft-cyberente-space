@@ -493,6 +493,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("terrain", () -> {
             for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
             check("a moon cow learns the moonwalk", this::moonwalk);
+            new OreChecks(this).run();
             life.withoutMars();
         });
         group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));

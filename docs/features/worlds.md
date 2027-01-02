@@ -12,6 +12,7 @@ Survival-Welt (`MOON`) mit Hügeln, Kratern in drei Größen, Tiefenschiefer mit
 - **Station:** Einmal pro Mondwelt entsteht am Welt-Spawn eine große Raumstation (Kuppel, Gewächshaus, Labor, Quartier, Garage, Abwehr-Laser), sonst auf dem nächsten freien Platz
   (Koordinaten im Log).
 - **Landebahn** daneben (Radius 20, fünf Landeplätze, vier Lichtmasten), mit einem Gang in die Station. Gebautes von Spielern wird nie ersetzt.
+- **Erze** im Tiefenschiefer, im Schnitt rund 1000 Blöcke je Chunk, davon 80 Mondkristall-Erz. Gold, Redstone, Lapis, Diamanten, Smaragde und Mondkristalle liegen vor allem tief.
 - **Mondkühe** mit Glashelm erscheinen in der Nähe von Spielern, erwachsene auch mit Raumanzug (mit Pack Tanks und Antenne, auf Bedrock nur mit Pack). Etwa jede vierte läuft rückwärts.
 - **Nach einem Update** der Biome: den Server ganz neu starten und die Mondwelt neu anlegen.
 
@@ -39,6 +40,8 @@ Mit `moonMonsters` kommen sie nur auf der Nachtseite, wenige auf einmal, und wei
 
 Welt (`MARS`) aus rotem Sandstein mit Kratern, eigenem Erz, höheren Sprüngen (nicht in [dichten Räumen](stations.md#luft)) und Survival-Modus. Eine kleine Station mit Landeplatz entsteht einmal pro
 Welt am Spawn oder auf dem nächsten freien Platz; steht sie am Spawn, liegt der Welt-Spawn danach in ihrer Kuppel.
+
+**Erze:** im Schnitt rund 750 Blöcke je Chunk, davon 110 Marserz, sonst am meisten Eisen, dazu Quarz. Wertvolles liegt vor allem tief. Nur in neuen Chunks.
 
 ### Leben auf dem Mars
 

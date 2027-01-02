@@ -113,7 +113,7 @@ Jeder hat sein eigenes Ziel, es hängt an Spieler und Stufe. Bauten am Ziel erse
 - **Ausgegebene Items** (Weizen, Datenspeicher, Fracht, Laser Gun, geliehener Gravitationslaser …) sind markiert. Sie verschwinden, sobald ihre Stufe vorbei oder abgebrochen ist, auch aus
   Endertruhe, Bündeln, Shulkerkisten und Kisten. Wegwerfen, Verarbeiten, Verfüttern und Aufhängen geht nicht, beim Tod und bei anderen Spielern verschwinden sie. Wer sie verliert oder
   keinen Platz hatte, bekommt sie dort neu, wo es sie gab. Eigene Items bleiben immer, auch gleiche.
-- **Erze der Planeten:** Mondkristall-Erz zwischen Höhe -40 und 80, Marserz zwischen -50 und 40, beides nur in neuen Chunks, [Leuchtharz](worlds.md#verdania) auf Verdania. So schnell
+- **Erze der Planeten:** Mondkristall-Erz zwischen Höhe -56 und 90, Marserz zwischen -58 und 40, je tiefer, desto mehr, beides nur in neuen Chunks, [Leuchtharz](worlds.md#verdania) auf Verdania. So schnell
   abgebaut wie Eisenerz, ab der Steinspitzhacke ein Stück (die Verzauberungen Glück und Behutsamkeit ändern nichts). Ohne Resource Pack ein Pilzblock.
 
 ## Schwere Fracht

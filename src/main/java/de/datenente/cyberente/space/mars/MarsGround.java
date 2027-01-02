@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.mars;
 
+import de.datenente.cyberente.space.moon.station.Terrain;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -38,6 +39,15 @@ public final class MarsGround {
             Material.VOID_AIR,
             Material.RED_SANDSTONE,
             PlanetOre.MARS_ORE.material(),
+            Material.COAL_ORE,
+            Material.COPPER_ORE,
+            Material.IRON_ORE,
+            Material.NETHER_QUARTZ_ORE,
+            Material.GOLD_ORE,
+            Material.REDSTONE_ORE,
+            Material.LAPIS_ORE,
+            Material.DIAMOND_ORE,
+            Material.EMERALD_ORE,
             Material.BEDROCK));
 
     private MarsGround() {}
@@ -48,6 +58,6 @@ public final class MarsGround {
 
     /** The natural top of the ground, where somebody can stand. */
     public static boolean isSurface(Material type) {
-        return type == Material.RED_SANDSTONE || type == PlanetOre.MARS_ORE.material();
+        return isNatural(type) && type != Material.BEDROCK && !Terrain.isAir(type);
     }
 }
