@@ -35,6 +35,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -69,6 +70,18 @@ final class TrashChecks {
             Thread.sleep(1000);
             isTrue(cans(moon).size() == 1, "another one");
         });
+        this.server.check("a big trash can from before becomes a small one", () -> {
+            Block can = cans(moon).getFirst();
+            this.server.at(can.getLocation(), () -> {
+                can.setType(Material.CAULDRON, false);
+                isTrue(TrashCan.isCan(can), "it is none any more");
+                return new ChunkLoadEvent(can.getChunk(), false).callEvent();
+            });
+            eventually(
+                    () -> this.server.at(can.getLocation(), () -> can.getType() == Material.FLOWER_POT),
+                    "it stays big");
+            isTrue(cans(moon).size() == 1, "it has lost its mark");
+        });
         this.server.check("a click on a trash can opens it, whatever is in the hand", () -> {
             Block can = cans(moon).getFirst();
             try (TestPlayer guest = TestPlayer.joined(this.server, "Putzfrau")) {
@@ -83,7 +96,7 @@ final class TrashChecks {
                 eventually(() -> guest.act(() -> guest.window().getSize() == WINDOW), "no window");
                 String title = guest.act(() -> PlainTextComponentSerializer.plainText()
                         .serialize(guest.player().getOpenInventory().title()));
-                isTrue(guest.act(() -> can.getType() == Material.CAULDRON), "there is water in it");
+                isTrue(guest.act(() -> can.getType() == Material.FLOWER_POT), "another block");
                 isTrue(!title.isBlank(), "a window without a title");
                 this.server.space("disable " + Feature.TRASH_CANS.word());
                 eventually(

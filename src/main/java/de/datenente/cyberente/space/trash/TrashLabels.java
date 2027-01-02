@@ -48,7 +48,7 @@ final class TrashLabels implements LabelSource {
             List.of(BlockFace.SOUTH, BlockFace.NORTH, BlockFace.EAST, BlockFace.WEST);
 
     /** Above the lid of the model. */
-    private static final double HEIGHT = 1.45;
+    private static final double HEIGHT = 1.1;
 
     private static final int LINES = 2;
 

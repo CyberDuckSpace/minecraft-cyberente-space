@@ -39,7 +39,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class LabelModelTest {
 
-    private static final Picture LOOK = new Picture("town/trash_can", Version.of(7, 2, 0), Material.CAULDRON);
+    private static final Picture LOOK = new Picture("town/trash_can", Version.of(7, 2, 0), Material.FLOWER_POT);
 
     private final World world = mock();
 

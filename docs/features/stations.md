@@ -176,8 +176,8 @@ Hand hat; wer schleicht, baut daneben.
 
 - **Wo:** neben der Upgrade-Bank, einmal je Welt und nur auf einem freien Platz, in der Space Station an der Wand bei Vega. Nebenbasen und Quakenburg haben keinen.
 - **Von Hand:** `/give <spieler> cyberente:trash_can`. Abgebaut kommt das Item zurück. In Stationen nur mit `/build`.
-- **Aussehen:** ein Kessel, mit Pack 7.2.0 auf Java das Modell `town/trash_can`, mit dem Rücken zur Wand. Darüber schwebt für alle „Mülleimer“, auch auf Bedrock.
-- **Ausgeschaltet** sind es normale Kessel, die leer bleiben.
+- **Aussehen:** ein Blumentopf, mit Pack auf Java das Modell `town/trash_can` (gut 0,7 Blöcke breit, einen hoch), mit dem Rücken zur Wand. Darüber schwebt für alle „Mülleimer“, auch auf Bedrock.
+- **Ausgeschaltet** sind es normale Blumentöpfe. Kessel von früher werden beim Laden zu Blumentöpfen.
 
 Code: `trash/`, `moon/station/StationTrash`, `lobby/LobbyTrash`.
 

@@ -32,7 +32,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.event.Listener;
 
-/** Puts the trash cans together. They stay cauldrons while they are switched off. */
+/** Puts the trash cans together. They stay flower pots while they are switched off. */
 public final class TrashModule {
 
     private final TrashCanListener listener;
