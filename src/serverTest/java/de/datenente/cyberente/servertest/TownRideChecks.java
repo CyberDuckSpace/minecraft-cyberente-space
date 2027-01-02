@@ -28,6 +28,8 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.cable.CableStation;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -284,7 +286,10 @@ final class TownRideChecks {
                 .map(Minecart.class::cast)
                 .toList();
         first.act(() -> {
-            first.rightClick(carts.getFirst());
+            Location here = first.player().getLocation();
+            first.rightClick(Collections.min(
+                    carts,
+                    Comparator.comparingDouble(cart -> cart.getLocation().distanceSquared(here))));
             isTrue(
                     first.player().getVehicle() instanceof Pig,
                     "waiting: in " + first.player().getVehicle());

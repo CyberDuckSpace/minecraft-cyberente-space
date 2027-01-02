@@ -302,9 +302,12 @@ final class InventionChecks {
         return player.act(() -> chicks(player).size());
     }
 
-    /** Clicks can only follow each other after a short pause. */
+    /** Clicks can only follow each other after a short pause, which is longer on a slow server. */
     private void wind(TestPlayer player) throws Exception {
-        Thread.sleep(1200);
+        eventually(
+                () -> player.act(() -> !player.player()
+                        .hasCooldown(player.player().getInventory().getItemInMainHand())),
+                "the pause does not end");
         player.act(() -> use(player));
     }
 
