@@ -79,7 +79,7 @@ final class TownVisitChecks {
                 opens(guest, stall.id(), "Entenmarkt");
             }
             opens(guest, "bank", "Bank");
-            opens(guest, FRIDOLIN, "Bestzeiten");
+            opens(guest, FRIDOLIN, "Teichrennen");
             opens(guest, "workshop", "Erfindungen bauen");
             opens(guest, FRIDOLIN, "Führung starten");
             guides(guest, other);

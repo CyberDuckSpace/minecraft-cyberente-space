@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownPlace;
+import de.datenente.cyberente.space.town.pond.PondPlace;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -39,16 +40,11 @@ record RaceTask(Messages messages, TownSpots spots) implements TownTask {
     /** In {@code missions.json}. */
     static final String TYPE = "pond_race";
 
-    /** Where a race begins. */
-    record Start(TownPlace town, PondCourse course, Location jetty, Location water) {
+    /** Three gates, see {@link de.datenente.cyberente.space.town.pond.PondCourse}. */
+    private static final int MIN_BUOYS = 6;
 
-        /** Where a place is on the course. */
-        PondCourse.Point point(Location place) {
-            return new PondCourse.Point(
-                    place.getX() - this.town.middle().x(),
-                    place.getZ() - this.town.middle().z());
-        }
-    }
+    /** Where a race begins. */
+    record Start(PondPlace pond, Location jetty, Location water) {}
 
     @Override
     public MissionType defaultType() {
@@ -57,7 +53,7 @@ record RaceTask(Messages messages, TownSpots spots) implements TownTask {
 
     @Override
     public Component goal(int amount) {
-        return this.messages.text("town.mission.race.goal", amount);
+        return this.messages.text("town.mission.race.laps", amount);
     }
 
     @Override
@@ -70,21 +66,21 @@ record RaceTask(Messages messages, TownSpots spots) implements TownTask {
         TownPlace town = this.spots.town(here).orElse(null);
         if (town == null) return Optional.empty();
         TownLayout layout = town.layout();
-        PondCourse course = PondCourse.of(layout).orElse(null);
+        PondPlace pond = PondPlace.of(town).orElse(null);
         TownLayout.Spot jetty =
                 layout.spots(TownLayout.Kind.JETTY).stream().findFirst().orElse(null);
-        if (course == null || jetty == null) return Optional.empty();
+        if (pond == null || jetty == null) return Optional.empty();
         return layout.waysFrom(jetty.id()).stream()
                 .filter(way -> way.movement() == TownLayout.Movement.SWIM)
                 .flatMap(way -> way.other(jetty.id()).stream())
                 .flatMap(id -> layout.spot(id).stream())
                 .findFirst()
-                .flatMap(water -> town.at(jetty)
-                        .flatMap(land -> town.at(water).map(place -> new Start(town, course, land, place))));
+                .flatMap(water ->
+                        town.at(jetty).flatMap(land -> town.at(water).map(place -> new Start(pond, land, place))));
     }
 
     @Override
     public boolean isOpen() {
-        return this.spots.has(TownLayout.Kind.JETTY, 1) && this.spots.has(TownLayout.Kind.BUOY, 4);
+        return this.spots.has(TownLayout.Kind.JETTY, 1) && this.spots.has(TownLayout.Kind.BUOY, MIN_BUOYS);
     }
 }

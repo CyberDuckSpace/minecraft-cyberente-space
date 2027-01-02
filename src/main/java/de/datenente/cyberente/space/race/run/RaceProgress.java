@@ -36,10 +36,10 @@ import java.util.List;
  * nowhere. Time is counted in ticks, so everybody has the same time even if the server is slow; where within a tick a gate was
  * passed is known from the way.
  */
-final class RaceProgress {
+public final class RaceProgress {
 
     /** What happened on the way of the last tick. */
-    enum Step {
+    public enum Step {
         NOTHING,
         GATE,
         LAP,
@@ -72,7 +72,7 @@ final class RaceProgress {
     private int backwards;
 
     /** @param start where the car stands before the start */
-    RaceProgress(Track track, int laps, Spot start) {
+    public RaceProgress(Track track, int laps, Spot start) {
         this.track = track;
         this.laps = laps;
         this.start = start;
@@ -81,7 +81,7 @@ final class RaceProgress {
     }
 
     /** One tick has passed; {@code now} is where they are. Not after the finish. */
-    Step move(Point now) {
+    public Step move(Point now) {
         Gate gate = gates().get(next());
         Crossing crossing = gate.crossing(this.last, now);
         watchDirection(now);
@@ -91,6 +91,7 @@ final class RaceProgress {
         if (crossing == null || !crossing.isForward()) return Step.NOTHING;
         this.passed++;
         this.lastGate = before + crossing.fraction();
+        if (this.passed == 1 && this.track.isOpen()) this.lapStart = this.lastGate;
         if (this.passed == 1 || next() != 1) return Step.GATE;
         this.lastLap = this.lastGate - this.lapStart;
         this.bestLap = Math.min(this.bestLap, this.lastLap);
@@ -101,11 +102,12 @@ final class RaceProgress {
     }
 
     /** One tick has passed while they were not in their car. */
-    void stand() {
+    public void stand() {
         this.ticks++;
     }
 
     private void watchDirection(Point now) {
+        if (this.track.isOpen()) return;
         Centerline line = this.track.line();
         this.place = line.nearest(now, this.place);
         double heading = line.headingAt(this.place);
@@ -146,7 +148,7 @@ final class RaceProgress {
         return this.backwards >= WRONG_WAY_TICKS;
     }
 
-    double ticks() {
+    public double ticks() {
         return this.ticks;
     }
 
@@ -161,17 +163,18 @@ final class RaceProgress {
     }
 
     /** The fastest lap (ticks); only after the first one. */
-    double bestLap() {
+    public double bestLap() {
         return this.bestLap;
     }
 
     /** From 1. */
-    int lap() {
+    public int lap() {
         return Math.clamp((this.passed - 1) / gates().size() + 1, 1, this.laps);
     }
 
     /** To compare with others: gates that were passed, and how far it is to the next one. */
     double score() {
+        if (this.track.isOpen()) return this.passed + Math.clamp(1 - toNextGate() / wayToNextGate(), 0, ALMOST);
         double length = this.track.line().length();
         double between = length / gates().size();
         double beyond = this.passed == 0 ? 0 : (this.place - spotPlace() + length) % length;
@@ -180,8 +183,38 @@ final class RaceProgress {
         return this.passed + Math.min(beyond / between, ALMOST);
     }
 
+    /** In a straight line. */
+    private double toNextGate() {
+        return nextGate().spot().at().distance(this.last);
+    }
+
+    private double wayToNextGate() {
+        Point from = this.passed == 0
+                ? this.start.at()
+                : gates().get(Math.floorMod(next() - 1, gates().size())).spot().at();
+        return Math.max(1, from.distance(nextGate().spot().at()));
+    }
+
+    public Gate nextGate() {
+        return gates().get(next());
+    }
+
+    /** How many of this lap they have passed, with the start line; 0 before it. */
+    public int passedInLap() {
+        return this.passed == 0 ? 0 : (this.passed - 1) % gates().size() + 1;
+    }
+
+    public int gatesInLap() {
+        return gates().size();
+    }
+
+    /** Since the start of the lap they are in, 0 before the line (ticks). */
+    public double lapTicks() {
+        return this.passed == 0 ? 0 : this.ticks - this.lapStart;
+    }
+
     /** From 0 to 1. */
-    float share() {
+    public float share() {
         return (float) Math.clamp((score() - 1) / (this.laps * gates().size()), 0, 1);
     }
     // endregion

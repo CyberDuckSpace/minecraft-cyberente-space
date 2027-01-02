@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -77,16 +78,26 @@ final class UfoBeam {
         boolean takeIn(LivingEntity target);
     }
 
+    /** Whom the beam has caught, and how far below the UFO they hang. */
+    private record Hanging(double gap, boolean isPlayer) {}
+
     /** Three hearts. */
     static final double FLASH_DAMAGE = 6;
 
     /** Ticks between two flashes. */
     static final int FLASH_PAUSE = 10;
 
-    /** The flash and a beam without a level reach this far down, and this far to the sides (blocks). */
+    /** The flash and a beam without a level reach this far down (blocks). */
     static final double REACH = 32;
 
-    static final double RADIUS = 3.5;
+    /** How far to the sides the flash hurts. */
+    static final double FLASH_RADIUS = 3.5;
+
+    /** How far to the sides the beam takes somebody; it is this wide at the bottom. */
+    static final double RADIUS = 2;
+
+    /** The beam is this wide at the top. */
+    private static final double TOP_RADIUS = 0.4;
 
     /** Whom the beam holds may lag behind this far while the UFO flies. */
     static final double HOLD_RADIUS = 6;
@@ -109,6 +120,7 @@ final class UfoBeam {
 
     private final Supplier<BeamPower> power;
     private final Catches catches;
+    private final IntSupplier animalRoom;
     private State state = State.OFF;
 
     /** Cargo boxes that hang in it as well. */
@@ -116,14 +128,15 @@ final class UfoBeam {
 
     private int lastFlash = -FLASH_PAUSE;
 
-    /** Whom the beam has caught, and how far below the UFO they hang. */
-    private final Map<UUID, Double> caught = new HashMap<>();
+    private final Map<UUID, Hanging> caught = new HashMap<>();
 
     /**
      * @param power how strong it is at the moment
      * @param catches whom it takes at all, apart from what no beam ever takes
+     * @param animalRoom how many creatures still fit into the ship; without room only one hangs below it
      */
-    UfoBeam(Supplier<BeamPower> power, Catches catches, Consumer<Player> fallSafely) {
+    UfoBeam(Supplier<BeamPower> power, Catches catches, IntSupplier animalRoom, Consumer<Player> fallSafely) {
+        this.animalRoom = animalRoom;
         this.power = power;
         this.catches = catches;
         this.fallSafely = fallSafely;
@@ -167,6 +180,25 @@ final class UfoBeam {
         this.caught.clear();
     }
 
+    /**
+     * Pushes whoever hangs in it up or down.
+     *
+     * @param down blocks, below 0 is up
+     * @param ground how far below the UFO the ground is
+     * @param withPlayers whether players go along
+     */
+    void shift(double down, double ground, boolean withPlayers) {
+        double lowest = Math.min(ground, this.power.get().reach());
+        this.caught.replaceAll((id, hanging) -> hanging.isPlayer() && !withPlayers
+                ? hanging
+                : new Hanging(shifted(hanging.gap(), down, lowest), hanging.isPlayer()));
+    }
+
+    /** Never into the UFO or the ground. */
+    static double shifted(double gap, double down, double lowest) {
+        return Math.clamp(gap + down, UFO_GAP, Math.max(UFO_GAP, lowest));
+    }
+
     /** The speed to somewhere below the UFO, for whom the beam holds. */
     static Vector follow(Vector way) {
         Vector speed = way.clone().multiply(HOLD_RATIO);
@@ -201,10 +233,10 @@ final class UfoBeam {
     /** Hurts whoever is right below, but nobody in the lobby. */
     static void hurt(Player pilot, Location ufo) {
         if (LobbyGenerator.isLobby(ufo.getWorld())) return;
-        for (Entity entity : ufo.getWorld().getNearbyEntities(below(ufo, RADIUS, REACH))) {
+        for (Entity entity : ufo.getWorld().getNearbyEntities(below(ufo, FLASH_RADIUS, REACH))) {
             if (entity instanceof LivingEntity target
                     && !target.isInvulnerable()
-                    && isTarget(pilot, target, ufo, RADIUS)) {
+                    && isTarget(pilot, target, ufo, FLASH_RADIUS)) {
                 target.damage(FLASH_DAMAGE, pilot);
             }
         }
@@ -226,7 +258,7 @@ final class UfoBeam {
         double length = Math.min(gap, reach);
         for (double down = 0.5; down < length; down += 1) {
             double angle = tick * 0.35 + down;
-            double radius = 0.6 + (RADIUS - 0.6) * down / reach;
+            double radius = TOP_RADIUS + (RADIUS - TOP_RADIUS) * down / reach;
             Location spot = ufo.clone().add(Math.cos(angle) * radius, -down, Math.sin(angle) * radius);
             world.spawnParticle(Particle.END_ROD, spot, 1, 0, 0, 0, 0);
         }
@@ -240,9 +272,17 @@ final class UfoBeam {
         if (this.state == State.OFF) return;
         glow(ufo, gap, this.power.get().reach(), tick);
         Set<UUID> present = new HashSet<>();
+        int allowed = Math.max(1, this.animalRoom.getAsInt());
+        int kept = 0;
         for (Entity entity : ufo.getWorld()
                 .getNearbyEntities(below(ufo, HOLD_RADIUS, this.power.get().reach() + HOLD_RADIUS))) {
             if (!(entity instanceof LivingEntity target) || !isInBeam(pilot, target, ufo)) continue;
+            if (!(target instanceof Player)) {
+                // Who hangs there already goes first
+                boolean isCaught = this.caught.containsKey(target.getUniqueId());
+                if ((isCaught ? kept : animals()) >= allowed) continue;
+                if (isCaught) kept++;
+            }
             hang(target, ufo, tick);
             if (!isAtHatch(target, ufo) || !cabin.takeIn(target)) present.add(target.getUniqueId());
         }
@@ -260,10 +300,16 @@ final class UfoBeam {
                 && isTarget(pilot, target, ufo, RADIUS);
     }
 
+    private long animals() {
+        return this.caught.values().stream()
+                .filter(hanging -> !hanging.isPlayer())
+                .count();
+    }
+
     private boolean isAtHatch(LivingEntity target, Location ufo) {
         return this.state == State.PULLING
                 && reachesHatch(
-                        this.caught.get(target.getUniqueId()),
+                        this.caught.get(target.getUniqueId()).gap(),
                         ufo.getY() - target.getLocation().getY());
     }
 
@@ -278,10 +324,10 @@ final class UfoBeam {
     /** Whoever is in the beam does not fall, but follows the UFO at their distance. */
     private void hang(LivingEntity target, Location ufo, int tick) {
         Location place = target.getLocation();
-        Double before = this.caught.get(target.getUniqueId());
-        double gap = before == null ? ufo.getY() - place.getY() : before;
+        Hanging before = this.caught.get(target.getUniqueId());
+        double gap = before == null ? ufo.getY() - place.getY() : before.gap();
         if (this.state == State.PULLING) gap = closer(gap, this.power.get().lift());
-        this.caught.put(target.getUniqueId(), gap);
+        this.caught.put(target.getUniqueId(), new Hanging(gap, target instanceof Player));
         if (before == null || tick % SAFE_FALL_INTERVAL_TICKS == 0) {
             if (target instanceof Player) SafeFall.slow(target);
             else SafeFall.slowAnimal(target);

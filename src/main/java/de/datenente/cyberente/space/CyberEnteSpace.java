@@ -81,6 +81,7 @@ import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.cable.CableCars;
+import de.datenente.cyberente.space.town.pond.PondRaces;
 import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.trash.TrashCan;
 import de.datenente.cyberente.space.trash.TrashModule;
@@ -226,7 +227,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                         bases.directory()::runway,
                         bases.directory()::pads,
                         services.getTravelFade(),
-                        config),
+                        config,
+                        gear.pack()::isAtLeast),
                 moon.station(),
                 pads,
                 planets.stations(),
@@ -293,11 +295,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         this.races = raceModule;
         games.start();
         PondTimes pondTimes = townSetup.times(raceModule.times());
-        townSetup.trade(missionModule, shopModule, pondTimes);
-        BaseExtra fridolin =
-                townSetup.residents(viewers, pondTimes, gear.pack()::hasInventions, upgrades.quackophone());
-        townSetup.workshop(suitSetup, vehicleModule);
+        PondRaces ponds = townSetup.ponds(raceModule.shared(), pondTimes, viewers);
+        townSetup.trade(missionModule, shopModule, pondTimes, raceModule, vehicleModule.lentCars());
         this.cableCars = townSetup.cableCars(viewers);
+        BaseExtra fridolin =
+                townSetup.residents(viewers, ponds, this.cableCars, gear.pack()::hasInventions, upgrades.quackophone());
+        townSetup.workshop(suitSetup, vehicleModule);
         townSetup.clicker(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;

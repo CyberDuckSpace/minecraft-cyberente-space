@@ -40,8 +40,11 @@ import de.datenente.cyberente.space.missions.MissionStage;
 import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.Way;
+import de.datenente.cyberente.space.moon.station.BlockPos;
+import de.datenente.cyberente.space.race.track.Spot;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
+import de.datenente.cyberente.space.town.pond.PondCourse;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +61,7 @@ class TownTaskTest {
     private final TestTown town = new TestTown();
     private final MissionItem gear = mock();
     private final ErrandTask errand = new ErrandTask(TestMessages.bundled(), this.town.spots);
+    private final LetterTask letters = new LetterTask(TestMessages.bundled(), this.town.spots);
     private final SearchTask search = new SearchTask(TestMessages.bundled(), this.town.spots);
     private final RaceTask race = new RaceTask(TestMessages.bundled(), this.town.spots);
     private final TownRepairTask repair =
@@ -81,7 +85,7 @@ class TownTaskTest {
 
     @Test
     void theyAreOnlyThereWithTheTownAndItsSwitch() {
-        List<MissionTask> all = List.of(this.errand, this.search, this.race, this.repair);
+        List<MissionTask> all = List.of(this.errand, this.letters, this.search, this.race, this.repair);
         all.forEach(task -> assertTrue(task.isOpen(), task.toString()));
         this.town.isOn = false;
         all.forEach(task -> assertFalse(task.isOpen(), task.toString()));
@@ -115,9 +119,13 @@ class TownTaskTest {
         for (int round = 0; round < 2; round++) {
             Set<Location> hidden = new HashSet<>();
             Set<Location> broken = new HashSet<>();
+            Set<Location> boxes = new HashSet<>();
             for (int number = 0; number < 3; number++) {
                 hidden.add(this.search
                         .hidden(step(this.search, round * 3 + number), this.town.world)
+                        .orElseThrow());
+                boxes.add(this.letters
+                        .place(step(this.letters, round * 3 + number), this.town.world)
                         .orElseThrow());
                 broken.add(this.repair
                         .place(step(this.repair, round * 3 + number), this.town.world)
@@ -125,6 +133,7 @@ class TownTaskTest {
             }
             assertEquals(3, hidden.size());
             assertEquals(3, broken.size());
+            assertEquals(3, boxes.size());
         }
     }
 
@@ -133,7 +142,7 @@ class TownTaskTest {
         RaceTask.Start start = this.race.start(this.town.world).orElseThrow();
         assertEquals(new Location(this.town.world, 100.5, 71, 205.5), start.jetty());
         assertEquals(new Location(this.town.world, 100.5, 71, 203.5), start.water());
-        assertEquals(2, start.course().gates().size());
+        assertEquals(4, start.pond().course().track().gates().size());
     }
 
     /** What the missions need of the town that is really built. */
@@ -141,16 +150,23 @@ class TownTaskTest {
     void theBuiltTownHasEverything() {
         TownLayout layout = TownBlueprint.create().layout();
         this.town.use(layout);
-        for (MissionTask task : List.of(this.errand, this.search, this.race, this.repair)) {
+        for (MissionTask task : List.of(this.errand, this.letters, this.search, this.race, this.repair)) {
             assertTrue(task.isOpen(), task.toString());
             assertTrue(task.place(step(task, 0), this.town.world).isPresent(), task.toString());
         }
         assertTrue(layout.spots(TownLayout.Kind.HIDE).size() >= 8, "a feather twice in one stage");
         assertEquals(3, layout.spots(TownLayout.Kind.REPAIR).size());
+        assertTrue(layout.spots(TownLayout.Kind.LETTER_BOX).size() >= 10, "a letter box twice in one stage");
 
         RaceTask.Start start = this.race.start(this.town.world).orElseThrow();
-        assertEquals(4, start.course().gates().size());
-        double seconds = start.course().limitMillis(0) / 1000.0;
+        PondCourse course = start.pond().course();
+        assertEquals(6, course.track().gates().size());
+        for (Spot place : course.track().grid()) {
+            BlockPos block = new BlockPos((int) Math.floor(place.at().x()), 0, (int)
+                    Math.floor(place.at().z()));
+            assertEquals("water", TownBlueprint.create().blocks().get(block), "a boat on land: " + place);
+        }
+        double seconds = course.limitMillis(0) / 1000.0;
         assertTrue(seconds > 20 && seconds < 40, seconds + " s");
     }
 

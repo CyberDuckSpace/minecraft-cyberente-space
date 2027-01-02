@@ -59,8 +59,9 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Items der Missionen | im Thread des Spielers, sobald sich seine Missionen ändern; Kisten im `InventoryOpenEvent` | `missions/gear/` |
 | Schwere Objekte | Tick an der Klick-Box, alle Teile am selben Ort. Wer es hält, ist höchstens 34 Blöcke entfernt und in derselben Region, sonst lässt der Laser los. Was im Frachter ist, steht nur im Speicher | `gravity/`, `missions/haul/` |
 | Teichbahn | Tick am tragenden Schwein, die Sitze folgen per Velocity wie im Auto. `runGlobalTimer` je Sekunde setzt nur per `runAt(station)` eine fehlende Gondel. Klick und Aussteigen im Thread des Spielers. Beim Stopp auf Folia kommen Fahrgäste erst beim nächsten Join auf den Bahnsteig | `town/cable/` |
-| Erfindungen | Schirm, Stiefel und Entchen haben einen Task am Spieler. Steht das Entchen in einer anderen Region, holt es ein Teleport | `town/inventions/` |
-| Quakenburg | Feder und Boot prüfen sich selbst, Runde und Tore zählt das Boot in seinem Tick. Klick auf eine Ente und Reparatur im Thread des Spielers | `town/missions/` |
+| Erfindungen | Schirm, Stiefel und Entchen haben einen Task am Spieler. Steht das Entchen in einer anderen Region, holt es ein Teleport. In der Gondel setzt der Task es alle 2 Ticks auf seinen Platz | `town/inventions/` |
+| Fallschirm | reitet auf dem Spieler und hat einen eigenen Task (alle 2 Ticks). Trägt ihn der Spieler nicht mehr, räumt er sich selbst weg | `worlds/Parachutes` |
+| Quakenburg | Feder und Boot prüfen sich selbst, Runde und Tore zählt ein Task am Fahrer. Klick auf eine Ente und Reparatur im Thread des Spielers | `town/missions/` |
 
 ## Ausrüstung und Weiteres
 

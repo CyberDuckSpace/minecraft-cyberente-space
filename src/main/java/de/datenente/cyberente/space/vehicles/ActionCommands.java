@@ -65,7 +65,8 @@ final class ActionCommands {
         }
         VehicleTools tools = driven.get().tools();
         Optional<VehicleTool> tool = tools.find(word);
-        if (tool.isEmpty()) this.messages.send(player, "vehicle.action.not-this-one");
+        if (tool.isEmpty())
+            this.messages.send(player, tools.waitsFor(word) ? "ufo.beam.nobody" : "vehicle.action.not-this-one");
         else if (!tools.usable().contains(tool.get())) this.messages.send(player, "ship.command.on-trip");
         else if (args.size() == 2) flyTo(player, args.get(1));
         else tools.useOnce(player, tool.get());

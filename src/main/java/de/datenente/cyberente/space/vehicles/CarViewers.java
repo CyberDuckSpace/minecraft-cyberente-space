@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.updater.Version;
 import java.util.function.Predicate;
 import org.bukkit.entity.Player;
 
@@ -35,10 +36,29 @@ public final class CarViewers {
 
     private final BedrockPlayers bedrockPlayers;
     private final Predicate<Player> hasPack;
+    private final Predicate<Version> isInPack;
 
-    public CarViewers(BedrockPlayers bedrockPlayers, Predicate<Player> hasPack) {
+    /** @param isInPack whether the pack of the server is at least this version */
+    public CarViewers(BedrockPlayers bedrockPlayers, Predicate<Player> hasPack, Predicate<Version> isInPack) {
         this.bedrockPlayers = bedrockPlayers;
         this.hasPack = hasPack;
+        this.isInPack = isInPack;
+    }
+
+    /** For vehicles that every pack has. */
+    public CarViewers(BedrockPlayers bedrockPlayers, Predicate<Player> hasPack) {
+        this(bedrockPlayers, hasPack, since -> false);
+    }
+
+    /** Whether the pack of the server has this model. */
+    boolean isInPack(CarModel model) {
+        return model.since() == null || this.isInPack.test(model.since());
+    }
+
+    /** How somebody sees this model: with an older pack as blocks. */
+    CarView viewOf(Player player, CarModel model) {
+        CarView view = viewOf(player);
+        return view == CarView.BEDROCK || isInPack(model) ? view : CarView.BLOCKS;
     }
 
     public boolean isBedrock(Player player) {

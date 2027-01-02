@@ -170,6 +170,7 @@
         "<yellow>/vehicle</yellow>: Bordmenü",
         "<yellow>/vehicle fly [destination]</yellow>: reisen, zum Beispiel <yellow>/vehicle fly moon</yellow>",
         "<yellow>/vehicle beam</yellow>: hochziehen, festhalten, loslassen",
+        "<yellow>/vehicle up</yellow> und <yellow>/vehicle down</yellow>: wer festhängt, höher oder tiefer",
         "<yellow>/vehicle flash</yellow> und <yellow>/vehicle laser</yellow>: schießen",
         "<yellow>/vehicle animals</yellow>: Tiere",
         "<yellow>/vehicle honk</yellow>: hupen"
@@ -406,7 +407,8 @@
         "Keine Grüße mehr von Fridolin: <yellow>/bases quakenburg guide off</yellow>",
         { "type": "section", "text": "Spaß am Teich" },
         "<white>Teichbahn</white>: kostenlos. Schild oder Glocke anklicken, dann in die Gondel.",
-        "<white>Teichrennen</white>: jede Runde zählt, die Bestzeiten stehen am Steg.",
+        "<white>Teichrennen</white>: allein oder gegeneinander, <yellow>/bases quakenburg race</yellow> oder Hafenmeister Fiete anklicken",
+        "Der Pfeil zeigt zum nächsten Tor. Jede Runde zählt, die Bestzeiten stehen am Steg.",
         "<white>Quak-Klicker</white>: der große Keks neben dem Steg, draufhauen.",
         "Nachts sitzen die Enten vor ihren Häusern.",
         { "type": "section", "text": "Professor Zahnrad" },

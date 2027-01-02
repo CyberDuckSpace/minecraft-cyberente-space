@@ -225,6 +225,19 @@ public final class CableCars implements Listener {
         }
     }
 
+    /**
+     * Each seat has a place for a duck or a pet of whoever sits there, and it moves with the gondola.
+     *
+     * @return empty while the owner does not ride. On their thread
+     */
+    public Optional<Location> companionPlace(Player owner) {
+        Entity seat = owner.getVehicle();
+        if (seat == null || !isFixture(seat)) return Optional.empty();
+        return this.gondolas.values().stream()
+                .flatMap(gondola -> gondola.companionPlace(seat).stream())
+                .findFirst();
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onMount(EntityMountEvent event) {
         Entity rider = event.getEntity();

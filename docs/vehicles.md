@@ -102,6 +102,8 @@ Jeder sieht dasselbe Auto so gut, wie sein Spiel es kann. Der Server entscheidet
 | Bedrock (Geyser) | Modell aus dem Pack, Räder und Maul bewegen sich nicht | unsichtbarer Rüstungsständer mit dem Item auf dem Kopf |
 | Bedrock mit [`bedrockCars`](configuration/vehicles.md#kampfauto-auf-bedrock) | nur das Kampfauto: bewegtes Modell | [eigene Entity](#eigene-entity-für-bedrock) |
 
+Ein Modell kann in `vehicle-models.json` mit `"pack": "7.2.0"` sagen, ab welchem Pack es da ist. Mit einem älteren sieht Java Blöcke und Bedrock ein Rennboot.
+
 `<…>` ist die Farbe beim klassischen Auto, sonst `<modell>_<farbe>`.
 
 ### Java-Mod

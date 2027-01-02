@@ -26,19 +26,18 @@ package de.datenente.cyberente.space.town.missions;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.race.run.FinishTitle;
+import de.datenente.cyberente.space.race.run.RaceClock;
+import de.datenente.cyberente.space.race.run.RaceProgress;
+import de.datenente.cyberente.space.race.run.RaceView;
 import de.datenente.cyberente.space.sounds.SoundGroup;
-import de.datenente.cyberente.space.town.missions.PondCourse.Point;
-import de.datenente.cyberente.space.town.times.PondTimes;
+import de.datenente.cyberente.space.town.pond.PondCourse;
+import de.datenente.cyberente.space.vehicles.LentCar;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.UUID;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.entity.Boat;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -48,58 +47,58 @@ final class RaceBoat {
     /** Without its driver it goes away after this time. */
     private static final int EMPTY_TICKS = 20 * 30;
 
-    /** How often the driver sees the gate and the time. */
-    private static final int SHOW_TICKS = 5;
-
-    private static final double MILLIS = 1000.0;
-
     private final Messages messages;
     private final Missions missions;
+    private final RaceWork.Boats lent;
     private final UUID owner;
-    private final Boat boat;
+    private final LentCar boat;
     private final RaceTask.Start start;
-    private final PondTimes times;
 
     /** Null while nobody races, for example until a finished lap is saved. */
-    private @Nullable PondLap lap;
+    private @Nullable Lap lap;
 
     /** The step of the lap; empty to begin it once more. */
     private volatile String step = "";
 
-    private int ticks;
     private int emptyTicks;
 
-    RaceBoat(Messages messages, Missions missions, PondTimes times, UUID owner, Boat boat, RaceTask.Start start) {
+    /** One try, from the way to the first gate to the finish. */
+    private record Lap(RaceProgress progress, RaceView view, long limitMillis) {}
+
+    RaceBoat(
+            Messages messages, Missions missions, RaceWork.Boats lent, UUID owner, LentCar boat, RaceTask.Start start) {
         this.messages = messages;
         this.missions = missions;
-        this.times = times;
+        this.lent = lent;
         this.owner = owner;
         this.boat = boat;
         this.start = start;
     }
 
-    boolean is(@Nullable Entity entity) {
-        return this.boat.equals(entity);
-    }
-
-    /** The driver got out: the lap begins again. */
-    void left() {
-        if (this.lap != null) this.lap.restart();
+    void board(Player player) {
+        this.boat.seat(player);
     }
 
     /** @return whether it is still needed */
     boolean tick() {
         Assignment assignment = assignment().orElse(null);
-        if (assignment == null || !this.start.town().isInside(this.boat.getLocation())) return false;
-        Player driver = driver();
-        if (driver == null) {
+        Player player = Bukkit.getPlayer(this.owner);
+        boolean isDriven = player != null && this.boat.isDrivenBy(player);
+        if (assignment == null || !this.start.pond().town().isInside(this.boat.location())) {
+            stop();
+            if (isDriven) putAshore(player);
+            return false;
+        }
+        if (!isDriven) {
+            // The lap begins again
+            stop();
+            this.step = "";
             this.emptyTicks++;
-            return this.emptyTicks < EMPTY_TICKS && Bukkit.getPlayer(this.owner) != null;
+            return this.emptyTicks < EMPTY_TICKS && player != null;
         }
         this.emptyTicks = 0;
-        this.ticks++;
-        if (!assignment.stepId().equals(this.step)) begin(assignment);
-        if (this.lap != null) race(driver, assignment, this.lap);
+        if (!assignment.stepId().equals(this.step)) begin(player, assignment);
+        if (this.lap != null) race(player, assignment, this.lap);
         return true;
     }
 
@@ -110,74 +109,64 @@ final class RaceBoat {
                 .filter(assignment -> assignment.mission().task() instanceof RaceTask task && task.isOpen());
     }
 
-    private @Nullable Player driver() {
-        return this.boat.getPassengers().stream()
-                .filter(Player.class::isInstance)
-                .map(Player.class::cast)
-                .filter(player -> player.getUniqueId().equals(this.owner))
-                .findFirst()
-                .orElse(null);
+    private void begin(Player driver, Assignment assignment) {
+        stop();
+        this.step = assignment.stepId();
+        PondCourse course = this.start.pond().course();
+        long limit = course.limitMillis(assignment.progress().delivered());
+        RaceView view = this.lent.views().lap(driver, this.start.pond(), limit);
+        view.show();
+        this.lap = new Lap(
+                new RaceProgress(
+                        course.track(), 1, course.berth(this.start.pond().point(this.boat.location()))),
+                view,
+                limit);
     }
 
-    private void begin(Assignment assignment) {
-        this.step = assignment.stepId();
-        PondCourse course = this.start.course();
-        this.lap = new PondLap(course, course.limitMillis(assignment.progress().delivered()));
+    private void stop() {
+        if (this.lap != null) this.lap.view().hide();
+        this.lap = null;
+    }
+
+    private void putAshore(Player driver) {
+        this.boat.bring(driver, this.start.jetty());
     }
 
     // region Race
-    private void race(Player driver, Assignment assignment, PondLap running) {
-        long now = System.currentTimeMillis();
-        switch (running.move(this.start.point(this.boat.getLocation()), now)) {
-            case NONE -> {}
-            case STARTED, GATE ->
-                SoundGroup.MISSIONS.play(
-                        driver, driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 1f, 1.5f);
-            case TOO_SLOW -> {
-                this.messages.send(driver, "town.mission.race.slow");
-                SoundGroup.MISSIONS.play(
-                        driver, driver.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 1f, 0.7f);
-            }
-            case FINISHED -> {
-                // The next one begins when it is saved
-                this.lap = null;
-                SoundGroup.MISSIONS.play(
-                        driver, driver.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.7f, 1.4f);
-                this.times.finished(driver, running.lastMillis());
-                this.missions.countStep(driver, assignment).thenAccept(isCounted -> {
-                    if (isCounted) return;
-                    this.step = "";
-                    this.messages.send(driver, "town.mission.race.again");
-                });
+    private void race(Player driver, Assignment assignment, Lap running) {
+        RaceProgress progress = running.progress();
+        switch (progress.move(this.start.pond().point(this.boat.location()))) {
+            case GATE -> play(driver, Sound.BLOCK_NOTE_BLOCK_BELL, 1f, 1.5f);
+            case FINISH -> {
+                finish(driver, assignment, RaceClock.millis(progress.bestLap()));
                 return;
             }
+            case NOTHING, LAP -> {}
         }
-        if (this.ticks % SHOW_TICKS == 0) show(driver, running, now);
+        if (PondCourse.leftMillis(running.limitMillis(), progress.lapTicks()) < 0) {
+            this.messages.send(driver, "town.mission.race.slow");
+            play(driver, Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.7f);
+            begin(driver, assignment);
+            return;
+        }
+        running.view().update(progress, this.boat, 1, 1);
     }
 
-    private void show(Player driver, PondLap running, long now) {
-        OptionalLong left = running.leftMillis(now);
-        if (left.isEmpty()) {
-            driver.sendActionBar(this.messages.text("town.mission.race.to-start"));
-        } else {
-            driver.sendActionBar(this.messages.text(
-                    "town.mission.race.running",
-                    running.nextNumber(),
-                    running.gates(),
-                    Math.round(left.getAsLong() / MILLIS)));
-        }
-        light(driver, running.nextGate().left());
-        light(driver, running.nextGate().right());
+    private void finish(Player driver, Assignment assignment, long millis) {
+        // The next one begins when it is saved
+        stop();
+        play(driver, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+        FinishTitle.show(driver, this.messages, 0, millis);
+        this.lent.times().finished(driver, millis);
+        this.missions.countStep(driver, assignment).thenAccept(isCounted -> {
+            if (isCounted) return;
+            this.step = "";
+            this.messages.send(driver, "town.mission.race.again");
+        });
     }
 
-    /** On top of a buoy. */
-    private void light(Player driver, Point buoy) {
-        Location place = new Location(
-                this.boat.getWorld(),
-                this.start.town().middle().x() + buoy.x(),
-                this.start.water().getY() + 2.5,
-                this.start.town().middle().z() + buoy.z());
-        driver.spawnParticle(Particle.HAPPY_VILLAGER, place, 6, 0.2, 0.8, 0.2, 0, null, true);
+    private static void play(Player driver, Sound sound, float volume, float pitch) {
+        SoundGroup.MISSIONS.play(driver, driver.getLocation(), sound, SoundCategory.PLAYERS, volume, pitch);
     }
     // endregion
 }

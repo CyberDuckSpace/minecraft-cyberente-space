@@ -42,6 +42,9 @@ public enum CableStation {
     /** The signs hang at this height. */
     public static final int SIGN = 3;
 
+    /** The ledge is this long beside the gondola, as the gondola itself. */
+    public static final int LEDGE = 3;
+
     /** From the middle of the platform to that of the gondola: behind the fence, but in reach. */
     private static final double TO_DOCK = 3.5;
 
@@ -80,8 +83,27 @@ public enum CableStation {
         return List.of(new BlockPos(this.tower, SIGN, MIDDLE - 2), new BlockPos(this.tower, SIGN, MIDDLE + 2));
     }
 
-    /** Where people stand after they got out, one place for each seat. */
+    /**
+     * A column of the ledge.
+     *
+     * @param step 0 at the end of the platform, 1 to {@link #LEDGE} beside the waiting gondola
+     */
+    public int alongLedge(int step) {
+        int end = this.toPond > 0 ? this.tower + 2 : this.tower - 1;
+        return end + this.toPond * step;
+    }
+
+    /** Where people stand after they got out, one place for each seat: on the ledge beside the gondola. */
     List<BlockPos> exits() {
+        return List.of(
+                new BlockPos(alongLedge(1), PLATFORM + 1, MIDDLE - 3),
+                new BlockPos(alongLedge(2), PLATFORM + 1, MIDDLE - 3),
+                new BlockPos(alongLedge(3), PLATFORM + 1, MIDDLE - 3),
+                new BlockPos(alongLedge(2), PLATFORM + 1, MIDDLE - 4));
+    }
+
+    /** The same on the platform, for towns in which there is something else instead of the ledge. */
+    List<BlockPos> spareExits() {
         return List.of(
                 new BlockPos(this.tower, PLATFORM + 1, MIDDLE - 1),
                 new BlockPos(this.tower, PLATFORM + 1, MIDDLE + 1),

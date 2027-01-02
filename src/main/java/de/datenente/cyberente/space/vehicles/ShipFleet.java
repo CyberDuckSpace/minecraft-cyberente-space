@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.vehicles.LandingQueue.Berth;
 import de.datenente.cyberente.space.vehicles.ShipDestinations.Destination;
+import de.datenente.cyberente.space.worlds.Parachutes;
 import de.datenente.cyberente.space.worlds.SafeFall;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,6 +72,7 @@ public final class ShipFleet extends Fleet<Ship> {
     private final ShipTexts shipTexts;
     private final ShipItems items;
     private final ShipDestinations destinations;
+    private final Parachutes parachutes;
     private final ShipLanding landing;
 
     /** Roots between two worlds: they get no body until they have arrived. */
@@ -100,6 +102,8 @@ public final class ShipFleet extends Fleet<Ship> {
         this.shipTexts = texts;
         this.items = items;
         this.destinations = destinations;
+        this.parachutes = new Parachutes(
+                services.plugin(), services.scheduler(), services.vehicle().viewers()::isBedrock);
         this.landing = new ShipLanding(services.scheduler(), services.traffic(), services.queue());
     }
 
@@ -220,7 +224,7 @@ public final class ShipFleet extends Fleet<Ship> {
             return;
         }
         ship.tools().letGo(player);
-        SafeFall.dive(this.scheduler, player);
+        dive(player);
     }
 
     @Override
@@ -228,7 +232,11 @@ public final class ShipFleet extends Fleet<Ship> {
         List<Player> riders = ship.isRemoved() ? List.of() : ship.riders();
         boolean high = !riders.isEmpty() && !isLow(ship);
         super.dissolve(ship);
-        if (high) riders.forEach(rider -> SafeFall.dive(this.scheduler, rider));
+        if (high) riders.forEach(this::dive);
+    }
+
+    private void dive(Player player) {
+        SafeFall.dive(this.scheduler, player, this.parachutes::open);
     }
 
     /** Also on the moon: its own slow falling is missing where the world change is not noticed (Folia). */

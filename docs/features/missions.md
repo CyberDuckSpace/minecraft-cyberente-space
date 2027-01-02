@@ -40,6 +40,7 @@ Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items
 | Teekränzchen | Mathilde | Abbau | 8, 16, 24 | 26, 50, 70 | sofort, alle von Mathilde mit `duckTown` |
 | Gästehaus | Mathilde | Transport | 6, 12, 18 | 38, 72, 104 | Transport Level 2 |
 | Pakete für Quakenburg | Mathilde | Transport | 1, 2, 3 | 8, 16, 25 | sofort |
+| Briefe austragen | Mathilde | Transport | 3, 6, 10 | 12, 24, 40 | sofort |
 | Glitzerfedern suchen | Mathilde | Bergung | 3, 5, 8 | 10, 25, 40 | sofort |
 | Teichrennen | Mathilde | Transport | 1, 2, 3 | 15, 28, 40 | Transport Level 2 |
 | Es klemmt und klappert | Mathilde | Bergung | 1, 2, 3 | 40, 72, 100 | Bergung Level 2 |

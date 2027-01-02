@@ -29,6 +29,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.town.TownPlace;
 import de.datenente.cyberente.space.worlds.TickingPlace;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -227,6 +228,13 @@ final class Gondola {
         if (this.cars.seat(player, now.seat(seat))) {
             this.cars.exits().remember(player, this.town, this.trip.station(), seat);
         }
+    }
+
+    /** For what follows somebody who sits on this seat; empty if it is none. On the thread of the gondola. */
+    Optional<Location> companionPlace(Entity seat) {
+        GondolaBody now = present();
+        int number = now == null ? -1 : now.numberOf(seat);
+        return number < 0 ? Optional.empty() : Optional.of(now.companionPlace(number));
     }
 
     /** Somebody is no longer in it, whatever the reason. */

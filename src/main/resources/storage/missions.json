@@ -449,6 +449,21 @@
       ]
     },
     {
+      "id": "quakenburg_letters",
+      "name": "Briefe austragen",
+      "description": "Mathilde gibt dir Briefe mit. Wirf jeden in den Briefkasten, der f\u00FCr dich glitzert.",
+      "leader": "mathilde",
+      "type": "transport",
+      "task": { "type": "town_letters" },
+      "repeatLast": true,
+      "coinItem": 10,
+      "stages": [
+        { "amount": 3, "coins": 12, "experience": 40, "items": { "bread": 6 } },
+        { "amount": 6, "coins": 24, "experience": 80, "items": { "iron_ingot": 6 } },
+        { "amount": 10, "coins": 40, "experience": 150, "items": { "gold_ingot": 6 } }
+      ]
+    },
+    {
       "id": "quakenburg_feathers",
       "name": "Glitzerfedern suchen",
       "description": "Der Wind hat Glitzerfedern verstreut. Lauf durch die Stadt: Je n\u00E4her du bist, desto w\u00E4rmer wird es.",
@@ -466,7 +481,7 @@
     {
       "id": "quakenburg_race",
       "name": "Teichrennen",
-      "description": "Am Steg wartet ein Boot. Fahr der Reihe nach durch alle Tore, bevor die Zeit um ist.",
+      "description": "Am Steg wartet ein Entenboot. Fahr durch alle Tore, hin und zurück, bevor die Zeit um ist.",
       "leader": "mathilde",
       "type": "transport",
       "requires": { "level": 2 },
@@ -527,6 +542,7 @@
     "quakenburg_tea",
     "quakenburg_guests",
     "quakenburg_errands",
+    "quakenburg_letters",
     "quakenburg_feathers",
     "quakenburg_race",
     "quakenburg_repairs"

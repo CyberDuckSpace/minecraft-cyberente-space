@@ -25,7 +25,7 @@ package de.datenente.cyberente.space.race.room;
 
 import de.datenente.cyberente.space.race.track.StartGrid;
 import de.datenente.cyberente.space.race.track.TrackPlan;
-import de.datenente.cyberente.space.rooms.RoomSettings;
+import de.datenente.cyberente.space.rooms.StakeSettings;
 import java.util.List;
 
 /**
@@ -34,7 +34,8 @@ import java.util.List;
  * @param stake everybody pays it before the start, 0 for nothing
  * @param isOpen whether everybody may come along, not only who is invited
  */
-public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen) implements RoomSettings {
+public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen)
+        implements StakeSettings<RaceSettings> {
 
     public static final RaceSettings USUAL =
             new RaceSettings(TrackPlan.USUAL, TrackPlan.USUAL.length().usualLaps(), 0, true);
@@ -42,7 +43,7 @@ public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen)
     public static final int MAX_LAPS = 5;
 
     /** To choose from. */
-    static final List<Long> STAKES = List.of(0L, 10L, 25L, 50L, 100L, 250L);
+    public static final List<Long> STAKES = List.of(0L, 10L, 25L, 50L, 100L, 250L);
 
     @Override
     public int places() {
@@ -62,10 +63,14 @@ public record RaceSettings(TrackPlan plan, int laps, long stake, boolean isOpen)
     }
 
     public RaceSettings withNextStake() {
-        long next = STAKES.get((STAKES.indexOf(this.stake) + 1) % STAKES.size());
-        return new RaceSettings(this.plan, this.laps, next, this.isOpen);
+        return new RaceSettings(this.plan, this.laps, nextStake(this.stake), this.isOpen);
     }
 
+    public static long nextStake(long stake) {
+        return STAKES.get((STAKES.indexOf(stake) + 1) % STAKES.size());
+    }
+
+    @Override
     public RaceSettings withoutStake() {
         return new RaceSettings(this.plan, this.laps, 0, this.isOpen);
     }

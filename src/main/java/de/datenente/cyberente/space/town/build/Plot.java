@@ -64,7 +64,11 @@ final class Plot {
 
     /** Somebody who looks out of the front. */
     void spot(String id, Kind kind, int x, int z) {
-        BlockPos pos = place(x, 1, z);
+        spot(id, kind, x, 1, z);
+    }
+
+    void spot(String id, Kind kind, int x, int y, int z) {
+        BlockPos pos = place(x, y, z);
         this.town.spot(id, kind, pos.x(), pos.y(), pos.z(), this.front);
     }
 

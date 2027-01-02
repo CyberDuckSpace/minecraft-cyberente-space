@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import de.datenente.cyberente.updater.Version;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,7 +54,7 @@ import org.joml.Vector3f;
  * </pre>
  *
  * <p>An armoured car also has a {@code "turret"} ({@link CarModel.Turret}), and its parts say with {@code "turret"} how
- * they move.
+ * they move. {@code "town": true} and {@code "pack": "7.2.0"} are {@link CarModel#isOfTown} and {@link CarModel#since}.
  */
 public final class CarModels {
 
@@ -120,9 +121,15 @@ public final class CarModels {
                             passengers,
                             parts,
                             ingredient(model.get("ingredient").getAsString()),
-                            model.has("turret") ? turret(model.getAsJsonObject("turret")) : null));
+                            model.has("turret") ? turret(model.getAsJsonObject("turret")) : null,
+                            model.has("town") && model.get("town").getAsBoolean(),
+                            model.has("pack") ? version(model.get("pack").getAsString()) : null));
         }
         return models;
+    }
+
+    private static Version version(String text) {
+        return Version.parse(text).orElseThrow(() -> new IllegalStateException("Bad version " + text));
     }
 
     private static CarModel.Turret turret(JsonObject turret) {
@@ -152,9 +159,12 @@ public final class CarModels {
                 array.get(2).getAsFloat());
     }
 
-    /** The model ids in file order (classic first). */
+    /** Those somebody can have, in file order (classic first); without the ones that are only lent in a town. */
     public List<String> ids() {
-        return List.copyOf(this.models.keySet());
+        return this.models.values().stream()
+                .filter(model -> !model.isOfTown())
+                .map(CarModel::id)
+                .toList();
     }
 
     public Optional<CarModel> get(String id) {

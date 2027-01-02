@@ -33,30 +33,27 @@ import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
 import de.datenente.cyberente.space.missions.MissionResult;
 import de.datenente.cyberente.space.missions.Missions;
+import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.shop.ShopModule;
 import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.ResidentRole;
-import io.papermc.paper.entity.TeleportFlag;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.entity.Boat;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -64,11 +61,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class TownMissionChecks {
 
     private static final String ERRANDS = "quakenburg_errands";
+    private static final String LETTERS = "quakenburg_letters";
     private static final String FEATHERS = "quakenburg_feathers";
     private static final String RACE = "quakenburg_race";
     private static final String REPAIRS = "quakenburg_repairs";
     private static final List<String> ALL =
-            List.of("quakenburg_tea", "quakenburg_guests", ERRANDS, FEATHERS, RACE, REPAIRS);
+            List.of("quakenburg_tea", "quakenburg_guests", ERRANDS, LETTERS, FEATHERS, RACE, REPAIRS);
 
     /** Where the ducks stand that may have a parcel. */
     private static final Map<ResidentRole, String> POSTS = Map.of(
@@ -101,6 +99,7 @@ final class TownMissionChecks {
             guest.teleport(spot(TownBlueprint.ARRIVAL));
             sells(guest);
             errand(guest);
+            letters(guest);
             feathers(guest);
             repairs(guest);
             race(guest);
@@ -218,6 +217,39 @@ final class TownMissionChecks {
                 .sum();
     }
 
+    /** One of them, and not into a wrong letter box. */
+    private void letters(TestPlayer guest) throws Exception {
+        accept(guest, LETTERS);
+        Assignment step = step(guest);
+        Location box = step.place(this.earth).orElseThrow();
+        Location wrong = this.layout.spots(TownLayout.Kind.LETTER_BOX).stream()
+                .map(spot -> place(spot.feet()))
+                .filter(place -> !place.getBlock().equals(box.getBlock()))
+                .findFirst()
+                .orElseThrow();
+        guest.teleport(spot("hall"));
+        guest.act(() -> {
+            // She gives the letters to whoever has none
+            this.missions.visit(guest.player(), Leader.MATHILDE, () -> true);
+            return true;
+        });
+        eventually(() -> guest.act(() -> count(guest, Material.PAPER)) == step.missing(), "no letters");
+        for (Location place : List.of(wrong, box)) {
+            guest.teleport(place.clone().add(0, -1, 0));
+            guest.act(() -> {
+                guest.rightClick(place.getBlock());
+                return true;
+            });
+            if (place == wrong) isTrue(step(guest).stepId().equals(step.stepId()), "into a wrong letter box");
+        }
+        counted(guest, step);
+        isTrue(guest.act(() -> count(guest, Material.PAPER)) == step.missing() - 1, "the letter is not in the box");
+        guest.act(() -> {
+            guest.player().getInventory().clear();
+            return true;
+        });
+    }
+
     private void feathers(TestPlayer guest) throws Exception {
         accept(guest, FEATHERS);
         while (tracked(guest).filter(FEATHERS::equals).isPresent()) {
@@ -246,6 +278,14 @@ final class TownMissionChecks {
                 .toList();
     }
 
+    /** Without letters and parcels: another mission goes on, and somebody may hand them out again. */
+    private static long parts(TestPlayer guest) {
+        return Arrays.stream(guest.player().getInventory().getContents())
+                .filter(item -> item != null && item.getType() == Material.PAPER)
+                .filter(item -> Gear.run(item).isEmpty())
+                .count();
+    }
+
     private void repairs(TestPlayer guest) throws Exception {
         accept(guest, REPAIRS);
         Assignment step = step(guest);
@@ -269,7 +309,7 @@ final class TownMissionChecks {
             return true;
         });
         counted(guest, step);
-        isTrue(guest.act(() -> count(guest, Material.PAPER)) == 0, "the parts are back");
+        isTrue(guest.act(() -> parts(guest)) == 0, "the parts are back");
         repairsForNothing(guest);
     }
 
@@ -301,48 +341,15 @@ final class TownMissionChecks {
         this.server.space("disable free_missions");
     }
 
-    /** Through all gates in one go: faster than anybody can row, but the way is the same. */
     private void race(TestPlayer guest) throws Exception {
         accept(guest, RACE);
         Assignment step = step(guest);
         Location jetty = spot("jetty_1");
         guest.teleport(jetty);
-        eventually(() -> boat(jetty).isPresent(), "no boat");
-        Boat boat = boat(jetty).orElseThrow();
-        // Long enough to reach the ground if it sinks
-        Thread.sleep(2000);
-        double surface = place(this.layout.spot("swim_1").orElseThrow().feet()).getY() + 0.5;
-        isTrue(this.server.at(jetty, () -> boat.getLocation().getY()) > surface, "it sinks");
-        Location berth = this.server.at(jetty, boat::getLocation);
-        Location first = middle(this.layout.spots(TownLayout.Kind.BUOY), 1);
-        float away = first.subtract(berth)
-                .toVector()
-                .setY(0)
-                .angle(berth.getDirection().setY(0));
-        isTrue(away < 0.1, "it does not look at the first gate but " + berth.getYaw());
-        this.server.at(jetty, () -> {
-            isTrue(!boat.isPersistent(), "it is saved");
-            isTrue(boat.addPassenger(guest.player()), "it is locked");
-            return true;
-        });
-        List<TownLayout.Spot> buoys = this.layout.spots(TownLayout.Kind.BUOY);
-        for (int i = 1; i < buoys.size(); i += 2) {
-            Location gate = middle(buoys, i);
-            // The way there leads past the other gates
-            for (int side : new int[] {-1, 1}) drive(guest, boat, gate.clone().add(side * (i < 6 ? 1.5 : -1.5), 0, 0));
-        }
+        new PondRaceChecks(this.server, this.earth, this.middle).lap(guest, jetty);
         counted(guest, step);
-        eventually(() -> !boat.isValid(), "the boat stays");
-        isTrue(guest.act(() -> guest.player().getVehicle()) == null, "still in it");
         eventually(() -> guest.act(guest::chat).contains("neue Bestzeit"), "no best time");
         BaseChecks.patiently(() -> board(jetty).contains("TownGuest"), "it is not on the board");
-    }
-
-    /** Of the gate between a buoy and the one before. */
-    private Location middle(List<TownLayout.Spot> buoys, int second) {
-        Location sum =
-                place(buoys.get(second - 1).feet()).add(place(buoys.get(second).feet()));
-        return new Location(this.earth, sum.getX() / 2, sum.getY() / 2 + 1, sum.getZ() / 2);
     }
 
     private String board(Location jetty) throws Exception {
@@ -353,19 +360,6 @@ final class TownMissionChecks {
                         .map(TextDisplay::text)
                         .map(PlainTextComponentSerializer.plainText()::serialize)
                         .collect(Collectors.joining()));
-    }
-
-    private Optional<Boat> boat(Location place) throws Exception {
-        return this.server.at(
-                place, () -> SpaceServerTest.nearby(place, Boat.class).stream().findFirst());
-    }
-
-    private void drive(TestPlayer guest, Boat boat, Location place) throws Exception {
-        CompletableFuture<Boolean> moved = guest.act(() -> boat.teleportAsync(
-                place, PlayerTeleportEvent.TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS));
-        isTrue(await(moved), "stuck at " + place.toVector());
-        // It looks where it is on every tick
-        Thread.sleep(200);
     }
 
     /** Four rewards are due, one for each visit. */

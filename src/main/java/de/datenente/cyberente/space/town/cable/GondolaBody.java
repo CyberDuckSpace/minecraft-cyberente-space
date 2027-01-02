@@ -61,8 +61,8 @@ final class GondolaBody {
      */
     private static final double MAX_GAP = 0.3;
 
-    /** Of the box around the cabin that takes the clicks: up to the fence of the platform. */
-    private static final float CLICK_WIDTH = 2.9f;
+    /** Of the box around the cabin that takes the clicks: over the fence and the gates, so one gets in with a click on them. */
+    private static final float CLICK_WIDTH = 4.3f;
 
     private final TownFixtures fixtures;
     private final TaskScheduler scheduler;
@@ -252,6 +252,11 @@ final class GondolaBody {
 
     Pig seat(int number) {
         return this.seats.get(number);
+    }
+
+    /** Beside the one who sits there. */
+    Location companionPlace(int number) {
+        return at(place(), GondolaModel.companion(GondolaModel.SEATS.get(number)));
     }
 
     /** -1 if it is no seat. */

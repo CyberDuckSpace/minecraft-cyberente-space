@@ -58,7 +58,7 @@ public final class TimesCorner {
     private static final String CAR_COLOR = "red";
 
     /** Nobody drives it. */
-    private static final int CAR_KMH = 1;
+    private static final LentCars.Kind CAR = new LentCars.Kind("sports", 1);
 
     private static final int LINE_WIDTH = 220;
 
@@ -117,7 +117,7 @@ public final class TimesCorner {
         if (!TickingPlace.isOpen(place)) return;
         if (things.car == null || things.car.isGone()) {
             if (things.car != null) things.car.takeBack();
-            things.car = this.cars.lend(place, CAR_COLOR, CAR_KMH, this.onClick).orElse(null);
+            things.car = this.cars.lend(place, CAR, CAR_COLOR, this.onClick).orElse(null);
             if (things.car != null) things.car.hold(true);
         }
         List<Location> places = GamesCorner.boards(place.getWorld());

@@ -24,11 +24,18 @@
 package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
 /** A car that somebody drives for a while, see {@link LentCars}. On its region, if nothing else is said. */
 public final class LentCar {
+
+    /** Until somebody stands beside it. */
+    private static final long GETTING_OUT_TICKS = 2;
 
     private final TaskScheduler scheduler;
     private final CarFleet fleet;
@@ -74,6 +81,43 @@ public final class LentCar {
     /** Whether it has to stand still, whatever its driver does. From any thread. */
     public void hold(boolean isHeld) {
         this.car.hold(isHeld);
+    }
+
+    public Location location() {
+        return this.car.seat().getLocation();
+    }
+
+    /** Something that only its driver sees in front of them comes along with it. */
+    public void carry(Entity thing) {
+        this.car.seat().addPassenger(thing);
+    }
+
+    /**
+     * Asks in every tick whether somebody still needs it, and takes it back if not.
+     *
+     * @param isNeeded on the region of the car
+     * @param onGone once, when it is not there any more
+     */
+    public void watch(BooleanSupplier isNeeded, Runnable onGone) {
+        this.scheduler.runOnTimer(
+                this.car.seat(),
+                timer -> {
+                    if (!isGone() && isNeeded.getAsBoolean()) return;
+                    timer.cancel();
+                    takeBack();
+                    onGone.run();
+                },
+                onGone,
+                1L,
+                1L);
+    }
+
+    /** Lets somebody out and takes them to another place. On their thread. */
+    public void bring(Player rider, Location place) {
+        rider.leaveVehicle();
+        // Whoever gets out is put beside it first
+        this.scheduler.runOnLater(
+                rider, () -> rider.teleportAsync(place, TeleportCause.PLUGIN), null, GETTING_OUT_TICKS);
     }
 
     /**

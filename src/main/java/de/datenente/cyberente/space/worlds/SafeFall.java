@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.worlds;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import java.util.function.Consumer;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -68,10 +69,14 @@ public final class SafeFall {
         scheduler.runOnTimer(player, task -> renew(task, player), null, RENEW_TICKS, RENEW_TICKS);
     }
 
-    /** Like {@link #start}, but fast until shortly before the ground. On the player's thread. */
-    public static void dive(TaskScheduler scheduler, Player player) {
+    /**
+     * Like {@link #start}, but fast until shortly before the ground. On the player's thread.
+     *
+     * @param onCatch runs when they are caught, again only if the ground goes away below them
+     */
+    public static void dive(TaskScheduler scheduler, Player player, Consumer<Player> onCatch) {
         slow(player);
-        Dive dive = new Dive(player.getLocation());
+        Dive dive = new Dive(player.getLocation(), onCatch);
         scheduler.runOnTimer(player, task -> dive.accept(task, player), null, DIVE_TICKS, DIVE_TICKS);
     }
 
@@ -82,11 +87,13 @@ public final class SafeFall {
     }
 
     private static final class Dive {
+        private final Consumer<Player> onCatch;
         private Location last;
         private boolean fast;
 
-        Dive(Location start) {
+        Dive(Location start, Consumer<Player> onCatch) {
             this.last = start;
+            this.onCatch = onCatch;
         }
 
         void accept(TaskHandle task, Player player) {
@@ -104,6 +111,7 @@ public final class SafeFall {
             if (this.fast) return;
             place.getWorld().spawnParticle(Particle.CLOUD, place, 12, 0.4, 0.1, 0.4, 0.05);
             place.getWorld().playSound(place, Sound.ENTITY_BREEZE_SLIDE, 0.6f, 1.4f);
+            this.onCatch.accept(player);
         }
 
         /** Blocks down to the ground, very many above the void. */

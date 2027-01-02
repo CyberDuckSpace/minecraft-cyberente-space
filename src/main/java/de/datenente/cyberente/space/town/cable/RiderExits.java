@@ -76,7 +76,12 @@ final class RiderExits implements Listener {
     private static List<Location> places(TownPlace town, World world, CableStation station, int seat) {
         List<BlockPos> here = station.exits();
         Stream<BlockPos> own = Stream.of(here.get(seat % here.size()));
-        return Stream.of(own, here.stream(), station.other().exits().stream())
+        return Stream.of(
+                        own,
+                        here.stream(),
+                        station.spareExits().stream(),
+                        station.other().exits().stream(),
+                        station.other().spareExits().stream())
                 .flatMap(places -> places)
                 .map(place -> place.plus(town.middle()))
                 .map(place -> new Location(world, place.x() + 0.5, place.y(), place.z() + 0.5))

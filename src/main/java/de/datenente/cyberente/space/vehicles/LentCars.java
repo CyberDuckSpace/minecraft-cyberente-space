@@ -45,8 +45,13 @@ import org.bukkit.inventory.EquipmentSlot;
  */
 public final class LentCars implements Listener {
 
-    /** The same for everybody. */
-    private static final String MODEL = "sports";
+    /**
+     * What is lent, so that it is the same for everybody.
+     *
+     * @param model in {@code vehicle-models.json}
+     * @param maxKmh its top speed
+     */
+    public record Kind(String model, int maxKmh) {}
 
     private final TaskScheduler scheduler;
     private final CarFleet fleet;
@@ -65,13 +70,12 @@ public final class LentCars implements Listener {
      * Puts a car there. On the region of the place, its chunk is loaded.
      *
      * @param color one of {@link CarColors#NAMES}
-     * @param maxKmh its top speed
      * @param onClick when somebody clicks it, on their thread
      * @return empty if there are no cars at the moment
      */
-    public Optional<LentCar> lend(Location place, String color, int maxKmh, Consumer<Player> onClick) {
+    public Optional<LentCar> lend(Location place, Kind kind, String color, Consumer<Player> onClick) {
         this.cars.values().removeIf(LentCar::isGone);
-        CarData data = new CarData(this.tag.models().orDefault(MODEL), color, CarData.USUAL_HORN, maxKmh);
+        CarData data = new CarData(this.tag.models().orDefault(kind.model()), color, CarData.USUAL_HORN, kind.maxKmh());
         Marker root = place.getWorld().spawn(place, Marker.class, marker -> {
             marker.setPersistent(false);
             VehicleRoot.turn(marker, place);

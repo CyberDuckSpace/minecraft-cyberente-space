@@ -31,7 +31,11 @@ import de.datenente.cyberente.space.town.residents.Ducks;
 import de.datenente.cyberente.space.upgrades.QuackPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
 /** What the inventions of Professor Zahnrad do, in all worlds. */
@@ -42,6 +46,7 @@ public final class InventionModule {
 
     /**
      * @param hasModels whether the resource pack of the server has them
+     * @param rides where a duckling stays while its owner rides in something that has a place for it
      * @param quackPower what the levels of the quackophone bring
      */
     public InventionModule(
@@ -51,10 +56,11 @@ public final class InventionModule {
             Ducks ducks,
             InventionRules rules,
             BooleanSupplier hasModels,
+            Function<Player, Optional<Location>> rides,
             Track<QuackPower> quackPower) {
         this.items = new InventionItems(messages);
         this.items.addTo(core.getExtraItems(), rules.enabled());
-        Ducklings ducklings = new Ducklings(ducks, messages, rules, hasModels);
+        Ducklings ducklings = new Ducklings(ducks, messages, rules, hasModels, rides);
         this.listeners = List.of(
                 new CraftingGuard(List.of(InventionGuard::isInvention)),
                 new InventionGuard(),

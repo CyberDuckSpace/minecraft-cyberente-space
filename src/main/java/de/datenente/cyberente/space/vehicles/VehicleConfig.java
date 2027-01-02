@@ -227,6 +227,10 @@ public class VehicleConfig extends BoundedConfig<VehicleObject> {
         return bounded("maxCarsPerChunk", this.getStorage().getMaxCarsPerChunk(), 1, MAX_CARS_PER_CHUNK);
     }
 
+    public boolean isBeamMovingPlayers() {
+        return this.getStorage().isBeamMovesPlayers();
+    }
+
     public int getMaxAnimalsInUfo() {
         return bounded("maxAnimalsInUfo", this.getStorage().getMaxAnimalsInUfo(), 1, MAX_ANIMALS_IN_UFO);
     }

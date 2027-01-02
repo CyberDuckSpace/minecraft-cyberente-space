@@ -24,6 +24,7 @@ verlassen hat (0 bis 43200, 0 = sofort).
 | `maxWaterSpeedKmh` | 5.76 | 1–100 | Autos im Wasser. Boote an Land fahren fest 3,6 km/h |
 | `maxCarsPerChunk` | 8 | 1–50 | Fahrzeuge je Chunk |
 | `maxAnimalsInUfo` | 6 | 1–12 | Tiere in einem UFO |
+| `beamMovesPlayers` | `true` | – | Piloten können auch Spieler im [Strahl](../features/ships.md#ufo) hoch und runter schieben; Tiere immer |
 | `recipes` | `false` | – | Autos und Boote lassen sich [craften](../recipes.md). Sonst gibt es sie nur im Shop und von Admins |
 | `shipRecipes` | `true` | – | dasselbe für UFO, Raumschiffe und Flugzeuge |
 | `horns` | siehe unten | – | sieben Hupen |

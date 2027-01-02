@@ -135,7 +135,7 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 - **Zum Spielen:** nur in der Space Station, mit den Spielen, die offen sind, und wer hinführt (`GamesModule.waiting`).
 - **Warp:** der Knopf erscheint nur, wenn der Warp offen ist, sonst steht dort, was fehlt.
 - **Angebot:** zeigt die Waren zum Ansehen wie `/shop base <basis>`.
-- **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, Bestzeiten und Begrüßung.
+- **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, das Teichrennen und die Begrüßung.
 - **Nicht entdeckte Nebenbasen** bleiben geheim: keine Vorschläge, dieselbe Antwort wie bei einem erfundenen Namen.
 
 ## Zeichen über dem Kopf

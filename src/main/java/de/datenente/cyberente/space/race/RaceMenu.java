@@ -30,24 +30,21 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.race.room.RaceSettings;
+import de.datenente.cyberente.space.race.room.RoomMenu;
 import de.datenente.cyberente.space.race.room.WaitingRoom;
 import de.datenente.cyberente.space.race.run.Races;
 import de.datenente.cyberente.space.race.times.TimesBoard;
 import de.datenente.cyberente.space.race.track.Course;
-import de.datenente.cyberente.space.race.track.StartGrid;
 import de.datenente.cyberente.space.race.track.TrackLength;
 import de.datenente.cyberente.space.race.track.TrackPlan;
 import de.datenente.cyberente.space.race.track.TrackTheme;
 import de.datenente.cyberente.space.race.track.TrackVariant;
 import de.datenente.cyberente.space.rooms.Room;
-import de.datenente.cyberente.space.rooms.Room.Member;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -56,25 +53,31 @@ final class RaceMenu {
 
     private final Messages messages;
     private final Menus menus;
-    private final WaitingRoom waiting;
-    private final Races races;
+    private final WaitingRoom<RaceSettings> waiting;
+    private final Races<RaceSettings> races;
     private final TimesBoard times;
     private final Cashier cashier;
+    private final RoomMenu<RaceSettings> rooms;
 
-    RaceMenu(Messages messages, Menus menus, WaitingRoom waiting, Races races, TimesBoard times, Cashier cashier) {
+    RaceMenu(
+            Messages messages,
+            Menus menus,
+            WaitingRoom<RaceSettings> waiting,
+            Races<RaceSettings> races,
+            TimesBoard times,
+            Cashier cashier) {
         this.messages = messages;
         this.menus = menus;
         this.waiting = waiting;
         this.races = races;
         this.times = times;
         this.cashier = cashier;
+        this.rooms = new RoomMenu<>(messages, menus, waiting, races, this::describe, this::overview);
     }
 
     /** What fits now: the race they drive, the one they wait for, or all open ones. */
     void open(Player player) {
-        UUID id = player.getUniqueId();
-        if (this.races.isRacing(id)) driving(player);
-        else this.waiting.rooms().of(id).ifPresentOrElse(room -> room(player, room), () -> overview(player));
+        this.rooms.open(player);
     }
 
     private MenuEntry button(String key, Material icon, Consumer<Player> onClick) {
@@ -82,15 +85,6 @@ final class RaceMenu {
     }
 
     // region Overview
-    private void driving(Player player) {
-        this.menus.show(
-                player,
-                Menu.list(this.messages.text("race.menu.title"))
-                        .button(button("race.menu.reset", Material.ENDER_PEARL, this.races::reset))
-                        .button(button("race.menu.give-up", Material.BARRIER, this.races::leave))
-                        .build());
-    }
-
     private void overview(Player player) {
         List<Room<RaceSettings>> open = this.waiting.rooms().openFor(player.getUniqueId());
         Menu.Builder menu = Menu.list(this.messages.text("race.menu.title"))
@@ -104,22 +98,8 @@ final class RaceMenu {
                         Material.CLOCK,
                         clicker -> settings(clicker, RaceSettings.USUAL, true, new MenuPlace())))
                 .button(button("race.menu.times", Material.GOLD_BLOCK, this::times));
-        for (Room<RaceSettings> room : open) {
-            menu.button(MenuEntry.of(
-                            this.messages.text(
-                                    "race.menu.room",
-                                    room.host().name(),
-                                    room.members().size(),
-                                    StartGrid.PLACES),
-                            icon(room.settings().plan().theme()),
-                            clicker -> join(clicker, room.id()))
-                    .withHint(describe(room.settings())));
-        }
+        this.rooms.addOpen(menu, open, settings -> icon(settings.plan().theme()));
         this.menus.show(player, menu.build());
-    }
-
-    private void join(Player player, UUID room) {
-        if (this.waiting.join(player, room)) open(player);
     }
 
     private void times(Player player) {
@@ -255,76 +235,4 @@ final class RaceMenu {
     }
     // endregion
 
-    // region Waiting room
-    private void room(Player player, Room<RaceSettings> room) {
-        List<Component> names = room.members().stream()
-                .<Component>map(member -> Component.text(member.name()))
-                .toList();
-        Menu.Builder menu = Menu.list(this.messages.text("race.menu.waiting"))
-                .text(describe(room.settings()))
-                .text(this.messages.text(
-                        "race.menu.members",
-                        room.members().size(),
-                        StartGrid.PLACES,
-                        Component.join(JoinConfiguration.commas(true), names)));
-        boolean isHost = room.isHost(player.getUniqueId());
-        boolean isAlone = room.members().size() < 2;
-        if (isHost) {
-            menu.button(button("race.menu.start", Material.LIME_CONCRETE, this.waiting::start)
-                    .withLocked(isAlone)
-                    .withHint(this.messages.text(isAlone ? "race.menu.start-alone" : "race.menu.start-hint")));
-            menu.button(button("race.menu.invite", Material.PAPER, this::invite));
-            if (!isAlone) menu.button(button("race.menu.kick", Material.IRON_BARS, this::kick));
-        } else {
-            menu.text(this.messages.text("race.menu.wait", room.host().name()));
-        }
-        menu.button(button("race.menu.leave", Material.BARRIER, this.waiting::leave));
-        this.menus.show(player, menu.build());
-    }
-
-    private void invite(Player host) {
-        Room<RaceSettings> room = this.waiting.rooms().of(host.getUniqueId()).orElse(null);
-        if (room == null) {
-            open(host);
-            return;
-        }
-        List<MenuEntry> guests = Bukkit.getOnlinePlayers().stream()
-                .filter(guest -> !room.contains(guest.getUniqueId()) && host.canSee(guest))
-                .filter(guest -> !this.races.isRacing(guest.getUniqueId()))
-                .map(guest -> MenuEntry.of(Component.text(guest.getName()), Material.PLAYER_HEAD, clicker -> {
-                    this.waiting.invite(clicker, guest);
-                    open(clicker);
-                }))
-                .toList();
-        choose(host, "race.menu.invite", "race.menu.invite-nobody", guests);
-    }
-
-    private void kick(Player host) {
-        List<Member> members =
-                this.waiting.rooms().of(host.getUniqueId()).map(Room::members).orElse(List.of());
-        List<MenuEntry> guests = members.stream()
-                .filter(member -> !member.id().equals(host.getUniqueId()))
-                .map(member -> MenuEntry.of(Component.text(member.name()), Material.PLAYER_HEAD, clicker -> {
-                    this.waiting.kick(clicker, member);
-                    open(clicker);
-                }))
-                .toList();
-        choose(host, "race.menu.kick", "race.menu.kick-nobody", guests);
-    }
-
-    private void choose(Player host, String titleKey, String emptyKey, List<MenuEntry> guests) {
-        if (guests.isEmpty()) {
-            this.messages.send(host, emptyKey);
-            open(host);
-            return;
-        }
-        this.menus.show(
-                host,
-                Menu.list(this.messages.text(titleKey))
-                        .searchable()
-                        .back(this::open)
-                        .buttons(guests)
-                        .build());
-    }
-    // endregion
 }
