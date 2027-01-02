@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps the things of Space out of all minigames and their items in: no portal, and none of the vehicles and boxes that carry
- * something into another world. Inventory, ender chest and purse are separated by Core; shops, auction house and races ask
+ * something into another world. Inventory and ender chest are separated by Core; shops, auction house and races ask
  * {@link SpaceMode#hasTrade} themselves. All of this also holds while a minigame is switched off.
  */
 public final class MinigameBorder implements Listener {
@@ -56,7 +56,7 @@ public final class MinigameBorder implements Listener {
     /** Of Core, CyberEnte and this plugin. */
     private static final String OWN_NAMESPACE = "cyberente";
 
-    /** Money of Core, which knows which item is from where. */
+    /** Money of Core, the same in all modes. */
     private static final NamespacedKey COIN = new NamespacedKey(OWN_NAMESPACE, "space_coin");
 
     private final Messages messages;

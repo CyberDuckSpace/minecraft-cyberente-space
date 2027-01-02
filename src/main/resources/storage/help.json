@@ -493,7 +493,7 @@
         "Gehst du nach dem Start, bleibt dein Einsatz im Topf. Gewinnt niemand, kommt er zurück.",
         { "type": "section", "text": "Gut zu wissen" },
         "Du beginnst mit leeren Händen. Nichts kommt mit hinein oder heraus.",
-        "Nur Coins auf der <yellow>/bank</yellow> gelten überall.",
+        "Deine Coins sind überall dieselben.",
         "Portale und Shops gibt es nicht."
       ]
     },
@@ -593,7 +593,7 @@
         "Gehst du nach dem Start, bleibt dein Einsatz im Topf. Gewinnt niemand, kommt er zurück.",
         { "type": "section", "text": "Gut zu wissen" },
         "Kommst du wieder, stehst du, wo du zuletzt warst.",
-        "Nichts kommt mit hinein oder heraus. Nur Coins auf der <yellow>/bank</yellow> gelten überall.",
+        "Nichts kommt mit hinein oder heraus. Deine Coins sind überall dieselben.",
         "Stirbst du, wachst du im Bett von dort auf oder am Start.",
         "Portale und Shops gibt es nicht."
       ]

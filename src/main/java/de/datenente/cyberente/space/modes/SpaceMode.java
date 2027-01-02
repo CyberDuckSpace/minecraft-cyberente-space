@@ -36,8 +36,8 @@ import org.bukkit.entity.Player;
 
 /**
  * The mode Space: the station, the planets and the races, for Core the main mode of the server. Which world and which player is in
- * which mode is only known by {@link PlayModes}; what this plugin has for Space alone asks here, and all its bookings take the
- * money from here. Minigames have inventories and money of their own, but none of this.
+ * which mode is only known by {@link PlayModes}; what this plugin has for Space alone asks here. Minigames have inventories of
+ * their own, but none of this. The money is the same everywhere; what is booked from here stands in the history as Space.
  */
 public final class SpaceMode {
 
@@ -46,8 +46,8 @@ public final class SpaceMode {
     private final Supplier<Optional<CoinItems>> coins;
 
     /**
-     * @param money of the main mode, empty while the money is switched off
-     * @param coins of the main mode, empty while there are no items with money
+     * @param money empty while the money is switched off
+     * @param coins empty while there are no items with money
      */
     public SpaceMode(PlayModes modes, Supplier<Optional<MoneyService>> money, Supplier<Optional<CoinItems>> coins) {
         this.modes = modes;
@@ -90,12 +90,12 @@ public final class SpaceMode {
         return this.modes.of(one).equals(this.modes.of(other));
     }
 
-    /** What players have in Space, also while they are in a minigame. Empty while the money is switched off. */
+    /** Empty while the money is switched off. */
     public Optional<MoneyService> money() {
         return this.money.get();
     }
 
-    /** Items with money of Space; they cannot be paid in anywhere else. */
+    /** Items with money. */
     public Optional<CoinItems> coins() {
         return this.coins.get();
     }

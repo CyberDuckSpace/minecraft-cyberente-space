@@ -114,7 +114,7 @@ final class LuckyChecks {
         this.server.check("who falls comes back to the start", this::falls);
         this.server.check("who dies comes back to the start", this::dies);
         new RoundChecks(this.server).lucky(world());
-        this.server.check("there is nothing of Space, and the purse is another one", this::closed);
+        this.server.check("there is nothing of Space, but the coins are the same", this::closed);
         this.server.check("nothing opens while the islands are in no mode", this::withoutMode);
         this.server.check("nothing opens after switching it off", () -> {
             this.server.space("disable " + SWITCH);
@@ -447,21 +447,20 @@ final class LuckyChecks {
                 return player.player().performCommand("shop");
             });
             eventually(() -> player.act(player::chat).contains("nur in Space"), "/shop is open");
-            if (SpaceServerTest.DATABASE) ownCoins(player.player().getUniqueId());
+            if (SpaceServerTest.DATABASE) sameCoins(player.player().getUniqueId());
         } finally {
             this.server.space("disable shop");
         }
     }
 
-    private static void ownCoins(UUID player) throws Exception {
+    private static void sameCoins(UUID player) throws Exception {
         MoneyService space =
                 JavaPlugin.getPlugin(CyberEnteCore.class).getMoney().orElseThrow();
         MoneyService here = space.of(player);
-        isTrue(here.mode().equals(MODE), "the purse is that of " + here.mode());
+        isTrue(here.mode().equals(MODE), "booked in " + here.mode());
         long before = await(space.balance(player));
-        long own = await(here.balance(player));
         await(here.deposit(player, 7, "test"));
-        isTrue(await(here.balance(player)) == own + 7, "nothing paid");
-        isTrue(await(space.balance(player)) == before, "the coins came to Space");
+        isTrue(await(here.balance(player)) == before + 7, "nothing paid");
+        isTrue(await(space.balance(player)) == before + 7, "Space has other coins");
     }
 }

@@ -39,7 +39,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
 
 /**
- * A minigame as a mode of Core: inventory, ender chest and purse of its own. Every world of the minigame is brought into it;
+ * A minigame as a mode of Core: inventory and ender chest of its own. Every world of the minigame is brought into it;
  * which worlds and players are in it is then only asked of {@link PlayModes}.
  */
 public final class MinigameMode implements Listener {

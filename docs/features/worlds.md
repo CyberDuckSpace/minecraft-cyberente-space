@@ -153,8 +153,8 @@ Im Südosten der Space Station steht für jedes Spiel jemand vor seiner Wand, nu
 Ein Klick führt hin, ebenso `/game` (Übersicht), `/menu` unter Spiele und `/game <spiel>`. Heraus geht es überall mit `/game leave`.
 
 - **Nachrüsten:** Die Ecke entsteht auch in Stationen, die es schon gibt, sobald eines der Spiele an ist (`lobby/GamesCorner`). Hat dort jemand gebaut, bleibt alles, wie es ist, und Felix und Tilda stehen nahe am Spawn.
-- **Eigener Spielmodus:** Lucky Block und Zufallsrezepte sind je ein [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar, eigener Endertruhe und eigener Tasche für Coins. **Die Bank ist überall dieselbe:** in einem Modus einzahlen, im anderen abheben. Startgeld, tägliche
-  Belohnung und Spielzeit gibt es je Spieler einmal, nicht je Modus. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Effekte
+- **Eigener Spielmodus:** Lucky Block und Zufallsrezepte sind je ein [Spielmodus](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/modes.md) mit eigenem Inventar und eigener Endertruhe. **Die Coins sind überall dieselben,** in der
+  Space Station, auf den Planeten, in den Spielen und bei den Rennen. Was zu Space gehört, geht dort nicht: Portale, Shop, Auktionshaus, Lager, Rennen, Missionslohn, Raumschiffe, Space-Geräte und ihre Rezepte. Effekte
   enden beim Verlassen. Beim Autorennen behält man, was man hat.
 
 ## Runden mit Einsatz
@@ -171,7 +171,7 @@ Mit `rounds` in Lucky Block und Zufallsrezepten: Alle zahlen ein, wer gewinnt, b
 
 - **Öffnen und mitspielen:** `/game lucky round`, `/game recipes round`, `/game` oder die Tafel auf der Terrasse. Wer öffnet, wählt Ziel und Einsatz (auch 0, keine Obergrenze). Bis zu 16 spielen mit. Nach 10 Minuten ohne Start
   schließt die Runde.
-- **Bezahlt wird beim Start,** aus der Tasche von Space. Wer zu wenig hat, spielt nicht mit.
+- **Bezahlt wird beim Start,** aus der Tasche. Wer zu wenig hat, spielt nicht mit.
 - **Mindestens zwei** müssen bezahlt haben und da sein, sonst fällt die Runde aus. Wer nach 20 Sekunden nicht da ist, tot ist oder in einem Fahrzeug sitzt, bleibt draußen und bekommt seinen Einsatz zurück.
 - **Gehen:** Bis zum „LOS!“ kommt der Einsatz zurück, danach bleibt er im Topf. Die Welt verlassen und ausloggen zählt als Gehen. Ist nur noch einer übrig, gewinnt er.
 - **Gleichstand:** Wer es in derselben Sekunde schafft oder gleich viele Punkte hat, teilt den Topf zu gleichen Teilen. Übrige Coins bekommt, wer zuerst beigetreten ist. Sind beim Überleben nach der Zeit noch mehrere da, teilen sie.
