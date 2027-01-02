@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
 public final class PutAway {
 
     /** The hotbar of who builds a camera flight with CyberEnte lies there: one after the other. */
-    private static final NamespacedKey CAMERA = new NamespacedKey("cyberente", "put_away");
+    private static final NamespacedKey CAMERA = new NamespacedKey("cyberente", "camera_put_away");
 
     private static final NamespacedKey THINGS = SpaceKeys.of("put_away");
 
