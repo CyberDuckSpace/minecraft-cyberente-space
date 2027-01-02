@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import de.datenente.cyberente.utils.configuration.JsonFiles;
 import java.util.List;
 import java.util.logging.Logger;
@@ -116,7 +117,7 @@ class ShopUpdateTest {
         JsonObject own = bundled.deepCopy();
         JsonElement market = groups(own).removeLast();
         assertEquals("Entenmarkt", market.getAsJsonObject().get("name").getAsString());
-        own.getAsJsonArray("news").asList().removeLast();
+        own.getAsJsonArray("news").asList().remove(new JsonPrimitive("Entenmarkt"));
         groups(own).remove(1);
         groups(own).getFirst().getAsJsonObject().addProperty("name", "Meins");
         List<JsonElement> before = List.copyOf(groups(own));
@@ -149,7 +150,8 @@ class ShopUpdateTest {
                 })
                 .toList();
         for (JsonElement entry : bundled.getAsJsonArray("news")) {
-            assertTrue(names.contains(entry.getAsString()), entry.getAsString());
+            String news = entry.getAsString();
+            assertTrue(names.contains(news) || news.equals(ShopUpdate.SYMBOLS), news);
         }
     }
 }

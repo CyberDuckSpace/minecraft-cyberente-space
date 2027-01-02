@@ -2,7 +2,7 @@
   "groups": [
     {
       "name": "Grundausstattung",
-      "icon": "bread",
+      "icon": "symbol:basics",
       "stations": ["lobby", "earth", "nether", "end", "verdania"],
       "items": [
         { "item": "lead", "price": 5 },
@@ -18,7 +18,7 @@
     },
     {
       "name": "Raumanzug",
-      "icon": "suit_helmet",
+      "icon": "symbol:space_suit",
       "stations": ["lobby"],
       "items": [
         { "item": "suit_leather_helmet", "price": 30 },
@@ -49,7 +49,7 @@
     },
     {
       "name": "Autos und Boote",
-      "icon": "vehicle:classic",
+      "icon": "symbol:vehicles",
       "stations": ["lobby", "earth"],
       "items": [
         { "item": "vehicle:compact", "price": 350 },
@@ -64,7 +64,7 @@
     },
     {
       "name": "Frachtboxen",
-      "icon": "cargo_box_large",
+      "icon": "symbol:cargo",
       "stations": ["lobby"],
       "items": [
         { "item": "cargo_box_small", "price": 100 },
@@ -73,7 +73,7 @@
     },
     {
       "name": "Raumschiffe und Raumauto",
-      "icon": "ship_scout",
+      "icon": "symbol:spaceships",
       "stations": ["moon"],
       "items": [
         { "item": "vehicle:rover", "price": 1000 },
@@ -86,7 +86,7 @@
     },
     {
       "name": "Flugzeuge",
-      "icon": "plane_sport",
+      "icon": "symbol:planes",
       "stations": ["moon", "end"],
       "items": [
         { "item": "plane_sport", "price": 1500 },
@@ -97,7 +97,7 @@
     },
     {
       "name": "Werkzeug",
-      "icon": "iron_pickaxe",
+      "icon": "symbol:tools",
       "stations": ["moon"],
       "items": [
         { "item": "iron_pickaxe", "price": 15 },
@@ -107,7 +107,7 @@
     },
     {
       "name": "Mining",
-      "icon": "mining_drill",
+      "icon": "symbol:mining",
       "stations": ["earth"],
       "items": [
         { "item": "mining_drill", "price": 300 },
@@ -116,7 +116,7 @@
     },
     {
       "name": "Kampf",
-      "icon": "laser_gun",
+      "icon": "symbol:combat",
       "stations": ["mars", "nether", "verdania"],
       "items": [
         { "item": "energy_blade", "price": 120 },
@@ -137,7 +137,7 @@
     },
     {
       "name": "Strom",
-      "icon": "energy_cell",
+      "icon": "symbol:power",
       "stations": ["lobby", "earth", "moon", "mars", "nether", "end", "verdania"],
       "items": [
         { "item": "energy_cell", "price": 20 },
@@ -146,7 +146,7 @@
     },
     {
       "name": "Entenmarkt",
-      "icon": "water_lily_tea",
+      "icon": "symbol:duck_market",
       "stations": ["quakenburg"],
       "items": [
         { "item": "water_lily_tea", "price": 3 },
@@ -212,5 +212,5 @@
       }
     ]
   },
-  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining", "Strom", "Entenmarkt"]
+  "news": ["Flugzeuge: end", "Kampf: laser_rifle", "Mining", "Strom", "Entenmarkt", "icons: symbols"]
 }

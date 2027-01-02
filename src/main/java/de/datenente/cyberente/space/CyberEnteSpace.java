@@ -52,6 +52,7 @@ import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetModule;
@@ -206,8 +207,9 @@ public final class CyberEnteSpace extends JavaPlugin {
                 new NpcMarkers(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         context.listen(markers);
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
+        PackPictures pictures = new PackPictures(viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         npcs.start();
-        TradeSetup tradeSetup = new TradeSetup(context, moon, markers);
+        TradeSetup tradeSetup = new TradeSetup(context, moon, markers, pictures);
         GamesModule games = worlds.games(lobby, npcs, gear.pack()::hasGames, tradeSetup::stakes);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
         this.trade = tradeSetup;

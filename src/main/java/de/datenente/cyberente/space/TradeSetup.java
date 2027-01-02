@@ -44,6 +44,7 @@ import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.payments.Cashier;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.payments.Payouts;
 import de.datenente.cyberente.space.payments.SQLPayout;
 import de.datenente.cyberente.space.planets.PlanetStation;
@@ -81,8 +82,9 @@ final class TradeSetup {
     private @Nullable StationBases bases;
     private @Nullable StationChestModule stationChest;
     private @Nullable Stakes stakes;
+    private final PackPictures pictures;
 
-    TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers) {
+    TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers, PackPictures pictures) {
         this.context = context;
         this.moon = moon;
         this.markers = markers;
@@ -93,6 +95,7 @@ final class TradeSetup {
         CyberEnteCore core = this.context.core();
         this.context.listen(new KindMarker(
                 core.getNpcs(),
+        this.pictures = pictures;
                 this.markers,
                 Npcs.BANK_KIND,
                 NpcMarker.BANK,
@@ -118,6 +121,7 @@ final class TradeSetup {
                 pads,
                 planets,
                 bases.directory(),
+                this.pictures,
                 () -> Objects.requireNonNull(this.storage).connection());
     }
 

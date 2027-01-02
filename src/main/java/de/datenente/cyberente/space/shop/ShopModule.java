@@ -45,6 +45,7 @@ import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
 import de.datenente.cyberente.space.npc.NpcSkin;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.suit.SuitRules;
@@ -87,6 +88,7 @@ public final class ShopModule {
             Messages messages,
             Features features,
             StationNpcs npcs,
+            PackPictures pictures,
             SuitRules suits) {}
 
     private final Services services;
@@ -173,6 +175,7 @@ public final class ShopModule {
                         nova::isNear,
                         this.stations,
                         core.getResourcePackPlayers()::hasPack,
+                        services.pictures(),
                         services.suits()));
         window.set(menu);
         this.menu = menu;
