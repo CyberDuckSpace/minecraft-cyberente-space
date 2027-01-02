@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
@@ -277,6 +278,14 @@ final class TownMissionChecks {
                 .toList();
     }
 
+    /** Without letters and parcels: another mission goes on, and somebody may hand them out again. */
+    private static long parts(TestPlayer guest) {
+        return Arrays.stream(guest.player().getInventory().getContents())
+                .filter(item -> item != null && item.getType() == Material.PAPER)
+                .filter(item -> Gear.run(item).isEmpty())
+                .count();
+    }
+
     private void repairs(TestPlayer guest) throws Exception {
         accept(guest, REPAIRS);
         Assignment step = step(guest);
@@ -300,7 +309,7 @@ final class TownMissionChecks {
             return true;
         });
         counted(guest, step);
-        isTrue(guest.act(() -> count(guest, Material.PAPER)) == 0, "the parts are back");
+        isTrue(guest.act(() -> parts(guest)) == 0, "the parts are back");
         repairsForNothing(guest);
     }
 

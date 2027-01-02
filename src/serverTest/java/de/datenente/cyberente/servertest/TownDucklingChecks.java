@@ -30,6 +30,7 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.cable.CableStation;
 import de.datenente.cyberente.space.town.inventions.Invention;
+import java.util.Comparator;
 import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -116,11 +117,13 @@ final class TownDucklingChecks {
                 .toList();
     }
 
-    /** He has no pack, so he sees a chick. */
+    /** He has no pack, so he sees a chick. The nearest comes first: families of the town walk below the cable. */
     private static List<Chicken> ducklings(TestPlayer guest) {
         Player player = guest.player();
         return player.getLocation().getNearbyEntitiesByType(Chicken.class, 16).stream()
                 .filter(chick -> !chick.isAdult() && player.canSee(chick) && !chick.isInvisible())
+                .sorted(Comparator.comparingDouble(
+                        chick -> chick.getLocation().distanceSquared(player.getLocation())))
                 .toList();
     }
 
