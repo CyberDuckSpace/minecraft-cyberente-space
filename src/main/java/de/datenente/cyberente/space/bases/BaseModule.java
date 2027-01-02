@@ -222,8 +222,8 @@ public final class BaseModule implements PlaceList {
     }
 
     /** {@code /bases}. */
-    public Command command(BaseActions actions) {
-        return new SwitchedCommand(new BasesCommand(actions, this.services.messages()), this::isOn);
+    public Command command(BaseActions actions, BaseAdmin admin) {
+        return new SwitchedCommand(new BasesCommand(actions, admin, this.services.messages()), this::isOn);
     }
 
     /** All protected bases, with the main stations. */

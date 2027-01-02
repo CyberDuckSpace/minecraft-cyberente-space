@@ -33,7 +33,9 @@ import de.datenente.cyberente.space.moon.station.Runways;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.warps.StationWarps;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -100,6 +102,19 @@ public final class BaseDirectory {
             all.addAll(sideBases(world));
         }
         return List.copyOf(all);
+    }
+
+    /** By one of the names players type, also one nobody has found yet. If several worlds have it, the one in this world. */
+    public Optional<OfficialBase> find(String typed, World here) {
+        String wanted = typed.toLowerCase(Locale.ROOT);
+        return all().stream()
+                .filter(base -> KnownBases.names(base).contains(wanted))
+                .min(Comparator.comparing(base -> !base.place().getWorld().equals(here)));
+    }
+
+    /** What players type for each of them. */
+    public List<String> names() {
+        return all().stream().map(KnownBases::word).distinct().toList();
     }
 
     /** Where the main station of this world is. */

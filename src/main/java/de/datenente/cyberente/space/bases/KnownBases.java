@@ -108,7 +108,7 @@ final class KnownBases {
     }
 
     /** The word first, then what means it as well: a side base by its warp, a main station by its planet. */
-    private static List<String> names(OfficialBase base) {
+    static List<String> names(OfficialBase base) {
         return switch (base.kind()) {
             case MAIN ->
                 Stream.concat(Stream.of(base.id()), Planet.of(base.place().getWorld()).map(Planet::id).stream())

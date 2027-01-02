@@ -28,6 +28,7 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
+import de.datenente.cyberente.space.bases.BaseAdmin;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
@@ -55,6 +56,7 @@ public final class StorageModule {
     private final String server;
     private final Deliveries deliveries;
     private final CrateStorage crates;
+    private final BaseAdmin chestAdmin;
 
     /**
      * Opens the database, blocks until connected or failed.
@@ -89,6 +91,11 @@ public final class StorageModule {
                 new StorageTill(logger, scheduler, messages, this.database, config.own(), SpaceMode.of(core)::money);
         StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
         listen(plugin, new StorageListener(messages, new ChestClicks(messages, bases), menu, this.desk, enabled));
+        // Also while it is off: they stay what they are
+        StorageChests chests = new StorageChests(bases);
+        new BuiltChests(scheduler, bases, chests).start();
+        listen(plugin, new ChestGuard(bases, chests));
+        this.chestAdmin = new ChestAdmin(messages, bases, chests);
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);
         listen(plugin, recovery);
@@ -102,6 +109,11 @@ public final class StorageModule {
     /** For other parts that have items for a player. */
     public StorageService service() {
         return this.database;
+    }
+
+    /** Says which chests open the storage. */
+    public BaseAdmin chestAdmin() {
+        return this.chestAdmin;
     }
 
     /** With the entities of the storage and the others. */
