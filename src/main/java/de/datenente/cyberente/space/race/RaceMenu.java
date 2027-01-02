@@ -29,8 +29,6 @@ import de.datenente.cyberente.menu.MenuPlace;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.payments.Cashier;
-import de.datenente.cyberente.space.race.room.RaceRoom;
-import de.datenente.cyberente.space.race.room.RaceRoom.Member;
 import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.room.WaitingRoom;
 import de.datenente.cyberente.space.race.run.Races;
@@ -41,6 +39,8 @@ import de.datenente.cyberente.space.race.track.TrackLength;
 import de.datenente.cyberente.space.race.track.TrackPlan;
 import de.datenente.cyberente.space.race.track.TrackTheme;
 import de.datenente.cyberente.space.race.track.TrackVariant;
+import de.datenente.cyberente.space.rooms.Room;
+import de.datenente.cyberente.space.rooms.Room.Member;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -92,7 +92,7 @@ final class RaceMenu {
     }
 
     private void overview(Player player) {
-        List<RaceRoom> open = this.waiting.rooms().openFor(player.getUniqueId());
+        List<Room<RaceSettings>> open = this.waiting.rooms().openFor(player.getUniqueId());
         Menu.Builder menu = Menu.list(this.messages.text("race.menu.title"))
                 .text(this.messages.text(open.isEmpty() ? "race.menu.none-open" : "race.menu.open"))
                 .button(button(
@@ -104,7 +104,7 @@ final class RaceMenu {
                         Material.CLOCK,
                         clicker -> settings(clicker, RaceSettings.USUAL, true, new MenuPlace())))
                 .button(button("race.menu.times", Material.GOLD_BLOCK, this::times));
-        for (RaceRoom room : open) {
+        for (Room<RaceSettings> room : open) {
             menu.button(MenuEntry.of(
                             this.messages.text(
                                     "race.menu.room",
@@ -256,7 +256,7 @@ final class RaceMenu {
     // endregion
 
     // region Waiting room
-    private void room(Player player, RaceRoom room) {
+    private void room(Player player, Room<RaceSettings> room) {
         List<Component> names = room.members().stream()
                 .<Component>map(member -> Component.text(member.name()))
                 .toList();
@@ -283,7 +283,7 @@ final class RaceMenu {
     }
 
     private void invite(Player host) {
-        RaceRoom room = this.waiting.rooms().of(host.getUniqueId()).orElse(null);
+        Room<RaceSettings> room = this.waiting.rooms().of(host.getUniqueId()).orElse(null);
         if (room == null) {
             open(host);
             return;
@@ -300,11 +300,8 @@ final class RaceMenu {
     }
 
     private void kick(Player host) {
-        List<Member> members = this.waiting
-                .rooms()
-                .of(host.getUniqueId())
-                .map(RaceRoom::members)
-                .orElse(List.of());
+        List<Member> members =
+                this.waiting.rooms().of(host.getUniqueId()).map(Room::members).orElse(List.of());
         List<MenuEntry> guests = members.stream()
                 .filter(member -> !member.id().equals(host.getUniqueId()))
                 .map(member -> MenuEntry.of(Component.text(member.name()), Material.PLAYER_HEAD, clicker -> {

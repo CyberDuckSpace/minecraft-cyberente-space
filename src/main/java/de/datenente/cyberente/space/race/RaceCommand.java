@@ -27,9 +27,10 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.commands.brigadier.TreeCommand;
 import de.datenente.cyberente.messages.Messages;
-import de.datenente.cyberente.space.race.room.RaceRoom;
+import de.datenente.cyberente.space.race.room.RaceSettings;
 import de.datenente.cyberente.space.race.room.WaitingRoom;
 import de.datenente.cyberente.space.race.run.Races;
+import de.datenente.cyberente.space.rooms.Room;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Locale;
@@ -102,7 +103,7 @@ final class RaceCommand extends Command implements TreeCommand {
             this.menu.open(player);
             return;
         }
-        Optional<RaceRoom> room = Optional.ofNullable(Bukkit.getPlayerExact(args[1]))
+        Optional<Room<RaceSettings>> room = Optional.ofNullable(Bukkit.getPlayerExact(args[1]))
                 .flatMap(host -> this.waiting.rooms().of(host.getUniqueId()));
         if (room.isEmpty()) this.messages.send(player, "race.room.gone");
         else if (this.waiting.join(player, room.get().id())) this.menu.open(player);
