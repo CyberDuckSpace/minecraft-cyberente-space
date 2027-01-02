@@ -43,7 +43,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -163,17 +162,14 @@ final class TutorialListener implements Listener {
     // endregion
 
     // region Guide
-    /** First: the leader who stands there anyway would open his missions. */
+    /**
+     * First: the leader who stands there anyway would open his missions. A click with its position is the same event, so there must
+     * not be a second handler for it that cancels it before.
+     */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
         boolean isClick = takes(event.getPlayer(), event.getRightClicked(), event);
         if (isClick && event.getHand() == EquipmentSlot.HAND) this.questions.clicked(event.getPlayer());
-    }
-
-    /** The same click again, with the position. */
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onInteractAt(PlayerInteractAtEntityEvent event) {
-        takes(event.getPlayer(), event.getRightClicked(), event);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
