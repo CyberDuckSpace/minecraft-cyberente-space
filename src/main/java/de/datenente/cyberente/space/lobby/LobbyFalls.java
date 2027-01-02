@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.lobby.FallCount.Help;
 import de.datenente.cyberente.space.worlds.WorldChangedEvent;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +50,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps players inside the {@link LobbyBounds}. Who falls off is thrown up and back onto the station, to where they stood
- * last; who flies or glides out is pushed back. The third time in a row they go to the spawn.
+ * last; who flies or glides out is pushed back. The third time in a row they are
+ * teleported there, the time after that to the spawn.
  *
  * <p>A throw has two parts: straight up beside the station, and from the highest point over to the place. In one go they
  * would hit the station from below, see {@link ThrowArc}. With a slow connection a player falls on until the throw arrives
@@ -184,12 +186,17 @@ public final class LobbyFalls implements Listener {
 
     // region Outside
     private void outside(Player player, Visit visit, Location to) {
-        if (visit.falls.fall(this.clock.getAsLong())) {
-            toSpawn(player);
-            return;
+        switch (visit.falls.fall(this.clock.getAsLong())) {
+            case THROW -> {
+                if (player.isFlying() || player.isGliding()) push(player, to);
+                else throwUp(player, visit, to);
+            }
+            case TELEPORT -> {
+                if (visit.safe == null) toSpawn(player);
+                else putBack(player, visit);
+            }
+            case SPAWN -> toSpawn(player);
         }
-        if (player.isFlying() || player.isGliding()) push(player, to);
-        else throwUp(player, visit, to);
     }
 
     private void toSpawn(Player player) {
@@ -258,7 +265,7 @@ public final class LobbyFalls implements Listener {
     private void checkArrival(Player player, Visit visit, long fall) {
         if (this.visits.get(player.getUniqueId()) != visit) return;
         if (visit.falls.isBack() || visit.falls.lastFall() != fall) return;
-        if (visit.falls.fall(this.clock.getAsLong())) toSpawn(player);
+        if (visit.falls.fall(this.clock.getAsLong()) == Help.SPAWN) toSpawn(player);
         else putBack(player, visit);
     }
 

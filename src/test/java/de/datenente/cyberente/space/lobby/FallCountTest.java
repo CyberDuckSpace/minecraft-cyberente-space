@@ -23,9 +23,11 @@
  */
 package de.datenente.cyberente.space.lobby;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.datenente.cyberente.space.lobby.FallCount.Help;
 import org.junit.jupiter.api.Test;
 
 class FallCountTest {
@@ -33,12 +35,14 @@ class FallCountTest {
     private final FallCount falls = new FallCount();
 
     @Test
-    void theThirdFallIsOneTooMany() {
-        assertFalse(this.falls.fall(0));
+    void twiceThrownThenTeleportedThenToTheSpawn() {
+        assertEquals(Help.THROW, this.falls.fall(0));
         this.falls.arrive(3_000);
-        assertFalse(this.falls.fall(10_000));
+        assertEquals(Help.THROW, this.falls.fall(10_000));
         // Never touched the ground
-        assertTrue(this.falls.fall(13_000));
+        assertEquals(Help.TELEPORT, this.falls.fall(13_000));
+        this.falls.arrive(13_000);
+        assertEquals(Help.SPAWN, this.falls.fall(20_000));
     }
 
     @Test
@@ -47,9 +51,9 @@ class FallCountTest {
         this.falls.fall(5_000);
         this.falls.arrive(8_000);
         this.falls.arrive(37_000);
-        assertFalse(this.falls.fall(8_000 + FallCount.FORGET_AFTER));
-        assertFalse(this.falls.fall(60_000));
-        assertTrue(this.falls.fall(62_000));
+        assertEquals(Help.THROW, this.falls.fall(8_000 + FallCount.FORGET_AFTER));
+        assertEquals(Help.THROW, this.falls.fall(60_000));
+        assertEquals(Help.TELEPORT, this.falls.fall(62_000));
     }
 
     @Test
