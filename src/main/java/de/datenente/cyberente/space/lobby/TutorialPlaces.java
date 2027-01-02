@@ -33,7 +33,7 @@ import org.bukkit.World;
 public enum TutorialPlaces {
     CRYSTAL(at(5, 1, 3)),
     /** In the air beside the model of Mars. */
-    TARGETS(at(-3, 2, 7), at(3, 3, 7), at(-1, 5, 8)),
+    TARGETS(at(-3, 2, 7), at(3, 3, 7), at(1, 6, 7)),
     /** One of them: behind the models and beside the doors. */
     HIDEOUTS(at(0, 1, 9), at(9, 1, 0), at(-9, 1, 0), at(6, 1, -6)),
     PLANTS(at(-5, 1, 3), at(-5, 1, -3), at(-3, 1, 5));

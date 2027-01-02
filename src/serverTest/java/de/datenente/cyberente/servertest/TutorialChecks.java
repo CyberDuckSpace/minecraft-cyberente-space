@@ -30,6 +30,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lobby.LobbyHome;
+import de.datenente.cyberente.space.lobby.TutorialPlaces;
 import de.datenente.cyberente.space.lobby.TutorialSpot;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.suit.SuitItems;
@@ -46,11 +47,15 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Villager;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -91,6 +96,7 @@ final class TutorialChecks {
         check("who sees it again gets nothing twice", this::givesOnce);
         check("who leaves out stops gets the pack once he has made up for them", this::packNeedsAll);
         check("a side tutorial is one stop, and the main one goes on where it was", this::teachesMore);
+        check("each side tutorial has a task of its own, and nothing of it stays", this::doesSideTasks);
         check("without room the pack waits, also after a disconnect", this::packWaits);
         check("a click asks before a stop is skipped, a hit before the end", this::asks);
         check("/tutorial cancel ends it at once, and its menu has a button for it", this::cancels);
@@ -374,6 +380,97 @@ final class TutorialChecks {
             command(guest, "tutorial");
             eventually(() -> dialog(guest).contains("Weitermachen: Der Raumanzug"), "he cannot go on there");
         }
+    }
+
+    private void doesSideTasks() throws Exception {
+        try (TestPlayer guest = knowing("TutorialTasks");
+                TestPlayer other = TestPlayer.joined(this.server, "TutorialOther")) {
+            other.teleport(TutorialSpot.MOON_MODEL.guest(lobby()));
+            side(guest, "Mond", "geliehenen Bergbau-Laser", () -> {
+                isTrue(guest.act(() -> lent(guest)) == 1, "nothing is lent");
+                Interaction crystal = onlyFor(guest, TutorialPlaces.CRYSTAL).getFirst();
+                isTrue(!other.act(() -> other.player().canSee(crystal)), "others can click it");
+                for (int i = 0; i < 5; i++) {
+                    guest.act(() -> {
+                        guest.hit(crystal);
+                        return true;
+                    });
+                    Thread.sleep(400);
+                }
+            });
+            side(guest, "Mars", "geliehenen Waffe", () -> {
+                for (Interaction target : onlyFor(guest, TutorialPlaces.TARGETS)) {
+                    guest.act(() -> {
+                        Location eyes = guest.player().getEyeLocation();
+                        eyes.setDirection(target.getBoundingBox().getCenter().subtract(eyes.toVector()));
+                        guest.player().setRotation(eyes.getYaw(), eyes.getPitch());
+                        guest.player()
+                                .getServer()
+                                .getPluginManager()
+                                .callEvent(new PlayerInteractEvent(
+                                        guest.player(),
+                                        Action.LEFT_CLICK_AIR,
+                                        guest.player().getInventory().getItemInMainHand(),
+                                        null,
+                                        BlockFace.SELF,
+                                        EquipmentSlot.HAND));
+                        return true;
+                    });
+                    Thread.sleep(400);
+                }
+            });
+            side(guest, "Erde", "versteckt sich eine Ente", () -> click(guest, TutorialPlaces.HIDEOUTS));
+            side(guest, "Verdania", "leuchtenden Blumen", () -> click(guest, TutorialPlaces.PLANTS));
+        }
+    }
+
+    private void side(TestPlayer guest, String world, String task, ServerTestPlugin.Check work) throws Exception {
+        forget(guest);
+        command(guest, "tutorial");
+        press(guest, "Nebentutorial " + world);
+        BaseChecks.patiently(() -> chat(guest).contains(task), world + ": no task");
+        work.run();
+        eventually(() -> chat(guest).contains("Sehr gut"), world + ": it does not count");
+        BaseChecks.patiently(() -> chat(guest).contains("noch mehr zu lernen"), world + ": it does not end");
+        eventually(() -> isFree(guest), world + ": he is not released");
+        isTrue(guest.act(() -> lent(guest)) == 0, world + ": he keeps what was lent");
+        for (TutorialPlaces places : TutorialPlaces.values()) {
+            eventually(() -> privateOnes(places).isEmpty(), world + ": something stays at " + places);
+        }
+    }
+
+    private void click(TestPlayer guest, TutorialPlaces places) throws Exception {
+        for (Interaction thing : onlyFor(guest, places)) {
+            guest.teleport(thing.getLocation().add(1, 0, 0));
+            guest.act(() -> {
+                guest.rightClick(thing);
+                return true;
+            });
+            Thread.sleep(400);
+        }
+    }
+
+    private List<Interaction> onlyFor(TestPlayer guest, TutorialPlaces places) throws Exception {
+        eventually(() -> !privateOnes(places).isEmpty(), "nothing at " + places);
+        Thread.sleep(500);
+        List<Interaction> found = privateOnes(places);
+        for (Interaction one : found) {
+            isTrue(guest.act(() -> guest.player().canSee(one)), "he cannot click it at " + places);
+        }
+        return found;
+    }
+
+    private List<Interaction> privateOnes(TutorialPlaces places) throws Exception {
+        List<Interaction> found = new ArrayList<>();
+        for (Location corner : places.in(lobby())) {
+            Location middle = corner.add(0.5, 0.5, 0.5);
+            found.addAll(this.server.at(
+                    middle,
+                    () -> middle.getNearbyEntitiesByType(Interaction.class, 0.8).stream()
+                            .filter(one -> !one.isVisibleByDefault())
+                            .toList()));
+        }
+        return found;
     }
 
     private static void sawAll(TestPlayer guest) throws Exception {
