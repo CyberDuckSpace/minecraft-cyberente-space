@@ -5,7 +5,7 @@
 **Missionsleiter:** Luna (Mondstation), Gaia (Erdstation), Ares (Marsstation), Silva ([Verdania](worlds.md#verdania)), Orion (Space Station, neben dem Spawn), Mathilde (vor dem Rathaus von
 [Quakenburg](duck-town.md#missionen)). Rechtsklick öffnet ihre Missionen, `/mission` die angenommenen.
 
-Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items, Erfahrung und Space Coins ([Auszahlung](#belohnung-ins-lager)). Fortschritt gilt
+Eine Mission hat drei Stufen, die letzte geht beliebig oft („Die Stadt der Enten“ gibt es nur einmal). Belohnung sind Items, Erfahrung und Space Coins ([Auszahlung](#belohnung-ins-lager)). Fortschritt gilt
 [je Server](../configuration/database.md#daten-je-server) oder Gruppe von `missions`.
 
 ## Alle Missionen
@@ -44,6 +44,10 @@ Eine Mission hat drei Stufen, die letzte geht beliebig oft. Belohnung sind Items
 | Glitzerfedern suchen | Mathilde | Bergung | 3, 5, 8 | 10, 25, 40 | sofort |
 | Teichrennen | Mathilde | Transport | 1, 2, 3 | 15, 28, 40 | Transport Level 2 |
 | Es klemmt und klappert | Mathilde | Bergung | 1, 2, 3 | 40, 72, 100 | Bergung Level 2 |
+| Die Stadt der Enten | Gaia | Transport | 1 | 25 | sofort, diese und die nächsten drei mit [`baseDiscovery`](stations.md#basen-entdecken) |
+| Weiße Flecken auf der Karte | Luna | Transport | 1, 1, 2 | 25, 40, 70 | sofort |
+| Spuren im Sand | Ares | Transport | 1, 1, 2 | 25, 40, 70 | sofort |
+| Das Versteck der Piraten | Luna | Kampf | 3, 5, 7 | 35, 60, 95 | 1 Stufe Piraten vertreiben |
 
 ### Regeln
 
@@ -83,7 +87,7 @@ bei welcher zählt, steht im Menü und ist [einstellbar](../configuration/missio
 | Mondkühe retten | nach 20 Minuten |
 | Gefangene befreien, Seltene Tiere retten | nach 30 Minuten, oder wenn ein befreiter Gefangener oder ein Tier stirbt |
 | Die letzten ihrer Art | nach 45 Minuten, oder wenn ein Tier stirbt |
-| Piraten vertreiben, Wächter ausschalten, Banditen vertreiben | wenn der Spieler im Umkreis von 64 Blöcken um das Ziel stirbt |
+| Piraten vertreiben, Wächter ausschalten, Banditen vertreiben, Das Versteck der Piraten | wenn der Spieler im Umkreis von 64 Blöcken um das Ziel stirbt |
 | Container, Triebwerk, Satellit, Hilfsgüter | wenn der Frachter mit dem Objekt zerstört oder eingepackt wird |
 
 Die Restzeit steht in der Seitenleiste und läuft nur, solange jemand die Mission verfolgt; einen Neustart übersteht sie. Für weite Ziele gibt es mehr Zeit.
@@ -103,6 +107,9 @@ Jeder hat sein eigenes Ziel, es hängt an Spieler und Stufe. Bauten am Ziel erse
   Marsstation. Spieler können sie nicht verletzen, alles andere schon, solange die Mission daran scheitern kann. Das Rettungsschiff nimmt sie mit.
 - **Seltene Tiere retten:** genauso mit drei Wilderern und der Station auf Verdania. Die Tiere sind nur für die Mission da: nicht füttern, zähmen oder behalten. Bei „Die letzten ihrer Art“ sind
   es bis zu 1000 Blöcke.
+- **Basen entdecken:** Der Kompass zeigt zu einer Basis, die der Spieler nicht kennt. Dort zählt es von selbst, mitgebrachte Items gehen dabei weg (Quakenburg: 8 Brote). In der Party richtet sich das
+  Ziel nach dem, der zuerst nachschaut.
+- **Das Versteck der Piraten:** ein Lager 70 bis 95 Blöcke neben einer unbekannten Nebenbasis. Sind alle besiegt, kennt der Spieler die Basis.
 - **Fracht liefern:** abwechselnd von Luna zu Ares und zurück. Geht das Paket verloren, gibt der Absender ein neues.
 - **Signalkette:** Leuchtfeuer anklicken, abwechselnd auf Mond und Mars.
 

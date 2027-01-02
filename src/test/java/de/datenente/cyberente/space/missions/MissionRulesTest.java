@@ -120,10 +120,10 @@ class MissionRulesTest {
 
     @Test
     void onlyWhatCanBeAcceptedIsChosenForTheDay() {
-        assertEquals(List.of(this.cows, this.probe), this.rules.dailyCandidates(Leader.LUNA, Map.of()));
+        assertEquals(List.of(this.cows, this.probe), this.rules.dailyCandidates(PLAYER, Leader.LUNA, Map.of()));
         when(this.cows.task().isOpen()).thenReturn(false);
-        assertEquals(List.of(this.probe), this.rules.dailyCandidates(Leader.LUNA, Map.of()));
-        assertTrue(this.rules.dailyCandidates(Leader.ORION, Map.of()).isEmpty());
+        assertEquals(List.of(this.probe), this.rules.dailyCandidates(PLAYER, Leader.LUNA, Map.of()));
+        assertTrue(this.rules.dailyCandidates(PLAYER, Leader.ORION, Map.of()).isEmpty());
     }
 
     @Test

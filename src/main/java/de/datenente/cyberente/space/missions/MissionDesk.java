@@ -303,7 +303,7 @@ public final class MissionDesk {
     }
 
     private boolean isClosed(Player player, Mission mission, Talk talk) {
-        if (mission.leaders().contains(talk.leader()) && mission.task().isOpen()) return false;
+        if (MissionRules.isOffered(mission, talk.leader(), player.getUniqueId())) return false;
         this.messages.send(player, "mission.none");
         return true;
     }

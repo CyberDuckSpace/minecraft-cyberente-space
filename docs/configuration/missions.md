@@ -36,7 +36,7 @@ auch dort.
 | `fail` | woran sie [scheitert](#scheitern) |
 | `stages` | je Stufe `amount` (1 bis 2304), `coins` und `experience` (0 bis 1.000.000), `items` (Belohnung, darf fehlen) und `distance` |
 
-**`distance`:** wie weit das Ziel von der Station weg ist, `[300, 500]` in Blöcken (80 bis 5000). Fehlt es, liegt es nah. Gilt nicht für `deliver`, `transport`,
+**`distance`:** wie weit das Ziel von der Station weg ist, `[300, 500]` in Blöcken (80 bis 5000). Fehlt es, liegt es nah. Gilt nicht für `deliver`, `transport`, `explore`, `hideout`,
 Nebenbasen und feste Plätze, bei `haul` nur für den Start.
 
 **In der Party** geht jede Mission gemeinsam, sobald in Core `party` an ist. Wer annehmen darf, stellt der Leiter der Party mit `/party settings` ein.
@@ -54,6 +54,8 @@ Nebenbasen und feste Plätze, bei `haul` nur für den Start.
 | `defeat` | Gegner besiegen, `target` ist `pirates` (Mond), `guards` (Mars), `bandits` (Erde) oder `poachers` (Verdania). Braucht eine Welt, die nicht friedlich ist |
 | `rescue_people` | Gefangene auf dem Mars befreien und in die Station bringen; höchstens 4 gleichzeitig |
 | `rescue_animals` | Seltene Tiere auf Verdania von Wilderern befreien und in die Station bringen; höchstens 4 gleichzeitig |
+| `explore` | Mit `baseDiscovery`: eine Basis finden, `target` ist ein Planet (`moon`, `mars` …: eine, die der Spieler nicht kennt) oder ein Name wie in `/bases` (`quakenburg`, `aurora`). `items` bringt er mit, für jede |
+| `hideout` | Mit `baseDiscovery`: Gegner neben einer unbekannten Basis besiegen, danach kennt man sie. `target` wie bei `defeat` |
 | `transport` | Fracht abwechselnd zwischen Luna und Ares liefern |
 | `signal` | Leuchtfeuer einschalten, abwechselnd auf Mond und Mars |
 | `haul` | [Schwere Fracht](../features/missions.md#schwere-fracht), nur mit `gravityLaser`: `target` ist `container`, `engine` oder `satellite`, `from` der Start, `to` das Ziel |

@@ -107,8 +107,8 @@ final class MissionTables {
                 && saved.daily().day().equals(now.day())
                 && this.rules.byId(saved.daily().mission()).isPresent();
         if (!isToday) {
-            Optional<DailyMission> chosen =
-                    DailyMission.choose(this.rules.dailyCandidates(leader, progress(rows)), player, leader, now.day());
+            Optional<DailyMission> chosen = DailyMission.choose(
+                    this.rules.dailyCandidates(player, leader, progress(rows)), player, leader, now.day());
             if (chosen.isEmpty()) return Optional.empty();
             SQLDailyMission today =
                     saved == null ? new SQLDailyMission(this.scope, player.toString(), leader.id()) : saved;

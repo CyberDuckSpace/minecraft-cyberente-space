@@ -28,7 +28,6 @@ import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.MissionArea;
 import de.datenente.cyberente.space.missions.MissionPlaces;
-import de.datenente.cyberente.space.missions.MissionTask;
 import de.datenente.cyberente.space.missions.MissionType;
 import de.datenente.cyberente.space.missions.TaskSettings;
 import de.datenente.cyberente.space.missions.gear.Tool;
@@ -42,7 +41,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 /** Defeat the enemies in their camp; see {@link DefeatWork}. */
-public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, Weapons weapons) implements MissionTask {
+public record DefeatTask(Messages messages, MissionPlaces places, Squad squad, Weapons weapons) implements SquadTask {
 
     /** In {@code missions.json}. */
     public static final String TYPE = "defeat";

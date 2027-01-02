@@ -118,14 +118,8 @@ final class TownChecks {
             if (!ServerTestPlugin.DATABASE) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
         });
-        new BaseMenuChecks(this.server).town(() -> {
-            BlockPos arrival = TownBlueprint.create()
-                    .layout()
-                    .spot(TownBlueprint.ARRIVAL)
-                    .orElseThrow()
-                    .feet();
-            return town(arrival.x(), arrival.y(), arrival.z()).add(0.5, 0, 0.5);
-        });
+        new BaseMenuChecks(this.server).town(this::arrival);
+        new TownDiscoveryChecks(this.server, this::earth, this::arrival).run();
         this.server.check("the town is there for Bedrock", () -> {
             if (!ServerTestPlugin.DATABASE) return;
             new BedrockTownChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
@@ -140,6 +134,15 @@ final class TownChecks {
         });
         new BaseMenuChecks(this.server).withoutTown();
         this.server.check("the earth is switched off again", () -> this.server.space("disable earth"));
+    }
+
+    private Location arrival() throws Exception {
+        BlockPos arrival = TownBlueprint.create()
+                .layout()
+                .spot(TownBlueprint.ARRIVAL)
+                .orElseThrow()
+                .feet();
+        return town(arrival.x(), arrival.y(), arrival.z()).add(0.5, 0, 0.5);
     }
 
     private void workshop() {

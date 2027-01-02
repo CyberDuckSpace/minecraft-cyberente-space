@@ -134,7 +134,7 @@ public enum Squad {
         return this.planet;
     }
 
-    Leader leader() {
+    public Leader leader() {
         return this.leader;
     }
 

@@ -284,6 +284,8 @@ class EconomyTest {
     @Test
     void theBestShipIsALongTermGoal() {
         double mean = missions().stream()
+                // The others can be done once
+                .filter(mission -> mission.has("coinItem"))
                 .mapToInt(mission -> stages(mission).getLast().get("coins").getAsInt()
                         + mission.get("coinItem").getAsInt())
                 .average()

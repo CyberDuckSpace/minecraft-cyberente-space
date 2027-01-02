@@ -38,6 +38,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
+import de.datenente.cyberente.space.missions.explore.ExploreTask;
+import de.datenente.cyberente.space.missions.explore.HideoutTask;
 import de.datenente.cyberente.space.missions.haul.HaulTask;
 import de.datenente.cyberente.space.missions.rescue.CampTask;
 import de.datenente.cyberente.space.missions.site.RepairTask;
@@ -120,7 +122,11 @@ class MissionConfigTest {
             "quakenburg_letters",
             "quakenburg_feathers",
             "quakenburg_race",
-            "quakenburg_repairs");
+            "quakenburg_repairs",
+            "explore_quakenburg",
+            "explore_moon",
+            "explore_mars",
+            "pirate_hideout");
 
     private static final String STAGES = "\"stages\": [{\"amount\": 1}]";
     private static final String TASK = "\"task\": {\"type\": \"deliver\", \"item\": \"diamond\"}";
@@ -142,6 +148,8 @@ class MissionConfigTest {
             Map.entry("recover_probe", TaskSettings.Factory.always(PROBE)),
             Map.entry("repair", RepairTask.factory(mock(), mock())),
             Map.entry("defeat", DefeatTask.factory(mock(), mock(), run -> List.of())),
+            Map.entry("explore", ExploreTask.factory(mock(), mock())),
+            Map.entry("hideout", HideoutTask.factory(mock(), mock(), mock(), run -> List.of())),
             Map.entry("rescue_people", TaskSettings.Factory.always(CampTask.people(mock(), mock()))),
             Map.entry("haul", HaulTask.factory(new HaulTask.Services(mock(), mock(), mock(), () -> true))),
             Map.entry("transport", TaskSettings.Factory.always(new TransportTask(mock(), mock()))),
@@ -215,8 +223,8 @@ class MissionConfigTest {
         JsonObject old = JsonParser.parseString(Files.readString(file())).getAsJsonObject();
         old.getAsJsonArray("missions")
                 .asList()
-                .removeIf(entry -> isOfTheTown(entry.getAsJsonObject().get("id").getAsString()));
-        old.getAsJsonArray("known").asList().removeIf(id -> isOfTheTown(id.getAsString()));
+                .removeIf(entry -> isNew(entry.getAsJsonObject().get("id").getAsString()));
+        old.getAsJsonArray("known").asList().removeIf(id -> isNew(id.getAsString()));
         old.getAsJsonArray("missions").remove(1);
         old.getAsJsonArray("missions").get(0).getAsJsonObject().addProperty("name", "Meine");
         Files.writeString(file(), old.toString());
@@ -225,12 +233,12 @@ class MissionConfigTest {
 
         assertEquals(BUNDLED.stream().filter(id -> !id.equals("mars_ore")).toList(), ids(missions));
         assertEquals("Meine", missions.getFirst().name());
-        assertEquals(Set.of(Leader.MATHILDE), missions.getLast().leaders());
+        assertEquals(Set.of(Leader.LUNA), missions.getLast().leaders());
         assertEquals(ids(missions), ids(this.config.load(this.folder)));
     }
 
-    private static boolean isOfTheTown(String id) {
-        return id.startsWith("quakenburg_");
+    private static boolean isNew(String id) {
+        return BUNDLED.indexOf(id) >= BUNDLED.indexOf("quakenburg_tea");
     }
 
     @Test
@@ -292,7 +300,7 @@ class MissionConfigTest {
         assertEquals(BUNDLED, ids(rules.missions()));
         for (Mission mission : rules.missions()) {
             assertEquals(1, mission.leaders().size(), mission.id());
-            assertEquals(3, mission.stages().size(), mission.id());
+            assertEquals(mission.repeatLast() ? 3 : 1, mission.stages().size(), mission.id());
         }
         assertEquals(Set.of(Leader.ORION), rules.byId("freight").orElseThrow().leaders());
         assertEquals(

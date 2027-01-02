@@ -22,7 +22,7 @@ missions.registerMission(json); // wie ein Eintrag in missions.json
 ```
 
 - **Aufgabenart** (`MissionKind`): der Name für `"type"`, die Aufgabe und was unterwegs passiert. `MissionTask` sagt, was zu tun ist:
-  Text, Ziel, Abgabe, Items dafür (`supplies` gibt die Mission aus, `tools` kann man auch im Shop kaufen), ob es gerade geht. Menü, Seitenleiste, Party, Aufräumen der Items, Belohnung und Scheitern
+  Text, Ziel, Abgabe, Items dafür (`supplies` gibt die Mission aus, `tools` kann man auch im Shop kaufen), ob es gerade geht und ob es für einen Spieler noch etwas bringt (`isPointlessFor`). Menü, Seitenleiste, Party, Aufräumen der Items, Belohnung und Scheitern
   macht das Plugin daraus selbst.
 - **Unterwegs** (`FieldWork`): `look` läuft alle 2 Sekunden im Thread jedes Spielers, der die Mission verfolgt. Wer nichts in der Welt
   braucht, lässt es weg. `missions.places().find(…)` sucht einen Platz bei der Station, für dieselbe Stufe immer denselben;

@@ -509,6 +509,65 @@
         { "amount": 2, "coins": 72, "experience": 150, "items": { "iron_ingot": 8 } },
         { "amount": 3, "coins": 100, "experience": 280, "items": { "gold_ingot": 4 } }
       ]
+    },
+    {
+      "id": "explore_quakenburg",
+      "name": "Die Stadt der Enten",
+      "description": "Hinter den H\u00FCgeln soll eine Stadt voller Enten liegen. Bring ihnen Brot als Gru\u00DF mit. Die Stra\u00DFe f\u00E4ngt an der Station an.",
+      "leader": "gaia",
+      "type": "transport",
+      "task": { "type": "explore", "target": "quakenburg", "items": { "bread": 8 } },
+      "repeatLast": false,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 80, "items": { "iron_ingot": 8, "golden_carrot": 4 } }
+      ]
+    },
+    {
+      "id": "explore_moon",
+      "name": "Wei\u00DFe Flecken auf der Karte",
+      "description": "Irgendwo da drau\u00DFen stehen Nebenbasen, die auf keiner Karte sind. Geh oder flieg hin und schau sie dir an.",
+      "leader": "luna",
+      "type": "transport",
+      "task": { "type": "explore", "target": "moon" },
+      "repeatLast": true,
+      "coinItem": 30,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 1, "coins": 40, "experience": 150, "items": { "gold_ingot": 8 } },
+        { "amount": 2, "coins": 70, "experience": 260, "items": { "gold_ingot": 12, "diamond": 3 } }
+      ]
+    },
+    {
+      "id": "explore_mars",
+      "name": "Spuren im Sand",
+      "description": "Unsere ersten Siedler haben Au\u00DFenposten gebaut und nie gesagt, wo. Folge dem Kompass und finde sie.",
+      "leader": "ares",
+      "type": "transport",
+      "task": { "type": "explore", "target": "mars" },
+      "repeatLast": true,
+      "coinItem": 30,
+      "stages": [
+        { "amount": 1, "coins": 25, "experience": 100, "items": { "bread": 8, "iron_ingot": 8 } },
+        { "amount": 1, "coins": 40, "experience": 150, "items": { "gold_ingot": 8 } },
+        { "amount": 2, "coins": 70, "experience": 260, "items": { "gold_ingot": 12, "diamond": 3 } }
+      ]
+    },
+    {
+      "id": "pirate_hideout",
+      "name": "Das Versteck der Piraten",
+      "description": "Die Piraten bewachen etwas, das wir nicht sehen sollen. Vertreib sie, dann wissen wir, was dahinter liegt.",
+      "leader": "luna",
+      "type": "combat",
+      "requires": { "missions": { "clear_pirates": 1 } },
+      "task": { "type": "hideout", "target": "pirates" },
+      "fail": { "on": ["player_died"] },
+      "repeatLast": true,
+      "coinItem": 45,
+      "stages": [
+        { "amount": 3, "coins": 35, "experience": 130, "items": { "cooked_beef": 8, "iron_ingot": 12 } },
+        { "amount": 5, "coins": 60, "experience": 230, "items": { "golden_carrot": 8, "diamond": 3 } },
+        { "amount": 7, "coins": 95, "experience": 390, "items": { "golden_apple": 2, "diamond": 6 } }
+      ]
     }
   ],
   "distances": true,
@@ -545,6 +604,10 @@
     "quakenburg_letters",
     "quakenburg_feathers",
     "quakenburg_race",
-    "quakenburg_repairs"
+    "quakenburg_repairs",
+    "explore_quakenburg",
+    "explore_moon",
+    "explore_mars",
+    "pirate_hideout"
   ]
 }

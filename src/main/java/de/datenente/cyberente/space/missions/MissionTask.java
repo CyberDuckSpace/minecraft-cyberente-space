@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.missions.gear.Tool;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -95,4 +96,9 @@ public interface MissionTask {
 
     /** Whether it can be done at the moment. Otherwise nobody is offered the mission. */
     boolean isOpen();
+
+    /** Whether there is nothing left of it for this player, who is then not offered the mission either. */
+    default boolean isPointlessFor(UUID player) {
+        return false;
+    }
 }

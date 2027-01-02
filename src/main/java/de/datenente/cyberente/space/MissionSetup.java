@@ -135,6 +135,7 @@ final class MissionSetup {
                         pads,
                         planets,
                         bases.directory(),
+                        bases.explorer(),
                         this.context.rooms(),
                         this.moon.cows(),
                         this.moon.meteoroids()),

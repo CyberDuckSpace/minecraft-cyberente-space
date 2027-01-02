@@ -178,7 +178,7 @@ final class BaseChecks {
 
     /** After {@link #stations}: the menus of the moon station and of a side base that nobody has visited. */
     void menus(String moon) {
-        new BaseMenuChecks(this.server).stations(new BaseMenuChecks.Moon() {
+        BaseMenuChecks.Moon places = new BaseMenuChecks.Moon() {
             @Override
             public Location station() throws Exception {
                 int[] middle = mark(moon, "moon_station");
@@ -201,7 +201,9 @@ final class BaseChecks {
                         .findFirst()
                         .orElseThrow();
             }
-        });
+        };
+        new BaseMenuChecks(this.server).stations(places);
+        new DiscoveryChecks(this.server, places).run();
     }
 
     private void wings(String moon) throws Exception {

@@ -58,6 +58,14 @@ public enum MissionArea {
             return random.nextDouble(360);
         }
     },
+    /** All around a side base, but outside of what its guards protect: for those who hide there. */
+    HIDEOUT(70, 95) {
+        @Override
+        double degrees(SplittableRandom random) {
+            return random.nextDouble(360);
+        }
+    },
+
     /** All around, a flight away and behind the landing pads. */
     WILDERNESS(180, 320) {
         @Override

@@ -233,6 +233,11 @@ public final class MissionPlaces implements Listener {
         });
     }
 
+    /** On free ground around a base. Without a height. */
+    public Location around(Location base, MissionArea area, String seed) {
+        return choose(base, area, null, seed);
+    }
+
     /** Whether a mission can lead to a side base. */
     public boolean areSideBasesKnown(Planet planet) {
         return this.enabled.test(planet)

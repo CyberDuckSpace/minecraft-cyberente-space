@@ -135,11 +135,16 @@ public final class MissionRules {
     // endregion
 
     // region Offers
+    static boolean isOffered(Mission mission, Leader leader, UUID player) {
+        return mission.leaders().contains(leader)
+                && mission.task().isOpen()
+                && !mission.task().isPointlessFor(player);
+    }
+
     /** What can be the daily mission of a leader today. */
-    List<Mission> dailyCandidates(Leader leader, Map<String, MissionProgress> all) {
+    List<Mission> dailyCandidates(UUID player, Leader leader, Map<String, MissionProgress> all) {
         return this.missions.stream()
-                .filter(mission -> mission.leaders().contains(leader))
-                .filter(mission -> mission.task().isOpen())
+                .filter(mission -> isOffered(mission, leader, player))
                 .filter(mission -> missing(mission, all).isEmpty())
                 .filter(mission -> !progress(all, mission).isFinished(mission))
                 // Still open from yesterday
@@ -160,8 +165,7 @@ public final class MissionRules {
             long now,
             int room) {
         return this.missions.stream()
-                .filter(mission ->
-                        mission.leaders().contains(leader) && mission.task().isOpen())
+                .filter(mission -> isOffered(mission, leader, player))
                 .map(mission -> offer(player, mission, all, daily, now, room))
                 .filter(offer -> offer.state() != Offer.State.ACTIVE)
                 .toList();

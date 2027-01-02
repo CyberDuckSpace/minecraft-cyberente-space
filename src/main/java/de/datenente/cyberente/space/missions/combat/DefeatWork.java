@@ -36,7 +36,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
- * The camps of {@link DefeatTask}. The enemies appear when a player comes close, and new ones for those that are
+ * The camps of each {@link SquadTask}. The enemies appear when a player comes close, and new ones for those that are
  * still needed. Each death is counted, whoever helped.
  */
 public final class DefeatWork implements FieldWork {
@@ -71,7 +71,7 @@ public final class DefeatWork implements FieldWork {
 
     @Override
     public void look(Player player, Assignment assignment) {
-        if (player.isDead() || !(assignment.mission().task() instanceof DefeatTask task)) return;
+        if (player.isDead() || !(assignment.mission().task() instanceof SquadTask task)) return;
         assignment.place(player.getWorld()).ifPresent(place -> {
             this.sites.show(player, assignment, place, task.squad().camp());
             if (FieldWork.isNear(player, place, SIGHT) && missing(assignment) > 0) {

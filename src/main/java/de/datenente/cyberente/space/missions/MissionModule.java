@@ -30,6 +30,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.BaseExplorer;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.build.AdminItem;
 import de.datenente.cyberente.space.combat.HitRules;
@@ -44,6 +45,11 @@ import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.missions.combat.DefeatTask;
 import de.datenente.cyberente.space.missions.combat.DefeatWork;
 import de.datenente.cyberente.space.missions.combat.Enemies;
+import de.datenente.cyberente.space.missions.explore.ExploreGoals;
+import de.datenente.cyberente.space.missions.explore.ExploreTask;
+import de.datenente.cyberente.space.missions.explore.ExploreWork;
+import de.datenente.cyberente.space.missions.explore.HideoutTask;
+import de.datenente.cyberente.space.missions.explore.HideoutWork;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.missions.gear.GearListener;
 import de.datenente.cyberente.space.missions.gear.ToolShop;
@@ -130,6 +136,7 @@ public final class MissionModule {
             LandingPads pads,
             List<PlanetStation> others,
             BaseDirectory bases,
+            BaseExplorer explorer,
             StationRooms rooms,
             MoonCows cows,
             Meteoroids meteoroids) {}
@@ -361,10 +368,17 @@ public final class MissionModule {
                 SignalTask.TYPE,
                 TaskSettings.Factory.always(new SignalTask(messages, places)),
                 new SiteWork(sites, new SignalAction(counter, sites)));
+        DefeatWork fights = new DefeatWork(tasks, messages, sites, enemies, this.board, counter);
+        kind(DefeatTask.TYPE, DefeatTask.factory(messages, places, this.weapons), fights);
+        ExploreGoals goals = new ExploreGoals(planets.explorer());
         kind(
-                DefeatTask.TYPE,
-                DefeatTask.factory(messages, places, this.weapons),
-                new DefeatWork(tasks, messages, sites, enemies, this.board, counter));
+                ExploreTask.TYPE,
+                ExploreTask.factory(messages, goals),
+                new ExploreWork(messages, counter, CreativeFree.of(features)));
+        HideoutWork hideouts = new HideoutWork(fights);
+        listen(hideouts);
+        this.missions.addListener(hideouts);
+        kind(HideoutTask.TYPE, HideoutTask.factory(messages, goals, places, this.weapons), hideouts);
         kind(TransportTask.TYPE, TaskSettings.Factory.always(new TransportTask(messages, places)), FieldWork.NONE);
         kind(
                 HaulTask.TYPE,
