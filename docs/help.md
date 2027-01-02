@@ -3,6 +3,9 @@
 Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt sie `/cyberente help <thema>`. Hier nur, was es gibt. Ist eine Funktion aus, fehlen ihr Thema und ihre Zeilen.
 `HelpTopicsTest` prüft die Datei.
 
+**Aufbau:** Jedes Thema hat `group` (wo es steht), `order` (Platz in der Gruppe, klein zuerst) und `lines`. Eine Zeile mit `"type": "section"` ist eine Überschrift, `feature` daran gilt für
+alle Zeilen darunter. Das Wichtigste kommt in den ersten Abschnitt: Ab vier Abschnitten zeigt das Menü nur ihn, die anderen sind Knöpfe.
+
 | Thema | Auch | Worum es geht |
 |---|---|---|
 | `vehicle` | `fahrzeug`, `boot` | Autos und Boote: hinstellen, fahren, Besitzer, Farbe, Hupe, Panzerwagen |
@@ -23,6 +26,7 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `recipes` | `rezepte` | Zufallsrezepte, `/game recipes`, Runden mit Einsatz |
 | `snacks` | `brot`, `cola` | Brote und Cola |
 | `flags` | `flaggen` | Flaggen, `/flag` |
+| `floating_text` | `text`, `schwebetext` | Schwebender Text |
 | `worlds` | `welten` | Welten verwalten |
 | `build` | `admin`, `baumodus` | Admin-Modus und eigene Basen, nur mit `cyberente.build` |
 | `scoreboard` | `sidebar`, `seitenleiste` | Seitenleiste |

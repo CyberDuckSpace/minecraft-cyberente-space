@@ -490,7 +490,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             life.withoutMars();
         });
         group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));
-        group("build-mode", () -> new BuildModeChecks(this, world(LOBBY), world("test_moon")).run());
+        group("build-mode", () -> {
+            new BuildModeChecks(this, world(LOBBY), world("test_moon")).run();
+            new CommandTextChecks(this, texts()).run();
+        });
         group("stations", this::checkStations);
         // Mars is on from here
         group("life", () -> life.worlds("test_moon", "test_mars"));
