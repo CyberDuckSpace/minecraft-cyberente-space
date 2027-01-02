@@ -16,11 +16,11 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `duck_town` | `quakenburg`, `enten`, `fridolin` | Quakenburg, `/bases quakenburg` |
 | `verdania` | – | Verdania, Leuchtharz und Tiere |
 | `space_station` | `lobby` | Space Station, `/return` |
-| `lucky_islands` | `lucky`, `inseln` | Lucky-Block-Inseln, `/game lucky` |
+| `lucky_islands` | `lucky`, `inseln` | Lucky-Block-Inseln, `/game lucky`, Runden mit Einsatz |
 | `missions` | `mission`, `missionen` | Missionen, Level, Party |
 | `suit` | `raumanzug` | Raumanzug, Module, Upgrade-Bank |
 | `chicken` | `huhn` | Huhn beschwören |
-| `recipes` | `rezepte` | Zufallsrezepte, `/game recipes` |
+| `recipes` | `rezepte` | Zufallsrezepte, `/game recipes`, Runden mit Einsatz |
 | `snacks` | `brot`, `cola` | Brote und Cola |
 | `flags` | `flaggen` | Flaggen, `/flag` |
 | `worlds` | `welten` | Welten verwalten |

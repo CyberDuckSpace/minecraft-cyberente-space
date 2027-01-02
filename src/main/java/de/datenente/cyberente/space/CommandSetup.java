@@ -103,6 +103,7 @@ final class CommandSetup {
             Feature.STORAGE,
             Feature.STATION_CHEST,
             Feature.PICKUP_ORDERS,
+            Feature.ROUNDS,
             Feature.WORLD_WARPS,
             Feature.FLAG_SHOP,
             Feature.FLAG_WIND,
