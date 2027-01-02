@@ -120,8 +120,12 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
 ### Heimat und Krankenstation
 
 Mit `spaceStationHome` kommt niemand mehr von selbst in die Hauptwelt: Erster Beitritt, Beitritt mit letzter Position dort und `/spawn` führen in die Space Station; ein mitgenommenes Reittier bleibt in der Hauptwelt.
-Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Heilkapseln. Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
+Wer stirbt, wacht aus jeder Welt in der **Krankenstation** auf, auch mit Bett: ein Raum neben der Kuppel mit vier Maschinen (`lobby/RevivalMachineBlueprint`, auch
+in Krankenstationen von früher). Ist die Station die Hauptwelt, führt auch ohne diesen Schalter alles dorthin; er bestimmt dann nur, ob man nach dem Tod in der
 Krankenstation aufwacht, auch mit Bett.
+
+**Neues Leben** (`lobby/Rebirth`): Man steht in der geschlossenen Maschine, sieht erst kaum etwas, Funken steigen auf. Nach 2,5 Sekunden öffnet sie sich, und man fällt heraus. Das Glas davor wird nur gesendet, auch
+an Spieler in der Nähe. Haben Spieler an den Kapseln gebaut, bleiben sie, und man wacht mit Funken davor auf.
 
 ### Tutorial
 

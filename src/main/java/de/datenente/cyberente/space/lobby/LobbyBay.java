@@ -45,17 +45,33 @@ public final class LobbyBay {
     private final Messages messages;
     private final LobbyExtension room;
 
+    /** In the room, also in one from before. */
+    private final LobbyExtension machines;
+
     /** Players who die together arrive in front of different capsules. */
     private final AtomicInteger next = new AtomicInteger();
 
     public LobbyBay(Logger logger, TaskScheduler scheduler, Messages messages, BooleanSupplier enabled) {
         this.messages = messages;
+        this.machines = new LobbyExtension(
+                logger,
+                scheduler,
+                enabled,
+                new LobbyExtension.Plan(
+                        "revival machines",
+                        SpaceKeys.of("lobby_bay_machines"),
+                        RevivalMachineBlueprint.create(),
+                        RevivalMachineBlueprint.before()),
+                chunk -> {});
         this.room = new LobbyExtension(
                 logger,
                 scheduler,
                 enabled,
                 new LobbyExtension.Plan("medical bay", SpaceKeys.of("lobby_bay"), BayBlueprint.create()),
-                this::label);
+                this::label,
+                (lobby, isThere) -> {
+                    if (isThere) scheduler.runGlobal(() -> this.machines.start(lobby));
+                });
     }
 
     Listener listener() {
@@ -72,13 +88,38 @@ public final class LobbyBay {
         return LobbyGenerator.standing(lobby, BayBlueprint.ARRIVALS.getFirst());
     }
 
-    /** A free place in front of a capsule, empty without a finished room. On the thread of the region. */
+    /** Whether somebody here has just come back. */
+    static boolean isArrival(Location place) {
+        return isChamber(place) || isOneOf(BayBlueprint.ARRIVALS, place);
+    }
+
+    /** Whether somebody here is in a machine. */
+    static boolean isChamber(Location place) {
+        return isOneOf(RevivalMachineBlueprint.CHAMBERS, place);
+    }
+
+    private static boolean isOneOf(List<BlockPos> places, Location place) {
+        if (!LobbyGenerator.isLobby(place.getWorld())) return false;
+        return places.contains(
+                new BlockPos(place.getBlockX(), place.getBlockY() - LobbyGenerator.FLOOR_Y, place.getBlockZ()));
+    }
+
+    /**
+     * A free place in a machine, or in front of it if there is none. Empty without a finished room. On the thread of the
+     * region.
+     */
     public Optional<Location> arrival(World lobby) {
         if (!this.room.isFinished(lobby)) return Optional.empty();
-        List<BlockPos> places = BayBlueprint.ARRIVALS;
         // Usually nobody is in the lobby, and without its chunk no place would count as free; all are in the same one
         entrance(lobby).getChunk();
         int first = this.next.getAndIncrement();
+        Optional<Location> chamber = this.machines.isFinished(lobby)
+                ? free(lobby, RevivalMachineBlueprint.CHAMBERS, first)
+                : Optional.empty();
+        return chamber.or(() -> free(lobby, BayBlueprint.ARRIVALS, first));
+    }
+
+    private static Optional<Location> free(World lobby, List<BlockPos> places, int first) {
         return IntStream.range(0, places.size())
                 .mapToObj(index -> places.get(Math.floorMod(first + index, places.size())))
                 .map(place -> LobbyGenerator.standing(lobby, place))

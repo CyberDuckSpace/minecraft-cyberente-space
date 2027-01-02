@@ -255,7 +255,7 @@
           "text": "Neu hier? <yellow>/tutorial</yellow> zeigt dir in ein paar Minuten die Station und die Welten. Am Ende gibt es einmal ein Startpaket. Brichst du ab, machst du später beim selben Halt weiter."
         },
         "Kommst du von einem anderen Server, landest du hier. <yellow>/return</yellow> bringt dich zurück an deine letzte Position.",
-        "Die Space Station kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, wachst du in der Krankenstation neben der Halle auf, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",
+        "Die Space Station kann die Heimat des Servers sein: Dann landest du beim ersten Beitritt und mit <yellow>/spawn</yellow> hier. Stirbst du, gibt dir eine Maschine in der Krankenstation neben der Halle ein neues Leben, auch wenn du ein Bett hast. Gehst du auf Mond oder Mars offline, bist du beim nächsten Mal wieder dort.",
         "Sind Warps an, bringt dich <yellow>/warp</yellow> auch ohne UFO zur Space Station, zur Mondstation, zum Landeplatz auf dem Mond und zur Marsstation.",
         { "feature": "worldWarps", "text": "In jede andere Welt kommst du mit <yellow>/warp \\<welt></yellow>." }
       ]

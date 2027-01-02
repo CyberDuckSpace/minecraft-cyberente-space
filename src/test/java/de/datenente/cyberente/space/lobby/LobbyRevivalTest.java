@@ -67,8 +67,9 @@ class LobbyRevivalTest {
     private boolean isHome = true;
     private boolean warps = true;
     private final LobbyHome home = new LobbyHome(this.plugin, this.scheduler, () -> this.isHome);
-    private final LobbyRevival revival =
-            new LobbyRevival(this.scheduler, this.messages, this.home, this.bay, TestModes.space(), () -> this.warps);
+    private final Rebirth rebirth = mock(Rebirth.class);
+    private final LobbyRevival revival = new LobbyRevival(
+            this.scheduler, this.messages, this.home, this.bay, TestModes.space(), () -> this.warps, this.rebirth);
     private MockedStatic<Bukkit> bukkit;
 
     @BeforeEach
@@ -159,6 +160,7 @@ class LobbyRevivalTest {
         when(this.player.teleportAsync(this.capsule)).thenReturn(CompletableFuture.completedFuture(true));
         this.revival.follow(this.player, this.moon);
         verify(this.player).teleportAsync(this.capsule);
+        verify(this.rebirth).start(this.player);
         verify(this.messages).send(this.player, "space-station.revived-warp");
     }
 

@@ -776,9 +776,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     boolean hasBay(String name) {
+        return has(name, "lobby_bay");
+    }
+
+    /** Whether this part of a lobby is finished. */
+    boolean has(String name, String part) {
         return Boolean.TRUE.equals(Objects.requireNonNull(world(name))
                 .getPersistentDataContainer()
-                .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));
+                .get(new NamespacedKey("cyberente", part), PersistentDataType.BOOLEAN));
     }
 
     /** Finished, with a sign over the door and free places in front of the capsules. */
