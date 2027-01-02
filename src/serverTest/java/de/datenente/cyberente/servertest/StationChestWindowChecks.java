@@ -143,8 +143,13 @@ final class StationChestWindowChecks {
                 .getClass()
                 .getDeclaredMethod("open", Player.class, PageKey.class, Component.class, Location.class);
         open.setAccessible(true);
+        // The window of another page is there until the new one comes, and clicks in it still count
+        Inventory before = guest.act(guest::window);
         guest.act(() -> open.invoke(this.desk, guest.player(), page, Component.text("test"), this.chest));
-        eventually(() -> guest.act(() -> guest.window().getSize() == 54), "no window");
+        eventually(
+                () -> guest.act(
+                        () -> guest.window().getSize() == 54 && !guest.window().equals(before)),
+                "no window");
     }
 
     private void put(PageKey page, ItemStack item) throws Exception {
@@ -323,13 +328,15 @@ final class StationChestWindowChecks {
     }
 
     private void leaves(TestPlayer guest) throws Exception {
+        // It is there already: the database adds no page next to one that is busy
+        PageKey other = opened(guest, 0, 0);
         List<Way> ways = List.of(
                 () -> guest.act(() -> {
                     guest.player().closeInventory();
                     return true;
                 }),
                 // Another page
-                () -> open(guest, new PageKey("test:" + UUID.randomUUID(), 1)),
+                () -> open(guest, other),
                 () -> {
                     guest.quit();
                     guest.join();
