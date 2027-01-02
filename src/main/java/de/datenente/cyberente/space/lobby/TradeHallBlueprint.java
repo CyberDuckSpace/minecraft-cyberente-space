@@ -47,6 +47,10 @@ final class TradeHallBlueprint {
     private static final int HALF = 3;
 
     private static final int ROOF = 5;
+
+    /** Of the edge of the roof, for the name of the stall. */
+    private static final double ROOF_FRONT = 2 * HALF;
+
     private static final int COIN = 3;
 
     private static final List<String> GOODS = List.of("magenta", "lime", "cyan", "orange", "light_blue");
@@ -61,14 +65,14 @@ final class TradeHallBlueprint {
 
     static LobbyPart create() {
         Hall hall = new Hall(DIRECTION_X, DIRECTION_Z, COLOR);
-        hall.name("space-station.trade.title");
+        hall.name("space-station.wall.trade");
         coin(hall);
         stall(hall.alongX(), "yellow_concrete");
         vault(hall.alongX());
-        hall.sign(hall.at(COUNTER, ROOF, 0), -1, 0, "space-station.trade.bank");
+        hall.text(hall.at(COUNTER, ROOF, 0), -1, 0, ROOF_FRONT, "space-station.wall.bank");
         stall(hall.alongZ(), "red_concrete");
         goods(hall.alongZ(), hall.facing(0, -1));
-        hall.sign(hall.at(0, ROOF, COUNTER), 0, -1, "space-station.trade.auction");
+        hall.text(hall.at(0, ROOF, COUNTER), 0, -1, ROOF_FRONT, "space-station.wall.auction");
         hall.lounges();
         return hall.part();
     }

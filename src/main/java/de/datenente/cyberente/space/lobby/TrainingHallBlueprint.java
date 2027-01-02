@@ -30,7 +30,7 @@ import java.util.Map;
 
 /**
  * The {@link Hall} where new players will learn how everything works, in the north-east: rows of seats in front of two screens, and
- * in the floor the ground of moon and Mars to try out. Until there is something to learn a sign in the middle says so.
+ * in the floor the ground of moon and Mars to try out. On the column in the middle it says for whom it is.
  */
 final class TrainingHallBlueprint {
 
@@ -45,7 +45,7 @@ final class TrainingHallBlueprint {
     /** From the middle of the hall to the ground of the other worlds. */
     private static final int SAMPLES = 7;
 
-    private static final int SIGN_Y = 2;
+    private static final int TEXT_Y = 2;
 
     private static final List<String> PLANET = List.of("..BBB.w", ".BBCBB.", "OOOOOOO", ".CBBBB.", "w.BCB..");
     private static final List<String> ROCKET = List.of("w..R...", "..WWW..", "..WCW.w", ".RWWWR.", "..OYO..");
@@ -64,7 +64,7 @@ final class TrainingHallBlueprint {
 
     static LobbyPart create() {
         Hall hall = new Hall(DIRECTION_X, DIRECTION_Z, COLOR);
-        hall.name("space-station.training.title");
+        hall.name("space-station.wall.training");
         pad(hall);
         classroom(hall.alongX(), ROCKET, hall.facing(-1, 0));
         classroom(hall.alongZ(), PLANET, hall.facing(0, -1));
@@ -108,11 +108,11 @@ final class TrainingHallBlueprint {
 
     private static void column(Hall hall) {
         hall.set(0, 1, 0, Hall.PILLAR);
-        hall.set(0, SIGN_Y, 0, Hall.PILLAR);
-        hall.set(0, SIGN_Y + 1, 0, StationCanvas.LAMP);
-        String[] lines = {"space-station.training.sign", "space-station.training.for-whom"};
-        hall.sign(hall.at(-1, SIGN_Y, 0), -1, 0, lines);
-        hall.sign(hall.at(0, SIGN_Y, -1), 0, -1, lines);
+        hall.set(0, TEXT_Y, 0, Hall.PILLAR);
+        hall.set(0, TEXT_Y + 1, 0, StationCanvas.LAMP);
+        String forWhom = "space-station.wall.for-whom";
+        hall.text(hall.at(-1, TEXT_Y, 0), -1, 0, LobbyText.ONE_BLOCK, forWhom);
+        hall.text(hall.at(0, TEXT_Y, -1), 0, -1, LobbyText.ONE_BLOCK, forWhom);
     }
 
     /** In the middle of the hall, for the tests. */

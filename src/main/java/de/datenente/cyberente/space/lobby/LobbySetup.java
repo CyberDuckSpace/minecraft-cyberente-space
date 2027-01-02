@@ -53,6 +53,7 @@ public final class LobbySetup {
     private final LobbyPad pad;
     private final LobbyTrash trash;
     private final LobbyExpansion expansion;
+    private final LobbyTexts texts;
     private final LobbyRevival revival;
     private final Command returnCommand;
 
@@ -78,12 +79,12 @@ public final class LobbySetup {
         this.frames = new LobbyFrames(logger, scheduler, enabled);
         BooleanSupplier isHome = features.when(Feature.SPACE_STATION_HOME);
         this.home = new LobbyHome(plugin, scheduler, isHome);
-        this.bay = new LobbyBay(logger, scheduler, messages, isHome);
+        this.bay = new LobbyBay(logger, scheduler, isHome);
         this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
         BooleanSupplier hasTrash = features.when(Feature.TRASH_CANS);
         this.trash = new LobbyTrash(logger, scheduler, () -> enabled.getAsBoolean() && hasTrash.getAsBoolean());
-        this.expansion =
-                new LobbyExpansion(logger, scheduler, messages, enabled, features.when(Feature.ROUNDS), clerks::moveIn);
+        this.expansion = new LobbyExpansion(logger, scheduler, enabled, clerks::moveIn);
+        this.texts = new LobbyTexts(scheduler, messages, features.when(Feature.ROUNDS));
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps, new Rebirth(scheduler));
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
         for (Feature feature : List.of(
@@ -96,7 +97,6 @@ public final class LobbySetup {
                 Feature.PICKUP_ORDERS)) {
             features.onChange(feature, on -> renovate());
         }
-        features.onChange(Feature.ROUNDS, on -> this.expansion.labelRounds());
         this.returnCommand = new ReturnCommand(this.arrival, messages);
     }
 
@@ -111,6 +111,7 @@ public final class LobbySetup {
                 this.pad.listener(),
                 this.trash.listener(),
                 this.expansion.listener(),
+                this.texts,
                 this.revival);
     }
 
@@ -118,6 +119,7 @@ public final class LobbySetup {
     public void connect(MainSpawn spawn, Network network) {
         spawn.homeIn(this.home::world);
         network.onArrival(this.arrival::arrive);
+        this.texts.start();
         renovate();
     }
 

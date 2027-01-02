@@ -116,6 +116,8 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
   Wer sie mit `/npc` versetzt oder entfernt, hat seine Ruhe.
 
 - **Tafeln** (`lobby/StationBoard`): kommen auch in Stationen, die schon stehen, sobald ihr Teil fertig und ihre Funktion an ist. Ein Klick öffnet das Menü, auf Bedrock reicht Antippen. Gespeichert wird keine.
+- **Namen an den Wänden** (`lobby/LobbyTexts`, auch in Krankenstation und [Spielecke](#spielecke)): leuchtende Schrift statt Schildern, so groß, wie die Wand es zulässt, auch mit eigenen Texten
+  (`space-station.wall.…`). In Stationen, die schon stehen, verschwinden die alten Schilder, sobald die Schrift da ist; andere Schilder bleiben. Bedrock zeigt sie als schwebende Namen. Gespeichert wird keine.
 
 ### Heimat und Krankenstation
 

@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.block.BlockFace;
 
 /**
  * The corner for the games as block data strings, relative to the center of the lobby like {@link LobbyBlueprint}: a terrace between
@@ -73,7 +74,11 @@ final class GamesCornerBlueprint {
     static final List<BlockPos> HOSTS = List.of(host(0), host(1), host(2));
 
     /** In the middle above the panels, so high that the marker of the host in front of it does not hide it. */
-    static final BlockPos SIGN = new BlockPos(HOSTS.get(1).x(), PANEL_HEIGHT + 2, WALL_Z - 1);
+    static final LobbyText TITLE = LobbyText.on(
+            new BlockPos(HOSTS.get(1).x(), PANEL_HEIGHT + 2, WALL_Z - 1),
+            BlockFace.NORTH,
+            2.9,
+            "space-station.wall.games");
 
     private GamesCornerBlueprint() {}
 
@@ -116,8 +121,8 @@ final class GamesCornerBlueprint {
             }
             blocks.put(new BlockPos(x, PANEL_HEIGHT + 1, WALL_Z), isPillar ? StationCanvas.LAMP : BEAM);
         }
-        for (int x = SIGN.x() - 1; x <= SIGN.x() + 1; x++) blocks.put(new BlockPos(x, SIGN.y(), WALL_Z), BEAM);
-        blocks.put(SIGN, "birch_wall_sign[facing=north]");
+        int middle = HOSTS.get(1).x();
+        for (int x = middle - 1; x <= middle + 1; x++) blocks.put(new BlockPos(x, PANEL_HEIGHT + 2, WALL_Z), BEAM);
     }
 
     /** Checkered in the two colors of the panel. */

@@ -27,6 +27,7 @@ import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.block.BlockFace;
 
 /**
  * The medical bay of the lobby as block data strings, relative to the center of the lobby like {@link LobbyBlueprint}: a
@@ -75,10 +76,23 @@ final class BayBlueprint {
     static final List<BlockPos> ARRIVALS =
             CAPSULES.stream().map(x -> new BlockPos(x, 1, CAPSULE_Z + 2)).toList();
 
-    /** Above the door on both sides: in the hub the name of the room, in the room the way out. */
-    static final BlockPos NAME_SIGN = new BlockPos(DOOR_FROM_X, DOOR_HEIGHT + 1, SHELL_Z + 1);
-
-    static final BlockPos EXIT_SIGN = new BlockPos(DOOR_FROM_X, DOOR_HEIGHT + 1, DOOR_Z - 1);
+    /**
+     * Above the door on both sides: in the hub the name of the room, beside where the dome comes down, and in the room the way out,
+     * over the middle of the door.
+     */
+    static final List<LobbyText> TEXTS = List.of(
+            LobbyText.on(
+                            new BlockPos(DOOR_FROM_X, DOOR_HEIGHT + 1, SHELL_Z + 1),
+                            BlockFace.SOUTH,
+                            2.9,
+                            "space-station.wall.bay")
+                    .moved(-1, 0, 0),
+            LobbyText.on(
+                            new BlockPos(DOOR_FROM_X, DOOR_HEIGHT + 1, DOOR_Z - 1),
+                            BlockFace.NORTH,
+                            1.9,
+                            "space-station.wall.bay-exit")
+                    .moved(0.5, 0, 0));
 
     private final StationCanvas canvas = new StationCanvas();
 
@@ -134,11 +148,5 @@ final class BayBlueprint {
         for (int x : new int[] {DOOR_FROM_X - 1, DOOR_TO_X + 1}) {
             this.canvas.fill(new BlockPos(x, 1, SHELL_Z), new BlockPos(x, DOOR_HEIGHT, SHELL_Z), PILLAR);
         }
-        sign(NAME_SIGN, "south");
-        sign(EXIT_SIGN, "north");
-    }
-
-    private void sign(BlockPos pos, String facing) {
-        this.canvas.set(pos.x(), pos.y(), pos.z(), "birch_wall_sign[facing=" + facing + "]");
     }
 }

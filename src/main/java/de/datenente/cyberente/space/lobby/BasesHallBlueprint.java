@@ -60,7 +60,7 @@ final class BasesHallBlueprint {
 
     static LobbyPart create() {
         Hall hall = new Hall(DIRECTION_X, DIRECTION_Z, COLOR);
-        hall.name("space-station.bases.title");
+        hall.name("space-station.wall.bases");
         desk(hall);
         globe(hall);
         WORLDS.forEach(world -> model(hall, world));
@@ -112,6 +112,6 @@ final class BasesHallBlueprint {
         // Towards the desk
         int inX = -Integer.signum(world.x());
         int inZ = -Integer.signum(world.z());
-        hall.sign(hall.at(world.x() + inX, 1, world.z() + inZ), inX, inZ, world.name());
+        hall.text(hall.at(world.x() + inX, 1, world.z() + inZ), inX, inZ, LobbyText.ONE_BLOCK, world.name());
     }
 }
