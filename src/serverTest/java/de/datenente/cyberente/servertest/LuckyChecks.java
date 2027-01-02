@@ -302,7 +302,8 @@ final class LuckyChecks {
                 isTrue(player.act(other::isEmpty), ordinary + " can be placed");
             }
             player.act(() -> player.player().breakBlock(third));
-            isTrue(player.act(() -> third.getRelative(BlockFace.UP).isEmpty()), "its light stays");
+            // What comes out may already stand there
+            isTrue(player.act(() -> third.getRelative(BlockFace.UP).getType() != Material.LIGHT), "its light stays");
             eventually(() -> player.act(() -> isShining(second)), "no light above the one below");
             keepLook(player, List.of(first, east, north, second));
         } finally {
