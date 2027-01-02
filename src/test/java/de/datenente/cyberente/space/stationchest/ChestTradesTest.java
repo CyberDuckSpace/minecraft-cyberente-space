@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.stationchest.ChestResult.Answer;
 import de.datenente.cyberente.space.stationchest.PageContents.Change;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -188,6 +189,11 @@ class ChestTradesTest {
         /** What the player hears with the next tick, if there are any. */
         private final Deque<Consumer<Trader>> nextTick = new ArrayDeque<>();
 
+        /** Clicks that wait for the order before them, as in the window. */
+        private final Deque<Runnable> clicks = new ArrayDeque<>();
+
+        private final List<@Nullable Answer> tried = new ArrayList<>();
+
         private boolean hasTicks;
         private Fate fate = Fate.OK;
         private ChestTrades trades = new ChestTrades(this, this, ChestTradesTest.this::hear);
@@ -197,6 +203,16 @@ class ChestTradesTest {
             if (ticks > 0) this.later.add(work);
             else if (this.hasTicks) this.nextTick.add(work);
             else if (this.trader.isHere) work.accept(this.trader);
+        }
+
+        @Override
+        public void tried(Trader here, ChestOrder order, @Nullable ChestResult result) {
+            this.tried.add(result == null ? null : result.answer());
+            assertEquals(result != null, here.order() == null, "open only without an answer");
+            if (result == null) this.clicks.clear();
+            else assertEquals(this.trader.now, this.trader.onDisk, "what the answer brought must be on the disk");
+            while (here.order() == null && !this.clicks.isEmpty())
+                this.clicks.poll().run();
         }
 
         @Override
@@ -231,6 +247,12 @@ class ChestTradesTest {
             this.trades.trade(this.trader, new ChestOrder(UUID.randomUUID(), "space", PAGE, kind, slot, item));
         }
 
+        /** One of the two, if it is still possible when it is its turn. */
+        private void clickSomething(boolean isPut, int slot, int amount) {
+            if (!isPut) take(slot, amount);
+            else if (count(DIAMOND, this.trader.now.inventory()) >= amount) put(amount);
+        }
+
         private void tick() {
             for (int left = this.nextTick.size(); left > 0; left--) {
                 Consumer<Trader> work = this.nextTick.poll();
@@ -247,6 +269,7 @@ class ChestTradesTest {
             }
             this.later.clear();
             this.nextTick.clear();
+            this.clicks.clear();
             this.trader.now = this.trader.onDisk;
             this.trades = new ChestTrades(this, this, ChestTradesTest.this::hear);
         }
@@ -321,6 +344,42 @@ class ChestTradesTest {
         this.one.put(6);
         assertEquals(6, this.one.diamonds());
         assertEquals("station-chest.full", this.one.trader.told.getLast());
+    }
+
+    @Test
+    void theNextClickBeginsWhenTheOneBeforeIsOver() {
+        this.one.trader.has(10);
+        this.one.fate = Fate.SLOW;
+        this.one.put(4);
+        this.one.clicks.add(() -> this.one.put(3));
+        this.one.clicks.add(() -> this.one.take(0, 7));
+        assertEquals(6, count(DIAMOND, this.one.trader.onDisk.inventory()), "waiting clicks have moved something");
+        for (int left = 3; left > 0; left--) {
+            assertEquals(1, this.one.slow.size());
+            this.one.slow.poll().run();
+        }
+        assertEquals(List.of(Answer.DONE, Answer.DONE, Answer.DONE), this.one.tried);
+        assertEquals(10, this.one.diamonds());
+        assertEquals(0, this.chest.diamonds());
+    }
+
+    @Test
+    void withoutAnAnswerNothingElseBegins() {
+        this.one.trader.has(10);
+        this.one.fate = Fate.SLOW;
+        this.one.put(4);
+        ChestOrder order = this.one.trader.order();
+        this.one.clicks.add(() -> this.one.put(3));
+        this.one.slow.clear();
+        this.one.crash(false);
+        this.one.fate = Fate.DOWN;
+        this.one.join();
+        assertEquals(order, this.one.trader.order());
+        this.one.fate = Fate.OK;
+        this.one.join();
+        assertEquals(6, this.one.diamonds());
+        assertEquals(4, this.chest.diamonds());
+        assertEquals(Arrays.asList(null, Answer.DONE), this.one.tried);
     }
 
     /** It is out of the chest, but the answer is lost: the next try must not take a second one. */
@@ -402,6 +461,8 @@ class ChestTradesTest {
         for (int seed = 0; seed < 500; seed++) {
             Random random = new Random(seed);
             this.chest.slots = new ItemStack[SLOTS];
+            this.one.clicks.clear();
+            this.two.clicks.clear();
             this.one.trader.has(90);
             this.two.trader.has(90);
             this.one.hasTicks = seed % 2 == 0;
@@ -415,7 +476,8 @@ class ChestTradesTest {
                 while (!server.slow.isEmpty()) server.slow.poll().run();
                 server.tick();
                 server.join();
-                server.tick();
+                // Each click that still waits needs a tick
+                for (int left = server.clicks.size(); left >= 0; left--) server.tick();
                 assertNull(server.trader.order(), "seed " + seed);
             }
             assertEquals(180, all(), "seed " + seed);
@@ -435,15 +497,20 @@ class ChestTradesTest {
             case 2 -> {
                 trader.save();
                 trader.isHere = false;
+                server.clicks.clear();
             }
             default -> {
                 server.fate = Fate.values()[random.nextInt(Fate.values().length)];
                 if (!trader.isHere) server.join();
-                if (server.trades.goOn(trader)) return;
-                int own = count(DIAMOND, trader.now.inventory());
+                boolean isPut = random.nextBoolean();
+                int slot = random.nextInt(SLOTS);
                 int amount = 1 + random.nextInt(STACK);
-                if (random.nextBoolean() && own >= amount) server.put(amount);
-                else server.take(random.nextInt(SLOTS), amount);
+                if (trader.order() == null) {
+                    server.clickSomething(isPut, slot, amount);
+                    return;
+                }
+                server.clicks.add(() -> server.clickSomething(isPut, slot, amount));
+                if (random.nextBoolean()) server.trades.goOn(trader);
             }
         }
     }
