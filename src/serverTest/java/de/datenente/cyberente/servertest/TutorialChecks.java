@@ -75,6 +75,8 @@ final class TutorialChecks {
     private static final List<String> HALLS = List.of("lobby_bases_hall", "lobby_training_hall");
 
     private final SpaceServerTest server;
+    /** Others need the rest later. */
+    private final List<Feature> wasOff = new ArrayList<>();
 
     TutorialChecks(SpaceServerTest server) {
         this.server = server;
@@ -115,7 +117,12 @@ final class TutorialChecks {
     private static final UUID OLD = UUID.randomUUID();
 
     private void prepare() throws Exception {
-        for (Feature feature : FEATURES) this.server.space("enable " + feature.word());
+        String config = SpaceServerTest.config();
+        for (Feature feature : FEATURES) {
+            if (config.contains("\"" + feature.id() + "\": true")) continue;
+            this.wasOff.addFirst(feature);
+            this.server.space("enable " + feature.word());
+        }
         World lobby = lobby();
         this.server.built(
                 () -> this.server.onServer(() -> HALLS.stream()
@@ -132,7 +139,7 @@ final class TutorialChecks {
     private void switchOff() throws Exception {
         try (TestPlayer guest = starting("TutorialLast")) {
             eventually(() -> chat(guest).contains("Willkommen an Bord"), "nobody greets");
-            for (Feature feature : FEATURES.reversed()) this.server.space("disable " + feature.word());
+            for (Feature feature : this.wasOff) this.server.space("disable " + feature.word());
             eventually(() -> chat(guest).contains("Das Tutorial ist zu Ende"), "it goes on");
             eventually(() -> isFree(guest), "he is not released");
         }
