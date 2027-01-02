@@ -47,8 +47,6 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Sign;
-import org.bukkit.block.sign.Side;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.TextDisplay;
@@ -355,12 +353,12 @@ final class RoundChecks {
             Location place = StationBoard.Place.ROUNDS.in(lobby);
             this.server.keepLoaded(place, true);
             try (BedrockPlayer player = reader(place, "Leser")) {
-                eventually(() -> sign(place).contains("Bald"), "the sign says there are rounds: " + sign(place));
+                eventually(() -> title(place).contains("Bald"), "the title says there are rounds");
                 isTrue(things(place, TextDisplay.class).isEmpty(), "a board without rounds");
                 this.server.space("enable " + Feature.LUCKY_ISLANDS.word());
                 switchRounds(true);
                 shows(place, "Gerade wartet keine Runde");
-                eventually(() -> !sign(place).contains("Bald"), "the sign still says: " + sign(place));
+                eventually(() -> title(place).startsWith("Runden"), "the title still says they are to come");
                 click(player, place);
                 player.form("Gerade wartet keine Runde").press("Runde öffnen");
                 player.form("Wer gewinnt?").press("Wer zuletzt");
@@ -458,13 +456,13 @@ final class RoundChecks {
     }
 
     /** That of the terrace, above its board. */
-    private String sign(Location board) throws Exception {
-        return this.server.at(board, () -> {
-            Sign sign = (Sign) board.clone().add(0, 4, 0).getBlock().getState();
-            return sign.getSide(Side.FRONT).lines().stream()
-                    .map(PlainTextComponentSerializer.plainText()::serialize)
-                    .collect(Collectors.joining(" "));
-        });
+    private String title(Location board) throws Exception {
+        Location above = board.clone().add(0, 4, 0);
+        return this.server.at(
+                board,
+                () -> above.getNearbyEntitiesByType(TextDisplay.class, 1).stream()
+                        .map(title -> PlainTextComponentSerializer.plainText().serialize(title.text()))
+                        .collect(Collectors.joining(" ")));
     }
 
     /** Of the plugin itself. */

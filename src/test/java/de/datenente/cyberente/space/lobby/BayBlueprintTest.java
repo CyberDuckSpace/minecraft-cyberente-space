@@ -167,14 +167,4 @@ class BayBlueprintTest {
         assertFalse(IntStream.rangeClosed(-1, 1)
                 .anyMatch(x -> BAY.keySet().stream().anyMatch(pos -> pos.x() == x)));
     }
-
-    @Test
-    void theSignsHangOnAWall() {
-        BlockPos name = BayBlueprint.NAME_SIGN;
-        assertTrue(LOBBY.get(name).contains("facing=south"));
-        assertEquals(StationCanvas.WALL, LOBBY.get(new BlockPos(name.x(), name.y(), name.z() - 1)));
-        BlockPos exit = BayBlueprint.EXIT_SIGN;
-        assertTrue(LOBBY.get(exit).contains("facing=north"));
-        assertEquals(StationCanvas.WALL, LOBBY.get(new BlockPos(exit.x(), exit.y(), exit.z() + 1)));
-    }
 }

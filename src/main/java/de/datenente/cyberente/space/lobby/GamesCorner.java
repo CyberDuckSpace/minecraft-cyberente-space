@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.lobby;
 
-import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.moon.station.BlockPos;
@@ -65,7 +64,6 @@ public final class GamesCorner {
     /** Away from the center of the lobby. */
     private static final int OUTWARD = 45;
 
-    private final Messages messages;
     private final LobbyExtension races;
     private final LobbyExtension terrace;
 
@@ -73,21 +71,14 @@ public final class GamesCorner {
      * @param enabled whether there is any game
      * @param settled gets a lobby as soon as the hosts can move in, also one where there is no corner; again after each start
      */
-    public GamesCorner(
-            Logger logger,
-            TaskScheduler scheduler,
-            Messages messages,
-            BooleanSupplier enabled,
-            Consumer<World> settled) {
-        this.messages = messages;
+    public GamesCorner(Logger logger, TaskScheduler scheduler, BooleanSupplier enabled, Consumer<World> settled) {
         this.terrace = new LobbyExtension(
                 logger,
                 scheduler,
                 enabled,
                 new LobbyExtension.Plan(
                         "games corner", TERRACE, GamesCornerBlueprint.create(), GamesCornerBlueprint.before()),
-                chunk -> LobbySigns.write(
-                        chunk, GamesCornerBlueprint.SIGN, List.of(this.messages.text("space-station.games.title"))),
+                chunk -> {},
                 (lobby, isThere) -> settled.accept(lobby));
         this.races = new LobbyExtension(
                 logger,

@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.texts;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.labels.WallText;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
@@ -35,12 +36,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -53,8 +56,6 @@ final class FloatingTexts implements Listener {
     static final int MAX_PER_CHUNK = 10;
 
     private static final long CHECK_TICKS = 20;
-    private static final float WIDTH = 1;
-    private static final float HEIGHT = 0.6F;
     private static final float VIEW_RANGE = 0.5F;
 
     private final TaskScheduler scheduler;
@@ -105,12 +106,16 @@ final class FloatingTexts implements Listener {
     /** On the region of the place. */
     static Interaction put(Location place, TextData data) {
         return place.getWorld().spawn(place, Interaction.class, target -> {
-            target.setInteractionWidth(WIDTH);
-            target.setInteractionHeight(HEIGHT);
+            fit(target, data);
             target.setResponsive(true);
             target.setPersistent(true);
             data.write(target);
         });
+    }
+
+    private static void fit(Interaction target, TextData data) {
+        target.setInteractionWidth(data.clickWidth());
+        target.setInteractionHeight(data.clickHeight());
     }
 
     /** On the region of the target. */
@@ -149,9 +154,12 @@ final class FloatingTexts implements Listener {
                 clear();
                 return;
             }
-            if (this.display == null || !this.display.isValid()) this.display = spawn(this.target.getLocation());
+            if (this.display == null || !this.display.isValid())
+                this.display = spawn(this.target.getLocation(), now.wall());
             else if (now.equals(this.data)) return;
             this.display.text(now.shown());
+            WallText.scale(this.display, now.size().scale(), 0);
+            fit(this.target, now);
             this.data = now;
         }
 
@@ -164,11 +172,19 @@ final class FloatingTexts implements Listener {
         }
     }
 
-    private static TextDisplay spawn(Location place) {
+    /** @param wall the side of the block behind the place, if it hangs there */
+    private static TextDisplay spawn(Location place, @Nullable BlockFace wall) {
+        if (wall != null) {
+            Vector front = wall.getDirection();
+            place.subtract(front.clone().multiply(0.5 - WallText.GAP)).setDirection(front);
+        }
         return place.getWorld().spawn(place, TextDisplay.class, text -> {
             text.setPersistent(false);
-            text.setBillboard(Display.Billboard.VERTICAL);
-            text.setBrightness(new Display.Brightness(15, 15));
+            if (wall != null) WallText.lay(text);
+            else {
+                text.setBillboard(Display.Billboard.VERTICAL);
+                text.setBrightness(new Display.Brightness(15, 15));
+            }
             text.setViewRange(VIEW_RANGE);
         });
     }

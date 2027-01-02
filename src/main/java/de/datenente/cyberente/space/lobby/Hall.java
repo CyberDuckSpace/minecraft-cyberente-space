@@ -25,10 +25,13 @@ package de.datenente.cyberente.space.lobby;
 
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.moon.station.StationCanvas;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import org.bukkit.block.BlockFace;
+import org.bukkit.util.Vector;
 
 /**
  * A hall under a smaller glass dome in one of the corners between the ring and the {@link OuterRingBlueprint}, with a door to each
@@ -69,6 +72,12 @@ final class Hall {
 
     private static final int NARROW_DOOR = 1;
 
+    /** From the middle of the hall to the outer corner of the block above the door, in both directions. */
+    private static final double NAME_CORNER = 7.5;
+
+    /** Between the lamps. */
+    private static final double NAME_WIDTH = 2.7;
+
     /** Half the width of the way to the outer ring, rails included. */
     private static final int WAY = 2;
 
@@ -79,7 +88,7 @@ final class Hall {
     private final int directionZ;
     private final String color;
     private final StationCanvas canvas = new StationCanvas();
-    private final Map<BlockPos, List<String>> signs = new HashMap<>();
+    private final List<LobbyText> texts = new ArrayList<>();
 
     /**
      * @param directionX -1 or 1: west or east
@@ -123,21 +132,33 @@ final class Hall {
         return z * this.directionZ > 0 ? "south" : "north";
     }
 
-    /**
-     * On the wall behind it.
-     *
-     * @param x the direction it looks to, like in {@link #facing}
-     * @param lines keys of messages
-     */
-    void sign(BlockPos pos, int x, int z, String... lines) {
-        this.canvas.set(pos.x(), pos.y(), pos.z(), "birch_wall_sign[facing=" + facing(x, z) + "]");
-        this.signs.put(pos, List.of(lines));
+    private BlockFace face(int x, int z) {
+        return BlockFace.valueOf(facing(x, z).toUpperCase(Locale.ROOT));
     }
 
-    /** Above the door to the ring, one on each side of the corner. */
-    void name(String... lines) {
-        sign(at(-8, DOOR_HEIGHT + 1, -7), -1, 0, lines);
-        sign(at(-7, DOOR_HEIGHT + 1, -8), 0, -1, lines);
+    /**
+     * On the wall behind a block.
+     *
+     * @param x the direction it looks to, like in {@link #facing}
+     * @param width of the wall, in blocks
+     */
+    void text(BlockPos pos, int x, int z, double width, String key) {
+        this.texts.add(LobbyText.on(pos, face(x, z), width, key));
+    }
+
+    /** Above the door to the ring: across the corners of the dome, between the two lamps. */
+    void name(String key) {
+        int y = DOOR_HEIGHT + 1;
+        List<LobbyText.OldSign> signs = List.of(
+                new LobbyText.OldSign(at(-8, y, -7), face(-1, 0)), new LobbyText.OldSign(at(-7, y, -8), face(0, -1)));
+        Vector corner = new Vector(
+                this.directionX * (DISTANCE - NAME_CORNER) + 0.5,
+                y + 0.5,
+                this.directionZ * (DISTANCE - NAME_CORNER) + 0.5);
+        BlockFace facing = this.directionX > 0
+                ? this.directionZ > 0 ? BlockFace.NORTH_WEST : BlockFace.SOUTH_WEST
+                : this.directionZ > 0 ? BlockFace.NORTH_EAST : BlockFace.SOUTH_EAST;
+        this.texts.add(new LobbyText(key, corner, facing, NAME_WIDTH, LobbyText.ONE_BLOCK, signs));
     }
     // endregion
 
@@ -182,7 +203,7 @@ final class Hall {
         floor.keySet().removeIf(pos -> pos.y() != 0);
         Map<BlockPos, String> rest = new LinkedHashMap<>(this.canvas.blocks());
         rest.keySet().removeAll(floor.keySet());
-        return new LobbyPart(floor, rest, Map.copyOf(this.signs));
+        return new LobbyPart(floor, rest, List.copyOf(this.texts));
     }
     // endregion
 

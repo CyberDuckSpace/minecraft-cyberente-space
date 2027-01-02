@@ -36,10 +36,14 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 
 /** The texts players put up. */
 final class TextChecks {
@@ -108,6 +112,52 @@ final class TextChecks {
                 platform(floor, Material.AIR);
             }
         });
+        this.server.check("at a wall a text lies flat on it, as large as its owner wants", () -> {
+            this.server.space("enable " + Feature.FLOATING_TEXT.word());
+            Location floor = new Location(SpaceServerTest.world(moon), AWAY + 100, HEIGHT, AWAY);
+            Location wall = floor.clone().add(0, 2, -1);
+            try (BedrockPlayer owner = BedrockPlayer.joined(this.server, "BedWand")) {
+                platform(floor, Material.STONE);
+                set(wall, Material.STONE);
+                owner.client().teleport(floor.clone().add(0.5, 1, 2.5));
+                ItemStack text = Objects.requireNonNull(BatteryChecks.give("floating_text"));
+                owner.client().act(() -> {
+                    owner.client().player().getInventory().clear();
+                    owner.client().player().getInventory().setItemInMainHand(text);
+                    owner.client().rightClick(wall.getBlock(), BlockFace.SOUTH);
+                    return true;
+                });
+                owner.form("neue Zeile")
+                        .type("text", "Lager")
+                        .type("size", "big")
+                        .press("Speichern");
+                eventually(() -> SpaceServerTest.labels(this.server, wall, "Lager") == 1, "another text");
+                Interaction target = targets(floor).iterator().next();
+                this.server.at(wall, () -> {
+                    TextDisplay shown = wall.getNearbyEntitiesByType(TextDisplay.class, 2.5)
+                            .iterator()
+                            .next();
+                    isTrue(shown.getBillboard() == Display.Billboard.FIXED, "it turns to the players");
+                    double away = shown.getZ() - (wall.getBlockZ() + 1);
+                    isTrue(away > 0 && away < 0.1, "so far from the wall: " + away);
+                    isTrue(Math.abs(shown.getYaw()) < 1, "it looks to " + shown.getYaw());
+                    isTrue(shown.getTransformation().getScale().x() == 2, "it is not big");
+                    BoundingBox click = target.getBoundingBox();
+                    isTrue(click.getMinZ() >= wall.getBlockZ() + 0.99, "it reaches into the wall: " + click);
+                    return true;
+                });
+                set(wall, Material.AIR);
+                owner.client().act(() -> {
+                    owner.tap(target);
+                    return true;
+                });
+                owner.form("Abbauen").press("Abbauen");
+                eventually(() -> targets(floor).isEmpty(), "it stays");
+            } finally {
+                set(wall, Material.AIR);
+                platform(floor, Material.AIR);
+            }
+        });
         this.server.check("Bedrock: a floating text is written and taken down", () -> {
             this.server.space("enable " + Feature.FLOATING_TEXT.word());
             Location floor = new Location(SpaceServerTest.world(moon), AWAY + 50, HEIGHT, AWAY);
@@ -163,6 +213,13 @@ final class TextChecks {
                 for (int z = -1; z <= 2; z++)
                     middle.getBlock().getRelative(x, 0, z).setType(material, false);
             }
+            return true;
+        });
+    }
+
+    private void set(Location place, Material material) throws Exception {
+        this.server.at(place, () -> {
+            place.getBlock().setType(material, false);
             return true;
         });
     }

@@ -28,6 +28,7 @@ import de.datenente.cyberente.space.moon.station.StationCanvas;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.block.BlockFace;
 
 /**
  * The terrace for rounds with a stake, on the other side of the {@link RaceCornerBlueprint} than the {@link GamesCornerBlueprint}: a die
@@ -61,7 +62,14 @@ final class RoundsBlueprint {
             List.of("green_concrete", "lime_concrete"),
             List.of("light_gray_concrete", "light_gray_concrete"));
 
-    static final BlockPos SIGN = new BlockPos(WALL_X - 1, PANEL_HEIGHT + 2, DIE_Z);
+    /** The middle of the three blocks on top of the wall. */
+    private static final BlockPos TOP = new BlockPos(WALL_X, PANEL_HEIGHT + 2, DIE_Z);
+
+    /** On them and on the beam below, above the board. */
+    static final LobbyText TITLE = LobbyText.on(
+                    TOP.plus(new BlockPos(-1, 0, 0)), BlockFace.WEST, 2.9, "space-station.wall.rounds")
+            .moved(0, -0.5, 0)
+            .withHeight(1.9);
 
     /** In front of the middle panel. */
     static final BlockPos BOARD = new BlockPos(WALL_X - 1, 1, DIE_Z);
@@ -84,8 +92,7 @@ final class RoundsBlueprint {
             rest.put(new BlockPos(WALL_X - 1, 1, z), "chiseled_quartz_block");
             rest.put(new BlockPos(WALL_X - 1, 2, z), "flowering_azalea_leaves[persistent=true]");
         }
-        return new LobbyPart(
-                floor, rest, Map.of(SIGN, List.of("space-station.rounds.soon", "space-station.rounds.title")));
+        return new LobbyPart(floor, rest, List.of(TITLE));
     }
 
     /** From behind the car of the races. */
@@ -101,7 +108,7 @@ final class RoundsBlueprint {
                 floor.put(pos, StationCanvas.withLamps(x, z, x != z ? FLOOR : isDark ? "black_concrete" : FLOOR));
             }
         }
-        return new LobbyPart(floor, Map.of(), Map.of());
+        return new LobbyPart(floor, Map.of(), List.of());
     }
 
     /** A die that shows five. */
@@ -122,8 +129,7 @@ final class RoundsBlueprint {
             }
             rest.put(new BlockPos(WALL_X, PANEL_HEIGHT + 1, z), isPillar ? StationCanvas.LAMP : BEAM);
         }
-        for (int z = SIGN.z() - 1; z <= SIGN.z() + 1; z++) rest.put(new BlockPos(WALL_X, SIGN.y(), z), BEAM);
-        rest.put(SIGN, "birch_wall_sign[facing=west]");
+        for (int z = TOP.z() - 1; z <= TOP.z() + 1; z++) rest.put(new BlockPos(WALL_X, TOP.y(), z), BEAM);
     }
 
     private static String panel(int along, int y) {

@@ -89,7 +89,7 @@ final class OuterRingBlueprint {
         }
         // The ring and the docks of before
         ring.floor.keySet().removeAll(LobbyBlueprint.create().keySet());
-        return new LobbyPart(ring.floor, ring.rest, Map.of());
+        return new LobbyPart(ring.floor, ring.rest, List.of());
     }
 
     /** Standing in the middle of each dock, in the order of {@link LobbyBlueprint#DOCKS}. */

@@ -48,7 +48,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 📦 [Lager](features/stations.md#lager) | Eigenes Lager je Station, mit Space Coins erweiterbar | – | `storage` |
 | 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle | – | `stationChest` |
 | 🗑️ [Mülleimer](features/stations.md#mülleimer) | Wirft weg, was man hineinlegt | Rechtsklick | `trashCans` |
-| 💬 [Schwebender Text](features/more.md#schwebender-text) | Ein eigener Text, der dort schwebt, wo man ihn hinstellt | – | `floatingText` |
+| 💬 [Schwebender Text](features/more.md#schwebender-text) | Ein eigener Text, der schwebt oder flach an einer Wand liegt | – | `floatingText` |
 
 ## [Missionen](features/missions.md)
 
