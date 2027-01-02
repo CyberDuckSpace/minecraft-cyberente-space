@@ -27,6 +27,8 @@ import de.datenente.cyberente.menu.MenuEntry;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.storage.Growth.Step;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +55,7 @@ final class StorageMenu {
     private final StationBases bases;
     private final StorageTill till;
     private final StorageDesk desk;
+    private final PackPictures pictures;
 
     /** Players for whom a menu is being loaded. */
     private final Map<UUID, Object> loading = new ConcurrentHashMap<>();
@@ -64,7 +67,8 @@ final class StorageMenu {
             StorageDatabase database,
             StationBases bases,
             StorageTill till,
-            StorageDesk desk) {
+            StorageDesk desk,
+            PackPictures pictures) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.windows = windows;
@@ -72,6 +76,7 @@ final class StorageMenu {
         this.bases = bases;
         this.till = till;
         this.desk = desk;
+        this.pictures = pictures;
     }
 
     /**
@@ -97,6 +102,11 @@ final class StorageMenu {
     void openAll(Player player, Location place) {
         Visit visit = new Visit(player, place, true);
         load(visit, shelves -> showStations(visit, shelves));
+    }
+
+    /** The one that floats over the chest. */
+    private Component withSymbol(Player player, Component text) {
+        return this.pictures.text(player, NpcMarker.STORAGE.picture(Material.CHEST), text);
     }
 
     private static Shelf shelf(Map<String, Shelf> shelves, StationBase base) {
@@ -152,7 +162,7 @@ final class StorageMenu {
         this.windows.show(
                 visit.player(),
                 this.messages.text("storage.menu.stations"),
-                List.of(this.messages.text("storage.menu.which-station")),
+                List.of(withSymbol(visit.player(), this.messages.text("storage.menu.which-station"))),
                 buttons);
     }
 
@@ -188,7 +198,7 @@ final class StorageMenu {
                 }));
         List<Component> text = new ArrayList<>();
         if (result != null) text.add(result);
-        text.add(this.messages.text("storage.menu.own"));
+        text.add(withSymbol(visit.player(), this.messages.text("storage.menu.own")));
         if (shelf.isDelivered()) text.add(this.messages.text("storage.menu.arrived"));
         Consumer<Player> back =
                 visit.isForAll() ? clicker -> load(visit, shelves -> showStations(visit, shelves)) : null;
@@ -202,7 +212,7 @@ final class StorageMenu {
                 player,
                 StorageVisit.chest(
                         new Compartment(player.getUniqueId(), base.id(), number),
-                        this.messages.text("storage.menu.page-title", base.name(), number),
+                        withSymbol(player, this.messages.text("storage.menu.page-title", base.name(), number)),
                         visit.place()));
     }
 

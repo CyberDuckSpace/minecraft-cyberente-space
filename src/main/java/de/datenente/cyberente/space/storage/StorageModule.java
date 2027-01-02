@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
 import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.modes.SpaceMode;
+import de.datenente.cyberente.space.npc.PackPictures;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -57,6 +58,7 @@ public final class StorageModule {
     private final PluginDatabase connection;
     private final StorageDatabase database;
     private final StorageDesk desk;
+    private final StorageChests chests;
     private final String server;
     private final Deliveries deliveries;
     private final CrateStorage crates;
@@ -79,7 +81,8 @@ public final class StorageModule {
             StationBases bases,
             StorageConfig config,
             Function<World, List<Block>> enderChests,
-            List<Class<?>> others) {
+            List<Class<?>> others,
+            PackPictures pictures) {
         Logger logger = plugin.getLogger();
         BooleanSupplier enabled = features.when(Feature.STORAGE);
         this.server = core.getCoreConfig().getServerId();
@@ -103,13 +106,14 @@ public final class StorageModule {
                 config.own(),
                 SpaceMode.of(core)::money,
                 CreativeFree.of(features));
-        StorageMenu menu = new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk);
+        StorageMenu menu =
+                new StorageMenu(scheduler, messages, windows, this.database, bases, till, this.desk, pictures);
         listen(plugin, new StorageListener(messages, new ChestClicks(messages, bases), menu, this.desk, enabled));
         // Also while it is off: they stay what they are
-        StorageChests chests = new StorageChests(bases);
-        new BuiltChests(scheduler, bases, chests, enderChests).start();
-        listen(plugin, new ChestGuard(bases, chests));
-        this.chestAdmin = new ChestAdmin(messages, bases, chests);
+        this.chests = new StorageChests(bases);
+        new BuiltChests(scheduler, bases, this.chests, enderChests).start();
+        listen(plugin, new ChestGuard(bases, this.chests));
+        this.chestAdmin = new ChestAdmin(messages, bases, this.chests);
         // Also while it is off: something may be left from before
         StorageRecovery recovery = new StorageRecovery(scheduler, this.database, this.desk);
         listen(plugin, recovery);
@@ -128,6 +132,11 @@ public final class StorageModule {
     /** For what players have earned outside. */
     public RewardStorage rewards() {
         return this.rewards;
+    }
+
+    /** Whether a chest opens the own storage, while the storage is on. On the region of the block. */
+    public boolean opensStorage(Block block) {
+        return this.chests.isAssigned(block);
     }
 
     /** Says which chests open the storage. */

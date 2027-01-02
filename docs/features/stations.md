@@ -130,6 +130,25 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 Code: `npc/NpcMarker` (welche es gibt), `MarkerEntities` (auch für die Enten), `NpcMarkers` und `MarkerPost`. Eine neue Figur nennt ihr Zeichen in `NpcPerson`. Für NPCs ohne eigene Figur im Pack,
 auch die von Core, reicht ein `KindMarker` mit ihrer Art (`/npc create <art>`).
 
+## Zeichen über Kisten und Upgrade-Bank
+
+Was mehr kann als ein Block aus Minecraft, sagt es selbst: Darüber schwebt für alle ein Text, auch ohne Pack und auf Bedrock, mit Pack 7.2.0 dazu ein Zeichen. Dasselbe Zeichen steht im Fenster
+neben dem Satz, der es erklärt, und im Titel (Bedrock zeigt dort nur den Text).
+
+| Zeichen (`town/marker/<name>`) | Worüber | Solange |
+|---|---|---|
+| Vorhängeschloss `storage` | Kisten und Endertruhen, die das eigene [Lager](#lager) öffnen | `storage` |
+| zwei Leute `station_chest` | [Stationskiste](#stationskiste) | `stationChest` |
+| Kiste mit Pfeil `crate` | [Verladekiste](trade.md#abholaufträge), mit dem Namen des Besitzers | `pickupOrders` |
+| Pfeil nach oben `bench` | [Upgrade-Bank](suit.md#upgrade-bank), statt des Schilds | `suitModules` |
+
+- **Auch in Stationen, die schon stehen.** Das alte Schild der Upgrade-Bank verschwindet, sobald der Text da ist; ein Schild mit anderem Text bleibt.
+- **Große Kisten** haben eines in der Mitte. Zu sehen ist es aus etwa 25 Blöcken.
+- **Von Admins zugeordnete Kisten** und aufgestellte Bänke bekommen es nach dem ersten Klick oder wenn ihr Chunk neu lädt.
+- **Nichts bleibt übrig:** gespeichert wird nichts, es geht mit dem Block und mit dem Schalter.
+
+Code: `labels/BlockLabels` (hält sie aktuell), ein `LabelSource` je Art von Block, `npc/PackPictures` für das Zeichen im Fenster.
+
 ## Ziel und Kompass
 
 Es gilt immer das zuletzt gewählte Ziel (`compass/WayCompass`), im Fahrzeug an der Nadel, zu Fuß am Kompass. Der Kompass im Menü der Basis und `/bases <base> compass` führen zur Basis, `/mission` zum Ziel oder zur Abgabe der verfolgten Mission, auch

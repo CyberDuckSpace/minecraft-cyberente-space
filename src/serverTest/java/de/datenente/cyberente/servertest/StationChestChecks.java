@@ -55,7 +55,6 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -314,11 +313,12 @@ final class StationChestChecks {
 
     private void label(String name) throws Exception {
         Location chest = chest(name);
-        load(chest, true);
+        SpaceServerTest.load(this.server, chest, true);
         this.server.space("enable storage");
         this.server.space("enable " + Feature.STATION_CHEST.word());
         try {
             eventually(() -> labels(chest) == 1, "no text");
+            eventually(() -> SpaceServerTest.labels(this.server, chest, "Dein Lager") == 0, "two texts");
             Thread.sleep(3000);
             is(1, labels(chest), "texts after a while");
             BlockData before = this.server.at(chest, () -> chest.getBlock().getBlockData());
@@ -331,20 +331,12 @@ final class StationChestChecks {
         } finally {
             this.server.space("disable " + Feature.STATION_CHEST.word());
             this.server.space("disable storage");
-            load(chest, false);
+            SpaceServerTest.load(this.server, chest, false);
         }
     }
 
-    private void load(Location place, boolean isForced) throws Exception {
-        this.server.onServer(() -> {
-            place.getWorld().setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, isForced);
-            return true;
-        });
-    }
-
     private int labels(Location chest) throws Exception {
-        return this.server.at(
-                chest, () -> chest.getNearbyEntitiesByType(TextDisplay.class, 2).size());
+        return SpaceServerTest.labels(this.server, chest, "Stationskiste");
     }
 
     private void set(Location place, BlockData data) throws Exception {

@@ -403,6 +403,7 @@
         "Jede Station hat ein eigenes Lager. Die <white>Endertruhe</white> im Lagerraum öffnet die Lager aller Stationen.",
         "Ein Lager beginnt mit 27 Plätzen. An der Kiste kaufst du mit Space Coins Reihen dazu, bis die Seite voll ist, danach eine zweite Seite. Was du schon hast, behältst du.",
         { "feature": "stationChest", "text": "Die <white>Redstone-Truhe</white> im Lagerraum ist die Stationskiste: Sie gehört allen und hat 324 Plätze auf 6 Seiten. Wähl im Menü eine Seite. Ein Klick legt den Stapel hinein oder nimmt ihn heraus, Rechtsklick die Hälfte oder eines." },
+        "Über jeder besonderen Kiste steht, was sie ist.",
         "Liegt in einer Kiste noch etwas von früher, öffnet sie sich normal. Ist sie leer, wird sie zum Lager. Alle anderen Kisten, auch aufgestellte Endertruhen, sind normale Kisten."
       ]
     },

@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.guards.GuardModule;
+import de.datenente.cyberente.space.labels.BlockLabels;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
@@ -51,8 +52,8 @@ import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcViewers;
-import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.npc.PackPictures;
+import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetModule;
@@ -206,8 +207,8 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcMarkers markers =
                 new NpcMarkers(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         context.listen(markers);
-        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         PackPictures pictures = new PackPictures(viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
+        StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
         TradeSetup tradeSetup = new TradeSetup(context, moon, markers, pictures);
         GamesModule games = worlds.games(lobby, npcs, gear.pack()::hasGames, tradeSetup::stakes);
@@ -241,6 +242,11 @@ public final class CyberEnteSpace extends JavaPlugin {
                 gear.hitRules(),
                 new LaserBolts(this, taskScheduler, shared.getBedrockPacks()));
         Command auctionCommand = tradeSetup.auction(vehicleModule, missionSetup.heavyObjects());
+        BlockLabels labels = new BlockLabels(taskScheduler, markers);
+        labels.add(tradeSetup.chestLabels());
+        labels.add(gear.benches());
+        context.listen(labels.listener());
+        labels.start();
         RaceModule raceModule = tradeSetup.races(vehicleModule, games, gear.pack()::hasGames);
         this.races = raceModule;
         games.start();

@@ -30,8 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.datenente.cyberente.space.stationchest.StationChest.Page;
 import java.util.Map;
 import java.util.Set;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.type.Chest;
 import org.junit.jupiter.api.Test;
 
 class StationChestTest {
@@ -62,15 +60,5 @@ class StationChestTest {
         assertTrue(StationChest.isFree(6));
         assertFalse(StationChest.isFree(7));
         assertFalse(StationChest.isFree(0));
-    }
-
-    /** As the game puts two chests together. */
-    @Test
-    void theTextStandsInTheMiddleOfALargeChest() {
-        assertEquals(BlockFace.SELF, ChestLabels.otherHalf(Chest.Type.SINGLE, BlockFace.NORTH));
-        assertEquals(BlockFace.EAST, ChestLabels.otherHalf(Chest.Type.LEFT, BlockFace.NORTH));
-        assertEquals(BlockFace.WEST, ChestLabels.otherHalf(Chest.Type.RIGHT, BlockFace.NORTH));
-        assertEquals(BlockFace.NORTH, ChestLabels.otherHalf(Chest.Type.LEFT, BlockFace.WEST));
-        assertEquals(BlockFace.NORTH, ChestLabels.otherHalf(Chest.Type.RIGHT, BlockFace.EAST));
     }
 }

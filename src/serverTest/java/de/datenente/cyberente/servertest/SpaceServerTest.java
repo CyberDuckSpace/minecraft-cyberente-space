@@ -90,6 +90,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Pig;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
@@ -1484,5 +1485,21 @@ public final class SpaceServerTest extends ServerTestPlugin {
         isTrue(Objects.requireNonNull(world).getGenerator() != null, "vanilla terrain");
         int height = at(new Location(world, 0, 0, 0), () -> world.getHighestBlockYAt(0, 0));
         isTrue(height > world.getMinHeight(), "no ground");
+    }
+
+    /** Nothing floats where no player is, unless the chunk is forced. */
+    static void load(SpaceServerTest server, Location place, boolean isForced) throws Exception {
+        server.onServer(() -> {
+            place.getWorld().setChunkForceLoaded(place.getBlockX() >> 4, place.getBlockZ() >> 4, isForced);
+            return true;
+        });
+    }
+
+    /** How many texts with these words float close to a place. */
+    static int labels(SpaceServerTest server, Location place, String words) throws Exception {
+        return server.at(place, () -> (int) place.getNearbyEntitiesByType(TextDisplay.class, 2.5).stream()
+                .map(display -> PlainTextComponentSerializer.plainText().serialize(display.text()))
+                .filter(text -> text.contains(words))
+                .count());
     }
 }

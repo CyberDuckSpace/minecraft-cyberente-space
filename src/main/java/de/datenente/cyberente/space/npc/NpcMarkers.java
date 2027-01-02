@@ -33,6 +33,7 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -90,7 +91,12 @@ public final class NpcMarkers implements Listener {
      * @param isShown whether it is there at the moment; asked again and again on that region
      */
     public void above(Entity figure, NpcMarker marker, BooleanSupplier isShown) {
-        MarkerPost post = new MarkerPost(this, figure, marker, isShown);
+        above(figure, marker, MarkerEntities.OVER_PEOPLE, isShown);
+    }
+
+    /** @param height of its middle above the place of the figure; over a {@link Display} it is seen from as far as that */
+    public void above(Entity figure, NpcMarker marker, double height, BooleanSupplier isShown) {
+        MarkerPost post = new MarkerPost(this, figure, marker, height, isShown);
         this.scheduler.runOnTimer(figure, post, post::clear, 1, MarkerPost.PERIOD_TICKS);
     }
 

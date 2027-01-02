@@ -29,6 +29,8 @@ import de.datenente.cyberente.menu.MenuPlace;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.menus.Windows;
+import de.datenente.cyberente.space.npc.NpcMarker;
+import de.datenente.cyberente.space.npc.PackPictures;
 import de.datenente.cyberente.space.storage.StationBase;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -56,13 +58,21 @@ final class ChestMenu {
     private final Windows windows;
     private final ChestDatabase database;
     private final ChestDesk desk;
+    private final PackPictures pictures;
 
-    ChestMenu(Messages messages, Menus menus, Windows windows, ChestDatabase database, ChestDesk desk) {
+    ChestMenu(
+            Messages messages,
+            Menus menus,
+            Windows windows,
+            ChestDatabase database,
+            ChestDesk desk,
+            PackPictures pictures) {
         this.messages = messages;
         this.menus = menus;
         this.windows = windows;
         this.database = database;
         this.desk = desk;
+        this.pictures = pictures;
     }
 
     /** At which chest the player stands. */
@@ -76,6 +86,11 @@ final class ChestMenu {
         if (this.desk.canReach(visit.player(), visit.place())) return true;
         this.messages.send(visit.player(), "storage.too-far");
         return false;
+    }
+
+    /** The one that floats over the chest. */
+    private Component withSymbol(Player player, Component text) {
+        return this.pictures.text(player, NpcMarker.STATION_CHEST.picture(Material.TRAPPED_CHEST), text);
     }
 
     private Component title(Visit visit) {
@@ -101,7 +116,11 @@ final class ChestMenu {
                     Material.WRITABLE_BOOK,
                     clicker -> loadHistory(visit)));
         }
-        this.windows.show(visit.player(), title(visit), List.of(this.messages.text("station-chest.intro")), buttons);
+        this.windows.show(
+                visit.player(),
+                title(visit),
+                List.of(withSymbol(visit.player(), this.messages.text("station-chest.intro"))),
+                buttons);
     }
 
     private void enter(Visit visit, int number) {
@@ -109,7 +128,10 @@ final class ChestMenu {
         this.desk.open(
                 visit.player(),
                 new PageKey(visit.base().id(), number),
-                this.messages.text("storage.menu.page-title", visit.base().name(), number),
+                withSymbol(
+                        visit.player(),
+                        this.messages.text(
+                                "storage.menu.page-title", visit.base().name(), number)),
                 visit.place());
     }
     // endregion

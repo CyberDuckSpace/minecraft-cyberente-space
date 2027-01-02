@@ -37,13 +37,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
@@ -78,8 +77,6 @@ public final class StationBench {
     private final BenchPack pack;
     private final BooleanSupplier enabled;
     private final StationMarker marker = new StationMarker("station_bench");
-    /** Whether the sign has the present name of the bench. */
-    private final StationMarker signMarker = new StationMarker("station_bench_sign");
 
     /** Worlds in which it is being built. */
     private final Set<UUID> working = ConcurrentHashMap.newKeySet();
@@ -87,18 +84,12 @@ public final class StationBench {
     /**
      * @param pack once it is known, {@link #buildMissing} has to be called again
      * @param enabled while it is off nothing is built
-     * @param text for the sign
      */
     public StationBench(
-            Logger logger,
-            TaskScheduler scheduler,
-            MainStations stations,
-            BenchPack pack,
-            BooleanSupplier enabled,
-            Supplier<List<Component>> text) {
+            Logger logger, TaskScheduler scheduler, MainStations stations, BenchPack pack, BooleanSupplier enabled) {
         this.logger = logger;
         this.scheduler = scheduler;
-        this.builder = new BenchBuilder(logger, scheduler, text);
+        this.builder = new BenchBuilder(logger, scheduler);
         this.stations = stations;
         this.pack = pack;
         this.enabled = enabled;
@@ -128,16 +119,28 @@ public final class StationBench {
         boolean isBuilt = this.marker.read(world).isPresent();
         BenchLook shown = shown(world);
         BenchLook wanted = this.pack.look(station.planet()).orElse(shown);
-        boolean isCurrent = isBuilt && this.signMarker.read(world).isPresent() && wanted == shown;
+        boolean isCurrent = isBuilt && wanted == shown;
         if (isCurrent || !this.working.add(world.getUID())) return;
-        List<Spot> places = places(station.planet(), station.base()).stream()
-                .map(place -> new Spot(place.feet().plus(station.middle()), place.yaw()))
-                .toList();
+        List<Spot> places = spots(station);
         Job job = new Job(world, station, wanted);
         (isBuilt
                         ? this.builder.renew(world, places, wanted)
                         : this.builder.build(world, new BenchBuilder.Building("the station", places), wanted))
                 .whenComplete((ignored, error) -> this.scheduler.runGlobal(() -> end(job, error)));
+    }
+
+    private static List<Spot> spots(Station station) {
+        return places(station.planet(), station.base()).stream()
+                .map(place -> new Spot(place.feet().plus(station.middle()), place.yaw()))
+                .toList();
+    }
+
+    /** Where the bench of a world can stand. On the global region. */
+    public List<Block> blocks(World world) {
+        return this.stations.in(world).map(StationBench::spots).orElse(List.of()).stream()
+                .map(Spot::feet)
+                .map(feet -> world.getBlockAt(feet.x(), feet.y(), feet.z()))
+                .toList();
     }
 
     private void end(Job job, @Nullable Throwable error) {
@@ -151,7 +154,6 @@ public final class StationBench {
             return;
         }
         this.marker.write(world, job.station().entry());
-        this.signMarker.write(world, job.station().entry());
         world.getPersistentDataContainer()
                 .set(LOOK, PersistentDataType.STRING, job.look().name());
         // The pack may be known by now

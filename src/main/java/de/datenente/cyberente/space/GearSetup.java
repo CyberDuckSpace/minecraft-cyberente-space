@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.combat.HitRules;
 import de.datenente.cyberente.space.combat.SpawnProtection;
 import de.datenente.cyberente.space.features.Feature;
+import de.datenente.cyberente.space.labels.BenchLabels;
 import de.datenente.cyberente.space.mining.MiningModule;
 import de.datenente.cyberente.space.moon.station.BenchBuilder;
 import de.datenente.cyberente.space.moon.station.MainStations;
@@ -39,10 +40,9 @@ import de.datenente.cyberente.space.town.TownBench;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.Towns;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
-import java.util.List;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
-import net.kyori.adventure.text.Component;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /** What players wear and carry: suits, ores, mining tools, and whom weapons hit. */
@@ -54,6 +54,7 @@ final class GearSetup {
     private final BatterySetup battery;
 
     private @Nullable SuitSetup suits;
+    private @Nullable BenchLabels benches;
 
     private final BenchPack pack = new BenchPack();
 
@@ -67,16 +68,20 @@ final class GearSetup {
     /** With a bench in each main station and in the workshop of Quakenburg. */
     SuitSetup suits(MainStations stations, TownModule town, Towns towns) {
         BooleanSupplier hasModules = this.context.features().when(Feature.SUIT_MODULES);
-        Supplier<List<Component>> sign = () -> this.context.messages().lines("suit.bench.sign");
-        StationBench bench = new StationBench(
-                this.context.logger(), this.context.scheduler(), stations, this.pack, hasModules, sign);
+        StationBench bench =
+                new StationBench(this.context.logger(), this.context.scheduler(), stations, this.pack, hasModules);
         TownBench townBench = new TownBench(
                 this.context.logger(),
                 this.context.scheduler(),
-                new BenchBuilder(this.context.logger(), this.context.scheduler(), sign),
+                new BenchBuilder(this.context.logger(), this.context.scheduler()),
                 towns,
                 town::blueprint,
                 this.pack,
+                hasModules);
+        this.benches = new BenchLabels(
+                this.context.messages(),
+                world -> Stream.concat(bench.blocks(world).stream(), townBench.blocks(world).stream())
+                        .toList(),
                 hasModules);
         Runnable buildMissing = () -> {
             bench.buildMissing();
@@ -103,6 +108,11 @@ final class GearSetup {
                 this.battery.power(),
                 this.battery.repairs()));
         return this.suits;
+    }
+
+    /** After {@link #suits}. */
+    BenchLabels benches() {
+        return Objects.requireNonNull(this.benches);
     }
 
     /** What the resource pack of the server has. */

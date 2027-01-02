@@ -47,6 +47,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
@@ -115,9 +116,7 @@ public final class TownBench {
     }
 
     private CompletableFuture<Void> work(World world, TownPlace town, BenchLook look, boolean isBuilt) {
-        List<Spot> places = TownBlueprint.benches().stream()
-                .map(spot -> inWorld(spot, town))
-                .toList();
+        List<Spot> places = spots(town);
         if (isBuilt) return this.builder.renew(world, places, look);
         Map<BlockPos, String> blocks = this.blueprint.get().blocks();
         Map<Spot, Material> floors = TownBlueprint.benches().stream()
@@ -125,6 +124,18 @@ public final class TownBench {
                         spot -> inWorld(spot, town),
                         spot -> material(blocks.get(spot.feet().up(-1)))));
         return this.builder.build(world, new BenchBuilder.Building("the town", places, floors), look);
+    }
+
+    private static List<Spot> spots(TownPlace town) {
+        return TownBlueprint.benches().stream().map(spot -> inWorld(spot, town)).toList();
+    }
+
+    /** Where the bench in the town of a world can stand. On the global region. */
+    public List<Block> blocks(World world) {
+        return this.towns.in(world).map(TownBench::spots).orElse(List.of()).stream()
+                .map(Spot::feet)
+                .map(feet -> world.getBlockAt(feet.x(), feet.y(), feet.z()))
+                .toList();
     }
 
     private static Spot inWorld(Spot spot, TownPlace town) {

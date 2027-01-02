@@ -30,6 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.bukkit.Location;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -46,16 +47,18 @@ final class MarkerPost implements Consumer<TaskHandle> {
     private final NpcMarkers markers;
     private final Entity figure;
     private final NpcMarker marker;
+    private final double height;
     private final BooleanSupplier isShown;
 
     private @Nullable Location place;
     private @Nullable Entity display;
     private @Nullable Entity stand;
 
-    MarkerPost(NpcMarkers markers, Entity figure, NpcMarker marker, BooleanSupplier isShown) {
+    MarkerPost(NpcMarkers markers, Entity figure, NpcMarker marker, double height, BooleanSupplier isShown) {
         this.markers = markers;
         this.figure = figure;
         this.marker = marker;
+        this.height = height;
         this.isShown = isShown;
     }
 
@@ -71,11 +74,14 @@ final class MarkerPost implements Consumer<TaskHandle> {
         this.display = keep(
                 this.display,
                 player -> isOn && this.markers.seesDisplay(player, this.marker),
-                mark -> MarkerEntities.display(now, this.marker, MarkerEntities.OVER_PEOPLE, mark));
+                mark -> MarkerEntities.display(now, this.marker, this.height, display -> {
+                    if (this.figure instanceof Display other) display.setViewRange(other.getViewRange());
+                    mark.accept(display);
+                }));
         this.stand = keep(
                 this.stand,
                 player -> isOn && this.markers.seesStand(player, this.marker),
-                mark -> MarkerEntities.stand(now, this.marker, MarkerEntities.OVER_PEOPLE, mark));
+                mark -> MarkerEntities.stand(now, this.marker, this.height, mark));
     }
 
     private static boolean isSame(Location one, Location other) {

@@ -31,9 +31,7 @@ import de.datenente.cyberente.space.suit.bench.BenchLook;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
@@ -48,13 +46,10 @@ public final class BenchBuilder {
 
     private final Logger logger;
     private final StationChunks chunks;
-    private final Supplier<List<Component>> text;
 
-    /** @param text for the sign */
-    public BenchBuilder(Logger logger, TaskScheduler scheduler, Supplier<List<Component>> text) {
+    public BenchBuilder(Logger logger, TaskScheduler scheduler) {
         this.logger = logger;
         this.chunks = new StationChunks(scheduler);
-        this.text = text;
     }
 
     /**
@@ -96,13 +91,10 @@ public final class BenchBuilder {
             return CompletableFuture.completedFuture(null);
         }
         this.logger.info("Adding a suit bench to " + where);
-        return this.chunks.visit(
-                world,
-                chunks(List.of(place)),
-                chunk -> BenchBlock.place(block(chunk, place), place.look(), look, this.text.get()));
+        return this.chunks.visit(world, chunks(List.of(place)), chunk -> BenchBlock.place(block(chunk, place), look));
     }
 
-    /** Gives a bench its present look; those from before Space 2.4.0 also have their old name on the sign. */
+    /** Gives a bench its present look. */
     public CompletableFuture<Void> renew(World world, List<Spot> places, BenchLook look) {
         return this.chunks.visit(
                 world,
@@ -110,10 +102,7 @@ public final class BenchBuilder {
                 chunk -> places.stream()
                         .filter(place -> ChunkPos.of(place.feet()).equals(new ChunkPos(chunk.getX(), chunk.getZ())))
                         .map(place -> block(chunk, place))
-                        .forEach(bench -> {
-                            BenchBlock.restyle(bench, look);
-                            BenchBlock.renameSign(bench, this.text.get());
-                        }));
+                        .forEach(bench -> BenchBlock.restyle(bench, look)));
     }
 
     private static List<ChunkPos> chunks(List<Spot> places) {

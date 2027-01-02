@@ -42,6 +42,7 @@ Kauft und baut ein in einem Schritt, baut Module als Item wieder aus, [rüstet G
 
 - **Wo:** in jeder Hauptstation: Mond im Labor, Mars in der Kuppel, Erde, Nether und End hinter Nova und Vega an der Wand, Verdania im Norden der Kuppel. Dazu eine in der
   [Werkstatt von Quakenburg](duck-town.md#werkstatt). Space Station und Nebenbasen haben keine. Fertige Stationen und Städte bekommen sie einmal je Welt und nur, wo noch Luft ist, sonst [von Hand](../configuration/equipment.md#upgrade-bank-von-hand).
+- **Darüber** schweben Name und [Zeichen](stations.md#zeichen-über-kisten-und-upgrade-bank), ein Schild hat sie nicht mehr.
 - **Fenster auf Java:** getragene Teile, ein Platz für ein weiteres Teil, blasse Bilder für leere Modulplätze; Klick baut aus, Umschalt-Klick auf ein Modul im Inventar baut ein. Es
   kommt, wenn in `/settings` „Inventar“ gewählt ist. Alle anderen und Bedrock bekommen eine Liste.
 - **Aussehen** (`BenchLook`): je Station ein eigenes, jedes ein eigener Zustand des braunen Pilzblocks. Ein Pack vor 6.3.0 kennt nur das normale, das von Quakenburg kam mit 6.4.0. `BenchPack` fragt deshalb beim Start Core

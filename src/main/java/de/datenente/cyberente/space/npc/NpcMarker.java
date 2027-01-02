@@ -24,13 +24,14 @@
 package de.datenente.cyberente.space.npc;
 
 import de.datenente.cyberente.space.SpaceKeys;
+import de.datenente.cyberente.space.npc.PackPictures.Picture;
 import de.datenente.cyberente.updater.Version;
 import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * What floats over the head of somebody who does something for players, people and ducks alike: {@code
+ * What floats over the head of somebody who does something for players, people and ducks alike, and over blocks: {@code
  * cyberente:town/marker/<name>} in the resource pack.
  */
 public enum NpcMarker {
@@ -57,13 +58,22 @@ public enum NpcMarker {
     /** Leads to the races: a checkered flag. */
     RACES(Since.STATIONS),
     /** Opens the auction house: a hammer. */
-    AUCTION(Since.STATIONS);
+    AUCTION(Since.STATIONS),
+    /** Over a chest with the own storage: a padlock. */
+    STORAGE(Since.BLOCKS),
+    /** Over the chest of a station: two people. */
+    STATION_CHEST(Since.BLOCKS),
+    /** Over a loading crate: an arrow, it goes on a journey. */
+    CRATE(Since.BLOCKS),
+    /** Over an upgrade bench: an arrow up. */
+    BENCH(Since.BLOCKS);
 
     /** The first packs that have them on Java and on Bedrock. */
     private static final class Since {
 
         private static final Version TOWN = Version.of(6, 7, 0);
         private static final Version STATIONS = Version.of(7, 1, 0);
+        private static final Version BLOCKS = Version.of(7, 2, 0);
     }
 
     private static final String FOLDER = "town/marker/";
@@ -86,6 +96,11 @@ public enum NpcMarker {
     /** In the folder of the models. */
     String model() {
         return FOLDER + name().toLowerCase(Locale.ROOT);
+    }
+
+    /** For windows. */
+    public Picture picture(Material otherwise) {
+        return new Picture(model(), this.since, otherwise);
     }
 
     ItemStack item() {
