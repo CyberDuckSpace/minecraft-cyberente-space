@@ -36,6 +36,7 @@ import de.datenente.cyberente.space.town.build.TownBlueprint;
 import de.datenente.cyberente.space.town.residents.Ducks;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -108,12 +109,12 @@ final class BedrockTownChecks {
         menu.close();
         guest.form("Stadt der Enten").close();
         guest.noForm();
-        Chicken resident = tap(guest, "tour_pond");
+        Chicken resident = tap(guest, "tour_pond", "Fridolin");
         guest.form("Führung starten").press("Führung starten");
         guest.reads("Mir nach");
         eventually(() -> guest.client().act(() -> !guest.player().canSee(resident)), "he is there twice");
         // A tap on him asks first; the stop at the pond is not needed
-        tap(guest, "tour_pond");
+        tap(guest, "tour_pond", "Fridolin");
         guest.form("Diesen Halt überspringen").press("Diesen Halt überspringen");
         guest.form("Halt überspringen: Teich").press("Überspringen");
         guest.reads("dann weiter");
@@ -145,9 +146,10 @@ final class BedrockTownChecks {
     /**
      * A tap comes as an attack, and nobody is hurt by it.
      *
+     * @param name of the duck: others may walk past
      * @return who was tapped
      */
-    private Chicken tap(BedrockPlayer guest, String spot) throws Exception {
+    private Chicken tap(BedrockPlayer guest, String spot, String name) throws Exception {
         Location place = spot(spot);
         guest.client().teleport(place.clone().add(1, 0, 0));
         guest.forget();
@@ -155,7 +157,12 @@ final class BedrockTownChecks {
         // Found and tapped in one go: a guide walks on
         eventually(
                 () -> guest.client().act(() -> {
-                    Chicken duck = figures(guest, place).stream().findFirst().orElse(null);
+                    Chicken duck = figures(guest, place).stream()
+                            .filter(figure -> PlainTextComponentSerializer.plainText()
+                                    .serialize(figure.customName())
+                                    .contains(name))
+                            .findFirst()
+                            .orElse(null);
                     if (duck == null) return false;
                     double health = duck.getHealth();
                     guest.tap(duck);
@@ -163,7 +170,7 @@ final class BedrockTownChecks {
                     tapped.set(duck);
                     return true;
                 }),
-                "nobody is seen at " + spot);
+                name + " is not seen at " + spot);
         return tapped.get();
     }
 
@@ -176,7 +183,7 @@ final class BedrockTownChecks {
 
     private void buys(BedrockPlayer guest) throws Exception {
         BedrockStationChecks.pay(guest, MONEY);
-        tap(guest, this.layout.spots(Kind.STALL).getFirst().id());
+        tap(guest, this.layout.spots(Kind.STALL).getFirst().id(), "Kathi");
         guest.form("Entenmarkt").press("Entenmarkt");
         guest.form("Die Zahl hinter dem Namen").press(0);
         BedrockForm goods = guest.form("Kaufen für");
@@ -194,7 +201,7 @@ final class BedrockTownChecks {
 
     /** Takes a mission, looks at it and gives it up. */
     private void works(BedrockPlayer guest) throws Exception {
-        tap(guest, "hall");
+        tap(guest, "hall", "Mathilde");
         BedrockForm leader = guest.form("Teekränzchen");
         String mission = leader.buttons().stream()
                 .filter(label -> !label.contains("gesperrt") && !label.contains("Tagesmission"))
