@@ -131,7 +131,8 @@ final class TradeSetup {
                 npcs,
                 this.pictures,
                 places,
-                suits);
+                suits,
+                this.context.cyberEnte().getMenuHandout());
         return new ShopModule(
                 services,
                 this.moon.station(),

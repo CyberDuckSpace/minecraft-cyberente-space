@@ -16,6 +16,7 @@
 | `/mission cancel [Mission]` | `/mis cancel` | Eine Mission kostenlos abbrechen, ohne Angabe die aktive; vorher kommt eine Rückfrage. Die Mission der Party endet damit für alle | `cyberente.missions` | alle |
 | `/mission share [Mission]` | `/mis share` | Eine eigene laufende Mission mit der Party teilen, ohne Angabe die aktive; gemeinsam oder jeder für sich. Der Stand bleibt ([Regeln](features/missions.md#missionen-in-der-party)) | `cyberente.missions` | alle |
 | `/mission level` | `/mis level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
+| `/mission admin` | `/mis admin` | Fenster: Spieler wählen oder suchen, auch offline, dann seine Missionen, Pausen und Level ändern. Was verloren geht, fragt es vorher | `cyberente.missions.admin` | OP |
 | `/mission admin show <Spieler>` | `/mis admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
 | `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es [wie immer](features/missions.md#belohnung-ins-lager), nach `give` beim Missionsleiter | `cyberente.missions.admin` | OP |
 | `/mission admin cancel\|fail <Spieler> <Mission> [confirm]` | – | Abbrechen (ohne Pause) oder scheitern lassen (mit Pause), bei der Mission der Party für alle. Ohne `confirm` steht nur da, was verloren geht | `cyberente.missions.admin` | OP |
@@ -49,7 +50,7 @@
 | `/auction own` | – | Deine Angebote, dort änderst du sie oder nimmst sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags\|bases` | – | Stellt einen Auktionator (wie `/auction`), Iris mit dem Flaggen-Shop oder jemanden auf, der die Liste von `/bases` zeigt | `cyberente.npc` | OP |
-| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus, eine gelbe Leiste oben zeigt ihn: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
+| `/build [admin]` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus, eine gelbe Leiste oben zeigt ihn: bauen in geschützten Zonen, die eigenen Sachen sind solange weggelegt. Mit `admin` dasselbe. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
 | `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/tutorial` | – | Startet das [Tutorial](features/worlds.md#tutorial) der Space Station, macht am letzten Halt weiter oder zeigt alle zur Auswahl | `cyberente.tutorial` | alle |
 | `/tutorial cancel` | – | Bricht es sofort ab, du stehst wieder dort, wo du vorher warst | `cyberente.tutorial` | alle |
@@ -58,6 +59,7 @@
 | `/bases <base> compass` | `/base <base> compass` | Macht die Basis ohne Menü zu deinem [Ziel](features/stations.md#ziel-und-kompass) | `cyberente.bases` | alle |
 | `/bases admin chest assign <base>` | `/base admin chest` | Die Kiste oder Endertruhe im Blick wird zur [Lagerkiste](features/stations.md#lager) dieser Basis. Sie muss leer sein | `cyberente.bases.admin` | OP |
 | `/bases admin chest release` | `/base admin chest` | Macht sie wieder zur normalen Kiste | `cyberente.bases.admin` | OP |
+| `/bases admin setup` | `/base admin build` | Wie `/build`, dazu die [Admin-Items](features/stations.md#admin-modus) für Basen in der Leiste; noch einmal beendet den Modus. Wer schon baut, bekommt sie dazu | `cyberente.bases.admin` und `cyberente.build` | OP |
 | `/bases admin create <name>` | `/base admin create` | [Eigene Basis](features/stations.md#eigene-basen) im gewählten Bereich | `cyberente.bases.admin` | OP |
 | `/bases admin rename <base> <name>` | `/base admin rename` | Anderer Name, die Kennung bleibt | `cyberente.bases.admin` | OP |
 | `/bases admin area <base>` | `/base admin area` | Nimmt den neu gewählten Bereich | `cyberente.bases.admin` | OP |
@@ -67,7 +69,7 @@
 | `/bases quakenburg race` | `/base quakenburg race` | Öffnet das Teichrennen: allein auf Zeit, Rennen erstellen, offene Rennen, Bestzeiten. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg race join <player>\|leave\|reset` | – | Kommt in den Warteraum eines Rennens, verlässt Warteraum oder Rennen, oder setzt dich zurück zum letzten Tor | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
-| `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
+| `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so. Einzelne Zeilen in den `/settings` | `cyberente.sidebar` | alle |
 | `/flag item <design> [größe] [anzahl]` | `/flags` | Gibt dir Flaggen-Items. Größe: `klein`, `mittel` (Standard), `gross`, eine Länge in Blöcken (`4`, `2,5`) oder Länge × Höhe (`4x2`), siehe [Flaggen](features/flags.md#setzen-und-entfernen) | `cyberente.flag` | alle |
 | `/flag remove\|list\|designs` | `/flags` | Angeschaute Flagge entfernen, Flaggen in der Welt, verfügbare Flaggen | `cyberente.flag` | alle |
 | `/flag give <spieler> <design> [größe] [anzahl]` | `/flags` | Gibt einem anderen Spieler Flaggen-Items | `cyberente.flag.give` | OP |

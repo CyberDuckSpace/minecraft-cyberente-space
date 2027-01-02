@@ -75,22 +75,33 @@ public final class BuildThings implements Listener {
                 WATCH_TICKS);
     }
 
-    /** {@code /build}. On the player's thread. */
-    void toggle(Player player) {
+    /**
+     * {@code /build}, or with the items for admins {@code /bases admin setup}. Who builds already and has none gets them.
+     * On the player's thread.
+     */
+    void toggle(Player player, boolean withItems) {
         if (PutAway.isOn(player, Reason.BUILD)) {
+            if (withItems && !AdminItems.hasOne(player)) {
+                handOut(player);
+                return;
+            }
             end(player);
             player.saveData();
             this.messages.send(player, "build.ended");
         } else if (player.isDead() || !PutAway.start(player, Reason.BUILD)) {
             this.messages.send(player, "build.not-now");
         } else {
-            this.items.handOut(player);
             player.setGameMode(GameMode.CREATIVE);
             this.mode.start(player);
             // What he has just put into a chest must not be in the file as well
             player.saveData();
             this.messages.send(player, "build.started");
+            if (withItems) handOut(player);
         }
+    }
+
+    private void handOut(Player player) {
+        this.messages.send(player, this.items.handOut(player) ? "build.items" : "build.items-none");
     }
 
     /** What no event tells: the permission is gone, an admin has regrouped the worlds, or Core has changed the items later. */

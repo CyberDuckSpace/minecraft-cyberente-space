@@ -185,7 +185,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
             isTrue(!log.contains("No pictures in the hotbar"), "the packet for a slot is missing, see PacketBar");
         });
         check("a driver never sees the real items flash up", () -> new HotbarChecks(this).keepsThePictures());
-        check("everything is off", () -> isTrue(!config().contains("true"), config()));
+        // Except for the lines of the sidebar, which is off itself
+        check("everything is off", () -> {
+            String config = config().replaceFirst("\"sidebar\": \\{[^}]*}", "");
+            isTrue(!config.contains("true"), config);
+        });
         check("the moon can be switched on", () -> {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");

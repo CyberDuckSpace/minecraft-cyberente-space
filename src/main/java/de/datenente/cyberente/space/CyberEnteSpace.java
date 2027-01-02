@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.build.BuildGuard;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.build.BuildThings;
 import de.datenente.cyberente.space.build.PlacedThings;
+import de.datenente.cyberente.space.build.SetupAdmin;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
@@ -349,7 +350,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
-                bases.command(baseActions, storage.chestAdmin()),
+                bases.command(baseActions, storage.chestAdmin(), new SetupAdmin(things, messages)),
                 shopModule.command(),
                 suitSetup.command(),
                 auctionCommand,

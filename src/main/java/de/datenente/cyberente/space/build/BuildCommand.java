@@ -36,6 +36,8 @@ import org.jetbrains.annotations.NotNull;
 /** {@code /build}: switches {@link BuildMode} on and off, see {@link BuildThings}. */
 public final class BuildCommand extends Command implements TreeCommand {
 
+    private static final String ADMIN = "admin";
+
     private final BuildThings things;
     private final Messages messages;
 
@@ -56,11 +58,13 @@ public final class BuildCommand extends Command implements TreeCommand {
             this.messages.send(sender, "common.player-only");
             return true;
         }
-        this.things.toggle(player);
+        this.things.toggle(player, false);
         return true;
     }
 
-    /** No arguments. */
+    /** With {@code admin} also in the bases of others. All of them are, so without it is the same. */
     @Override
-    public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {}
+    public void arguments(LiteralArgumentBuilder<CommandSourceStack> root, Nodes nodes) {
+        root.then(nodes.literal(ADMIN));
+    }
 }

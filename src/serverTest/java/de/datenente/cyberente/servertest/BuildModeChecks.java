@@ -106,11 +106,32 @@ final class BuildModeChecks {
                     isShown(admin, true);
                     runs(admin, "build");
                     isShown(admin, false);
-                    runs(admin, "build");
+                    runs(admin, "build admin");
                     isShown(admin, true);
                     admin.quit();
                     admin.join();
                     isShown(admin, false);
+                }));
+        this.server.check(
+                "/build alone has no items for admins, they can come later",
+                () -> with(admin -> {
+                    runs(admin, "build");
+                    runs(admin, "build");
+                    admin.act(() -> {
+                        isTrue(isPutAway(admin.player()), "nothing is put away");
+                        isTrue(stacks(admin.player().getInventory()) == 0, "there are items");
+                        admin.player().getInventory().setItem(0, ItemStack.of(Material.STONE));
+                        return true;
+                    });
+                    runs(admin, "bases admin build");
+                    admin.act(() -> {
+                        PlayerInventory inventory = admin.player().getInventory();
+                        isTrue(inventory.getItem(0).getType() == Material.STONE, "the block is gone");
+                        isTrue(isAdminItem(inventory.getItem(1)), "no items for admins");
+                        return true;
+                    });
+                    runs(admin, "bases admin setup");
+                    hasOwn(admin);
                 }));
         this.server.check("after a crash the own things are back with the next join", () -> with(this::crashes));
         this.server.check("a death with /build on costs nothing and drops nothing", () -> with(this::dies));
@@ -136,6 +157,7 @@ final class BuildModeChecks {
     private void with(Visit visit) throws Exception {
         // One more of the items: most parts are off here
         this.server.space("enable battery");
+        this.server.space("enable bases");
         try (TestPlayer admin = TestPlayer.joined(this.server, NAME)) {
             admin.teleport(floor());
             admin.act(() -> {
@@ -149,9 +171,10 @@ final class BuildModeChecks {
                 player.setExp(PROGRESS);
                 return true;
             });
-            runs(admin, "build");
+            runs(admin, "bases admin setup");
             visit.with(admin);
         } finally {
+            this.server.space("disable bases");
             this.server.space("disable battery");
             this.server.at(floor(), () -> {
                 floor().getNearbyEntitiesByType(Item.class, 8).forEach(Item::remove);

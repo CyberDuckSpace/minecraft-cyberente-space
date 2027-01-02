@@ -686,7 +686,7 @@
         "Deine eigenen Sachen sind solange weggelegt. Du bekommst sie immer zurück.",
         "Was du im Modus hast, ist danach weg.",
         { "type": "section", "text": "Basen bauen" },
-        "In der Leiste: Kisten, Ladepad, Landeplatz, Lufterzeuger, Missionsleiter und Händlerin",
+        "<yellow>/bases admin setup</yellow> legt dazu in die Leiste: Kisten, Ladepad, Landeplatz, Lufterzeuger, Missionsleiter und Händlerin",
         "Figuren entfernen: <yellow>/npc remove</yellow>",
         { "feature": "bases", "text": "Eigene Basis: zwei Ecken anklicken, hineinstellen, <yellow>/bases admin create \\<Name></yellow>" },
         { "feature": "bases", "text": "Alles Weitere: <yellow>/bases admin</yellow>" }
@@ -704,6 +704,7 @@
         { "type": "section", "text": "So geht es" },
         "<yellow>/sidebar</yellow>: aus- und wieder einblenden",
         "Dort stehen Server, Versionen, Welt, dein Geld und deine Mission.",
+        "Was davon du siehst, wählst du in den <yellow>/settings</yellow>.",
         "Hat die Mission ein Ziel, steht dahinter, wie viele Blöcke fehlen: Bei (+20) muss deine Zahl um 20 größer werden."
       ]
     },

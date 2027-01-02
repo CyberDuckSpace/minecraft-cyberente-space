@@ -28,10 +28,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -54,6 +56,8 @@ final class BedrockPlayer implements AutoCloseable {
     /** Longer than any answer that needs no database. */
     private static final long QUIET_MILLIS = 400;
 
+    private static final NamespacedKey MENU_ITEM = new NamespacedKey("cyberente", "menu_item_given");
+
     private final TestPlayer client;
 
     private volatile @Nullable BedrockForm back;
@@ -64,7 +68,17 @@ final class BedrockPlayer implements AutoCloseable {
 
     static BedrockPlayer joined(ServerTestPlugin test, String name) throws Exception {
         UUID id = new UUID(0, XUID | ThreadLocalRandom.current().nextLong(1L << 48));
-        return new BedrockPlayer(TestPlayer.joined(test, name, id));
+        BedrockPlayer player = new BedrockPlayer(TestPlayer.joined(test, name, id));
+        player.hasMenuItem();
+        return player;
+    }
+
+    /** As if he had got the one from CyberEnte already: it comes some time after the join and would be among his items. */
+    private void hasMenuItem() throws Exception {
+        this.client.act(() -> {
+            this.client.player().getPersistentDataContainer().set(MENU_ITEM, PersistentDataType.BOOLEAN, true);
+            return true;
+        });
     }
 
     /** With a Java account that is linked to his: only Geyser itself says that he plays on Bedrock. */
