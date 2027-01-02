@@ -35,7 +35,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 | Meteoroiden, Schauer | `runGlobalTimer` je Minute, Welt und Ort je Spieler; Start per `runAt(einschlag)` nur, wenn die 3×3 Chunks geladen sind und zur Region gehören. Flug nur als Transformation, kein Teleport | `moon/meteor/` |
 | Abwehr-Laser | Kopf beim Chunk-Load einen Tick später, Drehung alle 5 Ticks; Schuss per `runAt(laser)`, Platzen per `runAt(einschlag)`. Die Grenze liest keine Blöcke. Gehört der Laser einer anderen Region, tut das Gerät am Turm nichts | `moon/laser/` |
 | Monster, Tiere | `runGlobalTimer` je Minute, je Spieler verteilt auf 20 s; nur, wenn die Chunks im Umkreis zur Region gehören. Jedes Monster prüft sich jede Sekunde selbst; Austrag per `EntityRemoveEvent` | `life/` |
-| Wachen | `runGlobalTimer` je Sekunde, je Spieler nur nahe einer Zone; jede Wache hat einen Takt von 2 Ticks. Wer welches Monster hat, steht in einer synchronisierten Liste | `guards/` |
+| Wachen | `runGlobalTimer` je Sekunde, je Spieler nur nahe einer Zone; jede Wache hat einen Takt von 2 Ticks, ihr Modell auch (`GuardBody`, auf der Region des Mobs). Wer welches Monster hat, steht in einer synchronisierten Liste | `guards/` |
 | Luft | je Sekunde im Thread des Spielers, nur Chunks der eigenen Region, sonst gilt das letzte Ergebnis. Der Gang entsteht erst nach Station und Landebahn | `moon/station/RoomAir`, `AirSupply`, `StationAir`, `StationTunnel` |
 | Schutz und seine Grenze | Schutz in den Events. Grenze alle 10 Ticks je Spieler, Umrisse je Gebäude einmal berechnet, ohne Blöcke | `worlds/WorldRules`, `StationZone`, `ZoneBorder` |
 | Neben- und kaputte Basen | `ChunkLoadEvent` meldet per `runGlobal` nur den Platz, die Chunk-Erzeugung fasst nichts an; gebaut wird eine nach der anderen. Beute im `LootGenerateEvent`, der Space Coin danach per `runAt(kiste)` | `bases/` |
@@ -67,7 +67,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 
 | Aufgabe | Thread | Klasse |
 |---|---|---|
-| Laser Gun, Lasergewehr, Suche des Gravitationslasers | im Klick; der Strahl geht in Stücken von 4 Blöcken und endet an der Grenze der eigenen Region | `guns/`, `combat/RegionRay` |
+| Laser Gun, Laser-SMG, Lasergewehr, Suche des Gravitationslasers | im Klick; der Strahl geht in Stücken von 4 Blöcken und endet an der Grenze der eigenen Region | `guns/`, `combat/RegionRay` |
 | Monster im Gravitationslaser | Tick am Monster, vor dessen eigener Bewegung: Der Laser setzt nur die Geschwindigkeit. Solange es nicht denkt (`setAware(false)`), trägt es `gravity_held`; kommt es so in die Welt (Neustart, Portal), wacht es sofort auf | `gravity/HeldMob`, `HeldMobs` |
 | Bohrer, Mining-Laser | Bohrer und Fläche im `BlockBreakEvent`. Der Laser hat je Spieler einen Task, solange er an ist, höchstens ein Block mit Fläche je Tick, nur in der eigenen Region | `mining/` |
 | Raumanzug, Module | Attribute am Item, ohne Tasks; Crafter im Thread des Blocks. Nur wer Nachtsicht, Schild, Magnet oder Jetpack trägt, hat einen Task (alle 10 Ticks, im Flug alle 2). Scanner und Magnet lesen nur die eigene Region | `suit/` |

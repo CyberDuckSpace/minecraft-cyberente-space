@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.suit.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -37,6 +39,7 @@ import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.TestFree;
+import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.shop.ShopTill;
@@ -63,6 +66,7 @@ class BenchCounterTest {
     private final ItemStack item = mock();
     private final ShopTill till = mock();
     private final OreItem ore = mock();
+    private final MissionItem scute = mock();
     private final List<Boolean> deliveries = new ArrayList<>();
     private Optional<MoneyService> money = Optional.of(mock(MoneyService.class));
 
@@ -71,7 +75,8 @@ class BenchCounterTest {
     private BenchCounter counter() {
         Map<PlanetOre, OreItem> ores = new EnumMap<>(PlanetOre.class);
         for (PlanetOre each : PlanetOre.values()) ores.put(each, this.ore);
-        return new BenchCounter(TestMessages.bundled(), mock(), ores, () -> this.money, this.till, this.free);
+        return new BenchCounter(
+                TestMessages.bundled(), mock(), ores, this.scute, () -> this.money, this.till, this.free);
     }
 
     @BeforeEach
@@ -111,6 +116,16 @@ class BenchCounterTest {
         this.free = new CreativeFree(() -> true, () -> false, () -> false);
         buy();
         assertEquals(List.of(false), this.deliveries, "the material is missing");
+    }
+
+    /** The animals that have them can be switched off. */
+    @Test
+    void scutesAreOnlyAskedForWhenThereAreAny() {
+        Price price = new Price(0, 0, 0, 0, 4);
+        assertFalse(counter().asksFor(price));
+        when(this.scute.isAvailable()).thenReturn(true);
+        when(this.scute.name()).thenReturn(Component.text("scute"));
+        assertTrue(counter().asksFor(price));
     }
 
     @Test

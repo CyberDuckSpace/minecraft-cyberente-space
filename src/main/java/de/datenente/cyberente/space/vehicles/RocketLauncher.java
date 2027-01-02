@@ -74,7 +74,6 @@ final class RocketLauncher {
                 pilot, rail(), this.sight.look(pilot, Rockets.RANGE).end(), this.vehicle.riders())) {
             case STARTED -> this.side = -this.side;
             case NO_AMMUNITION -> refuse(pilot, "rocket.no-ammunition");
-            case PROTECTED -> refuse(pilot, "rocket.protected");
             case BLOCKED -> refuse(pilot, "rocket.blocked");
         }
     }

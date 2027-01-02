@@ -30,6 +30,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.gear.Repairs;
 import de.datenente.cyberente.space.features.CreativeFree;
+import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -39,6 +40,7 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.upgrades.UpgradeKits;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
+import de.datenente.cyberente.updater.Version;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -71,8 +73,10 @@ public final class BenchModule {
             SlotPictures pictures,
             SpaceMode mode,
             Map<PlanetOre, OreItem> ores,
+            MissionItem scute,
             Predicate<Player> bedrock,
             Predicate<Player> hasPack,
+            Predicate<Version> isInPack,
             Predicate<Block> inStation,
             CreativeFree free) {}
 
@@ -97,7 +101,13 @@ public final class BenchModule {
                 services.mode(),
                 services.free());
         this.counter = new BenchCounter(
-                messages, goods.prices(), services.ores(), services.mode()::money, till, services.free());
+                messages,
+                goods.prices(),
+                services.ores(),
+                services.scute(),
+                services.mode()::money,
+                till,
+                services.free());
         BenchTray tray = new BenchTray(new WaitingRoom(services.scheduler()));
         SuitWorkshop workshop = new SuitWorkshop(
                 goods.suits(),
@@ -126,7 +136,8 @@ public final class BenchModule {
                 workshop,
                 steps,
                 repairs,
-                new BenchPainter(messages, workshop, this.counter, repairs, modules, services.hasPack()),
+                new BenchPainter(
+                        messages, workshop, this.counter, repairs, modules, services.hasPack(), services.isInPack()),
                 access,
                 hasWindow);
         this.listeners = List.of(

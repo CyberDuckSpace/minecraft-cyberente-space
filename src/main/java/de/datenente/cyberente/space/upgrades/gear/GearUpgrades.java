@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
 import de.datenente.cyberente.space.town.inventions.QuackophoneLevels;
@@ -44,6 +45,7 @@ import de.datenente.cyberente.space.upgrades.LeveledItem;
 import de.datenente.cyberente.space.upgrades.MiningPower;
 import de.datenente.cyberente.space.upgrades.QuackPower;
 import de.datenente.cyberente.space.upgrades.RiflePower;
+import de.datenente.cyberente.space.upgrades.SmgPower;
 import de.datenente.cyberente.space.upgrades.Strength;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Upgradable;
@@ -62,6 +64,7 @@ public final class GearUpgrades {
     private final Features features;
     private final UpgradeConfig config;
     private final Track<GunPower> laserGun;
+    private final Track<GunPower> laserSmg;
     private final Track<GunPower> laserRifle;
     private final Track<GravityPower> gravityLaser;
     private final Track<BeamBoost> tractorBeam;
@@ -77,6 +80,7 @@ public final class GearUpgrades {
         this.features = features;
         this.config = UpgradeConfig.load(dataDirectory, logger);
         this.laserGun = track(GunPower.DEVICE, GunPower::of);
+        this.laserSmg = track(SmgPower.DEVICE, SmgPower::of);
         this.laserRifle = track(RiflePower.DEVICE, RiflePower::of);
         this.gravityLaser = track(GravityPower.DEVICE, GravityPower::of);
         this.tractorBeam = track(BeamBoost.DEVICE, BeamBoost::of);
@@ -93,6 +97,10 @@ public final class GearUpgrades {
 
     public Track<GunPower> laserGun() {
         return this.laserGun;
+    }
+
+    public Track<GunPower> laserSmg() {
+        return this.laserSmg;
     }
 
     public Track<GunPower> laserRifle() {
@@ -123,6 +131,7 @@ public final class GearUpgrades {
     public List<Upgradable> upgradables() {
         return List.of(
                 upgrades(new LaserGun(this.messages), this.laserGun, this.features.when(Feature.GUNS)),
+                upgrades(new LaserSmg(this.messages), this.laserSmg, this.features.when(Feature.GUNS)),
                 upgrades(new LaserRifle(this.messages), this.laserRifle, this.features.when(Feature.GUNS)),
                 upgrades(
                         new EnergyBlade(this.messages, this.combat, this.energyBlade),

@@ -1,6 +1,7 @@
 {
   "devices": {
     "laser_gun": { "usesPerCharge": 300, "usesUntilWorn": 3000, "repair": { "coins": 40, "crystals": 8 } },
+    "laser_smg": { "usesPerCharge": 900, "usesUntilWorn": 9000, "repair": { "coins": 80, "crystals": 16 } },
     "laser_rifle": { "usesPerCharge": 120, "usesUntilWorn": 1200, "repair": { "coins": 150, "crystals": 30 } },
     "mining_drill": { "usesPerCharge": 1600, "usesUntilWorn": 16000, "repair": { "coins": 50, "crystals": 10 } },
     "mining_laser": { "usesPerCharge": 2000, "usesUntilWorn": 20000, "repair": { "coins": 250, "crystals": 50 } },

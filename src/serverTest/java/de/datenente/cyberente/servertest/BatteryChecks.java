@@ -275,8 +275,9 @@ final class BatteryChecks {
     }
 
     private void hides(TestPlayer player) throws Exception {
-        ItemStack plain = player.act(() -> give(LaserGun.ID));
-        player.act(() -> hold(player, plain.clone(), DeviceKind.LASER_GUN, new Charge(0, 0)));
+        // Not a gun: in the hand those become a crossbow
+        ItemStack plain = player.act(() -> give("energy_blade"));
+        player.act(() -> hold(player, plain.clone(), DeviceKind.ENERGY_BLADE, new Charge(0, 0)));
         eventually(() -> player.act(() -> shows(held(player), "Akku")), "it never came");
         this.server.space("disable battery");
         eventually(() -> player.act(() -> held(player).equals(plain)), "not as before");

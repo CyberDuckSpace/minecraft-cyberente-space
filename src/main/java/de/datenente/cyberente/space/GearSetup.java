@@ -102,6 +102,7 @@ final class GearSetup {
                 this.context.messages(),
                 this.context.features(),
                 this.context.ores(),
+                this.pack::isAtLeast,
                 this.context.cyberEnte().getVanish()::isVanished,
                 this.moon.zone()::isProtected,
                 this.upgrades.upgradables(),

@@ -51,21 +51,24 @@ public final class LobbyRevival implements Listener {
     private final LobbyBay bay;
     private final SpaceMode mode;
     private final BooleanSupplier warps;
+    private final Rebirth rebirth;
 
     /** @param warps whether there is a {@code /warp} at the moment */
-    public LobbyRevival(
+    LobbyRevival(
             TaskScheduler scheduler,
             Messages messages,
             LobbyHome home,
             LobbyBay bay,
             SpaceMode mode,
-            BooleanSupplier warps) {
+            BooleanSupplier warps,
+            Rebirth rebirth) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.home = home;
         this.bay = bay;
         this.mode = mode;
         this.warps = warps;
+        this.rebirth = rebirth;
     }
 
     @EventHandler
@@ -116,6 +119,7 @@ public final class LobbyRevival implements Listener {
     }
 
     private void greet(Player player) {
+        this.rebirth.start(player);
         boolean travels = this.warps.getAsBoolean() && player.hasPermission(WarpCommand.PERMISSION);
         this.messages.send(player, travels ? "space-station.revived-warp" : "space-station.revived");
     }

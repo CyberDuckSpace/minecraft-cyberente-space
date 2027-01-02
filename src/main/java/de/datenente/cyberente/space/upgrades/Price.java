@@ -33,13 +33,19 @@ import de.datenente.cyberente.utils.configuration.JsonPart;
  * @param crystals moon crystals
  * @param ore Mars ore
  * @param resin glow resin of Verdania
+ * @param scutes of armadillos and the animals of Mars
  */
-public record Price(long coins, int crystals, int ore, int resin) {
+public record Price(long coins, int crystals, int ore, int resin, int scutes) {
 
     private static final long MAX_COINS = 1_000_000;
 
     /** As many as fit into an inventory. */
     private static final int MAX_ITEMS = 36 * 64;
+
+    /** One without scutes. */
+    public Price(long coins, int crystals, int ore, int resin) {
+        this(coins, crystals, ore, resin, 0);
+    }
 
     /** One without glow resin. */
     public Price(long coins, int crystals, int ore) {
@@ -56,7 +62,8 @@ public record Price(long coins, int crystals, int ore, int resin) {
                 entry.has("coins") ? entry.number("coins", 0, (int) MAX_COINS) : 0,
                 entry.has("crystals") ? entry.number("crystals", 0, MAX_ITEMS) : 0,
                 entry.has("ore") ? entry.number("ore", 0, MAX_ITEMS) : 0,
-                entry.has("resin") ? entry.number("resin", 0, MAX_ITEMS) : 0);
+                entry.has("resin") ? entry.number("resin", 0, MAX_ITEMS) : 0,
+                entry.has("scutes") ? entry.number("scutes", 0, MAX_ITEMS) : 0);
     }
 
     public boolean isValid() {
@@ -67,6 +74,8 @@ public record Price(long coins, int crystals, int ore, int resin) {
                 && this.ore >= 0
                 && this.ore <= MAX_ITEMS
                 && this.resin >= 0
-                && this.resin <= MAX_ITEMS;
+                && this.resin <= MAX_ITEMS
+                && this.scutes >= 0
+                && this.scutes <= MAX_ITEMS;
     }
 }

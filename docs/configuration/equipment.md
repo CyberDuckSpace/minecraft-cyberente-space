@@ -22,8 +22,8 @@
 In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core aus, zahlt man nur das Erz.
-- `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` aus, wird das Erz dieses Planeten nicht
-  verlangt.
+- `crystals`, `ore`, `resin`, `scutes`: Mondkristalle, Marserz, Leuchtharz und Hornschilde, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` aus, wird das Erz dieses
+  Planeten nicht verlangt, ohne `marsAnimals` keine Hornschilde.
 
 ## Stufen für Waffen, Mining und Strahlen
 
@@ -40,6 +40,9 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 | `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6–20 | 6 | 10 |
 | | `range` | `range`: Blöcke | 32–80 | 32 | 7 |
 | | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10–15 | 15 | 5 |
+| `laser_smg` | `damage` | wie bei `laser_gun` | 1,6–4 | 1,6 | 10 |
+| | `range` | wie bei `laser_gun` | 24–48 | 24 | 7 |
+| | `pause` | wie bei `laser_gun` | 2–4 | 4 | 2 |
 | `laser_rifle` | `damage` | wie bei `laser_gun` | 14–30 | 14 | 10 |
 | | `range` | wie bei `laser_gun` | 64–128 | 64 | 7 |
 | | `pause` | wie bei `laser_gun` | 20–50 | 50 | 10 |
@@ -79,6 +82,7 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 | Gerät | `usesPerCharge` | `usesUntilWorn` | `usesPerDurability` |
 |---|---|---|---|
 | `laser_gun` | 300 | 3000 | – |
+| `laser_smg` | 900 | 9000 | – |
 | `laser_rifle` | 120 | 1200 | – |
 | `mining_drill` | 1600 | 16000 | – |
 | `mining_laser` | 2000 | 20000 | – |
@@ -117,7 +121,7 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
   - `values`: was Stufe 1, 2, 3 … in Netherit insgesamt bringt, 1 bis 7 Zahlen von 0 bis 100; bei einem Fehler gelten alle mitgelieferten.
   - `levels`: Preis je Stufe, höchstens so viele wie `values`. Eine leere Liste nimmt die Verbesserung aus der Bank, gekaufte Stufen wirken weiter.
   - Laserschutz aller Teile zusammen ist höchstens 80 %, egal was hier steht.
-- **Ältere Dateien:** Fehlende `materials` und `improvements` kommen beim Start dazu, `resin` einmal bei Modulen mit unverändertem Preis (danach steht `"resin": true` darin).
+- **Ältere Dateien:** Fehlende `materials` und `improvements` kommen beim Start dazu, `resin` und `scutes` je einmal bei Stufen mit unverändertem Preis (danach steht `"resin": true` und `"scutes": true` darin).
   Drei eigene Preise einer Verbesserung bekommen die Stufen 4 bis 7 dazu, nie billiger als die davor; eine andere Anzahl bleibt.
 
 ## Upgrade-Bank von Hand

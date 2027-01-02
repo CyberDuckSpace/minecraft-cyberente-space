@@ -31,6 +31,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.entity.EntityToggleSwimEvent;
 import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -76,6 +77,11 @@ public final class EffectsListener implements Listener {
     public void onInput(PlayerInputEvent event) {
         Player player = event.getPlayer();
         if (event.getInput().isJump() && !player.getCurrentInput().isJump()) this.effects.jump(player);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSwim(EntityToggleSwimEvent event) {
+        if (event.isSwimming() && event.getEntity() instanceof Player player) this.effects.swim(player);
     }
 
     @EventHandler(ignoreCancelled = true)

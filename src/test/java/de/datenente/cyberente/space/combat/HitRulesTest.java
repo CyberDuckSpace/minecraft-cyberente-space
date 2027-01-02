@@ -86,7 +86,7 @@ class HitRulesTest {
     }
 
     private boolean hits(Entity target) {
-        return this.rules.isAllowed(this.attacker, target);
+        return this.rules.isAllowed(this.attacker, this.attacker.getLocation(), target);
     }
 
     @Test
@@ -104,9 +104,25 @@ class HitRulesTest {
     }
 
     @Test
-    void outOfAProtectedZoneOnlyMobsAreHit() {
+    void outOfAProtectedZoneOnlyMonstersAreHit() {
         when(this.attacker.getLocation()).thenReturn(new Location(this.world, INSIDE, 64, 0));
+        assertOnlyMonsters();
+    }
+
+    /** The rocket is still on its way when its shooter leaves the zone. */
+    @Test
+    void whatWasShotInAProtectedZoneStaysHarmless() {
+        Location start = new Location(this.world, INSIDE, 64, 0);
+        assertFalse(this.rules.isAllowed(this.attacker, start, visible(OUTSIDE)));
+        assertFalse(this.rules.isAllowed(this.attacker, start, at(Pig.class, OUTSIDE)));
+        assertTrue(this.rules.isAllowed(this.attacker, start, at(Zombie.class, OUTSIDE)));
+    }
+
+    private void assertOnlyMonsters() {
         assertFalse(hits(visible(OUTSIDE)));
+        assertFalse(hits(at(Pig.class, OUTSIDE)));
+        assertFalse(hits(at(Villager.class, OUTSIDE)));
+        assertFalse(hits(at(Zombie.class, INSIDE)));
         assertTrue(hits(at(Zombie.class, OUTSIDE)));
     }
 
@@ -175,9 +191,9 @@ class HitRulesTest {
     @Test
     void aGuardHitsPlayersToo() {
         Zombie guard = at(Zombie.class, OUTSIDE);
-        assertTrue(this.rules.isAllowed(guard, player(OUTSIDE)));
-        assertFalse(this.rules.isAllowed(guard, player(INSIDE)));
-        assertFalse(this.rules.isAllowed(guard, guard));
+        assertTrue(this.rules.isAllowed(guard, guard.getLocation(), player(OUTSIDE)));
+        assertFalse(this.rules.isAllowed(guard, guard.getLocation(), player(INSIDE)));
+        assertFalse(this.rules.isAllowed(guard, guard.getLocation(), guard));
     }
 
     @Test

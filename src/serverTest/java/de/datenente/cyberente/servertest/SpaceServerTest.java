@@ -234,9 +234,13 @@ public final class SpaceServerTest extends ServerTestPlugin {
             HandMotionChecks motion = new HandMotionChecks(this);
             motion.run();
             motion.bedrock();
+            motion.twoHands();
         });
         group("bolts", () -> new BoltChecks(this).run());
-        group("guards", () -> new GuardChecks(this).run());
+        group("guards", () -> {
+            new GuardChecks(this).run();
+            new GuardModelChecks(this).run();
+        });
         group("rockets", () -> new RocketChecks(this).run());
         group("planes", () -> new PlaneChecks(this).run());
         group("combat", () -> new CombatChecks(this).run());
@@ -777,9 +781,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
     }
 
     boolean hasBay(String name) {
+        return has(name, "lobby_bay");
+    }
+
+    /** Whether this part of a lobby is finished. */
+    boolean has(String name, String part) {
         return Boolean.TRUE.equals(Objects.requireNonNull(world(name))
                 .getPersistentDataContainer()
-                .get(new NamespacedKey("cyberente", "lobby_bay"), PersistentDataType.BOOLEAN));
+                .get(new NamespacedKey("cyberente", part), PersistentDataType.BOOLEAN));
     }
 
     /** Finished, with a sign over the door and free places in front of the capsules. */

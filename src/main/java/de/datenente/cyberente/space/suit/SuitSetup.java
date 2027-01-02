@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.menus.SpaceMenus;
+import de.datenente.cyberente.space.missions.MissionItem;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
@@ -54,6 +55,7 @@ import de.datenente.cyberente.space.suit.modules.ModuleItems.Kind;
 import de.datenente.cyberente.space.suit.modules.SuitModule;
 import de.datenente.cyberente.space.upgrades.Upgradable;
 import de.datenente.cyberente.space.worlds.WorldRules;
+import de.datenente.cyberente.updater.Version;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -90,6 +92,7 @@ public final class SuitSetup {
             Messages messages,
             Features features,
             Map<PlanetOre, OreItem> ores,
+            Predicate<Version> pack,
             Predicate<Player> hidden,
             Predicate<Block> inStation,
             List<Upgradable> upgradables,
@@ -147,8 +150,12 @@ public final class SuitSetup {
                         core.getSlotPictures(),
                         SpaceMode.of(core),
                         services.ores(),
+                        // The animals of Mars have them, those of the overworld may be far away
+                        MissionItem.plain(
+                                Material.ARMADILLO_SCUTE, services.features().when(Feature.MARS_ANIMALS)),
                         core.getBedrockPlayers()::isBedrock,
                         core.getResourcePackPlayers()::hasPack,
+                        services.pack(),
                         services.inStation(),
                         CreativeFree.of(services.features())),
                 new BenchModule.Goods(

@@ -100,6 +100,11 @@ final class StationServerChecks {
             dies(true);
             RespawnChecks.everywhere(this.server, main());
         });
+        this.server.check("who died falls out of a machine, half blind first", () -> {
+            this.server.built(
+                    () -> this.server.onServer(() -> this.server.has(MAIN, "lobby_bay_machines")), "no machines");
+            RespawnChecks.machine(this.server, main());
+        });
         this.server.check("the nether and the End of the game have not come", this::noOldWorlds);
     }
 

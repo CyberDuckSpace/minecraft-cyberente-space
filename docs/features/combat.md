@@ -4,20 +4,22 @@
 
 ## Waffen
 
-Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [Werkbank](../recipes.md).
+Mit `guns`, aus dem Shop oder dem Missionsleiter, Laser-SMG und Lasergewehr auch von der [Werkbank](../recipes.md).
 
 | | Java | Bedrock |
 |---|---|---|
-| Laser Gun, Lasergewehr: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
+| Laser Gun, Laser-SMG, Lasergewehr: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
 | Gravitationslaser: Monster packen | Rechtsklick, bis 12 Blöcke weit | Tippen oder Linksklick |
 | Monster wegschleudern | Linksklick | Tippen oder Linksklick |
 | Monster loslassen | Rechtsklick | Schleichen und tippen |
 | Abstand (bis 8 Blöcke) | Schleichen und Mausrad | Schleichen und den Platz wechseln |
 
 - **Laser Gun:** 3 Herzen, 32 Blöcke weit, alle 0,75 Sekunden ein Schuss, ohne Munition. Blöcke bleiben ganz.
+- **Laser-SMG:** 0,8 Herzen, 24 Blöcke weit, fünf Schüsse in der Sekunde, mit allen Stufen zehn. Sie schießt, solange die Taste unten ist (`guns/AutoFire`), auf Bedrock je Tippen einen kurzen
+  Feuerstoß. Jeder Schuss zählt, auch wenn das Ziel gerade erst getroffen wurde, und stößt niemanden weg. Andere Angriffe treffen dadurch nicht öfter.
 - **Lasergewehr:** 7 Herzen, 64 Blöcke weit, alle 2,5 Sekunden ein Schuss. Mit Durchschuss trifft es auch Ziele dahinter, bis zum ersten Block oder Ziel, das keinen Schaden nimmt.
 - **Wen beide treffen:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Space Station, und niemanden aus der eigenen
-  Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft keine Spieler. Der Schaden ist
+  Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft draußen nur Monster. Der Schaden ist
   ein normaler Angriff des Schützen: PvP der Welt und Schutz-Plugins gelten.
 - **Geschosse:** Getroffen wird sofort beim Schießen, der leuchtende Bolzen ist nur die Anzeige. Auf Bedrock fliegt er mit dem Resource Pack ab 6.5.0 genauso,
   getragen von einem unsichtbaren Rüstungsständer (`moon/laser/BedrockBolt`), sonst ist es eine Linie aus Partikeln. Gilt auch für Fahrzeuge, Wachen und Monster.
@@ -25,6 +27,9 @@ Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [
   Den eigenen Schuss zeigt das Pack allein. Für andere Java-Spieler in Sichtweite schickt `tools/HandMotion` ein Bild des Items mit einer Zahl
   ([Vertrag](https://github.com/CyberDuckSpace/minecraft-cyberente-resource-pack/blob/master/docs/development.md#bewegung-der-geräte)), am Item selbst ändert sich nichts.
   Auf Bedrock braucht das Pack ab 6.5.0 auch für den eigenen Schuss Hilfe: `BedrockSignals` startet Pausen, die zu keinem Item gehören. Von anderen sieht Bedrock nur Blitz und Rückstoß, nicht das Aufladen.
+- **Haltung (mit Resource Pack ab 7.2.0):** Waffen hält man mit beiden Armen nach vorne wie eine geladene Armbrust. Java kann das nur mit einer echten: In der Hand eines Java-Spielers
+  wird die Waffe zur Armbrust, die aussieht wie vorher (`guns/GunHold`, `GunBody`). Bedrock-Spieler behalten die Böenrute, dort hebt das Pack die Arme. Einen Pfeil schießt sie nie,
+  auch nicht aus der linken Hand, sie nimmt keine Verzauberungen einer Armbrust an und brennt nicht im Ofen (`CrossbowGuard`).
 - **Gravitationslaser:** packt mit `gravityLaser` auch Monster bis 1,5 Blöcke Breite und 3 Blöcke Höhe. Keine Bosse, Wärter, Shulker, Reiter, angeleinte oder von anderen
   stillgelegte. Nach 10 Sekunden lässt er los. Im Strahl greift das Monster nicht an.
 - **Schleudern:** Der Schaden kommt vom Tempo beim Aufprall, höchstens 6 Herzen, und zählt für den Spieler. In oder aus geschützten Zonen kommt kein Monster. Schwere Fracht schiebt ein
@@ -68,6 +73,7 @@ Der Pilot schießt dorthin, wohin er schaut, höchstens 60 Grad zur Seite; beim 
 
 - der Pilot, seine Mitflieger und eigenen Tiere, die Party und ihre Tiere, solange die Party Schaden nicht erlaubt,
 - Spieler im Kreativ- und Zuschauermodus, Unsichtbare (`/vanish`) und Unverwundbare wie Missionsleiter,
-- alle in der Space Station, in geschützten Gebieten und im Umkreis `spawn-protection` (`server.properties`) um den Spawn der Hauptwelt. Von dort aus schießt auch kein Fahrzeug.
+- alle in der Space Station, in geschützten Gebieten und im Umkreis `spawn-protection` (`server.properties`) um den Spawn der Hauptwelt. Schießen geht auch dort, nach draußen trifft es aber
+  nur Monster. Bei Raketen zählt, wo sie gestartet sind.
 
 Der Treffer zählt als Angriff des Piloten: Ist PvP in der Welt aus oder bricht ein Plugin den Schaden ab, passiert nichts.

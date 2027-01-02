@@ -49,6 +49,8 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.games.GamesModule;
+import de.datenente.cyberente.space.guards.GuardBodies;
+import de.datenente.cyberente.space.guards.GuardHits;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.labels.BlockLabels;
 import de.datenente.cyberente.space.labels.LabelSource;
@@ -243,6 +245,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         NpcMarkers markers =
                 new NpcMarkers(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         context.listen(markers);
+        GuardBodies guardBodies =
+                new GuardBodies(this, taskScheduler, viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
+        context.listen(guardBodies);
+        context.listen(new GuardHits(guardBodies));
         PackPictures pictures = new PackPictures(viewers, gear.pack()::isAtLeast, shared.getBedrockPacks());
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
@@ -273,7 +279,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 townSetup.goods(),
                 markers,
                 npcPlaces,
-                storage.rewards());
+                storage.rewards(),
+                guardBodies);
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(
@@ -283,7 +290,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 features,
                 moon.zone(),
                 gear.hitRules(),
-                new LaserBolts(this, taskScheduler, shared.getBedrockPacks()));
+                new LaserBolts(this, taskScheduler, shared.getBedrockPacks()),
+                guardBodies);
         Command auctionCommand = tradeSetup.auction(vehicleModule, missionSetup.heavyObjects());
         BlockLabels labels = new BlockLabels(taskScheduler, markers);
         labels.add(tradeSetup.chestLabels());

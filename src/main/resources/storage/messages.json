@@ -818,6 +818,12 @@
     "<gray>In geschützten Gebieten trifft es niemanden.</gray>"
   ],
   "guns.rifle.name": "<green>Lasergewehr</green>",
+  "guns.smg.about": [
+    "<gray>Schwach und kurz, aber sehr schnell.</gray>",
+    "<gray>Rechtsklick halten (Bedrock: Tippen): Dauerfeuer</gray>",
+    "<gray>In geschützten Gebieten trifft sie niemanden.</gray>"
+  ],
+  "guns.smg.name": "<green>Laser-SMG</green>",
   "guns.off": "<gray>Die Waffen sind gerade ausgeschaltet.</gray>",
   "mining.drill.info": [
     "<gray>Baut ab wie eine Eisenspitzhacke.</gray>",
@@ -1483,7 +1489,6 @@
   ],
   "rocket.item.name": "<red>Rakete</red>",
   "rocket.no-ammunition": "<red>Du hast keine Rakete dabei.</red> <gray>Bau dir welche aus Eisen, Papier und Schwarzpulver oder schau in den Shop.</gray>",
-  "rocket.protected": "<red>In geschützten Gebieten starten keine Raketen.</red>",
   "scoreboard.delivery-away": "<gray>Abgabe:</gray> <green>{0}</green>",
   "scoreboard.delivery-by": "<gray>Abgabe:</gray> <green>{0}</green>",
   "scoreboard.delivery-way": "<gray>Abgabe:</gray> <green>X {0} <yellow>({1})</yellow>, Z {2} <yellow>({3})</yellow></green>",
@@ -1924,6 +1929,12 @@
     "Du läufst 30 % schneller"
   ],
   "suit.module.speed.name": "Schneller laufen",
+  "suit.module.swimming.levels": [
+    "Du schwimmst etwas schneller",
+    "Du schwimmst schneller",
+    "Du schwimmst viel schneller und gehst im Wasser wie an Land"
+  ],
+  "suit.module.swimming.name": "Schneller schwimmen",
   "suit.module.with-level": "{0} {1}",
   "suit.piece.boots": "Stiefel",
   "suit.piece.chestplate": "Oberteil",
@@ -2351,7 +2362,6 @@
     "<white>Mausrad</white> <gray>wählen</gray> <dark_gray>\u00B7</dark_gray> <white>Rechtsklick</white> <gray>benutzen</gray> <dark_gray>\u00B7</dark_gray> <white>F</white> <gray>Bordmenü</gray>"
   ],
   "vehicle.driver-only": "<red>Hier ist kein Platz für Mitfahrer.</red>",
-  "vehicle.laser.protected": "<red>In geschützten Gebieten sind die Waffen aus.</red>",
   "vehicle.usage-words": [
     "<yellow>/vehicle</yellow> <gray>Menü öffnen</gray>",
     "<yellow>/vehicle horn</yellow> <gray>Hupe wählen</gray>",

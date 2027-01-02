@@ -36,6 +36,9 @@ Mit `upgrades` an der [Upgrade-Bank](suit.md#upgrade-bank). Jeder Wert hat seine
 | Laser Gun | Schaden (Herzen) | 3 | 3,65 · 4,3 · 4,95 · 5,6 · 6,25 · 6,9 · 7,55 · 8,2 · 8,85 · 9,5 |
 | | Reichweite (Blöcke) | 32 | 38 · 44 · 50 · 57 · 64 · 72 · 80 |
 | | Feuertempo (Pause) | 0,75 s | 0,7 · 0,65 · 0,6 · 0,55 · 0,5 s |
+| Laser-SMG | Schaden (Herzen) | 0,8 | 0,9 · 1,05 · 1,15 · 1,3 · 1,4 · 1,5 · 1,65 · 1,75 · 1,9 · 2 |
+| | Reichweite (Blöcke) | 24 | 27 · 30 · 33 · 37 · 40 · 44 · 48 |
+| | Feuertempo (Pause) | 0,2 s | 0,15 · 0,1 s |
 | Lasergewehr | Schaden (Herzen) | 7 | 7,8 · 8,6 · 9,4 · 10,2 · 11 · 11,8 · 12,6 · 13,4 · 14,2 · 15 |
 | | Reichweite (Blöcke) | 64 | 72 · 80 · 90 · 100 · 110 · 120 · 128 |
 | | Feuertempo (Pause) | 2,5 s | 2,35 · 2,2 · 2,05 · 1,9 · 1,75 · 1,6 · 1,5 · 1,35 · 1,2 · 1 s |
@@ -70,6 +73,7 @@ Mit `battery` hat jedes Gerät einen Akku und eine Abnutzung ([`battery.json`](.
 | Gerät | Verbraucht bei | Mit einem Akku | Abgenutzt nach |
 |---|---|---|---|
 | Laser Gun | Schuss | 300 Schüsse | 3000 Schüssen |
+| Laser-SMG | Schuss | 900 Schüsse | 9000 Schüssen |
 | Lasergewehr | Schuss | 120 Schüsse | 1200 Schüssen |
 | Bohrer | Hieb, egal wie viele Blöcke | 1600 | 16000 |
 | Mining-Laser | wie beim Bohrer | 2000 | 20000 |

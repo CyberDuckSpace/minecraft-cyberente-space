@@ -30,6 +30,7 @@ import java.util.Optional;
 public enum DeviceKind {
     /** One use is a shot. */
     LASER_GUN("laser_gun", "guns.laser.name", false),
+    LASER_SMG("laser_smg", "guns.smg.name", false),
     LASER_RIFLE("laser_rifle", "guns.rifle.name", false),
     /** One use is a swing, also if several blocks break. */
     MINING_DRILL("mining_drill", "mining.drill.name", false),

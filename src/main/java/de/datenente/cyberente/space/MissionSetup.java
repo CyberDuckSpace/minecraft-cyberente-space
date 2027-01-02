@@ -31,6 +31,7 @@ import de.datenente.cyberente.space.combat.gear.CombatGear;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.gravity.GravityModule;
 import de.datenente.cyberente.space.gravity.HeavyObjects;
+import de.datenente.cyberente.space.guards.GuardBodies;
 import de.datenente.cyberente.space.guns.GunModule;
 import de.datenente.cyberente.space.life.LifeModule;
 import de.datenente.cyberente.space.missions.MissionBoard;
@@ -86,7 +87,8 @@ final class MissionSetup {
             TownGoods goods,
             NpcMarkers markers,
             NpcPlaces npcs,
-            RewardStorage storage) {
+            RewardStorage storage,
+            GuardBodies guards) {
         Predicate<Block> isProtected = block -> this.moon.isProtected(block);
         HitRules rules = this.gear.hitRules();
         GravityModule gravity = new GravityModule(
@@ -107,9 +109,10 @@ final class MissionSetup {
                 this.context.messages(),
                 this.context.features(),
                 rules,
-                new GunModule.Tracks(upgrades.laserGun(), upgrades.laserRifle()),
+                new GunModule.Tracks(upgrades.laserGun(), upgrades.laserSmg(), upgrades.laserRifle()),
                 crystal,
-                this.battery);
+                this.battery,
+                this.gear.pack()::isAtLeast);
         CombatGear gear = new CombatGear(
                 this.context.plugin(),
                 this.context.core(),
@@ -129,7 +132,8 @@ final class MissionSetup {
                         items(goods),
                         rules,
                         markers,
-                        npcs),
+                        npcs,
+                        guards),
                 new MissionModule.Planets(
                         this.moon.station(),
                         pads,

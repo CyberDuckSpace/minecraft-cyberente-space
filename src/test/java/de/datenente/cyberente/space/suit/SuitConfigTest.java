@@ -123,6 +123,25 @@ class SuitConfigTest {
         assertEquals(0, config.modules().price(SuitModule.AIR, 3).resin(), "he does not want it");
     }
 
+    /** A file of Space 4, which has resin already. */
+    @Test
+    void scutesComeIntoUnchangedPricesOnce() throws Exception {
+        JsonObject json = JsonFiles.resource(SuitConfig.class, SuitConfig.FILE_NAME, this.logger)
+                .orElseThrow();
+        json.remove("scutes");
+        String old = json.toString().replaceAll(",\"scutes\":\\d+", "").replace("\"coins\":4500", "\"coins\":9");
+        SuitConfig config = load(old);
+        List<Price> prices = config.improvements().get(Improvement.PROTECTION).prices();
+        assertEquals(
+                List.of(0, 0, 4, 6, 8, 10, 0),
+                prices.stream().map(Price::scutes).toList());
+        assertEquals(8, config.modules().price(SuitModule.SHIELD, 3).scutes());
+
+        String written = Files.readString(this.folder.resolve(SuitConfig.FILE_NAME));
+        config = load(written.replaceAll(",\\s+\"scutes\": \\d+", ""));
+        assertEquals(0, config.modules().price(SuitModule.SHIELD, 3).scutes(), "he does not want it");
+    }
+
     @Test
     void wrongValuesAreTheUsualOnes() throws Exception {
         JsonObject json = JsonFiles.resource(SuitConfig.class, SuitConfig.FILE_NAME, this.logger)

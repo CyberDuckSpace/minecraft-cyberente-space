@@ -40,6 +40,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -48,7 +49,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Who may be hit where, the same for every weapon of the plugin: everybody, players too, except in protected zones
- * (User, 2026-12-28). The party of the attacker is safe as long as it does not allow damage, their pets as well.
+ * (User, 2026-12-28). Everybody can shoot there, but it hurts nobody inside, and outside only monsters. The party of the attacker is safe as long as it does not allow damage, their pets as well.
  *
  * <p>The damage itself is a normal hit of the attacker: the world decides about PvP, other plugins can cancel it, and loot,
  * experience and the kill belong to the attacker.
@@ -92,16 +93,26 @@ public final class HitRules {
 
     /** On the region of the attacker; what belongs to another region cannot be hit. */
     public boolean canHit(LivingEntity attacker, Entity target) {
-        return Bukkit.isOwnedByCurrentRegion(target) && isAllowed(attacker, target);
+        return canHit(attacker, attacker.getLocation(), target);
     }
 
-    boolean isAllowed(LivingEntity attacker, Entity target) {
+    /**
+     * The same for what is on its way for a while.
+     *
+     * @param start where the attacker was when it began: leaving a protected zone afterwards changes nothing
+     */
+    public boolean canHit(LivingEntity attacker, Location start, Entity target) {
+        return Bukkit.isOwnedByCurrentRegion(target) && isAllowed(attacker, start, target);
+    }
+
+    boolean isAllowed(LivingEntity attacker, Location start, Entity target) {
         return target instanceof LivingEntity living
                 && !living.equals(attacker)
                 && isVulnerable(living)
                 && !(living instanceof Player player && !isFairGame(attacker, player))
                 && !isFriend(attacker, living)
-                && !isProtected(living.getLocation());
+                && !isProtected(living.getLocation())
+                && (living instanceof Enemy || !isProtected(start) && !isProtected(attacker.getLocation()));
     }
 
     /** Seats, figures and everything else the plugins need themselves are invulnerable. */
@@ -109,11 +120,10 @@ public final class HitRules {
         return !target.isDead() && !target.isInvulnerable() && !(target instanceof ArmorStand);
     }
 
-    /** Nobody shoots at players out of a zone where they are safe themselves, or finds hidden ones that way. */
-    private boolean isFairGame(LivingEntity attacker, Player target) {
+    /** Nobody finds hidden ones by shooting. */
+    private static boolean isFairGame(LivingEntity attacker, Player target) {
         return !target.getGameMode().isInvulnerable()
-                && (!(attacker instanceof Player player) || player.canSee(target))
-                && !isProtected(attacker.getLocation());
+                && (!(attacker instanceof Player player) || player.canSee(target));
     }
 
     private boolean isFriend(LivingEntity attacker, LivingEntity target) {

@@ -85,7 +85,7 @@ public record SuitConfig(SuitPrices modules, Map<SuitMaterial, Grade> materials,
             own.add(part, template.get(part).deepCopy());
             isChanged = true;
         }
-        return ModuleResin.add(own, template) || isChanged;
+        return NewMaterial.addAll(own, template) || isChanged;
     }
 
     private static TemplateFile file(Logger logger) {

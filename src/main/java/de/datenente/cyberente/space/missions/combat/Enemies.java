@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.missions.combat;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.combat.HitRules;
+import de.datenente.cyberente.space.guards.GuardModel;
 import de.datenente.cyberente.space.life.LaserAttack;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.MissionBoard;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -77,15 +79,26 @@ public final class Enemies implements Listener {
     private final MissionBoard board;
     private final HitRules rules;
     private final LaserBolts bolts;
+    private final BiConsumer<Mob, GuardModel> look;
     private final Map<UUID, Enemy> enemies = new ConcurrentHashMap<>();
 
-    /** @param rules what the lasers of some of them may do */
-    public Enemies(TaskScheduler scheduler, Messages messages, MissionBoard board, HitRules rules, LaserBolts bolts) {
+    /**
+     * @param rules what the lasers of some of them may do
+     * @param look gives one the model of the resource pack
+     */
+    public Enemies(
+            TaskScheduler scheduler,
+            Messages messages,
+            MissionBoard board,
+            HitRules rules,
+            LaserBolts bolts,
+            BiConsumer<Mob, GuardModel> look) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.board = board;
         this.rules = rules;
         this.bolts = bolts;
+        this.look = look;
     }
 
     /** How many there are for a stage. From any thread. */
@@ -117,10 +130,12 @@ public final class Enemies implements Listener {
             int z = place.getBlockZ() + random.nextInt(-spread, spread + 1);
             Location ground = squad.planet().ground(place.getWorld(), x, z).orElse(null);
             if (ground == null) continue;
-            Mob mob = spawn(squad, squad.member(found), ground);
+            Squad.Member<?> member = squad.member(found);
+            Mob mob = spawn(squad, member, ground);
             // Another plugin or a peaceful world does not want it
             if (!mob.isValid()) return found;
             if (squad.laser() > 0) LaserAttack.teach(mob, squad.laser(), this.rules, this.bolts);
+            if (member.model() != null) this.look.accept(mob, member.model());
             this.enemies.put(mob.getUniqueId(), new Enemy(mob, assignment.player(), assignment.stageId(), onDefeat));
             if (Bukkit.isOwnedByCurrentRegion(player)) mob.setTarget(player);
             this.scheduler.runOnTimer(mob, task -> check(mob), null, CHECK_TICKS, CHECK_TICKS);

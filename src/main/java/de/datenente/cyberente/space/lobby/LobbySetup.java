@@ -84,7 +84,7 @@ public final class LobbySetup {
         this.trash = new LobbyTrash(logger, scheduler, () -> enabled.getAsBoolean() && hasTrash.getAsBoolean());
         this.expansion =
                 new LobbyExpansion(logger, scheduler, messages, enabled, features.when(Feature.ROUNDS), clerks::moveIn);
-        this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps);
+        this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps, new Rebirth(scheduler));
         this.arrival = new LobbyArrival(scheduler, enabled, messages, this.home, fade);
         for (Feature feature : List.of(
                 Feature.SPACE_STATION,
