@@ -21,13 +21,16 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.town.guide;
+package de.datenente.cyberente.space.tour;
 
-/** How far a tour is, and what Fridolin does next: he walks ahead, waits for his guest and tells something at each stop. */
-final class TourProgress {
+/**
+ * How far a tour is, and what the guide does next: he walks ahead, waits for his guest and tells something at each stop. A guide
+ * who does not walk is at each stop at once.
+ */
+public final class TourProgress {
 
     /** How often it is asked. */
-    static final int PERIOD_TICKS = 10;
+    public static final int PERIOD_TICKS = 10;
 
     /** He waits for guests further away than this, until they are this close again (blocks). */
     private static final double FAR = 6;
@@ -42,7 +45,7 @@ final class TourProgress {
 
     private static final int PATIENCE_TICKS = 1200;
 
-    enum Action {
+    public enum Action {
         WALK,
         /** Stands and looks at the guest. */
         WAIT,
@@ -65,12 +68,12 @@ final class TourProgress {
     private boolean isWaiting;
     private boolean isTold;
 
-    TourProgress(int stops) {
+    public TourProgress(int stops) {
         this.stops = stops;
     }
 
     /** The one he goes to or is at. */
-    int stop() {
+    public int stop() {
         return this.stop;
     }
 
@@ -78,7 +81,12 @@ final class TourProgress {
      * @param isAtStop whether he has arrived there
      * @param distance to the guest; infinite if he is not there
      */
-    Action next(boolean isAtStop, double distance) {
+    public Action next(boolean isAtStop, double distance) {
+        return next(isAtStop, distance, false);
+    }
+
+    /** @param isBusy whether there is still something to do at this stop: then he does not go on */
+    public Action next(boolean isAtStop, double distance, boolean isBusy) {
         this.isWaiting = distance > (this.isWaiting ? CLOSE : FAR);
         if (this.isWaiting) {
             this.waited += PERIOD_TICKS;
@@ -93,11 +101,11 @@ final class TourProgress {
             return Action.TELL;
         }
         this.looking -= PERIOD_TICKS;
-        return this.looking > 0 ? Action.WAIT : skip();
+        return this.looking > 0 || isBusy ? Action.WAIT : skip();
     }
 
     /** Leaves the stop he goes to or is at. */
-    Action skip() {
+    public Action skip() {
         this.isTold = false;
         this.stop++;
         return this.stop < this.stops ? Action.GO_ON : Action.FINISH;

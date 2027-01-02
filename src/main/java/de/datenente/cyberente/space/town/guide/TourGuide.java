@@ -24,6 +24,8 @@
 package de.datenente.cyberente.space.town.guide;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.tour.TourMemory;
+import de.datenente.cyberente.space.tour.Tours;
 import de.datenente.cyberente.space.town.TownLayout.Kind;
 import de.datenente.cyberente.space.town.TownLayout.Spot;
 import de.datenente.cyberente.space.town.TownPlace;
@@ -50,7 +52,7 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /** Starts and stops the {@link Tour}s, one for each player. */
-final class TourGuide {
+final class TourGuide implements Tours<TourStop> {
 
     /** At the same time on the server. */
     private static final int MOST = 8;
@@ -64,6 +66,9 @@ final class TourGuide {
     private final DuckSpeech speech;
     private final Function<World, Optional<TownPlace>> towns;
     private final BooleanSupplier enabled;
+    private final TourMemory<TourStop> memory = new TourMemory<>("town_tour", List.of(TourStop.values()));
+    private Consumer<Player> onClick = player -> {};
+    private Consumer<Player> onHit = player -> {};
 
     /** One walk with one player; the next one is another. */
     private static final class Walk {
@@ -90,12 +95,23 @@ final class TourGuide {
         this.enabled = enabled;
     }
 
+    TourMemory<TourStop> memory() {
+        return this.memory;
+    }
+
+    /** While the plugin is being enabled: what happens when a guest clicks or hits the Fridolin who guides him. */
+    void onClick(Consumer<Player> clicked, Consumer<Player> hit) {
+        this.onClick = clicked;
+        this.onHit = hit;
+    }
+
     /** Somebody has left the server: his Fridolin goes without a word. */
     void forget(Player player) {
         this.guests.remove(player.getUniqueId());
     }
 
-    boolean isGuiding(Player player) {
+    @Override
+    public boolean isGuiding(Player player) {
         return this.guests.containsKey(player.getUniqueId());
     }
 
@@ -108,14 +124,8 @@ final class TourGuide {
         return this.towns.apply(place.getWorld()).filter(town -> town.isInside(place));
     }
 
-    /**
-     * On the thread of the player.
-     *
-     * @param first where it begins; null for the whole tour
-     * @param onClick when he clicks the Fridolin who guides him
-     * @param onHit when he hits him
-     */
-    void start(Player player, @Nullable TourStop first, Consumer<Player> onClick, Consumer<Player> onHit) {
+    @Override
+    public void start(Player player, @Nullable TourStop first) {
         Location from = player.getLocation();
         TownPlace town = townAt(from).orElse(null);
         if (town == null) {
@@ -140,30 +150,20 @@ final class TourGuide {
         this.guests.put(player.getUniqueId(), walk);
         say(player, "town.guide.started");
         Location place = town.at(start).orElse(from);
-        this.ducks
-                .scheduler()
-                .runAt(place, () -> begin(player, walk, town, routes, start, stops, place, onClick, onHit));
+        this.ducks.scheduler().runAt(place, () -> begin(player, walk, town, routes, start, stops, place));
     }
 
     /** All of them if the first one is not among them. */
     static List<Spot> from(@Nullable TourStop first, List<Spot> stops) {
         for (int i = 0; first != null && i < stops.size(); i++) {
-            if (stops.get(i).id().equals(first.spot())) return stops.subList(i, stops.size());
+            if (stops.get(i).id().equals(first.id())) return stops.subList(i, stops.size());
         }
         return stops;
     }
 
     /** On the region of the first spot. */
     private void begin(
-            Player player,
-            Walk walk,
-            TownPlace town,
-            Routes routes,
-            Spot start,
-            List<Spot> stops,
-            Location place,
-            Consumer<Player> onClick,
-            Consumer<Player> onHit) {
+            Player player, Walk walk, TownPlace town, Routes routes, Spot start, List<Spot> stops, Location place) {
         UUID id = player.getUniqueId();
         // Before anybody can see two of them
         this.residents.sendGuideWith(id);
@@ -171,8 +171,8 @@ final class TourGuide {
                 this.speech.name(Townsfolk.FRIDOLIN),
                 Townsfolk.FRIDOLIN.look(),
                 Townsfolk.FRIDOLIN.role().marker(),
-                onClick,
-                onHit);
+                this.onClick,
+                this.onHit);
         DuckBody body = DuckBody.spawn(
                 this.ducks, person, place, viewer -> viewer.getUniqueId().equals(id), true);
         body.appearTo(player);
@@ -193,12 +193,12 @@ final class TourGuide {
 
             @Override
             public void setsOutFor(Spot stop) {
-                onHisThread(() -> TourMemory.setNext(player, stop.id()));
+                onHisThread(() -> TourGuide.this.memory.setNext(player, stop.id()));
             }
 
             @Override
             public void finishes() {
-                onHisThread(() -> TourMemory.finish(player));
+                onHisThread(() -> TourGuide.this.memory.finish(player));
             }
 
             private void onHisThread(Runnable write) {
@@ -213,16 +213,17 @@ final class TourGuide {
         if (!this.guests.containsKey(player)) this.residents.bringGuideBack(player);
     }
 
-    /** He goes on with the next stop, unless he has left this one in the meantime. On the thread of the player. */
-    void skip(Player player, TourStop stop) {
+    @Override
+    public void skip(Player player, TourStop stop) {
         Walk walk = this.guests.get(player.getUniqueId());
-        if (walk == null || TourMemory.next(player).filter(stop::equals).isEmpty()) return;
-        walk.skipped = stop.spot();
+        if (walk == null || this.memory.next(player).filter(stop::equals).isEmpty()) return;
+        walk.skipped = stop.id();
         say(player, "town.guide.skipped");
     }
 
-    /** On the thread of the player; he disappears a moment later. */
-    void stop(Player player) {
+    /** He disappears a moment later. */
+    @Override
+    public void stop(Player player) {
         if (this.guests.remove(player.getUniqueId()) != null) this.messages.send(player, "town.guide.stopped");
     }
 

@@ -21,17 +21,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package de.datenente.cyberente.space.town.guide;
+package de.datenente.cyberente.space.tour;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.datenente.cyberente.space.town.guide.TourProgress.Action;
+import de.datenente.cyberente.space.tour.TourProgress.Action;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 class TourProgressTest {
@@ -108,16 +104,11 @@ class TourProgressTest {
         assertEquals(Action.TELL, this.progress.next(true, 3));
     }
 
+    /** With a task or a long talk at the stop. */
     @Test
-    void aVisitLastsUntilSomebodyIsAwayForAWhile() {
-        Visits visits = new Visits();
-        UUID player = UUID.randomUUID();
-        long minute = TimeUnit.MINUTES.toNanos(1);
-        assertTrue(visits.arrives(player, 0));
-        assertFalse(visits.arrives(player, minute));
-        assertFalse(visits.arrives(player, 5 * minute));
-        assertTrue(visits.arrives(player, 11 * minute));
-        visits.forget(player);
-        assertTrue(visits.arrives(player, 11 * minute));
+    void heGoesOnOnceThereIsNothingLeftToDo() {
+        assertEquals(Action.TELL, this.progress.next(true, 3, true));
+        for (int i = 0; i < 100; i++) assertEquals(Action.WAIT, this.progress.next(true, 3, true));
+        assertEquals(Action.GO_ON, this.progress.next(true, 3, false));
     }
 }
