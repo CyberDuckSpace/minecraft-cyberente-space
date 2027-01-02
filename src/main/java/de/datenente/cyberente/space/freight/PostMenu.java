@@ -47,7 +47,7 @@ import org.bukkit.entity.Player;
 
 /**
  * Posting an order for a loading crate or a cargo box: where to, how fast, for how much. The time decides the lowest wage;
- * more can be offered.
+ * more can be offered. After that time the goods arrive by themselves, and a part of the wage comes back.
  */
 final class PostMenu {
 
@@ -118,7 +118,7 @@ final class PostMenu {
             for (TimeLimit time : this.limits.times()) {
                 Draft draft = new Draft(contents, base, time, this.limits.lowestWage(time, blocks));
                 Component label = this.messages.text(
-                        "freight.post.time",
+                        time.isExpress() ? "freight.post.time-express" : "freight.post.time-normal",
                         this.texts.hours(time.duration()),
                         visit.service().text(draft.wage()));
                 buttons.add(
@@ -129,7 +129,7 @@ final class PostMenu {
                     this.messages.text("crate.menu.post"),
                     List.of(
                             this.messages.text("freight.order.to", base.name()),
-                            this.messages.text("freight.post.time-hint")),
+                            this.messages.text("freight.post.arrival-hint")),
                     buttons,
                     clicker -> open(clicker, contents));
         });
@@ -159,12 +159,17 @@ final class PostMenu {
                     List.of(
                             this.messages.text("freight.order.to", draft.base().name()),
                             this.messages.text(
-                                    "freight.order.time",
+                                    draft.time().isExpress() ? "freight.post.express" : "freight.post.normal",
                                     this.texts.hours(draft.time().duration())),
                             this.messages.text(
                                     "freight.order.wage", visit.service().text(draft.wage())),
                             this.messages.text("auction.menu.balance", visit.money()),
-                            this.messages.text("freight.post.paid-now")),
+                            this.messages.text("freight.post.paid-now"),
+                            this.messages.text(
+                                    "freight.post.refund",
+                                    visit.service()
+                                            .text(this.limits.refund(
+                                                    draft.time().hours(), draft.wage())))),
                     buttons,
                     clicker -> askForTime(clicker, draft.contents(), draft.base()));
         });

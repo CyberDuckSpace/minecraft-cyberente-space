@@ -100,6 +100,8 @@ public final class FreightModule {
         FreightDatabase crates = new FreightDatabase(storage.connection(), storage.server(), this.rows, limits, clock);
         TripDatabase trips =
                 new TripDatabase(storage.connection(), storage.server(), this.rows, limits, clock, boxItem);
+        ArrivalDatabase arrivals =
+                new ArrivalDatabase(storage.connection(), storage.server(), this.rows, limits, clock, boxItem);
         this.running = new FreightTrips(
                 plugin.getLogger(),
                 scheduler,
@@ -111,8 +113,15 @@ public final class FreightModule {
                 this.boxes,
                 enabled);
         this.running.start();
-        FreightDesk desk =
-                new FreightDesk(scheduler, messages, crates, trips, this.running::forget, this.boxes::changed, cashier);
+        ArrivalNews news = new ArrivalNews(scheduler, messages, arrivals, cashier, bases);
+        FreightDesk desk = new FreightDesk(
+                plugin.getLogger(),
+                scheduler,
+                messages,
+                crates,
+                arrivals,
+                new FreightDesk.Ears(this.running::forget, this.boxes::changed, news::tell),
+                cashier);
         desk.start();
 
         CrateItem item = new CrateItem(messages);
@@ -144,6 +153,7 @@ public final class FreightModule {
                 services.features().when(Feature.STORAGE),
                 services.pictures());
         listen(plugin, this.running);
+        listen(plugin, news);
         listen(plugin, new CrateListener(item, this.yard, crateMenu));
         listen(plugin, new SwitchedRecipe(recipe -> CrateItem.isCrate(recipe.getResult()), hasCrates));
     }

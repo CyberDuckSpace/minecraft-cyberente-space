@@ -87,7 +87,8 @@ Kisten mit eigenem Inhalt: aufstellen, öffnen, mit dem Gravitationslaser bewege
 - **Einladen:** eine Sekunde ruhig hinten an die Öffnung halten, dann das Ziel wählen. Steht das Schiff an der Zielstation, kommt der Inhalt in das Lager des Besitzers, die leere Box
   bleibt an Bord. Packt man das Schiff ein, bleiben die Boxen darin.
 - **[Auftrag](trade.md#abholaufträge):** ein Knopf in der Box. Sie ist dann zu, nur der Fahrer bewegt sie. Abgeliefert ist sie, wenn er mit ihr in der Station steht oder landet: Inhalt
-  und leere Box liegen im Lager des Kunden, der Fahrer bekommt den Lohn. Gibt er auf oder ist die Zeit um, steht die Box am alten Platz und der Lohn geht zurück.
+  und leere Box liegen im Lager des Kunden, der Fahrer bekommt den Lohn. Gibt er auf, steht die Box am alten Platz und wartet versiegelt auf den nächsten. Ist die Zeit um, kommen Inhalt
+  und leere Box von selbst ins Lager, wo auch immer sie gerade ist: am Platz, im Laser, in einem eingepackten oder zerstörten Schiff.
 - **Verladekisten** werden zu großen Boxen, mit Inhalt und Auftrag, sobald niemand damit unterwegs ist.
 - **Verloren:** Ist die Welt weg oder die Box 24 Stunden in einem Schiff, holt der Besitzer Box und Inhalt in ein Lager (`/auction orders`, Meine Frachtboxen).
 - **Strahl** der anderen Schiffe: wie beim UFO. Spieler bekommen freie Sitze und dürfen jederzeit aussteigen, Monster und fremde zahme Tiere bleiben unten. Reichweite, Tempo und Anzahl

@@ -25,7 +25,7 @@
   3. Beim Fahren durch Kurven: Turm bleibt auf dem Ziel, zittert nicht gegen das Auto.
   4. Ein zweiter Bedrock-Spieler sieht dasselbe, auch wenn er erst später dazukommt. Nach dem Aussteigen bleibt der Turm stehen.
   5. Mit dem alten Pack zeigt er nach vorne.
-- **Frachtboxen und Strahl** (`cargoBoxes`, `tractorBeam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn und mit abgelaufener Zeit,
+- **Frachtboxen und Strahl** (`cargoBoxes`, `tractorBeam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn, aufgegeben und mit abgelaufener Zeit (Box im Laser, an Bord, Schiff eingepackt),
   alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer Box, Schiff mit Boxen auf dem anderen Server, `kill -9` beim Einladen, Ausschalten mit stehenden Boxen.
 - **Autos und Boote:** Klickflächen, Sitz des Fahrers und schräge Teile auf Bedrock, Maul des Kampfautos, Fahren und Zubeißen auf Folia; Boote in Kurven, Wasserfällen und Strömung;
   Raumauto bei 100 km/h auf unebenem Gelände.

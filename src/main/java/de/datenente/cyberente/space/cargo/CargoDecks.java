@@ -39,6 +39,7 @@ import de.datenente.cyberente.space.vehicles.ship.Ship;
 import de.datenente.cyberente.space.vehicles.ship.ShipCargo;
 import de.datenente.cyberente.space.vehicles.ship.animals.BeamPower;
 import de.datenente.cyberente.space.vehicles.ship.cargo.CargoShips;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,7 +147,7 @@ final class CargoDecks implements ShipCargo {
         if (isIdle(ship)) return;
         CargoDeck deck = deck(ship);
         int tick = deck.ticks++;
-        if (tick % ASK_AGAIN_TICKS == 0 && !deck.isKnown()) refresh(deck);
+        if (tick % ASK_AGAIN_TICKS == 0 && (!deck.isKnown() || deck.isOutdated(Instant.now()))) refresh(deck);
         if (tick % CHECK_TICKS != 0 || !deck.isKnown()) return;
         ship.saveCargo(deck.count());
         if (ship.isStanding()) bringHome(deck);

@@ -54,7 +54,7 @@ public final class TripDatabase implements HibernateDatabase {
     private final FreightRows rows;
     private final AuctionConfig.Orders limits;
     private final Clock clock;
-    private final Function<BoxSize, byte[]> boxItem;
+    private final Handover handover;
 
     /**
      * @param server the id of this server in the database
@@ -72,7 +72,7 @@ public final class TripDatabase implements HibernateDatabase {
         this.rows = rows;
         this.limits = limits;
         this.clock = clock;
-        this.boxItem = boxItem;
+        this.handover = new Handover(rows, boxItem, clock);
     }
 
     /** What came of accepting an order. */
@@ -103,11 +103,13 @@ public final class TripDatabase implements HibernateDatabase {
             List<Order> found = session
                     .createSelectionQuery(
                             "FROM SQLOrder row WHERE row.scope = :scope AND row.server = :server"
-                                    + " AND row.state = :open ORDER BY row.wage DESC, row.id",
+                                    + " AND row.state = :open AND (row.deadline IS NULL OR row.deadline > :now)"
+                                    + " ORDER BY row.wage DESC, row.id",
                             SQLOrder.class)
                     .setParameter("scope", this.rows.scope())
                     .setParameter("server", this.server)
                     .setParameter("open", OrderState.OPEN)
+                    .setParameter("now", this.clock.instant())
                     .setFirstResult(page * PAGE)
                     .setMaxResults(PAGE + 1)
                     .list()
@@ -162,19 +164,23 @@ public final class TripDatabase implements HibernateDatabase {
             SQLOrder row = this.rows.orders().lock(session, order).orElse(null);
             if (row == null) return Acceptance.GONE;
             if (carrier.toString().equals(row.getActiveCarrier())) {
-                // Asked again there is not more time
-                if (accepted > 0) row.setDeadline(this.clock.instant().plus(this.limits.duration(row.getHours())));
-                return Acceptance.ACCEPTED;
+                // An open one from before the time counted from posting
+                if (row.getDeadline() == null)
+                    row.setDeadline(this.clock.instant().plus(this.limits.duration(row.getHours())));
+                if (!isLate(row)) return Acceptance.ACCEPTED;
+                // The goods are about to arrive
+                if (accepted > 0) Orders.free(row);
+                return Acceptance.GONE;
             }
-            boolean isStillOpen =
-                    row.getState() == OrderState.OPEN && !row.getOwner().equals(carrier.toString());
+            boolean isStillOpen = row.getState() == OrderState.OPEN
+                    && !isLate(row)
+                    && !row.getOwner().equals(carrier.toString());
             return isStillOpen ? Acceptance.BUSY : Acceptance.GONE;
         });
     }
 
     /**
-     * Others can accept it again. If the player has taken a cargo box away already, the order has failed: the customer gets
-     * wage and box back.
+     * Others can accept it again in the time that is left. A cargo box is back where the player has found it.
      *
      * @return false if the player does not have it (any more)
      */
@@ -182,57 +188,16 @@ public final class TripDatabase implements HibernateDatabase {
         return supplyAsync("give up an order of " + carrier, session -> {
             Optional<SQLCargoBox> box = this.rows.boxes().lockOf(session, order);
             Optional<SQLOrder> row = accepted(session, order, carrier);
-            row.ifPresent(found -> box.filter(taken -> taken.getHome() != null)
-                    .ifPresentOrElse(taken -> fail(session, found, taken), () -> Orders.free(found)));
+            row.ifPresent(found -> {
+                box.ifPresent(taken -> this.rows.boxes().putBack(session, taken, found, this.clock.instant()));
+                Orders.free(found);
+            });
             return row.isPresent();
         });
     }
 
-    private void fail(Session session, SQLOrder row, SQLCargoBox box) {
-        this.rows.orders().refund(session, row);
-        this.rows.boxes().bringBack(session, box, row, this.clock.instant());
-    }
-
-    /** @param box the cargo box that is back at its customer; null if it was a loading crate */
-    public record Late(UUID carrier, @Nullable UUID box) {}
-
-    /** Orders on this server whose time is over: with a cargo box they have failed, others can be accepted again. */
-    public CompletableFuture<List<Late>> freeLate() {
-        return supplyAsync(
-                "free late orders",
-                session -> session
-                        .createSelectionQuery(
-                                "SELECT row.id FROM SQLOrder row WHERE row.scope = :scope AND row.server = :server"
-                                        + " AND row.state = :accepted AND row.deadline <= :now",
-                                String.class)
-                        .setParameter("scope", this.rows.scope())
-                        .setParameter("server", this.server)
-                        .setParameter("accepted", OrderState.ACCEPTED)
-                        .setParameter("now", this.clock.instant())
-                        .list()
-                        .stream()
-                        // Two that lock several rows must take them in the same order
-                        .sorted()
-                        .flatMap(id -> freeLate(session, UUID.fromString(id)).stream())
-                        .toList());
-    }
-
-    private Optional<Late> freeLate(Session session, UUID order) {
-        SQLCargoBox box = this.rows.boxes().lockOf(session, order).orElse(null);
-        SQLOrder row = this.rows
-                .orders()
-                .lock(session, order)
-                .filter(found -> found.getState() == OrderState.ACCEPTED && isLate(found))
-                .orElse(null);
-        if (row == null) return Optional.empty();
-        UUID carrier = UUID.fromString(row.getCarrier());
-        if (box == null) Orders.free(row);
-        else fail(session, row, box);
-        return Optional.of(new Late(carrier, box == null ? null : UUID.fromString(box.getId())));
-    }
-
     private boolean isLate(SQLOrder row) {
-        return !row.getDeadline().isAfter(this.clock.instant());
+        return Orders.isOver(row, this.clock.instant());
     }
     // endregion
 
@@ -247,7 +212,8 @@ public final class TripDatabase implements HibernateDatabase {
     }
 
     /**
-     * The goods go into the storage of the customer and the wage to the carrier.
+     * The goods go into the storage of the customer and the wage to the carrier, in time. After that they arrive without one,
+     * see {@link ArrivalDatabase}; both lock the order and look at it then, so only one of them happens.
      *
      * @param ship null if the carrier has brought a cargo box without one
      * @return false if the player does not have the order or it is not in this freighter (any more)
@@ -260,27 +226,7 @@ public final class TripDatabase implements HibernateDatabase {
                     .filter(found -> !isLate(found) && Objects.equals(wanted, found.getShip()))
                     .orElse(null);
             if (row == null || box == null && ship == null) return false;
-            UUID owner = UUID.fromString(row.getOwner());
-            boolean isMoved = this.rows
-                    .storage()
-                    .moveOut(
-                            session,
-                            owner,
-                            UUID.fromString(row.getCrate()),
-                            row.getBase(),
-                            "freight:delivered:" + row.getId());
-            if (!isMoved) return false;
-            if (box != null) {
-                this.rows
-                        .deliveries()
-                        .add(
-                                session,
-                                owner,
-                                row.getBase(),
-                                this.boxItem.apply(box.getSize()),
-                                "freight:delivered-box:" + row.getId());
-                this.rows.boxes().end(session, box, null, this.clock.instant());
-            }
+            if (!this.handover.bring(session, row, box)) return false;
             this.rows
                     .orders()
                     .pay(

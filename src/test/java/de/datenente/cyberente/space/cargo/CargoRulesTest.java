@@ -61,8 +61,13 @@ class CargoRulesTest {
     private static final UUID STRANGER = new UUID(0, 3);
     private static final UUID BOX = new UUID(1, 1);
     private static final UUID SHIP = new UUID(2, 1);
+    private static final Instant ARRIVAL = Instant.EPOCH.plusSeconds(60);
 
     private static CargoBox box(long version, @Nullable Order order) {
+        return box(version, order, 1);
+    }
+
+    private static CargoBox box(long version, @Nullable Order order, int x) {
         return new CargoBox(
                 BOX,
                 OWNER,
@@ -70,7 +75,7 @@ class CargoRulesTest {
                 BoxSize.SMALL,
                 BoxState.STANDING,
                 "a",
-                new BoxPlace("minecraft:moon", 1, 2, 3, 0),
+                new BoxPlace("minecraft:moon", x, 2, 3, 0),
                 null,
                 null,
                 1,
@@ -81,7 +86,7 @@ class CargoRulesTest {
 
     private static Order order(OrderState state, Order.@Nullable Trip trip) {
         Crate crate = new Crate(BOX, OWNER, "Owner", "minecraft:moon", 1, 2, 3);
-        return new Order(new UUID(3, 1), crate, "minecraft:mars", 50, 1, 6, state, trip);
+        return new Order(new UUID(3, 1), crate, "minecraft:mars", 50, 1, 6, ARRIVAL, state, trip);
     }
 
     // region Access
@@ -106,8 +111,7 @@ class CargoRulesTest {
     @Test
     void aSealedBoxBelongsToItsCarrier() {
         CargoBox open = box(1, order(OrderState.OPEN, null));
-        CargoBox accepted =
-                box(1, order(OrderState.ACCEPTED, new Order.Trip(STRANGER, "Carrier", Instant.EPOCH, null)));
+        CargoBox accepted = box(1, order(OrderState.ACCEPTED, new Order.Trip(STRANGER, "Carrier", null)));
         for (UUID player : List.of(OWNER, FRIEND)) {
             assertFalse(access().mayOpen(player, open));
             assertFalse(access().mayMove(player, open));
@@ -116,6 +120,23 @@ class CargoRulesTest {
         assertFalse(access().mayMove(STRANGER, open));
         assertTrue(access().mayMove(STRANGER, accepted));
         assertFalse(access().mayOpen(STRANGER, accepted), "carrying is not looking");
+    }
+
+    /** They held it somewhere else: it disappears there and stands at its place again, also if it stays sealed. */
+    @Test
+    void aBoxLeavesACarrierWhoHasLostTheOrder() {
+        CargoBox carried = box(1, accepted(STRANGER), 9);
+        assertTrue(BoxYard.isTakenBack(carried, box(2, order(OrderState.OPEN, null))));
+        assertTrue(BoxYard.isTakenBack(carried, box(2, accepted(FRIEND))), "somebody else was quick");
+        assertTrue(BoxYard.isTakenBack(carried, box(2, null)), "an admin has removed the order");
+        assertFalse(BoxYard.isTakenBack(carried, box(2, accepted(STRANGER))), "they have only moved it");
+        assertFalse(BoxYard.isTakenBack(carried, box(2, null, 9)), "it is there already");
+        assertFalse(BoxYard.isTakenBack(box(1, order(OrderState.OPEN, null), 9), box(2, accepted(STRANGER))));
+        assertFalse(BoxYard.isTakenBack(null, box(2, null)));
+    }
+
+    private static Order accepted(UUID carrier) {
+        return order(OrderState.ACCEPTED, new Order.Trip(carrier, "Carrier", null));
     }
     // endregion
 
@@ -170,6 +191,19 @@ class CargoRulesTest {
         assertEquals(1, deck.boxes().size(), "whoever looks into it can go on");
         deck.answer(deck.ask(), List.of());
         assertEquals(0, deck.count());
+    }
+
+    /** The goods may have arrived by themselves on another server. */
+    @Test
+    void aShipAsksAgainWhenTheTimeOfAnOrderIsOver() {
+        Ship ship = mock();
+        when(ship.cargoId()).thenReturn(SHIP);
+        CargoDeck deck = new CargoDeck(ship);
+        deck.answer(deck.ask(), List.of(box(1, null), box(1, accepted(STRANGER))));
+        assertFalse(deck.isOutdated(ARRIVAL));
+        assertTrue(deck.isOutdated(ARRIVAL.plusSeconds(1)));
+        deck.answer(deck.ask(), List.of(box(1, null)));
+        assertFalse(deck.isOutdated(ARRIVAL.plusSeconds(1)));
     }
     // endregion
 

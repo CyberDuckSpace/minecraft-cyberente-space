@@ -782,17 +782,19 @@
         { "type": "section", "text": "Etwas abholen lassen" },
         "Stell eine <white>Verladekiste</white> auf, füll sie und klick sie an.",
         "Wähl Station und Zeit und hinterleg den Lohn. Mehr Zeit kostet weniger.",
-        "Bis die Fracht da ist, bleibt sie zu.",
+        "Bis die Fracht da ist, bleibt sie für alle zu.",
+        "Bringt sie niemand rechtzeitig, kommt sie von selbst in dein Lager. Du bekommst dann einen Teil vom Lohn zurück, bei Express weniger.",
         "Zurückziehen geht, solange niemand angenommen hat.",
         { "type": "section", "text": "Für andere fahren" },
         "<yellow>/auction orders</yellow>: alle Aufträge. Immer nur einen auf einmal",
+        "Die Zeit läuft ab dem Aufgeben. Wer zu spät kommt, bekommt nichts.",
         "Mit einem Frachter neben der Kiste landen, anklicken, einladen.",
         "Mit demselben Frachter in der Station landen: Der Lohn kommt von selbst.",
         "Geht der Frachter kaputt oder packst du ihn ein, ist die Fracht wieder in der Kiste.",
         { "type": "section", "text": "Mit Frachtboxen", "feature": "cargoBoxes" },
         "Den Auftrag gibst du in der Box auf.",
         "Abgeholt wird die ganze Box, mit Gravitationslaser oder Traktorstrahl.",
-        "Kommt sie nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück."
+        "Die leere Box liegt danach auch in deinem Lager."
       ]
     },
     {
