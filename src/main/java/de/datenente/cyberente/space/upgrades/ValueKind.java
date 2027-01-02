@@ -50,7 +50,9 @@ public enum ValueKind {
     /** How many blocks break at once. */
     AREA(Material.STONE, "upgrade.area.name", "upgrade.area.effect"),
     /** Like the enchantment. */
-    LUCK(Material.RABBIT_FOOT, "upgrade.luck.name", "upgrade.luck.effect");
+    LUCK(Material.RABBIT_FOOT, "upgrade.luck.name", "upgrade.luck.effect"),
+    /** The seconds between two quacks, and how loud and deep they are. */
+    QUACK(Material.GOAT_HORN, "upgrade.quack.name", "upgrade.quack.effect");
 
     private final Material icon;
     private final String nameKey;

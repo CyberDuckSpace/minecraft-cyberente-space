@@ -2046,6 +2046,8 @@
   "upgrade.pause.name": "Feuertempo",
   "upgrade.pierce.effect": "{0} mehr hintereinander",
   "upgrade.pierce.name": "Durchschuss",
+  "upgrade.quack.effect": "alle {0} s ein Quaken, tiefer und lauter",
+  "upgrade.quack.name": "Quaken",
   "upgrade.range.effect": "{0} Blöcke weit",
   "upgrade.range.name": "Reichweite",
   "upgrade.speed.effect": "{0} % Tempo",

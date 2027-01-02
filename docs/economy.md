@@ -94,4 +94,5 @@ Preis je Stufe in Coins, dazu Mondkristalle, Marserz und Leuchtharz. Material is
 | Leuchtharz | – | – | – | – | – | 6 | 12 | 18 | 24 | 30 |
 
 - Sieben Stufen kosten zusammen 5160, zehn 14660. Teurer, weil sie viel mehr bringen: zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800.
+- Quakophon, drei Stufen: 40, 80 und 160 Coins, dazu 1, 2 und 4 Mondkristalle. Es ist nur Spaß, darum billiger.
 - Alles zusammen: Energieklinge 14660, Laser Gun 21880, Lasergewehr 34690, Gravitationslaser 10880, Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770.

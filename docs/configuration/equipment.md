@@ -57,6 +57,9 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 | | `luck` | `luck`: wie die Verzauberung Glück | 0–3 | 0 | 3 |
 | `mining_laser` | `speed`, `area`, `luck` | wie beim Bohrer, 100 ist eine Diamantspitzhacke | wie beim Bohrer | | |
 | | `range` | `reach`: Blöcke | 8–32 | 8 | 7 |
+| `quackophone` | `quack` | `pauseSeconds`: Pause | 1–8 | 8 | 3 |
+| | | `volume`: Lautstärke, 1 sind 16 Blöcke weit | 1,4–4 | 1,4 | |
+| | | `pitch`: Tonhöhe, weniger ist tiefer | 0,5–1 | 1 | |
 
 - Eine Stufe mit einem Fehler fällt weg, die nächsten rücken auf. Fehlt eine Liste, gilt die mitgelieferte, eine **leere** nimmt den Wert aus der Bank.
 - Hat ein Item mehr Stufen als die Datei, gilt die höchste.

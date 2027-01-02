@@ -29,6 +29,9 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.space.town.inventions.Invention;
 import de.datenente.cyberente.space.town.inventions.InventionItems;
+import de.datenente.cyberente.space.town.inventions.QuackophoneLevels;
+import de.datenente.cyberente.space.upgrades.Levels;
+import de.datenente.cyberente.space.upgrades.QuackPower;
 import de.datenente.cyberente.space.vehicles.CarItem;
 import de.datenente.cyberente.space.vehicles.CarModels;
 import de.datenente.cyberente.space.vehicles.CarTag;
@@ -101,6 +104,7 @@ final class InventionChecks {
         with("in a race the boots are not fast", boots::races);
         with("neither death nor quit leaves the speed on a player", boots::ends);
         this.server.check("on Bedrock the boots have the enchantment as long as they work", boots::bedrock);
+        with("a better quackophone quacks sooner again", this::quacksFaster);
         // None of these switches anything
         InventionGuardChecks guard = new InventionGuardChecks(this.server);
         InventionChecks beside = new InventionChecks(this.server, 1);
@@ -353,6 +357,30 @@ final class InventionChecks {
     }
 
     /** Without the pack it is the chicken of the game. */
+    /** The bench itself is checked with the other devices. */
+    private void quacksFaster(TestPlayer player, Location place) throws Exception {
+        QuackophoneLevels levels = new QuackophoneLevels(this.server.texts());
+        this.server.space("enable suit");
+        this.server.space("enable suit_modules");
+        this.server.space("enable upgrades");
+        try {
+            int pause = player.act(() -> {
+                ItemStack item = levels.withLevels(
+                        BatteryChecks.give(Invention.QUACKOPHONE.id()),
+                        Levels.NONE.with(QuackPower.DEVICE.values().getFirst(), 3));
+                isTrue(!levels.levels(item.clone()).isNone(), "the level is not saved");
+                player.player().getInventory().setItemInMainHand(item);
+                use(player);
+                return player.player().getCooldown(item);
+            });
+            isTrue(pause == 20, "the pause is " + pause + " ticks");
+        } finally {
+            this.server.space("disable upgrades");
+            this.server.space("disable suit_modules");
+            this.server.space("disable suit");
+        }
+    }
+
     private void eats(TestPlayer player, Location place) throws Exception {
         ItemStack old = BatteryChecks.give("pond_biscuits");
         old.resetData(DataComponentTypes.FOOD);

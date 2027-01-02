@@ -58,6 +58,8 @@ import de.datenente.cyberente.space.town.residents.RoleActions;
 import de.datenente.cyberente.space.town.times.PondBoard;
 import de.datenente.cyberente.space.town.times.PondTimes;
 import de.datenente.cyberente.space.town.workshop.WorkshopModule;
+import de.datenente.cyberente.space.upgrades.QuackPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
 import java.util.Objects;
@@ -195,9 +197,10 @@ final class TownSetup {
      * The ducks and Fridolin's tour, and what the inventions do.
      *
      * @param hasModels whether the resource pack has the inventions
+     * @param quackPower what the levels of the quackophone bring
      * @return what Fridolin adds to the menu of the town
      */
-    BaseExtra residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels) {
+    BaseExtra residents(NpcViewers viewers, PondTimes times, BooleanSupplier hasModels, Track<QuackPower> quackPower) {
         this.actions.before(ResidentRole.BANK, new BankCounter(this.context.core())::open);
         BooleanSupplier enabled = this.context.features().when(Feature.DUCK_TOWN);
         Ducks ducks = new Ducks(
@@ -221,7 +224,7 @@ final class TownSetup {
                         times),
                 enabled);
         this.context.listen(ducks);
-        this.inventions = inventions(ducks, viewers, hasModels);
+        this.inventions = inventions(ducks, viewers, hasModels, quackPower);
         this.context.listen(residents);
         this.context.listen(guide.visitors());
         this.towns.onReady(residents::moveInto);
@@ -230,14 +233,16 @@ final class TownSetup {
         return guide.extra();
     }
 
-    private InventionModule inventions(Ducks ducks, NpcViewers viewers, BooleanSupplier hasModels) {
+    private InventionModule inventions(
+            Ducks ducks, NpcViewers viewers, BooleanSupplier hasModels, Track<QuackPower> quackPower) {
         InventionModule module = new InventionModule(
                 this.context.core(),
                 this.context.scheduler(),
                 this.context.messages(),
                 ducks,
                 new InventionRules(this.context.features().when(Feature.DUCK_TOWN), viewers.hidden()),
-                hasModels);
+                hasModels,
+                quackPower);
         module.listeners().forEach(this.context::listen);
         return module;
     }

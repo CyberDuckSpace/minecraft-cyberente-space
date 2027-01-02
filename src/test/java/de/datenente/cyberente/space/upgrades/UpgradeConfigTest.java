@@ -54,7 +54,8 @@ class UpgradeConfigTest {
             BeamBoost.DEVICE,
             MiningPower.DRILL,
             MiningPower.LASER,
-            BladePower.DEVICE);
+            BladePower.DEVICE,
+            QuackPower.DEVICE);
 
     private final Logger logger = mock();
 
@@ -125,15 +126,20 @@ class UpgradeConfigTest {
     @Test
     void pricesRise() {
         List<Long> usual = List.of(60L, 150L, 350L, 600L, 900L, 1300L, 1800L, 2400L, 3100L, 4000L);
-        // Few levels that bring much more
-        Map<ValueKind, List<Long>> dear =
-                Map.of(ValueKind.AREA, List.of(600L, 1800L), ValueKind.LUCK, List.of(350L, 900L, 1800L));
+        // Few levels that bring much more, and one that is only fun
+        Map<ValueKind, List<Long>> others = Map.of(
+                ValueKind.AREA,
+                List.of(600L, 1800L),
+                ValueKind.LUCK,
+                List.of(350L, 900L, 1800L),
+                ValueKind.QUACK,
+                List.of(40L, 80L, 160L));
         for (Device device : DEVICES) {
             for (Map.Entry<DeviceValue, List<Step>> value : load().steps(device).entrySet()) {
                 List<Price> prices = value.getValue().stream().map(Step::price).toList();
                 ValueKind kind = value.getKey().kind();
                 assertEquals(
-                        dear.getOrDefault(kind, usual.subList(0, prices.size())),
+                        others.getOrDefault(kind, usual.subList(0, prices.size())),
                         prices.stream().map(Price::coins).toList());
                 for (int index = 0; index < prices.size(); index++) {
                     Price price = prices.get(index);
@@ -157,6 +163,7 @@ class UpgradeConfigTest {
         assertEquals(new GunPower(19, 80, 10), strongest(GunPower.DEVICE, best, GunPower::of));
         assertEquals(new GunPower(30, 128, 20, 2), strongest(RiflePower.DEVICE, best, RiflePower::of));
         assertEquals(new BladePower(10), strongest(BladePower.DEVICE, best, BladePower::of));
+        assertEquals(new QuackPower(1, 3.2, 0.55), strongest(QuackPower.DEVICE, best, QuackPower::of));
         assertEquals(new GravityPower(32, 2, 2.5, 3), strongest(GravityPower.DEVICE, best, GravityPower::of));
         assertEquals(new BeamBoost(80, 0.7, 16), strongest(BeamBoost.DEVICE, best, BeamBoost::of));
         assertEquals(new MiningPower(3, 8, 9, 3), strongest(MiningPower.DRILL, best, MiningPower::of));

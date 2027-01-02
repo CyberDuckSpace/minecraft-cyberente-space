@@ -220,7 +220,7 @@ Ein Klick auf Professor Zahnrad zeigt, was gerade an ist (`town/workshop/`). Ein
 | Federleicht-Schirm | `feather_umbrella` | in der Haupthand gehalten fällt man langsam, ohne Schaden | 6 Daunenkissen, 6 Kupferfedern, 4 Uhrwerke, 16 Federn |
 | Teichtreter-Stiefel | `pond_boots` | wie Lederstiefel, im Wasser so schnell wie mit Wasserläufer III; nutzen sich beim Schwimmen ab, alle 10 Sekunden um 1 von 195 | 8 Messingzahnräder, 8 Kupferfedern, 2 Uhrwerke, Lederstiefel, 8 Seerosenblätter |
 | Aufzieh-Entchen | `wind_up_duckling` | läuft dem Besitzer nach, eins je Spieler; der nächste Klick packt es ein | 3 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 1 Daunenkissen, 2 gelbe Wolle |
-| Quakophon | `quackophone` | quakt für alle in 24 Blöcken, danach 8 Sekunden Pause | 2 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 8 Kupferbarren |
+| Quakophon | `quackophone` | quakt für alle in 24 Blöcken, danach 8 Sekunden Pause. Mit `upgrades` an der Upgrade-Bank, auch bei Professor Zahnrad, in drei Stufen: 5, 3, 1 Sekunden, tiefer und bis 51 Blöcke weit | 2 Uhrwerke, 4 Messingzahnräder, 2 Kupferfedern, 8 Kupferbarren |
 
 - **Benutzen:** Rechtsklick, auf Bedrock antippen. Schirm und Stiefel brauchen keinen Klick.
 - **Entchen:** ein Küken des Spiels, das auf eigenen Füßen geht; Java mit Pack 6.4.0 sieht stattdessen das Modell. Es wird nie gespeichert, ist geschützt wie die Enten und tritt auf keine Druckplatte.

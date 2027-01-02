@@ -184,5 +184,12 @@
       { "moreDamage": 9, "coins": 3100, "crystals": 32, "ore": 40, "resin": 24 },
       { "moreDamage": 10, "coins": 4000, "crystals": 36, "ore": 46, "resin": 30 }
     ]
+  },
+  "quackophone": {
+    "quack": [
+      { "pauseSeconds": 5, "volume": 2, "pitch": 0.85, "coins": 40, "crystals": 1 },
+      { "pauseSeconds": 3, "volume": 2.6, "pitch": 0.7, "coins": 80, "crystals": 2 },
+      { "pauseSeconds": 1, "volume": 3.2, "pitch": 0.55, "coins": 160, "crystals": 4 }
+    ]
   }
 }

@@ -51,6 +51,7 @@ Mit `upgrades` an der [Upgrade-Bank](suit.md#upgrade-bank). Jeder Wert hat seine
 | | Fläche (Blöcke) | 1 | 5 (Kreuz) · 9 (3×3) |
 | | Glück | 0 | 1 · 2 · 3 |
 | Mining-Laser | Reichweite (Blöcke) | 8 | 10 · 12 · 14 · 16 · 18 · 21 · 24 |
+| [Quakophon](duck-town.md#erfindungen) | Pause, dazu tiefer und lauter | 8 s | 5 · 3 · 1 s |
 
 - **Schiffe** (UFO, Rettungsschiff, Frachter, Frachtflugzeug) rüstet man eingepackt auf, auch beladen; gestapelte UFOs vorher einzeln nehmen. Alle außer dem UFO brauchen dafür
   `tractorBeam`. Wie viel hineinpasst, bleibt gleich.

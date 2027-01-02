@@ -28,6 +28,8 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.town.residents.Ducks;
+import de.datenente.cyberente.space.upgrades.QuackPower;
+import de.datenente.cyberente.space.upgrades.Track;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.event.Listener;
@@ -38,14 +40,18 @@ public final class InventionModule {
     private final InventionItems items;
     private final List<Listener> listeners;
 
-    /** @param hasModels whether the resource pack of the server has them */
+    /**
+     * @param hasModels whether the resource pack of the server has them
+     * @param quackPower what the levels of the quackophone bring
+     */
     public InventionModule(
             CyberEnteCore core,
             TaskScheduler scheduler,
             Messages messages,
             Ducks ducks,
             InventionRules rules,
-            BooleanSupplier hasModels) {
+            BooleanSupplier hasModels,
+            Track<QuackPower> quackPower) {
         this.items = new InventionItems(messages);
         this.items.addTo(core.getExtraItems(), rules.enabled());
         Ducklings ducklings = new Ducklings(ducks, messages, rules, hasModels);
@@ -56,7 +62,9 @@ public final class InventionModule {
                 new PondBoots(scheduler, rules, core.getBedrockPlayers()::isBedrock),
                 ducklings,
                 new InventionListener(
-                        core.getBedrockPlayers(), new Quackophone(messages, rules, ducks.viewers()), ducklings));
+                        core.getBedrockPlayers(),
+                        new Quackophone(messages, rules, ducks.viewers(), quackPower),
+                        ducklings));
     }
 
     public InventionItems items() {
