@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.bukkit.Chunk;
 import org.bukkit.NamespacedKey;
@@ -55,6 +56,13 @@ public final class MarkedBlocks {
         Set<Integer> places = new HashSet<>();
         if (saved != null) for (int place : saved) places.add(place);
         return places;
+    }
+
+    /** All of them in a chunk. */
+    public List<Block> blocks(Chunk chunk) {
+        return in(chunk).stream()
+                .map(place -> chunk.getBlock(place >> 4 & 15, place >> 8, place & 15))
+                .toList();
     }
 
     public void add(Block block) {

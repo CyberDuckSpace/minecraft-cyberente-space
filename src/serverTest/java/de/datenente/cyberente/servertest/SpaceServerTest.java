@@ -484,6 +484,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
+            new TrashChecks(this).run("test_moon", LOBBY);
         });
         group("bedrock", () -> {
             new BedrockStationChecks(this, "test_moon").run();

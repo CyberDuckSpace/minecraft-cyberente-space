@@ -130,6 +130,18 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 Code: `npc/NpcMarker` (welche es gibt), `MarkerEntities` (auch für die Enten), `NpcMarkers` und `MarkerPost`. Eine neue Figur nennt ihr Zeichen in `NpcPerson`. Für NPCs ohne eigene Figur im Pack,
 auch die von Core, reicht ein `KindMarker` mit ihrer Art (`/npc create <art>`).
 
+## Mülleimer
+
+Mit `trashCans` steht in jeder Hauptstation und in der Space Station einer, auch in denen, die schon stehen. Ein Rechtsklick öffnet `/trash` von CyberEnte (Recht `cyberente.trash`), egal was man in der
+Hand hat; wer schleicht, baut daneben.
+
+- **Wo:** neben der Upgrade-Bank, einmal je Welt und nur auf einem freien Platz, in der Space Station an der Wand bei Vega. Nebenbasen und Quakenburg haben keinen.
+- **Von Hand:** `/give <spieler> cyberente:trash_can`. Abgebaut kommt das Item zurück. In Stationen nur mit `/build`.
+- **Aussehen:** ein Kessel, mit Pack 7.2.0 auf Java das Modell `town/trash_can`, mit dem Rücken zur Wand. Darüber schwebt für alle „Mülleimer“, auch auf Bedrock.
+- **Ausgeschaltet** sind es normale Kessel, die leer bleiben.
+
+Code: `trash/`, `moon/station/StationTrash`, `lobby/LobbyTrash`.
+
 ## Zeichen über Kisten und Upgrade-Bank
 
 Was mehr kann als ein Block aus Minecraft, sagt es selbst: Darüber schwebt für alle ein Text, auch ohne Pack und auf Bedrock, mit Pack 7.2.0 dazu ein Zeichen. Dasselbe Zeichen steht im Fenster

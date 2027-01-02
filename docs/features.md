@@ -46,6 +46,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 🏕️ [Basen](features/stations.md#basen) | Flügel, Startbahn, Nebenbasen und kaputte Basen, für jede Basis ein Menü mit Kompass und Warp | `/bases` | `bases` |
 | 📦 [Lager](features/stations.md#lager) | Eigenes Lager je Station, mit Space Coins erweiterbar | – | `storage` |
 | 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle | – | `stationChest` |
+| 🗑️ [Mülleimer](features/stations.md#mülleimer) | Wirft weg, was man hineinlegt | Rechtsklick | `trashCans` |
 
 ## [Missionen](features/missions.md)
 

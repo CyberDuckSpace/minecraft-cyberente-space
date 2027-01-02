@@ -24,15 +24,11 @@
 package de.datenente.cyberente.space.npc;
 
 import de.datenente.cyberente.scheduler.TaskHandle;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,8 +47,8 @@ final class MarkerPost implements Consumer<TaskHandle> {
     private final BooleanSupplier isShown;
 
     private @Nullable Location place;
-    private @Nullable Entity display;
-    private @Nullable Entity stand;
+    private final SeenPart display;
+    private final SeenPart stand;
 
     MarkerPost(NpcMarkers markers, Entity figure, NpcMarker marker, double height, BooleanSupplier isShown) {
         this.markers = markers;
@@ -60,6 +56,8 @@ final class MarkerPost implements Consumer<TaskHandle> {
         this.marker = marker;
         this.height = height;
         this.isShown = isShown;
+        this.display = new SeenPart(markers, figure);
+        this.stand = new SeenPart(markers, figure);
     }
 
     @Override
@@ -71,15 +69,13 @@ final class MarkerPost implements Consumer<TaskHandle> {
         if (this.place != null && !isSame(this.place, now)) clear();
         this.place = now;
         boolean isOn = this.isShown.getAsBoolean();
-        this.display = keep(
-                this.display,
+        this.display.keep(
                 player -> isOn && this.markers.seesDisplay(player, this.marker),
                 mark -> MarkerEntities.display(now, this.marker, this.height, display -> {
                     if (this.figure instanceof Display other) display.setViewRange(other.getViewRange());
                     mark.accept(display);
                 }));
-        this.stand = keep(
-                this.stand,
+        this.stand.keep(
                 player -> isOn && this.markers.seesStand(player, this.marker),
                 mark -> MarkerEntities.stand(now, this.marker, this.height, mark));
     }
@@ -88,31 +84,9 @@ final class MarkerPost implements Consumer<TaskHandle> {
         return one.getWorld().equals(other.getWorld()) && one.distanceSquared(other) == 0;
     }
 
-    /** One of the two, for those who see it. */
-    private @Nullable Entity keep(
-            @Nullable Entity present, Predicate<Player> sees, Function<Consumer<Entity>, Entity> maker) {
-        List<Player> players = this.figure.getWorld().getPlayers();
-        List<Player> viewers = players.stream().filter(sees).toList();
-        if (viewers.isEmpty()) {
-            if (present != null) this.markers.remove(present);
-            return null;
-        }
-        // Somebody may have removed it with a command
-        Entity part = present != null && present.isValid() ? present : maker.apply(this.markers::mark);
-        for (Player player : players) {
-            boolean isViewer = viewers.contains(player);
-            if (player.canSee(part) == isViewer) continue;
-            if (isViewer) player.showEntity(this.markers.plugin(), part);
-            else player.hideEntity(this.markers.plugin(), part);
-        }
-        return part;
-    }
-
     /** From any thread, also once the figure is gone. */
     void clear() {
-        if (this.display != null) this.markers.remove(this.display);
-        if (this.stand != null) this.markers.remove(this.stand);
-        this.display = null;
-        this.stand = null;
+        this.display.clear();
+        this.stand.clear();
     }
 }

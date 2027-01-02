@@ -159,7 +159,9 @@ public enum Feature implements Switch<Feature> {
     /** In creative mode building, upgrading and repairing needs no material. */
     FREE_ITEMS("feature.free-items", null),
     /** In creative mode a mission that wants items goes on without them. */
-    FREE_MISSIONS("feature.free-missions", null);
+    FREE_MISSIONS("feature.free-missions", null),
+    /** In every main station and in the space station stands one. */
+    TRASH_CANS("feature.trash-cans", null);
 
     private final String id;
 
@@ -255,8 +257,14 @@ public enum Feature implements Switch<Feature> {
                             FREE_COINS,
                             FREE_ITEMS,
                             FREE_MISSIONS -> "features.group.economy";
-                    case SPACE_STATION, SPACE_STATION_HOME, LUCKY_ISLANDS, ROUNDS, WORLDS, WORLD_WARPS, SCOREBOARD ->
-                        "features.group.worlds-and-station";
+                    case TRASH_CANS,
+                            SPACE_STATION,
+                            SPACE_STATION_HOME,
+                            LUCKY_ISLANDS,
+                            ROUNDS,
+                            WORLDS,
+                            WORLD_WARPS,
+                            SCOREBOARD -> "features.group.worlds-and-station";
                 });
     }
 

@@ -97,7 +97,7 @@ public final class ChestLabels implements LabelSource {
         if (!isKind.test(block)) return Optional.empty();
         Component text = this.messages.text(key);
         Optional<Location> spot = ChestHalves.spot(block, isKind);
-        return spot.map(place -> new Label(text, LINES, marker, place));
+        return spot.map(place -> new Label(text, LINES, marker, null, place));
     }
 
     private boolean isShared(Block block) {

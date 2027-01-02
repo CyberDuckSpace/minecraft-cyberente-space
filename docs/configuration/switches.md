@@ -52,6 +52,7 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `station` (`moon`) | `moon` | Mondwelten bekommen Station, Landebahn und Gang, auch nachträglich | keine neuen |
 | `stationShops` (`shops`) | `shop` | jede Station hat ihr [eigenes Angebot](shop.md), auch beim Ankauf. Gekauft wird nur bei Nova, `/shop` zeigt, was es wo gibt | Nova und `/shop` verkaufen überall alles |
 | `stationChest` (`chest`) | `storage` | Redstone-Truhen öffnen die [Stationskiste](../features/stations.md#stationskiste) | sie sind normale Kisten, offene schließen sich |
+| `trashCans` | – | [Mülleimer](../features/stations.md#mülleimer) in Hauptstationen und Space Station, auch in vorhandenen | es sind normale Kessel |
 | `bases` | – | Flügel und Startbahn für die Stationen auf Mond und Mars, auch vorhandene; [Nebenbasen und kaputte Basen](../features/stations.md#basen) in neuen Chunks | Nebenbasen behalten Schutz und Lager, ohne Warp und Missionen. Land, das jetzt erkundet wird, bekommt nie welche |
 | `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/bases quakenburg` und Warp. Missionen brauchen `missions`, der Markt und die [Erfindungen](../features/duck-town.md#erfindungen) `shop` | die Stadt bleibt geschützt, ohne Enten |
 | `safeZones` | – | in den geschützten Zonen nehmen nur [Monster Schaden](../features/stations.md#wachen) | Schaden wie überall |

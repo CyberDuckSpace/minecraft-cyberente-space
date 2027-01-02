@@ -103,7 +103,7 @@ public final class PackPictures {
         return this.viewers.seesSkin(player) && this.isInPack.test(since);
     }
 
-    private static ItemStack item(Picture picture) {
+    static ItemStack item(Picture picture) {
         ItemStack item = ItemStack.of(Material.PAPER);
         item.editMeta(meta -> meta.setItemModel(SpaceKeys.of(picture.model())));
         return item;

@@ -35,6 +35,8 @@ import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
@@ -49,6 +51,7 @@ public final class LobbySetup {
     private final LobbyFrames frames;
     private final LobbyBay bay;
     private final LobbyPad pad;
+    private final LobbyTrash trash;
     private final LobbyExpansion expansion;
     private final LobbyRevival revival;
     private final Command returnCommand;
@@ -77,6 +80,8 @@ public final class LobbySetup {
         this.home = new LobbyHome(plugin, scheduler, isHome);
         this.bay = new LobbyBay(logger, scheduler, messages, isHome);
         this.pad = new LobbyPad(logger, scheduler, features.when(Feature.BATTERY));
+        BooleanSupplier hasTrash = features.when(Feature.TRASH_CANS);
+        this.trash = new LobbyTrash(logger, scheduler, () -> enabled.getAsBoolean() && hasTrash.getAsBoolean());
         this.expansion =
                 new LobbyExpansion(logger, scheduler, messages, enabled, features.when(Feature.ROUNDS), clerks::moveIn);
         this.revival = new LobbyRevival(scheduler, messages, this.home, this.bay, mode, warps);
@@ -85,6 +90,7 @@ public final class LobbySetup {
                 Feature.SPACE_STATION,
                 Feature.SPACE_STATION_HOME,
                 Feature.BATTERY,
+                Feature.TRASH_CANS,
                 // Their NPC is missing in the trade hall until then
                 Feature.AUCTION,
                 Feature.PICKUP_ORDERS)) {
@@ -103,6 +109,7 @@ public final class LobbySetup {
                 this.frames,
                 this.bay.listener(),
                 this.pad.listener(),
+                this.trash.listener(),
                 this.expansion.listener(),
                 this.revival);
     }
@@ -119,12 +126,18 @@ public final class LobbySetup {
         this.frames.removeLeft();
         this.bay.buildMissing();
         this.pad.buildMissing();
+        this.trash.buildMissing();
         this.expansion.buildMissing();
     }
 
     /** Tells other ways to travel which world is hidden. */
     public LobbyHome home() {
         return this.home;
+    }
+
+    /** Where the trash can of a lobby is; empty for other worlds. */
+    public List<Block> trashCans(World world) {
+        return this.trash.blocks(world);
     }
 
     /** What the lobby has beyond its first ring. */

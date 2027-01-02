@@ -102,6 +102,7 @@ final class CommandSetup {
             Feature.BATTERY,
             Feature.STORAGE,
             Feature.STATION_CHEST,
+            Feature.TRASH_CANS,
             Feature.PICKUP_ORDERS,
             Feature.ROUNDS,
             Feature.WORLD_WARPS,

@@ -39,6 +39,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
 
 /** Lets an {@link NpcMarker} float over people, for everybody whose resource pack has it. */
 public final class NpcMarkers implements Listener {
@@ -100,8 +101,23 @@ public final class NpcMarkers implements Listener {
         this.scheduler.runOnTimer(figure, post, post::clear, 1, MarkerPost.PERIOD_TICKS);
     }
 
+    /**
+     * From now on a model of the pack is where the figure is, and goes with it. On the region of the figure, which is in the world.
+     *
+     * @param place from the figure, which does not move
+     */
+    public void model(Entity figure, PackPictures.Picture model, Transformation place) {
+        ModelPost post = new ModelPost(this, figure, model, place);
+        this.scheduler.runOnTimer(figure, post, post::clear, 1, MarkerPost.PERIOD_TICKS);
+    }
+
     boolean seesDisplay(Player player, NpcMarker marker) {
-        return this.viewers.seesSkin(player) && this.isInPack.test(marker.since());
+        return seesModel(player, marker.since());
+    }
+
+    /** On Java. */
+    boolean seesModel(Player player, Version since) {
+        return this.viewers.seesSkin(player) && this.isInPack.test(since);
     }
 
     boolean seesStand(Player player, NpcMarker marker) {

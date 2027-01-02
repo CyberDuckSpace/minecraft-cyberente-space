@@ -26,6 +26,8 @@ package de.datenente.cyberente.space.labels;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -50,11 +52,16 @@ final class BlockFinder implements Listener {
             Set.of(Material.CHEST, Material.TRAPPED_CHEST, Material.ENDER_CHEST, Material.BARREL);
 
     private final TaskScheduler scheduler;
+    private final Function<Chunk, Stream<Block>> others;
     private final Consumer<Block> found;
 
-    /** @param found on the region of the block */
-    BlockFinder(TaskScheduler scheduler, Consumer<Block> found) {
+    /**
+     * @param others that are known in a chunk
+     * @param found on the region of the block
+     */
+    BlockFinder(TaskScheduler scheduler, Function<Chunk, Stream<Block>> others, Consumer<Block> found) {
         this.scheduler = scheduler;
+        this.others = others;
         this.found = found;
     }
 
@@ -74,6 +81,7 @@ final class BlockFinder implements Listener {
         for (BlockState state : chunk.getTileEntities(block -> CHESTS.contains(block.getType()), false)) {
             this.found.accept(state.getBlock());
         }
+        this.others.apply(chunk).forEach(this.found);
     }
 
     @EventHandler

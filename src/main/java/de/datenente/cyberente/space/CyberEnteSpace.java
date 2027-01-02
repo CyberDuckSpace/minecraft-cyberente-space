@@ -37,12 +37,14 @@ import de.datenente.cyberente.space.build.BuildCommand;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
+import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.features.SpaceConfig;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.games.GamesModule;
 import de.datenente.cyberente.space.guards.GuardModule;
 import de.datenente.cyberente.space.labels.BlockLabels;
+import de.datenente.cyberente.space.labels.LabelSource;
 import de.datenente.cyberente.space.lobby.LobbySetup;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Missions;
@@ -50,6 +52,7 @@ import de.datenente.cyberente.space.moon.laser.LaserBolts;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
+import de.datenente.cyberente.space.moon.station.StationTrash;
 import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.PackPictures;
@@ -67,6 +70,8 @@ import de.datenente.cyberente.space.suit.SuitSetup;
 import de.datenente.cyberente.space.town.TownModule;
 import de.datenente.cyberente.space.town.cable.CableCars;
 import de.datenente.cyberente.space.town.times.PondTimes;
+import de.datenente.cyberente.space.trash.TrashCan;
+import de.datenente.cyberente.space.trash.TrashModule;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import de.datenente.cyberente.space.worlds.WorldChanges;
@@ -76,6 +81,8 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Stream;
 import org.bukkit.command.Command;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -245,6 +252,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         BlockLabels labels = new BlockLabels(taskScheduler, markers);
         labels.add(tradeSetup.chestLabels());
         labels.add(gear.benches());
+        labels.add(trashCans(context, mainStations, lobby));
         context.listen(labels.listener());
         labels.start();
         RaceModule raceModule = tradeSetup.races(vehicleModule, games, gear.pack()::hasGames);
@@ -290,6 +298,23 @@ public final class CyberEnteSpace extends JavaPlugin {
         new SoundMenu(shared, taskScheduler, messages, features, List.of(vehicleModule.engineSounds())).add();
         commands.root();
         commands.help();
+    }
+
+    /** In the stations and in the space station; admins can put more of them anywhere. */
+    private static LabelSource trashCans(SpaceContext context, MainStations stations, LobbySetup lobby) {
+        BooleanSupplier enabled = context.features().when(Feature.TRASH_CANS);
+        StationTrash built = new StationTrash(context.logger(), context.scheduler(), stations, enabled);
+        context.features().onChange(Feature.TRASH_CANS, on -> {
+            if (on) context.scheduler().runGlobal(built::buildMissing);
+        });
+        TrashModule module = new TrashModule(
+                context.messages(),
+                enabled,
+                world -> Stream.concat(built.blocks(world).stream(), lobby.trashCans(world).stream())
+                        .toList());
+        context.listen(module.listener());
+        context.core().getExtraItems().add(TrashCan.ID, enabled, () -> TrashCan.item(context.messages()));
+        return module.labels();
     }
 
     @Override

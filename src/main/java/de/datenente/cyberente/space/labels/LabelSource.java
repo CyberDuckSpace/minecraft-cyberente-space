@@ -24,7 +24,9 @@
 package de.datenente.cyberente.space.labels;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
@@ -33,6 +35,11 @@ public interface LabelSource {
 
     /** Where some can be, whatever stands there now. Others are found with {@link BlockFinder}. On the global region. */
     Collection<Block> places(World world);
+
+    /** Those in a chunk that just came, if the source knows them; chests are looked at anyway. On its region. */
+    default Collection<Block> in(Chunk chunk) {
+        return List.of();
+    }
 
     /** Empty if the block is none, or its feature is off. On the region of the block. */
     Optional<Label> label(Block block);

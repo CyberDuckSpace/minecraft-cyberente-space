@@ -689,6 +689,7 @@
   "feature.tractor-beam": "Traktorstrahl: Rettungsschiff und Frachter ziehen Tiere und Spieler ein wie das UFO",
   "feature.value-upgrades": "Stufen für jeden Wert von Waffen, Geräten und Traktorstrahl an der Upgrade-Bank (braucht suitModules)",
   "feature.weapons": "Waffen: Laser Gun und Lasergewehr, der Gravitationslaser packt auch Monster",
+  "feature.trash-cans": "Mülleimer in den Stationen, ein Klick öffnet /trash",
   "feature.free-coins": "Im Kreativmodus kosten Käufe keine Coins",
   "feature.free-items": "Im Kreativmodus kosten Bauen, Aufrüsten und Reparieren keine Items",
   "feature.free-missions": "Im Kreativmodus brauchen Missionen keine Items",
@@ -1758,6 +1759,9 @@
     "Zieht Sachen am Boden aus 10 Blöcken an"
   ],
   "creative.free": "<green>Kostenlos im Kreativmodus:</green> <white>{0}</white>",
+  "trash-can.name": "<gold>Mülleimer</gold>",
+  "trash-can.lore": ["<gray>Ein Rechtsklick öffnet ihn.</gray>", "<gray>Was du hineinlegst, ist weg.</gray>"],
+  "trash-can.label": "<gold>Mülleimer</gold>\n<gray>Was du hineinlegst, ist weg</gray>",
   "sounds.title": "Töne",
   "sounds.changed": "{0} geändert",
   "sounds.quiet": "<yellow>leiser</yellow>",

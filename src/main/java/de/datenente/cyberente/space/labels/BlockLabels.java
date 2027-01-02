@@ -75,9 +75,10 @@ public final class BlockLabels {
     public BlockLabels(TaskScheduler scheduler, NpcMarkers markers) {
         this.scheduler = scheduler;
         this.markers = markers;
-        this.finder = new BlockFinder(scheduler, block -> {
-            if (label(block).isPresent()) this.found.add(block);
-        });
+        this.finder = new BlockFinder(
+                scheduler, chunk -> this.sources.stream().flatMap(source -> source.in(chunk).stream()), block -> {
+                    if (label(block).isPresent()) this.found.add(block);
+                });
     }
 
     public void add(LabelSource source) {
@@ -130,7 +131,11 @@ public final class BlockLabels {
                 .forEach(TextDisplay::remove);
         TextDisplay text = spawn(label);
         this.labels.put(block, new Shown(label, text));
-        this.markers.above(text, label.marker(), label.markerHeight(), () -> true);
+        if (label.marker() != null) this.markers.above(text, label.marker(), label.markerHeight(), () -> true);
+        Label.Model model = label.model();
+        if (model != null) {
+            this.markers.model(text, model.look(), model.place(block.getLocation(), label.spot()));
+        }
     }
 
     /** From any thread. */
