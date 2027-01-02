@@ -33,8 +33,13 @@ import de.datenente.cyberente.space.bases.BaseActions;
 import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.bases.BaseOffers;
+import de.datenente.cyberente.space.build.AdminItemListener;
+import de.datenente.cyberente.space.build.AdminItems;
 import de.datenente.cyberente.space.build.BuildCommand;
+import de.datenente.cyberente.space.build.BuildGuard;
 import de.datenente.cyberente.space.build.BuildMode;
+import de.datenente.cyberente.space.build.BuildThings;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Features;
@@ -52,6 +57,8 @@ import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MainStations;
 import de.datenente.cyberente.space.moon.station.StationRooms;
 import de.datenente.cyberente.space.npc.NpcMarkers;
+import de.datenente.cyberente.space.npc.NpcPlacer;
+import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.npc.NpcViewers;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.ores.OreItem;
@@ -93,6 +100,8 @@ public final class CyberEnteSpace extends JavaPlugin {
 
     /** Who builds in protected places. */
     private final BuildMode buildMode = new BuildMode();
+
+    private @Nullable BuildThings buildThings;
 
     private static final String CORE = "CyberEnte-Core";
 
@@ -158,7 +167,16 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this.buildMode,
                 new StationRooms());
 
-        context.listen(this.buildMode);
+        AdminItems adminItems = new AdminItems(messages);
+        BuildThings things = new BuildThings(this.buildMode, adminItems, taskScheduler, messages);
+        this.buildThings = things;
+        context.listen(things);
+        context.listen(new BuildGuard(messages));
+        context.listen(new AdminItemListener(this.buildMode, adminItems));
+        things.start();
+        PlacedThings placed = new PlacedThings(taskScheduler);
+        context.listen(placed);
+        placed.start();
         context.listen(new WorldChanges(taskScheduler));
         CommandSetup commands = new CommandSetup(context);
         WorldSetup worlds = new WorldSetup(context);
@@ -174,7 +192,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
-        BaseModule bases = stations.bases(pads, planets.stations(), compass, () -> town.base(messages));
+        BaseModule bases = stations.bases(pads, planets.stations(), compass, () -> town.base(messages), placed);
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
         MainStations mainStations = new MainStations(moon.station(), pads, planets.stations());
@@ -211,14 +229,20 @@ public final class CyberEnteSpace extends JavaPlugin {
         context.listen(markers);
         StationNpcs npcs = new StationNpcs(this, taskScheduler, viewers, markers);
         npcs.start();
+        NpcPlaces npcPlaces = new NpcPlaces(taskScheduler, shared.getNpcs());
+        NpcPlacer npcPlacer = new NpcPlacer(shared.getNpcs());
+        context.listen(npcPlacer);
+        context.listen(npcPlaces);
+        npcPlaces.start();
         TradeSetup tradeSetup = new TradeSetup(context, moon, markers);
         GamesModule games = worlds.games(lobby, npcs, gear.pack()::hasGames, tradeSetup::stakes);
         Command recipesCommand = worlds.recipes(games, gear.pack()::hasGames);
         this.trade = tradeSetup;
         tradeSetup.bank();
-        ShopModule shopModule = tradeSetup.shop(npcs, pads, planets.stations(), bases, suitSetup.rules());
+        ShopModule shopModule = tradeSetup.shop(npcs, npcPlaces, pads, planets.stations(), bases, suitSetup.rules());
         this.shop = shopModule;
-        StorageModule storage = tradeSetup.storage(pads, bases, StorageConfig.load(config, dataDirectory, getLogger()));
+        StorageModule storage =
+                tradeSetup.storage(pads, bases, placed, StorageConfig.load(config, dataDirectory, getLogger()));
         MissionSetup missionSetup = new MissionSetup(context, moon, gear, batteries.power());
         MissionModule missionModule = missionSetup.missions(
                 pads,
@@ -231,6 +255,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 vehicleModule,
                 townSetup.goods(),
                 markers,
+                npcPlaces,
                 storage.rewards());
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
@@ -278,6 +303,12 @@ public final class CyberEnteSpace extends JavaPlugin {
         BaseActions baseActions =
                 bases.actions(new BaseOffers(shopModule::goodsIn, missionModule::leadersIn, games::waiting), fridolin);
         bases.clerk(baseActions, markers);
+        bases.adminItems().forEach(adminItems::add);
+        storage.adminItems().forEach(adminItems::add);
+        adminItems.add(batteries.adminItem());
+        adminItems.add(stations.airGeneratorItem(placed));
+        adminItems.add(missionModule.leaderItem(npcPlacer));
+        adminItems.add(shopModule.sellerItem(npcPlacer));
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
@@ -290,7 +321,7 @@ public final class CyberEnteSpace extends JavaPlugin {
                 lobby.returnCommand(),
                 tutorialModule.command(),
                 games.command(),
-                new BuildCommand(this.buildMode, messages)));
+                new BuildCommand(things, messages)));
         commands.registerQuietly(List.of(
                 raceModule.command(),
                 recipesCommand,
@@ -318,6 +349,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.extras != null) end.now("sidebars", this.extras::close);
         if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
         if (this.suits != null) end.now("suits", this.suits::close);
+        if (this.buildThings != null) end.now("build mode", this.buildThings::close);
         if (this.guards != null) end.now("guards", this.guards::close);
         // Lets queued work finish
         if (this.missions != null) end.now("missions", this.missions::close);

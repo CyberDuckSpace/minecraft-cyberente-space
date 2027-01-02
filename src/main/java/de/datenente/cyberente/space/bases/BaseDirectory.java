@@ -24,12 +24,16 @@
 package de.datenente.cyberente.space.bases;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.own.OwnBase;
+import de.datenente.cyberente.space.bases.own.OwnBases;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runway;
 import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.planets.PlanetStation;
 import de.datenente.cyberente.space.warps.StationWarps;
 import java.util.ArrayList;
@@ -40,6 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -64,6 +69,9 @@ public final class BaseDirectory {
     private final Map<UUID, List<Location>> pads = new ConcurrentHashMap<>();
 
     private final Runways runways;
+    private final OwnBases own;
+    private final StationZone zone;
+    private final PlacedThings things;
 
     BaseDirectory(
             Messages messages,
@@ -71,10 +79,16 @@ public final class BaseDirectory {
             MoonStation station,
             LandingPads pads,
             List<PlanetStation> planets,
-            Runways runways) {
+            Runways runways,
+            OwnBases own,
+            StationZone zone,
+            PlacedThings things) {
         this.messages = messages;
         this.registry = registry;
         this.runways = runways;
+        this.own = own;
+        this.zone = zone;
+        this.things = things;
         station.onReady(world -> station.center(world)
                 .ifPresent(place -> remember(StationWarps.MOON_STATION, "warp.moon-station", place)));
         pads.onReady(world ->
@@ -100,6 +114,7 @@ public final class BaseDirectory {
         for (World world : Bukkit.getWorlds()) {
             Optional.ofNullable(this.stations.get(world.getUID())).ifPresent(all::add);
             all.addAll(sideBases(world));
+            all.addAll(ownBases(world));
         }
         return List.copyOf(all);
     }
@@ -133,6 +148,16 @@ public final class BaseDirectory {
                 .toList();
     }
 
+    /** Those that admins have made. */
+    public List<OfficialBase> ownBases(World world) {
+        if (Planet.of(world).isEmpty()) return List.of();
+        return this.own.of(world).stream().map(base -> official(world, base)).toList();
+    }
+
+    private static OfficialBase official(World world, OwnBase base) {
+        return new OfficialBase(base.id(), Component.text(base.name()), OfficialBase.Kind.OWN, base.place(world), true);
+    }
+
     /** The one at the main station of this world. From any thread. */
     public Optional<Runway> runway(World world) {
         return this.runways.runway(world);
@@ -147,11 +172,29 @@ public final class BaseDirectory {
                 .filter(SmallBase::isDone)
                 .flatMap(base -> base.pad(world).stream())
                 .forEach(all::add);
+        placedPads(world).forEach(all::add);
         return all;
     }
 
-    /** The landing pads and the runway of a base. */
+    private Stream<Location> placedPads(World world) {
+        return this.things.in(world, PlacedThings.Kind.LANDING_PAD).stream()
+                .map(middle -> middle.getLocation().add(0.5, 1, 0.5));
+    }
+
+    /** The landing pads and the runway of a base, with those admins have added. */
     public Airfield airfield(OfficialBase base) {
+        Airfield built = builtAirfield(base);
+        Optional<StationZone.Station> station = this.zone.stationAt(base.place().getBlock());
+        List<Location> pads = Stream.concat(
+                        built.pads().stream(),
+                        placedPads(base.place().getWorld())
+                                .filter(pad -> station.isPresent()
+                                        && this.zone.stationAt(pad.getBlock()).equals(station)))
+                .toList();
+        return new Airfield(pads, built.runway());
+    }
+
+    private Airfield builtAirfield(OfficialBase base) {
         World world = base.place().getWorld();
         if (base.kind() == OfficialBase.Kind.MAIN) {
             return new Airfield(this.pads.getOrDefault(world.getUID(), List.of()), this.runways.runway(world));
@@ -172,6 +215,11 @@ public final class BaseDirectory {
                 .flatMap(planet -> this.registry
                         .sideBaseAt(world, block.getX(), block.getZ(), REACH)
                         .map(base -> official(world, planet, base)));
+    }
+
+    /** A side base or one that an admin has made. */
+    public Optional<OfficialBase> baseAt(Block block) {
+        return this.own.at(block).map(base -> official(block.getWorld(), base)).or(() -> sideBaseAt(block));
     }
 
     private OfficialBase official(World world, Planet planet, SmallBase base) {
@@ -210,8 +258,9 @@ public final class BaseDirectory {
     }
     // endregion
 
-    /** What players call the side base with this {@link OfficialBase#id}, also if it is not there any more. */
+    /** What players call the side or own base with this {@link OfficialBase#id}, also if it is not there any more. */
     public Component nameOf(String id) {
+        if (OwnBase.isOne(id)) return Component.text(OwnBase.oldName(id));
         return name(BaseNames.name(id.substring(WARP_PREFIX.length())));
     }
 

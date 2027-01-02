@@ -30,6 +30,7 @@ import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.auction.AuctionModule;
 import de.datenente.cyberente.space.bases.BaseModule;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.cargo.CargoModule;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
@@ -42,6 +43,7 @@ import de.datenente.cyberente.space.moon.station.StationStorage;
 import de.datenente.cyberente.space.npc.KindMarker;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcMarkers;
+import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Payouts;
@@ -102,7 +104,12 @@ final class TradeSetup {
     }
 
     ShopModule shop(
-            StationNpcs npcs, LandingPads pads, List<PlanetStation> planets, BaseModule bases, SuitRules suits) {
+            StationNpcs npcs,
+            NpcPlaces places,
+            LandingPads pads,
+            List<PlanetStation> planets,
+            BaseModule bases,
+            SuitRules suits) {
         ShopModule.Services services = new ShopModule.Services(
                 this.context.plugin(),
                 this.context.core(),
@@ -111,6 +118,7 @@ final class TradeSetup {
                 this.context.messages(),
                 this.context.features(),
                 npcs,
+                places,
                 suits);
         return new ShopModule(
                 services,
@@ -122,7 +130,7 @@ final class TradeSetup {
     }
 
     /** The storages of the stations. */
-    StorageModule storage(LandingPads pads, BaseModule smallBases, StorageConfig limits) {
+    StorageModule storage(LandingPads pads, BaseModule smallBases, PlacedThings things, StorageConfig limits) {
         Features features = this.context.features();
         StationStorage chests = new StationStorage(
                 this.context.logger(),
@@ -133,7 +141,8 @@ final class TradeSetup {
         features.onChange(Feature.STORAGE, on -> {
             if (on) chests.buildMissing();
         });
-        StationBases stations = new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory());
+        StationBases stations =
+                new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory(), things);
         this.bases = stations;
         List<Class<?>> tables = Stream.of(
                         List.<Class<?>>of(SQLPayout.class),
@@ -153,6 +162,7 @@ final class TradeSetup {
                 stations,
                 limits,
                 chests::enderChests,
+                things,
                 tables);
         this.storage = module;
         this.stakes = openStakes(module);

@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.missions.gear;
 
+import de.datenente.cyberente.space.waiting.ThingsBackEvent;
 import java.util.Arrays;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -70,6 +71,12 @@ public final class GearListener implements Listener {
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
         if (event.getPlayer() instanceof Player player) this.keeper.close(player);
+    }
+
+    /** A mission may be over since he has put them away. */
+    @EventHandler
+    public void onThingsBack(ThingsBackEvent event) {
+        this.keeper.clean(event.getPlayer().getUniqueId());
     }
 
     /** Before the death skull of CyberEnte takes the drops, after Core has locked the inventory of somebody who is moved. */

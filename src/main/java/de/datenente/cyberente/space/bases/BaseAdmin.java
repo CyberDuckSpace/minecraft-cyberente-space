@@ -29,12 +29,17 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import org.bukkit.command.CommandSender;
 
-/** What admins change about the bases with {@code /bases admin}. Who may do that is asked before. */
+/** What admins can change about bases, behind {@code /bases admin}. Other parts of the plugin add it. */
 public interface BaseAdmin {
 
-    /** What can be typed behind {@code admin}. */
-    LiteralArgumentBuilder<CommandSourceStack> arguments(Nodes nodes);
+    /** Every word of this part that can be typed behind {@code admin}. */
+    List<LiteralArgumentBuilder<CommandSourceStack>> arguments(Nodes nodes);
 
-    /** On the thread of the sender. */
-    void run(CommandSender sender, List<String> words);
+    /**
+     * On the thread of the sender.
+     *
+     * @param words the first one is one of {@link #arguments}
+     * @return false if it is none of them
+     */
+    boolean run(CommandSender sender, List<String> words);
 }

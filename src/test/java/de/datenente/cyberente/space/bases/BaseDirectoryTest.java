@@ -32,13 +32,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.own.OwnBases;
+import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
 import de.datenente.cyberente.space.moon.station.Runways;
+import de.datenente.cyberente.space.moon.station.StationZone;
 import de.datenente.cyberente.space.moon.station.Turn;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.List;
 import java.util.UUID;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -63,7 +67,10 @@ class BaseDirectoryTest {
             mock(MoonStation.class),
             mock(LandingPads.class),
             List.of(),
-            mock(Runways.class));
+            mock(Runways.class),
+            new OwnBases(Logger.getAnonymousLogger()),
+            mock(StationZone.class),
+            new PlacedThings(mock()));
 
     @BeforeEach
     void bases() {

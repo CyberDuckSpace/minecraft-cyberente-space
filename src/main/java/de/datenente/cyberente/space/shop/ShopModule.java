@@ -28,11 +28,14 @@ import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.npc.NpcKind;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.BasesCommand;
 import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.build.AdminItem;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
@@ -41,8 +44,11 @@ import de.datenente.cyberente.space.missions.gear.ToolShop;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.moon.station.LandingPads;
 import de.datenente.cyberente.space.moon.station.MoonStation;
+import de.datenente.cyberente.space.npc.NpcItem;
 import de.datenente.cyberente.space.npc.NpcMarker;
 import de.datenente.cyberente.space.npc.NpcPerson;
+import de.datenente.cyberente.space.npc.NpcPlacer;
+import de.datenente.cyberente.space.npc.NpcPlaces;
 import de.datenente.cyberente.space.npc.NpcSkin;
 import de.datenente.cyberente.space.npc.StationNpcs;
 import de.datenente.cyberente.space.planets.PlanetStation;
@@ -86,6 +92,7 @@ public final class ShopModule {
             Messages messages,
             Features features,
             StationNpcs npcs,
+            NpcPlaces places,
             SuitRules suits) {}
 
     private final Services services;
@@ -96,6 +103,8 @@ public final class ShopModule {
     private final OfferMenu offers;
     private final ShopMenu menu;
     private final ShopStock stock;
+    private final BaseDirectory bases;
+    private final NpcKind seller;
 
     /** The stations in which Nova has a place. */
     private final Supplier<Stream<ShopStation>> keepers;
@@ -112,6 +121,7 @@ public final class ShopModule {
             BaseDirectory bases,
             Supplier<PluginDatabase> database) {
         this.services = services;
+        this.bases = bases;
         CyberEnteCore core = services.core();
         TaskScheduler scheduler = services.scheduler();
         Messages messages = services.messages();
@@ -178,6 +188,8 @@ public final class ShopModule {
         nova.moveIn(station, pads);
         planets.forEach(planet -> nova.moveIn(planet, planet::shopPlace));
         this.keepers = nova::stations;
+        this.seller = nova.kind();
+        services.places().watch(this.seller);
         this.guide = new ShopGuide(
                 messages, mode::money, stock::groups, items, features.when(Feature.OWN_GEAR), ownGoods, this.keepers);
 
@@ -251,7 +263,7 @@ public final class ShopModule {
 
     /**
      * Shows what this base sells, as {@code /shop base} does; empty if nobody sells there now. Nova only stands in the main
-     * stations by herself: a side base counts as soon as it has goods of its own, as an admin then has placed somebody there.
+     * stations by herself. Others count as soon as an admin has placed her there, a side base also with goods of its own.
      * From any thread.
      */
     public Optional<Consumer<Player>> goodsIn(OfficialBase base) {
@@ -266,12 +278,41 @@ public final class ShopModule {
                 ShopStation station = ShopStation.of(base.place().getWorld());
                 yield this.keepers.get().anyMatch(station::equals) ? Optional.of(station) : Optional.empty();
             }
-            case SIDE ->
-                Optional.of(new ShopStation(BaseDirectory.baseId(base)))
-                        .filter(station -> this.services.features().isOn(Feature.STATION_SHOPS)
-                                && this.stock.groups().stream()
-                                        .anyMatch(group -> group.stations().contains(station)));
+            case SIDE -> {
+                ShopStation station = new ShopStation(BaseDirectory.baseId(base));
+                boolean hasGoods = this.services.features().isOn(Feature.STATION_SHOPS)
+                        && this.stock.groups().stream()
+                                .anyMatch(group -> group.stations().contains(station));
+                yield hasGoods || hasSeller(base) ? Optional.of(station) : Optional.empty();
+            }
+            case OWN ->
+                hasSeller(base) ? Optional.of(ShopStation.of(base.place().getWorld())) : Optional.empty();
         };
+    }
+
+    private boolean hasSeller(OfficialBase base) {
+        return this.services
+                .places()
+                .all()
+                .filter(npc -> npc.kind().equals(this.seller.id()))
+                .anyMatch(npc -> this.bases
+                        .baseAt(npc.place().getBlock())
+                        .filter(other -> other.id().equals(base.id()))
+                        .isPresent());
+    }
+
+    /** Places another Nova. */
+    public AdminItem sellerItem(NpcPlacer placer) {
+        return new NpcItem(
+                this.services.messages(),
+                placer,
+                new NpcItem.Person(
+                        "trader",
+                        new AdminItem.Texts("build.item.trader", "build.item.trader.info"),
+                        BasesCommand.ADMIN_PERMISSION,
+                        Material.WANDERING_TRADER_SPAWN_EGG,
+                        this.services.features().when(Feature.SHOP),
+                        place -> this.seller));
     }
 
     /** For the missions. */

@@ -112,6 +112,18 @@ class StorageChestsTest {
         assertFalse(this.chests.isAssigned(trapped), "that one is for everybody");
     }
 
+    /** Another base can be around it later, and its storage must not open then. */
+    @Test
+    void aChestInABaseThatCanBeDeletedNamesIt() {
+        StationBase own = new StationBase("minecraft:moon/own_hafen", Component.text("Hafen"));
+        when(this.bases.at(any())).thenReturn(Optional.of(own));
+        when(this.bases.find(own.id())).thenReturn(own);
+        when(this.bases.canBeDeleted(own)).thenReturn(true);
+        this.chests.assign(this.chest, own);
+        when(this.bases.at(any())).thenReturn(Optional.of(MOON));
+        assertEquals(Optional.of(own), this.chests.baseOf(this.chest));
+    }
+
     @Test
     void anAdminAssignsAndReleasesAChest() {
         types("chest", "assign", "mars");

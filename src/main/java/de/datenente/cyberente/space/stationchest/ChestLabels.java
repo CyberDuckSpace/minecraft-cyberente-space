@@ -96,7 +96,7 @@ final class ChestLabels {
 
     private Set<Block> chests() {
         return Bukkit.getWorlds().stream()
-                .flatMap(world -> this.bases.chestPlaces(world).stream())
+                .flatMap(world -> this.bases.stationChestPlaces(world).stream())
                 .collect(Collectors.toSet());
     }
 

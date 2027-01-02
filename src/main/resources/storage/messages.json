@@ -321,6 +321,7 @@
   "base.about.mars": "<gray>Eine Kuppel im roten Sand, der Landeplatz ist gleich daneben. Von hier aus suchst du Marserz, das gibt es nur auf dem Mars.</gray>",
   "base.about.moon": "<gray>Eine Raumstation mit Kuppel, Gewächshaus, Labor und Garage. Von hier aus suchst du Mondkristalle, die gibt es nur auf dem Mond.</gray>",
   "base.about.nether": "<gray>Ein Schloss auf Pfeilern. Das Portal der Erdstation bringt dich her, das im Schloss wieder zurück. Eine Tür nach draußen gibt es nicht.</gray>",
+  "base.about.own": "<gray>Eine Basis, die Admins gebaut haben. Im Umkreis ist alles geschützt, und dein Lager ist auch hier.</gray>",
   "base.about.quakenburg": "<gray>Die Stadt der Enten: bunte Häuser rund um einen Teich, mit Markt und Hafen. Sprich die Enten an oder fahr mit der Teichbahn über das Wasser.</gray>",
   "base.about.side-mars": "<gray>Ein Außenposten im roten Sand, weit weg von der Marsstation. Gut, um unterwegs durchzuatmen: Werkbank und Ofen stehen bereit.</gray>",
   "base.about.side-moon": "<gray>Ein Außenposten, weit weg von der Mondstation. Gut für eine Pause auf langen Wegen: Werkbank und Ofen stehen bereit.</gray>",
@@ -356,6 +357,32 @@
   "base.orbit": "Über der Erde",
   "base.npc.name": "<aqua>Basen</aqua>",
   "base.npc.description": "<gray>Alle Basen im Überblick</gray>",
+  "base.own.area": "<green>Bereich gewählt:</green> <yellow>{0} mal {1}</yellow> <gray>Blöcke, {2} hoch. Stell dich hinein:</gray> <yellow>/bases admin create \\<Name></yellow>",
+  "base.own.bad-name": "<red>Der Name geht nicht.</red> <gray>Nimm 2 bis 24 Buchstaben, Zahlen oder Leerzeichen.</gray>",
+  "base.own.corner-one": "<green>Erste Ecke gewählt.</green> <gray>Rechtsklick wählt die zweite.</gray>",
+  "base.own.corner-two": "<green>Zweite Ecke gewählt.</green> <gray>Linksklick wählt die erste.</gray>",
+  "base.own.created": "<green>Die Basis</green> <yellow>{0}</yellow> <green>ist da und geschützt.</green> <gray>Stell als Nächstes eine Lagerkiste auf. Einen Warp bekommt sie mit</gray> <yellow>/bases admin warp {1}</yellow><gray>.</gray>",
+  "base.own.delete-question": "<red>Die Basis</red> <yellow>{0}</yellow> <red>wirklich löschen?</red> <gray>Blöcke und Lager bleiben, der Schutz endet. Bestätige mit</gray> <yellow>/bases admin delete {1} confirm</yellow>",
+  "base.own.deleted": "<green>Die Basis</green> <yellow>{0}</yellow> <green>ist gelöscht.</green> <gray>Ihre Blöcke stehen noch, Lagerkisten öffnen weiter das alte Lager.</gray>",
+  "base.own.moved": "<green>Der geschützte Bereich von</green> <yellow>{0}</yellow> <green>ist geändert.</green>",
+  "base.own.no-area": "<red>Wähle zuerst zwei Ecken.</red> <gray>Das Werkzeug dafür gibt es mit</gray> <yellow>/build</yellow><gray>.</gray>",
+  "base.own.no-floor": "<red>Stell dich auf festen Boden.</red> <gray>Dort kommen Besucher an.</gray>",
+  "base.own.no-planet": "<red>In dieser Welt gibt es keine Basen.</red>",
+  "base.own.outside": "<red>Stell dich in den Bereich der Basis.</red> <gray>Dort kommen Besucher an.</gray>",
+  "base.own.overlaps": "<red>Hier ist schon eine Station oder Basis.</red> <gray>Die Bereiche dürfen sich nicht berühren.</gray>",
+  "base.own.renamed": "<green>Die Basis heißt jetzt</green> <yellow>{0}</yellow><green>.</green>",
+  "base.own.taken": "<red>So heißt schon etwas.</red> <gray>Nimm einen anderen Namen.</gray>",
+  "base.own.too-large": "<red>Der Bereich ist zu groß.</red> <gray>Höchstens 200 mal 200 Blöcke.</gray>",
+  "base.own.too-small": "<red>Der Bereich ist zu klein.</red> <gray>Mindestens 5 mal 5 Blöcke.</gray>",
+  "base.own.usage": [
+    "<yellow>/bases admin create \\<Name></yellow> <gray>neue Basis im gewählten Bereich</gray>",
+    "<yellow>/bases admin rename \\<Basis> \\<Name></yellow> <gray>neuer Name</gray>",
+    "<yellow>/bases admin area \\<Basis></yellow> <gray>anderer Bereich</gray>",
+    "<yellow>/bases admin warp \\<Basis> [off]</yellow> <gray>Warp hierher, oder keiner</gray>",
+    "<yellow>/bases admin delete \\<Basis></yellow> <gray>löschen</gray>"
+  ],
+  "base.own.warp-off": "<green>Zur Basis</green> <yellow>{0}</yellow> <green>führt kein Warp mehr.</green>",
+  "base.own.warp-on": "<green>Zur Basis</green> <yellow>{0}</yellow> <green>geht es jetzt mit</green> <yellow>/warp {1}</yellow><green>. Besucher kommen hier an.</green>",
   "base.side": "Nebenbasis {0}",
   "base.found": "<green>Du hast die Nebenbasis</green> <aqua>{0}</aqua> <green>entdeckt.</green>",
   "base.found-warp": "<gray>Ab jetzt führt</gray> <yellow>/warp {0}</yellow> <gray>für alle hierher.</gray>",
@@ -363,9 +390,54 @@
   "base.way-by-ship": "<gray>Im Raumschiff:</gray> <yellow>{0}</yellow><gray>. Dort zeigt dir der Kompass den Weg.</gray>",
   "base.way-by-portal": "<gray>Dorthin geht es durch das Portal auf der Erde.</gray>",
   "base.way-warp": "<gray>Oder direkt:</gray> {0}",
-  "build.off": "<gray>Bauen in geschützten Zonen ist wieder aus.</gray>",
-  "build.on": "<green>Du kannst jetzt in geschützten Zonen bauen.</green> <gray>Noch einmal <yellow>/build</yellow> schaltet es aus.</gray>",
+  "build.closed": "<red>Kisten und Werkbänke gehen erst wieder auf, wenn du</red> <yellow>/build</yellow> <red>ausschaltest.</red>",
+  "build.ended": "<green>Du hast deine eigenen Sachen wieder.</green>",
+  "build.item.air-generator": "<aqua>Lufterzeuger</aqua>",
+  "build.item.air-generator.info": [
+    "<gray>Gibt einem dichten Raum Luft.</gray>"
+  ],
+  "build.item.base-area": "<yellow>Basis-Bereich</yellow>",
+  "build.item.base-area.info": [
+    "<gray>Linksklick: erste Ecke. Rechtsklick: zweite Ecke.</gray>",
+    "<gray>Dann: /bases admin create</gray>"
+  ],
+  "build.item.charging-pad": "<aqua>Ladepad</aqua>",
+  "build.item.charging-pad.info": [
+    "<gray>Lädt auf, was darauf steht.</gray>"
+  ],
+  "build.item.landing-pad": "<yellow>Landeplatz</yellow>",
+  "build.item.landing-pad.info": [
+    "<gray>Rechtsklick auf den Boden: dort ist die Mitte.</gray>",
+    "<gray>Mittleren Block abbauen: kein Landeplatz mehr.</gray>"
+  ],
+  "build.item.mission-leader": "<green>Missionsleiter</green>",
+  "build.item.mission-leader.info": [
+    "<gray>Rechtsklick auf den Boden stellt ihn hin.</gray>",
+    "<gray>Entfernen: /npc remove</gray>"
+  ],
+  "build.item.station-chest": "<gold>Stationskiste</gold>",
+  "build.item.station-chest.info": [
+    "<gray>Hinstellen: eine Kiste für alle Spieler.</gray>"
+  ],
+  "build.item.storage-chest": "<gold>Lagerkiste</gold>",
+  "build.item.storage-chest.info": [
+    "<gray>Hinstellen: öffnet das Lager dieser Basis.</gray>",
+    "<gray>Klick auf eine Kiste: Lager an oder aus.</gray>"
+  ],
+  "build.item.trader": "<green>Händlerin</green>",
+  "build.item.trader.info": [
+    "<gray>Rechtsklick auf den Boden stellt sie hin.</gray>",
+    "<gray>Entfernen: /npc remove</gray>"
+  ],
+  "build.no-base": "<red>Das geht nur in einer Basis.</red> <gray>Eine neue legst du mit</gray> <yellow>/bases admin create</yellow> <gray>an.</gray>",
+  "build.no-trade": "<red>Schalte dafür zuerst</red> <yellow>/build</yellow> <red>aus.</red>",
+  "build.not-now": "<red>Das geht gerade nicht.</red> <gray>Warte kurz und versuch es noch einmal.</gray>",
+  "build.npc.no-room": "<red>Hier ist kein Platz.</red> <gray>Klick oben auf einen freien Boden.</gray>",
+  "build.npc.placed": "<green>Hier steht jetzt</green> {0}<green>.</green>",
+  "build.pad.no-room": "<red>Hier ist zu wenig Platz.</red> <gray>Rundherum braucht es 6 Blöcke freien Boden.</gray>",
+  "build.pad.placed": "<green>Hier können jetzt Schiffe landen.</green>",
   "build.protected": "<red>Hier ist alles geschützt.</red>",
+  "build.started": "<green>Du baust jetzt auch in geschützten Zonen.</green> <gray>Deine Sachen sind sicher verwahrt. Noch einmal <yellow>/build</yellow> bringt sie zurück.</gray>",
   "build.unripe": "<yellow>Das ist noch nicht reif.</yellow>",
   "build.protected-admin": "<red>Hier ist alles geschützt.</red> <yellow>/build</yellow> <gray>schaltet das Bauen frei.</gray>",
   "chicken.busy": "<red>Hier wird gerade schon ein Huhn beschworen.</red>",
@@ -1018,6 +1090,7 @@
   "mission.hand-in.waiting": "<gray>Deine abgegebenen Items sind sicher. Zählen sie nicht, kommen sie gleich zurück.</gray>",
   "mission.leader.ares": "Ares",
   "mission.leader.at": "{0} {1}",
+  "mission.leader.description": "<gray>Missionen</gray>",
   "mission.leader.gaia": "Gaia",
   "mission.leader.luna": "Luna",
   "mission.leader.mathilde": "Mathilde",

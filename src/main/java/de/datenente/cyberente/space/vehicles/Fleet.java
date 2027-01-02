@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.List;
 import java.util.Map;
@@ -545,9 +546,7 @@ public abstract class Fleet<V extends Vehicle> {
         if (isInUse(player, vehicle)) return;
         Location location = vehicle.seat().getLocation();
         Optional<ItemStack> item = remove(player, vehicle);
-        item.ifPresent(packed -> player.getInventory()
-                .addItem(packed)
-                .values()
+        item.ifPresent(packed -> WaitingItems.addTo(player, List.of(packed))
                 .forEach(rest -> location.getWorld().dropItemNaturally(location, rest)));
         if (!vehicle.root().isValid()) this.backups.packed(player, vehicle.root());
     }

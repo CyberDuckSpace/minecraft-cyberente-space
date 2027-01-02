@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.vehicles;
 
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.upgrades.Numbers;
+import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.FluidCollisionMode;
@@ -154,7 +155,7 @@ final class AnimalHatch {
             tell(pilot, "ship.animals.gone");
             return;
         }
-        pilot.getInventory().addItem(item);
+        WaitingItems.addTo(pilot, List.of(item));
         tell(pilot, "ship.animals.as-item");
     }
 

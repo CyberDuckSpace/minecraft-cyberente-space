@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.shop;
 
+import de.datenente.cyberente.npc.NpcKind;
 import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.moon.station.LandingPads;
@@ -71,6 +72,7 @@ final class Shopkeeper implements Listener, NpcJob {
             Function<World, Optional<Location>> mars) {}
 
     private final StationNpc npc;
+    private final NpcKind kind;
     private final Places places;
 
     private final ShopStations stations;
@@ -99,7 +101,12 @@ final class Shopkeeper implements Listener, NpcJob {
         this.offers = offers;
         this.onClick = onClick;
         this.npc = npcs.add(person, enabled, player -> click(player, NO_TARGET));
-        npcs.offer(this.npc, core, kind, this);
+        this.kind = npcs.offer(this.npc, core, kind, this);
+    }
+
+    /** For those that admins place. */
+    NpcKind kind() {
+        return this.kind;
     }
 
     // region Goods

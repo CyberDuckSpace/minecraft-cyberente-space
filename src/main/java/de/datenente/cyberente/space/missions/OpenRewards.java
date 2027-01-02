@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.modes.PlayModeChangeEvent;
+import de.datenente.cyberente.space.waiting.ThingsBackEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -53,6 +54,11 @@ final class OpenRewards implements Listener {
     @EventHandler
     public void onChangedMode(PlayModeChangeEvent event) {
         if (event.getTo().isMain()) handOut(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onThingsBack(ThingsBackEvent event) {
+        handOut(event.getPlayer());
     }
 
     /** One after the other: the marks of the player only keep what was open before. */

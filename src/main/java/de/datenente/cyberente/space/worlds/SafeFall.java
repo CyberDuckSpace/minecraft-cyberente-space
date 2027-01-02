@@ -150,7 +150,7 @@ public final class SafeFall {
         slow(target, EFFECT_TICKS);
     }
 
-    /** Nobody renews it for animals, so it lasts for the whole way down. */
+    /** Nobody renews it for animals and for players who leave, so it lasts for the whole way down. */
     public static void slowAnimal(LivingEntity target) {
         slow(target, ANIMAL_TICKS);
     }

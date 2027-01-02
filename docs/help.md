@@ -24,6 +24,7 @@ Die Texte stehen nur in `src/main/resources/storage/help.json`, im Spiel zeigt s
 | `snacks` | `brot`, `cola` | Brote und Cola |
 | `flags` | `flaggen` | Flaggen, `/flag` |
 | `worlds` | `welten` | Welten verwalten |
+| `build` | `admin`, `baumodus` | Admin-Modus und eigene Basen, nur mit `cyberente.build` |
 | `scoreboard` | `sidebar`, `seitenleiste` | Seitenleiste |
 | `shop` | `nova` | Kaufen und verkaufen |
 | `storage` | `lager` | Lager und Stationskiste |

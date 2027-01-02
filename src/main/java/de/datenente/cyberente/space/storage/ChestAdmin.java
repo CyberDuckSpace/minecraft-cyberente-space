@@ -29,6 +29,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.bases.BaseAdmin;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
@@ -56,14 +57,15 @@ final class ChestAdmin implements BaseAdmin {
     }
 
     @Override
-    public LiteralArgumentBuilder<CommandSourceStack> arguments(Nodes nodes) {
-        return nodes.literal(CHEST)
+    public List<LiteralArgumentBuilder<CommandSourceStack>> arguments(Nodes nodes) {
+        return List.of(nodes.literal(CHEST)
                 .then(nodes.literal(ASSIGN).then(nodes.word("base", sender -> this.bases.names())))
-                .then(nodes.literal(RELEASE));
+                .then(nodes.literal(RELEASE)));
     }
 
     @Override
-    public void run(CommandSender sender, List<String> words) {
+    public boolean run(CommandSender sender, List<String> words) {
+        if (words.isEmpty() || !words.getFirst().equals(CHEST)) return false;
         boolean isAssigning = words.size() == 3 && words.subList(0, 2).equals(List.of(CHEST, ASSIGN));
         if (!isAssigning && !words.equals(List.of(CHEST, RELEASE))) {
             this.messages.send(sender, "storage.chest.usage");
@@ -75,20 +77,38 @@ final class ChestAdmin implements BaseAdmin {
             else if (isAssigning) assign(player, chest, words.getLast());
             else release(player, chest);
         }
+        return true;
     }
 
     private void assign(Player player, Block block, String name) {
-        StationBase base = this.bases.named(name, player.getWorld()).orElse(null);
-        if (base == null) {
-            this.messages.send(player, "base.unknown", name);
-        } else if (block.getState(false) instanceof Chest chest
+        this.bases
+                .named(name, player.getWorld())
+                .ifPresentOrElse(
+                        base -> assign(player, block, base), () -> this.messages.send(player, "base.unknown", name));
+    }
+
+    void assign(Player player, Block block, StationBase base) {
+        if (block.getState(false) instanceof Chest chest
                 && !chest.getInventory().isEmpty()) {
             this.messages.send(player, "storage.chest.not-empty");
-        } else {
-            this.chests.assign(block, base);
-            if (block.getType() == Material.ENDER_CHEST) this.messages.send(player, "storage.chest.assigned-all");
-            else this.messages.send(player, "storage.chest.assigned", base.name());
+            return;
         }
+        this.chests.assign(block, base);
+        if (block.getType() == Material.ENDER_CHEST) this.messages.send(player, "storage.chest.assigned-all");
+        else this.messages.send(player, "storage.chest.assigned", base.name());
+    }
+
+    /** For the base around it, or an ordinary chest again. */
+    void toggle(Player player, Block block) {
+        if (this.chests.isAssigned(block)) release(player, block);
+        else baseAround(player, block).ifPresent(base -> assign(player, block, base));
+    }
+
+    /** The admin hears if there is none. */
+    Optional<StationBase> baseAround(Player player, Block block) {
+        Optional<StationBase> base = this.bases.around(block);
+        if (base.isEmpty()) this.messages.send(player, "build.no-base");
+        return base;
     }
 
     private void release(Player player, Block block) {

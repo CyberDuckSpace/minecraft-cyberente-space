@@ -116,7 +116,7 @@
         { "feature": "airGenerator", "text": "Eine <white>Luftleitung</white> bringt die Luft weiter, auch an einer Tür vorbei. Setz sie Block an Block vom Lufterzeuger oder aus einem Raum mit Luft bis in die Wand des nächsten Raums. Sie ist selbst dicht. Rezept für 8 Stück: oben und unten je drei Kupferbarren, in der Mitte Glas, leer, Glas." },
         { "feature": "bases", "text": "Weit draußen auf Mond und Mars stehen <white>Nebenbasen</white>: geschützt, mit Luft, Betten und eigenem Lager. Wer eine als Erster findet, öffnet für alle den Warp dorthin." },
         { "feature": "bases", "text": "Neben den Landeplätzen der Stationen liegt eine <white>Start- und Landebahn</white>, vor jeder Nebenbasis ein kleiner Landeplatz." },
-        { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen und alle entdeckten Nebenbasen mit Koordinaten. Ein Klick oder <yellow>/bases \\<base></yellow> öffnet ihr Menü: was es dort gibt, der Warp und ein Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
+        { "feature": "bases", "text": "<yellow>/bases</yellow> zeigt die Stationen, alle entdeckten Nebenbasen und die Basen der Admins mit Koordinaten. Ein Klick oder <yellow>/bases \\<base></yellow> öffnet ihr Menü: was es dort gibt, der Warp und ein Kompass, der dorthin zeigt und am Ziel verschwindet. Im Fahrzeug zeigt die Nadel in der Leiste dorthin." },
         { "feature": "bases", "text": "<white>Kaputte Basen</white> gehören niemandem: Nimm dir die Beute und bau ab, was du brauchst." },
         { "feature": "storage", "text": "Die Kisten in der Station öffnen dein Lager, das nur du siehst: <yellow>/cyberente help storage</yellow>." }
       ]
@@ -369,6 +369,18 @@
       "title": "Welten",
       "lines": [
         "Welten können eine Gruppe mit eigenem Inventar bilden. Wechselst du die Gruppe, bekommst du das Inventar der neuen Gruppe."
+      ]
+    },
+    {
+      "name": "build",
+      "aliases": ["admin", "baumodus"],
+      "permission": "cyberente.build",
+      "title": "Admin-Modus",
+      "lines": [
+        "<yellow>/build</yellow> schaltet ihn an und aus. Du baust dann auch in geschützten Bereichen, normale Blöcke nimmst du aus dem Kreativ-Inventar.",
+        "Deine eigenen Sachen sind solange weggelegt. Du bekommst sie zurück, auch wenn du stirbst, die Welt wechselst oder den Server verlässt. Was du im Modus hast, ist danach weg.",
+        "In der Leiste liegen Items für Basen: Kisten, Ladepad, Landeplatz, Lufterzeuger, Missionsleiter und Händlerin. Die Figuren entfernt <yellow>/npc remove</yellow>.",
+        { "feature": "bases", "text": "Eigene Basis: mit dem Werkzeug zwei Ecken anklicken, hineinstellen, <yellow>/bases admin create \\<Name></yellow>. Alles Weitere zeigt <yellow>/bases admin</yellow>." }
       ]
     },
     {
