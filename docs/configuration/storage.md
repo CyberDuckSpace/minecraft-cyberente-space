@@ -24,7 +24,7 @@ In der `config.json`, was mehr Platz kostet:
 |---|---|---|---|
 | `offers.maxPerPlayer` | 10 | 1–100 | Angebote je Spieler |
 | `offers.hours` | 72 | 1–8760 | wie lange sie stehen |
-| `offers.minPrice`, `maxPrice` | 1, 1000000 | 1–1000000000 | Preis für den ganzen Stapel |
+| `offers.minPrice`, `maxPrice` | 1, 1000000 | 1–1000000000 | Preis für das ganze Angebot |
 | `offers.feePercent` | 0 | 0–50 | Gebühr, abgerundet. Sie geht vom Preis ab, den der Verkäufer bekommt, und verschwindet |
 | `pickupOrders.maxCrates` | 3 | 1–100 | Verladekisten je Spieler |
 | `pickupOrders.minWage`, `maxWage` | 1, 1000000 | 1–1000000000 | kleinster und größter Lohn |
@@ -33,6 +33,6 @@ In der `config.json`, was mehr Platz kostet:
 | `pickupOrders.hours` | 2 | 1–8760 | die einzige Zeit, wenn `times` leer ist, und für Aufträge ohne eigene |
 | `cargoBoxes.maxPerPlayer` | 12 | 1–100 | Frachtboxen je Spieler, zusammen mit Verladekisten |
 
-- **Laufende Angebote** behalten Dauer und Gebühr vom Aufgeben.
+- **Laufende Angebote** behalten Dauer und Gebühr vom Aufgeben. Ändert der Verkäufer etwas, gilt die Gebühr von heute, die Dauer bleibt.
 - **Laufende Aufträge** behalten Zeit und Rückzahlung vom Aufgeben. Auch wenn `pickupOrders` aus ist, kommt ihre Fracht noch an.
 - **Mindestlohn:** `minWage` plus ein Coin je 100 Blöcke, mal Faktor, aufgerundet, nie über `maxWage`. In eine andere Welt zählen immer 2000 Blöcke.

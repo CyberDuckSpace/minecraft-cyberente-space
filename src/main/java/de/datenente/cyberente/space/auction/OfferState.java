@@ -23,13 +23,25 @@
  */
 package de.datenente.cyberente.space.auction;
 
-/** What happens with an offer. Only in the first two the item belongs to it. The names are in the database. */
+import java.util.List;
+
+/**
+ * What happens with an offer. Only in the first four the items belong to it. The names are in the database.
+ *
+ * <p>Versions before packages know only one item for each offer and can be on another server with the same database. They
+ * look for {@link #OPEN} and {@link #RESERVED}, so only what they understand is in these: one stack that was never changed.
+ * Everything else is {@link #LISTED} and {@link #HELD}, which they neither show nor sell.
+ */
 enum OfferState {
     /** Everybody can buy it. */
     OPEN,
     /** Somebody is paying for it. */
     RESERVED,
-    /** The buyer has the item in the storage. In all others below the seller has it back in the storage. */
+    /** Like {@link #OPEN}, for packages and for everything the seller has changed. */
+    LISTED,
+    /** Like {@link #RESERVED}, for what was {@link #LISTED}. */
+    HELD,
+    /** The buyer has the items in the storage. In all others below the seller has them back in the storage. */
     SOLD,
     EXPIRED,
     /** The seller did not want to sell it any more. */
@@ -37,5 +49,27 @@ enum OfferState {
     /** An admin has removed it. */
     REMOVED,
     /** The seller had too many. */
-    REFUSED
+    REFUSED;
+
+    static final List<OfferState> FOR_SALE = List.of(OPEN, LISTED);
+    static final List<OfferState> BEING_PAID = List.of(RESERVED, HELD);
+    static final List<OfferState> STANDING = List.of(OPEN, LISTED, RESERVED, HELD);
+
+    boolean isForSale() {
+        return FOR_SALE.contains(this);
+    }
+
+    boolean isBeingPaid() {
+        return BEING_PAID.contains(this);
+    }
+
+    /** Somebody wants to pay for it. */
+    OfferState reserved() {
+        return this == OPEN ? RESERVED : HELD;
+    }
+
+    /** He has not paid. */
+    OfferState released() {
+        return this == RESERVED ? OPEN : LISTED;
+    }
 }

@@ -52,6 +52,9 @@ public final class ItemFacts {
 
     private static final int MAX_LORE = 6;
 
+    /** Different things in the short text for an offer; of more only the first {@code MAX_SHORT - 1} are there. */
+    private static final int MAX_SHORT = 3;
+
     /** Different things in a shulker box or a crate; the rest is only counted. */
     private static final int MAX_CONTENTS = 12;
 
@@ -83,6 +86,37 @@ public final class ItemFacts {
     private Component label(ItemStack item, int amount) {
         return this.messages.text("auction.item.label", amount, name(item));
     }
+
+    // region Packages
+    /** Short, for lists and the chat: "3 × bread, 2 × apple and 4 more". */
+    public Component label(List<ItemStack> items) {
+        List<Component> labels = lines(items);
+        if (labels.size() <= MAX_SHORT) return list(labels);
+        int shown = MAX_SHORT - 1;
+        return this.messages.text("auction.package.more", list(labels.subList(0, shown)), labels.size() - shown);
+    }
+
+    /** The same things together, a line for each. */
+    public List<Component> lines(List<ItemStack> items) {
+        return kinds(items).stream().map(this::label).toList();
+    }
+
+    /** As a title. */
+    public Component name(List<ItemStack> items) {
+        int kinds = kinds(items).size();
+        return kinds == 1 ? name(items.getFirst()) : this.messages.text("auction.package.name", kinds);
+    }
+
+    /** Everything about everything, for somebody who wants to buy it. */
+    public List<Component> describe(List<ItemStack> items) {
+        return kinds(items).stream().flatMap(item -> describe(item).stream()).toList();
+    }
+
+    /** All about one thing, and of several what they are: for somebody who knows them. */
+    public List<Component> overview(List<ItemStack> items) {
+        return kinds(items).size() == 1 ? describe(items) : lines(items);
+    }
+    // endregion
 
     /** Everything about one stack, a line for each. */
     public List<Component> describe(ItemStack item) {

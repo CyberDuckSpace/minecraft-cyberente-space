@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -46,6 +47,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.menus.Windows;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -69,6 +71,9 @@ import org.mockito.MockedStatic;
 class SellCounterTest {
 
     private static final int SLOT = 12;
+
+    private static final int OTHER_SLOT = 13;
+    private static final int AMOUNT = 5;
 
     /** The first one of the armor. */
     private static final int BOOTS = 36;
@@ -105,7 +110,14 @@ class SellCounterTest {
     private static ItemStack item() {
         ItemStack item = mock();
         when(item.clone()).thenReturn(item);
+        when(item.asQuantity(anyInt())).thenReturn(item);
+        when(item.getAmount()).thenReturn(AMOUNT);
         return item;
+    }
+
+    /** What is chosen, with the whole stack. */
+    private List<Entry> chosen() {
+        return List.of(new Choice(SLOT, this.item, AMOUNT));
     }
 
     @BeforeEach
@@ -125,9 +137,13 @@ class SellCounterTest {
                 });
         when(this.messages.text(any(), any(Object[].class))).thenReturn(Component.empty());
         when(this.messages.shownTo(any(), any())).thenReturn(Component.empty());
+        when(this.windows.button(any(), any(Material.class), any())).thenReturn(mock());
         when(this.money.text(anyLong())).thenReturn(Component.empty());
-        when(this.desk.problem(any())).thenReturn(Optional.empty());
-        when(this.desk.problem(any(), any())).thenReturn(Optional.empty());
+        when(this.desk.problem(any(Player.class))).thenReturn(Optional.empty());
+        when(this.desk.waiting(any())).thenReturn(Optional.empty());
+        when(this.desk.problem(any(), any(), any())).thenReturn(Optional.empty());
+        when(this.desk.problem(anyList())).thenReturn(Optional.empty());
+        when(this.desk.problem(any(), any(SellDraft.class))).thenReturn(Optional.empty());
         when(this.player.getUniqueId()).thenReturn(new UUID(0, 1));
         when(this.player.getInventory()).thenReturn(this.own);
         when(this.player.getOpenInventory().getTopInventory().getHolder(false)).thenAnswer(call -> this.shown);
@@ -176,7 +192,7 @@ class SellCounterTest {
     @Test
     void aClickChoosesWithoutTakingAnything() {
         choose(SLOT);
-        assertEquals(new Choice(SLOT, this.item), window().draft().choice());
+        assertEquals(chosen(), window().draft().entries());
         verify(this.own, never()).setItem(anyInt(), any());
     }
 
@@ -184,11 +200,11 @@ class SellCounterTest {
     void nothingArmorAndWhatIsNotForSaleAreNotChosen() {
         choose(SLOT + 1);
         choose(BOOTS);
-        when(this.desk.problem(this.player, this.item)).thenReturn(Optional.of("auction.sell.gear"));
+        when(this.desk.problem(this.player, null, this.item)).thenReturn(Optional.of("auction.sell.gear"));
         choose(SLOT);
-        assertNull(window().draft().choice());
+        assertTrue(window().draft().isEmpty());
         verify(this.messages).send(this.player, "auction.sell.gear");
-        assertThrows(IllegalArgumentException.class, () -> new Choice(BOOTS, this.item));
+        assertThrows(IllegalArgumentException.class, () -> new Choice(BOOTS, this.item, AMOUNT));
     }
 
     @Test
@@ -197,7 +213,7 @@ class SellCounterTest {
         Question question = askedForPrice();
         assertNull(this.shown);
         question.typed().accept(100L);
-        assertEquals(new Choice(SLOT, this.item), window().draft().choice());
+        assertEquals(chosen(), window().draft().entries());
         assertEquals(100, window().draft().price());
     }
 
@@ -206,9 +222,9 @@ class SellCounterTest {
         choose(SLOT);
         Question question = askedForPrice();
         question.back().accept(this.player);
-        assertEquals(new Choice(SLOT, this.item), window().draft().choice());
+        assertEquals(chosen(), window().draft().entries());
         question.typed().accept(1_001L);
-        assertEquals(new Choice(SLOT, this.item), window().draft().choice());
+        assertEquals(chosen(), window().draft().entries());
         assertFalse(window().draft().hasPrice());
     }
 
@@ -219,8 +235,8 @@ class SellCounterTest {
         ItemStack other = item();
         when(this.own.getItem(SLOT)).thenReturn(other);
         this.counter.click(this.player, window(), SellWindow.OFFER);
-        verify(this.messages).send(this.player, "auction.sell.item-changed");
-        assertNull(window().draft().choice());
+        verify(this.messages).send(this.player, "auction.sell.one-missing");
+        assertTrue(window().draft().isEmpty());
         assertTrue(window().draft().hasPrice());
         verify(this.windows, never()).load(any(), any(), any());
     }
@@ -232,7 +248,80 @@ class SellCounterTest {
         askedForPrice().typed().accept(100L);
         this.counter.click(this.player, window(), SellWindow.OFFER);
         verify(this.windows).load(eq(this.player), any(), any());
-        verify(this.desk, never()).sell(any(), any(), anyLong(), any());
+        verify(this.desk, never()).sell(any(), any(), any());
+    }
+
+    @Test
+    void severalItemsAndTheirAmounts() {
+        ItemStack other = item();
+        when(this.own.getItem(OTHER_SLOT)).thenReturn(other);
+        choose(SLOT);
+        choose(OTHER_SLOT);
+        int oneLess = slotFor(-1);
+        this.counter.click(this.player, window(), oneLess);
+        this.counter.click(this.player, window(), oneLess);
+        // Chosen again: only selected
+        choose(SLOT);
+        this.counter.click(this.player, window(), slotFor(-10));
+        assertEquals(
+                List.of(new Choice(SLOT, this.item, 1), new Choice(OTHER_SLOT, other, AMOUNT - 2)),
+                window().draft().entries());
+        this.counter.click(this.player, window(), SellWindow.ALL);
+        this.counter.click(this.player, window(), SellWindow.PLACES + 1);
+        this.counter.click(this.player, window(), SellWindow.REMOVE);
+        assertEquals(chosen(), window().draft().entries());
+        verify(this.own, never()).setItem(anyInt(), any());
+    }
+
+    private static int slotFor(int step) {
+        return SellWindow.STEPS.entrySet().stream()
+                .filter(entry -> entry.getValue() == step)
+                .findFirst()
+                .orElseThrow()
+                .getKey();
+    }
+
+    @Test
+    void nothingMoreFitsThanThePlaces() {
+        for (int slot = 0; slot <= Goods.MAX_STACKS; slot++) {
+            ItemStack one = item();
+            when(this.own.getItem(slot)).thenReturn(one);
+            choose(slot);
+        }
+        assertEquals(Goods.MAX_STACKS, window().draft().entries().size());
+        verify(this.messages).send(this.player, "auction.sell.full", Goods.MAX_STACKS);
+    }
+
+    @Test
+    void anOfferIsChangedInTheSameWindow() {
+        Offer offer = new Offer(
+                UUID.randomUUID(),
+                2,
+                new UUID(0, 1),
+                "Seller",
+                List.of(this.item),
+                100,
+                10,
+                "minecraft:moon",
+                Instant.EPOCH,
+                false);
+        doAnswer(call -> {
+                    call.<Consumer<Object>>getArgument(2)
+                            .accept(call.<CompletableFuture<?>>getArgument(1).join());
+                    return null;
+                })
+                .when(this.windows)
+                .load(any(), any(), any());
+        when(this.database.find(offer.id())).thenReturn(CompletableFuture.completedFuture(Optional.of(offer)));
+        this.counter.change(this.player, offer, this.back);
+        assertEquals(List.of(new Kept(0, this.item, AMOUNT)), window().draft().entries());
+        // Nothing is different yet
+        this.counter.click(this.player, window(), SellWindow.OFFER);
+        verify(this.desk, never()).problem(any(), any(SellDraft.class));
+        this.counter.click(this.player, window(), slotFor(-1));
+        assertEquals(List.of(AMOUNT - 1), window().draft().kept());
+        this.counter.click(this.player, window(), SellWindow.OFFER);
+        verify(this.desk).problem(any(), any(SellDraft.class));
     }
 
     @Test

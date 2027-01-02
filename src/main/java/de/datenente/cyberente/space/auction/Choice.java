@@ -23,18 +23,20 @@
  */
 package de.datenente.cyberente.space.auction;
 
+import java.util.List;
 import java.util.Objects;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * What a player wants to sell: a slot of his own inventory and what was in it when he chose it. The item stays there until
- * the {@link ConsignmentDesk} takes it. On the player's thread.
+ * What a player wants to sell: a slot of his own inventory, what was in it when he chose it, and how many of that. All of it
+ * stays there until the {@link ConsignmentDesk} takes it. On the player's thread.
  *
  * @param slot without armor and the second hand
  * @param item a copy; empty if there was nothing
+ * @param amount the rest stays with him
  */
-record Choice(int slot, ItemStack item) {
+record Choice(int slot, ItemStack item, int amount) implements Entry {
 
     private static final int SLOTS = 36;
 
@@ -46,17 +48,39 @@ record Choice(int slot, ItemStack item) {
         return slot >= 0 && slot < SLOTS;
     }
 
+    /** Everything in the slot. */
     static Choice of(Player player, int slot) {
-        ItemStack item = player.getInventory().getItem(slot);
-        return new Choice(slot, item == null ? ItemStack.empty() : item.clone());
+        ItemStack there = player.getInventory().getItem(slot);
+        ItemStack item = there == null ? ItemStack.empty() : there.clone();
+        return new Choice(slot, item, item.getAmount());
     }
 
     static Choice ofHand(Player player) {
         return of(player, player.getInventory().getHeldItemSlot());
     }
 
-    /** Whether exactly this is still there, the same amount, too. */
+    @Override
+    public Choice with(int other) {
+        return new Choice(this.slot, this.item, other);
+    }
+
+    /** Whether exactly this is still there, also as many as there were. */
     boolean isStillThere(Player player) {
         return !this.item.isEmpty() && Objects.equals(player.getInventory().getItem(this.slot), this.item);
+    }
+
+    /** Whether all of them can be taken at once. */
+    static boolean areStillThere(Player player, List<Choice> choices) {
+        return choices.stream().map(Choice::slot).distinct().count() == choices.size()
+                && choices.stream()
+                        .allMatch(choice -> choice.isStillThere(player)
+                                && choice.amount > 0
+                                && choice.amount <= choice.item.getAmount());
+    }
+
+    /** Takes it out of the inventory; only if it {@link #isStillThere}. */
+    void take(Player player) {
+        int rest = this.item.getAmount() - this.amount;
+        player.getInventory().setItem(this.slot, rest > 0 ? this.item.asQuantity(rest) : null);
     }
 }

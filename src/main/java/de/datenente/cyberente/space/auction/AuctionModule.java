@@ -55,7 +55,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class AuctionModule {
 
     /** Tables it needs in the database of the storage. */
-    public static final List<Class<?>> ENTITIES = List.of(SQLOffer.class);
+    public static final List<Class<?>> ENTITIES = List.of(SQLOffer.class, SQLOfferChange.class);
 
     /** Word for {@code /npc create}. */
     public static final String NPC_KIND = Auctioneer.KIND;
@@ -109,7 +109,8 @@ public final class AuctionModule {
                 .getServer()
                 .getPluginManager()
                 .registerEvents(new SellListener(scheduler, this.counter), services.plugin());
-        SellerMenu seller = new SellerMenu(messages, windows, database, services.bases(), limits, access, clock);
+        SellerMenu seller =
+                new SellerMenu(messages, windows, database, services.bases(), this.counter, limits, access, clock);
         AuctionMenu menu = new AuctionMenu(
                 messages, windows, database, house, services.bases(), this.counter, seller, access, hasOrders, orders);
         services.quickMenu()

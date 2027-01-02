@@ -48,11 +48,16 @@ final class AuctionWindowChecks {
     private static final long MONEY = 1000;
 
     // See SellWindow
-    private static final int SIZE = 27;
-    private static final int PLACE = 11;
-    private static final int PRICE = 14;
-    private static final int OFFER = 16;
-    private static final int BACK = 18;
+    private static final int SIZE = 36;
+    private static final int PLACE = 9;
+    private static final int TEN_LESS = 20;
+    private static final int ONE_LESS = 21;
+    private static final int ALL = 22;
+    private static final int ONE_MORE = 23;
+    private static final int REMOVE = 26;
+    private static final int BACK = 27;
+    private static final int PRICE = 30;
+    private static final int OFFER = 32;
 
     private static final int SOME_TICKS = 300;
 
@@ -74,6 +79,7 @@ final class AuctionWindowChecks {
         check("an item for the auction is chosen with a click and never taken", this::chooses);
         check("an item that has changed meanwhile is not offered", this::changes);
         check("an item is offered from the window and taken back", this::sells);
+        check("a package with parts of two stacks is offered and changed", this::sellsPackages);
         check("the search of the auction has a way back", this::searches);
     }
 
@@ -154,14 +160,27 @@ final class AuctionWindowChecks {
         });
     }
 
-    private static void isChosen(BedrockPlayer seller, ItemStack expected) throws Exception {
-        ItemStack shown = seller.client().act(() -> seller.client().window().getItem(PLACE));
-        isTrue(expected.equals(shown), shown + " is chosen instead of " + expected);
+    /** Exactly these, in this order. */
+    private static void isChosen(BedrockPlayer seller, ItemStack... expected) throws Exception {
+        for (int i = 0; i < expected.length; i++) {
+            ItemStack shown = place(seller, i);
+            isTrue(expected[i].equals(shown), shown + " is chosen instead of " + expected[i]);
+        }
+        ItemStack next = place(seller, expected.length);
+        isTrue(next != null && next.getType() == Material.ITEM_FRAME, next + " is chosen, too");
+    }
+
+    private static @Nullable ItemStack place(BedrockPlayer seller, int place) throws Exception {
+        return seller.client().act(() -> seller.client().window().getItem(PLACE + place));
     }
 
     private static void isNothingChosen(BedrockPlayer seller) throws Exception {
-        ItemStack shown = seller.client().act(() -> seller.client().window().getItem(PLACE));
-        isTrue(shown != null && shown.getType() == Material.ITEM_FRAME, shown + " is chosen");
+        isChosen(seller);
+    }
+
+    /** What he has of it, wherever it is. */
+    private static void has(BedrockPlayer seller, ItemStack item, int amount) throws Exception {
+        is(amount, seller.client().act(() -> seller.client().count(item)), item.getType() + " of the seller");
     }
 
     /** Where they were, and nothing at the mouse or on the ground. */
@@ -191,7 +210,19 @@ final class AuctionWindowChecks {
         choose(seller, DIAMOND_SLOT, "PICKUP");
         isChosen(seller, DIAMOND.asQuantity(DIAMONDS));
         choose(seller, EMERALD_SLOT, "QUICK_MOVE");
+        isChosen(seller, DIAMOND.asQuantity(DIAMONDS), EMERALD.asQuantity(EMERALDS));
+        hasEverything(seller);
+        click(seller, PLACE);
+        click(seller, REMOVE);
         isChosen(seller, EMERALD.asQuantity(EMERALDS));
+        click(seller, TEN_LESS);
+        isChosen(seller, EMERALD);
+        click(seller, ONE_MORE);
+        isChosen(seller, EMERALD.asQuantity(2));
+        // The same slot again only selects it
+        choose(seller, EMERALD_SLOT, "PICKUP");
+        isChosen(seller, EMERALD.asQuantity(2));
+        click(seller, ALL);
         hasEverything(seller);
         // What the window shows is only a copy; SWAP is the key for the first slot of the hotbar
         for (String kind : List.of("PICKUP", "QUICK_MOVE", "SWAP", "THROW", "PICKUP_ALL")) {
@@ -259,6 +290,67 @@ final class AuctionWindowChecks {
         dialog(seller, "1 von").press("noch");
         dialog(seller, "Zurücknehmen").press("Zurücknehmen");
         seller.reads("zurückgenommen");
+    }
+
+    private void sellsPackages(BedrockPlayer seller) throws Exception {
+        openWindow(seller);
+        choose(seller, DIAMOND_SLOT, "PICKUP");
+        click(seller, ONE_LESS);
+        choose(seller, EMERALD_SLOT, "PICKUP");
+        click(seller, ONE_LESS);
+        click(seller, ONE_LESS);
+        typePrice(seller, "200");
+        isChosen(seller, DIAMOND.asQuantity(DIAMONDS - 1), EMERALD.asQuantity(EMERALDS - 2));
+        click(seller, OFFER);
+        dialog(seller, "Anbieten").press("Anbieten");
+        seller.reads("steht im Auktionshaus");
+        // The rest stays where it was
+        has(seller, DIAMOND, 1);
+        has(seller, EMERALD, 2);
+        seller.client().act(() -> {
+            is(DIAMOND, seller.player().getInventory().getItem(DIAMOND_SLOT));
+            is(EMERALD.asQuantity(2), seller.player().getInventory().getItem(EMERALD_SLOT));
+            return true;
+        });
+
+        openChange(seller);
+        isChosen(seller, DIAMOND.asQuantity(DIAMONDS - 1), EMERALD.asQuantity(EMERALDS - 2));
+        click(seller, ONE_LESS);
+        choose(seller, EMERALD_SLOT, "PICKUP");
+        typePrice(seller, "150");
+        click(seller, OFFER);
+        BedrockForm sure = dialog(seller, "Was du herausnimmst");
+        // Something else is there now: nothing at all happens
+        put(seller, EMERALD_SLOT, EMERALD);
+        sure.press("Angebot ändern");
+        seller.reads("nicht mehr da");
+        has(seller, EMERALD, 1);
+        put(seller, EMERALD_SLOT, EMERALD.asQuantity(2));
+        seller.forget();
+        sure.press("Angebot ändern");
+        seller.reads("ist geändert");
+        has(seller, DIAMOND, 1);
+        has(seller, EMERALD, 0);
+        // He has not seen what it is now
+        put(seller, EMERALD_SLOT, EMERALD.asQuantity(2));
+        seller.forget();
+        sure.press("Angebot ändern");
+        seller.reads("Nicht geändert");
+        has(seller, EMERALD, 0);
+
+        openChange(seller);
+        isChosen(seller, DIAMOND.asQuantity(DIAMONDS - 2), EMERALD.asQuantity(EMERALDS - 2), EMERALD.asQuantity(2));
+        click(seller, BACK);
+        dialog(seller, "1 von").press("noch");
+        dialog(seller, "Zurücknehmen").press("Zurücknehmen");
+        seller.reads("zurückgenommen");
+    }
+
+    private static void openChange(BedrockPlayer seller) throws Exception {
+        seller.command("auction own");
+        dialog(seller, "1 von").press("noch");
+        dialog(seller, "Zurücknehmen").press("Ändern");
+        seesWindow(seller);
     }
 
     private void searches(BedrockPlayer seller) throws Exception {

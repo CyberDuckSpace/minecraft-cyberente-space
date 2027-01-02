@@ -34,7 +34,8 @@ unter dem alten Schlüssel.
 | `space_vehicle_controls` | `space` | ja | [Steuerung](../features/vehicles.md) je Spieler |
 | `space_vehicle_backups` | `space` | – | Sicherungen eben hingestellter Fahrzeuge |
 | `space_race_times` | `space` | ja | Bestzeiten |
-| `space_auction` | `bank` | – | eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item. Abgelaufene gibt der Server zurück, auf dem sie eingestellt wurden |
+| `space_auction` | `bank` | – | eine Zeile je Angebot, sie bleibt nach dem Ende ohne die Items. Abgelaufene gibt der Server zurück, auf dem sie eingestellt wurden. Pakete und geänderte Angebote stehen als `LISTED` und `HELD` statt `OPEN` und `RESERVED`: Ältere Versionen an derselben Datenbank zeigen und verkaufen sie nicht |
+| `space_auction_changes` | `bank` | – | was Verkäufer an Angeboten geändert haben, damit jede Änderung nur einmal zählt |
 | `space_race_stakes` | `bank` | ja | Einsätze von Rennen und Runden; `kind` sagt, wovon, leer heißt Rennen |
 | `space_payouts` | `bank` | ja | Geld, das Spieler noch bekommen |
 

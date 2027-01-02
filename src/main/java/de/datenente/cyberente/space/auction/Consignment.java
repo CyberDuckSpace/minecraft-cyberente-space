@@ -25,7 +25,10 @@ package de.datenente.cyberente.space.auction;
 
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.storage.StoredItems;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -34,53 +37,32 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An item on its way from a player into an offer. It is saved on the player, so in the same file as the inventory: either
- * the inventory has the item or the consignment. It is taken off only when the database has the offer, and handed in again
- * after a crash or without a database.
+ * Items on their way from a player into a new offer.
  *
  * @param id also of the offer, so there is never a second one
- * @param item as {@link StoredItems#write} makes it
- * @param kind the type of the item
- * @param search its names in small letters
- * @param base the station where the item goes if nobody buys it
+ * @param base the station where the items go if nobody buys them
  */
-public record Consignment(
-        UUID id,
-        UUID seller,
-        String sellerName,
-        byte[] item,
-        String kind,
-        String search,
-        int amount,
-        long price,
-        String base) {
+public record Consignment(UUID id, UUID seller, String sellerName, Goods goods, long price, String base)
+        implements Handover {
 
-    private static final NamespacedKey CONSIGNMENT = SpaceKeys.of("auction_consignment");
-    private static final NamespacedKey ID = SpaceKeys.of("id");
+    private static final NamespacedKey SINGLE = SpaceKeys.of("auction_consignment");
+
+    /** Versions before packages would only take the first stack out of it. They do not know this key and leave it alone. */
+    private static final NamespacedKey PACKAGE = SpaceKeys.of("auction_package");
+
     private static final NamespacedKey NAME = SpaceKeys.of("name");
     private static final NamespacedKey ITEM = SpaceKeys.of("item");
     private static final NamespacedKey PRICE = SpaceKeys.of("price");
     private static final NamespacedKey BASE = SpaceKeys.of("base");
 
-    public static Consignment create(UUID seller, String sellerName, ItemStack item, long price, String base) {
-        return of(UUID.randomUUID(), seller, sellerName, item, price, base);
-    }
-
-    private static Consignment of(UUID id, UUID seller, String sellerName, ItemStack item, long price, String base) {
+    public static Consignment create(UUID seller, String sellerName, List<ItemStack> items, long price, String base) {
         return new Consignment(
-                id,
+                UUID.randomUUID(),
                 seller,
-                shortened(sellerName, SQLOffer.NAME_LENGTH),
-                StoredItems.write(new ItemStack[] {item}),
-                item.getType().getKey().asString(),
-                shortened(ItemFacts.searchText(item), SQLOffer.SEARCH_LENGTH),
-                item.getAmount(),
+                Goods.shortened(sellerName, SQLOffer.NAME_LENGTH),
+                new Goods(items),
                 price,
                 base);
-    }
-
-    private static String shortened(String text, int length) {
-        return text.length() > length ? text.substring(0, length) : text;
     }
 
     SQLOffer toRow() {
@@ -88,10 +70,7 @@ public record Consignment(
         row.setId(this.id.toString());
         row.setSeller(this.seller.toString());
         row.setSellerName(this.sellerName);
-        row.setItem(this.item);
-        row.setKind(this.kind);
-        row.setSearch(this.search);
-        row.setAmount(this.amount);
+        this.goods.writeTo(row);
         row.setPrice(this.price);
         row.setBase(this.base);
         return row;
@@ -100,40 +79,33 @@ public record Consignment(
     // region Saved on the player
     /** On the player's thread. */
     static @Nullable Consignment of(Player player) {
-        PersistentDataContainer saved =
-                player.getPersistentDataContainer().get(CONSIGNMENT, PersistentDataType.TAG_CONTAINER);
+        PersistentDataContainer saved = Stream.of(SINGLE, PACKAGE)
+                .map(key -> Handover.saved(player, key))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
         if (saved == null) return null;
         String id = saved.get(ID, PersistentDataType.STRING);
         String name = saved.get(NAME, PersistentDataType.STRING);
-        byte[] item = saved.get(ITEM, PersistentDataType.BYTE_ARRAY);
+        byte[] items = saved.get(ITEM, PersistentDataType.BYTE_ARRAY);
         Long price = saved.get(PRICE, PersistentDataType.LONG);
         String base = saved.get(BASE, PersistentDataType.STRING);
-        if (id == null || name == null || item == null || price == null || base == null) return null;
-        return of(
-                UUID.fromString(id),
-                player.getUniqueId(),
-                name,
-                StoredItems.list(item).getFirst(),
-                price,
-                base);
+        if (id == null || name == null || items == null || price == null || base == null) return null;
+        return new Consignment(
+                UUID.fromString(id), player.getUniqueId(), name, new Goods(StoredItems.list(items)), price, base);
     }
 
-    void save(Player player) {
-        PersistentDataContainer data = player.getPersistentDataContainer();
-        PersistentDataContainer saved = data.getAdapterContext().newPersistentDataContainer();
-        saved.set(ID, PersistentDataType.STRING, this.id.toString());
+    @Override
+    public NamespacedKey key() {
+        return this.goods.isSingle() ? SINGLE : PACKAGE;
+    }
+
+    @Override
+    public void write(PersistentDataContainer saved) {
         saved.set(NAME, PersistentDataType.STRING, this.sellerName);
-        saved.set(ITEM, PersistentDataType.BYTE_ARRAY, this.item);
+        saved.set(ITEM, PersistentDataType.BYTE_ARRAY, this.goods.bytes());
         saved.set(PRICE, PersistentDataType.LONG, this.price);
         saved.set(BASE, PersistentDataType.STRING, this.base);
-        data.set(CONSIGNMENT, PersistentDataType.TAG_CONTAINER, saved);
-    }
-
-    /** Only this one. */
-    void clear(Player player) {
-        Consignment saved = of(player);
-        if (saved != null && saved.id.equals(this.id))
-            player.getPersistentDataContainer().remove(CONSIGNMENT);
     }
     // endregion
 }

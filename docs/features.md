@@ -83,7 +83,7 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 🛒 [Shop](features/trade.md#shop) | Kaufen bei Nova, verkaufen bei Vega | `/shop` | `shop`, `selling`, `stationShops`, `ownGear` |
-| 🔨 [Auktionshaus](features/trade.md#auktionshaus) | Stapel zum festen Preis an andere verkaufen | `/auction` | `auction` |
+| 🔨 [Auktionshaus](features/trade.md#auktionshaus) | Items und Pakete zum festen Preis an andere verkaufen | `/auction` | `auction` |
 | 🚚 [Abholaufträge](features/trade.md#abholaufträge) | Fracht von anderen Spielern liefern lassen | `/auction` | `pickupOrders` |
 
 ## [Weiteres](features/more.md)

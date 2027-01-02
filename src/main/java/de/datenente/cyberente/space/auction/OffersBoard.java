@@ -73,7 +73,7 @@ final class OffersBoard implements StationBoard.Content {
         this.money
                 .get()
                 .ifPresent(service -> newest.forEach(offer -> lines.add(this.messages.text(
-                        "auction.board.offer", this.facts.label(offer.item()), service.text(offer.price())))));
+                        "auction.board.offer", this.facts.label(offer.items()), service.text(offer.price())))));
         lines.add(this.messages.text("auction.board.click"));
         return Component.join(JoinConfiguration.newlines(), lines);
     }
