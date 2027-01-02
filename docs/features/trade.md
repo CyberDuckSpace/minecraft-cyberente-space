@@ -26,7 +26,9 @@ Spieler verkaufen sich gegenseitig ganze Stapel zum festen Preis, ohne Gebote: `
 - **Tafel:** In der [Handelshalle](worlds.md#hallen-und-äußerer-ring) stehen die sechs neuesten Angebote, ein Klick öffnet das Auktionshaus.
 - **Kaufen:** sortiert nach neu, billig, Stückpreis oder teuer, nach Sorte oder mit Suche. Vor dem Bezahlen steht alles da: echter Typ neben einem eigenen Namen, Verzauberungen, Haltbarkeit,
   Inhalt von Shulkerkisten. Gekauftes liegt im Lager der Station oder Nebenbasis, die man auswählt.
-- **Verkaufen** geht in der Space Station und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht.
+- **Verkaufen:** Im Fenster unten ein Item anklicken oder antippen, Preis eingeben, anbieten. Gebühr und Erlös stehen dabei. Immer der ganze Stapel; er bleibt im Inventar, bis man die letzte Frage
+  bestätigt. `/auction sell <preis>` nimmt das Item in der Hand.
+- **Wo man verkaufen kann:** in der Space Station und auf Welten mit Station, denn dorthin kommt zurück, was niemand kauft. Space Coins und Sachen aus Missionen gehen nicht.
 - **Sicherheit:** Jedes Item ist immer an genau einer Stelle: am Spieler, im Angebot oder im Lager. Nach Absturz oder Ausfall geht ein Kauf dort weiter, wo er war.
 
 ## Abholaufträge

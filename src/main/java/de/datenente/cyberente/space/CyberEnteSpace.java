@@ -398,7 +398,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
         if (this.suits != null) end.now("suit bench", this.suits::closeBench);
-        if (this.trade != null) end.now("station chest", this.trade::closeStationChest);
+        if (this.trade != null) {
+            end.now("station chest", this.trade::closeStationChest);
+            end.now("auction", this.trade::closeAuction);
+        }
         if (this.extras != null) end.now("sidebars", this.extras::close);
         if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
         if (this.suits != null) end.now("suits", this.suits::close);

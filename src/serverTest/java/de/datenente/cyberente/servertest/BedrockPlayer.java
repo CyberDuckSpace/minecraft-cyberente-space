@@ -84,6 +84,11 @@ final class BedrockPlayer implements AutoCloseable {
         return player;
     }
 
+    /** A player on Java who can answer: his dialogs work the same. Only {@link #form} checks what Bedrock needs. */
+    static BedrockPlayer onJava(TestPlayer client) {
+        return new BedrockPlayer(client);
+    }
+
     TestPlayer client() {
         return this.client;
     }

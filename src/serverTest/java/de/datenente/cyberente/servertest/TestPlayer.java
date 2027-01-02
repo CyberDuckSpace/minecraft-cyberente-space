@@ -328,7 +328,8 @@ final class TestPlayer implements AutoCloseable {
         return player().getOpenInventory().getTopInventory();
     }
 
-    private void click(int slot, String kind) throws ReflectiveOperationException {
+    /** @param kind of the game, for example {@code THROW}; on his thread */
+    void click(int slot, String kind) throws ReflectiveOperationException {
         Object handle = handle();
         Object menu = field(handle.getClass(), "containerMenu").get(handle);
         Object click = create(

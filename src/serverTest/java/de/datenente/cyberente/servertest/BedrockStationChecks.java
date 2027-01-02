@@ -185,6 +185,10 @@ final class BedrockStationChecks {
         return player.client().act(() -> player.player().getOpenInventory().getType() == type);
     }
 
+    void sees(BedrockPlayer player, InventoryType type) throws Exception {
+        eventually(() -> isOpen(player, type), "no " + type + "; chat: " + player.chat());
+    }
+
     int count(BedrockPlayer player, Material type) throws Exception {
         return player.client().act(() -> player.client().count(ItemStack.of(type)));
     }

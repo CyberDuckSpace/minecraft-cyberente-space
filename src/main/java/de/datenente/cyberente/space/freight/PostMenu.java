@@ -181,10 +181,11 @@ final class PostMenu {
                     List.of(range),
                     this.messages.text("freight.post.wage"),
                     wage -> {
-                        if (wage < lowest || wage > this.limits.maxWage())
-                            player.sendMessage(this.messages.shownTo(player, range));
-                        else confirm(player, draft.with(wage), lowest);
-                    });
+                        boolean isAllowed = wage >= lowest && wage <= this.limits.maxWage();
+                        if (!isAllowed) player.sendMessage(this.messages.shownTo(player, range));
+                        confirm(player, isAllowed ? draft.with(wage) : draft, lowest);
+                    },
+                    clicker -> confirm(clicker, draft, lowest));
         });
     }
     // endregion

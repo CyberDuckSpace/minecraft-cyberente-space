@@ -44,7 +44,7 @@
 | `/game race reset` | – | Bringt dich mit dem Auto zum letzten Tor | `cyberente.race` | alle |
 | `/npc create <lucky\|recipes\|race>` | – | Stellt einen weiteren Felix, eine Tilda oder einen Turbo auf; ein Klick führt zum Spiel | `cyberente.npc` | OP |
 | `/auction` | – | Öffnet das Auktionshaus: alle Angebote, nach Sorte, suchen, verkaufen, eigene Angebote, Abholaufträge. Ist nur `pickupOrders` an, öffnet es die Aufträge | `cyberente.auction` | alle |
-| `/auction sell [preis]` | – | Bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Nur in der Space Station und auf Welten mit einer Station | `cyberente.auction` | alle |
+| `/auction sell [preis]` | – | Mit Preis: bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Ohne Preis: öffnet das Fenster zum Verkaufen. Nur in der Space Station und auf Welten mit einer Station | `cyberente.auction` | alle |
 | `/auction search [name]` | – | Sucht im englischen Namen (`diamond`) und im eigenen Namen vom Amboss | `cyberente.auction` | alle |
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |

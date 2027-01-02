@@ -40,6 +40,12 @@ final class BedrockStorageChecks {
 
     private static final int[] SHARED_CHEST = {9, 18};
 
+    // See SellWindow
+    private static final int PRICE = 14;
+    private static final int OFFER = 16;
+
+    private static final int SOME_TICKS = 300;
+
     private final SpaceServerTest server;
     private final BedrockStationChecks station;
 
@@ -123,25 +129,36 @@ final class BedrockStorageChecks {
             player.player().getInventory().setHeldItemSlot(0);
             return true;
         });
+        searches(player);
         player.command("auction");
         player.form("Auktionshaus").press("Verkaufen");
+        this.station.sees(player, InventoryType.CHEST);
+        tap(player, player.client().act(() -> player.client().ownSlot(0)));
+        tap(player, PRICE);
         // Nothing typed
         player.form("Preis für alles").close();
-        player.noForm();
-        player.command("auction");
-        player.form("Auktionshaus").press("Verkaufen");
+        this.station.sees(player, InventoryType.CHEST);
+        is(3, shown(player), "the choice is gone");
+        tap(player, PRICE);
         player.form("Preis für alles").type("text", "viel").press("Weiter");
         player.reads("kein Betrag");
-        player.command("auction");
-        player.form("Auktionshaus").press("Verkaufen");
+        this.station.sees(player, InventoryType.CHEST);
+        tap(player, PRICE);
         player.form("Preis für alles").type("text", "100").press("Weiter");
+        this.station.sees(player, InventoryType.CHEST);
+        tap(player, OFFER);
         BedrockForm sure = player.form("Anbieten");
         sure.close();
-        player.form("Auktionshaus");
+        this.station.sees(player, InventoryType.CHEST);
+        is(3, shown(player), "the choice is gone");
+        player.client().act(() -> {
+            player.closeWindow();
+            return true;
+        });
         is(3, this.station.count(player, Material.DIAMOND), "gone without a yes");
         sure.press("Anbieten");
         player.reads("steht im Auktionshaus");
-        is(0, this.station.count(player, Material.DIAMOND), "still in the hand");
+        is(0, this.station.count(player, Material.DIAMOND), "still in the inventory");
         sure.press("Anbieten");
         this.station.give(player, ItemStack.of(Material.DIAMOND, 3));
         // Of another base, with the same in the hand again
@@ -174,6 +191,35 @@ final class BedrockStorageChecks {
         player.reads("gibt es nicht mehr");
         is(3, this.station.count(player, Material.DIAMOND), "of the seller");
         eventually(() -> balance(player) > MONEY, "the seller is not paid");
+    }
+
+    /** There is no button back: an empty field and the X lead there. */
+    private void searches(BedrockPlayer player) throws Exception {
+        player.command("auction");
+        player.form("Auktionshaus").press("Suchen");
+        BedrockForm search = player.form("englischen Namen");
+        is(1, search.buttons().size(), "buttons next to the field");
+        search.close();
+        player.form("Auktionshaus").press("Suchen");
+        player.form("englischen Namen").type("text", "gibtesnicht").press("Weiter");
+        player.form("Es gibt nichts").press("Zurück");
+        player.form("englischen Namen").press("Weiter");
+        player.form("Auktionshaus");
+    }
+
+    private static void tap(BedrockPlayer player, int slot) throws Exception {
+        player.forget();
+        player.client().act(() -> {
+            player.client().click(slot);
+            return true;
+        });
+        // The click is done in the tick after
+        Thread.sleep(SOME_TICKS);
+    }
+
+    /** How many diamonds the window for selling shows. */
+    private static int shown(BedrockPlayer player) throws Exception {
+        return player.client().act(() -> TestPlayer.count(player.client().window(), ItemStack.of(Material.DIAMOND)));
     }
     // endregion
 }
