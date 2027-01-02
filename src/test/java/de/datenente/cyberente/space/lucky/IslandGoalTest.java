@@ -49,8 +49,9 @@ class IslandGoalTest {
         double z = island.top().z() + 0.5;
         assertTrue(IslandGoal.isOn(island, new Location(null, x, y, z)));
         assertTrue(IslandGoal.isOn(island, new Location(null, x + island.radius(), y, z)));
+        assertTrue(IslandGoal.isOn(island, new Location(null, x, y + 7, z)), "on its tree");
         assertFalse(IslandGoal.isOn(island, new Location(null, x + island.radius() + 2, y, z)));
         assertFalse(IslandGoal.isOn(island, new Location(null, x, y + 20, z)));
-        assertFalse(IslandGoal.isOn(island, new Location(null, x, y - 20, z)));
+        assertFalse(IslandGoal.isOn(island, new Location(null, x, y - 4, z)));
     }
 }

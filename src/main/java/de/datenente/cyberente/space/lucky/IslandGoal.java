@@ -44,8 +44,11 @@ final class IslandGoal implements RoundGoal {
     private static final About ABOUT =
             new About("lucky.round.island", "lucky.round.island-hint", Material.SPYGLASS, RoundRule.FIRST, 15);
 
-    /** Above and below its surface, somebody may have built or dug there. */
-    private static final int HEIGHT = 4;
+    /** Above its surface, up to the top of a tree. */
+    private static final int ABOVE = 8;
+
+    /** Below its surface, if somebody has dug there. */
+    private static final int BELOW = 2;
 
     private final Messages messages;
 
@@ -88,6 +91,7 @@ final class IslandGoal implements RoundGoal {
     static boolean isOn(Island island, Location place) {
         BlockPos top = island.top();
         double distance = Math.hypot(top.x() + 0.5 - place.getX(), top.z() + 0.5 - place.getZ());
-        return distance <= island.radius() + 0.5 && Math.abs(place.getY() - top.y() - 1) <= HEIGHT;
+        double height = place.getY() - top.y() - 1;
+        return distance <= island.radius() + 0.5 && height >= -BELOW && height <= ABOVE;
     }
 }
