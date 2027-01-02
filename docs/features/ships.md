@@ -22,7 +22,8 @@ vorne ist.
 ## Fliegen und reisen
 
 - **Fliegen:** W/S, A/D, Leertaste hoch, Sprinten runter; Bedrock lenkt mit dem Blick.
-- **Aussteigen in der Luft:** Spieler und leeres Schiff fallen schnell und werden kurz vor dem Boden abgefangen. Über dem Leeren steht ein leeres Schiff nach fünf Sekunden am
+- **Aussteigen in der Luft:** Spieler und leeres Schiff fallen schnell und werden kurz vor dem Boden abgefangen. Über dem Spieler öffnet sich dort bis zur Landung ein
+  Fallschirm aus Wolle, auf Bedrock nur ein Block Wolle. Über dem Leeren steht ein leeres Schiff nach fünf Sekunden am
   Spawn. Es sinkt nie auf Fahrzeuge oder Spieler, sondern fliegt auf freien Boden daneben.
 - **Reisen** (nicht mit Flugzeugen): „Reiseziel“ in der Leiste oder ein Flug an den Rand des Himmels öffnet die Auswahl der Welten. Das Schiff wechselt mit allen an Bord die Welt
   und landet von selbst auf einem freien Landeplatz, auf der Erde am Spawn oder daneben. Noch einmal „Reiseziel“ bricht den Start ab.
