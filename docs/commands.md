@@ -17,7 +17,7 @@
 | `/mission share [Mission]` | `/mis share` | Eine eigene laufende Mission mit der Party teilen, ohne Angabe die aktive; gemeinsam oder jeder für sich. Der Stand bleibt ([Regeln](features/missions.md#missionen-in-der-party)) | `cyberente.missions` | alle |
 | `/mission level` | `/mis level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
 | `/mission admin show <Spieler>` | `/mis admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
-| `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es wie immer beim Missionsleiter | `cyberente.missions.admin` | OP |
+| `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es [wie immer](features/missions.md#belohnung-ins-lager), nach `give` beim Missionsleiter | `cyberente.missions.admin` | OP |
 | `/mission admin cancel\|fail <Spieler> <Mission> [confirm]` | – | Abbrechen (ohne Pause) oder scheitern lassen (mit Pause), bei der Mission der Party für alle. Ohne `confirm` steht nur da, was verloren geht | `cyberente.missions.admin` | OP |
 | `/mission admin unlock\|lock <Spieler> <Mission>` | – | Mission ohne ihre Bedingungen freischalten oder das zurücknehmen | `cyberente.missions.admin` | OP |
 | `/mission admin pause <Spieler> <Mission> <Minuten>` | – | Pause der Mission ändern, 0 bis 5; 0 beendet sie | `cyberente.missions.admin` | OP |
@@ -53,6 +53,8 @@
 | `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |
 | `/bases <base>` | `/base <base>` | Menü der Basis, z. B. `space_station`, `moon_station`, `aurora` oder `quakenburg`: was sie ist, Kompass, Warp und was es dort gibt. Die Konsole liest es als Text | `cyberente.bases` | alle |
 | `/bases <base> compass` | `/base <base> compass` | Macht die Basis ohne Menü zu deinem [Ziel](features/stations.md#ziel-und-kompass) | `cyberente.bases` | alle |
+| `/bases admin chest assign <base>` | `/base admin chest` | Die Kiste oder Endertruhe im Blick wird zur [Lagerkiste](features/stations.md#lager) dieser Basis. Sie muss leer sein | `cyberente.bases.admin` | OP |
+| `/bases admin chest release` | `/base admin chest` | Macht sie wieder zur normalen Kiste | `cyberente.bases.admin` | OP |
 | `/bases quakenburg tour` | `/base quakenburg tour` | Startet Fridolins Führung, nur in der Stadt. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
