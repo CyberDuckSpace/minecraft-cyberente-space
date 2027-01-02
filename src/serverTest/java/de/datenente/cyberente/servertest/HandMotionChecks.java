@@ -31,6 +31,7 @@ import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.guns.GunHold;
 import de.datenente.cyberente.space.guns.LaserGun;
+import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -136,6 +137,7 @@ final class HandMotionChecks {
                 takesUp(guns, java, bedrock);
                 takesUp(guns, bedrock, java);
                 isNoCrossbow(java);
+                shootsOn(java);
             } finally {
                 HandlerList.unregisterAll(hold);
                 scheduler.shutdown();
@@ -189,6 +191,23 @@ final class HandMotionChecks {
             isTrue(other.useItemInHand() == Event.Result.DENY, "the other hand shoots an arrow");
             return true;
         });
+    }
+
+    /** One click, and the SMG shoots until the button must be up; then it can start again. */
+    private void shootsOn(TestPlayer player) throws Exception {
+        ItemStack smg = BatteryChecks.give(LaserSmg.ID);
+        for (int burst = 1; burst <= 2; burst++) {
+            player.act(() -> {
+                player.player().getInventory().setItemInMainHand(smg);
+                player.forgetPackets();
+                click(player.player(), Action.RIGHT_CLICK_AIR, null);
+                return true;
+            });
+            Thread.sleep(1000);
+            String seen = player.act(() -> player.content("ClientboundCooldownPacket"));
+            isTrue(seen.split("laser_smg", -1).length > 2, "no burst number " + burst + ": " + seen);
+            isTrue(!player.act(() -> player.player().hasCooldown(smg)), "it goes on for ever");
+        }
     }
 
     private List<Float> shot(TestPlayer player, TestPlayer other) throws Exception {

@@ -40,6 +40,9 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 | `laser_gun` | `damage` | `damage`: Schaden je Schuss, 2 sind ein Herz | 6–20 | 6 | 10 |
 | | `range` | `range`: Blöcke | 32–80 | 32 | 7 |
 | | `pause` | `pauseTicks`: Pause zwischen zwei Schüssen, 20 sind eine Sekunde | 10–15 | 15 | 5 |
+| `laser_smg` | `damage` | wie bei `laser_gun` | 1,6–4 | 1,6 | 10 |
+| | `range` | wie bei `laser_gun` | 24–48 | 24 | 7 |
+| | `pause` | wie bei `laser_gun` | 2–4 | 4 | 2 |
 | `laser_rifle` | `damage` | wie bei `laser_gun` | 14–30 | 14 | 10 |
 | | `range` | wie bei `laser_gun` | 64–128 | 64 | 7 |
 | | `pause` | wie bei `laser_gun` | 20–50 | 50 | 10 |
@@ -79,6 +82,7 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 | Gerät | `usesPerCharge` | `usesUntilWorn` | `usesPerDurability` |
 |---|---|---|---|
 | `laser_gun` | 300 | 3000 | – |
+| `laser_smg` | 900 | 9000 | – |
 | `laser_rifle` | 120 | 1200 | – |
 | `mining_drill` | 1600 | 16000 | – |
 | `mining_laser` | 2000 | 20000 | – |

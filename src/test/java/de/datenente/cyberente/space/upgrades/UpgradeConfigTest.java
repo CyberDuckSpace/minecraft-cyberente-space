@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.upgrades;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -284,10 +285,20 @@ class UpgradeConfigTest {
         assertTrue(pause.figures().getFirst().limit() > 10);
     }
 
+    /** Only the SMG hits again that fast, see {@link GunPower#isRapid}. */
+    @Test
+    void onlyTheSmgIsRapid() {
+        assertTrue(SmgPower.USUAL.isRapid());
+        assertFalse(GunPower.USUAL.isRapid());
+        assertFalse(strongest(GunPower.DEVICE, Levels.single(10), GunPower::of).isRapid());
+        assertEquals(new GunPower(4, 48, 2), strongest(SmgPower.DEVICE, Levels.single(10), SmgPower::of));
+    }
+
     @Test
     void withoutLevelsAllIsAsBefore() {
         assertEquals(new GunPower(6, 32, 15), GunPower.USUAL);
         assertEquals(new GunPower(14, 64, 50, 0), RiflePower.USUAL);
+        assertEquals(new GunPower(1.6, 24, 4), SmgPower.USUAL);
         assertEquals(new GravityPower(12, 1, 1.5, 1), GravityPower.USUAL);
         assertEquals(8, GravityPower.USUAL.hold(), 1e-9);
         assertEquals(14, GravityPower.USUAL.breaking());

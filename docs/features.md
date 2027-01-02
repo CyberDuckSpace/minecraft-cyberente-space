@@ -64,7 +64,7 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
-| 🔫 [Waffen](features/combat.md#waffen) | Laser Gun, Lasergewehr, Monster mit dem Gravitationslaser | – | `guns` |
+| 🔫 [Waffen](features/combat.md#waffen) | Laser Gun, Laser-SMG, Lasergewehr, Monster mit dem Gravitationslaser | – | `guns` |
 | ⬆️ [Aufrüsten](features/tools.md#aufrüsten) | Waffen, Mining-Geräte und Strahlen, jeder Wert mit eigenen Stufen | Upgrade-Bank | `upgrades` |
 | ⚔️ [Kampf-Sachen](features/combat.md#kampf-sachen) | Energieklinge, Energieschild, Ration und Med-Kit | – | `combatGear` |
 

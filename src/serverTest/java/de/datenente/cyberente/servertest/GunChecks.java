@@ -46,6 +46,7 @@ import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.upgrades.Price;
+import de.datenente.cyberente.space.upgrades.SmgPower;
 import de.datenente.cyberente.space.upgrades.Track;
 import de.datenente.cyberente.space.upgrades.Track.Step;
 import de.datenente.cyberente.space.vehicles.CarViewers;
@@ -138,6 +139,10 @@ final class GunChecks {
         this.server.check("out of a zone only monsters are hit", () -> {
             LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_GUN);
             this.server.at(this.floor, () -> leavesZone(shot));
+        });
+        this.server.check("every shot of an SMG counts, and pushes nobody", () -> {
+            LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_SMG);
+            this.server.at(this.floor, () -> hitsFast(shot));
         });
         this.server.check("a rifle shoots through targets, but not through walls and into zones", () -> {
             LaserShot shot = new LaserShot(rules, bolts(scheduler), GunStyle.LASER_RIFLE);
@@ -258,6 +263,28 @@ final class GunChecks {
         } finally {
             this.firstBorder = -Double.MAX_VALUE;
             for (Entity entity : new Entity[] {shooter, target, cow}) entity.remove();
+        }
+        return true;
+    }
+
+    /** Three in one tick, while the target is still safe from another hit. */
+    private boolean hitsFast(LaserShot shot) {
+        Husk shooter = holder();
+        Husk target = mob(Husk.class, 6);
+        target.getAttribute(Attribute.ARMOR).setBaseValue(0);
+        double full = target.getHealth();
+        try {
+            target.setNoDamageTicks(15);
+            Vector motion = target.getVelocity();
+            Location aim = LaserShot.aim(shooter.getEyeLocation(), target);
+            for (int i = 0; i < 3; i++) isTrue(shot.fire(shooter, aim, SmgPower.USUAL), "shot " + i + " does nothing");
+            double lost = full - target.getHealth();
+            isTrue(Math.abs(lost - 3 * SmgPower.USUAL.damage()) < 0.01, "lost " + lost);
+            isTrue(target.getVelocity().equals(motion), "pushed away: " + target.getVelocity());
+            isTrue(target.getNoDamageTicks() == 15, "others hit more often: " + target.getNoDamageTicks());
+        } finally {
+            shooter.remove();
+            target.remove();
         }
         return true;
     }

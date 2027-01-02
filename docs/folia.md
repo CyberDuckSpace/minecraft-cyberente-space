@@ -66,7 +66,7 @@ In welchem Thread was läuft. Grundlagen: [Folia-Doku von CyberEnte](https://git
 
 | Aufgabe | Thread | Klasse |
 |---|---|---|
-| Laser Gun, Lasergewehr, Suche des Gravitationslasers | im Klick; der Strahl geht in Stücken von 4 Blöcken und endet an der Grenze der eigenen Region | `guns/`, `combat/RegionRay` |
+| Laser Gun, Laser-SMG, Lasergewehr, Suche des Gravitationslasers | im Klick; der Strahl geht in Stücken von 4 Blöcken und endet an der Grenze der eigenen Region | `guns/`, `combat/RegionRay` |
 | Monster im Gravitationslaser | Tick am Monster, vor dessen eigener Bewegung: Der Laser setzt nur die Geschwindigkeit. Solange es nicht denkt (`setAware(false)`), trägt es `gravity_held`; kommt es so in die Welt (Neustart, Portal), wacht es sofort auf | `gravity/HeldMob`, `HeldMobs` |
 | Bohrer, Mining-Laser | Bohrer und Fläche im `BlockBreakEvent`. Der Laser hat je Spieler einen Task, solange er an ist, höchstens ein Block mit Fläche je Tick, nur in der eigenen Region | `mining/` |
 | Raumanzug, Module | Attribute am Item, ohne Tasks; Crafter im Thread des Blocks. Nur wer Nachtsicht, Schild, Magnet oder Jetpack trägt, hat einen Task (alle 10 Ticks, im Flug alle 2). Scanner und Magnet lesen nur die eigene Region | `suit/` |

@@ -4,17 +4,19 @@
 
 ## Waffen
 
-Mit `guns`, aus dem Shop oder dem Missionsleiter, das Lasergewehr auch von der [Werkbank](../recipes.md).
+Mit `guns`, aus dem Shop oder dem Missionsleiter, Laser-SMG und Lasergewehr auch von der [Werkbank](../recipes.md).
 
 | | Java | Bedrock |
 |---|---|---|
-| Laser Gun, Lasergewehr: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
+| Laser Gun, Laser-SMG, Lasergewehr: schießen | Rechtsklick, halten schießt weiter | Tippen oder Linksklick |
 | Gravitationslaser: Monster packen | Rechtsklick, bis 12 Blöcke weit | Tippen oder Linksklick |
 | Monster wegschleudern | Linksklick | Tippen oder Linksklick |
 | Monster loslassen | Rechtsklick | Schleichen und tippen |
 | Abstand (bis 8 Blöcke) | Schleichen und Mausrad | Schleichen und den Platz wechseln |
 
 - **Laser Gun:** 3 Herzen, 32 Blöcke weit, alle 0,75 Sekunden ein Schuss, ohne Munition. Blöcke bleiben ganz.
+- **Laser-SMG:** 0,8 Herzen, 24 Blöcke weit, fünf Schüsse in der Sekunde, mit allen Stufen zehn. Sie schießt, solange die Taste unten ist (`guns/AutoFire`), auf Bedrock je Tippen einen kurzen
+  Feuerstoß. Jeder Schuss zählt, auch wenn das Ziel gerade erst getroffen wurde, und stößt niemanden weg. Andere Angriffe treffen dadurch nicht öfter.
 - **Lasergewehr:** 7 Herzen, 64 Blöcke weit, alle 2,5 Sekunden ein Schuss. Mit Durchschuss trifft es auch Ziele dahinter, bis zum ersten Block oder Ziel, das keinen Schaden nimmt.
 - **Wen beide treffen:** Monster, wilde Tiere und Spieler, keine Dorfbewohner und keine gezähmten Tiere. Nicht in geschützten Zonen und in der Space Station, und niemanden aus der eigenen
   Party, solange dort „Mitglieder können sich verletzen“ aus ist; durch sie geht der Strahl hindurch. Wer selbst in einer geschützten Zone steht, trifft draußen nur Monster. Der Schaden ist

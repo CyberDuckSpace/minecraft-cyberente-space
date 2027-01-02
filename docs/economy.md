@@ -52,14 +52,14 @@ in den Missionen.
 | **Flugzeuge** | Sportflugzeug 1500 · Reiseflugzeug 2500 · Frachtflugzeug 4000 · Kampfflugzeug 7000 |
 | **Frachtboxen** | klein 100 · groß 250 |
 | **Flaggen** (`flagShop`) | klein 150 · mittel 300 · groß 600 |
-| **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Lasergewehr 1200 · Med-Kit 35 · 8 Raketen 30 |
+| **Kampf** | Energieklinge 120 · Energieschild 150 · Laser Gun 200 · Laser-SMG 500 · Lasergewehr 1200 · Med-Kit 35 · 8 Raketen 30 |
 | **Kampf ohne `combatGear` und `guns`** | Eisenschwert 12 · Schild 10 · Bogen 10 · 32 Pfeile 8 · goldener Apfel 25 |
 | **Raumanzug und Kampfanzug** (Helm, Oberteil, Hose, Stiefel) | Leder 30, 50, 45, 25 = 150 · Kette 55, 80, 70, 45 = 250 · Kupfer 85, 130, 115, 70 = 400 · Eisen 170, 260, 230, 140 = 800 · Diamant 425, 650, 575, 350 = 2000 · Netherit 850, 1300, 1150, 700 = 4000 |
 | **Module** | 30 bis 400 je Stufe, alle zusammen 4370; wer ein eingebautes verbessert, zahlt nur die nächste Stufe, dazu 278 Mondkristalle, 190 Marserz und 44 Leuchtharz |
 | **Entenmarkt** (Quakenburg) | Seerosentee 3 · Teichkekse 2 · Daunenkissen 6 · Schilfkorb 4 · Messingzahnrad 4 · Kupferfeder 3 · Uhrwerk 12 |
 | **Werkstatt** (Quakenburg) | Umlackieren 10 je Fahrzeug · Reparieren wie überall · Erfindungen in Waren: Federleicht-Schirm 102 · Teichtreter-Stiefel 80 · Aufzieh-Entchen 64 · Quakophon 46 |
 | **Strom** (`battery`, alle Stationen) | Energiezelle 20 · Ladepad 400, in jeder Station, jeder Nebenbasis und in Quakenburg liegt eins kostenlos |
-| **Reparatur** (`battery`, ganz abgenutzt) | Gravitationslaser 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
+| **Reparatur** (`battery`, ganz abgenutzt) | Gravitationslaser 30 · Energieklinge 25 · Laser Gun 40 · Bohrer 50 · Laser-SMG 80 · Lasergewehr und Oberteil mit Jetpack 150 · Mining-Laser 250. Oder ein Fünftel davon in Mondkristallen |
 | **Eigenes Lager** (je Station) | Reihen 50, 100, 150 · zweite Seite 500 |
 | **Stationskiste** (alle zusammen) | kostenlos, 324 Plätze |
 | **Vega zahlt, Space Station und Erde** | 8 Weizen, Karotten oder Kartoffeln 1 · 4 Kohle 1 · 4 Redstone 1 |
@@ -84,7 +84,7 @@ Preis je Stufe in Coins, dazu Mondkristalle, Marserz und Leuchtharz. Material is
 - Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz.
 - Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650.
 
-**Waffen, Mining und Strahlen,** je Wert, je Item oder Schiff. Stufe 8 bis 10 haben nur der Schaden von Laser Gun, Lasergewehr und Energieklinge und das Feuertempo des Lasergewehrs:
+**Waffen, Mining und Strahlen,** je Wert, je Item oder Schiff. Stufe 8 bis 10 haben nur der Schaden von Laser Gun, Laser-SMG, Lasergewehr und Energieklinge und das Feuertempo des Lasergewehrs:
 
 | Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -93,6 +93,6 @@ Preis je Stufe in Coins, dazu Mondkristalle, Marserz und Leuchtharz. Material is
 | Marserz | – | – | 10 | 14 | 18 | 22 | 28 | 34 | 40 | 46 |
 | Leuchtharz | – | – | – | – | – | 6 | 12 | 18 | 24 | 30 |
 
-- Sieben Stufen kosten zusammen 5160, zehn 14660. Teurer, weil sie viel mehr bringen: zwei Stufen Fläche 600 und 1800, drei Stufen Glück 350, 900 und 1800.
+- Sieben Stufen kosten zusammen 5160, zehn 14660. Teurer, weil sie viel mehr bringen: zwei Stufen Fläche 600 und 1800, zwei Stufen Feuertempo der Laser-SMG 350 und 1300, drei Stufen Glück 350, 900 und 1800.
 - Quakophon, drei Stufen: 40, 80 und 160 Coins, dazu 1, 2 und 4 Mondkristalle. Es ist nur Spaß, darum billiger.
-- Alles zusammen: Energieklinge 14660, Laser Gun 21880, Lasergewehr 34690, Gravitationslaser 10880, Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770.
+- Alles zusammen: Energieklinge 14660, Laser Gun 21880, Laser-SMG 21470, Lasergewehr 34690, Gravitationslaser 10880, Traktorstrahl 15480, Bohrer 10610, Mining-Laser 15770.

@@ -103,7 +103,7 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 | `combatSuit` | `suitModules` | alle Anzüge werden [Kampfanzüge](../features/suit.md#kampfanzug). Braucht ein Resource Pack mit dem Kampfanzug | jedes Material wirkt voll, Verbesserungen ruhen |
 | `upgrades` | `suitModules` | [Stufen](../features/tools.md#aufrüsten) für Waffen, Mining-Geräte, Gravitationslaser und Traktorstrahl | übliche Werte, gekaufte Stufen ruhen |
 | `battery` | `suitModules` | [Akku und Abnutzung](../features/tools.md#akku-und-abnutzung) | Geräte halten unbegrenzt, Klinge und Anzug haben ihre normale Haltbarkeit |
-| `guns` | – | [Laser Gun und Lasergewehr](../features/combat.md#waffen), treffen auch Spieler, wenn PvP in der Welt an ist. Mit `gravityLaser` packt der auch Monster | sie schießen nicht, fehlen in Shop, Rezepten und Kampfmissionen |
+| `guns` | – | [Laser Gun, Laser-SMG und Lasergewehr](../features/combat.md#waffen), treffen auch Spieler, wenn PvP in der Welt an ist. Mit `gravityLaser` packt der auch Monster | sie schießen nicht, fehlen in Shop, Rezepten und Kampfmissionen |
 | `lasers` | `moon` | [Abwehr-Laser](../features/worlds.md#abwehr-laser) | schießen nicht, lassen sich abbauen |
 | `gravityLaser` | `missions` | Gravitationslaser und Missionen mit [schwerer Fracht](../features/missions.md#schwere-fracht) | Objekte verschwinden, danach liegen sie wieder am Start |
 | `combatGear` | – | [Klinge, Schild, Ration, Med-Kit](../features/combat.md#kampf-sachen); Laser gehen durch normale Schilde | Sachen aus Minecraft in Shop und Missionen. Die Klinge stößt nicht mehr, das Med-Kit heilt nicht |

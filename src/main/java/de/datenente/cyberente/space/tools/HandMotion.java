@@ -129,8 +129,9 @@ public final class HandMotion {
         int kicked = FIRST_TICK + 2 * KICK_TICKS;
         for (int tick : new int[] {FIRST_TICK, FIRST_TICK + KICK_TICKS, kicked, (kicked + pause) / 2}) {
             float left = 1 - (float) (tick - FIRST_TICK) / pause;
-            boolean isLater = steps.isEmpty() || tick > steps.getLast().delay();
-            if (isLater && tick < pause) steps.add(new Step(tick, left));
+            // The flash also of a gun that is ready again before it
+            if (steps.isEmpty()) steps.add(new Step(tick, WORKS));
+            else if (tick > steps.getLast().delay() && tick < pause) steps.add(new Step(tick, left));
         }
         steps.add(new Step(Math.max(pause, FIRST_TICK + 1), REST));
         return steps;

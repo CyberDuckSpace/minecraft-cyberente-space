@@ -46,6 +46,20 @@ public enum GunStyle {
                     new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.7f),
                     0.7),
             new Noise("minecraft:entity.blaze.shoot", 0.6f, 2f)),
+    /** Short and thin, and quieter, because there are so many. */
+    LASER_SMG(
+            new LaserBolt.Look(
+                    Material.LIME_CONCRETE,
+                    0.05f,
+                    Material.LIME_STAINED_GLASS,
+                    0.11f,
+                    0.9f,
+                    "laser_bolt",
+                    new Particle.DustOptions(Color.fromRGB(0x5BFF3C), 0.5f),
+                    1.2),
+            new Noise("minecraft:entity.blaze.shoot", 0.35f, 2f),
+            new Noise("minecraft:entity.firework_rocket.blast", 0.3f, 2f)),
+
     /** Thicker and longer. Fewer particles for each block, because it reaches further. */
     LASER_RIFLE(
             new LaserBolt.Look(

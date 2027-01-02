@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.tools.HandTool;
 import de.datenente.cyberente.space.upgrades.BeamBoost;
 import de.datenente.cyberente.space.upgrades.Device;
@@ -41,6 +42,7 @@ import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.GunPower;
 import de.datenente.cyberente.space.upgrades.Levels;
 import de.datenente.cyberente.space.upgrades.RiflePower;
+import de.datenente.cyberente.space.upgrades.SmgPower;
 import de.datenente.cyberente.space.upgrades.ValueKind;
 import de.datenente.cyberente.space.vehicles.ShipItems;
 import de.datenente.cyberente.space.vehicles.ShipKind;
@@ -112,8 +114,9 @@ final class UpgradeChecks {
         LaserGun gun = new LaserGun(this.server.texts());
         GravityLaser laser = new GravityLaser(this.server.texts());
         LaserRifle rifle = new LaserRifle(this.server.texts());
+        LaserSmg smg = new LaserSmg(this.server.texts());
         Map<HandTool, Device> tools =
-                Map.of(gun, GunPower.DEVICE, rifle, RiflePower.DEVICE, laser, GravityPower.DEVICE);
+                Map.of(gun, GunPower.DEVICE, smg, SmgPower.DEVICE, rifle, RiflePower.DEVICE, laser, GravityPower.DEVICE);
         for (HandTool tool : tools.keySet()) {
             Device device = tools.get(tool);
             ItemStack plain = tool.create();

@@ -29,6 +29,7 @@ import de.datenente.cyberente.space.combat.gear.CombatItem;
 import de.datenente.cyberente.space.gravity.GravityLaser;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserRifle;
+import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.mining.MiningDrill;
 import de.datenente.cyberente.space.mining.MiningLaser;
 import de.datenente.cyberente.space.missions.gear.Gear;
@@ -52,6 +53,7 @@ public final class Devices {
 
     public Devices(Messages messages) {
         this.kinds.put(DeviceKind.LASER_GUN, new LaserGun(messages)::is);
+        this.kinds.put(DeviceKind.LASER_SMG, new LaserSmg(messages)::is);
         this.kinds.put(DeviceKind.LASER_RIFLE, new LaserRifle(messages)::is);
         this.kinds.put(DeviceKind.MINING_DRILL, new MiningDrill(messages)::is);
         this.kinds.put(DeviceKind.MINING_LASER, new MiningLaser(messages)::is);

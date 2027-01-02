@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.guns;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.BedrockPlayers;
+import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.battery.DeviceKind;
 import de.datenente.cyberente.space.battery.DevicePower;
 import de.datenente.cyberente.space.tools.HandMotion;
@@ -58,6 +59,7 @@ final class GunListener implements Listener {
     private final DevicePower power;
     private final HandMotion motion;
     private final BooleanSupplier enabled;
+    private final AutoFire autoFire;
 
     GunListener(
             Gun gun,
@@ -68,7 +70,8 @@ final class GunListener implements Listener {
             DeviceKind kind,
             DevicePower power,
             HandMotion motion,
-            BooleanSupplier enabled) {
+            BooleanSupplier enabled,
+            TaskScheduler scheduler) {
         this.gun = gun;
         this.shot = shot;
         this.levels = levels;
@@ -78,6 +81,7 @@ final class GunListener implements Listener {
         this.power = power;
         this.motion = motion;
         this.enabled = enabled;
+        this.autoFire = new AutoFire(scheduler, this::fire);
     }
 
     /** Clicks into the air arrive as cancelled. */
@@ -122,23 +126,39 @@ final class GunListener implements Listener {
     }
 
     private void shoot(Player player) {
-        if (player.getGameMode() == GameMode.SPECTATOR || player.isDead()) return;
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (this.levels.at(this.gun.levels(item)).isRapid()) this.autoFire.click(player);
+        else fire(player, true);
+    }
+
+    /** Whether somebody may shoot at all; they read why not. */
+    private boolean isReady(Player player) {
+        if (player.getGameMode() == GameMode.SPECTATOR || player.isDead()) return false;
         if (!this.enabled.getAsBoolean()) {
             player.sendActionBar(this.messages.text("guns.off"));
-            return;
+            return false;
         }
         if (player.isInsideVehicle()) {
             player.sendActionBar(this.messages.text("guns.in-vehicle"));
-            return;
+            return false;
         }
+        return true;
+    }
+
+    /** See {@link AutoFire.Shot}. */
+    private int fire(Player player, boolean isFirst) {
+        // Meanwhile it can be put away
+        if (!this.gun.isHeldBy(player) || !isReady(player)) return AutoFire.Shot.NONE;
         // The same click can arrive several times, a held button goes on clicking
         ItemStack item = player.getInventory().getItemInMainHand();
-        if (player.hasCooldown(item) || !this.power.check(player, item, this.kind)) return;
+        if (isFirst && player.hasCooldown(item)) return AutoFire.Shot.NONE;
+        if (!this.power.check(player, item, this.kind)) return AutoFire.Shot.NONE;
         GunPower strength = this.levels.at(this.gun.levels(item));
         player.setCooldown(item, strength.pause());
         this.shot.fire(player, player.getEyeLocation(), strength);
         this.motion.shoots(player, strength.pause());
         this.power.use(player, item, this.kind, 1);
         this.power.show(player, item, this.kind);
+        return strength.pause();
     }
 }

@@ -107,7 +107,7 @@ final class MissionSetup {
                 this.context.messages(),
                 this.context.features(),
                 rules,
-                new GunModule.Tracks(upgrades.laserGun(), upgrades.laserRifle()),
+                new GunModule.Tracks(upgrades.laserGun(), upgrades.laserSmg(), upgrades.laserRifle()),
                 crystal,
                 this.battery,
                 this.gear.pack()::isAtLeast);

@@ -810,6 +810,12 @@
     "<gray>In geschützten Gebieten trifft es niemanden.</gray>"
   ],
   "guns.rifle.name": "<green>Lasergewehr</green>",
+  "guns.smg.about": [
+    "<gray>Schwach und kurz, aber sehr schnell.</gray>",
+    "<gray>Rechtsklick halten (Bedrock: Tippen): Dauerfeuer</gray>",
+    "<gray>In geschützten Gebieten trifft sie niemanden.</gray>"
+  ],
+  "guns.smg.name": "<green>Laser-SMG</green>",
   "guns.off": "<gray>Die Waffen sind gerade ausgeschaltet.</gray>",
   "mining.drill.info": [
     "<gray>Baut ab wie eine Eisenspitzhacke.</gray>",
