@@ -180,8 +180,10 @@ final class LuckyChecks {
         return this.server.at(start(), () -> {
             List<Material> types = new ArrayList<>();
             for (int x = -START; x <= START; x++) {
-                for (int y = 85; y <= 100; y++) {
-                    for (int z = -START; z <= START; z++) types.add(world().getType(x, y, z));
+                for (int z = -START; z <= START; z++) {
+                    // In the corners the next islands begin, where grass grows
+                    if (Math.hypot(x, z) > START) continue;
+                    for (int y = 85; y <= 100; y++) types.add(world().getType(x, y, z));
                 }
             }
             return types;

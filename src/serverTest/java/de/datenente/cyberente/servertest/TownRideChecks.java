@@ -293,8 +293,7 @@ final class TownRideChecks {
             }
             Location here = first.player().getLocation();
             first.rightClick(Collections.min(
-                    carts,
-                    Comparator.comparingDouble(cart -> cart.getLocation().distanceSquared(here))));
+                    carts, Comparator.comparingDouble(cart -> cart.getLocation().distanceSquared(here))));
             isTrue(
                     first.player().getVehicle() instanceof Pig,
                     "waiting: in " + first.player().getVehicle());
