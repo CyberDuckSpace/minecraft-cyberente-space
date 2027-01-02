@@ -29,6 +29,7 @@ import de.datenente.cyberente.menu.MenuIcon;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
+import de.datenente.cyberente.quickmenu.MenuHandout;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.npc.PackPictures;
@@ -86,6 +87,8 @@ final class ShopMenu {
     private final ShopItems items;
     private final ShopTill till;
     private final Rules rules;
+    /** Every station gives the menu item away, to everybody and without money. */
+    private final MenuHandout gift;
 
     ShopMenu(
             TaskScheduler scheduler,
@@ -95,7 +98,8 @@ final class ShopMenu {
             Supplier<List<ShopGroup>> groups,
             ShopItems items,
             ShopTill till,
-            Rules rules) {
+            Rules rules,
+            MenuHandout gift) {
         this.scheduler = scheduler;
         this.messages = messages;
         this.menus = menus;
@@ -104,6 +108,7 @@ final class ShopMenu {
         this.items = items;
         this.till = till;
         this.rules = rules;
+        this.gift = gift;
     }
 
     /** What the windows show at the top, and where the player is. */
@@ -190,7 +195,18 @@ final class ShopMenu {
                     clicker -> visit(clicker, counter, now -> showGroup(clicker, Shelf.of(group), now)));
             menu.button(counter.sells() ? button : button.withHint(places(group.stations())));
         }
+        if (counter.sells() && this.gift.isFor(player)) {
+            ItemStack picture = this.gift.picture();
+            Component label = this.messages.text("shop.menu.free", picture.effectiveName());
+            menu.button(MenuEntry.of(label, icon(player, picture), clicker -> give(clicker, counter)));
+        }
         this.menus.show(player, menu.build());
+    }
+
+    private void give(Player player, Counter counter) {
+        if (!isAllowed(player)) return;
+        if (!counter.isNear(player)) this.messages.send(player, "shop.too-far");
+        else if (this.gift.isFor(player)) this.gift.give(player);
     }
 
     /** Its symbol or item; the first thing for sale if there is no such item or its feature is off. */

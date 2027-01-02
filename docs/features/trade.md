@@ -11,6 +11,7 @@ Gruppe wählen, Item, Menge: `/shop`, Klick auf Nova oder `/menu`. Einstellen: [
   Figur aus dem Spiel in grüner Kleidung.
 - **Je Station:** Mit `stationShops` hat jede Station ihr eigenes Angebot, mit `ownGear` kauft man das Werkzeug für Missionen selbst. Was ausgeschaltet ist, steht nicht da. Raumanzüge sind nach
   Material sortiert, mit Modulplätzen, Wirkung und Preis des ganzen Anzugs.
+- **Menü-Item:** liegt überall kostenlos dabei, wo man kaufen kann, eins pro Spieler. Es kommt aus CyberEnte und steht nicht in `shop.json`.
 - **Ankauf** (`selling`): Man legt Sachen in das Fenster von **Vega** neben Nova, sieht den Preis an jedem Item und die Summe auf dem Knopf; der Goldbarren unten links zeigt die ganze
   Ankaufsliste. Was man nicht verkauft, kommt beim Schließen zurück, bei vollem Inventar fällt es vor den Spieler. Stirbt er dabei, gehört es zu dem, was er verliert; geht er oder stürzt der
   Server ab, bekommt er es beim nächsten Mal.
