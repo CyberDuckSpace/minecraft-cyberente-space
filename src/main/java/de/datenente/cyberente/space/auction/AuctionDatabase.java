@@ -44,8 +44,8 @@ import org.hibernate.Session;
 import org.hibernate.query.SelectionQuery;
 
 /**
- * The offers of all players. Every step is one transaction that starts with the state of the offer: an item leaves the offer
- * and enters a storage at once, and of two who want the same offer the second one finds it taken. Any number of servers can
+ * The offers of all players. Every step is one transaction that starts with the state of the offer: the items leave the
+ * offer and enter a storage at once, and of two who want the same offer the second one finds it taken or changed. Any number of servers can
  * use it at the same time.
  */
 public final class AuctionDatabase implements HibernateDatabase {
@@ -53,12 +53,7 @@ public final class AuctionDatabase implements HibernateDatabase {
     /** How many offers a page has. */
     static final int PAGE = 14;
 
-    /** As many as a menu has room for. */
-    private static final int MAX_KINDS = 30;
-
     private static final int AT_ONCE = 100;
-
-    private static final List<OfferState> STANDING = List.of(OfferState.OPEN, OfferState.RESERVED);
 
     private final PluginDatabase database;
     private final Payouts payouts;
@@ -68,6 +63,7 @@ public final class AuctionDatabase implements HibernateDatabase {
     /** Key of the bank of this server or group (ADR-074): the offers are seen where the bank is. */
     private final String scope;
 
+    private final OfferChanges changes;
     private final AuctionConfig.Offers limits;
     private final Clock clock;
 
@@ -82,15 +78,13 @@ public final class AuctionDatabase implements HibernateDatabase {
         this.deliveries = deliveries;
         this.server = payouts.server();
         this.scope = payouts.scope();
+        this.changes = new OfferChanges(this.scope, deliveries, limits, clock);
         this.limits = limits;
         this.clock = clock;
     }
 
     /** @param hasMore whether there is another page */
     public record Page(List<Offer> offers, boolean hasMore) {}
-
-    /** @param id a type of item; {@code offers} of it, the cheapest one for {@code price} */
-    record Kind(String id, long offers, long price) {}
 
     @Override
     public HibernateConnection getHibernateConnection() {
@@ -110,17 +104,21 @@ public final class AuctionDatabase implements HibernateDatabase {
     // region Looking
     public CompletableFuture<Page> page(OfferQuery query) {
         return supplyAsync("look for offers", session -> {
-            String hql = "FROM SQLOffer row WHERE row.scope = :scope AND row.state = :open AND row.expires > :now"
-                    + (query.kind() == null ? "" : " AND row.kind = :kind")
-                    + (query.text() == null ? "" : " AND LOCATE(:text, row.search) > 0")
+            String hql = "FROM SQLOffer row WHERE row.scope = :scope AND row.state IN :open AND row.expires > :now"
+                    + (query.kind() == null ? "" : " AND (row.kind = :kind OR LOCATE(:edged, row.kinds) > 0)")
+                    + (query.text() == null
+                            ? ""
+                            : " AND (LOCATE(:text, row.search) > 0 OR LOCATE(:text, row.names) > 0)")
                     + " ORDER BY " + query.sort().order();
             SelectionQuery<SQLOffer> rows = session.createSelectionQuery(hql, SQLOffer.class)
                     .setParameter("scope", this.scope)
-                    .setParameter("open", OfferState.OPEN)
+                    .setParameterList("open", OfferState.FOR_SALE)
                     .setParameter("now", now())
                     .setFirstResult(query.page() * PAGE)
                     .setMaxResults(PAGE + 1);
-            if (query.kind() != null) rows.setParameter("kind", query.kind());
+            if (query.kind() != null) {
+                rows.setParameter("kind", query.kind()).setParameter("edged", Goods.edged(query.kind()));
+            }
             if (query.text() != null) rows.setParameter("text", query.text());
             List<SQLOffer> found = rows.list();
             return new Page(readable(found.stream().limit(PAGE).toList()), found.size() > PAGE);
@@ -128,23 +126,33 @@ public final class AuctionDatabase implements HibernateDatabase {
     }
 
     /** What there is, the most frequent first. */
-    CompletableFuture<List<Kind>> kinds() {
+    CompletableFuture<List<OfferKind>> kinds() {
         return supplyAsync(
                 "look for kinds of offers",
-                session -> session
+                session -> OfferKind.of(session
                         .createSelectionQuery(
-                                "SELECT row.kind, COUNT(*), MIN(row.price) FROM SQLOffer row"
-                                        + " WHERE row.scope = :scope AND row.state = :open AND row.expires > :now"
-                                        + " GROUP BY row.kind ORDER BY COUNT(*) DESC, row.kind",
+                                "SELECT row.kind, row.kinds, COUNT(*), MIN(row.price) FROM SQLOffer row"
+                                        + " WHERE row.scope = :scope AND row.state IN :open AND row.expires > :now"
+                                        + " GROUP BY row.kind, row.kinds",
                                 Object[].class)
                         .setParameter("scope", this.scope)
-                        .setParameter("open", OfferState.OPEN)
+                        .setParameterList("open", OfferState.FOR_SALE)
                         .setParameter("now", now())
-                        .setMaxResults(MAX_KINDS)
                         .list()
                         .stream()
-                        .map(row -> new Kind((String) row[0], (Long) row[1], (Long) row[2]))
-                        .toList());
+                        .map(row -> new OfferKind.Group((String) row[0], (String) row[1], (Long) row[2], (Long) row[3]))
+                        .toList()));
+    }
+
+    /** As it is now; empty if nobody can buy it at the moment. */
+    public CompletableFuture<Optional<Offer>> find(UUID offer) {
+        return supplyAsync(
+                "look for the offer " + offer,
+                session -> readable(Optional.ofNullable(session.find(SQLOffer.class, key(offer))).stream()
+                                .filter(row -> row.isForSale(now()))
+                                .toList())
+                        .stream()
+                        .findFirst());
     }
 
     /** Those that stand, oldest first. */
@@ -157,7 +165,7 @@ public final class AuctionDatabase implements HibernateDatabase {
                                 SQLOffer.class)
                         .setParameter("scope", this.scope)
                         .setParameter("seller", seller.toString())
-                        .setParameterList("standing", STANDING)
+                        .setParameterList("standing", OfferState.STANDING)
                         .list()));
     }
 
@@ -169,7 +177,7 @@ public final class AuctionDatabase implements HibernateDatabase {
             } catch (StoredItems.UnreadableException problem) {
                 getHibernateConnection()
                         .getLogger()
-                        .log(Level.WARNING, "Cannot read the item of offer " + row.getId(), problem);
+                        .log(Level.WARNING, "Cannot read the items of offer " + row.getId(), problem);
             }
         }
         return offers;
@@ -178,15 +186,13 @@ public final class AuctionDatabase implements HibernateDatabase {
 
     // region Selling
     /**
-     * Puts an item up. It can be done again with the same consignment, on every server and also long after the offer is over.
+     * Puts something up. It can be done again with the same consignment, on every server and also long after the offer is over.
      *
-     * @return false if the seller has too many offers: then the item is in the storage
+     * @return false if the seller has too many offers: then the items are in the storage
      */
     public CompletableFuture<Boolean> put(Consignment consignment) {
         return supplyAsync("put up an offer of " + consignment.seller(), session -> {
-            SQLOffer known = session.find(
-                    SQLOffer.class,
-                    new SQLOffer.Key(this.scope, consignment.id().toString()));
+            SQLOffer known = session.find(SQLOffer.class, key(consignment.id()));
             if (known != null) return known.getState() != OfferState.REFUSED;
             SQLOffer row = consignment.toRow();
             row.setScope(this.scope);
@@ -194,7 +200,7 @@ public final class AuctionDatabase implements HibernateDatabase {
             row.setCreated(now());
             row.setExpires(now().plus(this.limits.duration()));
             row.setServer(this.server);
-            row.setState(OfferState.OPEN);
+            row.setState(consignment.goods().isSingle() ? OfferState.OPEN : OfferState.LISTED);
             boolean isAccepted = standing(session, row.getSeller()) < this.limits.maxPerPlayer();
             if (!isAccepted) giveBack(session, row, OfferState.REFUSED);
             session.persist(row);
@@ -209,8 +215,22 @@ public final class AuctionDatabase implements HibernateDatabase {
                         Long.class)
                 .setParameter("scope", this.scope)
                 .setParameter("seller", seller)
-                .setParameterList("standing", STANDING)
+                .setParameterList("standing", OfferState.STANDING)
                 .getSingleResult();
+    }
+
+    /**
+     * Changes an offer if nobody was faster. What is taken out goes to the storage, as everything from an offer. It can be
+     * done again with the same change, on every server and also long after the offer is over.
+     *
+     * @return false if the offer stays as it is: then what should be added is in the storage
+     */
+    public CompletableFuture<Boolean> change(OfferChange change) {
+        return supplyAsync("change the offer " + change.offer(), session -> {
+            // First the lock: another server can be busy with the same change
+            SQLOffer row = lock(session, change.offer()).orElse(null);
+            return this.changes.decide(session, row, change);
+        });
     }
 
     /** @return false if it is not there any more or somebody is paying for it */
@@ -226,7 +246,7 @@ public final class AuctionDatabase implements HibernateDatabase {
     private CompletableFuture<Boolean> end(UUID offer, Predicate<SQLOffer> isAllowed, OfferState state) {
         return supplyAsync("end the offer " + offer, session -> {
             Optional<SQLOffer> row = lock(session, offer)
-                    .filter(found -> found.getState() == OfferState.OPEN)
+                    .filter(found -> found.getState().isForSale())
                     .filter(isAllowed);
             row.ifPresent(found -> giveBack(session, found, state));
             return row.isPresent();
@@ -234,18 +254,18 @@ public final class AuctionDatabase implements HibernateDatabase {
     }
 
     /**
-     * Gives back what nobody has bought in time, of the offers from this server: the item goes back to the storage it came
+     * Gives back what nobody has bought in time, of the offers from this server: the items go back to the storage they came
      * from, which other servers of the bank may not have. @return how many
      */
     public CompletableFuture<Integer> expire() {
         return supplyAsync("end old offers", session -> {
             List<String> old = session.createSelectionQuery(
                             "SELECT row.id FROM SQLOffer row WHERE row.scope = :scope AND row.server = :server"
-                                    + " AND row.state = :open AND row.expires <= :now",
+                                    + " AND row.state IN :open AND row.expires <= :now",
                             String.class)
                     .setParameter("scope", this.scope)
                     .setParameter("server", this.server)
-                    .setParameter("open", OfferState.OPEN)
+                    .setParameterList("open", OfferState.FOR_SALE)
                     .setParameter("now", now())
                     .setMaxResults(AT_ONCE)
                     .list();
@@ -253,7 +273,7 @@ public final class AuctionDatabase implements HibernateDatabase {
             // Sorted: two servers that lock several rows must take them in the same order
             for (String id : old.stream().sorted().toList()) {
                 SQLOffer row = lock(session, UUID.fromString(id))
-                        .filter(found -> found.getState() == OfferState.OPEN)
+                        .filter(found -> found.getState().isForSale())
                         .orElse(null);
                 if (row == null) continue;
                 giveBack(session, row, OfferState.EXPIRED);
@@ -275,19 +295,19 @@ public final class AuctionDatabase implements HibernateDatabase {
     /**
      * Holds an offer for a buyer until it is paid.
      *
-     * @return false if it is not there any more
+     * @return false if it is not there any more, or not as he has seen it
      */
     public CompletableFuture<Boolean> reserve(Purchase purchase) {
         return supplyAsync("reserve an offer for " + purchase.buyer(), session -> {
             SQLOffer row = lock(session, purchase.offer()).orElse(null);
             if (row == null
-                    || row.getState() != OfferState.OPEN
-                    || !row.getExpires().isAfter(now())
+                    || !row.isForSale(now())
+                    || row.versionNumber() != purchase.version()
                     || row.getSeller().equals(purchase.buyer().toString())
                     || row.getPrice() != purchase.price()) {
                 return false;
             }
-            row.setState(OfferState.RESERVED);
+            row.setState(row.getState().reserved());
             row.setPurchase(purchase.id().toString());
             row.setBuyer(purchase.buyer().toString());
             row.setBuyerName(purchase.buyerName());
@@ -303,7 +323,7 @@ public final class AuctionDatabase implements HibernateDatabase {
                 "look for a purchase", session -> find(session, purchase).isPresent());
     }
 
-    /** It is paid: the item goes to the buyer and the money to the seller. */
+    /** It is paid: the items go to the buyer and the money to the seller. */
     public CompletableFuture<Void> finish(Purchase purchase) {
         return change("finish a purchase", purchase, (session, row) -> {
             this.deliveries.add(
@@ -323,7 +343,7 @@ public final class AuctionDatabase implements HibernateDatabase {
     /** It is not paid: everybody can buy the offer again. */
     public CompletableFuture<Void> release(Purchase purchase) {
         return change("release an offer", purchase, (session, row) -> {
-            row.setState(OfferState.OPEN);
+            row.setState(row.getState().released());
             row.setPurchase(null);
             row.setBuyer(null);
             row.setBuyerName(null);
@@ -338,11 +358,11 @@ public final class AuctionDatabase implements HibernateDatabase {
                 "look for unfinished purchases",
                 session -> session
                         .createSelectionQuery(
-                                "FROM SQLOffer row WHERE row.scope = :scope AND row.state = :reserved"
+                                "FROM SQLOffer row WHERE row.scope = :scope AND row.state IN :reserved"
                                         + " AND row.buyerServer = :server",
                                 SQLOffer.class)
                         .setParameter("scope", this.scope)
-                        .setParameter("reserved", OfferState.RESERVED)
+                        .setParameterList("reserved", OfferState.BEING_PAID)
                         .setParameter("server", this.server)
                         .setMaxResults(AT_ONCE)
                         .list()
@@ -350,6 +370,7 @@ public final class AuctionDatabase implements HibernateDatabase {
                         .map(row -> new Purchase(
                                 UUID.fromString(row.getPurchase()),
                                 UUID.fromString(row.getId()),
+                                row.versionNumber(),
                                 UUID.fromString(row.getBuyer()),
                                 row.getBuyerName(),
                                 row.getBuyerBase(),
@@ -371,7 +392,7 @@ public final class AuctionDatabase implements HibernateDatabase {
 
     private Optional<SQLOffer> find(Session session, Purchase purchase) {
         return lock(session, purchase.offer())
-                .filter(row -> row.getState() == OfferState.RESERVED)
+                .filter(row -> row.getState().isBeingPaid())
                 .filter(row -> purchase.id().toString().equals(row.getPurchase()));
     }
     // endregion
@@ -387,6 +408,10 @@ public final class AuctionDatabase implements HibernateDatabase {
                 .setParameter("id", offer.toString())
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .uniqueResultOptional();
+    }
+
+    private SQLOffer.Key key(UUID offer) {
+        return new SQLOffer.Key(this.scope, offer.toString());
     }
 
     private Instant now() {

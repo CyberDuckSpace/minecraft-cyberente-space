@@ -30,10 +30,12 @@ import de.datenente.cyberente.space.lobby.LobbyGenerator;
 import de.datenente.cyberente.space.missions.gear.GearSweep;
 import de.datenente.cyberente.space.storage.StationBase;
 import de.datenente.cyberente.space.storage.StationBases;
-import de.datenente.cyberente.space.storage.StoredItems;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -47,12 +49,12 @@ import org.jspecify.annotations.Nullable;
  * Takes items for the auction house:
  *
  * <ol>
- *   <li>The item leaves the hand and is saved on the player as {@link Consignment}, both in one file.
- *   <li>The database gets the offer, at most once for each consignment.
- *   <li>The consignment is forgotten.
+ *   <li>The items leave the inventory and are saved on the player as {@link Handover}, both in one file.
+ *   <li>The database makes or changes the offer, at most once for each handover.
+ *   <li>The handover is forgotten.
  * </ol>
  *
- * Whatever comes in between, the consignment is still there and step 2 is done again: at the next join and every
+ * Whatever comes in between, the handover is still there and step 2 is done again: at the next join and every
  * {@link #TRY_AGAIN_TICKS} while the database is down.
  */
 final class ConsignmentDesk implements Listener {
@@ -61,6 +63,9 @@ final class ConsignmentDesk implements Listener {
 
     /** More than a full shulker box with written books in it should not be loaded for a menu. */
     private static final int MAX_BYTES = 64 * 1024;
+
+    /** The same for everything in one offer. */
+    private static final int MAX_BYTES_TOGETHER = 2 * MAX_BYTES;
 
     /** Space Coins as items of the core. */
     private static final NamespacedKey COIN = SpaceKeys.of("space_coin");
@@ -79,7 +84,7 @@ final class ConsignmentDesk implements Listener {
 
     // region What can be sold
     /**
-     * Stations that take the item back if nobody buys it: the one of this world, in the lobby all. In other worlds nothing can
+     * Stations that take the items back if nobody buys them: the one of this world, in the lobby all. In other worlds nothing can
      * be sold, their inventories may have nothing to do with the stations. On the player's thread.
      */
     List<StationBase> basesFor(Player player) {
@@ -87,41 +92,100 @@ final class ConsignmentDesk implements Listener {
         return this.bases.of(player.getWorld()).stream().toList();
     }
 
-    /** Why the item cannot be sold, as message key. On the player's thread. */
-    Optional<String> problem(Player player, ItemStack item) {
+    /** Why the player can sell nothing at the moment, as message key. On the player's thread. */
+    Optional<String> problem(Player player) {
+        if (basesFor(player).isEmpty()) return Optional.of("auction.sell.not-here");
         if (player.isDead()
                 || player.getGameMode() == GameMode.CREATIVE
                 || player.getGameMode() == GameMode.SPECTATOR) {
             return Optional.of("auction.sell.not-now");
         }
-        if (Consignment.of(player) != null) return Optional.of("auction.sell.waiting");
+        return waiting(player);
+    }
+
+    /** Whether the last one is not in the database yet, as message key: nothing can be sold or changed before. */
+    Optional<String> waiting(Player player) {
+        return Handover.of(player) == null ? Optional.empty() : Optional.of("auction.sell.waiting");
+    }
+
+    /**
+     * Why nothing can be put into this offer here. Else it would bring items from one station to another: it all goes to the
+     * one of the offer.
+     */
+    private Optional<String> problem(Player player, Offer offer) {
+        boolean isHere = basesFor(player).stream().anyMatch(base -> base.id().equals(offer.base()));
+        return isHere ? Optional.empty() : Optional.of("auction.change.other-station");
+    }
+
+    /** Why this item cannot be sold, or nothing at all. */
+    Optional<String> problem(Player player, ItemStack item) {
+        Optional<String> problem = problem(player);
+        if (problem.isPresent()) return problem;
         if (item.isEmpty()) return Optional.of("auction.sell.empty-hand");
         if (GearSweep.without(item, run -> true) != item) return Optional.of("auction.sell.gear");
         if (item.getPersistentDataContainer().has(COIN)) return Optional.of("auction.sell.coins");
-        if (StoredItems.write(new ItemStack[] {item}).length > MAX_BYTES) return Optional.of("auction.sell.too-big");
+        if (Goods.bytes(List.of(item)).length > MAX_BYTES) return Optional.of("auction.sell.too-big");
         return Optional.empty();
+    }
+
+    /** @param offer what the item should go into; null for a new one */
+    Optional<String> problem(Player player, @Nullable Offer offer, ItemStack item) {
+        Optional<String> problem = problem(player, item);
+        return problem.isPresent() || offer == null ? problem : problem(player, offer);
+    }
+
+    /** Why these cannot be in one offer. */
+    Optional<String> problem(List<ItemStack> items) {
+        return Goods.bytes(items).length > MAX_BYTES_TOGETHER
+                ? Optional.of("auction.sell.too-big-together")
+                : Optional.empty();
+    }
+
+    /**
+     * Why an offer cannot be as in this draft. Everything is asked again, also whether all that was chosen is still there.
+     */
+    Optional<String> problem(Player player, SellDraft draft) {
+        for (Choice choice : draft.choices()) {
+            Optional<String> problem = problem(player, draft.offer(), choice.item());
+            if (problem.isPresent()) return problem;
+        }
+        if (!Choice.areStillThere(player, draft.choices())) return Optional.of("auction.sell.one-missing");
+        return waiting(player).or(() -> problem(draft.items()));
     }
     // endregion
 
     // region Handing in
     /**
-     * Puts up what the player has in the hand. On the player's thread.
+     * Puts up what the player has chosen. If anything of it is not there any more, nothing happens. On the player's thread.
      *
-     * @param item what the player has agreed to sell; if the hand has something else by now, nothing happens
+     * @param draft what the player has agreed to, for a new offer
      */
-    void sell(Player player, ItemStack item, long price, StationBase base) {
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        Optional<String> problem = hand.equals(item) ? problem(player, hand) : Optional.of("auction.sell.changed");
+    void sell(Player player, SellDraft draft, StationBase base) {
+        take(
+                player,
+                draft,
+                () -> Consignment.create(
+                        player.getUniqueId(), player.getName(), draft.items(), draft.price(), base.id()));
+    }
+
+    /** Like {@link #sell} for an offer that is there: all changes at once or none. */
+    void change(Player player, SellDraft draft, Offer offer) {
+        List<ItemStack> added = draft.choices().stream().map(Choice::picked).toList();
+        take(player, draft, () -> OfferChange.create(offer, draft.kept(), added, draft.price()));
+    }
+
+    private void take(Player player, SellDraft draft, Supplier<Handover> handover) {
+        Optional<String> problem = problem(player, draft);
         if (problem.isPresent()) {
             this.messages.send(player, problem.get());
             return;
         }
-        Consignment consignment = Consignment.create(player.getUniqueId(), player.getName(), hand, price, base.id());
-        player.getInventory().setItemInMainHand(null);
-        consignment.save(player);
+        Handover made = handover.get();
+        draft.choices().forEach(choice -> choice.take(player));
+        made.save(player);
         // Must be on the disk before others can buy it
         WaitingItems.save(player);
-        handIn(player, consignment);
+        handIn(player, made);
     }
 
     @EventHandler
@@ -130,31 +194,39 @@ final class ConsignmentDesk implements Listener {
     }
 
     private void handInAgain(Player player) {
-        Consignment consignment = Consignment.of(player);
-        if (consignment != null) handIn(player, consignment);
+        Handover handover = Handover.of(player);
+        if (handover != null) handIn(player, handover);
     }
 
-    private void handIn(Player player, Consignment consignment) {
-        this.database
-                .put(consignment)
-                .whenComplete((isAccepted, error) ->
-                        this.scheduler.runOn(player, () -> settle(player, consignment, isAccepted), null));
+    private void handIn(Player player, Handover handover) {
+        CompletableFuture<Boolean> work = switch (handover) {
+            case Consignment consignment -> this.database.put(consignment);
+            case OfferChange change -> this.database.change(change);
+        };
+        work.whenComplete(
+                (isAccepted, error) -> this.scheduler.runOn(player, () -> settle(player, handover, isAccepted), null));
     }
 
     /** @param isAccepted null if the database failed: it may have the offer or not */
-    private void settle(Player player, Consignment consignment, @Nullable Boolean isAccepted) {
+    private void settle(Player player, Handover handover, @Nullable Boolean isAccepted) {
         if (isAccepted == null) {
-            this.messages.send(player, "auction.sell.kept");
+            this.messages.send(player, "auction.sell.waits");
             this.scheduler.runOnLater(player, () -> handInAgain(player), null, TRY_AGAIN_TICKS);
             return;
         }
-        consignment.clear(player);
-        if (isAccepted) this.messages.send(player, "auction.sell.done");
-        else
-            this.messages.send(
-                    player,
-                    "auction.sell.refused",
-                    this.bases.find(consignment.base()).name());
+        handover.clear(player);
+        String key = switch (handover) {
+            case Consignment _ -> isAccepted ? "auction.sell.done" : "auction.sell.too-many-stored";
+            case OfferChange change when isAccepted -> "auction.change.done";
+            case OfferChange change ->
+                change.added().isEmpty() ? "auction.change.refused" : "auction.change.refused-stored";
+        };
+        this.messages.send(player, key, name(handover.base()));
     }
     // endregion
+
+    /** Of a station. */
+    Component name(String base) {
+        return this.bases.find(base).name();
+    }
 }

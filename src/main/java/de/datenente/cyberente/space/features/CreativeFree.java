@@ -28,13 +28,15 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
 /**
- * What costs nothing in creative mode, each with a switch of its own. What another player gets for it is never free.
+ * What costs nothing in creative mode for who has the permission, each with a switch of its own. What another player gets for it is never free.
  *
  * @param coins what the server sells
  * @param items the material for what is built, made better or repaired
  * @param missions the items and the material a mission wants
  */
 public record CreativeFree(BooleanSupplier coins, BooleanSupplier items, BooleanSupplier missions) {
+
+    public static final String PERMISSION = "cyberente.creative.free";
 
     public static CreativeFree of(Features features) {
         return new CreativeFree(
@@ -44,18 +46,18 @@ public record CreativeFree(BooleanSupplier coins, BooleanSupplier items, Boolean
     }
 
     public boolean coins(Player player) {
-        return isCreative(player) && this.coins.getAsBoolean();
+        return isAllowed(player) && this.coins.getAsBoolean();
     }
 
     public boolean items(Player player) {
-        return isCreative(player) && this.items.getAsBoolean();
+        return isAllowed(player) && this.items.getAsBoolean();
     }
 
     public boolean missions(Player player) {
-        return isCreative(player) && this.missions.getAsBoolean();
+        return isAllowed(player) && this.missions.getAsBoolean();
     }
 
-    private static boolean isCreative(Player player) {
-        return player.getGameMode() == GameMode.CREATIVE;
+    private static boolean isAllowed(Player player) {
+        return player.getGameMode() == GameMode.CREATIVE && player.hasPermission(PERMISSION);
     }
 }

@@ -266,11 +266,11 @@ public final class BaseModule implements PlaceList {
     /**
      * {@code /bases}.
      *
-     * @param chests what admins do with the storages
+     * @param more what else admins do with bases
      */
-    public Command command(BaseActions actions, BaseAdmin chests) {
+    public Command command(BaseActions actions, BaseAdmin... more) {
         List<BaseAdmin> all =
-                Stream.concat(this.admins.stream(), Stream.of(chests)).toList();
+                Stream.concat(this.admins.stream(), Stream.of(more)).toList();
         return new SwitchedCommand(new BasesCommand(actions, all, this.services.messages()), this::isOn);
     }
 

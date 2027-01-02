@@ -651,7 +651,8 @@
       "lines": [
         { "type": "section", "text": "So geht es" },
         "Werkbank: eine Feder über einem Eichenschild",
-        "Hinstellen wie einen Block und schreiben, was dort steht.",
+        "Auf den Boden stellen: Er schwebt. An eine Wand: Er liegt flach an.",
+        "Dann schreiben, was dort steht, und Farbe und Größe wählen.",
         "Dein Text anklicken: ändern oder abbauen",
         "<white>|</white> beginnt eine neue Zeile."
       ]
@@ -685,7 +686,7 @@
         "Deine eigenen Sachen sind solange weggelegt. Du bekommst sie immer zurück.",
         "Was du im Modus hast, ist danach weg.",
         { "type": "section", "text": "Basen bauen" },
-        "In der Leiste: Kisten, Ladepad, Landeplatz, Lufterzeuger, Missionsleiter und Händlerin",
+        "<yellow>/bases admin setup</yellow> legt dazu in die Leiste: Kisten, Ladepad, Landeplatz, Lufterzeuger, Missionsleiter und Händlerin",
         "Figuren entfernen: <yellow>/npc remove</yellow>",
         { "feature": "bases", "text": "Eigene Basis: zwei Ecken anklicken, hineinstellen, <yellow>/bases admin create \\<Name></yellow>" },
         { "feature": "bases", "text": "Alles Weitere: <yellow>/bases admin</yellow>" }
@@ -703,6 +704,7 @@
         { "type": "section", "text": "So geht es" },
         "<yellow>/sidebar</yellow>: aus- und wieder einblenden",
         "Dort stehen Server, Versionen, Welt, dein Geld und deine Mission.",
+        "Was davon du siehst, wählst du in den <yellow>/settings</yellow>.",
         "Hat die Mission ein Ziel, steht dahinter, wie viele Blöcke fehlen: Bei (+20) muss deine Zahl um 20 größer werden."
       ]
     },
@@ -764,9 +766,10 @@
         "<yellow>/auction</yellow>: Angebote ansehen und kaufen. Auch an der Tafel in der Handelshalle",
         "<yellow>/auction sell \\<preis></yellow>: verkaufen, was du in der Hand hast",
         "<yellow>/auction search \\<name></yellow>: suchen, mit englischem Namen wie <white>diamond</white>",
-        "<yellow>/auction own</yellow>: deine Angebote, auch zum Zurücknehmen",
+        "<yellow>/auction own</yellow>: deine Angebote, auch zum Ändern und Zurücknehmen",
         { "type": "section", "text": "Gut zu wissen" },
         "Verkaufen geht in der Space Station und auf Welten mit einer Station.",
+        "Ein Angebot kann ein Paket sein: bis zu 9 Stapel für einen Preis, zum Beispiel 3 Brote und 2 Äpfel.",
         "Gekauftes liegt in deinem Lager, in der Station, die du wählst.",
         "Was niemand kauft, kommt in dein Lager zurück."
       ]
@@ -782,17 +785,19 @@
         { "type": "section", "text": "Etwas abholen lassen" },
         "Stell eine <white>Verladekiste</white> auf, füll sie und klick sie an.",
         "Wähl Station und Zeit und hinterleg den Lohn. Mehr Zeit kostet weniger.",
-        "Bis die Fracht da ist, bleibt sie zu.",
+        "Bis die Fracht da ist, bleibt sie für alle zu.",
+        "Bringt sie niemand rechtzeitig, kommt sie von selbst in dein Lager. Du bekommst dann einen Teil vom Lohn zurück, bei Express weniger.",
         "Zurückziehen geht, solange niemand angenommen hat.",
         { "type": "section", "text": "Für andere fahren" },
         "<yellow>/auction orders</yellow>: alle Aufträge. Immer nur einen auf einmal",
+        "Die Zeit läuft ab dem Aufgeben. Wer zu spät kommt, bekommt nichts.",
         "Mit einem Frachter neben der Kiste landen, anklicken, einladen.",
         "Mit demselben Frachter in der Station landen: Der Lohn kommt von selbst.",
         "Geht der Frachter kaputt oder packst du ihn ein, ist die Fracht wieder in der Kiste.",
         { "type": "section", "text": "Mit Frachtboxen", "feature": "cargoBoxes" },
         "Den Auftrag gibst du in der Box auf.",
         "Abgeholt wird die ganze Box, mit Gravitationslaser oder Traktorstrahl.",
-        "Kommt sie nicht rechtzeitig, steht sie wieder an ihrem Platz und du bekommst den Lohn zurück."
+        "Die leere Box liegt danach auch in deinem Lager."
       ]
     },
     {

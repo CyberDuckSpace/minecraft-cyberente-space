@@ -28,6 +28,7 @@ import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.hibernate.database.PlayerDatabase;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.messages.TextClicks;
+import de.datenente.cyberente.space.menus.Windows;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import java.util.List;
@@ -57,12 +58,12 @@ final class MissionAdmin {
     /** The literal, and the first word of its arguments. */
     static final String NAME = "admin";
 
-    private static final String CONFIRM = "confirm";
+    static final String CONFIRM = "confirm";
     private static final String SELF = "@s";
-    private static final int MAX_BREAK_MINUTES = (int) (MissionProgress.BREAK_MILLIS / 60_000);
+    static final int MAX_BREAK_MINUTES = (int) (MissionProgress.BREAK_MILLIS / 60_000);
 
     /** What can be done, all but the first two with a mission. */
-    private enum Action {
+    enum Action {
         SHOW(""),
         LEVEL("mission.admin.level"),
         GIVE("mission.admin.give"),
@@ -91,14 +92,15 @@ final class MissionAdmin {
     }
 
     /** Somebody who was here before. */
-    private record Target(UUID id, String name) {}
+    record Target(UUID id, String name) {}
 
     /**
      * One order.
      *
      * @param words behind the player
+     * @param then after the answer, on any thread
      */
-    private record Order(CommandSender sender, Action action, Target target, List<String> words) {
+    record Order(CommandSender sender, Action action, Target target, List<String> words, Runnable then) {
 
         boolean isConfirmed() {
             return !this.words.isEmpty() && this.words.getLast().equals(CONFIRM);
@@ -124,6 +126,7 @@ final class MissionAdmin {
     private final MissionControl control;
     private final PartyRuns runs;
     private final MissionTexts texts;
+    private final MissionAdminMenu menu;
 
     MissionAdmin(
             Logger logger,
@@ -132,7 +135,8 @@ final class MissionAdmin {
             MissionRules rules,
             MissionControl control,
             PartyRuns runs,
-            MissionTexts texts) {
+            MissionTexts texts,
+            Windows windows) {
         this.logger = logger;
         this.messages = messages;
         this.players = players;
@@ -140,11 +144,16 @@ final class MissionAdmin {
         this.control = control;
         this.runs = runs;
         this.texts = texts;
+        this.menu = new MissionAdminMenu(this, windows, messages, rules, control, runs, texts);
     }
 
     // region Orders
     /** @param words behind {@link #NAME} */
     void execute(CommandSender sender, List<String> words) {
+        if (words.isEmpty() && sender instanceof Player admin) {
+            this.menu.players(admin);
+            return;
+        }
         Action action = words.isEmpty()
                 ? null
                 : Action.of(words.getFirst().toLowerCase(Locale.ROOT)).orElse(null);
@@ -156,7 +165,8 @@ final class MissionAdmin {
         find(sender, words.get(1)).whenComplete((target, error) -> {
             if (error != null) this.messages.send(sender, "mission.unavailable");
             else if (target.isEmpty()) this.messages.send(sender, "mission.admin.no-player", words.get(1));
-            else run(new Order(sender, action, target.get(), rest));
+            else if (action == Action.SHOW && sender instanceof Player admin) this.menu.player(admin, target.get());
+            else run(new Order(sender, action, target.get(), rest, () -> {}));
         });
     }
 
@@ -164,7 +174,7 @@ final class MissionAdmin {
         this.messages.send(sender, "mission.admin.usage", MAX_BREAK_MINUTES, MissionLevel.MAX);
     }
 
-    private CompletableFuture<Optional<Target>> find(CommandSender sender, String name) {
+    CompletableFuture<Optional<Target>> find(CommandSender sender, String name) {
         Player online = name.equals(SELF) && sender instanceof Player self ? self : Bukkit.getPlayerExact(name);
         if (online != null) {
             return CompletableFuture.completedFuture(Optional.of(new Target(online.getUniqueId(), online.getName())));
@@ -175,7 +185,7 @@ final class MissionAdmin {
                         found -> found.map(player -> new Target(UUID.fromString(player.getUuid()), player.getName())));
     }
 
-    private void run(Order order) {
+    void run(Order order) {
         switch (order.action()) {
             case SHOW -> show(order);
             case LEVEL -> level(order);
@@ -240,7 +250,8 @@ final class MissionAdmin {
     // endregion
 
     // region Confirming
-    private String lossOf(UUID player, Mission mission) {
+    /** The key of the message that says what is lost. */
+    String lossOf(UUID player, Mission mission) {
         boolean isParty = this.runs
                 .assignment(player)
                 .filter(assignment -> assignment.mission().equals(mission))
@@ -252,11 +263,10 @@ final class MissionAdmin {
     private boolean isSure(Order order, String subject, String lossKey) {
         if (order.isConfirmed()) return true;
         String command = order.confirming();
+        this.messages.send(order.sender(), lossKey, order.target().name(), subject);
         this.messages.send(
                 order.sender(),
-                lossKey,
-                order.target().name(),
-                subject,
+                "mission.admin.confirm",
                 TextClicks.whole(
                         this.messages.text("mission.admin.command", command), ClickEvent.suggestCommand(command)));
         return false;
@@ -281,6 +291,7 @@ final class MissionAdmin {
                     target,
                     subject,
                     order.words().size() > 1 ? order.words().get(1) : "");
+            order.then().run();
         });
     }
 

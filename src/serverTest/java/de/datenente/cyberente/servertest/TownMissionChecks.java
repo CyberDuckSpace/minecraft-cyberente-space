@@ -28,6 +28,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.missions.Assignment;
 import de.datenente.cyberente.space.missions.Leader;
 import de.datenente.cyberente.space.missions.Mission;
@@ -334,6 +335,7 @@ final class TownMissionChecks {
             Location place = step.place(this.earth).orElseThrow();
             guest.teleport(place);
             guest.act(() -> {
+                guest.player().addAttachment(this.server, CreativeFree.PERMISSION, true);
                 guest.player().setGameMode(GameMode.CREATIVE);
                 guest.rightClick(place.getBlock().getRelative(0, -1, 0));
                 guest.player().setGameMode(GameMode.SURVIVAL);

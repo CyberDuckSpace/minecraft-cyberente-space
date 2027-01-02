@@ -85,7 +85,6 @@ public final class GamesModule {
         this.corner = new GamesCorner(
                 services.plugin().getLogger(),
                 services.scheduler(),
-                services.messages(),
                 () -> FEATURES.stream().anyMatch(features::isOn),
                 this::moveIn);
         services.plugin().getServer().getPluginManager().registerEvents(this.corner.listener(), services.plugin());

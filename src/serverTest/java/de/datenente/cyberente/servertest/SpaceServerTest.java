@@ -81,7 +81,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
-import org.bukkit.block.sign.Side;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Cow;
@@ -186,7 +185,11 @@ public final class SpaceServerTest extends ServerTestPlugin {
             isTrue(!log.contains("No pictures in the hotbar"), "the packet for a slot is missing, see PacketBar");
         });
         check("a driver never sees the real items flash up", () -> new HotbarChecks(this).keepsThePictures());
-        check("everything is off", () -> isTrue(!config().contains("true"), config()));
+        // Except for the lines of the sidebar, which is off itself
+        check("everything is off", () -> {
+            String config = config().replaceFirst("\"sidebar\": \\{[^}]*}", "");
+            isTrue(!config.contains("true"), config);
+        });
         check("the moon can be switched on", () -> {
             onServer(() -> getServer().dispatchCommand(getServer().getConsoleSender(), "space features enable moon"));
             eventually(() -> config().contains("\"moon\": true"), "the moon is still off");
@@ -488,7 +491,6 @@ public final class SpaceServerTest extends ServerTestPlugin {
 
     private void checkWorlds() {
         group("worlds", this::checkLobbies);
-        group("tutorial", () -> new TutorialChecks(this).run());
         LifeChecks life = new LifeChecks(this);
         group("terrain", () -> {
             for (String type : List.of("MOON", "MARS")) check(type + " is generated", () -> generates(type));
@@ -502,6 +504,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
         group("stations", this::checkStations);
         // Mars is on from here
+        // Switches it on as well, so not before the checks without it
         group("life", () -> life.worlds("test_moon", "test_mars"));
         group("station-air", () -> new AirChecks(this).stations("test_moon", "test_mars"));
         group("station-suit", () -> new SuitChecks(this).stations("test_moon", "test_mars"));
@@ -516,6 +519,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
+            new AuctionWindowChecks(this, "test_moon").run();
             new TrashChecks(this).run("test_moon", LOBBY);
             new TextChecks(this).run("test_moon", LOBBY);
         });
@@ -543,6 +547,8 @@ public final class SpaceServerTest extends ServerTestPlugin {
         group("planets", () -> new PlanetChecks(this, bases).run());
         group("planet-benches", () -> new SuitChecks(this).planets());
         group("planet-pads", () -> new PadChecks(this).planets());
+        // It makes some of the new worlds as well
+        group("tutorial", () -> new TutorialChecks(this).run());
         group("town", () -> new TownChecks(this, bases).run());
         group("life-verdania", () -> life.verdania("test_mars"));
     }
@@ -780,6 +786,27 @@ public final class SpaceServerTest extends ServerTestPlugin {
         });
     }
 
+    /** Stations from before have a sign there. One of somebody else stays. */
+    private void oldSigns(Location door) throws Exception {
+        Location inside = new Location(door.getWorld(), 3, 104, -15);
+        for (boolean isOurs : new boolean[] {false, true}) {
+            at(door, () -> {
+                Block block = door.getBlock();
+                block.setBlockData(Bukkit.createBlockData("birch_wall_sign[facing=south]"), false);
+                Sign sign = (Sign) block.getState();
+                sign.setWaxed(isOurs);
+                sign.update(true, false);
+                // So it is put there again
+                door.getNearbyEntitiesByType(TextDisplay.class, 2.5).forEach(Entity::remove);
+                return true;
+            });
+            eventually(() -> labels(this, door, "Krankenstation") == 1, "the name does not come back");
+            boolean isThere = at(door, () -> door.getBlock().getType() == Material.BIRCH_WALL_SIGN);
+            isTrue(isThere != isOurs, isOurs ? "the old sign stays" : "the sign of somebody else is gone");
+        }
+        isTrue(at(inside, () -> inside.getBlock().isEmpty()), "a sign in the room");
+    }
+
     boolean hasBay(String name) {
         return has(name, "lobby_bay");
     }
@@ -791,18 +818,18 @@ public final class SpaceServerTest extends ServerTestPlugin {
                 .get(new NamespacedKey("cyberente", part), PersistentDataType.BOOLEAN));
     }
 
-    /** Finished, with a sign over the door and free places in front of the capsules. */
+    /** Finished, with its name over the door instead of the sign from before, and free places in front of the capsules. */
     private void bay(String name) throws Exception {
         built(() -> onServer(() -> hasBay(name)), "no finished bay");
         World world = world(name);
-        Location sign = new Location(world, 3, 104, -12);
-        String text = at(
-                sign,
-                () -> PlainTextComponentSerializer.plainText()
-                        .serialize(((Sign) sign.getBlock().getState())
-                                .getSide(Side.FRONT)
-                                .line(1)));
-        isTrue(text.equals("Krankenstation"), "the sign says " + text);
+        Location door = new Location(world, 3, 104.5, -12);
+        keepLoaded(door, true);
+        try {
+            eventually(() -> labels(this, door, "Krankenstation") == 1, "no name over the door");
+            oldSigns(door);
+        } finally {
+            keepLoaded(door, false);
+        }
         for (int x : new int[] {4, 6, 8, 10}) {
             Location place = new Location(world, x + 0.5, 101, -20.5);
             // It needs its chunk loaded
@@ -930,6 +957,10 @@ public final class SpaceServerTest extends ServerTestPlugin {
             eventually(() -> Math.abs(seatHeight(place) - height) < 0.05, "it does not float");
             Thread.sleep(1500);
             isTrue(Math.abs(seatHeight(place) - height) < 0.05, "it left the surface");
+            // Under water the game takes living things off their seat, and an armor stand is one
+            isTrue(
+                    at(place, () -> nearby(place, ArmorStand.class).stream().anyMatch(Entity::isInsideVehicle)),
+                    "the model for Bedrock has left the boat");
             removeCar(place);
         });
     }

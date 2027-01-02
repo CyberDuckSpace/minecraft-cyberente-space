@@ -26,6 +26,10 @@ package de.datenente.cyberente.space.vehicles;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.platform.ServerPlatform;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.vehicles.backup.VehicleBackups;
+import de.datenente.cyberente.space.vehicles.model.VehicleShape;
+import de.datenente.cyberente.space.vehicles.owners.Owners;
+import de.datenente.cyberente.space.vehicles.ship.ShipLanding;
 import de.datenente.cyberente.space.waiting.WaitingItems;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.List;
@@ -66,7 +70,8 @@ public abstract class Fleet<V extends Vehicle> {
     static final long REBUILD_DELAY_TICKS = 100L;
 
     /** The keys of the messages every kind of vehicle has. */
-    record Texts(String disabled, String occupied, String full, String boarded, String noSpace, String chunkFull) {}
+    public record Texts(
+            String disabled, String occupied, String full, String boarded, String noSpace, String chunkFull) {}
 
     /**
      * What an item becomes.
@@ -74,7 +79,7 @@ public abstract class Fleet<V extends Vehicle> {
      * @param data writes what the root saves
      * @param shape the room it needs
      */
-    record Placement(Consumer<PersistentDataContainer> data, VehicleShape shape) {
+    public record Placement(Consumer<PersistentDataContainer> data, VehicleShape shape) {
 
         /** The same with something more on the root. */
         Placement marked(Consumer<PersistentDataContainer> mark) {
@@ -86,10 +91,10 @@ public abstract class Fleet<V extends Vehicle> {
     private final BooleanSupplier enabled;
     private final Texts texts;
 
-    final TaskScheduler scheduler;
+    protected final TaskScheduler scheduler;
     private final ParkingSpace parking;
     private final HomeGround homeGround;
-    final Messages messages;
+    protected final Messages messages;
     private final VehicleMenus menus;
     final Owners owners;
     private final VehicleBackups backups;
@@ -100,13 +105,13 @@ public abstract class Fleet<V extends Vehicle> {
     /** Vehicles by everything players can touch: seats, hitboxes and the stand-in for Bedrock. */
     private final Map<UUID, V> parts = new ConcurrentHashMap<>();
 
-    final Boarding boarding;
+    public final Boarding boarding;
 
     /**
      * @param enabled whether there are such vehicles at the moment
      * @param vehicle what is the same for all vehicles
      */
-    Fleet(
+    protected Fleet(
             ServerPlatform platform,
             TaskScheduler scheduler,
             Messages messages,
@@ -129,33 +134,33 @@ public abstract class Fleet<V extends Vehicle> {
 
     // region Kind of vehicle
     /** Whether something is saved as such a vehicle. */
-    abstract boolean isRoot(Marker marker);
+    protected abstract boolean isRoot(Marker marker);
 
     /** @return the vehicle, or null if another plugin did not let it spawn (nothing but the root is left) */
-    abstract @Nullable V build(Marker root);
+    protected abstract @Nullable V build(Marker root);
 
     /** Empty if this item is no such vehicle. */
-    abstract Optional<Placement> readItem(@Nullable ItemStack item);
+    protected abstract Optional<Placement> readItem(@Nullable ItemStack item);
 
     /** Whether this item is a vehicle that belongs on water. */
-    boolean floats(@Nullable ItemStack item) {
+    protected boolean floats(@Nullable ItemStack item) {
         return false;
     }
 
     /** Whether vehicles of this kind are switched on, by what the root saves. */
-    boolean isAllowed(PersistentDataContainerView root) {
+    protected boolean isAllowed(PersistentDataContainerView root) {
         return true;
     }
 
-    abstract ItemStack createItem(V vehicle);
+    protected abstract ItemStack createItem(V vehicle);
 
     /** Whether this item has something in it: then even creative players have it only once. */
-    boolean isLoaded(ItemStack item) {
+    protected boolean isLoaded(ItemStack item) {
         return false;
     }
 
     /** Whether this vehicle can become an item now; if not, the player knows why. */
-    boolean canPack(Player player, V vehicle) {
+    protected boolean canPack(Player player, V vehicle) {
         return true;
     }
 
@@ -172,43 +177,43 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** It was free and has a new owner. */
-    void claimed(V vehicle) {}
+    protected void claimed(V vehicle) {}
 
     /** Free places at the spawn, the best first: there a vehicle lands that fell out of the world. On the global region. */
-    List<Location> home(World world) {
+    protected List<Location> home(World world) {
         return ShipLanding.around(world.getSpawnLocation());
     }
 
-    abstract int maxPerChunk();
+    protected abstract int maxPerChunk();
 
     /** Somebody has just sat down as driver. */
-    abstract void started(Player driver, V vehicle);
+    protected abstract void started(Player driver, V vehicle);
 
     /** The message for somebody who finds no seat. */
-    String fullKey(V vehicle) {
+    protected String fullKey(V vehicle) {
         return this.texts.full();
     }
     // endregion
 
     // region Registry
     /** The vehicle this entity belongs to. */
-    @Nullable V of(Entity entity) {
+    public @Nullable V of(Entity entity) {
         return this.parts.get(entity.getUniqueId());
     }
 
     /** The vehicle this player drives. On their thread. */
-    @Nullable V drivenBy(Player player) {
+    public @Nullable V drivenBy(Player player) {
         Entity seat = player.getVehicle();
         V vehicle = seat == null ? null : of(seat);
         return vehicle == null || vehicle.isPassengerSeat(seat) ? null : vehicle;
     }
 
-    void track(Entity part, V vehicle) {
+    public void track(Entity part, V vehicle) {
         this.parts.put(part.getUniqueId(), vehicle);
     }
 
     /** Seats and hitboxes come and go while the vehicle stays. */
-    void untrack(Entity part) {
+    public void untrack(Entity part) {
         this.parts.remove(part.getUniqueId());
     }
 
@@ -232,7 +237,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** Builds the vehicle of a root, if it is not there yet. On the region of the root. */
-    @Nullable V load(Marker root) {
+    public @Nullable V load(Marker root) {
         if (!isOn(root) || !root.isValid()) return null;
         V old = this.vehicles.get(root.getUniqueId());
         if (old != null) {
@@ -276,7 +281,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** The seat is gone: the chunk unloads, or something else removed it. Then the vehicle is built again. */
-    void lost(V vehicle) {
+    public void lost(V vehicle) {
         if (vehicle.isRemoved()) return;
         vehicle.removeBodyLater();
         forget(vehicle);
@@ -284,7 +289,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** The vehicle fell out of the world: it lands at the spawn. On its region. */
-    void fellOut(V vehicle) {
+    public void fellOut(V vehicle) {
         List<Player> riders = vehicle.riders();
         dissolve(vehicle);
         bringHome(vehicle, () -> true, riders);
@@ -297,7 +302,7 @@ public abstract class Fleet<V extends Vehicle> {
      * @param still asked before it leaves, on its region: whether it still has to
      * @param owners who gets to know where it is now
      */
-    void bringHome(V vehicle, BooleanSupplier still, List<Player> owners) {
+    public void bringHome(V vehicle, BooleanSupplier still, List<Player> owners) {
         Marker root = vehicle.root();
         World world = root.getWorld();
         // The world spawn is world data, on Folia it belongs to the global region
@@ -336,7 +341,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** Removes everything but the root; whoever sits in the vehicle gets out. On the region of the vehicle. */
-    void dissolve(V vehicle) {
+    public void dissolve(V vehicle) {
         if (!vehicle.isRemoved()) {
             vehicle.riders().forEach(vehicle.tools()::letGo);
             vehicle.removeBody();
@@ -345,7 +350,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** Removes a root for good, with the vehicle that was built from it. On its region. */
-    void take(Marker root) {
+    public void take(Marker root) {
         V vehicle = this.vehicles.get(root.getUniqueId());
         if (vehicle != null) dissolve(vehicle);
         root.remove();
@@ -470,7 +475,8 @@ public abstract class Fleet<V extends Vehicle> {
      *
      * @return its root; empty if the item is of another kind or the kind is off
      */
-    Optional<Marker> restore(Location place, ItemStack item, UUID owner, Consumer<PersistentDataContainer> mark) {
+    public Optional<Marker> restore(
+            Location place, ItemStack item, UUID owner, Consumer<PersistentDataContainer> mark) {
         Optional<Placement> placement = readItem(item);
         if (placement.isEmpty() || !this.enabled.getAsBoolean()) return Optional.empty();
         Marker root = spawn(place, placement.get().marked(mark));
@@ -522,12 +528,12 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** Whether its driver can get out here without falling. */
-    boolean isLow(V vehicle) {
+    protected boolean isLow(V vehicle) {
         return true;
     }
 
     /** From the menu: the driver gets out first. On the region of the vehicle. */
-    void pack(Player player, V vehicle) {
+    public void pack(Player player, V vehicle) {
         if (isRefused(player, vehicle)) return;
         List<Player> riders = vehicle.riders();
         if (riders.contains(player) && riders.size() == 1) {
@@ -609,7 +615,7 @@ public abstract class Fleet<V extends Vehicle> {
     }
 
     /** Somebody got out: they stand next to the vehicle, not in the middle of it. On the region of the vehicle. */
-    void left(Player player, V vehicle, Entity seat) {
+    protected void left(Player player, V vehicle, Entity seat) {
         vehicle.tools().letGo(player);
         if (vehicle.isRemoved()) return;
         Location exit = vehicle.exit(seat);

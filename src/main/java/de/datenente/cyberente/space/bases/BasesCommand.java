@@ -75,6 +75,7 @@ public final class BasesCommand extends Command implements TreeCommand {
         else if (this.admins.stream().noneMatch(admin -> admin.run(sender, more))) {
             this.messages.send(sender, "base.own.usage");
             this.messages.send(sender, "storage.chest.usage");
+            this.messages.send(sender, "build.usage");
         }
         return true;
     }

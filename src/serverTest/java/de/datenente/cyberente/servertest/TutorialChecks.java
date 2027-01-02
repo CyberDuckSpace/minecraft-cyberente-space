@@ -30,6 +30,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.space.CyberEnteSpace;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.lobby.LobbyHome;
+import de.datenente.cyberente.space.lobby.TutorialPlaces;
 import de.datenente.cyberente.space.lobby.TutorialSpot;
 import de.datenente.cyberente.space.missions.gear.Gear;
 import de.datenente.cyberente.space.suit.SuitItems;
@@ -46,10 +47,16 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Villager;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -69,6 +76,9 @@ final class TutorialChecks {
             Feature.VEHICLE,
             Feature.CARS,
             Feature.MOON,
+            Feature.MARS,
+            Feature.EARTH,
+            Feature.VERDANIA,
             Feature.MISSIONS,
             Feature.TUTORIAL);
 
@@ -88,10 +98,15 @@ final class TutorialChecks {
         check("who has played before only gets a hint, once", this::hintsOnce);
         check("a new player sees everything from his first join on and gets his pack", this::showsEverything);
         check("who sees it again gets nothing twice", this::givesOnce);
+        check("who leaves out stops gets the pack once he has made up for them", this::packNeedsAll);
+        check("a side tutorial is one stop, and the main one goes on where it was", this::teachesMore);
+        check("each side tutorial has a task of its own, and nothing of it stays", this::doesSideTasks);
         check("without room the pack waits, also after a disconnect", this::packWaits);
         check("a click asks before a stop is skipped, a hit before the end", this::asks);
+        check("/tutorial cancel ends it at once, and its menu has a button for it", this::cancels);
         check("who leaves in the middle of a flight is back as he was", this::leavesInFlight);
         check("who is taken to another world stays there and can play", this::goesAway);
+        check("who cancels it in a flight is back where he was", this::cancelsInFlight);
         check("who dies in a flight can play again and loses nothing", this::dies);
         check("stops that are not there are left out", this::leavesOut);
         check("on Bedrock nobody flies, and a tap offers both", this::bedrock);
@@ -211,12 +226,21 @@ final class TutorialChecks {
         Entity camera = guest.act(() -> guest.player().getSpectatorTarget());
         isTrue(camera instanceof ItemDisplay, "he looks through " + camera);
         isTrue(!other.act(() -> other.player().canSee(camera)), "others see the camera");
+        Location stand = TutorialSpot.ORION.guest(lobby());
+        eventually(() -> figures(stand).size() == 1, "he does not see himself");
+        Mannequin figure = figures(stand).getFirst();
+        isTrue(guest.act(() -> guest.player().canSee(figure)), "his figure is hidden from him");
+        isTrue(!other.act(() -> other.player().canSee(figure)), "others see his figure");
         Location first = place(guest);
         eventually(() -> place(guest).distance(first) > 20, "it does not move");
         BaseChecks.patiently(() -> guest.act(() -> guest.player().getGameMode() == GameMode.SURVIVAL), "it never ends");
-        Location stand = TutorialSpot.ORION.guest(lobby());
         isTrue(place(guest).distance(stand) < 1, "he is at " + place(guest));
         isTrue(guest.act(() -> !camera.isValid()), "the camera stays");
+        eventually(() -> figures(stand).isEmpty(), "his figure stays");
+    }
+
+    private List<Mannequin> figures(Location place) throws Exception {
+        return this.server.at(place, () -> List.copyOf(place.getNearbyEntitiesByType(Mannequin.class, 0.5)));
     }
 
     private Optional<Entity> camera(TestPlayer guest) throws Exception {
@@ -274,7 +298,7 @@ final class TutorialChecks {
             return true;
         });
         eventually(() -> guest.act(() -> guest.player().isInsideVehicle()), "he cannot get in");
-        BaseChecks.patiently(() -> chat(guest).contains("Das ist mein Mond"), "it does not count");
+        BaseChecks.patiently(() -> chat(guest).contains("Das war deine Ausbildung"), "it does not count");
         eventually(() -> guest.act(() -> car(lots).isEmpty()), "the car stays");
     }
 
@@ -328,8 +352,154 @@ final class TutorialChecks {
         }
     }
 
+    private void packNeedsAll() throws Exception {
+        try (TestPlayer guest = knowing("TutorialLazy")) {
+            command(guest, "tutorial");
+            press(guest, "Abschluss");
+            eventually(() -> chat(guest).contains("Es fehlen: Ankunft, Rundflug"), "nobody tells what is missing");
+            isTrue(!chat(guest).contains("Abschluss"), "the stop he was at is missing: " + chat(guest));
+            eventually(() -> isFree(guest), "he is not released");
+            isTrue(guest.act(() -> guest.count(ItemStack.of(Material.BREAD))) == 0, "he has the pack");
+            sawAll(guest);
+            command(guest, "tutorial");
+            press(guest, "Abschluss");
+            eventually(() -> guest.act(() -> guest.count(ItemStack.of(Material.BREAD))) > 0, "no pack");
+            hasPack(guest);
+        }
+    }
+
+    private void teachesMore() throws Exception {
+        try (TestPlayer guest = TestPlayer.joined(this.server, "TutorialMore");
+                TestPlayer other = TestPlayer.joined(this.server, "TutorialMoreTwo")) {
+            other.teleport(TutorialSpot.MOON_MODEL.guest(lobby()));
+            guest.act(() -> {
+                guest.player().getPersistentDataContainer().set(key("tutorial"), PersistentDataType.STRING, "suit");
+                return true;
+            });
+            Location before = place(guest);
+            command(guest, "tutorial");
+            press(guest, "Nebentutorial Mond");
+            BaseChecks.patiently(() -> chat(guest).contains("Das ist mein Mond"), "Luna says nothing");
+            BaseChecks.patiently(() -> chat(guest).contains("geliehenen Bergbau-Laser"), "no task");
+            mines(guest, other);
+            BaseChecks.patiently(() -> chat(guest).contains("noch mehr zu lernen"), "it does not end");
+            isTrue(!chat(guest).contains("Startpaket"), "he hears of the pack");
+            eventually(() -> isFree(guest), "he is not released");
+            isBack(guest, before);
+            command(guest, "tutorial");
+            eventually(() -> dialog(guest).contains("Weitermachen: Der Raumanzug"), "he cannot go on there");
+        }
+    }
+
+    private void doesSideTasks() throws Exception {
+        try (TestPlayer guest = knowing("TutorialTasks");
+                TestPlayer other = TestPlayer.joined(this.server, "TutorialOther")) {
+            other.teleport(TutorialSpot.MOON_MODEL.guest(lobby()));
+            side(guest, "Mond", "geliehenen Bergbau-Laser", () -> mines(guest, other));
+            side(guest, "Mars", "geliehenen Waffe", () -> {
+                for (Entity target : onlyFor(guest, TutorialPlaces.TARGETS)) {
+                    guest.act(() -> {
+                        Location eyes = guest.player().getEyeLocation();
+                        eyes.setDirection(target.getBoundingBox().getCenter().subtract(eyes.toVector()));
+                        guest.player().setRotation(eyes.getYaw(), eyes.getPitch());
+                        guest.player()
+                                .getServer()
+                                .getPluginManager()
+                                .callEvent(new PlayerInteractEvent(
+                                        guest.player(),
+                                        Action.LEFT_CLICK_AIR,
+                                        guest.player().getInventory().getItemInMainHand(),
+                                        null,
+                                        BlockFace.SELF,
+                                        EquipmentSlot.HAND));
+                        return true;
+                    });
+                    Thread.sleep(400);
+                }
+            });
+            side(guest, "Erde", "versteckt sich eine Ente", () -> click(guest, TutorialPlaces.HIDEOUTS));
+            side(guest, "Verdania", "leuchtenden Blumen", () -> click(guest, TutorialPlaces.PLANTS));
+        }
+    }
+
+    private void mines(TestPlayer guest, TestPlayer other) throws Exception {
+        isTrue(guest.act(() -> lent(guest)) == 1, "nothing is lent");
+        Entity crystal = onlyFor(guest, TutorialPlaces.CRYSTAL).getFirst();
+        isTrue(!other.act(() -> other.player().canSee(crystal)), "others can click it");
+        for (int i = 0; i < 5; i++) {
+            guest.act(() -> {
+                guest.hit(crystal);
+                return true;
+            });
+            Thread.sleep(400);
+        }
+    }
+
+    private void side(TestPlayer guest, String world, String task, ServerTestPlugin.Check work) throws Exception {
+        forget(guest);
+        command(guest, "tutorial");
+        press(guest, "Nebentutorial " + world);
+        BaseChecks.patiently(() -> chat(guest).contains(task), world + ": no task");
+        work.run();
+        eventually(() -> chat(guest).contains("Sehr gut"), world + ": it does not count");
+        BaseChecks.patiently(() -> chat(guest).contains("noch mehr zu lernen"), world + ": it does not end");
+        isTrue(!chat(guest).contains("Ich warte auf dich"), world + ": he may not look around");
+        eventually(() -> isFree(guest), world + ": he is not released");
+        isTrue(guest.act(() -> lent(guest)) == 0, world + ": he keeps what was lent");
+        for (TutorialPlaces places : TutorialPlaces.values()) {
+            eventually(() -> privateOnes(places).isEmpty(), world + ": something stays at " + places);
+        }
+    }
+
+    private void click(TestPlayer guest, TutorialPlaces places) throws Exception {
+        for (Entity thing : onlyFor(guest, places)) {
+            guest.teleport(thing.getLocation().add(1, 0, 0));
+            guest.act(() -> {
+                guest.rightClick(thing);
+                return true;
+            });
+            Thread.sleep(400);
+        }
+    }
+
+    private List<Entity> onlyFor(TestPlayer guest, TutorialPlaces places) throws Exception {
+        eventually(() -> !privateOnes(places).isEmpty(), "nothing at " + places);
+        Thread.sleep(500);
+        List<Entity> found = privateOnes(places);
+        for (Entity one : found) {
+            isTrue(guest.act(() -> guest.player().canSee(one)), "he cannot click it at " + places);
+        }
+        return found;
+    }
+
+    /** What takes the clicks: an interaction, or the carrier of a duck. */
+    private List<Entity> privateOnes(TutorialPlaces places) throws Exception {
+        List<Entity> found = new ArrayList<>();
+        for (Location corner : places.in(lobby())) {
+            Location middle = corner.add(0.5, 0.5, 0.5);
+            found.addAll(this.server.at(
+                    middle,
+                    () -> middle.getNearbyEntities(0.8, 0.8, 0.8).stream()
+                            .filter(one -> one instanceof Interaction || one instanceof Chicken)
+                            .filter(one -> !one.isVisibleByDefault())
+                            .toList()));
+        }
+        return found;
+    }
+
+    private static void sawAll(TestPlayer guest) throws Exception {
+        List<String> stops = List.of("welcome", "station", "menu", "suit", "vehicle", "farewell");
+        guest.act(() -> {
+            guest.player()
+                    .getPersistentDataContainer()
+                    .set(key("tutorial_seen"), PersistentDataType.LIST.strings(), stops);
+            return true;
+        });
+    }
+
     private void packWaits() throws Exception {
         try (TestPlayer guest = knowing("TutorialFull")) {
+            sawAll(guest);
             guest.act(() -> {
                 ItemStack[] stones = new ItemStack[36];
                 Arrays.fill(stones, ItemStack.of(Material.STONE, 64));
@@ -408,6 +578,21 @@ final class TutorialChecks {
         }
     }
 
+    private void cancels() throws Exception {
+        try (TestPlayer guest = starting("TutorialCancel")) {
+            Location before = place(guest);
+            eventually(() -> chat(guest).contains("Willkommen an Bord"), "nobody greets");
+            command(guest, "tutorial");
+            eventually(() -> guest.act(() -> button(guest, "Abbrechen")).isPresent(), "no button to cancel");
+            command(guest, "tutorial cancel");
+            eventually(() -> chat(guest).contains("Das Tutorial ist zu Ende"), "it goes on");
+            eventually(() -> isFree(guest), "he is not released");
+            isBack(guest, before);
+            command(guest, "tutorial cancel");
+            eventually(() -> chat(guest).contains("in keinem Tutorial"), "nobody tells that there is none");
+        }
+    }
+
     private void bedrock() throws Exception {
         try (BedrockPlayer guest = BedrockPlayer.joined(this.server, "TutorialPhone")) {
             TestPlayer client = guest.client();
@@ -429,7 +614,7 @@ final class TutorialChecks {
                 client.hit(orion);
                 return true;
             });
-            guest.form("Diesen Halt \u00FCberspringen").press("F\u00FChrung beenden");
+            guest.form("Diesen Halt \u00FCberspringen").press("Abbrechen");
             guest.form("wirklich abbrechen").press("Abbrechen");
             eventually(() -> isFree(client), "he is not released");
             isBack(client, before);
@@ -442,13 +627,8 @@ final class TutorialChecks {
         try (TestPlayer guest = inFlight("TutorialGone", GameMode.CREATIVE)) {
             guest.quit();
             guest.join();
-            guest.act(() -> {
-                isTrue(
-                        guest.player().getGameMode() == GameMode.CREATIVE,
-                        "he is " + guest.player().getGameMode());
-                isTrue(guest.player().getAllowFlight(), "he cannot fly");
-                return true;
-            });
+            eventually(() -> plays(guest, GameMode.CREATIVE), "he does not play as before");
+            isTrue(guest.act(() -> guest.player().getAllowFlight()), "he cannot fly");
             eventually(() -> isFree(guest), "he is not released");
             isBack(guest, START);
             eventually(() -> chat(guest).contains("geht weiter mit: Rundflug"), "no hint");
@@ -482,6 +662,22 @@ final class TutorialChecks {
         }
     }
 
+    private static boolean plays(TestPlayer guest, GameMode mode) throws Exception {
+        return guest.act(() -> guest.player().getGameMode() == mode);
+    }
+
+    /** The way back from the flight comes first, then the way home. */
+    private void cancelsInFlight() throws Exception {
+        try (TestPlayer guest = inFlight("TutorialCancel", GameMode.SURVIVAL)) {
+            command(guest, "tutorial cancel");
+            eventually(() -> isFree(guest), "he is not released");
+            isBack(guest, START);
+            eventually(() -> plays(guest, GameMode.SURVIVAL), "he is still a spectator");
+            Thread.sleep(1500);
+            isBack(guest, START);
+        }
+    }
+
     private void goesAway() throws Exception {
         try (TestPlayer guest = inFlight("TutorialAway", GameMode.SURVIVAL)) {
             Location away = START.clone().add(0.3, 0, 0.3);
@@ -508,9 +704,7 @@ final class TutorialChecks {
             guest.die();
             guest.respawn();
             eventually(() -> isFree(guest), "he is not released");
-            isTrue(
-                    guest.act(() -> guest.player().getGameMode() == GameMode.SURVIVAL),
-                    "he is " + guest.player().getGameMode());
+            eventually(() -> plays(guest, GameMode.SURVIVAL), "he is still a spectator");
             isTrue(guest.act(() -> lent(guest)) == 0, "he has lent things");
         }
     }
@@ -521,12 +715,12 @@ final class TutorialChecks {
                 Field module = CyberEnteSpace.class.getDeclaredField("tutorial");
                 module.setAccessible(true);
                 TestPlayer.call(module.get(JavaPlugin.getPlugin(CyberEnteSpace.class)), "close", false);
-                isTrue(
-                        guest.player().getGameMode() == GameMode.CREATIVE,
-                        "he is " + guest.player().getGameMode());
                 isTrue(guest.player().getLocation().distance(START) < 0.5, "he is not back");
                 return true;
             });
+            // Core still runs here, so it ends the flight a moment later
+            eventually(() -> plays(guest, GameMode.CREATIVE), "he is still a spectator");
+            isTrue(place(guest).distance(START) < 0.5, "the flight has taken him away again");
             isTrue(isFree(guest), "he is not released");
         }
     }
@@ -541,15 +735,17 @@ final class TutorialChecks {
             moon.getBlock().setType(Material.STONE);
             return true;
         });
+        this.server.space("disable " + Feature.MARS.word());
         try (TestPlayer guest = knowing("TutorialHole")) {
             command(guest, "tutorial");
-            eventually(() -> dialog(guest).contains("Der Mond"), "no choice");
+            eventually(() -> dialog(guest).contains("Nebentutorial Mond"), "no choice");
             isTrue(!dialog(guest).contains("Der Raumanzug"), "a stop without its hall");
-            isTrue(!dialog(guest).contains("Der Mars"), "a stop while Mars is off");
-            press(guest, "Der Mond");
-            eventually(() -> chat(guest).contains("Das war deine Ausbildung"), "it does not go on");
+            isTrue(!dialog(guest).contains("Nebentutorial Mars"), "a stop while Mars is off");
+            press(guest, "Nebentutorial Mond");
+            eventually(() -> chat(guest).contains("noch mehr zu lernen"), "it does not go on");
             isTrue(!chat(guest).contains("Das ist mein Mond"), "Luna is in the stone");
         } finally {
+            this.server.space("enable " + Feature.MARS.word());
             mark(lobby, training, true);
             this.server.at(moon, () -> {
                 moon.getBlock().setType(Material.AIR);

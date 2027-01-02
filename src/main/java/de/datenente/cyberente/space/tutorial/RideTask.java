@@ -25,8 +25,8 @@ package de.datenente.cyberente.space.tutorial;
 
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.lobby.TutorialSpot;
-import de.datenente.cyberente.space.vehicles.LentCar;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCar;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

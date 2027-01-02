@@ -101,7 +101,7 @@ final class OwnBaseChecks {
                 }
                 return true;
             });
-            BuildModeChecks.runs(admin, "build");
+            BuildModeChecks.runs(admin, "bases admin setup");
             visit.with(admin);
         } finally {
             for (Feature feature : NEEDED.reversed()) this.server.space("disable " + feature.word());

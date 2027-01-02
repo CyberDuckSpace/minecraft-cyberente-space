@@ -29,6 +29,7 @@ import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
 import de.datenente.cyberente.core.CyberEnteCore;
+import de.datenente.cyberente.modes.PlayModes;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.auction.AuctionDatabase;
 import de.datenente.cyberente.space.auction.Consignment;
@@ -46,8 +47,6 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Sign;
-import org.bukkit.block.sign.Side;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.TextDisplay;
@@ -204,6 +203,56 @@ final class RoundChecks {
                 pair.guest.client().respawn();
             }
         });
+        this.server.check("against each other all begin with empty hands and have their things back afterwards", () -> {
+            try (Pair pair = new Pair("Reicher", "Armer")) {
+                for (BedrockPlayer player : List.of(pair.host, pair.guest)) {
+                    enters(player, world);
+                    gives(player, OWN);
+                }
+                pair.start("lucky", "Wer zuletzt");
+                pair.host.reads("sicher weggelegt");
+                pair.host.reads("Ziel:");
+                for (BedrockPlayer player : List.of(pair.host, pair.guest)) has(player, OWN, 0);
+                gives(pair.host, FOUND);
+                gives(pair.guest, FOUND);
+                pair.guest.client().quit();
+                pair.host.reads("Reicher gewinnt die Runde");
+                pair.guest.client().join();
+                // A test player joins in the main world
+                enters(pair.guest, world);
+                for (BedrockPlayer player : List.of(pair.host, pair.guest)) {
+                    has(player, OWN, OWN.getAmount());
+                    has(player, FOUND, 0);
+                }
+            }
+        });
+        this.server.check("who dies with empty hands has his own things again", () -> {
+            try (Pair pair = new Pair("Lebender", "Toter")) {
+                enters(pair.guest, world);
+                gives(pair.guest, OWN);
+                pair.start("lucky", "Wer zuletzt");
+                pair.arrive(world);
+                gives(pair.guest, FOUND);
+                pair.guest.client().die();
+                pair.host.reads("Lebender gewinnt die Runde");
+                pair.guest.client().respawn();
+                has(pair.guest, OWN, OWN.getAmount());
+                has(pair.guest, FOUND, 0);
+            }
+        });
+        this.server.check("who plays for himself keeps his things and what he finds", () -> {
+            try (Pair pair = new Pair("Sammler", "Gegner")) {
+                enters(pair.host, world);
+                gives(pair.host, OWN);
+                pair.start("lucky", "Die meisten");
+                pair.arrive(world);
+                gives(pair.host, FOUND);
+                pair.guest.client().quit();
+                pair.host.reads("Sammler gewinnt");
+                has(pair.host, OWN, OWN.getAmount());
+                has(pair.host, FOUND, FOUND.getAmount());
+            }
+        });
         this.server.check("a round without enough players gives all stakes back", () -> {
             try (Pair pair = new Pair("Bleiber", "Geher")) {
                 pair.start("lucky", "Zuerst auf");
@@ -239,6 +288,31 @@ final class RoundChecks {
                 pair.have(100, 100);
             }
         });
+    }
+
+    private static final ItemStack OWN = ItemStack.of(Material.DIAMOND, 7);
+    private static final ItemStack FOUND = ItemStack.of(Material.EMERALD, 5);
+
+    /** To the islands, until he has his items of there. */
+    private static void enters(BedrockPlayer player, World world) throws Exception {
+        player.command("game lucky");
+        eventually(() -> player.player().getWorld().equals(world), "he does not get there");
+        player.client().arrived();
+        PlayModes modes = JavaPlugin.getPlugin(CyberEnteCore.class).getPlayModes();
+        eventually(() -> modes.of(player.player()).equals(modes.of(world)), "he still has other items");
+    }
+
+    private static void gives(BedrockPlayer player, ItemStack item) throws Exception {
+        player.client().act(() -> {
+            player.player().getInventory().addItem(item.clone());
+            return true;
+        });
+    }
+
+    private static void has(BedrockPlayer player, ItemStack item, int amount) throws Exception {
+        eventually(
+                () -> player.client().act(() -> player.client().count(item)) == amount,
+                player.player().getName() + " has not " + amount + " of " + item.getType());
     }
 
     /** While they are on, in the world with random recipes. */
@@ -279,12 +353,12 @@ final class RoundChecks {
             Location place = StationBoard.Place.ROUNDS.in(lobby);
             this.server.keepLoaded(place, true);
             try (BedrockPlayer player = reader(place, "Leser")) {
-                eventually(() -> sign(place).contains("Bald"), "the sign says there are rounds: " + sign(place));
+                eventually(() -> title(place).contains("Bald"), "the title says there are rounds");
                 isTrue(things(place, TextDisplay.class).isEmpty(), "a board without rounds");
                 this.server.space("enable " + Feature.LUCKY_ISLANDS.word());
                 switchRounds(true);
                 shows(place, "Gerade wartet keine Runde");
-                eventually(() -> !sign(place).contains("Bald"), "the sign still says: " + sign(place));
+                eventually(() -> title(place).startsWith("Runden"), "the title still says they are to come");
                 click(player, place);
                 player.form("Gerade wartet keine Runde").press("Runde öffnen");
                 player.form("Wer gewinnt?").press("Wer zuletzt");
@@ -305,7 +379,7 @@ final class RoundChecks {
             Location place = StationBoard.Place.OFFERS.in(SpaceServerTest.world(name));
             AuctionDatabase offers = offers();
             Consignment offer = Consignment.create(
-                    UUID.randomUUID(), "Seller", ItemStack.of(Material.DIAMOND, 3), 1234, TradeWorld.BASE);
+                    UUID.randomUUID(), "Seller", List.of(ItemStack.of(Material.DIAMOND, 3)), 1234, TradeWorld.BASE);
             this.server.keepLoaded(place, true);
             switchAuction(true);
             try (BedrockPlayer player = reader(place, "Kunde")) {
@@ -382,13 +456,13 @@ final class RoundChecks {
     }
 
     /** That of the terrace, above its board. */
-    private String sign(Location board) throws Exception {
-        return this.server.at(board, () -> {
-            Sign sign = (Sign) board.clone().add(0, 4, 0).getBlock().getState();
-            return sign.getSide(Side.FRONT).lines().stream()
-                    .map(PlainTextComponentSerializer.plainText()::serialize)
-                    .collect(Collectors.joining(" "));
-        });
+    private String title(Location board) throws Exception {
+        Location above = board.clone().add(0, 4, 0);
+        return this.server.at(
+                board,
+                () -> above.getNearbyEntitiesByType(TextDisplay.class, 1).stream()
+                        .map(title -> PlainTextComponentSerializer.plainText().serialize(title.text()))
+                        .collect(Collectors.joining(" ")));
     }
 
     /** Of the plugin itself. */

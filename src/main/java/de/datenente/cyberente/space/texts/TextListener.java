@@ -30,6 +30,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.WallSign;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -40,6 +43,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /** Putting a floating text up, and clicks on it. */
 final class TextListener implements Listener {
@@ -86,10 +90,18 @@ final class TextListener implements Listener {
         Location place = event.getBlock().getLocation().add(0.5, UP, 0.5);
         EquipmentSlot hand = event.getHand();
         // The server gives the item of a cancelled block back after the event
-        this.scheduler.runOnLater(player, () -> put(player, hand, place), null, 1);
+        BlockFace wall = wall(event);
+        this.scheduler.runOnLater(player, () -> put(player, hand, place, wall), null, 1);
     }
 
-    private void put(Player player, EquipmentSlot hand, Location place) {
+    /** The side of a block that was clicked, if a sign would hang there; on a floor and everywhere else the text floats. */
+    private static @Nullable BlockFace wall(BlockPlaceEvent event) {
+        if (!(event.getBlockPlaced().getBlockData() instanceof WallSign sign)) return null;
+        Block front = event.getBlockAgainst().getRelative(sign.getFacing());
+        return front.equals(event.getBlockPlaced()) ? sign.getFacing() : null;
+    }
+
+    private void put(Player player, EquipmentSlot hand, Location place, @Nullable BlockFace wall) {
         ItemStack item = player.getInventory().getItem(hand);
         if (!TextItem.is(item)) return;
         if (player.getGameMode() != GameMode.CREATIVE) {
@@ -97,7 +109,12 @@ final class TextListener implements Listener {
             player.getInventory().setItem(hand, item);
         }
         TextData data = new TextData(
-                player.getUniqueId(), player.getName(), this.messages.raw("floating-text.first"), TextColor.WHITE);
+                player.getUniqueId(),
+                player.getName(),
+                this.messages.raw("floating-text.first"),
+                TextColor.WHITE,
+                TextSize.MEDIUM,
+                wall);
         this.scheduler.runAt(place, () -> {
             Interaction target = FloatingTexts.put(place, data);
             this.scheduler.runOn(player, () -> this.menu.edit(player, target, data), null);

@@ -28,10 +28,12 @@ import de.datenente.cyberente.space.SpaceKeys;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
@@ -58,15 +60,28 @@ public final class AdminItems {
         this.kinds.add(kind);
     }
 
-    /** Puts what this admin may use into his empty hotbar and a free hand in front. */
-    void handOut(Player admin) {
-        int slot = 0;
+    /**
+     * Puts what this admin may use into the free slots of his hotbar, and a free hand in front.
+     *
+     * @return whether there was anything to give and room for it
+     */
+    boolean handOut(Player admin) {
+        PlayerInventory inventory = admin.getInventory();
+        int given = 0;
         for (AdminItem kind : this.kinds) {
-            if (slot == MOST || !kind.isHandedOut() || !admin.hasPermission(kind.permission())) continue;
-            admin.getInventory().setItem(slot, item(kind));
-            slot++;
+            int slot = inventory.firstEmpty();
+            if (given == MOST || slot < 0 || slot > MOST) break;
+            if (!kind.isHandedOut() || !admin.hasPermission(kind.permission())) continue;
+            inventory.setItem(slot, item(kind));
+            given++;
         }
-        admin.getInventory().setHeldItemSlot(slot);
+        int free = inventory.firstEmpty();
+        if (free >= 0 && free <= MOST) inventory.setHeldItemSlot(free);
+        return given > 0;
+    }
+
+    static boolean hasOne(Player player) {
+        return Stream.of(player.getInventory().getContents()).anyMatch(AdminItems::isOne);
     }
 
     private ItemStack item(AdminItem kind) {

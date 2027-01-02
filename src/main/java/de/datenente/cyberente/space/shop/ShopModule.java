@@ -29,6 +29,7 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.npc.NpcKind;
+import de.datenente.cyberente.quickmenu.MenuHandout;
 import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
@@ -96,7 +97,8 @@ public final class ShopModule {
             StationNpcs npcs,
             PackPictures pictures,
             NpcPlaces places,
-            SuitRules suits) {}
+            SuitRules suits,
+            MenuHandout gift) {}
 
     private final Services services;
     private final Command command;
@@ -186,7 +188,8 @@ public final class ShopModule {
                         this.stations,
                         core.getResourcePackPlayers()::hasPack,
                         services.pictures(),
-                        services.suits()));
+                        services.suits()),
+                services.gift());
         window.set(menu);
         this.menu = menu;
         nova.moveIn(station, pads);

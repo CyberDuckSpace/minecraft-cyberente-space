@@ -47,7 +47,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * What everybody gets once for the tutorial: a simple space suit, food and money. That he has it is saved on the player in the same
+ * What everybody gets once who has been at all stops of the tutorial: a simple space suit, food and money. That he has it is saved on the player in the same
  * moment as the items, and what has no room waits for him, so it is never lost and never there twice. The money has a key of its own.
  * On the thread of the player.
  */
@@ -86,10 +86,14 @@ final class StarterPack {
         this.hasSuits = hasSuits;
     }
 
+    boolean wasGiven(Player player) {
+        return player.getPersistentDataContainer().has(GIVEN);
+    }
+
     /** @return whether he gets it now; false if he has had it, or carries the things of a minigame */
     boolean give(Player player) {
         PersistentDataContainer data = player.getPersistentDataContainer();
-        if (data.has(GIVEN) || !this.mode.hasTrade(player)) return false;
+        if (wasGiven(player) || !this.mode.hasTrade(player)) return false;
         boolean hasMoney = this.mode.money().isPresent();
         data.set(GIVEN, PersistentDataType.BOOLEAN, true);
         if (hasMoney) data.set(COINS_DUE, PersistentDataType.BOOLEAN, true);

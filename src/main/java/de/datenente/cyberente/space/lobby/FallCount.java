@@ -26,8 +26,16 @@ package de.datenente.cyberente.space.lobby;
 /** How often a player left the station in a row. Times are in milliseconds. */
 final class FallCount {
 
-    /** This time they go to the spawn. */
-    static final int LIMIT = 3;
+    /** What brings a player back. */
+    enum Help {
+        THROW,
+        /** To where they stood last. */
+        TELEPORT,
+        SPAWN
+    }
+
+    /** So often in a row they are thrown back. */
+    static final int THROWS = 2;
 
     /** So long back on the station and the next fall is the first one again. */
     static final long FORGET_AFTER = 30_000;
@@ -45,13 +53,13 @@ final class FallCount {
         return now - this.lastFall < PATIENCE;
     }
 
-    /** @return whether it is one too many */
-    boolean fall(long now) {
+    Help fall(long now) {
         if (this.isBack && now - this.back >= FORGET_AFTER) this.falls = 0;
         this.falls++;
         this.lastFall = now;
         this.isBack = false;
-        return this.falls >= LIMIT;
+        if (this.falls <= THROWS) return Help.THROW;
+        return this.falls == THROWS + 1 ? Help.TELEPORT : Help.SPAWN;
     }
 
     /** The player stands on the station again. */

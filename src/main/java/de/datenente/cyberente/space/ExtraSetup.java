@@ -33,6 +33,7 @@ import de.datenente.cyberente.space.chicken.RandomChickenReward;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.flags.FlagModule;
 import de.datenente.cyberente.space.missions.MissionBoard;
+import de.datenente.cyberente.space.scoreboard.SidebarChoices;
 import de.datenente.cyberente.space.scoreboard.SidebarCommand;
 import de.datenente.cyberente.space.scoreboard.Sidebars;
 import de.datenente.cyberente.space.snacks.SnackRecipes;
@@ -112,6 +113,8 @@ final class ExtraSetup {
     Command sidebars(MissionBoard missionBoard) {
         CyberEnteCore core = this.context.core();
         BooleanSupplier enabled = this.context.features().when(Feature.SCOREBOARD);
+        SidebarChoices choices = new SidebarChoices(
+                core.getSettingStore(), this.context.features(), core.getMenus(), this.context.messages());
         Sidebars bars = new Sidebars(
                 this.context.logger(),
                 this.context.scheduler(),
@@ -123,16 +126,18 @@ final class ExtraSetup {
                         core.getPluginMeta().getVersion()),
                 this.context.messages(),
                 core::getMoney,
-                missionBoard);
+                missionBoard,
+                choices);
         this.sidebars = bars;
         this.context.features().onChange(Feature.SCOREBOARD, on -> {
             if (on) bars.start();
             else bars.stop();
         });
         if (enabled.getAsBoolean()) bars.start();
-        return new SwitchedCommand(
-                new SidebarCommand(bars, this.context.messages()),
-                () -> enabled.getAsBoolean() && core.getPlatform().supportsScoreboards());
+        BooleanSupplier usable =
+                () -> enabled.getAsBoolean() && core.getPlatform().supportsScoreboards();
+        core.getPlayerSettings().add(choices.setting(bars, usable));
+        return new SwitchedCommand(new SidebarCommand(bars, this.context.messages()), usable);
     }
 
     void close() {

@@ -33,17 +33,34 @@ class TutorialsTest {
 
     private static final List<TutorialStop> ALL = List.of(TutorialStop.values());
 
+    private static final List<TutorialStop> MAIN = List.of(
+            TutorialStop.WELCOME,
+            TutorialStop.STATION,
+            TutorialStop.MENU,
+            TutorialStop.SUIT,
+            TutorialStop.VEHICLE,
+            TutorialStop.FAREWELL);
+
     @Test
     void itGoesOnAtTheChosenStop() {
-        assertEquals(ALL, Tutorials.from(null, ALL));
-        assertEquals(List.of(TutorialStop.VERDANIA, TutorialStop.FAREWELL), Tutorials.from(TutorialStop.VERDANIA, ALL));
+        assertEquals(MAIN, Tutorials.from(null, ALL));
+        assertEquals(List.of(TutorialStop.VEHICLE, TutorialStop.FAREWELL), Tutorials.from(TutorialStop.VEHICLE, ALL));
+    }
+
+    @Test
+    void oneOfTheSideStandsAlone() {
+        assertEquals(List.of(TutorialStop.MARS), Tutorials.from(TutorialStop.MARS, ALL));
+        assertEquals(MAIN, Tutorials.from(TutorialStop.MARS, MAIN));
+        List<TutorialStop> sorted = Tutorials.mainFirst(ALL);
+        assertEquals(MAIN, sorted.subList(0, MAIN.size()));
+        assertEquals(ALL.size(), sorted.size());
     }
 
     /** Its hall is not built, or its feature is off now. */
     @Test
     void theNextOneIsTakenForAStopThatIsGone() {
-        List<TutorialStop> rest = List.of(TutorialStop.WELCOME, TutorialStop.MARS, TutorialStop.FAREWELL);
-        assertEquals(List.of(TutorialStop.MARS, TutorialStop.FAREWELL), Tutorials.from(TutorialStop.SUIT, rest));
+        List<TutorialStop> rest = List.of(TutorialStop.WELCOME, TutorialStop.VEHICLE, TutorialStop.FAREWELL);
+        assertEquals(List.of(TutorialStop.VEHICLE, TutorialStop.FAREWELL), Tutorials.from(TutorialStop.SUIT, rest));
         List<TutorialStop> start = List.of(TutorialStop.WELCOME);
         assertEquals(start, Tutorials.from(TutorialStop.FAREWELL, start));
     }

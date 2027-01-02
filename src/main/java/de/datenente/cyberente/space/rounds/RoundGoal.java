@@ -38,9 +38,10 @@ public interface RoundGoal {
      *
      * @param nameKey key of a message, in a few words
      * @param hintKey key of a message: how to win
+     * @param hands what they play with
      * @param minutes after that the round is over in any case
      */
-    record About(String nameKey, String hintKey, Material icon, RoundRule rule, int minutes) {}
+    record About(String nameKey, String hintKey, Material icon, RoundRule rule, RoundHands hands, int minutes) {}
 
     About about();
 

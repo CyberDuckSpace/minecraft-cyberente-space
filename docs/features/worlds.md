@@ -89,7 +89,7 @@ Landeplätze (Mitte 38 Blöcke vom Spawn; Norden hellblau, Osten grün, Süden o
 
 - **Anlegen und Bauen:** `/worlds generate space_station NORMAL SPACE_STATION`, betreten mit `/worlds tp space_station`, oder gleich als [Hauptwelt](../configuration/worlds.md#space-station-als-hauptwelt). Bauen dürfen Admins mit `/build`.
 - **Schutz:** kein Schaden, kein Hunger, kein Bauen, keine Explosionen, kein Feuer, keine Mobs von selbst. Fahrzeuge gehen auf den Plattformen trotzdem.
-- **Hinunterfallen** (unter Höhe 76): Man wird im Bogen dorthin zurückgeschleudert, wo man zuletzt sicher stand, beim dritten Mal in Folge zum Spawn gebracht (nach 30 s auf der Station zählt es neu).
+- **Hinunterfallen** (unter Höhe 76): Man wird im Bogen dorthin zurückgeschleudert, wo man zuletzt sicher stand. Beim dritten Mal in Folge wird man dorthin teleportiert, danach zum Spawn gebracht (nach 30 s auf der Station zählt es neu).
   Ist der Weg versperrt, wird man teleportiert.
 - **Grenze:** Wer darüber fliegt oder gleitet (95 Blöcke um die Mitte, Höhe 76 bis 150), wird genauso zurückgestoßen, auch in Kreativ; frei sind nur Bauende und Zuschauer mit diesem Recht.
 - **Serverwechsel:** Wer von einem anderen Server kommt, landet hier; `/return` bringt zurück an die letzte Position, auch nach einem Neustart.
@@ -116,6 +116,8 @@ Nach der ersten Station gebaut, auch in Stationen, die es schon gibt: Mit `space
   Wer sie mit `/npc` versetzt oder entfernt, hat seine Ruhe.
 
 - **Tafeln** (`lobby/StationBoard`): kommen auch in Stationen, die schon stehen, sobald ihr Teil fertig und ihre Funktion an ist. Ein Klick öffnet das Menü, auf Bedrock reicht Antippen. Gespeichert wird keine.
+- **Namen an den Wänden** (`lobby/LobbyTexts`, auch in Krankenstation und [Spielecke](#spielecke)): leuchtende Schrift statt Schildern, so groß, wie die Wand es zulässt, auch mit eigenen Texten
+  (`space-station.wall.…`). In Stationen, die schon stehen, verschwinden die alten Schilder, sobald die Schrift da ist; andere Schilder bleiben. Bedrock zeigt sie als schwebende Namen. Gespeichert wird keine.
 
 ### Heimat und Krankenstation
 
@@ -138,17 +140,28 @@ gespielt hat, bekommt einmal einen Hinweis. Sonst `/tutorial` oder „Tutorial�
 | Das Menü | Orion | Aufgabe: im Menü auf „Tutorial“ klicken |
 | Der Raumanzug | Luna | Flug in die Ausbildungshalle, Aufgabe: den geliehenen Anzug anziehen (braucht `suit`) |
 | Fahrzeuge | Ares | Aufgabe: in das orange Auto steigen (braucht `cars`) |
-| Mond, Mars, Erde, Verdania | Luna, Ares, Gaia, Silva | vor den Modellen in der Halle der Basen, nur Welten, die an sind |
 | Abschluss | Orion | Startpaket und erste Mission |
 
-- **Überspringen und Abbrechen** wie bei [Fridolin](duck-town.md): Rechtsklick und Schlag auf die Figur, beides mit Nachfrage. Gemeinsames liegt in `tour/`. Jeder Halt ist ein Checkpoint; `/tutorial` macht dort
+Das ist das **Haupttutorial** mit den Grundlagen. **Nebentutorials** (`Part.SIDE`) wählt man einzeln bei `/tutorial`: Mond, Mars, Erde und Verdania mit Luna, Ares, Gaia und Silva, vor den Modellen in der
+Halle der Basen, nur Welten, die an sind. Fürs Startpaket braucht man sie nicht.
+
+| Nebentutorial | Leiter | Aufgabe |
+|---|---|---|
+| Mond | Luna | mit dem geliehenen Bergbau-Laser einen Kristall abbauen |
+| Mars | Ares | mit der geliehenen Waffe drei Zielscheiben treffen |
+| Erde | Gaia | eine versteckte Ente finden |
+| Verdania | Silva | drei leuchtende Blumen sammeln |
+
+Die Plätze stehen in `lobby/TutorialPlaces`. Kristall, Ziele, Ente und Blumen sieht nur, wer die Aufgabe gerade macht. Geliehenes (`LentItems`) kann man nicht weitergeben, am Ende verschwindet es.
+
+- **Überspringen und Abbrechen** wie bei [Fridolin](duck-town.md): Rechtsklick und Schlag auf die Figur, beides mit Nachfrage. `/tutorial cancel` bricht sofort ab, ebenso gibt es „Abbrechen“ im Menü von `/tutorial`. Gemeinsames liegt in `tour/`. Jeder Halt ist ein Checkpoint; `/tutorial` macht dort
   weiter oder zeigt alle zur Auswahl.
 - **Was fehlt, fällt aus:** Halte ohne fertige Halle, mit verbautem Platz oder abgeschalteter Funktion. Steht der Leiter schon dort, spricht er, sonst eine Figur, die nur dieser Spieler sieht.
 - **Aufgaben** warten höchstens zwei Minuten, dann geht es weiter.
-- **Kameraflug:** Zuschauermodus durch eine unsichtbare Anzeige (`CameraFlight`), ohne Mod. Schleichen beendet ihn. Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
+- **Kameraflug:** Zuschauermodus mit der [Kamera aus Core](https://github.com/CyberDuckSpace/minecraft-cyberente-core/blob/master/docs/camera.md), die Wege stehen in `StationFlights`. Schleichen beendet ihn. Am Ziel steht man schon selbst, mit eigenem Skin und eigener Rüstung, und die Kamera fliegt von hinten in einen hinein (`OwnFigure`, sonst sieht sie niemand). Auf Bedrock gibt es ihn nicht, dort wird kurz ausgeblendet.
 - **Zurück wie vorher:** Ort, Spielmodus und Fliegen stehen am Spieler (`BeforeTutorial`), auch nach Abmelden, Absturz oder Serverstopp spätestens beim nächsten Beitritt. Wer stirbt, weggeht oder in eine andere Welt
   kommt, bleibt dort.
-- **Startpaket**, einmal je Spieler (`StarterPack`): Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
+- **Startpaket**, einmal je Spieler, der alle Halte des Haupttutorials mitgemacht hat (`StarterPack`, `SeenStops`). Übersprungene und nicht erledigte Aufgaben holt man mit `/tutorial` nach. Darin: Raumanzug aus Leder, 16 Brote und 100 Coins, wenn es Geld gibt. Ohne Platz wartet es. Dazu die Mission „Mondkristalle“, wenn Missionen an sind.
 - Höchstens acht Spieler gleichzeitig; wer dann beitritt, startet es später mit `/tutorial`.
 
 ## Spielecke
@@ -178,6 +191,8 @@ Mit `rounds` in Lucky Block und Zufallsrezepten: Alle zahlen ein, wer gewinnt, b
 - **Bezahlt wird beim Start,** aus der Tasche von Space. Wer zu wenig hat, spielt nicht mit.
 - **Mindestens zwei** müssen bezahlt haben und da sein, sonst fällt die Runde aus. Wer nach 20 Sekunden nicht da ist, tot ist oder in einem Fahrzeug sitzt, bleibt draußen und bekommt seinen Einsatz zurück.
 - **Gehen:** Bis zum „LOS!“ kommt der Einsatz zurück, danach bleibt er im Topf. Die Welt verlassen und ausloggen zählt als Gehen. Ist nur noch einer übrig, gewinnt er.
+- **Sachen** (`RoundHands` je Ziel): Gegeneinander („Wer zuletzt übrig bleibt“) beginnen alle mit leeren Händen. Das Eigene liegt sicher weg und kommt nach der Runde zurück, auch nach Ausloggen oder Absturz, das
+  Gefundene verschwindet. Bei allen anderen Zielen spielt jeder für sich, mit seinen Sachen, und behält, was er findet.
 - **Gleichstand:** Wer es in derselben Sekunde schafft oder gleich viele Punkte hat, teilt den Topf zu gleichen Teilen. Übrige Coins bekommt, wer zuerst beigetreten ist. Sind beim Überleben nach der Zeit noch mehrere da, teilen sie.
 - **Niemand gewinnt,** die Runde wird abgeschaltet oder der Server stoppt: Alle bekommen ihren Einsatz zurück, nach einem Absturz beim nächsten Start.
 - **Technik:** `rounds/` kennt nur den Ablauf. Ein Spiel meldet sich mit einem `RoundMode` an (`RoundsModule.add`) und bringt je Ziel ein `RoundGoal` mit, zum Beispiel ein `CountingGoal`. Das Geld führt `stakes/`, dasselbe wie bei den [Rennen](races.md).

@@ -104,6 +104,11 @@ final class Boxes {
     /** Its order is over and was not delivered: it can be opened again and stands where the carrier has found it. */
     void bringBack(Session session, SQLCargoBox box, SQLOrder order, Instant now) {
         this.storage.unseal(session, UUID.fromString(box.getOwner()), UUID.fromString(box.getId()));
+        putBack(session, box, order, now);
+    }
+
+    /** It stands where the carrier has found it, and stays sealed. */
+    void putBack(Session session, SQLCargoBox box, SQLOrder order, Instant now) {
         if (box.getHome() == null) return;
         stand(session, box, order.getServer(), BoxPlace.parse(box.getHome()), now);
         box.setHome(null);

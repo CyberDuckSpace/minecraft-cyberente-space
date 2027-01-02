@@ -24,19 +24,23 @@
 package de.datenente.cyberente.space.texts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.block.BlockFace;
 import org.junit.jupiter.api.Test;
 
 class TextDataTest {
 
-    private final TextData data = new TextData(UUID.randomUUID(), "Erika", "Dein Text", TextColor.WHITE);
+    private final TextData data =
+            new TextData(UUID.randomUUID(), "Erika", "Dein Text", TextColor.WHITE, TextSize.MEDIUM, null);
 
     private Component shown(String typed) {
-        return this.data.with(typed, TextColor.GOLD).shown();
+        return this.data.with(typed, TextColor.GOLD, TextSize.MEDIUM).shown();
     }
 
     private static Component gold(String text) {
@@ -60,18 +64,57 @@ class TextDataTest {
     void itIsNeverTooLong() {
         assertEquals(
                 TextData.MAX_LENGTH,
-                this.data.with("x".repeat(500), TextColor.RED).text().length());
+                this.data
+                        .with("x".repeat(500), TextColor.RED, TextSize.MEDIUM)
+                        .text()
+                        .length());
     }
 
     @Test
     void nothingIsNoText() {
-        assertTrue(this.data.with("  ", TextColor.WHITE).isEmpty());
-        assertTrue(this.data.with(" | ", TextColor.WHITE).isEmpty());
+        assertTrue(this.data.with("  ", TextColor.WHITE, TextSize.MEDIUM).isEmpty());
+        assertTrue(this.data.with(" | ", TextColor.WHITE, TextSize.MEDIUM).isEmpty());
     }
 
     @Test
     void anUnknownColorIsWhite() {
         assertEquals(TextColor.WHITE, TextColor.of("plaid"));
         for (TextColor color : TextColor.values()) assertEquals(color, TextColor.of(color.id()));
+    }
+
+    /** Those from before sizes have none saved. */
+    @Test
+    void anUnknownSizeIsTheOneFromBefore() {
+        assertEquals(TextSize.MEDIUM, TextSize.of(""));
+        assertEquals(1, TextSize.MEDIUM.scale());
+        for (TextSize size : TextSize.values()) assertEquals(size, TextSize.of(size.id()));
+    }
+
+    @Test
+    void onlyTheSideOfABlockIsAWall() {
+        assertEquals(BlockFace.WEST, TextData.wall("WEST"));
+        for (String other : List.of("", "UP", "west", "NORTH_EAST")) assertNull(TextData.wall(other), other);
+    }
+
+    @Test
+    void changingItLeavesItOnItsWall() {
+        TextData wall = new TextData(
+                UUID.randomUUID(), "Erika", "Dein Text", TextColor.WHITE, TextSize.MEDIUM, BlockFace.NORTH);
+        TextData changed = wall.with("Neu", TextColor.RED, TextSize.BIG);
+        assertEquals(BlockFace.NORTH, changed.wall());
+        assertEquals(TextSize.BIG, changed.size());
+    }
+
+    @Test
+    void thePlaceToClickFitsTheText() {
+        assertEquals(1, this.data.clickWidth());
+        assertEquals(0.6F, this.data.clickHeight());
+        TextData big = this.data.with("1|2|3|4", TextColor.WHITE, TextSize.BIG);
+        assertEquals(1.5F, big.clickWidth());
+        assertEquals(2, big.clickHeight());
+        // Otherwise it would reach into the room behind the wall
+        TextData wall =
+                new TextData(UUID.randomUUID(), "Erika", "Text", TextColor.WHITE, TextSize.BIG, BlockFace.NORTH);
+        assertEquals(1, wall.clickWidth());
     }
 }

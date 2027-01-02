@@ -155,7 +155,10 @@ final class RoundsMenu {
                             text(about.nameKey()),
                             about.icon(),
                             clicker -> stake(clicker, mode, goal, again -> goals(again, mode, back)))
-                    .withHint(text(about.hintKey())));
+                    .withHint(text(
+                            "rounds.menu.goal-hint",
+                            text(about.hintKey()),
+                            text(about.hands().hintKey()))));
         }
         this.menus.show(player, menu.build());
     }
@@ -178,11 +181,13 @@ final class RoundsMenu {
                         .button(MenuEntry.of(
                                 text("rounds.menu.own-stake"),
                                 Material.GOLD_NUGGET,
-                                clicker -> askForStake(clicker, mode, goal)))
+                                clicker -> askForStake(clicker, mode, goal, back)))
                         .build());
     }
 
-    private void askForStake(Player player, RoundMode mode, RoundGoal goal) {
+    /** @param back what the question before it leads back to */
+    private void askForStake(Player player, RoundMode mode, RoundGoal goal, Consumer<Player> back) {
+        Consumer<Player> again = clicker -> stake(clicker, mode, goal, back);
         this.windows.ask(
                 player,
                 text("rounds.menu.which-stake"),
@@ -191,9 +196,14 @@ final class RoundsMenu {
                 STAKE_LENGTH,
                 answer -> {
                     OptionalLong stake = RoundSettings.stake(answer);
-                    if (stake.isEmpty()) this.services.messages().send(player, "rounds.stake.no-number", answer);
-                    else open(player, new RoundSettings(mode, goal, stake.getAsLong()));
-                });
+                    if (stake.isPresent()) {
+                        open(player, new RoundSettings(mode, goal, stake.getAsLong()));
+                        return;
+                    }
+                    this.services.messages().send(player, "rounds.stake.no-number", answer);
+                    again.accept(player);
+                },
+                again);
     }
 
     private void open(Player player, RoundSettings settings) {
@@ -209,6 +219,7 @@ final class RoundsMenu {
         Menu.Builder menu = Menu.list(text("rounds.menu.waiting"))
                 .text(describe(room.settings()))
                 .text(text(room.settings().goal().about().hintKey()))
+                .text(text(room.settings().goal().about().hands().hintKey()))
                 .text(text(
                         "rounds.menu.members",
                         names.size(),

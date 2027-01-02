@@ -23,7 +23,7 @@
  */
 package de.datenente.cyberente.space.town.pond;
 
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 
 /** The boat that is lent on the water of a town. */
 public final class DuckBoat {

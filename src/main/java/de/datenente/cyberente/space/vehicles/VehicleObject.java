@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.vehicles.horn.Horn;
+import de.datenente.cyberente.space.vehicles.horn.Horns;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

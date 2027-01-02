@@ -83,6 +83,10 @@ public final class Rounds implements Listener {
         return roundOf(player).isPresent();
     }
 
+    boolean hasEmptyHands(UUID player) {
+        return roundOf(player).filter(Round::hasEmptyHands).isPresent();
+    }
+
     private Optional<Round> roundOf(UUID player) {
         return this.running.stream().filter(round -> round.isPlaying(player)).findFirst();
     }

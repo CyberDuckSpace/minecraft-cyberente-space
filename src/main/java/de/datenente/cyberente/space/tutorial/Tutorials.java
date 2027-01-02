@@ -32,6 +32,7 @@ import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.race.world.RaceGenerator;
 import de.datenente.cyberente.space.tour.TourMemory;
 import de.datenente.cyberente.space.tour.Tours;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,16 +59,16 @@ final class Tutorials implements Tours<TutorialStop> {
     private final SpaceMode mode;
     private final Predicate<Feature> isOn;
     private final Predicate<Player> isBedrock;
-    private final Consumer<Player> onFinished;
+    private final BiConsumer<Player, List<TutorialStop>> onFinished;
     private final Map<UUID, TutorialRun> runs = new ConcurrentHashMap<>();
 
-    /** @param onFinished who has reached the end, on his thread */
+    /** @param onFinished who has reached the end of the main tutorial, and the stops of it he has not been at yet; on his thread */
     Tutorials(
             TutorialRun.Services services,
             SpaceMode mode,
             Predicate<Feature> isOn,
             Predicate<Player> isBedrock,
-            Consumer<Player> onFinished) {
+            BiConsumer<Player, List<TutorialStop>> onFinished) {
         this.services = services;
         this.mode = mode;
         this.isOn = isOn;
@@ -121,19 +122,33 @@ final class Tutorials implements Tours<TutorialStop> {
         });
     }
 
-    /** All of them if none is left from there on. */
+    /**
+     * One of the side alone; otherwise the main tutorial, all of it if none is left from there on.
+     *
+     * @param stops those there are at the moment
+     */
     static List<TutorialStop> from(@Nullable TutorialStop first, List<TutorialStop> stops) {
-        if (first == null) return stops;
+        if (first != null && first.isSide() && stops.contains(first)) return List.of(first);
+        List<TutorialStop> main = main(stops);
+        if (first == null || first.isSide()) return main;
         List<TutorialStop> rest =
-                stops.stream().filter(stop -> stop.compareTo(first) >= 0).toList();
-        return rest.isEmpty() ? stops : rest;
+                main.stream().filter(stop -> stop.compareTo(first) >= 0).toList();
+        return rest.isEmpty() ? main : rest;
+    }
+
+    static List<TutorialStop> mainFirst(List<TutorialStop> stops) {
+        return stops.stream().sorted(Comparator.comparing(TutorialStop::isSide)).toList();
+    }
+
+    private static List<TutorialStop> main(List<TutorialStop> stops) {
+        return stops.stream().filter(stop -> !stop.isSide()).toList();
     }
 
     @Override
     public void start(Player player, @Nullable TutorialStop first) {
         if (isGuiding(player) || !mayStart(player)) return;
         findStops(player, (lobby, stops) -> {
-            if (!isGuiding(player) && mayStart(player)) begin(player, lobby, from(first, stops));
+            if (!isGuiding(player) && mayStart(player)) begin(player, lobby, first, stops);
         });
     }
 
@@ -153,10 +168,15 @@ final class Tutorials implements Tours<TutorialStop> {
         return this.runs.size() >= MOST ? "tutorial.busy" : null;
     }
 
-    private void begin(Player player, World lobby, List<TutorialStop> stops) {
+    /** @param all stops there are at the moment */
+    private void begin(Player player, World lobby, @Nullable TutorialStop first, List<TutorialStop> all) {
         BeforeTutorial.rememberPlace(player);
-        TutorialRun run = new TutorialRun(
-                this.services, player, lobby, stops, !this.isBedrock.test(player), how -> ended(player, how));
+        List<TutorialStop> chosen = from(first, all);
+        TutorialStop goesOnAt = this.services.memory().next(player).orElse(null);
+        Consumer<TutorialRun.End> onEnd = chosen.getFirst().isSide()
+                ? how -> endedSide(player, how, goesOnAt)
+                : how -> endedMain(player, how, main(all));
+        TutorialRun run = new TutorialRun(this.services, player, lobby, chosen, !this.isBedrock.test(player), onEnd);
         this.runs.put(player.getUniqueId(), run);
         this.messages().send(player, this.isBedrock.test(player) ? "tutorial.how-to.bedrock" : "tutorial.how-to.java");
         run.start();
@@ -176,14 +196,28 @@ final class Tutorials implements Tours<TutorialStop> {
         of(player).ifPresent(run -> run.end(TutorialRun.End.STOPPED));
     }
 
-    private void ended(Player player, TutorialRun.End how) {
+    /** @param goesOnAt where he is in the main tutorial; null if nothing is left there */
+    private void endedSide(Player player, TutorialRun.End how, @Nullable TutorialStop goesOnAt) {
+        if (goesOnAt == null) this.services.memory().finish(player);
+        else this.services.memory().setNext(player, goesOnAt.id());
+        ended(player, how, () -> this.messages().send(player, "tutorial.side-finished"));
+    }
+
+    private void endedMain(Player player, TutorialRun.End how, List<TutorialStop> stops) {
+        ended(player, how, () -> {
+            this.services.memory().finish(player);
+            this.messages().send(player, "tutorial.finished");
+            this.onFinished.accept(player, this.services.seen().missing(player, stops));
+        });
+    }
+
+    /** @param onFinished what comes before he is brought back */
+    private void ended(Player player, TutorialRun.End how, Runnable onFinished) {
         this.runs.remove(player.getUniqueId());
-        SuitTask.takeBack(player);
+        LentItems.takeBack(player);
         switch (how) {
             case FINISHED -> {
-                this.services.memory().finish(player);
-                this.messages().send(player, "tutorial.finished");
-                this.onFinished.accept(player);
+                onFinished.run();
                 bringBack(player);
             }
             case STOPPED -> {
@@ -230,7 +264,7 @@ final class Tutorials implements Tours<TutorialStop> {
     void interrupt(Player player) {
         TutorialRun run = this.runs.remove(player.getUniqueId());
         if (run != null) run.abandon();
-        SuitTask.takeBack(player);
+        LentItems.takeBack(player);
         BeforeTutorial.land(player);
     }
 
@@ -244,6 +278,8 @@ final class Tutorials implements Tours<TutorialStop> {
             if (!BeforeTutorial.isAway(player)) continue;
             interrupt(player);
             player.leaveVehicle();
+            // From a flight, Core lets him play as before when it stops
+            if (player.getGameMode() == GameMode.SPECTATOR) player.setSpectatorTarget(null);
             BeforeTutorial.place(player).ifPresent(home -> {
                 if (player.teleport(home, TeleportCause.PLUGIN)) BeforeTutorial.forgetPlace(player);
             });

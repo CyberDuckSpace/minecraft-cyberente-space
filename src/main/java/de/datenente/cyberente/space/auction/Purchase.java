@@ -30,9 +30,10 @@ import java.util.UUID;
  * One try to buy an offer.
  *
  * @param id new for every try: a refused one must not be paid later
- * @param base the station where the item goes
+ * @param version of the offer the buyer has seen, see {@link Offer#version}: he gets nothing else for his money
+ * @param base the station where the items go
  */
-public record Purchase(UUID id, UUID offer, UUID buyer, String buyerName, String base, long price) {
+public record Purchase(UUID id, UUID offer, int version, UUID buyer, String buyerName, String base, long price) {
 
     Charge charge() {
         return new Charge(

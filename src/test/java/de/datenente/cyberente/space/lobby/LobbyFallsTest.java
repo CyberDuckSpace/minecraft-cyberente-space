@@ -151,12 +151,17 @@ class LobbyFallsTest {
     }
 
     @Test
-    void theThirdFallLeadsToTheSpawnAndTheCountStartsAgain() {
+    void theThirdFallIsATeleportTheFourthLeadsToTheSpawnAndTheCountStartsAgain() {
         moves(at(2.5, 101, 0.5), at(3.5, 101, 0.5));
-        for (int fall = 1; fall <= 3; fall++) {
-            assertTrue(this.atSpawn.isEmpty(), "at fall " + fall);
-            falls(7.5, 0.5);
-        }
+        falls(7.5, 0.5);
+        falls(7.5, 0.5);
+        lastVelocity(2);
+        verify(this.player, never()).teleportAsync(any(Location.class), any(TeleportCause.class));
+        falls(7.5, 0.5);
+        lastVelocity(2);
+        verify(this.player).teleportAsync(at(3.5, 101, 0.5), TeleportCause.PLUGIN);
+        assertTrue(this.atSpawn.isEmpty());
+        falls(7.5, 0.5);
         assertEquals(List.of(this.player), this.atSpawn);
         moves(at(0.5, 101, 0.5), at(1.5, 101, 0.5));
         falls(7.5, 0.5);

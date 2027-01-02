@@ -3,6 +3,21 @@
 Alle Fahrzeuge (Autos, Boote, UFO, Raumschiffe, Flugzeuge) sagen auf dieselbe Weise, was sie können. Leiste, Menü, Plätze auf Bedrock und die Wörter von `/vehicle` entstehen aus dieser Liste. Alles liegt in
 `vehicles/`. Für Spieler: [Fahrzeuge](features/vehicles.md).
 
+| Paket | Inhalt |
+|---|---|
+| `vehicles` | was alle Fahrzeuge teilen: `Vehicle`, `Fleet`, `VehicleTools`, `/vehicle`, Menüs, `vehicle.json`; `VehicleModule` setzt alles zusammen |
+| `controls` | Aktionen, Tasten, Belegungen, Leiste |
+| `horn`, `engine` | Hupen, Motoren |
+| `weapons` | Laser und Raketen für alle |
+| `owners`, `backup` | Besitzer und Leihwagen-Zeichen, Sicherung frisch hingestellter Fahrzeuge |
+| `model` | Aussehen und Maße: Modelle, Farben, wer was sieht |
+| `bedrock` | Ersatzfiguren und eigene Entities für Bedrock |
+| `car` | Autos und Boote |
+| `ship` | Raumschiffe und Flugzeuge: Arten, Items, Landen, Parken, Autopilot |
+| `ship.flight` | wie sie fliegen: Steuerung von Hand, Reise, Start und Landung der Flugzeuge |
+| `ship.animals` | Tiere an Bord und der Traktorstrahl (UFO, Rettungsschiff, Frachter) |
+| `ship.cargo` | Laderaum und Frachter |
+
 | Klasse | Aufgabe |
 |---|---|
 | `VehicleAction` | Was es überhaupt gibt: Wort für `/vehicle`, Name und Bild |

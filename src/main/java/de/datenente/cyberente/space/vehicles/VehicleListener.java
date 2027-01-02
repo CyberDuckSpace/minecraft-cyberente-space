@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.vehicles;
 
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;

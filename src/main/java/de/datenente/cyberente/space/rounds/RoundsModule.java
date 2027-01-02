@@ -60,12 +60,15 @@ public final class RoundsModule {
 
     public RoundsModule(Services services) {
         this.enabled = services.features().when(Feature.ROUNDS);
+        RoundThings things = new RoundThings(
+                services.scheduler(), services.core().getPlatform().isFolia());
         RoundServices common = new RoundServices(
                 services.plugin().getLogger(),
                 services.scheduler(),
                 services.messages(),
                 services.stakes(),
                 SpaceMode.of(services.core())::money,
+                things,
                 Bukkit::getPlayer);
         this.rounds = new Rounds(common, Clock.systemUTC());
         this.menu = new RoundsMenu(common, SpaceMenus.games(services.core(), services.messages()), this.rounds);
@@ -81,7 +84,9 @@ public final class RoundsModule {
         services.features().onChange(Feature.ROUNDS, on -> {
             if (!on) this.rounds.closeAll();
         });
+        services.plugin().getServer().getPluginManager().registerEvents(things, services.plugin());
         this.rounds.start();
+        things.start(this.rounds::hasEmptyHands);
     }
 
     /**

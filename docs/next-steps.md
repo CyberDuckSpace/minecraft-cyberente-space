@@ -25,7 +25,7 @@
   3. Beim Fahren durch Kurven: Turm bleibt auf dem Ziel, zittert nicht gegen das Auto.
   4. Ein zweiter Bedrock-Spieler sieht dasselbe, auch wenn er erst später dazukommt. Nach dem Aussteigen bleibt der Turm stehen.
   5. Mit dem alten Pack zeigt er nach vorne.
-- **Frachtboxen und Strahl** (`cargoBoxes`, `tractorBeam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn und mit abgelaufener Zeit,
+- **Frachtboxen und Strahl** (`cargoBoxes`, `tractorBeam`): tragen, einladen, Strahl aller drei Schiffe, ausladen am Boden und in der Luft, Auftrag bis zum Lohn, aufgegeben und mit abgelaufener Zeit (Box im Laser, an Bord, Schiff eingepackt),
   alte Verladekisten mit Inhalt und Auftrag, zwei Spieler an einer Box, Schiff mit Boxen auf dem anderen Server, `kill -9` beim Einladen, Ausschalten mit stehenden Boxen.
 - **Autos und Boote:** Klickflächen, Sitz des Fahrers und schräge Teile auf Bedrock, Maul des Kampfautos, Fahren und Zubeißen auf Folia; Boote in Kurven, Wasserfällen und Strömung;
   Raumauto bei 100 km/h auf unebenem Gelände.
@@ -59,7 +59,7 @@
   (Platz, Skin), jedes Ergebnis einmal auf seine Stärke, ob man mit dem Material wirklich zur nächsten Insel kommt, Fallen mit echtem Client, Bett, Endertruhe und Portal, mehrere
   Spieler auf einer Insel. Folia: Tod und Rückkehr.
 - **Space Station:** als Hauptwelt auf dem Live-Server, Schutz und Zurückschleudern mit echten Clients, Folia, Welt aus der `bukkit.yml`.
-- **Hallen und äußerer Ring:** Aussehen, Licht und Schilder auf Java und Bedrock, Wege zu Fuß mit echten Clients, Ruckeln beim Bauen auf dem Live-Server, Anflug auf die äußeren Landeplätze, wenn innen alles besetzt ist.
+- **Hallen und äußerer Ring:** Aussehen, Licht und Schrift an den Wänden auf Java und Bedrock (Größe, Lesbarkeit, alte Schilder weg), Wege zu Fuß mit echten Clients, Ruckeln beim Bauen auf dem Live-Server, Anflug auf die äußeren Landeplätze, wenn innen alles besetzt ist.
 - **Luft:** Craften des Lufterzeugers; auf Folia ist nur ohne Spieler geprüft.
 - **Basen:** Betten, Welten der Live-Server, viele neue Chunks auf einmal, zwei Spieler an einer Kiste, Nadel des Kompasses auf Mond und Mars.
 - **Admin-Modus und eigene Basen** (`/build`, `/bases admin`): auf Folia, mit echten Clients (Kreativ-Inventar, Partikel der Ecken), Weltwechsel zwischen den Live-Servern, Figuren nach einem Neustart.
@@ -100,7 +100,7 @@
 - **Schalter:** Menüknopf beim Umschalten.
 - **Brote und Cola** (`snacks`): alte Items aus der Zeit von CyberEnte stapeln mit neuen und lassen sich weiter verarbeiten.
 - **Zeichen über den NPCs** (Pack 7.1.0): auch über Bank und Auktionator: Höhe über Name und Beschreibung, Helligkeit und Größe auf Java und Bedrock, Abstand zum Dach der Pavillons auf der Erde.
-- **Spielecke:** Aussehen, Abstand der drei Figuren und Schild auf Java und Bedrock, Skins von Tilda und Turbo (Pack 7.0.0), `/game` als Fenster auf Bedrock, Nachrüsten in der Station des Live-Servers.
+- **Spielecke:** Aussehen, Abstand der drei Figuren und Schrift auf Java und Bedrock, Skins von Tilda und Turbo (Pack 7.0.0), `/game` als Fenster auf Bedrock, Nachrüsten in der Station des Live-Servers.
 - **Zufallsrezepte:** Anzeige im Rezeptbuch und im Ergebnisfeld auf Bedrock, Craften daraus, Shift-Klick mit hohem Ping; ein offenes Fenster am Montag um 4 Uhr; Bett von Hand setzen und darin schlafen, auch auf
   Folia; erster Spawn in neuem Gelände. Alles andere spielt der Servertest mit Spielern ohne Client durch.
 

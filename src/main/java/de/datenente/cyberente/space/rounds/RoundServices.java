@@ -42,6 +42,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param stakes those of the server, asked once there are rounds
  * @param money what the stakes are paid with, empty while the money is switched off
+ * @param things the own things of those who play with empty hands
  * @param online finds a player by his id
  */
 public record RoundServices(
@@ -50,6 +51,7 @@ public record RoundServices(
         Messages messages,
         Supplier<Stakes> stakes,
         Supplier<Optional<MoneyService>> money,
+        RoundThings things,
         Function<UUID, @Nullable Player> online) {
 
     void tell(Collection<UUID> receivers, String key, Object... values) {

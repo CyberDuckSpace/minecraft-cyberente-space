@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.recipes;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.rounds.RoundGoal;
+import de.datenente.cyberente.space.rounds.RoundHands;
 import de.datenente.cyberente.space.rounds.RoundPlayers;
 import de.datenente.cyberente.space.rounds.RoundRule;
 import de.datenente.cyberente.space.rounds.RoundScore;
@@ -46,8 +47,13 @@ import org.bukkit.entity.Player;
 /** Who crafts the announced item first; which recipe gives it is for the players to find out. */
 final class ItemGoal implements RoundGoal {
 
-    private static final About ABOUT =
-            new About("recipes.round.item", "recipes.round.item-hint", Material.CRAFTING_TABLE, RoundRule.FIRST, 15);
+    private static final About ABOUT = new About(
+            "recipes.round.item",
+            "recipes.round.item-hint",
+            Material.CRAFTING_TABLE,
+            RoundRule.FIRST,
+            RoundHands.OWN,
+            15);
 
     /**
      * Recipes for the grid in the inventory, with things that lie around in many landscapes and need no tool. Everything else could

@@ -73,13 +73,14 @@ class RoundsTest {
 
     private final TaskScheduler scheduler = mock(TaskScheduler.class);
     private final Stakes stakes = mock(Stakes.class);
+    private final RoundThings things = mock(RoundThings.class);
     private final World islands = mock(World.class);
     private final World elsewhere = mock(World.class);
     private final Map<UUID, Player> online = new HashMap<>();
     private final Messages messages = Messages.bundled(Logger.getAnonymousLogger());
     private final CountingGoal goal = new CountingGoal(
             this.messages,
-            new RoundGoal.About("rounds.go", "rounds.go", Material.STONE, RoundRule.LAST, 1),
+            new RoundGoal.About("rounds.go", "rounds.go", Material.STONE, RoundRule.LAST, RoundHands.EMPTY, 1),
             (score, player) -> Component.empty());
     private final Mode mode = new Mode();
     private final Player anna = player("Anna");
@@ -152,6 +153,7 @@ class RoundsTest {
             call.<Collection<UUID>>getArgument(1).forEach(player -> outcomes.put(player, Outcome.PAID));
             return CompletableFuture.completedFuture(outcomes);
         });
+        when(this.things.putAway(any())).thenReturn(true);
         Clock clock = mock(Clock.class);
         when(clock.instant()).thenAnswer(call -> this.now);
         this.rounds = new Rounds(
@@ -161,6 +163,7 @@ class RoundsTest {
                         this.messages,
                         () -> this.stakes,
                         Optional::empty,
+                        this.things,
                         this.online::get),
                 clock);
     }
@@ -218,6 +221,46 @@ class RoundsTest {
         pass(1);
         isSettledFor(this.cora);
         assertFalse(this.rounds.isPlaying(this.cora.getUniqueId()));
+    }
+
+    @Test
+    void everybodyGetsHisThingsBackOnceHeIsOut() {
+        play(STAKE);
+        for (Player player : List.of(this.anna, this.ben, this.cora))
+            verify(this.things, times(1)).putAway(player);
+        assertTrue(this.rounds.hasEmptyHands(this.anna.getUniqueId()));
+        lose(this.anna);
+        pass(1);
+        verify(this.things, times(1)).giveBack(this.anna);
+        verify(this.things, never()).giveBack(this.cora);
+        assertFalse(this.rounds.hasEmptyHands(this.anna.getUniqueId()));
+        this.rounds.giveUp(this.ben);
+        pass(1);
+        verify(this.things, times(1)).giveBack(this.ben);
+        verify(this.things, times(1)).giveBack(this.cora);
+    }
+
+    @Test
+    void whoCannotPutHisThingsAwayDoesNotPlay() {
+        when(this.things.putAway(this.ben)).thenReturn(false);
+        play(STAKE);
+        isBackWith(this.ben);
+        assertFalse(this.rounds.isPlaying(this.ben.getUniqueId()));
+    }
+
+    @Test
+    void whoPlaysForHimselfKeepsHisThings() {
+        CountingGoal own = new CountingGoal(
+                this.messages,
+                new RoundGoal.About("rounds.go", "rounds.go", Material.STONE, RoundRule.MOST, RoundHands.OWN, 1),
+                (score, player) -> Component.empty());
+        this.rounds.open(this.anna, new RoundSettings(this.mode, own, 0));
+        this.rounds.join(this.ben, this.rounds.open().getFirst().id());
+        this.rounds.start(this.anna);
+        pass(LONG_ENOUGH + 60);
+        assertFalse(this.rounds.isPlaying(this.anna.getUniqueId()));
+        verify(this.things, never()).putAway(any());
+        verify(this.things, never()).giveBack(any());
     }
 
     @Test

@@ -24,11 +24,14 @@
 package de.datenente.cyberente.space.cargo;
 
 import de.datenente.cyberente.space.freight.CargoBox;
-import de.datenente.cyberente.space.vehicles.Ship;
-import de.datenente.cyberente.space.vehicles.ShipCargo;
+import de.datenente.cyberente.space.freight.Order;
+import de.datenente.cyberente.space.vehicles.ship.Ship;
+import de.datenente.cyberente.space.vehicles.ship.ShipCargo;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -77,6 +80,15 @@ final class CargoDeck {
 
     int count() {
         return this.isStale || this.loading.get() > 0 ? ShipCargo.UNKNOWN : this.boxes.size();
+    }
+
+    /** Whether the goods of an order here must have arrived by themselves. Another server may have done that. */
+    boolean isOutdated(Instant now) {
+        return boxes().stream()
+                .map(CargoBox::order)
+                .filter(Objects::nonNull)
+                .map(Order::arrival)
+                .anyMatch(arrival -> arrival != null && arrival.isBefore(now));
     }
 
     boolean has(UUID box) {

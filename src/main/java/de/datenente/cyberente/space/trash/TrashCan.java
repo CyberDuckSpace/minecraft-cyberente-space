@@ -35,15 +35,18 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * A cauldron that throws away what somebody puts into it. What makes it one is its mark in the chunk; those with the pack see a
- * model around it.
+ * A flower pot that throws away what somebody puts into it. What makes it one is its mark in the chunk; those with the pack see
+ * a model around it.
  */
 public final class TrashCan {
 
     /** Of the item. */
     public static final String ID = "trash_can";
 
-    public static final Material MATERIAL = Material.CAULDRON;
+    public static final Material MATERIAL = Material.FLOWER_POT;
+
+    /** Until 3.3: too big for a small model. */
+    private static final Material OLD = Material.CAULDRON;
 
     private static final MarkedBlocks CANS = new MarkedBlocks("trash_cans");
 
@@ -62,19 +65,28 @@ public final class TrashCan {
     }
 
     static boolean isItem(ItemStack item) {
-        return item.getType() == MATERIAL && item.getPersistentDataContainer().has(SpaceKeys.of(ID));
+        return isMaterial(item.getType()) && item.getPersistentDataContainer().has(SpaceKeys.of(ID));
     }
 
     // region Block
     /** On the region of the block, like all the others. */
     public static boolean isCan(Block block) {
-        return block.getType() == MATERIAL && CANS.has(block);
+        return isMaterial(block.getType()) && CANS.has(block);
     }
 
     /** Whatever was here becomes one. */
     public static void place(Block block) {
         block.setType(MATERIAL, false);
         CANS.add(block);
+    }
+
+    /** Those from before become small, on the region of the chunk. */
+    static void renew(Chunk chunk) {
+        for (Block block : in(chunk)) if (block.getType() == OLD) place(block);
+    }
+
+    static boolean isMaterial(Material material) {
+        return material == MATERIAL || material == OLD;
     }
 
     static void forget(Block block) {

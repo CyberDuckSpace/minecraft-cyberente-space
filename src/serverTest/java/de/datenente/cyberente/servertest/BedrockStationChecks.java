@@ -113,6 +113,12 @@ final class BedrockStationChecks {
                 storage::trades,
                 Feature.STORAGE,
                 Feature.AUCTION);
+        check(
+                "a package is offered and changed while somebody wants to buy it",
+                "Packs",
+                storage::tradesPackages,
+                Feature.STORAGE,
+                Feature.AUCTION);
     }
 
     private void check(String name, String player, Scene scene, Feature... features) {
@@ -183,6 +189,10 @@ final class BedrockStationChecks {
 
     boolean isOpen(BedrockPlayer player, InventoryType type) throws Exception {
         return player.client().act(() -> player.player().getOpenInventory().getType() == type);
+    }
+
+    void sees(BedrockPlayer player, InventoryType type) throws Exception {
+        eventually(() -> isOpen(player, type), "no " + type + "; chat: " + player.chat());
     }
 
     int count(BedrockPlayer player, Material type) throws Exception {

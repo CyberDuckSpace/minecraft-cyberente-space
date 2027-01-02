@@ -49,15 +49,18 @@ final class AuctionCommand extends Command implements TreeCommand {
     private static final int MAX_PRICE = 1_000_000_000;
 
     private final AuctionMenu menu;
+    private final SellCounter counter;
     private final SellerMenu seller;
     private final Consumer<Player> orders;
     private final Messages messages;
 
     /** @param orders opens the pickup orders, or says that they are switched off */
-    AuctionCommand(AuctionMenu menu, SellerMenu seller, Consumer<Player> orders, Messages messages) {
+    AuctionCommand(
+            AuctionMenu menu, SellCounter counter, SellerMenu seller, Consumer<Player> orders, Messages messages) {
         super("auction", messages.raw("command.auction.description"), messages.raw("command.auction.usage"), List.of());
         this.setPermission(AuctionAccess.PERMISSION);
         this.menu = menu;
+        this.counter = counter;
         this.seller = seller;
         this.orders = orders;
         this.messages = messages;
@@ -88,12 +91,12 @@ final class AuctionCommand extends Command implements TreeCommand {
 
     private void sell(Player player, String price) {
         if (price.isBlank()) {
-            this.seller.sell(player, this.menu::open);
+            this.counter.open(player, this.menu::open);
             return;
         }
         OptionalLong amount = Windows.amount(price);
         if (amount.isEmpty()) this.messages.send(player, "auction.bad-price", price);
-        else this.seller.offer(player, amount.getAsLong(), this.menu::open);
+        else this.counter.offerHand(player, amount.getAsLong(), this.menu::open);
     }
 
     @Override

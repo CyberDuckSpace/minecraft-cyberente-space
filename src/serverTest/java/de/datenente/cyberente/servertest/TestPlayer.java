@@ -45,6 +45,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -271,13 +272,19 @@ final class TestPlayer implements AutoCloseable {
 
     /** Clicks with the main hand on the top of the block. On his thread. */
     void rightClick(Block block) throws ReflectiveOperationException {
+        rightClick(block, BlockFace.UP);
+    }
+
+    /** Clicks with the main hand on the middle of a side of a block. On his thread. */
+    void rightClick(Block block, BlockFace side) throws ReflectiveOperationException {
         Object handle = handle();
         Object hand = constant("net.minecraft.world.InteractionHand", "MAIN_HAND");
-        Location top = block.getLocation().add(0.5, 1, 0.5);
+        Location spot =
+                block.getLocation().add(0.5, 0.5, 0.5).add(side.getDirection().multiply(0.5));
         Object hit = create(
                 "net.minecraft.world.phys.BlockHitResult",
-                create("net.minecraft.world.phys.Vec3", top.getX(), top.getY(), top.getZ()),
-                constant("net.minecraft.core.Direction", "UP"),
+                create("net.minecraft.world.phys.Vec3", spot.getX(), spot.getY(), spot.getZ()),
+                constant("net.minecraft.core.Direction", side.name()),
                 create("net.minecraft.core.BlockPos", block.getX(), block.getY(), block.getZ()),
                 false);
         call(
@@ -328,7 +335,8 @@ final class TestPlayer implements AutoCloseable {
         return player().getOpenInventory().getTopInventory();
     }
 
-    private void click(int slot, String kind) throws ReflectiveOperationException {
+    /** @param kind of the game, for example {@code THROW}; on his thread */
+    void click(int slot, String kind) throws ReflectiveOperationException {
         Object handle = handle();
         Object menu = field(handle.getClass(), "containerMenu").get(handle);
         Object click = create(

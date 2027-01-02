@@ -136,6 +136,13 @@ public enum Feature implements Switch<Feature> {
     WORLDS("feature.worlds", null),
     /** The sidebar with server, world, coordinates and money. */
     SCOREBOARD("feature.scoreboard", null),
+    /** What the sidebar shows to everybody who has not chosen for himself. */
+    SIDEBAR_SERVER("feature.sidebar-server", SCOREBOARD),
+    SIDEBAR_WORLD("feature.sidebar-world", SCOREBOARD),
+    SIDEBAR_MONEY("feature.sidebar-money", SCOREBOARD),
+    SIDEBAR_MISSION("feature.sidebar-mission", SCOREBOARD),
+    /** Every line says what it is; else only the values are there. */
+    SIDEBAR_NAMES("feature.sidebar-names", SCOREBOARD),
     /** {@code /shop} and the shopkeeper in the stations. */
     SHOP("feature.shop", null),
     /** Vega buys what players bring her, up to a limit a day. */
@@ -270,8 +277,18 @@ public enum Feature implements Switch<Feature> {
                             ROUNDS,
                             WORLDS,
                             WORLD_WARPS,
-                            SCOREBOARD -> "features.group.worlds-and-station";
+                            SCOREBOARD,
+                            SIDEBAR_SERVER,
+                            SIDEBAR_WORLD,
+                            SIDEBAR_MONEY,
+                            SIDEBAR_MISSION,
+                            SIDEBAR_NAMES -> "features.group.worlds-and-station";
                 });
+    }
+
+    /** Whether it is on in a file that does not know it yet: the sidebar had all its lines before they had a switch. */
+    boolean isOnIfMissing() {
+        return this.parent == SCOREBOARD;
     }
 
     @Override

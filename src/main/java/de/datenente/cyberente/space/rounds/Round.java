@@ -124,6 +124,10 @@ final class Round {
         return this.phase == Phase.OVER;
     }
 
+    boolean hasEmptyHands() {
+        return this.settings.goal().about().hands() == RoundHands.EMPTY;
+    }
+
     private RoundScore score() {
         return Objects.requireNonNull(this.score);
     }
@@ -211,12 +215,29 @@ final class Round {
         this.phase = Phase.COUNTDOWN;
         this.seconds = COUNTDOWN;
         List<UUID> all = inOrder(this.playing);
+        if (hasEmptyHands()) this.services.onEach(all, this::emptyHands);
         this.score = new RoundScore(this.settings.goal().about().rule(), all);
         List<Player> players = all.stream()
                 .map(this.services.online())
                 .filter(Objects::nonNull)
                 .toList();
         this.task = this.settings.goal().begin(players, this.score);
+    }
+
+    /** On his thread. */
+    private void emptyHands(Player player) {
+        UUID id = player.getUniqueId();
+        // Has left in the meantime: nobody would give them back at once
+        if (!isPlaying(id)) return;
+        if (this.services.things().putAway(player)) {
+            this.services.messages().send(player, "rounds.hands.put-away");
+        } else if (leave(id)) {
+            this.services.messages().send(player, "rounds.out.not-ready");
+        }
+    }
+
+    private void giveThingsBack(Collection<UUID> players) {
+        if (hasEmptyHands()) this.services.onEach(players, this.services.things()::giveBack);
     }
 
     private void count() {
@@ -297,6 +318,7 @@ final class Round {
             tellOthers("rounds.someone-out", nameOf(loser), score().left());
         }
         this.bars.hide(losers);
+        giveThingsBack(losers);
     }
 
     private void look() {
@@ -318,6 +340,7 @@ final class Round {
         // It stays in the pot once they play
         if (this.phase != Phase.RUNNING) giveBack(player);
         this.bars.hide(List.of(player));
+        giveThingsBack(List.of(player));
         tellOthers("rounds.someone-left", nameOf(player));
         return true;
     }
@@ -363,8 +386,10 @@ final class Round {
 
     private void close() {
         this.phase = Phase.OVER;
-        this.bars.hide(List.copyOf(this.playing));
+        List<UUID> last = List.copyOf(this.playing);
+        this.bars.hide(last);
         this.playing.clear();
+        giveThingsBack(last);
         if (this.task != null) this.task.thenAccept(RoundTask::end);
     }
     // endregion

@@ -29,8 +29,8 @@ import de.datenente.cyberente.space.freight.Order.Trip;
 import de.datenente.cyberente.space.freight.TripDatabase.Acceptance;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.storage.StationBases;
-import de.datenente.cyberente.space.vehicles.Freighters;
-import de.datenente.cyberente.space.vehicles.Freighters.Freighter;
+import de.datenente.cyberente.space.vehicles.ship.cargo.Freighters;
+import de.datenente.cyberente.space.vehicles.ship.cargo.Freighters.Freighter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -144,8 +144,6 @@ final class FreightTrips implements Listener {
         return this.database.giveUp(order.id(), carrier).thenApply(isDone -> {
             forget(carrier);
             this.boxes.changed(order.crate().id());
-            // The wage of a cargo box that was on the way
-            this.cashier.payOut();
             return isDone;
         });
     }

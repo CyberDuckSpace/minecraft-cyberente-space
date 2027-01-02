@@ -36,12 +36,14 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.CauldronLevelChangeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 /**
@@ -61,7 +63,12 @@ final class TrashCanListener implements Listener {
         this.enabled = enabled;
     }
 
-    /** Before the game pours a bucket into the cauldron. Sneaking players place blocks beside it. */
+    @EventHandler
+    public void onLoad(ChunkLoadEvent event) {
+        TrashCan.renew(event.getChunk());
+    }
+
+    /** Before the game puts a flower into the pot. Sneaking players place blocks beside it. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onClick(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
@@ -80,7 +87,7 @@ final class TrashCanListener implements Listener {
         Block block = event.getBlockPlaced();
         if (TrashCan.isItem(event.getItemInHand())) TrashCan.place(block);
         // A command may have taken one away from here
-        else if (block.getType() == TrashCan.MATERIAL) TrashCan.forget(block);
+        else if (TrashCan.isMaterial(block.getType())) TrashCan.forget(block);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -93,7 +100,13 @@ final class TrashCanListener implements Listener {
         block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), TrashCan.item(this.messages));
     }
 
-    /** Rain and dispensers would make another block of it. */
+    /** Water washes flower pots away. */
+    @EventHandler(ignoreCancelled = true)
+    public void onFlow(BlockFromToEvent event) {
+        if (TrashCan.isCan(event.getToBlock())) event.setCancelled(true);
+    }
+
+    /** Rain and dispensers would make another block of one from before. */
     @EventHandler(ignoreCancelled = true)
     public void onFill(CauldronLevelChangeEvent event) {
         if (TrashCan.isCan(event.getBlock())) event.setCancelled(true);

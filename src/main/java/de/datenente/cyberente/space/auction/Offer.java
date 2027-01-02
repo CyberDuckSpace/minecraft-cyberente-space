@@ -25,39 +25,44 @@ package de.datenente.cyberente.space.auction;
 
 import de.datenente.cyberente.space.storage.StoredItems;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * An offer as players see it. It never changes, so whoever has seen its price pays that.
+ * An offer as players see it. Only the seller can change it, and then it has another version: who buys says which one he has
+ * seen.
  *
- * @param item the whole stack that is for sale
+ * @param items all stacks that are for sale, only together
+ * @param version counts the changes
  * @param fee what the seller does not get of the price
- * @param base the station where the item goes if nobody buys it
+ * @param base the station where the items go if nobody buys them
  * @param isReserved whether somebody is paying for it
  */
 public record Offer(
         UUID id,
+        int version,
         UUID seller,
         String sellerName,
-        ItemStack item,
+        List<ItemStack> items,
         long price,
         long fee,
         String base,
         Instant expires,
         boolean isReserved) {
 
-    /** @throws StoredItems.UnreadableException if the item cannot be read; the row stays as it is */
+    /** @throws StoredItems.UnreadableException if the items cannot be read; the row stays as it is */
     static Offer of(SQLOffer row) {
         return new Offer(
                 UUID.fromString(row.getId()),
+                row.versionNumber(),
                 UUID.fromString(row.getSeller()),
                 row.getSellerName(),
-                StoredItems.list(row.getItem()).getFirst(),
+                Goods.read(row.getItem()).items(),
                 row.getPrice(),
                 row.getFee(),
                 row.getBase(),
                 row.getExpires(),
-                row.getState() == OfferState.RESERVED);
+                row.getState().isBeingPaid());
     }
 }

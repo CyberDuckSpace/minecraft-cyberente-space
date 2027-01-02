@@ -24,13 +24,15 @@ In der `config.json`, was mehr Platz kostet:
 |---|---|---|---|
 | `offers.maxPerPlayer` | 10 | 1–100 | Angebote je Spieler |
 | `offers.hours` | 72 | 1–8760 | wie lange sie stehen |
-| `offers.minPrice`, `maxPrice` | 1, 1000000 | 1–1000000000 | Preis für den ganzen Stapel |
+| `offers.minPrice`, `maxPrice` | 1, 1000000 | 1–1000000000 | Preis für das ganze Angebot |
 | `offers.feePercent` | 0 | 0–50 | Gebühr, abgerundet. Sie geht vom Preis ab, den der Verkäufer bekommt, und verschwindet |
 | `pickupOrders.maxCrates` | 3 | 1–100 | Verladekisten je Spieler |
 | `pickupOrders.minWage`, `maxWage` | 1, 1000000 | 1–1000000000 | kleinster und größter Lohn |
-| `pickupOrders.times` | 1, 2, 6, 12, 24 h | `hours` 1–8760, `factor` 0–100 | Zeiten zur Auswahl für den, der zahlt, mit Faktor 3, 2, 1.5, 1.2 und 1. Die Zeit läuft ab dem Annehmen |
+| `pickupOrders.times` | 1, 2, 6, 12, 24 h | `hours` 1–8760, `factor` 0–100, `express` | Zeiten zur Auswahl für den, der zahlt, mit Faktor 3, 2, 1.5, 1.2 und 1. Die Zeit läuft ab dem Aufgeben, danach kommt die Fracht von selbst. Ohne `express` sind Zeiten bis 2 Stunden Express |
+| `pickupOrders.refund` | `normal` 1/2, `express` 1/3 | 0/1–1/1 | welchen Teil vom Lohn der Kunde zurückbekommt, wenn die Fracht von selbst kommt. Bruch als Text, abgerundet |
 | `pickupOrders.hours` | 2 | 1–8760 | die einzige Zeit, wenn `times` leer ist, und für Aufträge ohne eigene |
 | `cargoBoxes.maxPerPlayer` | 12 | 1–100 | Frachtboxen je Spieler, zusammen mit Verladekisten |
 
-- **Laufende Angebote** behalten Dauer und Gebühr vom Aufgeben.
+- **Laufende Angebote** behalten Dauer und Gebühr vom Aufgeben. Ändert der Verkäufer etwas, gilt die Gebühr von heute, die Dauer bleibt.
+- **Laufende Aufträge** behalten Zeit und Rückzahlung vom Aufgeben. Auch wenn `pickupOrders` aus ist, kommt ihre Fracht noch an.
 - **Mindestlohn:** `minWage` plus ein Coin je 100 Blöcke, mal Faktor, aufgerundet, nie über `maxWage`. In eine andere Welt zählen immer 2000 Blöcke.

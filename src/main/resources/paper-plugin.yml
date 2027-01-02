@@ -39,7 +39,10 @@ permissions:
     description: Erlaubt, die Fahrzeuge anderer zu fahren, zu färben, einzupacken und ihren Laderaum zu öffnen.
     default: op
   cyberente.build:
-    description: Erlaubt /build - Admin-Modus, um in geschützten Zonen (Space Station, Stationen, Landeplätze) zu bauen, mit Kreativ und Admin-Items.
+    description: Erlaubt /build - Admin-Modus, um in geschützten Zonen (Space Station, Stationen, Landeplätze) zu bauen, mit Kreativ.
+    default: op
+  cyberente.creative.free:
+    description: Im Kreativmodus kostenlos kaufen, aufrüsten, reparieren und Missionen ohne Items erfüllen.
     default: op
   cyberente.flag:
     description: Erlaubt /flag (/flags) und das Setzen, Entfernen und Abholen von Flaggen-Items (/flag item).
@@ -51,7 +54,7 @@ permissions:
     description: Erlaubt /bases (/base) - Basen mit Menü, Koordinaten und Kompass dorthin.
     default: true
   cyberente.bases.admin:
-    description: Erlaubt /bases admin - eigene Basen anlegen und ändern, bestimmen, welche Kisten das Lager einer Basis öffnen.
+    description: Erlaubt /bases admin - Admin-Items (mit cyberente.build), eigene Basen anlegen und ändern, bestimmen, welche Kisten das Lager einer Basis öffnen.
     default: op
   cyberente.missions:
     description: Erlaubt /mission (/mis) - eigener Fortschritt.

@@ -33,8 +33,9 @@ Zuschauermodus und mit `/build`).
 
 ### Admin-Modus
 
-`/build` schaltet ihn an und aus (`cyberente.build`, Paket `build`). Die eigenen Sachen sind solange weggelegt, in der Leiste liegen Admin-Items, der Spielmodus ist Kreativ: Normale Blöcke kommen aus dem
-Kreativ-Inventar.
+`/build` schaltet ihn an und aus (`cyberente.build`, Paket `build`). Die eigenen Sachen sind solange weggelegt, der Spielmodus ist Kreativ: Blöcke kommen aus dem Kreativ-Inventar.
+
+`/bases admin setup` schaltet ihn mit Admin-Items in der Leiste ein (braucht den Schalter `bases`):
 
 | Item | Was es tut |
 |---|---|
@@ -100,7 +101,7 @@ CyberEnte), und ihr Lager steht an jeder Endertruhe.
 
 Admins legen sie mit `/bases admin` an (`cyberente.bases.admin`, Paket `bases/own`), auf jedem Planeten, mit `bases`:
 
-1. `/build`, mit dem Werkzeug „Basis-Bereich“ zwei Ecken anklicken: 5 bis 200 Blöcke je Seite, 10 Blöcke unter der tieferen bis 30 über der höheren.
+1. `/bases admin setup`, mit dem Werkzeug „Basis-Bereich“ zwei Ecken anklicken: 5 bis 200 Blöcke je Seite, 10 Blöcke unter der tieferen bis 30 über der höheren.
 2. Hineinstellen, `/bases admin create <Name>`. Dort kommen später Besucher an.
 3. Lagerkiste hinstellen, dazu, was sonst gebraucht wird.
 
@@ -176,8 +177,8 @@ Hand hat; wer schleicht, baut daneben.
 
 - **Wo:** neben der Upgrade-Bank, einmal je Welt und nur auf einem freien Platz, in der Space Station an der Wand bei Vega. Nebenbasen und Quakenburg haben keinen.
 - **Von Hand:** `/give <spieler> cyberente:trash_can`. Abgebaut kommt das Item zurück. In Stationen nur mit `/build`.
-- **Aussehen:** ein Kessel, mit Pack 7.2.0 auf Java das Modell `town/trash_can`, mit dem Rücken zur Wand. Darüber schwebt für alle „Mülleimer“, auch auf Bedrock.
-- **Ausgeschaltet** sind es normale Kessel, die leer bleiben.
+- **Aussehen:** ein Blumentopf, mit Pack auf Java das Modell `town/trash_can` (gut 0,7 Blöcke breit, einen hoch), mit dem Rücken zur Wand. Darüber schwebt für alle „Mülleimer“, auch auf Bedrock.
+- **Ausgeschaltet** sind es normale Blumentöpfe. Kessel von früher werden beim Laden zu Blumentöpfen.
 
 Code: `trash/`, `moon/station/StationTrash`, `lobby/LobbyTrash`.
 
@@ -219,7 +220,7 @@ Jeder Spieler hat in jeder fertigen Station und Nebenbasis ein eigenes Lager (`s
 - **Lagerkisten:** Nur zugeordnete Kisten öffnen das Lager ihrer Basis, zugeordnete Endertruhen die aller Stationen und gefundenen Nebenbasen. Alle anderen sind normale Kisten, auch auf dem
   Gelände.
 - **Zuordnung:** Was eine Station oder Nebenbasis beim Bau bekommt, ordnet sich selbst zu, auch in Stationen von früher. Weitere ordnen Admins mit `/bases admin chest assign <base>` zu, die leere
-  Kiste im Blick, auch außerhalb der Basis, oder mit dem Item aus `/build`. Abbauen, sprengen oder per Trichter füllen geht nicht, nur Admins mit `/build` bauen sie ab.
+  Kiste im Blick, auch außerhalb der Basis, oder mit dem Item aus `/bases admin setup`. Abbauen, sprengen oder per Trichter füllen geht nicht, nur Admins mit `/build` bauen sie ab.
 - **Lagerraum:** Neue Stationen haben einen am Eingang. Ältere bekommen einmal zwei Kisten und eine Endertruhe dazu, nur auf freie Plätze; sind alle verbaut, steht es im Log. Eine Kiste mit Inhalt öffnet
   sich normal, bis sie leer ist.
 - **Belohnungen** aus Missionen kommen [direkt hinein](missions.md#belohnung-ins-lager).

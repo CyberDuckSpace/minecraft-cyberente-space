@@ -48,7 +48,7 @@ Was CyberEnte-Space kann, je Funktion eine Zeile. Jede lässt sich einzeln absch
 | 📦 [Lager](features/stations.md#lager) | Eigenes Lager je Station, mit Space Coins erweiterbar | – | `storage` |
 | 🧺 [Stationskiste](features/stations.md#stationskiste) | Gemeinsame Kiste für alle | – | `stationChest` |
 | 🗑️ [Mülleimer](features/stations.md#mülleimer) | Wirft weg, was man hineinlegt | Rechtsklick | `trashCans` |
-| 💬 [Schwebender Text](features/more.md#schwebender-text) | Ein eigener Text, der dort schwebt, wo man ihn hinstellt | – | `floatingText` |
+| 💬 [Schwebender Text](features/more.md#schwebender-text) | Ein eigener Text, der schwebt oder flach an einer Wand liegt | – | `floatingText` |
 
 ## [Missionen](features/missions.md)
 
@@ -83,7 +83,7 @@ Andere Plugins ergänzen eigene Missionen über die [API](missions-api.md).
 | Funktion | Kurz | Befehl | Schalter |
 |---|---|---|---|
 | 🛒 [Shop](features/trade.md#shop) | Kaufen bei Nova, verkaufen bei Vega | `/shop` | `shop`, `selling`, `stationShops`, `ownGear` |
-| 🔨 [Auktionshaus](features/trade.md#auktionshaus) | Stapel zum festen Preis an andere verkaufen | `/auction` | `auction` |
+| 🔨 [Auktionshaus](features/trade.md#auktionshaus) | Items und Pakete zum festen Preis an andere verkaufen | `/auction` | `auction` |
 | 🚚 [Abholaufträge](features/trade.md#abholaufträge) | Fracht von anderen Spielern liefern lassen | `/auction` | `pickupOrders` |
 
 ## [Weiteres](features/more.md)

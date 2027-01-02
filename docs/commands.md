@@ -16,6 +16,7 @@
 | `/mission cancel [Mission]` | `/mis cancel` | Eine Mission kostenlos abbrechen, ohne Angabe die aktive; vorher kommt eine Rückfrage. Die Mission der Party endet damit für alle | `cyberente.missions` | alle |
 | `/mission share [Mission]` | `/mis share` | Eine eigene laufende Mission mit der Party teilen, ohne Angabe die aktive; gemeinsam oder jeder für sich. Der Stand bleibt ([Regeln](features/missions.md#missionen-in-der-party)) | `cyberente.missions` | alle |
 | `/mission level` | `/mis level` | Fenster mit deinem Level in jedem Missionstyp und dem Weg zum nächsten; ein Klick zeigt die Missionen des Typs | `cyberente.missions` | alle |
+| `/mission admin` | `/mis admin` | Fenster: Spieler wählen oder suchen, auch offline, dann seine Missionen, Pausen und Level ändern. Was verloren geht, fragt es vorher | `cyberente.missions.admin` | OP |
 | `/mission admin show <Spieler>` | `/mis admin` | Level, angenommene Missionen, Pausen und Freischaltungen. Alles unter `admin` geht auch von der Konsole, für sich selbst (`@s`) und für Spieler, die offline sind; jede Änderung steht mit dem Namen des Admins im Log | `cyberente.missions.admin` | OP |
 | `/mission admin give\|finish <Spieler> <Mission>` | – | Mission geben, egal ob Level, Freischaltung und Pause passen, oder die Stufe abschließen. Die Belohnung gibt es [wie immer](features/missions.md#belohnung-ins-lager), nach `give` beim Missionsleiter | `cyberente.missions.admin` | OP |
 | `/mission admin cancel\|fail <Spieler> <Mission> [confirm]` | – | Abbrechen (ohne Pause) oder scheitern lassen (mit Pause), bei der Mission der Party für alle. Ohne `confirm` steht nur da, was verloren geht | `cyberente.missions.admin` | OP |
@@ -44,19 +45,21 @@
 | `/game race reset` | – | Bringt dich mit dem Auto zum letzten Tor | `cyberente.race` | alle |
 | `/npc create <lucky\|recipes\|race>` | – | Stellt einen weiteren Felix, eine Tilda oder einen Turbo auf; ein Klick führt zum Spiel | `cyberente.npc` | OP |
 | `/auction` | – | Öffnet das Auktionshaus: alle Angebote, nach Sorte, suchen, verkaufen, eigene Angebote, Abholaufträge. Ist nur `pickupOrders` an, öffnet es die Aufträge | `cyberente.auction` | alle |
-| `/auction sell [preis]` | – | Bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Nur in der Space Station und auf Welten mit einer Station | `cyberente.auction` | alle |
+| `/auction sell [preis]` | – | Mit Preis: bietet den Stapel in deiner Hand an, vorher kommt eine Rückfrage. Ohne Preis: öffnet das Fenster zum Verkaufen. Nur in der Space Station und auf Welten mit einer Station | `cyberente.auction` | alle |
 | `/auction search [name]` | – | Sucht im englischen Namen (`diamond`) und im eigenen Namen vom Amboss | `cyberente.auction` | alle |
-| `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
+| `/auction own` | – | Deine Angebote, dort änderst du sie oder nimmst sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags\|bases` | – | Stellt einen Auktionator (wie `/auction`), Iris mit dem Flaggen-Shop oder jemanden auf, der die Liste von `/bases` zeigt | `cyberente.npc` | OP |
-| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus, eine gelbe Leiste oben zeigt ihn: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
+| `/build [admin]` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus, eine gelbe Leiste oben zeigt ihn: bauen in geschützten Zonen, die eigenen Sachen sind solange weggelegt. Mit `admin` dasselbe. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
 | `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/tutorial` | – | Startet das [Tutorial](features/worlds.md#tutorial) der Space Station, macht am letzten Halt weiter oder zeigt alle zur Auswahl | `cyberente.tutorial` | alle |
+| `/tutorial cancel` | – | Bricht es sofort ab, du stehst wieder dort, wo du vorher warst | `cyberente.tutorial` | alle |
 | `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |
 | `/bases <base>` | `/base <base>` | Menü der Basis, z. B. `space_station`, `moon_station`, `aurora` oder `quakenburg`: was sie ist, Kompass, Warp und was es dort gibt. Die Konsole liest es als Text | `cyberente.bases` | alle |
 | `/bases <base> compass` | `/base <base> compass` | Macht die Basis ohne Menü zu deinem [Ziel](features/stations.md#ziel-und-kompass) | `cyberente.bases` | alle |
 | `/bases admin chest assign <base>` | `/base admin chest` | Die Kiste oder Endertruhe im Blick wird zur [Lagerkiste](features/stations.md#lager) dieser Basis. Sie muss leer sein | `cyberente.bases.admin` | OP |
 | `/bases admin chest release` | `/base admin chest` | Macht sie wieder zur normalen Kiste | `cyberente.bases.admin` | OP |
+| `/bases admin setup` | `/base admin build` | Wie `/build`, dazu die [Admin-Items](features/stations.md#admin-modus) für Basen in der Leiste; noch einmal beendet den Modus. Wer schon baut, bekommt sie dazu | `cyberente.bases.admin` und `cyberente.build` | OP |
 | `/bases admin create <name>` | `/base admin create` | [Eigene Basis](features/stations.md#eigene-basen) im gewählten Bereich | `cyberente.bases.admin` | OP |
 | `/bases admin rename <base> <name>` | `/base admin rename` | Anderer Name, die Kennung bleibt | `cyberente.bases.admin` | OP |
 | `/bases admin area <base>` | `/base admin area` | Nimmt den neu gewählten Bereich | `cyberente.bases.admin` | OP |
@@ -66,7 +69,7 @@
 | `/bases quakenburg race` | `/base quakenburg race` | Öffnet das Teichrennen: allein auf Zeit, Rennen erstellen, offene Rennen, Bestzeiten. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg race join <player>\|leave\|reset` | – | Kommt in den Warteraum eines Rennens, verlässt Warteraum oder Rennen, oder setzt dich zurück zum letzten Tor | `cyberente.bases`, `cyberente.town` | alle |
 | `/bases quakenburg guide on\|off` | `/base quakenburg guide` | Ob Fridolin dich grüßt, wenn du in die Stadt kommst. Nur mit `duckTown` | `cyberente.bases`, `cyberente.town` | alle |
-| `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so | `cyberente.sidebar` | alle |
+| `/sidebar` | – | Blendet die Seitenleiste aus und wieder ein, bleibt nach einem Neustart so. Einzelne Zeilen in den `/settings` | `cyberente.sidebar` | alle |
 | `/flag item <design> [größe] [anzahl]` | `/flags` | Gibt dir Flaggen-Items. Größe: `klein`, `mittel` (Standard), `gross`, eine Länge in Blöcken (`4`, `2,5`) oder Länge × Höhe (`4x2`), siehe [Flaggen](features/flags.md#setzen-und-entfernen) | `cyberente.flag` | alle |
 | `/flag remove\|list\|designs` | `/flags` | Angeschaute Flagge entfernen, Flaggen in der Welt, verfügbare Flaggen | `cyberente.flag` | alle |
 | `/flag give <spieler> <design> [größe] [anzahl]` | `/flags` | Gibt einem anderen Spieler Flaggen-Items | `cyberente.flag.give` | OP |
@@ -77,6 +80,7 @@
 | Permission | Beschreibung | Standard |
 |---|---|---|
 | `cyberente.auction.admin` | Angebote und Abholaufträge anderer im Menü entfernen, ihre Verladekisten abbauen; Items und Lohn gehen an die Besitzer zurück | OP |
+| `cyberente.creative.free` | im Kreativmodus [nichts bezahlen](configuration/switches.md#creative): kaufen, aufrüsten, reparieren, Missionen | OP |
 | `cyberente.floating-text.others` | [schwebende Texte](features/more.md#schwebender-text) anderer ändern und abbauen | OP |
 | `cyberente.storage.history` | den Verlauf der [Stationskiste](features/stations.md#stationskiste) sehen: wer hat was hineingelegt oder genommen | OP |
 | `cyberente.vehicle.admin` | Fahrzeuge anderer fahren, färben, einpacken und ihren Laderaum öffnen, ohne dass sie den Besitzer wechseln | OP |

@@ -59,6 +59,7 @@ final class Talk {
     private int pause;
     private boolean isAsked;
     private int waited;
+    private boolean isLeftUndone;
     private @Nullable TutorialTask task;
 
     /** @param toDo begins the task, once everything is said; empty if there is nothing to do */
@@ -97,6 +98,7 @@ final class Talk {
             return true;
         }
         if (this.waited >= PATIENCE_TICKS) {
+            this.isLeftUndone = true;
             finish("tutorial.task.later");
             return true;
         }
@@ -115,6 +117,11 @@ final class Talk {
 
     void say(Component sentence) {
         this.messages.send(this.guest, "tutorial.says", this.guide.name(this.messages), sentence);
+    }
+
+    /** Whether he has not done what he was asked for. */
+    boolean isLeftUndone() {
+        return this.isLeftUndone;
     }
 
     /** What the player has to do right now. */

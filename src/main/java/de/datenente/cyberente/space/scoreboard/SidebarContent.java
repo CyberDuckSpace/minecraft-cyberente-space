@@ -25,8 +25,10 @@ package de.datenente.cyberente.space.scoreboard;
 
 import de.datenente.cyberente.space.missions.MissionBoard;
 import de.datenente.cyberente.space.missions.Way;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -41,16 +43,29 @@ record SidebarContent(
         String world,
         @Nullable Component money,
         List<MissionBoard.Active> missions,
-        @Nullable Position position) {
+        @Nullable Position position,
+        Set<SidebarPart> parts) {
 
     /** The block a player is in, as F3 says it. */
     record Position(int x, int z) {}
 
+    /** With everything. */
+    SidebarContent(
+            String world, @Nullable Component money, List<MissionBoard.Active> missions, @Nullable Position position) {
+        this(world, money, missions, position, EnumSet.allOf(SidebarPart.class));
+    }
+
     SidebarContent {
+        if (!parts.contains(SidebarPart.MONEY)) money = null;
+        if (!parts.contains(SidebarPart.MISSION)) missions = List.of();
         String here = world;
         boolean compared = missions.stream()
                 .anyMatch(mission -> isHere(mission.target(), here) || isHere(mission.delivery(), here));
         position = compared ? Objects.requireNonNull(position) : null;
+    }
+
+    boolean has(SidebarPart part) {
+        return this.parts.contains(part);
     }
 
     /** Coordinates only help in the world of the player. */

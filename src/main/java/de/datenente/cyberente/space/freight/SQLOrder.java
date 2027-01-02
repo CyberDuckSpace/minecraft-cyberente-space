@@ -49,7 +49,10 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(
         name = SQLOrder.TABLE,
-        indexes = @Index(name = "ix_space_orders_state", columnList = "scope, server, state"),
+        indexes = {
+            @Index(name = "ix_space_orders_state", columnList = "scope, server, state"),
+            @Index(name = "ix_space_orders_unheard", columnList = "scope, unheardBy")
+        },
         uniqueConstraints = {
             @UniqueConstraint(
                     name = "uk_space_orders_crate",
@@ -103,9 +106,21 @@ public class SQLOrder implements Scoped {
     @Column(nullable = false)
     private int stacks;
 
-    /** How long the carrier has; null in orders from before customers chose it. */
+    /** After this time the goods arrive by themselves; null in orders from before customers chose it. */
     @Column
     private @Nullable Integer hours;
+
+    /** What the customer gets back then, as they were told; null in orders from before. */
+    @Column
+    private @Nullable Long refund;
+
+    /** When the goods arrive by themselves. It counts from the payment; null before, and in open orders from before that. */
+    @Column
+    private @Nullable Instant deadline;
+
+    /** The customer as long as they have not heard that the goods have arrived by themselves. */
+    @Column(length = 36)
+    private @Nullable String unheardBy;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16, columnDefinition = "varchar(16)")
@@ -124,10 +139,6 @@ public class SQLOrder implements Scoped {
     /** The same as the carrier while on the way: everybody has one order at a time. */
     @Column(length = 36)
     private @Nullable String activeCarrier;
-
-    /** After that others can accept it. */
-    @Column
-    private @Nullable Instant deadline;
 
     /** The freighter with the goods; {@code null} before they are loaded. */
     @Column(length = 36)

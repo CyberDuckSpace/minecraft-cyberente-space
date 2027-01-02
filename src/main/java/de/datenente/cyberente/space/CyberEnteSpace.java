@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.build.BuildGuard;
 import de.datenente.cyberente.space.build.BuildMode;
 import de.datenente.cyberente.space.build.BuildThings;
 import de.datenente.cyberente.space.build.PlacedThings;
+import de.datenente.cyberente.space.build.SetupAdmin;
 import de.datenente.cyberente.space.combat.gear.CombatConfig;
 import de.datenente.cyberente.space.compass.WayCompass;
 import de.datenente.cyberente.space.features.Feature;
@@ -327,11 +328,13 @@ public final class CyberEnteSpace extends JavaPlugin {
                 SpaceMenus.travel(shared, messages),
                 services.getQuickMenu(),
                 services.getTravelFade(),
+                shared.getCameraFlights(),
                 viewers.bedrock(),
                 SpaceMode.of(shared),
                 new SuitItems(messages, suitSetup.rules()),
                 vehicleModule.lentCars(),
-                missionModule));
+                missionModule,
+                townSetup::hideDuck));
         this.tutorial = tutorialModule;
         Command worldsCommand = worlds.management(flagModule::removeWorld);
         Command sidebarCommand = extraSetup.sidebars(missionModule.board());
@@ -347,7 +350,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         commands.register(List.of(
                 vehicleModule.command(),
                 missionModule.command(),
-                bases.command(baseActions, storage.chestAdmin()),
+                bases.command(baseActions, storage.chestAdmin(), new SetupAdmin(things, messages)),
                 shopModule.command(),
                 suitSetup.command(),
                 auctionCommand,
@@ -398,7 +401,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         // Then the items of players: what is still at the mouse later goes back into the inventory by itself
         if (this.shop != null) end.now("shop", this.shop::close);
         if (this.suits != null) end.now("suit bench", this.suits::closeBench);
-        if (this.trade != null) end.now("station chest", this.trade::closeStationChest);
+        if (this.trade != null) {
+            end.now("station chest", this.trade::closeStationChest);
+            end.now("auction", this.trade::closeAuction);
+        }
         if (this.extras != null) end.now("sidebars", this.extras::close);
         if (this.vehicles != null) end.now("vehicles", this.vehicles::close);
         if (this.suits != null) end.now("suits", this.suits::close);

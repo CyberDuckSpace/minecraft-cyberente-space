@@ -38,9 +38,9 @@ import java.util.Map;
  *
  * @param floor the new floor
  * @param rest everything over and below it; air has to be free, except for the rails at the edge of the floor
- * @param signs the keys of the lines on each sign
+ * @param texts on its walls
  */
-record LobbyPart(Map<BlockPos, String> floor, Map<BlockPos, String> rest, Map<BlockPos, List<String>> signs) {
+record LobbyPart(Map<BlockPos, String> floor, Map<BlockPos, String> rest, List<LobbyText> texts) {
 
     /**
      * @param lobby all blocks that are there already, without air

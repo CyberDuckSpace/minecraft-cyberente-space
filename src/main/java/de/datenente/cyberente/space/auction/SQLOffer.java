@@ -42,8 +42,8 @@ import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An offer of the auction house. The row stays when it is over, so an item is never put up twice. Not copied to another
- * group: an open offer holds an item and a reserved one money on its way.
+ * An offer of the auction house. The row stays when it is over, so nothing is ever put up twice. Not copied to another
+ * group: an open offer holds items and a reserved one money on its way.
  */
 @Getter
 @Setter
@@ -61,6 +61,7 @@ public class SQLOffer implements Scoped {
 
     static final int NAME_LENGTH = 32;
     static final int SEARCH_LENGTH = 250;
+    private static final int KIND_LENGTH = 100;
 
     /** Both columns together. */
     public record Key(String scope, String id) implements Serializable {}
@@ -80,24 +81,36 @@ public class SQLOffer implements Scoped {
     @Column(nullable = false, length = NAME_LENGTH)
     private String sellerName;
 
-    /** The station where the item goes if nobody buys it. */
+    /** The station where the items go if nobody buys them. */
     @Column(nullable = false, length = 100)
     private String base;
 
-    /** {@code null} once it is in a storage. */
+    /** All stacks of it; {@code null} once they are in a storage. */
     @Column(columnDefinition = "longblob")
     private byte @Nullable [] item;
 
-    /** The type of the item, e.g. {@code minecraft:diamond}. */
-    @Column(nullable = false, length = 100)
+    /** The type of the first item, e.g. {@code minecraft:diamond}. */
+    @Column(nullable = false, length = KIND_LENGTH)
     private String kind;
 
-    /** Its names in small letters. */
+    /** All types, each {@link Goods#edged}; {@code null} if there is only {@code kind}. */
+    @Column(length = Goods.MAX_STACKS * (KIND_LENGTH + 1) + 1)
+    private @Nullable String kinds;
+
+    /** The names of the first item in small letters. */
     @Column(nullable = false, length = SEARCH_LENGTH)
     private String search;
 
+    /** The names of all items, one line for each; {@code null} if there is only {@code search}. */
+    @Column(length = Goods.MAX_STACKS * (SEARCH_LENGTH + 1))
+    private @Nullable String names;
+
+    /** Of all items together. */
     @Column(nullable = false)
     private int amount;
+
+    /** Counts the changes of the seller; {@code null} if there was none. */
+    private @Nullable Integer version;
 
     @Column(nullable = false)
     private long price;
@@ -127,7 +140,7 @@ public class SQLOffer implements Scoped {
     @Column(length = NAME_LENGTH)
     private @Nullable String buyerName;
 
-    /** The station where the item goes. */
+    /** The station where the items go. */
     @Column(length = 100)
     private @Nullable String buyerBase;
 
@@ -139,4 +152,13 @@ public class SQLOffer implements Scoped {
     @Column(length = 36)
     private @Nullable String buyerServer;
     // endregion
+
+    boolean isForSale(Instant now) {
+        return this.state.isForSale() && this.expires.isAfter(now);
+    }
+
+    /** From 0. */
+    int versionNumber() {
+        return this.version == null ? 0 : this.version;
+    }
 }

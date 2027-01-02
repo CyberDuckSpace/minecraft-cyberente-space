@@ -59,10 +59,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class AuctionChecks {
 
     private static final int BUYERS = 20;
-    private static final int OFFERS = 10;
-    private static final long PRICE = 100;
-    private static final int FEE_PERCENT = 10;
-    private static final Duration DURATION = Duration.ofHours(5);
+    static final int OFFERS = 10;
+    static final long PRICE = 100;
+    static final int FEE_PERCENT = 10;
+    static final Duration DURATION = Duration.ofHours(5);
 
     private static final AuctionConfig.Offers LIMITS =
             new AuctionConfig.Offers(OFFERS, DURATION, 1, 10_000, FEE_PERCENT);
@@ -74,7 +74,7 @@ final class AuctionChecks {
     }
 
     /** One of two servers with the same database. */
-    private record Shop(AuctionDatabase database, AuctionHouse house, Cashier cashier) {
+    record Shop(AuctionDatabase database, AuctionHouse house, Cashier cashier) {
 
         static Shop of(SpaceServerTest server, TradeWorld world, String name) {
             Cashier cashier = world.cashier(name);
@@ -121,37 +121,50 @@ final class AuctionChecks {
         this.server.check("a purchase is finished after a crash", () -> crashes(world));
         this.server.check("what nobody buys goes back", () -> expires(world));
         this.server.check("an admin removes an offer", () -> removes(world));
+        new AuctionPackageChecks(this.server).run(world);
     }
 
-    private static UUID put(Shop shop, UUID seller, ItemStack item, long price) throws Exception {
-        Consignment consignment = Consignment.create(seller, "Seller", item, price, TradeWorld.BASE);
+    static UUID put(Shop shop, UUID seller, ItemStack item, long price) throws Exception {
+        return put(shop, seller, List.of(item), price);
+    }
+
+    static UUID put(Shop shop, UUID seller, List<ItemStack> items, long price) throws Exception {
+        Consignment consignment = Consignment.create(seller, "Seller", items, price, TradeWorld.BASE);
         isTrue(await(shop.database().put(consignment)), "not accepted");
         return consignment.id();
     }
 
-    private static Offer offer(Shop shop, UUID seller, UUID id) throws Exception {
+    static Offer offer(Shop shop, UUID seller, UUID id) throws Exception {
         return await(shop.database().of(seller)).stream()
                 .filter(offer -> offer.id().equals(id))
                 .findFirst()
                 .orElseThrow();
     }
 
-    private static Purchase purchase(UUID offer, UUID buyer, long price) {
-        return new Purchase(UUID.randomUUID(), offer, buyer, "Buyer", TradeWorld.BASE, price);
+    /** Of an offer that was never changed. */
+    static Purchase purchase(UUID offer, UUID buyer, long price) {
+        return new Purchase(UUID.randomUUID(), offer, 0, buyer, "Buyer", TradeWorld.BASE, price);
+    }
+
+    static Purchase purchase(Offer offer, UUID buyer) {
+        return new Purchase(
+                UUID.randomUUID(), offer.id(), offer.version(), buyer, "Buyer", TradeWorld.BASE, offer.price());
     }
 
     // region Offers
     private void limits(TradeWorld world) throws Exception {
         Shop shop = Shop.of(this.server, world, TradeWorld.SERVER_A);
         UUID seller = world.player(0);
-        Consignment first = Consignment.create(seller, "Seller", ItemStack.of(Material.DIRT, 3), 5, TradeWorld.BASE);
+        Consignment first =
+                Consignment.create(seller, "Seller", List.of(ItemStack.of(Material.DIRT, 3)), 5, TradeWorld.BASE);
         List<CompletableFuture<Boolean>> again = new ArrayList<>();
         isTrue(await(shop.database().put(first)), "not accepted");
         for (int i = 0; i < 5; i++) again.add(shop.database().put(first));
         is(5, count(awaitAll(again), true), "accepted again");
         is(1, await(shop.database().of(seller)).size(), "offers");
         for (int i = 1; i < OFFERS; i++) put(shop, seller, ItemStack.of(Material.DIRT), 5);
-        Consignment tooMany = Consignment.create(seller, "Seller", ItemStack.of(Material.STONE, 7), 5, TradeWorld.BASE);
+        Consignment tooMany =
+                Consignment.create(seller, "Seller", List.of(ItemStack.of(Material.STONE, 7)), 5, TradeWorld.BASE);
         isTrue(!await(shop.database().put(tooMany)), "one too many");
         isTrue(!await(shop.database().put(tooMany)), "one too many, again");
         is(7, world.items(seller), "in the storage");
@@ -186,7 +199,8 @@ final class AuctionChecks {
             is(20, all.stream().map(Offer::id).distinct().count(), "offers by " + sort);
             if (sort == OfferSort.CHEAPEST) is(910, all.getFirst().price(), "cheapest");
             if (sort == OfferSort.DEAREST) is(1000, all.getFirst().price(), "dearest");
-            if (sort == OfferSort.CHEAPEST_EACH) is(10, all.getFirst().item().getAmount(), "cheapest each");
+            if (sort == OfferSort.CHEAPEST_EACH)
+                is(10, all.getFirst().items().getFirst().getAmount(), "cheapest each");
         }
         is(
                 20,

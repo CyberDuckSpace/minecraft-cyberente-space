@@ -84,10 +84,8 @@ class LobbyExpansionTest {
         return reached;
     }
 
-    /** Nobody bumps into a sign. */
     private static boolean isSolid(Map<BlockPos, String> lobby, BlockPos pos) {
-        String block = lobby.get(pos);
-        return block != null && !block.contains("sign");
+        return lobby.containsKey(pos);
     }
 
     private static boolean isNear(Set<BlockPos> reached, BlockPos place, double distance) {
@@ -101,7 +99,7 @@ class LobbyExpansionTest {
                 TradeHallBlueprint.BANK,
                 TradeHallBlueprint.AUCTION,
                 TrainingHallBlueprint.middle(),
-                new BlockPos(RoundsBlueprint.SIGN.x(), 1, RoundsBlueprint.SIGN.z()),
+                RoundsBlueprint.BOARD,
                 // The outer ring beside the halls and the way from the races, and a place to look at the stars
                 new BlockPos(44, 1, 44),
                 new BlockPos(-44, 1, 44),
@@ -191,36 +189,6 @@ class LobbyExpansionTest {
                 assertFalse(ALL.containsKey(clerk.up(y)), "something above " + clerk);
             }
         }
-    }
-
-    @Test
-    void everySignHangsOnSomethingAndCanBeRead() {
-        int signs = 0;
-        for (Part part : Part.values()) {
-            LobbyPart blueprint = part.blueprint();
-            for (Map.Entry<BlockPos, List<String>> sign : blueprint.signs().entrySet()) {
-                BlockPos pos = sign.getKey();
-                String block = blueprint.rest().get(pos);
-                assertNotNull(block, part + ": no sign at " + pos);
-                BlockPos front = switch (block.substring(block.indexOf('=') + 1, block.length() - 1)) {
-                    case "north" -> new BlockPos(0, 0, -1);
-                    case "south" -> new BlockPos(0, 0, 1);
-                    case "west" -> new BlockPos(-1, 0, 0);
-                    default -> new BlockPos(1, 0, 0);
-                };
-                assertTrue(
-                        ALL.containsKey(new BlockPos(pos.x() - front.x(), pos.y(), pos.z() - front.z())),
-                        part + ": nothing behind the sign at " + pos);
-                assertFalse(ALL.containsKey(pos.plus(front)), part + ": something in front of the sign at " + pos);
-                assertTrue(sign.getValue().size() <= 3);
-                signs++;
-            }
-        }
-        long all = ALL.values().stream().filter(block -> block.contains("sign")).count();
-        long before = lobby(Set.of()).values().stream()
-                .filter(block -> block.contains("sign"))
-                .count();
-        assertEquals(all - before, signs, "a sign without a text");
     }
 
     /** Bedrock has other heights for some blocks: only whole ones, seats aside. */

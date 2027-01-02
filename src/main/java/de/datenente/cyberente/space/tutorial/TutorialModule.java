@@ -23,6 +23,7 @@
  */
 package de.datenente.cyberente.space.tutorial;
 
+import de.datenente.cyberente.camera.CameraFlights;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.menu.MenuButton;
 import de.datenente.cyberente.menu.Menus;
@@ -38,13 +39,16 @@ import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.suit.SuitItems;
 import de.datenente.cyberente.space.tour.TourMemory;
 import de.datenente.cyberente.space.tour.TourQuestions;
-import de.datenente.cyberente.space.vehicles.LentCars;
+import de.datenente.cyberente.space.vehicles.car.LentCars;
 import de.datenente.cyberente.travel.TravelFade;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Level;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
@@ -60,6 +64,7 @@ public final class TutorialModule {
      * What it needs.
      *
      * @param menus for its questions
+     * @param ducks for what the player has to find
      */
     public record Services(
             JavaPlugin plugin,
@@ -69,11 +74,19 @@ public final class TutorialModule {
             Menus menus,
             QuickMenu quickMenu,
             TravelFade fade,
+            CameraFlights flights,
             Predicate<Player> isBedrock,
             SpaceMode mode,
             SuitItems suits,
             LentCars cars,
-            MissionModule missions) {}
+            MissionModule missions,
+            Ducks ducks) {}
+
+    /** Hides a duck from everybody but one player, on the region of the place. What comes back takes it away. */
+    @FunctionalInterface
+    public interface Ducks {
+        Runnable hide(Player seeker, Location place, Runnable onFound);
+    }
 
     private final Services services;
     private final StarterPack pack;
@@ -99,13 +112,21 @@ public final class TutorialModule {
                 services.scheduler(),
                 messages,
                 services.fade(),
+                services.flights(),
                 new Guides(
                         services.plugin(),
                         services.scheduler(),
                         messages,
                         services.missions().posts()),
-                new TutorialTasks(services.scheduler(), services.suits(), services.cars()),
+                new TutorialTasks(
+                        services.plugin(),
+                        services.scheduler(),
+                        messages,
+                        services.suits(),
+                        services.cars(),
+                        services.ducks()::hide),
                 new TourMemory<>("tutorial", List.of(TutorialStop.values())),
+                new SeenStops(),
                 enabled);
         this.tutorials = new Tutorials(runs, services.mode(), features::isOn, services.isBedrock(), this::reward);
         this.questions = new TourQuestions<>(
@@ -113,6 +134,7 @@ public final class TutorialModule {
                 messages,
                 services.isBedrock(),
                 () -> Leader.ORION.name(messages),
+                "tutorial.cancel",
                 this.tutorials,
                 this.tutorials.memory());
         services.plugin()
@@ -129,12 +151,17 @@ public final class TutorialModule {
                         enabled,
                         Material.BOOK,
                         this::clickButton));
-        this.command = new SwitchedCommand(new TutorialCommand(messages, this::open), enabled);
+        this.command = new SwitchedCommand(new TutorialCommand(messages, this::open, this::cancel), enabled);
     }
 
     /** {@code /tutorial}. */
     public Command command() {
         return this.command;
+    }
+
+    private void cancel(Player player) {
+        if (this.tutorials.isGuiding(player)) this.tutorials.stop(player);
+        else this.services.messages().send(player, "tutorial.none-running");
     }
 
     private void clickButton(Player player) {
@@ -147,12 +174,21 @@ public final class TutorialModule {
     private void open(Player player) {
         if (this.tutorials.isGuiding(player)) this.questions.askWhatNow(player);
         else if (this.tutorials.memory().knowsTour(player)) {
-            this.tutorials.findStops(player, (lobby, stops) -> this.questions.chooseStop(player, stops));
+            this.tutorials.findStops(
+                    player, (lobby, stops) -> this.questions.chooseStop(player, Tutorials.mainFirst(stops)));
         } else this.tutorials.start(player, null);
     }
 
     // region At the end
-    private void reward(Player player) {
+    /** @param missing the stops he has not been at yet: first he has to make up for them */
+    private void reward(Player player, List<TutorialStop> missing) {
+        if (!missing.isEmpty() && !this.pack.wasGiven(player)) {
+            Messages messages = this.services.messages();
+            List<Component> names =
+                    missing.stream().map(stop -> messages.text(stop.nameKey())).toList();
+            messages.send(player, "tutorial.pack.missing", Component.join(JoinConfiguration.commas(true), names));
+            return;
+        }
         if (!this.pack.give(player) || !this.services.features().isOn(Feature.MISSIONS)) return;
         UUID id = player.getUniqueId();
         Mission mission =

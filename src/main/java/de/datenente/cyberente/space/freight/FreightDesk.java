@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.freight;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.freight.ArrivalDatabase.Arrival;
 import de.datenente.cyberente.space.freight.FreightDatabase.PostResult;
 import de.datenente.cyberente.space.payments.Cashier;
 import de.datenente.cyberente.space.payments.Cashier.Outcome;
@@ -36,43 +37,49 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
  * Takes the wage of new orders and gives it back, and does what goes on by itself: orders whose payment was interrupted are
- * finished, those of late carriers are free again. Also while the orders are switched off, so nothing stays stuck.
+ * finished, the goods of those whose time is over arrive. Also while the orders are switched off, so nothing stays stuck.
  */
 public final class FreightDesk {
 
     private static final Duration PERIOD = Duration.ofSeconds(30);
 
+    private final Logger logger;
     private final TaskScheduler scheduler;
     private final Messages messages;
     private final FreightDatabase database;
-    private final TripDatabase trips;
-    private final Consumer<UUID> forget;
-    private final Consumer<UUID> news;
+    private final ArrivalDatabase arrivals;
+    private final Ears ears;
     private final Cashier cashier;
 
     /**
-     * @param forget what is kept about the order of a carrier who has none any more
-     * @param news hears of every crate whose order has changed
+     * Who hears of changes, on any thread.
+     *
+     * @param carriers of each who has no order any more
+     * @param crates of each whose order has changed
+     * @param customers of each whose goods have arrived by themselves
      */
+    public record Ears(Consumer<UUID> carriers, Consumer<UUID> crates, Consumer<UUID> customers) {}
+
     public FreightDesk(
+            Logger logger,
             TaskScheduler scheduler,
             Messages messages,
             FreightDatabase database,
-            TripDatabase trips,
-            Consumer<UUID> forget,
-            Consumer<UUID> news,
+            ArrivalDatabase arrivals,
+            Ears ears,
             Cashier cashier) {
+        this.logger = logger;
         this.scheduler = scheduler;
         this.messages = messages;
         this.database = database;
-        this.trips = trips;
-        this.forget = forget;
-        this.news = news;
+        this.arrivals = arrivals;
+        this.ears = ears;
         this.cashier = cashier;
     }
 
@@ -90,14 +97,24 @@ public final class FreightDesk {
                 .unfinished()
                 .thenCompose(open ->
                         CompletableFuture.allOf(open.stream().map(this::resume).toArray(CompletableFuture<?>[]::new)));
-        CompletableFuture<Void> late = this.trips
-                .freeLate()
-                .thenAccept(carriers -> carriers.forEach(lost -> {
-                    this.forget.accept(lost.carrier());
-                    tell(lost.carrier(), lost.box() == null ? "freight.too-late" : "freight.box-too-late");
-                    if (lost.box() != null) this.news.accept(lost.box());
-                }));
-        return CompletableFuture.allOf(postings, late, this.cashier.payOut());
+        // Each in its own transaction: one that fails does not hold up the others
+        CompletableFuture<Void> arrived = this.arrivals
+                .due()
+                .thenCompose(orders -> CompletableFuture.allOf(orders.stream()
+                        .map(order -> this.arrivals.arrive(order).thenAccept(found -> found.ifPresent(this::arrived)))
+                        .toArray(CompletableFuture<?>[]::new)));
+        return CompletableFuture.allOf(postings, arrived, this.cashier.payOut());
+    }
+
+    private void arrived(Arrival arrival) {
+        this.logger.info("The goods of " + arrival.customerName() + " arrived without a carrier, " + arrival.refund()
+                + " of the wage goes back");
+        this.cashier.payOut();
+        this.ears.crates().accept(arrival.crate());
+        this.ears.customers().accept(arrival.customer());
+        if (arrival.carrier() == null) return;
+        this.ears.carriers().accept(arrival.carrier());
+        tell(arrival.carrier(), "freight.time-over");
     }
 
     // region Posting
@@ -111,14 +128,14 @@ public final class FreightDesk {
                             return posted == PostResult.POSTED;
                         }))
                 .thenApply(receipt -> {
-                    this.news.accept(posting.crate());
+                    this.ears.crates().accept(posting.crate());
                     return new Posted(result.get(), receipt);
                 });
     }
 
     private CompletableFuture<Void> resume(Posting posting) {
         return pay(posting, () -> this.database.isPosting(posting)).thenAccept(receipt -> {
-            this.news.accept(posting.crate());
+            this.ears.crates().accept(posting.crate());
             if (receipt.outcome() == Outcome.PAID) tell(posting.owner(), "freight.posted-late");
         });
     }
@@ -152,13 +169,14 @@ public final class FreightDesk {
     /** By an admin. */
     public CompletableFuture<Boolean> remove(Order order) {
         return this.database.remove(order).thenApply(isDone -> {
-            if (isDone && order.trip() != null) this.forget.accept(order.trip().carrier());
+            if (isDone && order.trip() != null)
+                this.ears.carriers().accept(order.trip().carrier());
             return payIf(order, isDone);
         });
     }
 
     private boolean payIf(Order order, boolean isDone) {
-        this.news.accept(order.crate().id());
+        this.ears.crates().accept(order.crate().id());
         if (isDone) this.cashier.payOut();
         return isDone;
     }

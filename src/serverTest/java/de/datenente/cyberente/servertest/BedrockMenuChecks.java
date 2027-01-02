@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.bukkit.Material;
 
 /**
  * The menus of Space as the forms a Bedrock player gets. A form is gone after each click: whatever can be switched in one has to
@@ -77,6 +78,9 @@ final class BedrockMenuChecks {
         if (SpaceServerTest.FOLIA) this.server.skip("Bedrock: " + race, "Folia cannot make the race world");
         else check(race, "Race", this::setsUpRace);
         check("a horn is chosen and marked", "Horn", this::choosesHorn);
+        check("the menu item is free in the shop", "Gift", this::getsMenuItem);
+        if (ServerTestPlugin.DATABASE) check("an admin changes missions in windows", "Boss", this::changesMissions);
+        if (!SpaceServerTest.FOLIA) check("everybody chooses what the sidebar shows", "Side", this::choosesSidebar);
         this.server.check("Bedrock: every form can be read and used", this::readsEveryForm);
         this.server.check("Bedrock: what has menus is switched off", () -> {
             for (Feature feature : NEEDED.reversed()) this.server.space("disable " + feature.word());
@@ -171,6 +175,59 @@ final class BedrockMenuChecks {
         player.form("Hupe: Autos").close();
         player.form(name).close();
         player.form("Steuerung");
+    }
+
+    private void choosesSidebar(BedrockPlayer player) throws Exception {
+        this.server.space("enable scoreboard");
+        try {
+            player.command("settings");
+            player.form("Seitenleiste: an").press("Seitenleiste: an");
+            player.form("Geld: an").press("Geld: an");
+            player.form("Geld: aus").press("Namen vor den Werten: an");
+            // For everybody without a choice
+            this.server.space("disable sidebar_world");
+            player.form("Namen vor den Werten: aus").press("Mission und Ziel: an");
+            BedrockForm own = player.form("Welt und Position: aus");
+            isTrue(own.has("Server und Versionen: an"), own.buttons().toString());
+            own.press("Wie vom Server vorgegeben");
+            player.form("Geld: an").close();
+        } finally {
+            this.server.space("enable sidebar_world");
+            this.server.space("disable scoreboard");
+        }
+    }
+
+    private void getsMenuItem(BedrockPlayer player) throws Exception {
+        player.command("shop");
+        player.form("kostenlos").press("kostenlos");
+        eventually(() -> hasClock(player), "none in the shop");
+    }
+
+    private static boolean hasClock(BedrockPlayer player) throws Exception {
+        return player.client().act(() -> player.player().getInventory().contains(Material.CLOCK));
+    }
+
+    private void changesMissions(BedrockPlayer player) throws Exception {
+        player.command("mission admin");
+        player.form("Um wen geht es?").press("BedBoss");
+        BedrockForm missions = player.form("Level ändern");
+        missions.press(missions.buttons().stream()
+                .filter(label -> !label.contains("Level ändern") && !label.contains("Zurück"))
+                .findFirst()
+                .orElseThrow());
+        player.form("Mission geben").press("Mission geben");
+        player.form("Stufe abschließen").press("Abbrechen, ohne Pause");
+        player.form("Wirklich?").press("Ja, weiter");
+        player.form("Mission geben").press("Pause ändern");
+        player.form("3 Min.").press("3 Min.");
+        player.form("Mission geben").press("Zurück");
+        player.form("Level ändern").press("Level ändern");
+        BedrockForm levels = player.form("Level von");
+        String type = levels.buttons().getFirst();
+        levels.press(type);
+        player.form("Level 4").press("Level 4");
+        String name = type.substring(type.indexOf(' ') + 1, type.indexOf(':'));
+        player.form(name + ": Level 4").close();
     }
     // endregion
 

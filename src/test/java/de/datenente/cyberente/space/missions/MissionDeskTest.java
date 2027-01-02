@@ -289,6 +289,7 @@ class MissionDeskTest {
     void inCreativeModeAClickIsEnough() {
         saved(active(4));
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        when(this.player.hasPermission("cyberente.creative.free")).thenReturn(true);
         PersistentDataContainer data = PlayerData.container(new HashMap<>());
         when(this.player.getPersistentDataContainer()).thenReturn(data);
         ItemStack cursor = mock();

@@ -27,6 +27,7 @@ import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.waiting.PutAway;
+import de.datenente.cyberente.space.waiting.PutAway.Reason;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -55,7 +56,7 @@ public final class BuildGuard implements Listener {
     /** It is just gone. Given back, it could find no room and fall down after all. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDrop(PlayerDropItemEvent event) {
-        if (PutAway.isOn(event.getPlayer())) event.getItemDrop().remove();
+        if (PutAway.isOn(event.getPlayer(), Reason.BUILD)) event.getItemDrop().remove();
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -75,17 +76,17 @@ public final class BuildGuard implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onExperience(PlayerExpChangeEvent event) {
-        if (PutAway.isOn(event.getPlayer())) event.setAmount(0);
+        if (PutAway.isOn(event.getPlayer(), Reason.BUILD)) event.setAmount(0);
     }
 
     private static void keepOut(Cancellable event, Player player) {
-        if (PutAway.isOn(player)) event.setCancelled(true);
+        if (PutAway.isOn(player, Reason.BUILD)) event.setCancelled(true);
     }
 
     /** Chests, storages, workbenches and villagers. Menus only have buttons. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onOpen(InventoryOpenEvent event) {
-        if (!(event.getPlayer() instanceof Player player) || !PutAway.isOn(player)) return;
+        if (!(event.getPlayer() instanceof Player player) || !PutAway.isOn(player, Reason.BUILD)) return;
         if (isMenu(event.getInventory().getHolder(false))) return;
         event.setCancelled(true);
         player.sendActionBar(this.messages.text("build.closed"));

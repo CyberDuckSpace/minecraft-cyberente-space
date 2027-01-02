@@ -26,7 +26,7 @@ package de.datenente.cyberente.space.guards;
 import de.datenente.cyberente.scheduler.TaskHandle;
 import de.datenente.cyberente.space.guards.GuardModel.Joint;
 import de.datenente.cyberente.space.guards.GuardModel.Pose;
-import de.datenente.cyberente.space.vehicles.BedrockStand;
+import de.datenente.cyberente.space.vehicles.bedrock.BedrockStand;
 import io.papermc.paper.entity.TeleportFlag;
 import java.util.ArrayList;
 import java.util.EnumMap;

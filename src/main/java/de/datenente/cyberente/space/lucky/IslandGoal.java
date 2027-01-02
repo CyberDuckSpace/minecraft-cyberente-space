@@ -27,6 +27,7 @@ import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.compass.Arrow;
 import de.datenente.cyberente.space.moon.station.BlockPos;
 import de.datenente.cyberente.space.rounds.RoundGoal;
+import de.datenente.cyberente.space.rounds.RoundHands;
 import de.datenente.cyberente.space.rounds.RoundRule;
 import de.datenente.cyberente.space.rounds.RoundScore;
 import de.datenente.cyberente.space.rounds.RoundTask;
@@ -41,8 +42,8 @@ import org.bukkit.entity.Player;
 /** Who stands on one of the islands far away first; everybody begins on the start island. */
 final class IslandGoal implements RoundGoal {
 
-    private static final About ABOUT =
-            new About("lucky.round.island", "lucky.round.island-hint", Material.SPYGLASS, RoundRule.FIRST, 15);
+    private static final About ABOUT = new About(
+            "lucky.round.island", "lucky.round.island-hint", Material.SPYGLASS, RoundRule.FIRST, RoundHands.OWN, 15);
 
     /** Above its surface, up to the top of a tree. */
     private static final int ABOVE = 8;

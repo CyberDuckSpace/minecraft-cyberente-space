@@ -33,7 +33,7 @@ import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.tools.CraftingGuard;
 import de.datenente.cyberente.space.upgrades.GravityPower;
 import de.datenente.cyberente.space.upgrades.Track;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.bukkit.plugin.PluginManager;

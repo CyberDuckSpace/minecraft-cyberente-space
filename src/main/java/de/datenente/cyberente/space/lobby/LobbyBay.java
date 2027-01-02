@@ -23,7 +23,6 @@
  */
 package de.datenente.cyberente.space.lobby;
 
-import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.places.SafePlace;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
@@ -34,15 +33,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.event.Listener;
 
 /** The {@link BayBlueprint} in the lobby worlds: players who died arrive there. */
 public final class LobbyBay {
 
-    private final Messages messages;
+    /** On the worlds that have it. */
+    static final NamespacedKey ROOM = SpaceKeys.of("lobby_bay");
+
     private final LobbyExtension room;
 
     /** In the room, also in one from before. */
@@ -51,8 +52,7 @@ public final class LobbyBay {
     /** Players who die together arrive in front of different capsules. */
     private final AtomicInteger next = new AtomicInteger();
 
-    public LobbyBay(Logger logger, TaskScheduler scheduler, Messages messages, BooleanSupplier enabled) {
-        this.messages = messages;
+    public LobbyBay(Logger logger, TaskScheduler scheduler, BooleanSupplier enabled) {
         this.machines = new LobbyExtension(
                 logger,
                 scheduler,
@@ -67,8 +67,8 @@ public final class LobbyBay {
                 logger,
                 scheduler,
                 enabled,
-                new LobbyExtension.Plan("medical bay", SpaceKeys.of("lobby_bay"), BayBlueprint.create()),
-                this::label,
+                new LobbyExtension.Plan("medical bay", ROOM, BayBlueprint.create()),
+                chunk -> {},
                 (lobby, isThere) -> {
                     if (isThere) scheduler.runGlobal(() -> this.machines.start(lobby));
                 });
@@ -126,16 +126,4 @@ public final class LobbyBay {
                 .filter(SafePlace::isSafe)
                 .findFirst();
     }
-
-    // region Signs
-    private void label(Chunk chunk) {
-        LobbySigns.write(chunk, BayBlueprint.NAME_SIGN, List.of(this.messages.text("space-station.bay.title")));
-        LobbySigns.write(
-                chunk,
-                BayBlueprint.EXIT_SIGN,
-                List.of(
-                        this.messages.text("space-station.bay.exit"),
-                        this.messages.text("space-station.bay.exit-spawn")));
-    }
-    // endregion
 }

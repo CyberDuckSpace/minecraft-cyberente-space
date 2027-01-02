@@ -24,7 +24,7 @@
 package de.datenente.cyberente.space.mining;
 
 import de.datenente.cyberente.platform.BedrockPlayers;
-import de.datenente.cyberente.space.vehicles.HeldButton;
+import de.datenente.cyberente.space.vehicles.controls.HeldButton;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

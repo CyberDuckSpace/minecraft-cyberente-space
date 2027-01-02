@@ -173,11 +173,10 @@ final class BoxYard {
                 && !isAt(object, now.place())) object.vanish();
     }
 
-    /** The order has failed: it leaves the carrier, also out of the laser. */
-    private static boolean isTakenBack(@Nullable CargoBox before, CargoBox now) {
-        return before != null
-                && before.isSealed()
-                && !now.isSealed()
+    /** The carrier does not have the order any more: it leaves them, also out of the laser. */
+    static boolean isTakenBack(@Nullable CargoBox before, CargoBox now) {
+        if (before == null || before.order() == null || before.order().trip() == null) return false;
+        return !now.isCarriedBy(before.order().trip().carrier())
                 && !before.place().equals(now.place());
     }
 

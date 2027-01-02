@@ -31,7 +31,9 @@ import de.datenente.cyberente.hibernate.PluginDatabase;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.CyberEnteSpace;
+import de.datenente.cyberente.space.auction.AuctionConfig;
 import de.datenente.cyberente.space.auction.SQLOffer;
+import de.datenente.cyberente.space.auction.SQLOfferChange;
 import de.datenente.cyberente.space.freight.FreightRows;
 import de.datenente.cyberente.space.freight.SQLCargoBox;
 import de.datenente.cyberente.space.freight.SQLCrate;
@@ -75,6 +77,10 @@ final class TradeWorld {
     /** Key of {@code bank} and {@code space} of both test servers: as if they were in one group (ADR-074). */
     static final String SCOPE = "group:servertest";
 
+    /** As in the file of the plugin. */
+    static final AuctionConfig.Refunds REFUNDS =
+            new AuctionConfig.Refunds(new AuctionConfig.Share(1, 2), new AuctionConfig.Share(1, 3));
+
     final PluginDatabase database;
     final MoneyService money;
     final Messages messages;
@@ -88,6 +94,7 @@ final class TradeWorld {
                 .openFor(
                         server,
                         SQLOffer.class,
+                        SQLOfferChange.class,
                         SQLPayout.class,
                         SQLCrate.class,
                         SQLCargoBox.class,

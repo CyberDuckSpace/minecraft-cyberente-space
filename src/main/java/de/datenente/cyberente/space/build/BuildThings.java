@@ -27,6 +27,7 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.waiting.PutAway;
+import de.datenente.cyberente.space.waiting.PutAway.Reason;
 import de.datenente.cyberente.space.waiting.ThingsBackEvent;
 import de.datenente.cyberente.space.waiting.WaitingRoom;
 import de.datenente.cyberente.space.worlds.SafeFall;
@@ -74,27 +75,38 @@ public final class BuildThings implements Listener {
                 WATCH_TICKS);
     }
 
-    /** {@code /build}. On the player's thread. */
-    void toggle(Player player) {
-        if (PutAway.isOn(player)) {
+    /**
+     * {@code /build}, or with the items for admins {@code /bases admin setup}. Who builds already and has none gets them.
+     * On the player's thread.
+     */
+    void toggle(Player player, boolean withItems) {
+        if (PutAway.isOn(player, Reason.BUILD)) {
+            if (withItems && !AdminItems.hasOne(player)) {
+                handOut(player);
+                return;
+            }
             end(player);
             player.saveData();
             this.messages.send(player, "build.ended");
-        } else if (player.isDead() || !PutAway.start(player)) {
+        } else if (player.isDead() || !PutAway.start(player, Reason.BUILD)) {
             this.messages.send(player, "build.not-now");
         } else {
-            this.items.handOut(player);
             player.setGameMode(GameMode.CREATIVE);
             this.mode.start(player);
             // What he has just put into a chest must not be in the file as well
             player.saveData();
             this.messages.send(player, "build.started");
+            if (withItems) handOut(player);
         }
+    }
+
+    private void handOut(Player player) {
+        this.messages.send(player, this.items.handOut(player) ? "build.items" : "build.items-none");
     }
 
     /** What no event tells: the permission is gone, an admin has regrouped the worlds, or Core has changed the items later. */
     private void watch(Player player) {
-        if (PutAway.isOn(player)) {
+        if (PutAway.isOn(player, Reason.BUILD)) {
             if (!this.mode.isOn(player)) end(player);
         } else if (this.mode.end(player)) {
             // His things wait in the other worlds
@@ -105,7 +117,7 @@ public final class BuildThings implements Listener {
     /** Gives back what is his, if he has it not. */
     private void end(Player player) {
         this.mode.end(player);
-        if (!PutAway.end(player)) return;
+        if (!PutAway.end(player, Reason.BUILD)) return;
         // He may have been flying
         if (player.getGameMode() != GameMode.CREATIVE) SafeFall.start(this.scheduler, player);
         this.scheduler.runOn(
@@ -128,7 +140,7 @@ public final class BuildThings implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        boolean isFlying = PutAway.isOn(player) && player.isFlying();
+        boolean isFlying = PutAway.isOn(player, Reason.BUILD) && player.isFlying();
         end(player);
         // Goes on with the next join
         if (isFlying) SafeFall.slowAnimal(player);
@@ -137,18 +149,15 @@ public final class BuildThings implements Listener {
     /** He dies with empty hands: what he has on him are no things to lose, and his own are safe. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDeath(PlayerDeathEvent event) {
-        if (!PutAway.isOn(event.getPlayer())) return;
+        if (!PutAway.isOn(event.getPlayer(), Reason.BUILD)) return;
         end(event.getPlayer());
-        event.getDrops().clear();
-        event.setDroppedExp(0);
-        event.setKeepInventory(true);
-        event.setKeepLevel(true);
+        PutAway.dropNothing(event);
     }
 
     /** Before he is in another world, where Core gives him the items of that one. On Folia every long way is a change. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onLeave(EntityRemoveFromWorldEvent event) {
-        if (event.getEntity() instanceof Player player && PutAway.isOn(player)) end(player);
+        if (event.getEntity() instanceof Player player && PutAway.isOn(player, Reason.BUILD)) end(player);
     }
 
     /** The server stops. On Folia the players belong to other threads: they get their things with the next join. */

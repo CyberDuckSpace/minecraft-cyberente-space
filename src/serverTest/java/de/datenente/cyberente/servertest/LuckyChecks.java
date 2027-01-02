@@ -308,13 +308,18 @@ final class LuckyChecks {
             player.act(() -> player.player().breakBlock(third));
             // What comes out may already stand there
             isTrue(player.act(() -> third.getRelative(BlockFace.UP).getType() != Material.LIGHT), "its light stays");
-            eventually(() -> player.act(() -> isShining(second)), "no light above the one below");
+            eventually(() -> player.act(() -> isShining(second) || isPrize(third)), "no light above the one below");
             keepLook(player, List.of(first, east, north, second));
         } finally {
             TimeUnit.SECONDS.sleep(LAST_TASKS_SECONDS);
             this.server.at(field, () -> ground(field.getBlock()));
             clean(field);
         }
+    }
+
+    /** Some open to a block that stands in their place: then there is no room for light. */
+    private static boolean isPrize(Block opened) {
+        return !opened.isEmpty() && opened.getType() != Material.LIGHT;
     }
 
     /** What takes the look away does so at once, so there is nothing to wait for. */

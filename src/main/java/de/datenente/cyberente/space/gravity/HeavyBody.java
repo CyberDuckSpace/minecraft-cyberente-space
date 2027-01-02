@@ -23,8 +23,8 @@
  */
 package de.datenente.cyberente.space.gravity;
 
-import de.datenente.cyberente.space.vehicles.BedrockStand;
-import de.datenente.cyberente.space.vehicles.CarViewers;
+import de.datenente.cyberente.space.vehicles.bedrock.BedrockStand;
+import de.datenente.cyberente.space.vehicles.model.CarViewers;
 import de.datenente.cyberente.utils.CustomItem;
 import java.util.List;
 import java.util.stream.Stream;
