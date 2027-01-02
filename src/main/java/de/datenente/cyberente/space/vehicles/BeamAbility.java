@@ -50,6 +50,11 @@ final class BeamAbility {
     /** Below the ship, so far down a box comes out (blocks). */
     private static final double BOX_GAP = 2.5;
 
+    /** How far whoever hangs in the beam goes up or down with a click, and with a tap on Bedrock or in the menu (blocks). */
+    private static final double SHIFT = 1;
+
+    private static final double TAP_SHIFT = 2;
+
     /** What a short click or a switch does. */
     enum Tap {
         DROP,
@@ -91,7 +96,7 @@ final class BeamAbility {
 
     BeamAbility(Ship ship, AnimalBoxes boxes, UfoBeam.Catches catches) {
         this.ship = ship;
-        this.beam = new UfoBeam(ship::beam, catches, ship.fleet()::fallSafely);
+        this.beam = new UfoBeam(ship::beam, catches, () -> boxes.places() - boxes.load(), ship.fleet()::fallSafely);
         this.boxes = boxes;
         this.hatch = new AnimalHatch(ship, this.boxes);
     }
@@ -109,7 +114,26 @@ final class BeamAbility {
                         pilot -> act(situation().next()),
                         this::letGoOfButton),
                 VehicleTool.of(VehicleAction.LET_DOWN, this::aboard, this::letDown)
-                        .when(isOn));
+                        .when(isOn),
+                shifting(VehicleAction.BEAM_UP, -1),
+                shifting(VehicleAction.BEAM_DOWN, 1));
+    }
+
+    /** Only as long as somebody hangs there. */
+    private VehicleTool shifting(VehicleAction action, int direction) {
+        return new VehicleTool(
+                action,
+                () -> this.beam.state() == UfoBeam.State.HOLDING,
+                action::nameKey,
+                () -> 0,
+                pilot -> shift(direction * SHIFT),
+                pilot -> shift(direction * TAP_SHIFT),
+                () -> {});
+    }
+
+    private void shift(double down) {
+        this.beam.shift(down, this.ship.gap(), this.ship.services().beamMovesPlayers());
+        this.ship.sound(Sound.BLOCK_BEACON_POWER_SELECT, 0.3f, down < 0 ? 2f : 1.5f);
     }
 
     /** Whom the beam has caught hangs on, also with another tool. */

@@ -37,6 +37,9 @@ enum VehicleAction {
     BITE("bite", "vehicle.tool.bite", "controls.action.bite", Material.IRON_SWORD, false),
     HOLD("cargo", "ship.tool.hold", "controls.action.hold", Material.CHEST, true),
     LET_DOWN("animals", "ship.tool.animals", "controls.action.animals", Material.LEAD, false),
+    /** Whoever hangs in the beam comes a bit closer or goes further away. */
+    BEAM_UP("up", "ship.tool.beam-up", "ship.tool.beam-up", Material.LIGHT_BLUE_CANDLE, false),
+    BEAM_DOWN("down", "ship.tool.beam-down", "ship.tool.beam-down", Material.BLUE_CANDLE, false),
     HORN("honk", "ship.tool.horn", "controls.action.horn", Material.GOAT_HORN, false),
     FLY("fly", "vehicle.tool.trip", "controls.action.fly", Material.COMPASS, true),
     /** Where to go without leaving this world, for vehicles that cannot {@link #FLY}. {@code /bases} does it as a command. */

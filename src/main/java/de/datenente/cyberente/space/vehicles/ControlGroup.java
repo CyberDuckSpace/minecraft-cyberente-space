@@ -62,6 +62,8 @@ enum ControlGroup {
                     VehicleAction.ROCKET,
                     VehicleAction.BOXES,
                     VehicleAction.LET_DOWN,
+                    VehicleAction.BEAM_UP,
+                    VehicleAction.BEAM_DOWN,
                     VehicleAction.HOLD,
                     VehicleAction.HORN,
                     VehicleAction.FLY,
@@ -79,7 +81,9 @@ enum ControlGroup {
                     .with(VehicleInput.SLOT_2, VehicleAction.LET_DOWN)
                     .with(VehicleInput.SLOT_3, VehicleAction.HORN)
                     .with(VehicleInput.SLOT_4, VehicleAction.FLY)
-                    .with(VehicleInput.SLOT_5, VehicleAction.MENU)),
+                    .with(VehicleInput.SLOT_5, VehicleAction.MENU)
+                    .with(VehicleInput.SLOT_6, VehicleAction.BEAM_UP)
+                    .with(VehicleInput.SLOT_7, VehicleAction.BEAM_DOWN)),
     /** Like the ships, but they stay in their world. */
     PLANE(
             "controls.group.plane",
@@ -90,6 +94,8 @@ enum ControlGroup {
                     VehicleAction.LASER,
                     VehicleAction.ROCKET,
                     VehicleAction.LET_DOWN,
+                    VehicleAction.BEAM_UP,
+                    VehicleAction.BEAM_DOWN,
                     VehicleAction.HOLD,
                     VehicleAction.HORN,
                     VehicleAction.WAY,
@@ -103,7 +109,9 @@ enum ControlGroup {
                     .with(VehicleInput.SLOT_3, VehicleAction.LET_DOWN)
                     .with(VehicleInput.SLOT_4, VehicleAction.HORN)
                     .with(VehicleInput.SLOT_5, VehicleAction.WAY)
-                    .with(VehicleInput.SLOT_6, VehicleAction.MENU));
+                    .with(VehicleInput.SLOT_6, VehicleAction.MENU)
+                    .with(VehicleInput.SLOT_7, VehicleAction.BEAM_UP)
+                    .with(VehicleInput.SLOT_8, VehicleAction.BEAM_DOWN));
 
     private final String nameKey;
     private final Material icon;

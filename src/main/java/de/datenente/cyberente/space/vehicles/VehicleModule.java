@@ -411,6 +411,7 @@ public final class VehicleModule {
                 new RescueShips(),
                 new AnimalItems(this.services.messages(), this.services.plugin().getLogger()),
                 config.getMaxAnimalsInUfo(),
+                config.isBeamMovingPlayers(),
                 car.parking(),
                 new ShipTraffic(models, root -> car.tag().isCar(root.getPersistentDataContainer()), queue),
                 queue,

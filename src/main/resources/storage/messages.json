@@ -1653,6 +1653,8 @@
   "ship.too-full-to-pack": "<red>So voll lässt sich das Raumschiff nicht einpacken.</red> <gray>Nimm erst etwas heraus.</gray>",
   "ship.tool.animals": "Tiere absetzen ({0})",
   "ship.tool.beam": "Strahl",
+  "ship.tool.beam-down": "Strahl: tiefer",
+  "ship.tool.beam-up": "Strahl: höher",
   "ship.tool.cargo": "Laderaum ({0})",
   "ship.tool.flash": "Blitz",
   "ship.tool.hold": "Laderaum ({0}/54)",

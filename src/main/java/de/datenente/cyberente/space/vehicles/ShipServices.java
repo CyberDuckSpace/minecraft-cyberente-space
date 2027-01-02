@@ -39,6 +39,7 @@ import org.bukkit.plugin.Plugin;
  * @param rescue who may get into the boxes of a rescue ship
  * @param animals creatures as items and in the ships
  * @param ufoAnimals how many of them fit into a UFO
+ * @param beamMovesPlayers whether pilots can push players up and down that hang in their beam
  * @param parking finds the place for a vehicle that is placed
  * @param traffic who is in the way of a landing
  * @param queue which ship lands where
@@ -61,6 +62,7 @@ public record ShipServices(
         RescueShips rescue,
         AnimalItems animals,
         int ufoAnimals,
+        boolean beamMovesPlayers,
         ParkingSpace parking,
         ShipTraffic traffic,
         LandingQueue queue,
