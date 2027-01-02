@@ -52,7 +52,7 @@ final class TextItem {
                         .build());
         item.editMeta(meta -> {
             meta.itemName(messages.text("floating-text.name"));
-            meta.lore(messages.lines("floating-text.lore").stream()
+            meta.lore(messages.lines("floating-text.about").stream()
                     .map(line -> line.decoration(TextDecoration.ITALIC, false))
                     .toList());
             meta.getPersistentDataContainer().set(SpaceKeys.of(ID), PersistentDataType.BOOLEAN, true);

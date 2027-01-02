@@ -45,6 +45,7 @@ final class TextMenu {
 
     private static final String TEXT = "text";
     private static final String COLOR = "color";
+    private static final String SIZE = "size";
 
     private final TaskScheduler scheduler;
     private final Messages messages;
@@ -85,6 +86,9 @@ final class TextMenu {
         List<MenuInput.Option> colors = Arrays.stream(TextColor.values())
                 .map(color -> new MenuInput.Option(color.id(), this.messages.text(color.nameKey())))
                 .toList();
+        List<MenuInput.Option> sizes = Arrays.stream(TextSize.values())
+                .map(size -> new MenuInput.Option(size.id(), this.messages.text(size.nameKey())))
+                .toList();
         this.menus.show(
                 player,
                 Menu.page(
@@ -100,7 +104,12 @@ final class TextMenu {
                                         COLOR,
                                         this.messages.text("floating-text.color"),
                                         colors,
-                                        data.color().id())),
+                                        data.color().id()),
+                                new MenuInput.Choice(
+                                        SIZE,
+                                        this.messages.text("floating-text.size"),
+                                        sizes,
+                                        data.size().id())),
                         MenuEntry.withAnswers(
                                 this.messages.text("floating-text.save"),
                                 Material.OAK_SIGN,
@@ -111,8 +120,10 @@ final class TextMenu {
         String typed = answers.text(TEXT).orElse(null);
         if (typed == null) return;
         onText(player, target, data -> {
-            TextData changed =
-                    data.with(typed, answers.text(COLOR).map(TextColor::of).orElse(data.color()));
+            TextData changed = data.with(
+                    typed,
+                    answers.text(COLOR).map(TextColor::of).orElse(data.color()),
+                    answers.text(SIZE).map(TextSize::of).orElse(data.size()));
             if (changed.isEmpty()) this.messages.send(player, "floating-text.empty");
             else this.texts.change(target, changed);
         });
