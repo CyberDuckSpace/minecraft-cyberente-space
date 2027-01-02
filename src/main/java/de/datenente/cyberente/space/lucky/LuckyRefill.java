@@ -98,7 +98,8 @@ final class LuckyRefill {
     }
 
     private void fill(Block spot) {
-        if (!spot.isEmpty()) return;
+        // Somebody may have opened it since the look around
+        if (!spot.isEmpty() || !isDue(spot.getWorld().getUID(), StartIsland.pos(spot))) return;
         this.look.place(spot);
         this.opened.remove(new Spot(spot.getWorld().getUID(), StartIsland.pos(spot)));
     }
