@@ -76,6 +76,9 @@ final class TutorialChecks {
             Feature.VEHICLE,
             Feature.CARS,
             Feature.MOON,
+            Feature.MARS,
+            Feature.EARTH,
+            Feature.VERDANIA,
             Feature.MISSIONS,
             Feature.TUTORIAL);
 
@@ -365,7 +368,9 @@ final class TutorialChecks {
     }
 
     private void teachesMore() throws Exception {
-        try (TestPlayer guest = TestPlayer.joined(this.server, "TutorialMore")) {
+        try (TestPlayer guest = TestPlayer.joined(this.server, "TutorialMore");
+                TestPlayer other = TestPlayer.joined(this.server, "TutorialMoreTwo")) {
+            other.teleport(TutorialSpot.MOON_MODEL.guest(lobby()));
             guest.act(() -> {
                 guest.player().getPersistentDataContainer().set(key("tutorial"), PersistentDataType.STRING, "suit");
                 return true;
@@ -374,6 +379,8 @@ final class TutorialChecks {
             command(guest, "tutorial");
             press(guest, "Nebentutorial Mond");
             BaseChecks.patiently(() -> chat(guest).contains("Das ist mein Mond"), "Luna says nothing");
+            BaseChecks.patiently(() -> chat(guest).contains("geliehenen Bergbau-Laser"), "no task");
+            mines(guest, other);
             BaseChecks.patiently(() -> chat(guest).contains("noch mehr zu lernen"), "it does not end");
             isTrue(!chat(guest).contains("Startpaket"), "he hears of the pack");
             eventually(() -> isFree(guest), "he is not released");
@@ -387,18 +394,7 @@ final class TutorialChecks {
         try (TestPlayer guest = knowing("TutorialTasks");
                 TestPlayer other = TestPlayer.joined(this.server, "TutorialOther")) {
             other.teleport(TutorialSpot.MOON_MODEL.guest(lobby()));
-            side(guest, "Mond", "geliehenen Bergbau-Laser", () -> {
-                isTrue(guest.act(() -> lent(guest)) == 1, "nothing is lent");
-                Entity crystal = onlyFor(guest, TutorialPlaces.CRYSTAL).getFirst();
-                isTrue(!other.act(() -> other.player().canSee(crystal)), "others can click it");
-                for (int i = 0; i < 5; i++) {
-                    guest.act(() -> {
-                        guest.hit(crystal);
-                        return true;
-                    });
-                    Thread.sleep(400);
-                }
-            });
+            side(guest, "Mond", "geliehenen Bergbau-Laser", () -> mines(guest, other));
             side(guest, "Mars", "geliehenen Waffe", () -> {
                 for (Entity target : onlyFor(guest, TutorialPlaces.TARGETS)) {
                     guest.act(() -> {
@@ -422,6 +418,19 @@ final class TutorialChecks {
             });
             side(guest, "Erde", "versteckt sich eine Ente", () -> click(guest, TutorialPlaces.HIDEOUTS));
             side(guest, "Verdania", "leuchtenden Blumen", () -> click(guest, TutorialPlaces.PLANTS));
+        }
+    }
+
+    private void mines(TestPlayer guest, TestPlayer other) throws Exception {
+        isTrue(guest.act(() -> lent(guest)) == 1, "nothing is lent");
+        Entity crystal = onlyFor(guest, TutorialPlaces.CRYSTAL).getFirst();
+        isTrue(!other.act(() -> other.player().canSee(crystal)), "others can click it");
+        for (int i = 0; i < 5; i++) {
+            guest.act(() -> {
+                guest.hit(crystal);
+                return true;
+            });
+            Thread.sleep(400);
         }
     }
 

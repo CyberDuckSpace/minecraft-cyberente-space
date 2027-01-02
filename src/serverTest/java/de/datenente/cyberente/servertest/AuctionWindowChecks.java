@@ -313,13 +313,10 @@ final class AuctionWindowChecks {
             return true;
         });
 
-        openChange(seller);
-        isChosen(seller, DIAMOND.asQuantity(DIAMONDS - 1), EMERALD.asQuantity(EMERALDS - 2));
-        click(seller, ONE_LESS);
-        choose(seller, EMERALD_SLOT, "PICKUP");
-        typePrice(seller, "150");
-        click(seller, OFFER);
-        BedrockForm sure = dialog(seller, "Was du herausnimmst");
+        // A button works once, so there is one question for each press
+        BedrockForm outdated = askChange(seller);
+        BedrockForm sure = askChange(seller);
+        BedrockForm again = askChange(seller);
         // Something else is there now: nothing at all happens
         put(seller, EMERALD_SLOT, EMERALD);
         sure.press("Angebot ändern");
@@ -327,14 +324,14 @@ final class AuctionWindowChecks {
         has(seller, EMERALD, 1);
         put(seller, EMERALD_SLOT, EMERALD.asQuantity(2));
         seller.forget();
-        sure.press("Angebot ändern");
+        again.press("Angebot ändern");
         seller.reads("ist geändert");
         has(seller, DIAMOND, 1);
         has(seller, EMERALD, 0);
         // He has not seen what it is now
         put(seller, EMERALD_SLOT, EMERALD.asQuantity(2));
         seller.forget();
-        sure.press("Angebot ändern");
+        outdated.press("Angebot ändern");
         seller.reads("Nicht geändert");
         has(seller, EMERALD, 0);
 
@@ -344,6 +341,16 @@ final class AuctionWindowChecks {
         dialog(seller, "1 von").press("noch");
         dialog(seller, "Zurücknehmen").press("Zurücknehmen");
         seller.reads("zurückgenommen");
+    }
+
+    private BedrockForm askChange(BedrockPlayer seller) throws Exception {
+        openChange(seller);
+        isChosen(seller, DIAMOND.asQuantity(DIAMONDS - 1), EMERALD.asQuantity(EMERALDS - 2));
+        click(seller, ONE_LESS);
+        choose(seller, EMERALD_SLOT, "PICKUP");
+        typePrice(seller, "150");
+        click(seller, OFFER);
+        return dialog(seller, "Was du herausnimmst");
     }
 
     private static void openChange(BedrockPlayer seller) throws Exception {
