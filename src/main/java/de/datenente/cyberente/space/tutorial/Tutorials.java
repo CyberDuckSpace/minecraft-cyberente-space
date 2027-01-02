@@ -39,7 +39,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -58,16 +57,16 @@ final class Tutorials implements Tours<TutorialStop> {
     private final SpaceMode mode;
     private final Predicate<Feature> isOn;
     private final Predicate<Player> isBedrock;
-    private final Consumer<Player> onFinished;
+    private final BiConsumer<Player, List<TutorialStop>> onFinished;
     private final Map<UUID, TutorialRun> runs = new ConcurrentHashMap<>();
 
-    /** @param onFinished who has reached the end, on his thread */
+    /** @param onFinished who has reached the end, and the stops he has not been at yet; on his thread */
     Tutorials(
             TutorialRun.Services services,
             SpaceMode mode,
             Predicate<Feature> isOn,
             Predicate<Player> isBedrock,
-            Consumer<Player> onFinished) {
+            BiConsumer<Player, List<TutorialStop>> onFinished) {
         this.services = services;
         this.mode = mode;
         this.isOn = isOn;
@@ -133,7 +132,7 @@ final class Tutorials implements Tours<TutorialStop> {
     public void start(Player player, @Nullable TutorialStop first) {
         if (isGuiding(player) || !mayStart(player)) return;
         findStops(player, (lobby, stops) -> {
-            if (!isGuiding(player) && mayStart(player)) begin(player, lobby, from(first, stops));
+            if (!isGuiding(player) && mayStart(player)) begin(player, lobby, first, stops);
         });
     }
 
@@ -153,10 +152,16 @@ final class Tutorials implements Tours<TutorialStop> {
         return this.runs.size() >= MOST ? "tutorial.busy" : null;
     }
 
-    private void begin(Player player, World lobby, List<TutorialStop> stops) {
+    /** @param all stops there are at the moment */
+    private void begin(Player player, World lobby, @Nullable TutorialStop first, List<TutorialStop> all) {
         BeforeTutorial.rememberPlace(player);
         TutorialRun run = new TutorialRun(
-                this.services, player, lobby, stops, !this.isBedrock.test(player), how -> ended(player, how));
+                this.services,
+                player,
+                lobby,
+                from(first, all),
+                !this.isBedrock.test(player),
+                how -> ended(player, how, all));
         this.runs.put(player.getUniqueId(), run);
         this.messages().send(player, this.isBedrock.test(player) ? "tutorial.how-to.bedrock" : "tutorial.how-to.java");
         run.start();
@@ -176,14 +181,14 @@ final class Tutorials implements Tours<TutorialStop> {
         of(player).ifPresent(run -> run.end(TutorialRun.End.STOPPED));
     }
 
-    private void ended(Player player, TutorialRun.End how) {
+    private void ended(Player player, TutorialRun.End how, List<TutorialStop> all) {
         this.runs.remove(player.getUniqueId());
         SuitTask.takeBack(player);
         switch (how) {
             case FINISHED -> {
                 this.services.memory().finish(player);
                 this.messages().send(player, "tutorial.finished");
-                this.onFinished.accept(player);
+                this.onFinished.accept(player, this.services.seen().missing(player, all));
                 bringBack(player);
             }
             case STOPPED -> {

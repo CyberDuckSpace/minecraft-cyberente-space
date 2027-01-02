@@ -88,6 +88,7 @@ final class TutorialChecks {
         check("who has played before only gets a hint, once", this::hintsOnce);
         check("a new player sees everything from his first join on and gets his pack", this::showsEverything);
         check("who sees it again gets nothing twice", this::givesOnce);
+        check("who leaves out stops gets the pack once he has made up for them", this::packNeedsAll);
         check("without room the pack waits, also after a disconnect", this::packWaits);
         check("a click asks before a stop is skipped, a hit before the end", this::asks);
         check("who leaves in the middle of a flight is back as he was", this::leavesInFlight);
@@ -328,8 +329,36 @@ final class TutorialChecks {
         }
     }
 
+    private void packNeedsAll() throws Exception {
+        try (TestPlayer guest = knowing("TutorialLazy")) {
+            command(guest, "tutorial");
+            press(guest, "Abschluss");
+            eventually(() -> chat(guest).contains("Es fehlen: Ankunft, Rundflug"), "nobody tells what is missing");
+            isTrue(!chat(guest).contains("Abschluss"), "the stop he was at is missing: " + chat(guest));
+            eventually(() -> isFree(guest), "he is not released");
+            isTrue(guest.act(() -> guest.count(ItemStack.of(Material.BREAD))) == 0, "he has the pack");
+            sawAll(guest);
+            command(guest, "tutorial");
+            press(guest, "Abschluss");
+            eventually(() -> guest.act(() -> guest.count(ItemStack.of(Material.BREAD))) > 0, "no pack");
+            hasPack(guest);
+        }
+    }
+
+    private static void sawAll(TestPlayer guest) throws Exception {
+        List<String> stops = List.of(
+                "welcome", "station", "menu", "suit", "vehicle", "moon", "mars", "earth", "verdania", "farewell");
+        guest.act(() -> {
+            guest.player()
+                    .getPersistentDataContainer()
+                    .set(key("tutorial_seen"), PersistentDataType.LIST.strings(), stops);
+            return true;
+        });
+    }
+
     private void packWaits() throws Exception {
         try (TestPlayer guest = knowing("TutorialFull")) {
+            sawAll(guest);
             guest.act(() -> {
                 ItemStack[] stones = new ItemStack[36];
                 Arrays.fill(stones, ItemStack.of(Material.STONE, 64));

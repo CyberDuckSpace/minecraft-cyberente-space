@@ -61,6 +61,7 @@ final class TutorialRun implements Consumer<TaskHandle> {
             Guides guides,
             TutorialTasks tasks,
             TourMemory<TutorialStop> memory,
+            SeenStops seen,
             BooleanSupplier enabled) {
         Logger logger() {
             return this.plugin.getLogger();
@@ -91,6 +92,10 @@ final class TutorialRun implements Consumer<TaskHandle> {
 
     private boolean isOver;
     private @Nullable TutorialStop skipped;
+
+    /** He was asked to do something at this stop, and has not. */
+    private boolean isLeftUndone;
+
     private Guides.@Nullable Guide guide;
     private @Nullable Talk talk;
     private @Nullable CameraFlight flight;
@@ -139,8 +144,15 @@ final class TutorialRun implements Consumer<TaskHandle> {
             return;
         }
         if (this.isTravelling) return;
-        boolean isSkipped = stop() == this.skipped;
-        act(isSkipped ? this.progress.skip() : this.progress.next(true, distance(), isBusy()));
+        TutorialStop here = stop();
+        if (here == this.skipped) {
+            act(this.progress.skip());
+            return;
+        }
+        TourProgress.Action action = this.progress.next(true, distance(), isBusy());
+        boolean isAtItsEnd = action == TourProgress.Action.GO_ON || action == TourProgress.Action.FINISH;
+        if (isAtItsEnd && !this.isLeftUndone) this.services.seen().add(this.guest, here);
+        act(action);
     }
 
     private boolean isBusy() {
@@ -151,7 +163,10 @@ final class TutorialRun implements Consumer<TaskHandle> {
         switch (action) {
             case WALK, WAIT -> {
                 lookAtGuest();
-                if (this.talk != null && !this.talk.goOn(TourProgress.PERIOD_TICKS)) this.talk = null;
+                if (this.talk != null && !this.talk.goOn(TourProgress.PERIOD_TICKS)) {
+                    this.isLeftUndone = this.talk.isLeftUndone();
+                    this.talk = null;
+                }
             }
             case CALL -> this.services.messages().send(this.guest, "tutorial.waiting", guideName());
             case TELL -> tell();
@@ -209,6 +224,7 @@ final class TutorialRun implements Consumer<TaskHandle> {
         leaveStop();
         this.services.memory().setNext(this.guest, stop.id());
         this.isTravelling = true;
+        this.isLeftUndone = false;
         this.services.guides().call(stop, this.lobby).whenComplete((called, error) -> {
             if (error != null)
                 this.services.logger().log(Level.WARNING, "No stop " + stop.id() + " in the tutorial", error);
@@ -226,6 +242,8 @@ final class TutorialRun implements Consumer<TaskHandle> {
         }
         if (called.isEmpty()) {
             this.isTravelling = false;
+            // Not his fault
+            this.services.seen().add(this.guest, stop);
             act(this.progress.skip());
             return;
         }

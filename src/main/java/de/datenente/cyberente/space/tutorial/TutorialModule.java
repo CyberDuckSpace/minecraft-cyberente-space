@@ -45,6 +45,8 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.logging.Level;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
@@ -106,6 +108,7 @@ public final class TutorialModule {
                         services.missions().posts()),
                 new TutorialTasks(services.scheduler(), services.suits(), services.cars()),
                 new TourMemory<>("tutorial", List.of(TutorialStop.values())),
+                new SeenStops(),
                 enabled);
         this.tutorials = new Tutorials(runs, services.mode(), features::isOn, services.isBedrock(), this::reward);
         this.questions = new TourQuestions<>(
@@ -152,7 +155,15 @@ public final class TutorialModule {
     }
 
     // region At the end
-    private void reward(Player player) {
+    /** @param missing the stops he has not been at yet: first he has to make up for them */
+    private void reward(Player player, List<TutorialStop> missing) {
+        if (!missing.isEmpty() && !this.pack.wasGiven(player)) {
+            Messages messages = this.services.messages();
+            List<Component> names =
+                    missing.stream().map(stop -> messages.text(stop.nameKey())).toList();
+            messages.send(player, "tutorial.pack.missing", Component.join(JoinConfiguration.commas(true), names));
+            return;
+        }
         if (!this.pack.give(player) || !this.services.features().isOn(Feature.MISSIONS)) return;
         UUID id = player.getUniqueId();
         Mission mission =
