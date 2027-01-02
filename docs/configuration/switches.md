@@ -56,6 +56,7 @@ Gibt es schon eine andere Welt namens `earth`, `nether`, `end` oder `verdania`, 
 | `stationChest` (`chest`) | `storage` | Redstone-Truhen öffnen die [Stationskiste](../features/stations.md#stationskiste) | sie sind normale Kisten, offene schließen sich |
 | `trashCans` | – | [Mülleimer](../features/stations.md#mülleimer) in Hauptstationen und Space Station, auch in vorhandenen | es sind normale Kessel |
 | `bases` | – | Flügel und Startbahn für die Stationen auf Mond und Mars, auch vorhandene; [Nebenbasen und kaputte Basen](../features/stations.md#basen) in neuen Chunks | Nebenbasen behalten Schutz und Lager, ohne Warp und Missionen. Land, das jetzt erkundet wird, bekommt nie welche |
+| `baseDiscovery` | – | Nebenbasen, Basen von Admins und Städte muss jeder selbst [entdecken](../features/stations.md#basen-entdecken). Was es beim Einschalten schon gab, kennen alle, die schon einmal hier waren | wie vorher: Was einer gefunden hat, sehen alle. Was jeder entdeckt hat, bleibt gespeichert |
 | `duckTown` | `earth` | [Quakenburg](../features/duck-town.md) entsteht einmal nahe der Erdstation, mit `/bases quakenburg` und Warp. Missionen brauchen `missions`, der Markt und die [Erfindungen](../features/duck-town.md#erfindungen) `shop` | die Stadt bleibt geschützt, ohne Enten |
 | `safeZones` | – | in den geschützten Zonen nehmen nur [Monster Schaden](../features/stations.md#wachen) | Schaden wie überall |
 | `guards` | – | [Wachen](../features/stations.md#wachen) halten die Zonen frei | sie verschwinden sofort |

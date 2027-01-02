@@ -241,7 +241,7 @@ final class AuctionMenu {
     private void confirm(Player player, Offer offer, OfferQuery query) {
         this.access.visit(player, visit -> {
             String world = player.getWorld().getKey().asString();
-            List<MenuEntry> buttons = this.bases.all().stream()
+            List<MenuEntry> buttons = this.bases.all(player).stream()
                     .sorted(Comparator.comparing(
                             (StationBase base) -> !base.id().equals(world)))
                     .map(base -> this.windows.button(

@@ -70,7 +70,7 @@ final class PlaceChecks {
         this.server.check("/bases shows the stations and gives no side base away", () -> {
             String list = this.server.answer("bases");
             isTrue(list.contains("Mondstation") && list.contains("Marsstation"), list);
-            isTrue(list.contains("Noch nicht entdeckte Nebenbasen"), list);
+            isTrue(list.contains("Noch nicht entdeckt"), list);
         });
         this.server.check("side bases have a landing pad", () -> {
             for (String world : List.of(moon, mars)) {

@@ -260,7 +260,7 @@ final class OrderMenu {
 
     /** For a crate that is gone, e.g. because its world was made anew. */
     private void offerRescue(Player player, Crate crate) {
-        List<MenuEntry> buttons = this.bases.all().stream()
+        List<MenuEntry> buttons = this.bases.all(player).stream()
                 .map(base -> this.windows.button(
                         this.messages.text("crate.rescue.button", base.name()),
                         Material.CHEST,

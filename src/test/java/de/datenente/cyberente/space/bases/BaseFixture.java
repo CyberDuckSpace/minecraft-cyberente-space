@@ -40,8 +40,10 @@ import de.datenente.cyberente.space.mars.MarsGenerator;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.moon.terrain.MoonGenerator;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -67,6 +69,9 @@ abstract class BaseFixture {
     final List<String> told = new ArrayList<>();
     boolean isMarsOn = true;
 
+    /** The ids of bases that nobody is told of although somebody has found them. */
+    final Set<String> secret = new HashSet<>();
+
     final OfficialBase station = base("moon_station", this.moon, OfficialBase.Kind.MAIN, true);
     final OfficialBase secondStation = base("moon_station", this.secondMoon, OfficialBase.Kind.MAIN, true);
     final OfficialBase found = base("base_aurora", this.moon, OfficialBase.Kind.SIDE, true);
@@ -83,7 +88,8 @@ abstract class BaseFixture {
             planet -> planet != Planet.MARS || this.isMarsOn,
             () -> Stream.of(this.town, this.spaceStation)
                     .filter(Objects::nonNull)
-                    .toList());
+                    .toList(),
+            (sender, base) -> base.isFound() && !this.secret.contains(base.id()));
     final BaseGuide guide = new BaseGuide(
             TestMessages.bundled(),
             this.menus,

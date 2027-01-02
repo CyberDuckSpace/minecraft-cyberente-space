@@ -59,7 +59,8 @@ class ShopStationsTest {
     private final BaseDirectory bases = mock();
     private final World world = mock();
     private final Location place = mock();
-    private final ShopStations stations = new ShopStations(TestMessages.bundled(), this.bases);
+    private final ShopStations stations = new ShopStations(
+            TestMessages.bundled(), this.bases, (sender, base) -> !base.id().equals("base_tycho_2"));
 
     private static ShopGroup group(String name, ShopStation... stations) {
         return new ShopGroup(name, "paper", List.of(), Set.of(stations));
@@ -96,6 +97,9 @@ class ShopStationsTest {
                         "Aurora",
                         "Tycho 2"),
                 this.stations.targets());
+        List<String> places = this.stations.places(mock());
+        assertTrue(places.containsAll(List.of("moon", "Aurora")), places.toString());
+        assertFalse(places.contains("Tycho 2"), "nobody has told him");
         for (String target : this.stations.targets()) {
             assertTrue(this.stations.findTarget(target).isPresent(), target);
         }
@@ -111,7 +115,7 @@ class ShopStationsTest {
 
     @Test
     void theGoodsOfAStationCanBeLookedAt() {
-        assertFalse(this.stations.places().contains("all"));
+        assertFalse(this.stations.places(mock()).contains("all"));
         assertEquals(Optional.of(new ShopStation("tycho_2")), this.stations.findPlace("Tycho 2"));
         assertEquals(Optional.of(MOON), this.stations.findPlace("moon"));
         for (String nothing : List.of("", "all", "Selene")) {

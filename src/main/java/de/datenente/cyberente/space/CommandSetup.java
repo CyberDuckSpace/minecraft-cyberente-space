@@ -87,6 +87,7 @@ final class CommandSetup {
             Feature.ZONE_BORDER,
             Feature.AIR_GENERATOR,
             Feature.BASES,
+            Feature.BASE_DISCOVERY,
             Feature.DUCK_TOWN,
             Feature.TUTORIAL,
             Feature.NETHER,

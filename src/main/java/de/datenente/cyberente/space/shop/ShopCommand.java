@@ -132,7 +132,7 @@ public final class ShopCommand extends Command implements TreeCommand {
         // Only the name of a base is free text, and only one word of it is completed
         if (args.length != 2) return List.of();
         String typed = args[1].toLowerCase(Locale.ROOT);
-        return this.stations.places().stream()
+        return this.stations.places(sender).stream()
                 .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(typed))
                 .toList();
     }

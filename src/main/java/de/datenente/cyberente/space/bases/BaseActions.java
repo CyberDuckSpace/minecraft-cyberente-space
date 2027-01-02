@@ -62,7 +62,16 @@ public final class BaseActions {
      * @param words behind it: none for the menu
      */
     public void run(CommandSender sender, String typed, List<String> words) {
-        OfficialBase base = this.bases.find(sender, typed).orElse(null);
+        // Who is asked to a race in a town he has never seen can come along
+        boolean isForGuests = !words.isEmpty() && !words.equals(List.of(BaseGuide.COMPASS));
+        OfficialBase base = this.bases
+                .find(sender, typed)
+                .or(() -> isForGuests
+                        ? this.bases
+                                .findAny(typed)
+                                .filter(hidden -> this.menu.extraOf(hidden).isPresent())
+                        : Optional.empty())
+                .orElse(null);
         if (base == null) {
             this.guide.tellUnknown(sender, typed);
         } else if (words.isEmpty()) {

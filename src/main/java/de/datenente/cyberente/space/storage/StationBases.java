@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.storage;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.BaseSight;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.bases.own.OwnBase;
 import de.datenente.cyberente.space.build.PlacedThings;
@@ -50,12 +51,15 @@ public final class StationBases {
     private final Messages messages;
     private final BaseDirectory directory;
     private final PlacedThings things;
+    private final BaseSight sight;
 
-    public StationBases(StationZone zone, Messages messages, BaseDirectory directory, PlacedThings things) {
+    public StationBases(
+            StationZone zone, Messages messages, BaseDirectory directory, PlacedThings things, BaseSight sight) {
         this.zone = zone;
         this.messages = messages;
         this.directory = directory;
         this.things = things;
+        this.sight = sight;
     }
 
     /** All finished stations of the loaded worlds, the side bases that players have found and the own bases of admins. */
@@ -67,6 +71,15 @@ public final class StationBases {
                                 .filter(OfficialBase::isFound)
                                 .map(StationBases::sideBase)))
                 .toList();
+    }
+
+    /** The same without those the player has to find first. */
+    public List<StationBase> all(Player player) {
+        List<String> known = this.directory.all().stream()
+                .filter(base -> this.sight.isKnown(player, base))
+                .map(StationBases::idOf)
+                .toList();
+        return all().stream().filter(base -> known.contains(base.id())).toList();
     }
 
     /** The base this block is in: a side base or one of an admin, otherwise the main station of the world. */

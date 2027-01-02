@@ -83,8 +83,8 @@ final class BaseGuide {
         ChatList list = new ChatList(this.messages);
         sender.sendMessage(list.title(this.messages.text("base.list.title")));
         known.forEach(base -> sender.sendMessage(list.row(describe("base.list.row", base))));
-        long hidden = this.bases.hidden(world -> true);
-        if (hidden > 0) this.messages.send(sender, "base.list.hidden", hidden);
+        long hidden = this.bases.hidden(sender, world -> true);
+        if (hidden > 0) this.messages.send(sender, "base.list.undiscovered", hidden);
     }
 
     /** What a click on a base of the list does. */
@@ -146,8 +146,8 @@ final class BaseGuide {
             Consumer<Player> again,
             Choice choice) {
         Menu.Builder menu = Menu.list(this.messages.text(title)).oneColumn();
-        long hidden = this.bases.hidden(world -> world.equals(player.getWorld()) == isHere);
-        if (hidden > 0) menu.text(this.messages.text("base.list.hidden", hidden));
+        long hidden = this.bases.hidden(player, world -> world.equals(player.getWorld()) == isHere);
+        if (hidden > 0) menu.text(this.messages.text("base.list.undiscovered", hidden));
         for (OfficialBase base : bases) {
             menu.button(MenuEntry.of(
                             describe("base.list.button", base),
@@ -195,7 +195,7 @@ final class BaseGuide {
         }
     }
 
-    /** The same for a base that nobody has found yet and one that does not exist. */
+    /** The same for a hidden base and one that does not exist. */
     void tellUnknown(CommandSender sender, String id) {
         this.messages.send(sender, "base.unknown", id);
     }

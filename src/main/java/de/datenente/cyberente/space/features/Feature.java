@@ -58,6 +58,8 @@ public enum Feature implements Switch<Feature> {
     AIR_GENERATOR("feature.air-generator", null),
     /** Wings for the main stations, side bases and broken bases on moon and Mars; what is built stays. */
     BASES("feature.larger-bases", null),
+    /** Each player has to find the side bases, those of admins and the towns, on their own or by missions. */
+    BASE_DISCOVERY("feature.base-discovery", null),
     /** Nobody but monsters is hurt in the protected zones on moon and Mars. */
     SAFE_ZONES("feature.safe-zones", null),
     /** Protected zones on moon and Mars: guards shoot the monsters, and no new ones appear. */
@@ -227,6 +229,7 @@ public enum Feature implements Switch<Feature> {
                             ZONE_BORDER,
                             AIR_GENERATOR,
                             BASES,
+                            BASE_DISCOVERY,
                             SAFE_ZONES,
                             GUARDS,
                             COWS,

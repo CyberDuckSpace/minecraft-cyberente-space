@@ -150,7 +150,7 @@ final class StorageMenu {
 
     // region Stations
     private void showStations(Visit visit, Map<String, Shelf> shelves) {
-        List<MenuEntry> buttons = stations(shelves).stream()
+        List<MenuEntry> buttons = stations(visit.player(), shelves).stream()
                 .map(base -> {
                     Shelf shelf = shelf(shelves, base);
                     return MenuEntry.of(
@@ -167,8 +167,8 @@ final class StorageMenu {
     }
 
     /** Those of this server, and others in which the player has something. */
-    private List<StationBase> stations(Map<String, Shelf> shelves) {
-        List<StationBase> stations = new ArrayList<>(this.bases.all());
+    private List<StationBase> stations(Player player, Map<String, Shelf> shelves) {
+        List<StationBase> stations = new ArrayList<>(this.bases.all(player));
         List<String> known = stations.stream().map(StationBase::id).toList();
         shelves.keySet().stream()
                 .filter(id -> !known.contains(id))

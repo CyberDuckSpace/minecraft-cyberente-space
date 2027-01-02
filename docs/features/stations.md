@@ -136,7 +136,25 @@ Nebenbasen mit Kurznamen (`aurora`) oder Warp (`base_aurora`), `quakenburg`.
 - **Warp:** der Knopf erscheint nur, wenn der Warp offen ist, sonst steht dort, was fehlt.
 - **Angebot:** zeigt die Waren zum Ansehen wie `/shop base <basis>`.
 - **Mehr für eine Basis** meldet ein `BaseExtra` an: eigene Knöpfe und Wörter hinter dem Namen. Quakenburg hat so Fridolins Führung, das Teichrennen und die Begrüßung.
-- **Nicht entdeckte Nebenbasen** bleiben geheim: keine Vorschläge, dieselbe Antwort wie bei einem erfundenen Namen.
+- **Nicht entdeckte Basen** bleiben geheim: keine Vorschläge, dieselbe Antwort wie bei einem erfundenen Namen.
+
+### Basen entdecken
+
+Mit `baseDiscovery` (anfangs aus). Nebenbasen, [eigene Basen](#eigene-basen) und Städte wie Quakenburg muss jeder Spieler selbst finden. Erst dann stehen sie bei ihm in `/bases`, `/warp`, im Lager-Menü,
+bei Lieferungen und im Auktionshaus.
+
+| Wer | kennt |
+|---|---|
+| alle | Space Station und Hauptstationen |
+| wer beim Einschalten schon einmal hier war | dazu alles, was bis dahin alle benutzen konnten |
+| Kreativmodus und `cyberente.bases.admin` | alles, auch was noch niemand gefunden hat |
+
+- **Finden:** hingehen oder mit dem Raumschiff landen (in der Basis, höchstens 12 Blöcke über ihrem Boden, in der Stadt 24), oder durch eine [Mission](missions.md#alle-missionen). Auch im Survival-Modus gilt danach der Warp.
+- **Missionen:** „Die Stadt der Enten“, „Weiße Flecken auf der Karte“, „Spuren im Sand“ und „Das Versteck der Piraten“. Sie erscheinen nur, solange der Spieler dort etwas nicht kennt.
+- **Gäste:** Wer zu einem Rennen auf dem Teich eingeladen wird, kommt auch ohne die Stadt zu kennen hin.
+- **Gespeichert:** je Spieler in `space_found_bases`, der Stand beim Einschalten in den Daten der Welt (`bases/discovery`). Aus und wieder an zählt neu: Was inzwischen alle benutzen konnten, kennen dann alle.
+- **Datenbank weg:** Dann ist nichts versteckt.
+- **Neue Stadt:** ein `TownBase` in `StationSetup.bases`, der Text `base.about.<id>` und ein Eintrag in [`missions.json`](../configuration/missions.md#aufgaben) mit `"type": "explore"`.
 
 ## Zeichen über dem Kopf
 

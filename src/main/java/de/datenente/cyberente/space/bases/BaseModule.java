@@ -28,6 +28,7 @@ import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.npc.Npcs;
 import de.datenente.cyberente.scheduler.TaskScheduler;
+import de.datenente.cyberente.space.bases.discovery.Discoveries;
 import de.datenente.cyberente.space.bases.own.AreaTool;
 import de.datenente.cyberente.space.bases.own.OwnBase;
 import de.datenente.cyberente.space.bases.own.OwnBaseAdmin;
@@ -63,7 +64,6 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import org.bukkit.command.Command;
@@ -87,6 +87,7 @@ public final class BaseModule implements PlaceList {
     private final StationZone zone;
     private final BaseDirectory directory;
     private final KnownBases known;
+    private final BaseExplorer explorer;
     private final BaseGuide guide;
     private final List<BaseAdmin> admins;
     private final List<AdminItem> adminItems;
@@ -94,7 +95,8 @@ public final class BaseModule implements PlaceList {
     /**
      * What the bases need.
      *
-     * @param town the one of the ducks, empty while there is none
+     * @param towns what else is a base for the players
+     * @param discoveries who knows which base
      * @param canWarp whether players have {@code /warp}
      * @param airChanged told when there are new rooms
      * @param things what admins have added to bases
@@ -107,7 +109,8 @@ public final class BaseModule implements PlaceList {
             Messages messages,
             Features features,
             WayCompass compass,
-            Supplier<Optional<OfficialBase>> town,
+            List<TownBase> towns,
+            Discoveries discoveries,
             BooleanSupplier canWarp,
             Runnable airChanged,
             BuildMode buildMode,
@@ -157,14 +160,12 @@ public final class BaseModule implements PlaceList {
                         planet -> hasPads.getAsBoolean() && enabled.test(planet))
                 .start();
 
-        BaseWarps warps = new BaseWarps(services.messages(), services.warps(), this.directory, registry, enabled);
-        this.known = new KnownBases(
-                this.directory,
-                enabled,
-                () -> Stream.of(spaceStation(), services.town().get())
-                        .flatMap(Optional::stream)
-                        .toList());
-        OwnBaseWarps ownWarps = new OwnBaseWarps(services.messages(), services.warps(), own, enabled);
+        BaseWarps warps = new BaseWarps(
+                services.messages(), services.warps(), this.directory, registry, services.discoveries(), enabled);
+        this.known = new KnownBases(this.directory, enabled, this::others, services.discoveries());
+        this.explorer = new BaseExplorer(this.directory, this.known, services.towns(), services.discoveries());
+        OwnBaseWarps ownWarps =
+                new OwnBaseWarps(services.messages(), services.warps(), own, services.discoveries(), enabled);
         scheduler.runGlobalTimer(task -> ownWarps.refresh(), WARP_TICKS, WARP_TICKS);
         AreaTool areas = new AreaTool(services.messages(), scheduler, services.buildMode());
         this.admins = List.of(new OwnBaseAdmin(
@@ -185,7 +186,16 @@ public final class BaseModule implements PlaceList {
                 this.known,
                 services.compass(),
                 new BaseGuide.Travel(ShipHint.of(services.messages(), features), services.canWarp()));
-        new BaseVisits(scheduler, services.messages(), registry, warps, enabled, services.canWarp()).start();
+        new BaseVisits(
+                        scheduler,
+                        services.messages(),
+                        registry,
+                        warps,
+                        this.explorer,
+                        services.discoveries(),
+                        enabled,
+                        services.canWarp())
+                .start();
     }
 
     /** The main stations get wings, and a runway after that. */
@@ -205,6 +215,14 @@ public final class BaseModule implements PlaceList {
 
     private static void listen(Services services, Listener listener) {
         services.plugin().getServer().getPluginManager().registerEvents(listener, services.plugin());
+    }
+
+    /** What is none of the {@link BaseDirectory}. */
+    private List<OfficialBase> others() {
+        return Stream.concat(
+                        spaceStation().stream(),
+                        this.services.towns().stream().flatMap(town -> town.base().get().stream()))
+                .toList();
     }
 
     /** As long as it is switched on and its world is there. From any thread. */
@@ -272,6 +290,16 @@ public final class BaseModule implements PlaceList {
         List<BaseAdmin> all =
                 Stream.concat(this.admins.stream(), Stream.of(chests)).toList();
         return new SwitchedCommand(new BasesCommand(actions, all, this.services.messages()), this::isOn);
+    }
+
+    /** Who knows which base. */
+    public BaseSight sight() {
+        return this.services.discoveries();
+    }
+
+    /** For missions that lead to bases. */
+    public BaseExplorer explorer() {
+        return this.explorer;
     }
 
     /** All protected bases, with the main stations. */

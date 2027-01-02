@@ -65,6 +65,7 @@ class SpaceConfigUpgradeTest {
     /** Switches that came after the live file: they are off. */
     private static final Set<String> YOUNGER = Set.of(
             "duck_town",
+            "base_discovery",
             "battery",
             "lucky_islands",
             "rounds",
@@ -98,6 +99,7 @@ class SpaceConfigUpgradeTest {
         moves.put("floating_text", "floatingText");
         moves.put("trash_cans", "stations.trashCans");
         moves.put("bases", "stations.bases");
+        moves.put("base_discovery", "stations.baseDiscovery");
         moves.put("duck_town", "stations.duckTown");
         moves.put("safe_zones", "stations.safeZones");
         moves.put("guards", "stations.guards");

@@ -86,6 +86,7 @@ final class ConfigLayout {
             .add(Feature.STATION_CHEST, "chest")
             .add(Feature.TRASH_CANS, "trashCans")
             .add(Feature.BASES, "bases")
+            .add(Feature.BASE_DISCOVERY, "baseDiscovery")
             .add(Feature.DUCK_TOWN, "duckTown")
             .add(Feature.SAFE_ZONES, "safeZones")
             .add(Feature.GUARDS, "guards")

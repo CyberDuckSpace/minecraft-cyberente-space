@@ -24,10 +24,15 @@
 package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnteServices;
+import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedRecipe;
+import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.bases.BasesCommand;
-import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.bases.TownBase;
+import de.datenente.cyberente.space.bases.discovery.Discoveries;
+import de.datenente.cyberente.space.bases.discovery.FoundBases;
+import de.datenente.cyberente.space.bases.discovery.SQLFoundBase;
 import de.datenente.cyberente.space.build.AdminItem;
 import de.datenente.cyberente.space.build.PlacedThings;
 import de.datenente.cyberente.space.build.PlainAdminItem;
@@ -50,9 +55,7 @@ import de.datenente.cyberente.space.warps.WorldWarps;
 import de.datenente.cyberente.space.worlds.WorldRules;
 import de.datenente.cyberente.warps.Warps;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
 
 /** The stations: landing pads, air, bases and warps. */
 final class StationSetup {
@@ -122,12 +125,32 @@ final class StationSetup {
                 block -> things.add(PlacedThings.Kind.AIR_GENERATOR, block));
     }
 
+    /** Who knows which base. It is there before them: the town has to know it as well. */
+    Discoveries discoveries() {
+        CyberEnteCore core = this.context.core();
+        Features features = this.context.features();
+        FoundBases database = new FoundBases(
+                core.getDatabases().openFor(this.context.plugin(), SQLFoundBase.class),
+                core.getCoreConfig().getDataScopes().key(DataKind.SPACE));
+        Discoveries discoveries = new Discoveries(
+                this.context.scheduler(), this.context.messages(), features.when(Feature.BASE_DISCOVERY), database);
+        CyberEnteServices cyberEnte = this.context.cyberEnte();
+        BooleanSupplier canWarp = cyberEnte.getFeatures().when(de.datenente.cyberente.features.Feature.WARPS);
+        discoveries.warpsBy(base ->
+                canWarp.getAsBoolean() && cyberEnte.getWarps().find(base).isPresent());
+        this.context.listen(discoveries);
+        this.context.listen(discoveries.worlds());
+        features.onChange(Feature.BASE_DISCOVERY, discoveries::switched);
+        return discoveries;
+    }
+
     /** Larger main stations, side bases and broken bases out in the worlds. */
     BaseModule bases(
             LandingPads pads,
             List<PlanetStation> planets,
             WayCompass compass,
-            Supplier<Optional<OfficialBase>> town,
+            List<TownBase> towns,
+            Discoveries discoveries,
             PlacedThings things) {
         CyberEnteServices cyberEnte = this.context.cyberEnte();
         BaseModule.Services services = new BaseModule.Services(
@@ -138,7 +161,8 @@ final class StationSetup {
                 this.context.messages(),
                 this.context.features(),
                 compass,
-                town,
+                towns,
+                discoveries,
                 cyberEnte.getFeatures().when(de.datenente.cyberente.features.Feature.WARPS),
                 this.moon.air()::changed,
                 this.context.buildMode(),

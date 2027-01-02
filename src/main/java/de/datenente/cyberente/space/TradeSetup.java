@@ -137,6 +137,7 @@ final class TradeSetup {
                 pads,
                 planets,
                 bases.directory(),
+                bases.sight(),
                 () -> Objects.requireNonNull(this.storage).connection());
     }
 
@@ -152,8 +153,8 @@ final class TradeSetup {
         features.onChange(Feature.STORAGE, on -> {
             if (on) chests.buildMissing();
         });
-        StationBases stations =
-                new StationBases(this.moon.zone(), this.context.messages(), smallBases.directory(), things);
+        StationBases stations = new StationBases(
+                this.moon.zone(), this.context.messages(), smallBases.directory(), things, smallBases.sight());
         this.bases = stations;
         this.enderChests = chests::enderChests;
         List<Class<?>> tables = Stream.of(

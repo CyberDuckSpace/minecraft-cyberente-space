@@ -35,6 +35,7 @@ import de.datenente.cyberente.space.bases.BaseActions;
 import de.datenente.cyberente.space.bases.BaseExtra;
 import de.datenente.cyberente.space.bases.BaseModule;
 import de.datenente.cyberente.space.bases.BaseOffers;
+import de.datenente.cyberente.space.bases.discovery.Discoveries;
 import de.datenente.cyberente.space.build.AdminItemListener;
 import de.datenente.cyberente.space.build.AdminItems;
 import de.datenente.cyberente.space.build.BuildCommand;
@@ -130,6 +131,7 @@ public final class CyberEnteSpace extends JavaPlugin {
     private @Nullable SuitSetup suits;
 
     private @Nullable MissionModule missions;
+    private @Nullable Discoveries discoveries;
 
     private @Nullable GuardModule guards;
 
@@ -202,12 +204,15 @@ public final class CyberEnteSpace extends JavaPlugin {
         PlanetModule planets = new PlanetModule(
                 this, shared, taskScheduler, messages, features, services.getTravelFade(), moon.zone());
         stations.warps(pads, planets.stations());
+        Discoveries found = stations.discoveries();
+        this.discoveries = found;
         TownSetup townSetup = new TownSetup(context);
-        TownModule town = townSetup.world(planets.stations(), moon.zone());
+        TownModule town = townSetup.world(planets.stations(), moon.zone(), found);
         WayCompass compass = new WayCompass(taskScheduler, messages);
         context.listen(compass);
         CombatConfig combat = CombatConfig.load(dataDirectory, getLogger());
-        BaseModule bases = stations.bases(pads, planets.stations(), compass, () -> town.base(messages), placed);
+        BaseModule bases =
+                stations.bases(pads, planets.stations(), compass, List.of(town.base(messages)), found, placed);
         GearUpgrades upgrades = new GearUpgrades(dataDirectory, getLogger(), messages, features, combat);
         BatterySetup batteries = new BatterySetup(context);
         MainStations mainStations = new MainStations(moon.station(), pads, planets.stations());
@@ -398,6 +403,7 @@ public final class CyberEnteSpace extends JavaPlugin {
         if (this.guards != null) end.now("guards", this.guards::close);
         // Lets queued work finish
         if (this.missions != null) end.now("missions", this.missions::close);
+        if (this.discoveries != null) end.now("found bases", this.discoveries::close);
         if (this.races != null) end.now("races", this.races::close);
         if (this.trade != null) end.now("storage", this.trade::closeStorage);
         if (this.flags != null) end.now("flags", this.flags::close);

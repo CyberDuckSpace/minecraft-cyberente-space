@@ -96,6 +96,7 @@ class MessagesTest {
         }
         // Side bases are only built there
         for (Planet planet : Planet.AIRLESS) keys.add(OfficialBase.aboutKey(OfficialBase.Kind.SIDE, planet));
+        keys.add("base.about.quakenburg");
         for (Townsfolk who : Townsfolk.values()) keys.addAll(List.of(who.nameKey(), who.linesKey()));
         CarColors.NAMES.forEach(color -> keys.add("menu.color." + color));
         CarModels.bundled(Logger.getLogger(MessagesTest.class.getName()))

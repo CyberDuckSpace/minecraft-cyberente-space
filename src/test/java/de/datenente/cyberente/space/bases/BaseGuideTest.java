@@ -51,7 +51,7 @@ class BaseGuideTest extends BaseFixture {
     void theListGivesNothingAwayAboutHiddenBases() {
         this.guide.tell(this.console);
         assertFalse(everything().contains("selene"), everything());
-        assertTrue(everything().endsWith("Nebenbasen: 1"), everything());
+        assertTrue(everything().endsWith("entdeckt: 1"), everything());
         assertEquals(
                 List.of("moon_station", "base_aurora", "mars_station"),
                 this.bases.known(this.player).stream().map(OfficialBase::id).toList());

@@ -44,7 +44,7 @@ import org.bukkit.entity.Player;
 
 /**
  * The bases players can ask about at the moment: the Space Station, those of the planets and the town, each with its own switch.
- * Side bases that nobody has found are only counted: where they stand is for the players to find out. From any thread.
+ * What the {@link BaseSight} hides is only counted: where it stands is for the players to find out. From any thread.
  */
 final class KnownBases {
 
@@ -57,26 +57,35 @@ final class KnownBases {
     private final BaseDirectory directory;
     private final Predicate<Planet> enabled;
     private final Supplier<List<OfficialBase>> others;
+    private final BaseSight sight;
 
     /**
      * @param enabled whether the bases of a planet are shown
      * @param others the ones that are not in the directory, as long as they are there
      */
-    KnownBases(BaseDirectory directory, Predicate<Planet> enabled, Supplier<List<OfficialBase>> others) {
+    KnownBases(
+            BaseDirectory directory, Predicate<Planet> enabled, Supplier<List<OfficialBase>> others, BaseSight sight) {
         this.directory = directory;
         this.enabled = enabled;
         this.others = others;
+        this.sight = sight;
     }
 
     /** Every id once: the one in the world of the player, if several worlds have it. The Space Station comes first. */
     Collection<OfficialBase> known(CommandSender sender) {
         World here = sender instanceof Player player ? player.getWorld() : null;
         Map<String, OfficialBase> known = new LinkedHashMap<>();
-        Stream.concat(onPlanets().filter(OfficialBase::isFound), this.others.get().stream())
+        existing()
+                .filter(base -> this.sight.isKnown(sender, base))
                 .sorted(Comparator.comparing((OfficialBase base) -> base.kind() != OfficialBase.Kind.SPACE_STATION)
                         .thenComparing(base -> !base.place().getWorld().equals(here)))
                 .forEach(base -> known.putIfAbsent(base.id(), base));
         return known.values();
+    }
+
+    /** Also those nobody knows of. */
+    Stream<OfficialBase> existing() {
+        return Stream.concat(onPlanets(), this.others.get().stream());
     }
 
     private Stream<OfficialBase> onPlanets() {
@@ -85,19 +94,26 @@ final class KnownBases {
                         Planet.of(base.place().getWorld()).filter(this.enabled).isPresent());
     }
 
-    /** How many side bases of these worlds nobody has found yet. */
-    long hidden(Predicate<World> where) {
-        return onPlanets()
-                .filter(base -> !base.isFound() && where.test(base.place().getWorld()))
+    /** How many bases of these worlds somebody does not know yet. */
+    long hidden(CommandSender sender, Predicate<World> where) {
+        return existing()
+                .filter(base -> where.test(base.place().getWorld()) && !this.sight.isKnown(sender, base))
                 .count();
     }
 
-    /** By one of its {@link #names}. Says nothing else about a base that nobody has found than about one that does not exist. */
+    /** By one of its {@link #names}. Says nothing else about a base that is hidden than about one that does not exist. */
     Optional<OfficialBase> find(CommandSender sender, String typed) {
+        return named(known(sender).stream(), typed);
+    }
+
+    /** The same, also for hidden ones. */
+    Optional<OfficialBase> findAny(String typed) {
+        return named(existing(), typed);
+    }
+
+    private static Optional<OfficialBase> named(Stream<OfficialBase> bases, String typed) {
         String wanted = typed.toLowerCase(Locale.ROOT);
-        return known(sender).stream()
-                .filter(base -> names(base).contains(wanted))
-                .findFirst();
+        return bases.filter(base -> names(base).contains(wanted)).findFirst();
     }
 
     /** Whether it is still there and switched on. */

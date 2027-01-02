@@ -33,7 +33,7 @@ import org.bukkit.Location;
  * @param id the same as the one of its warp; different planets have different ones, several worlds of a planet do not
  * @param name for players
  * @param place where somebody arrives, with its world
- * @param isFound whether a player has been there; main stations are always known
+ * @param isFound whether any player has been there; main stations are always known. Who knows it is up to {@link BaseSight}
  */
 public record OfficialBase(String id, Component name, Kind kind, Location place, boolean isFound) {
 
@@ -49,7 +49,7 @@ public record OfficialBase(String id, Component name, Kind kind, Location place,
         OWN,
         /** Where everybody arrives. It is no planet and none of the {@link BaseDirectory}, so nothing but {@code /bases} knows it. */
         SPACE_STATION,
-        /** The town of the ducks. It is none of the {@link BaseDirectory}, as it has no storage and no place for ships. */
+        /** A town like that of the ducks. It is none of the {@link BaseDirectory}, as it has no storage and no place for ships. */
         TOWN
     }
 
@@ -57,7 +57,7 @@ public record OfficialBase(String id, Component name, Kind kind, Location place,
     String aboutKey() {
         return switch (this.kind) {
             case SPACE_STATION -> "base.about.space-station";
-            case TOWN -> "base.about.quakenburg";
+            case TOWN -> ABOUT + this.id;
             case OWN -> "base.about.own";
             case MAIN, SIDE -> aboutKey(this.kind, planet());
         };

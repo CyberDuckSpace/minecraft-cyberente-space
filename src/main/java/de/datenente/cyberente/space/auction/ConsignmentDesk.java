@@ -83,7 +83,7 @@ final class ConsignmentDesk implements Listener {
      * be sold, their inventories may have nothing to do with the stations. On the player's thread.
      */
     List<StationBase> basesFor(Player player) {
-        if (LobbyGenerator.isLobby(player.getWorld())) return this.bases.all();
+        if (LobbyGenerator.isLobby(player.getWorld())) return this.bases.all(player);
         return this.bases.of(player.getWorld()).stream().toList();
     }
 

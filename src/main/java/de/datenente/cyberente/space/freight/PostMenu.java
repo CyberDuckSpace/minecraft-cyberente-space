@@ -84,7 +84,7 @@ final class PostMenu {
     /** One button for each station the goods can go to. */
     void open(Player player, Contents contents) {
         this.access.visit(player, visit -> {
-            List<MenuEntry> buttons = this.bases.all().stream()
+            List<MenuEntry> buttons = this.bases.all(player).stream()
                     .filter(base -> !stands(contents.crate(), base))
                     .map(base -> this.windows.button(
                             base.name(), Material.COMPASS, clicker -> askForTime(clicker, contents, base)))

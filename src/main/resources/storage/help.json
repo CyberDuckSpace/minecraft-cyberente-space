@@ -255,7 +255,8 @@
         { "type": "section", "text": "Nebenbasen", "feature": "bases" },
         "<yellow>/bases</yellow>: Stationen und gefundene Basen dieser Welt, mit Warp und Kompass. Dazu <white>Andere Welten</white>",
         "Direkt: <yellow>/bases \\<base></yellow>",
-        "Wer eine <white>Nebenbasis</white> zuerst findet, öffnet den Warp für alle. Sie hat Luft, Betten, Lager und einen Landeplatz.",
+        "Eine <white>Nebenbasis</white> hat Luft, Betten, Lager und einen Landeplatz. Wer sie zuerst findet, öffnet den Warp.",
+        { "feature": "baseDiscovery", "text": "Jeder entdeckt Basen und Städte selbst: geh hin, lande dort oder nimm eine Mission an. Danach stehen sie in <yellow>/bases</yellow> und <yellow>/warp</yellow>." },
         "<white>Kaputte Basen</white> gehören niemandem: Beute nehmen, abbauen, was du brauchst."
       ]
     },

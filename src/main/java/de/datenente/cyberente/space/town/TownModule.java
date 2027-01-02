@@ -25,7 +25,8 @@ package de.datenente.cyberente.space.town;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
-import de.datenente.cyberente.space.bases.OfficialBase;
+import de.datenente.cyberente.space.bases.BaseSight;
+import de.datenente.cyberente.space.bases.TownBase;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.features.Features;
 import de.datenente.cyberente.space.moon.station.BlockPos;
@@ -47,6 +48,7 @@ import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
@@ -65,6 +67,9 @@ public final class TownModule implements Listener {
 
     /** Any height at which the biome is the one of the surface. */
     private static final int BIOME_HEIGHT = 70;
+
+    /** So far above or below the ground of the town somebody is still a visitor (blocks). */
+    private static final int VISIT_HEIGHT = 24;
 
     /** The road ends this far outside of the ground of the town. */
     private static final int OUTSIDE = 1;
@@ -172,13 +177,22 @@ public final class TownModule implements Listener {
     }
 
     /** Hidden while the feature is off. */
-    public void addWarp(Warps warps, Messages messages) {
-        this.warp.addTo(warps, messages);
+    public void addWarp(Warps warps, Messages messages, BaseSight sight) {
+        this.warp.addTo(warps, messages, sight);
     }
 
     /** The town for {@code /bases}: empty while it is switched off or not finished. From any thread. */
-    public Optional<OfficialBase> base(Messages messages) {
-        return this.warp.base(messages);
+    public TownBase base(Messages messages) {
+        return new TownBase(() -> this.warp.base(messages), this::isVisited);
+    }
+
+    /** Whoever flies high above it has not been there. */
+    private boolean isVisited(Location place) {
+        return this.towns
+                .in(place.getWorld())
+                .filter(town -> town.isInside(place)
+                        && Math.abs(place.getBlockY() - town.middle().y()) <= VISIT_HEIGHT)
+                .isPresent();
     }
 
     /** From now on it follows the station and the switch. */

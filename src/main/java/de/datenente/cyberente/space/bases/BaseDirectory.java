@@ -59,6 +59,9 @@ public final class BaseDirectory {
     /** So far from the middle a block can belong to a side base. */
     private static final int REACH = BasePlan.RADIUS;
 
+    /** So far above or below the floor of a side base somebody is still a visitor (blocks). */
+    private static final int VISIT_HEIGHT = 12;
+
     private final Messages messages;
     private final BaseRegistry registry;
 
@@ -154,7 +157,7 @@ public final class BaseDirectory {
         return this.own.of(world).stream().map(base -> official(world, base)).toList();
     }
 
-    private static OfficialBase official(World world, OwnBase base) {
+    public static OfficialBase official(World world, OwnBase base) {
         return new OfficialBase(base.id(), Component.text(base.name()), OfficialBase.Kind.OWN, base.place(world), true);
     }
 
@@ -217,12 +220,23 @@ public final class BaseDirectory {
                         .map(base -> official(world, planet, base)));
     }
 
+    /** The base somebody at this place has come to: inside of it, and not far above or below. */
+    Optional<OfficialBase> visitedAt(Location place) {
+        World world = place.getWorld();
+        Optional<OfficialBase> made = this.own.at(place.getBlock()).map(base -> official(world, base));
+        return made.or(() -> Planet.of(world)
+                .flatMap(planet -> this.registry
+                        .sideBaseAt(world, place.getBlockX(), place.getBlockZ(), REACH)
+                        .filter(base -> base.isDone() && Math.abs(place.getBlockY() - base.floor()) <= VISIT_HEIGHT)
+                        .map(base -> official(world, planet, base))));
+    }
+
     /** A side base or one that an admin has made. */
     public Optional<OfficialBase> baseAt(Block block) {
         return this.own.at(block).map(base -> official(block.getWorld(), base)).or(() -> sideBaseAt(block));
     }
 
-    private OfficialBase official(World world, Planet planet, SmallBase base) {
+    OfficialBase official(World world, Planet planet, SmallBase base) {
         return new OfficialBase(
                 warpId(base), name(base.name()), OfficialBase.Kind.SIDE, base.arrival(world, planet), base.isFound());
     }

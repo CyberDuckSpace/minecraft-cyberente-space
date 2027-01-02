@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.shop;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.BaseSight;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import java.util.Comparator;
 import java.util.List;
@@ -34,6 +35,7 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Location;
+import org.bukkit.command.CommandSender;
 
 /**
  * Which goods somebody of the shop has, and what the stations are called. Admins choose it for the NPCs they place; the
@@ -46,8 +48,10 @@ final class ShopStations {
 
     private final Messages messages;
     private final BaseDirectory bases;
+    private final BaseSight sight;
 
-    ShopStations(Messages messages, BaseDirectory bases) {
+    ShopStations(Messages messages, BaseDirectory bases, BaseSight sight) {
+        this.sight = sight;
         this.messages = messages;
         this.bases = bases;
     }
@@ -72,10 +76,13 @@ final class ShopStations {
                 .toList();
     }
 
-    /** Those with goods of their own, for {@code /shop base}. */
-    List<String> places() {
-        return targets().stream()
-                .filter(name -> !name.equals(ShopStation.EVERYWHERE.id()))
+    /** Those with goods of their own that somebody knows, for {@code /shop base}. */
+    List<String> places(CommandSender sender) {
+        Stream<String> known = this.bases.all().stream()
+                .filter(base -> base.kind() == OfficialBase.Kind.SIDE && this.sight.isKnown(sender, base))
+                .map(base -> BaseDirectory.shortName(BaseDirectory.baseId(base)));
+        return Stream.concat(ShopStation.MAIN.stream().map(ShopStation::word), known)
+                .distinct()
                 .toList();
     }
 

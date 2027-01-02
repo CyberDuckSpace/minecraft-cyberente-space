@@ -27,6 +27,7 @@ import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.features.SwitchedCommand;
 import de.datenente.cyberente.space.bases.BaseActions;
 import de.datenente.cyberente.space.bases.BaseExtra;
+import de.datenente.cyberente.space.bases.BaseSight;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.missions.MissionModule;
 import de.datenente.cyberente.space.missions.Planet;
@@ -221,7 +222,7 @@ final class TownSetup {
     }
 
     /** The town with its road, its protection and its warp. */
-    TownModule world(List<PlanetStation> planets, StationZone zone) {
+    TownModule world(List<PlanetStation> planets, StationZone zone, BaseSight sight) {
         PlanetStation earth = planets.stream()
                 .filter(station -> station.planet() == Planet.EARTH)
                 .findFirst()
@@ -234,7 +235,7 @@ final class TownSetup {
                 zone,
                 this.towns,
                 new TownSigns(this.context.messages()));
-        town.addWarp(this.context.cyberEnte().getWarps(), this.context.messages());
+        town.addWarp(this.context.cyberEnte().getWarps(), this.context.messages(), sight);
         this.context.listen(town);
         town.start();
         return town;

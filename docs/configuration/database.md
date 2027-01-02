@@ -34,6 +34,7 @@ unter dem alten Schlüssel.
 | `space_vehicle_controls` | `space` | ja | [Steuerung](../features/vehicles.md) je Spieler |
 | `space_vehicle_backups` | `space` | – | Sicherungen eben hingestellter Fahrzeuge |
 | `space_race_times` | `space` | ja | Bestzeiten |
+| `space_found_bases` | `space` | ja | [Entdeckte Basen](../features/stations.md#basen-entdecken) je Spieler, mit `baseDiscovery` |
 | `space_auction` | `bank` | – | eine Zeile je Angebot, sie bleibt nach dem Ende ohne das Item. Abgelaufene gibt der Server zurück, auf dem sie eingestellt wurden |
 | `space_race_stakes` | `bank` | ja | Einsätze von Rennen und Runden; `kind` sagt, wovon, leer heißt Rennen |
 | `space_payouts` | `bank` | ja | Geld, das Spieler noch bekommen |

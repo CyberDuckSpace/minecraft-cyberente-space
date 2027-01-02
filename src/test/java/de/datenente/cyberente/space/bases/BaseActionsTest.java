@@ -262,6 +262,20 @@ class BaseActionsTest extends BaseFixture {
         assertFalse(buttons().contains("Extra"));
     }
 
+    /** Somebody is asked to a race there. */
+    @Test
+    void aTownNobodyHasToldOfIsOpenForGuestsOnly() {
+        this.town = base("quakenburg", this.secondMoon, OfficialBase.Kind.TOWN, true);
+        this.secret.add("quakenburg");
+        this.actions.run(this.player, "quakenburg", List.of());
+        this.actions.run(this.player, "quakenburg", List.of(BaseGuide.COMPASS));
+        assertEquals(2, this.told.size(), everything());
+        assertTrue(everything().contains("kennt niemand"), everything());
+        assertFalse(this.actions.suggestions(this.player, new String[] {""}).contains("quakenburg"));
+        this.actions.run(this.player, "quakenburg", List.of("tour"));
+        assertEquals(List.of("tour"), this.ran);
+    }
+
     @Test
     void theSpaceStationComesFirstAndIsNoPlanet() {
         World world = world(LobbyGenerator.class);

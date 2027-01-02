@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.town;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.space.bases.BaseSight;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.missions.Planet;
 import de.datenente.cyberente.space.town.build.TownBlueprint;
@@ -46,13 +47,16 @@ final class TownWarp {
         this.enabled = enabled;
     }
 
-    void addTo(Warps warps, Messages messages) {
+    void addTo(Warps warps, Messages messages, BaseSight sight) {
         warps.add(new FixedWarp(
-                Towns.ID,
-                messages.text("warp.quakenburg"),
-                Material.LILY_PAD,
-                this::arrival,
-                WarpGroups.of(messages, Planet.EARTH)));
+                        Towns.ID,
+                        messages.text("warp.quakenburg"),
+                        Material.LILY_PAD,
+                        this::arrival,
+                        WarpGroups.of(messages, Planet.EARTH))
+                .onlyFor(player -> base(messages)
+                        .filter(town -> sight.isKnown(player, town))
+                        .isPresent()));
     }
 
     /** The town as a base for {@code /bases}, as long as the warp is there. From any thread. */

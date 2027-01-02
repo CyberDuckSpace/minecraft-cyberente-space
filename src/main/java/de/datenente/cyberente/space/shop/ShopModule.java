@@ -33,6 +33,7 @@ import de.datenente.cyberente.quickmenu.QuickMenu;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.serverdata.DataKind;
 import de.datenente.cyberente.space.bases.BaseDirectory;
+import de.datenente.cyberente.space.bases.BaseSight;
 import de.datenente.cyberente.space.bases.BasesCommand;
 import de.datenente.cyberente.space.bases.OfficialBase;
 import de.datenente.cyberente.space.build.AdminItem;
@@ -122,6 +123,7 @@ public final class ShopModule {
             LandingPads pads,
             List<PlanetStation> planets,
             BaseDirectory bases,
+            BaseSight sight,
             Supplier<PluginDatabase> database) {
         this.services = services;
         this.bases = bases;
@@ -141,7 +143,7 @@ public final class ShopModule {
         this.stock = stock;
         // All plugins have added their items and recipes by then
         scheduler.runGlobalLater(stock::check, 1L);
-        this.stations = new ShopStations(messages, bases);
+        this.stations = new ShopStations(messages, bases, sight);
         this.offers = new OfferMenu(messages, SpaceMenus.trade(core, messages), this.stations, ownGoods);
 
         SpaceMode mode = SpaceMode.of(core);
