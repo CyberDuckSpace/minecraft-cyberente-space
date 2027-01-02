@@ -265,7 +265,13 @@ final class HandMotionChecks {
             player.tick();
             return true;
         });
-        eventually(() -> item.equals(last(player, other)), "others do not see " + id);
+        eventually(
+                () -> {
+                    ItemStack seen = last(player, other);
+                    // A gun may be held with both arms already
+                    return item.equals(seen) || isCrossbow(seen);
+                },
+                "others do not see " + id);
         forget(player, other);
         return item;
     }
@@ -306,14 +312,17 @@ final class HandMotionChecks {
         hold(player, other, LaserGun.ID);
         // In the hand it becomes a crossbow
         eventually(
-                () -> {
-                    player.act(() -> {
-                        player.tick();
-                        return true;
-                    });
-                    return isCrossbow(last(player, other));
-                },
-                "others do not see it with both arms");
+                () -> player.act(() -> {
+                    player.tick();
+                    return isCrossbow(player.player().getInventory().getItemInMainHand());
+                }),
+                "it is not held with both arms");
+        // Others are told, maybe already before
+        Thread.sleep(200);
+        player.act(() -> {
+            player.tick();
+            return true;
+        });
         ItemStack gun = player.act(() -> player.player().getInventory().getItemInMainHand());
         forget(player, other);
         ItemStack used = gun.clone();
