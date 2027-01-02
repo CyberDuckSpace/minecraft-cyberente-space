@@ -23,11 +23,11 @@
  */
 package de.datenente.cyberente.space.guns;
 
+import de.datenente.cyberente.space.tools.ArmSwing;
 import de.datenente.cyberente.space.tools.HandTool;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ChargedProjectiles;
-import io.papermc.paper.datacomponent.item.SwingAnimation;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.util.List;
 import org.bukkit.Material;
@@ -44,10 +44,7 @@ final class GunBody {
             List.of(DataComponentTypes.ENCHANTABLE, DataComponentTypes.MAX_DAMAGE, DataComponentTypes.DAMAGE);
 
     private static final List<DataComponentType> OWN = List.of(
-            DataComponentTypes.ITEM_MODEL,
-            DataComponentTypes.CHARGED_PROJECTILES,
-            DataComponentTypes.SWING_ANIMATION,
-            DataComponentTypes.TOOLTIP_DISPLAY);
+            DataComponentTypes.ITEM_MODEL, DataComponentTypes.CHARGED_PROJECTILES, DataComponentTypes.TOOLTIP_DISPLAY);
 
     private GunBody() {}
 
@@ -66,9 +63,7 @@ final class GunBody {
         aimed.setData(
                 DataComponentTypes.CHARGED_PROJECTILES,
                 ChargedProjectiles.chargedProjectiles(List.of(ItemStack.of(Material.ARROW))));
-        aimed.setData(
-                DataComponentTypes.SWING_ANIMATION,
-                SwingAnimation.swingAnimation().type(SwingAnimation.Animation.NONE));
+        ArmSwing.stop(aimed);
         aimed.setData(
                 DataComponentTypes.TOOLTIP_DISPLAY,
                 TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.CHARGED_PROJECTILES));
@@ -82,6 +77,7 @@ final class GunBody {
                 FOREIGN.stream().filter(type -> !gun.hasData(type)).toList();
         ItemStack plain = gun.withType(HandTool.MATERIAL);
         OWN.forEach(plain::resetData);
+        ArmSwing.types().forEach(plain::resetData);
         missing.forEach(plain::resetData);
         return plain;
     }

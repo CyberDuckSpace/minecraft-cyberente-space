@@ -200,6 +200,6 @@ public final class HandMotion {
     private static boolean isSeen(DataComponentType type) {
         return type == DataComponentTypes.ITEM_MODEL
                 || type == DataComponentTypes.CHARGED_PROJECTILES
-                || type == DataComponentTypes.SWING_ANIMATION;
+                || ArmSwing.types().contains(type);
     }
 }
