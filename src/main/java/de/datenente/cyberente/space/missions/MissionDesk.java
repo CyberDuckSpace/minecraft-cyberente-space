@@ -28,6 +28,7 @@ import de.datenente.cyberente.menu.Menus;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.features.CreativeFree;
+import de.datenente.cyberente.space.menus.Windows;
 import de.datenente.cyberente.space.missions.gear.GearKeeper;
 import de.datenente.cyberente.space.modes.SpaceMode;
 import de.datenente.cyberente.space.sounds.SoundGroup;
@@ -76,6 +77,7 @@ public final class MissionDesk {
     private final PartyDesk party;
     private final MissionControl control;
     private final MissionCounter counter;
+    private final Windows windows;
 
     public MissionDesk(
             Logger logger,
@@ -94,6 +96,7 @@ public final class MissionDesk {
             RewardStorage storage,
             CreativeFree free) {
         this.steps = new MissionSteps(scheduler, messages);
+        this.windows = new Windows(scheduler, messages, menus);
         this.messages = messages;
         this.database = database;
         this.rules = rules;
@@ -148,7 +151,8 @@ public final class MissionDesk {
 
     /** The orders of admins. */
     MissionAdmin admin(Logger logger, PlayerDatabase players) {
-        return new MissionAdmin(logger, this.messages, players, this.rules, this.control, this.runs, this.texts);
+        return new MissionAdmin(
+                logger, this.messages, players, this.rules, this.control, this.runs, this.texts, this.windows);
     }
 
     /** What is only for parties. */
