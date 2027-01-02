@@ -279,6 +279,7 @@
   "auction.list.previous": "Vorherige Seite",
   "auction.list.sort": "Sortiert: {0}",
   "auction.menu.all": "Alle Angebote",
+  "auction.menu.back-if-empty": "<gray>Leer lassen: zurück</gray>",
   "auction.menu.balance": "<gray>Dein Geld: {0}</gray>",
   "auction.menu.kinds": "Nach Sorte",
   "auction.menu.next": "Weiter",

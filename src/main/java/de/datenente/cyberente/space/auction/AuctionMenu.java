@@ -125,7 +125,8 @@ final class AuctionMenu {
                 List.of(this.messages.text("auction.search.hint")),
                 this.messages.text("auction.search.label"),
                 SEARCH_LENGTH,
-                text -> browse(player, OfferQuery.search(text)));
+                text -> browse(player, OfferQuery.search(text)),
+                this::open);
     }
 
     private void showKinds(Player player) {
@@ -206,7 +207,7 @@ final class AuctionMenu {
                                 : this.messages.text("auction.list.page", query.page() + 1),
                         this.messages.text("auction.menu.balance", visit.money())),
                 buttons,
-                this::open);
+                query.text() == null ? this::open : this::askForText);
     }
     // endregion
 

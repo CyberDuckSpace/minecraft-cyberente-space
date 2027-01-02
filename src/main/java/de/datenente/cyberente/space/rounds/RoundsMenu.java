@@ -181,11 +181,13 @@ final class RoundsMenu {
                         .button(MenuEntry.of(
                                 text("rounds.menu.own-stake"),
                                 Material.GOLD_NUGGET,
-                                clicker -> askForStake(clicker, mode, goal)))
+                                clicker -> askForStake(clicker, mode, goal, back)))
                         .build());
     }
 
-    private void askForStake(Player player, RoundMode mode, RoundGoal goal) {
+    /** @param back what the question before it leads back to */
+    private void askForStake(Player player, RoundMode mode, RoundGoal goal, Consumer<Player> back) {
+        Consumer<Player> again = clicker -> stake(clicker, mode, goal, back);
         this.windows.ask(
                 player,
                 text("rounds.menu.which-stake"),
@@ -194,9 +196,14 @@ final class RoundsMenu {
                 STAKE_LENGTH,
                 answer -> {
                     OptionalLong stake = RoundSettings.stake(answer);
-                    if (stake.isEmpty()) this.services.messages().send(player, "rounds.stake.no-number", answer);
-                    else open(player, new RoundSettings(mode, goal, stake.getAsLong()));
-                });
+                    if (stake.isPresent()) {
+                        open(player, new RoundSettings(mode, goal, stake.getAsLong()));
+                        return;
+                    }
+                    this.services.messages().send(player, "rounds.stake.no-number", answer);
+                    again.accept(player);
+                },
+                again);
     }
 
     private void open(Player player, RoundSettings settings) {

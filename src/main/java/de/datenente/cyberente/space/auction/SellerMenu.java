@@ -88,7 +88,8 @@ final class SellerMenu {
                     this.messages.text("auction.sell.title"),
                     text,
                     this.messages.text("auction.sell.price"),
-                    price -> offer(player, price, back));
+                    price -> offer(player, price, back),
+                    back);
         });
     }
 
