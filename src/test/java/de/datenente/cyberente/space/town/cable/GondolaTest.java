@@ -23,6 +23,8 @@
  */
 package de.datenente.cyberente.space.town.cable;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -38,6 +40,8 @@ import de.datenente.cyberente.space.town.TownFixtures;
 import de.datenente.cyberente.space.town.TownLayout;
 import de.datenente.cyberente.space.town.TownPlace;
 import de.datenente.cyberente.space.worlds.TickingPlace;
+import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -90,6 +94,19 @@ class GondolaTest {
             when(old.hasSeats()).thenReturn(false);
             this.gondola.keep();
             verify(this.cars, times(2)).build(any());
+        }
+    }
+
+    /** On the floor between the benches, and not where somebody else has theirs. */
+    @Test
+    void everySeatHasAPlaceForAPet() {
+        List<GondolaModel.Seat> places =
+                GondolaModel.SEATS.stream().map(GondolaModel::companion).toList();
+        assertEquals(places.size(), new HashSet<>(places).size());
+        for (int i = 0; i < places.size(); i++) {
+            GondolaModel.Seat seat = GondolaModel.SEATS.get(i);
+            assertTrue(Math.abs(places.get(i).x()) < Math.abs(seat.x()), "under the bench");
+            assertEquals(seat.z(), places.get(i).z());
         }
     }
 }

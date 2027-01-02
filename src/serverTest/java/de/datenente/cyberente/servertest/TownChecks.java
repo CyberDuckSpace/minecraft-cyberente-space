@@ -107,6 +107,10 @@ final class TownChecks {
             if (!ServerTestPlugin.DATABASE) return;
             new PondRaceChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).race();
         });
+        this.server.check("a duckling rides along in the gondola of its owner", () -> {
+            if (!ServerTestPlugin.DATABASE) return;
+            new TownDucklingChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();
+        });
         this.server.check("a visitor is greeted, guided and served by the ducks he clicks", () -> {
             if (!ServerTestPlugin.DATABASE) return;
             new TownVisitChecks(this.server, earth(), this.bases.mark(EARTH, MARK)).run();

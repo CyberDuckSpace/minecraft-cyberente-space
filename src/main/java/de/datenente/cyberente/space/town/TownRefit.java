@@ -61,8 +61,8 @@ import org.bukkit.block.sign.Side;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Makes the cable car of a town from Space 2.7.0 one that people can use, see {@link CableCar#refits}: once in each finished town.
- * What somebody has changed stays as it is.
+ * Brings finished towns up to what new ones have, in {@link #STEPS}: each of them once in each town. What somebody has changed stays as
+ * it is.
  */
 public final class TownRefit {
 
@@ -78,14 +78,44 @@ public final class TownRefit {
     private final Towns towns;
     private final BooleanSupplier enabled;
     private final Consumer<TownPlace> onDone;
-    private final StationMarker marker = new StationMarker("quakenburg_cable_car");
+
+    /**
+     * Something that towns did not have from the beginning.
+     *
+     * @param marker remembers in the world that it is done
+     * @param signs that may still have their old text
+     */
+    private record Step(StationMarker marker, List<Refit> refits, List<BlockPos> signs) {
+
+        static Step of(String name, List<Refit> refits) {
+            return new Step(new StationMarker(name), refits, List.of());
+        }
+
+        Stream<BlockPos> places() {
+            return Stream.concat(
+                    this.refits.stream()
+                            .flatMap(refit -> refit.changes().stream())
+                            .map(Change::pos),
+                    this.signs.stream());
+        }
+    }
+
+    /** The oldest first: what it builds is what is there now, so nothing is left for the later ones. */
+    private static final List<Step> STEPS = List.of(
+            new Step(
+                    new StationMarker("quakenburg_cable_car"),
+                    CableCar.refits(),
+                    Stream.of(CableStation.values())
+                            .flatMap(station -> station.signs().stream())
+                            .toList()),
+            Step.of("quakenburg_cable_ledge", CableCar.ledges()));
 
     /** Worlds in which it is being built. */
     private final Set<UUID> working = new HashSet<>();
 
     /**
      * @param enabled while it is off nothing is built
-     * @param onDone runs on the global region for each town that has its cable car, also after a restart
+     * @param onDone runs on the global region for each town that has everything, also after a restart
      */
     public TownRefit(
             Logger logger,
@@ -114,21 +144,39 @@ public final class TownRefit {
     private void start(TownPlace town) {
         World world = Bukkit.getWorld(town.world());
         if (world == null) return;
-        if (this.marker.read(world).isPresent()) {
+        List<Step> open = STEPS.stream()
+                .filter(step -> step.marker().read(world).isEmpty())
+                .toList();
+        if (open.isEmpty()) {
             this.onDone.accept(town);
             return;
         }
         if (!this.enabled.getAsBoolean() || !this.working.add(town.world())) return;
-        List<Refit> refits = CableCar.refits();
-        Stream<BlockPos> places = Stream.concat(
-                refits.stream().flatMap(refit -> refit.changes().stream()).map(Change::pos), signs());
-        List<ChunkPos> around = places.map(pos -> ChunkPos.of(pos.plus(town.middle())))
+        CompletableFuture<Void> work = CompletableFuture.completedFuture(null);
+        for (Step step : open) work = work.thenCompose(ignored -> build(world, town, step));
+        work.whenComplete((ignored, error) -> this.scheduler.runGlobal(() -> end(world, town, error)));
+    }
+
+    private CompletableFuture<Void> build(World world, TownPlace town, Step step) {
+        List<ChunkPos> around = step.places()
+                .map(pos -> ChunkPos.of(pos.plus(town.middle())))
                 .distinct()
                 .toList();
+        CompletableFuture<Void> done = new CompletableFuture<>();
         this.chunks
                 .snapshots(world, around)
-                .thenCompose(snapshots -> change(world, town, around, refits, snapshots))
-                .whenComplete((ignored, error) -> this.scheduler.runGlobal(() -> end(world, town, error)));
+                .thenCompose(snapshots -> change(world, town, around, step, snapshots))
+                .whenComplete((ignored, error) -> this.scheduler.runGlobal(() -> {
+                    if (error != null) {
+                        done.completeExceptionally(error);
+                        return;
+                    }
+                    StationSite site =
+                            new StationSite(town.middle().x(), town.middle().z(), false);
+                    step.marker().write(world, new Entry(site, town.middle().y(), true));
+                    done.complete(null);
+                }));
+        return done;
     }
 
     private void end(World world, TownPlace town, @Nullable Throwable error) {
@@ -136,40 +184,28 @@ public final class TownRefit {
         if (error != null) {
             this.logger.log(
                     Level.WARNING,
-                    "The cable car of the town in world " + world.getName()
-                            + " could not be changed, next try on the next start",
+                    "The town in world " + world.getName() + " could not be changed, next try on the next start",
                     error);
             return;
         }
-        StationSite site = new StationSite(town.middle().x(), town.middle().z(), false);
-        this.marker.write(world, new Entry(site, town.middle().y(), true));
         this.onDone.accept(town);
     }
 
-    private static Stream<BlockPos> signs() {
-        return Stream.of(CableStation.values()).flatMap(station -> station.signs().stream());
-    }
-
     private CompletableFuture<Void> change(
-            World world,
-            TownPlace town,
-            List<ChunkPos> around,
-            List<Refit> refits,
-            Map<ChunkPos, ChunkSnapshot> snapshots) {
+            World world, TownPlace town, List<ChunkPos> around, Step step, Map<ChunkPos, ChunkSnapshot> snapshots) {
         Map<ChunkPos, List<Placement>> placements = new HashMap<>();
         around.forEach(chunk -> placements.put(chunk, new ArrayList<>()));
-        for (Refit refit : refits) {
+        for (Refit refit : step.refits()) {
             List<Placement> missing = missing(town, refit, snapshots);
             if (missing == null) {
-                this.logger.warning("Not changing " + refit.name() + " of the cable car in world " + world.getName()
-                        + ": somebody has built there. If it is in the way of the gondola, an admin can take it away"
-                        + " with /build");
+                this.logger.warning("Not changing " + refit.name() + " of the town in world " + world.getName()
+                        + ": somebody has built there. If it is in the way, an admin can take it away with /build");
                 continue;
             }
             missing.forEach(
                     placement -> placements.get(ChunkPos.of(placement.pos())).add(placement));
         }
-        return this.chunks.place(world, placements, chunk -> renewSigns(chunk, town.middle()));
+        return this.chunks.place(world, placements, chunk -> renewSigns(chunk, step.signs(), town.middle()));
     }
 
     /** What still has to be placed, null if a block is neither as it was built nor as it should be. */
@@ -190,8 +226,9 @@ public final class TownRefit {
     }
 
     /** On the thread of the region. */
-    private void renewSigns(Chunk chunk, BlockPos middle) {
-        signs().map(middle::plus)
+    private void renewSigns(Chunk chunk, List<BlockPos> signs, BlockPos middle) {
+        signs.stream()
+                .map(middle::plus)
                 .filter(pos -> pos.x() >> 4 == chunk.getX() && pos.z() >> 4 == chunk.getZ())
                 .map(pos -> chunk.getBlock(pos.x() & CHUNK_MASK, pos.y(), pos.z() & CHUNK_MASK)
                         .getState())

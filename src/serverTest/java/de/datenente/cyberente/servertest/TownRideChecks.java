@@ -133,6 +133,9 @@ final class TownRideChecks {
         return TestPlayer.joined(this.server, "Cable" + name + this.pond.number());
     }
 
+    /** From the bell along the ledge beside the gondola. */
+    private static final double LEDGE = 1.0 + CableStation.LEDGE;
+
     // region What they do
     /** Next to the gondola, wherever it waits. */
     private void goTo(TestPlayer guest) throws Exception {
@@ -182,12 +185,12 @@ final class TownRideChecks {
             BlockPos west = CableStation.WEST.bell();
             Vector from = feet.toVector().subtract(this.pond.place(west).toVector());
             double toEast = CableStation.EAST.tower() - CableStation.WEST.tower();
-            boolean isWest = from.getX() > -1 && from.getX() < 1;
-            boolean isEast = from.getX() > toEast - 1 && from.getX() < toEast + 1;
+            boolean isWest = from.getX() > -1 && from.getX() < 1 + LEDGE;
+            boolean isEast = from.getX() > toEast - LEDGE && from.getX() < toEast + 1;
             return player.getVehicle() == null
                     && (isWest || isEast)
                     && Math.abs(from.getY()) < 0.1
-                    && from.getZ() > -1
+                    && from.getZ() > -5
                     && from.getZ() < 2
                     && feet.getBlock().isPassable();
         });

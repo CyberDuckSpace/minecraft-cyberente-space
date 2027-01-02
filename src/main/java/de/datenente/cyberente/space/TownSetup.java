@@ -71,8 +71,12 @@ import de.datenente.cyberente.space.vehicles.LentCars;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import org.bukkit.Location;
 import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 /** Quakenburg, the town of the ducks: its place in the world, its residents and what they offer. */
@@ -239,11 +243,17 @@ final class TownSetup {
     /**
      * The ducks and Fridolin's tour, and what the inventions do.
      *
+     * @param cars in which ducklings have a place
      * @param hasModels whether the resource pack has the inventions
      * @param quackPower what the levels of the quackophone bring
      * @return what Fridolin adds to the menu of the town
      */
-    BaseExtra residents(NpcViewers viewers, PondRaces ponds, BooleanSupplier hasModels, Track<QuackPower> quackPower) {
+    BaseExtra residents(
+            NpcViewers viewers,
+            PondRaces ponds,
+            CableCars cars,
+            BooleanSupplier hasModels,
+            Track<QuackPower> quackPower) {
         // After the parcels of the missions
         this.actions.before(ResidentRole.HARBOUR, player -> {
             ponds.open(player);
@@ -272,7 +282,7 @@ final class TownSetup {
                         ponds),
                 enabled);
         this.context.listen(ducks);
-        this.inventions = inventions(ducks, viewers, hasModels, quackPower);
+        this.inventions = inventions(ducks, viewers, hasModels, cars::companionPlace, quackPower);
         this.context.listen(residents);
         this.context.listen(guide.visitors());
         this.towns.onReady(residents::moveInto);
@@ -282,7 +292,11 @@ final class TownSetup {
     }
 
     private InventionModule inventions(
-            Ducks ducks, NpcViewers viewers, BooleanSupplier hasModels, Track<QuackPower> quackPower) {
+            Ducks ducks,
+            NpcViewers viewers,
+            BooleanSupplier hasModels,
+            Function<Player, Optional<Location>> rides,
+            Track<QuackPower> quackPower) {
         InventionModule module = new InventionModule(
                 this.context.core(),
                 this.context.scheduler(),
@@ -290,6 +304,7 @@ final class TownSetup {
                 ducks,
                 new InventionRules(this.context.features().when(Feature.DUCK_TOWN), viewers.hidden()),
                 hasModels,
+                rides,
                 quackPower);
         module.listeners().forEach(this.context::listen);
         return module;

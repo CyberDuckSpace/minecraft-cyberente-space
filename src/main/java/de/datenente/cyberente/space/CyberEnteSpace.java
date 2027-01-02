@@ -293,9 +293,10 @@ public final class CyberEnteSpace extends JavaPlugin {
         PondTimes pondTimes = townSetup.times(raceModule.times());
         PondRaces ponds = townSetup.ponds(raceModule.shared(), pondTimes, viewers);
         townSetup.trade(missionModule, shopModule, pondTimes, raceModule, vehicleModule.lentCars());
-        BaseExtra fridolin = townSetup.residents(viewers, ponds, gear.pack()::hasInventions, upgrades.quackophone());
-        townSetup.workshop(suitSetup, vehicleModule);
         this.cableCars = townSetup.cableCars(viewers);
+        BaseExtra fridolin =
+                townSetup.residents(viewers, ponds, this.cableCars, gear.pack()::hasInventions, upgrades.quackophone());
+        townSetup.workshop(suitSetup, vehicleModule);
         townSetup.clicker(viewers);
         ExtraSetup extraSetup = new ExtraSetup(context, moon, commands);
         this.extras = extraSetup;

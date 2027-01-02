@@ -48,6 +48,14 @@ final class GondolaModel {
     static final List<Seat> SEATS = List.of(
             new Seat(-0.7, -0.5, -90), new Seat(-0.7, 0.5, -90), new Seat(0.7, -0.5, 90), new Seat(0.7, 0.5, 90));
 
+    /** On the floor in front of the knees: for a duck or a pet, one for each seat. */
+    private static final double COMPANION = 0.35;
+
+    /** Where what follows a rider stays during the ride. It looks where they look. */
+    static Seat companion(Seat seat) {
+        return new Seat(Math.copySign(COMPANION, seat.x()), seat.z(), seat.yaw());
+    }
+
     /** Of the cabin, from the middle (blocks). */
     static final float HALF_LENGTH = 1.4f;
 
