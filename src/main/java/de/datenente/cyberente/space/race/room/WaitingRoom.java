@@ -222,8 +222,8 @@ public final class WaitingRoom implements Listener {
         Component text = this.cashier
                 .money()
                 .filter(money -> stake > 0)
-                .map(money -> this.messages.text("race.room.invited-stake", host, money.text(stake)))
-                .orElseGet(() -> this.messages.text("race.room.invited", host));
+                .map(money -> this.messages.text("race.room.invitation-stake", host, money.text(stake)))
+                .orElseGet(() -> this.messages.text("race.room.invitation", host));
         guest.sendMessage(
                 this.messages.shownTo(guest, text.clickEvent(ClickEvent.runCommand("/game race join " + host))));
     }
