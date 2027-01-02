@@ -136,7 +136,7 @@ stehen sie wieder da. Items bleiben, lassen sich aber weder hinstellen noch craf
 
 ## `creative`
 
-Was im Kreativmodus nichts kostet, jeder Schalter für sich. Preise stehen trotzdem da. Was ein anderer Spieler bekommt (Auktion, Abholauftrag, Einsatz), kostet immer.
+Was im Kreativmodus nichts kostet, jeder Schalter für sich. Es gilt nur mit der Permission `cyberente.creative.free` (Standard: OP), alle anderen zahlen auch dort. Preise stehen trotzdem da. Was ein anderer Spieler bekommt (Auktion, Abholauftrag, Einsatz), kostet immer.
 
 | Schalter | Braucht | An | Aus |
 |---|---|---|---|

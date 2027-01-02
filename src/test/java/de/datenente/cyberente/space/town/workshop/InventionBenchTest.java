@@ -127,6 +127,7 @@ class InventionBenchTest {
     @Test
     void inCreativeModeNothingIsTaken() {
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        when(this.player.hasPermission("cyberente.creative.free")).thenReturn(true);
         this.present.put(TownGood.CLOCKWORK, item(0));
         assertTrue(this.bench.build(this.player, Invention.WIND_UP_DUCKLING).isBuilt());
         verify(this.present.get(TownGood.BRASS_GEAR), never()).take(any(), anyInt());

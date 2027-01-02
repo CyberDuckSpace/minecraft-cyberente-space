@@ -41,6 +41,9 @@ permissions:
   cyberente.build:
     description: Erlaubt /build - Admin-Modus, um in geschützten Zonen (Space Station, Stationen, Landeplätze) zu bauen, mit Kreativ und Admin-Items.
     default: op
+  cyberente.creative.free:
+    description: Im Kreativmodus kostenlos kaufen, aufrüsten, reparieren und Missionen ohne Items erfüllen.
+    default: op
   cyberente.flag:
     description: Erlaubt /flag (/flags) und das Setzen, Entfernen und Abholen von Flaggen-Items (/flag item).
     default: true

@@ -158,6 +158,7 @@ class ShopTillTest {
     @Test
     void inCreativeModeItIsFree() {
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        when(this.player.hasPermission("cyberente.creative.free")).thenReturn(true);
         fill();
         ItemStack nothing = mock();
         when(nothing.isEmpty()).thenReturn(true);

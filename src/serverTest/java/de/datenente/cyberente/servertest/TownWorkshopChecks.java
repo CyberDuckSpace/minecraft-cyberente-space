@@ -32,6 +32,7 @@ import de.datenente.cyberente.menu.MenuStyle;
 import de.datenente.cyberente.money.MoneyService;
 import de.datenente.cyberente.space.battery.Charge;
 import de.datenente.cyberente.space.battery.DeviceKind;
+import de.datenente.cyberente.space.features.CreativeFree;
 import de.datenente.cyberente.space.features.Feature;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.moon.station.BlockPos;
@@ -256,6 +257,7 @@ final class TownWorkshopChecks {
     /** Neither coins nor parts: one after the other, each with its own switch. */
     private void isFree(TestPlayer guest) throws Exception {
         guest.act(() -> {
+            guest.player().addAttachment(this.server, CreativeFree.PERMISSION, true);
             guest.player().setGameMode(GameMode.CREATIVE);
             return true;
         });

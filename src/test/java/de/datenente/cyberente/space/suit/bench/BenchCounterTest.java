@@ -100,16 +100,26 @@ class BenchCounterTest {
     @Test
     void creativePlayersPayNothing() {
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        when(this.player.hasPermission("cyberente.creative.free")).thenReturn(true);
         buy();
         assertEquals(List.of(true), this.deliveries);
         verify(this.ore, never()).take(any(), anyInt());
         verify(this.till, never()).buy(any(), any(), anyInt(), anyLong(), any(), any(), any());
     }
 
+    /** Creative mode alone is not enough. */
+    @Test
+    void creativePlayersWithoutThePermissionPay() {
+        when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        buy();
+        verify(this.till).buy(eq(this.player), eq(this.item), eq(1), eq(100L), any(), any(), any());
+    }
+
     /** With only one of the switches the other part has to be paid. */
     @Test
     void coinsAndItemsAreFreeOnTheirOwn() {
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        when(this.player.hasPermission("cyberente.creative.free")).thenReturn(true);
         this.free = new CreativeFree(() -> false, () -> true, () -> false);
         buy();
         verify(this.till).buy(eq(this.player), eq(this.item), eq(1), eq(100L), any(), any(), any());

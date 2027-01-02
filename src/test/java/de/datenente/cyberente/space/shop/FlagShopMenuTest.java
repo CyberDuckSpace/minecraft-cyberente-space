@@ -172,6 +172,7 @@ class FlagShopMenuTest {
     void notInCreativeMode() {
         chooseLarge();
         when(this.player.getGameMode()).thenReturn(GameMode.CREATIVE);
+        when(this.player.hasPermission("cyberente.creative.free")).thenReturn(true);
         click(0);
         nothingIsBought();
     }
