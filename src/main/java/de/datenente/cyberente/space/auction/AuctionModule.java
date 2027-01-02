@@ -71,6 +71,7 @@ public final class AuctionModule {
             StationBases bases,
             NpcMarkers markers) {}
 
+    private final SellCounter counter;
     private final Command command;
 
     /** @param orders opens the pickup orders, or says that they are switched off */
@@ -96,9 +97,21 @@ public final class AuctionModule {
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(services.core(), messages));
         AuctionAccess access =
                 new AuctionAccess(messages, windows, cashier::money, SpaceMode.of(services.core()), hasOffers);
-        SellerMenu seller = new SellerMenu(messages, windows, database, desk, services.bases(), limits, access, clock);
+        this.counter = new SellCounter(
+                new SellTexts(messages, limits),
+                new ItemFacts(messages),
+                windows,
+                services.core().getSlotPictures(),
+                database,
+                desk,
+                access);
+        services.plugin()
+                .getServer()
+                .getPluginManager()
+                .registerEvents(new SellListener(scheduler, this.counter), services.plugin());
+        SellerMenu seller = new SellerMenu(messages, windows, database, services.bases(), limits, access, clock);
         AuctionMenu menu = new AuctionMenu(
-                messages, windows, database, house, services.bases(), seller, access, hasOrders, orders);
+                messages, windows, database, house, services.bases(), this.counter, seller, access, hasOrders, orders);
         services.quickMenu()
                 .addButton(new MenuButton(
                         messages.text("menu.auction"),
@@ -122,7 +135,12 @@ public final class AuctionModule {
                 .registerEvents(
                         new KindMarker(npcs, services.markers(), Auctioneer.KIND, NpcMarker.AUCTION, enabled),
                         services.plugin());
-        this.command = new SwitchedCommand(new AuctionCommand(menu, seller, orders, messages), enabled);
+        this.command = new SwitchedCommand(new AuctionCommand(menu, this.counter, seller, orders, messages), enabled);
+    }
+
+    /** While the plugin can still close windows. */
+    public void close() {
+        this.counter.close();
     }
 
     /** {@code /auction}. */

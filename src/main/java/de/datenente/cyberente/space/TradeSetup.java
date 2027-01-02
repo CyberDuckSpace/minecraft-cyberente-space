@@ -91,6 +91,7 @@ final class TradeSetup {
     private @Nullable Function<World, List<Block>> enderChests;
     private @Nullable LabelSource chestLabels;
     private @Nullable StationChestModule stationChest;
+    private @Nullable AuctionModule auction;
     private @Nullable Stakes stakes;
 
     TradeSetup(SpaceContext context, Moon moon, NpcMarkers markers, PackPictures pictures) {
@@ -242,7 +243,7 @@ final class TradeSetup {
                 freight,
                 config.maxBoxes());
         vehicles.connect(cargo.ships());
-        AuctionModule auction = new AuctionModule(
+        this.auction = new AuctionModule(
                 new AuctionModule.Services(
                         this.context.plugin(),
                         core,
@@ -256,7 +257,7 @@ final class TradeSetup {
                 cashier,
                 config.offers(),
                 freight::open);
-        return auction.command();
+        return this.auction.command();
     }
 
     /** In the database of the storage. It always runs, so no stake stays in a pot while the games are switched off. */
@@ -311,6 +312,10 @@ final class TradeSetup {
 
     void closeStationChest() {
         if (this.stationChest != null) this.stationChest.close();
+    }
+
+    void closeAuction() {
+        if (this.auction != null) this.auction.close();
     }
 
     void closeStorage() {

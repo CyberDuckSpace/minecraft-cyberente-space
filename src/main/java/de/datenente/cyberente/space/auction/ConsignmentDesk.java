@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * Takes items for the auction house:
  *
  * <ol>
- *   <li>The item leaves the hand and is saved on the player as {@link Consignment}, both in one file.
+ *   <li>The item leaves the inventory and is saved on the player as {@link Consignment}, both in one file.
  *   <li>The database gets the offer, at most once for each consignment.
  *   <li>The consignment is forgotten.
  * </ol>
@@ -87,14 +87,22 @@ final class ConsignmentDesk implements Listener {
         return this.bases.of(player.getWorld()).stream().toList();
     }
 
-    /** Why the item cannot be sold, as message key. On the player's thread. */
-    Optional<String> problem(Player player, ItemStack item) {
+    /** Why the player can sell nothing at the moment, as message key. On the player's thread. */
+    Optional<String> problem(Player player) {
+        if (basesFor(player).isEmpty()) return Optional.of("auction.sell.not-here");
         if (player.isDead()
                 || player.getGameMode() == GameMode.CREATIVE
                 || player.getGameMode() == GameMode.SPECTATOR) {
             return Optional.of("auction.sell.not-now");
         }
         if (Consignment.of(player) != null) return Optional.of("auction.sell.waiting");
+        return Optional.empty();
+    }
+
+    /** Why this item cannot be sold, or nothing at all. */
+    Optional<String> problem(Player player, ItemStack item) {
+        Optional<String> problem = problem(player);
+        if (problem.isPresent()) return problem;
         if (item.isEmpty()) return Optional.of("auction.sell.empty-hand");
         if (GearSweep.without(item, run -> true) != item) return Optional.of("auction.sell.gear");
         if (item.getPersistentDataContainer().has(COIN)) return Optional.of("auction.sell.coins");
@@ -105,19 +113,20 @@ final class ConsignmentDesk implements Listener {
 
     // region Handing in
     /**
-     * Puts up what the player has in the hand. On the player's thread.
+     * Puts up what the player has chosen. On the player's thread.
      *
-     * @param item what the player has agreed to sell; if the hand has something else by now, nothing happens
+     * @param choice what the player has agreed to sell; if the slot has something else by now, nothing happens
      */
-    void sell(Player player, ItemStack item, long price, StationBase base) {
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        Optional<String> problem = hand.equals(item) ? problem(player, hand) : Optional.of("auction.sell.changed");
+    void sell(Player player, Choice choice, long price, StationBase base) {
+        Optional<String> problem =
+                choice.isStillThere(player) ? problem(player, choice.item()) : Optional.of("auction.sell.item-changed");
         if (problem.isPresent()) {
             this.messages.send(player, problem.get());
             return;
         }
-        Consignment consignment = Consignment.create(player.getUniqueId(), player.getName(), hand, price, base.id());
-        player.getInventory().setItemInMainHand(null);
+        Consignment consignment =
+                Consignment.create(player.getUniqueId(), player.getName(), choice.item(), price, base.id());
+        player.getInventory().setItem(choice.slot(), null);
         consignment.save(player);
         // Must be on the disk before others can buy it
         WaitingItems.save(player);

@@ -58,6 +58,7 @@ final class AuctionMenu {
     private final AuctionDatabase database;
     private final AuctionHouse house;
     private final StationBases bases;
+    private final SellCounter counter;
     private final SellerMenu seller;
     private final AuctionAccess access;
     private final BooleanSupplier hasOrders;
@@ -73,6 +74,7 @@ final class AuctionMenu {
             AuctionDatabase database,
             AuctionHouse house,
             StationBases bases,
+            SellCounter counter,
             SellerMenu seller,
             AuctionAccess access,
             BooleanSupplier hasOrders,
@@ -83,6 +85,7 @@ final class AuctionMenu {
         this.database = database;
         this.house = house;
         this.bases = bases;
+        this.counter = counter;
         this.seller = seller;
         this.access = access;
         this.hasOrders = hasOrders;
@@ -101,7 +104,7 @@ final class AuctionMenu {
             add(buttons, "auction.menu.all", Material.CHEST, clicker -> browse(clicker, OfferQuery.ALL));
             add(buttons, "auction.menu.kinds", Material.BOOKSHELF, this::showKinds);
             add(buttons, "auction.menu.search", Material.SPYGLASS, this::askForText);
-            add(buttons, "auction.menu.sell", Material.EMERALD, clicker -> this.seller.sell(clicker, this::open));
+            add(buttons, "auction.menu.sell", Material.EMERALD, clicker -> this.counter.open(clicker, this::open));
             add(buttons, "auction.menu.own", Material.NAME_TAG, clicker -> this.seller.own(clicker, this::open));
             if (this.hasOrders.getAsBoolean()) {
                 add(buttons, "auction.menu.orders", Material.BARREL, this.orders);
