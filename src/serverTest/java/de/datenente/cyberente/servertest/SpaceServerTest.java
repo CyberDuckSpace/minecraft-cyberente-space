@@ -516,6 +516,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new StorageChecks(this).stations("test_moon", "test_mars");
             new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
+            new AuctionWindowChecks(this, "test_moon").run();
             new TrashChecks(this).run("test_moon", LOBBY);
             new TextChecks(this).run("test_moon", LOBBY);
         });
