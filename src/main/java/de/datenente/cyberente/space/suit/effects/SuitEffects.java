@@ -69,6 +69,7 @@ public final class SuitEffects {
     private final Magnet magnet = new Magnet();
     private final Jetpack jetpack;
     private final Scanner scanner;
+    private final Swimming swimming;
 
     private final Map<UUID, Worn> wearers = new ConcurrentHashMap<>();
     private final Map<UUID, TaskHandle> tasks = new ConcurrentHashMap<>();
@@ -86,6 +87,7 @@ public final class SuitEffects {
         this.nightVision = new NightVision(surroundings.spaceWorld());
         this.jetpack = new Jetpack(scheduler, messages, surroundings.battery(), surroundings.hidden());
         this.scanner = new Scanner(plugin, scheduler, messages, surroundings.bedrock());
+        this.swimming = new Swimming(scheduler, surroundings.bedrock(), this::worn);
     }
 
     // region Wearers
@@ -122,6 +124,7 @@ public final class SuitEffects {
         this.jetpack.forget(player);
         this.shield.forget(player);
         this.scanner.forget(player);
+        this.swimming.stop(player);
         // It would be saved with the player
         NightVision.end(player);
         this.wearers.remove(player.getUniqueId());
@@ -157,6 +160,10 @@ public final class SuitEffects {
 
     void jump(Player player) {
         this.jetpack.press(player, worn(player));
+    }
+
+    void swim(Player player) {
+        this.swimming.start(player);
     }
 
     boolean stopsDarkness(Player player) {

@@ -76,6 +76,12 @@ final class AttributeModules {
             // As shares, like the bonus of the suit itself
             new Change(SuitModule.SPEED, Attribute.MOVEMENT_SPEED, Operation.ADD_SCALAR, List.of(0.1, 0.2, 0.3)),
             new Change(SuitModule.MINING, Attribute.BLOCK_BREAK_SPEED, Operation.ADD_SCALAR, List.of(0.15, 0.3, 0.5)),
+            // Like the enchantment Depth Strider. Bedrock does not know it, see Swimming
+            new Change(
+                    SuitModule.SWIMMING,
+                    Attribute.WATER_MOVEMENT_EFFICIENCY,
+                    Operation.ADD_NUMBER,
+                    List.of(1 / 3.0, 2 / 3.0, 1.0)),
             // About 2, 2.8 and 3.6 instead of 1.25 blocks; the longer way down does not hurt
             new Change(SuitModule.JUMP_JETS, Attribute.JUMP_STRENGTH, Operation.ADD_NUMBER, List.of(0.12, 0.22, 0.32)),
             new Change(

@@ -115,8 +115,8 @@ final class UpgradeChecks {
         GravityLaser laser = new GravityLaser(this.server.texts());
         LaserRifle rifle = new LaserRifle(this.server.texts());
         LaserSmg smg = new LaserSmg(this.server.texts());
-        Map<HandTool, Device> tools =
-                Map.of(gun, GunPower.DEVICE, smg, SmgPower.DEVICE, rifle, RiflePower.DEVICE, laser, GravityPower.DEVICE);
+        Map<HandTool, Device> tools = Map.of(
+                gun, GunPower.DEVICE, smg, SmgPower.DEVICE, rifle, RiflePower.DEVICE, laser, GravityPower.DEVICE);
         for (HandTool tool : tools.keySet()) {
             Device device = tools.get(tool);
             ItemStack plain = tool.create();

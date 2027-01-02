@@ -1,5 +1,6 @@
 {
   "resin": true,
+  "scutes": true,
   "modules": {
     "night_vision": [
       { "coins": 40, "crystals": 4, "ore": 0 },
@@ -28,8 +29,8 @@
     ],
     "shield": [
       { "coins": 80, "crystals": 6, "ore": 4 },
-      { "coins": 180, "crystals": 10, "ore": 10 },
-      { "coins": 320, "crystals": 16, "ore": 16 }
+      { "coins": 180, "crystals": 10, "ore": 10, "scutes": 4 },
+      { "coins": 320, "crystals": 16, "ore": 16, "scutes": 8 }
     ],
     "speed": [
       { "coins": 50, "crystals": 4, "ore": 0 },
@@ -40,6 +41,11 @@
       { "coins": 60, "crystals": 6, "ore": 0 },
       { "coins": 130, "crystals": 10, "ore": 6 },
       { "coins": 240, "crystals": 16, "ore": 12 }
+    ],
+    "swimming": [
+      { "coins": 50, "crystals": 4, "ore": 0 },
+      { "coins": 110, "crystals": 8, "ore": 4 },
+      { "coins": 200, "crystals": 12, "ore": 10, "resin": 8 }
     ],
     "jump_jets": [
       { "coins": 40, "crystals": 4, "ore": 0 },
@@ -71,11 +77,11 @@
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20 },
-        { "coins": 1600, "crystals": 20, "ore": 26 },
-        { "coins": 2300, "crystals": 24, "ore": 32 },
-        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
-        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
+        { "coins": 1000, "crystals": 16, "ore": 20, "scutes": 4 },
+        { "coins": 1600, "crystals": 20, "ore": 26, "scutes": 6 },
+        { "coins": 2300, "crystals": 24, "ore": 32, "scutes": 8 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16, "scutes": 10 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24, "scutes": 12 }
       ]
     },
     "laser_protection": {
@@ -83,11 +89,11 @@
       "levels": [
         { "coins": 150, "crystals": 8, "ore": 2 },
         { "coins": 400, "crystals": 12, "ore": 10 },
-        { "coins": 1000, "crystals": 16, "ore": 20 },
-        { "coins": 1600, "crystals": 20, "ore": 26 },
-        { "coins": 2300, "crystals": 24, "ore": 32 },
-        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16 },
-        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24 }
+        { "coins": 1000, "crystals": 16, "ore": 20, "scutes": 4 },
+        { "coins": 1600, "crystals": 20, "ore": 26, "scutes": 6 },
+        { "coins": 2300, "crystals": 24, "ore": 32, "scutes": 8 },
+        { "coins": 3200, "crystals": 28, "ore": 38, "resin": 16, "scutes": 10 },
+        { "coins": 4500, "crystals": 32, "ore": 44, "resin": 24, "scutes": 12 }
       ]
     },
     "steadiness": {

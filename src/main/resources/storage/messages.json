@@ -1915,6 +1915,12 @@
     "Du läufst 30 % schneller"
   ],
   "suit.module.speed.name": "Schneller laufen",
+  "suit.module.swimming.levels": [
+    "Du schwimmst etwas schneller",
+    "Du schwimmst schneller",
+    "Du schwimmst viel schneller und gehst im Wasser wie an Land"
+  ],
+  "suit.module.swimming.name": "Schneller schwimmen",
   "suit.module.with-level": "{0} {1}",
   "suit.piece.boots": "Stiefel",
   "suit.piece.chestplate": "Oberteil",

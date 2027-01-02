@@ -122,6 +122,7 @@ public final class GunModule {
     public List<Tool> lend(String run) {
         if (!this.enabled.getAsBoolean()) return List.of();
         Tool tool = this.gun.asTool(run);
-        return List.of(new Tool(tool.item(), tool.name(), tool.isIt().or(this.smg::is).or(this.rifle::is), tool.lent()));
+        return List.of(
+                new Tool(tool.item(), tool.name(), tool.isIt().or(this.smg::is).or(this.rifle::is), tool.lent()));
     }
 }

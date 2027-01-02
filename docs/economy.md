@@ -70,7 +70,7 @@ in den Missionen.
 
 ## Stufen
 
-Preis je Stufe in Coins, dazu Mondkristalle, Marserz und Leuchtharz. Material ist immer dabei, damit auch ohne Geld keine Stufe umsonst ist.
+Preis je Stufe in Coins, dazu Mondkristalle, Marserz, Leuchtharz und Hornschilde (nur mit `marsAnimals`). Material ist immer dabei, damit auch ohne Geld keine Stufe umsonst ist.
 
 **Verbesserungen am Kampfanzug,** je Teil:
 
@@ -81,6 +81,7 @@ Preis je Stufe in Coins, dazu Mondkristalle, Marserz und Leuchtharz. Material is
 | Marserz | 2 | 10 | 20 | 26 | 32 | 38 | 44 | |
 | Leuchtharz | – | – | – | – | – | 16 | 24 | |
 
+- Rüstung und Laserschutz brauchen ab Stufe 3 auch 4, 6, 8, 10 und 12 Hornschilde, das Modul Schutzschild für Stufe 2 und 3 je 4 und 8.
 - Standfestigkeit und Sprung brauchen auch für Stufe 3 12 Leuchtharz.
 - Leder, Kette und Kupfer enden bei Stufe 3 (1550), Eisen bei 4 (3150), Diamant bei 5 (5450). Alle elf an einem Anzug: 17050, 34650, 59950, Netherit 144650.
 

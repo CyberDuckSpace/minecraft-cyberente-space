@@ -26,10 +26,7 @@ package de.datenente.cyberente.servertest;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.eventually;
 import static de.datenente.cyberente.servertest.ServerTestPlugin.isTrue;
 
-import de.datenente.cyberente.core.CyberEnteCore;
-import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
 import de.datenente.cyberente.space.features.Feature;
-import de.datenente.cyberente.space.guns.GunHold;
 import de.datenente.cyberente.space.guns.LaserGun;
 import de.datenente.cyberente.space.guns.LaserSmg;
 import de.datenente.cyberente.space.mining.MiningDrill;
@@ -43,7 +40,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageAbortEvent;
@@ -51,7 +47,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.CrossbowMeta;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * What others are told about a device in the hand of a player: recoil and work for the resource pack, and in the end the item
@@ -116,14 +111,10 @@ final class HandMotionChecks {
         });
     }
 
-    /** The servers of the tests have no resource pack, so the listener is one of the checks. */
     void twoHands() {
         this.server.check("guns are held like a loaded crossbow", () -> {
             this.server.space("enable guns");
             LaserGun guns = new LaserGun(this.server.texts());
-            CyberEnteCore core = JavaPlugin.getPlugin(CyberEnteCore.class);
-            PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
-            GunHold hold = new GunHold(scheduler, guns::is, core.getBedrockPlayers()::isBedrock, () -> true);
             try (TestPlayer java = TestPlayer.joined(this.server, "JavaHolder");
                     TestPlayer bedrock = TestPlayer.onBedrock(this.server, "BedrockHolder")) {
                 Location floor = java.act(() -> BatteryChecks.prepare(java.player()));
@@ -133,14 +124,11 @@ final class HandMotionChecks {
                         () -> java.act(() -> java.player().getTrackedBy().contains(bedrock.player())
                                 && bedrock.player().getTrackedBy().contains(java.player())),
                         "nobody sees the player");
-                this.server.getServer().getPluginManager().registerEvents(hold, this.server);
                 takesUp(guns, java, bedrock);
                 takesUp(guns, bedrock, java);
                 isNoCrossbow(java);
                 shootsOn(java);
             } finally {
-                HandlerList.unregisterAll(hold);
-                scheduler.shutdown();
                 this.server.space("disable guns");
             }
         });
@@ -165,8 +153,7 @@ final class HandMotionChecks {
                     return guns.is(held)
                             && (held.getType() == Material.CROSSBOW) == isJava
                             && !seen.isEmpty()
-                            && seen.getLast().getType() == Material.CROSSBOW
-                            && ((CrossbowMeta) seen.getLast().getItemMeta()).hasChargedProjectiles();
+                            && isCrossbow(seen.getLast());
                 }),
                 "not held like a crossbow, Java: " + isJava);
         player.act(() -> {
@@ -176,6 +163,10 @@ final class HandMotionChecks {
             isTrue(isJava || held.equals(gun), "the item has changed");
             return true;
         });
+    }
+
+    private static boolean isCrossbow(ItemStack item) {
+        return item != null && item.getItemMeta() instanceof CrossbowMeta crossbow && crossbow.hasChargedProjectiles();
     }
 
     /** It shoots as a gun, and neither arrows nor enchantments come with it. */
@@ -299,7 +290,11 @@ final class HandMotionChecks {
 
     /** The item changes with the shot, as a battery does. */
     private void shoots(TestPlayer player, TestPlayer other) throws Exception {
-        ItemStack gun = hold(player, other, LaserGun.ID);
+        hold(player, other, LaserGun.ID);
+        // In the hand it becomes a crossbow
+        eventually(() -> isCrossbow(last(player, other)), "others do not see it with both arms");
+        ItemStack gun = player.act(() -> player.player().getInventory().getItemInMainHand());
+        forget(player, other);
         ItemStack used = gun.clone();
         used.editMeta(meta -> meta.lore(List.of(Component.text("99 %"))));
         player.act(() -> {

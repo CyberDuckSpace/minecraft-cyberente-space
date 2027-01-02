@@ -22,8 +22,8 @@
 In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
 
 - `coins`: Space Coins, 0 bis 1.000.000. Ist das Geld in Core aus, zahlt man nur das Erz.
-- `crystals`, `ore`, `resin`: Mondkristalle, Marserz und Leuchtharz, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` aus, wird das Erz dieses Planeten nicht
-  verlangt.
+- `crystals`, `ore`, `resin`, `scutes`: Mondkristalle, Marserz, Leuchtharz und Hornschilde, 0 bis 2304, ohne Angabe 0. Ist `moon`, `mars` oder `verdania` aus, wird das Erz dieses
+  Planeten nicht verlangt, ohne `marsAnimals` keine Hornschilde.
 
 ## Stufen für Waffen, Mining und Strahlen
 
@@ -121,7 +121,7 @@ In `upgrades.json` und `suit.json` hat jede Stufe ihren Preis im selben Eintrag:
   - `values`: was Stufe 1, 2, 3 … in Netherit insgesamt bringt, 1 bis 7 Zahlen von 0 bis 100; bei einem Fehler gelten alle mitgelieferten.
   - `levels`: Preis je Stufe, höchstens so viele wie `values`. Eine leere Liste nimmt die Verbesserung aus der Bank, gekaufte Stufen wirken weiter.
   - Laserschutz aller Teile zusammen ist höchstens 80 %, egal was hier steht.
-- **Ältere Dateien:** Fehlende `materials` und `improvements` kommen beim Start dazu, `resin` einmal bei Modulen mit unverändertem Preis (danach steht `"resin": true` darin).
+- **Ältere Dateien:** Fehlende `materials` und `improvements` kommen beim Start dazu, `resin` und `scutes` je einmal bei Stufen mit unverändertem Preis (danach steht `"resin": true` und `"scutes": true` darin).
   Drei eigene Preise einer Verbesserung bekommen die Stufen 4 bis 7 dazu, nie billiger als die davor; eine andere Anzahl bleibt.
 
 ## Upgrade-Bank von Hand

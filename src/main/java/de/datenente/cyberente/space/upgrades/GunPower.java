@@ -40,7 +40,8 @@ public record GunPower(double damage, double range, int pause, int pierce) {
     /** A target that was just hit takes nothing for so long. */
     private static final int SAFE_TICKS = 10;
 
-    private static final Figure PAUSE = Figure.whole("pauseTicks", 15, SAFE_TICKS).shownTimes(1 / 20.0);
+    private static final Figure PAUSE =
+            Figure.whole("pauseTicks", 15, SAFE_TICKS).shownTimes(1 / 20.0);
 
     public static final Device DEVICE = new Device(
             "laser_gun",

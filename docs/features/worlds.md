@@ -45,7 +45,7 @@ Welt am Spawn oder auf dem nächsten freien Platz; steht sie am Spawn, liegt der
 - **Monster** (`marsMonsters`): Trupps aus 3–5 **Plünderern** mit Anführer und Laserwaffen (sie zielen hör- und sichtbar, wer ausweicht, wird nicht getroffen), schnelle **Staubläufer** im Rudel und
   langsame, starke **Felsbrocken**. Sie erscheinen 28–40 Blöcke entfernt, nie nahe an geschützten Zonen oder am Ziel der gemerkten Mission, nachts und weit draußen öfter. Sie jagen nur Spieler,
   lassen Blöcke und Fahrzeuge ganz und verschwinden, wenn 80 Blöcke weit niemand ist. Beute nur für Spieler und nur für 25 je Stunde.
-- **Tiere** (`marsAnimals`): **Rostschaf** (Eisenklümpchen) und **Panzerling** (großes Gürteltier, Hornschilde), beide züchtbar wie ihre Verwandten.
+- **Tiere** (`marsAnimals`): **Rostschaf** (Eisenklümpchen) und **Panzerling** (großes Gürteltier, Hornschilde für die [Upgrade-Bank](suit.md#upgrade-bank)), beide züchtbar wie ihre Verwandten.
 
 ## Verdania
 

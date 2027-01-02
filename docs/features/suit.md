@@ -26,6 +26,7 @@ drei Stufen.
 | | Schutzschild | 2/4/6 Herzen, lädt nach 15/12/10 s ohne Treffer |
 | Hose | schneller laufen | 10/20/30 % |
 | | schneller abbauen | 15/30/50 % |
+| | schneller schwimmen | wie Wasserläufer I/II/III; auf Bedrock schiebt das Plugin dich in Blickrichtung (`effects/Swimming`) |
 | Stiefel | Sprungdüsen | 2/2,7/3,5 Blöcke |
 | | weiche Landung | −50/−80/−100 % Fallschaden |
 | | Magnet | 4/7/10 Blöcke, nicht beim Schleichen |
