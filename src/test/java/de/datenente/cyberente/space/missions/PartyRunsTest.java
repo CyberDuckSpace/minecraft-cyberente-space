@@ -102,10 +102,10 @@ class PartyRunsTest {
 
     /** What the database answers to counting. */
     private void counted(PartyRun after) {
-        when(this.database.advance(any(), any(), anyInt(), anyBoolean(), any()))
+        when(this.database.advance(any(), any(), anyInt(), anyBoolean(), any(), any()))
                 .thenReturn(CompletableFuture.completedFuture(new PartyDatabase.Advance(after, true, List.of())));
         this.runs
-                .advance(this.runs.assignment(ANNA).orElseThrow(), 1, false, null, null)
+                .advance(this.runs.assignment(ANNA).orElseThrow(), 1, false, null, null, null)
                 .join();
     }
 
@@ -178,8 +178,8 @@ class PartyRunsTest {
         refresh(together(0, true, 1));
         Assignment shown = this.runs.assignment(ANNA).orElseThrow();
         this.parties.set(BEN, CARLA);
-        assertFalse(this.runs.advance(shown, 1, false, null, null).join().isCounted());
-        verify(this.database, never()).advance(any(), any(), anyInt(), anyBoolean(), any());
+        assertFalse(this.runs.advance(shown, 1, false, null, null, null).join().isCounted());
+        verify(this.database, never()).advance(any(), any(), anyInt(), anyBoolean(), any(), any());
     }
 
     @Test
@@ -279,6 +279,7 @@ class PartyRunsTest {
                 this.rules,
                 this.board,
                 this.runs,
+                mock(),
                 mock(),
                 id -> id.equals(CARLA) ? null : player(id)));
         PartyRun failed = new PartyRun(

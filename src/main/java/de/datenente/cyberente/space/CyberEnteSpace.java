@@ -225,7 +225,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 upgrades,
                 vehicleModule,
                 townSetup.goods(),
-                markers);
+                markers,
+                storage.rewards());
         missionModule.rescued().forEach(vehicleModule.rescueShips()::welcome);
         this.missions = missionModule;
         this.guards = new GuardModule(

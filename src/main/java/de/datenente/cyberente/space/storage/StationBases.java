@@ -70,6 +70,17 @@ public final class StationBases {
         return this.directory.sideBaseAt(block).map(StationBases::sideBase).or(() -> of(block.getWorld()));
     }
 
+    /** The same, but only in the buildings and the ground around them: empty out in the world and in the town. */
+    Optional<StationBase> around(Block block) {
+        return this.directory
+                .sideBaseAt(block)
+                .map(StationBases::sideBase)
+                .or(() -> this.zone
+                        .stationAt(block)
+                        .filter(station -> station.site() == null)
+                        .flatMap(station -> of(block.getWorld())));
+    }
+
     /** Their storage belongs to the world and the name. */
     private static StationBase sideBase(OfficialBase base) {
         return new StationBase(idOf(base), base.name());

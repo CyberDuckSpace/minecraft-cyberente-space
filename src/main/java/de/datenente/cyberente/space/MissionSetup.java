@@ -42,6 +42,7 @@ import de.datenente.cyberente.space.npc.NpcMarkers;
 import de.datenente.cyberente.space.ores.OreItem;
 import de.datenente.cyberente.space.ores.PlanetOre;
 import de.datenente.cyberente.space.planets.PlanetStation;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import de.datenente.cyberente.space.town.goods.TownGoods;
 import de.datenente.cyberente.space.upgrades.gear.GearUpgrades;
 import de.datenente.cyberente.space.vehicles.VehicleModule;
@@ -82,7 +83,8 @@ final class MissionSetup {
             GearUpgrades upgrades,
             VehicleModule vehicles,
             TownGoods goods,
-            NpcMarkers markers) {
+            NpcMarkers markers,
+            RewardStorage storage) {
         Predicate<Block> isProtected = block -> this.moon.isProtected(block);
         HitRules rules = this.gear.hitRules();
         GravityModule gravity = new GravityModule(
@@ -137,7 +139,8 @@ final class MissionSetup {
                 run -> Stream.of(guns.lend(run), gear.lend(run))
                         .flatMap(List::stream)
                         .toList(),
-                tools);
+                tools,
+                storage);
     }
 
     private Map<String, MissionItem> items(TownGoods goods) {

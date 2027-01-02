@@ -39,6 +39,7 @@ import de.datenente.cyberente.scheduler.TaskScheduler;
 import de.datenente.cyberente.space.SpaceKeys;
 import de.datenente.cyberente.space.TestMessages;
 import de.datenente.cyberente.space.TestModes;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import io.papermc.paper.entity.PlayerGiveResult;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.ArrayList;
@@ -52,6 +53,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -72,6 +75,8 @@ class MissionRewardsTest {
     private final MissionItem crystal = mock();
     private final ItemStack stack = mock();
     private final MissionStage stage = new MissionStage(1, 8, 10, 5, List.of(new MissionStage.Reward(this.crystal, 3)));
+    private static final String BASE = "minecraft:moon";
+
     private final Mission mission = new Mission(
             "crystals",
             "Kristalle",
@@ -87,6 +92,7 @@ class MissionRewardsTest {
     private final MissionRules rules = new MissionRules(List.of(this.mission));
     private final MissionBoard board =
             new MissionBoard(this.database, this.rules, new PartyRuns(mock(), this.rules, Optional::empty), () -> true);
+    private final RewardStorage storage = mock();
     private final MissionRewards rewards = new MissionRewards(
             Logger.getAnonymousLogger(),
             new MissionSteps(this.scheduler, this.messages),
@@ -96,7 +102,8 @@ class MissionRewardsTest {
             mock(),
             this.board,
             new MissionTexts(this.messages, mock(), mock(), mock()),
-            TestModes.space());
+            TestModes.space(),
+            this.storage);
 
     /** What the player holds, and what was in his file at the last save. */
     private final List<ItemStack> inventory = new ArrayList<>();
@@ -109,7 +116,7 @@ class MissionRewardsTest {
     private final AtomicBoolean online = new AtomicBoolean(true);
 
     private final RewardGrant grant =
-            new RewardGrant("grant-1", List.of(new PartyReward("crystals", 1, PartyShare.WHOLE, 10, true)));
+            new RewardGrant("grant-1", List.of(new PartyReward("crystals", 1, PartyShare.WHOLE, 10, true, null)));
 
     @BeforeEach
     void prepare() {
@@ -151,7 +158,7 @@ class MissionRewardsTest {
 
     private void joins(List<RewardGrant> open) {
         when(this.database.openGrants(PLAYER)).thenReturn(CompletableFuture.completedFuture(open));
-        this.rewards.handOutOpen(this.player);
+        this.rewards.handOutOpen(this.player, () -> {});
     }
 
     private List<?> marks() {
@@ -210,8 +217,79 @@ class MissionRewardsTest {
 
     @Test
     void aMissionThatIsNotInTheFileKeepsItsGrant() {
-        joins(List.of(new RewardGrant("grant-2", List.of(new PartyReward("gone", 1, PartyShare.WHOLE, 10, true)))));
+        joins(List.of(
+                new RewardGrant("grant-2", List.of(new PartyReward("gone", 1, PartyShare.WHOLE, 10, true, null)))));
         assertTrue(this.inventory.isEmpty());
         verify(this.database, never()).finishGrant(any(), any());
     }
+
+    // region Without a leader
+    private final List<String> told = new ArrayList<>();
+
+    /** What the database says to a mission that was finished outside; null if it is away. */
+    private void finishes(MissionDatabase.Payment payment) {
+        doAnswer(call -> this.told.add(
+                        PlainTextComponentSerializer.plainText().serialize(call.getArgument(0, Component.class))))
+                .when(this.player)
+                .sendMessage(any(Component.class));
+        when(this.storage.name(BASE)).thenReturn(Component.text("Mondstation"));
+        when(this.database.payStored(PLAYER))
+                .thenReturn(
+                        payment == null
+                                ? CompletableFuture.failedFuture(new IllegalStateException("no database"))
+                                : CompletableFuture.completedFuture(payment));
+        this.board.arrive(this.player);
+        this.rewards.payFinished(this.player, this.mission, () -> this.told.add("next"));
+    }
+
+    private static MissionDatabase.Payment stored() {
+        PartyReward reward = new PartyReward("crystals", 1, PartyShare.WHOLE, 10, true, BASE);
+        return new MissionDatabase.Payment(
+                new RewardGrant("grant-3", List.of(reward)),
+                Map.of("crystals", new MissionProgress(1, false, 0, 0)),
+                List.of(),
+                Set.of());
+    }
+
+    private void isTold(String part) {
+        assertTrue(this.told.toString().contains(part), this.told.toString());
+    }
+
+    @Test
+    void whatIsInTheStorageIsNotGivenAgain() {
+        when(this.storage.isFull(PLAYER, BASE)).thenReturn(CompletableFuture.completedFuture(false));
+        finishes(stored());
+        assertTrue(this.inventory.isEmpty(), "the items are in the storage");
+        verify(this.player).giveExp(5);
+        verify(this.database).finishGrant(PLAYER, "grant-3");
+        isTold("Deine Items liegen im Lager: Mondstation");
+        assertEquals("next", this.told.getLast());
+        assertEquals(0, this.board.progress(PLAYER).get("crystals").rewardDue());
+    }
+
+    @Test
+    void aFullStorageIsTold() {
+        when(this.storage.isFull(PLAYER, BASE)).thenReturn(CompletableFuture.completedFuture(true));
+        finishes(stored());
+        isTold("Dein Lager ist voll: Mondstation");
+    }
+
+    @Test
+    void withoutAStorageTheRewardWaitsAtTheLeader() {
+        finishes(new MissionDatabase.Payment(
+                new RewardGrant("grant-4", List.of()), Map.of(), List.of(), Set.of("crystals")));
+        isTold("Hol dir deine Belohnung");
+        assertTrue(this.inventory.isEmpty());
+        verify(this.player, never()).giveExp(anyInt());
+        assertEquals("next", this.told.getLast());
+    }
+
+    @Test
+    void withoutTheDatabaseTheRewardStaysDue() {
+        finishes(null);
+        isTold("Hol dir deine Belohnung");
+        verify(this.database, never()).finishGrant(any(), any());
+        assertEquals("next", this.told.getLast());
+    }
+    // endregion
 }

@@ -36,6 +36,7 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A reward the database has given away and the player file of its server may not have yet, see {@link RewardGrant}. Not
@@ -88,6 +89,10 @@ public class SQLRewardGrant implements Scoped {
     @Column(nullable = false)
     private boolean counted;
 
+    /** See {@link PartyReward#base}. {@code null} for rows from before. */
+    @Column(length = 100)
+    private @Nullable String base;
+
     SQLRewardGrant(String scope, String server, UUID player, String grantId, PartyReward reward) {
         this.scope = scope;
         this.server = server;
@@ -99,10 +104,16 @@ public class SQLRewardGrant implements Scoped {
         this.shareParts = reward.share().parts();
         this.coins = reward.coins();
         this.counted = reward.counted();
+        this.base = reward.base();
     }
 
     PartyReward reward() {
         return new PartyReward(
-                this.mission, this.stage, new PartyShare(this.sharePart, this.shareParts), this.coins, this.counted);
+                this.mission,
+                this.stage,
+                new PartyShare(this.sharePart, this.shareParts),
+                this.coins,
+                this.counted,
+                this.base);
     }
 }

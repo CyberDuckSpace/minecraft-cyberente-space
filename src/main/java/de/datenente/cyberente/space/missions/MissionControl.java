@@ -93,19 +93,17 @@ final class MissionControl {
         Assignment shared = ofParty(player, mission).orElse(null);
         if (shared != null) {
             return ifOn(() -> this.runs
-                    .advance(shared, shared.missing(), false, null, null)
+                    .advance(shared, shared.missing(), false, null, null, null)
                     .thenApply(answer -> result(answer.isCounted())));
         }
-        return change(player, () -> this.admin.finish(player, mission), online -> {
-            this.messages.send(online, "mission.task.finished-outside", mission.name());
-            // Otherwise it is told with the reward
-            if (mission.task()
-                    .receivers(Assignment.of(player, mission, progress(player, mission)))
-                    .isEmpty()) {
-                this.rewards.tellGain(online, mission);
-            }
-            this.overview.tellNext(online);
-        });
+        return change(
+                player,
+                () -> this.admin.finish(player, mission),
+                online -> this.rewards.payFinished(online, mission, () -> {
+                    // Otherwise it is told with the reward
+                    if (!this.rewards.isToldWithReward(player, mission)) this.rewards.tellGain(online, mission);
+                    this.overview.tellNext(online);
+                }));
     }
 
     CompletableFuture<MissionResult> cancel(UUID player, Mission mission) {

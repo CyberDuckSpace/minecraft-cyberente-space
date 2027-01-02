@@ -1139,6 +1139,8 @@
   "mission.reward.coins-more": "{0} extra",
   "mission.reward.experience": "{0} XP",
   "mission.reward.item": "{0}\u00D7 {1}",
+  "mission.reward.stored": "<gray>Deine Items liegen im Lager:</gray> <yellow>{0}</yellow><gray>.</gray>",
+  "mission.reward.waiting": "<yellow>Dein Lager ist voll: {0}.</yellow> <gray>Was nicht hineinpasst, wartet dort auf freie Plätze.</gray>",
   "mission.site.foreign": "<gray>Das gehört zu einer anderen Mission. Beim Missionsleiter bekommst du eine eigene.</gray>",
   "mission.target": "<gray>Ziel:</gray> <aqua>X {0}, Z {1}</aqua> <gray>in der Welt</gray> <aqua>{2}</aqua>",
   "mission.target-here": "<gray>Ziel:</gray> <aqua>gleich hier</aqua>",

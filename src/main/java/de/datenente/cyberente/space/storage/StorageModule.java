@@ -57,6 +57,7 @@ public final class StorageModule {
     private final Deliveries deliveries;
     private final CrateStorage crates;
     private final BaseAdmin chestAdmin;
+    private final RewardStorage rewards;
 
     /**
      * Opens the database, blocks until connected or failed.
@@ -85,6 +86,7 @@ public final class StorageModule {
                         Stream.concat(Stream.of(StorageDatabase.ENTITIES), others.stream())
                                 .toArray(Class<?>[]::new));
         this.database = new StorageDatabase(this.connection, this.server, scope, this.deliveries);
+        this.rewards = new RewardStorage(bases, this.deliveries, this.database, enabled);
         this.desk = new StorageDesk(logger, scheduler, messages, this.database, enabled);
         Windows windows = new Windows(scheduler, messages, SpaceMenus.trade(core, messages));
         StorageTill till =
@@ -109,6 +111,11 @@ public final class StorageModule {
     /** For other parts that have items for a player. */
     public StorageService service() {
         return this.database;
+    }
+
+    /** For what players have earned outside. */
+    public RewardStorage rewards() {
+        return this.rewards;
     }
 
     /** Says which chests open the storage. */

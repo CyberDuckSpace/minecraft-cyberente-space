@@ -25,19 +25,17 @@ package de.datenente.cyberente.space.missions;
 
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.party.Party;
+import de.datenente.cyberente.space.storage.RewardStorage;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.jspecify.annotations.Nullable;
 
 /** What a player does for the mission of the party: accept it, hand something in, give it up and get the reward. */
-final class PartyDesk implements Listener {
+final class PartyDesk {
 
     private final MissionSteps steps;
     private final Messages messages;
@@ -46,6 +44,7 @@ final class PartyDesk implements Listener {
     private final PartyRuns runs;
     private final MissionRewards rewards;
     private final HandIns handIns;
+    private final RewardStorage storage;
 
     PartyDesk(
             MissionSteps steps,
@@ -54,7 +53,8 @@ final class PartyDesk implements Listener {
             MissionBoard board,
             PartyRuns runs,
             MissionRewards rewards,
-            HandIns handIns) {
+            HandIns handIns,
+            RewardStorage storage) {
         this.steps = steps;
         this.messages = messages;
         this.rules = rules;
@@ -62,6 +62,7 @@ final class PartyDesk implements Listener {
         this.runs = runs;
         this.rewards = rewards;
         this.handIns = handIns;
+        this.storage = storage;
     }
 
     /** Whether the player may accept a mission for the party, or end the one it has. */
@@ -96,8 +97,12 @@ final class PartyDesk implements Listener {
             this.messages.send(player, "mission.party.not-allowed");
             return;
         }
+        String base = this.storage.baseAt(player.getLocation());
         this.steps.step(
-                player, () -> this.runs.accept(party, uuid, mission, leader, mode, expected), () -> {}, answer -> {
+                player,
+                () -> this.runs.accept(party, uuid, mission, leader, mode, expected, base),
+                () -> {},
+                answer -> {
                     if (answer.before() == null) {
                         this.messages.send(player, "mission.refused.old");
                     } else if (!answer.before().isAcceptable()) {
@@ -166,9 +171,10 @@ final class PartyDesk implements Listener {
     void deliver(
             Player player, Assignment shown, int amount, String handIn, Consumer<Assignment> more, Runnable finished) {
         UUID uuid = player.getUniqueId();
+        String base = this.storage.baseAt(player.getLocation());
         boolean isStarted = this.steps.step(
                 player,
-                () -> this.runs.advance(shown, amount, true, handIn, uuid),
+                () -> this.runs.advance(shown, amount, true, handIn, base, uuid),
                 () -> this.handIns.settle(player),
                 answer -> {
                     if (!answer.isCounted()) {
@@ -232,12 +238,6 @@ final class PartyDesk implements Listener {
         this.runs.hasRewards(player.getUniqueId()).thenAccept(isDue -> {
             if (isDue) this.steps.run(player, () -> {}, () -> this.messages.send(player, "mission.progress.due"));
         });
-    }
-
-    /** The party can have finished the mission without the player. */
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        if (this.board.isEnabled()) tellDue(event.getPlayer());
     }
     // endregion
 }

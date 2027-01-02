@@ -202,9 +202,15 @@ public final class PartyRuns {
 
     // region Changing
     CompletableFuture<PartyDatabase.Acceptance> accept(
-            Party party, UUID player, Mission mission, Leader leader, PartyMode mode, @Nullable String expected) {
+            Party party,
+            UUID player,
+            Mission mission,
+            Leader leader,
+            PartyMode mode,
+            @Nullable String expected,
+            String base) {
         return learning(
-                this.database.accept(party, player, mission, leader, mode, expected),
+                this.database.accept(party, player, mission, leader, mode, expected, base),
                 PartyDatabase.Acceptance::run,
                 null);
     }
@@ -221,16 +227,24 @@ public final class PartyRuns {
      *
      * @param isExact see {@link PartyDatabase#advance}
      * @param handIn the same
+     * @param base the same
      * @param informed see {@link Listener}
      */
     CompletableFuture<PartyDatabase.Advance> advance(
-            Assignment shown, int amount, boolean isExact, @Nullable String handIn, @Nullable UUID informed) {
+            Assignment shown,
+            int amount,
+            boolean isExact,
+            @Nullable String handIn,
+            @Nullable String base,
+            @Nullable UUID informed) {
         Party party = partyOf(shown.player()).orElse(null);
         if (party == null) {
             return CompletableFuture.completedFuture(new PartyDatabase.Advance(null, false, List.of()));
         }
         return learning(
-                this.database.advance(party, shown, amount, isExact, handIn), PartyDatabase.Advance::run, informed);
+                this.database.advance(party, shown, amount, isExact, handIn, base),
+                PartyDatabase.Advance::run,
+                informed);
     }
 
     /** The answer is false if it was over already. */
