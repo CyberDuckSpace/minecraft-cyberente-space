@@ -220,6 +220,8 @@ final class RoundChecks {
                 pair.guest.client().quit();
                 pair.host.reads("Reicher gewinnt die Runde");
                 pair.guest.client().join();
+                // A test player joins in the main world
+                enters(pair.guest, world);
                 for (BedrockPlayer player : List.of(pair.host, pair.guest)) {
                     has(player, OWN, OWN.getAmount());
                     has(player, FOUND, 0);
