@@ -60,7 +60,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** The levels of weapons and ships as they are saved in the items. Nobody is there to buy them. */
 final class UpgradeChecks {
 
-    private static final String HELP = "Traktorstrahl aufrüsten";
+    private static final String HELP = "Waffen verbessern";
     private static final NamespacedKey TOOL_LEVEL = new NamespacedKey("cyberente", "tool_level");
 
     private final SpaceServerTest server;

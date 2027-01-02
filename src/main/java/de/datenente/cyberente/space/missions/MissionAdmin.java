@@ -27,6 +27,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.datenente.cyberente.commands.brigadier.Nodes;
 import de.datenente.cyberente.hibernate.database.PlayerDatabase;
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.messages.TextClicks;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import java.util.List;
@@ -256,7 +257,8 @@ final class MissionAdmin {
                 lossKey,
                 order.target().name(),
                 subject,
-                this.messages.text("mission.admin.command", command).clickEvent(ClickEvent.suggestCommand(command)));
+                TextClicks.whole(
+                        this.messages.text("mission.admin.command", command), ClickEvent.suggestCommand(command)));
         return false;
     }
     // endregion

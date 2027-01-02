@@ -25,6 +25,8 @@ package de.datenente.cyberente.space;
 
 import de.datenente.cyberente.CyberEnte;
 import de.datenente.cyberente.CyberEnteServices;
+import de.datenente.cyberente.adminmodes.AdminMode;
+import de.datenente.cyberente.adminmodes.ModeColor;
 import de.datenente.cyberente.core.CyberEnteCore;
 import de.datenente.cyberente.messages.Messages;
 import de.datenente.cyberente.scheduler.PaperFoliaTaskScheduler;
@@ -177,6 +179,8 @@ public final class CyberEnteSpace extends JavaPlugin {
                 this.buildMode,
                 new StationRooms());
 
+        AdminMode building = new AdminMode(messages.text("build.mode"), ModeColor.BUILDING);
+        this.buildMode.onTurn(core.getAdminModes().add(this, building)::show);
         AdminItems adminItems = new AdminItems(messages);
         BuildThings things = new BuildThings(this.buildMode, adminItems, taskScheduler, messages);
         this.buildThings = things;

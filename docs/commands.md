@@ -49,7 +49,7 @@
 | `/auction own` | – | Deine Angebote, dort nimmst du sie zurück | `cyberente.auction` | alle |
 | `/auction orders` | – | Abholaufträge: ansehen, annehmen, abgeben, dazu deine Verladekisten oder Frachtboxen | `cyberente.auction` | alle |
 | `/npc create auction\|flags\|bases` | – | Stellt einen Auktionator (wie `/auction`), Iris mit dem Flaggen-Shop oder jemanden auf, der die Liste von `/bases` zeigt | `cyberente.npc` | OP |
-| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
+| `/build` | – | [Admin-Modus](features/stations.md#admin-modus) an und aus, eine gelbe Leiste oben zeigt ihn: bauen in geschützten Zonen, Admin-Items statt der eigenen Sachen. Er endet auch beim Verlassen, beim Tod und beim Weltwechsel | `cyberente.build` | OP |
 | `/return` | – | Aus der Space Station an die Position zurück, an der du vor dem Serverwechsel warst; war das in der Luft, auf den Boden darunter | `cyberente.return` | alle |
 | `/tutorial` | – | Startet das [Tutorial](features/worlds.md#tutorial) der Space Station, macht am letzten Halt weiter oder zeigt alle zur Auswahl | `cyberente.tutorial` | alle |
 | `/bases` | `/base` | Space Station, Stationen, Quakenburg und entdeckte Nebenbasen mit Koordinaten, von den anderen Nebenbasen nur die Anzahl; ein Klick öffnet das [Menü der Basis](features/stations.md#menü-einer-basis). Mit `bases`, `spaceStation` oder `duckTown`, jeder Schalter zeigt seine eigenen | `cyberente.bases` | alle |

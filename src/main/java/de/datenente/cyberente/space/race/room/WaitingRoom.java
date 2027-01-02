@@ -24,6 +24,7 @@
 package de.datenente.cyberente.space.race.room;
 
 import de.datenente.cyberente.messages.Messages;
+import de.datenente.cyberente.messages.TextClicks;
 import de.datenente.cyberente.modes.PlayModeChangeEvent;
 import de.datenente.cyberente.party.Party;
 import de.datenente.cyberente.party.PartyMember;
@@ -225,7 +226,7 @@ public final class WaitingRoom implements Listener {
                 .map(money -> this.messages.text("race.room.invitation-stake", host, money.text(stake)))
                 .orElseGet(() -> this.messages.text("race.room.invitation", host));
         guest.sendMessage(
-                this.messages.shownTo(guest, text.clickEvent(ClickEvent.runCommand("/game race join " + host))));
+                this.messages.shownTo(guest, TextClicks.whole(text, ClickEvent.runCommand("/game race join " + host))));
     }
 
     public void kick(Player host, Member guest) {
