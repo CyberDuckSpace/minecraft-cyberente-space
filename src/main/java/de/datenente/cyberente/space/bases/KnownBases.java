@@ -23,7 +23,10 @@
  */
 package de.datenente.cyberente.space.bases;
 
+import de.datenente.cyberente.space.bases.own.OwnBase;
 import de.datenente.cyberente.space.missions.Planet;
+import de.datenente.cyberente.space.warps.StationWarps;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -34,6 +37,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -46,6 +50,9 @@ final class KnownBases {
 
     /** What the Space Station was called up to 2.10. */
     private static final String OLD_STATION = "lobby";
+
+    /** Behind the planet in the names of the main stations. */
+    private static final String STATION = "_station";
 
     private final BaseDirectory directory;
     private final Predicate<Planet> enabled;
@@ -96,9 +103,22 @@ final class KnownBases {
         return switch (base.kind()) {
             case MAIN, SIDE ->
                 Planet.of(base.place().getWorld()).filter(this.enabled).isPresent();
+            case OWN -> onPlanets().anyMatch(other -> other.id().equals(base.id()));
             case SPACE_STATION, TOWN ->
                 this.others.get().stream().anyMatch(other -> other.id().equals(base.id()));
         };
+    }
+
+    /** Whether a new base cannot be called like this: another one is, or a word of the command. */
+    boolean isTaken(String word) {
+        boolean isReserved = Stream.of(StationWarps.SPACE_STATION, OLD_STATION, BasesCommand.ADMIN, BaseGuide.COMPASS)
+                        .anyMatch(word::equals)
+                || Arrays.stream(Planet.values())
+                        .anyMatch(planet -> word.equals(planet.id()) || word.equals(planet.id() + STATION))
+                || BaseDirectory.planetOf(word).isPresent();
+        return isReserved
+                || Stream.concat(this.directory.all().stream(), this.others.get().stream())
+                        .anyMatch(base -> names(base).contains(word));
     }
 
     // region Names
@@ -114,6 +134,8 @@ final class KnownBases {
                 Stream.concat(Stream.of(base.id()), Planet.of(base.place().getWorld()).map(Planet::id).stream())
                         .toList();
             case SIDE -> List.of(BaseDirectory.baseId(base), base.id());
+            case OWN ->
+                List.of(OwnBase.word(PlainTextComponentSerializer.plainText().serialize(base.name())), base.id());
             case SPACE_STATION -> List.of(base.id(), OLD_STATION);
             case TOWN -> List.of(base.id());
         };

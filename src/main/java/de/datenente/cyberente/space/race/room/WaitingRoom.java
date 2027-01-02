@@ -102,7 +102,7 @@ public final class WaitingRoom implements Listener {
     /** Whether somebody cannot race: in a minigame, or they drive already; they get to know it. */
     private boolean isBusy(Player player) {
         if (!this.mode.hasTrade(player)) {
-            this.messages.send(player, "mode.only-space");
+            this.messages.send(player, this.mode.noTradeKey(player));
             return true;
         }
         if (!this.races.isRacing(player.getUniqueId())) return false;

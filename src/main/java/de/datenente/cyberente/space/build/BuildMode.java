@@ -28,37 +28,31 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who may change protected places (lobby, stations, landing pads) at the moment. Admins switch it on for themselves with
- * {@code /build}, so nobody breaks something there by accident; it ends when they leave.
+ * Who builds in protected zones right now: admins switch it on with {@code /build}, it ends with their visit. What they carry
+ * meanwhile is up to {@link BuildThings}.
  */
-public final class BuildMode implements Listener {
+public class BuildMode {
 
     public static final String PERMISSION = "cyberente.build";
 
     private final Set<UUID> builders = ConcurrentHashMap.newKeySet();
 
-    /** @return whether it is on now */
-    boolean toggle(Player player) {
-        UUID id = player.getUniqueId();
-        if (this.builders.remove(id)) return false;
-        this.builders.add(id);
-        return true;
+    void start(Player player) {
+        this.builders.add(player.getUniqueId());
     }
 
+    /** @return whether it was on */
+    boolean end(Player player) {
+        return this.builders.remove(player.getUniqueId());
+    }
+
+    /** From any thread. */
     public boolean isOn(@Nullable Entity entity) {
         return entity instanceof Player player
                 && this.builders.contains(player.getUniqueId())
                 && player.hasPermission(PERMISSION);
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        this.builders.remove(event.getPlayer().getUniqueId());
     }
 }

@@ -62,6 +62,7 @@ class HelpTopicsTest {
     void switchedTopicsAreNamedLikeTheirFeature() {
         List<String> names = HELP.getAsJsonArray("topics").asList().stream()
                 .map(topic -> topic.getAsJsonObject().get("name").getAsString())
+                .filter(name -> !name.equals(CommandSetup.BUILD_TOPIC))
                 .toList();
         assertEquals(
                 CommandSetup.HELP_TOPICS.stream().map(CommandSetup::helpTopic).toList(), names);

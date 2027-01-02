@@ -68,7 +68,7 @@ public final class MinigameBorder implements Listener {
     }
 
     private boolean isClosed(Player player) {
-        return !this.space.hasTrade(player);
+        return this.space.isInMinigame(player);
     }
 
     private void tell(Player player, String key) {

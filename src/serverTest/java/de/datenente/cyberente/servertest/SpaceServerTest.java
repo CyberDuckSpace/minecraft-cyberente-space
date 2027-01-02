@@ -282,9 +282,14 @@ public final class SpaceServerTest extends ServerTestPlugin {
             case "large-station" -> Set.of("games");
             case "races" -> Set.of("worlds", "cars");
             case "stations" -> Set.of("border", "terrain");
-            case "world-change" -> Set.of("worlds", "terrain");
-            case "life", "station-air", "station-missions", "station-shops", "station-storage", "station-pads" ->
-                Set.of("stations");
+            case "world-change", "build-mode" -> Set.of("worlds", "terrain");
+            case "life",
+                    "station-air",
+                    "station-missions",
+                    "station-shops",
+                    "station-storage",
+                    "station-pads",
+                    "own-bases" -> Set.of("stations");
             case "bases", "station-suit", "bedrock" -> Set.of("station-air");
             case "station-compass" -> Set.of("stations", "cars");
             case "ufos", "ships" -> Set.of("cars");
@@ -484,6 +489,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             life.withoutMars();
         });
         group("world-change", () -> new WorldChangeChecks(this).run(world(LOBBY), world("test_moon")));
+        group("build-mode", () -> new BuildModeChecks(this, world(LOBBY), world("test_moon")).run());
         group("stations", this::checkStations);
         // Mars is on from here
         group("life", () -> life.worlds("test_moon", "test_mars"));
@@ -501,6 +507,7 @@ public final class SpaceServerTest extends ServerTestPlugin {
             new BaseStorageChecks(this).run("test_moon");
             new StationChestChecks(this).stations("test_moon");
         });
+        group("own-bases", () -> new OwnBaseChecks(this, world("test_moon")).run());
         group("bedrock", () -> {
             new BedrockStationChecks(this, "test_moon").run();
             new BedrockMenuChecks(this).run();

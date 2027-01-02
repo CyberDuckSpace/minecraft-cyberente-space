@@ -25,6 +25,7 @@ package de.datenente.cyberente.space.moon.station;
 
 import de.datenente.cyberente.space.moon.station.StationZone.Building;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import org.bukkit.Material;
 
@@ -75,6 +76,18 @@ final class ProtectedZone {
     /** Everything it was built of. */
     Set<Material> materials() {
         return this.materials;
+    }
+
+    /** @param area one that is chosen by its corners */
+    boolean overlaps(Building area) {
+        BlockPos size = Objects.requireNonNull(area.area());
+        int x = area.site().x();
+        int z = area.site().z();
+        int low = area.floor() - this.building.floor();
+        if (!this.shape.hasHeight(low, low + size.y())) return false;
+        int fromX = x - this.building.site().x();
+        int fromZ = z - this.building.site().z();
+        return this.shape.hasColumn(fromX, fromZ, fromX + size.x(), fromZ + size.z());
     }
 
     /** Inside of the building or around it. */
