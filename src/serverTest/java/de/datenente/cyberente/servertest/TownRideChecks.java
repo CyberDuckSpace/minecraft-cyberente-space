@@ -286,6 +286,11 @@ final class TownRideChecks {
                 .map(Minecart.class::cast)
                 .toList();
         first.act(() -> {
+            // As on Bedrock: a click on what one does not see does not count since Paper 26.3
+            for (Minecart cart : carts) {
+                first.player().showEntity(this.server, cart);
+                second.player().showEntity(this.server, cart);
+            }
             Location here = first.player().getLocation();
             first.rightClick(Collections.min(
                     carts,
