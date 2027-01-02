@@ -39,8 +39,9 @@ import de.datenente.cyberente.space.lucky.LuckyLook;
 import de.datenente.cyberente.space.lucky.LuckyOutcome;
 import de.datenente.cyberente.space.lucky.LuckyOutcomes;
 import de.datenente.cyberente.space.lucky.Opening;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -176,14 +177,14 @@ final class LuckyChecks {
     }
 
     /** All blocks of the start island except the Lucky Blocks. */
-    private List<Material> startIsland() throws Exception {
+    private Map<String, Material> startIsland() throws Exception {
         return this.server.at(start(), () -> {
-            List<Material> types = new ArrayList<>();
+            Map<String, Material> types = new HashMap<>();
             for (int x = -START; x <= START; x++) {
                 for (int z = -START; z <= START; z++) {
                     // In the corners the next islands begin, where grass grows
                     if (Math.hypot(x, z) > START) continue;
-                    for (int y = 85; y <= 100; y++) types.add(world().getType(x, y, z));
+                    for (int y = 85; y <= 100; y++) types.put(x + "/" + y + "/" + z, world().getType(x, y, z));
                 }
             }
             return types;
@@ -341,7 +342,7 @@ final class LuckyChecks {
     }
 
     private void opens() throws Exception {
-        List<Material> before = startIsland();
+        Map<String, Material> before = startIsland();
         try (TestPlayer player = visitor("Oeffner")) {
             fillStart();
             player.act(() -> {
@@ -358,9 +359,19 @@ final class LuckyChecks {
                             || !player.player().getInventory().isEmpty()),
                     "nothing to build with");
             player.act(() -> world().createExplosion(start().add(0, 0, 4), 6, true, true));
-            isTrue(startIsland().equals(before), "the start island is damaged");
+            isUnharmed(before);
         }
         clean(start());
+    }
+
+    private void isUnharmed(Map<String, Material> before) throws Exception {
+        List<String> changed = startIsland().entrySet().stream()
+                // A bridge out of a Lucky Block begins right beside the island
+                .filter(block -> !before.get(block.getKey()).isAir())
+                .filter(block -> block.getValue() != before.get(block.getKey()))
+                .map(block -> block.getKey() + ": " + before.get(block.getKey()) + " is " + block.getValue())
+                .toList();
+        isTrue(changed.isEmpty(), "the start island is damaged: " + changed);
     }
 
     private void fillStart() throws Exception {
@@ -371,7 +382,7 @@ final class LuckyChecks {
     }
 
     private void outcomes() throws Exception {
-        List<Material> before = startIsland();
+        Map<String, Material> before = startIsland();
         PaperFoliaTaskScheduler scheduler = new PaperFoliaTaskScheduler(this.server);
         LuckyItem item = new LuckyItem(this.server.texts(), new LuckyLook(() -> true));
         Location field = new Location(world(), FIELD + 0.5, 101, FIELD + 0.5);
@@ -390,7 +401,7 @@ final class LuckyChecks {
             clean(field);
             scheduler.shutdown();
         }
-        isTrue(startIsland().equals(before), "the start island is damaged");
+        isUnharmed(before);
     }
 
     private static boolean ground(Block middle) {
