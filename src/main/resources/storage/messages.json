@@ -431,6 +431,7 @@
     "<gray>Rechtsklick auf den Boden stellt sie hin.</gray>",
     "<gray>Entfernen: /npc remove</gray>"
   ],
+  "build.mode": "Admin-Modus",
   "build.no-base": "<red>Das geht nur in einer Basis.</red> <gray>Eine neue legst du mit</gray> <yellow>/bases admin create</yellow> <gray>an.</gray>",
   "build.no-trade": "<red>Schalte dafür zuerst</red> <yellow>/build</yellow> <red>aus.</red>",
   "build.not-now": "<red>Das geht gerade nicht.</red> <gray>Warte kurz und versuch es noch einmal.</gray>",

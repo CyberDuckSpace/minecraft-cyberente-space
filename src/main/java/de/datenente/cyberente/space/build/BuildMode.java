@@ -26,6 +26,7 @@ package de.datenente.cyberente.space.build;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
@@ -40,13 +41,23 @@ public class BuildMode {
 
     private final Set<UUID> builders = ConcurrentHashMap.newKeySet();
 
+    private volatile BiConsumer<Player, Boolean> turned = (player, isOn) -> {};
+
+    /** @param listener called on the thread of a player when it starts or ends for him */
+    public void onTurn(BiConsumer<Player, Boolean> listener) {
+        this.turned = listener;
+    }
+
     void start(Player player) {
         this.builders.add(player.getUniqueId());
+        this.turned.accept(player, true);
     }
 
     /** @return whether it was on */
     boolean end(Player player) {
-        return this.builders.remove(player.getUniqueId());
+        boolean wasOn = this.builders.remove(player.getUniqueId());
+        if (wasOn) this.turned.accept(player, false);
+        return wasOn;
     }
 
     /** From any thread. */
